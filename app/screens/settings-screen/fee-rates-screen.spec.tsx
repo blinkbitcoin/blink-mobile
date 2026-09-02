@@ -49,7 +49,7 @@ describe('FeeRatesScreen', () => {
   });
 
   it('renders Send, Receive and Transfer sections with remote-config default rates', async () => {
-    const { getByText, getAllByText, queryByText, findByText } = await render(
+    const { getByText, getAllByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -61,9 +61,15 @@ describe('FeeRatesScreen', () => {
 
     expect(getByText('Lightning')).toBeTruthy();
     expect(getAllByText('no fee')).toHaveLength(4);
+
+    // An onchain send is priced by the payout queue it is put on, so each of
+    // the three speeds the send screen offers is quoted at its own rate.
+    expect(getByText('Onchain Priority (~10m)')).toBeTruthy();
     expect(getByText('from ~0.9%')).toBeTruthy();
-    expect(queryByText('Onchain Standard (~4h)')).toBeNull();
-    expect(queryByText('Onchain Economy (~24h)')).toBeNull();
+    expect(getByText('Onchain Standard (~4h)')).toBeTruthy();
+    expect(getByText('from ~0.6%')).toBeTruthy();
+    expect(getByText('Onchain Economy (~24h)')).toBeTruthy();
+    expect(getByText('from ~0.4%')).toBeTruthy();
 
     expect(getByText('Transfer fee')).toBeTruthy();
     expect(getByText('0.5%')).toBeTruthy();
@@ -71,41 +77,63 @@ describe('FeeRatesScreen', () => {
     await findByText('2,500 SAT');
   });
 
-  it('shows the lightning send fee once remote config sets non-zero rates', async () => {
-    mockFeeRatesConfig = {
-      ...defaultFeeRatesConfig,
-      lightningSendBps: 20,
-      lightningRoutingBps: 10,
-    };
+  it('shows the lightning send rate alone once remote config sets a non-zero rate', async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, lightningSendBps: 20 };
 
-    const { getByText, findByText } = await render(
+    const { getByText, queryByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
     );
 
-    expect(getByText('0.2% + ~0.1% routing fee')).toBeTruthy();
+    expect(getByText('0.2%')).toBeTruthy();
+    // The rate is quoted on its own — no routing-fee addendum, and not the
+    // "from ~" hedge the onchain tiers carry.
+    expect(queryByText(/routing/i)).toBeNull();
+    expect(queryByText('from ~0.2%')).toBeNull();
 
     await findByText('2,500 SAT');
   });
 
-  it('shows onchain standard and economy tiers when remote config enables them', async () => {
+  it('reprices each onchain tier independently from remote config', async () => {
     mockFeeRatesConfig = {
       ...defaultFeeRatesConfig,
-      onchainStandardBps: 60,
-      onchainEconomyBps: 40,
+      onchainPriorityBps: 120,
+      onchainStandardBps: 75,
+      onchainEconomyBps: 0,
     };
 
-    const { getByText, findByText } = await render(
+    const { getByText, getAllByText, queryByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
     );
 
-    expect(getByText('Onchain Standard (~4h)')).toBeTruthy();
-    expect(getByText('from ~0.6%')).toBeTruthy();
+    expect(getByText('from ~1.2%')).toBeTruthy();
+    expect(getByText('from ~0.75%')).toBeTruthy();
+    // A repriced tier must not leave its shipped fallback on screen.
+    expect(queryByText('from ~0.9%')).toBeNull();
+    expect(queryByText('from ~0.6%')).toBeNull();
+    // Zero is free, not hidden: the row stays and reads "no fee".
     expect(getByText('Onchain Economy (~24h)')).toBeTruthy();
-    expect(getByText('from ~0.4%')).toBeTruthy();
+    expect(getAllByText('no fee')).toHaveLength(5);
+
+    await findByText('2,500 SAT');
+  });
+
+  it('hides only the onchain tiers remote config sets negative', async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, onchainStandardBps: -1 };
+
+    const { getByText, queryByText, findByText } = await render(
+      <ContextForScreen>
+        <FeeRatesScreen />
+      </ContextForScreen>,
+    );
+
+    expect(queryByText('Onchain Standard (~4h)')).toBeNull();
+    expect(queryByText('from ~0.6%')).toBeNull();
+    expect(getByText('Onchain Priority (~10m)')).toBeTruthy();
+    expect(getByText('Onchain Economy (~24h)')).toBeTruthy();
 
     await findByText('2,500 SAT');
   });
@@ -131,12 +159,6 @@ describe('FeeRatesScreen', () => {
   });
 
   it('renders every Send row in the order the design specifies', async () => {
-    mockFeeRatesConfig = {
-      ...defaultFeeRatesConfig,
-      onchainStandardBps: 60,
-      onchainEconomyBps: 40,
-    };
-
     const { getAllByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
@@ -413,7 +435,13 @@ describe('FeeRatesScreen', () => {
   });
 
   it('renders a zero onchain priority rate as no fee', async () => {
-    mockFeeRatesConfig = { ...defaultFeeRatesConfig, onchainPriorityBps: 0 };
+    // Standard and Economy hidden, so Priority is the only onchain rate on screen.
+    mockFeeRatesConfig = {
+      ...defaultFeeRatesConfig,
+      onchainPriorityBps: 0,
+      onchainStandardBps: -1,
+      onchainEconomyBps: -1,
+    };
 
     const { getByText, getAllByText, queryByText, findByText } = await render(
       <ContextForScreen>
@@ -444,38 +472,17 @@ describe('FeeRatesScreen', () => {
     await findByText('2,500 SAT');
   });
 
-  it('charges a routing fee on free lightning sends when routing is priced', async () => {
-    mockFeeRatesConfig = {
-      ...defaultFeeRatesConfig,
-      lightningSendBps: 0,
-      lightningRoutingBps: 10,
-    };
+  it('quotes a priced lightning send at its rate alone, with no routing estimate', async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, lightningSendBps: 25 };
 
-    const { getByText, findByText } = await render(
+    const { getByText, queryByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
     );
 
-    expect(getByText('0% + ~0.1% routing fee')).toBeTruthy();
-
-    await findByText('2,500 SAT');
-  });
-
-  it('clamps a negative routing rate to zero on a priced lightning send', async () => {
-    mockFeeRatesConfig = {
-      ...defaultFeeRatesConfig,
-      lightningSendBps: 25,
-      lightningRoutingBps: -5,
-    };
-
-    const { getByText, findByText } = await render(
-      <ContextForScreen>
-        <FeeRatesScreen />
-      </ContextForScreen>,
-    );
-
-    expect(getByText('0.25% + ~0% routing fee')).toBeTruthy();
+    expect(getByText('0.25%')).toBeTruthy();
+    expect(queryByText(/routing fee/)).toBeNull();
 
     await findByText('2,500 SAT');
   });

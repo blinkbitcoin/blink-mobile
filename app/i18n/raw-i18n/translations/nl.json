@@ -2694,7 +2694,6 @@
     "onchainBetweenThresholds": "Onchain between {lower: string} and {upper: string} SAT",
     "transferFee": "Overschrijvingskosten",
     "noFee": "geen kosten",
-    "lightningSendFee": "{fee: string} + ~{routingFee: string} routeringskosten",
     "fromApprox": "vanaf ~{fee: string}",
     "satAmount": "{amount: string} SAT",
     "error": "Kan momenteel geen kosten ophalen"
