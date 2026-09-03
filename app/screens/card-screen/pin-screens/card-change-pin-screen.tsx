@@ -1,3 +1,4 @@
+import { useAuthGateFailureHandler, useLocalAuthGate } from '@app/hooks/use-local-auth-gate';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toastShow } from '@app/utils/toast';
@@ -5,7 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
 import { useCallback } from 'react';
-import { useBiometricGate } from '../hooks/use-biometric-gate';
+
 import { CardPinLayout } from './card-pin-layout';
 import { useCardPinUpdate } from './hooks/use-card-pin-update';
 import { usePinFlow } from './hooks/use-pin-flow';
@@ -21,17 +22,13 @@ export const CardChangePinScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { updatePin, loading } = useCardPinUpdate();
 
-  const handleBiometricFailure = useCallback(() => {
-    toastShow({
-      message: LL.CardFlow.PinScreens.ChangeFlow.biometricRequired(),
-      LL,
-    });
-    navigation.goBack();
-  }, [navigation, LL]);
+  const handleAuthFailure = useAuthGateFailureHandler();
 
-  const authenticated = useBiometricGate({
+  const authenticated = useLocalAuthGate({
     description: LL.CardFlow.PinScreens.ChangeFlow.biometricDescription(),
-    onFailure: handleBiometricFailure,
+    onFailure: handleAuthFailure,
+    // Explicit although it is the default: changing the card pin must always
+    // demand a configured factor, and the spec pins this down.
     required: true,
   });
 

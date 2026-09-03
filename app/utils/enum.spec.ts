@@ -14,6 +14,7 @@ describe('PinScreenPurpose', () => {
     expect(PinScreenPurpose).toEqual({
       AuthenticatePin: 'AuthenticatePin',
       SetPin: 'SetPin',
+      ChallengePin: 'ChallengePin',
     });
   });
 });
