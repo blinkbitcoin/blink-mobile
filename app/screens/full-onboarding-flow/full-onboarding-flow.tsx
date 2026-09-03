@@ -7,7 +7,7 @@ import { useKycFlow } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
 
 gql`
@@ -53,12 +53,6 @@ export const FullOnboardingFlowScreen: React.FC = () => {
       ],
     );
   };
-
-  useEffect(() => {
-    if (onboardingStatus === OnboardingStatus.AwaitingInput) {
-      startKyc();
-    }
-  }, [onboardingStatus, startKyc]);
 
   if (loading) {
     return (
@@ -124,7 +118,7 @@ export const FullOnboardingFlowScreen: React.FC = () => {
           <BlinkPrimaryButton
             onPress={confirmNames}
             title={LL.common.next()}
-            disabled={!firstName || !lastName}
+            disabled={!firstName.trim() || !lastName.trim()}
             loading={loadingKyc}
           />
         </View>
