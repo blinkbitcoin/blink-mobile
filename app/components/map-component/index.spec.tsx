@@ -96,21 +96,28 @@ const handler = <T,>(props: Record<string, unknown> | undefined, name: string): 
   return props[name] as T;
 };
 
-// The form has its own spec too. Adding a place is two steps and only the first
-// happens on the map, so this stands in for the second.
+// The form has its own spec too, so this stands in for it — the map's side of
+// adding a place is the pin, the form's mounting, and what passes between them.
 //
-// It counts its own mountings as well as reporting its props: the form holds
-// what has been typed, so the map throwing a half-filled one away is a mount
-// and keeping it across a trip back to the pin is the absence of one.
+// Whether it is on screen is its being mounted at all now, rather than a prop:
+// the map unmounts it to end an attempt. It counts its mountings for the same
+// reason — the form holds what has been typed, so the map throwing a
+// half-filled one away is a mount and keeping it through a pan is the absence
+// of one.
 let capturedAddPlaceProps: Record<string, unknown> | undefined;
 let addPlaceMountCount = 0;
-jest.mock('@app/components/map-component/add-place-modal', () => {
+let isAddPlaceMounted = false;
+jest.mock('@app/components/map-component/add-place-sheet', () => {
   const ReactActual = jest.requireActual<typeof React>('react');
   return {
-    AddPlaceModal: (props: Record<string, unknown>) => {
+    AddPlaceSheet: (props: Record<string, unknown>) => {
       capturedAddPlaceProps = props;
       ReactActual.useEffect(() => {
         addPlaceMountCount += 1;
+        isAddPlaceMounted = true;
+        return () => {
+          isAddPlaceMounted = false;
+        };
       }, []);
       return null;
     },
@@ -168,6 +175,16 @@ jest.mock('@app/config/feature-flags-context', () => ({
   ...jest.requireActual('@app/config/feature-flags-context'),
   useRemoteConfig: () => ({ btcMapPlacesEnabled: mockBtcMapPlacesEnabled }),
 }));
+
+// A dev build opens the add-place button whatever the gates say, and Jest's
+// React Native preset runs with `__DEV__` true — so every gate below is only
+// observable with it pinned to false. Restored after the file so nothing that
+// runs later inherits the release value.
+const realIsDevBuild = __DEV__;
+const setDevBuild = (value: boolean) => {
+  (global as unknown as { __DEV__: boolean }).__DEV__ = value;
+};
+afterAll(() => setDevBuild(realIsDevBuild));
 
 const mockToastShow = jest.fn();
 jest.mock('@app/utils/toast', () => ({
@@ -239,11 +256,13 @@ beforeEach(() => {
   capturedFilterProps = undefined;
   capturedAddPlaceProps = undefined;
   addPlaceMountCount = 0;
+  isAddPlaceMounted = false;
   capturedMapProps = undefined;
   mockIsAuthed = true;
   mockIsSelfCustodialAccount = false;
   mockIsAtLeastLevelTwo = true;
   mockBtcMapPlacesEnabled = true;
+  setDevBuild(false);
   mockSubmitPlace.mockResolvedValue({ submitted: true });
   setPlaces();
   mockedNames.mockReturnValue(new Map());
@@ -746,20 +765,33 @@ describe('MapComponent adding a place', () => {
     expect(queryByTestId('open-add-place')).toBeNull();
   });
 
+  it('offers it in a dev build whatever the gates say', async () => {
+    // So the flow can be walked through on a debug build without a level-two
+    // custodial account behind it. Every gate is shut here, and the button is
+    // still there.
+    setDevBuild(true);
+    mockIsAuthed = false;
+    mockIsSelfCustodialAccount = true;
+    mockIsAtLeastLevelTwo = false;
+    mockBtcMapPlacesEnabled = false;
+    const { getByTestId } = await renderMap();
+
+    await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
+  });
+
   it('tells the form a refusal is about the place, not the connection', async () => {
     // A refusal is permanent — "check your connection" would send the user
     // retrying a payload that can never go through. It is our own translated
     // sentence rather than the backend's, which only ever comes back in
-    // English, and it goes to the form rather than into a toast: the form is a
-    // native modal over everything, and the app's toast is mounted outside it.
+    // English, and it goes to the form rather than into a toast: it belongs
+    // beside the button that would retry it.
     mockSubmitPlace.mockResolvedValue({ submitted: false, refused: true });
     const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
     const sent = await sendFromForm();
 
     expect(sent.reason).toBe(
@@ -767,7 +799,7 @@ describe('MapComponent adding a place', () => {
     );
     expect(mockToastShow).not.toHaveBeenCalled();
     // Still open: the typed place is the user's to fix or abandon.
-    expect(capturedAddPlaceProps?.isVisible).toBe(true);
+    expect(isAddPlaceMounted).toBe(true);
   });
 
   it('hands the map over to the pin, and takes the reading controls off it', async () => {
@@ -778,48 +810,51 @@ describe('MapComponent adding a place', () => {
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
 
-    await waitFor(() => expect(getByTestId('confirm-place-location')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('place-pin')).toBeTruthy());
     expect(queryByTestId('open-place-search')).toBeNull();
     expect(queryByTestId('open-category-filter')).toBeNull();
     expect(queryByTestId('open-add-place')).toBeNull();
   });
 
-  it('gives the form the centre of the map the pin was left on', async () => {
-    // The pin is drawn at the centre of the map view and never moves, so the
-    // region's centre is where it is pointing — no measuring, no conversion.
+  it('puts the pin and the form up together, on the one screen', async () => {
+    // Where a place is and what it is are one question. Asking the second only
+    // after the first has been answered and put away is what this replaced.
     const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
 
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
+    expect(getByTestId('place-pin')).toBeTruthy();
+  });
+
+  it('keeps the form pointed at the centre of the map as the map is panned', async () => {
+    // The pin is drawn at the centre of the map view and never moves, so the
+    // region's centre is where it is pointing — no measuring, no conversion.
+    // The map moves under an open form now, so this has to keep up with it:
+    // the row showing the coordinates and the request carry the same place.
+    const { getByTestId } = await renderMap();
+
+    await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
+    await fireEvent.press(getByTestId('open-add-place'));
+
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
+    expect(capturedAddPlaceProps?.location).toEqual({
+      latitude: REGION.latitude,
+      longitude: REGION.longitude,
+    });
+
     const moved = { ...REGION, latitude: 13.496743, longitude: -89.439462 };
     await act(() => {
       handler<(r: Region) => void>(capturedMapProps, 'onRegionChangeComplete')(moved);
     });
-    await fireEvent.press(getByTestId('confirm-place-location'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
-    expect(capturedAddPlaceProps?.location).toEqual({
-      latitude: moved.latitude,
-      longitude: moved.longitude,
-    });
-  });
-
-  it('goes back to the map when the pin needs moving', async () => {
-    const { getByTestId, queryByTestId } = await renderMap();
-
-    await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
-    await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
-
-    await waitFor(() => expect(queryByTestId('confirm-place-location')).toBeNull());
-
-    await act(() => {
-      handler<() => void>(capturedAddPlaceProps, 'onChangeLocation')();
-    });
-
-    await waitFor(() => expect(getByTestId('confirm-place-location')).toBeTruthy());
-    expect(capturedAddPlaceProps?.isVisible).toBe(false);
+    await waitFor(() =>
+      expect(capturedAddPlaceProps?.location).toEqual({
+        latitude: moved.latitude,
+        longitude: moved.longitude,
+      }),
+    );
   });
 
   it('abandons the whole thing on cancel', async () => {
@@ -827,11 +862,13 @@ describe('MapComponent adding a place', () => {
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('cancel-add-place'));
+    await act(() => {
+      handler<() => void>(capturedAddPlaceProps, 'onClose')();
+    });
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
-    expect(queryByTestId('confirm-place-location')).toBeNull();
-    expect(capturedAddPlaceProps?.isVisible).toBe(false);
+    expect(queryByTestId('place-pin')).toBeNull();
+    expect(isAddPlaceMounted).toBe(false);
   });
 
   it('leaves the pins alone while one is being placed', async () => {
@@ -844,7 +881,7 @@ describe('MapComponent adding a place', () => {
     await fireEvent.press(getByTestId('open-add-place'));
     await fireEvent.press(getByTestId('btcmap-place-1'));
 
-    await waitFor(() => expect(getByTestId('confirm-place-location')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('place-pin')).toBeTruthy());
     expect(capturedSheetProps?.place).toBeNull();
   });
 
@@ -869,34 +906,47 @@ describe('MapComponent adding a place', () => {
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
 
-    await waitFor(() => expect(getByTestId('confirm-place-location')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('place-pin')).toBeTruthy());
     mockAnimateToRegion.mockClear();
     await fireEvent.press(getAllByTestId(/^btcmap-cluster-/)[0]);
 
     expect(mockAnimateToRegion).not.toHaveBeenCalled();
-    expect(getByTestId('confirm-place-location')).toBeTruthy();
+    expect(getByTestId('place-pin')).toBeTruthy();
   });
 
-  it('confirms the pin where the camera is, not where it last came to rest', async () => {
-    // A fling or a fly-to reports the camera for the whole of the movement and
-    // settles only at the end. Reading the settled region instead would put the
-    // place wherever the map was before the last move — one tap behind.
+  it('gives the form the camera it has settled on, not one still in flight', async () => {
+    // A fling reports the camera for the whole of the movement and settles only
+    // at the end. The form used to be opened by a tap and read the moving
+    // camera, so that the place landed where the map was going rather than
+    // where it had been. The form is now on screen with the coordinates on it
+    // throughout, so the rule flips: what is submitted has to be what that row
+    // is showing, and the row can only show a camera that has come to rest.
     const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
 
     const moving = { ...REGION, latitude: 13.496743, longitude: -89.439462 };
     await act(() => {
       handler<(r: Region) => void>(capturedMapProps, 'onRegionChange')(moving);
     });
-    await fireEvent.press(getByTestId('confirm-place-location'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
     expect(capturedAddPlaceProps?.location).toEqual({
-      latitude: moving.latitude,
-      longitude: moving.longitude,
+      latitude: REGION.latitude,
+      longitude: REGION.longitude,
     });
+
+    await act(() => {
+      handler<(r: Region) => void>(capturedMapProps, 'onRegionChangeComplete')(moving);
+    });
+
+    await waitFor(() =>
+      expect(capturedAddPlaceProps?.location).toEqual({
+        latitude: moving.latitude,
+        longitude: moving.longitude,
+      }),
+    );
   });
 
   it('closes the form and says thanks once BTC Map has the place', async () => {
@@ -905,9 +955,8 @@ describe('MapComponent adding a place', () => {
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
     await act(async () => {
       await handler<(s: unknown) => Promise<void>>(
         capturedAddPlaceProps,
@@ -927,7 +976,7 @@ describe('MapComponent adding a place', () => {
     await waitFor(() =>
       expect(mockToastShow).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' })),
     );
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(false));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(false));
   });
 
   it('keeps the form open when the place could not be sent, so a retry resends the same submission', async () => {
@@ -938,9 +987,8 @@ describe('MapComponent adding a place', () => {
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
 
     const first = await sendFromForm();
 
@@ -948,7 +996,7 @@ describe('MapComponent adding a place', () => {
     // form is given the generic one rather than nothing.
     expect(first.reason).toBe('The place could not be sent. Check your connection and try again.');
     expect(mockToastShow).not.toHaveBeenCalled();
-    expect(capturedAddPlaceProps?.isVisible).toBe(true);
+    expect(isAddPlaceMounted).toBe(true);
 
     await sendFromForm();
 
@@ -968,22 +1016,19 @@ describe('MapComponent adding a place', () => {
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
     await act(async () => {
       await handler<(s: unknown) => Promise<void>>(capturedAddPlaceProps, 'onSubmit')(submission);
     });
 
     // Abandon the attempt and start another one.
     await act(() => {
-      handler<() => void>(capturedAddPlaceProps, 'onChangeLocation')();
+      handler<() => void>(capturedAddPlaceProps, 'onClose')();
     });
-    await fireEvent.press(getByTestId('cancel-add-place'));
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
     await act(async () => {
       await handler<(s: unknown) => Promise<void>>(capturedAddPlaceProps, 'onSubmit')(submission);
     });
@@ -1007,8 +1052,7 @@ describe('MapComponent adding a place', () => {
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
 
     const abandoned: { reason?: string | null } = {};
     const inFlight = handler<SendPlace>(
@@ -1024,8 +1068,7 @@ describe('MapComponent adding a place', () => {
       handler<() => void>(capturedAddPlaceProps, 'onClose')();
     });
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
 
     await act(async () => {
       landAbandoned?.({ submitted: true });
@@ -1037,7 +1080,7 @@ describe('MapComponent adding a place', () => {
     // though: the place is on its way to BTC Map either way, and an
     // unannounced success invites a resubmission under a new submission id,
     // which the backend can no longer deduplicate.
-    expect(capturedAddPlaceProps?.isVisible).toBe(true);
+    expect(isAddPlaceMounted).toBe(true);
     expect(mockToastShow).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
     expect(abandoned.reason).toBeNull();
   });
@@ -1059,8 +1102,7 @@ describe('MapComponent adding a place', () => {
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
 
     const inFlight = handler<SendPlace>(capturedAddPlaceProps, 'onSubmit')(SUBMISSION);
     await waitFor(() => expect(mintAbandoned).toBeDefined());
@@ -1070,8 +1112,7 @@ describe('MapComponent adding a place', () => {
       handler<() => void>(capturedAddPlaceProps, 'onClose')();
     });
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
 
     await act(async () => {
       mintAbandoned?.(abandonedBytes);
@@ -1103,8 +1144,7 @@ describe('MapComponent adding a place', () => {
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
 
     const inFlight = handler<SendPlace>(capturedAddPlaceProps, 'onSubmit')(SUBMISSION);
     await waitFor(() => expect(mockSubmitPlace).toHaveBeenCalledTimes(1));
@@ -1121,11 +1161,10 @@ describe('MapComponent adding a place', () => {
     expect(mockToastShow).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
   });
 
-  it('closes the attempt when the answer lands after the pin went back on the move', async () => {
-    // The form's "Change" is tappable while a send is in flight, so a success
-    // can arrive with the attempt sitting back on the pin-aiming step. Leaving
-    // it open then would let a second send reuse the attempt's submissionId —
-    // which the backend takes as an edit of the place it just accepted.
+  it('takes the pin off the map once BTC Map has the place', async () => {
+    // Leaving the attempt open would let a second send reuse its submissionId,
+    // which the backend takes as an edit of the place it just accepted — and
+    // would leave a pin aimed at a place that is already on its way.
     let land: ((outcome: unknown) => void) | undefined;
     mockSubmitPlace.mockImplementationOnce(
       () =>
@@ -1137,17 +1176,14 @@ describe('MapComponent adding a place', () => {
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
 
     const inFlight = handler<SendPlace>(capturedAddPlaceProps, 'onSubmit')(SUBMISSION);
     await waitFor(() => expect(mockSubmitPlace).toHaveBeenCalledTimes(1));
 
-    // Back to moving the pin while the send is still out.
-    await act(() => {
-      handler<() => void>(capturedAddPlaceProps, 'onChangeLocation')();
-    });
-    await waitFor(() => expect(getByTestId('confirm-place-location')).toBeTruthy());
+    // The map is still there to be panned while the send is out, so the pin is
+    // still on it.
+    expect(getByTestId('place-pin')).toBeTruthy();
 
     await act(async () => {
       land?.({ submitted: true });
@@ -1155,9 +1191,8 @@ describe('MapComponent adding a place', () => {
     });
 
     expect(mockToastShow).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
-    // The attempt is over: nothing left aimed at a place BTC Map already has.
-    await waitFor(() => expect(queryByTestId('confirm-place-location')).toBeNull());
-    expect(capturedAddPlaceProps?.isVisible).toBe(false);
+    await waitFor(() => expect(queryByTestId('place-pin')).toBeNull());
+    expect(isAddPlaceMounted).toBe(false);
   });
 
   it('tells the form when the submission id could not be minted', async () => {
@@ -1169,8 +1204,7 @@ describe('MapComponent adding a place', () => {
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
     await fireEvent.press(getByTestId('open-add-place'));
-    await fireEvent.press(getByTestId('confirm-place-location'));
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
 
     const sent = await sendFromForm();
 
@@ -1180,56 +1214,56 @@ describe('MapComponent adding a place', () => {
     expect(sent.reason).toBe('There was an error.\nPlease try again later.');
     expect(mockReportError).toHaveBeenCalledWith('mintBtcMapSubmissionId', expect.any(Error));
     expect(mockSubmitPlace).not.toHaveBeenCalled();
-    expect(capturedAddPlaceProps?.isVisible).toBe(true);
+    expect(isAddPlaceMounted).toBe(true);
   });
 });
 
 describe('MapComponent add-place drafts', () => {
-  const startAndConfirm = async (getByTestId: (id: string) => unknown) => {
-    await fireEvent.press(getByTestId('open-add-place') as never);
-    await fireEvent.press(getByTestId('confirm-place-location') as never);
-  };
-
   it('keeps what has been typed while the pin is moved', async () => {
-    // Going back to the map corrects one of the answers rather than starting
-    // again, so the form that comes back is the same one, still filled in.
+    // Panning corrects one of the answers rather than starting again, so the
+    // form that is still there is the same one, still filled in. A remount is
+    // what would empty it, and the map moving must not cause one.
     const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
-    await startAndConfirm(getByTestId);
+    await fireEvent.press(getByTestId('open-add-place'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
     const mountsBefore = addPlaceMountCount;
 
+    const moved = { ...REGION, latitude: 13.496743, longitude: -89.439462 };
     await act(() => {
-      handler<() => void>(capturedAddPlaceProps, 'onChangeLocation')();
+      handler<(r: Region) => void>(capturedMapProps, 'onRegionChangeComplete')(moved);
     });
-    await fireEvent.press(getByTestId('confirm-place-location'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() =>
+      expect(capturedAddPlaceProps?.location).toEqual({
+        latitude: moved.latitude,
+        longitude: moved.longitude,
+      }),
+    );
     expect(addPlaceMountCount).toBe(mountsBefore);
   });
 
   it('does not carry an abandoned place into the next one', async () => {
-    // Backing out to the map and then cancelling abandons the place. What had
-    // been typed about it must not turn up in the next attempt.
+    // Closing abandons the place, and unmounting the form is what throws away
+    // what had been typed about it. It must not turn up in the next attempt.
     const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
-    await startAndConfirm(getByTestId);
+    await fireEvent.press(getByTestId('open-add-place'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
     const mountsBefore = addPlaceMountCount;
 
     await act(() => {
-      handler<() => void>(capturedAddPlaceProps, 'onChangeLocation')();
+      handler<() => void>(capturedAddPlaceProps, 'onClose')();
     });
-    await fireEvent.press(getByTestId('cancel-add-place'));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(false));
 
-    await waitFor(() => expect(getByTestId('open-add-place')).toBeTruthy());
-    await startAndConfirm(getByTestId);
+    await fireEvent.press(getByTestId('open-add-place'));
 
-    await waitFor(() => expect(capturedAddPlaceProps?.isVisible).toBe(true));
+    await waitFor(() => expect(isAddPlaceMounted).toBe(true));
     expect(addPlaceMountCount).toBeGreaterThan(mountsBefore);
   });
 });
