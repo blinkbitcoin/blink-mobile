@@ -33,6 +33,7 @@ import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
 import { UsdConvertToBtcModal } from '@app/components/usd-convert-to-btc-modal';
 import WalletOverview from '@app/components/wallet-overview/wallet-overview';
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
+import { useCustodialRestrictions } from '@app/custodial/providers/restrictions';
 import {
   AccountLevel,
   useBulletinsQuery,
@@ -56,7 +57,7 @@ import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useDollarBalanceForcedConversion } from '@app/hooks/use-dollar-balance-forced-conversion';
 import {
   useDollarBalanceGate,
-  useDollarBalanceRestricted,
+  useDollarBalanceRestriction,
 } from '@app/hooks/use-dollar-balance-restricted';
 import { useSelfCustodialInfoBulletinState } from '@app/hooks/use-self-custodial-info-bulletin-state';
 import { useTransferGate } from '@app/hooks/use-transfer-blocked';
@@ -72,6 +73,7 @@ import { useBackupNudgeState } from '@app/self-custodial/hooks/use-backup-nudge-
 import { useSelfCustodialNetworkMismatchToast } from '@app/self-custodial/hooks/use-network-mismatch-toast';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { GateReason } from '@app/types/account';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { ConvertDirection, DepositStatus } from '@app/types/payment';
 import { AccountType } from '@app/types/wallet';
@@ -408,8 +410,17 @@ export const HomeScreen: React.FC = () => {
   const [isUpgradeModalVisible, setIsUpgradeModalVisible] = React.useState(false);
   const [isRestrictionModalVisible, setIsRestrictionModalVisible] = React.useState(false);
   /** Region-only: the forced-conversion escape must not fire in Anon Mode. */
-  const isDollarBalanceRestricted = useDollarBalanceRestricted();
-  const { isGated: isDollarBalanceGated, isRegionPending } = useDollarBalanceGate();
+  const {
+    isRestricted: isDollarBalanceRestricted,
+    isRegionDetermined: isDollarBalanceRegionDetermined,
+  } = useDollarBalanceRestriction();
+  const {
+    isGated: isDollarBalanceGated,
+    isRegionPending,
+    reason: dollarBalanceGateReason,
+  } = useDollarBalanceGate();
+  const isDollarBalanceRegionUnknown = dollarBalanceGateReason === GateReason.UnknownRegion;
+  const { refetch: refetchCustodialRestrictions } = useCustodialRestrictions();
   const { isAnonMode } = useSelfCustodialAccountMode();
   const { promptEnhancedMode, isEnhancedModePromptVisible } = useEnhancedModePrompt();
   const { isRestrictedRegion, isRestrictedRegionEvaluationPending, presentRestrictedRegionModal } =
@@ -460,8 +471,11 @@ export const HomeScreen: React.FC = () => {
     : stableTokenConversionMinimum;
 
   /** The sanctions block outranks the forced conversion: a sanctioned session must not
-   *  auto-present the convert modal over the restriction surfaces. */
-  const isForcedConversionEligible = isDollarBalanceRestricted && !isRestrictedRegion;
+   *  auto-present the convert modal over the restriction surfaces. The conversion also
+   *  empties the user's dollar balance, so it waits for a region that actually decided the
+   *  restriction: an unanswered question may gate the balance but cannot justify that. */
+  const isForcedConversionEligible =
+    isDollarBalanceRestricted && isDollarBalanceRegionDetermined && !isRestrictedRegion;
   const { isConvertModalVisible, closeConvertModal } = useDollarBalanceForcedConversion({
     accountId: activeAccount?.id,
     isRestricted: isForcedConversionEligible,
@@ -508,9 +522,10 @@ export const HomeScreen: React.FC = () => {
   const closeRestrictionModal = () => setIsRestrictionModalVisible(false);
   /** Anon outranks the region explanation (its remedy is switching modes), and the
    *  sanctions block outranks the compliance one (it is the stricter layer). The wind-down
-   *  nudge outranks the compliance modal in turn: that modal is a dead end (a title and a
-   *  Close), while an account whose custodial service is ending has one remedy, and both
-   *  gated surfaces are entry points a user hunting for it will try. `canReopen` is exactly
+   *  nudge outranks the compliance modal in turn, even its unknown-region variant with a
+   *  retry remedy: an account whose custodial service is ending has one remedy that
+   *  matters more, both gated surfaces are entry points a user hunting for it will try,
+   *  and the row's label still carries the retry advice on its own. `canReopen` is exactly
    *  "the migrate-now nudge can surface", so a region-gated account with no wind-down, or
    *  one whose self-custodial stack is off, still gets the compliance explanation. */
   const onGatedDollarTap = () => {
@@ -566,6 +581,11 @@ export const HomeScreen: React.FC = () => {
 
     if (!isAuthed) return;
 
+    /** Asked again but not awaited: the verdict feeds nothing the pull shows, so the
+     *  spinner has no reason to wait on it, and a stalled socket on this request (the
+     *  link has no timeout) must not pin the spinner the balances already released. */
+    refetchCustodialRestrictions().catch(() => undefined);
+
     await Promise.all([
       refetchRealtimePrice(),
       refetchAuthed(),
@@ -581,6 +601,7 @@ export const HomeScreen: React.FC = () => {
     refetchPendingDeposits,
     refetchAuthed,
     refetchBulletins,
+    refetchCustodialRestrictions,
     refetchRealtimePrice,
     refetchUnauthed,
     triggerUpgradeModal,
@@ -783,6 +804,7 @@ export const HomeScreen: React.FC = () => {
       <DollarBalanceRestrictionModal
         isVisible={isRestrictionModalVisible}
         toggleModal={closeRestrictionModal}
+        isRegionUnknown={isDollarBalanceRegionUnknown}
       />
       {custodialConvertWallets && (
         <UsdConvertToBtcModal

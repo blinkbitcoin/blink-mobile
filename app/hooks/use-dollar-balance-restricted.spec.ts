@@ -1,3 +1,4 @@
+import { GateReason, type RestrictionVerdict, RestrictionVerdictStatus } from '@app/types/account';
 import { AccountType } from '@app/types/wallet';
 import { renderHook } from '@testing-library/react-native';
 
@@ -6,8 +7,9 @@ const mockUseRemoteConfig = jest.fn();
 let mockRemoteConfigReady = true;
 const mockUseActiveWallet = jest.fn();
 const mockUseIpCountryLookup = jest.fn();
-const mockUseCustodialRestrictionsQuery = jest.fn();
-let mockIsAuthed = true;
+let mockCustodialVerdict: RestrictionVerdict = {
+  status: RestrictionVerdictStatus.Pending,
+};
 
 jest.mock('@app/utils/ip-country-lookup');
 
@@ -35,19 +37,16 @@ jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({ loading: false }),
 }));
 
-jest.mock('@app/graphql/is-authed-context', () => ({
-  useIsAuthed: () => mockIsAuthed,
-}));
-
-jest.mock('@app/graphql/generated', () => ({
-  ...jest.requireActual('@app/graphql/generated'),
-  useCustodialRestrictionsQuery: (options: unknown) => mockUseCustodialRestrictionsQuery(options),
+jest.mock('@app/custodial/providers/restrictions', () => ({
+  ...jest.requireActual('@app/custodial/providers/restrictions'),
+  useCustodialRestrictions: () => ({
+    verdict: mockCustodialVerdict,
+  }),
 }));
 
 import {
   useDollarBalanceGate,
   useDollarBalanceGated,
-  useDollarBalanceRestricted,
   useDollarBalanceRestriction,
 } from '@app/hooks/use-dollar-balance-restricted';
 
@@ -62,23 +61,30 @@ const setIpLookup = (countryCode: string | undefined, isSettled = true): void =>
 };
 
 /** The server's answer, which is what a custodial account is judged by. */
-const serverAnswers = (dollarBalance: boolean, loading = false): void => {
-  mockUseCustodialRestrictionsQuery.mockReturnValue({
-    data: { custodialRestrictions: { dollarBalance, transfer: false } },
-    loading,
-  });
+const serverAnswers = (dollarBalance: boolean): void => {
+  mockCustodialVerdict = {
+    status: RestrictionVerdictStatus.Served,
+    restrictions: { dollarBalance, transfer: false },
+  };
 };
 
-/** No answer at all: an unreachable server, or a session with no account to ask about. */
-const serverSilent = (loading = false): void => {
-  mockUseCustodialRestrictionsQuery.mockReturnValue({ data: undefined, loading });
+const serverPending = (): void => {
+  mockCustodialVerdict = { status: RestrictionVerdictStatus.Pending };
+};
+
+/** Asking has stopped working: the retries failed and no answer came back. */
+const serverUnreachable = (): void => {
+  mockCustodialVerdict = { status: RestrictionVerdictStatus.Unknown };
+};
+
+const noAccountToAsk = (): void => {
+  mockCustodialVerdict = { status: RestrictionVerdictStatus.NoAccount };
 };
 
 const setup = (accountType: AccountType): void => {
   jest.clearAllMocks();
   mockRemoteConfigReady = true;
   mockIsAnonMode = false;
-  mockIsAuthed = true;
   mockUseDeviceLocation.mockReturnValue({ countryCode: undefined, source: undefined });
   mockUseRemoteConfig.mockReturnValue(remoteConfig);
   mockUseActiveWallet.mockReturnValue({ accountType });
@@ -86,12 +92,13 @@ const setup = (accountType: AccountType): void => {
   serverAnswers(false);
 };
 
-const read = async () => (await renderHook(() => useDollarBalanceRestricted())).result.current;
+const read = async () =>
+  (await renderHook(() => useDollarBalanceRestriction())).result.current.isRestricted;
 
 const readRestriction = async (accountTypeOverride?: AccountType) =>
   (await renderHook(() => useDollarBalanceRestriction(accountTypeOverride))).result.current;
 
-describe('useDollarBalanceRestricted', () => {
+describe('useDollarBalanceRestriction', () => {
   describe('custodial', () => {
     beforeEach(() => setup(AccountType.Custodial));
 
@@ -112,15 +119,14 @@ describe('useDollarBalanceRestricted', () => {
       expect(await read()).toBe(false);
     });
 
-    it('is restricted when the server gave no answer', async () => {
-      // No region determined, no gated feature — UnknownRegionPolicy = FAIL_CLOSED.
-      serverSilent();
+    it('is restricted when asking has stopped working', async () => {
+      // No region determined, no gated feature: UnknownRegionPolicy = FAIL_CLOSED.
+      serverUnreachable();
       expect(await read()).toBe(true);
     });
 
     it('is not restricted without an account to ask about', async () => {
-      mockIsAuthed = false;
-      serverSilent();
+      noAccountToAsk();
       expect(await read()).toBe(false);
     });
   });
@@ -161,7 +167,8 @@ describe('useDollarBalanceRestricted', () => {
     beforeEach(() => setup(AccountType.Custodial));
 
     const readOverride = async (accountType: AccountType) =>
-      (await renderHook(() => useDollarBalanceRestricted(accountType))).result.current;
+      (await renderHook(() => useDollarBalanceRestriction(accountType))).result.current
+        .isRestricted;
 
     it('predicts the self-custodial restriction from the IP, not the session phone', async () => {
       mockUseDeviceLocation.mockReturnValue({ countryCode: 'HK' });
@@ -221,31 +228,87 @@ describe('useDollarBalanceRestricted', () => {
     });
   });
 
+  /** The surface's copy reads the reason, so a gate closed by an unanswered query must
+   *  never be told apart from a decided one by the surface itself. */
+  describe('useDollarBalanceGate reason', () => {
+    const readReason = async () =>
+      (await renderHook(() => useDollarBalanceGate())).result.current.reason;
+
+    beforeEach(() => setup(AccountType.Custodial));
+
+    it('names Anon when the mode gates on its own', async () => {
+      setup(AccountType.SelfCustodial);
+      mockIsAnonMode = true;
+
+      expect(await readReason()).toBe(GateReason.Anon);
+    });
+
+    it('names the region when the server decided the restriction', async () => {
+      serverAnswers(true);
+
+      expect(await readReason()).toBe(GateReason.Region);
+    });
+
+    it('names the unknown region when asking has stopped working', async () => {
+      serverUnreachable();
+
+      expect(await readReason()).toBe(GateReason.UnknownRegion);
+    });
+
+    it('names nothing while the verdict is still resolving', async () => {
+      serverPending();
+
+      expect(await readReason()).toBeNull();
+    });
+
+    it('names nothing once the server clears the balance', async () => {
+      serverAnswers(false);
+
+      expect(await readReason()).toBeNull();
+    });
+  });
+
   describe('while the verdict is still resolving', () => {
     beforeEach(() => setup(AccountType.Custodial));
 
     it('reports the region as pending without claiming a restriction', async () => {
-      serverAnswers(false, true);
+      serverPending();
 
-      expect(await readRestriction()).toEqual({ isRestricted: false, isRegionPending: true });
+      expect(await readRestriction()).toEqual({
+        isRestricted: false,
+        isRegionPending: true,
+        isRegionDetermined: false,
+      });
     });
 
     it('restricts once the server answers that it is blocked', async () => {
       serverAnswers(true);
 
-      expect(await readRestriction()).toEqual({ isRestricted: true, isRegionPending: false });
+      expect(await readRestriction()).toEqual({
+        isRestricted: true,
+        isRegionPending: false,
+        isRegionDetermined: true,
+      });
     });
 
     it('settles unrestricted once the server clears it', async () => {
       serverAnswers(false);
 
-      expect(await readRestriction()).toEqual({ isRestricted: false, isRegionPending: false });
+      expect(await readRestriction()).toEqual({
+        isRestricted: false,
+        isRegionPending: false,
+        isRegionDetermined: true,
+      });
     });
 
-    it('settles restricted on an unreachable server rather than holding for good', async () => {
-      serverSilent();
+    it('settles restricted on an unreachable server, with the region still undetermined', async () => {
+      serverUnreachable();
 
-      expect(await readRestriction()).toEqual({ isRestricted: true, isRegionPending: false });
+      expect(await readRestriction()).toEqual({
+        isRestricted: true,
+        isRegionPending: false,
+        isRegionDetermined: false,
+      });
     });
 
     it('settles the self-custodial prediction on the IP even while the device keeps loading', async () => {
@@ -255,6 +318,7 @@ describe('useDollarBalanceRestricted', () => {
       expect(await readRestriction(AccountType.SelfCustodial)).toEqual({
         isRestricted: true,
         isRegionPending: false,
+        isRegionDetermined: true,
       });
     });
 
@@ -267,6 +331,7 @@ describe('useDollarBalanceRestricted', () => {
       expect((await renderHook(() => useDollarBalanceGate())).result.current).toEqual({
         isGated: true,
         isRegionPending: false,
+        reason: GateReason.Anon,
       });
     });
   });
@@ -281,6 +346,7 @@ describe('useDollarBalanceRestricted', () => {
       expect(await readRestriction(AccountType.SelfCustodial)).toEqual({
         isRestricted: false,
         isRegionPending: true,
+        isRegionDetermined: true,
       });
     });
 
@@ -291,6 +357,7 @@ describe('useDollarBalanceRestricted', () => {
       expect(await readRestriction(AccountType.SelfCustodial)).toEqual({
         isRestricted: true,
         isRegionPending: false,
+        isRegionDetermined: true,
       });
     });
 
@@ -301,6 +368,7 @@ describe('useDollarBalanceRestricted', () => {
       expect(await readRestriction(AccountType.SelfCustodial)).toEqual({
         isRestricted: true,
         isRegionPending: false,
+        isRegionDetermined: true,
       });
     });
 
@@ -308,7 +376,11 @@ describe('useDollarBalanceRestricted', () => {
       mockUseDeviceLocation.mockReturnValue({ countryCode: 'US', loading: false });
       setIpLookup(undefined, false);
 
-      expect(await readRestriction()).toEqual({ isRestricted: false, isRegionPending: false });
+      expect(await readRestriction()).toEqual({
+        isRestricted: false,
+        isRegionPending: false,
+        isRegionDetermined: true,
+      });
     });
   });
 
@@ -331,7 +403,11 @@ describe('useDollarBalanceRestricted', () => {
       mockUseActiveWallet.mockReturnValue({ accountType: AccountType.Custodial });
       mockRemoteConfigReady = false;
 
-      expect(await readRestriction()).toEqual({ isRestricted: false, isRegionPending: false });
+      expect(await readRestriction()).toEqual({
+        isRestricted: false,
+        isRegionPending: false,
+        isRegionDetermined: true,
+      });
     });
   });
 });

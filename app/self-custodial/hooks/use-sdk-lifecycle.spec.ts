@@ -106,8 +106,8 @@ jest.mock('@react-native-firebase/crashlytics', () =>
 /** Wraps the real backoff hook so a test can fire a scheduled retry on demand
  *  instead of waiting out the real delay. */
 const mockScheduledRetries: (() => void)[] = [];
-jest.mock('@app/self-custodial/hooks/use-backoff-retry', () => {
-  const actual = jest.requireActual('@app/self-custodial/hooks/use-backoff-retry');
+jest.mock('@app/hooks/use-backoff-retry', () => {
+  const actual = jest.requireActual('@app/hooks/use-backoff-retry');
   const ReactActual = jest.requireActual('react');
   return {
     useBackoffRetry: (delays: readonly number[]) => {

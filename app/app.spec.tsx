@@ -109,6 +109,9 @@ jest.mock('@app/config/feature-flags-context', () => ({
 jest.mock('@app/custodial/providers/wallet', () => ({
   CustodialWalletProvider: mockProvider('CustodialWalletProvider'),
 }));
+jest.mock('@app/custodial/providers/restrictions', () => ({
+  CustodialRestrictionsProvider: mockProvider('CustodialRestrictionsProvider'),
+}));
 jest.mock('@app/self-custodial/components', () => ({
   AccountModeSyncMount: mockLeaf('AccountModeSyncMount'),
   AutoConvertListenerMount: mockLeaf('AutoConvertListenerMount'),
@@ -194,6 +197,7 @@ const PROVIDER_CHAIN = [
   'BlinkThemeProvider',
   'FeatureFlagContextProvider',
   'CustodialWalletProvider',
+  'CustodialRestrictionsProvider',
   'SelfCustodialWalletProvider',
   'BackupStateProvider',
   'AutoConvertStatusProvider',

@@ -1,4 +1,4 @@
-import { useBackoffRetry } from '@app/self-custodial/hooks/use-backoff-retry';
+import { useBackoffRetry } from '@app/hooks/use-backoff-retry';
 import { act, renderHook } from '@testing-library/react-native';
 
 const DELAYS = [1000, 3000, 9000] as const;
@@ -64,6 +64,23 @@ describe('useBackoffRetry', () => {
       jest.advanceTimersByTime(9000);
     });
     expect(retry).toHaveBeenCalledTimes(3);
+  });
+
+  it('reports whether each retry was scheduled', async () => {
+    const { result } = await renderHook(() => useBackoffRetry([1000]));
+    const scheduled: boolean[] = [];
+
+    await act(() => {
+      scheduled.push(result.current.schedule(jest.fn()));
+    });
+    await act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    await act(() => {
+      scheduled.push(result.current.schedule(jest.fn()));
+    });
+
+    expect(scheduled).toEqual([true, false]);
   });
 
   it('becomes a no-op after the delay sequence is exhausted', async () => {

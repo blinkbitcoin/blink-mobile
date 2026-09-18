@@ -26,6 +26,8 @@ extend-exclude = [
   "*.svg",
   "app/i18n/raw-i18n",
   "earns-utils.test.ts",
+  # Every locale's unknown-region copy, checked word by word.
+  "__tests__/i18n/unknown-region-copy.spec.ts",
   "*.plist",
   "*.pbxproj",
   "google-services.json",
