@@ -1,5 +1,5 @@
 import { BLINK_DEEP_LINK_PREFIX } from '@app/config';
-import { Icon, type StatefulNotification } from '@app/graphql/generated';
+import { Icon, type StatefulNotificationsQuery } from '@app/graphql/generated';
 import { light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
 import { Notification } from '@app/screens/notification-history-screen/notification';
@@ -17,7 +17,12 @@ const FIXED_NOW_MS = Date.UTC(2026, 0, 15, 12, 0, 0);
 const THIRTY_SECONDS_AGO = Math.floor(FIXED_NOW_MS / 1000) - 30;
 const ACKNOWLEDGED_AT = Math.floor(FIXED_NOW_MS / 1000) - 60;
 
-const makeNotification = (overrides: Partial<StatefulNotification> = {}): StatefulNotification => ({
+/** A notification as the history query returns it, the shape the row is typed from. */
+type HistoryNotification = NonNullable<
+  StatefulNotificationsQuery['me']
+>['statefulNotificationsWithoutBulletinEnabled']['nodes'][number];
+
+const makeNotification = (overrides: Partial<HistoryNotification> = {}): HistoryNotification => ({
   __typename: 'StatefulNotification',
   id: 'notification-1',
   title: 'Self-custodial accounts have arrived',
@@ -25,13 +30,12 @@ const makeNotification = (overrides: Partial<StatefulNotification> = {}): Statef
   createdAt: THIRTY_SECONDS_AGO,
   acknowledgedAt: null,
   bulletinEnabled: false,
-  dismissible: true,
   icon: null,
   action: null,
   ...overrides,
 });
 
-const renderNotification = async (notification: StatefulNotification) =>
+const renderNotification = async (notification: HistoryNotification) =>
   render(
     <ThemeProvider theme={theme}>
       <Notification {...notification} />

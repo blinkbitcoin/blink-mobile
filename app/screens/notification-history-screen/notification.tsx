@@ -1,6 +1,6 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BLINK_DEEP_LINK_PREFIX } from '@app/config';
-import type { StatefulNotification } from '@app/graphql/generated';
+import type { StatefulNotificationsQuery } from '@app/graphql/generated';
 import { Icon, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
@@ -8,10 +8,18 @@ import { Linking, View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
 import { timeAgo, toBlinkIconName } from './utils';
 
-/** Only the fields this row renders, so a field the schema adds (and the query
- * does not select) never makes the query's nodes unassignable to it. */
-export type NotificationProps = Pick<
-  StatefulNotification,
+/** A notification as the history query returns it. */
+type HistoryNotification = NonNullable<
+  StatefulNotificationsQuery['me']
+>['statefulNotificationsWithoutBulletinEnabled']['nodes'][number];
+
+/**
+ * Only what the row shows, typed from the history query rather than from the schema: a
+ * field the schema gains, on the notification or on its action, changes nothing here,
+ * and a field the query stops selecting is a compile error where the row is used.
+ */
+type NotificationProps = Pick<
+  HistoryNotification,
   'title' | 'body' | 'createdAt' | 'acknowledgedAt' | 'icon' | 'action'
 >;
 
