@@ -1,6 +1,7 @@
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { PasswordInput } from '@app/components/password-input';
+import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
@@ -20,6 +21,11 @@ export const CloudRestoreScreen: React.FC = () => {
   const { LL } = useI18nContext();
   const styles = useStyles();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  // The decryption password is typed here, and PasswordInput's eye toggle shows it in
+  // plain text. Guarded from the first render, not from the password step, so no step
+  // paints unguarded.
+  useScreenSecurity();
 
   const {
     isLoading,

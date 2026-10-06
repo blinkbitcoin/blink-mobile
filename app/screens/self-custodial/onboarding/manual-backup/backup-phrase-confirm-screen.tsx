@@ -2,6 +2,7 @@ import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { SuggestionBar } from '@app/components/suggestion-bar';
+import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
@@ -56,6 +57,8 @@ export const BackupPhraseConfirmScreen: React.FC = () => {
 
   const { loading: checkpointLoading } = useMigrationCheckpoint();
   const completeBackup = useCompleteBackup();
+
+  useScreenSecurity();
 
   const onComplete = useCallback(() => {
     logSelfCustodialBackupCompleted({ backupMethod: 'manual' });

@@ -8,6 +8,7 @@ import {
 } from '@app/components/mnemonic-word-input';
 import { SuggestionBar } from '@app/components/suggestion-bar';
 import { WarningCard } from '@app/components/warning-card';
+import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   isPhraseStep,
@@ -61,6 +62,8 @@ export const RestorePhraseScreen: React.FC = () => {
       { dedupKey: 'restore-phrase-params-missing', alwaysRecord: true },
     );
   }, [hasValidParams]);
+
+  useScreenSecurity();
 
   const {
     stepWords,
