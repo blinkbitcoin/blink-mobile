@@ -43,6 +43,7 @@ export {
   getWalletInfo,
   listAllPayments,
   listPayments,
+  listSentPaymentsSince,
   registerLightningAddress,
   syncSelfCustodialWallet,
 } from './wallet';
