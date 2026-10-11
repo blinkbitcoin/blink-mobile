@@ -137,6 +137,7 @@ const KNOWN_CALL_SITES: Record<string, { number: number; date: number }> = {
   'app/graphql/transactions.ts': { number: 0, date: 1 },
   'app/hooks/use-display-currency.ts': { number: 1, date: 0 },
   'app/hooks/use-level1-daily-limit.ts': { number: 1, date: 0 },
+  'app/screens/card-screen/onboarding/investment-flow/investment-terms.ts': { number: 2, date: 0 },
   'app/screens/card-screen/utils/amount.ts': { number: 1, date: 0 },
   'app/screens/self-custodial/onboarding/hooks/use-cloud-backup.ts': { number: 0, date: 1 },
   'app/screens/settings-screen/fee-rates-screen.tsx': { number: 2, date: 0 },

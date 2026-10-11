@@ -30,12 +30,13 @@ function MockRecordingNavigator({
 }) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const ReactModule = require('react');
-  mockLastNavigator = {
-    props,
-    screens: ReactModule.Children.toArray(children).map(
-      (child: React.ReactElement<ScreenRegistration>) => child.props,
-    ),
-  };
+  /** Fragments are flattened, as the real navigator does with its Screen children. */
+  const flatten = (nodes: React.ReactNode): ScreenRegistration[] =>
+    ReactModule.Children.toArray(nodes).flatMap(
+      (child: React.ReactElement<ScreenRegistration & { children?: React.ReactNode }>) =>
+        child.type === ReactModule.Fragment ? flatten(child.props.children) : [child.props],
+    );
+  mockLastNavigator = { props, screens: flatten(children) };
   return null;
 }
 
@@ -393,6 +394,13 @@ jest.mock('@app/screens/card-screen/onboarding', () =>
     'CardPreapprovedScreen',
     'CardProcessingScreen',
     'CardApprovedScreen',
+    'WelcomeInvestScreen',
+    'CompanyValuationScreen',
+    'SelectInvestScreen',
+    'TermSheetScreen',
+    'TransferInvestScreen',
+    'InsufficientBalanceScreen',
+    'DepositPendingScreen',
   ]),
 );
 jest.mock('@app/screens/onboarding-screen', () =>
@@ -591,7 +599,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialCloudRestore');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(109);
+    expect(names).toHaveLength(116);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -1351,6 +1359,37 @@ describe('route wiring', () => {
       'CardPreapprovedScreen',
     ],
     ['cardOnboardingApprovedScreen', '@app/screens/card-screen/onboarding', 'CardApprovedScreen'],
+    [
+      'cardOnboardingWelcomeInvestScreen',
+      '@app/screens/card-screen/onboarding',
+      'WelcomeInvestScreen',
+    ],
+    [
+      'cardOnboardingCompanyValuationScreen',
+      '@app/screens/card-screen/onboarding',
+      'CompanyValuationScreen',
+    ],
+    [
+      'cardOnboardingSelectInvestScreen',
+      '@app/screens/card-screen/onboarding',
+      'SelectInvestScreen',
+    ],
+    ['cardOnboardingTermSheetScreen', '@app/screens/card-screen/onboarding', 'TermSheetScreen'],
+    [
+      'cardOnboardingTransferInvestScreen',
+      '@app/screens/card-screen/onboarding',
+      'TransferInvestScreen',
+    ],
+    [
+      'cardOnboardingInsufficientBalanceScreen',
+      '@app/screens/card-screen/onboarding',
+      'InsufficientBalanceScreen',
+    ],
+    [
+      'cardOnboardingDepositPendingScreen',
+      '@app/screens/card-screen/onboarding',
+      'DepositPendingScreen',
+    ],
     ['selfCustodialBackupMethod', '@app/screens/self-custodial/onboarding', 'BackupMethodScreen'],
     ['selfCustodialCloudBackup', '@app/screens/self-custodial/onboarding', 'CloudBackupScreen'],
     [

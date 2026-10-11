@@ -1,92 +1,46 @@
 import { FeatureItem } from '@app/components/card-screen/feature-item';
 import { render } from '@testing-library/react-native';
-import type React from 'react';
-import { Text as RNText, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-jest.mock('@rn-vui/themed', () => ({
-  Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
-  useTheme: () => ({
-    theme: {
-      colors: {
-        _black: '#000000',
-        primary: '#3B82F6',
-      },
-    },
-  }),
-  makeStyles: () => () => ({
-    featureContainer: {},
-    iconStyle: {},
-  }),
-}));
+import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-jest.mock('@app/components/atomic/blink-icon', () => ({
-  BlinkIcon: ({ name }: { name: string; size: number; color: string }) => (
-    <View testID={`blink-icon-${name}`}>
-      <RNText>{name}</RNText>
-    </View>
-  ),
-  circleDiameterThatContainsSquare: (size: number) => size * Math.SQRT2,
-}));
+jest.mock('@app/components/atomic/blink-icon', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-icon');
+  const { Text } = jest.requireActual('react-native');
+  return {
+    ...actual,
+    BlinkIcon: ({ name }: { name: string }) => <Text testID={`icon-${name}`}>{name}</Text>,
+  };
+});
 
 describe('FeatureItem', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
+  it("shows the feature's icon and title", async () => {
+    const { getByText, getByTestId } = await render(
+      <ContextForScreen>
+        <FeatureItem feature={{ icon: 'coins', title: 'At $10M pre-money valuation' }} />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    expect(getByTestId('icon-coins')).toBeTruthy();
+    expect(getByText('At $10M pre-money valuation')).toBeTruthy();
   });
 
-  describe('rendering', () => {
-    it('renders without crashing', async () => {
-      const { toJSON } = await render(
-        <FeatureItem feature={{ icon: 'check-badge', title: 'Free ATM withdrawals' }} />,
-      );
+  /** `flex: 1` on the title is what lets a long one wrap inside the row instead of
+   *  pushing past it; this pins the style, not the layout. */
+  it('gives the title the room the icon leaves', async () => {
+    const { getByText } = await render(
+      <ContextForScreen>
+        <FeatureItem
+          feature={{ icon: 'bitcoin', title: 'You receive 10,000 units ~0.1% of Blink' }}
+        />
+      </ContextForScreen>,
+    );
+    await flushEffects();
 
-      expect(toJSON()).toBeTruthy();
-    });
-
-    it('displays the feature title', async () => {
-      const { getByText } = await render(
-        <FeatureItem feature={{ icon: 'check-badge', title: 'Free ATM withdrawals' }} />,
-      );
-
-      expect(getByText('Free ATM withdrawals')).toBeTruthy();
-    });
-  });
-
-  describe('icon variations', () => {
-    it('renders with check-badge icon', async () => {
-      const { getByTestId } = await render(
-        <FeatureItem feature={{ icon: 'check-badge', title: 'Feature A' }} />,
-      );
-
-      expect(getByTestId('blink-icon-check-badge')).toBeTruthy();
-    });
-
-    it('renders with btc-hand icon', async () => {
-      const { getByTestId } = await render(
-        <FeatureItem feature={{ icon: 'btc-hand', title: 'Feature B' }} />,
-      );
-
-      expect(getByTestId('blink-icon-btc-hand')).toBeTruthy();
-    });
-
-    it('renders with heart-outline icon', async () => {
-      const { getByTestId } = await render(
-        <FeatureItem feature={{ icon: 'heart-outline', title: 'Feature C' }} />,
-      );
-
-      expect(getByTestId('blink-icon-heart-outline')).toBeTruthy();
-    });
-  });
-
-  describe('title variations', () => {
-    it('renders with long title text', async () => {
-      const longTitle =
-        'This is a very long feature title that should still render correctly without any layout issues in the component';
-
-      const { getByText } = await render(
-        <FeatureItem feature={{ icon: 'check-badge', title: longTitle }} />,
-      );
-
-      expect(getByText(longTitle)).toBeTruthy();
-    });
+    expect(
+      StyleSheet.flatten(getByText('You receive 10,000 units ~0.1% of Blink').props.style),
+    ).toMatchObject({ flex: 1 });
   });
 });

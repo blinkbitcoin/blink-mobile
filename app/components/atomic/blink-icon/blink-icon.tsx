@@ -6,6 +6,7 @@ import Bitcoin from '@app/assets/icons-redesign/bitcoin.svg';
 import BlinkLogoIcon from '@app/assets/icons-redesign/blink-icon.svg';
 import BtcBook from '@app/assets/icons-redesign/btc-book.svg';
 import BtcHand from '@app/assets/icons-redesign/btc-hand.svg';
+import BtcOutline from '@app/assets/icons-redesign/btc-outline.svg';
 import Btcpay from '@app/assets/icons-redesign/btcpay.svg';
 import CaretUpCircle from '@app/assets/icons-redesign/caret-up-circle.svg';
 import CheckBadge from '@app/assets/icons-redesign/check-badge.svg';
@@ -236,6 +237,7 @@ const customSvgMap = {
   welcome: Welcome,
   'qr-code': QrCode,
   'btc-hand': BtcHand,
+  'btc-outline': BtcOutline,
   'check-badge': CheckBadge,
   'cloud-arrow-up': CloudArrowUp,
   'heart-outline': HeartOutline,
