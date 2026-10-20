@@ -5,6 +5,7 @@ import { AcceptTermsAndConditionsScreen } from '@app/screens/accept-t-and-c/acce
 import { MigrationCheckpoint } from '@app/screens/account-migration/hooks';
 import { PhoneLoginInitiateType } from '@app/screens/phone-auth-screen';
 import { AccountMode } from '@app/types/account';
+import { StorageFailure } from '@app/utils/storage/storage-failure';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
@@ -27,6 +28,12 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 const mockSaveCheckpoint = jest.fn();
+const mockToastShow = jest.fn();
+
+jest.mock('@app/utils/toast', () => ({
+  ...jest.requireActual('@app/utils/toast'),
+  toastShow: (args: unknown) => mockToastShow(args),
+}));
 
 /** Keeps the real device-location module (and its ip-country lookup) out of the suite. */
 jest.mock('@app/hooks/use-device-location', () => ({
@@ -93,7 +100,7 @@ const pressAccept = async () =>
 describe('AcceptTermsAndConditionsScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockSaveCheckpoint.mockResolvedValue(true);
+    mockSaveCheckpoint.mockResolvedValue({ isSaved: true, failure: null });
     mockFlow = 'migration';
     mockMode = undefined;
     mockHasParams = true;
@@ -118,7 +125,10 @@ describe('AcceptTermsAndConditionsScreen', () => {
   });
 
   it('does not advance past the terms when the checkpoint write fails', async () => {
-    mockSaveCheckpoint.mockResolvedValue(false);
+    mockSaveCheckpoint.mockResolvedValue({
+      isSaved: false,
+      failure: StorageFailure.Unknown,
+    });
     await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
@@ -130,6 +140,87 @@ describe('AcceptTermsAndConditionsScreen', () => {
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  /** A Continue that answers a tap with nothing reads as a broken button, so the refusal
+   *  has to be said out loud, and as the device's: "try again later" hides that the funds
+   *  are safe and the problem is the store. */
+  it('says the progress was not saved when the store refused', async () => {
+    mockSaveCheckpoint.mockResolvedValue({
+      isSaved: false,
+      failure: StorageFailure.Unknown,
+    });
+    await render(
+      <ContextForScreen>
+        <AcceptTermsAndConditionsScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await flushEffects();
+
+    expect(mockToastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: LL.AccountMigration.storageUnavailable.notSavedBody(),
+      }),
+    );
+  });
+
+  /** Turned away before it reached the store, for want of an owner: not the device's
+   *  failure, so it is not blamed on the device. */
+  it('keeps the generic apology for a write that never reached the store', async () => {
+    mockSaveCheckpoint.mockResolvedValue({ isSaved: false, failure: null });
+    await render(
+      <ContextForScreen>
+        <AcceptTermsAndConditionsScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await flushEffects();
+
+    expect(mockToastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: LL.errors.generic() }),
+    );
+  });
+
+  /** The one failure the user can go and fix gets its own words. */
+  it('names a full device rather than apologizing generically', async () => {
+    mockSaveCheckpoint.mockResolvedValue({
+      isSaved: false,
+      failure: StorageFailure.OutOfSpace,
+    });
+    await render(
+      <ContextForScreen>
+        <AcceptTermsAndConditionsScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await flushEffects();
+
+    expect(mockToastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: LL.AccountMigration.storageUnavailable.notSavedOutOfSpaceBody(),
+      }),
+    );
+  });
+
+  it('says nothing when the write lands', async () => {
+    await render(
+      <ContextForScreen>
+        <AcceptTermsAndConditionsScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await flushEffects();
+
+    expect(mockToastShow).not.toHaveBeenCalled();
   });
 
   it('checkpoints past the terms only when Accept is pressed', async () => {

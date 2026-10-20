@@ -1,5 +1,6 @@
 import { useMigrationCheckpointState } from '@app/screens/account-migration/hooks/use-migration-checkpoint-state';
 import { MigrationCheckpoint } from '@app/screens/account-migration/utils/migration-checkpoint-storage';
+import { StorageFailure, type StorageWriteResult } from '@app/utils/storage/storage-failure';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { EffectCallback } from 'react';
 
@@ -286,24 +287,24 @@ describe('useMigrationCheckpointState', () => {
       mockOwnerId = null;
       const { result } = await renderLoaded();
 
-      let saved: boolean | undefined;
+      let saved: StorageWriteResult | undefined;
       await act(async () => {
         saved = await result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod);
       });
 
-      expect(saved).toBe(false);
+      expect(saved).toEqual({ isSaved: false, failure: null });
       expect(mockSaveCheckpointToStorage).not.toHaveBeenCalled();
     });
 
     it('saves the step under the owner and exposes it', async () => {
       const { result } = await renderLoaded();
 
-      let saved: boolean | undefined;
+      let saved: StorageWriteResult | undefined;
       await act(async () => {
         saved = await result.current.saveCheckpoint(MigrationCheckpoint.CloudBackup);
       });
 
-      expect(saved).toBe(true);
+      expect(saved).toEqual({ isSaved: true, failure: null });
       expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith(STORAGE_KEY, {
         step: MigrationCheckpoint.CloudBackup,
         accountId: undefined,
@@ -357,19 +358,23 @@ describe('useMigrationCheckpointState', () => {
       });
     });
 
-    it('reports a failed write and resolves false, keeping the step in memory', async () => {
+    /** The step is applied only once the disk has it: a refused write leaves the hook on
+     *  the step it had, not one the store never took. */
+    it('reports a failed write as not saved, with its kind, and keeps the prior step', async () => {
       const failure = new Error('full');
       mockSaveCheckpointToStorage.mockRejectedValue(failure);
       const { result } = await renderLoaded();
+      const before = result.current.checkpoint;
 
-      let saved: boolean | undefined;
+      let saved: StorageWriteResult | undefined;
       await act(async () => {
         saved = await result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod);
       });
 
-      expect(saved).toBe(false);
+      expect(saved).toEqual({ isSaved: false, failure: StorageFailure.Unknown });
       expect(mockReportError).toHaveBeenCalledWith('Checkpoint save', failure);
-      expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupMethod);
+      expect(result.current.checkpoint).toBe(before);
+      expect(result.current.checkpoint).not.toBe(MigrationCheckpoint.BackupMethod);
     });
   });
 

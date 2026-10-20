@@ -22,6 +22,8 @@ describe('MigrationSupportReason', () => {
       PreviewUnavailable: 'preview-unavailable',
       BalancesUnavailable: 'balances-unavailable',
       StartRefused: 'start-refused',
+      StorageOutOfSpace: 'storage-out-of-space',
+      StorageUnreadable: 'storage-unreadable',
       SelfCustodialAccountMissing: 'self-custodial-account-missing',
       CustodialOwnerMissing: 'custodial-owner-missing',
       SelfCustodialAccountNotOnDevice: 'self-custodial-account-not-on-device',
@@ -58,6 +60,7 @@ describe('MigrationSupportOrigin', () => {
       Commit: 'commit',
       Resume: 'resume',
       Gate: 'gate',
+      GateStorage: 'gate-storage',
       ReceiveDelayed: 'receive-delayed',
       CloseRefused: 'close-refused',
     });

@@ -2,6 +2,7 @@ import {
   clear,
   getAllKeys,
   loadJson,
+  loadJsonOrThrow,
   loadString,
   remove,
   save,
@@ -186,5 +187,46 @@ describe('clear', () => {
 
     expect(consoleError).toHaveBeenCalledWith(error);
     consoleError.mockRestore();
+  });
+});
+
+describe('loadJsonOrThrow', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('parses the stored value', async () => {
+    mockGetItem.mockResolvedValue(JSON.stringify({ step: 'balancesOverview' }));
+
+    expect(await loadJsonOrThrow('key')).toEqual({ step: 'balancesOverview' });
+  });
+
+  it('returns null when the key holds nothing', async () => {
+    mockGetItem.mockResolvedValue(null);
+
+    expect(await loadJsonOrThrow('key')).toBeNull();
+  });
+
+  it('throws when the read fails, instead of reporting an empty store', async () => {
+    /** A caller that ends a flow on "nothing stored" must not be told that by a store it
+     *  merely could not open (blink-wip#1211). */
+    mockGetItem.mockRejectedValue(new Error('SQLITE_CORRUPT'));
+
+    await expect(loadJsonOrThrow('key')).rejects.toThrow('SQLITE_CORRUPT');
+  });
+
+  it('reads unparseable content as absent, so the key stays replaceable', async () => {
+    /** The opposite of a failed read: the store answered, and what it holds is
+     *  definitively unusable. Throwing would leave the key unreadable and unwritable. */
+    mockGetItem.mockResolvedValue('{ not json');
+
+    expect(await loadJsonOrThrow('key')).toBeNull();
+  });
+
+  it('differs from loadJson, which reports both absent and unreadable as null', async () => {
+    mockGetItem.mockRejectedValue(new Error('SQLITE_CORRUPT'));
+
+    expect(await loadJson('key')).toBeNull();
+    await expect(loadJsonOrThrow('key')).rejects.toThrow('SQLITE_CORRUPT');
   });
 });
