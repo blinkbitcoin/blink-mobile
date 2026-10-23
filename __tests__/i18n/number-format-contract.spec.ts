@@ -140,7 +140,7 @@ const KNOWN_CALL_SITES: Record<string, { number: number; date: number }> = {
   'app/screens/card-screen/onboarding/investment-flow/investment-terms.ts': { number: 2, date: 0 },
   'app/screens/card-screen/utils/amount.ts': { number: 1, date: 0 },
   'app/screens/self-custodial/onboarding/hooks/use-cloud-backup.ts': { number: 0, date: 1 },
-  'app/screens/settings-screen/fee-rates-screen.tsx': { number: 2, date: 0 },
+  'app/screens/settings-screen/fee-rates-screen.tsx': { number: 3, date: 0 },
   'app/screens/unclaimed-deposits/unclaimed-deposits-screen.tsx': { number: 1, date: 0 },
   'app/utils/date.ts': { number: 1, date: 1 },
   'app/utils/deposit-fees.ts': { number: 2, date: 0 },
