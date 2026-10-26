@@ -6,7 +6,7 @@ import { MigrationCheckpoint } from '@app/screens/account-migration/hooks';
 import { PhoneLoginInitiateType } from '@app/screens/phone-auth-screen';
 import { AccountMode } from '@app/types/account';
 import { StorageFailure } from '@app/utils/storage/storage-failure';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
@@ -29,6 +29,12 @@ jest.mock('@react-navigation/native', () => ({
 
 const mockSaveCheckpoint = jest.fn();
 const mockToastShow = jest.fn();
+const mockReportError = jest.fn();
+
+jest.mock('@app/utils/error-logging', () => ({
+  ...jest.requireActual('@app/utils/error-logging'),
+  reportError: (...args: unknown[]) => mockReportError(...args),
+}));
 
 jest.mock('@app/utils/toast', () => ({
   ...jest.requireActual('@app/utils/toast'),
@@ -85,6 +91,23 @@ jest.mock('react-native-inappbrowser-reborn', () => ({
   default: { open: (url: string) => mockInAppBrowserOpen(url) },
 }));
 
+/** Test Renderer exposes host elements only, so the real button renders inside a probe
+ *  that records the props it was given: the double-tap test calls its onPress directly. */
+const mockPrimaryButtonProps = jest.fn();
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    BlinkPrimaryButton: (props: Record<string, unknown>) => {
+      mockPrimaryButtonProps(props);
+      return createElement(actual.BlinkPrimaryButton, props);
+    },
+  };
+});
+const primaryButtonProps = (): { onPress: () => void; disabled?: boolean } =>
+  mockPrimaryButtonProps.mock.lastCall?.[0];
+
 const renderScreen = async () => {
   await render(
     <ContextForScreen>
@@ -122,6 +145,58 @@ describe('AcceptTermsAndConditionsScreen', () => {
     await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupMethod'));
+  });
+
+  /** Two taps landing before React commits the busy button: the second must not issue a
+   *  second save, whose answer would navigate a second time. */
+  describe('while the acceptance is being saved', () => {
+    let landSave: () => void = () => undefined;
+    beforeEach(() => {
+      mockSaveCheckpoint.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            landSave = () => resolve({ isSaved: true, failure: null });
+          }),
+      );
+    });
+
+    it('saves and advances once however fast the taps come', async () => {
+      await render(
+        <ContextForScreen>
+          <AcceptTermsAndConditionsScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+
+      const { onPress } = primaryButtonProps();
+      await act(async () => {
+        onPress();
+        onPress();
+      });
+      await act(async () => landSave());
+      await flushEffects();
+
+      expect(mockSaveCheckpoint).toHaveBeenCalledTimes(1);
+      expect(mockNavigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the button busy until the save answers', async () => {
+      await render(
+        <ContextForScreen>
+          <AcceptTermsAndConditionsScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+
+      await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+      await flushEffects();
+      expect(primaryButtonProps().disabled).toBe(true);
+
+      await act(async () => landSave());
+      await flushEffects();
+
+      expect(primaryButtonProps().disabled).toBe(false);
+    });
   });
 
   it('does not advance past the terms when the checkpoint write fails', async () => {
@@ -186,6 +261,49 @@ describe('AcceptTermsAndConditionsScreen', () => {
     );
   });
 
+  /** saveCheckpoint stays silent about a save it turned away before the store, so the
+   *  screen reports it: once, however many taps the dropped owner lookup costs. */
+  it('reports a save refused for want of an owner, once', async () => {
+    mockSaveCheckpoint.mockResolvedValue({ isSaved: false, failure: null });
+    await render(
+      <ContextForScreen>
+        <AcceptTermsAndConditionsScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await flushEffects();
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await flushEffects();
+
+    expect(mockSaveCheckpoint).toHaveBeenCalledTimes(2);
+    const ownerlessReports = mockReportError.mock.calls.filter(
+      ([operation]) => operation === 'Migration terms',
+    );
+    expect(ownerlessReports).toHaveLength(1);
+  });
+
+  /** The store already reported its own refusal; a second report would double the event. */
+  it("leaves a refusal the store reported to the store's report", async () => {
+    mockSaveCheckpoint.mockResolvedValue({
+      isSaved: false,
+      failure: StorageFailure.Unknown,
+    });
+    await render(
+      <ContextForScreen>
+        <AcceptTermsAndConditionsScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await flushEffects();
+
+    expect(mockToastShow).toHaveBeenCalledTimes(1);
+    expect(mockReportError).not.toHaveBeenCalled();
+  });
+
   /** The one failure the user can go and fix gets its own words. */
   it('names a full device rather than apologizing generically', async () => {
     mockSaveCheckpoint.mockResolvedValue({
@@ -234,6 +352,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.BackupMethod);
   });

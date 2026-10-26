@@ -22,6 +22,7 @@ describe('MigrationSupportReason', () => {
       PreviewUnavailable: 'preview-unavailable',
       BalancesUnavailable: 'balances-unavailable',
       StartRefused: 'start-refused',
+      StatusUnrecognised: 'status-unrecognised',
       StorageOutOfSpace: 'storage-out-of-space',
       StorageUnreadable: 'storage-unreadable',
       SelfCustodialAccountMissing: 'self-custodial-account-missing',

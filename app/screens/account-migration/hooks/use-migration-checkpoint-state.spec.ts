@@ -1,5 +1,8 @@
 import { useMigrationCheckpointState } from '@app/screens/account-migration/hooks/use-migration-checkpoint-state';
-import { MigrationCheckpoint } from '@app/screens/account-migration/utils/migration-checkpoint-storage';
+import {
+  MigrationCheckpoint,
+  mergeCheckpoint,
+} from '@app/screens/account-migration/utils/migration-checkpoint-storage';
 import { StorageFailure, type StorageWriteResult } from '@app/utils/storage/storage-failure';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { EffectCallback } from 'react';
@@ -75,7 +78,12 @@ describe('useMigrationCheckpointState', () => {
     mockFocusCleanup = undefined;
     mockFocusCallback = undefined;
     mockLoadCheckpoint.mockResolvedValue(null);
-    mockSaveCheckpointToStorage.mockResolvedValue(undefined);
+    /** The store answers with the record it wrote. The hook re-sends what it holds, so an
+     *  empty prior record is enough for these specs. */
+    mockSaveCheckpointToStorage.mockImplementation(
+      async (_key: string, update: Parameters<typeof mergeCheckpoint>[1]) =>
+        mergeCheckpoint(null, update),
+    );
     mockClearCheckpointFromStorage.mockResolvedValue(undefined);
     mockRefetchOwnerId.mockResolvedValue(undefined);
   });

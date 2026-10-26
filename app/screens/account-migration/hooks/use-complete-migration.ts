@@ -3,6 +3,8 @@ import { MigrationCompletion } from '@app/types/migration';
 import { reportError } from '@app/utils/error-logging';
 import { useCallback } from 'react';
 
+import { clearReceiveDelayedSince } from '../utils/migration-receive-delay-storage';
+
 import { AccountCloseOutcome, useCloseCustodialAccount } from './use-close-custodial-account';
 import { useCustodialOwnerId } from './use-custodial-owner-id';
 import { useDiscardCustodialSession } from './use-discard-custodial-session';
@@ -90,6 +92,7 @@ export const useCompleteMigration = () => {
       setActiveAccountId(selfCustodialAccountId);
       await clearCheckpoint();
       await clearPendingAccount(custodialAccountId);
+      await clearReceiveDelayedSince(selfCustodialAccountId);
     },
     [discardCustodialSession, setActiveAccountId, clearCheckpoint, clearPendingAccount],
   );
