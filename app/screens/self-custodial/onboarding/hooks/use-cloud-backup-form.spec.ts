@@ -16,7 +16,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
       BackupScreen: {
         CloudBackup: {
           passwordTooShort: () => 'Minimum 12 characters',
-          passwordMismatch: () => 'Passwords do not match',
+          passwordMismatch: () => 'Passphrases do not match',
         },
       },
     },
@@ -108,7 +108,7 @@ describe('useCloudBackupForm', () => {
     await act(() => result.current.setConfirmPassword('wrong'));
     await act(() => result.current.markConfirmPasswordTouched());
 
-    expect(result.current.confirmPasswordError).toBe('Passwords do not match');
+    expect(result.current.confirmPasswordError).toBe('Passphrases do not match');
 
     await act(() => result.current.setConfirmPassword(''));
     await act(() => result.current.setConfirmPassword('s'));
@@ -124,7 +124,7 @@ describe('useCloudBackupForm', () => {
     await act(() => result.current.setConfirmPassword('different'));
     await act(() => result.current.markConfirmPasswordTouched());
 
-    expect(result.current.confirmPasswordError).toBe('Passwords do not match');
+    expect(result.current.confirmPasswordError).toBe('Passphrases do not match');
     expect(result.current.isValid).toBe(false);
   });
 
@@ -182,7 +182,7 @@ describe('useCloudBackupForm', () => {
     await act(() => result.current.setConfirmPassword('different'));
     await act(() => result.current.markConfirmPasswordTouched());
 
-    expect(result.current.confirmPasswordError).toBe('Passwords do not match');
+    expect(result.current.confirmPasswordError).toBe('Passphrases do not match');
 
     await act(() => result.current.setConfirmPassword('123456789012'));
 
