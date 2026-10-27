@@ -91,6 +91,17 @@ describe('CodeInput', () => {
     expect(getByTestId('code-input').props.value).toBe('12');
   });
 
+  /** Another code would show in the field, though the one checked is the first. */
+  it('takes nothing typed while a code is checked', async () => {
+    const { getByTestId, send, setErrorMessage } = await renderCodeInput({ loading: true });
+
+    await fireEvent.changeText(getByTestId('code-input'), '654321');
+
+    expect(send).not.toHaveBeenCalled();
+    expect(setErrorMessage).not.toHaveBeenCalled();
+    expect(getByTestId('code-input').props.value).toBe('');
+  });
+
   it('shows the error message when there is one', async () => {
     const { getByTestId } = await renderCodeInput({ errorMessage: 'Wrong code' });
 

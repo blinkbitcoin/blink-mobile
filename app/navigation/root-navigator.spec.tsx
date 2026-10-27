@@ -301,6 +301,7 @@ jest.mock('@app/screens/totp-screen', () =>
     'AuthenticatorIntroScreen',
     'AuthenticatorProtectedScreen',
     'SetupKeyBackupScreen',
+    'TotpDeleteValidateScreen',
     'TotpLoginValidateScreen',
     'TotpRegistrationInitiateScreen',
     'TotpRegistrationValidateScreen',
@@ -617,7 +618,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialCloudRestore');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(122);
+    expect(names).toHaveLength(123);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -687,6 +688,7 @@ describe('RootStack', () => {
       totpRegistrationBackup: { title: '', gestureEnabled: false },
       totpRegistrationDone: { title: '' },
       totpLoginValidate: { title: LL.TotpLoginValidateScreen.title() },
+      totpDeleteValidate: { title: LL.AccountScreen.totp() },
       webView: { title: 'WebView' },
       fullOnboardingFlow: { title: LL.FullOnboarding.title() },
       notificationHistory: { title: LL.NotificationHistory.title() },
@@ -1315,6 +1317,7 @@ describe('route wiring', () => {
     ['totpRegistrationBackup', '@app/screens/totp-screen', 'SetupKeyBackupScreen'],
     ['totpRegistrationDone', '@app/screens/totp-screen', 'AuthenticatorProtectedScreen'],
     ['totpLoginValidate', '@app/screens/totp-screen', 'TotpLoginValidateScreen'],
+    ['totpDeleteValidate', '@app/screens/totp-screen', 'TotpDeleteValidateScreen'],
     ['twoFactorSetup', '@app/screens/two-factor-enforcement', 'TwoFactorSetupScreen'],
     ['twoFactorNonCustodial', '@app/screens/two-factor-enforcement', 'TwoFactorNonCustodialScreen'],
     ['webView', '@app/screens/webview/webview', 'WebViewScreen'],

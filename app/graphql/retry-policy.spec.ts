@@ -25,11 +25,13 @@ const MIGRATION_OPERATIONS = ['migrationStart', 'migrationCommit', 'migrationLnA
 
 /** Deleting the account cannot be undone, and the resend cannot authenticate itself either:
  *  it spent the only token that could. An authenticator's code check spends its
- *  registration: a resend after a lost answer is refused though the first turned it on. */
+ *  registration: a resend after a lost answer is refused though the first turned it on.
+ *  Removing the authenticator spends one of the hour's code checks on every try. */
 const IRREVERSIBLE_OPERATIONS = [
   ...MIGRATION_OPERATIONS,
   'accountDelete',
   'userTotpRegistrationValidate',
+  'userTotpDelete',
 ];
 
 /**

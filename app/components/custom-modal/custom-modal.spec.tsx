@@ -418,4 +418,23 @@ describe('CustomModal content', () => {
       expect.objectContaining({ paddingTop: 20 }),
     );
   });
+
+  it('says once it is off the screen', async () => {
+    const onModalHide = jest.fn();
+    const { rerender } = await render(
+      <CustomModal {...baseProps} toggleModal={jest.fn()} onModalHide={onModalHide} />,
+    );
+    expect(onModalHide).not.toHaveBeenCalled();
+
+    await rerender(
+      <CustomModal
+        {...baseProps}
+        isVisible={false}
+        toggleModal={jest.fn()}
+        onModalHide={onModalHide}
+      />,
+    );
+
+    expect(onModalHide).toHaveBeenCalledTimes(1);
+  });
 });
