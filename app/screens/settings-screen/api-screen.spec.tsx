@@ -23,32 +23,31 @@ describe('ApiScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('renders API Documentation item', async () => {
+  /** The screen lists the account's API keys on mount; settling that query inside
+   *  the test keeps its state update from landing after the assertions. */
+  const renderSettled = async () => {
     await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
     );
+    await screen.findByText(LL.ApiScreen.noKeys());
+  };
+
+  it('renders API Documentation item', async () => {
+    await renderSettled();
 
     expect(screen.getByText(LL.SettingsScreen.apiDocumentation())).toBeTruthy();
   });
 
   it('renders API Dashboard item', async () => {
-    await render(
-      <ContextForScreen>
-        <ApiScreen />
-      </ContextForScreen>,
-    );
+    await renderSettled();
 
     expect(screen.getByText(LL.SettingsScreen.apiDashboard())).toBeTruthy();
   });
 
   it('opens dashboard link when pressing API Documentation', async () => {
-    await render(
-      <ContextForScreen>
-        <ApiScreen />
-      </ContextForScreen>,
-    );
+    await renderSettled();
 
     const documentationItem = screen.getByText(LL.SettingsScreen.apiDocumentation());
     await fireEvent.press(documentationItem);
@@ -57,11 +56,7 @@ describe('ApiScreen', () => {
   });
 
   it('opens dashboard link when pressing API Dashboard', async () => {
-    await render(
-      <ContextForScreen>
-        <ApiScreen />
-      </ContextForScreen>,
-    );
+    await renderSettled();
 
     const dashboardItem = screen.getByText(LL.SettingsScreen.apiDashboard());
     await fireEvent.press(dashboardItem);

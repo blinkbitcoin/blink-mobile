@@ -33,6 +33,7 @@ import type React from 'react';
 import { Alert, RefreshControl, type RefreshControlProps, StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { waitForStableRender } from '../../../__tests__/helpers/wait-for-stable-render';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 import { mockCurrencyList } from '../../../__tests__/support/graphql-mocks';
 
@@ -544,23 +545,28 @@ jest.mock('@app/screens/conversion-flow/stable-token-convert-to-btc-modal', () =
   };
 });
 
-jest.mock('@app/self-custodial/providers/wallet', () => ({
-  useSelfCustodialWallet: () =>
-    mockSelfCustodialWalletOverride ?? {
-      sdk: null,
-      wallets: [],
-      allTransactions: [],
-      status: 'unavailable',
-      isStableBalanceActive: false,
-      lastReceivedPaymentId: null,
-      hasMoreTransactions: false,
-      loadingMore: false,
-      loadMore: jest.fn(),
-      refreshWallets: jest.fn(),
-      refreshStableBalanceActive: jest.fn(),
-      retry: jest.fn(),
-    },
-}));
+jest.mock('@app/self-custodial/providers/wallet', () => {
+  /** One shared fallback: a fresh object per render gives `wallets` a new identity
+   *  on every re-render, which usePendingDeposits reads as an SDK refresh and
+   *  re-lists after each press, settling after the test has returned. */
+  const unavailableWallet = {
+    sdk: null,
+    wallets: [],
+    allTransactions: [],
+    status: 'unavailable',
+    isStableBalanceActive: false,
+    lastReceivedPaymentId: null,
+    hasMoreTransactions: false,
+    loadingMore: false,
+    loadMore: jest.fn(),
+    refreshWallets: jest.fn(),
+    refreshStableBalanceActive: jest.fn(),
+    retry: jest.fn(),
+  };
+  return {
+    useSelfCustodialWallet: () => mockSelfCustodialWalletOverride ?? unavailableWallet,
+  };
+});
 
 jest.mock('@app/hooks/use-balance-mode', () => {
   const BalanceMode = { Btc: 'btc', Usd: 'usd' } as const;
@@ -3129,16 +3135,19 @@ describe('HomeScreen pull-to-refresh', () => {
 
   it("asks the server for the account's restrictions again on a pull", async () => {
     mockRefetchCustodialRestrictions.mockResolvedValue(undefined);
-    const { container } = await render(
+    const view = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
+    const { container } = view;
     await flushEffects();
 
     await act(async () => {
       await refreshControl(container).props.onRefresh();
     });
+    // The pull refetches the screen's queries, whose results land a turn later.
+    await waitForStableRender(view);
 
     expect(mockRefetchCustodialRestrictions).toHaveBeenCalledTimes(1);
   });
@@ -3147,16 +3156,19 @@ describe('HomeScreen pull-to-refresh', () => {
    *  it: the verdict lands whenever it lands. */
   it('retracts the spinner without waiting for the restrictions verdict', async () => {
     mockRefetchCustodialRestrictions.mockReturnValueOnce(new Promise(() => {}));
-    const { container } = await render(
+    const view = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
+    const { container } = view;
     await flushEffects();
 
     await act(async () => {
       await refreshControl(container).props.onRefresh();
     });
+    // The pull refetches the screen's queries, whose results land a turn later.
+    await waitForStableRender(view);
 
     expect(mockRefetchCustodialRestrictions).toHaveBeenCalledTimes(1);
     expect(refreshControl(container).props.refreshing).toBe(false);

@@ -12,7 +12,6 @@ import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitc
 import { ZeroBtcMoneyAmount } from '@app/types/amounts';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import type React from 'react';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -38,7 +37,7 @@ jest.mock('@app/store/persistent-state', () => ({
 }));
 
 jest.mock('@app/hooks/use-account-registry', () => ({
-  AccountRegistryProvider: ({ children }: { children: React.ReactNode }) => children,
+  ...jest.requireActual('@app/hooks/use-account-registry'),
   useAccountRegistry: () => ({
     accounts: [],
     activeAccount: undefined,
