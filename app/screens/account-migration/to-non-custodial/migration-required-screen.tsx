@@ -2,6 +2,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { CloseHeader } from '@app/components/close-header';
 import { IconHero } from '@app/components/icon-hero';
 import { RichText } from '@app/components/rich-text';
+import { StepLayout } from '@app/components/step-layout';
 import { useAddressScreenQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useContactSupport } from '@app/hooks/use-contact-support';
@@ -9,7 +10,6 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { GateBalances } from '@app/screens/account-migration/gate-balances';
 import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
-import { MigrationStepLayout } from '@app/screens/account-migration/migration-step-layout';
 import { testProps } from '@app/utils/testProps';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -135,7 +135,7 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
   const isCloseHidden = !canClose;
 
   return (
-    <MigrationStepLayout
+    <StepLayout
       headerShown={false}
       header={
         <CloseHeader onClose={handleClose} isHidden={isCloseHidden} testID="migration-close" />
@@ -158,7 +158,7 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
       />
 
       {presentation.shouldShowBalances ? <GateBalances /> : null}
-    </MigrationStepLayout>
+    </StepLayout>
   );
 };
 

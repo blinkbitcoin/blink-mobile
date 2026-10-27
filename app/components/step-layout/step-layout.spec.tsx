@@ -1,19 +1,19 @@
-import { MigrationStepLayout } from '@app/screens/account-migration/migration-step-layout';
+import { StepLayout } from '@app/components/step-layout';
+import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { ScrollView, StyleSheet, Text, type ViewStyle } from 'react-native';
 import type { TestInstance as ReactTestInstance } from 'test-renderer';
-import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-const renderLayout = async (
-  props: Partial<React.ComponentProps<typeof MigrationStepLayout>> = {},
-) =>
+/** A pure layout: the theme is all it reads. */
+const renderLayout = async (props: Partial<React.ComponentProps<typeof StepLayout>> = {}) =>
   render(
-    <ContextForScreen>
-      <MigrationStepLayout footer={<Text>footer action</Text>} {...props}>
+    <ThemeProvider theme={theme}>
+      <StepLayout footer={<Text>footer action</Text>} {...props}>
         <Text>step content</Text>
-      </MigrationStepLayout>
-    </ContextForScreen>,
+      </StepLayout>
+    </ThemeProvider>,
   );
 
 /** The one host scroll view (the removed type query threw on more than one). */
@@ -40,7 +40,7 @@ const isInside = (node: ReactTestInstance, ancestor: ReactTestInstance): boolean
   return false;
 };
 
-describe('MigrationStepLayout', () => {
+describe('StepLayout', () => {
   it('renders the step content inside a scroll view', async () => {
     await renderLayout();
 
@@ -117,7 +117,7 @@ describe('MigrationStepLayout', () => {
 
     /** Report a scroll position, in the shape RN's onScroll event delivers it. */
     const scrollTo = async (offsetY: number, viewport: number, contentHeight: number) =>
-      fireEvent.scroll(getScrollView(), {
+      await fireEvent.scroll(getScrollView(), {
         nativeEvent: {
           contentOffset: { x: 0, y: offsetY },
           layoutMeasurement: { width: 400, height: viewport },
@@ -126,7 +126,7 @@ describe('MigrationStepLayout', () => {
       });
 
     const measure = async (height: number) =>
-      fireEvent(getScrollView(), 'contentSizeChange', 400, height);
+      await fireEvent(getScrollView(), 'contentSizeChange', 400, height);
 
     beforeEach(() => {
       scrollToEnd.mockClear();

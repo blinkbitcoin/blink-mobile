@@ -78,6 +78,9 @@ jest.mock('@react-navigation/bottom-tabs', () => ({
 const mockSetParams = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ setParams: mockSetParams }),
+  /** The home gate reads the root stack: nothing open above the home. */
+  useNavigationState: (selector: (state: { routes: { name: string }[] }) => unknown) =>
+    selector({ routes: [{ name: 'Primary' }] }),
 }));
 
 const mockColors = {
@@ -299,7 +302,17 @@ jest.mock('@app/screens/totp-screen', () =>
     'TotpRegistrationValidateScreen',
   ]),
 );
-jest.mock('@app/screens/two-factor-enforcement', () => mockStubModule(['TwoFactorSetupScreen']));
+// The home gate imports the gate from its own module rather than the folder index.
+jest.mock('@app/screens/account-migration/to-non-custodial/migration-gate', () =>
+  mockStubModule(['MigrationGate']),
+);
+jest.mock('@app/screens/two-factor-enforcement', () =>
+  mockStubModule([
+    'TwoFactorSetupScreen',
+    'TwoFactorNonCustodialScreen',
+    'TwoFactorProtectionRequiredScreen',
+  ]),
+);
 jest.mock('@app/screens/webview/webview', () => mockStubModule(['WebViewScreen']));
 jest.mock('@app/screens/authentication-screen', () =>
   mockStubModule(['AuthenticationCheckScreen', 'AuthenticationScreen', 'LoginMethodScreen']),
@@ -600,7 +613,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialCloudRestore');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(117);
+    expect(names).toHaveLength(118);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -1291,6 +1304,7 @@ describe('route wiring', () => {
     ['totpRegistrationValidate', '@app/screens/totp-screen', 'TotpRegistrationValidateScreen'],
     ['totpLoginValidate', '@app/screens/totp-screen', 'TotpLoginValidateScreen'],
     ['twoFactorSetup', '@app/screens/two-factor-enforcement', 'TwoFactorSetupScreen'],
+    ['twoFactorNonCustodial', '@app/screens/two-factor-enforcement', 'TwoFactorNonCustodialScreen'],
     ['webView', '@app/screens/webview/webview', 'WebViewScreen'],
     ['fullOnboardingFlow', '@app/screens/full-onboarding-flow', 'FullOnboardingFlowScreen'],
     [

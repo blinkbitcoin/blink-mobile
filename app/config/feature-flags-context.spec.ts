@@ -13,6 +13,7 @@ jest.mock('@react-native-firebase/remote-config', () =>
       defaultConfig: {},
       settings: {},
       getValue: jest.fn(() => ({
+        getSource: () => 'remote',
         asString: () => '',
         asBoolean: () => false,
         asNumber: () => 0,

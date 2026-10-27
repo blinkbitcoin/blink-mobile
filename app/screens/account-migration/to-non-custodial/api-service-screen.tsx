@@ -2,9 +2,9 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { CloseHeader } from '@app/components/close-header';
 import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
 import { useContactSupport } from '@app/hooks/use-contact-support';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { MigrationStepLayout } from '@app/screens/account-migration/migration-step-layout';
 import { testProps } from '@app/utils/testProps';
 import { useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -28,7 +28,7 @@ export const MigrationApiServiceScreen: React.FC<MigrationApiServiceScreenProps>
   const isCloseHidden = !onClose;
 
   return (
-    <MigrationStepLayout
+    <StepLayout
       headerShown={false}
       header={
         <CloseHeader onClose={onClose} isHidden={isCloseHidden} testID="migration-api-close" />
@@ -54,6 +54,6 @@ export const MigrationApiServiceScreen: React.FC<MigrationApiServiceScreenProps>
         title={LL.AccountMigration.apiServiceTitle()}
         subtitle={LL.AccountMigration.apiServiceBody()}
       />
-    </MigrationStepLayout>
+    </StepLayout>
   );
 };

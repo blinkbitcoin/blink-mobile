@@ -2,9 +2,9 @@ import type { IconNamesType } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { SettingItemRow } from '@app/components/card-screen';
 import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
-import { MigrationStepLayout } from '@app/screens/account-migration/migration-step-layout';
 import { testProps } from '@app/utils/testProps';
 import { Divider, makeStyles, useTheme } from '@rn-vui/themed';
 import React from 'react';
@@ -56,7 +56,7 @@ export const MigrationMerchantToolsScreen: React.FC = () => {
   ];
 
   return (
-    <MigrationStepLayout
+    <StepLayout
       footer={
         <BlinkPrimaryButton
           title={merchantToolsLL.cta()}
@@ -97,7 +97,7 @@ export const MigrationMerchantToolsScreen: React.FC = () => {
           ))}
         </View>
       </ScrollView>
-    </MigrationStepLayout>
+    </StepLayout>
   );
 };
 

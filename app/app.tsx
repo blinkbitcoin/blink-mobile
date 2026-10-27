@@ -27,6 +27,7 @@ import { BlinkClient } from './graphql/client';
 import { NetworkErrorComponent } from './graphql/network-error-component';
 import TypesafeI18n from './i18n/i18n-react';
 import { loadLocale } from './i18n/i18n-util.sync';
+import { WindDownStatusProvider } from './screens/account-migration/hooks/use-wind-down-status';
 import {
   AccountModeSyncMount,
   AutoConvertListenerMount,
@@ -76,39 +77,41 @@ export const App = () => (
               <FeatureFlagContextProvider>
                 <CustodialWalletProvider>
                   <CustodialRestrictionsProvider>
-                    <TwoFactorEnforcementProvider>
-                      <SelfCustodialWalletProvider>
-                        <BackupStateProvider>
-                          <AutoConvertStatusProvider>
-                            <ActionsProvider>
-                              <MigrationBlockerProvider>
-                                <NavigationContainerWrapper>
-                                  <ErrorBoundary FallbackComponent={ErrorScreen}>
-                                    <RootSiblingParent>
-                                      <EnhancedModePromptProvider>
-                                        <RestrictedRegionProvider>
-                                          <NotificationsProvider>
-                                            <AppStateWrapper />
-                                            <PushNotificationComponent />
-                                            <AutoConvertListenerMount />
-                                            <AccountModeSyncMount />
-                                            <DisplayCurrencyFromRegionMount />
-                                            <RootStack />
-                                            <NetworkErrorComponent />
-                                            <ActionModals />
-                                          </NotificationsProvider>
-                                        </RestrictedRegionProvider>
-                                      </EnhancedModePromptProvider>
-                                      <BlinkToast />
-                                    </RootSiblingParent>
-                                  </ErrorBoundary>
-                                </NavigationContainerWrapper>
-                              </MigrationBlockerProvider>
-                            </ActionsProvider>
-                          </AutoConvertStatusProvider>
-                        </BackupStateProvider>
-                      </SelfCustodialWalletProvider>
-                    </TwoFactorEnforcementProvider>
+                    <WindDownStatusProvider>
+                      <TwoFactorEnforcementProvider>
+                        <SelfCustodialWalletProvider>
+                          <BackupStateProvider>
+                            <AutoConvertStatusProvider>
+                              <ActionsProvider>
+                                <MigrationBlockerProvider>
+                                  <NavigationContainerWrapper>
+                                    <ErrorBoundary FallbackComponent={ErrorScreen}>
+                                      <RootSiblingParent>
+                                        <EnhancedModePromptProvider>
+                                          <RestrictedRegionProvider>
+                                            <NotificationsProvider>
+                                              <AppStateWrapper />
+                                              <PushNotificationComponent />
+                                              <AutoConvertListenerMount />
+                                              <AccountModeSyncMount />
+                                              <DisplayCurrencyFromRegionMount />
+                                              <RootStack />
+                                              <NetworkErrorComponent />
+                                              <ActionModals />
+                                            </NotificationsProvider>
+                                          </RestrictedRegionProvider>
+                                        </EnhancedModePromptProvider>
+                                        <BlinkToast />
+                                      </RootSiblingParent>
+                                    </ErrorBoundary>
+                                  </NavigationContainerWrapper>
+                                </MigrationBlockerProvider>
+                              </ActionsProvider>
+                            </AutoConvertStatusProvider>
+                          </BackupStateProvider>
+                        </SelfCustodialWalletProvider>
+                      </TwoFactorEnforcementProvider>
+                    </WindDownStatusProvider>
                   </CustodialRestrictionsProvider>
                 </CustodialWalletProvider>
               </FeatureFlagContextProvider>

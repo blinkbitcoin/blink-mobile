@@ -3,13 +3,13 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
+import { StepLayout } from '@app/components/step-layout';
 import { useAddressScreenQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
-import { MigrationStepLayout } from '@app/screens/account-migration/migration-step-layout';
 import { reportError } from '@app/utils/error-logging';
 import { getLightningAddress } from '@app/utils/pay-links';
 import { testProps } from '@app/utils/testProps';
@@ -135,7 +135,7 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
   if (!hasLightningAddress) return null;
 
   return (
-    <MigrationStepLayout
+    <StepLayout
       footer={
         <BlinkPrimaryButton
           title={LL.AccountMigration.keepReceivingCta()}
@@ -162,7 +162,7 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
           {lightningAddress}
         </Text>
       </View>
-    </MigrationStepLayout>
+    </StepLayout>
   );
 };
 

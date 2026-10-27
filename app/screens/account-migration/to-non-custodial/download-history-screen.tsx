@@ -1,13 +1,13 @@
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
 import { useExportTransactionsCsv } from '@app/custodial/hooks/use-export-transactions-csv';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   useCustodialWalletBalances,
   useMigrationNextStep,
 } from '@app/screens/account-migration/hooks';
-import { MigrationStepLayout } from '@app/screens/account-migration/migration-step-layout';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
@@ -53,7 +53,7 @@ export const MigrationDownloadHistoryScreen: React.FC = () => {
   }, [exportCsv, walletIds, LL]);
 
   return (
-    <MigrationStepLayout
+    <StepLayout
       footer={
         <>
           <BlinkPrimaryButton
@@ -78,6 +78,6 @@ export const MigrationDownloadHistoryScreen: React.FC = () => {
         title={LL.AccountMigration.downloadHistoryTitle()}
         subtitle={LL.AccountMigration.downloadHistoryBody()}
       />
-    </MigrationStepLayout>
+    </StepLayout>
   );
 };

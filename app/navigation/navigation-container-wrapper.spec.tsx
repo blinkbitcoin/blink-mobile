@@ -25,6 +25,11 @@ jest.mock('@app/components/upgrade-account-modal', () => ({
 
 const mockReset = jest.fn();
 let mockBlockerVisible = false;
+let mockTwoFactorGateActive = false;
+let mockTwoFactorStartPreparing = false;
+let mockTwoFactorStartPending = false;
+/** A pending start owes a prompt unless a test says it owes nothing. */
+let mockTwoFactorPromptOwed = true;
 let mockIsReady = true;
 let mockRootState: { index: number; routes: { name: string; params?: object }[] } | undefined;
 let mockOnReady: (() => void) | undefined;
@@ -96,6 +101,20 @@ jest.mock('@app/navigation/boot-splash-gate', () => ({
 jest.mock('@app/screens/account-migration/hooks/use-migration-blocker', () => ({
   useMigrationBlocker: () => ({ isVisible: mockBlockerVisible }),
 }));
+
+jest.mock('@app/custodial/providers/two-factor-enforcement', () => {
+  const { TwoFactorSessionPrompt } = jest.requireActual('@app/types/two-factor-enforcement');
+  return {
+    useTwoFactorEnforcement: () => ({
+      isProtectionGateActive: mockTwoFactorGateActive,
+      isPreparingSessionStart: mockTwoFactorStartPreparing,
+      isSessionStartPending: mockTwoFactorStartPending,
+      requiredPrompt: mockTwoFactorPromptOwed
+        ? TwoFactorSessionPrompt.RequiredModal
+        : TwoFactorSessionPrompt.None,
+    }),
+  };
+});
 
 jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockIsAuthed,
@@ -357,9 +376,12 @@ describe('NavigationContainerWrapper boot splash', () => {
 
 describe('NavigationContainerWrapper armed-gate reset', () => {
   /** onReady logs on the way past, which would print a console block from every spec that
-   *  fires it. */
-  const consoleLogSpy = jest.spyOn(console, 'log');
-  beforeAll(() => consoleLogSpy.mockImplementation(() => {}));
+   *  fires it. The spy is made when the block runs, not when the file is collected: a
+   *  spy made at collection is the one the block before restores. */
+  let consoleLogSpy: jest.SpyInstance;
+  beforeAll(() => {
+    consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  });
   afterAll(() => consoleLogSpy.mockRestore());
 
   beforeEach(() => {
@@ -902,6 +924,10 @@ const resetSharedMocks = () => {
   mockIsSelfCustodial = false;
   mockThemeMode = 'light';
   mockRootState = STACK_AT_BLOCKER;
+  mockTwoFactorGateActive = false;
+  mockTwoFactorStartPreparing = false;
+  mockTwoFactorStartPending = false;
+  mockTwoFactorPromptOwed = true;
 };
 
 describe('NavigationContainerWrapper authentication context', () => {
@@ -1233,5 +1259,149 @@ describe('NavigationContainerWrapper stale retry', () => {
     await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).not.toHaveBeenCalled();
+  });
+});
+
+const PAYMENT_DEEPLINK = 'lightning://lnbc1payment';
+const MIGRATION_DEEPLINK = 'blink://account-migration';
+
+/** Subscribes to the container's linking the way the real container does on mount, and
+ *  hands back the url handler the wrapper registered with the OS. */
+const subscribeToLinks = () => {
+  const listener = jest.fn();
+  mockLinking?.subscribe?.(listener);
+  const handler = jest.mocked(Linking.addEventListener).mock.calls.at(-1)?.[1];
+  if (!handler) throw new Error('the wrapper registered no url handler');
+  return { listener, receive: async (url: string) => act(() => handler({ url })) };
+};
+
+const rerenderWrapper = async (
+  rendered: Awaited<ReturnType<typeof render>>,
+  children: React.ReactNode,
+) => rendered.rerender(<NavigationContainerWrapper>{children}</NavigationContainerWrapper>);
+
+describe('NavigationContainerWrapper two-factor gate', () => {
+  let consoleLogSpy: jest.SpyInstance;
+  beforeAll(() => {
+    consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  });
+  afterAll(() => consoleLogSpy.mockRestore());
+
+  beforeEach(resetSharedMocks);
+
+  /** The gate stands in only for a start it is owed, which is pending meanwhile. */
+  const armGateOverPendingStart = async (rendered: Awaited<ReturnType<typeof render>>) => {
+    mockTwoFactorStartPending = true;
+    await armGate(rendered);
+  };
+
+  /** Renders with the lock already lowered, as it is for everything but a cold start. */
+  const renderUnlocked = async () => {
+    const rendered = await renderWrapper(<UnlockProbe />);
+    await unlock();
+    await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
+    return rendered;
+  };
+
+  const armGate = async (rendered: Awaited<ReturnType<typeof render>>) => {
+    mockTwoFactorGateActive = true;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+  };
+
+  it('holds a payment link while a prompt holds the session start and opens it once the start is taken, letting the migration entry through meanwhile', async () => {
+    mockTwoFactorStartPending = true;
+    mockTwoFactorGateActive = true;
+    const rendered = await renderWrapper(<UnlockProbe />);
+    await unlock();
+    await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive(PAYMENT_DEEPLINK);
+    expect(listener).not.toHaveBeenCalled();
+    expect(Linking.openURL).not.toHaveBeenCalled();
+
+    await receive(MIGRATION_DEEPLINK);
+    expect(listener).toHaveBeenCalledWith(MIGRATION_DEEPLINK);
+
+    mockTwoFactorStartPending = false;
+    mockTwoFactorGateActive = false;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK));
+  });
+
+  /** The countdown modal, and the flow it opened, hold the start without the gate. */
+  it('holds a payment link while the countdown modal holds the session start', async () => {
+    mockTwoFactorStartPending = true;
+    const rendered = await renderUnlocked();
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive(PAYMENT_DEEPLINK);
+
+    expect(listener).not.toHaveBeenCalled();
+    expect(Linking.openURL).not.toHaveBeenCalled();
+  });
+
+  /** The home takes a start that owes nothing only once it is focused and clear of
+   *  other modals, which can be the whole session; nothing is shown for it meanwhile. */
+  it('lets a payment link through while a pending start owes no prompt', async () => {
+    mockTwoFactorStartPending = true;
+    mockTwoFactorPromptOwed = false;
+    const rendered = await renderUnlocked();
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive(PAYMENT_DEEPLINK);
+
+    expect(listener).toHaveBeenCalledWith(PAYMENT_DEEPLINK);
+  });
+
+  it('drops a payment link while the blocker is up, which never lets the home back', async () => {
+    mockBlockerVisible = true;
+    const rendered = await renderWrapper(<UnlockProbe />);
+    await unlock();
+    await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive(PAYMENT_DEEPLINK);
+    mockBlockerVisible = false;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+
+    await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
+    expect(listener).not.toHaveBeenCalled();
+    expect(Linking.openURL).not.toHaveBeenCalled();
+  });
+
+  it('replays a queued migration link through the prompts, as it lets a live one through', async () => {
+    const rendered = await renderWrapper(<UnlockProbe />);
+    const { receive } = subscribeToLinks();
+    await receive(MIGRATION_DEEPLINK);
+    expect(Linking.openURL).not.toHaveBeenCalled();
+
+    await armGateOverPendingStart(rendered);
+    await unlock();
+
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(MIGRATION_DEEPLINK));
+  });
+
+  it('holds a link while the session start is still being decided, and opens it once it is', async () => {
+    mockTwoFactorStartPreparing = true;
+    const rendered = await renderWrapper(<UnlockProbe />);
+    await unlock();
+    await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive(PAYMENT_DEEPLINK);
+    expect(listener).not.toHaveBeenCalled();
+    expect(Linking.openURL).not.toHaveBeenCalled();
+
+    mockTwoFactorStartPreparing = false;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK));
   });
 });

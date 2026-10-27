@@ -34,6 +34,7 @@ import { UsdConvertToBtcModal } from '@app/components/usd-convert-to-btc-modal';
 import WalletOverview from '@app/components/wallet-overview/wallet-overview';
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { TwoFactorNudgeCard } from '@app/custodial/components/two-factor-nudge-card';
+import { TwoFactorSessionModal } from '@app/custodial/components/two-factor-session-modal';
 import { useCustodialRestrictions } from '@app/custodial/providers/restrictions';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import {
@@ -70,6 +71,7 @@ import { useWindDownHomeNudges } from '@app/screens/account-migration/hooks/use-
 import { useCardData } from '@app/screens/card-screen/hooks/use-card-data';
 import { isCardUsable } from '@app/screens/card-screen/utils/card-display';
 import { StableTokenConvertToBtcModal } from '@app/screens/conversion-flow/stable-token-convert-to-btc-modal';
+import { useTwoFactorSessionPrompt } from '@app/screens/home-screen/hooks/use-two-factor-session-prompt';
 import { useNonCustodialConversionLimits, usePendingDeposits } from '@app/self-custodial/hooks';
 import { useBackupNudgeState } from '@app/self-custodial/hooks/use-backup-nudge-state';
 import { useSelfCustodialNetworkMismatchToast } from '@app/self-custodial/hooks/use-network-mismatch-toast';
@@ -86,7 +88,7 @@ import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/n
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Alert, Pressable, RefreshControl, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Modal from 'react-native-modal';
@@ -234,7 +236,12 @@ export const HomeScreen: React.FC = () => {
     shouldShow: shouldShowSelfCustodialInfoBulletin,
     dismiss: dismissSelfCustodialInfoBulletin,
   } = useSelfCustodialInfoBulletinState();
-  const { shouldShowNudgeCard: shouldShowTwoFactorNudgeCard } = useTwoFactorEnforcement();
+  const {
+    shouldShowNudgeCard: shouldShowTwoFactorNudgeCard,
+    remainingDismissals: twoFactorRemainingDismissals,
+    isSessionStartPending: isTwoFactorStartPending,
+    registerDismissal: registerTwoFactorDismissal,
+  } = useTwoFactorEnforcement();
   const { LL } = useI18nContext();
   const {
     appConfig: {
@@ -528,7 +535,23 @@ export const HomeScreen: React.FC = () => {
     isRestrictedRegion ||
     isRestrictedRegionEvaluationPending ||
     modalVisible;
-  const shouldShowMigrateNowPrompt = migrateNowPrompt.isVisible && !isAnotherHomeModalVisible;
+  /** The wind-down nudge outranks the two-factor session start: an account whose
+   *  custodial service is ending has one remedy that matters more than a second factor.
+   *  While the wind-down has not answered, the nudge may still turn out to be due, so
+   *  the session start waits for that answer too. */
+  const isTwoFactorPromptBlocked =
+    isAnotherHomeModalVisible || migrateNowPrompt.isVisible || migrateNowPrompt.isPending;
+  const { isModalOpen: isTwoFactorModalOpen, promptTier: twoFactorPromptTier } =
+    useTwoFactorSessionPrompt({ isBlocked: isTwoFactorPromptBlocked });
+  /** The dismissal takes the session start, which is what brings the modal down. */
+  const dismissTwoFactorModal = useCallback(() => {
+    registerTwoFactorDismissal(twoFactorPromptTier);
+  }, [registerTwoFactorDismissal, twoFactorPromptTier]);
+  const isTwoFactorModalVisible = isTwoFactorModalOpen && isFocused;
+  /** Only while the home is in front: a screen the two-factor prompt pushed must not
+   *  end up under this modal, and the modal comes back with the home. */
+  const shouldShowMigrateNowPrompt =
+    migrateNowPrompt.isVisible && !isAnotherHomeModalVisible && !isTwoFactorModalOpen && isFocused;
 
   const closeUpgradeModal = () => setIsUpgradeModalVisible(false);
   const closeRestrictionModal = () => setIsRestrictionModalVisible(false);
@@ -565,6 +588,11 @@ export const HomeScreen: React.FC = () => {
    *  the effect re-arms its timer once the evaluation settles. */
   const triggerUpgradeModal = React.useCallback(() => {
     if (isRestrictedRegion || isRestrictedRegionEvaluationPending) return;
+    /** The two-factor prompt goes first: its session start stays pending until its
+     *  modal is resolved, and the two would otherwise present as two native modals.
+     *  Being a dependency of the focus effect below, this re-arms the timer once the
+     *  start is taken, so the upgrade prompt gets its turn afterwards. */
+    if (isTwoFactorStartPending) return;
     if (!accountId || levelAccount !== AccountLevel.Zero) return;
     if (!canShowUpgradeModal || satsBalance <= balanceLimitToTriggerUpgradeModal) return;
 
@@ -573,6 +601,7 @@ export const HomeScreen: React.FC = () => {
   }, [
     isRestrictedRegion,
     isRestrictedRegionEvaluationPending,
+    isTwoFactorStartPending,
     accountId,
     levelAccount,
     canShowUpgradeModal,
@@ -980,6 +1009,12 @@ export const HomeScreen: React.FC = () => {
       </ScrollView>
       <SlideUpHandle bottomOffset={15} onAction={() => navigation.navigate('transactionHistory')} />
       <BackupNudgeModal isVisible={shouldShowModal && isFocused} onClose={dismissModal} />
+      <TwoFactorSessionModal
+        isVisible={isTwoFactorModalVisible}
+        tier={twoFactorPromptTier}
+        remainingDismissals={twoFactorRemainingDismissals}
+        onDismiss={dismissTwoFactorModal}
+      />
     </Screen>
   );
 };

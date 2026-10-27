@@ -1,4 +1,9 @@
-import { TwoFactorMethod, TwoFactorPrompt, TwoFactorTier } from '@app/types/two-factor-enforcement';
+import {
+  TwoFactorMethod,
+  TwoFactorPrompt,
+  TwoFactorSessionPrompt,
+  TwoFactorTier,
+} from '@app/types/two-factor-enforcement';
 
 describe('TwoFactorTier', () => {
   it('orders the tiers from none to enforced, so a higher balance compares higher', () => {
@@ -21,6 +26,19 @@ describe('TwoFactorPrompt', () => {
     expect(TwoFactorPrompt).toEqual({
       HomeCard: 'home_card',
       SettingsBanner: 'settings_banner',
+      SessionModal: 'session_modal',
+      ProtectionRequiredScreen: 'protection_required_screen',
+      NonCustodialScreen: 'non_custodial_screen',
+    });
+  });
+});
+
+describe('TwoFactorSessionPrompt', () => {
+  it('names what a session start can owe the account', () => {
+    expect(TwoFactorSessionPrompt).toEqual({
+      None: 'none',
+      RequiredModal: 'required_modal',
+      ProtectionRequired: 'protection_required',
     });
   });
 });

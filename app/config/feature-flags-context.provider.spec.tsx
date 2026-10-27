@@ -28,6 +28,8 @@ jest.mock('@react-native-firebase/remote-config', () =>
         getValue: jest.fn((key: string) => {
           const value = values[key];
           return {
+            // Firebase reads a key it holds nothing for as an empty static value.
+            getSource: () => (value === undefined ? 'static' : 'remote'),
             asString: () => (value === undefined ? '' : String(value)),
             asBoolean: () => value === true || value === 'true',
             asNumber: () => (value === undefined ? 0 : Number(value)),
@@ -150,7 +152,8 @@ describe('FeatureFlagContextProvider', () => {
         stableBalanceEnabled: false,
         remoteConfigReady: false,
       });
-      expect(configProbe.config).toBe(defaultRemoteConfig);
+      // Read from Firebase at the first render: a key it holds nothing for reads as its default.
+      expect(configProbe.config).toEqual(defaultRemoteConfig);
     });
   });
 
@@ -180,7 +183,8 @@ describe('FeatureFlagContextProvider', () => {
 
       expect(screen.getByText('child rendered')).toBeTruthy();
       expect(flagsProbe.flags?.remoteConfigReady).toBe(false);
-      expect(configProbe.config).toBe(defaultRemoteConfig);
+      // Read from Firebase at the first render: a key it holds nothing for reads as its default.
+      expect(configProbe.config).toEqual(defaultRemoteConfig);
       expect(logSelfCustodialRolloutExposed).not.toHaveBeenCalled();
     });
   });
@@ -338,8 +342,10 @@ describe('FeatureFlagContextProvider', () => {
       expect(config?.offboardOnlyCountries).toBe(defaultRemoteConfig.offboardOnlyCountries);
       expect(config?.migrationReceiveDelayedNoticeMs).toBe(60_000);
       expect(config?.feeRatesConfig).toBe(defaultFeeRatesConfig);
-      // scalar reads take the raw remote value, so an unset number reads as 0
-      expect(config?.balanceLimitToTriggerUpgradeModal).toBe(0);
+      // a key Firebase holds nothing for reads as its shipped default, not as 0
+      expect(config?.balanceLimitToTriggerUpgradeModal).toBe(
+        defaultRemoteConfig.balanceLimitToTriggerUpgradeModal,
+      );
     });
 
     it('enables stable balance only together with non-custodial', async () => {
@@ -404,7 +410,8 @@ describe('FeatureFlagContextProvider', () => {
         dedupKey: 'remote-config-fetch',
       });
       expect(screen.getByText('child rendered')).toBeTruthy();
-      expect(configProbe.config).toBe(defaultRemoteConfig);
+      // Read from Firebase at the first render: a key it holds nothing for reads as its default.
+      expect(configProbe.config).toEqual(defaultRemoteConfig);
       expect(flagsProbe.flags?.remoteConfigReady).toBe(true);
     });
   });

@@ -19,7 +19,6 @@ import {
   MigrationMerchantToolsScreen,
   MigrationTransferringFundsScreen,
 } from '@app/screens/account-migration';
-import { useMigrationBlocker } from '@app/screens/account-migration/hooks/use-migration-blocker';
 import { useResumeCompletedMigration } from '@app/screens/account-migration/hooks/use-resume-completed-migration';
 import { WindDownReceiveGate } from '@app/screens/account-migration/wind-down-receive-gate';
 import { BlinkAddressScreen } from '@app/screens/blink-address-screen';
@@ -132,7 +131,10 @@ import {
   TotpRegistrationInitiateScreen,
   TotpRegistrationValidateScreen,
 } from '@app/screens/totp-screen';
-import { TwoFactorSetupScreen } from '@app/screens/two-factor-enforcement';
+import {
+  TwoFactorNonCustodialScreen,
+  TwoFactorSetupScreen,
+} from '@app/screens/two-factor-enforcement';
 import { WebViewScreen } from '@app/screens/webview/webview';
 import { OfflineGate } from '@app/self-custodial/components';
 import { useSelfCustodialUnavailable } from '@app/self-custodial/hooks/use-unavailable';
@@ -175,6 +177,7 @@ import { TransactionDetailScreen } from '../screens/transaction-detail-screen';
 import { TransactionHistoryScreen } from '../screens/transaction-history/transaction-history-screen';
 import { UnclaimedDepositsScreen } from '../screens/unclaimed-deposits/unclaimed-deposits-screen';
 import { UnsupportedRegionScreen } from '../screens/unsupported-region-screen';
+import { HomeGate } from './home-gate';
 import {
   canGoBackFromChooseExperience,
   type OnboardingStackParamList,
@@ -304,6 +307,28 @@ const investmentOnboardingScreens = () => (
       name="cardOnboardingDepositPendingScreen"
       component={DepositPendingScreen}
       options={{ headerShown: false }}
+    />
+  </>
+);
+
+/** The two-factor enforcement leg, out of RootStack for the same line limit. Leaving
+ *  any of these screens is something the account is held to, so none can be swiped
+ *  away: each exit goes through the screen's own control, which does the counting. */
+const twoFactorEnforcementScreens = () => (
+  <>
+    <RootNavigator.Screen
+      name="twoFactorSetup"
+      component={TwoFactorSetupScreen}
+      options={{
+        title: '',
+        headerLeft: headerBackControl({ canGoBack: false }),
+        gestureEnabled: false,
+      }}
+    />
+    <RootNavigator.Screen
+      name="twoFactorNonCustodial"
+      component={TwoFactorNonCustodialScreen}
+      options={{ headerShown: false, gestureEnabled: false }}
     />
   </>
 );
@@ -691,14 +716,7 @@ export const RootStack = () => {
           title: LL.common.codeConfirmation(),
         }}
       />
-      <RootNavigator.Screen
-        name="twoFactorSetup"
-        component={TwoFactorSetupScreen}
-        options={{
-          title: '',
-          headerLeft: headerBackControl({ canGoBack: false }),
-        }}
-      />
+      {twoFactorEnforcementScreens()}
       <RootNavigator.Screen
         name="totpRegistrationInitiate"
         component={TotpRegistrationInitiateScreen}
@@ -1224,82 +1242,81 @@ export const PrimaryNavigator = () => {
    *  here, before any screen renders, since no screen in the flow is mounted to do it. */
   useResumeCompletedMigration();
 
-  const migrationBlocker = useMigrationBlocker();
-  if (migrationBlocker.isVisible) return <MigrationGate />;
-
   return (
-    <Tab.Navigator
-      initialRouteName="Home"
-      screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.grey2,
-        tabBarStyle: [
-          styles.bottomNavigatorStyle,
-          {
-            height: 60 + insets.bottom,
-            paddingBottom: insets.bottom,
+    <HomeGate>
+      <Tab.Navigator
+        initialRouteName="Home"
+        screenOptions={{
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.grey2,
+          tabBarStyle: [
+            styles.bottomNavigatorStyle,
+            {
+              height: 60 + insets.bottom,
+              paddingBottom: insets.bottom,
+            },
+          ],
+          tabBarLabelStyle: {
+            paddingBottom: 6,
+            fontSize: 12,
+            fontWeight: 'bold',
+            width: '100%',
           },
-        ],
-        tabBarLabelStyle: {
-          paddingBottom: 6,
-          fontSize: 12,
-          fontWeight: 'bold',
-          width: '100%',
-        },
-        tabBarHideOnKeyboard: true,
-      }}
-    >
-      <Tab.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{
-          title: LL.HomeScreen.title(),
-          tabBarAccessibilityLabel: LL.HomeScreen.title(),
-          tabBarButtonTestID: LL.HomeScreen.title(),
-          tabBarIcon: ({ color }: { color: string }) => (
-            <HomeIcon {...testProps('Home')} fill={color} color={color} />
-          ),
-          headerShown: false,
+          tabBarHideOnKeyboard: true,
         }}
-      />
-      <Tab.Screen
-        name="People"
-        component={ContactNavigator}
-        options={{
-          headerShown: false,
-          title: LL.PeopleScreen.title(),
-          tabBarAccessibilityLabel: LL.PeopleScreen.title(),
-          tabBarButtonTestID: LL.PeopleScreen.title(),
-          tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-            <PeopleTabIcon color={color} focused={focused} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Map"
-        component={MapScreen}
-        options={{
-          title: LL.MapScreen.title(),
-          headerShown: false,
-          tabBarAccessibilityLabel: LL.MapScreen.title(),
-          tabBarButtonTestID: LL.MapScreen.title(),
-          tabBarIcon: ({ color }: { color: string }) => <MapIcon color={color} />,
-        }}
-      />
-      <Tab.Screen
-        name="Earn"
-        component={EarnMapScreen}
-        options={{
-          title: LL.EarnScreen.title(),
-          headerShown: false,
-          tabBarAccessibilityLabel: LL.EarnScreen.title(),
-          tabBarButtonTestID: LL.EarnScreen.title(),
-          tabBarIcon: ({ color }: { color: string }) => (
-            <LearnIcon {...testProps('Earn')} color={color} />
-          ),
-        }}
-      />
-    </Tab.Navigator>
+      >
+        <Tab.Screen
+          name="Home"
+          component={HomeScreen}
+          options={{
+            title: LL.HomeScreen.title(),
+            tabBarAccessibilityLabel: LL.HomeScreen.title(),
+            tabBarButtonTestID: LL.HomeScreen.title(),
+            tabBarIcon: ({ color }: { color: string }) => (
+              <HomeIcon {...testProps('Home')} fill={color} color={color} />
+            ),
+            headerShown: false,
+          }}
+        />
+        <Tab.Screen
+          name="People"
+          component={ContactNavigator}
+          options={{
+            headerShown: false,
+            title: LL.PeopleScreen.title(),
+            tabBarAccessibilityLabel: LL.PeopleScreen.title(),
+            tabBarButtonTestID: LL.PeopleScreen.title(),
+            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
+              <PeopleTabIcon color={color} focused={focused} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="Map"
+          component={MapScreen}
+          options={{
+            title: LL.MapScreen.title(),
+            headerShown: false,
+            tabBarAccessibilityLabel: LL.MapScreen.title(),
+            tabBarButtonTestID: LL.MapScreen.title(),
+            tabBarIcon: ({ color }: { color: string }) => <MapIcon color={color} />,
+          }}
+        />
+        <Tab.Screen
+          name="Earn"
+          component={EarnMapScreen}
+          options={{
+            title: LL.EarnScreen.title(),
+            headerShown: false,
+            tabBarAccessibilityLabel: LL.EarnScreen.title(),
+            tabBarButtonTestID: LL.EarnScreen.title(),
+            tabBarIcon: ({ color }: { color: string }) => (
+              <LearnIcon {...testProps('Earn')} color={color} />
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    </HomeGate>
   );
 };
 

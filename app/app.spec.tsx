@@ -112,6 +112,9 @@ jest.mock('@app/custodial/providers/wallet', () => ({
 jest.mock('@app/custodial/providers/restrictions', () => ({
   CustodialRestrictionsProvider: mockProvider('CustodialRestrictionsProvider'),
 }));
+jest.mock('@app/screens/account-migration/hooks/use-wind-down-status', () => ({
+  WindDownStatusProvider: mockProvider('WindDownStatusProvider'),
+}));
 jest.mock('@app/custodial/providers/two-factor-enforcement', () => ({
   TwoFactorEnforcementProvider: mockProvider('TwoFactorEnforcementProvider'),
 }));
@@ -201,6 +204,7 @@ const PROVIDER_CHAIN = [
   'FeatureFlagContextProvider',
   'CustodialWalletProvider',
   'CustodialRestrictionsProvider',
+  'WindDownStatusProvider',
   'TwoFactorEnforcementProvider',
   'SelfCustodialWalletProvider',
   'BackupStateProvider',
