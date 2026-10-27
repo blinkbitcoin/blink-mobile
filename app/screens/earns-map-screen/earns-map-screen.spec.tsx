@@ -34,6 +34,9 @@ jest.mock('react-native-safe-area-context', () => {
     SafeAreaView: (props: Record<string, unknown>) => ReactNs.createElement('SafeAreaView', props),
   };
 });
+// The real modal unmounts its body only once the closing animation ends, which a
+// loaded CI runner can push past the waitFor timeout.
+jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
 describe('EarnMapScreen', () => {
   const mockedUseQuizServer = useQuizServer as jest.MockedFunction<typeof useQuizServer>;
   let LL: ReturnType<typeof i18nObject>;
@@ -161,11 +164,12 @@ describe('EarnMapScreen', () => {
       expect(screen.getByText(oneSectionTitle)).toBeTruthy();
     });
     await fireEvent.press(screen.getByText(LL.EarnScreen.continueNoRewards()));
-    await waitFor(
-      () => {
-        expect(screen.queryByText(oneSectionTitle)).toBeNull();
-      },
-      { timeout: 3000 },
-    );
+    await waitFor(() => {
+      expect(screen.queryByText(oneSectionTitle)).toBeNull();
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('earnsSection', {
+      section: 'WhatIsMoney',
+      isAvailable: false,
+    });
   });
 });
