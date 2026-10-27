@@ -112,6 +112,9 @@ jest.mock('@app/custodial/providers/wallet', () => ({
 jest.mock('@app/custodial/providers/restrictions', () => ({
   CustodialRestrictionsProvider: mockProvider('CustodialRestrictionsProvider'),
 }));
+jest.mock('@app/custodial/providers/two-factor-enforcement', () => ({
+  TwoFactorEnforcementProvider: mockProvider('TwoFactorEnforcementProvider'),
+}));
 jest.mock('@app/self-custodial/components', () => ({
   AccountModeSyncMount: mockLeaf('AccountModeSyncMount'),
   AutoConvertListenerMount: mockLeaf('AutoConvertListenerMount'),
@@ -198,6 +201,7 @@ const PROVIDER_CHAIN = [
   'FeatureFlagContextProvider',
   'CustodialWalletProvider',
   'CustodialRestrictionsProvider',
+  'TwoFactorEnforcementProvider',
   'SelfCustodialWalletProvider',
   'BackupStateProvider',
   'AutoConvertStatusProvider',

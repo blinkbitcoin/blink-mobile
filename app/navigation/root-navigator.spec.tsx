@@ -299,6 +299,7 @@ jest.mock('@app/screens/totp-screen', () =>
     'TotpRegistrationValidateScreen',
   ]),
 );
+jest.mock('@app/screens/two-factor-enforcement', () => mockStubModule(['TwoFactorSetupScreen']));
 jest.mock('@app/screens/webview/webview', () => mockStubModule(['WebViewScreen']));
 jest.mock('@app/screens/authentication-screen', () =>
   mockStubModule(['AuthenticationCheckScreen', 'AuthenticationScreen', 'LoginMethodScreen']),
@@ -599,7 +600,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialCloudRestore');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(116);
+    expect(names).toHaveLength(117);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -1289,6 +1290,7 @@ describe('route wiring', () => {
     ['totpRegistrationInitiate', '@app/screens/totp-screen', 'TotpRegistrationInitiateScreen'],
     ['totpRegistrationValidate', '@app/screens/totp-screen', 'TotpRegistrationValidateScreen'],
     ['totpLoginValidate', '@app/screens/totp-screen', 'TotpLoginValidateScreen'],
+    ['twoFactorSetup', '@app/screens/two-factor-enforcement', 'TwoFactorSetupScreen'],
     ['webView', '@app/screens/webview/webview', 'WebViewScreen'],
     ['fullOnboardingFlow', '@app/screens/full-onboarding-flow', 'FullOnboardingFlowScreen'],
     [

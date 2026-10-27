@@ -288,6 +288,7 @@ describe('FeatureFlagContextProvider', () => {
         selfCustodialCreationBlockedCountries: ['RU'],
         offboardOnlyCountries: [],
         persistentBulletinsEnabled: false,
+        custodialTwoFactorEnforcementEnabled: false,
         selfCustodialDepositClaimLeewayVbyte: 7,
         migrationReceiveDelayedNoticeMs: 90000,
         migrationDelayedRedirectEnabled: true,

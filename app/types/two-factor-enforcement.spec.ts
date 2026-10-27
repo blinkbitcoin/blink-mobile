@@ -1,0 +1,26 @@
+import { TwoFactorMethod, TwoFactorPrompt, TwoFactorTier } from '@app/types/two-factor-enforcement';
+
+describe('TwoFactorTier', () => {
+  it('orders the tiers from none to enforced, so a higher balance compares higher', () => {
+    expect(TwoFactorTier).toEqual({ None: 0, Suggested: 1, Recommended: 2, Enforced: 3 });
+  });
+});
+
+describe('TwoFactorMethod', () => {
+  it('names each method as the analytics events report it', () => {
+    expect(TwoFactorMethod).toEqual({
+      Email: 'email',
+      Phone: 'phone',
+      Authenticator: 'authenticator',
+    });
+  });
+});
+
+describe('TwoFactorPrompt', () => {
+  it('names each surface as the analytics events report it', () => {
+    expect(TwoFactorPrompt).toEqual({
+      HomeCard: 'home_card',
+      SettingsBanner: 'settings_banner',
+    });
+  });
+});

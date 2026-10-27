@@ -132,6 +132,7 @@ import {
   TotpRegistrationInitiateScreen,
   TotpRegistrationValidateScreen,
 } from '@app/screens/totp-screen';
+import { TwoFactorSetupScreen } from '@app/screens/two-factor-enforcement';
 import { WebViewScreen } from '@app/screens/webview/webview';
 import { OfflineGate } from '@app/self-custodial/components';
 import { useSelfCustodialUnavailable } from '@app/self-custodial/hooks/use-unavailable';
@@ -688,6 +689,14 @@ export const RootStack = () => {
         component={EmailLoginValidateScreen}
         options={{
           title: LL.common.codeConfirmation(),
+        }}
+      />
+      <RootNavigator.Screen
+        name="twoFactorSetup"
+        component={TwoFactorSetupScreen}
+        options={{
+          title: '',
+          headerLeft: headerBackControl({ canGoBack: false }),
         }}
       />
       <RootNavigator.Screen

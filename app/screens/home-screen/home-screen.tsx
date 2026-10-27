@@ -33,7 +33,9 @@ import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
 import { UsdConvertToBtcModal } from '@app/components/usd-convert-to-btc-modal';
 import WalletOverview from '@app/components/wallet-overview/wallet-overview';
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
+import { TwoFactorNudgeCard } from '@app/custodial/components/two-factor-nudge-card';
 import { useCustodialRestrictions } from '@app/custodial/providers/restrictions';
+import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import {
   AccountLevel,
   useBulletinsQuery,
@@ -232,6 +234,7 @@ export const HomeScreen: React.FC = () => {
     shouldShow: shouldShowSelfCustodialInfoBulletin,
     dismiss: dismissSelfCustodialInfoBulletin,
   } = useSelfCustodialInfoBulletinState();
+  const { shouldShowNudgeCard: shouldShowTwoFactorNudgeCard } = useTwoFactorEnforcement();
   const { LL } = useI18nContext();
   const {
     appConfig: {
@@ -951,6 +954,7 @@ export const HomeScreen: React.FC = () => {
         {isSelfCustodial && <UnclaimedDepositBanner deposits={deposits} />}
         <NetworkStatusBanner />
         {shouldShowBanner && <BackupNudgeBanner onDismiss={dismissBanner} />}
+        {shouldShowTwoFactorNudgeCard && <TwoFactorNudgeCard />}
         {offboardBulletin.isVisible && <OffboardOnlyBulletin />}
         {reminderBulletin.isVisible && (
           <MigrationReminderBulletin

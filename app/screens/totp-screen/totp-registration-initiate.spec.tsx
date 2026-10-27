@@ -1,5 +1,7 @@
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RouteProp } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
@@ -39,11 +41,18 @@ import { TotpRegistrationInitiateScreen } from '@app/screens/totp-screen/totp-re
 
 loadLocale('en');
 
+/** Opened from the settings: no route to return to. */
+const route: RouteProp<RootStackParamList, 'totpRegistrationInitiate'> = {
+  key: 'totpRegistrationInitiate',
+  name: 'totpRegistrationInitiate',
+  params: undefined,
+};
+
 const renderScreen = async () => {
   const utils = await render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
-        <TotpRegistrationInitiateScreen />
+        <TotpRegistrationInitiateScreen route={route} />
       </TypesafeI18n>
     </ThemeProvider>,
   );
@@ -73,7 +82,7 @@ describe('TotpRegistrationInitiateScreen', () => {
     await render(
       <ThemeProvider>
         <TypesafeI18n locale="en">
-          <TotpRegistrationInitiateScreen />
+          <TotpRegistrationInitiateScreen route={route} />
         </TypesafeI18n>
       </ThemeProvider>,
     );

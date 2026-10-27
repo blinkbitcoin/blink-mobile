@@ -10,6 +10,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   ChooseExperienceContinueRoute,
   canGoBackFromChooseExperience,
+  isBackwardAction,
   type RootStackParamList,
 } from '@app/navigation/stack-param-lists';
 import { armModeSelectionConversion } from '@app/screens/conversion-flow/drain-conversion';
@@ -30,10 +31,6 @@ import { View } from 'react-native';
 import { OnboardingScreenLayout } from './layouts';
 
 const MODE_ICON_SIZE = 22;
-
-/** The actions a user's own back press dispatches, and the only ones this screen refuses:
- *  the header arrow and the Android hardware back raise GO_BACK, the swipe raises POP. */
-const BACKWARD_ACTIONS = ['GO_BACK', 'POP'];
 
 /**
  * Lets a self-custodial user pick their region posture (Enhanced or Anon). The settings
@@ -140,7 +137,7 @@ export const ChooseExperienceScreen: React.FC = () => {
   useEffect(() => {
     if (canGoBackFromChooseExperience(onContinue)) return;
     return navigation.addListener('beforeRemove', (event) => {
-      if (!BACKWARD_ACTIONS.includes(event.data.action.type)) return;
+      if (!isBackwardAction(event.data.action)) return;
       event.preventDefault();
     });
   }, [navigation, onContinue]);

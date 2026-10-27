@@ -8,6 +8,11 @@ import type {
 import type { ValidatePhoneCodeErrorsType } from '@app/screens/phone-auth-screen';
 import type { InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import type { ParseDestinationResult } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
+import type {
+  TwoFactorMethod,
+  TwoFactorPrompt,
+  TwoFactorTier,
+} from '@app/types/two-factor-enforcement';
 import type { PaymentType as ParsedPaymentType } from '@blinkbitcoin/blink-client';
 import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
 
@@ -170,5 +175,36 @@ export const logToastShown = (params: LogToastShownParams) => {
     message: params.message,
     type: params.type,
     is_translated: params.isTranslated,
+  });
+};
+
+type LogTwoFactorPromptParams = {
+  tier: TwoFactorTier;
+  prompt: TwoFactorPrompt;
+};
+
+export const logTwoFactorPromptShown = (params: LogTwoFactorPromptParams) => {
+  logEvent(getAnalytics(), 'two_factor_prompt_shown', {
+    tier: params.tier,
+    prompt: params.prompt,
+  });
+};
+
+export const logTwoFactorPromptDismissed = (params: LogTwoFactorPromptParams) => {
+  logEvent(getAnalytics(), 'two_factor_prompt_dismissed', {
+    tier: params.tier,
+    prompt: params.prompt,
+  });
+};
+
+type LogTwoFactorSetupStartedParams = {
+  tier: TwoFactorTier;
+  method: TwoFactorMethod;
+};
+
+export const logTwoFactorSetupStarted = (params: LogTwoFactorSetupStartedParams) => {
+  logEvent(getAnalytics(), 'two_factor_setup_started', {
+    tier: params.tier,
+    method: params.method,
   });
 };

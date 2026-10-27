@@ -11,7 +11,7 @@ import { Alert } from 'react-native';
 const mockReset = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useNavigation: () => ({ reset: mockReset }),
+  useNavigation: () => ({ reset: mockReset, getState: () => ({ routes: [] }) }),
 }));
 
 jest.mock('@app/hooks', () => ({

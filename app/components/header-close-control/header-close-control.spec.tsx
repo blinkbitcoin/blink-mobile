@@ -22,6 +22,7 @@ type IconButtonProps = {
   size: string;
   backgroundColor: string;
   style: object;
+  disabled?: boolean;
 };
 
 const mockIconButtonProps = jest.fn<void, [IconButtonProps]>();
@@ -32,6 +33,7 @@ jest.mock('@app/components/atomic/blink-icon-button', () => {
       mockIconButtonProps(props);
       return React.createElement(Pressable, {
         onPress: props.onPress,
+        disabled: props.disabled,
         testID: `icon-button-${props.name}`,
       });
     },
@@ -103,21 +105,6 @@ describe('headerCloseControlOptions', () => {
     expect(mockNavigate).toHaveBeenCalledWith('settings');
   });
 
-  it('falls back to Primary inside the button itself when the destination is cleared', async () => {
-    // The button is not exported; cloning the rendered element is the only way to
-    // hand it an undefined destination and reach its own default.
-    const element = headerCloseControlOptions().headerRight?.({
-      canGoBack: false,
-    }) as React.ReactElement<{ navigateTo?: string }>;
-    const { getByTestId } = await renderElement(
-      React.cloneElement(element, { navigateTo: undefined }),
-    );
-
-    await fireEvent.press(getByTestId('icon-button-close'));
-
-    expect(mockNavigate).toHaveBeenCalledWith('Primary');
-  });
-
   it('renders a medium close icon on the grey5 background with a right margin', async () => {
     const options = headerCloseControlOptions();
     await renderElement(options.headerRight?.({ canGoBack: false }) as React.ReactElement);
@@ -128,5 +115,32 @@ describe('headerCloseControlOptions', () => {
     expect(props?.accessibilityLabel).toBe('Close');
     expect(props?.backgroundColor).toBe(theme.lightColors?.grey5);
     expect(StyleSheet.flatten(props?.style)).toEqual({ marginRight: 20 });
+  });
+
+  it('hands the press to the screen when it brings its own handler', async () => {
+    const onPress = jest.fn();
+    const options = headerCloseControlOptions({ onPress });
+    const { getByTestId } = await renderElement(
+      options.headerRight?.({ canGoBack: true }) as React.ReactElement,
+    );
+
+    await fireEvent.press(getByTestId('icon-button-close'));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('ignores its presses while disabled, for a screen that holds the user', async () => {
+    const onPress = jest.fn();
+    const options = headerCloseControlOptions({ onPress, disabled: true });
+    const { getByTestId } = await renderElement(
+      options.headerRight?.({ canGoBack: true }) as React.ReactElement,
+    );
+
+    await fireEvent.press(getByTestId('icon-button-close'));
+
+    expect(lastIconButtonProps()?.disabled).toBe(true);
+    expect(onPress).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

@@ -9,10 +9,11 @@ import {
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { useNavigation } from '@react-navigation/native';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles } from '@rn-vui/base';
 import { Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
 
@@ -43,9 +44,15 @@ gql`
   }
 `;
 
-export const TotpRegistrationInitiateScreen = () => {
+type Props = {
+  route: RouteProp<RootStackParamList, 'totpRegistrationInitiate'>;
+};
+
+export const TotpRegistrationInitiateScreen: React.FC<Props> = ({ route }) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, 'totpRegistrationInitiate'>>();
+  /** Handed on to the code screen, which is the one that decides where to go next. */
+  const { returnTo } = route.params ?? {};
 
   const [totpRegistrationInitiate] = useUserTotpRegistrationInitiateMutation();
 
@@ -113,7 +120,10 @@ export const TotpRegistrationInitiateScreen = () => {
               containerStyle={styles.buttonContainer}
               title={LL.common.next()}
               onPress={() =>
-                navigation.navigate('totpRegistrationValidate', { totpRegistrationId })
+                navigation.navigate('totpRegistrationValidate', {
+                  totpRegistrationId,
+                  returnTo,
+                })
               }
             />
           </View>

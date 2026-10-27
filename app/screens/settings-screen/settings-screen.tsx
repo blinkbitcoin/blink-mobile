@@ -5,6 +5,7 @@ import { headerRightNoGlass } from '@app/components/header-no-glass';
 import { RestrictedRegionBanner, useRestrictedRegion } from '@app/components/restricted-region';
 import { Screen } from '@app/components/screen';
 import { VersionComponent } from '@app/components/version';
+import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { useUnacknowledgedNotificationCountQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useLevel } from '@app/graphql/level-context';
@@ -53,6 +54,7 @@ import { StableBalanceSetting } from './settings/stable-balance';
 import { ViewBackupPhraseSetting } from './settings/view-backup-phrase';
 import { SettingsCard } from './settings-card';
 import { TotpSetting } from './totp';
+import { TwoFactorBanner } from './two-factor-banner';
 
 // All queries in settings have to be set here so that the server is not hit with
 // multiple requests for each query
@@ -106,6 +108,7 @@ export const SettingsScreen: React.FC = () => {
   const isSelfCustodialMode = activeAccount?.type === AccountType.SelfCustodial;
   const shouldShowSettingsBanner =
     isSelfCustodialMode && backupState.status !== BackupStatus.Completed;
+  const { shouldShowSettingsBanner: shouldShowTwoFactorBanner } = useTwoFactorEnforcement();
   const { isAnonMode } = useSelfCustodialAccountMode();
   const { promptEnhancedMode } = useEnhancedModePrompt();
   const { isRestrictedRegion, presentRestrictedRegionModal } = useRestrictedRegion();
@@ -185,6 +188,7 @@ export const SettingsScreen: React.FC = () => {
             titleColor="primary"
           />
         )}
+        {shouldShowTwoFactorBanner && <TwoFactorBanner />}
         <SettingsGroup name={LL.common.account()} items={items.account} />
         <SettingsGroup
           name={LL.SettingsScreen.addressScreen()}

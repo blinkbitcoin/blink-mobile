@@ -5,7 +5,7 @@ import { SuccessIconAnimation } from '@app/components/success-animation';
 import { useUserEmailRegistrationValidateMutation } from '@app/graphql/generated';
 import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { canReturnToRoute, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text } from '@rn-vui/themed';
@@ -49,7 +49,7 @@ export const EmailRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
 
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const { emailRegistrationId, email, onboarding, hasUsername = false } = route.params;
+  const { emailRegistrationId, email, onboarding, hasUsername = false, returnTo } = route.params;
 
   const onboardingNavigate = useCallback(() => {
     if (hasUsername) {
@@ -106,6 +106,12 @@ export const EmailRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
         onboardingNavigate();
         return;
       }
+      /** A flow opened from the two-factor setup returns into it; the setup then
+       *  steps aside to wherever it was opened from. */
+      if (canReturnToRoute(navigation.getState(), returnTo)) {
+        navigation.popTo(returnTo);
+        return;
+      }
       navigation.popTo('settings');
     }, SUCCESS_DELAY);
 
@@ -114,6 +120,7 @@ export const EmailRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
     showSuccess,
     onboarding,
     onboardingNavigate,
+    returnTo,
     LL.common,
     LL.EmailRegistrationValidateScreen,
     email,
