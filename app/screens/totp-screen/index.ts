@@ -1,6 +1,7 @@
 export * from './authenticator-apps-screen';
 export * from './authenticator-intro-screen';
 export * from './authenticator-protected-screen';
+export * from './login-method-code-screen';
 export * from './setup-key-backup-screen';
 export * from './totp-delete-validate';
 export * from './totp-login-validate';

@@ -12,6 +12,7 @@ import {
   logEnterForeground,
   logGeneratePaymentRequest,
   logGetStartedAction,
+  logLoginMethodCodeFailed,
   logLogout,
   logParseDestinationResult,
   logPaymentAttempt,
@@ -405,6 +406,16 @@ describe('analytics helpers', () => {
 
       expect(mockLogEvent).toHaveBeenCalledWith('two_factor_disable_blocked', {
         tier: 3,
+      });
+    });
+  });
+
+  describe('adding a login method', () => {
+    it("emits 'login_method_code_failed' with the login method", () => {
+      logLoginMethodCodeFailed({ loginMethod: 'email' });
+
+      expect(mockLogEvent).toHaveBeenCalledWith('login_method_code_failed', {
+        login_method: 'email',
       });
     });
   });

@@ -295,18 +295,22 @@ jest.mock('@app/screens/settings-screen/fee-rates-screen', () =>
 jest.mock('@app/screens/settings-screen/transaction-limits-screen', () =>
   mockStubModule(['TransactionLimitsScreen']),
 );
-jest.mock('@app/screens/totp-screen', () =>
-  mockStubModule([
+// The code screen's copy is a plain function the title reads, so it stays real.
+jest.mock('@app/screens/totp-screen', () => ({
+  ...mockStubModule([
     'AuthenticatorAppsScreen',
     'AuthenticatorIntroScreen',
     'AuthenticatorProtectedScreen',
+    'LoginMethodCodeScreen',
     'SetupKeyBackupScreen',
     'TotpDeleteValidateScreen',
     'TotpLoginValidateScreen',
     'TotpRegistrationInitiateScreen',
     'TotpRegistrationValidateScreen',
   ]),
-);
+  loginMethodCodeCopy: jest.requireActual('@app/screens/totp-screen/login-method-code-screen')
+    .loginMethodCodeCopy,
+}));
 // The home gate imports the gate from its own module rather than the folder index.
 jest.mock('@app/screens/account-migration/to-non-custodial/migration-gate', () =>
   mockStubModule(['MigrationGate']),
@@ -618,7 +622,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialCloudRestore');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(123);
+    expect(names).toHaveLength(124);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -840,6 +844,21 @@ describe('RootStack', () => {
 
       expect(optionsFor(nav, 'login', { type: 'CreateAccount' })).toEqual({
         title: LL.GetStartedScreen.createAccount(),
+      });
+    });
+  });
+
+  describe('login method code title', () => {
+    it('names the email or the phone number the code adds', async () => {
+      const nav = await navigatorFor(<RootStack />);
+
+      expect(optionsFor(nav, 'loginMethodCode', { addition: 'email', email: 'a@b.com' })).toEqual({
+        title: LL.LoginMethodCode.addEmailTitle(),
+      });
+      expect(
+        optionsFor(nav, 'loginMethodCode', { addition: 'phone', phone: '+1', smsCode: '000000' }),
+      ).toEqual({
+        title: LL.LoginMethodCode.addPhoneTitle(),
       });
     });
   });
@@ -1318,6 +1337,7 @@ describe('route wiring', () => {
     ['totpRegistrationDone', '@app/screens/totp-screen', 'AuthenticatorProtectedScreen'],
     ['totpLoginValidate', '@app/screens/totp-screen', 'TotpLoginValidateScreen'],
     ['totpDeleteValidate', '@app/screens/totp-screen', 'TotpDeleteValidateScreen'],
+    ['loginMethodCode', '@app/screens/totp-screen', 'LoginMethodCodeScreen'],
     ['twoFactorSetup', '@app/screens/two-factor-enforcement', 'TwoFactorSetupScreen'],
     ['twoFactorNonCustodial', '@app/screens/two-factor-enforcement', 'TwoFactorNonCustodialScreen'],
     ['webView', '@app/screens/webview/webview', 'WebViewScreen'],

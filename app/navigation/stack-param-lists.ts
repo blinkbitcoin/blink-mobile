@@ -13,7 +13,11 @@ import type { PaymentSendCompletedStatus } from '@app/screens/send-bitcoin-scree
 import type { AccountMode, AccountTypeMode, CreationBlockReason } from '@app/types/account';
 import type { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 import type { MigrationSupportOrigin, MigrationSupportReason } from '@app/types/migration';
-import type { TotpCodeCheckParams, TwoFactorFlowParams } from '@app/types/two-factor-enforcement';
+import type {
+  LoginMethodAdditionParams,
+  TotpCodeCheckParams,
+  TwoFactorFlowParams,
+} from '@app/types/two-factor-enforcement';
 import type { WalletDescriptor } from '@app/types/wallets.types';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { LNURLPaySuccessAction } from 'lnurl-pay';
@@ -241,6 +245,8 @@ export type RootStackParamList = {
   totpRegistrationDone: undefined;
   /** The authenticator's code, which turns it off. */
   totpDeleteValidate: undefined;
+  /** The authenticator's code for adding a login method. */
+  loginMethodCode: LoginMethodAdditionParams;
   totpLoginValidate: { authToken: string };
   twoFactorSetup: TwoFactorFlowParams | undefined;
   twoFactorNonCustodial: TwoFactorFlowParams | undefined;

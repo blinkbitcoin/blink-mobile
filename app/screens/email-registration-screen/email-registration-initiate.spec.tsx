@@ -19,6 +19,12 @@ jest.mock('@app/graphql/generated', () => ({
   useUserEmailRegistrationInitiateMutation: () => [mockSetEmail, { loading: false }],
 }));
 
+/** An account without an authenticator: the code the server asks of one is the
+ *  return-route spec's. */
+jest.mock('@app/screens/settings-screen/account/login-methods-hook', () => ({
+  useLoginMethods: () => ({ hasAuthenticator: false }),
+}));
+
 /** The primary button is composite, so it is wrapped in a host element that carries the
  *  props the screen hands it; the real button still renders inside and takes the presses. */
 jest.mock('@app/components/atomic/blink-primary-button', () => {

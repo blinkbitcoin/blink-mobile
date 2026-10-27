@@ -10,6 +10,7 @@ import type { InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/in
 import type { ParseDestinationResult } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import type {
   AuthenticatorApp,
+  LoginMethod,
   SetupKeyBackupOption,
   TwoFactorMethod,
   TwoFactorPrompt,
@@ -282,4 +283,14 @@ export const logTwoFactorDisableAttempted = (params: LogTwoFactorTurnOffParams) 
  *  tier, or the server found a balance that high. */
 export const logTwoFactorDisableBlocked = (params: LogTwoFactorTurnOffParams) => {
   logEvent(getAnalytics(), 'two_factor_disable_blocked', { tier: params.tier });
+};
+
+type LogLoginMethodCodeFailedParams = {
+  loginMethod: LoginMethod;
+};
+
+/** The authenticator's code for adding the email or the phone number, refused as
+ *  wrong. */
+export const logLoginMethodCodeFailed = (params: LogLoginMethodCodeFailedParams) => {
+  logEvent(getAnalytics(), 'login_method_code_failed', { login_method: params.loginMethod });
 };

@@ -6,6 +6,8 @@ import { Screen } from '@app/components/screen';
 import { useUserEmailRegistrationInitiateMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useLoginMethods } from '@app/screens/settings-screen/account/login-methods-hook';
+import { LoginMethodAddition, TotpStepUpErrorCode } from '@app/types/two-factor-enforcement';
 import { labelledTestProps } from '@app/utils/testProps';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -57,6 +59,7 @@ gql`
     userEmailRegistrationInitiate(input: $input) {
       errors {
         message
+        code
       }
       emailRegistrationId
       me {
@@ -89,10 +92,24 @@ export const EmailRegistrationInitiateScreen: React.FC<EmailRegistrationInitiate
 
   const { LL } = useI18nContext();
   const [setEmailMutation] = useUserEmailRegistrationInitiateMutation();
+  /** With an authenticator, the server asks for its code to add the address. */
+  const { hasAuthenticator } = useLoginMethods();
+
+  const askForCode = () =>
+    navigation.navigate('loginMethodCode', {
+      addition: LoginMethodAddition.Email,
+      email: emailInput,
+      onboarding,
+      hasUsername,
+    });
 
   const submit = async () => {
     if (!validator.isEmail(emailInput)) {
       setErrorMessage(LL.EmailRegistrationInitiateScreen.invalidEmail());
+      return;
+    }
+    if (hasAuthenticator) {
+      askForCode();
       return;
     }
 
@@ -104,6 +121,12 @@ export const EmailRegistrationInitiateScreen: React.FC<EmailRegistrationInitiate
       });
 
       const errors = data?.userEmailRegistrationInitiate.errors;
+      /** An authenticator added on another device since the account was last read. */
+      const isCodeRequired = errors?.[0]?.code === TotpStepUpErrorCode.CodeRequired;
+      if (isCodeRequired) {
+        askForCode();
+        return;
+      }
       if (errors && errors.length > 0) {
         // biome-ignore lint/suspicious/noConsole: deliberate diagnostic of the mutation's errors, pinned by email-registration-initiate.spec.tsx
         console.log(errors, 'errors');

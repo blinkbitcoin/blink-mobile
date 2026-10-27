@@ -48,6 +48,7 @@ describe('useLoginMethods', () => {
       phone: undefined,
       phoneVerified: false,
       bothEmailAndPhoneVerified: false,
+      hasAuthenticator: false,
     });
   });
 
@@ -65,7 +66,16 @@ describe('useLoginMethods', () => {
       phone: '+50312345678',
       phoneVerified: true,
       bothEmailAndPhoneVerified: true,
+      hasAuthenticator: false,
     });
+  });
+
+  it('reports the authenticator when the account has one on', async () => {
+    mockUseSettingsScreenQuery.mockReturnValue(withMe({ totpEnabled: true }));
+
+    const { result } = await renderHook(() => useLoginMethods());
+
+    expect(result.current.hasAuthenticator).toBe(true);
   });
 
   it('keeps an unverified email but marks it unverified', async () => {

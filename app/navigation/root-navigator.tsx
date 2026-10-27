@@ -131,6 +131,8 @@ import {
   AuthenticatorAppsScreen,
   AuthenticatorIntroScreen,
   AuthenticatorProtectedScreen,
+  LoginMethodCodeScreen,
+  loginMethodCodeCopy,
   SetupKeyBackupScreen,
   TotpDeleteValidateScreen,
   TotpLoginValidateScreen,
@@ -775,6 +777,13 @@ export const RootStack = () => {
         name="totpDeleteValidate"
         component={TotpDeleteValidateScreen}
         options={{ title: LL.AccountScreen.totp() }}
+      />
+      <RootNavigator.Screen
+        name="loginMethodCode"
+        component={LoginMethodCodeScreen}
+        options={({ route }) => ({
+          title: loginMethodCodeCopy(LL, route.params.addition).title,
+        })}
       />
       <RootNavigator.Screen
         name="webView"

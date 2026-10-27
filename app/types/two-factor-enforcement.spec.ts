@@ -1,4 +1,7 @@
 import {
+  LoginMethod,
+  LoginMethodAddition,
+  loginMethodOf,
   TwoFactorMethod,
   TwoFactorPrompt,
   TwoFactorReminderReason,
@@ -48,4 +51,18 @@ describe('TwoFactorSessionPrompt', () => {
       ProtectionRequired: 'protection_required',
     });
   });
+});
+
+describe('loginMethodOf', () => {
+  const cases = [
+    [LoginMethodAddition.Email, LoginMethod.Email],
+    [LoginMethodAddition.EmailReverify, LoginMethod.Email],
+    [LoginMethodAddition.Phone, LoginMethod.Phone],
+  ] as const;
+
+  for (const [addition, loginMethod] of cases) {
+    it(`names ${loginMethod} for ${addition}`, () => {
+      expect(loginMethodOf(addition)).toBe(loginMethod);
+    });
+  }
 });
