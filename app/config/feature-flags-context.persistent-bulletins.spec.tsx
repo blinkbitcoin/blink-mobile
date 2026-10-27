@@ -28,6 +28,7 @@ jest.mock('@react-native-firebase/remote-config', () =>
         asBoolean: () => mockRemoteBooleans.current[key] ?? false,
         asNumber: () => 0,
       }),
+      ensureInitialized: jest.fn().mockResolvedValue(undefined),
       fetchAndActivate: jest.fn().mockResolvedValue(true),
     }),
   }),

@@ -10,20 +10,9 @@ import { headerRightNoGlass } from '../header-no-glass';
 
 type HeaderCloseControlParams = {
   navigateTo?: keyof RootStackParamList;
-  /** Replaces the navigation, for a screen that closes back to wherever it was opened
-   *  from rather than to a fixed route. */
-  onPress?: () => void;
-  /** Greys the control out and ignores its presses, for a screen that holds the user
-   *  for a while: the refusal shows instead of a tap that does nothing. */
-  disabled?: boolean;
 };
 
-/** The options above resolve the route, so the button itself takes no default. */
-type HeaderCloseButtonProps = HeaderCloseControlParams & {
-  navigateTo: keyof RootStackParamList;
-};
-
-const HeaderCloseButton: React.FC<HeaderCloseButtonProps> = ({ navigateTo, onPress, disabled }) => {
+const HeaderCloseButton: React.FC<HeaderCloseControlParams> = ({ navigateTo = 'Primary' }) => {
   const styles = useStyles();
   const {
     theme: { colors },
@@ -31,17 +20,14 @@ const HeaderCloseButton: React.FC<HeaderCloseButtonProps> = ({ navigateTo, onPre
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { LL } = useI18nContext();
 
-  const handlePress = onPress ?? (() => navigation.navigate(navigateTo as never));
-
   return (
     <BlinkIconButton
       accessibilityLabel={LL.common.close()}
-      onPress={handlePress}
+      onPress={() => navigation.navigate(navigateTo as never)}
       size="medium"
       name="close"
       backgroundColor={colors.grey5}
       style={styles.headerCloseButton}
-      disabled={disabled}
     />
   );
 };
@@ -51,12 +37,8 @@ const HeaderCloseButton: React.FC<HeaderCloseButtonProps> = ({ navigateTo, onPre
 // export: a bare `headerRight: <close button>` would get the glass capsule back.
 export const headerCloseControlOptions = ({
   navigateTo = 'Primary',
-  onPress,
-  disabled = false,
 }: HeaderCloseControlParams = {}) =>
-  headerRightNoGlass(() => (
-    <HeaderCloseButton navigateTo={navigateTo} onPress={onPress} disabled={disabled} />
-  ));
+  headerRightNoGlass(() => <HeaderCloseButton navigateTo={navigateTo} />);
 
 const useStyles = makeStyles(() => ({
   headerCloseButton: {

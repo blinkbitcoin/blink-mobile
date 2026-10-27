@@ -32,15 +32,14 @@ const CLOSED: ModalState = { isOpen: false, tier: TwoFactorTier.None };
  * Takes the session start from the home, and only while it is focused: a prompt must
  * never land on top of a payment or a scan. A start that owes nothing is taken at once,
  * so a balance that crosses a threshold later in the session waits for the next one. A
- * start that owes the countdown modal stays pending for as long as the modal is up,
+ * start that owes the high-balance modal stays pending for as long as the modal is up,
  * and the modal stays up, hidden with the home, while the user is away in a flow it
- * opened: a fresher read in the meantime can still call for the full-screen prompt and
- * have the navigator stand it in for the home. The modal comes down once the start is
- * taken, by the dismissal the modal or the flow reports, or once the account complies.
- * A start the navigator stands the full-screen prompt in for is left to it; one whose
- * full-screen prompt yielded to the wind-down is taken here with no prompt, since the
- * wind-down's push is what the home shows for it. The yield and the push are judged
- * from the session's one wind-down read, so they cannot disagree.
+ * opened. The modal comes down once the start is taken, by the dismissal the modal or
+ * the flow reports, or once the account complies. A start the navigator stands the
+ * blocking screen in for is left to it; one whose blocking screen yielded to the
+ * wind-down is taken here with no prompt, since the wind-down's push is what the home
+ * shows for it. The yield and the push are judged from the session's one wind-down
+ * read, so they cannot disagree.
  */
 export const useTwoFactorSessionPrompt = ({
   isBlocked,
@@ -49,7 +48,7 @@ export const useTwoFactorSessionPrompt = ({
   const {
     isSessionStartPending,
     isProtectionGateActive,
-    requiredPrompt,
+    sessionPrompt,
     unmetTier,
     consumeSessionStart,
   } = useTwoFactorEnforcement();
@@ -60,14 +59,14 @@ export const useTwoFactorSessionPrompt = ({
 
   /** A start owing the countdown modal raises it while rendering; one owing nothing is
    *  taken in the effect, as the provider's state is not this hook's to set. */
-  const isModalDue = isStartForHome && requiredPrompt === TwoFactorSessionPrompt.RequiredModal;
+  const isModalDue = isStartForHome && sessionPrompt === TwoFactorSessionPrompt.SessionModal;
   if (isModalDue) setModal({ isOpen: true, tier: unmetTier });
 
   useEffect(() => {
-    if (isStartForHome && requiredPrompt !== TwoFactorSessionPrompt.RequiredModal) {
+    if (isStartForHome && sessionPrompt !== TwoFactorSessionPrompt.SessionModal) {
       consumeSessionStart();
     }
-  }, [isStartForHome, requiredPrompt, consumeSessionStart]);
+  }, [isStartForHome, sessionPrompt, consumeSessionStart]);
 
   /** The modal is logged as shown when it is raised, not when it is visible: it is
    *  hidden and shown again with the home's focus while it stays up. Each raise sets a
@@ -82,7 +81,7 @@ export const useTwoFactorSessionPrompt = ({
    *  to ask once that start is taken, or once a fresher read says the modal no longer
    *  applies: the start is then taken above, or by the navigator. */
   const isStartTaken = !isSessionStartPending;
-  const isModalOutgrown = requiredPrompt !== TwoFactorSessionPrompt.RequiredModal;
+  const isModalOutgrown = sessionPrompt !== TwoFactorSessionPrompt.SessionModal;
   const isModalStale = modal.isOpen && (isStartTaken || isModalOutgrown);
   if (isModalStale) setModal(CLOSED);
 

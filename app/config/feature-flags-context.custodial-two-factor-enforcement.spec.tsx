@@ -46,6 +46,7 @@ jest.mock('@react-native-firebase/remote-config', () =>
           false,
         asNumber: () => 0,
       }),
+      ensureInitialized: jest.fn().mockResolvedValue(undefined),
       fetchAndActivate: jest.fn(async () => {
         if (mockFetch.gate) await mockFetch.gate;
         if (mockFetch.isFailing) throw new Error('offline');

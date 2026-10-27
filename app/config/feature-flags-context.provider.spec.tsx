@@ -1,6 +1,8 @@
 import {
   defaultFeeRatesConfig,
   defaultRemoteConfig,
+  defaultTwoFactorConsoleThresholds,
+  defaultTwoFactorThresholds,
   FeatureFlagContextProvider,
   useFeatureFlags,
   useRemoteConfig,
@@ -25,6 +27,7 @@ jest.mock('@react-native-firebase/remote-config', () =>
         defaultConfig: {} as Record<string, RemoteValue>,
         settings: { minimumFetchIntervalMillis: 43_200_000, fetchTimeoutMillis: 60_000 },
         fetchAndActivate: jest.fn(),
+        ensureInitialized: jest.fn().mockResolvedValue(undefined),
         getValue: jest.fn((key: string) => {
           const value = values[key];
           return {
@@ -130,14 +133,15 @@ describe('FeatureFlagContextProvider', () => {
           defaultRemoteConfig.selfCustodialCreationBlockedCountries,
         ),
         offboardOnlyCountries: JSON.stringify(defaultRemoteConfig.offboardOnlyCountries),
+        custodialTwoFactorThresholds: JSON.stringify(defaultTwoFactorConsoleThresholds),
         feeRatesConfig: JSON.stringify(defaultFeeRatesConfig),
       });
     });
 
-    it('fetches without a minimum interval', () => {
+    it('fetches without a minimum interval, giving up after ten seconds', () => {
       expect(registeredSettings).toEqual({
         minimumFetchIntervalMillis: 0,
-        fetchTimeoutMillis: 60_000,
+        fetchTimeoutMillis: 10_000,
       });
     });
   });
@@ -151,8 +155,8 @@ describe('FeatureFlagContextProvider', () => {
         nonCustodialEnabled: false,
         stableBalanceEnabled: false,
         remoteConfigReady: false,
+        isNonCustodialFlagSettled: false,
       });
-      // Read from Firebase at the first render: a key it holds nothing for reads as its default.
       expect(configProbe.config).toEqual(defaultRemoteConfig);
     });
   });
@@ -293,6 +297,7 @@ describe('FeatureFlagContextProvider', () => {
         offboardOnlyCountries: [],
         persistentBulletinsEnabled: false,
         custodialTwoFactorEnforcementEnabled: false,
+        custodialTwoFactorThresholds: defaultTwoFactorThresholds,
         selfCustodialDepositClaimLeewayVbyte: 7,
         migrationReceiveDelayedNoticeMs: 90000,
         migrationDelayedRedirectEnabled: true,
@@ -307,6 +312,7 @@ describe('FeatureFlagContextProvider', () => {
         nonCustodialEnabled: true,
         stableBalanceEnabled: true,
         remoteConfigReady: true,
+        isNonCustodialFlagSettled: true,
       });
       expect(logError).not.toHaveBeenCalled();
     });

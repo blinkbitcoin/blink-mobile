@@ -34,6 +34,7 @@ import { UsdConvertToBtcModal } from '@app/components/usd-convert-to-btc-modal';
 import WalletOverview from '@app/components/wallet-overview/wallet-overview';
 import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import { TwoFactorNudgeCard } from '@app/custodial/components/two-factor-nudge-card';
+import { TwoFactorReminderBulletin } from '@app/custodial/components/two-factor-reminder-bulletin';
 import { TwoFactorSessionModal } from '@app/custodial/components/two-factor-session-modal';
 import { useCustodialRestrictions } from '@app/custodial/providers/restrictions';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
@@ -80,6 +81,7 @@ import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { GateReason } from '@app/types/account';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { ConvertDirection, DepositStatus } from '@app/types/payment';
+import { TwoFactorPrompt } from '@app/types/two-factor-enforcement';
 import { AccountType } from '@app/types/wallet';
 import { isIos } from '@app/utils/helper';
 import { extractLightningAddressUsername } from '@app/utils/pay-links';
@@ -238,6 +240,7 @@ export const HomeScreen: React.FC = () => {
   } = useSelfCustodialInfoBulletinState();
   const {
     shouldShowNudgeCard: shouldShowTwoFactorNudgeCard,
+    reminderBulletinReason: twoFactorReminderReason,
     remainingDismissals: twoFactorRemainingDismissals,
     isSessionStartPending: isTwoFactorStartPending,
     registerDismissal: registerTwoFactorDismissal,
@@ -545,7 +548,9 @@ export const HomeScreen: React.FC = () => {
     useTwoFactorSessionPrompt({ isBlocked: isTwoFactorPromptBlocked });
   /** The dismissal takes the session start, which is what brings the modal down. */
   const dismissTwoFactorModal = useCallback(() => {
-    registerTwoFactorDismissal(twoFactorPromptTier);
+    registerTwoFactorDismissal(twoFactorPromptTier, {
+      prompt: TwoFactorPrompt.SessionModal,
+    });
   }, [registerTwoFactorDismissal, twoFactorPromptTier]);
   const isTwoFactorModalVisible = isTwoFactorModalOpen && isFocused;
   /** Only while the home is in front: a screen the two-factor prompt pushed must not
@@ -984,6 +989,7 @@ export const HomeScreen: React.FC = () => {
         <NetworkStatusBanner />
         {shouldShowBanner && <BackupNudgeBanner onDismiss={dismissBanner} />}
         {shouldShowTwoFactorNudgeCard && <TwoFactorNudgeCard />}
+        {twoFactorReminderReason && <TwoFactorReminderBulletin reason={twoFactorReminderReason} />}
         {offboardBulletin.isVisible && <OffboardOnlyBulletin />}
         {reminderBulletin.isVisible && (
           <MigrationReminderBulletin
@@ -1011,7 +1017,6 @@ export const HomeScreen: React.FC = () => {
       <BackupNudgeModal isVisible={shouldShowModal && isFocused} onClose={dismissModal} />
       <TwoFactorSessionModal
         isVisible={isTwoFactorModalVisible}
-        tier={twoFactorPromptTier}
         remainingDismissals={twoFactorRemainingDismissals}
         onDismiss={dismissTwoFactorModal}
       />

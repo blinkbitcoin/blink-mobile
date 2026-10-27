@@ -1,6 +1,7 @@
 import {
   TwoFactorMethod,
   TwoFactorPrompt,
+  TwoFactorReminderReason,
   TwoFactorSessionPrompt,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
@@ -12,12 +13,8 @@ describe('TwoFactorTier', () => {
 });
 
 describe('TwoFactorMethod', () => {
-  it('names each method as the analytics events report it', () => {
-    expect(TwoFactorMethod).toEqual({
-      Email: 'email',
-      Phone: 'phone',
-      Authenticator: 'authenticator',
-    });
+  it('names the authenticator, the only factor the prompts ask for', () => {
+    expect(TwoFactorMethod).toEqual({ Authenticator: 'authenticator' });
   });
 });
 
@@ -26,9 +23,19 @@ describe('TwoFactorPrompt', () => {
     expect(TwoFactorPrompt).toEqual({
       HomeCard: 'home_card',
       SettingsBanner: 'settings_banner',
+      ReminderBulletin: 'tier2_bulletin',
       SessionModal: 'session_modal',
       ProtectionRequiredScreen: 'protection_required_screen',
       NonCustodialScreen: 'non_custodial_screen',
+    });
+  });
+});
+
+describe('TwoFactorReminderReason', () => {
+  it('names why the reminder bulletin is up, as its events report it', () => {
+    expect(TwoFactorReminderReason).toEqual({
+      FirstSessions: 'first_sessions',
+      NewAllTimeHigh: 'new_ath',
     });
   });
 });
@@ -37,7 +44,7 @@ describe('TwoFactorSessionPrompt', () => {
   it('names what a session start can owe the account', () => {
     expect(TwoFactorSessionPrompt).toEqual({
       None: 'none',
-      RequiredModal: 'required_modal',
+      SessionModal: 'session_modal',
       ProtectionRequired: 'protection_required',
     });
   });

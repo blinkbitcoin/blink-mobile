@@ -1,5 +1,4 @@
 import { TwoFactorSessionModal } from '@app/custodial/components/two-factor-session-modal';
-import { TwoFactorTier } from '@app/types/two-factor-enforcement';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
@@ -64,6 +63,15 @@ jest.mock('@app/utils/testProps', () => ({
   testProps: (id: string) => ({ testID: id }),
 }));
 
+let mockIsCustodyExitOffered = true;
+let mockIsCustodyExitOff = false;
+jest.mock('@app/custodial/providers/two-factor-enforcement', () => ({
+  useTwoFactorEnforcement: () => ({
+    isCustodyExitOffered: mockIsCustodyExitOffered,
+    isCustodyExitOff: mockIsCustodyExitOff,
+  }),
+}));
+
 const mockLogTwoFactorPromptShown = jest.fn();
 const mockLogTwoFactorPromptDismissed = jest.fn();
 jest.mock('@app/utils/analytics', () => ({
@@ -102,7 +110,6 @@ const renderModal = ({
   render(
     <TwoFactorSessionModal
       isVisible={isVisible}
-      tier={TwoFactorTier.Recommended}
       remainingDismissals={remainingDismissals}
       onDismiss={onDismiss}
     />,
@@ -111,6 +118,8 @@ const renderModal = ({
 describe('TwoFactorSessionModal', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIsCustodyExitOffered = true;
+    mockIsCustodyExitOff = false;
   });
 
   it('renders the title, both buttons and the reminder when visible', async () => {
@@ -144,17 +153,23 @@ describe('TwoFactorSessionModal', () => {
     });
   });
 
-  it('counts the X as the dismissal and logs it', async () => {
+  it('counts nothing down with no dismissals left', async () => {
+    const { getByText, queryByText } = await renderModal({ remainingDismissals: 0 });
+
+    expect(getByText('Protect your account from unauthorized access.')).toBeTruthy();
+    expect(queryByText(/dismiss this/)).toBeNull();
+  });
+
+  /** The dismissal reports itself once it counts, so a second press during the exit
+   *  animation reports nothing: the modal logs nothing of its own. */
+  it('hands the X to the dismissal, leaving the report to it', async () => {
     const onDismiss = jest.fn();
     const { getByTestId } = await renderModal({ onDismiss });
 
     await fireEvent.press(getByTestId('icon-close'));
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
-    expect(mockLogTwoFactorPromptDismissed).toHaveBeenCalledWith({
-      tier: TwoFactorTier.Recommended,
-      prompt: 'session_modal',
-    });
+    expect(mockLogTwoFactorPromptDismissed).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -165,17 +180,64 @@ describe('TwoFactorSessionModal', () => {
     await fireEvent.press(getByTestId('primary-button'));
 
     expect(onDismiss).not.toHaveBeenCalled();
-    expect(mockNavigate).toHaveBeenCalledWith('twoFactorSetup');
+    expect(mockNavigate).toHaveBeenCalledWith('twoFactorSetup', {
+      prompt: 'session_modal',
+    });
   });
 
-  it("makes way for the non-custodial screen from I don't want to", async () => {
+  /** Backing out of that screen is the modal's dismissal, which it is told. */
+  it("makes way for the non-custodial screen from I don't want to, telling it the modal opened it", async () => {
     const onDismiss = jest.fn();
     const { getByTestId } = await renderModal({ onDismiss });
 
     await fireEvent.press(getByTestId('secondary-button'));
 
     expect(onDismiss).not.toHaveBeenCalled();
-    expect(mockNavigate).toHaveBeenCalledWith('twoFactorNonCustodial');
+    expect(mockNavigate).toHaveBeenCalledWith('twoFactorNonCustodial', {
+      origin: { prompt: 'session_modal' },
+    });
+  });
+
+  /** Declining leads to leaving custody, and nothing may push the user toward a
+   *  self-custodial stack that is switched off: the authenticator is then the one way
+   *  forward, with the X still counting the dismissal. */
+  /** The countdown leads to the blocking screen, which does not stand while leaving
+   *  custody is off: the modal then stays dismissible. */
+  it('counts nothing down while leaving custody is known to be off', async () => {
+    mockIsCustodyExitOffered = false;
+    mockIsCustodyExitOff = true;
+    const { getByText, queryByText } = await renderModal({ remainingDismissals: 1 });
+
+    expect(getByText('Protect your account from unauthorized access.')).toBeTruthy();
+    expect(queryByText(/dismiss this/)).toBeNull();
+  });
+
+  /** Not yet known, the allowance still runs, so the countdown says so. */
+  it('counts down while it is not yet known whether leaving custody is on', async () => {
+    mockIsCustodyExitOffered = false;
+    const { getByText } = await renderModal({ remainingDismissals: 1 });
+
+    expect(
+      getByText(
+        'Protect your account from unauthorized access. This is the last time you can dismiss this.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('offers no way to decline while leaving custody is not on offer', async () => {
+    mockIsCustodyExitOffered = false;
+    const onDismiss = jest.fn();
+    const { getByTestId, getByText, queryByTestId, queryByText } = await renderModal({
+      onDismiss,
+    });
+
+    expect(getByText('Set now')).toBeTruthy();
+    expect(queryByText("I don't want to")).toBeNull();
+    expect(queryByTestId('secondary-button')).toBeNull();
+
+    await fireEvent.press(getByTestId('icon-close'));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).not.toHaveBeenCalledWith('twoFactorNonCustodial', expect.anything());
   });
 
   /** A native modal dismissed while the native-stack push runs can hang, so the modal
@@ -187,20 +249,10 @@ describe('TwoFactorSessionModal', () => {
     expect(queryByTestId('modal')).toBeNull();
 
     await rerender(
-      <TwoFactorSessionModal
-        isVisible={false}
-        tier={TwoFactorTier.Recommended}
-        remainingDismissals={3}
-        onDismiss={jest.fn()}
-      />,
+      <TwoFactorSessionModal isVisible={false} remainingDismissals={3} onDismiss={jest.fn()} />,
     );
     await rerender(
-      <TwoFactorSessionModal
-        isVisible={true}
-        tier={TwoFactorTier.Recommended}
-        remainingDismissals={3}
-        onDismiss={jest.fn()}
-      />,
+      <TwoFactorSessionModal isVisible={true} remainingDismissals={3} onDismiss={jest.fn()} />,
     );
 
     expect(queryByTestId('modal')).toBeTruthy();

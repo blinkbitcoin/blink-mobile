@@ -15,7 +15,7 @@ const mockConsumeSessionStart = jest.fn(() => {
 const mockEnforcement = {
   isSessionStartPending: false,
   isProtectionGateActive: false,
-  requiredPrompt: TwoFactorSessionPrompt.None as TwoFactorSessionPrompt,
+  sessionPrompt: TwoFactorSessionPrompt.None as TwoFactorSessionPrompt,
   unmetTier: TwoFactorTier.None as TwoFactorTier,
   consumeSessionStart: mockConsumeSessionStart,
 };
@@ -39,7 +39,7 @@ const sessionStartOwing = (
   { isGateActive = prompt === TwoFactorSessionPrompt.ProtectionRequired } = {},
 ) => {
   mockEnforcement.isSessionStartPending = true;
-  mockEnforcement.requiredPrompt = prompt;
+  mockEnforcement.sessionPrompt = prompt;
   mockEnforcement.unmetTier = tier;
   mockEnforcement.isProtectionGateActive = isGateActive;
 };
@@ -55,7 +55,7 @@ describe('useTwoFactorSessionPrompt', () => {
     mockIsFocused = true;
     mockEnforcement.isSessionStartPending = false;
     mockEnforcement.isProtectionGateActive = false;
-    mockEnforcement.requiredPrompt = TwoFactorSessionPrompt.None;
+    mockEnforcement.sessionPrompt = TwoFactorSessionPrompt.None;
     mockEnforcement.unmetTier = TwoFactorTier.None;
   });
 
@@ -76,7 +76,7 @@ describe('useTwoFactorSessionPrompt', () => {
   });
 
   it('opens the modal for the recommended tier, logs it as shown and keeps the start pending while it is up', async () => {
-    sessionStartOwing(TwoFactorSessionPrompt.RequiredModal, TwoFactorTier.Recommended);
+    sessionStartOwing(TwoFactorSessionPrompt.SessionModal, TwoFactorTier.Recommended);
 
     const { result } = await renderPrompt();
 
@@ -90,7 +90,7 @@ describe('useTwoFactorSessionPrompt', () => {
   });
 
   it('brings the modal down once the dismissal reported from the home takes the start', async () => {
-    sessionStartOwing(TwoFactorSessionPrompt.RequiredModal, TwoFactorTier.Recommended);
+    sessionStartOwing(TwoFactorSessionPrompt.SessionModal, TwoFactorTier.Recommended);
     const { result, rerender } = await renderPrompt();
 
     dismissalTakesStart();
@@ -101,7 +101,7 @@ describe('useTwoFactorSessionPrompt', () => {
   });
 
   it('does not reopen the modal for a start still pending behind it', async () => {
-    sessionStartOwing(TwoFactorSessionPrompt.RequiredModal, TwoFactorTier.Recommended);
+    sessionStartOwing(TwoFactorSessionPrompt.SessionModal, TwoFactorTier.Recommended);
     const { result, rerender } = await renderPrompt();
 
     await rerender({});
@@ -115,7 +115,7 @@ describe('useTwoFactorSessionPrompt', () => {
    *  the start stays pending, so a fresher read can still call for the full-screen
    *  prompt and have the navigator stand it in. */
   it('keeps the modal and the start while the user is away in a flow the modal opened, until the full-screen prompt overtakes it', async () => {
-    sessionStartOwing(TwoFactorSessionPrompt.RequiredModal, TwoFactorTier.Recommended);
+    sessionStartOwing(TwoFactorSessionPrompt.SessionModal, TwoFactorTier.Recommended);
     const { result, rerender } = await renderPrompt();
 
     mockIsFocused = false;
@@ -132,7 +132,7 @@ describe('useTwoFactorSessionPrompt', () => {
   });
 
   it('logs the modal as shown once when it is raised, not again when the home comes back to it', async () => {
-    sessionStartOwing(TwoFactorSessionPrompt.RequiredModal, TwoFactorTier.Recommended);
+    sessionStartOwing(TwoFactorSessionPrompt.SessionModal, TwoFactorTier.Recommended);
     const { result, rerender } = await renderPrompt();
 
     mockIsFocused = false;
@@ -145,7 +145,7 @@ describe('useTwoFactorSessionPrompt', () => {
   });
 
   it('brings the modal down once a dismissal on the flow it opened takes the start', async () => {
-    sessionStartOwing(TwoFactorSessionPrompt.RequiredModal, TwoFactorTier.Recommended);
+    sessionStartOwing(TwoFactorSessionPrompt.SessionModal, TwoFactorTier.Recommended);
     const { result, rerender } = await renderPrompt();
     mockIsFocused = false;
     await rerender({});
@@ -182,7 +182,7 @@ describe('useTwoFactorSessionPrompt', () => {
 
   it('waits for the home to be focused before taking the session start', async () => {
     mockIsFocused = false;
-    sessionStartOwing(TwoFactorSessionPrompt.RequiredModal, TwoFactorTier.Recommended);
+    sessionStartOwing(TwoFactorSessionPrompt.SessionModal, TwoFactorTier.Recommended);
 
     const { result, rerender } = await renderPrompt();
 
@@ -195,7 +195,7 @@ describe('useTwoFactorSessionPrompt', () => {
   });
 
   it('waits while another home modal blocks it', async () => {
-    sessionStartOwing(TwoFactorSessionPrompt.RequiredModal, TwoFactorTier.Recommended);
+    sessionStartOwing(TwoFactorSessionPrompt.SessionModal, TwoFactorTier.Recommended);
 
     const { result, rerender } = await renderHook(
       ({ isBlocked }: { isBlocked: boolean }) => useTwoFactorSessionPrompt({ isBlocked }),
@@ -210,11 +210,11 @@ describe('useTwoFactorSessionPrompt', () => {
   });
 
   it('closes the modal on its own once the account no longer needs it, and then takes the start', async () => {
-    sessionStartOwing(TwoFactorSessionPrompt.RequiredModal, TwoFactorTier.Recommended);
+    sessionStartOwing(TwoFactorSessionPrompt.SessionModal, TwoFactorTier.Recommended);
     const { result, rerender } = await renderPrompt();
     expect(result.current.isModalOpen).toBe(true);
 
-    mockEnforcement.requiredPrompt = TwoFactorSessionPrompt.None;
+    mockEnforcement.sessionPrompt = TwoFactorSessionPrompt.None;
     await rerender({});
 
     expect(result.current.isModalOpen).toBe(false);
@@ -222,7 +222,7 @@ describe('useTwoFactorSessionPrompt', () => {
   });
 
   it('closes the modal without taking the start when the full-screen prompt overtakes it, leaving the start to the navigator', async () => {
-    sessionStartOwing(TwoFactorSessionPrompt.RequiredModal, TwoFactorTier.Recommended);
+    sessionStartOwing(TwoFactorSessionPrompt.SessionModal, TwoFactorTier.Recommended);
     const { result, rerender } = await renderPrompt();
     expect(result.current.isModalOpen).toBe(true);
 
