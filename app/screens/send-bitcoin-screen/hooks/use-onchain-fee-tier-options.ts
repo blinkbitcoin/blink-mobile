@@ -7,7 +7,7 @@ import { toWalletAmount } from '@app/types/amounts';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import { useCallback, useState } from 'react';
 
-import { buildFeeTierOptions } from '../fee-tier-options';
+import { buildFeeTierOptions, feeTierLabels } from '../fee-tier-options';
 import type { ParseDestinationResult } from '../payment-destination/index.types';
 import type { ConvertMoneyAmount, PaymentDetail } from '../payment-details/index.types';
 
@@ -84,11 +84,7 @@ export const useOnchainFeeTierOptions = ({
   const feeTierOptions = buildFeeTierOptions({
     hasQuote: feeRail.hasQuote,
     tiers: feeRail.tiers,
-    labels: {
-      [FeeTierOption.Fast]: LL.SendBitcoinScreen.fast(),
-      [FeeTierOption.Medium]: LL.SendBitcoinScreen.medium(),
-      [FeeTierOption.Slow]: LL.SendBitcoinScreen.slow(),
-    },
+    labels: feeTierLabels(LL),
     /**
      * Display currency, like the confirmation screen; the wallet amount only stands in
      * while the price is still loading.

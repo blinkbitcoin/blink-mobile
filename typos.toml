@@ -42,4 +42,5 @@ extend-exclude = [
   # Local git worktrees: whole other checkouts of this repo, named on their own so
   # they stay skipped if the .claude/ entry above ever narrows.
   ".claude/worktrees/",
+  "__tests__/i18n/retired-tier-copy.json",
 ]

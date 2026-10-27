@@ -12,7 +12,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 
-import { buildFeeTierOptions } from '../send-bitcoin-screen/fee-tier-options';
+import { buildFeeTierOptions, feeTierLabels } from '../send-bitcoin-screen/fee-tier-options';
 import { FeeTierOption } from '../send-bitcoin-screen/hooks/fee-tiers.types';
 
 import { DepositErrorMessage } from './deposit-error-message';
@@ -44,11 +44,7 @@ export const UnclaimedDepositsScreen: React.FC = () => {
   const feeTierOptions = buildFeeTierOptions({
     hasQuote: hasFeeRateQuote,
     tiers: feeTiers,
-    labels: {
-      [FeeTierOption.Fast]: LL.SendBitcoinScreen.fast(),
-      [FeeTierOption.Medium]: LL.SendBitcoinScreen.medium(),
-      [FeeTierOption.Slow]: LL.SendBitcoinScreen.slow(),
-    },
+    labels: feeTierLabels(LL),
     formatFee: ({ feeAmount }) => LL.UnclaimedDeposit.feeRateUnit({ rate: feeAmount }),
     locale,
   });
