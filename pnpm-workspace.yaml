@@ -125,6 +125,10 @@ patchedDependencies:
   '@rn-vui/base@5.1.10': patches/@rn-vui__base@5.1.10.patch
   '@rn-vui/themed@5.1.10': patches/@rn-vui__themed@5.1.10.patch
   'react-native-camera-kit@18.0.1': patches/react-native-camera-kit@18.0.1.patch
+  # A save's rejection names the exception's class (USER_CANCELED, NO_CREATE_OPTION), and a
+  # provider's exception outside CreateCredentialException rejects instead of crashing the
+  # app. Not upstream as of 0.9.1. Guarded by __tests__/patches/credentials-manager-patch.spec.ts.
+  'react-native-credentials-manager@0.9.1': patches/react-native-credentials-manager@0.9.1.patch
   # npm's 6.0.0 plus the hieuvp/react-native-fingerprint-scanner commit 9cecc0d the app
   # used to install from GitHub (Android module and build fixes, the split JS sources)
   # and blink's own fixes: the same files, from the registry, as check-lockfile requires.

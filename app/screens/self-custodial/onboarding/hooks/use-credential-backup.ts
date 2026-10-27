@@ -1,19 +1,18 @@
 import { BLINK_DOMAIN } from '@app/config/appinfo';
+import {
+  CredentialError,
+  type CredentialSaveResult,
+  isSetupKeyCredential,
+  mapCredentialError,
+  savePasswordCredential,
+} from '@app/utils/credential-manager';
 import { useCallback, useState } from 'react';
 import { Platform } from 'react-native';
-import { signIn, signUpWithPassword } from 'react-native-credentials-manager';
+import { signIn } from 'react-native-credentials-manager';
 import * as Keychain from 'react-native-keychain';
 
-export const CredentialError = {
-  NoProvider: 'no-provider',
-  UserCancelled: 'user-cancelled',
-  Unsupported: 'unsupported',
-  Unknown: 'unknown',
-} as const;
-
-export type CredentialError = (typeof CredentialError)[keyof typeof CredentialError];
-
-export type CredentialSaveResult = { success: true } | { success: false; error: CredentialError };
+export type { CredentialSaveResult };
+export { CredentialError };
 
 export type CredentialReadResult =
   | { success: true; walletIdentifier: string; mnemonic: string }
@@ -39,28 +38,6 @@ export const isCredentialBackupAvailable = (existingAccountCount: number): boole
  * wrote: without it the read never finds the credential.
  */
 const ICLOUD_KEYCHAIN = { cloudSync: true } as const;
-
-const classify = (message: string): CredentialError => {
-  if (message.includes('CANCEL')) return CredentialError.UserCancelled;
-  if (message.includes('NO_CREDENTIAL_AVAILABLE')) return CredentialError.NoProvider;
-  return CredentialError.Unknown;
-};
-
-const mapCredentialError = (err: unknown): CredentialError =>
-  err instanceof Error ? classify(err.message) : CredentialError.Unknown;
-
-const saveAndroid = async (
-  walletIdentifier: string,
-  mnemonic: string,
-): Promise<CredentialSaveResult> => {
-  try {
-    await signUpWithPassword({ username: walletIdentifier, password: mnemonic });
-    return { success: true };
-  } catch (err) {
-    return { success: false, error: mapCredentialError(err) };
-  }
-};
-
 const saveIOS = async (
   walletIdentifier: string,
   mnemonic: string,
@@ -80,6 +57,11 @@ const saveIOS = async (
 const readAndroid = async (): Promise<CredentialReadResult> => {
   try {
     const credential = await signIn(['password'] as const, {});
+    /** The password manager offers every password saved for Blink, the authenticator's
+     *  setup keys among them, which are no wallet backup. */
+    if (isSetupKeyCredential(credential.username)) {
+      return { success: false, error: CredentialError.NoProvider };
+    }
     return {
       success: true,
       walletIdentifier: credential.username,
@@ -113,7 +95,7 @@ export const useCredentialBackup = (): UseCredentialBackupReturn => {
       try {
         switch (Platform.OS) {
           case 'android':
-            return await saveAndroid(walletIdentifier, mnemonic);
+            return await savePasswordCredential(walletIdentifier, mnemonic);
           case 'ios':
             return await saveIOS(walletIdentifier, mnemonic);
           default:

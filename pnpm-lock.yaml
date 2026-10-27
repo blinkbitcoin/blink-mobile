@@ -246,6 +246,7 @@ patchedDependencies:
   '@rn-vui/base@5.1.10': dea34adf6836ce6095cf44aec61c350332ee3274f78187faba8b94a94bf469c7
   '@rn-vui/themed@5.1.10': d76f19eda9b2b5c3d72d19d36252f8f97a6a705f2dae011c20c27d87dc972f88
   react-native-camera-kit@18.0.1: e6d149b7ed41f91515d327e15e394c8545c40b1f01d3c66d86c6acbd052370e1
+  react-native-credentials-manager@0.9.1: d079d7c2aee35f2a6749e5fd2a137d1e823904532541288ef2006fc5357beb79
   react-native-fingerprint-scanner@6.0.0: 017cb83102ce24935ade61a892b8c72e91cb890fc6dbfdd852226d4fb6656005
   react-native-image-picker@8.3.0: 36c08fda0526274c0d0eea8e10553d1ed225b489828d2b85018c69e9d56d017b
   react-native-modal@13.0.2: d85044694f7bafa7728d00c96937c722f3269ffd900d80273ea330b8ad114b37
@@ -426,7 +427,7 @@ importers:
         version: 3.0.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-credentials-manager:
         specifier: 0.9.1
-        version: 0.9.1(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+        version: 0.9.1(patch_hash=d079d7c2aee35f2a6749e5fd2a137d1e823904532541288ef2006fc5357beb79)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-device-info:
         specifier: ^15.0.2
         version: 15.0.2(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
@@ -15173,7 +15174,7 @@ snapshots:
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
 
-  react-native-credentials-manager@0.9.1(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
+  react-native-credentials-manager@0.9.1(patch_hash=d079d7c2aee35f2a6749e5fd2a137d1e823904532541288ef2006fc5357beb79)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)

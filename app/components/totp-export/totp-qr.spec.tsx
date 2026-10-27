@@ -1,7 +1,8 @@
-import { QrCodeComponent } from '@app/components/totp-export/totp-qr';
+import { QrCodeComponent } from '@app/components/totp-export';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
-import { render } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
+import type React from 'react';
 
 const mockQrCodeProps = jest.fn();
 
@@ -17,31 +18,49 @@ jest.mock('react-native-qrcode-svg', () => {
   };
 });
 
-const OTPAUTH = 'otpauth://totp/Blink:alice?secret=JBSWY3DPEHPK3PXP&issuer=Blink';
+const OTPAUTH = 'otpauth://totp/Blink:someone';
 
-const renderQr = async () =>
+const renderCode = async (props: Partial<React.ComponentProps<typeof QrCodeComponent>>) =>
   render(
     <ThemeProvider theme={theme}>
-      <QrCodeComponent value={OTPAUTH} />
+      <QrCodeComponent value={OTPAUTH} {...props} />
     </ThemeProvider>,
   );
 
 describe('QrCodeComponent', () => {
-  it('encodes the given value in a 200px QR code', async () => {
-    const screen = await renderQr();
+  beforeEach(() => mockQrCodeProps.mockClear());
+
+  it('draws the value at the size it is given', async () => {
+    await renderCode({ size: 148 });
 
     expect(screen.getByTestId('qr-code')).toBeTruthy();
+    expect(mockQrCodeProps).toHaveBeenLastCalledWith({ value: OTPAUTH, size: 148 });
+  });
+
+  it('keeps the size the API key screen draws it at when none is given', async () => {
+    await renderCode({});
+
     expect(mockQrCodeProps).toHaveBeenLastCalledWith({ value: OTPAUTH, size: 200 });
   });
 
   it('frames the QR code on a padded, rounded white card', async () => {
-    const { root } = await renderQr();
+    const { root } = await renderCode({});
 
     expect(root?.type).toBe('View');
     expect(root).toHaveStyle({
       padding: 20,
       borderRadius: 10,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: theme.lightColors?._white,
+    });
+  });
+
+  it('lets the screen restyle the white frame around the code', async () => {
+    const { root } = await renderCode({ containerStyle: { padding: 14, borderRadius: 20 } });
+
+    expect(root).toHaveStyle({
+      padding: 14,
+      borderRadius: 20,
+      backgroundColor: theme.lightColors?._white,
     });
   });
 });

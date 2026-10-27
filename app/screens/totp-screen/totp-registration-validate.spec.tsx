@@ -8,10 +8,32 @@ import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
-const mockReset = jest.fn();
+const mockNavigation = {
+  setOptions: jest.fn(),
+  setParams: jest.fn(),
+  getState: () => ({ routes: [{ key: 'totpRegistrationValidate' }] }),
+  addListener: () => jest.fn(),
+};
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useNavigation: () => ({ reset: mockReset, getState: () => ({ routes: [] }) }),
+  useNavigation: () => mockNavigation,
+}));
+
+const mockShowBackup = jest.fn();
+jest.mock('@app/screens/totp-screen/hooks/use-totp-registration-flow', () => ({
+  useTotpRegistrationFlow: () => ({
+    showBackup: mockShowBackup,
+    leave: jest.fn(),
+    registrationPrompt: () => undefined,
+  }),
+}));
+
+jest.mock('@app/custodial/providers/two-factor-enforcement', () => ({
+  useTwoFactorEnforcement: () => ({ tier: 2, isEnforced: true }),
+}));
+
+jest.mock('@app/utils/analytics', () => ({
+  logTwoFactorSetupCompleted: jest.fn(),
 }));
 
 jest.mock('@app/hooks', () => ({
@@ -22,6 +44,9 @@ const mockValidate = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
   ...jest.requireActual('@app/graphql/generated'),
   useUserTotpRegistrationValidateMutation: () => [mockValidate],
+  useTotpRegistrationStateLazyQuery: () => [
+    jest.fn().mockResolvedValue({ data: { me: { id: 'user-1', totpEnabled: false } } }),
+  ],
 }));
 
 jest.mock('@app/components/code-input', () => {
@@ -49,7 +74,9 @@ jest.mock('@app/components/code-input', () => {
         ReactActual.createElement(Text, { testID: 'error' }, String(errorMessage)),
         ReactActual.createElement(Pressable, {
           testID: 'submit-code',
-          onPress: () => send('123456'),
+          onPress: () => {
+            send('123456');
+          },
         }),
         ReactActual.createElement(Pressable, {
           testID: 'set-error',
@@ -64,7 +91,7 @@ loadLocale('en');
 const route: RouteProp<RootStackParamList, 'totpRegistrationValidate'> = {
   key: 'totpRegistrationValidate',
   name: 'totpRegistrationValidate',
-  params: { totpRegistrationId: 'registration-1' },
+  params: { totpRegistrationId: 'registration-1', secret: 'SECRET' },
 };
 
 const renderScreen = async () =>
@@ -84,7 +111,7 @@ const submitCode = async () => {
 
 const result = (payload: {
   errors?: { message: string }[] | null;
-  me?: { totpEnabled: boolean } | null;
+  me?: { id?: string; totpEnabled: boolean } | null;
 }) => ({ data: { userTotpRegistrationValidate: payload } });
 
 describe('TotpRegistrationValidateScreen', () => {
@@ -183,25 +210,16 @@ describe('TotpRegistrationValidateScreen', () => {
     expect(screen.getByTestId('error')).toHaveTextContent(/^undefined$/);
   });
 
-  it('confirms success and resets to the account screen once the user taps OK', async () => {
-    mockValidate.mockResolvedValue(result({ errors: null, me: { totpEnabled: true } }));
+  it('moves on to the backup of the setup key once the authenticator is on', async () => {
+    mockValidate.mockResolvedValue(
+      result({ errors: null, me: { id: 'user-1', totpEnabled: true } }),
+    );
     await renderScreen();
 
     await submitCode();
 
-    expect(alertSpy).toHaveBeenCalledTimes(1);
-    const [title, message, buttons] = alertSpy.mock.calls[0];
-    expect(title).toBe('Success!');
-    expect(message).toMatch(/^Two-factor authentication has been enabled\./);
-    expect(buttons).toHaveLength(1);
-    expect(buttons[0].text).toBe('OK');
-    expect(mockReset).not.toHaveBeenCalled();
-
-    buttons[0].onPress();
-
-    expect(mockReset).toHaveBeenCalledWith({
-      routes: [{ name: 'Primary' }, { name: 'accountScreen' }],
-    });
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(mockShowBackup).toHaveBeenCalledWith({ secret: 'SECRET', userId: 'user-1' });
   });
 
   it('logs and alerts a generic error when the mutation throws', async () => {

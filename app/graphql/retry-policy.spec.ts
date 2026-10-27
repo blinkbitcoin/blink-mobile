@@ -24,8 +24,13 @@ const NON_IDEMPOTENT_PAYMENT = 'lnInvoicePaymentSend';
 const MIGRATION_OPERATIONS = ['migrationStart', 'migrationCommit', 'migrationLnAddressTransfer'];
 
 /** Deleting the account cannot be undone, and the resend cannot authenticate itself either:
- *  it spent the only token that could. */
-const IRREVERSIBLE_OPERATIONS = [...MIGRATION_OPERATIONS, 'accountDelete'];
+ *  it spent the only token that could. An authenticator's code check spends its
+ *  registration: a resend after a lost answer is refused though the first turned it on. */
+const IRREVERSIBLE_OPERATIONS = [
+  ...MIGRATION_OPERATIONS,
+  'accountDelete',
+  'userTotpRegistrationValidate',
+];
 
 /**
  * The on-chain fee quotes, single-speed and by-speed alike. A silent resend with backoff

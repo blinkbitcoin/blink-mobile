@@ -56,10 +56,14 @@ jest.mock('@app/i18n/i18n-react', () => ({
 
 const onDismiss = jest.fn();
 
-const renderCard = async (reason?: TwoFactorReminderReason) =>
+const renderCard = async (
+  reason?: TwoFactorReminderReason,
+  destination: 'twoFactorSetup' | 'totpRegistrationIntro' = 'twoFactorSetup',
+) =>
   render(
     <TwoFactorHomeCard
       prompt={TwoFactorPrompt.ReminderBulletin}
+      destination={destination}
       reason={reason}
       title="A title"
       text="A text"
@@ -97,8 +101,20 @@ describe('TwoFactorHomeCard', () => {
     await fireEvent.press(getByTestId('cta-button'));
 
     expect(mockNavigate).toHaveBeenCalledWith('twoFactorSetup', {
-      prompt: TwoFactorPrompt.ReminderBulletin,
-      reason: TwoFactorReminderReason.FirstSessions,
+      origin: {
+        prompt: TwoFactorPrompt.ReminderBulletin,
+        reason: TwoFactorReminderReason.FirstSessions,
+      },
+    });
+  });
+
+  it('opens the authenticator onboarding straight away when that is its destination', async () => {
+    const { getByTestId } = await renderCard(undefined, 'totpRegistrationIntro');
+
+    await fireEvent.press(getByTestId('cta-button'));
+
+    expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationIntro', {
+      origin: { prompt: TwoFactorPrompt.ReminderBulletin, reason: undefined },
     });
   });
 

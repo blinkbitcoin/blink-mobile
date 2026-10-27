@@ -100,6 +100,7 @@ import {
   ShieldIcon,
   SnowflakeIcon,
   SpinnerGapIcon,
+  SquaresFourIcon,
   StorefrontIcon,
   TranslateIcon,
   TrashIcon,
@@ -133,6 +134,7 @@ export type IconWeight = 'thin' | 'regular' | 'bold';
 // ── Icon maps ───────────────────────────────────────────────────────────────
 
 const phosphorIconMap = {
+  apps: SquaresFourIcon,
   'arrow-down': ArrowDownIcon,
   'arrow-left': ArrowLeftIcon,
   'arrow-right': ArrowRightIcon,

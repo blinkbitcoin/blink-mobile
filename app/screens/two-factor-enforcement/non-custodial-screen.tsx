@@ -3,6 +3,7 @@ import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-but
 import { CloseHeader } from '@app/components/close-header';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
+import { useTwoFactorFlowExit } from '@app/custodial/hooks/use-two-factor-flow-exit';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -14,7 +15,7 @@ import { type RouteProp, useIsFocused, useNavigation, useRoute } from '@react-na
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 
 export const TwoFactorNonCustodialScreen: React.FC = () => {
   const { LL } = useI18nContext();
@@ -25,23 +26,12 @@ export const TwoFactorNonCustodialScreen: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, 'twoFactorNonCustodial'>>();
   const { params } = useRoute<RouteProp<RootStackParamList, 'twoFactorNonCustodial'>>();
-  const isOpenedFromSetupScreen = params?.isOpenedFromSetupScreen ?? false;
   const isFocused = useIsFocused();
-  const { unmetTier, isCustodyExitOffered, registerDismissal } = useTwoFactorEnforcement();
-  /** The tier this screen was opened for: what it reports, and what backing out of it
-   *  is charged to, even if the balance moves while it is open. */
-  const [promptTier] = useState(unmetTier);
-  /** The prompt that opened it, whose dismissal backing out is. */
-  const [origin] = useState(params?.origin);
-
+  const { isCustodyExitOffered } = useTwoFactorEnforcement();
   /** Backing out here, by Cancel, the X or the hardware back, is the dismissal the modal
    *  deferred. The swipe is off for this route, so no exit skips the count. Opened from
-   *  the setup, it only returns there: the setup is still up, and leaving it is what
-   *  counts. */
-  const handleCancel = useCallback(() => {
-    if (!isOpenedFromSetupScreen) registerDismissal(promptTier, origin);
-    navigation.goBack();
-  }, [isOpenedFromSetupScreen, registerDismissal, promptTier, origin, navigation]);
+   *  the setup, it only returns there. */
+  const { promptTier, leave: handleCancel } = useTwoFactorFlowExit(params);
 
   useHardwareBackGuard(handleCancel);
 

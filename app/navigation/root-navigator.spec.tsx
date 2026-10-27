@@ -297,6 +297,10 @@ jest.mock('@app/screens/settings-screen/transaction-limits-screen', () =>
 );
 jest.mock('@app/screens/totp-screen', () =>
   mockStubModule([
+    'AuthenticatorAppsScreen',
+    'AuthenticatorIntroScreen',
+    'AuthenticatorProtectedScreen',
+    'SetupKeyBackupScreen',
     'TotpLoginValidateScreen',
     'TotpRegistrationInitiateScreen',
     'TotpRegistrationValidateScreen',
@@ -613,7 +617,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialCloudRestore');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(118);
+    expect(names).toHaveLength(122);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -676,8 +680,12 @@ describe('RootStack', () => {
       emailRegistrationValidate: { title: LL.common.codeConfirmation() },
       emailLoginInitiate: { title: LL.EmailLoginInitiateScreen.title() },
       emailLoginValidate: { title: LL.common.codeConfirmation() },
+      totpRegistrationIntro: { title: '', gestureEnabled: false },
+      totpRegistrationApps: { title: '' },
       totpRegistrationInitiate: { title: LL.TotpRegistrationInitiateScreen.title() },
       totpRegistrationValidate: { title: LL.TotpRegistrationValidateScreen.title() },
+      totpRegistrationBackup: { title: '', gestureEnabled: false },
+      totpRegistrationDone: { title: '' },
       totpLoginValidate: { title: LL.TotpLoginValidateScreen.title() },
       webView: { title: 'WebView' },
       fullOnboardingFlow: { title: LL.FullOnboarding.title() },
@@ -1300,8 +1308,12 @@ describe('route wiring', () => {
     ],
     ['emailLoginInitiate', '@app/screens/email-login-screen', 'EmailLoginInitiateScreen'],
     ['emailLoginValidate', '@app/screens/email-login-screen', 'EmailLoginValidateScreen'],
+    ['totpRegistrationIntro', '@app/screens/totp-screen', 'AuthenticatorIntroScreen'],
+    ['totpRegistrationApps', '@app/screens/totp-screen', 'AuthenticatorAppsScreen'],
     ['totpRegistrationInitiate', '@app/screens/totp-screen', 'TotpRegistrationInitiateScreen'],
     ['totpRegistrationValidate', '@app/screens/totp-screen', 'TotpRegistrationValidateScreen'],
+    ['totpRegistrationBackup', '@app/screens/totp-screen', 'SetupKeyBackupScreen'],
+    ['totpRegistrationDone', '@app/screens/totp-screen', 'AuthenticatorProtectedScreen'],
     ['totpLoginValidate', '@app/screens/totp-screen', 'TotpLoginValidateScreen'],
     ['twoFactorSetup', '@app/screens/two-factor-enforcement', 'TwoFactorSetupScreen'],
     ['twoFactorNonCustodial', '@app/screens/two-factor-enforcement', 'TwoFactorNonCustodialScreen'],
