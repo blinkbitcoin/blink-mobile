@@ -80,7 +80,7 @@ export const deriveIdentityKeyPair = async (
  * the same BIP39 seed so the bundle is decryptable with the seed alone.
  * AES-128-GCM key (matching app/utils/crypto helpers), hex-encoded.
  */
-const RECOVERY_BUNDLE_ENCRYPTION_CONTEXT = 'blink:recovery-bundle:aes-128-gcm:v1';
+export const RECOVERY_BUNDLE_ENCRYPTION_CONTEXT = 'blink:recovery-bundle:aes-128-gcm:v1';
 
 export const deriveBundleEncryptionKeyHex = async (mnemonic: string): Promise<string> => {
   const seed = Uint8Array.from(await mnemonicToSeed(mnemonic));
