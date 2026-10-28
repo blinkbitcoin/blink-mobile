@@ -111,6 +111,8 @@ import {
 } from '@app/screens/self-custodial/onboarding';
 import {
   CloudRestoreScreen,
+  EmergencyRecoveryScreen,
+  OperatorUnreachableScreen,
   RestoreMethodScreen,
   RestorePhraseScreen,
 } from '@app/screens/self-custodial/onboarding/restore';
@@ -1129,6 +1131,16 @@ export const RootStack = () => {
       <RootNavigator.Screen
         name="selfCustodialCloudRestore"
         component={CloudRestoreScreen}
+        options={{ title: '' }}
+      />
+      <RootNavigator.Screen
+        name="selfCustodialOperatorUnreachable"
+        component={OperatorUnreachableScreen}
+        options={{ title: '' }}
+      />
+      <RootNavigator.Screen
+        name="selfCustodialEmergencyRecovery"
+        component={EmergencyRecoveryScreen}
         options={{ title: '' }}
       />
     </RootNavigator.Navigator>

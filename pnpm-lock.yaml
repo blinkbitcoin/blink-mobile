@@ -305,6 +305,9 @@ importers:
       '@react-native-community/geolocation':
         specifier: ^3.4.0
         version: 3.4.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+      '@react-native-documents/picker':
+        specifier: 12.0.2
+        version: 12.0.2(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@react-native-firebase/analytics':
         specifier: ^26.4.2
         version: 26.4.2(@react-native-firebase/app@26.4.2(@react-native-async-storage/async-storage@3.1.1(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))
@@ -3167,6 +3170,12 @@ packages:
     peerDependencies:
       react: '*'
       react-native: '*'
+
+  '@react-native-documents/picker@12.0.2':
+    resolution: {integrity: sha512-tiaPQjSdsaCkKw/N8XB+DXfhOJ+KJ1OYDliBGoBHEqLI7AhUsSPhn8fRI/gHs7hpYzqOBKf+em9MUrPIA9mlWA==}
+    peerDependencies:
+      react: '*'
+      react-native: '>=0.79.0'
 
   '@react-native-firebase/analytics@26.4.2':
     resolution: {integrity: sha512-A2bMPdMhk6ZAWr4YMTN6By6uc6lznVtdBK6NGPOX3EWM3AmqGrhKdTUplFyXRKggaXRUTNHFNrmgIiQCSjlODg==}
@@ -11083,6 +11092,11 @@ snapshots:
       - utf-8-validate
 
   '@react-native-community/geolocation@3.4.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+      react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
+
+  '@react-native-documents/picker@12.0.2(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)

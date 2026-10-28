@@ -457,7 +457,13 @@ jest.mock('@app/screens/self-custodial/recovery-backup', () =>
   mockStubModule(['RecoveryBackupScreen']),
 );
 jest.mock('@app/screens/self-custodial/onboarding/restore', () =>
-  mockStubModule(['RestoreMethodScreen', 'RestorePhraseScreen', 'CloudRestoreScreen']),
+  mockStubModule([
+    'RestoreMethodScreen',
+    'RestorePhraseScreen',
+    'CloudRestoreScreen',
+    'OperatorUnreachableScreen',
+    'EmergencyRecoveryScreen',
+  ]),
 );
 jest.mock('@app/screens/account-migration', () =>
   mockStubModule([
@@ -620,14 +626,14 @@ describe('RootStack', () => {
     }
   });
 
-  it('registers the routes in order, starting with get started and ending with cloud restore', async () => {
+  it('registers the routes in order, starting with get started and ending with emergency recovery', async () => {
     const nav = await navigatorFor(<RootStack />);
     const names = nav.screens.map((s) => s.name);
 
     expect(names[0]).toBe('getStarted');
-    expect(names[names.length - 1]).toBe('selfCustodialCloudRestore');
+    expect(names[names.length - 1]).toBe('selfCustodialEmergencyRecovery');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(127);
+    expect(names).toHaveLength(129);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -752,6 +758,8 @@ describe('RootStack', () => {
       accountMigrationContactSupport: { title: '', gestureEnabled: false },
       selfCustodialRestoreMethod: { title: '' },
       selfCustodialCloudRestore: { title: '' },
+      selfCustodialOperatorUnreachable: { title: '' },
+      selfCustodialEmergencyRecovery: { title: '' },
     };
 
     Object.entries(expectations).forEach(([name, expected]) => {
@@ -1551,6 +1559,16 @@ describe('route wiring', () => {
       'selfCustodialCloudRestore',
       '@app/screens/self-custodial/onboarding/restore',
       'CloudRestoreScreen',
+    ],
+    [
+      'selfCustodialOperatorUnreachable',
+      '@app/screens/self-custodial/onboarding/restore',
+      'OperatorUnreachableScreen',
+    ],
+    [
+      'selfCustodialEmergencyRecovery',
+      '@app/screens/self-custodial/onboarding/restore',
+      'EmergencyRecoveryScreen',
     ],
   ];
   /** Routes whose component is a wrapper or nested navigator, checked in their own tests. */
