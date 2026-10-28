@@ -20,6 +20,11 @@ gir = "gir"
 # User-facing English copy in app/i18n/en/index.ts ("How does Lighning work?").
 # A copy fix, for its own PR: it changes the source string every locale translates.
 lighning = "lighning"
+# Spark's tree node status for a node split into children (SPLITTED), as the operator
+# sends it; the recovery bundle exporter and its spec read and write it verbatim.
+splitted = "splitted"
+# Ancestor node ids in the recovery bundle exporter spec ("anc-01", ...).
+anc = "anc"
 
 [files]
 extend-exclude = [
