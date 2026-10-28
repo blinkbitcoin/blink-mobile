@@ -73,12 +73,12 @@ import { useCardData } from '@app/screens/card-screen/hooks/use-card-data';
 import { isCardUsable } from '@app/screens/card-screen/utils/card-display';
 import { StableTokenConvertToBtcModal } from '@app/screens/conversion-flow/stable-token-convert-to-btc-modal';
 import { useTwoFactorSessionPrompt } from '@app/screens/home-screen/hooks/use-two-factor-session-prompt';
-import { RecoveryBackupNudgeBanner } from '@app/self-custodial/components';
+import { StaleCloudBundleBulletin } from '@app/self-custodial/components/stale-cloud-bundle-bulletin';
 import { useNonCustodialConversionLimits, usePendingDeposits } from '@app/self-custodial/hooks';
 import { useBackupNudgeState } from '@app/self-custodial/hooks/use-backup-nudge-state';
 import { useSelfCustodialNetworkMismatchToast } from '@app/self-custodial/hooks/use-network-mismatch-toast';
-import { useRecoveryBackupNudge } from '@app/self-custodial/hooks/use-recovery-backup-nudge';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import { useStaleCloudBundleBulletin } from '@app/self-custodial/hooks/use-stale-cloud-bundle-bulletin';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { GateReason } from '@app/types/account';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
@@ -236,12 +236,14 @@ export const HomeScreen: React.FC = () => {
   const { stableBalanceEnabled } = useFeatureFlags();
   const { mode: balanceMode, toggleMode: toggleBalanceMode } = useBalanceMode();
   const { shouldShowBanner, shouldShowModal, dismissBanner, dismissModal } = useBackupNudgeState();
-
-  const { variant: recoveryNudgeVariant, dismiss: dismissRecoveryNudge } = useRecoveryBackupNudge();
   const {
     shouldShow: shouldShowSelfCustodialInfoBulletin,
     dismiss: dismissSelfCustodialInfoBulletin,
   } = useSelfCustodialInfoBulletinState();
+  const {
+    shouldShow: shouldShowStaleCloudBundleBulletin,
+    dismiss: dismissStaleCloudBundleBulletin,
+  } = useStaleCloudBundleBulletin();
   const {
     shouldShowNudgeCard: shouldShowTwoFactorNudgeCard,
     reminderBulletinReason: twoFactorReminderReason,
@@ -992,12 +994,6 @@ export const HomeScreen: React.FC = () => {
         {isSelfCustodial && <UnclaimedDepositBanner deposits={deposits} />}
         <NetworkStatusBanner />
         {shouldShowBanner && <BackupNudgeBanner onDismiss={dismissBanner} />}
-        {recoveryNudgeVariant && (
-          <RecoveryBackupNudgeBanner
-            variant={recoveryNudgeVariant}
-            onDismiss={dismissRecoveryNudge}
-          />
-        )}
         {shouldShowTwoFactorNudgeCard && <TwoFactorNudgeCard />}
         {twoFactorReminderReason && <TwoFactorReminderBulletin reason={twoFactorReminderReason} />}
         {offboardBulletin.isVisible && <OffboardOnlyBulletin />}
@@ -1012,6 +1008,9 @@ export const HomeScreen: React.FC = () => {
         )}
         {shouldShowSelfCustodialInfoBulletin && (
           <SelfCustodialInfoBulletin onDismiss={dismissSelfCustodialInfoBulletin} />
+        )}
+        {shouldShowStaleCloudBundleBulletin && (
+          <StaleCloudBundleBulletin onDismiss={dismissStaleCloudBundleBulletin} />
         )}
         <BulletinsCard loading={bulletinsLoading} bulletins={bulletins} />
         <AppUpdate />

@@ -445,7 +445,6 @@ jest.mock('@app/screens/self-custodial/onboarding', () =>
     'BackupPhraseConfirmScreen',
     'BackupSuccessScreen',
     'BundleExportScreen',
-    'BundleSavedScreen',
     'ChooseExperienceScreen',
     'WalletCreationScreen',
   ]),
@@ -453,16 +452,12 @@ jest.mock('@app/screens/self-custodial/onboarding', () =>
 jest.mock('@app/screens/self-custodial/mode-switch-success-screen', () =>
   mockStubModule(['ModeSwitchSuccessScreen']),
 );
-jest.mock('@app/screens/self-custodial/recovery-backup', () =>
-  mockStubModule(['RecoveryBackupScreen']),
-);
 jest.mock('@app/screens/self-custodial/onboarding/restore', () =>
   mockStubModule([
     'RestoreMethodScreen',
     'RestorePhraseScreen',
     'CloudRestoreScreen',
     'OperatorUnreachableScreen',
-    'EmergencyRecoveryScreen',
   ]),
 );
 jest.mock('@app/screens/account-migration', () =>
@@ -626,14 +621,14 @@ describe('RootStack', () => {
     }
   });
 
-  it('registers the routes in order, starting with get started and ending with emergency recovery', async () => {
+  it('registers the routes in order, starting with get started and ending with the operator outage', async () => {
     const nav = await navigatorFor(<RootStack />);
     const names = nav.screens.map((s) => s.name);
 
     expect(names[0]).toBe('getStarted');
-    expect(names[names.length - 1]).toBe('selfCustodialEmergencyRecovery');
+    expect(names[names.length - 1]).toBe('selfCustodialOperatorUnreachable');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(129);
+    expect(names).toHaveLength(126);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -740,12 +735,10 @@ describe('RootStack', () => {
       selfCustodialBackupPhraseConfirm: {
         title: LL.BackupScreen.ManualBackup.Confirm.headerTitle(),
       },
-      selfCustodialBackupBundleExport: { title: LL.BackupScreen.BundleExport.title() },
-      selfCustodialBundleSaved: { headerShown: false, gestureEnabled: false },
+      selfCustodialBackupBundleExport: { title: '' },
       selfCustodialBackupSuccess: { headerShown: false },
       selfCustodialModeSwitchSuccess: { headerShown: false },
       selfCustodialWalletCreation: { title: '' },
-      selfCustodialRecoveryBackup: { title: LL.RecoveryBundleScreen.settingsTitle() },
       stableBalanceSettings: { title: LL.StableBalance.settingsTitle() },
       accountMigrationStart: { headerShown: false },
       accountMigrationEntry: { headerShown: false },
@@ -759,7 +752,6 @@ describe('RootStack', () => {
       selfCustodialRestoreMethod: { title: '' },
       selfCustodialCloudRestore: { title: '' },
       selfCustodialOperatorUnreachable: { title: '' },
-      selfCustodialEmergencyRecovery: { title: '' },
     };
 
     Object.entries(expectations).forEach(([name, expected]) => {
@@ -1485,7 +1477,6 @@ describe('route wiring', () => {
       '@app/screens/self-custodial/onboarding',
       'BundleExportScreen',
     ],
-    ['selfCustodialBundleSaved', '@app/screens/self-custodial/onboarding', 'BundleSavedScreen'],
     ['selfCustodialBackupSuccess', '@app/screens/self-custodial/onboarding', 'BackupSuccessScreen'],
     [
       'selfCustodialChooseExperience',
@@ -1501,11 +1492,6 @@ describe('route wiring', () => {
       'selfCustodialWalletCreation',
       '@app/screens/self-custodial/onboarding',
       'WalletCreationScreen',
-    ],
-    [
-      'selfCustodialRecoveryBackup',
-      '@app/screens/self-custodial/recovery-backup',
-      'RecoveryBackupScreen',
     ],
     [
       'stableBalanceSettings',
@@ -1564,11 +1550,6 @@ describe('route wiring', () => {
       'selfCustodialOperatorUnreachable',
       '@app/screens/self-custodial/onboarding/restore',
       'OperatorUnreachableScreen',
-    ],
-    [
-      'selfCustodialEmergencyRecovery',
-      '@app/screens/self-custodial/onboarding/restore',
-      'EmergencyRecoveryScreen',
     ],
   ];
   /** Routes whose component is a wrapper or nested navigator, checked in their own tests. */

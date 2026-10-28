@@ -42,13 +42,13 @@ import { ExportCsvSetting } from './settings/advanced-export-csv';
 import { BackupWalletSetting } from './settings/backup-wallet';
 import { JoinCommunitySetting } from './settings/community-join';
 import { NeedHelpSetting } from './settings/community-need-help';
+import { EmergencyBundleSetting } from './settings/emergency-bundle';
 import { FeeRatesSetting } from './settings/fee-rates';
 import { SwitchAccountSetting } from './settings/multi-account';
 import { PhoneLnAddress } from './settings/phone-ln-address';
 import { CurrencySetting } from './settings/preferences-currency';
 import { LanguageSetting } from './settings/preferences-language';
 import { ThemeSetting } from './settings/preferences-theme';
-import { RecoveryBackupSetting } from './settings/recovery-backup';
 import { NotificationSetting } from './settings/sp-notifications';
 import { OnDeviceSecuritySetting } from './settings/sp-security';
 import { StableBalanceSetting } from './settings/stable-balance';
@@ -152,7 +152,7 @@ export const SettingsScreen: React.FC = () => {
       OnDeviceSecuritySetting,
       ViewBackupPhraseSetting,
       BackupWalletSetting,
-      RecoveryBackupSetting,
+      EmergencyBundleSetting,
     ],
     advanced: [ExportCsvSetting, ApiAccessSetting],
     community: [NeedHelpSetting, JoinCommunitySetting],

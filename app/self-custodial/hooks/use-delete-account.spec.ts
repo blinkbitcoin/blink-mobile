@@ -12,7 +12,6 @@ const mockRemoveSelfCustodialAccountId = jest.fn();
 const mockRemoveBackupStateFor = jest.fn();
 const mockDeleteRecoveryBundleFile = jest.fn();
 const mockRemoveRecoveryBundleState = jest.fn();
-const mockRemoveRecoveryBundleSettings = jest.fn();
 const mockMarkAccountDeletedForRefresh = jest.fn();
 const mockUnmarkAccountDeletedForRefresh = jest.fn();
 const mockWaitForRefreshesToSettle = jest.fn();
@@ -57,10 +56,6 @@ jest.mock('@app/self-custodial/providers/backup-state', () => ({
 jest.mock('@app/self-custodial/recovery-bundle/storage', () => ({
   deleteRecoveryBundleFile: (...args: unknown[]) => mockDeleteRecoveryBundleFile(...args),
   removeRecoveryBundleState: (...args: unknown[]) => mockRemoveRecoveryBundleState(...args),
-}));
-
-jest.mock('@app/self-custodial/recovery-bundle/settings', () => ({
-  removeRecoveryBundleSettings: (...args: unknown[]) => mockRemoveRecoveryBundleSettings(...args),
 }));
 
 jest.mock('@app/self-custodial/recovery-bundle/refresh', () => ({
@@ -130,7 +125,6 @@ describe('useDeleteAccount', () => {
     mockRemoveBackupStateFor.mockResolvedValue(undefined);
     mockDeleteRecoveryBundleFile.mockResolvedValue(undefined);
     mockRemoveRecoveryBundleState.mockResolvedValue(undefined);
-    mockRemoveRecoveryBundleSettings.mockResolvedValue(undefined);
     mockWaitForRefreshesToSettle.mockResolvedValue(undefined);
     mockReloadSelfCustodialAccounts.mockResolvedValue(undefined);
   });
@@ -160,7 +154,6 @@ describe('useDeleteAccount', () => {
       expect(mockDeleteRecoveryBundleFile).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID, bundleNetwork);
       expect(mockRemoveRecoveryBundleState).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID, bundleNetwork);
     }
-    expect(mockRemoveRecoveryBundleSettings).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID);
     expect(mockUpdateState).toHaveBeenCalled();
     expect(outcome).toBe('logged-out');
     expect(result.current.state).toBe('idle');
@@ -369,7 +362,6 @@ describe('useDeleteAccount', () => {
 
   it('logs the best-effort cleanup steps that fail and still completes the delete', async () => {
     mockUnlink.mockRejectedValue(new Error('dir busy'));
-    mockRemoveRecoveryBundleSettings.mockRejectedValue(new Error('settings busy'));
     mockWaitForRefreshesToSettle.mockRejectedValue(new Error('registry gone'));
     const { result } = await renderHook(() => useDeleteAccount());
 
@@ -379,11 +371,7 @@ describe('useDeleteAccount', () => {
     });
 
     expect(outcome).toBe('logged-out');
-    for (const failure of [
-      'storage dir unlink failed',
-      'recovery bundle settings cleanup failed',
-      'post-refresh bundle re-sweep failed',
-    ]) {
+    for (const failure of ['storage dir unlink failed', 'post-refresh bundle re-sweep failed']) {
       expect(mockCrashlyticsLog).toHaveBeenCalledWith(expect.stringContaining(failure));
     }
     // A failed re-sweep still drops the deletion mark.

@@ -6,7 +6,6 @@ export { BackupPhraseConfirmScreen } from './manual-backup/backup-phrase-confirm
 export { BackupPhraseScreen } from './manual-backup/backup-phrase-screen';
 export { BackupSecurityChecksScreen } from './manual-backup/backup-security-checks-screen';
 export { BundleExportScreen } from './manual-backup/bundle-export-screen';
-export { BundleSavedScreen } from './manual-backup/bundle-saved-screen';
 export { ViewBackupPhraseScreen } from './manual-backup/view-backup-phrase-screen';
 export { ViewBackupSecurityChecksScreen } from './manual-backup/view-backup-security-checks-screen';
 export { WalletCreationScreen } from './wallet-creation-screen';
