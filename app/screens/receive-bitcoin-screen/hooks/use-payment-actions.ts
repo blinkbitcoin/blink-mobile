@@ -1,3 +1,4 @@
+import { cancelPendingClipboardClear } from '@app/hooks/use-clipboard';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { reportError } from '@app/utils/error-logging';
@@ -25,6 +26,7 @@ export const usePaymentActions = ({ copyableContent, invoiceType }: PaymentActio
   const copyToClipboard = useCallback(() => {
     if (!copyableContent) return;
 
+    cancelPendingClipboardClear();
     Clipboard.setString(copyableContent);
     toastShow({
       message: toastMessageByType[invoiceType],

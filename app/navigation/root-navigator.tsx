@@ -112,6 +112,7 @@ import {
   RestoreMethodScreen,
   RestorePhraseScreen,
 } from '@app/screens/self-custodial/onboarding/restore';
+import { RecoveryBackupScreen } from '@app/screens/self-custodial/recovery-backup';
 import { MerchantSelectionScreen } from '@app/screens/send-bitcoin-screen/merchant-selection-screen';
 import SendBitcoinCompletedScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen';
 import SendBitcoinConfirmationScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen';
@@ -1045,6 +1046,11 @@ export const RootStack = () => {
         name="selfCustodialWalletCreation"
         component={WalletCreationScreen}
         options={{ title: '' }}
+      />
+      <RootNavigator.Screen
+        name="selfCustodialRecoveryBackup"
+        component={RecoveryBackupScreen}
+        options={{ title: LL.RecoveryBundleScreen.settingsTitle() }}
       />
       <RootNavigator.Screen
         name="stableBalanceSettings"

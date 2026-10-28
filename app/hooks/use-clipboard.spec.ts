@@ -1,4 +1,4 @@
-import { useClipboard } from '@app/hooks/use-clipboard';
+import { cancelPendingClipboardClear, useClipboard } from '@app/hooks/use-clipboard';
 import { act, renderHook } from '@testing-library/react-native';
 
 const mockSetString = jest.fn();
@@ -35,9 +35,11 @@ describe('useClipboard', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
+    cancelPendingClipboardClear();
   });
 
   afterEach(() => {
+    cancelPendingClipboardClear();
     jest.useRealTimers();
   });
 
@@ -209,43 +211,78 @@ describe('useClipboard', () => {
       expect(mockSetString).toHaveBeenCalledWith('');
     });
 
-    it('clears a pending secret immediately when the consumer unmounts', async () => {
-      mockGetString.mockResolvedValue('test');
+    it('still clears the clipboard after unmount (auto-clear is a security guarantee)', async () => {
+      mockGetString.mockResolvedValue('secret');
       const { result, unmount } = await renderHook(() => useClipboard(5000));
 
       await act(() => {
-        result.current.copyToClipboard({ content: 'test' });
+        result.current.copyToClipboard({ content: 'secret' });
       });
 
       mockSetString.mockClear();
       await unmount();
+      expect(mockSetString).not.toHaveBeenCalled();
+
+      await act(() => {
+        jest.advanceTimersByTime(5000);
+      });
       await flushMicrotasks();
 
       expect(mockSetString).toHaveBeenCalledWith('');
     });
 
-    it('does not clear again after the delay when unmount already cleared', async () => {
-      mockGetString.mockResolvedValue('test');
-      const { result, unmount } = await renderHook(() => useClipboard(5000));
+    it("does not let a departed screen's pending clear wipe a newer copy from another instance", async () => {
+      const secretScreen = await renderHook(() => useClipboard(5000));
+      const otherScreen = await renderHook(() => useClipboard());
 
       await act(() => {
-        result.current.copyToClipboard({ content: 'test' });
+        secretScreen.result.current.copyToClipboard({ content: 'secret' });
+      });
+      await secretScreen.unmount();
+
+      await act(() => {
+        jest.advanceTimersByTime(3000);
+      });
+      await act(() => {
+        otherScreen.result.current.copyToClipboard({ content: 'tx-id' });
       });
 
-      await unmount();
-      await flushMicrotasks();
+      mockSetString.mockClear();
+      await act(() => {
+        jest.advanceTimersByTime(60_000);
+      });
+
+      // The stale 5s clear from the secret screen must have been cancelled by
+      // the newer copy; nothing may blank the clipboard now.
+      expect(mockSetString).not.toHaveBeenCalledWith('');
+    });
+
+    it('cancelPendingClipboardClear protects clipboard writes that bypass the hook', async () => {
+      // Callers that use Clipboard.setString directly (receive screen,
+      // developer screen) cancel the pending clear first, so a secret copied
+      // a minute earlier cannot wipe their content.
+      const secretScreen = await renderHook(() => useClipboard(5000));
+
+      await act(() => {
+        secretScreen.result.current.copyToClipboard({ content: 'secret' });
+      });
+      await secretScreen.unmount();
+
+      await act(() => {
+        jest.advanceTimersByTime(3000);
+      });
+      // Direct-call site: cancel, then write outside the hook.
+      cancelPendingClipboardClear();
       mockSetString.mockClear();
 
       await act(() => {
-        jest.advanceTimersByTime(10_000);
+        jest.advanceTimersByTime(60_000);
       });
-      await flushMicrotasks();
 
       expect(mockSetString).not.toHaveBeenCalled();
     });
 
     it('does not touch the clipboard on unmount when no timed copy is pending', async () => {
-      mockGetString.mockResolvedValue('persistent');
       const { result, unmount } = await renderHook(() => useClipboard());
 
       await act(() => {
@@ -254,7 +291,6 @@ describe('useClipboard', () => {
 
       mockSetString.mockClear();
       await unmount();
-      await flushMicrotasks();
 
       expect(mockSetString).not.toHaveBeenCalled();
     });
@@ -278,7 +314,7 @@ describe('useClipboard', () => {
       expect(mockSetString).not.toHaveBeenCalled();
     });
 
-    it('swallows a failed clipboard read during the unmount clear', async () => {
+    it('swallows a failed clipboard read when the clear fires after unmount', async () => {
       mockGetString.mockRejectedValue(new Error('clipboard unavailable'));
       const { result, unmount } = await renderHook(() => useClipboard(5000));
 
@@ -288,6 +324,9 @@ describe('useClipboard', () => {
       mockSetString.mockClear();
 
       await unmount();
+      await act(() => {
+        jest.advanceTimersByTime(5000);
+      });
       await flushMicrotasks();
 
       expect(mockGetString).toHaveBeenCalledTimes(1);

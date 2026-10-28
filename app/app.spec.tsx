@@ -122,6 +122,7 @@ jest.mock('@app/self-custodial/components', () => ({
   AccountModeSyncMount: mockLeaf('AccountModeSyncMount'),
   AutoConvertListenerMount: mockLeaf('AutoConvertListenerMount'),
   DisplayCurrencyFromRegionMount: mockLeaf('DisplayCurrencyFromRegionMount'),
+  RecoveryBundleListenerMount: mockLeaf('RecoveryBundleListenerMount'),
 }));
 jest.mock('@app/self-custodial/providers/auto-convert-status', () => ({
   AutoConvertStatusProvider: mockProvider('AutoConvertStatusProvider'),
@@ -222,6 +223,7 @@ const SCREEN_LEAVES = [
   'AutoConvertListenerMount',
   'AccountModeSyncMount',
   'DisplayCurrencyFromRegionMount',
+  'RecoveryBundleListenerMount',
   'RootStack',
   'NetworkErrorComponent',
   'ActionModals',

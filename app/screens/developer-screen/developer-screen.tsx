@@ -12,6 +12,7 @@ import { useBetaQuery, useDebugScreenQuery, useLevelQuery } from '@app/graphql/g
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { usePriceConversion, useSaveSessionProfile } from '@app/hooks';
 import { useAppConfig } from '@app/hooks/use-app-config';
+import { cancelPendingClipboardClear } from '@app/hooks/use-clipboard';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -417,6 +418,7 @@ export const DeveloperScreen: React.FC = () => {
               title="Copy access token"
               containerStyle={styles.button}
               onPress={async () => {
+                cancelPendingClipboardClear();
                 Clipboard.setString(newToken || '');
                 Alert.alert('Token copied in clipboard.');
               }}

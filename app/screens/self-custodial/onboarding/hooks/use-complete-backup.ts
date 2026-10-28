@@ -9,6 +9,7 @@ import {
   useMigrationCheckpointState,
 } from '@app/screens/account-migration/hooks';
 import {
+  type BackupCompletedOptions,
   type BackupMethod,
   BackupStatus,
   markBackupCompletedFor,
@@ -23,6 +24,9 @@ import { useCallback } from 'react';
 type CompleteBackupOptions = {
   method: BackupMethod;
   message?: string;
+  /** Extra state recorded with the completion, e.g. whether a cloud backup
+   * carries an extra password (gates the recovery-bundle cloud sync, D9). */
+  backupOptions?: BackupCompletedOptions;
 };
 
 /**
@@ -46,7 +50,7 @@ export const useCompleteBackup = () => {
   const isMigrating = !isSelfCustodial && migrationCheckpoint !== null && !isAlreadyBackedUp;
 
   return useCallback(
-    async ({ method, message }: CompleteBackupOptions) => {
+    async ({ method, message, backupOptions }: CompleteBackupOptions) => {
       if (isMigrating && !migrationAccountId) {
         /** A checkpoint without its provisioned account means the resume state was lost;
          *  a fake standalone success would dead-end the migration silently, so surface
@@ -65,7 +69,11 @@ export const useCompleteBackup = () => {
          *  swap that follows Approve reads the committed backup state. A failed write must
          *  stop here, like the checkpoint saves: advancing would later nag the user that a
          *  backup they just completed is missing. The screen stays so a retry re-runs it. */
-        const isBackupPersisted = await markBackupCompletedFor(migrationAccountId, method)
+        const isBackupPersisted = await markBackupCompletedFor(
+          migrationAccountId,
+          method,
+          backupOptions,
+        )
           .then(() => true)
           .catch((err) => {
             reportError('Migration backup state persist', err);
@@ -99,7 +107,7 @@ export const useCompleteBackup = () => {
         return;
       }
 
-      setBackupCompleted(method);
+      setBackupCompleted(method, backupOptions);
       navigation.navigate('selfCustodialBackupSuccess', {
         reBackup: isAlreadyBackedUp,
         message,

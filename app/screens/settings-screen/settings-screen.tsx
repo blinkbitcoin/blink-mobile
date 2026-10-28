@@ -48,6 +48,7 @@ import { PhoneLnAddress } from './settings/phone-ln-address';
 import { CurrencySetting } from './settings/preferences-currency';
 import { LanguageSetting } from './settings/preferences-language';
 import { ThemeSetting } from './settings/preferences-theme';
+import { RecoveryBackupSetting } from './settings/recovery-backup';
 import { NotificationSetting } from './settings/sp-notifications';
 import { OnDeviceSecuritySetting } from './settings/sp-security';
 import { StableBalanceSetting } from './settings/stable-balance';
@@ -151,6 +152,7 @@ export const SettingsScreen: React.FC = () => {
       OnDeviceSecuritySetting,
       ViewBackupPhraseSetting,
       BackupWalletSetting,
+      RecoveryBackupSetting,
     ],
     advanced: [ExportCsvSetting, ApiAccessSetting],
     community: [NeedHelpSetting, JoinCommunitySetting],

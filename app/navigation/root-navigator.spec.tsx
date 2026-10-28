@@ -451,6 +451,9 @@ jest.mock('@app/screens/self-custodial/onboarding', () =>
 jest.mock('@app/screens/self-custodial/mode-switch-success-screen', () =>
   mockStubModule(['ModeSwitchSuccessScreen']),
 );
+jest.mock('@app/screens/self-custodial/recovery-backup', () =>
+  mockStubModule(['RecoveryBackupScreen']),
+);
 jest.mock('@app/screens/self-custodial/onboarding/restore', () =>
   mockStubModule(['RestoreMethodScreen', 'RestorePhraseScreen', 'CloudRestoreScreen']),
 );
@@ -622,7 +625,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialCloudRestore');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(124);
+    expect(names).toHaveLength(125);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -732,6 +735,7 @@ describe('RootStack', () => {
       selfCustodialBackupSuccess: { headerShown: false },
       selfCustodialModeSwitchSuccess: { headerShown: false },
       selfCustodialWalletCreation: { title: '' },
+      selfCustodialRecoveryBackup: { title: LL.RecoveryBundleScreen.settingsTitle() },
       stableBalanceSettings: { title: LL.StableBalance.settingsTitle() },
       accountMigrationStart: { headerShown: false },
       accountMigrationEntry: { headerShown: false },
@@ -1479,6 +1483,11 @@ describe('route wiring', () => {
       'selfCustodialWalletCreation',
       '@app/screens/self-custodial/onboarding',
       'WalletCreationScreen',
+    ],
+    [
+      'selfCustodialRecoveryBackup',
+      '@app/screens/self-custodial/recovery-backup',
+      'RecoveryBackupScreen',
     ],
     [
       'stableBalanceSettings',
