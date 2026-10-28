@@ -1,6 +1,7 @@
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { BackupPhraseConfirmScreen } from '@app/screens/self-custodial/onboarding/manual-backup/backup-phrase-confirm-screen';
+import { AccountType } from '@app/types/wallet';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { flushEffects } from '../../../../../__tests__/helpers/flush-effects';
@@ -420,7 +421,12 @@ describe('BackupPhraseConfirmScreen', () => {
     expect(mockReportError).not.toHaveBeenCalled();
   });
 
-  it('routes to backup success screen with reBackup=true when re-backing-up from settings', async () => {
+  it('hands a settings re-backup over to the recovery bundle step as a re-backup', async () => {
+    mockActiveWalletValue.mockReturnValue({
+      accountType: AccountType.SelfCustodial,
+      isSelfCustodial: true,
+      wallets: [{ id: 'btc-1', balance: { amount: 1000 }, walletCurrency: 'BTC' }],
+    });
     mockCheckpoint.mockReturnValue('backupAlerts');
     mockBackupStateValue.mockReturnValue({
       backupState: { status: 'completed', method: 'manual' },
@@ -439,13 +445,18 @@ describe('BackupPhraseConfirmScreen', () => {
       jest.advanceTimersByTime(500);
     });
 
-    expect(mockNavigate).toHaveBeenCalledWith(
-      'selfCustodialBackupSuccess',
+    expect(mockReplace).toHaveBeenCalledWith(
+      'selfCustodialBackupBundleExport',
       expect.objectContaining({ reBackup: true }),
     );
   });
 
-  it('routes to backup success screen with reBackup=false during fresh manual backup without checkpoint', async () => {
+  it('records a fresh manual backup and hands it over to the recovery bundle step', async () => {
+    mockActiveWalletValue.mockReturnValue({
+      accountType: AccountType.SelfCustodial,
+      isSelfCustodial: true,
+      wallets: [{ id: 'btc-1', balance: { amount: 1000 }, walletCurrency: 'BTC' }],
+    });
     mockCheckpoint.mockReturnValue(null);
 
     const { getByPlaceholderText } = await render(
@@ -461,8 +472,8 @@ describe('BackupPhraseConfirmScreen', () => {
     });
 
     expect(mockSetBackupCompleted).toHaveBeenCalledWith('manual', undefined);
-    expect(mockNavigate).toHaveBeenCalledWith(
-      'selfCustodialBackupSuccess',
+    expect(mockReplace).toHaveBeenCalledWith(
+      'selfCustodialBackupBundleExport',
       expect.objectContaining({ reBackup: false }),
     );
   });
@@ -495,7 +506,12 @@ describe('BackupPhraseConfirmScreen', () => {
     });
   });
 
-  it("forwards the route's successMessage to the success screen when provided", async () => {
+  it("forwards the route's successMessage through the recovery bundle step", async () => {
+    mockActiveWalletValue.mockReturnValue({
+      accountType: AccountType.SelfCustodial,
+      isSelfCustodial: true,
+      wallets: [{ id: 'btc-1', balance: { amount: 1000 }, walletCurrency: 'BTC' }],
+    });
     mockRouteParams.mockReturnValue({
       challenges: [
         { index: 0, word: 'youth' },
@@ -521,11 +537,11 @@ describe('BackupPhraseConfirmScreen', () => {
       jest.advanceTimersByTime(500);
     });
 
-    expect(mockNavigate).toHaveBeenCalledWith(
-      'selfCustodialBackupSuccess',
+    expect(mockReplace).toHaveBeenCalledWith(
+      'selfCustodialBackupBundleExport',
       expect.objectContaining({
         reBackup: true,
-        message: 'Your backup phrase is correct',
+        successMessage: 'Your backup phrase is correct',
       }),
     );
   });
@@ -594,5 +610,27 @@ describe('BackupPhraseConfirmScreen', () => {
 
       expect(mockDisableScreenSecurity).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('moves the suggestions to whichever field the user tapped into', async () => {
+    // Suggestions follow focus, not typing order: tapping back into an earlier
+    // field must not leave the previous field's suggestions on screen.
+    const { getByPlaceholderText, getAllByPlaceholderText, getByText, queryByText } = await render(
+      <ContextForScreen>
+        <BackupPhraseConfirmScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    const first = getByPlaceholderText(`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} 1`);
+    const [, second] = getAllByPlaceholderText(
+      new RegExp(LL.BackupScreen.ManualBackup.Confirm.enterWord()),
+    );
+
+    await fireEvent.changeText(first, 'you');
+    expect(getByText('youth')).toBeTruthy();
+
+    await fireEvent(second, 'focus');
+    expect(queryByText('youth')).toBeNull();
   });
 });

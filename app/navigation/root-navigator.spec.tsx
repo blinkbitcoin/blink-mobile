@@ -444,6 +444,8 @@ jest.mock('@app/screens/self-custodial/onboarding', () =>
     'ViewBackupPhraseScreen',
     'BackupPhraseConfirmScreen',
     'BackupSuccessScreen',
+    'BundleExportScreen',
+    'BundleSavedScreen',
     'ChooseExperienceScreen',
     'WalletCreationScreen',
   ]),
@@ -625,7 +627,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialCloudRestore');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(125);
+    expect(names).toHaveLength(127);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -732,6 +734,8 @@ describe('RootStack', () => {
       selfCustodialBackupPhraseConfirm: {
         title: LL.BackupScreen.ManualBackup.Confirm.headerTitle(),
       },
+      selfCustodialBackupBundleExport: { title: LL.BackupScreen.BundleExport.title() },
+      selfCustodialBundleSaved: { headerShown: false, gestureEnabled: false },
       selfCustodialBackupSuccess: { headerShown: false },
       selfCustodialModeSwitchSuccess: { headerShown: false },
       selfCustodialWalletCreation: { title: '' },
@@ -1468,6 +1472,12 @@ describe('route wiring', () => {
       '@app/screens/self-custodial/onboarding',
       'BackupPhraseConfirmScreen',
     ],
+    [
+      'selfCustodialBackupBundleExport',
+      '@app/screens/self-custodial/onboarding',
+      'BundleExportScreen',
+    ],
+    ['selfCustodialBundleSaved', '@app/screens/self-custodial/onboarding', 'BundleSavedScreen'],
     ['selfCustodialBackupSuccess', '@app/screens/self-custodial/onboarding', 'BackupSuccessScreen'],
     [
       'selfCustodialChooseExperience',

@@ -111,4 +111,16 @@ describe('PasswordInput', () => {
 
     expect(iconNames(getAllByTestId(ICON_TEST_ID))).toEqual(['eye', 'warning-circle']);
   });
+
+  it('does not take typing while disabled', async () => {
+    const onChangeText = jest.fn();
+    const { getByPlaceholderText } = await render(
+      <ContextForScreen>
+        <PasswordInput {...defaultProps} onChangeText={onChangeText} disabled />
+      </ContextForScreen>,
+    );
+
+    await fireEvent.changeText(getByPlaceholderText('Enter password'), 'mypassword');
+    expect(onChangeText).not.toHaveBeenCalled();
+  });
 });

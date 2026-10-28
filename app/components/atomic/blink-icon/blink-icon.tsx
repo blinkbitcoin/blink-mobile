@@ -13,6 +13,7 @@ import CheckBadge from '@app/assets/icons-redesign/check-badge.svg';
 import CloseCrossWithBackground from '@app/assets/icons-redesign/close-cross-with-background.svg';
 import CloudArrowUp from '@app/assets/icons-redesign/cloud-arrow-up.svg';
 import DonationButton from '@app/assets/icons-redesign/donation-button.svg';
+import EmergencyKit from '@app/assets/icons-redesign/emergency-kit.svg';
 import HeartOutline from '@app/assets/icons-redesign/heart-outline.svg';
 import LightningAddress from '@app/assets/icons-redesign/lightning-address.svg';
 import Limits from '@app/assets/icons-redesign/limits.svg';
@@ -225,6 +226,7 @@ const customSvgMap = {
   'google-pay': GooglePay,
   'lightning-address': LightningAddress,
   'payment-error': PaymentError,
+  'emergency-kit': EmergencyKit,
   'payment-pending': PaymentPending,
   'payment-success': PaymentSuccess,
   'physical-card': PhysicalCard,
@@ -303,8 +305,8 @@ export const BlinkIcon = ({
   name,
   size,
   sizeVariant,
-  width,
-  height,
+  width = 0,
+  height = 0,
   color,
   style,
   backgroundColor,
@@ -317,9 +319,7 @@ export const BlinkIcon = ({
   } = useTheme();
 
   const resolvedSize =
-    size ??
-    (sizeVariant ? ICON_SIZES[sizeVariant] : undefined) ??
-    Math.max(width ?? 0, height ?? 0);
+    size ?? (sizeVariant ? ICON_SIZES[sizeVariant] : undefined) ?? Math.max(width, height);
   const resolvedColor = color || colors.black;
 
   const styles = useStyles({
@@ -380,8 +380,12 @@ export const BlinkIcon = ({
   return (
     <SvgIcon
       opacity={opacity || 1}
-      width={size ?? width}
-      height={size ?? height}
+      /* Falls back to resolvedSize, not to the raw width/height: those default
+         to 0, so a caller passing only sizeVariant would otherwise render the
+         icon at zero pixels. Kept per-axis rather than using resolvedSize
+         outright so an explicit width/height pair stays non-square. */
+      width={width || resolvedSize}
+      height={height || resolvedSize}
       color={resolvedColor}
       style={style}
       testID={`icon-${name}`}

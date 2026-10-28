@@ -196,14 +196,14 @@ describe('BlinkIcon', () => {
       });
     });
 
-    it('renders a size variant icon without explicit dimensions', async () => {
-      // Without a background the SVG only receives size/width/height, so a size
-      // variant alone leaves both undefined. Looks unintended; pinned as-is.
+    it('sizes a size variant icon without explicit dimensions from the variant', async () => {
+      // Width and height fall back to the resolved size, so a size variant alone
+      // does not leave the SVG at zero pixels.
       const view = await renderWithTheme(<BlinkIcon name="spinner" sizeVariant="md" />);
 
       expect(iconProps(view, 'spinner')).toMatchObject({
-        width: undefined,
-        height: undefined,
+        width: 24,
+        height: 24,
       });
     });
 
@@ -232,5 +232,87 @@ describe('BlinkIcon', () => {
         expect(iconProps(view, name).width).toBe(24);
       },
     );
+  });
+
+  describe('prop fallbacks', () => {
+    // The size and colour props overlap deliberately; each fallback below is a
+    // combination real call sites use.
+    it('falls back to the theme colour when none is given', async () => {
+      const { getByTestId } = await renderWithTheme(<BlinkIcon name="info" size={24} />);
+
+      expect(getByTestId('icon-info').props.color).toBe(theme.lightColors?.black);
+    });
+
+    it('takes its size from width and height when size is absent', async () => {
+      expect(
+        (await renderWithTheme(<BlinkIcon name="info" width={30} height={18} />)).toJSON(),
+      ).not.toBeNull();
+    });
+
+    it('accepts a non-default phosphor weight', async () => {
+      expect(
+        (await renderWithTheme(<BlinkIcon name="info" size={24} weight="bold" />)).toJSON(),
+      ).not.toBeNull();
+    });
+
+    it('gives a custom svg its width and height separately', async () => {
+      const { getByTestId } = await renderWithTheme(
+        <BlinkIcon name="emergency-kit" width={30} height={18} />,
+      );
+
+      expect(getByTestId('icon-emergency-kit').props.width).toBe(30);
+      expect(getByTestId('icon-emergency-kit').props.height).toBe(18);
+    });
+
+    /** width and height default to 0, so a custom svg sized only by variant
+     *  would render at zero pixels - invisible, with no error to notice. */
+    it('sizes a custom svg from its size variant', async () => {
+      const { getByTestId } = await renderWithTheme(
+        <BlinkIcon name="emergency-kit" sizeVariant="lg" />,
+      );
+
+      const icon = getByTestId('icon-emergency-kit');
+      expect(icon.props.width).toBeGreaterThan(0);
+      expect(icon.props.width).toBe(icon.props.height);
+    });
+
+    it('sizes a custom svg from a numeric size', async () => {
+      const { getByTestId } = await renderWithTheme(<BlinkIcon name="emergency-kit" size={40} />);
+
+      expect(getByTestId('icon-emergency-kit').props.width).toBe(40);
+      expect(getByTestId('icon-emergency-kit').props.height).toBe(40);
+    });
+
+    it('renders a custom svg inside a background container with a fixed container size', async () => {
+      expect(
+        (
+          await renderWithTheme(
+            <BlinkIcon
+              name="emergency-kit"
+              size={24}
+              backgroundColor="red"
+              containerSize={60}
+              opacity={0.4}
+            />,
+          )
+        ).toJSON(),
+      ).not.toBeNull();
+    });
+
+    it('renders a phosphor icon inside a background container with a fixed container size', async () => {
+      expect(
+        (
+          await renderWithTheme(
+            <BlinkIcon
+              name="info"
+              size={24}
+              backgroundColor="red"
+              containerSize={60}
+              opacity={0.4}
+            />,
+          )
+        ).toJSON(),
+      ).not.toBeNull();
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, type TextProps, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import type { ReactNode } from 'react';
@@ -110,7 +111,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
           )}
 
           {showCloseIconButton && (
-            <TouchableOpacity onPress={toggleModal}>
+            <TouchableOpacity onPress={toggleModal} {...testProps('modal-close')}>
               <BlinkIcon name="close" size={30} color={colors.grey0} />
             </TouchableOpacity>
           )}

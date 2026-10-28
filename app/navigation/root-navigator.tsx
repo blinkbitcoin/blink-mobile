@@ -101,6 +101,8 @@ import {
   BackupPhraseScreen,
   BackupSecurityChecksScreen,
   BackupSuccessScreen,
+  BundleExportScreen,
+  BundleSavedScreen,
   ChooseExperienceScreen,
   CloudBackupScreen,
   ViewBackupPhraseScreen,
@@ -1026,6 +1028,18 @@ export const RootStack = () => {
         options={{
           title: LL.BackupScreen.ManualBackup.Confirm.headerTitle(),
         }}
+      />
+      <RootNavigator.Screen
+        name="selfCustodialBackupBundleExport"
+        component={BundleExportScreen}
+        options={{
+          title: LL.BackupScreen.BundleExport.title(),
+        }}
+      />
+      <RootNavigator.Screen
+        name="selfCustodialBundleSaved"
+        component={BundleSavedScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
       />
       <RootNavigator.Screen
         name="selfCustodialBackupSuccess"

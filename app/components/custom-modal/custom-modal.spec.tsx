@@ -74,6 +74,10 @@ const baseProps = {
 };
 
 describe('CustomModal', () => {
+  beforeEach(() => {
+    mockThemeMode = 'light';
+  });
+
   it('does not render when invisible', async () => {
     const { queryByTestId } = await render(
       <CustomModal {...baseProps} isVisible={false} toggleModal={jest.fn()} />,
@@ -436,5 +440,75 @@ describe('CustomModal content', () => {
     );
 
     expect(onModalHide).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders every optional decoration when given one', async () => {
+    // One pass over the props real callers combine: header, image, title,
+    // above-button note and a secondary action.
+    const secondaryOnPress = jest.fn();
+    const { getByTestId, getByText } = await render(
+      <CustomModal
+        {...baseProps}
+        toggleModal={jest.fn()}
+        headerTitle="Header"
+        headerTitleSize="h2"
+        image={<React.Fragment />}
+        title="Title"
+        titleFontSize={18}
+        titleMaxWidth="60%"
+        titleTextAlignment="left"
+        primaryButtonTextAbove="Read this first"
+        secondaryButtonTitle="Cancel"
+        secondaryButtonOnPress={secondaryOnPress}
+        nonScrollingContent={<React.Fragment />}
+      />,
+    );
+
+    expect(getByText('Header')).toBeTruthy();
+    expect(getByText('Title')).toBeTruthy();
+    expect(getByText('Read this first')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('secondary-Cancel'));
+    expect(secondaryOnPress).toHaveBeenCalled();
+  });
+
+  it('does not render a secondary button without a handler for it', async () => {
+    // A button that does nothing when pressed is worse than no button.
+    const { queryByTestId } = await render(
+      <CustomModal {...baseProps} toggleModal={jest.fn()} secondaryButtonTitle="Cancel" />,
+    );
+
+    expect(queryByTestId('secondary-Cancel')).toBeNull();
+  });
+
+  it('renders in dark mode', async () => {
+    mockThemeMode = 'dark';
+    const { getByTestId } = await render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
+
+    expect(getByTestId('modal')).toBeTruthy();
+  });
+
+  it('falls back to its default header and title styling', async () => {
+    const { getByText } = await render(
+      <CustomModal {...baseProps} toggleModal={jest.fn()} headerTitle="Header" title="Title" />,
+    );
+
+    expect(getByText('Header')).toBeTruthy();
+    expect(getByText('Title')).toBeTruthy();
+  });
+
+  it('renders its title on Android too', async () => {
+    // The title weight is the one platform-conditional style in here; a suite
+    // that only ever runs as iOS would never touch the Android side.
+    const original = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { get: () => 'android', configurable: true });
+    try {
+      const { getByText } = await render(
+        <CustomModal {...baseProps} toggleModal={jest.fn()} title="Title" />,
+      );
+      expect(getByText('Title')).toBeTruthy();
+    } finally {
+      Object.defineProperty(Platform, 'OS', { get: () => original, configurable: true });
+    }
   });
 });
