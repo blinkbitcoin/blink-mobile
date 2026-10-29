@@ -169,7 +169,7 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
           </View>
         </View>
       </View>
-      <BlinkToast />
+      <BlinkToast inModal />
     </Modal>
   );
 };
