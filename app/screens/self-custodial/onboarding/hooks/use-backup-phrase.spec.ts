@@ -1,6 +1,9 @@
 import { PhraseStep } from '@app/navigation/stack-param-lists';
 
-import { useBackupPhrase } from '@app/screens/self-custodial/onboarding/hooks/use-backup-phrase';
+import {
+  useBackupCountdownDeadline,
+  useBackupPhrase,
+} from '@app/screens/self-custodial/onboarding/hooks/use-backup-phrase';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 const mockNavigate = jest.fn();
@@ -50,6 +53,9 @@ jest.mock('react-native-inappbrowser-reborn', () => ({
   default: { open: jest.fn(() => Promise.resolve()) },
 }));
 
+/** The deadline the screen would hold above its gate; the countdown itself is mocked. */
+const getDeadline = () => new Date(0);
+
 describe('useBackupPhrase', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -58,17 +64,8 @@ describe('useBackupPhrase', () => {
     mockMnemonic = MNEMONIC;
   });
 
-  it('returns empty cards while the mnemonic has not loaded', async () => {
-    mockMnemonic = '';
-
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
-
-    expect(result.current.firstCard).toEqual([]);
-    expect(result.current.secondCard).toEqual([]);
-  });
-
   it('copies all twelve words with the copied toast message', async () => {
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second, getDeadline));
 
     await act(() => result.current.handleCopy());
 
@@ -82,7 +79,7 @@ describe('useBackupPhrase', () => {
     mockCountdown.remainingSeconds = 7;
     mockCountdown.isExpired = false;
 
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First, getDeadline));
 
     expect(result.current.buttonTitle).toBe('Save it now 7s');
     expect(result.current.isButtonDisabled).toBe(true);
@@ -92,14 +89,23 @@ describe('useBackupPhrase', () => {
     mockCountdown.remainingSeconds = 7;
     mockCountdown.isExpired = false;
 
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second, getDeadline));
 
     expect(result.current.buttonTitle).toBe('I have saved it');
     expect(result.current.isButtonDisabled).toBe(false);
   });
 
+  it('shows no words while the mnemonic has not loaded', async () => {
+    mockMnemonic = '';
+
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First, getDeadline));
+
+    expect(result.current.firstCard).toEqual([]);
+    expect(result.current.secondCard).toEqual([]);
+  });
+
   it('returns first 6 words split into two cards for step 1', async () => {
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First, getDeadline));
 
     await waitFor(() => {
       expect(result.current.firstCard).toHaveLength(3);
@@ -109,7 +115,7 @@ describe('useBackupPhrase', () => {
   });
 
   it('returns last 6 words split into two cards for step 2', async () => {
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second, getDeadline));
 
     await waitFor(() => {
       expect(result.current.firstCard).toHaveLength(3);
@@ -119,7 +125,7 @@ describe('useBackupPhrase', () => {
   });
 
   it('navigates to step 2 on continue from step 1', async () => {
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First, getDeadline));
 
     await waitFor(() => expect(result.current.firstCard.length).toBeGreaterThan(0));
     await act(() => result.current.handleContinue());
@@ -130,7 +136,7 @@ describe('useBackupPhrase', () => {
   });
 
   it('navigates to confirm screen on continue from step 2', async () => {
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second, getDeadline));
 
     await waitFor(() => expect(result.current.firstCard.length).toBeGreaterThan(0));
     await act(() => result.current.handleContinue());
@@ -142,22 +148,50 @@ describe('useBackupPhrase', () => {
   });
 
   it("returns 'Continue' as button title for step 1 when expired", async () => {
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First, getDeadline));
     expect(result.current.buttonTitle).toBe('Continue');
   });
 
   it("returns 'I have saved it' as button title for step 2", async () => {
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second, getDeadline));
     expect(result.current.buttonTitle).toBe('I have saved it');
   });
 
   it('button is not disabled for step 1 when expired', async () => {
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First, getDeadline));
     expect(result.current.isButtonDisabled).toBe(false);
   });
 
   it('button is not disabled for step 2', async () => {
-    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second, getDeadline));
     expect(result.current.isButtonDisabled).toBe(false);
+  });
+});
+
+/** The screen holds this above its screen-security gate, so it must not move when the
+ *  gate mounts the words again, and must not start before they first show. */
+describe('useBackupCountdownDeadline', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('fixes the deadline ten seconds after its first call, not after its creation', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000);
+    const { result } = await renderHook(() => useBackupCountdownDeadline());
+
+    now.mockReturnValue(50_000);
+
+    expect(result.current().getTime()).toBe(60_000);
+  });
+
+  it('returns the same deadline on every later call and render', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000);
+    const { result, rerender } = await renderHook(() => useBackupCountdownDeadline());
+    const first = result.current();
+
+    now.mockReturnValue(99_000);
+    await rerender({});
+
+    expect(result.current()).toBe(first);
   });
 });

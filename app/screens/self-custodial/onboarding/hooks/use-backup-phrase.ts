@@ -5,7 +5,7 @@ import { splitWords } from '@app/utils/bip39-wordlist';
 import { formatDuration } from '@app/utils/date';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { buildConfirmChallenges } from '../utils';
 
@@ -16,14 +16,26 @@ const WORDS_PER_CARD = 3;
 const COUNTDOWN_SECONDS = 10;
 const CLIPBOARD_CLEAR_MS = 60_000;
 
-export const useBackupPhrase = (step: PhraseStep) => {
+/** When the look at step 1's words ends, fixed by the first call rather than on
+ *  creation. The screen holds it above its screen-security gate, which mounts the
+ *  words again each time it re-activates, so the countdown resumes from the first
+ *  time they showed instead of starting over. */
+export const useBackupCountdownDeadline = (): (() => Date) => {
+  const deadline = useRef<Date | undefined>(undefined);
+  return useCallback(() => {
+    deadline.current ??= new Date(Date.now() + COUNTDOWN_SECONDS * 1000);
+    return deadline.current;
+  }, []);
+};
+
+export const useBackupPhrase = (step: PhraseStep, getCountdownDeadline: () => Date) => {
   const { LL, locale } = useI18nContext();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { copyToClipboard } = useClipboard(CLIPBOARD_CLEAR_MS);
   const mnemonic = useWalletMnemonic();
   const words = useMemo(() => (mnemonic ? splitWords(mnemonic) : []), [mnemonic]);
 
-  const [expiresAt] = useState(() => new Date(Date.now() + COUNTDOWN_SECONDS * 1000));
+  const [expiresAt] = useState(getCountdownDeadline);
   const { remainingSeconds, isExpired } = useCountdown(expiresAt);
 
   const isStep1 = step === PhraseStep.First;

@@ -36,11 +36,10 @@ jest.mock('@app/screens/self-custodial/onboarding/hooks', () => ({
   },
 }));
 
-const mockEnableScreenSecurity = jest.fn();
-const mockDisableScreenSecurity = jest.fn();
+const mockReleaseScreenSecurity = jest.fn(() => Promise.resolve());
+const mockAcquireScreenSecurity = jest.fn();
 jest.mock('@app/utils/screen-security', () => ({
-  enableScreenSecurity: (...args: readonly unknown[]) => mockEnableScreenSecurity(...args),
-  disableScreenSecurity: (...args: readonly unknown[]) => mockDisableScreenSecurity(...args),
+  acquireScreenSecurity: () => mockAcquireScreenSecurity(),
 }));
 
 const mockUseMigrationBackupCheckpoint = jest.fn();
@@ -77,18 +76,24 @@ jest.mock('@app/components/info-banner', () => {
 loadLocale('en');
 const LL = i18nObject('en');
 
-const renderScreen = () =>
-  render(
+/** Settles the screen guard's lease, whose resolution updates the hook's state. */
+const renderScreen = async () => {
+  const rendered = await render(
     <ContextForScreen>
       <CloudBackupScreen />
     </ContextForScreen>,
   );
+  await flushEffects();
+  return rendered;
+};
 
 describe('CloudBackupScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockEnableScreenSecurity.mockResolvedValue(undefined);
-    mockDisableScreenSecurity.mockResolvedValue(undefined);
+    mockAcquireScreenSecurity.mockReturnValue({
+      ready: Promise.resolve(),
+      release: mockReleaseScreenSecurity,
+    });
     mockLoading = false;
     mockIsValid = true;
   });
@@ -214,7 +219,7 @@ describe('CloudBackupScreen', () => {
       );
       await flushEffects();
 
-      expect(mockEnableScreenSecurity).toHaveBeenCalledTimes(1);
+      expect(mockAcquireScreenSecurity).toHaveBeenCalledTimes(1);
     });
 
     it('drops the guard on unmount', async () => {
@@ -227,7 +232,7 @@ describe('CloudBackupScreen', () => {
 
       await unmount();
 
-      expect(mockDisableScreenSecurity).toHaveBeenCalledTimes(1);
+      expect(mockReleaseScreenSecurity).toHaveBeenCalledTimes(1);
     });
   });
 

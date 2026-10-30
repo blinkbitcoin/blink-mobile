@@ -1,12 +1,10 @@
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
+import type { ScreenSecurityLease } from '@app/utils/screen-security';
 import { renderHook, waitFor } from '@testing-library/react-native';
 
-const mockEnableScreenSecurity = jest.fn();
-const mockDisableScreenSecurity = jest.fn();
-
+const mockAcquireScreenSecurity = jest.fn();
 jest.mock('@app/utils/screen-security', () => ({
-  enableScreenSecurity: (...args: string[]) => mockEnableScreenSecurity(...args),
-  disableScreenSecurity: () => mockDisableScreenSecurity(),
+  acquireScreenSecurity: (...args: readonly unknown[]) => mockAcquireScreenSecurity(...args),
 }));
 
 const mockReportError = jest.fn();
@@ -14,50 +12,94 @@ jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: readonly unknown[]) => mockReportError(...args),
 }));
 
+let themeBlack = '#000000';
 jest.mock('@rn-vui/themed', () => ({
   useTheme: () => ({
-    theme: { colors: { black: '#000000' } },
+    theme: { colors: { black: themeBlack } },
   }),
 }));
+
+const deferred = <T>() => {
+  let resolve: (value: T) => void = () => {};
+  let reject: (reason: Error) => void = () => {};
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+};
+
+const leaseWith = (ready: Promise<void>): ScreenSecurityLease & { release: jest.Mock } => ({
+  ready,
+  release: jest.fn(() => Promise.resolve()),
+});
 
 describe('useScreenSecurity', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockEnableScreenSecurity.mockResolvedValue(undefined);
-    mockDisableScreenSecurity.mockResolvedValue(undefined);
+    themeBlack = '#000000';
   });
 
-  it('enables screen security on mount', async () => {
-    await renderHook(() => useScreenSecurity());
+  it("starts activating and acquires a lease with the theme's background color", async () => {
+    mockAcquireScreenSecurity.mockReturnValue(leaseWith(new Promise(() => {})));
 
-    expect(mockEnableScreenSecurity).toHaveBeenCalledWith('#000000');
+    const { result } = await renderHook(() => useScreenSecurity());
+
+    expect(result.current).toBe('activating');
+    expect(mockAcquireScreenSecurity).toHaveBeenCalledWith('#000000');
   });
 
-  it('disables screen security on unmount', async () => {
+  it('becomes active once the guard is on', async () => {
+    const registration = deferred<void>();
+    mockAcquireScreenSecurity.mockReturnValue(leaseWith(registration.promise));
+
+    const { result } = await renderHook(() => useScreenSecurity());
+
+    registration.resolve(undefined);
+    await waitFor(() => expect(result.current).toBe('active'));
+  });
+
+  it('becomes failed and reports when registration is exhausted', async () => {
+    const registration = deferred<void>();
+    const failure = new Error('native failure');
+    mockAcquireScreenSecurity.mockReturnValue(leaseWith(registration.promise));
+
+    const { result } = await renderHook(() => useScreenSecurity());
+
+    registration.reject(failure);
+    await waitFor(() => expect(result.current).toBe('failed'));
+    expect(mockReportError).toHaveBeenCalledWith('Enable screen security', failure);
+  });
+
+  it('releases the lease exactly once on unmount', async () => {
+    const lease = leaseWith(new Promise(() => {}));
+    mockAcquireScreenSecurity.mockReturnValue(lease);
+
     const { unmount } = await renderHook(() => useScreenSecurity());
-
     await unmount();
 
-    expect(mockDisableScreenSecurity).toHaveBeenCalled();
+    expect(lease.release).toHaveBeenCalledTimes(1);
   });
 
-  /** The enable is fire-and-forget; a native failure to install the guard must be
-   *  reported, not leaked as an unhandled rejection while the screen renders its seed
-   *  words unprotected. */
-  it('reports a rejected enable instead of leaking an unhandled rejection', async () => {
-    const failure = new Error('native failure');
-    mockEnableScreenSecurity.mockRejectedValueOnce(failure);
+  it('ignores a late settlement arriving after unmount', async () => {
+    const registration = deferred<void>();
+    mockAcquireScreenSecurity.mockReturnValue(leaseWith(registration.promise));
 
-    await renderHook(() => useScreenSecurity());
+    const { result, unmount } = await renderHook(() => useScreenSecurity());
+    await unmount();
 
-    await waitFor(() =>
-      expect(mockReportError).toHaveBeenCalledWith('Enable screen security', failure),
-    );
+    registration.resolve(undefined);
+    await Promise.resolve();
+
+    expect(result.current).toBe('activating');
+    expect(mockReportError).not.toHaveBeenCalled();
   });
 
-  it('reports a rejected disable on unmount', async () => {
+  it('reports a rejected release on unmount', async () => {
     const failure = new Error('native failure');
-    mockDisableScreenSecurity.mockRejectedValueOnce(failure);
+    const lease = leaseWith(new Promise(() => {}));
+    lease.release.mockRejectedValue(failure);
+    mockAcquireScreenSecurity.mockReturnValue(lease);
 
     const { unmount } = await renderHook(() => useScreenSecurity());
     await unmount();
@@ -65,5 +107,31 @@ describe('useScreenSecurity', () => {
     await waitFor(() =>
       expect(mockReportError).toHaveBeenCalledWith('Disable screen security', failure),
     );
+  });
+
+  /** A theme flip re-runs the effect: the old lease is released and the new one
+   *  asks for the new color. The state must fall back to "activating" until that
+   *  lands, since a re-registration that exhausts its retries brings the guard
+   *  down, so the gate re-hides the content. */
+  it('re-gates while re-acquiring after the background color changes', async () => {
+    const first = deferred<void>();
+    const firstLease = leaseWith(first.promise);
+    mockAcquireScreenSecurity.mockReturnValue(firstLease);
+
+    const { result, rerender } = await renderHook(() => useScreenSecurity());
+    first.resolve(undefined);
+    await waitFor(() => expect(result.current).toBe('active'));
+
+    const second = deferred<void>();
+    mockAcquireScreenSecurity.mockReturnValue(leaseWith(second.promise));
+    themeBlack = '#111111';
+    await rerender({});
+
+    await waitFor(() => expect(result.current).toBe('activating'));
+    expect(firstLease.release).toHaveBeenCalledTimes(1);
+    expect(mockAcquireScreenSecurity).toHaveBeenCalledWith('#111111');
+
+    second.resolve(undefined);
+    await waitFor(() => expect(result.current).toBe('active'));
   });
 });

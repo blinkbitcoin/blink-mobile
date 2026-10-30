@@ -96,11 +96,10 @@ jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: readonly unknown[]) => mockReportError(...args),
 }));
 
-const mockEnableScreenSecurity = jest.fn();
-const mockDisableScreenSecurity = jest.fn();
+const mockReleaseScreenSecurity = jest.fn(() => Promise.resolve());
+const mockAcquireScreenSecurity = jest.fn();
 jest.mock('@app/utils/screen-security', () => ({
-  enableScreenSecurity: (...args: readonly unknown[]) => mockEnableScreenSecurity(...args),
-  disableScreenSecurity: (...args: readonly unknown[]) => mockDisableScreenSecurity(...args),
+  acquireScreenSecurity: () => mockAcquireScreenSecurity(),
 }));
 
 loadLocale('en');
@@ -112,8 +111,10 @@ describe('BackupPhraseConfirmScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers({ doNotFake: ['setImmediate'] });
-    mockEnableScreenSecurity.mockResolvedValue(undefined);
-    mockDisableScreenSecurity.mockResolvedValue(undefined);
+    mockAcquireScreenSecurity.mockReturnValue({
+      ready: Promise.resolve(),
+      release: mockReleaseScreenSecurity,
+    });
     mockCheckpoint.mockReturnValue(null);
     mockMigrationAccountId.mockReturnValue('migration-uuid');
     mockCheckpointLoading.mockReturnValue(false);
@@ -264,6 +265,28 @@ describe('BackupPhraseConfirmScreen', () => {
 
       expect(mockReplace).not.toHaveBeenCalled();
       expect(mockReportError).not.toHaveBeenCalled();
+    });
+
+    /** The redirect must not wait for the screen guard: on a device where
+     *  registration keeps failing, the gated content never mounts, so a redirect
+     *  living behind the gate would leave the user stuck on the error view. */
+    it('redirects ahead of the gate, without acquiring screen protection', async () => {
+      mockRouteParams.mockReturnValue(undefined);
+      mockAcquireScreenSecurity.mockReturnValue({
+        // The guard never settles — the gate would sit on its spinner forever.
+        ready: new Promise(() => {}),
+        release: mockReleaseScreenSecurity,
+      });
+
+      await render(
+        <ContextForScreen>
+          <BackupPhraseConfirmScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+
+      expect(mockReplace).toHaveBeenCalledWith('selfCustodialBackupPhrase', { step: 1 });
+      expect(mockAcquireScreenSecurity).not.toHaveBeenCalled();
     });
   });
 
@@ -583,7 +606,7 @@ describe('BackupPhraseConfirmScreen', () => {
   /** The screen shows individual mnemonic words with their positions, so it must carry
    *  the same screenshot/screen-recording protection as the backup-phrase screen. */
   describe('screen security', () => {
-    it('enables screenshot protection on mount', async () => {
+    it('acquires screen protection on mount', async () => {
       await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
@@ -591,10 +614,10 @@ describe('BackupPhraseConfirmScreen', () => {
       );
       await flushEffects();
 
-      expect(mockEnableScreenSecurity).toHaveBeenCalledTimes(1);
+      expect(mockAcquireScreenSecurity).toHaveBeenCalledTimes(1);
     });
 
-    it('disables screenshot protection on unmount', async () => {
+    it('releases screen protection on unmount', async () => {
       const { unmount } = await render(
         <ContextForScreen>
           <BackupPhraseConfirmScreen />
@@ -604,7 +627,7 @@ describe('BackupPhraseConfirmScreen', () => {
 
       await unmount();
 
-      expect(mockDisableScreenSecurity).toHaveBeenCalledTimes(1);
+      expect(mockReleaseScreenSecurity).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -628,5 +651,31 @@ describe('BackupPhraseConfirmScreen', () => {
 
     await fireEvent(second, 'focus');
     expect(queryByText('youth')).toBeNull();
+  });
+
+  /** The gate unmounts its subtree whenever it re-activates (a theme flip
+   *  re-acquires the guard to apply the new mask color), so the answers the user
+   *  has already typed are held above the gate and handed in. */
+  describe('surviving a gate re-activation', () => {
+    it('builds the confirmation state above the gate, so a pending guard cannot wipe it', async () => {
+      // Never-settling lease: the gate stays on its spinner and mounts no content.
+      mockAcquireScreenSecurity.mockReturnValue({
+        ready: new Promise<void>(() => {}),
+        release: mockReleaseScreenSecurity,
+      });
+
+      const { queryByTestId } = await render(
+        <ContextForScreen>
+          <BackupPhraseConfirmScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+
+      // The gated content is genuinely absent...
+      expect(queryByTestId('confirm-word-0')).toBeNull();
+      // ...while the layer that owns the typed answers has still run. Held inside
+      // the gate it would be torn down and rebuilt on every re-activation.
+      expect(mockCheckpointLoading).toHaveBeenCalled();
+    });
   });
 });

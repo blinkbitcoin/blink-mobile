@@ -1,7 +1,7 @@
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ApiKeyCreateScreen } from '@app/screens/settings-screen/api/api-key-create-screen';
-import { enableScreenSecurity } from '@app/utils/screen-security';
+import { acquireScreenSecurity } from '@app/utils/screen-security';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type React from 'react';
@@ -71,8 +71,10 @@ jest.mock('@react-native-clipboard/clipboard', () => ({
 }));
 
 jest.mock('@app/utils/screen-security', () => ({
-  enableScreenSecurity: jest.fn(() => Promise.resolve()),
-  disableScreenSecurity: jest.fn(() => Promise.resolve()),
+  acquireScreenSecurity: jest.fn(() => ({
+    ready: Promise.resolve(),
+    release: jest.fn(() => Promise.resolve()),
+  })),
 }));
 
 loadLocale('en');
@@ -131,6 +133,8 @@ describe('ApiKeyCreateScreen', () => {
         },
       }),
     );
+    // The created key opens its secret behind the guard, whose lease settles after.
+    await flushEffects();
   });
 
   it('creates a receive-only key with a 30 day expiry', async () => {
@@ -168,6 +172,8 @@ describe('ApiKeyCreateScreen', () => {
         },
       }),
     );
+    // The created key opens its secret behind the guard, whose lease settles after.
+    await flushEffects();
   });
 
   it('reveals the one-time secret with copy, share and screen security', async () => {
@@ -182,7 +188,7 @@ describe('ApiKeyCreateScreen', () => {
 
     expect(await screen.findByText(API_KEY_SECRET)).toBeTruthy();
     expect(screen.getByText(LL.ApiScreen.secretWarning())).toBeTruthy();
-    expect(enableScreenSecurity).toHaveBeenCalled();
+    expect(acquireScreenSecurity).toHaveBeenCalled();
 
     await fireEvent.press(screen.getByTestId('api-key-secret'));
     expect(Clipboard.setString).toHaveBeenCalledWith(API_KEY_SECRET);

@@ -141,6 +141,11 @@ patchedDependencies:
   # Upstream margelo/nitro#2046 (merged, unreleased): keeps cxxreact out of Nitro's
   # public headers, which breaks iOS builds on RN 0.88 (margelo/nitro#2052). Drop at 0.37.3.
   'react-native-nitro-modules@0.37.2': patches/react-native-nitro-modules@0.37.2.patch
+  # activateShield returned without FLAG_SECURE when there was no current activity, so
+  # register() resolved over an unprotected screen; it throws now, and the screen guard
+  # keeps the content hidden (fail closed). Upstream gbumps/react-native-screenguard#133.
+  # Guarded by __tests__/patches/screenguard-patch.spec.ts.
+  'react-native-screenguard@2.0.0-beta5': patches/react-native-screenguard@2.0.0-beta5.patch
   'react-native-secure-key-store@2.0.10': patches/react-native-secure-key-store@2.0.10.patch
   'react-native-securerandom@1.0.1': patches/react-native-securerandom@1.0.1.patch
   # 12.1.1 dropped the root-path FileProvider entry, leaving the app's external cache
