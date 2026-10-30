@@ -2,6 +2,7 @@ import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkIconButton } from '@app/components/atomic/blink-icon-button/blink-icon-button';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { isRegtestNetwork } from '@app/self-custodial/config';
@@ -48,6 +49,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
   const { lightningAddress: liveLightningAddress, wallets: liveWallets } = useSelfCustodialWallet();
   const { selfCustodialDepositClaimLeewayVbyte } = useRemoteConfig();
   const { state: deleteState, deleteWallet } = useDeleteAccount();
+  const { routeAfterLogout } = useLogoutAndRoute();
   const network = useSparkNetwork();
 
   const [confirmVisible, setConfirmVisible] = useState(false);
@@ -132,7 +134,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
   const handleConfirm = async () => {
     setConfirmVisible(false);
     const outcome = await deleteWallet(accountId);
-    if (outcome) navigateAfterAccountDelete(navigation, outcome);
+    if (outcome) navigateAfterAccountDelete(navigation, routeAfterLogout, outcome);
   };
 
   const dismissHasFundsWarning = () => {

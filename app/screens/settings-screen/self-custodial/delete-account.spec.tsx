@@ -103,6 +103,14 @@ jest.mock('@app/self-custodial/providers/wallet', () => ({
 }));
 
 let mockNetwork = mockSparkNetwork.Mainnet;
+const mockRouteAfterLogout = jest.fn();
+
+/** The shared logout route reaches the lock context, which pulls in native boot code this
+ *  screen never touches; only the way out it hands back is stood in for. */
+jest.mock('@app/hooks/use-logout-and-route', () => ({
+  useLogoutAndRoute: () => ({ routeAfterLogout: mockRouteAfterLogout }),
+}));
+
 jest.mock('@app/self-custodial/hooks/use-spark-network', () => ({
   useSparkNetwork: () => mockNetwork,
 }));
@@ -127,10 +135,19 @@ jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({ activeAccount: mockActiveAccount }),
 }));
 
+/** A spy over the real routing, so the way out each outcome takes runs as it does in the app. */
 const mockNavigateAfterAccountDelete = jest.fn();
-jest.mock('@app/screens/settings-screen/self-custodial/navigate-after-account-delete', () => ({
-  navigateAfterAccountDelete: (...args: unknown[]) => mockNavigateAfterAccountDelete(...args),
-}));
+jest.mock('@app/screens/settings-screen/self-custodial/navigate-after-account-delete', () => {
+  const actual = jest.requireActual(
+    '@app/screens/settings-screen/self-custodial/navigate-after-account-delete',
+  );
+  return {
+    navigateAfterAccountDelete: (...args: Parameters<typeof actual.navigateAfterAccountDelete>) => {
+      mockNavigateAfterAccountDelete(...args);
+      actual.navigateAfterAccountDelete(...args);
+    },
+  };
+});
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
@@ -288,6 +305,7 @@ describe('DeleteAccount', () => {
     expect(mockNavigateAfterAccountDelete).toHaveBeenCalledTimes(1);
     expect(mockNavigateAfterAccountDelete).toHaveBeenCalledWith(
       expect.objectContaining({ navigate: expect.any(Function) }),
+      mockRouteAfterLogout,
       outcome,
     );
   });
@@ -346,5 +364,42 @@ describe('DeleteAccount', () => {
 
     expect(getByTestId('info-card').props.children).toBe('Important');
     expect(getByText('Delete account and data')).toBeTruthy();
+  });
+
+  /** A lock the wipe could not take is still owed an answer, so this one may not land on
+   *  the screen that opens a new account. */
+  it('returns through the gate when the deletion left the lock standing', async () => {
+    mockUseSelfCustodialWallet.mockReturnValue({
+      wallets: [emptyWallet('btc', 'BTC'), emptyWallet('usd', 'USD')],
+    });
+    mockDeleteWallet.mockResolvedValue('logged-out-locked');
+
+    const { getByTestId } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
+
+    await act(async () => {
+      await lastConfirmProps.onConfirm?.();
+    });
+
+    expect(mockRouteAfterLogout).toHaveBeenCalledWith(true);
+  });
+
+  /** The lock went with the wallet, so the flag has to come down with it. A relock raised
+   *  while the delete was in flight would otherwise stay up with no lock left to answer,
+   *  parking every later deep link behind it. */
+  it('lowers the lock flag when the deletion took the lock with it', async () => {
+    mockUseSelfCustodialWallet.mockReturnValue({
+      wallets: [emptyWallet('btc', 'BTC'), emptyWallet('usd', 'USD')],
+    });
+    mockDeleteWallet.mockResolvedValue('logged-out');
+
+    const { getByTestId } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
+
+    await act(async () => {
+      await lastConfirmProps.onConfirm?.();
+    });
+
+    expect(mockRouteAfterLogout).toHaveBeenCalledWith(false);
   });
 });

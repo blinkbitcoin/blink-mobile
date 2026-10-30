@@ -15,6 +15,8 @@ const mockSaveToken = jest.fn();
 const mockLogout = jest.fn();
 const mockSetActiveAccountId = jest.fn();
 const mockToastShow = jest.fn();
+const mockSetAppUnlocked = jest.fn();
+const mockSetAppLocked = jest.fn();
 
 type MockAccount = { id: string; type: AccountType };
 let mockAccounts: MockAccount[] = [];
@@ -38,6 +40,15 @@ jest.mock('@app/hooks', () => ({
 jest.mock('@app/hooks/use-logout', () => ({
   __esModule: true,
   default: () => ({ logout: mockLogout }),
+}));
+
+/** The profile reaches the logout route, which reads the lock flag from this context and
+ *  pulls in native boot code with it. */
+jest.mock('@app/navigation/navigation-container-wrapper', () => ({
+  useAuthenticationContext: () => ({
+    setAppUnlocked: mockSetAppUnlocked,
+    setAppLocked: mockSetAppLocked,
+  }),
 }));
 
 jest.mock('@app/hooks/use-account-registry', () => ({
@@ -289,17 +300,33 @@ describe('ProfileScreen', () => {
       expect(mockLogout).toHaveBeenCalledTimes(1);
     });
 
-    it('fully logs out and resets to getStarted when it was the only account', async () => {
+    it('fully logs out and resets to getStarted when it was the only account and the lock went', async () => {
+      mockLogout.mockResolvedValue({ isAppLockKept: false });
       await renderProfile();
 
       await confirmLogout();
 
-      expect(mockLogout).toHaveBeenCalledWith();
+      expect(mockLogout).toHaveBeenCalledWith(undefined);
+      expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1);
       expect(mockReset).toHaveBeenCalledWith({
         index: 0,
         routes: [{ name: 'getStarted' }],
       });
       expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('returns to the gate with the lock raised when the full logout kept the lock', async () => {
+      mockLogout.mockResolvedValue({ isAppLockKept: true });
+      await renderProfile();
+
+      await confirmLogout();
+
+      expect(mockSetAppLocked).toHaveBeenCalledTimes(1);
+      expect(mockReset).toHaveBeenCalledWith({
+        index: 0,
+        routes: [{ name: 'authenticationCheck' }],
+      });
+      expect(mockSetAppUnlocked).not.toHaveBeenCalled();
     });
 
     it('shows a spinner instead of the close button while logout is in flight', async () => {

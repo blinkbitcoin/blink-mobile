@@ -2,15 +2,13 @@ import { ServerError } from '@apollo/client/errors';
 import { useAppConfig } from '@app/hooks';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import useLogout from '@app/hooks/use-logout';
+import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
 import {
   SwitchProfileOutcome,
   useSwitchToNextProfile,
 } from '@app/hooks/use-switch-to-next-profile';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toastShow } from '@app/utils/toast';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
@@ -33,7 +31,10 @@ const errorCodeOf = (bodyText: string): string | undefined => {
 };
 
 export const NetworkErrorComponent: React.FC = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  /** A session the backend no longer accepts ends here whatever screen is up, the lock
+   *  screen included. Where it lands is the logout's answer, taken through the shared
+   *  route: the gate while the lock is kept, the landing screen once it went. */
+  const { logoutAndRoute, routeAfterLogout } = useLogoutAndRoute();
 
   const { networkError, clearNetworkError, token: networkErrorToken } = useNetworkError();
   const { LL } = useI18nContext();
@@ -65,11 +66,7 @@ export const NetworkErrorComponent: React.FC = () => {
         // No active token right now says nothing about what is stored: a 401
         // arriving mid-switch lands here, and erasing on it would take the
         // account the user is switching to.
-        await logout({ preserveStoredCredentials: true });
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'getStarted' }],
-        });
+        await logoutAndRoute({ preserveStoredCredentials: true });
         return;
       }
 
@@ -97,16 +94,15 @@ export const NetworkErrorComponent: React.FC = () => {
 
       if (!showedAlert) {
         setShowedAlert(true);
-        await logout({ preserveStoredCredentials: isStoreUnreadable });
+        const { isAppLockKept } = await logout({
+          preserveStoredCredentials: isStoreUnreadable,
+        });
         Alert.alert(LL.common.reauth(), '', [
           {
             text: LL.common.ok(),
             onPress: () => {
               setShowedAlert(false);
-              navigation.reset({
-                index: 0,
-                routes: [{ name: 'getStarted' }],
-              });
+              routeAfterLogout(isAppLockKept);
             },
           },
         ]);
@@ -117,11 +113,7 @@ export const NetworkErrorComponent: React.FC = () => {
       // Same rule as above, and this branch knows even less: something threw
       // mid-teardown, so the saved list stays rather than being erased on a
       // guess. A stale entry costs one failed switch; erasing costs sessions.
-      await logout({ preserveStoredCredentials: true });
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'getStarted' }],
-      });
+      await logoutAndRoute({ preserveStoredCredentials: true });
     } finally {
       resetSyncFlag();
     }
@@ -129,8 +121,9 @@ export const NetworkErrorComponent: React.FC = () => {
     appConfig.token,
     isSelfCustodialActive,
     logout,
+    logoutAndRoute,
+    routeAfterLogout,
     LL,
-    navigation,
     networkErrorToken,
     showedAlert,
     switchToNextProfile,

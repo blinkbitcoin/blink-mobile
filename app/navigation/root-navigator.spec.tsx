@@ -560,10 +560,12 @@ describe('RootStack', () => {
     expect(mockLastNavigator).toBeUndefined();
   });
 
-  it('starts at get started when there is neither a session nor a stored account', async () => {
+  it('starts at the authentication check even with neither a session nor a stored account', async () => {
+    /** The gate hands a device with nothing to unlock on to the landing screen; starting
+     *  there instead would put that screen in front of a lock that may still be set. */
     const nav = await navigatorFor(<RootStack />);
 
-    expect(nav.props.initialRouteName).toBe('getStarted');
+    expect(nav.props.initialRouteName).toBe('authenticationCheck');
   });
 
   it('starts at the authentication check when signed in', async () => {

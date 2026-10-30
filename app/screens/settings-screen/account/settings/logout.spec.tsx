@@ -11,18 +11,17 @@ type LoginMethods = {
   bothEmailAndPhoneVerified: boolean;
 };
 
-const mockReset = jest.fn();
 const mockLogout = jest.fn();
+const mockRouteAfterLogout = jest.fn();
 let mockLoginMethods: LoginMethods;
-
-jest.mock('@react-navigation/native', () => ({
-  ...jest.requireActual('@react-navigation/native'),
-  useNavigation: () => ({ reset: mockReset }),
-}));
 
 jest.mock('@app/hooks/use-logout', () => ({
   __esModule: true,
   default: () => ({ logout: mockLogout }),
+}));
+
+jest.mock('@app/hooks/use-logout-and-route', () => ({
+  useLogoutAndRoute: () => ({ routeAfterLogout: mockRouteAfterLogout }),
 }));
 
 jest.mock('@app/screens/settings-screen/account/login-methods-hook', () => ({
@@ -82,7 +81,7 @@ describe('LogOut', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    mockLogout.mockResolvedValue(undefined);
+    mockLogout.mockResolvedValue({ isAppLockKept: false });
     mockLoginMethods = {
       phone: '+50370000000',
       email: 'a@b.com',
@@ -171,7 +170,7 @@ describe('LogOut', () => {
     errorSpy.mockRestore();
   });
 
-  it('logs out, resets navigation to getStarted and confirms when the user accepts', async () => {
+  it('logs out and confirms when the user accepts, routing only once the farewell is acknowledged', async () => {
     await renderLogOut();
     await pressLogOut();
     const { buttons } = lastAlert(alertSpy);
@@ -181,19 +180,21 @@ describe('LogOut', () => {
     });
 
     expect(mockLogout).toHaveBeenCalledTimes(1);
-    expect(mockReset).toHaveBeenCalledWith({
-      index: 0,
-      routes: [{ name: 'getStarted' }],
-    });
     const confirmation = lastAlert(alertSpy);
     expect(confirmation.title).toBe('Logged out');
     expect(confirmation.message).toBe('');
     expect(confirmation.buttons).toHaveLength(1);
     expect(confirmation.buttons[0].text).toBe('OK');
-    expect(confirmation.buttons[0].onPress?.()).toBeUndefined();
+    expect(mockRouteAfterLogout).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await confirmation.buttons[0].onPress?.();
+    });
+
+    expect(mockRouteAfterLogout).toHaveBeenCalledWith(false);
   });
 
-  it('does not reset navigation when logout rejects', async () => {
+  it('does not route when logout rejects', async () => {
     mockLogout.mockRejectedValue(new Error('boom'));
     await renderLogOut();
     await pressLogOut();
@@ -201,7 +202,82 @@ describe('LogOut', () => {
 
     await expect(buttons[1].onPress?.()).rejects.toThrow('boom');
 
-    expect(mockReset).not.toHaveBeenCalled();
+    expect(mockRouteAfterLogout).not.toHaveBeenCalled();
     expect(alertSpy).toHaveBeenCalledTimes(1);
+  });
+
+  /** Presses the button labelled `label` on the alert raised `call`-th (0-based). */
+  const pressAlertButton = async (call: number, label: string) => {
+    const buttons = alertSpy.mock.calls[call]?.[2] as AlertButton[] | undefined;
+    const button = buttons?.find((candidate) => candidate.text === label);
+    await act(async () => {
+      await button?.onPress?.();
+    });
+  };
+
+  it('asks for confirmation before signing out', async () => {
+    await renderLogOut();
+
+    await pressLogOut();
+
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+    expect(lastAlert(alertSpy).title).toBe('Log out?');
+    expect(mockLogout).not.toHaveBeenCalled();
+  });
+
+  it('signs out of nothing when the confirmation is cancelled', async () => {
+    await renderLogOut();
+    await pressLogOut();
+
+    await pressAlertButton(0, 'Cancel');
+
+    expect(mockLogout).not.toHaveBeenCalled();
+  });
+
+  /**
+   * The route is the logout's to decide, not this screen's: a lock kept because the device
+   * still stores a wallet is owed an answer, and resetting straight to the landing screen
+   * from here is what used to walk that lock away.
+   */
+  it("leaves the way out to the shared logout route, carrying the logout's answer", async () => {
+    mockLogout.mockResolvedValue({ isAppLockKept: true });
+    await renderLogOut();
+    await pressLogOut();
+
+    await pressAlertButton(0, 'I understand');
+    await pressAlertButton(1, 'OK');
+
+    expect(mockRouteAfterLogout).toHaveBeenCalledWith(true);
+  });
+
+  it('passes a dropped lock through as well', async () => {
+    mockLogout.mockResolvedValue({ isAppLockKept: false });
+    await renderLogOut();
+    await pressLogOut();
+
+    await pressAlertButton(0, 'I understand');
+    await pressAlertButton(1, 'OK');
+
+    expect(mockRouteAfterLogout).toHaveBeenCalledWith(false);
+  });
+
+  /**
+   * The gate raises a biometric prompt the moment it opens, so an alert left to fire over
+   * it would cover the only thing the user can answer. The farewell is acknowledged first
+   * and the route is taken from its own callback.
+   */
+  it('says goodbye before routing, never after', async () => {
+    await renderLogOut();
+    await pressLogOut();
+
+    await pressAlertButton(0, 'I understand');
+
+    expect(alertSpy).toHaveBeenCalledTimes(2);
+    expect(lastAlert(alertSpy).title).toBe('Logged out');
+    expect(mockRouteAfterLogout).not.toHaveBeenCalled();
+
+    await pressAlertButton(1, 'OK');
+
+    expect(mockRouteAfterLogout).toHaveBeenCalledTimes(1);
   });
 });

@@ -146,6 +146,10 @@ patchedDependencies:
   # keeps the content hidden (fail closed). Upstream gbumps/react-native-screenguard#133.
   # Guarded by __tests__/patches/screenguard-patch.spec.ts.
   'react-native-screenguard@2.0.0-beta5': patches/react-native-screenguard@2.0.0-beta5.patch
+  # jcenter() -> mavenCentral() in the Android build; plus main's #4200 fail-closed storage:
+  # Android writes and removes that do not reach disk throw (and are undone in memory),
+  # and an iOS keychain read that fails for any reason but "not found" rejects instead of
+  # reading as an absent key. Guarded by __tests__/patches/secure-key-store-patch.spec.ts.
   'react-native-secure-key-store@2.0.10': patches/react-native-secure-key-store@2.0.10.patch
   'react-native-securerandom@1.0.1': patches/react-native-securerandom@1.0.1.patch
   # 12.1.1 dropped the root-path FileProvider entry, leaving the app's external cache

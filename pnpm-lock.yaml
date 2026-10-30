@@ -252,7 +252,7 @@ patchedDependencies:
   react-native-modal@13.0.2: d85044694f7bafa7728d00c96937c722f3269ffd900d80273ea330b8ad114b37
   react-native-nitro-modules@0.37.2: ab4b166c05e61c4421694832c9b85fba93bc5c36722f3dd3d244df1673d7fa6f
   react-native-screenguard@2.0.0-beta5: 2af3e6dfff810c10b6d672a2fe29169f3a25c77165ef5b3eed6fc005fdf01e13
-  react-native-secure-key-store@2.0.10: a3587bc34f9c59ccb8e3b9cf8d97412618137adae138b1a7fed6e178d687ec4a
+  react-native-secure-key-store@2.0.10: c342f47f7ee1b4851257453dcbeffb78c23adc009ab61ca9ecb0aa1ccc614da7
   react-native-securerandom@1.0.1: ab805cf7f69c8878392d974880f4239b7ec6c8af1d7063aeae91b481bf85b341
   react-native-share@12.3.1: b90621e1c285e0753772f179c7333bb8257e11f31929fe621552456e45538ca2
   react-native-text-size-latest@1.9.0: edec2ee769872d0913ca0a899956dca794da23aad20f2459fbbda4eb5ce94710
@@ -506,7 +506,7 @@ importers:
         version: 4.31.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-secure-key-store:
         specifier: ^2.0.9
-        version: 2.0.10(patch_hash=a3587bc34f9c59ccb8e3b9cf8d97412618137adae138b1a7fed6e178d687ec4a)
+        version: 2.0.10(patch_hash=c342f47f7ee1b4851257453dcbeffb78c23adc009ab61ca9ecb0aa1ccc614da7)
       react-native-securerandom:
         specifier: ^1.0.1
         version: 1.0.1(patch_hash=ab805cf7f69c8878392d974880f4239b7ec6c8af1d7063aeae91b481bf85b341)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))
@@ -15359,7 +15359,7 @@ snapshots:
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       warn-once: 0.1.1
 
-  react-native-secure-key-store@2.0.10(patch_hash=a3587bc34f9c59ccb8e3b9cf8d97412618137adae138b1a7fed6e178d687ec4a): {}
+  react-native-secure-key-store@2.0.10(patch_hash=c342f47f7ee1b4851257453dcbeffb78c23adc009ab61ca9ecb0aa1ccc614da7): {}
 
   react-native-securerandom@1.0.1(patch_hash=ab805cf7f69c8878392d974880f4239b7ec6c8af1d7063aeae91b481bf85b341)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)):
     dependencies:

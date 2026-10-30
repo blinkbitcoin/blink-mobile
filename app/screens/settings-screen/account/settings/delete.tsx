@@ -8,6 +8,7 @@ import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
 import { useAppConfig } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import useLogout from '@app/hooks/use-logout';
+import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
 import {
   SwitchProfileOutcome,
   useSwitchToNextProfile,
@@ -45,6 +46,7 @@ export const Delete = () => {
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { logout } = useLogout();
+  const { routeAfterLogout } = useLogoutAndRoute();
   const { appConfig } = useAppConfig();
   const { switchToNextProfile } = useSwitchToNextProfile();
 
@@ -135,6 +137,9 @@ export const Delete = () => {
 
         const outcome = await switchToNextProfile(accountToDeleteToken);
         const hasSwitched = outcome === SwitchProfileOutcome.Switched;
+        /** Kept until a logout says otherwise: no logout ran means no lock was dropped,
+         *  and the switched path leaves the session it moved to in front of it. */
+        let isAppLockKeptByLogout = true;
         if (!hasSwitched) {
           // The logout erases every saved session, which is only correct once
           // we know there is none left. An unreadable store is ignorance, not
@@ -143,10 +148,14 @@ export const Delete = () => {
           // list, so it can still be offered and will 401 once. Cheaper than
           // erasing sessions that were only invisible.
           const isStoreUnreadable = outcome === SwitchProfileOutcome.ProfilesUnreadable;
-          await logout({
+          const { isAppLockKept } = await logout({
             stateToDefault: true,
             preserveStoredCredentials: isStoreUnreadable,
           });
+          /** Carried to the dialog rather than acted on here: the way out is taken when
+           *  the farewell is acknowledged, and a lock kept over a wallet the device still
+           *  stores is owed an answer before the landing screen offers it again. */
+          isAppLockKeptByLogout = isAppLockKept;
         }
 
         Alert.alert(LL.support.bye(), LL.support.deleteAccountConfirmation(), [
@@ -154,10 +163,7 @@ export const Delete = () => {
             text: LL.common.ok(),
             onPress: () => {
               if (!hasSwitched) {
-                navigation.reset({
-                  index: 0,
-                  routes: [{ name: 'getStarted' }],
-                });
+                routeAfterLogout(isAppLockKeptByLogout);
               }
             },
           },

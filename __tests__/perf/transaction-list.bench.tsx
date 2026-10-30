@@ -136,7 +136,7 @@ const Harness: React.FC = () => {
             } as unknown as PersistentState,
             updateState: () => {},
             resetState: () => {},
-            clearToken: async () => {},
+            clearToken: async () => true,
           }}
         >
           <TypesafeI18n locale={detectDefaultLocale()}>

@@ -3,19 +3,31 @@ import type { DeleteAccountOutcome } from '@app/self-custodial/hooks/use-delete-
 import { CommonActions } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+/**
+ * Where a self-custodial delete lands, in one place for every screen that deletes.
+ *
+ * Both ends of the session go through the shared logout route, which owns the lock flag: a
+ * lock the wipe could not take is owed an answer and returns to the gate, and one the wipe
+ * did take has to lower the flag with it, or a relock raised mid-delete would park every
+ * deep link behind a lock that no longer exists.
+ */
 export const navigateAfterAccountDelete = (
   navigation: NativeStackNavigationProp<RootStackParamList>,
+  routeAfterLogout: (isAppLockKept: boolean) => void,
   outcome: DeleteAccountOutcome,
 ): void => {
   switch (outcome) {
+    case 'logged-out':
+      routeAfterLogout(false);
+      return;
+    case 'logged-out-locked':
+      routeAfterLogout(true);
+      return;
     case 'switched-to-self-custodial':
       navigation.navigate('Primary');
       return;
     case 'remained':
     case 'switched-to-custodial':
       navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Primary' }] }));
-      return;
-    case 'logged-out':
-      navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'getStarted' }] }));
   }
 };

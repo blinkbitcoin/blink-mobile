@@ -5,7 +5,6 @@ import ScanIcon from '@app/assets/icons/scan.svg';
 import { headerBackControl } from '@app/components/header-back-control/header-back-control';
 import { headerCloseControlOptions } from '@app/components/header-close-control';
 import { headerRightNoGlass } from '@app/components/header-no-glass';
-import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { AcceptTermsAndConditionsScreen } from '@app/screens/accept-t-and-c';
@@ -148,7 +147,6 @@ import {
 import { WebViewScreen } from '@app/screens/webview/webview';
 import { OfflineGate } from '@app/self-custodial/components';
 import { useSelfCustodialUnavailable } from '@app/self-custodial/hooks/use-unavailable';
-import { usePersistentStateContext } from '@app/store/persistent-state';
 import { testProps } from '@app/utils/testProps';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
@@ -196,6 +194,7 @@ import {
   type PrimaryStackParamList,
   type RootStackParamList,
 } from './stack-param-lists';
+import { LAUNCH_ROUTE } from './unlock-routes';
 
 // Required lazily (not statically imported) so the developer screen module —
 // its debugScreen query, token copy/share UI and instance override controls —
@@ -388,18 +387,20 @@ export const RootStack = () => {
   const {
     theme: { colors },
   } = useTheme();
-  const isAuthed = useIsAuthed();
   const { LL } = useI18nContext();
-  const { persistentState } = usePersistentStateContext();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const hasAccount = isAuthed || Boolean(persistentState.activeAccountId);
   const shouldShowUnavailable = useSelfCustodialUnavailable();
 
   if (shouldShowUnavailable) {
     return <TemporarilyUnavailableScreen />;
   }
 
+  /** Every launch starts at the gate, with an account or without. Starting a device that
+   *  has none on the landing screen put that screen in front of a lock that could still be
+   *  set, and from there a new account can be opened with no credentials: it lists every
+   *  wallet the device stores. The gate sends a launch with nothing to unlock straight on
+   *  to where it used to start. */
   return (
     <RootNavigator.Navigator
       screenOptions={{
@@ -411,7 +412,7 @@ export const RootStack = () => {
         headerShadowVisible: false,
         headerLeft: defaultHeaderBack,
       }}
-      initialRouteName={hasAccount ? 'authenticationCheck' : 'getStarted'}
+      initialRouteName={LAUNCH_ROUTE}
     >
       <RootNavigator.Screen
         name="getStarted"
