@@ -7,6 +7,7 @@ import {
   checkLightningAddressAvailable,
   registerLightningAddress,
 } from '@app/self-custodial/bridge';
+import { measure, ScEvent } from '@app/self-custodial/measurement';
 import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { useState } from 'react';
@@ -58,6 +59,7 @@ export const useRegisterLightningAddress = (
           return;
         }
         await registerLightningAddress(sdk, lnAddress);
+        measure(ScEvent.LightningAddressRegistered);
         await updateCurrentSelfCustodialAccount();
         onRegistered();
       } catch {

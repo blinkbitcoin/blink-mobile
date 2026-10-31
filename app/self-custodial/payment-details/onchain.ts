@@ -13,6 +13,8 @@ import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
+import { ScRail } from '../measurement';
+
 import { createGetFeeOnchain, createSendMutationOnchain } from './send-helpers';
 
 type CreateOnchainParams<T extends WalletCurrency> = {
@@ -53,7 +55,10 @@ export const createSelfCustodialOnchainPaymentDetails = <T extends WalletCurrenc
         canSendPayment: true,
         canGetFee: true,
         getFee: createGetFeeOnchain(prepareParams, feeTier),
-        sendPaymentMutation: createSendMutationOnchain(prepareParams, feeTier),
+        sendPaymentMutation: createSendMutationOnchain(prepareParams, feeTier, {
+          rail: ScRail.Onchain,
+          sendingWallet: sendingWalletDescriptor.currency,
+        }),
       }
     : { canSendPayment: false, canGetFee: false };
 

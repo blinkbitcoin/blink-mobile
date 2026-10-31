@@ -1,5 +1,13 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { createGetConversionQuote, mapAmountAdjustment } from '@app/self-custodial/bridge/convert';
+import {
+  measureObservedPayment,
+  resetMeasuredOnceKeys,
+  resetMeasurementContext,
+  resetSettlementTracking,
+  setMeasurementContext,
+} from '@app/self-custodial/measurement';
+import { AccountMode } from '@app/types/account';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import {
   ConvertAmountAdjustment,
@@ -13,11 +21,24 @@ const mockFetchLimits = jest.fn();
 const mockRequireTokenId = jest.fn(() => 'usdb-token-id');
 const mockRecordError = jest.fn();
 
+jest.mock('@app/self-custodial/analytics-identity', () => ({
+  /** The identity owner's own spec covers when delivery is safe; here it is in place. */
+  isEnhancedIdentityApplied: () => true,
+  onEnhancedIdentityApplied: () => () => undefined,
+}));
+
 jest.mock('@react-native-firebase/crashlytics', () =>
   jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
     __esModule: true,
     default: () => ({ recordError: mockRecordError, log: jest.fn() }),
   }),
+);
+
+const mockLogEvent = jest.fn();
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logEvent: (...args: unknown[]) => mockLogEvent(...args),
+  })),
 );
 
 jest.mock('@app/self-custodial/bridge/limits', () => {
@@ -556,5 +577,126 @@ describe('createGetConversionQuote — quote refinement paths', () => {
       errors: [{ message: 'Conversion failed: boom', code: undefined }],
     });
     expect(mockRecordError).toHaveBeenCalled();
+  });
+});
+
+describe('swap telemetry', () => {
+  const COMPLETED = 0;
+  const PENDING = 1;
+  const FAILED = 2;
+  const SEND = 0;
+
+  const loggedEvents = () => mockLogEvent.mock.calls.map(([name]) => name);
+  const params = {
+    fromAmount: toBtcMoneyAmount(5000),
+    toAmount: toUsdMoneyAmount(137),
+    direction: ConvertDirection.BtcToUsd,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    resetMeasuredOnceKeys();
+    resetSettlementTracking();
+    setMeasurementContext({
+      accountId: 'sc-1',
+      mode: AccountMode.Enhanced,
+      network: 'mainnet',
+    });
+    mockFetchLimits.mockResolvedValue({ minFromAmount: 1000, minToAmount: 0 });
+  });
+
+  afterAll(() => {
+    resetMeasurementContext();
+  });
+
+  it('logs nothing for fetching a quote: a fetched quote is not a shown one', async () => {
+    await createGetConversionQuote(createSdk() as never)(params);
+
+    expect(mockLogEvent).not.toHaveBeenCalled();
+  });
+
+  it('reports a conversion the SDK completed, with its source', async () => {
+    const sdk = createSdk();
+    sdk.sendPayment.mockResolvedValue({ payment: { id: 'cv-1', status: COMPLETED } });
+
+    const quote = await createGetConversionQuote(sdk as never)({
+      ...params,
+      source: 'auto_convert',
+    });
+    await quote?.execute();
+
+    expect(mockLogEvent).toHaveBeenCalledWith('sc_swap_completed', {
+      network: 'mainnet',
+      direction: ConvertDirection.BtcToUsd,
+      source: 'auto_convert',
+    });
+  });
+
+  it('holds a pending conversion until the SDK says how it ended', async () => {
+    const sdk = createSdk();
+    sdk.sendPayment.mockResolvedValue({ payment: { id: 'cv-1', status: PENDING } });
+
+    const quote = await createGetConversionQuote(sdk as never)(params);
+    const result = await quote?.execute();
+
+    expect(result?.status).toBe('success');
+    expect(mockLogEvent).not.toHaveBeenCalled();
+
+    measureObservedPayment({
+      id: 'cv-1',
+      status: FAILED,
+      paymentType: SEND,
+      method: 0,
+    } as never);
+
+    expect(loggedEvents()).toEqual(['sc_swap_failed']);
+  });
+
+  it('does not report a quote made for one account but executed after a switch', async () => {
+    const sdk = createSdk();
+    sdk.sendPayment.mockResolvedValue({ payment: { id: 'cv-1', status: COMPLETED } });
+    const quote = await createGetConversionQuote(sdk as never)(params);
+
+    setMeasurementContext({
+      accountId: 'sc-2',
+      mode: AccountMode.Enhanced,
+      network: 'mainnet',
+    });
+    await quote?.execute();
+
+    expect(mockLogEvent).not.toHaveBeenCalled();
+  });
+
+  it('does not report a rejection that arrives after a switch to another account', async () => {
+    const sdk = createSdk();
+    let rejectSend: (err: unknown) => void = () => undefined;
+    sdk.sendPayment.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectSend = reject;
+        }),
+    );
+    const quote = await createGetConversionQuote(sdk as never)(params);
+
+    const executing = quote?.execute();
+    setMeasurementContext({
+      accountId: 'sc-2',
+      mode: AccountMode.Enhanced,
+      network: 'mainnet',
+    });
+    rejectSend(new Error('send failed'));
+    await executing;
+
+    expect(mockLogEvent).not.toHaveBeenCalled();
+  });
+
+  it('reports a thrown conversion as failed', async () => {
+    const sdk = createSdk();
+    sdk.sendPayment.mockRejectedValue(new Error('send failed'));
+
+    const quote = await createGetConversionQuote(sdk as never)(params);
+    await quote?.execute();
+
+    expect(loggedEvents()).toEqual(['sc_swap_failed']);
   });
 });

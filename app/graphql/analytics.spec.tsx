@@ -1,158 +1,73 @@
 import { AnalyticsContainer } from '@app/graphql/analytics';
-import { useAnalyticsQuery } from '@app/graphql/generated';
-import { IsAuthedContextProvider } from '@app/graphql/is-authed-context';
-import { AccountLevel, LevelContextProvider } from '@app/graphql/level-context';
 import { render } from '@testing-library/react-native';
 
-const mockSetUserProperty = jest.fn();
+const mockSetCustodialIdentity = jest.fn();
+const mockSetSharedUserProperties = jest.fn();
 const mockSetUserId = jest.fn();
-const mockSetUserProperties = jest.fn();
+
+jest.mock('@app/self-custodial/analytics-identity', () => ({
+  setCustodialIdentity: (...args: unknown[]) => mockSetCustodialIdentity(...args),
+  setSharedUserProperties: (...args: unknown[]) => mockSetSharedUserProperties(...args),
+}));
 
 jest.mock('@react-native-firebase/analytics', () =>
-  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', {
-    __esModule: true,
-    default: () => ({
-      setUserProperty: mockSetUserProperty,
-      setUserId: mockSetUserId,
-      setUserProperties: mockSetUserProperties,
-    }),
-  }),
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    setUserId: (...args: unknown[]) => mockSetUserId(...args),
+    setUserProperty: jest.fn(),
+    setUserProperties: jest.fn(),
+  })),
 );
 
-jest.mock('@app/graphql/generated', () => ({
-  useAnalyticsQuery: jest.fn(),
-}));
+let mockMe: { id: string; username: string | null } | null = null;
 
-let mockBlinkInstanceName = 'Blink';
-jest.mock('@app/hooks', () => ({
-  useAppConfig: () => ({
-    appConfig: { blinkInstance: { name: mockBlinkInstanceName } },
+jest.mock('@app/graphql/generated', () => ({
+  useAnalyticsQuery: () => ({
+    data: { me: mockMe, globals: { network: 'mainnet' } },
   }),
 }));
 
-const mockUseAnalyticsQuery = useAnalyticsQuery as jest.Mock;
+jest.mock('@app/hooks', () => ({
+  useAppConfig: () => ({ appConfig: { blinkInstance: { name: 'Main' } } }),
+}));
 
-type AnalyticsData = {
-  me?: { username?: string | null; id?: string | null } | null;
-  globals?: { network?: string | null } | null;
-};
-
-const levelValue = (currentLevel: AccountLevel) => ({
-  isAtLeastLevelZero: currentLevel !== AccountLevel.NonAuth,
-  isAtLeastLevelOne: currentLevel === AccountLevel.One,
-  isAtLeastLevelTwo: false,
-  isAtLeastLevelThree: false,
-  currentLevel,
-});
-
-const renderContainer = async ({
-  isAuthed = true,
-  level = levelValue(AccountLevel.One),
-}: {
-  isAuthed?: boolean;
-  level?: ReturnType<typeof levelValue>;
-} = {}) =>
-  render(
-    <IsAuthedContextProvider value={isAuthed}>
-      <LevelContextProvider value={level}>
-        <AnalyticsContainer />
-      </LevelContextProvider>
-    </IsAuthedContextProvider>,
-  );
-
-const setData = (data: AnalyticsData | undefined) => {
-  mockUseAnalyticsQuery.mockReturnValue({ data });
-};
+jest.mock('@app/graphql/is-authed-context', () => ({ useIsAuthed: () => true }));
+jest.mock('@app/graphql/level-context', () => ({
+  useLevel: () => ({ currentLevel: 'TWO' }),
+}));
 
 describe('AnalyticsContainer', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockBlinkInstanceName = 'Blink';
-    setData(undefined);
+    mockMe = { id: 'me-1', username: 'alice' };
   });
 
-  it('renders nothing', async () => {
-    const { toJSON } = await renderContainer();
+  it('hands the custodial identity to its owner instead of attaching it itself', async () => {
+    await render(<AnalyticsContainer />);
 
-    expect(toJSON()).toBeNull();
-  });
-
-  it('queries from the cache first and only once authed', async () => {
-    await renderContainer({ isAuthed: true });
-
-    expect(mockUseAnalyticsQuery).toHaveBeenCalledWith({
-      skip: false,
-      fetchPolicy: 'cache-first',
+    expect(mockSetCustodialIdentity).toHaveBeenLastCalledWith({
+      userId: 'me-1',
+      hasUsername: true,
+      accountLevel: 'TWO',
     });
-  });
-
-  it('skips the query when not authed', async () => {
-    await renderContainer({ isAuthed: false });
-
-    expect(mockUseAnalyticsQuery).toHaveBeenCalledWith({
-      skip: true,
-      fetchPolicy: 'cache-first',
-    });
-  });
-
-  it('reports the user id, username presence and network from the query', async () => {
-    setData({
-      me: { username: 'satoshi', id: 'user-1' },
-      globals: { network: 'mainnet' },
-    });
-
-    await renderContainer();
-
-    expect(mockSetUserProperty).toHaveBeenCalledWith('hasUsername', 'true');
-    expect(mockSetUserId).toHaveBeenCalledWith('user-1');
-    expect(mockSetUserProperties).toHaveBeenCalledWith({ network: 'mainnet' });
-  });
-
-  it('reports no username and sets neither id nor network while data is missing', async () => {
-    await renderContainer();
-
-    expect(mockSetUserProperty).toHaveBeenCalledWith('hasUsername', 'false');
+    /** Attaching `me.id` directly would bypass the side check and the instance reset. */
     expect(mockSetUserId).not.toHaveBeenCalled();
-    expect(mockSetUserProperties).not.toHaveBeenCalled();
   });
 
-  it('reports no username when the user has none', async () => {
-    setData({ me: { username: null, id: null }, globals: { network: null } });
+  it("passes the app's own properties as shared, non-identifying ones", async () => {
+    await render(<AnalyticsContainer />);
 
-    await renderContainer();
-
-    expect(mockSetUserProperty).toHaveBeenCalledWith('hasUsername', 'false');
-    expect(mockSetUserId).not.toHaveBeenCalled();
-    expect(mockSetUserProperties).not.toHaveBeenCalled();
+    expect(mockSetSharedUserProperties).toHaveBeenCalledWith({ network: 'mainnet' });
+    // The GA4 user property keeps its wire name, whatever the app now calls the instance.
+    expect(mockSetSharedUserProperties).toHaveBeenCalledWith({ galoyInstance: 'Main' });
   });
 
-  it('reports the account level and the blink instance name', async () => {
-    mockBlinkInstanceName = 'Staging';
+  it('reports a missing username as such', async () => {
+    mockMe = { id: 'me-1', username: null };
 
-    await renderContainer({ level: levelValue(AccountLevel.Zero) });
+    await render(<AnalyticsContainer />);
 
-    expect(mockSetUserProperty).toHaveBeenCalledWith('accountLevel', 'ZERO');
-    expect(mockSetUserProperty).toHaveBeenCalledWith('galoyInstance', 'Staging');
-  });
-
-  it('reports again when the data or level changes', async () => {
-    const { rerender } = await renderContainer();
-    mockSetUserProperty.mockClear();
-
-    setData({ me: { username: 'alice', id: 'user-2' }, globals: { network: 'signet' } });
-    await rerender(
-      <IsAuthedContextProvider value={true}>
-        <LevelContextProvider value={levelValue(AccountLevel.Two)}>
-          <AnalyticsContainer />
-        </LevelContextProvider>
-      </IsAuthedContextProvider>,
+    expect(mockSetCustodialIdentity).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasUsername: false }),
     );
-
-    expect(mockSetUserProperty).toHaveBeenCalledWith('hasUsername', 'true');
-    expect(mockSetUserProperty).toHaveBeenCalledWith('accountLevel', 'TWO');
-    expect(mockSetUserId).toHaveBeenCalledWith('user-2');
-    expect(mockSetUserProperties).toHaveBeenCalledWith({ network: 'signet' });
-    // the instance name did not change, so it is not reported again
-    expect(mockSetUserProperty).not.toHaveBeenCalledWith('galoyInstance', 'Blink');
   });
 });

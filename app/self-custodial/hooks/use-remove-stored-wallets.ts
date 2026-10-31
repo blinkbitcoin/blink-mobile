@@ -11,7 +11,7 @@ import {
 } from '@app/self-custodial/storage/account-index';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { reportError } from '@app/utils/error-logging';
-import { getCrashlytics, log } from '@react-native-firebase/crashlytics';
+import { logBreadcrumb } from '@app/utils/error-reporting';
 import { useCallback } from 'react';
 
 import { eraseWalletFromDevice } from './use-delete-account';
@@ -54,7 +54,7 @@ export const useRemoveStoredWallets = (): (() => Promise<RemoveStoredWalletsResu
     updateState((prev) => prev && { ...prev, activeAccountId: undefined });
     if (sdk) {
       await disconnectSdk(sdk).catch((err) => {
-        log(getCrashlytics(), `[self-custodial remove wallets] disconnect failed: ${err}`);
+        logBreadcrumb(`[self-custodial remove wallets] disconnect failed: ${err}`);
       });
     }
 

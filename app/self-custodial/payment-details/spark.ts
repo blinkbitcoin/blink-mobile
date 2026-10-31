@@ -13,6 +13,7 @@ import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction'
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
 import { resolveSendTokenIdentifier, toSdkSendAmount } from '../bridge';
+import { ScRail } from '../measurement';
 
 import { createGetFee, createSendMutation } from './send-helpers';
 
@@ -55,7 +56,10 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
         canSendPayment: true,
         canGetFee: true,
         getFee: createGetFee(prepareParams),
-        sendPaymentMutation: createSendMutation(prepareParams),
+        sendPaymentMutation: createSendMutation(prepareParams, {
+          rail: ScRail.Spark,
+          sendingWallet: sendingWalletDescriptor.currency,
+        }),
       }
     : { canSendPayment: false, canGetFee: false };
 

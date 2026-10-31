@@ -2,11 +2,9 @@ import { gql } from '@apollo/client';
 import { useAnalyticsQuery } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import {
-  getAnalytics,
-  setUserId,
-  setUserProperties,
-  setUserProperty,
-} from '@react-native-firebase/analytics';
+  setCustodialIdentity,
+  setSharedUserProperties,
+} from '@app/self-custodial/analytics-identity';
 import { useEffect } from 'react';
 
 import { useIsAuthed } from './is-authed-context';
@@ -38,28 +36,26 @@ export const AnalyticsContainer = () => {
     fetchPolicy: 'cache-first',
   });
 
+  /** Identity is handed to its single owner, which attaches it only while the custodial
+   *  account is active: a self-custodial session reports under the per-install telemetry
+   *  id (Enhanced) or none at all (Incognito), on a separate GA4 app instance, and
+   *  attaching `me.id` there would join the two identities. */
   useEffect(() => {
-    setUserProperty(getAnalytics(), 'hasUsername', data?.me?.username ? 'true' : 'false');
-  }, [data?.me?.username]);
-
-  useEffect(() => {
-    if (data?.me?.id) {
-      setUserId(getAnalytics(), data?.me?.id);
-    }
-  }, [data?.me?.id]);
+    setCustodialIdentity({
+      userId: data?.me?.id,
+      hasUsername: Boolean(data?.me?.username),
+      accountLevel: level.currentLevel,
+    });
+  }, [data?.me?.id, data?.me?.username, level.currentLevel]);
 
   useEffect(() => {
     if (data?.globals?.network) {
-      setUserProperties(getAnalytics(), { network: data.globals.network });
+      setSharedUserProperties({ network: data.globals.network });
     }
   }, [data?.globals?.network]);
 
   useEffect(() => {
-    setUserProperty(getAnalytics(), 'accountLevel', level.currentLevel);
-  }, [level]);
-
-  useEffect(() => {
-    setUserProperty(getAnalytics(), 'galoyInstance', blinkInstanceName);
+    setSharedUserProperties({ galoyInstance: blinkInstanceName });
   }, [blinkInstanceName]);
 
   return null;

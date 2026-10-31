@@ -8,6 +8,11 @@ import type {
 import type { ValidatePhoneCodeErrorsType } from '@app/screens/phone-auth-screen';
 import type { InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import type { ParseDestinationResult } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
+import {
+  isCustodialAnalyticsDomain,
+  reportCustodialEvent,
+} from '@app/self-custodial/analytics-identity';
+import { measure, ScEvent } from '@app/self-custodial/measurement';
 import type {
   AuthenticatorApp,
   LoginMethod,
@@ -77,14 +82,41 @@ export const logUpgradeLoginSuccess = () => {
   logEvent(getAnalytics(), 'upgrade_login_success');
 };
 
-export const logParseDestinationResult = (parsedDestination: ParseDestinationResult) => {
+/** A custodial-era event, sent only once GA4 is under the custodial identity (held through
+ *  a transition to it) and never for a self-custodial account. */
+const logCustodialEvent = (name: string, params: Record<string, unknown>) =>
+  reportCustodialEvent(() => logEvent(getAnalytics(), name, params));
+
+/** A self-custodial parse reports as sc_payment_destination_parsed, which its own gate
+ *  sends only for an Enhanced account; the payment_destination_* events stay custodial. */
+const measureParsedDestination = (parsedDestination: ParseDestinationResult) => {
   if (parsedDestination.valid) {
-    logEvent(getAnalytics(), 'payment_destination_accepted', {
+    measure(ScEvent.PaymentDestinationParsed, {
+      valid: true,
+      payment_type: parsedDestination.validDestination.paymentType,
+      direction: parsedDestination.destinationDirection,
+    });
+    return;
+  }
+  measure(ScEvent.PaymentDestinationParsed, {
+    valid: false,
+    payment_type: parsedDestination.invalidPaymentDestination.paymentType,
+    reason: parsedDestination.invalidReason,
+  });
+};
+
+export const logParseDestinationResult = (parsedDestination: ParseDestinationResult) => {
+  if (!isCustodialAnalyticsDomain()) {
+    measureParsedDestination(parsedDestination);
+    return;
+  }
+  if (parsedDestination.valid) {
+    logCustodialEvent('payment_destination_accepted', {
       paymentType: parsedDestination.validDestination.paymentType,
       direction: parsedDestination.destinationDirection,
     });
   } else {
-    logEvent(getAnalytics(), 'payment_destination_rejected', {
+    logCustodialEvent('payment_destination_rejected', {
       reason: parsedDestination.invalidReason,
       paymentType: parsedDestination.invalidPaymentDestination.paymentType,
     });
@@ -96,8 +128,9 @@ type LogPaymentAttemptParams = {
   sendingWallet: WalletCurrency;
 };
 
+/** Custodial only: a self-custodial send reports through its sc_payment_send_* events. */
 export const logPaymentAttempt = (params: LogPaymentAttemptParams) => {
-  logEvent(getAnalytics(), 'payment_attempt', {
+  logCustodialEvent('payment_attempt', {
     payment_type: params.paymentType,
     sending_wallet: params.sendingWallet,
   });
@@ -109,8 +142,9 @@ type LogPaymentResultParams = {
   paymentStatus: PaymentSendResult | null | undefined;
 };
 
+/** Custodial only, like `logPaymentAttempt`. */
 export const logPaymentResult = (params: LogPaymentResultParams) => {
-  logEvent(getAnalytics(), 'payment_result', {
+  logCustodialEvent('payment_result', {
     payment_type: params.paymentType,
     sending_wallet: params.sendingWallet,
     payment_status: params.paymentStatus,

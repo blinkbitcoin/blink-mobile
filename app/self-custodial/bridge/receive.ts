@@ -1,3 +1,5 @@
+/* eslint-disable camelcase */
+
 import type {
   PaymentError,
   ReceiveLightningAdapter,
@@ -8,6 +10,8 @@ import {
   ReceivePaymentMethod,
   ReceivePaymentRequest,
 } from '@breeztech/breez-sdk-spark-react-native';
+
+import { measure, ScEvent, ScRail } from '../measurement';
 
 const receiveError = (message: string) => ({
   errors: [{ message }] as PaymentError[],
@@ -28,6 +32,10 @@ export const createReceiveLightning = (sdk: BreezSdkInterface): ReceiveLightning
           }),
         }),
       );
+      measure(ScEvent.PaymentRequestCreated, {
+        rail: ScRail.Bolt11,
+        has_amount: Boolean(amount),
+      });
       return { invoice: response.paymentRequest };
     } catch (err) {
       return receiveError(err instanceof Error ? err.message : `Receive failed: ${err}`);
@@ -45,6 +53,9 @@ export const createReceiveOnchain = (sdk: BreezSdkInterface): ReceiveOnchainAdap
           }),
         }),
       );
+      /** Not counted here: the receive screen asks for the address on every visit and
+       *  gets the same one back until it rotates, so the screen counts a request only
+       *  when an address is newly handed out. */
       return { address: response.paymentRequest };
     } catch (err) {
       return receiveError(err instanceof Error ? err.message : `Address generation failed: ${err}`);

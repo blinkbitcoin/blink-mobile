@@ -23,9 +23,9 @@ import {
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { AccountType, DefaultAccountId } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import { logBreadcrumb } from '@app/utils/error-reporting';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { Network } from '@breeztech/breez-sdk-spark-react-native';
-import { getCrashlytics, log } from '@react-native-firebase/crashlytics';
 import { useCallback, useState } from 'react';
 import RNFS from 'react-native-fs';
 
@@ -74,7 +74,7 @@ export const eraseWalletFromDevice = async (
     if (isSeedGone) await removeSelfCustodialAccountId(accountId);
 
     await RNFS.unlink(storageDirFor(accountId, network)).catch((err) => {
-      log(getCrashlytics(), `[self-custodial delete] storage dir unlink failed: ${err}`);
+      logBreadcrumb(`[self-custodial delete] storage dir unlink failed: ${err}`);
     });
     // Best-effort: leftover recovery-bundle files must not block deletion.
     // Both networks are swept - the account may have been used on the
@@ -84,13 +84,13 @@ export const eraseWalletFromDevice = async (
         await deleteRecoveryBundleFile(accountId, bundleNetwork)
           .then(() => removeRecoveryBundleState(accountId, bundleNetwork))
           .catch((err) => {
-            log(getCrashlytics(), `[self-custodial delete] recovery bundle cleanup failed: ${err}`);
+            logBreadcrumb(`[self-custodial delete] recovery bundle cleanup failed: ${err}`);
           });
       }
     };
     await sweepRecoveryBundleFiles();
     await removeBackupStateFor(accountId).catch((err) => {
-      log(getCrashlytics(), `[self-custodial delete] backup state cleanup failed: ${err}`);
+      logBreadcrumb(`[self-custodial delete] backup state cleanup failed: ${err}`);
     });
     // A refresh already past its deleted-account check can still write
     // after the sweep above; once every in-flight run settles, sweep
@@ -100,10 +100,7 @@ export const eraseWalletFromDevice = async (
     waitForRefreshesToSettle(accountId)
       .then(sweepRecoveryBundleFiles)
       .catch((err) => {
-        log(
-          getCrashlytics(),
-          `[self-custodial delete] post-refresh bundle re-sweep failed: ${err}`,
-        );
+        logBreadcrumb(`[self-custodial delete] post-refresh bundle re-sweep failed: ${err}`);
       })
       .finally(() => {
         // Bounds the deleted-accounts set: nothing can start a refresh
@@ -167,7 +164,7 @@ export const useDeleteAccount = (): DeleteAccountResult => {
 
         if (isActive && sdk) {
           await disconnectSdk(sdk).catch((err) => {
-            log(getCrashlytics(), `[self-custodial delete] disconnect failed: ${err}`);
+            logBreadcrumb(`[self-custodial delete] disconnect failed: ${err}`);
           });
         }
 

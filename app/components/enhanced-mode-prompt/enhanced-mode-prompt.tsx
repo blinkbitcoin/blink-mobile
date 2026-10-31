@@ -1,6 +1,7 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import { measureFor, ScEvent } from '@app/self-custodial/measurement';
 import { AccountMode } from '@app/types/account';
 import { testProps } from '@app/utils/testProps';
 import { useNavigation } from '@react-navigation/native';
@@ -37,11 +38,20 @@ const EnhancedModePromptModal: React.FC<PromptModalProps> = ({ onDismiss }) => {
   } = useTheme();
   const { LL } = useI18nContext();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { isAnonMode, setActiveAccountMode } = useSelfCustodialAccountMode();
+  const { activeAccountId, isAnonMode, setActiveAccountMode } = useSelfCustodialAccountMode();
 
   const switchToEnhanced = () => {
     /** Only an Anon account can switch, and only a real write may confirm success. */
     if (isAnonMode) {
+      /** Delivered once this account is active under Enhanced, never while Incognito's
+       *  collection is still shut. */
+      if (activeAccountId) {
+        measureFor(
+          { accountId: activeAccountId, mode: AccountMode.Enhanced },
+          ScEvent.AccountModeChanged,
+          { from: AccountMode.Anon, to: AccountMode.Enhanced },
+        );
+      }
       setActiveAccountMode(AccountMode.Enhanced);
       navigation.navigate('selfCustodialModeSwitchSuccess', {
         mode: AccountMode.Enhanced,

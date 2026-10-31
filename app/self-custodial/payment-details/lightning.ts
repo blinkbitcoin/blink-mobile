@@ -14,6 +14,7 @@ import { PaymentType } from '@blinkbitcoin/blink-client';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
 import { buildConversionType } from '../bridge';
+import { ScRail } from '../measurement';
 
 import { createGetFee, createSendMutation } from './send-helpers';
 
@@ -64,7 +65,10 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
         canSendPayment: true,
         canGetFee: true,
         getFee: createGetFee(prepareParams),
-        sendPaymentMutation: createSendMutation(prepareParams),
+        sendPaymentMutation: createSendMutation(prepareParams, {
+          rail: ScRail.Bolt11,
+          sendingWallet: sendingWalletDescriptor.currency,
+        }),
       }
     : { canSendPayment: false, canGetFee: false };
 

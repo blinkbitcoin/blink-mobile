@@ -2,6 +2,7 @@ import { PaymentSendResult, type WalletCurrency } from '@app/graphql/generated';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { measure, ScEvent } from '@app/self-custodial/measurement';
 import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 import {
   type ConvertParams,
@@ -54,6 +55,7 @@ export const useSelfCustodialConversion = ({
   }, [enabled, convertMoneyAmount, moneyAmount, fromCurrency]);
 
   const [snapshotParams, setSnapshotParams] = useState<ConvertParams | null>(null);
+  const [shownQuoteParams, setShownQuoteParams] = useState<ConvertParams | null>(null);
 
   /** A change to what is being converted unpins the snapshot, adjusted during render by
    *  comparing against the inputs the snapshot was taken for. */
@@ -87,7 +89,20 @@ export const useSelfCustodialConversion = ({
    *  tick) do not re-quote underneath the user. */
   if (quote && !snapshotParams && liveQuoteParams) {
     setSnapshotParams(liveQuoteParams);
+    setShownQuoteParams(liveQuoteParams);
   }
+
+  /** The quote the user is shown and confirms against is the snapshot, taken once per
+   *  amount; quotes fetched to check an amount as it is typed, or to price the Stable
+   *  Balance toggle, are never shown as a swap and are not counted. A requote re-pins the
+   *  same amount and is not a new one shown. */
+  useEffect(() => {
+    if (!shownQuoteParams) return;
+    measure(ScEvent.SwapQuoteShown, {
+      direction: shownQuoteParams.direction,
+      source: 'manual',
+    });
+  }, [shownQuoteParams]);
 
   const liveQuoteParamsRef = useRef(liveQuoteParams);
   useEffect(() => {

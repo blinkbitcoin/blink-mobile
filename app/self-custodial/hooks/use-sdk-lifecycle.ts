@@ -3,10 +3,10 @@ import { useBackoffRetry } from '@app/hooks/use-backoff-retry';
 import type { NormalizedTransaction } from '@app/types/transaction';
 import { ActiveWalletStatus, type WalletState } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import { logBreadcrumb } from '@app/utils/error-reporting';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { withTimeout } from '@app/utils/with-timeout';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-import { getCrashlytics, log } from '@react-native-firebase/crashlytics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
@@ -19,6 +19,7 @@ import {
 } from '../bridge';
 import { storageDirFor } from '../config';
 import { logSdkEvent, SdkLogLevel } from '../logging';
+import { measureObservedPayment } from '../measurement';
 import {
   getOnlineState,
   getServiceStatus,
@@ -26,6 +27,7 @@ import {
   OnlineState,
 } from '../providers/is-online';
 import {
+  extractObservedPayment,
   PAYMENT_RECEIVED_EVENTS,
   paymentEventKey,
   paymentIdFromEventKey,
@@ -168,10 +170,7 @@ export const useSdkLifecycle = (
             if (OFFLINE_EXEMPT_STATUSES.includes(prev)) return prev;
             if (onlineState === OnlineState.Offline) return ActiveWalletStatus.Offline;
             if (onlineState === OnlineState.Unknown) {
-              log(
-                getCrashlytics(),
-                `[SparkSDK] connectivity check failed; preserving previous status`,
-              );
+              logBreadcrumb(`[SparkSDK] connectivity check failed; preserving previous status`);
               if (prev === ActiveWalletStatus.Loading) return ActiveWalletStatus.Error;
               return prev;
             }
@@ -258,6 +257,12 @@ export const useSdkLifecycle = (
 
       const listenerId = await addSdkEventListener(connectedSdk, async (event) => {
         if (!mounted) return;
+
+        /** Ahead of the refresh filter: a failed send is not a refresh event, but it is
+         *  the only word a pending send gets of its failure. Gated to Enhanced inside. */
+        const observedPayment = extractObservedPayment(event);
+        if (observedPayment) measureObservedPayment(observedPayment);
+
         if (!REFRESH_EVENTS.has(event.tag)) return;
 
         if (PAYMENT_RECEIVED_EVENTS.has(event.tag)) {

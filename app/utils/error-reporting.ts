@@ -56,20 +56,47 @@ export type RecordAppErrorOptions = {
   dedupKey?: string;
   /** Bypass the connectivity downgrade (crash-adjacent sites); `expected` still wins. */
   alwaysRecord?: boolean;
+  /** The unredacted text to classify, when the reported message has been scrubbed of
+   *  the very words (a quoted server message) that mark it as connectivity. */
+  classifyText?: string;
 };
 
 export const classifyError = (
   error: Error,
-  options?: Pick<RecordAppErrorOptions, 'expected' | 'alwaysRecord'>,
+  options?: Pick<RecordAppErrorOptions, 'expected' | 'alwaysRecord' | 'classifyText'>,
 ): ErrorReportClass => {
   if (options?.expected) return ErrorReportClass.Expected;
   if (options?.alwaysRecord) return ErrorReportClass.Defect;
-  return isConnectivityError(error) ? ErrorReportClass.Transient : ErrorReportClass.Defect;
+  const subject = options?.classifyText ?? error;
+  return isConnectivityError(subject) ? ErrorReportClass.Transient : ErrorReportClass.Defect;
+};
+
+let crashReportingOpen: boolean | undefined;
+
+/**
+ * Closed while an Incognito or unset-mode wallet is active: nothing is written to
+ * Crashlytics, not even a breadcrumb, since a breadcrumb rides along with the next report
+ * made in this process, whichever account is active by then. Set by the analytics
+ * identity owner; until it first speaks, the persisted collection switch decides, so a
+ * session that ended closed starts closed.
+ */
+export const setCrashReportingOpen = (open: boolean): void => {
+  crashReportingOpen = open;
+};
+
+const isCrashReportingOpen = (): boolean =>
+  crashReportingOpen ?? getCrashlytics().isCrashlyticsCollectionEnabled !== false;
+
+/** A Crashlytics breadcrumb, dropped while crash reporting is closed. */
+export const logBreadcrumb = (message: string): void => {
+  if (!isCrashReportingOpen()) return;
+  log(getCrashlytics(), message);
 };
 
 const recordedDedupKeys = new Set<string>();
 
 export const recordAppError = (error: Error, options?: RecordAppErrorOptions): void => {
+  if (!isCrashReportingOpen()) return;
   const errorClass = classifyError(error, options);
   log(getCrashlytics(), `[${errorClass}] ${error.message}`);
   if (errorClass !== ErrorReportClass.Defect) return;
