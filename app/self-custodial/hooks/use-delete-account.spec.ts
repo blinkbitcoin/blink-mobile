@@ -1,6 +1,7 @@
 import { useDeleteAccount } from '@app/self-custodial/hooks/use-delete-account';
 import { AccountStatus, AccountType, DefaultAccountId } from '@app/types/wallet';
 import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 const TEST_SC_ACCOUNT_ID = 'test-self-custodial-uuid';
@@ -332,6 +333,45 @@ describe('useDeleteAccount', () => {
     expect(mockDeleteMnemonicForAccount).toHaveBeenCalled();
     expect(outcome).toBe('logged-out');
     expect(result.current.state).toBe('idle');
+  });
+
+  /** iOS puts the path in an unlink error, and the path names the account. */
+  it.each([
+    [
+      'disconnect',
+      () =>
+        mockDisconnectSdk.mockRejectedValue(
+          new Error(`disconnect failed for ${TEST_SC_ACCOUNT_ID}`),
+        ),
+    ],
+    [
+      'storage cleanup',
+      () =>
+        mockUnlink.mockRejectedValue(
+          new Error(`ENOENT: no such file or directory, unlink '/tmp/${TEST_SC_ACCOUNT_ID}'`),
+        ),
+    ],
+    [
+      'recovery bundle cleanup',
+      () =>
+        mockDeleteRecoveryBundleFile.mockRejectedValue(
+          new Error(`unlink failed: '/files/recovery/${TEST_SC_ACCOUNT_ID}.bundle'`),
+        ),
+    ],
+  ])('leaves the account out of the breadcrumb when %s fails', async (_label, fail) => {
+    fail();
+    const { result } = await renderHook(() => useDeleteAccount());
+
+    await act(async () => {
+      await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
+    });
+
+    expect(mockCrashlyticsLog).toHaveBeenCalledWith(
+      expect.stringContaining('[self-custodial delete]'),
+    );
+    expect(mockCrashlyticsLog).not.toHaveBeenCalledWith(
+      expect.stringContaining(TEST_SC_ACCOUNT_ID),
+    );
   });
 
   it('does not fail the delete when recovery-bundle cleanup rejects (best-effort, logged)', async () => {
@@ -858,7 +898,7 @@ describe('useDeleteAccount — persistent state, storage and odd errors', () => 
 
     expect(mockUnlink).toHaveBeenCalledWith(`/tmp/${TEST_SC_ACCOUNT_ID}`);
     expect(mockCrashlyticsLog).toHaveBeenCalledWith(
-      '[self-custodial delete] storage dir unlink failed: Error: ENOENT',
+      '[self-custodial delete] storage dir unlink failed (Error)',
     );
     expect(mockRemoveSelfCustodialAccountId).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID);
     expect(mockReloadSelfCustodialAccounts).toHaveBeenCalledTimes(1);

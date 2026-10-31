@@ -119,6 +119,11 @@ allowBuilds:
 # install fails when a patch no longer applies). Create or update one with
 # `pnpm patch <pkg>@<version>` then `pnpm patch-commit <dir>`; see docs/pr-review.md.
 patchedDependencies:
+  # main's #4349, ported from its 23.3.1 patch-package patch: setCrashlyticsCollectionEnabled
+  # also reaches the native SDK in this process (Android and iOS), and iOS log/logPromise
+  # are gated on the switch as Android's are, so an Incognito switch holds native crashes
+  # at once. Guarded by __tests__/patches/crashlytics-native-patch.spec.ts.
+  '@react-native-firebase/crashlytics@26.4.2': patches/@react-native-firebase__crashlytics@26.4.2.patch
   # Types only. makeStyles is declared against StyleSheet.NamedStyles, which React Native
   # 0.88's strict types no longer have, so every style literal widened ("row" became
   # string). The patch declares the same shape locally. 6.0 rc has the same declaration.

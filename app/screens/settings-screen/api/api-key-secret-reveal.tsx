@@ -7,8 +7,8 @@ import { QrCodeComponent } from '@app/components/totp-export';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { recordAppError } from '@app/utils/error-reporting';
 import { labelledTestProps, testProps } from '@app/utils/testProps';
-import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -46,7 +46,7 @@ const ApiKeySecretRevealContent: React.FC<Props & { onDone: () => void }> = ({
       await Share.share({ message: secret });
     } catch (err) {
       if (err instanceof Error) {
-        recordError(getCrashlytics(), err);
+        recordAppError(err);
         Alert.alert(err.message);
       }
     }

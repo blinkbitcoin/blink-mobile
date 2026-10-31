@@ -6,7 +6,7 @@ import { useCirclesQuery, type WelcomeProfile } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import theme from '@app/rne-theme/theme';
-import { getCrashlytics, log } from '@react-native-firebase/crashlytics';
+import { logBreadcrumb } from '@app/utils/error-reporting';
 import { makeStyles, Text, ThemeProvider, useTheme } from '@rn-vui/themed';
 import { forwardRef, useMemo, useRef } from 'react';
 import { Share as NativeShare, View, type ViewInstance } from 'react-native';
@@ -71,7 +71,7 @@ export const useCirclesCard = () => {
 
       await Share.open(shareOptions);
     } catch {
-      log(getCrashlytics(), "User didn't share");
+      logBreadcrumb("User didn't share");
     }
   };
 

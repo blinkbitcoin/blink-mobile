@@ -156,8 +156,9 @@ type LogConversionAttemptParams = {
   receivingWallet: WalletCurrency;
 };
 
+/** Custodial only: a self-custodial swap reports through its sc_swap_* events. */
 export const logConversionAttempt = (params: LogConversionAttemptParams) => {
-  logEvent(getAnalytics(), 'conversion_attempt', {
+  logCustodialEvent('conversion_attempt', {
     sending_wallet: params.sendingWallet,
     receiving_wallet: params.receivingWallet,
   });
@@ -168,8 +169,9 @@ type LogConversionResultParams = {
   receivingWallet: WalletCurrency;
   paymentStatus: PaymentSendResult;
 };
+/** Custodial only, like `logConversionAttempt`. */
 export const logConversionResult = (params: LogConversionResultParams) => {
-  logEvent(getAnalytics(), 'conversion_result', {
+  logCustodialEvent('conversion_result', {
     sending_wallet: params.sendingWallet,
     receiving_wallet: params.receivingWallet,
     payment_status: params.paymentStatus,

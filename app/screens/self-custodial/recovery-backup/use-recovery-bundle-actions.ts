@@ -9,10 +9,10 @@ import {
   readRecoveryBundleState,
 } from '@app/self-custodial/recovery-bundle/storage';
 import { AccountType } from '@app/types/wallet';
+import { recordAppError, toError } from '@app/utils/error-reporting';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { toastShow } from '@app/utils/toast';
 import type { Network } from '@breeztech/breez-sdk-spark-react-native';
-import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import Share, { type ShareOptions } from 'react-native-share';
 
@@ -88,7 +88,7 @@ export const useRecoveryBundleActions = (): RecoveryBundleActions => {
     } catch (err) {
       // Degrade to "no bundle yet" instead of stranding the screen on the
       // loading state.
-      recordError(getCrashlytics(), err instanceof Error ? err : new Error(String(err)));
+      recordAppError(toError(err), { alwaysRecord: true });
       next = null;
     }
     /** A read overtaken by a newer one is dropped: after an account switch a
@@ -100,7 +100,7 @@ export const useRecoveryBundleActions = (): RecoveryBundleActions => {
   }, [accountId, network, target]);
 
   const recordAndToast = (err: unknown, message: string) => {
-    recordError(getCrashlytics(), err instanceof Error ? err : new Error(String(err)));
+    recordAppError(toError(err), { alwaysRecord: true });
     toastShow({ message, LL });
   };
 

@@ -27,10 +27,11 @@ jest.mock('@app/self-custodial/analytics-identity', () => ({
   onEnhancedIdentityApplied: () => () => undefined,
 }));
 
+const mockCrashLog = jest.fn();
 jest.mock('@react-native-firebase/crashlytics', () =>
   jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
     __esModule: true,
-    default: () => ({ recordError: mockRecordError, log: jest.fn() }),
+    default: () => ({ recordError: mockRecordError, log: mockCrashLog }),
   }),
 );
 
@@ -259,6 +260,10 @@ describe('createGetConversionQuote — error handling', () => {
 
     expect(mockRecordError).toHaveBeenCalled();
     expect(sdk.sendPayment).not.toHaveBeenCalled();
+    /** The breadcrumb names the direction only: amounts are payment data. */
+    expect(mockCrashLog).toHaveBeenCalledWith(expect.stringContaining('[Convert]'));
+    const breadcrumbs = mockCrashLog.mock.calls.map(([line]) => String(line)).join('\n');
+    expect(breadcrumbs).not.toMatch(/5000|137/);
   });
 
   it('execute() records to crashlytics and returns failed when sendPayment throws', async () => {
