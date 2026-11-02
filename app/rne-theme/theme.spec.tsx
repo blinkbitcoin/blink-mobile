@@ -1,8 +1,9 @@
 import { dark, light } from '@app/rne-theme/colors';
+import { fonts } from '@app/rne-theme/fonts';
 import theme from '@app/rne-theme/theme';
-import { Text, ThemeProvider } from '@rn-vui/themed';
-import { render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { Text, type TextProps, ThemeProvider } from '@rn-vui/themed';
+import { render } from '@testing-library/react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 type TextStyleFn = (
   props: { color?: string; type?: string; bold?: boolean },
@@ -24,6 +25,17 @@ const sizes = {
   p4: { fontSize: 12, lineHeight: 18 },
 } as const;
 
+const renderedStyle = async (props: TextProps) => {
+  const { getByText } = await render(
+    <ThemeProvider theme={theme}>
+      <Text {...props}>text</Text>
+    </ThemeProvider>,
+  );
+  return StyleSheet.flatten(getByText('text').props.style);
+};
+
+const types = ['h1', 'h2', 'p1', 'p2', 'p3', 'p4', undefined] as const;
+
 describe('theme', () => {
   it('starts in light mode with the app palettes', () => {
     expect(theme.mode).toBe('light');
@@ -42,7 +54,7 @@ describe('theme', () => {
     it('defaults to the palette black in the regular font with no size', () => {
       expect(textStyle({})).toEqual({
         color: light.black,
-        fontFamily: 'SourceSansPro-Regular',
+        fontFamily: fonts.regular,
       });
     });
 
@@ -50,40 +62,61 @@ describe('theme', () => {
       expect(textStyle({ color: '#123456' }).color).toBe('#123456');
     });
 
-    it.each(Object.entries(sizes))(
-      'sizes %s text and keeps it regular weight unless bold',
-      (type, size) => {
-        expect(textStyle({ type })).toEqual({
-          color: light.black,
-          fontFamily: 'SourceSansPro-Regular',
-          ...size,
-          fontWeight: '400',
-        });
-        expect(textStyle({ type, bold: true })).toEqual({
-          color: light.black,
-          fontFamily: 'SourceSansPro-Regular',
-          ...size,
-          fontWeight: '600',
-        });
-      },
-    );
+    it.each(Object.entries(sizes))('sizes %s text', (type, size) => {
+      expect(textStyle({ type })).toMatchObject(size);
+    });
+  });
+});
 
-    it('styles a rendered Text through the provider', async () => {
-      await render(
-        <ThemeProvider theme={theme}>
-          <Text type="h1" bold>
-            Hello
-          </Text>
-        </ThemeProvider>,
-      );
+describe('theme Text', () => {
+  const originalOS = Platform.OS;
 
-      expect(StyleSheet.flatten(screen.getByText('Hello').props.style)).toMatchObject({
-        color: light.black,
-        fontFamily: 'SourceSansPro-Regular',
-        fontSize: 24,
-        lineHeight: 32,
-        fontWeight: '600',
+  afterEach(() => {
+    Platform.OS = originalOS;
+  });
+
+  describe('on Android', () => {
+    beforeEach(() => {
+      Platform.OS = 'android';
+    });
+
+    for (const type of types) {
+      it(`renders bold ${type ?? 'without a type'} with the bold face and no bold weight`, async () => {
+        const style = await renderedStyle({ type, bold: true });
+
+        expect(style.fontFamily).toBe(fonts.bold);
+        // A weight of 700+ makes Android look for `SourceSansPro-Bold_bold.ttf` and fall back to Roboto
+        expect(['normal', '400', undefined]).toContain(style.fontWeight);
       });
+    }
+
+    it('renders text that is not bold with the regular face', async () => {
+      const style = await renderedStyle({ type: 'p2' });
+
+      expect(style.fontFamily).toBe(fonts.regular);
+      expect(['normal', '400', undefined]).toContain(style.fontWeight);
+    });
+  });
+
+  describe('on iOS', () => {
+    beforeEach(() => {
+      Platform.OS = 'ios';
+    });
+
+    for (const type of types) {
+      it(`renders bold ${type ?? 'without a type'} with the bold face at 700`, async () => {
+        const style = await renderedStyle({ type, bold: true });
+
+        expect(style.fontFamily).toBe(fonts.bold);
+        expect(style.fontWeight).toBe('700');
+      });
+    }
+
+    it('renders text that is not bold with the regular face and no weight', async () => {
+      const style = await renderedStyle({ type: 'p2' });
+
+      expect(style.fontFamily).toBe(fonts.regular);
+      expect(style.fontWeight).toBeUndefined();
     });
   });
 });

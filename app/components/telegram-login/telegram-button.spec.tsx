@@ -39,7 +39,7 @@ describe('TelegramLoginButton', () => {
     expect(getByText('Login with Telegram')).toHaveStyle({
       fontSize: 20,
       lineHeight: 24,
-      fontWeight: '600',
+      fontWeight: '700',
       color: '#FFFFFF',
     });
   });

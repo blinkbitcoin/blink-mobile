@@ -2,6 +2,7 @@ import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -57,7 +58,7 @@ const useStyles = makeStyles(() => ({
   },
   title: {
     textAlign: 'center',
-    fontWeight: '600',
+    fontFamily: fonts.bold,
   },
   description: {
     textAlign: 'center',

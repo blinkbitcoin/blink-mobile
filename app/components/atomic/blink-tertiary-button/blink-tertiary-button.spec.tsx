@@ -3,6 +3,7 @@ import {
   type BlinkTertiaryButtonProps,
 } from '@app/components/atomic/blink-tertiary-button';
 import { light } from '@app/rne-theme/colors';
+import { fonts } from '@app/rne-theme/fonts';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -60,13 +61,13 @@ describe('BlinkTertiaryButton', () => {
   });
 
   describe('filled (default)', () => {
-    it('draws white semibold text on the primary colour, pressed or not', async () => {
+    it('draws white text in the bold face on the primary colour, pressed or not', async () => {
       const containerStyle = { margin: 2 };
       await renderButton({ containerStyle });
 
       expect(titleStyle()).toMatchObject({
         color: light.white,
-        fontWeight: '600',
+        fontFamily: fonts.bold,
         opacity: 1,
         fontSize: 14,
         lineHeight: 20,
@@ -126,10 +127,10 @@ describe('BlinkTertiaryButton', () => {
   });
 
   describe('clear', () => {
-    it('draws bold primary text on a transparent, unpadded background', async () => {
+    it('draws primary text in the bold face on a transparent, unpadded background', async () => {
       await renderButton({ clear: true });
 
-      expect(titleStyle()).toMatchObject({ color: light.primary, fontWeight: 'bold' });
+      expect(titleStyle()).toMatchObject({ color: light.primary, fontFamily: fonts.bold });
       expect(pressableStyle(false)).toEqual([
         { backgroundColor: light.transparent },
         undefined,

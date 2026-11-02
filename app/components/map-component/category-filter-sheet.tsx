@@ -1,6 +1,7 @@
 import { PLACE_CATEGORIES, type PlaceCategory } from '@app/btcmap';
 import { Switch } from '@app/components/atomic/switch';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text } from '@rn-vui/themed';
 import React from 'react';
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
@@ -156,7 +157,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
   },
   title: {
     fontSize: 20,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.black,
   },
   action: {

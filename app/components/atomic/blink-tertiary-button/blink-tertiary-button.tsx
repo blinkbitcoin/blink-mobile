@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { Pressable, type PressableProps, type StyleProp, View, type ViewStyle } from 'react-native';
@@ -86,7 +87,7 @@ const useStyles = makeStyles((_, props: BlinkTertiaryButtonProps) => ({
     lineHeight: 20,
     textAlign: 'center',
     fontSize: 14,
-    fontWeight: props.clear ? 'bold' : '600',
+    fontFamily: fonts.bold,
     opacity: props.disabled ? 0.7 : 1,
   },
 

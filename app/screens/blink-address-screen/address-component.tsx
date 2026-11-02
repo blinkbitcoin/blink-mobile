@@ -1,6 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { Linking, Pressable, Share, View } from 'react-native';
 
@@ -144,7 +145,7 @@ const useStyles = makeStyles(({ colors }) => ({
     textDecorationLine: 'underline',
     fontSize: 14,
     lineHeight: 18,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
   },
   iconsContainer: {
     display: 'flex',

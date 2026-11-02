@@ -73,7 +73,7 @@ describe('BlinkSecondaryButton', () => {
       color: light.primary,
       fontSize: 20,
       lineHeight: 24,
-      fontWeight: '600',
+      fontWeight: '700',
     });
 
     await fireEvent.press(screen.getByText('Back'));

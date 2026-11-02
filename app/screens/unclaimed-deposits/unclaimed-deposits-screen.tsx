@@ -3,6 +3,7 @@ import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-butto
 import { CheckboxRow } from '@app/components/checkbox-row';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { DepositStatus } from '@app/types/payment';
@@ -259,7 +260,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   fieldLabel: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.grey2,
     marginBottom: 8,
   },

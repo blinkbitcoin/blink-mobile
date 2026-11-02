@@ -1,17 +1,11 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, type TextProps, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import type { ReactNode } from 'react';
-import {
-  type DimensionValue,
-  Platform,
-  type StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { type DimensionValue, type StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Modal from 'react-native-modal';
-
 import { BlinkIcon } from '../atomic/blink-icon';
 import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '../atomic/blink-secondary-button';
@@ -195,7 +189,7 @@ const useStyles = makeStyles(({ colors }, props: UseStylesProps) => ({
   },
   modalTitleText: {
     fontSize: props.titleFontSize ?? 24,
-    fontWeight: Platform.OS === 'ios' ? '600' : '700',
+    fontFamily: fonts.bold,
     lineHeight: 32,
     maxWidth: props.titleMaxWidth || '80%',
     textAlign: props.titleTextAlignment || 'center',

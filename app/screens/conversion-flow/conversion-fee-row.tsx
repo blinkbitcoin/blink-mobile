@@ -1,4 +1,6 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -45,7 +47,7 @@ const useStyles = makeStyles(({ colors }) => ({
   label: {
     color: colors.grey2,
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
   },
   value: {
     color: colors.grey1,

@@ -4,6 +4,7 @@ import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { formatUsdInDisplay } from '@app/utils/amounts';
 import { testProps } from '@app/utils/testProps';
@@ -152,7 +153,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 16,
   },
   title: {
-    fontWeight: '600',
+    fontFamily: fonts.bold,
   },
   description: {
     color: colors.grey2,
@@ -171,7 +172,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 2,
   },
   rowTitle: {
-    fontWeight: '600',
+    fontFamily: fonts.bold,
   },
   rowHint: {
     color: colors.grey2,

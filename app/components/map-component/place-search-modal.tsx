@@ -9,6 +9,7 @@ import {
 } from '@app/btcmap';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import {
@@ -288,7 +289,7 @@ const useStyles = makeStyles(({ colors }, { topInset, bottomInset }: StyleProps)
   },
   retry: {
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.primary,
   },
 }));

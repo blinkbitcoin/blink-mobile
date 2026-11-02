@@ -1,10 +1,12 @@
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { fonts } from '@app/rne-theme/fonts';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { Linking, Platform, StyleSheet } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 const mockUseWalletOverviewScreenQuery = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
@@ -78,12 +80,38 @@ describe('RestrictedRegionScreen', () => {
     expect(getByText('$0.20')).toBeTruthy();
   });
 
-  it('renders the native sat amount bold and the fiat conversion plain', async () => {
-    const { getByText } = await renderScreen();
+  /** Bold is the bold face with no weight on Android: a weight of 700 or more makes it
+   *  look for `SourceSansPro-Bold_bold.ttf` and fall back to Roboto. */
+  describe('on Android', () => {
+    const originalOS = Platform.OS;
 
-    expect(getByText('21,493 sats')).toHaveStyle({ fontWeight: '700' });
-    expect(getByText('($22.42)')).toHaveStyle({ fontWeight: '400' });
-    expect(getByText('$0.20')).toHaveStyle({ fontWeight: '700' });
+    beforeEach(() => {
+      Platform.OS = 'android';
+    });
+
+    afterEach(() => {
+      Platform.OS = originalOS;
+    });
+
+    const expectBoldFace = (element: ReactTestInstance) => {
+      const style = StyleSheet.flatten(element.props.style);
+      expect(style.fontFamily).toBe(fonts.bold);
+      expect(Number(style.fontWeight ?? 0)).toBeLessThan(700);
+    };
+
+    it('renders the title in the bold face', async () => {
+      const { getByText } = await renderScreen();
+
+      expectBoldFace(getByText(LL.RestrictedRegion.title()));
+    });
+
+    it('renders the native sat amount bold and the fiat conversion plain', async () => {
+      const { getByText } = await renderScreen();
+
+      expectBoldFace(getByText('21,493 sats'));
+      expect(getByText('($22.42)')).toHaveStyle({ fontFamily: fonts.regular });
+      expectBoldFace(getByText('$0.20'));
+    });
   });
 
   it('renders the bitcoin balance without parentheses when no fiat resolves', async () => {

@@ -25,6 +25,7 @@ import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 import { openExternalUrl } from '@app/utils/external';
 import { toastShow } from '@app/utils/toast';
@@ -641,7 +642,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   name: {
     flex: 1,
     fontSize: 20,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.black,
   },
   nameSkeleton: {
@@ -671,17 +672,17 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   },
   badgeOpen: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors._green,
   },
   badgeClosed: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.error,
   },
   badgeBoosted: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.primary,
   },
   verification: {
@@ -750,7 +751,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   },
   retryText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.primary,
   },
   skeletonBlock: {

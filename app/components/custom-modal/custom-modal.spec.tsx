@@ -1,4 +1,5 @@
 import CustomModal from '@app/components/custom-modal/custom-modal';
+import { fonts } from '@app/rne-theme/fonts';
 import { fireEvent, render, within } from '@testing-library/react-native';
 import React from 'react';
 import { Platform, StyleSheet, Text } from 'react-native';
@@ -361,7 +362,7 @@ describe('CustomModal content', () => {
     );
   });
 
-  it('styles the title with the default size, width and alignment on iOS', async () => {
+  it('styles the title in the bold face with the default size, width and alignment on iOS', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
     const { getByText } = await render(
       <CustomModal {...baseProps} toggleModal={jest.fn()} title="Title" />,
@@ -369,7 +370,7 @@ describe('CustomModal content', () => {
 
     expect(styleOf(getByText('Title'))).toEqual({
       fontSize: 24,
-      fontWeight: '600',
+      fontFamily: fonts.bold,
       lineHeight: 32,
       maxWidth: '80%',
       textAlign: 'center',
@@ -377,7 +378,7 @@ describe('CustomModal content', () => {
     });
   });
 
-  it('styles the title with custom size, width and alignment and a bolder weight on Android', async () => {
+  it('styles the title in the bold face with no weight, custom size, width and alignment on Android', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     const { getByText } = await render(
       <CustomModal
@@ -393,11 +394,12 @@ describe('CustomModal content', () => {
     expect(styleOf(getByText('Title'))).toEqual(
       expect.objectContaining({
         fontSize: 18,
-        fontWeight: '700',
+        fontFamily: fonts.bold,
         maxWidth: '100%',
         textAlign: 'left',
       }),
     );
+    expect(styleOf(getByText('Title')).fontWeight).toBeUndefined();
   });
 
   it('adds top padding to the image only when the close icon is hidden', async () => {

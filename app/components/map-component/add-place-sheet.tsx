@@ -11,6 +11,7 @@ import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { DropdownComponent, type DropdownOption } from '@app/components/card-screen/dropdown';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
@@ -240,7 +241,7 @@ const useStyles = makeStyles(({ colors }) => ({
   title: {
     flex: 1,
     fontSize: 20,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.black,
   },
   content: {

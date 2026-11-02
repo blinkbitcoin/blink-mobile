@@ -13,6 +13,7 @@ import {
   PlaceLabelMarker,
 } from '@app/components/map-component/place-label-marker';
 import { dark, light } from '@app/rne-theme/colors';
+import { fonts } from '@app/rne-theme/fonts';
 import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
@@ -115,7 +116,7 @@ describe('PlaceLabelMarker', () => {
       maxWidth: LABEL_MAX_WIDTH,
       fontSize: LABEL_FONT_SIZE,
       lineHeight: LABEL_LINE_HEIGHT,
-      fontWeight: '600',
+      fontFamily: fonts.bold,
       textAlign: 'left',
       textShadowOffset: { width: 0, height: 0 },
       textShadowRadius: 3,

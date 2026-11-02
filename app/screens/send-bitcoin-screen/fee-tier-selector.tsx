@@ -1,5 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { testProps } from '@app/utils/testProps';
+
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
@@ -108,7 +110,7 @@ export const FeeTierSelector = <T extends string>({
 const useStyles = makeStyles(({ colors }) => ({
   title: {
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.black,
     marginBottom: 6,
   },
@@ -125,7 +127,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   selectedLabel: {
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.black,
   },
   selectedDetail: {
@@ -157,7 +159,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   optionLabel: {
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.black,
   },
   optionDetail: {

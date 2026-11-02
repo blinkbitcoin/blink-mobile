@@ -16,6 +16,7 @@ import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useLevel } from '@app/graphql/level-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { getUserRegion, LOCATION_PERMISSION } from '@app/screens/map-screen/functions';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
@@ -652,7 +653,7 @@ const useStyles = makeStyles(({ colors }, { topInset }: { topInset: number }) =>
   },
   retryText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: fonts.bold,
     color: colors.primary,
   },
   addPlace: {
