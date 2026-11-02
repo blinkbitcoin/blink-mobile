@@ -19,7 +19,11 @@ export { buildConversionType, fetchConversionLimits } from './limits';
 export { createLnurlWithdraw } from './lnurl-withdraw';
 export type { ParsedSparkAddress } from './parse';
 export { parseSparkAddress } from './parse';
-export { createReceiveLightning, createReceiveOnchain } from './receive';
+export {
+  bolt11ReceiveMethod,
+  createReceiveLightning,
+  createReceiveOnchain,
+} from './receive';
 export type { OnchainFeeTiers, PrepareLnurlOptions, PrepareSendOptions } from './send';
 export {
   executeLnurl,

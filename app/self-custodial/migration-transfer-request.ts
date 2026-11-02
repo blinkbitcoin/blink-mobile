@@ -3,11 +3,10 @@ import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import {
   type BreezSdkInterface,
   type Network,
-  ReceivePaymentMethod,
   ReceivePaymentRequest,
 } from '@breeztech/breez-sdk-spark-react-native';
 
-import { disconnectSdk, getWalletInfo, initSdk } from './bridge';
+import { bolt11ReceiveMethod, disconnectSdk, getWalletInfo, initSdk } from './bridge';
 import { storageDirFor } from './config';
 import { classifySdkError, SelfCustodialErrorCode } from './sdk-error';
 
@@ -165,13 +164,10 @@ export const buildMigrationTransferRequest = (
       getWalletInfo(sdk),
       sdk.receivePayment(
         ReceivePaymentRequest.create({
-          paymentMethod: new ReceivePaymentMethod.Bolt11Invoice({
+          paymentMethod: bolt11ReceiveMethod({
             description: '',
             amountSats: undefined,
             expirySecs: MIGRATION_INVOICE_EXPIRY_SECONDS,
-            paymentHash: undefined,
-            receiverIdentityPublicKey: undefined,
-            preimage: undefined,
           }),
         }),
       ),

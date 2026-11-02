@@ -68,6 +68,25 @@ const createSdkConfig = (network: Network, leewaySatPerVbyte: number) => {
     maxSlippageBps: MAX_SLIPPAGE_BPS,
   };
 
+  /**
+   * Collect what is needed to exit a payment without the Spark operators as funds arrive,
+   * which is the SDK's own default and what the recovery backup exports: a leaf whose chain
+   * was never collected cannot be exited until the operators are reachable again, which is
+   * the moment the backup exists for. Set here rather than inherited because the cost is
+   * real and belongs on the record: a sync waits for a collection pass, so every wallet
+   * sync is as slow as the slowest pass, and the lost-send lookup syncs before each of its
+   * looks before it will read local history.
+   */
+  config.exitChainAutoFetchEnabled = true;
+
+  /**
+   * No pin on instant (0-conf) deposit claims, which main sets off here for 0.23
+   * (`maxInstantDepositClaimFeeBps`). 0.29 has no such field: the `maxDepositClaimFee`
+   * cap above also admits an early claim whenever the provider's spread fits under it, so
+   * there is no switch that keeps early claims off while that cap stays usable for the
+   * claim at maturity. Main's 0.27.1 bump drops the pin for the same reason.
+   */
+
   return config;
 };
 

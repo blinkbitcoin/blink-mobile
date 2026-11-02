@@ -82,7 +82,7 @@ describe('createReceiveLightning', () => {
     currencyCode: 'BTC' as const,
   });
 
-  it('passes amount, memo and expiry through to the SDK', async () => {
+  it('passes amount, memo and expiry through to the SDK, naming no other receiver', async () => {
     const { sdk, receivePayment } = buildSdk('lnbc1invoice');
 
     const result = await createReceiveLightning(sdk)({

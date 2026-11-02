@@ -119,6 +119,70 @@ describe('wrapDestination', () => {
     expect(mockCreateLightning).toHaveBeenCalledWith(expect.objectContaining({ hasAmount: false }));
   });
 
+  it("passes the invoice's memo on as the destination-specified memo", () => {
+    const result = createValidResult(PaymentType.Lightning, {
+      paymentRequest: 'lnbc1...',
+      amount: 1000,
+      memo: 'synthetic invoice memo',
+    });
+
+    const wrapped = wrapDestination(result, mockSdk);
+    callCreatePaymentDetail(wrapped);
+
+    expect(mockCreateLightning).toHaveBeenCalledWith(
+      expect.objectContaining({ destinationSpecifiedMemo: 'synthetic invoice memo' }),
+    );
+  });
+
+  it('wraps Lightning with no amount as hasAmount=false', () => {
+    const result = createValidResult(PaymentType.Lightning, {
+      paymentRequest: 'lnbc1...',
+    });
+
+    const wrapped = wrapDestination(result, mockSdk);
+    callCreatePaymentDetail(wrapped);
+
+    expect(mockCreateLightning).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hasAmount: false,
+        unitOfAccountAmount: expect.objectContaining({ amount: 0 }),
+      }),
+    );
+  });
+
+  const FIXED_INVOICE_AMOUNTS = [
+    { invoiceSats: 1267.644, debitedSats: 1268 },
+    { invoiceSats: 1.499, debitedSats: 2 },
+    { invoiceSats: 1.001, debitedSats: 2 },
+    { invoiceSats: 0.999, debitedSats: 1 },
+    { invoiceSats: 0.5, debitedSats: 1 },
+    { invoiceSats: 0.001, debitedSats: 1 },
+    { invoiceSats: 1268, debitedSats: 1268 },
+  ];
+
+  FIXED_INVOICE_AMOUNTS.forEach(({ invoiceSats, debitedSats }) => {
+    it(`rounds a fixed invoice of ${invoiceSats} sats up to the ${debitedSats} sats the SDK debits`, () => {
+      const result = createValidResult(PaymentType.Lightning, {
+        paymentRequest: 'lnbc1examplefixtureonly',
+        amount: invoiceSats,
+      });
+
+      const wrapped = wrapDestination(result, mockSdk);
+      callCreatePaymentDetail(wrapped);
+
+      expect(mockCreateLightning).toHaveBeenCalledWith(
+        expect.objectContaining({
+          paymentRequest: 'lnbc1examplefixtureonly',
+          hasAmount: true,
+          unitOfAccountAmount: expect.objectContaining({
+            amount: debitedSats,
+            currency: WalletCurrency.Btc,
+          }),
+        }),
+      );
+    });
+  });
+
   it('wraps Lnurl destination through the self-custodial lnurl detail (not the lightning detail)', () => {
     const result = createValidResult(PaymentType.Lnurl, {
       lnurl: 'lnurl1...',
@@ -184,6 +248,24 @@ describe('wrapDestination', () => {
     callCreatePaymentDetail(wrapped);
 
     expect(mockCreateLnurl).toHaveBeenCalledWith(expect.objectContaining({ isMerchant: true }));
+  });
+
+  it('wraps a Spark destination with no amount of its own', () => {
+    const result = createValidResult(SelfCustodialPaymentType.Spark as never, {
+      address: 'sp1qabcdefghijklmn',
+    });
+
+    const wrapped = wrapDestination(result, mockSdk);
+    callCreatePaymentDetail(wrapped);
+
+    expect(mockCreateSpark).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sdk: mockSdk,
+        address: 'sp1qabcdefghijklmn',
+        unitOfAccountAmount: expect.objectContaining({ amount: 0 }),
+      }),
+    );
+    expect(mockCreateLightning).not.toHaveBeenCalled();
   });
 
   it('wraps Onchain destination', () => {
