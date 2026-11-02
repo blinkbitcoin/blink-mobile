@@ -134,39 +134,9 @@ jest.mock('@app/store/persistent-state', () => ({
 
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({}) }));
 
-const LLText = () => '';
-jest.mock('@app/i18n/i18n-react', () => ({
-  useI18nContext: () => ({
-    LL: {
-      common: {
-        date: LLText,
-        fees: LLText,
-        description: LLText,
-        type: LLText,
-        preimageProofOfPayment: LLText,
-        paymentRequest: LLText,
-        hasBeenCopiedToClipboard: LLText,
-        tryAgain: LLText,
-        close: LLText,
-      },
-      TransactionDetailScreen: {
-        received: LLText,
-        sending: LLText,
-        spent: LLText,
-        paid: LLText,
-        receivingAccount: LLText,
-        sendingAccount: LLText,
-        txNotBroadcast: LLText,
-        findingAccount: LLText,
-        txNotFoundInAccounts: LLText,
-        txLoadFailed: LLText,
-        copy: LLText,
-        openInBrowser: LLText,
-      },
-    },
-    locale: 'en',
-  }),
-}));
+jest.mock('@app/i18n/i18n-react', () =>
+  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockI18n(),
+);
 
 type Fragment = {
   id: string;

@@ -97,7 +97,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
       TransactionDetailScreen: {
         received: () => 'You received',
         sending: () => 'Sending',
-        spent: () => 'You spent',
+        sent: () => 'You sent',
         paid: () => 'Paid to/from',
         receivingAccount: () => 'Receiving Balance',
         sendingAccount: () => 'Sending Balance',
