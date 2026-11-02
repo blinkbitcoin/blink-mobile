@@ -5,6 +5,7 @@ import { renderHook } from '@testing-library/react-native';
 
 let mockNonCustodialEnabled = true;
 let mockRemoteConfigReady = true;
+let mockIsNonCustodialFlagSettled = true;
 let mockHasCustodialAccount = true;
 let mockBlinkAuthToken = '';
 
@@ -12,6 +13,7 @@ jest.mock('@app/config/feature-flags-context', () => ({
   useFeatureFlags: () => ({
     nonCustodialEnabled: mockNonCustodialEnabled,
     remoteConfigReady: mockRemoteConfigReady,
+    isNonCustodialFlagSettled: mockIsNonCustodialFlagSettled,
   }),
 }));
 
@@ -47,8 +49,38 @@ describe('useSelfCustodialRollback', () => {
     jest.clearAllMocks();
     mockNonCustodialEnabled = true;
     mockRemoteConfigReady = true;
+    mockIsNonCustodialFlagSettled = true;
     mockHasCustodialAccount = true;
     mockBlinkAuthToken = 'auth-token';
+  });
+
+  it('does not roll back while the console has not answered', async () => {
+    mockIsNonCustodialFlagSettled = false;
+
+    await renderHook(() =>
+      useSelfCustodialRollback({
+        activeAccount: selfCustodialAccount,
+        accounts: [custodialAccount, selfCustodialAccount],
+        setActiveAccountId: mockSetActiveAccountId,
+      }),
+    );
+
+    expect(mockSetActiveAccountId).not.toHaveBeenCalled();
+  });
+
+  it('does not roll back while the console has not answered, whatever the raw flag says', async () => {
+    mockIsNonCustodialFlagSettled = false;
+    mockNonCustodialEnabled = false;
+
+    await renderHook(() =>
+      useSelfCustodialRollback({
+        activeAccount: selfCustodialAccount,
+        accounts: [custodialAccount, selfCustodialAccount],
+        setActiveAccountId: mockSetActiveAccountId,
+      }),
+    );
+
+    expect(mockSetActiveAccountId).not.toHaveBeenCalled();
   });
 
   it('rolls back when flag disabled and active is self-custodial', async () => {
@@ -209,6 +241,25 @@ describe('useSelfCustodialRollback', () => {
       const { result } = await renderWith({ accounts: [selfCustodialAccount] });
 
       expect(result.current.shouldShowUnavailable).toBe(true);
+    });
+
+    it('does not lock the user out while the console has not answered', async () => {
+      mockIsNonCustodialFlagSettled = false;
+      mockHasCustodialAccount = false;
+
+      const { result } = await renderWith({ accounts: [selfCustodialAccount] });
+
+      expect(result.current.shouldShowUnavailable).toBe(false);
+    });
+
+    it('does not lock the user out while the console has not answered, whatever the raw flag says', async () => {
+      mockIsNonCustodialFlagSettled = false;
+      mockNonCustodialEnabled = false;
+      mockHasCustodialAccount = false;
+
+      const { result } = await renderWith({ accounts: [selfCustodialAccount] });
+
+      expect(result.current.shouldShowUnavailable).toBe(false);
     });
 
     it('flag=disabled, active=self-custodial, custodial available → false (rollback handles it)', async () => {

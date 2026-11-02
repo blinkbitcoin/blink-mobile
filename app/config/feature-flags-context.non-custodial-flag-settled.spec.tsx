@@ -6,10 +6,22 @@ import { Text } from 'react-native';
 /** Where Firebase says the value of each key comes from: "remote" for a value the
  *  console set, activated on an earlier launch; "default" for the shipped one. */
 const mockSource = { current: 'remote' };
-const mockFetch = { isHeld: true, isFailing: false, release: () => {} };
+const mockFetch = {
+  isHeld: true,
+  isFailing: false,
+  landedSource: 'remote',
+  release: () => {},
+};
 /** The shipped defaults landing natively, which ensureInitialized waits on. RNTL 14's
- *  render settles before it returns, so a test that reads before they land holds them. */
-const mockDefaults = { isHeld: false, land: () => {} };
+ *  render settles before it returns, so a test that reads before they land holds them.
+ *  The provider asks afresh each time it waits, and every wait pending lands together. */
+const mockDefaults = {
+  isHeld: false,
+  waiting: [] as (() => void)[],
+  land: () => {
+    for (const resolve of mockDefaults.waiting.splice(0)) resolve();
+  },
+};
 
 jest.mock('@react-native-firebase/remote-config', () =>
   jest.requireActual('@mocks/firebase-modular').fromNamespaced('getRemoteConfig', {
@@ -17,11 +29,14 @@ jest.mock('@react-native-firebase/remote-config', () =>
     default: () => ({
       defaultConfig: {},
       settings: {},
+      get fetchTimeMillis() {
+        return mockSource.current === 'remote' ? 1 : -1;
+      },
       ensureInitialized: jest.fn(
         () =>
           new Promise<void>((resolve) => {
-            mockDefaults.land = resolve;
             if (!mockDefaults.isHeld) resolve();
+            else mockDefaults.waiting.push(resolve);
           }),
       ),
       getValue: () => ({
@@ -33,8 +48,11 @@ jest.mock('@react-native-firebase/remote-config', () =>
       fetchAndActivate: jest.fn(
         () =>
           new Promise<boolean>((resolve, reject) => {
-            const settle = () =>
-              mockFetch.isFailing ? reject(new Error('offline')) : resolve(true);
+            const settle = () => {
+              if (mockFetch.isFailing) return reject(new Error('offline'));
+              mockSource.current = mockFetch.landedSource;
+              return resolve(true);
+            };
             mockFetch.release = settle;
             if (!mockFetch.isHeld) settle();
           }),
@@ -74,7 +92,7 @@ const SettledProbe: React.FC = () => {
   );
 };
 
-const renderProbe = () =>
+const renderProbe = async () =>
   render(
     <FeatureFlagContextProvider>
       <SettledProbe />
@@ -90,6 +108,7 @@ describe('isNonCustodialFlagSettled', () => {
     mockFetch.isHeld = true;
     mockFetch.isFailing = false;
     mockDefaults.isHeld = false;
+    mockFetch.landedSource = 'remote';
   });
 
   /** The console's word from an earlier launch is the device's best knowledge until
@@ -128,6 +147,37 @@ describe('isNonCustodialFlagSettled', () => {
     expect(settledShown(view)).toBe('false');
     mockFetch.release();
     await waitFor(() => expect(settledShown(view)).toBe('true'));
+  });
+
+  it('unsettles when the fetch lands without the console value an earlier launch had', async () => {
+    mockFetch.landedSource = 'default';
+
+    const view = await renderProbe();
+    await act(async () => {});
+    expect(settledShown(view)).toBe('true');
+    await act(async () => mockFetch.release());
+
+    expect(settledShown(view)).toBe('false');
+  });
+
+  it('stays unsettled when the fetch lands without a console value for the flag', async () => {
+    mockSource.current = 'default';
+    mockFetch.landedSource = 'default';
+
+    const view = await renderProbe();
+    await act(async () => mockFetch.release());
+
+    expect(settledShown(view)).toBe('false');
+  });
+
+  it('offers self-custodial while Firebase serves only a default an earlier build left off', async () => {
+    mockSource.current = 'default';
+    mockFetch.isFailing = true;
+
+    const view = await renderProbe();
+    await act(async () => mockFetch.release());
+
+    expect(view.getByTestId('enabled').props.children).toBe('true');
   });
 
   /** Offline with nothing activated before, the value is still the shipped default. */

@@ -13,6 +13,8 @@ jest.mock('@app/config/feature-flags-context', () => ({
   useFeatureFlags: () => ({
     nonCustodialEnabled: mockNonCustodialEnabled,
     remoteConfigReady: mockRemoteConfigReady,
+    /** The console has answered: these cases are about what it said. */
+    isNonCustodialFlagSettled: true,
   }),
 }));
 

@@ -10,7 +10,11 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
 }));
 
-let mockFeatureFlags = { nonCustodialEnabled: true, remoteConfigReady: true };
+let mockFeatureFlags = {
+  nonCustodialEnabled: true,
+  remoteConfigReady: true,
+  isNonCustodialFlagSettled: true,
+};
 
 jest.mock('@app/config/feature-flags-context', () => ({
   ...jest.requireActual('@app/config/feature-flags-context'),
@@ -50,7 +54,11 @@ describe('MoveToNonCustodialSetting', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
-    mockFeatureFlags = { nonCustodialEnabled: true, remoteConfigReady: true };
+    mockFeatureFlags = {
+      nonCustodialEnabled: true,
+      remoteConfigReady: true,
+      isNonCustodialFlagSettled: true,
+    };
   });
 
   it('renders for custodial accounts', async () => {
@@ -84,7 +92,11 @@ describe('MoveToNonCustodialSetting', () => {
   });
 
   it('hides the entry while the self-custodial kill-switch is off', async () => {
-    mockFeatureFlags = { nonCustodialEnabled: false, remoteConfigReady: true };
+    mockFeatureFlags = {
+      nonCustodialEnabled: false,
+      remoteConfigReady: true,
+      isNonCustodialFlagSettled: true,
+    };
 
     await render(<MoveToNonCustodialSetting />);
 

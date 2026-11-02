@@ -6,7 +6,11 @@ import { AccountType } from '@app/types/wallet';
 import { type WindDown, WindDownStatus } from '@app/types/wind-down';
 import { act, renderHook } from '@testing-library/react-native';
 
-let mockFeatureFlags = { nonCustodialEnabled: true, remoteConfigReady: true };
+let mockFeatureFlags = {
+  nonCustodialEnabled: true,
+  remoteConfigReady: true,
+  isNonCustodialFlagSettled: true,
+};
 
 jest.mock('@app/config/feature-flags-context', () => ({
   ...jest.requireActual('@app/config/feature-flags-context'),
@@ -48,7 +52,11 @@ jest.mock('@app/screens/account-migration/hooks/use-wind-down-status', () => ({
 describe('useMigrateNowRemedy', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockFeatureFlags = { nonCustodialEnabled: true, remoteConfigReady: true };
+    mockFeatureFlags = {
+      nonCustodialEnabled: true,
+      remoteConfigReady: true,
+      isNonCustodialFlagSettled: true,
+    };
     mockActiveAccount = { id: 'custodial-1', type: AccountType.Custodial };
     mockStatus = WindDownStatus.ReceiveDisabled;
     mockIsPending = false;
@@ -66,7 +74,11 @@ describe('useMigrateNowRemedy', () => {
     expect((await renderHook(() => useMigrateNowRemedy())).result.current.isDue).toBe(false);
 
     mockStatus = WindDownStatus.ReceiveDisabled;
-    mockFeatureFlags = { nonCustodialEnabled: false, remoteConfigReady: true };
+    mockFeatureFlags = {
+      nonCustodialEnabled: false,
+      remoteConfigReady: true,
+      isNonCustodialFlagSettled: true,
+    };
     expect((await renderHook(() => useMigrateNowRemedy())).result.current.isDue).toBe(false);
   });
 });
@@ -77,7 +89,11 @@ describe('useMigrateNowPrompt', () => {
     mockOwnerId = 'custodial-1';
     mockStatus = WindDownStatus.ReceiveDisabled;
     mockIsPending = false;
-    mockFeatureFlags = { nonCustodialEnabled: true, remoteConfigReady: true };
+    mockFeatureFlags = {
+      nonCustodialEnabled: true,
+      remoteConfigReady: true,
+      isNonCustodialFlagSettled: true,
+    };
   });
 
   it('reports the wind-down as pending while the server has not answered', async () => {
@@ -174,7 +190,11 @@ describe('useMigrateNowPrompt', () => {
   });
 
   it('cannot reopen while the self-custodial flag is off, so the home falls back to a toast', async () => {
-    mockFeatureFlags = { nonCustodialEnabled: false, remoteConfigReady: true };
+    mockFeatureFlags = {
+      nonCustodialEnabled: false,
+      remoteConfigReady: true,
+      isNonCustodialFlagSettled: true,
+    };
 
     const { result } = await renderHook(() => useMigrateNowPrompt());
 
