@@ -587,6 +587,13 @@ export type OnChainAddressCurrentMutationVariables = Exact<{
 
 export type OnChainAddressCurrentMutation = { readonly __typename: 'Mutation', readonly onChainAddressCurrent: { readonly __typename: 'OnChainAddressPayload', readonly address: string | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
 
+export type OnChainAddressCreateMutationVariables = Exact<{
+  input: Types.OnChainAddressCreateInput;
+}>;
+
+
+export type OnChainAddressCreateMutation = { readonly __typename: 'Mutation', readonly onChainAddressCreate: { readonly __typename: 'OnChainAddressPayload', readonly address: string | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code: string | null }> } };
+
 export type LnNoAmountInvoiceCreateMutationVariables = Exact<{
   input: Types.LnNoAmountInvoiceCreateInput;
 }>;
@@ -4365,6 +4372,41 @@ export function useOnChainAddressCurrentMutation(baseOptions?: ApolloReactHooks.
       }
 export type OnChainAddressCurrentMutationHookResult = ReturnType<typeof useOnChainAddressCurrentMutation>;
 export type OnChainAddressCurrentMutationResult = ApolloReactCommon.MutationResult<OnChainAddressCurrentMutation>;
+export const OnChainAddressCreateDocument = gql`
+    mutation onChainAddressCreate($input: OnChainAddressCreateInput!) {
+  onChainAddressCreate(input: $input) {
+    errors {
+      message
+      code
+    }
+    address
+  }
+}
+    `;
+
+/**
+ * __useOnChainAddressCreateMutation__
+ *
+ * To run a mutation, you first call `useOnChainAddressCreateMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useOnChainAddressCreateMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [onChainAddressCreateMutation, { data, loading, error }] = useOnChainAddressCreateMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useOnChainAddressCreateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<OnChainAddressCreateMutation, OnChainAddressCreateMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<OnChainAddressCreateMutation, OnChainAddressCreateMutationVariables>(OnChainAddressCreateDocument, options);
+      }
+export type OnChainAddressCreateMutationHookResult = ReturnType<typeof useOnChainAddressCreateMutation>;
+export type OnChainAddressCreateMutationResult = ApolloReactCommon.MutationResult<OnChainAddressCreateMutation>;
 export const LnNoAmountInvoiceCreateDocument = gql`
     mutation lnNoAmountInvoiceCreate($input: LnNoAmountInvoiceCreateInput!) {
   lnNoAmountInvoiceCreate(input: $input) {

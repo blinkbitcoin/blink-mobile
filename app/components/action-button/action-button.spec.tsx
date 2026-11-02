@@ -98,6 +98,7 @@ describe('ActionButton', () => {
     expect(button.props.style).toEqual([
       expect.objectContaining({ backgroundColor: 'grey5', borderRadius: 8 }),
       false,
+      false,
     ]);
 
     await fireEvent(button, 'responderGrant', touchEvent('onResponderGrant'));
@@ -105,6 +106,7 @@ describe('ActionButton', () => {
     expect(button.props.style).toEqual([
       expect.objectContaining({ backgroundColor: 'grey5' }),
       { backgroundColor: 'grey6' },
+      false,
     ]);
   });
 
@@ -112,5 +114,39 @@ describe('ActionButton', () => {
     const { getByText } = await render(<ActionButton {...defaultProps} />);
 
     expect(getByText('Copy')).toHaveStyle({ color: 'black', fontSize: 14 });
+  });
+
+  it('ignores presses and reports itself disabled while disabled', async () => {
+    const { getByRole, getByText } = await render(<ActionButton {...defaultProps} disabled />);
+
+    await fireEvent.press(getByText('Copy'));
+
+    expect(defaultProps.onPress).not.toHaveBeenCalled();
+    expect(getByRole('button').props.accessibilityState).toEqual({
+      disabled: true,
+      busy: false,
+    });
+  });
+
+  it('shows progress instead of the icon while loading, and takes no presses', async () => {
+    const { getByRole, getByText, getByTestId, queryByTestId } = await render(
+      <ActionButton {...defaultProps} loading />,
+    );
+
+    await fireEvent.press(getByText('Copy'));
+
+    expect(defaultProps.onPress).not.toHaveBeenCalled();
+    expect(getByTestId('Copy-loading')).toBeTruthy();
+    expect(queryByTestId('icon-copy-paste')).toBeNull();
+    expect(getByRole('button').props.accessibilityState).toEqual({
+      disabled: true,
+      busy: true,
+    });
+  });
+
+  it('keeps the label to one line so long translations ellipsize', async () => {
+    const { getByText } = await render(<ActionButton {...defaultProps} />);
+
+    expect(getByText('Copy').props.numberOfLines).toBe(1);
   });
 });

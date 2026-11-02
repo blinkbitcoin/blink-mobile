@@ -18,11 +18,14 @@ export const useDisplayPaymentRequest = (
 ): DisplayPaymentRequestReturn => {
   const { type: requestType, canUsePaycode, info, lnAddressHostname } = request;
 
-  const [prevPaymentRequest, setPrevPaymentRequest] = useState('');
+  // Only Lightning falls back to its last value, to bridge an invoice being replaced.
+  // An on-chain address that is not held right now may belong to another wallet, and
+  // a Lightning request must never stand in for a Bitcoin address.
+  const [prevLightning, setPrevLightning] = useState('');
 
-  const showActions = isOnChainPage
-    ? Boolean(onchainAddress)
-    : requestType !== Invoice.PayCode || canUsePaycode;
+  // The on-chain row stays put while an address loads, fails or changes wallet, so the
+  // layout does not jump; the screen disables what has nothing to act on, and New retries.
+  const showActions = isOnChainPage || requestType !== Invoice.PayCode || canUsePaycode;
 
   const readablePaymentRequest = (() => {
     if (info?.data?.invoiceType === Invoice.Lightning)
@@ -35,16 +38,15 @@ export const useDisplayPaymentRequest = (
       return getLightningAddress(lnAddressHostname, info.data.username);
   })();
 
-  const activePaymentRequest = isOnChainPage
-    ? onchainAddress
-      ? truncateMiddle(onchainAddress)
-      : null
-    : readablePaymentRequest;
-  // Remember the last non-empty request so the display holds it while a new one loads.
-  if (activePaymentRequest && activePaymentRequest !== prevPaymentRequest) {
-    setPrevPaymentRequest(activePaymentRequest);
+  // Remember the last non-empty Lightning request so the display holds it while a new one
+  // loads.
+  if (readablePaymentRequest && readablePaymentRequest !== prevLightning) {
+    setPrevLightning(readablePaymentRequest);
   }
-  const displayPaymentRequest = activePaymentRequest || prevPaymentRequest;
+  const onchainDisplay = onchainAddress ? truncateMiddle(onchainAddress) : '';
+  const displayPaymentRequest = isOnChainPage
+    ? onchainDisplay
+    : readablePaymentRequest || prevLightning;
 
   return { displayPaymentRequest, showActions };
 };

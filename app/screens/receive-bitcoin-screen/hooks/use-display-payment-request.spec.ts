@@ -153,16 +153,18 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.showActions).toBe(true);
     });
 
-    it('hides actions when onchain address is null', async () => {
+    it('keeps the actions while there is no onchain address yet', async () => {
+      // The screen disables Copy and Share until there is an address; hiding the row
+      // instead made it jump on every load and wallet switch.
       const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
-          baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
+          basePayCodeRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           true,
           null,
         ),
       );
 
-      expect(result.current.showActions).toBe(false);
+      expect(result.current.showActions).toBe(true);
     });
   });
 
@@ -201,6 +203,47 @@ describe('useDisplayPaymentRequest', () => {
       });
 
       expect(result.current.displayPaymentRequest).toBe(firstValue);
+    });
+
+    type RailProps = { isOnChain: boolean; onchain: string | null };
+    const renderOnRails = (initialProps: RailProps) =>
+      renderHook(
+        ({ isOnChain, onchain }: RailProps) =>
+          useDisplayPaymentRequest(
+            baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
+            isOnChain,
+            onchain,
+          ),
+        { initialProps },
+      );
+
+    it('never shows the Lightning request on the on-chain page', async () => {
+      const { result, rerender } = await renderOnRails({ isOnChain: false, onchain: null });
+      expect(result.current.displayPaymentRequest).toBe('lnbc1...quest');
+
+      await rerender({ isOnChain: true, onchain: null });
+      expect(result.current.displayPaymentRequest).toBe('');
+    });
+
+    it('never shows an on-chain address the hook no longer holds', async () => {
+      // A wallet switch clears the address while the new wallet's loads: showing the
+      // previous one meanwhile would hand out the other wallet's address.
+      const { result, rerender } = await renderOnRails({
+        isOnChain: true,
+        onchain: 'bc1qfirstaddress',
+      });
+      expect(result.current.displayPaymentRequest).toBe('bc1qf...dress');
+
+      await rerender({ isOnChain: true, onchain: null });
+      expect(result.current.displayPaymentRequest).toBe('');
+    });
+
+    it('shows the Lightning request again after visiting the on-chain page', async () => {
+      const { result, rerender } = await renderOnRails({ isOnChain: false, onchain: null });
+      await rerender({ isOnChain: true, onchain: 'bc1qfirstaddress' });
+      await rerender({ isOnChain: false, onchain: 'bc1qfirstaddress' });
+
+      expect(result.current.displayPaymentRequest).toBe('lnbc1...quest');
     });
   });
 });
