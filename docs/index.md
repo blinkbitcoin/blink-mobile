@@ -45,16 +45,17 @@ pnpm ios             # iOS (terminal 2)
 
 ### Existing Documentation
 
-| Document                                              | Description                                                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [Development Setup](./dev.md)                         | Development environment setup guide                                                              |
-| [PR Review Guide](./pr-review.md)                     | Review conventions, checklists, and enforced standards for pull requests                         |
-| [E2E Testing](./e2e-testing.md)                       | Maestro flows on Android against staging, through shared-workflows' test-e2e.yml                 |
-| [Local Backend](./local-backend.md)                   | Blink core's quickstart in Docker Compose, the app's `Local` instance; per-checkout ports        |
-| [Android env config & R8](./android-env-config-r8.md) | Verifying `react-native-config` values survive R8 in release builds                              |
-| [CI migration QA](./CI_MIGRATION_QA.md)               | Device QA for the CI migration stack: behaviour changes, pinned suspected bugs, unreachable code |
-| [README](../README.md)                                | Project overview and basic instructions                                                          |
-| [Contributing](../CONTRIBUTING.MD)                    | Contribution guidelines                                                                          |
+| Document                                               | Description                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| [Development Setup](./dev.md)                          | Development environment setup guide                                                              |
+| [PR Review Guide](./pr-review.md)                      | Review conventions, checklists, and enforced standards for pull requests                         |
+| [E2E Testing](./e2e-testing.md)                        | Maestro flows on Android against staging, through shared-workflows' test-e2e.yml                 |
+| [Local Backend](./local-backend.md)                    | Blink core's quickstart in Docker Compose, the app's `Local` instance; per-checkout ports        |
+| [Android env config & R8](./android-env-config-r8.md)  | Verifying `react-native-config` values survive R8 in release builds                              |
+| [Self-custodial wallet logs](./self-custodial-logs.md) | Where users download the Breez SDK log, what it contains, and how support reads it               |
+| [CI migration QA](./CI_MIGRATION_QA.md)                | Device QA for the CI migration stack: behaviour changes, pinned suspected bugs, unreachable code |
+| [README](../README.md)                                 | Project overview and basic instructions                                                          |
+| [Contributing](../CONTRIBUTING.MD)                     | Contribution guidelines                                                                          |
 
 ### Quick Reference
 

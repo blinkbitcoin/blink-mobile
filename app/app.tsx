@@ -32,6 +32,7 @@ import {
   AccountModeSyncMount,
   AutoConvertListenerMount,
   DisplayCurrencyFromRegionMount,
+  LaunchCleanupMount,
   RecoveryBundleListenerMount,
   TelemetryContextMount,
 } from './self-custodial/components';
@@ -99,6 +100,7 @@ export const App = () => (
                                               <TelemetryContextMount />
                                               <DisplayCurrencyFromRegionMount />
                                               <RecoveryBundleListenerMount />
+                                              <LaunchCleanupMount />
                                               <RootStack />
                                               <NetworkErrorComponent />
                                               <ActionModals />

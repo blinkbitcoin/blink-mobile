@@ -11,9 +11,13 @@ export {
   addSdkEventListener,
   disconnectSdk,
   initSdk,
+  readmitSdkStorage,
   removeSdkEventListener,
+  retireSdkStorage,
+  SdkStorageRetiredError,
   selfCustodialCreateWallet,
   selfCustodialRestoreWallet,
+  waitForSdkIdle,
 } from './lifecycle';
 export { buildConversionType, fetchConversionLimits } from './limits';
 export { createLnurlWithdraw } from './lnurl-withdraw';

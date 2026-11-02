@@ -39,6 +39,7 @@ import { TxLimits } from './settings/account-tx-limits';
 import { AccountWoocommerce } from './settings/account-woocommerce';
 import { ApiAccessSetting } from './settings/advanced-api-access';
 import { ExportCsvSetting } from './settings/advanced-export-csv';
+import { ExportLogsSetting } from './settings/advanced-export-logs';
 import { BackupWalletSetting } from './settings/backup-wallet';
 import { JoinCommunitySetting } from './settings/community-join';
 import { NeedHelpSetting } from './settings/community-need-help';
@@ -154,7 +155,7 @@ export const SettingsScreen: React.FC = () => {
       BackupWalletSetting,
       EmergencyBundleSetting,
     ],
-    advanced: [ExportCsvSetting, ApiAccessSetting],
+    advanced: [ExportCsvSetting, ExportLogsSetting, ApiAccessSetting],
     community: [NeedHelpSetting, JoinCommunitySetting],
   };
 
@@ -203,8 +204,9 @@ export const SettingsScreen: React.FC = () => {
         )}
         <SettingsGroup name={LL.common.preferences()} items={items.preferences} />
         <SettingsGroup name={LL.common.securityAndPrivacy()} items={items.securityAndPrivacy} />
-        {/* Rows gate themselves by account mode (CSV export branches, API access is
-            custodial-only) and SettingsGroup collapses when every row returns null. */}
+        {/* Rows gate themselves by account type (CSV export branches, logs are
+            self-custodial-only, API access is custodial-only) and SettingsGroup
+            collapses when every row returns null. */}
         <SettingsGroup name={LL.common.advanced()} items={items.advanced} />
         <SettingsGroup name={LL.common.support()} items={items.community} />
         <VersionComponent />

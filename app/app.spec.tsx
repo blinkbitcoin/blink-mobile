@@ -122,6 +122,7 @@ jest.mock('@app/self-custodial/components', () => ({
   AccountModeSyncMount: mockLeaf('AccountModeSyncMount'),
   AutoConvertListenerMount: mockLeaf('AutoConvertListenerMount'),
   DisplayCurrencyFromRegionMount: mockLeaf('DisplayCurrencyFromRegionMount'),
+  LaunchCleanupMount: mockLeaf('LaunchCleanupMount'),
   RecoveryBundleListenerMount: mockLeaf('RecoveryBundleListenerMount'),
   TelemetryContextMount: mockLeaf('TelemetryContextMount'),
 }));
@@ -226,6 +227,7 @@ const SCREEN_LEAVES = [
   'TelemetryContextMount',
   'DisplayCurrencyFromRegionMount',
   'RecoveryBundleListenerMount',
+  'LaunchCleanupMount',
   'RootStack',
   'NetworkErrorComponent',
   'ActionModals',

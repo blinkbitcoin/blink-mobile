@@ -44,6 +44,7 @@ jest.mock('@app/self-custodial/bridge', () => ({
   addSdkEventListener: (...args: unknown[]) => mockAddSdkEventListener(...args),
   removeSdkEventListener: (...args: unknown[]) => mockRemoveSdkEventListener(...args),
   getUserSettings: (...args: unknown[]) => mockGetUserSettings(...args),
+  SdkStorageRetiredError: class SdkStorageRetiredError extends Error {},
 }));
 
 const mockValidateStoredNetwork = jest.fn();
@@ -242,6 +243,24 @@ describe('useSdkLifecycle', () => {
         expect(result.current.status).toBe(ActiveWalletStatus.Error);
       });
     });
+
+    it('treats a connect refused for a wallet being deleted as expected, not an error', async () => {
+      const { SdkStorageRetiredError } = jest.requireMock('@app/self-custodial/bridge');
+      mockInitSdk.mockRejectedValue(new SdkStorageRetiredError('/tmp/acct-1'));
+
+      const { result } = await renderHook(() => useSdkLifecycle('acct-1', 0));
+
+      await waitFor(() => {
+        expect(mockInitSdk).toHaveBeenCalledTimes(1);
+      });
+      await act(async () => {
+        await new Promise((resolve) => {
+          setImmediate(resolve);
+        });
+      });
+      expect(result.current.status).not.toBe(ActiveWalletStatus.Error);
+      expect(mockRecordError).not.toHaveBeenCalled();
+    });
   });
 
   describe('remote-config leeway changes', () => {
@@ -373,6 +392,45 @@ describe('useSdkLifecycle', () => {
         mockInitSdk.mock.invocationCallOrder[1],
       );
       expect(mockRemoveSdkEventListener).toHaveBeenCalledWith(sdkA, 'listener-id');
+    });
+
+    it('never connects a run cancelled while it was still validating the network', async () => {
+      // a deletion switches away from the wallet while its lifecycle holds the mnemonic
+      let finishValidation: (isValid: boolean) => void = () => {};
+      mockValidateStoredNetwork.mockImplementationOnce(
+        () =>
+          new Promise<boolean>((resolve) => {
+            finishValidation = resolve;
+          }),
+      );
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-B'));
+      captureListener();
+
+      const { rerender } = await renderHook(
+        ({ accountId }: { accountId: string }) => useSdkLifecycle(accountId, 0),
+        { initialProps: { accountId: 'acct-A' } },
+      );
+      await waitFor(() => {
+        expect(mockValidateStoredNetwork).toHaveBeenCalledTimes(1);
+      });
+      await rerender({ accountId: 'acct-B' });
+      await waitFor(() => {
+        expect(mockInitSdk).toHaveBeenCalledWith(
+          expect.objectContaining({ storageDir: '/tmp/acct-B' }),
+        );
+      });
+
+      await act(async () => {
+        finishValidation(true);
+        await new Promise((resolve) => {
+          setImmediate(resolve);
+        });
+      });
+
+      expect(mockInitSdk).toHaveBeenCalledTimes(1);
+      expect(mockInitSdk).not.toHaveBeenCalledWith(
+        expect.objectContaining({ storageDir: '/tmp/acct-A' }),
+      );
     });
 
     it('disconnects the SDK on unmount', async () => {
@@ -883,6 +941,10 @@ describe('useSdkLifecycle', () => {
       expect(settled).toEqual({ first: true, queued: true });
     });
   });
+});
+
+describe('useSdkLifecycle: connectivity and retries', () => {
+  beforeEach(resetMocks);
 
   describe('offline / degraded transitions', () => {
     it('flips status to Offline when snapshot fails and connectivity is Offline', async () => {
@@ -982,9 +1044,7 @@ describe('useSdkLifecycle edge paths', () => {
   beforeEach(resetMocks);
 
   describe('work that lands after unmount', () => {
-    it('still connects when the network check resolves after unmount, then tears the SDK down without a listener', async () => {
-      const sdk = buildSdk('sdk-late');
-      mockInitSdk.mockResolvedValue(sdk);
+    it('does not connect when the network check resolves after unmount', async () => {
       const validation = deferred<boolean>();
       mockValidateStoredNetwork.mockReturnValue(validation.promise);
 
@@ -997,10 +1057,8 @@ describe('useSdkLifecycle edge paths', () => {
       validation.resolve(true);
       await flushAsync();
 
-      // Looks off: an unmounted lifecycle still opens an SDK connection only to drop it.
-      expect(mockInitSdk).toHaveBeenCalledTimes(1);
-      expect(mockDisconnectSdk).toHaveBeenCalledWith(sdk);
-      expect(mockRemoveSdkEventListener).not.toHaveBeenCalled();
+      expect(mockInitSdk).not.toHaveBeenCalled();
+      expect(mockDisconnectSdk).not.toHaveBeenCalled();
       expect(mockAddSdkEventListener).not.toHaveBeenCalled();
     });
 
