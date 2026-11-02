@@ -5,7 +5,7 @@ export {
   updateContact,
 } from './contacts';
 export { createGetConversionQuote, mapAmountAdjustment } from './convert';
-export type { MappedDeposit, NetworkFeeRates } from './deposits';
+export type { ClaimOutcome, MappedDeposit, NetworkFeeRates } from './deposits';
 export { claimDeposit, getRecommendedFees, listDeposits, refundDeposit } from './deposits';
 export {
   addSdkEventListener,

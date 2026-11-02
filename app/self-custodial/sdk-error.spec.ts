@@ -22,12 +22,12 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => {
     OptimizationAlreadyRunning: 'OptimizationAlreadyRunning',
     OptimizationCancelled: 'OptimizationCancelled',
     InsufficientCpfpFunds: 'InsufficientCpfpFunds',
-    DepositTooSmall: 'DepositTooSmall',
     DepositClaimInProgress: 'DepositClaimInProgress',
     RefundReplacementFeeTooLow: 'RefundReplacementFeeTooLow',
     CrossChainAmountOutOfRange: 'CrossChainAmountOutOfRange',
     CrossChainRouteUnavailable: 'CrossChainRouteUnavailable',
     CrossChainDisabled: 'CrossChainDisabled',
+    DepositTooSmall: 'DepositTooSmall',
     TokenAllowance: 'TokenAllowance',
     Generic: 'Generic',
   };
@@ -68,25 +68,26 @@ describe('classifySdkError', () => {
     );
   });
 
-  it('maps the optimization/exit state conflicts to Generic', () => {
+  it('maps the 0.22 optimization state conflicts to Generic', () => {
     for (const tag of ['OptimizationAlreadyRunning', 'OptimizationCancelled']) {
       expect(classifySdkError(sdkError(tag))).toBe(SelfCustodialErrorCode.Generic);
     }
   });
 
-  it('maps a deposit too small to claim (0.27) to BelowMinimum', () => {
-    expect(classifySdkError(sdkError('DepositTooSmall'))).toBe(SelfCustodialErrorCode.BelowMinimum);
+  it('maps a deposit claim already in progress (0.26) to Generic', () => {
+    expect(classifySdkError(sdkError('DepositClaimInProgress'))).toBe(
+      SelfCustodialErrorCode.Generic,
+    );
   });
 
-  it('maps a refund replacement fee below the network minimum to InvalidInput', () => {
+  it('maps a refund fee too low to replace the pending one (0.26) to InvalidInput', () => {
     expect(classifySdkError(sdkError('RefundReplacementFeeTooLow'))).toBe(
       SelfCustodialErrorCode.InvalidInput,
     );
   });
 
-  it('maps a claim already in progress, and the flows the app never starts, to Generic', () => {
+  it('maps the cross-chain and token allowance refusals to Generic', () => {
     for (const tag of [
-      'DepositClaimInProgress',
       'CrossChainAmountOutOfRange',
       'CrossChainRouteUnavailable',
       'CrossChainDisabled',
@@ -94,6 +95,10 @@ describe('classifySdkError', () => {
     ]) {
       expect(classifySdkError(sdkError(tag))).toBe(SelfCustodialErrorCode.Generic);
     }
+  });
+
+  it('maps a deposit too small to claim (0.27) to BelowMinimum', () => {
+    expect(classifySdkError(sdkError('DepositTooSmall'))).toBe(SelfCustodialErrorCode.BelowMinimum);
   });
 
   it('maps NetworkError and ChainServiceError to NetworkError', () => {

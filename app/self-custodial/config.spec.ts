@@ -207,28 +207,28 @@ describe('required build config', () => {
     );
   };
 
-  it('requireBreezApiKey returns the configured key', () => {
-    const { requireBreezApiKey } = loadConfig({ BREEZ_API_KEY: 'my-key' });
+  it('requireBreezApiKey returns the configured key', async () => {
+    const { requireBreezApiKey } = await loadConfig({ BREEZ_API_KEY: 'my-key' });
 
     expect(requireBreezApiKey()).toBe('my-key');
   });
 
-  it('requireBreezApiKey throws a clear error when env is missing', () => {
-    const { requireBreezApiKey } = loadConfig({ BREEZ_API_KEY: '' });
+  it('requireBreezApiKey throws a clear error when env is missing', async () => {
+    const { requireBreezApiKey } = await loadConfig({ BREEZ_API_KEY: '' });
 
     expect(() => requireBreezApiKey()).toThrow('BREEZ_API_KEY is not configured for this build');
   });
 
-  it('requireSparkTokenIdentifier returns the configured identifier', () => {
-    const { requireSparkTokenIdentifier } = loadConfig({
+  it('requireSparkTokenIdentifier returns the configured identifier', async () => {
+    const { requireSparkTokenIdentifier } = await loadConfig({
       SPARK_TOKEN_IDENTIFIER: 'my-token',
     });
 
     expect(requireSparkTokenIdentifier()).toBe('my-token');
   });
 
-  it('requireSparkTokenIdentifier throws a clear error when env is missing', () => {
-    const { requireSparkTokenIdentifier } = loadConfig({ SPARK_TOKEN_IDENTIFIER: '' });
+  it('requireSparkTokenIdentifier throws a clear error when env is missing', async () => {
+    const { requireSparkTokenIdentifier } = await loadConfig({ SPARK_TOKEN_IDENTIFIER: '' });
 
     expect(() => requireSparkTokenIdentifier()).toThrow(
       'SPARK_TOKEN_IDENTIFIER is not configured for this build',
@@ -252,5 +252,87 @@ describe('isOwnLnurlAddress', () => {
     expect(isOwnLnurlAddress('alice@walletofsatoshi.com')).toBe(false);
     expect(isOwnLnurlAddress('lnurl1dp68gurn8ghj7um9wfmxj')).toBe(false);
     expect(isOwnLnurlAddress('')).toBe(false);
+  });
+});
+
+/** USDB is minted on mainnet only, and from 0.27 the SDK refuses to connect with a token
+ *  from another network, so regtest carries one only when the build names its own. */
+describe('Spark token per network', () => {
+  beforeEach(() => {
+    jest.resetModules();
+  });
+
+  const loadConfig = async (env: Record<string, string> = {}) => {
+    jest.doMock('react-native-config', () => ({
+      SPARK_TOKEN_IDENTIFIER: 'mainnet-token',
+      ...env,
+    }));
+    return import('@app/self-custodial/config');
+  };
+
+  it('uses the mainnet token on mainnet', async () => {
+    const { sparkTokenIdentifierFor, hasSparkTokenFor } = await loadConfig();
+
+    expect(sparkTokenIdentifierFor(Network.Mainnet)).toBe('mainnet-token');
+    expect(hasSparkTokenFor(Network.Mainnet)).toBe(true);
+  });
+
+  it('has no token on regtest by default, never the mainnet one', async () => {
+    const { sparkTokenIdentifierFor, hasSparkTokenFor } = await loadConfig();
+
+    expect(sparkTokenIdentifierFor(Network.Regtest)).toBeNull();
+    expect(hasSparkTokenFor(Network.Regtest)).toBe(false);
+  });
+
+  it('treats an empty regtest token as none', async () => {
+    const { sparkTokenIdentifierFor } = await loadConfig({ SPARK_REGTEST_TOKEN_IDENTIFIER: '' });
+
+    expect(sparkTokenIdentifierFor(Network.Regtest)).toBeNull();
+  });
+
+  it('uses the regtest token a build names', async () => {
+    const { sparkTokenIdentifierFor, hasSparkTokenFor } = await loadConfig({
+      SPARK_REGTEST_TOKEN_IDENTIFIER: 'btknrt1-test',
+    });
+
+    expect(sparkTokenIdentifierFor(Network.Regtest)).toBe('btknrt1-test');
+    expect(sparkTokenIdentifierFor(Network.Mainnet)).toBe('mainnet-token');
+    expect(hasSparkTokenFor(Network.Regtest)).toBe(true);
+  });
+
+  /** Its caller only decides what to show; the SDK connect reports the misconfiguration. */
+  it('reports mainnet as having a token without validating the build', async () => {
+    const { hasSparkTokenFor } = await loadConfig({ SPARK_TOKEN_IDENTIFIER: '' });
+
+    expect(hasSparkTokenFor(Network.Mainnet)).toBe(true);
+  });
+
+  it('reads the mainnet token before any SDK is configured', async () => {
+    const { sparkTokenIdentifier, requireSparkTokenIdentifier } = await loadConfig();
+
+    expect(sparkTokenIdentifier()).toBe('mainnet-token');
+    expect(requireSparkTokenIdentifier()).toBe('mainnet-token');
+  });
+
+  it('follows the network the SDK was configured for', async () => {
+    const { setSparkTokenNetwork, sparkTokenIdentifier } = await loadConfig({
+      SPARK_REGTEST_TOKEN_IDENTIFIER: 'btknrt1-test',
+    });
+
+    setSparkTokenNetwork(Network.Regtest);
+    expect(sparkTokenIdentifier()).toBe('btknrt1-test');
+
+    setSparkTokenNetwork(Network.Mainnet);
+    expect(sparkTokenIdentifier()).toBe('mainnet-token');
+  });
+
+  it('answers no token on a regtest SDK without one', async () => {
+    const { setSparkTokenNetwork, sparkTokenIdentifier, requireSparkTokenIdentifier } =
+      await loadConfig();
+
+    setSparkTokenNetwork(Network.Regtest);
+
+    expect(sparkTokenIdentifier()).toBeNull();
+    expect(() => requireSparkTokenIdentifier()).toThrow('No Spark token is configured for regtest');
   });
 });

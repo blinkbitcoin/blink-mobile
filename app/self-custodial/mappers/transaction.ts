@@ -19,7 +19,7 @@ import {
   PaymentType as SdkPaymentType,
 } from '@breeztech/breez-sdk-spark-react-native';
 
-import { requireSparkTokenIdentifier } from '../config';
+import { sparkTokenIdentifier } from '../config';
 import { recordErrorOnce } from '../logging';
 
 const reportUnhandledEnum = <T>(scope: string, unhandled: unknown, fallback: T): T => {
@@ -154,20 +154,21 @@ export const hasConversion = (payment: Payment): boolean =>
   Boolean(payment.conversionDetails) || Boolean(conversionInfoOf(payment));
 
 /**
- * A token payment for anything other than the configured USDB token has no wallet in
- * this app; every surface (history, balances, CSV export) drops it rather than guessing
- * at units, with a deduped breadcrumb so the gap is visible in crash reporting.
+ * A token payment for anything other than the configured USDB token (any token at all on
+ * a network with none configured) has no wallet in this app; every surface (history,
+ * balances, CSV export) drops it rather than guessing at units, with a deduped breadcrumb
+ * so the gap is visible in crash reporting.
  */
 export const isKnownPayment = (payment: Payment): boolean => {
   if (payment.method !== PaymentMethod.Token) return true;
   if (!payment.details || !PaymentDetails.Token.instanceOf(payment.details)) return false;
-  const expectedIdentifier = requireSparkTokenIdentifier();
+  const expectedIdentifier = sparkTokenIdentifier();
   const observedIdentifier = payment.details.inner.metadata.identifier;
   if (observedIdentifier === expectedIdentifier) return true;
   recordErrorOnce(
     `spark-unknown-token-payment:${observedIdentifier}`,
     new Error(
-      `Unknown token payment dropped: id=${observedIdentifier} expected=${expectedIdentifier}`,
+      `Unknown token payment dropped: id=${observedIdentifier} expected=${expectedIdentifier ?? 'none'}`,
     ),
   );
   return false;

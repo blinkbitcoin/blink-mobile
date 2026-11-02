@@ -49,13 +49,13 @@ describe('getSparkStatus (bridge)', () => {
 
     await getSparkStatus(controller.signal);
 
-    expect(mockBreezGetSparkStatus).toHaveBeenCalledWith(
+    expect(mockBreezGetSparkStatus.mock.calls[0]).toStrictEqual([
       { proxy: undefined },
       { signal: controller.signal },
-    );
+    ]);
   });
 
-  it('asks without a proxy and without abort options when no signal is provided', async () => {
+  it('sends the request without call options when no signal is provided', async () => {
     mockBreezGetSparkStatus.mockResolvedValue({
       status: ServiceStatus.Operational,
       lastUpdated: BigInt(0),
@@ -63,6 +63,6 @@ describe('getSparkStatus (bridge)', () => {
 
     await getSparkStatus();
 
-    expect(mockBreezGetSparkStatus).toHaveBeenCalledWith({ proxy: undefined }, undefined);
+    expect(mockBreezGetSparkStatus.mock.calls[0]).toStrictEqual([{ proxy: undefined }]);
   });
 });

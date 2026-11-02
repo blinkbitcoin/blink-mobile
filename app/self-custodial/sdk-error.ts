@@ -21,16 +21,12 @@ export const isSelfCustodialErrorCode = (
 const TAG_TO_CODE: Record<SdkErrorTags, SelfCustodialErrorCode> = {
   [SdkErrorTags.InsufficientFunds]: SelfCustodialErrorCode.InsufficientFunds,
   [SdkErrorTags.MaxDepositClaimFeeExceeded]: SelfCustodialErrorCode.InsufficientFunds,
-  /** A deposit whose amount cannot cover its own claim (0.27). */
-  [SdkErrorTags.DepositTooSmall]: SelfCustodialErrorCode.BelowMinimum,
   [SdkErrorTags.NetworkError]: SelfCustodialErrorCode.NetworkError,
   [SdkErrorTags.ChainServiceError]: SelfCustodialErrorCode.NetworkError,
   [SdkErrorTags.InvalidInput]: SelfCustodialErrorCode.InvalidInput,
   [SdkErrorTags.InvalidUuid]: SelfCustodialErrorCode.InvalidInput,
   [SdkErrorTags.LnurlError]: SelfCustodialErrorCode.InvalidInput,
   [SdkErrorTags.MissingUtxo]: SelfCustodialErrorCode.InvalidInput,
-  /** A refund whose replacement fee rate the user chose is below what the network accepts. */
-  [SdkErrorTags.RefundReplacementFeeTooLow]: SelfCustodialErrorCode.InvalidInput,
   [SdkErrorTags.StorageError]: SelfCustodialErrorCode.Generic,
   [SdkErrorTags.Signer]: SelfCustodialErrorCode.Generic,
   [SdkErrorTags.SparkError]: SelfCustodialErrorCode.Generic,
@@ -38,13 +34,20 @@ const TAG_TO_CODE: Record<SdkErrorTags, SelfCustodialErrorCode> = {
    *  so no user-facing refinement exists for them. */
   [SdkErrorTags.OptimizationAlreadyRunning]: SelfCustodialErrorCode.Generic,
   [SdkErrorTags.OptimizationCancelled]: SelfCustodialErrorCode.Generic,
-  /** A claim of the same deposit already running; the next refresh shows its outcome. */
+  /** A claim the sync loop is already running on the same deposit (0.26). It settles on
+   *  its own, so there is nothing for the user to change. */
   [SdkErrorTags.DepositClaimInProgress]: SelfCustodialErrorCode.Generic,
-  /** Cross-chain sends and receives and token allowances: flows the app never starts. */
+  /** A refund replacing one still in the mempool must outbid it (0.26): the fee rate is
+   *  what the user picked, so it reads as their input. */
+  [SdkErrorTags.RefundReplacementFeeTooLow]: SelfCustodialErrorCode.InvalidInput,
+  /** Cross-chain sends and receives (0.26, 0.27): flows the app never starts. */
   [SdkErrorTags.CrossChainAmountOutOfRange]: SelfCustodialErrorCode.Generic,
   [SdkErrorTags.CrossChainRouteUnavailable]: SelfCustodialErrorCode.Generic,
   [SdkErrorTags.CrossChainDisabled]: SelfCustodialErrorCode.Generic,
+  /** Token allowances (0.27): a flow the app never starts. */
   [SdkErrorTags.TokenAllowance]: SelfCustodialErrorCode.Generic,
+  /** A deposit whose claim fee would leave it at or under the dust limit (0.27). */
+  [SdkErrorTags.DepositTooSmall]: SelfCustodialErrorCode.BelowMinimum,
   /** Raised when the CPFP funding of a unilateral exit cannot cover its on-chain fees.
    *  InsufficientFunds would read as an empty wallet, which is a different problem from
    *  a fee reserve the user never chose. */

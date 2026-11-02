@@ -3,6 +3,7 @@ import { PaymentMethod, PaymentStatus, PaymentType } from '@breeztech/breez-sdk-
 
 jest.mock('@app/self-custodial/config', () => ({
   requireSparkTokenIdentifier: () => 'test-token-id',
+  sparkTokenIdentifier: () => 'test-token-id',
 }));
 
 const completedReceive = {
