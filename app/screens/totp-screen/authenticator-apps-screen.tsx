@@ -7,6 +7,7 @@ import { StepLayout } from '@app/components/step-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { AuthenticatorApp } from '@app/types/two-factor-enforcement';
 import {
   logAuthenticatorAppSelected,
@@ -202,7 +203,7 @@ const useStyles = makeStyles(({ colors }) => ({
   getLabel: {
     fontSize: 10,
     lineHeight: 13,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.primary,
   },
   storeNote: {
