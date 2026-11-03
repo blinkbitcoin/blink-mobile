@@ -24,18 +24,34 @@ jest.mock('@app/i18n/i18n-react', () => ({
 }));
 
 describe('useCloudBackupForm', () => {
-  /** The passphrase is mandatory, so the form opens invalid instead of
-   *  letting an unencrypted backup through. */
-  it('starts invalid with empty fields', async () => {
+  it('starts with encryption disabled and valid', async () => {
+    const { result } = await renderHook(() => useCloudBackupForm());
+    expect(result.current.isEncrypted).toBe(false);
+    expect(result.current.isValid).toBe(true);
+  });
+
+  it('toggles encryption and clears passwords', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.setPassword('test'));
+    await act(() => result.current.toggleEncryption());
+
+    expect(result.current.isEncrypted).toBe(true);
     expect(result.current.password).toBe('');
+  });
+
+  it('is invalid when encryption enabled but no password', async () => {
+    const { result } = await renderHook(() => useCloudBackupForm());
+
+    await act(() => result.current.toggleEncryption());
+
     expect(result.current.isValid).toBe(false);
   });
 
   it('shows password too short error after the field is marked touched', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('short'));
     await act(() => result.current.markPasswordTouched());
 
@@ -46,15 +62,33 @@ describe('useCloudBackupForm', () => {
   it('does not show password error while typing before the field is touched', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('short'));
 
     expect(result.current.passwordError).toBeUndefined();
     expect(result.current.isValid).toBe(false);
   });
 
+  it('resets touched flag when encryption is toggled off', async () => {
+    const { result } = await renderHook(() => useCloudBackupForm());
+
+    await act(() => result.current.toggleEncryption());
+    await act(() => result.current.setPassword('short'));
+    await act(() => result.current.markPasswordTouched());
+
+    expect(result.current.passwordError).toBe('Minimum 12 characters');
+
+    await act(() => result.current.toggleEncryption());
+    await act(() => result.current.toggleEncryption());
+    await act(() => result.current.setPassword('shorty'));
+
+    expect(result.current.passwordError).toBeUndefined();
+  });
+
   it('clears password touched flag when the field is emptied', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('short'));
     await act(() => result.current.markPasswordTouched());
 
@@ -69,6 +103,7 @@ describe('useCloudBackupForm', () => {
   it('clears confirm-password touched flag when the field is emptied', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('ValidPass1234!'));
     await act(() => result.current.setConfirmPassword('wrong'));
     await act(() => result.current.markConfirmPasswordTouched());
@@ -84,6 +119,7 @@ describe('useCloudBackupForm', () => {
   it('shows password mismatch error after confirm field is marked touched', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('ValidPass1234!'));
     await act(() => result.current.setConfirmPassword('different'));
     await act(() => result.current.markConfirmPasswordTouched());
@@ -95,6 +131,7 @@ describe('useCloudBackupForm', () => {
   it('does not show confirm password error while typing before the field is touched', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('ValidPass1234!'));
     await act(() => result.current.setConfirmPassword('different'));
 
@@ -105,6 +142,7 @@ describe('useCloudBackupForm', () => {
   it('is valid when passwords match and meet minimum length', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('ValidPass1234!'));
     await act(() => result.current.setConfirmPassword('ValidPass1234!'));
 
@@ -116,6 +154,7 @@ describe('useCloudBackupForm', () => {
   it('treats a password of exactly 11 characters as too short', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('12345678901'));
     await act(() => result.current.markPasswordTouched());
 
@@ -126,6 +165,7 @@ describe('useCloudBackupForm', () => {
   it('accepts a password of exactly 12 characters', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('123456789012'));
     await act(() => result.current.setConfirmPassword('123456789012'));
     await act(() => result.current.markPasswordTouched());
@@ -137,6 +177,7 @@ describe('useCloudBackupForm', () => {
   it('clears the confirm-password error once the fields match after being touched', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('123456789012'));
     await act(() => result.current.setConfirmPassword('different'));
     await act(() => result.current.markConfirmPasswordTouched());
@@ -151,6 +192,7 @@ describe('useCloudBackupForm', () => {
   it('clears the fields and touched flags when the screen loses focus', async () => {
     const { result } = await renderHook(() => useCloudBackupForm());
 
+    await act(() => result.current.toggleEncryption());
     await act(() => result.current.setPassword('123456789012'));
     await act(() => result.current.setConfirmPassword('123456789012'));
     await act(() => result.current.markPasswordTouched());
