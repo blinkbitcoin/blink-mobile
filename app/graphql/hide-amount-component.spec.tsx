@@ -15,7 +15,7 @@ jest.mock('@apollo/client/react', () => ({
 }));
 
 const baseState: PersistentState = {
-  schemaVersion: 21,
+  schemaVersion: 23,
   blinkInstance: { id: 'Main' },
   blinkAuthToken: '',
 };

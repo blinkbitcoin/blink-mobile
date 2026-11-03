@@ -1,3 +1,7 @@
+[default]
+# Breez's regional host, named in the backend-independence doc: a hostname, not a word.
+extend-ignore-re = ["nd1\\.breez\\.technology"]
+
 [default.extend-identifiers]
 youreConverting = "youreConverting"
 hace = "hace"

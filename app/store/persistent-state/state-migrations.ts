@@ -2,6 +2,8 @@ import { BLINK_INSTANCES, type BlinkInstance, type BlinkInstanceInput } from '@a
 import type { AccountMode } from '@app/types/account';
 import { DefaultAccountId } from '@app/types/wallet';
 import { STORED_AUTH_TOKEN_FIELD, STORED_INSTANCE_FIELD } from '@app/utils/storage/stored-names';
+import type { StoredFiatCurrencies } from './self-custodial-fiat-currencies';
+import type { StoredFiatRates } from './self-custodial-fiat-rates';
 
 type PersistentState_3 = {
   schemaVersion: 3;
@@ -293,8 +295,34 @@ type PersistentState_21 = {
   txLastSeenByAccountId?: Record<string, { btcId: string; usdId: string }>;
 };
 
-const migrate21ToCurrent = (state: PersistentState_21): Promise<StoredPersistentState> =>
+type PersistentState_22 = Omit<PersistentState_21, 'schemaVersion'> & {
+  schemaVersion: 22;
+  // The last fiat feed the Breez SDK served. Device-wide rather than per account: an
+  // exchange rate belongs to the world, not to a wallet. Persisted because the SDK's own
+  // cache is in-memory and rebuilt empty on every launch, and because the Apollo cache
+  // is deliberately not restored without an auth token — so a self-custodial-only user
+  // would otherwise cold-start with no price at all.
+  selfCustodialFiatRates?: StoredFiatRates;
+};
+
+type PersistentState_23 = Omit<PersistentState_22, 'schemaVersion'> & {
+  schemaVersion: 23;
+  // The currency metadata the SDK last served, beside the rates above and for the same
+  // reason. Unlike a rate it does not go stale: a symbol and a fraction size do not move.
+  selfCustodialFiatCurrencies?: StoredFiatCurrencies;
+};
+
+const migrate23ToCurrent = (state: PersistentState_23): Promise<StoredPersistentState> =>
   Promise.resolve(state);
+
+/** Adds the optional device-wide currency metadata; nothing to backfill. */
+const migrate22ToCurrent = (state: PersistentState_22): Promise<StoredPersistentState> =>
+  migrate23ToCurrent({ ...state, schemaVersion: 23 });
+
+/** Adds the optional device-wide fiat feed. Nothing to backfill: an empty field reads as
+ *  "never fetched", and the first launch on this version fetches one. */
+const migrate21ToCurrent = (state: PersistentState_21): Promise<StoredPersistentState> =>
+  migrate22ToCurrent({ ...state, schemaVersion: 22 });
 
 /** Adds the per-account self-custodial last-seen transaction; nothing to backfill. */
 const migrate20ToCurrent = (state: PersistentState_20): Promise<StoredPersistentState> =>
@@ -466,6 +494,8 @@ type StateMigrations = {
   19: (state: PersistentState_19) => Promise<StoredPersistentState>;
   20: (state: PersistentState_20) => Promise<StoredPersistentState>;
   21: (state: PersistentState_21) => Promise<StoredPersistentState>;
+  22: (state: PersistentState_22) => Promise<StoredPersistentState>;
+  23: (state: PersistentState_23) => Promise<StoredPersistentState>;
 };
 
 const stateMigrations: StateMigrations = {
@@ -488,10 +518,12 @@ const stateMigrations: StateMigrations = {
   19: migrate19ToCurrent,
   20: migrate20ToCurrent,
   21: migrate21ToCurrent,
+  22: migrate22ToCurrent,
+  23: migrate23ToCurrent,
 };
 
 /** The current schema as it is stored on disk, under the names in stored-names.ts. */
-type StoredPersistentState = PersistentState_21;
+type StoredPersistentState = PersistentState_23;
 
 /** The current schema as the app uses it. */
 export type PersistentState = Omit<
@@ -531,7 +563,7 @@ export const defaultBlinkInstanceId = (isDevBuild: boolean): 'Main' | 'Staging' 
   isDevBuild ? 'Staging' : 'Main';
 
 export const defaultPersistentState: PersistentState = {
-  schemaVersion: 21,
+  schemaVersion: 23,
   blinkInstance: { id: defaultBlinkInstanceId(__DEV__) },
   blinkAuthToken: '',
 };

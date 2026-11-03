@@ -183,7 +183,7 @@ const LandingScreen = () => <Text>landing screen</Text>;
 
 const persistentStateValue: NonNullable<React.ContextType<typeof PersistentStateContext>> = {
   persistentState: {
-    schemaVersion: 21,
+    schemaVersion: 23,
     blinkInstance: { id: 'Main' },
     blinkAuthToken: '',
   },

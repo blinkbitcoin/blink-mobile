@@ -135,6 +135,17 @@ jest.mock('@app/self-custodial/providers/backup-state', () => ({
 jest.mock('@app/self-custodial/providers/wallet', () => ({
   SelfCustodialWalletProvider: mockProvider('SelfCustodialWalletProvider'),
 }));
+jest.mock('@app/self-custodial/providers/fiat-rates', () => ({
+  SelfCustodialFiatRatesProvider: mockProvider('SelfCustodialFiatRatesProvider'),
+}));
+const mockHydrateSimulatedOutage = jest.fn();
+jest.mock('@app/config/simulated-outage', () => ({
+  hydrateSimulatedOutage: () => mockHydrateSimulatedOutage(),
+}));
+const mockHydrateFeatureFlagOverrides = jest.fn();
+jest.mock('@app/config/feature-flag-overrides', () => ({
+  hydrateFeatureFlagOverrides: () => mockHydrateFeatureFlagOverrides(),
+}));
 jest.mock('@app/graphql/client', () => ({ BlinkClient: mockProvider('BlinkClient') }));
 jest.mock('@app/graphql/network-error-component', () => ({
   NetworkErrorComponent: mockLeaf('NetworkErrorComponent'),
@@ -210,6 +221,7 @@ const PROVIDER_CHAIN = [
   'WindDownStatusProvider',
   'TwoFactorEnforcementProvider',
   'SelfCustodialWalletProvider',
+  'SelfCustodialFiatRatesProvider',
   'BackupStateProvider',
   'AutoConvertStatusProvider',
   'ActionsProvider',
@@ -252,6 +264,13 @@ describe('app entry point', () => {
 
     expect(loadLocale).toHaveBeenCalledTimes(1);
     expect(loadLocale).toHaveBeenCalledWith('es');
+  });
+
+  it('restores the developer outage and flag overrides before the client is built', () => {
+    loadApp();
+
+    expect(mockHydrateSimulatedOutage).toHaveBeenCalledTimes(1);
+    expect(mockHydrateFeatureFlagOverrides).toHaveBeenCalledTimes(1);
   });
 
   it('logs the loaded locale in development builds', () => {

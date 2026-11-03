@@ -1,6 +1,8 @@
 // sort-imports-ignore
 
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import type { WalletCurrency } from '@app/graphql/generated';
+import { markNetworkFailure } from '@app/graphql/transport-error';
 import type {
   CreateIntraledgerPaymentDetailsParams,
   PaymentDetail,
@@ -27,6 +29,14 @@ import { InvalidDestinationReason } from '@app/screens/send-bitcoin-screen/payme
 import { ZeroBtcMoneyAmount } from '@app/types/amounts';
 import { defaultPaymentDetailParams } from '../../../../__tests__/payment-destination/helpers';
 
+/** A failure at the transport, as the link chain hands it over in Apollo Client 4: the raw
+ *  error, marked by the network-failure link. */
+const transportFailure = (message: string) => {
+  const error = new Error(message);
+  markNetworkFailure(error);
+  return error;
+};
+
 describe('resolve intraledger', () => {
   const defaultIntraledgerParams = {
     parsedIntraledgerDestination: {
@@ -46,6 +56,89 @@ describe('resolve intraledger', () => {
       valid: false,
       invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
       invalidPaymentDestination: defaultIntraledgerParams.parsedIntraledgerDestination,
+    });
+  });
+
+  describe('when the lookup itself cannot be made', () => {
+    /**
+     * Telling a sender that a real payee does not exist is the worst thing this screen
+     * can do: it sends them to correct a spelling that was right, or to give up on a
+     * payment that would have gone through. A backend that did not answer is not an
+     * answer about the name.
+     */
+    it('reports a transport failure as unverifiable, not as a missing user', async () => {
+      defaultIntraledgerParams.accountDefaultWalletQuery.mockResolvedValue({
+        data: undefined,
+        error: transportFailure('Network request failed'),
+      });
+
+      const destination = await resolveIntraledgerDestination(defaultIntraledgerParams);
+
+      expect(destination).toEqual({
+        valid: false,
+        invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+        invalidPaymentDestination: defaultIntraledgerParams.parsedIntraledgerDestination,
+      });
+    });
+
+    it('reports a thrown lookup as unverifiable too', async () => {
+      // Whatever went wrong, nothing was learned about the name.
+      defaultIntraledgerParams.accountDefaultWalletQuery.mockRejectedValue(new Error('boom'));
+
+      const destination = await resolveIntraledgerDestination(defaultIntraledgerParams);
+
+      expect(destination).toEqual(
+        expect.objectContaining({
+          invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+        }),
+      );
+    });
+
+    it('still reports a missing user when the backend answered and holds none', async () => {
+      // The distinction is only worth anything if the negative case survives it.
+      defaultIntraledgerParams.accountDefaultWalletQuery.mockResolvedValue({
+        data: { accountDefaultWallet: null },
+      });
+
+      const destination = await resolveIntraledgerDestination(defaultIntraledgerParams);
+
+      expect(destination).toEqual(
+        expect.objectContaining({
+          invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
+        }),
+      );
+    });
+
+    it('reports a missing user when the backend refuses the name with an error', async () => {
+      // How the backend actually answers an unknown name: a GraphQL error, not an
+      // empty result. It is an answer, and the custodial flow retries the name as a
+      // self-custodial recipient's address only on this reason.
+      defaultIntraledgerParams.accountDefaultWalletQuery.mockResolvedValue({
+        data: { accountDefaultWallet: null },
+        error: new CombinedGraphQLErrors({
+          errors: [{ message: 'Account does not exist for username testhandle' }],
+        }),
+      });
+
+      const destination = await resolveIntraledgerDestination(defaultIntraledgerParams);
+
+      expect(destination).toEqual(
+        expect.objectContaining({
+          invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
+        }),
+      );
+    });
+
+    it('prefers the wallet it found over an error alongside it', async () => {
+      // A partial response that still carries the id is an answer.
+      defaultIntraledgerParams.accountDefaultWalletQuery.mockResolvedValue({
+        data: { accountDefaultWallet: { id: 'successwalletid' } },
+        error: transportFailure('partial failure'),
+      });
+
+      const destination = await resolveIntraledgerDestination(defaultIntraledgerParams);
+
+      expect(destination).toEqual(expect.objectContaining({ valid: true }));
     });
   });
 
@@ -227,7 +320,7 @@ describe('resolve intraledger edge cases', () => {
     );
   });
 
-  it('lets a lookup failure propagate to the caller', async () => {
+  it('reports a rejected lookup as unverifiable rather than letting it propagate', async () => {
     const accountDefaultWalletQuery = jest.fn().mockRejectedValue(new Error('offline'));
 
     await expect(
@@ -236,7 +329,12 @@ describe('resolve intraledger edge cases', () => {
         accountDefaultWalletQuery,
         myWalletIds: [],
       }),
-    ).rejects.toThrow('offline');
+    ).resolves.toEqual(
+      expect.objectContaining({
+        valid: false,
+        invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+      }),
+    );
   });
 
   it('hands back whatever the payment detail factory builds', () => {

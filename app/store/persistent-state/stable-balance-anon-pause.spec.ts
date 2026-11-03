@@ -5,7 +5,7 @@ import {
 import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 
 const baseState: PersistentState = {
-  schemaVersion: 21,
+  schemaVersion: 23,
   blinkInstance: { id: 'Main' },
   blinkAuthToken: '',
 };

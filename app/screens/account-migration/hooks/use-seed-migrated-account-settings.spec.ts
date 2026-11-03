@@ -31,7 +31,7 @@ import { DisplayCurrencyDocument, LanguageDocument } from '@app/graphql/generate
 import { useSeedMigratedAccountSettings } from '@app/screens/account-migration/hooks/use-seed-migrated-account-settings';
 
 const baseState: PersistentState = {
-  schemaVersion: 21,
+  schemaVersion: 23,
   blinkInstance: { id: 'Main' },
   blinkAuthToken: '',
   activeAccountId: DefaultAccountId.Custodial,

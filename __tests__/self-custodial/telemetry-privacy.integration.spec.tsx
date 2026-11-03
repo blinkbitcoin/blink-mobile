@@ -65,7 +65,7 @@ jest.mock('@app/self-custodial/hooks/use-spark-network', () => ({
 }));
 
 const baseState: PersistentState = {
-  schemaVersion: 21,
+  schemaVersion: 23,
   blinkInstance: { id: 'Main' },
   blinkAuthToken: '',
   activeAccountId: 'custodial-default',

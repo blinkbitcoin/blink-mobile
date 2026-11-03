@@ -87,6 +87,7 @@ jest.mock('@app/screens/send-bitcoin-screen/hooks/onchain-fee-alert', () => ({
 
 const mockIsValidAmount = jest.fn();
 jest.mock('@app/screens/send-bitcoin-screen/payment-details', () => ({
+  ...jest.requireActual('@app/screens/send-bitcoin-screen/payment-details'),
   isValidAmount: (args: unknown) => mockIsValidAmount(args),
 }));
 

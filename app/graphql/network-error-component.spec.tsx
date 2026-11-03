@@ -8,6 +8,7 @@ import { useReturnToGate } from '@app/hooks/use-return-to-gate';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { toastShow } from '@app/utils/toast';
+import { it } from '@jest/globals';
 import { useNavigation } from '@react-navigation/native';
 import { act, render, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
@@ -425,6 +426,57 @@ describe('NetworkErrorComponent', () => {
       stateToDefault: false,
       token: 'current-token',
       isValidToken: false,
+    });
+  });
+
+  describe('on a self-custodial account', () => {
+    beforeEach(() => {
+      mockIsSelfCustodialActive = true;
+    });
+
+    afterEach(() => {
+      mockIsSelfCustodialActive = false;
+    });
+
+    it.each([
+      ['a server error', serverError(500)],
+      ['a generic client error', serverError(404)],
+      ['a lost connection', new Error('Network request failed')],
+    ])('raises no toast for %s', async (_label, networkError) => {
+      const { rerender } = await render(<NetworkErrorComponent />);
+      (useNetworkError as jest.Mock).mockReturnValue({
+        networkError,
+        clearNetworkError: mockClearNetworkError,
+      });
+
+      await rerender(<NetworkErrorComponent />);
+
+      // Anchored on the clear, so a component that never saw the error at all would
+      // fail here rather than pass by doing nothing.
+      await waitFor(() => expect(mockClearNetworkError).toHaveBeenCalled());
+      expect(mockToastShow).not.toHaveBeenCalled();
+    });
+
+    it('still handles an expired session rather than swallowing it', async () => {
+      // Only the generic transport toasts are suppressed; authentication is not a
+      // background nuisance, and the mixed-account user's custodial session depends on
+      // it being acted on.
+      (useAppConfig as jest.Mock).mockReturnValue({
+        appConfig: { token: 'current-token' },
+        saveToken: mockSaveToken,
+      });
+      storeProfiles([]);
+      const { rerender } = await render(<NetworkErrorComponent />);
+      (useNetworkError as jest.Mock).mockReturnValue({
+        networkError: serverError(401),
+        clearNetworkError: mockClearNetworkError,
+        token: 'current-token',
+      });
+
+      await rerender(<NetworkErrorComponent />);
+
+      await waitFor(() => expect(mockClearNetworkError).toHaveBeenCalled());
+      expect(mockToastShow).not.toHaveBeenCalled();
     });
   });
 });

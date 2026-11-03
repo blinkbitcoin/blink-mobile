@@ -33,6 +33,10 @@ import { getReadableVersion } from 'react-native-device-info';
 import { isIos } from '../utils/helper';
 import { loadString, saveString } from '../utils/storage';
 import { AnalyticsContainer } from './analytics';
+import {
+  recordBlinkServiceTransportError,
+  resetBlinkServicesStatus,
+} from './blink-services-status';
 import { createCache } from './cache';
 import { useRealtimePriceQuery } from './generated';
 import { HideAmountContainer } from './hide-amount-component';
@@ -172,6 +176,7 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
         // only network error are managed globally
         // biome-ignore lint/suspicious/noConsole: deliberate network error report, asserted by the spec
         console.log(`[Network error]: ${error}`);
+        recordBlinkServiceTransportError(error);
         if (!hasNetworkErrorRef.current) {
           setNetworkError(error);
           hasNetworkErrorRef.current = true;
@@ -256,6 +261,10 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
           httpLink,
         ]),
       );
+
+      /** A new client means a new connection, and possibly a new instance or token, so
+       *  what the old one observed says nothing about this one. */
+      resetBlinkServicesStatus();
 
       const cache = createCache();
 

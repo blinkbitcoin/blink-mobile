@@ -13,7 +13,7 @@ jest.mock('@app/self-custodial/bridge', () => ({
 }));
 
 let mockPersistentState: PersistentState = {
-  schemaVersion: 21,
+  schemaVersion: 23,
   blinkInstance: { id: 'Main' },
   blinkAuthToken: '',
   activeAccountId: 'sc-1',
@@ -79,7 +79,7 @@ describe('useAnonStableBalanceDeactivation', () => {
     mockIsAnonMode = true;
     mockStableBalanceEnabled = true;
     mockPersistentState = {
-      schemaVersion: 21,
+      schemaVersion: 23,
       blinkInstance: { id: 'Main' },
       blinkAuthToken: '',
       activeAccountId: 'sc-1',

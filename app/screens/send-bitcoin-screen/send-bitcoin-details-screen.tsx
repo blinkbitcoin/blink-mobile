@@ -48,7 +48,7 @@ import { FeeTierSelector } from './fee-tier-selector';
 import { shouldWarnAboutHighFee } from './hooks/onchain-fee-alert';
 import { useOnchainFeeTierOptions } from './hooks/use-onchain-fee-tier-options';
 import { useSendWallets } from './hooks/use-send-wallets';
-import { isValidAmount } from './payment-details';
+import { isValidAmount, withConvertMoneyAmount } from './payment-details';
 import type { PaymentDetail } from './payment-details/index.types';
 import { SendBitcoinDetailsExtraInfo } from './send-bitcoin-details-extra-info';
 
@@ -136,7 +136,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const [isLoadingLnurl, setIsLoadingLnurl] = useState(false);
   const [modalHighFeesVisible, setModalHighFeesVisible] = useState(false);
 
-  const { convertMoneyAmount: _convertMoneyAmount } = usePriceConversion();
+  const { convertMoneyAmount: _convertMoneyAmount, displayCurrency } = usePriceConversion();
   const { zeroDisplayAmount } = useDisplayCurrency();
   const { paymentDestination, sendingWalletId } = route.params;
 
@@ -184,16 +184,23 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const [asyncErrorMessage, setAsyncErrorMessage] = useState('');
   const { widthStyle: pillWidthStyle, onPillLayout } = useEqualPillWidth();
 
-  // we are caching the _convertMoneyAmount when the screen loads.
-  // this is because the _convertMoneyAmount can change while the user is on this screen
-  // and we don't want to update the payment detail with a new convertMoneyAmount
-  const [prevConvertMoneyAmount, setPrevConvertMoneyAmount] = useState(() => _convertMoneyAmount);
-  if (prevConvertMoneyAmount !== _convertMoneyAmount) {
-    // Wrapped: a function passed to a state setter is treated as an updater.
-    setPrevConvertMoneyAmount(() => _convertMoneyAmount);
+  /** Keeps the payment detail on the current rate. A change of display currency, which is
+   *  what sats-only mode starting or ending is, also moves the amount already typed.
+   *  Adjusted during render rather than from an effect. */
+  const [prevRateInputs, setPrevRateInputs] = useState(() => ({
+    convertMoneyAmount: _convertMoneyAmount,
+    displayCurrency,
+  }));
+  if (
+    prevRateInputs.convertMoneyAmount !== _convertMoneyAmount ||
+    prevRateInputs.displayCurrency !== displayCurrency
+  ) {
+    setPrevRateInputs({ convertMoneyAmount: _convertMoneyAmount, displayCurrency });
     if (_convertMoneyAmount) {
-      setPaymentDetail((paymentDetail) =>
-        paymentDetail ? paymentDetail.setConvertMoneyAmount(_convertMoneyAmount) : paymentDetail,
+      setPaymentDetail(
+        (paymentDetail) =>
+          paymentDetail &&
+          withConvertMoneyAmount(paymentDetail, _convertMoneyAmount, displayCurrency),
       );
     }
   }

@@ -9,9 +9,15 @@ import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type React from 'react';
 
-const mockCurrencyListQuery = jest.fn();
-jest.mock('@app/graphql/generated', () => ({
-  useCurrencyListQuery: (options: unknown) => mockCurrencyListQuery(options),
+const mockUseCurrencyList = jest.fn();
+/** The hook's answer, as the screen reads it. */
+const currencyListResult = (currencyList: readonly unknown[], loading = false) => ({
+  currencyList,
+  loading,
+  isUnavailable: false,
+});
+jest.mock('@app/hooks/use-currency-list', () => ({
+  useCurrencyList: () => mockUseCurrencyList(),
 }));
 
 let mockDisplayCurrency: string;
@@ -83,23 +89,19 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockDisplayCurrency = 'USD';
   mockSetDisplayCurrency.mockResolvedValue(undefined);
-  mockCurrencyListQuery.mockReturnValue({
-    data: { currencyList: CURRENCIES },
-    loading: false,
-  });
+  mockUseCurrencyList.mockReturnValue(currencyListResult(CURRENCIES));
 });
 
 describe('DisplayCurrencyScreen', () => {
-  it('fetches the currency list from cache and network', async () => {
+  it('reads the currency list from the shared hook', async () => {
+    // The fetch policy and the merge with the SDK's list live in useCurrencyList.
     await renderScreen();
 
-    expect(mockCurrencyListQuery).toHaveBeenCalledWith({
-      fetchPolicy: 'cache-and-network',
-    });
+    expect(mockUseCurrencyList).toHaveBeenCalled();
   });
 
   it('shows a spinner and no list while the currencies load', async () => {
-    mockCurrencyListQuery.mockReturnValue({ data: undefined, loading: true });
+    mockUseCurrencyList.mockReturnValue(currencyListResult([], true));
 
     const { queryByTestId, queryByPlaceholderText } = await renderScreen();
 
@@ -108,11 +110,8 @@ describe('DisplayCurrencyScreen', () => {
     expect(queryByPlaceholderText('Search')).toBeNull();
   });
 
-  it.each([
-    ['there is no data', undefined],
-    ['the currency list is null', { currencyList: null }],
-  ])('shows an error when %s', async (_label, data) => {
-    mockCurrencyListQuery.mockReturnValue({ data, loading: false });
+  it('shows an error when no source has a currency to offer', async () => {
+    mockUseCurrencyList.mockReturnValue(currencyListResult([]));
 
     const { getByText, queryByTestId } = await renderScreen();
 
@@ -229,10 +228,7 @@ describe('DisplayCurrencyScreen', () => {
   it('refreshes the list when the query returns new currencies', async () => {
     const view = await renderScreen();
 
-    mockCurrencyListQuery.mockReturnValue({
-      data: { currencyList: [GBP] },
-      loading: false,
-    });
+    mockUseCurrencyList.mockReturnValue(currencyListResult([GBP]));
     await view.rerender(
       <ThemeProvider theme={theme}>
         <DisplayCurrencyScreen />

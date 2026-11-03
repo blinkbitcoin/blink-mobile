@@ -11,6 +11,11 @@ import { Linking, type Platform } from 'react-native';
 
 const mockUseMobileUpdateQuery = jest.fn();
 let mockIsIos = true;
+let mockIsSelfCustodial = false;
+
+jest.mock('@app/hooks/use-active-wallet', () => ({
+  useActiveWallet: () => ({ isSelfCustodial: mockIsSelfCustodial }),
+}));
 
 jest.mock('@app/graphql/generated', () => ({
   ...jest.requireActual('@app/graphql/generated'),
@@ -148,7 +153,20 @@ describe('AppUpdate', () => {
 
     await render(wrap(<AppUpdate />));
 
-    expect(mockUseMobileUpdateQuery).toHaveBeenCalledWith({ fetchPolicy: 'no-cache' });
+    expect(mockUseMobileUpdateQuery).toHaveBeenCalledWith({ skip: false, fetchPolicy: 'no-cache' });
+  });
+
+  it('does not ask the backend for versions on a self-custodial account', async () => {
+    mockIsSelfCustodial = true;
+    mockUseMobileUpdateQuery.mockReturnValue({ data: undefined });
+
+    try {
+      await render(wrap(<AppUpdate />));
+    } finally {
+      mockIsSelfCustodial = false;
+    }
+
+    expect(mockUseMobileUpdateQuery).toHaveBeenCalledWith({ skip: true, fetchPolicy: 'no-cache' });
   });
 
   it('renders nothing while the versions are unknown', async () => {

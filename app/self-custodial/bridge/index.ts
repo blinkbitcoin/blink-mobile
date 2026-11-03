@@ -7,6 +7,7 @@ export {
 export { createGetConversionQuote, mapAmountAdjustment } from './convert';
 export type { ClaimOutcome, MappedDeposit, NetworkFeeRates } from './deposits';
 export { claimDeposit, getRecommendedFees, listDeposits, refundDeposit } from './deposits';
+export { listFiatCurrencies, listFiatRates } from './fiat';
 export {
   addSdkEventListener,
   disconnectSdk,

@@ -13,7 +13,7 @@ jest.mock('@app/self-custodial/analytics-identity', () => ({
 }));
 
 const custodialState: PersistentState = {
-  schemaVersion: 21,
+  schemaVersion: 23,
   blinkInstance: { id: 'Main' },
   blinkAuthToken: '',
   activeAccountId: 'custodial-default',

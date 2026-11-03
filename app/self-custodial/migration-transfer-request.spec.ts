@@ -8,6 +8,10 @@ import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
+/** Threaded explicitly since the config functions stopped reading a global; the real
+ *  value comes from `useLnurlServer()` at the calling hook. */
+const TEST_LNURL_DOMAIN = 'staging.blink.sv';
+
 const mockInitSdk = jest.fn();
 const mockDisconnectSdk = jest.fn();
 const mockGetWalletInfo = jest.fn();
@@ -50,6 +54,7 @@ const buildRequest = (signChallenge = jest.fn(() => 'migrate:challenge')) =>
     network: Network.Regtest,
     leewaySatPerVbyte: 1,
     signChallenge,
+    lnurlDomain: TEST_LNURL_DOMAIN,
   });
 
 /** Lets queued microtasks drain without advancing to the next run's connect, so the test
@@ -156,6 +161,7 @@ describe('buildMigrationTransferRequest', () => {
       storageDir: '/tmp/sc-account-1',
       network: Network.Regtest,
       leewaySatPerVbyte: 1,
+      lnurlDomain: TEST_LNURL_DOMAIN,
     });
   });
 
@@ -319,6 +325,7 @@ describe('checkMigrationReceiveLanded', () => {
       accountId: 'sc-account-1',
       network: Network.Regtest,
       leewaySatPerVbyte: 1,
+      lnurlDomain: TEST_LNURL_DOMAIN,
     });
 
   beforeEach(() => {
@@ -408,6 +415,7 @@ describe('checkMigrationReceiveLanded', () => {
       network: Network.Regtest,
       leewaySatPerVbyte: 1,
       signChallenge: () => 'migrate:challenge',
+      lnurlDomain: TEST_LNURL_DOMAIN,
     });
     const landed = check();
     await flushMicrotasks();
@@ -442,6 +450,7 @@ describe('buildMigrationLnAddressProof', () => {
       network: Network.Regtest,
       leewaySatPerVbyte: 1,
       signChallenge: () => 'migrate:challenge',
+      lnurlDomain: TEST_LNURL_DOMAIN,
     });
 
     expect(result).toEqual({
@@ -472,6 +481,7 @@ describe('per-directory serialization after an unhandled failure', () => {
         accountId: 'sc-account-poisoned',
         network: Network.Regtest,
         leewaySatPerVbyte: 1,
+        lnurlDomain: TEST_LNURL_DOMAIN,
         signChallenge: () => 'migrate:challenge',
       }),
     ).rejects.toThrow('classifier blew up');
@@ -484,6 +494,7 @@ describe('per-directory serialization after an unhandled failure', () => {
       accountId: 'sc-account-poisoned',
       network: Network.Regtest,
       leewaySatPerVbyte: 1,
+      lnurlDomain: TEST_LNURL_DOMAIN,
       signChallenge: () => 'migrate:challenge',
     });
 

@@ -1,16 +1,22 @@
 import { type BlinkInstance, resolveBlinkInstanceOrDefault } from '@app/config';
+import { useSimulatedOutage, withSimulatedGraphqlOutage } from '@app/config/simulated-outage';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { useCallback, useMemo } from 'react';
 
 export const useAppConfig = () => {
   const { persistentState, updateState } = usePersistentStateContext();
+  /** A no-op outside `__DEV__`, where the store always reads "no outage". */
+  const simulatedOutage = useSimulatedOutage();
 
   const appConfig = useMemo(
     () => ({
       token: persistentState.blinkAuthToken,
-      blinkInstance: resolveBlinkInstanceOrDefault(persistentState.blinkInstance),
+      blinkInstance: withSimulatedGraphqlOutage(
+        resolveBlinkInstanceOrDefault(persistentState.blinkInstance),
+        simulatedOutage.graphql,
+      ),
     }),
-    [persistentState.blinkAuthToken, persistentState.blinkInstance],
+    [persistentState.blinkAuthToken, persistentState.blinkInstance, simulatedOutage],
   );
 
   const setBlinkInstance = useCallback(

@@ -1,9 +1,10 @@
 import { gql } from '@apollo/client';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { MenuSelect, MenuSelectItem } from '@app/components/menu-select';
-import { type Currency, useCurrencyListQuery } from '@app/graphql/generated';
+import { useCurrencyList } from '@app/hooks/use-currency-list';
 import { useEffectiveDisplayCurrency } from '@app/hooks/use-effective-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import type { DisplayCurrencyEntry } from '@app/types/currency';
 import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, SearchBar, Text } from '@rn-vui/themed';
 import * as React from 'react';
@@ -32,25 +33,21 @@ export const DisplayCurrencyScreen: React.FC = () => {
 
   const { displayCurrency, setDisplayCurrency } = useEffectiveDisplayCurrency();
 
-  const { data, loading } = useCurrencyListQuery({
-    fetchPolicy: 'cache-and-network',
-  });
-
-  const currencyList = data?.currencyList;
+  const { currencyList, loading } = useCurrencyList();
 
   const [newCurrency, setNewCurrency] = React.useState('');
   const [searchText, setSearchText] = React.useState('');
   // null shows the full list in API order; a search replaces it with its matches.
-  const [searchResult, setSearchResult] = React.useState<Currency[] | null>(null);
+  const [searchResult, setSearchResult] = React.useState<DisplayCurrencyEntry[] | null>(null);
 
-  // A new list from the query shows in full again, in API order.
+  // A new list shows in full again, in API order.
   const [prevCurrencyList, setPrevCurrencyList] = React.useState(currencyList);
   if (currencyList !== prevCurrencyList) {
     setPrevCurrencyList(currencyList);
-    if (currencyList) setSearchResult(null);
+    if (currencyList.length) setSearchResult(null);
   }
 
-  const matchingCurrencies = searchResult ?? currencyList?.slice() ?? [];
+  const matchingCurrencies = searchResult ?? currencyList.slice();
 
   const reset = () => {
     setSearchText('');
@@ -59,7 +56,7 @@ export const DisplayCurrencyScreen: React.FC = () => {
 
   const updateMatchingCurrency = useCallback(
     (newSearchText: string) => {
-      if (!currencyList) {
+      if (currencyList.length === 0) {
         return;
       }
       setSearchText(newSearchText);
@@ -98,7 +95,7 @@ export const DisplayCurrencyScreen: React.FC = () => {
     );
   }
 
-  if (!data?.currencyList) {
+  if (currencyList.length === 0) {
     return <Text>{LL.DisplayCurrencyScreen.errorLoading()}</Text>;
   }
 
@@ -141,14 +138,17 @@ export const DisplayCurrencyScreen: React.FC = () => {
   );
 };
 
-export const wordMatchesCurrency = (searchWord: string, currency: Currency): boolean => {
+export const wordMatchesCurrency = (
+  searchWord: string,
+  currency: DisplayCurrencyEntry,
+): boolean => {
   const matchForName = currency.name.toLowerCase().includes(searchWord.toLowerCase());
   const matchForId = currency.id.toLowerCase().includes(searchWord.toLowerCase());
 
   return matchForName || matchForId;
 };
 
-export const getMatchingCurrencies = (searchText: string, currencies: Currency[]) => {
+export const getMatchingCurrencies = (searchText: string, currencies: DisplayCurrencyEntry[]) => {
   const searchWordArray = searchText.split(' ').filter((text) => text.trim().length > 0);
 
   return currencies.filter((currency) =>

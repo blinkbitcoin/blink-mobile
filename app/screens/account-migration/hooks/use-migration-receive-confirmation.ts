@@ -1,4 +1,5 @@
 import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useLnurlServer } from '@app/self-custodial/hooks/use-lnurl-server';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import {
   checkMigrationReceiveLanded,
@@ -80,6 +81,7 @@ export const useMigrationReceiveConfirmation = ({
   wasDelayedEarlier = false,
 }: UseMigrationReceiveConfirmationArgs): UseMigrationReceiveConfirmation => {
   const network = useSparkNetwork();
+  const { domain: lnurlDomain } = useLnurlServer();
   const {
     selfCustodialDepositClaimLeewayVbyte,
     migrationReceiveDelayedNoticeMs,
@@ -171,6 +173,7 @@ export const useMigrationReceiveConfirmation = ({
           accountId,
           network,
           leewaySatPerVbyte: selfCustodialDepositClaimLeewayVbyte,
+          lnurlDomain,
         });
       } catch (err) {
         /** A keystore read that threw before the SDK result shape existed: transient as
@@ -234,7 +237,13 @@ export const useMigrationReceiveConfirmation = ({
       recheckRef.current = null;
       if (timer) clearTimeout(timer);
     };
-  }, [isWatching, selfCustodialAccountId, network, selfCustodialDepositClaimLeewayVbyte]);
+  }, [
+    isWatching,
+    selfCustodialAccountId,
+    network,
+    selfCustodialDepositClaimLeewayVbyte,
+    lnurlDomain,
+  ]);
 
   /** The notice measures the wait for the receive, not the whole transfer: it runs from a
    *  timestamp rather than the effect's own lifetime because both callers recompute `skip`
