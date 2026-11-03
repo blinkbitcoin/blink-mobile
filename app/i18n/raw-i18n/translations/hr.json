@@ -2597,7 +2597,7 @@
     "fromThisDevice": "s ovog uređaja?",
     "switchAccount": "Prebacili ste se na drugi račun",
     "removedAccount": "Uklonili ste račun {identifier: string}.",
-    "removeAccount": "Ukloni račun {identifier: string}"
+    "removeAccount": "Ukloni račun"
   },
   "StablesatsRestriction": {
     "walletLabel": "nije dostupan u vašoj regiji",

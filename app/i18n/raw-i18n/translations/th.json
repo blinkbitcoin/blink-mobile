@@ -2597,7 +2597,7 @@
     "fromThisDevice": "จากอุปกรณ์นี้?",
     "switchAccount": "คุณได้สลับไปยังบัญชีอื่นแล้ว",
     "removedAccount": "คุณได้ลบบัญชี {identifier: string} แล้ว",
-    "removeAccount": "ลบบัญชี {identifier: string}"
+    "removeAccount": "ลบบัญชี"
   },
   "StablesatsRestriction": {
     "walletLabel": "ไม่พร้อมใช้งานในภูมิภาคของคุณ",

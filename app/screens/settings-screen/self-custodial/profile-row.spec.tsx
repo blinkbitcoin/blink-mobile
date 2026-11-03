@@ -1,6 +1,7 @@
 import { ProfileRow } from '@app/screens/settings-screen/self-custodial/profile-row';
 import { AccountStatus, AccountType } from '@app/types/wallet';
 import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
@@ -178,7 +179,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
       },
       ProfileScreen: {
         switchAccount: () => 'Switched accounts',
-        removeAccount: ({ identifier }: { identifier: string }) => `Remove account ${identifier}`,
+        removeAccount: () => 'Remove account',
       },
       AccountScreen: {
         pleaseWait: () => 'Please wait',
@@ -217,13 +218,14 @@ describe('ProfileRow', () => {
     });
   });
 
-  it('renders the lightning username without the domain as the row title when one is set', async () => {
+  /** Custodial rows spell the whole address, so a bare username here reads as a missing account. */
+  it('renders the full lightning address, domain included, as the row title when one is set', async () => {
     const { getByText, queryByText } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'alice@staging.blink.sv' }} />,
     );
 
-    expect(getByText('alice')).toBeTruthy();
-    expect(queryByText('alice@staging.blink.sv')).toBeNull();
+    expect(getByText('alice@staging.blink.sv')).toBeTruthy();
+    expect(queryByText('alice')).toBeNull();
   });
 
   it('falls back to anonymous user label when no lightning address is set', async () => {
@@ -232,6 +234,133 @@ describe('ProfileRow', () => {
     );
 
     expect(getByText('Anon user')).toBeTruthy();
+  });
+
+  it.each(['', '   '])(
+    'falls back to anonymous user label when the stored address is blank (%j)',
+    async (blank) => {
+      const { getByText } = await render(
+        <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: blank }} />,
+      );
+
+      expect(getByText('Anon user')).toBeTruthy();
+    },
+  );
+
+  it('announces the address and account type instead of the test id', async () => {
+    const { getByTestId } = await render(
+      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'alice@blink.sv' }} />,
+    );
+
+    expect(getByTestId(`profile-row-${TEST_ENTRY_ID}`).props.accessibilityLabel).toBe(
+      'alice@blink.sv, Non-custodial',
+    );
+  });
+
+  it('announces the anonymous label when no address is set', async () => {
+    const { getByTestId } = await render(
+      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+    );
+
+    expect(getByTestId(`profile-row-${TEST_ENTRY_ID}`).props.accessibilityLabel).toBe(
+      'Anon user, Non-custodial',
+    );
+  });
+
+  it('trims whitespace around a stored address in the title and the announcement', async () => {
+    const { getByTestId, getByText } = await render(
+      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: '  alice@blink.sv ' }} />,
+    );
+
+    expect(getByText('alice@blink.sv')).toBeTruthy();
+    expect(getByTestId(`profile-row-${TEST_ENTRY_ID}`).props.accessibilityLabel).toBe(
+      'alice@blink.sv, Non-custodial',
+    );
+  });
+
+  it.each([
+    { active: true, selected: true },
+    { active: false, selected: false },
+  ])(
+    'marks the row selected only when it is the active account (%j)',
+    async ({ active, selected }) => {
+      if (active) {
+        mockUseAccountRegistry.mockReturnValue({
+          activeAccount: {
+            id: TEST_ENTRY_ID,
+            type: AccountType.SelfCustodial,
+            label: 'Spark',
+            selected: true,
+            status: AccountStatus.Available,
+          },
+          setActiveAccountId,
+        });
+      }
+
+      const { getByTestId } = await render(
+        <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+      );
+      const row = getByTestId(`profile-row-${TEST_ENTRY_ID}`);
+
+      expect(row.props.accessibilityRole).toBe('button');
+      expect(row.props.accessibilityState).toEqual({ selected });
+    },
+  );
+
+  it('labels the delete button for screen readers instead of with its test id', async () => {
+    const { getByTestId } = await render(
+      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+    );
+    const deleteButton = getByTestId(`delete-button-${TEST_ENTRY_ID}`);
+
+    expect(deleteButton.props.accessibilityLabel).toBe('Remove account');
+    expect(deleteButton.props.accessibilityRole).toBe('button');
+  });
+
+  /** The row is a single accessibility element, so VoiceOver never focuses the nested
+   *  delete button; the removal has to be reachable from the row itself. */
+  it('offers account removal as a labelled accessibility action on the row', async () => {
+    const { getByTestId } = await render(
+      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+    );
+
+    expect(getByTestId(`profile-row-${TEST_ENTRY_ID}`).props.accessibilityActions).toEqual([
+      { name: 'remove', label: 'Remove account' },
+    ]);
+  });
+
+  it("runs the same removal flow as the delete button when the row's remove action fires", async () => {
+    const { getByTestId, findByTestId } = await render(
+      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+    );
+
+    await fireEvent(getByTestId(`profile-row-${TEST_ENTRY_ID}`), 'accessibilityAction', {
+      nativeEvent: { actionName: 'remove' },
+    });
+
+    expect(await findByTestId('delete-modal')).toBeTruthy();
+    expect(mockProbeWallets).toHaveBeenCalledWith({
+      accountId: TEST_ENTRY_ID,
+      network: mockSparkNetwork.Mainnet,
+      leewaySatPerVbyte: 5,
+      lnurlDomain: 'blink.sv',
+    });
+    expect(setActiveAccountId).not.toHaveBeenCalled();
+  });
+
+  it('ignores accessibility actions other than remove', async () => {
+    const { getByTestId, queryByTestId } = await render(
+      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+    );
+
+    await fireEvent(getByTestId(`profile-row-${TEST_ENTRY_ID}`), 'accessibilityAction', {
+      nativeEvent: { actionName: 'magicTap' },
+    });
+    await flushEffects();
+
+    expect(mockProbeWallets).not.toHaveBeenCalled();
+    expect(queryByTestId('delete-modal')).toBeNull();
+    expect(setActiveAccountId).not.toHaveBeenCalled();
   });
 
   it("switches to the entry's account id when the row is pressed", async () => {
@@ -560,7 +689,46 @@ describe('ProfileRow', () => {
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'stale@example.com' }} />,
     );
 
-    expect(getByText('magentamouse1845')).toBeTruthy();
+    expect(getByText('magentamouse1845@breez.tips')).toBeTruthy();
+  });
+
+  it('falls back to the persisted address on the active row when the SDK has none', async () => {
+    mockUseAccountRegistry.mockReturnValue({
+      activeAccount: {
+        id: TEST_ENTRY_ID,
+        type: AccountType.SelfCustodial,
+        label: 'Spark',
+        selected: true,
+        status: AccountStatus.RequiresRestore,
+      },
+      setActiveAccountId,
+    });
+
+    const { getByText } = await render(
+      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'stored@blink.sv' }} />,
+    );
+
+    expect(getByText('stored@blink.sv')).toBeTruthy();
+  });
+
+  it('does not let a blank live address mask the persisted one on the active row', async () => {
+    mockUseAccountRegistry.mockReturnValue({
+      activeAccount: {
+        id: TEST_ENTRY_ID,
+        type: AccountType.SelfCustodial,
+        label: 'Spark',
+        selected: true,
+        status: AccountStatus.RequiresRestore,
+      },
+      setActiveAccountId,
+    });
+    mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: '', wallets: [] });
+
+    const { getByText } = await render(
+      <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'stored@blink.sv' }} />,
+    );
+
+    expect(getByText('stored@blink.sv')).toBeTruthy();
   });
 
   it('ignores the live lightning address for inactive rows and uses the persisted entry value', async () => {
@@ -573,7 +741,7 @@ describe('ProfileRow', () => {
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'stored@example.com' }} />,
     );
 
-    expect(getByText('stored')).toBeTruthy();
+    expect(getByText('stored@example.com')).toBeTruthy();
   });
 
   describe('branches around the active row and the delete flow', () => {
@@ -596,7 +764,7 @@ describe('ProfileRow', () => {
         <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'kept@example.com' }} />,
       );
 
-      expect(getByText('kept')).toBeTruthy();
+      expect(getByText('kept@example.com')).toBeTruthy();
     });
 
     it('treats missing live wallets on the active row as empty and confirms directly', async () => {

@@ -2597,7 +2597,7 @@
     "fromThisDevice": "okuva ku katambi kano?",
     "switchAccount": "Okyusizza eri akawunti endala",
     "removedAccount": "Oggyewo akawunti {identifier: string}.",
-    "removeAccount": "Ggyawo akawunti {identifier: string}"
+    "removeAccount": "Ggyawo akawunti"
   },
   "StablesatsRestriction": {
     "walletLabel": "teriiwo mu kitundu kyo",

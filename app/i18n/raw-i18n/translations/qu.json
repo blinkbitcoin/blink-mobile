@@ -2597,7 +2597,7 @@
     "fromThisDevice": "¿kay aparatomanta?",
     "switchAccount": "Huk cuentaman tikrarqanki",
     "removedAccount": "{identifier: string} cuentata qichurqanki.",
-    "removeAccount": "{identifier: string} cuentata qichuy"
+    "removeAccount": "Cuentata qichuy"
   },
   "StablesatsRestriction": {
     "walletLabel": "mana kapunchu suyuykipi",

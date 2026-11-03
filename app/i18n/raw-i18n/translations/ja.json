@@ -2597,7 +2597,7 @@
         "fromThisDevice": "このデバイスから？",
         "switchAccount": "別のアカウントに切り替えました",
         "removedAccount": "アカウント {identifier: string} を削除しました。",
-        "removeAccount": "アカウント {identifier: string} を削除"
+        "removeAccount": "アカウントを削除"
     },
     "StablesatsRestriction": {
         "walletLabel": "あなたの地域ではご利用いただけません",

@@ -2597,7 +2597,7 @@
         "fromThisDevice": "von diesem Gerät?",
         "switchAccount": "Du hast zu einem anderen Konto gewechselt",
         "removedAccount": "Du hast das Konto {identifier: string} entfernt.",
-        "removeAccount": "Konto {identifier: string} entfernen"
+        "removeAccount": "Konto entfernen"
     },
     "StablesatsRestriction": {
         "walletLabel": "in deiner Region nicht verfügbar",

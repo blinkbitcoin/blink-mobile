@@ -2597,7 +2597,7 @@
     "fromThisDevice": "erről az eszközről?",
     "switchAccount": "Másik fiókra váltottál",
     "removedAccount": "Eltávolítottad a(z) {identifier: string} fiókot.",
-    "removeAccount": "A(z) {identifier: string} fiók eltávolítása"
+    "removeAccount": "Fiók eltávolítása"
   },
   "StablesatsRestriction": {
     "walletLabel": "nem érhető el a régiódban",

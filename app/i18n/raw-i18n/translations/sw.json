@@ -2597,7 +2597,7 @@
     "fromThisDevice": "kutoka kifaa hiki?",
     "switchAccount": "Umebadilisha kwenda akaunti nyingine",
     "removedAccount": "Umeondoa akaunti {identifier: string}.",
-    "removeAccount": "Ondoa akaunti {identifier: string}"
+    "removeAccount": "Ondoa akaunti"
   },
   "StablesatsRestriction": {
     "walletLabel": "haipatikani katika eneo lako",

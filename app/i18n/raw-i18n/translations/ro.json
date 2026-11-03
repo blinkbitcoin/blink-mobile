@@ -2597,7 +2597,7 @@
     "fromThisDevice": "de pe acest dispozitiv?",
     "switchAccount": "Ați comutat pe alt cont",
     "removedAccount": "Ați eliminat contul {identifier: string}.",
-    "removeAccount": "Elimină contul {identifier: string}"
+    "removeAccount": "Elimină contul"
   },
   "StablesatsRestriction": {
     "walletLabel": "nu este disponibil în regiunea ta",

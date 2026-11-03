@@ -2597,7 +2597,7 @@
     "fromThisDevice": "από αυτή τη συσκευή;",
     "switchAccount": "Κάνατε εναλλαγή σε άλλο λογαριασμό",
     "removedAccount": "Αφαιρέσατε τον λογαριασμό {identifier: string}.",
-    "removeAccount": "Αφαίρεση λογαριασμού {identifier: string}"
+    "removeAccount": "Αφαίρεση λογαριασμού"
   },
   "StablesatsRestriction": {
     "walletLabel": "δεν είναι διαθέσιμο στην περιοχή σου",

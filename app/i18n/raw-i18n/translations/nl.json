@@ -2597,7 +2597,7 @@
     "fromThisDevice": "van dit apparaat?",
     "switchAccount": "Je bent gewisseld naar een ander account",
     "removedAccount": "Je hebt account {identifier: string} verwijderd.",
-    "removeAccount": "Account {identifier: string} verwijderen"
+    "removeAccount": "Account verwijderen"
   },
   "StablesatsRestriction": {
     "walletLabel": "niet beschikbaar in jouw regio",

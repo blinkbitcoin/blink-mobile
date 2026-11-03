@@ -2597,7 +2597,7 @@
     "fromThisDevice": "van hierdie toestel?",
     "switchAccount": "Jy het na 'n ander rekening oorgeskakel",
     "removedAccount": "Jy het rekening {identifier: string} verwyder.",
-    "removeAccount": "Verwyder rekening {identifier: string}"
+    "removeAccount": "Verwyder rekening"
   },
   "StablesatsRestriction": {
     "walletLabel": "nie beskikbaar in jou streek nie",

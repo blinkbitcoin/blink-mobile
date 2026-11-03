@@ -8565,10 +8565,9 @@ type RootTranslation = {
 		 */
 		removedAccount: RequiredParams<'identifier'>
 		/**
-		 * R​e​m​o​v​e​ ​a​c​c​o​u​n​t​ ​{​i​d​e​n​t​i​f​i​e​r​}
-		 * @param {string} identifier
+		 * R​e​m​o​v​e​ ​a​c​c​o​u​n​t
 		 */
-		removeAccount: RequiredParams<'identifier'>
+		removeAccount: string
 	}
 	TotpRegistrationInitiateScreen: {
 		/**
@@ -22863,9 +22862,9 @@ export type TranslationFunctions = {
 		 */
 		removedAccount: (arg: { identifier: string }) => LocalizedString
 		/**
-		 * Remove account {identifier}
+		 * Remove account
 		 */
-		removeAccount: (arg: { identifier: string }) => LocalizedString
+		removeAccount: () => LocalizedString
 	}
 	TotpRegistrationInitiateScreen: {
 		/**

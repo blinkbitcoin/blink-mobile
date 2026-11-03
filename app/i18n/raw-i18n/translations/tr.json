@@ -2597,7 +2597,7 @@
     "fromThisDevice": "bu cihazdan mı?",
     "switchAccount": "Başka bir hesaba geçiş yaptınız",
     "removedAccount": "{identifier: string} hesabını kaldırdınız.",
-    "removeAccount": "{identifier: string} hesabını kaldır"
+    "removeAccount": "Hesabı kaldır"
   },
   "StablesatsRestriction": {
     "walletLabel": "bölgenizde kullanılamıyor",
