@@ -75,7 +75,9 @@ const readSeenPendingDepositIds = (value: unknown): string[] | undefined => {
  * The id of the newest incoming on-chain transaction, or null when there are none.
  * `allTransactions` arrives newest-first from the wallet provider.
  */
-export const latestOnchainReceiptId = (transactions: NormalizedTransaction[]): string | null =>
+export const latestOnchainReceiptId = (
+  transactions: readonly NormalizedTransaction[],
+): string | null =>
   transactions.find(
     (tx) => tx.paymentType === PaymentType.Onchain && tx.direction === TransactionDirection.Receive,
   )?.id ?? null;
