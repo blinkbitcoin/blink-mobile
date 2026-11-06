@@ -51,18 +51,90 @@ index eaf3829614f86d94fcec5be42e9ec8e80e4a5d8d..6ae1aa71f21669037864495fdc584b83
 +    implementation "com.github.uccmawei:fingerprintidentify:${safeExtGet("fingerprintidentify", "1.2.6")}"
  }
 diff --git a/android/src/main/java/com/hieuvp/fingerprint/ReactNativeFingerprintScannerModule.java b/android/src/main/java/com/hieuvp/fingerprint/ReactNativeFingerprintScannerModule.java
-index fd3a6f6cbfbb7a49bd0f2702224fab118b4d90f3..57364dcf913dd988eb03e27bf1854b0db97ff690 100644
+index fd3a6f6cbfbb7a49bd0f2702224fab118b4d90f3..9692705e0cf7ffa8015204884b2aa33145a8a336 100644
 --- a/android/src/main/java/com/hieuvp/fingerprint/ReactNativeFingerprintScannerModule.java
 +++ b/android/src/main/java/com/hieuvp/fingerprint/ReactNativeFingerprintScannerModule.java
-@@ -210,7 +210,7 @@ public class ReactNativeFingerprintScannerModule
+@@ -2,6 +2,7 @@ package com.hieuvp.fingerprint;
+ 
+ import android.os.Build;
+ import androidx.annotation.NonNull;
++import androidx.annotation.VisibleForTesting;
+ import androidx.biometric.BiometricPrompt;
+ import androidx.biometric.BiometricManager;
+ import androidx.biometric.BiometricPrompt.AuthenticationCallback;
+@@ -105,15 +106,20 @@ public class ReactNativeFingerprintScannerModule
+ 
+         AuthCallback authCallback = new AuthCallback(promise);
+         Executor executor = Executors.newSingleThreadExecutor();
+-        biometricPrompt = new BiometricPrompt(
+-            fragmentActivity,
+-            executor,
+-            authCallback
+-        );
++        biometricPrompt = createBiometricPrompt(fragmentActivity, executor, authCallback);
+ 
+         return biometricPrompt;
      }
  
-     @ReactMethod
--    public void release() {
-+    public synchronized void release() {
-         if (requiresLegacyAuthentication()) {
-             getFingerprintIdentify().cancelIdentify();
++    @VisibleForTesting
++    protected BiometricPrompt createBiometricPrompt(
++        final FragmentActivity fragmentActivity,
++        final Executor executor,
++        final AuthenticationCallback callback
++    ) {
++        return new BiometricPrompt(fragmentActivity, executor, callback);
++    }
++
+     private void biometricAuthenticate(final String title, final String subtitle, final String description, final String cancelButton, final Promise promise) {
+         UiThreadUtil.runOnUiThread(
+             new Runnable() {
+@@ -121,7 +127,14 @@ public class ReactNativeFingerprintScannerModule
+                 public void run() {
+                     FragmentActivity fragmentActivity = (FragmentActivity) mReactContext.getCurrentActivity();
+ 
+-                    if(fragmentActivity == null) return;
++                    // BiometricPrompt drops a call it cannot show without ever answering
++                    // it, once the activity's state is saved, so JS would wait forever.
++                    // SystemCancel is what the caller hears if the system takes the prompt
++                    // away after it opens, and every caller already handles it.
++                    if (fragmentActivity == null || fragmentActivity.getSupportFragmentManager().isStateSaved()) {
++                        promise.reject("SystemCancel", TYPE_BIOMETRICS);
++                        return;
++                    }
+ 
+                     BiometricPrompt bioPrompt = getBiometricPrompt(fragmentActivity, promise);
+ 
+@@ -216,6 +229,30 @@ public class ReactNativeFingerprintScannerModule
              mFingerprintIdentify = null;
+         }
+ 
++        // cancelAuthentication walks the FragmentManager's store, which only the main
++        // thread may touch: JS calls land on the native modules queue, and from there
++        // the walk throws ConcurrentModificationException if a fragment commits under
++        // it, which is what happens every time a prompt closes.
++        //
++        // Not runOnUiThread alone, because that always posts: onHostDestroy has to
++        // cancel before the activity finishes going away, not after.
++        if (UiThreadUtil.isOnUiThread()) {
++            releaseBiometricPrompt();
++            return;
++        }
++        UiThreadUtil.runOnUiThread(
++            new Runnable() {
++                @Override
++                public void run() {
++                    releaseBiometricPrompt();
++                }
++            });
++    }
++
++    // biometricPrompt is confined to the main thread, like the authenticate that sets
++    // it. Posting from the one native modules queue keeps JS's release/authenticate
++    // order, and a second release finds null.
++    private void releaseBiometricPrompt() {
+         // consistent across legacy and current API
+         if (biometricPrompt != null) {
+             biometricPrompt.cancelAuthentication();  // if release called from eg React
 diff --git a/package-lock.json b/package-lock.json
 deleted file mode 100644
 index f5e194e546940843f57210bba10e95ef6bb9a28a..0000000000000000000000000000000000000000
