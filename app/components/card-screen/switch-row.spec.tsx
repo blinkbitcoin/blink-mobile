@@ -78,6 +78,16 @@ describe('SwitchRow', () => {
 
       expect(mockOnValueChange).toHaveBeenCalled();
     });
+
+    it('ignores presses and reports itself disabled while disabled', async () => {
+      const { getByRole } = await renderWithTheme(<SwitchRow {...defaultProps} disabled />);
+
+      const switchElement = getByRole('switch');
+      await fireEvent(switchElement, 'pressIn');
+
+      expect(mockOnValueChange).not.toHaveBeenCalled();
+      expect(switchElement.props.accessibilityState.disabled).toBe(true);
+    });
   });
 
   describe('optional props', () => {
