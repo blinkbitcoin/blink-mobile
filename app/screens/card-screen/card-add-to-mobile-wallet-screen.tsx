@@ -7,8 +7,9 @@ import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { type RouteProp, useRoute } from '@react-navigation/native';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useState } from 'react';
 import { View } from 'react-native';
+
+import { useAddToWallet } from './hooks/use-add-to-wallet';
 
 type AddToMobileWalletRouteProp = RouteProp<RootStackParamList, 'cardAddToMobileWalletScreen'>;
 
@@ -20,18 +21,7 @@ export const CardAddToMobileWalletScreen: React.FC = () => {
   const { LL } = useI18nContext();
   const route = useRoute<AddToMobileWalletRouteProp>();
   const { lastFour, cardId } = route.params;
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleAddToWallet = async () => {
-    setIsLoading(true);
-    try {
-      // TODO: Implement actual wallet integration
-      // biome-ignore lint/suspicious/noConsole: placeholder handler until the feature ships; the spec pins this log as today's behaviour
-      console.log('Add to wallet pressed');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { canAddToWallet, isAdding, addToWallet } = useAddToWallet(cardId, lastFour);
 
   return (
     <Screen preset="scroll">
@@ -48,7 +38,7 @@ export const CardAddToMobileWalletScreen: React.FC = () => {
 
         <BlinkCard cardId={cardId} cardNumber={lastFour} validThruDate="" isFrozen={false} />
 
-        <AddToWalletButton onPress={handleAddToWallet} disabled={isLoading} />
+        {canAddToWallet ? <AddToWalletButton onPress={addToWallet} disabled={isAdding} /> : null}
 
         <InfoCard
           title={LL.CardFlow.AddToMobileWallet.Benefits.title()}

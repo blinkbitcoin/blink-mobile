@@ -5,12 +5,14 @@ import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
+import { useAddToWallet } from '../hooks/use-add-to-wallet';
 import { isCardFrozen } from '../utils/card-display';
 
 export const CardApprovedScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { LL } = useI18nContext();
   const { card, hasPhysicalCard } = useCardData();
+  const { canAddToWallet, isAdding, addToWallet } = useAddToWallet(card?.id, card?.lastFour);
 
   const handlePrimaryButtonPress = () => {
     if (hasPhysicalCard) {
@@ -31,8 +33,12 @@ export const CardApprovedScreen: React.FC = () => {
       }
       onPrimaryButtonPress={handlePrimaryButtonPress}
       iconName="check-badge"
+      cardId={card?.id}
       cardNumber={card?.lastFour}
       isFrozen={card ? isCardFrozen(card.status) : false}
+      showAddToWallet={canAddToWallet}
+      onAddToWallet={addToWallet}
+      isAddingToWallet={isAdding}
     />
   );
 };

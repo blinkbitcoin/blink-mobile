@@ -4,6 +4,8 @@ import { CommonActions, type RouteProp, useNavigation, useRoute } from '@react-n
 import { useTheme } from '@rn-vui/themed';
 import type React from 'react';
 
+import { useAddToWallet } from './hooks/use-add-to-wallet';
+
 type CardStatusScreenRouteProp = RouteProp<RootStackParamList, 'cardStatusScreen'>;
 
 export const CardStatusScreen: React.FC = () => {
@@ -26,6 +28,9 @@ export const CardStatusScreen: React.FC = () => {
     cardId,
   } = route.params;
 
+  const { canAddToWallet, isAdding, addToWallet } = useAddToWallet(cardId, lastFour);
+  const isAddToWalletShown = showAddToWallet && canAddToWallet;
+
   const handlePrimaryButtonPress = () => {
     navigation.dispatch(CommonActions.navigate(navigateTo));
   };
@@ -43,7 +48,9 @@ export const CardStatusScreen: React.FC = () => {
       cardNumber={lastFour ?? ''}
       validThruDate=""
       isFrozen={false}
-      showAddToWallet={showAddToWallet}
+      showAddToWallet={isAddToWalletShown}
+      onAddToWallet={addToWallet}
+      isAddingToWallet={isAdding}
     />
   );
 };
