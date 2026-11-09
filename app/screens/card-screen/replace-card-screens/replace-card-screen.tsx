@@ -102,7 +102,7 @@ export const ReplaceCardScreen: React.FC = () => {
       iconName: 'delivery',
       iconColor: colors._green,
       lastFour: result.lastFour,
-      holderName: '',
+      cardId: result.id,
     });
   }, [replaceCard, cardId, state.selectedIssue, completeFlow, navigation, LL, colors._green]);
 

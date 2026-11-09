@@ -38,6 +38,15 @@ const layoutProps = () => {
   return call[0];
 };
 
+jest.mock('@app/hooks/use-card-holder', () => ({
+  useCardHolder: () => ({
+    firstName: 'TEST',
+    lastName: 'USER',
+    fullName: 'TEST USER',
+    loading: false,
+  }),
+}));
+
 const mockDispatch = jest.fn();
 const mockUseRoute = jest.fn();
 
@@ -62,7 +71,7 @@ const cardApprovedParams = {
   navigateTo: 'cardDashboardScreen' as const,
   iconName: 'approved' as const,
   lastFour: '1111',
-  holderName: 'TEST USER',
+  cardId: 'card-123',
 };
 
 const physicalCardOrderedParams = {
@@ -72,7 +81,7 @@ const physicalCardOrderedParams = {
   navigateTo: 'cardDashboardScreen' as const,
   iconName: 'delivery' as const,
   lastFour: '4242',
-  holderName: 'TEST USER',
+  cardId: 'card-456',
 };
 
 const cardApprovedWithCustomColorParams = {
@@ -536,7 +545,7 @@ describe('CardStatusScreen - props passed to the layout', () => {
         showCard: true,
         showAddToWallet: true,
         cardNumber: '1111',
-        holderName: 'TEST USER',
+        cardId: 'card-123',
         validThruDate: '',
         isFrozen: false,
       }),
@@ -584,7 +593,7 @@ describe('CardStatusScreen - props passed to the layout', () => {
         showCard: false,
         showAddToWallet: false,
         cardNumber: '',
-        holderName: '',
+        cardId: undefined,
       }),
     );
     expect(getByText('Card Account Closed')).toBeTruthy();

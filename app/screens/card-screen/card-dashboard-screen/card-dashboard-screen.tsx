@@ -133,7 +133,7 @@ const CardDashboardScreenContent: React.FC = () => {
           />
         }
       >
-        <BlinkCard cardNumber={cardNumber} holderName="" validThruDate="" isFrozen={isFrozen} />
+        <BlinkCard cardId={card?.id} cardNumber={cardNumber} validThruDate="" isFrozen={isFrozen} />
 
         <CardBalanceSection
           balanceUsd={balancePrimary}

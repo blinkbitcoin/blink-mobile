@@ -2,8 +2,12 @@ import { useCardEncryption } from '@app/screens/card-screen/hooks/use-card-encry
 import { act, renderHook } from '@testing-library/react-native';
 
 const mockLazyQuery = jest.fn();
+const mockUseLazyQuery = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
-  useCardEncryptionPublicKeyLazyQuery: () => [mockLazyQuery, { loading: false }],
+  useCardEncryptionPublicKeyLazyQuery: (options: unknown) => {
+    mockUseLazyQuery(options);
+    return [mockLazyQuery, { loading: false }];
+  },
 }));
 
 describe('useCardEncryption', () => {
@@ -38,5 +42,17 @@ describe('useCardEncryption', () => {
         cardEncryptionPublicKey: '-----BEGIN PUBLIC KEY-----\nTEST\n-----END PUBLIC KEY-----',
       },
     });
+  });
+
+  it('hands the fetch policy it is given to the lazy query', async () => {
+    await renderHook(() => useCardEncryption({ fetchPolicy: 'network-only' }));
+
+    expect(mockUseLazyQuery).toHaveBeenCalledWith({ fetchPolicy: 'network-only' });
+  });
+
+  it('leaves the lazy query on its default policy when given none', async () => {
+    await renderHook(() => useCardEncryption());
+
+    expect(mockUseLazyQuery).toHaveBeenCalledWith(undefined);
   });
 });

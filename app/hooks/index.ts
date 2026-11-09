@@ -3,6 +3,7 @@ export * from './use-active-wallet';
 export * from './use-app-config';
 export * from './use-card-balance';
 export * from './use-card-data';
+export * from './use-card-holder';
 export * from './use-clipboard';
 export * from './use-countdown';
 export * from './use-display-currency';

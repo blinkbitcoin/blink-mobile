@@ -1,11 +1,14 @@
 import { ActionField } from '@app/components/action-field';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkCard } from '@app/components/blink-card';
 import { InfoCard, InfoSection } from '@app/components/card-screen';
 import { headerRightNoGlass } from '@app/components/header-no-glass';
 import { Screen } from '@app/components/screen';
+import { ScreenSecurityGate } from '@app/components/screen-security-gate';
 import { CardStatus } from '@app/graphql/generated';
-import { useCardData, useClipboard } from '@app/hooks';
+import { useCardData, useCardHolder, useClipboard } from '@app/hooks';
 import { useAuthGateFailureHandler, useLocalAuthGate } from '@app/hooks/use-local-auth-gate';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -17,17 +20,19 @@ import type React from 'react';
 import { useCallback, useEffect, useMemo } from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
+import { useCardSecrets } from './hooks/use-card-secrets';
 import { formatCardType, formatIssuedDate, isCardFrozen } from './utils/card-display';
 
 const CLIPBOARD_CLEAR_MS = 60_000;
+
+type DetailsCard = NonNullable<ReturnType<typeof useCardData>['card']>;
 
 export const CardDetailsScreen: React.FC = () => {
   const styles = useStyles();
   const {
     theme: { colors },
   } = useTheme();
-  const { LL, locale } = useI18nContext();
-  const { copyToClipboard } = useClipboard(CLIPBOARD_CLEAR_MS);
+  const { LL } = useI18nContext();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const handleDismiss = useCallback(() => navigation.goBack(), [navigation]);
@@ -47,16 +52,6 @@ export const CardDetailsScreen: React.FC = () => {
     }
   }, [authenticated, cardLoading, card, handleDismiss]);
 
-  const handleCopy = useCallback(
-    (content: string, label: string) => {
-      copyToClipboard({
-        content,
-        message: LL.common.hasBeenCopiedToClipboard({ type: label }),
-      });
-    },
-    [copyToClipboard, LL],
-  );
-
   const handleSettingsPress = useCallback(() => {
     navigation.navigate('cardSettingsScreen');
   }, [navigation]);
@@ -70,6 +65,51 @@ export const CardDetailsScreen: React.FC = () => {
       )),
     );
   }, [navigation, styles.headerRight, colors.black, handleSettingsPress]);
+
+  if (!authenticated || cardLoading) {
+    return (
+      <Screen preset="scroll">
+        <ActivityIndicator style={styles.loader} color={colors.primary} />
+      </Screen>
+    );
+  }
+
+  if (!card) return null;
+
+  return (
+    <ScreenSecurityGate>
+      <CardDetailsContent key={card.id} card={card} />
+    </ScreenSecurityGate>
+  );
+};
+
+/** Mounted only once the screen guard is on, so the decrypted card number and CVV are
+ *  never fetched or painted where a screenshot, a recording or the app switcher could
+ *  catch them. Keyed by the card, so a replaced card starts over instead of showing the
+ *  secrets of the one before. */
+const CardDetailsContent: React.FC<{ card: DetailsCard }> = ({ card }) => {
+  const styles = useStyles();
+  const {
+    theme: { colors },
+  } = useTheme();
+  const { LL, locale } = useI18nContext();
+  const { copyToClipboard } = useClipboard(CLIPBOARD_CLEAR_MS);
+  const { fullName } = useCardHolder(card.id);
+  const { secrets, hasFailed: hasSecretsFailed, fetchSecrets } = useCardSecrets();
+
+  useEffect(() => {
+    if (!secrets) fetchSecrets(card.id);
+  }, [card.id, secrets, fetchSecrets]);
+
+  const retrySecrets = useCallback(() => fetchSecrets(card.id), [card.id, fetchSecrets]);
+  /** Also before the first fetch starts, so the fields never flash empty without it. */
+  const isSecretsLoading = !secrets && !hasSecretsFailed;
+
+  const handleCopy = (content: string, label: string) =>
+    copyToClipboard({
+      content,
+      message: LL.common.hasBeenCopiedToClipboard({ type: label }),
+    });
 
   const cardStatusConfig = useMemo(
     () => ({
@@ -101,37 +141,48 @@ export const CardDetailsScreen: React.FC = () => {
     [colors, LL],
   );
 
-  if (!authenticated || cardLoading) {
-    return (
-      <Screen preset="scroll">
-        <ActivityIndicator style={styles.loader} color={colors.primary} />
-      </Screen>
-    );
-  }
-
-  if (!card) return null;
-
   const isFrozen = isCardFrozen(card.status);
   const statusConfig = cardStatusConfig[card.status];
+  /** The card visual shows the last four while the secrets load, but the field waits for
+   *  the full number, so copying it can never put four digits on the clipboard. */
+  const visibleCardNumber = secrets?.pan ?? card.lastFour;
+  const cardNumberFormatted = secrets ? formatCardDisplayNumber(secrets.pan, true) : null;
+  const copyCardNumber = secrets
+    ? () => handleCopy(secrets.pan, LL.CardFlow.CardDetails.cardNumber())
+    : undefined;
+  const copyCvv = secrets
+    ? () => handleCopy(secrets.cvc, LL.CardFlow.CardDetails.cvv())
+    : undefined;
 
   return (
     <Screen preset="scroll">
       <View style={styles.content}>
         <BlinkCard
-          cardNumber={card.lastFour}
-          holderName=""
+          cardId={card.id}
+          cardNumber={visibleCardNumber}
           validThruDate=""
           isFrozen={isFrozen}
           showCardDetails
         />
 
         <View style={styles.fieldsContainer}>
+          {isSecretsLoading && (
+            <ActivityIndicator testID="card-secrets-loading" color={colors.primary} />
+          )}
+          {hasSecretsFailed && (
+            <View style={styles.secretsFailure}>
+              {/* One message for every failure: a network, crypto or library message
+                  would reach the screen untranslated. */}
+              <BlinkErrorBox errorMessage={LL.errors.unexpectedError()} />
+              <BlinkPrimaryButton title={LL.common.tryAgain()} onPress={retrySecrets} />
+            </View>
+          )}
           <ActionField
             label={LL.CardFlow.CardDetails.cardNumber()}
-            value={formatCardDisplayNumber(card.lastFour, true)}
+            value={cardNumberFormatted}
             icon="copy-paste"
             testID="card-number-field"
-            onAction={() => handleCopy(card.lastFour, LL.CardFlow.CardDetails.cardNumber())}
+            onAction={copyCardNumber}
           />
 
           <View style={styles.rowFields}>
@@ -140,24 +191,25 @@ export const CardDetailsScreen: React.FC = () => {
                 label={LL.CardFlow.CardDetails.expiryDate()}
                 value={null}
                 icon="copy-paste"
-                // onAction={() => handleCopy("", LL.CardFlow.CardDetails.expiryDate())}
               />
             </View>
             <View style={styles.halfField}>
               <ActionField
                 label={LL.CardFlow.CardDetails.cvv()}
-                value={null}
+                value={secrets?.cvc ?? null}
                 icon="copy-paste"
-                // onAction={() => handleCopy("", LL.CardFlow.CardDetails.cvv())}
+                testID="card-cvv-field"
+                onAction={copyCvv}
               />
             </View>
           </View>
 
           <ActionField
             label={LL.CardFlow.CardDetails.cardholderName()}
-            value={null}
+            value={fullName || null}
             icon="copy-paste"
-            // onAction={() => handleCopy("", LL.CardFlow.CardDetails.cardholderName())}
+            testID="card-holder-field"
+            onAction={() => handleCopy(fullName, LL.CardFlow.CardDetails.cardholderName())}
           />
 
           <InfoSection
@@ -205,6 +257,9 @@ const useStyles = makeStyles(() => ({
   fieldsContainer: {
     paddingHorizontal: 24,
     gap: 20,
+  },
+  secretsFailure: {
+    gap: 10,
   },
   rowFields: {
     flexDirection: 'row',
