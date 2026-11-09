@@ -8,6 +8,7 @@ import {
 } from '@app/components/card-screen';
 import { headerRightNoGlass } from '@app/components/header-no-glass';
 import { Screen } from '@app/components/screen';
+import { useCardBalance, useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toastShow } from '@app/utils/toast';
@@ -25,11 +26,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-
-import { useCardData } from '../hooks/use-card-data';
 import { isCardFrozen, isCardUsable } from '../utils/card-display';
 
-import { useCardBalance, useCardFreeze, useCardTransactions } from './hooks';
+import { useCardFreeze, useCardTransactions } from './hooks';
 
 const EmptyScreen = ({ message }: { message: string }) => {
   const styles = useStyles();

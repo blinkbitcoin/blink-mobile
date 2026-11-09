@@ -1,5 +1,6 @@
 import { Screen } from '@app/components/screen';
 import { CardType } from '@app/graphql/generated';
+import { useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toastShow } from '@app/utils/toast';
@@ -10,7 +11,6 @@ import type React from 'react';
 import { useCallback, useMemo } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useShippingAddressData } from '../card-shipping-address-screen/hooks';
-import { useCardData } from '../hooks';
 import { SteppedCardLayout } from '../stepped-card-layout';
 import { Delivery, EMPTY_ADDRESS } from '../types';
 import { Step, type StepName, useLockCard, useReplaceCard, useReplaceCardFlow } from './hooks';

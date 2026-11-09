@@ -73,7 +73,7 @@ const defaultCardData = {
   loading: false,
 };
 let mockCardData = defaultCardData;
-jest.mock('@app/screens/card-screen/hooks/use-card-data', () => ({
+jest.mock('@app/hooks/use-card-data', () => ({
   useCardData: () => mockCardData,
 }));
 

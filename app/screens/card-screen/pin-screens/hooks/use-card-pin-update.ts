@@ -1,8 +1,9 @@
 import { gql } from '@apollo/client';
 import { useCardPinUpdateMutation } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
+import { useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { useCardData, useCardEncryption } from '@app/screens/card-screen/hooks';
+import { useCardEncryption } from '@app/screens/card-screen/hooks';
 import { encryptPin } from '@app/screens/card-screen/utils';
 import { toastShow } from '@app/utils/toast';
 import { useCallback } from 'react';

@@ -73,7 +73,7 @@ const mockCardDataOverride = jest.fn();
 const mockShippingOverride = jest.fn();
 const mockHookLoading = { replace: false, lock: false };
 
-jest.mock('@app/screens/card-screen/hooks', () => ({
+jest.mock('@app/hooks/use-card-data', () => ({
   useCardData: () => mockCardDataOverride() ?? { card: { id: 'card-123', cardType: 'PHYSICAL' } },
 }));
 
@@ -470,7 +470,7 @@ describe('ReplaceCardScreen', () => {
     beforeEach(() => {
       jest
         .spyOn(
-          jest.requireMock('@app/screens/card-screen/hooks') as {
+          jest.requireMock('@app/hooks/use-card-data') as {
             useCardData: () => { card: { id: string; cardType: string } };
           },
           'useCardData',

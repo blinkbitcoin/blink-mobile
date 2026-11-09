@@ -1,4 +1,4 @@
-import { useCardBalance } from '@app/screens/card-screen/card-dashboard-screen/hooks/use-card-balance';
+import { useCardBalance } from '@app/hooks/use-card-balance';
 import { renderHook } from '@testing-library/react-native';
 
 const mockUseIsAuthed = jest.fn();
@@ -130,6 +130,54 @@ describe('useCardBalance', () => {
         pollInterval: 30_000,
       }),
     );
+  });
+
+  it('leaves availableSats undefined until the balance arrives', async () => {
+    mockUseCardBalanceQuery.mockReturnValue({
+      data: undefined,
+      loading: true,
+      error: undefined,
+    });
+
+    const { result } = await renderHook(() => useCardBalance('card-1'));
+
+    expect(result.current.availableSats).toBeUndefined();
+  });
+
+  it('keeps availableSats undefined when the request fails', async () => {
+    const error = new Error('card balance unavailable');
+    mockUseCardBalanceQuery.mockReturnValue({ data: undefined, loading: false, error });
+
+    const { result } = await renderHook(() => useCardBalance('card-1'));
+
+    expect(result.current.availableSats).toBeUndefined();
+    expect(result.current.error).toBe(error);
+  });
+
+  it('reports a confirmed zero balance as zero', async () => {
+    mockUseCardBalanceQuery.mockReturnValue({
+      data: { cardBalance: { available: 0, pending: 0, posted: 0 } },
+      loading: false,
+      error: undefined,
+    });
+
+    const { result } = await renderHook(() => useCardBalance('card-1'));
+
+    expect(result.current.availableSats).toBe(0);
+  });
+
+  it('exposes the query refetch', async () => {
+    const refetch = jest.fn();
+    mockUseCardBalanceQuery.mockReturnValue({
+      data: undefined,
+      loading: false,
+      error: undefined,
+      refetch,
+    });
+
+    const { result } = await renderHook(() => useCardBalance('card-1'));
+
+    expect(result.current.refetch).toBe(refetch);
   });
 
   it('defaults available to 0 when data is null', async () => {

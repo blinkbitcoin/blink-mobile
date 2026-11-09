@@ -48,12 +48,12 @@ jest.mock('@app/utils/toast', () => ({
 }));
 
 const mockUseCardData = jest.fn();
-jest.mock('@app/screens/card-screen/hooks/use-card-data', () => ({
+jest.mock('@app/hooks/use-card-data', () => ({
   useCardData: () => mockUseCardData(),
 }));
 
 const mockUseCardBalance = jest.fn();
-jest.mock('@app/screens/card-screen/card-dashboard-screen/hooks/use-card-balance', () => ({
+jest.mock('@app/hooks/use-card-balance', () => ({
   useCardBalance: (cardId: string | undefined) => mockUseCardBalance(cardId),
 }));
 

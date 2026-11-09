@@ -51,8 +51,8 @@ import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useLevel } from '@app/graphql/level-context';
 import { getErrorMessages } from '@app/graphql/utils';
-import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
-import { useAppConfig, useAutoShowUpgradeModal } from '@app/hooks';
+import { type AccountBalance, getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
+import { useAppConfig, useAutoShowUpgradeModal, useCardBalance, useCardData } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { BalanceMode, useBalanceMode } from '@app/hooks/use-balance-mode';
@@ -70,7 +70,6 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 /** Deep import on purpose: keeps the migration hooks barrel out of the home graph. */
 import { useWindDownHomeNudges } from '@app/screens/account-migration/hooks/use-wind-down-home-nudges';
-import { useCardData } from '@app/screens/card-screen/hooks/use-card-data';
 import { isCardUsable } from '@app/screens/card-screen/utils/card-display';
 import { StableTokenConvertToBtcModal } from '@app/screens/conversion-flow/stable-token-convert-to-btc-modal';
 import { useTwoFactorSessionPrompt } from '@app/screens/home-screen/hooks/use-two-factor-session-prompt';
@@ -82,7 +81,7 @@ import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-
 import { useStaleCloudBundleBulletin } from '@app/self-custodial/hooks/use-stale-cloud-bundle-bulletin';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { GateReason } from '@app/types/account';
-import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { CARD, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { ConvertDirection, DepositStatus } from '@app/types/payment';
 import { RateFreshness } from '@app/types/price';
 import { TwoFactorPrompt } from '@app/types/two-factor-enforcement';
@@ -341,21 +340,59 @@ export const HomeScreen: React.FC = () => {
   /**
    * TODO(card): `cards` on ConsumerAccount only exists on the staging backend
    * today, so gate the home card row to staging until the card service ships to
-   * every instance; then drop `isCardBackendAvailable` and query unconditionally.
+   * every instance; then drop `isCardBackendAvailable` from the gate below.
    * Ref PR #3899.
    */
   const isCardBackendAvailable = blinkInstanceId === 'Staging';
-  const { card: homeCard } = useCardData({ skip: !isCardBackendAvailable });
-  const hasCard = homeCard !== undefined && isCardUsable(homeCard.status);
-  const cardLastFour = homeCard?.lastFour;
+  /** The card belongs to the custodial account, so a self-custodial session leaves it
+   *  out like the other custodial queries above, rather than adding another account's
+   *  card to its own total. */
+  const isCardQueryEnabled = isCardBackendAvailable && !isSelfCustodial;
+  const {
+    card: homeCard,
+    hasLoaded: hasCardDataLoaded,
+    loading: cardDataLoading,
+    error: cardDataError,
+    refetch: refetchCardData,
+  } = useCardData({ skip: !isCardQueryEnabled });
+  const showCardRow = homeCard !== undefined && isCardUsable(homeCard.status);
+  const {
+    availableSats: cardBalanceSats,
+    error: cardBalanceError,
+    refetch: refetchCardBalance,
+  } = useCardBalance(showCardRow ? homeCard?.id : undefined);
+  /** A card lookup that has not answered yet or failed before answering, or a card whose
+   *  balance has not arrived or failed to, holds the total back: summing the wallets
+   *  alone would show an understated total as if it were the real one. */
+  const hasCardDataError = cardDataError !== undefined;
+  const isCardUnknown = !hasCardDataLoaded && (cardDataLoading || hasCardDataError);
+  const isCardBalanceUnknown = showCardRow && cardBalanceSats === undefined;
+  const cardDataFailure = isCardUnknown ? cardDataError : undefined;
+  const cardBalanceFailure = isCardBalanceUnknown ? cardBalanceError : undefined;
+  const homeErrorMessage = error && getErrorMessages(error);
+  const cardFailure = cardDataFailure ?? cardBalanceFailure;
+  const cardFailureMessage = cardFailure && getErrorMessages(cardFailure);
+  /** Offline the home and card queries fail with the same message: show it once. */
+  const isCardFailureRepeated = cardFailureMessage === homeErrorMessage;
+  const shownCardFailureMessage = isCardFailureRepeated ? undefined : cardFailureMessage;
+
+  const accountBalances: AccountBalance[] = [...(wallets ?? [])];
+  if (showCardRow && homeCard) {
+    accountBalances.push({
+      id: homeCard.id,
+      walletCurrency: CARD,
+      balance: cardBalanceSats,
+    });
+  }
 
   const {
     formattedBalance: defaultFormattedBalance,
     satsBalance,
     isLoading: balanceConversionLoading,
-  } = useTotalBalance(wallets);
+  } = useTotalBalance(accountBalances);
 
   const loading = queryLoading || balanceConversionLoading;
+  const isTotalBalanceLoading = loading || isCardUnknown || isCardBalanceUnknown;
 
   const showStableBalanceToggle = stableBalanceEnabled && isSelfCustodial && isStableBalanceActive;
 
@@ -633,6 +670,17 @@ export const HomeScreen: React.FC = () => {
     openUpgradeModal,
   ]);
 
+  /** Gated like the card queries themselves: off Staging or in a self-custodial session
+   *  there is no card to ask for, and without a usable card there is no balance. */
+  const refetchCard = React.useCallback(async () => {
+    if (!isCardQueryEnabled) return;
+    const cardRefetches: Promise<unknown>[] = [refetchCardData()];
+    if (showCardRow) cardRefetches.push(refetchCardBalance());
+    /** Settled rather than all: a failure already shows through the card hooks' error,
+     *  and must neither retract the spinner early nor cut the rest of the pull short. */
+    await Promise.allSettled(cardRefetches);
+  }, [isCardQueryEnabled, showCardRow, refetchCardData, refetchCardBalance]);
+
   const refetch = React.useCallback(async () => {
     if (isSelfCustodial) {
       // Both must land before the pull-to-refresh spinner retracts: the wallet
@@ -654,6 +702,7 @@ export const HomeScreen: React.FC = () => {
       refetchAuthed(),
       refetchUnauthed(),
       refetchBulletins(),
+      refetchCard(),
     ]);
     // Triggers the upgrade trial account modal after refetch
     triggerUpgradeModal();
@@ -664,6 +713,7 @@ export const HomeScreen: React.FC = () => {
     refetchPendingDeposits,
     refetchAuthed,
     refetchBulletins,
+    refetchCard,
     refetchCustodialRestrictions,
     refetchRealtimePrice,
     refetchUnauthed,
@@ -932,7 +982,7 @@ export const HomeScreen: React.FC = () => {
         </View>
       </View>
       <BalanceHeader
-        loading={loading}
+        loading={isTotalBalanceLoading}
         formattedBalance={formattedBalance}
         showStableBalanceToggle={showStableBalanceToggle}
         mode={balanceMode}
@@ -975,13 +1025,12 @@ export const HomeScreen: React.FC = () => {
           loading={loading}
           setIsStablesatModalVisible={setIsStablesatModalVisible}
           onGatedTap={onGatedDollarTap}
-          wallets={wallets}
-          hasCard={hasCard}
-          cardLastFour={cardLastFour}
+          accounts={accountBalances}
           showBtcNotification={isOutgoing ? false : hasUnseenBtcTx}
           showUsdNotification={isOutgoing ? false : hasUnseenUsdTx}
         />
-        {error && <BlinkErrorBox errorMessage={getErrorMessages(error)} />}
+        {homeErrorMessage && <BlinkErrorBox errorMessage={homeErrorMessage} />}
+        {shownCardFailureMessage && <BlinkErrorBox errorMessage={shownCardFailureMessage} />}
         <View style={styles.listItemsContainer}>
           {buttons.map((item) => (
             <React.Fragment key={item.icon}>

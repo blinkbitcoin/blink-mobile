@@ -1,6 +1,7 @@
 import { CardStatus, useCardBalanceQuery, useCardUpdateMutation } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { getErrorMessages } from '@app/graphql/utils';
+import { useCardData } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -9,8 +10,6 @@ import { toastShow } from '@app/utils/toast';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback } from 'react';
-
-import { useCardData } from '../../hooks/use-card-data';
 
 export const useCloseCardAccount = () => {
   const { LL } = useI18nContext();

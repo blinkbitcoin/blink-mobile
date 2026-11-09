@@ -12,7 +12,7 @@ const mockDisplayString = jest.fn();
 const mockIsAuthed = jest.fn();
 let mockLoading = false;
 
-jest.mock('@app/screens/card-screen/hooks/use-card-data', () => ({
+jest.mock('@app/hooks/use-card-data', () => ({
   useCardData: () => mockUseCardData(),
 }));
 

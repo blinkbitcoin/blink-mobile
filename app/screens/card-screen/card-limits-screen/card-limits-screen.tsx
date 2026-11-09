@@ -3,6 +3,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { InputField, SwitchRow } from '@app/components/card-screen';
 import { Screen } from '@app/components/screen';
 import { SpendingPeriod, WalletCurrency } from '@app/graphql/generated';
+import { useCardData } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
@@ -12,8 +13,6 @@ import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-
-import { useCardData } from '../hooks/use-card-data';
 import { createCurrencyFormatters } from '../utils';
 import { LimitField, useCardAtmControls, useCardLimits } from './hooks';
 

@@ -1,11 +1,10 @@
 import { TransactionStatus, useCardTransactionsPaginatedQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useCardData } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { toastShow } from '@app/utils/toast';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import { useCardData } from '../../hooks/use-card-data';
 import { groupTransactionsByMonth } from '../group-transactions-by-month';
 
 const PAGE_SIZE = 100;

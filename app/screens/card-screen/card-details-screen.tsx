@@ -5,7 +5,7 @@ import { InfoCard, InfoSection } from '@app/components/card-screen';
 import { headerRightNoGlass } from '@app/components/header-no-glass';
 import { Screen } from '@app/components/screen';
 import { CardStatus } from '@app/graphql/generated';
-import { useClipboard } from '@app/hooks';
+import { useCardData, useClipboard } from '@app/hooks';
 import { useAuthGateFailureHandler, useLocalAuthGate } from '@app/hooks/use-local-auth-gate';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -17,7 +17,6 @@ import type React from 'react';
 import { useCallback, useEffect, useMemo } from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
-import { useCardData } from './hooks/use-card-data';
 import { formatCardType, formatIssuedDate, isCardFrozen } from './utils/card-display';
 
 const CLIPBOARD_CLEAR_MS = 60_000;

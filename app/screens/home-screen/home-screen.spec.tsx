@@ -18,6 +18,7 @@ import { i18nObject, loadedFormatters, loadedLocales } from '@app/i18n/i18n-util
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { HomeScreen } from '@app/screens/home-screen';
 import { GateReason } from '@app/types/account';
+import { CARD } from '@app/types/amounts';
 import { ConvertDirection } from '@app/types/payment';
 import {
   type NormalizedTransaction,
@@ -32,6 +33,7 @@ import { GraphQLError } from 'graphql';
 import type React from 'react';
 import { Alert, RefreshControl, type RefreshControlProps, StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
+import { networkFailure } from '../../../__tests__/helpers/apollo-errors';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { waitForStableRender } from '../../../__tests__/helpers/wait-for-stable-render';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
@@ -350,6 +352,22 @@ const UPGRADE_MODAL_DELAY_WITH_SLACK_MS = 2000;
 let mockIsRestrictedRegion = false;
 let mockIsRestrictedRegionEvaluationPending = false;
 let mockCanShowUpgradeModal = false;
+let mockHomeCard: { id: string; status: CardStatus } | undefined;
+let mockHomeCardLoaded = false;
+let mockHomeCardLoading = false;
+let mockHomeCardError: Error | undefined;
+let mockHomeCardBalanceSats: number | undefined = 0;
+let mockHomeCardBalanceError: Error | undefined;
+let mockBlinkInstanceId: string | undefined;
+const mockRefetchCardData = jest.fn();
+const mockRefetchCardBalance = jest.fn();
+const mockUseCardData = jest.fn((_options: { skip?: boolean }) => ({
+  card: mockHomeCard,
+  hasLoaded: mockHomeCardLoaded,
+  loading: mockHomeCardLoading,
+  error: mockHomeCardError,
+  refetch: mockRefetchCardData,
+}));
 const mockPresentRestrictedRegionModal = jest.fn();
 jest.mock('@app/components/restricted-region', () => ({
   useRestrictedRegion: () => ({
@@ -613,6 +631,24 @@ jest.mock('@app/hooks', () => {
       markShownUpgradeModal: jest.fn(),
       resetUpgradeModal: jest.fn(),
     }),
+    useCardData: (options: { skip?: boolean }) => mockUseCardData(options),
+    useCardBalance: () => ({
+      availableSats: mockHomeCardBalanceSats,
+      error: mockHomeCardBalanceError,
+      refetch: mockRefetchCardBalance,
+    }),
+    /** Lets a case run on another instance, since the card only exists on Staging. */
+    useAppConfig: () => {
+      const config = actual.useAppConfig();
+      if (!mockBlinkInstanceId) return config;
+      return {
+        ...config,
+        appConfig: {
+          ...config.appConfig,
+          blinkInstance: { ...config.appConfig.blinkInstance, id: mockBlinkInstanceId },
+        },
+      };
+    },
   };
 });
 
@@ -674,18 +710,6 @@ jest.mock('@app/components/unseen-tx-amount-badge', () => {
     UnseenTxAmountBadge: (props: Record<string, unknown>) => {
       mockUnseenTxAmountBadge(props);
       return ReactActual.createElement(actual.UnseenTxAmountBadge, props);
-    },
-  };
-});
-
-let mockCardDataOverride: Record<string, unknown> | null = null;
-jest.mock('@app/screens/card-screen/hooks/use-card-data', () => {
-  const actual = jest.requireActual('@app/screens/card-screen/hooks/use-card-data');
-  return {
-    ...actual,
-    useCardData: (params: { skip?: boolean }) => {
-      const result = actual.useCardData(params);
-      return mockCardDataOverride ? { ...result, ...mockCardDataOverride } : result;
     },
   };
 });
@@ -1193,7 +1217,6 @@ const resetHomeScreenMocks = () => {
   mockDollarBalanceModalRegionUnknown = false;
   mockAccountsOverride = null;
   mockUnseenTxBadgeStateOverride = null;
-  mockCardDataOverride = null;
   mockOffboardBulletinVisible = false;
   mockForcedConversionParams = null;
   mockIsAnonMode = false;
@@ -1201,6 +1224,15 @@ const resetHomeScreenMocks = () => {
   mockIsRestrictedRegion = false;
   mockIsRestrictedRegionEvaluationPending = false;
   mockCanShowUpgradeModal = false;
+  mockHomeCard = undefined;
+  mockHomeCardLoaded = false;
+  mockHomeCardLoading = false;
+  mockHomeCardError = undefined;
+  mockHomeCardBalanceSats = 0;
+  mockHomeCardBalanceError = undefined;
+  mockBlinkInstanceId = undefined;
+  mockRefetchCardData.mockResolvedValue(undefined);
+  mockRefetchCardBalance.mockResolvedValue(undefined);
   mockTwoFactorSessionPrompt.isModalOpen = false;
   mockTwoFactorEnforcement.isSessionStartPending = false;
   jest.clearAllMocks();
@@ -2372,6 +2404,294 @@ describe('SelfCustodialInfoBulletin gating', () => {
     await flushEffects();
 
     expect(mockSelfCustodialInfoBulletin).not.toHaveBeenCalled();
+  });
+});
+
+describe('HomeScreen card account', () => {
+  beforeEach(resetHomeScreenMocks);
+
+  const renderHome = () =>
+    render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    );
+
+  it('lists a usable card as another account with its balance', async () => {
+    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCardBalanceSats = 50_000;
+
+    const { getByTestId } = await renderHome();
+    await flushEffects();
+
+    const cardBalance = getByTestId('card-balance', { includeHiddenElements: true });
+    expect(cardBalance.props.children).toBe('50,000 SAT');
+    expect(getByTestId('balance-value', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('holds the total back while the card itself loads', async () => {
+    mockHomeCardLoading = true;
+
+    const { queryByTestId } = await renderHome();
+    await flushEffects();
+
+    expect(queryByTestId('balance-value', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('shows the total once it is known there is no card', async () => {
+    const { getByTestId } = await renderHome();
+    await flushEffects();
+
+    expect(getByTestId('balance-value', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('holds the card row and the total back while the card balance loads', async () => {
+    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCardBalanceSats = undefined;
+
+    const { queryByTestId } = await renderHome();
+    await flushEffects();
+
+    expect(queryByTestId('card-balance', { includeHiddenElements: true })).toBeNull();
+    expect(queryByTestId('balance-value', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('shows the card balance error instead of a zero balance', async () => {
+    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCardBalanceSats = undefined;
+    mockHomeCardBalanceError = networkFailure('card balance unavailable');
+
+    const { getByText, queryByTestId } = await renderHome();
+    await flushEffects();
+
+    expect(getByText('card balance unavailable', { includeHiddenElements: true })).toBeTruthy();
+    expect(queryByTestId('card-balance', { includeHiddenElements: true })).toBeNull();
+    expect(queryByTestId('balance-value', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('keeps a known card balance even when a later poll fails', async () => {
+    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCardBalanceSats = 50_000;
+    mockHomeCardBalanceError = networkFailure('card balance unavailable');
+
+    const { getByTestId, queryByText } = await renderHome();
+    await flushEffects();
+
+    expect(getByTestId('card-balance', { includeHiddenElements: true })).toBeTruthy();
+    expect(queryByText('card balance unavailable', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('shows the card error and holds the total back when the card fails to load', async () => {
+    mockHomeCardError = networkFailure('card unavailable');
+
+    const { getByText, queryByTestId } = await renderHome();
+    await flushEffects();
+
+    expect(getByText('card unavailable', { includeHiddenElements: true })).toBeTruthy();
+    expect(queryByTestId('balance-value', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('keeps a card already on hand when a later card lookup fails', async () => {
+    mockHomeCardLoaded = true;
+    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCardBalanceSats = 50_000;
+    mockHomeCardError = networkFailure('card unavailable');
+
+    const { getByTestId, queryByText } = await renderHome();
+    await flushEffects();
+
+    expect(getByTestId('card-balance', { includeHiddenElements: true })).toBeTruthy();
+    expect(getByTestId('balance-value', { includeHiddenElements: true })).toBeTruthy();
+    expect(queryByText('card unavailable', { includeHiddenElements: true })).toBeNull();
+  });
+
+  describe('error boxes', () => {
+    const homeAuthedFailure = (message: string): MockedResponse => ({
+      request: { query: HomeAuthedDocument },
+      maxUsageCount: Number.POSITIVE_INFINITY,
+      error: new Error(message),
+    });
+
+    it('shows an error the home and the card share only once', async () => {
+      currentMocks = [homeAuthedFailure('Network request failed')];
+      mockHomeCardError = networkFailure('Network request failed');
+
+      const { findAllByText } = await renderHome();
+
+      expect(
+        await findAllByText('Network request failed', { includeHiddenElements: true }),
+      ).toHaveLength(1);
+    });
+
+    it('shows a card failure next to a different home error', async () => {
+      currentMocks = [homeAuthedFailure('home unavailable')];
+      mockHomeCardError = networkFailure('card unavailable');
+
+      const { findByText, getByText } = await renderHome();
+
+      expect(await findByText('home unavailable', { includeHiddenElements: true })).toBeTruthy();
+      expect(getByText('card unavailable', { includeHiddenElements: true })).toBeTruthy();
+    });
+  });
+
+  it('keeps the total of an account known to have no card when a later lookup fails', async () => {
+    mockHomeCardLoaded = true;
+    mockHomeCardError = networkFailure('card unavailable');
+
+    const { getByTestId, queryByText } = await renderHome();
+    await flushEffects();
+
+    expect(getByTestId('balance-value', { includeHiddenElements: true })).toBeTruthy();
+    expect(queryByText('card unavailable', { includeHiddenElements: true })).toBeNull();
+  });
+
+  describe('pull to refresh', () => {
+    beforeEach(() => {
+      mockRefetchCustodialRestrictions.mockResolvedValue(undefined);
+    });
+
+    const pull = async () => {
+      const { container } = await renderHome();
+      await flushEffects();
+      await act(async () => {
+        await refreshControl(container).props.onRefresh();
+      });
+    };
+
+    it('asks for the card and its balance again on Staging', async () => {
+      mockBlinkInstanceId = 'Staging';
+      mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+      mockHomeCardBalanceSats = 50_000;
+
+      await pull();
+
+      expect(mockRefetchCardData).toHaveBeenCalledTimes(1);
+      expect(mockRefetchCardBalance).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the spinner until the card balance comes back', async () => {
+      mockBlinkInstanceId = 'Staging';
+      mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+      mockHomeCardBalanceSats = 50_000;
+      let resolveCardBalance: (value: undefined) => void = () => {};
+      mockRefetchCardBalance.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveCardBalance = resolve;
+        }),
+      );
+      const { container } = await renderHome();
+      await flushEffects();
+
+      await act(() => {
+        refreshControl(container).props.onRefresh();
+      });
+      await flushEffects();
+
+      expect(refreshControl(container).props.refreshing).toBe(true);
+
+      await act(async () => {
+        resolveCardBalance(undefined);
+      });
+
+      await waitFor(() => expect(refreshControl(container).props.refreshing).toBe(false));
+    });
+
+    it('keeps the spinner for the card balance even when the card refetch fails', async () => {
+      mockBlinkInstanceId = 'Staging';
+      mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+      mockHomeCardBalanceSats = 50_000;
+      mockRefetchCardData.mockRejectedValueOnce(new Error('card unavailable'));
+      let resolveCardBalance: (value: undefined) => void = () => {};
+      mockRefetchCardBalance.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveCardBalance = resolve;
+        }),
+      );
+      const { container } = await renderHome();
+      await flushEffects();
+
+      await act(() => {
+        refreshControl(container).props.onRefresh();
+      });
+      await flushEffects();
+
+      expect(refreshControl(container).props.refreshing).toBe(true);
+
+      await act(async () => {
+        resolveCardBalance(undefined);
+      });
+
+      await waitFor(() => expect(refreshControl(container).props.refreshing).toBe(false));
+    });
+
+    it('does not ask for the balance of a card that is not usable', async () => {
+      mockBlinkInstanceId = 'Staging';
+      mockHomeCard = { id: 'card-1', status: CardStatus.Canceled };
+
+      await pull();
+
+      expect(mockRefetchCardData).toHaveBeenCalledTimes(1);
+      expect(mockRefetchCardBalance).not.toHaveBeenCalled();
+    });
+
+    it('leaves the card alone off Staging', async () => {
+      mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+      mockHomeCardBalanceSats = 50_000;
+
+      await pull();
+
+      expect(mockRefetchCardData).not.toHaveBeenCalled();
+      expect(mockRefetchCardBalance).not.toHaveBeenCalled();
+    });
+
+    it('leaves the card alone in a self-custodial session', async () => {
+      mockBlinkInstanceId = 'Staging';
+      mockActiveWalletOverride = selfCustodialReadyWalletOverride(0);
+      mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+      mockHomeCardBalanceSats = 50_000;
+
+      await pull();
+
+      expect(mockRefetchCardData).not.toHaveBeenCalled();
+      expect(mockRefetchCardBalance).not.toHaveBeenCalled();
+    });
+  });
+
+  it('leaves a card that is not usable out of the accounts', async () => {
+    mockHomeCard = { id: 'card-1', status: CardStatus.Canceled };
+
+    const { queryByTestId } = await renderHome();
+    await flushEffects();
+
+    expect(queryByTestId('card-balance', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('only asks for the card on the staging instance', async () => {
+    await renderHome();
+    await flushEffects();
+
+    expect(mockUseCardData).toHaveBeenCalledWith({ skip: true });
+    expect(mockUseCardData).not.toHaveBeenCalledWith({ skip: false });
+  });
+
+  it('asks for the card in a custodial session on Staging', async () => {
+    mockBlinkInstanceId = 'Staging';
+
+    await renderHome();
+    await flushEffects();
+
+    expect(mockUseCardData).toHaveBeenCalledWith({ skip: false });
+  });
+
+  it('does not ask for the card in a self-custodial session', async () => {
+    mockBlinkInstanceId = 'Staging';
+    mockActiveWalletOverride = selfCustodialReadyWalletOverride(0);
+
+    await renderHome();
+    await flushEffects();
+
+    expect(mockUseCardData).toHaveBeenCalledWith({ skip: true });
+    expect(mockUseCardData).not.toHaveBeenCalledWith({ skip: false });
   });
 });
 
@@ -4059,8 +4379,9 @@ describe('HomeScreen header and actions', () => {
     }
   });
 
-  it('passes a usable card and its last four digits to the wallet overview', async () => {
-    mockCardDataOverride = { card: { status: CardStatus.Active, lastFour: '4242' } };
+  it('passes a usable card to the wallet overview as another account', async () => {
+    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCardBalanceSats = 50_000;
 
     const { container } = await render(
       <ContextForScreen>
@@ -4070,12 +4391,14 @@ describe('HomeScreen header and actions', () => {
     await flushEffects();
 
     expect(probedPropsOfOne(container, 'WalletOverview')).toEqual(
-      expect.objectContaining({ hasCard: true, cardLastFour: '4242' }),
+      expect.objectContaining({
+        accounts: expect.arrayContaining([{ id: 'card-1', walletCurrency: CARD, balance: 50_000 }]),
+      }),
     );
   });
 
-  it('does not count a canceled card, but still forwards its last four digits', async () => {
-    mockCardDataOverride = { card: { status: CardStatus.Canceled, lastFour: '4242' } };
+  it('leaves a canceled card out of the accounts the wallet overview lists', async () => {
+    mockHomeCard = { id: 'card-1', status: CardStatus.Canceled };
 
     const { container } = await render(
       <ContextForScreen>
@@ -4085,7 +4408,9 @@ describe('HomeScreen header and actions', () => {
     await flushEffects();
 
     expect(probedPropsOfOne(container, 'WalletOverview')).toEqual(
-      expect.objectContaining({ hasCard: false, cardLastFour: '4242' }),
+      expect.objectContaining({
+        accounts: expect.not.arrayContaining([expect.objectContaining({ walletCurrency: CARD })]),
+      }),
     );
   });
 

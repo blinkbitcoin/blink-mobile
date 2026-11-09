@@ -1,5 +1,6 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { CARD, type CardCurrency } from '@app/types/amounts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { type LayoutChangeEvent, type StyleProp, View, type ViewStyle } from 'react-native';
 
@@ -20,7 +21,7 @@ export const CurrencyPill = ({
   containerStyle,
   onLayout,
 }: {
-  currency?: WalletCurrency | 'ALL';
+  currency?: CardCurrency | WalletCurrency | 'ALL';
   label?: string;
   containerSize?: 'small' | 'medium' | 'large';
   highlighted?: boolean;
@@ -55,6 +56,12 @@ export const CurrencyPill = ({
           defaultText: LL.common.dollar(),
           color: highlighted ? colors._white : colors._white,
           backgroundColor: highlighted ? colors._green : colors.grey3,
+        };
+      case CARD:
+        return {
+          defaultText: LL.common.card(),
+          color: colors._white,
+          backgroundColor: colors._cardPill,
         };
       default:
         return {

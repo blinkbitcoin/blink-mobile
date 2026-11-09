@@ -1,12 +1,21 @@
 import { useTotalBalance } from '@app/components/balance-header/use-total-balance';
 import { WalletCurrency } from '@app/graphql/generated';
+import { CARD } from '@app/types/amounts';
 import { renderHook } from '@testing-library/react-native';
 
 const mockConvertMoneyAmount = jest.fn();
 const mockPriceStatus = jest.fn(() => 'ready');
-const defaultFormat = ({ moneyAmount }: { moneyAmount: { amount: number } }) =>
-  `$${(moneyAmount.amount / 100).toFixed(2)}`;
-const mockFormatMoneyAmount = jest.fn(defaultFormat);
+const formatAsDollars = ({
+  moneyAmount,
+  noSymbol,
+}: {
+  moneyAmount: { amount: number };
+  noSymbol?: boolean;
+}) => {
+  const formatted = (moneyAmount.amount / 100).toFixed(2);
+  return noSymbol ? formatted : `$${formatted}`;
+};
+const mockFormatMoneyAmount = jest.fn(formatAsDollars);
 
 jest.mock('@app/hooks', () => ({
   usePriceConversion: () => ({
@@ -24,11 +33,19 @@ const wallets = [
   { id: 'usd', balance: 50_000, walletCurrency: WalletCurrency.Usd },
 ] as const;
 
+/** Converts 1:1 into the display currency, so every total below is a plain sum. */
+const identityConversion = ({ amount }: { amount: number }) => ({
+  amount,
+  currency: 'DisplayCurrency',
+  currencyCode: 'USD',
+});
+
 describe('useTotalBalance', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockFormatMoneyAmount.mockImplementation(defaultFormat);
     mockPriceStatus.mockReturnValue('ready');
+    /** The no-rate block swaps in a sats formatter, and clearAllMocks keeps it. */
+    mockFormatMoneyAmount.mockImplementation(formatAsDollars);
   });
 
   /** satsBalance feeds thresholds read without consulting isLoading (the backup nudge),
@@ -262,6 +279,142 @@ describe('useTotalBalance', () => {
         expect.objectContaining({ amount: NaN, currencyCode: 'USD' }),
       );
       expect(result.current.satsBalance).toBe(0);
+    });
+  });
+
+  it('returns the formatted total of the wallets', async () => {
+    mockConvertMoneyAmount.mockReturnValue(identityConversion);
+
+    const { result } = await renderHook(() => useTotalBalance(wallets));
+
+    expect(result.current.formattedBalance).toBe('$10500.00');
+  });
+
+  it('parses numericBalance from the noSymbol/noSuffix format call', async () => {
+    mockConvertMoneyAmount.mockReturnValue(identityConversion);
+
+    const { result } = await renderHook(() => useTotalBalance(wallets));
+
+    expect(result.current.numericBalance).toBe(10500);
+  });
+
+  it('returns zero defaults when conversion is unavailable', async () => {
+    mockConvertMoneyAmount.mockReturnValue(undefined);
+
+    const { result } = await renderHook(() => useTotalBalance(wallets));
+
+    expect(result.current.formattedBalance).toBe('$0.00');
+    expect(result.current.numericBalance).toBe(0);
+    expect(result.current.satsBalance).toBe(0);
+  });
+
+  it('returns zero defaults when wallets are undefined', async () => {
+    mockConvertMoneyAmount.mockReturnValue(undefined);
+
+    const { result } = await renderHook(() => useTotalBalance(undefined));
+
+    expect(result.current.formattedBalance).toBe('$0.00');
+    expect(result.current.numericBalance).toBe(0);
+    expect(result.current.satsBalance).toBe(0);
+  });
+
+  it('uses the BTC wallet balance directly as satsBalance for BTC-only accounts', async () => {
+    mockConvertMoneyAmount.mockReturnValue(identityConversion);
+    const btcOnlyWallets = [
+      { id: 'btc', balance: 200_000, walletCurrency: WalletCurrency.Btc },
+    ] as const;
+
+    const { result } = await renderHook(() => useTotalBalance(btcOnlyWallets));
+
+    expect(result.current.satsBalance).toBe(200_000);
+  });
+
+  describe('card balance', () => {
+    const withCard = (balance: number | undefined) => [
+      ...wallets,
+      { id: 'card', balance, walletCurrency: CARD },
+    ];
+
+    it('adds the card balance to the total when the accounts include a card', async () => {
+      mockConvertMoneyAmount.mockReturnValue(identityConversion);
+
+      const { result } = await renderHook(() => useTotalBalance(withCard(50_000)));
+
+      expect(mockFormatMoneyAmount).toHaveBeenCalledWith(
+        expect.objectContaining({
+          moneyAmount: expect.objectContaining({ amount: 1_100_000 }),
+        }),
+      );
+      expect(result.current.formattedBalance).toBe('$11000.00');
+    });
+
+    /** 0 is a defined value: a card row with no balance still belongs to the total. */
+    it('still counts a card whose balance is 0', async () => {
+      mockConvertMoneyAmount.mockReturnValue(identityConversion);
+
+      await renderHook(() => useTotalBalance(withCard(0)));
+
+      expect(mockFormatMoneyAmount).toHaveBeenCalledWith(
+        expect.objectContaining({
+          moneyAmount: expect.objectContaining({ amount: 1_050_000 }),
+        }),
+      );
+    });
+
+    it('counts the card in satsBalance when there is no dollar balance', async () => {
+      mockConvertMoneyAmount.mockReturnValue(identityConversion);
+      const btcAndCard = [
+        { id: 'btc', balance: 1_000_000, walletCurrency: WalletCurrency.Btc },
+        { id: 'usd', balance: 0, walletCurrency: WalletCurrency.Usd },
+        { id: 'card', balance: 50_000, walletCurrency: CARD },
+      ];
+
+      const { result } = await renderHook(() => useTotalBalance(btcAndCard));
+
+      expect(result.current.satsBalance).toBe(1_050_000);
+    });
+
+    it('leaves a card whose balance is not known yet out of the total', async () => {
+      mockConvertMoneyAmount.mockReturnValue(identityConversion);
+
+      await renderHook(() => useTotalBalance(withCard(undefined)));
+
+      expect(mockFormatMoneyAmount).toHaveBeenCalledWith(
+        expect.objectContaining({
+          moneyAmount: expect.objectContaining({ amount: 1_050_000 }),
+        }),
+      );
+    });
+
+    it('counts the card in the sats total when no rate is coming', async () => {
+      mockConvertMoneyAmount.mockReturnValue(undefined);
+      mockPriceStatus.mockReturnValue('unavailable');
+
+      const { result } = await renderHook(() => useTotalBalance(withCard(50_000)));
+
+      expect(result.current.satsBalance).toBe(1_050_000);
+      expect(result.current.numericBalance).toBe(1_050_000);
+    });
+
+    it('leaves an unknown card out of the sats total when no rate is coming', async () => {
+      mockConvertMoneyAmount.mockReturnValue(undefined);
+      mockPriceStatus.mockReturnValue('unavailable');
+
+      const { result } = await renderHook(() => useTotalBalance(withCard(undefined)));
+
+      expect(result.current.satsBalance).toBe(1_000_000);
+    });
+
+    it('leaves the total untouched when the accounts have no card', async () => {
+      mockConvertMoneyAmount.mockReturnValue(identityConversion);
+
+      await renderHook(() => useTotalBalance(wallets));
+
+      expect(mockFormatMoneyAmount).toHaveBeenCalledWith(
+        expect.objectContaining({
+          moneyAmount: expect.objectContaining({ amount: 1_050_000 }),
+        }),
+      );
     });
   });
 });

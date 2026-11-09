@@ -11,6 +11,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         bitcoin: () => 'Bitcoin',
         dollar: () => 'Dollar',
         all: () => 'All',
+        card: () => 'Card',
       },
     },
   }),
@@ -28,6 +29,7 @@ jest.mock('@rn-vui/themed', () => {
           _green: '_green',
           grey1: 'grey1',
           grey3: 'grey3',
+          grey4: 'grey4',
           transparent: 'transparent',
         },
       },
@@ -82,6 +84,12 @@ describe('CurrencyPill', () => {
     const { getByText } = await render(<CurrencyPill variant="outlined" />);
 
     expect(getByText('')).toBeTruthy();
+  });
+
+  it('renders Card label for CARD currency', async () => {
+    const { getByText } = await render(<CurrencyPill currency={'CARD'} />);
+
+    expect(getByText('Card')).toBeTruthy();
   });
 });
 

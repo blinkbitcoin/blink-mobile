@@ -1,11 +1,10 @@
 import { CardStatusLayout } from '@app/components/card-screen';
+import { useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
-
-import { useCardData } from '../hooks/use-card-data';
 import { isCardFrozen } from '../utils/card-display';
 
 export const CardApprovedScreen: React.FC = () => {

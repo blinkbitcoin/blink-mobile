@@ -1,6 +1,7 @@
 import { ContactSupportRow, SettingItemRow, SwitchRow } from '@app/components/card-screen';
 import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
@@ -12,8 +13,6 @@ import type React from 'react';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import InAppBrowser from 'react-native-inappbrowser-reborn';
-
-import { useCardData } from '../hooks/use-card-data';
 import { CloseCardModal } from './close-card-modal';
 import { NotificationCategory, useCloseCardAccount, useNotificationToggle } from './hooks';
 
