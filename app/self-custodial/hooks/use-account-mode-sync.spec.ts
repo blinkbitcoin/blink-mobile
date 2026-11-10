@@ -14,7 +14,7 @@ jest.mock('@app/self-custodial/lnurl-server-mode', () => ({
 }));
 
 let mockPersistentState: PersistentState = {
-  schemaVersion: 23,
+  schemaVersion: 24,
   blinkInstance: { id: 'Main' },
   blinkAuthToken: '',
   activeAccountId: 'sc-1',
@@ -69,7 +69,7 @@ describe('useAccountModeSync', () => {
     mockSdk = sdk;
     mockConnectedAccountId = 'sc-1';
     mockPersistentState = {
-      schemaVersion: 23,
+      schemaVersion: 24,
       blinkInstance: { id: 'Main' },
       blinkAuthToken: '',
       activeAccountId: 'sc-1',

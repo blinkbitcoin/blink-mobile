@@ -167,7 +167,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 type SecurityScreenProps = React.ComponentProps<typeof SecurityScreen>;
 
 const baseState: PersistentState = {
-  schemaVersion: 23,
+  schemaVersion: 24,
   blinkInstance: { id: 'Main' },
   blinkAuthToken: '',
 };

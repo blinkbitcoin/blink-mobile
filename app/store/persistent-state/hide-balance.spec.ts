@@ -8,7 +8,7 @@ import type { PersistentState } from '@app/store/persistent-state/state-migratio
 import { DefaultAccountId } from '@app/types/wallet';
 
 const baseState: PersistentState = {
-  schemaVersion: 23,
+  schemaVersion: 24,
   blinkInstance: { id: 'Main' },
   blinkAuthToken: '',
 };

@@ -32,7 +32,7 @@
   },
   "overrides": [
     {
-      "includes": ["app/utils/storage/legacy-key-store.ts", "app/utils/storage/secureStorage.ts"],
+      "includes": ["app/utils/storage/legacy-key-store.ts"],
       "linter": {
         "rules": {
           "style": {

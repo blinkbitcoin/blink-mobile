@@ -13,7 +13,7 @@ jest.mock('@app/store/persistent-state', () => ({
 }));
 
 const baseState: PersistentState = {
-  schemaVersion: 23,
+  schemaVersion: 24,
   blinkInstance: { id: 'Main' },
   blinkAuthToken: '',
 };

@@ -42,11 +42,11 @@ jest.mock('@app/self-custodial/sdk-error', () => ({
 
 jest.mock('@app/utils/storage/secureStorage', () => ({
   __esModule: true,
-  default: { getMnemonicForAccount: jest.fn() },
+  default: { readMnemonicWithStatus: jest.fn() },
 }));
 
 const SPARK_PUBKEY = '03'.padEnd(66, 'a');
-const mockGetMnemonic = KeyStoreWrapper.getMnemonicForAccount as jest.Mock;
+const mockReadMnemonic = KeyStoreWrapper.readMnemonicWithStatus as jest.Mock;
 
 const buildRequest = (signChallenge = jest.fn(() => 'migrate:challenge')) =>
   buildMigrationTransferRequest({
@@ -74,7 +74,10 @@ const sdkWith = (signMessage: jest.Mock = jest.fn()) => ({
 describe('buildMigrationTransferRequest', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetMnemonic.mockResolvedValue('abandon abandon ability');
+    mockReadMnemonic.mockResolvedValue({
+      status: 'found',
+      value: 'abandon abandon ability',
+    });
     mockInitSdk.mockResolvedValue(sdkWith());
     mockGetWalletInfo.mockResolvedValue({ identityPubkey: SPARK_PUBKEY });
     mockDisconnectSdk.mockResolvedValue(undefined);
@@ -166,12 +169,49 @@ describe('buildMigrationTransferRequest', () => {
   });
 
   it('reports a device with no mnemonic for the provisioned account', async () => {
-    mockGetMnemonic.mockResolvedValue(null);
+    mockReadMnemonic.mockResolvedValue({ status: 'absent' });
 
     const result = await buildRequest();
 
     expect(result).toEqual({ status: MigrationSdkStatus.NoMnemonic });
     expect(mockInitSdk).not.toHaveBeenCalled();
+  });
+
+  /**
+   * NoMnemonic routes the user to support as a device that never held the key, so
+   * a read that merely failed must not land there: nothing is missing, the
+   * keychain just would not answer.
+   */
+  it('reports a failed read as a failure, not as a device without the key', async () => {
+    mockReadMnemonic.mockResolvedValue({
+      status: 'failed',
+      err: new Error('keychain locked'),
+    });
+
+    const result = await buildRequest();
+
+    expect(result.status).toBe(MigrationSdkStatus.Failed);
+    expect(mockInitSdk).not.toHaveBeenCalled();
+  });
+
+  /**
+   * This error reaches Crashlytics with its cause intact, and a keychain error can
+   * carry the server string, which ends in the account id. The sibling call sites
+   * drop the cause for the same reason.
+   */
+  it('keeps the account id out of the error it hands the caller', async () => {
+    mockReadMnemonic.mockResolvedValue({
+      status: 'failed',
+      err: new Error(`secure-store.blink.local/mnemonic:sc-account-1 locked`),
+    });
+
+    const result = await buildRequest();
+
+    expect(result.status).toBe(MigrationSdkStatus.Failed);
+    if (result.status === MigrationSdkStatus.Failed) {
+      expect(result.error.message).not.toContain('sc-account-1');
+      expect(result.error.message).toBe('Mnemonic read failed');
+    }
   });
 
   it('reports a failure when the wallet will not sign', async () => {
@@ -330,7 +370,10 @@ describe('checkMigrationReceiveLanded', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetMnemonic.mockResolvedValue('abandon abandon ability');
+    mockReadMnemonic.mockResolvedValue({
+      status: 'found',
+      value: 'abandon abandon ability',
+    });
     mockInitSdk.mockResolvedValue({ getInfo: mockGetInfo });
     mockDisconnectSdk.mockResolvedValue(undefined);
     mockGetInfo.mockResolvedValue({ balanceSats: 0 });
@@ -363,7 +406,7 @@ describe('checkMigrationReceiveLanded', () => {
   });
 
   it('reports a device with no mnemonic for the provisioned account', async () => {
-    mockGetMnemonic.mockResolvedValue(null);
+    mockReadMnemonic.mockResolvedValue({ status: 'absent' });
 
     const result = await check();
 
@@ -433,7 +476,10 @@ describe('checkMigrationReceiveLanded', () => {
 describe('buildMigrationLnAddressProof', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetMnemonic.mockResolvedValue('abandon abandon ability');
+    mockReadMnemonic.mockResolvedValue({
+      status: 'found',
+      value: 'abandon abandon ability',
+    });
     mockInitSdk.mockResolvedValue({
       signMessage: jest.fn().mockResolvedValue({ signature: 'deadbeef' }),
     });
@@ -464,7 +510,7 @@ describe('buildMigrationLnAddressProof', () => {
 describe('per-directory serialization after an unhandled failure', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetMnemonic.mockResolvedValue('abandon abandon ability');
+    mockReadMnemonic.mockResolvedValue({ status: 'found', value: 'abandon abandon ability' });
     mockGetWalletInfo.mockResolvedValue({ identityPubkey: SPARK_PUBKEY });
     mockDisconnectSdk.mockResolvedValue(undefined);
     mockReceivePayment.mockResolvedValue({ paymentRequest: 'lnbcrt1invoice' });

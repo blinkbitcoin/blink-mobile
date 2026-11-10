@@ -24,11 +24,11 @@ jest.mock('@app/self-custodial/hooks/use-spark-network', () => ({
   useSparkNetwork: () => mockSparkNetwork.Regtest,
 }));
 
-const mockGetMnemonicForAccount = jest.fn();
+const mockReadMnemonicWithStatus = jest.fn();
 jest.mock('@app/utils/storage/secureStorage', () => ({
   __esModule: true,
   default: {
-    getMnemonicForAccount: (id: string) => mockGetMnemonicForAccount(id),
+    readMnemonicWithStatus: (id: string) => mockReadMnemonicWithStatus(id),
   },
 }));
 
@@ -184,7 +184,10 @@ const resetMocks = () => {
   jest.clearAllMocks();
   mockScheduledRetries.length = 0;
   mockDepositClaimLeewayVbyte = 7;
-  mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
+  mockReadMnemonicWithStatus.mockResolvedValue({
+    status: 'found',
+    value: 'word1 word2 word3',
+  });
   mockValidateStoredNetwork.mockResolvedValue(true);
   mockGetSnapshot.mockResolvedValue({
     wallets: [],
@@ -216,13 +219,39 @@ describe('useSdkLifecycle', () => {
     });
 
     it('falls to Unavailable when the keystore has no mnemonic for the account', async () => {
-      mockGetMnemonicForAccount.mockResolvedValue(null);
+      mockReadMnemonicWithStatus.mockResolvedValue({ status: 'absent' });
 
       const { result } = await renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
         expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
       });
+      expect(mockInitSdk).not.toHaveBeenCalled();
+    });
+
+    /**
+     * Unavailable is terminal for an account: it reads as "there is no wallet
+     * here". A keystore that could not answer says nothing of the sort. Recovery
+     * from here is not automatic — the backoff retry is armed inside
+     * refreshWallets and gated on a live SDK, which this path never connected.
+     *
+     * That null SDK is also the premise PaymentOfflineNotice's retry branches
+     * on, so it is asserted here rather than assumed: the notice's own spec
+     * mocks the provider, and would keep passing if a stale SDK ever survived
+     * this transition and quietly turned the fix into a no-op.
+     */
+    it('falls to Error with no connected SDK when the keystore cannot answer', async () => {
+      mockReadMnemonicWithStatus.mockResolvedValue({
+        status: 'failed',
+        err: new Error('keystore locked'),
+      });
+
+      const { result } = await renderHook(() => useSdkLifecycle('acct-1', 0));
+
+      await waitFor(() => {
+        expect(result.current.status).toBe(ActiveWalletStatus.Error);
+      });
+      expect(result.current.sdk).toBeNull();
       expect(mockInitSdk).not.toHaveBeenCalled();
     });
 
@@ -302,7 +331,7 @@ describe('useSdkLifecycle', () => {
         expect(result.current.sdk).toBe(sdk);
       });
 
-      expect(mockGetMnemonicForAccount).toHaveBeenCalledWith('acct-1');
+      expect(mockReadMnemonicWithStatus).toHaveBeenCalledWith('acct-1');
       expect(mockValidateStoredNetwork).toHaveBeenCalledWith('acct-1', mockSparkNetwork.Regtest);
       expect(mockInitSdk).toHaveBeenCalledWith({
         mnemonic: 'word1 word2 word3',
@@ -1164,22 +1193,43 @@ describe('useSdkLifecycle edge paths', () => {
     };
 
     it("keeps the new account Ready when the old account's mnemonic lookup resolves empty", async () => {
-      const lookupA = deferred<string | null>();
-      mockGetMnemonicForAccount.mockImplementation((id: string) =>
-        id === 'acct-A' ? lookupA.promise : Promise.resolve('word1 word2 word3'),
+      const lookupA = deferred<{ status: 'absent' }>();
+      mockReadMnemonicWithStatus.mockImplementation((id: string) =>
+        id === 'acct-A'
+          ? lookupA.promise
+          : Promise.resolve({ status: 'found', value: 'word1 word2 word3' }),
       );
       initSdkPerAccount(() => Promise.resolve(sdkA));
 
       const hook = await renderAccount();
       await switchToBAndWaitReady(hook);
 
-      lookupA.resolve(null);
+      lookupA.resolve({ status: 'absent' });
       await flushAsync();
 
       expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready);
       expect(hook.result.current.sdk).toBe(sdkB);
       expect(mockValidateStoredNetwork).toHaveBeenCalledTimes(1);
       expect(mockValidateStoredNetwork).toHaveBeenCalledWith('acct-B', mockSparkNetwork.Regtest);
+    });
+
+    it("keeps the new account Ready when the old account's mnemonic lookup fails late", async () => {
+      const lookupA = deferred<{ status: 'failed'; err: Error }>();
+      mockReadMnemonicWithStatus.mockImplementation((id: string) =>
+        id === 'acct-A'
+          ? lookupA.promise
+          : Promise.resolve({ status: 'found', value: 'word1 word2 word3' }),
+      );
+      initSdkPerAccount(() => Promise.resolve(sdkA));
+
+      const hook = await renderAccount();
+      await switchToBAndWaitReady(hook);
+
+      lookupA.resolve({ status: 'failed', err: new Error('keystore locked') });
+      await flushAsync();
+
+      expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready);
+      expect(hook.result.current.sdk).toBe(sdkB);
     });
 
     it("keeps the new account Ready when the old account's network check fails late", async () => {

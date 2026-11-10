@@ -42,3 +42,19 @@ jest.mock('react-native-gesture-handler/lib/module/v3/components/Pressable', () 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { MockLink } = require('@apollo/client/testing');
 MockLink.defaultOptions = { delay: 0 };
+
+// `requestIdleCallback` is installed by React Native's InitializeCore at runtime,
+// which the jest preset does not run, so the global is missing here. Scheduling
+// straight away is the honest stand-in: a test has no frames to yield to, and
+// the alternative is production code carrying a guard for a global that always
+// exists on device.
+if (typeof global.requestIdleCallback !== 'function') {
+  global.requestIdleCallback = (callback) =>
+    // Node's setTimeout returns a Timeout object, the DOM's a number; the handle only
+    // ever comes back to cancelIdleCallback below.
+    setTimeout(
+      () => callback({ didTimeout: false, timeRemaining: () => 0 }),
+      0,
+    ) as unknown as number;
+  global.cancelIdleCallback = (handle) => clearTimeout(handle);
+}
