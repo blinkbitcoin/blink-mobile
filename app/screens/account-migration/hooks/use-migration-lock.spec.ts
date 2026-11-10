@@ -56,6 +56,7 @@ describe('useMigrationLock', () => {
     const { result } = await renderHook(() => useMigrationLock());
 
     expect(result.current.isLocked).toBe(true);
+    expect(result.current.isCommitted).toBe(false);
   });
 
   it('locks an account whose transfer is already under way', async () => {
@@ -64,6 +65,7 @@ describe('useMigrationLock', () => {
     const { result } = await renderHook(() => useMigrationLock());
 
     expect(result.current.isLocked).toBe(true);
+    expect(result.current.isCommitted).toBe(true);
   });
 
   it('leaves an account that never started free', async () => {
@@ -92,6 +94,7 @@ describe('useMigrationLock', () => {
     const { result } = await renderHook(() => useMigrationLock());
 
     expect(result.current.isLocked).toBe(true);
+    expect(result.current.isCommitted).toBe(true);
   });
 
   /**
@@ -120,6 +123,7 @@ describe('useMigrationLock', () => {
     const { result } = await renderHook(() => useMigrationLock());
 
     expect(result.current.isLocked).toBe(false);
+    expect(result.current.isCommitted).toBe(false);
   });
 
   it('never locks a device with no active account', async () => {

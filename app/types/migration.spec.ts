@@ -12,6 +12,7 @@ describe('MigrationRejectionCode', () => {
       StateConflict: 'MIGRATION_STATE_CONFLICT',
       OperationRestricted: 'OPERATION_RESTRICTED',
       InvalidDestination: 'MIGRATION_INVALID_DESTINATION',
+      PendingDeposit: 'MIGRATION_PENDING_DEPOSIT',
     });
   });
 });
@@ -34,6 +35,7 @@ describe('MigrationSupportReason', () => {
       LnAddressTransferFailed: 'ln-address-transfer-failed',
       CustodialAccountCloseRefused: 'custodial-account-close-refused',
       CompletionFailed: 'completion-failed',
+      DepositPending: 'deposit-pending',
       Unknown: 'unknown',
     });
   });

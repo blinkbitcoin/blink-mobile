@@ -1,5 +1,9 @@
 import { MigrationGate } from '@app/screens/account-migration/to-non-custodial/migration-gate';
-import { MigrationSupportOrigin, MigrationSupportReason } from '@app/types/migration';
+import {
+  MigrationSupportOrigin,
+  MigrationSupportReason,
+  PendingDepositCheckStatus,
+} from '@app/types/migration';
 import { type WindDown, WindDownStatus } from '@app/types/wind-down';
 import { StorageFailure } from '@app/utils/storage/storage-failure';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
@@ -13,6 +17,7 @@ let mockIsFocused = true;
 const mockUseActiveApiKeys = jest.fn();
 let mockWindDown: WindDown | null = null;
 let mockIsMigrationLocked = false;
+let mockIsMigrationCommitted = false;
 let mockLockLoading = false;
 let mockLockError = false;
 const mockRefetchLock = jest.fn();
@@ -68,6 +73,13 @@ const mockDollarBalanceModal = jest.fn(
     );
   },
 );
+const mockPendingDepositModal = jest.fn(
+  (props: { isVisible: boolean; onAcknowledge: () => void; showCloseIconButton?: boolean }) => {
+    const { Pressable } = jest.requireActual('react-native');
+    return <Pressable testID="gate-pending-deposit-ok" onPress={props.onAcknowledge} />;
+  },
+);
+const mockUseCustodialPendingDeposits = jest.fn();
 const mockUnavailableScreen = jest.fn(() => null);
 /** Keeps the testID the gate hands it, so the specs find the button by the id the screen
  *  actually ships rather than one the mock invents. */
@@ -107,6 +119,19 @@ const apiKeysState = (overrides: Record<string, unknown> = {}) => ({
   isReady: true,
   hasError: false,
   refetch: jest.fn().mockResolvedValue(undefined),
+  ...overrides,
+});
+
+/** A settled check with nothing pending, which cases override field by field. */
+const pendingDepositsState = (overrides: Record<string, unknown> = {}) => ({
+  hasPendingDeposit: false,
+  loading: false,
+  isReady: true,
+  hasError: false,
+  check: jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Clear }),
+  recheck: jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Clear }),
+  isRecheckRunning: false,
+  isStillPending: false,
   ...overrides,
 });
 
@@ -157,6 +182,32 @@ jest.mock('@app/screens/account-migration/hooks/use-reusable-pending-wallet', ()
   }),
 }));
 
+const mockSendDepositSupportEmail = jest.fn();
+const mockUseMigrationSupportEmail = jest.fn();
+jest.mock('@app/screens/account-migration/hooks/use-migration-support-email', () => ({
+  useMigrationSupportEmail: (reason: string) => {
+    mockUseMigrationSupportEmail(reason);
+    return {
+      sendSupportEmail: mockSendDepositSupportEmail,
+      cardDetails: [],
+      supportDetailsText: '',
+    };
+  },
+}));
+
+jest.mock('@app/screens/account-migration/hooks/use-custodial-pending-deposits', () => ({
+  useCustodialPendingDeposits: (options: { skip?: boolean }) =>
+    mockUseCustodialPendingDeposits(options),
+}));
+
+jest.mock('@app/screens/account-migration/pending-deposit-modal', () => ({
+  PendingDepositModal: (props: {
+    isVisible: boolean;
+    onAcknowledge: () => void;
+    showCloseIconButton?: boolean;
+  }) => mockPendingDepositModal(props),
+}));
+
 jest.mock('@app/screens/account-migration/hooks/use-custodial-wind-down', () => ({
   useCustodialWindDown: () => mockWindDown,
 }));
@@ -164,6 +215,7 @@ jest.mock('@app/screens/account-migration/hooks/use-custodial-wind-down', () => 
 jest.mock('@app/screens/account-migration/hooks/use-migration-lock', () => ({
   useMigrationLock: () => ({
     isLocked: mockIsMigrationLocked,
+    isCommitted: mockIsMigrationCommitted,
     loading: mockLockLoading,
     hasError: mockLockError,
     refetch: mockRefetchLock,
@@ -273,6 +325,7 @@ const resetGateMocks = (): void => {
   mockWindDown = null;
   mockSelfCustodialDisabled = false;
   mockIsMigrationLocked = false;
+  mockIsMigrationCommitted = false;
   mockLockLoading = false;
   mockLockError = false;
   mockCheckpointLoading = false;
@@ -284,6 +337,7 @@ const resetGateMocks = (): void => {
   mockPendingWalletLoading = false;
   mockPendingWalletError = false;
   mockUseActiveApiKeys.mockReturnValue(apiKeysState());
+  mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState());
   mockRefetchWalletOverview.mockResolvedValue(undefined);
   mockRefetchLock.mockResolvedValue(undefined);
   mockRefetchCheckpoint.mockResolvedValue(undefined);
@@ -966,6 +1020,426 @@ describe('MigrationGate', () => {
     await render(<MigrationGate />);
 
     expect(mockRequiredScreen.mock.calls[0][0].mode).toBe('forcedPreDeadline');
+  });
+});
+
+describe('MigrationGate, with a deposit still confirming', () => {
+  beforeEach(resetGateMocks);
+
+  it('holds a loading screen while the pending-deposit check loads', async () => {
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ loading: true, isReady: false }),
+    );
+
+    const { getByTestId } = await render(<MigrationGate />);
+
+    expect(getByTestId('migration-gate-loading')).toBeTruthy();
+    expect(mockRequiredScreen).not.toHaveBeenCalled();
+    expect(mockPendingDepositModal).not.toHaveBeenCalled();
+  });
+
+  it('shows a retry instead of the intro when the pending-deposit check fails', async () => {
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasError: true, isReady: false }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockPrimaryButton).toHaveBeenCalled();
+    expect(mockRequiredScreen).not.toHaveBeenCalled();
+    expect(mockPendingDepositModal).not.toHaveBeenCalled();
+  });
+
+  it('asks for the pending deposits again from that retry', async () => {
+    const check = jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Clear });
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({
+        hasError: true,
+        isReady: false,
+        check,
+      }),
+    );
+
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-retry-button'));
+    await act(async () => {});
+
+    expect(check).toHaveBeenCalledTimes(1);
+  });
+
+  it('blocks entry with the pending-deposit modal over the intro', async () => {
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockRequiredScreen).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: 'voluntary', isExitBlocked: false }),
+    );
+    expect(mockPendingDepositModal).toHaveBeenCalledWith(
+      expect.objectContaining({ isVisible: true, showCloseIconButton: true }),
+    );
+  });
+
+  it('warns about the API keys before the pending deposit', async () => {
+    mockUseActiveApiKeys.mockReturnValue(apiKeysState({ hasActiveApiKeys: true }));
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockApiServiceScreen).toHaveBeenCalled();
+    expect(mockPendingDepositModal).not.toHaveBeenCalled();
+  });
+
+  it('asks for the dollar balance to be emptied before the pending deposit', async () => {
+    mockUseWalletOverviewScreenQuery.mockReturnValue(walletOverviewQueryResult({ usdBalance: 20 }));
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockDollarBalanceModal).toHaveBeenCalled();
+    expect(mockPendingDepositModal).not.toHaveBeenCalled();
+  });
+
+  it('leaves the flow from OK where the user can still leave', async () => {
+    const check = jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Clear });
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true, check }),
+    );
+
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-pending-deposit-ok'));
+
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+    expect(check).not.toHaveBeenCalled();
+    expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ onContactSupport: undefined }),
+    );
+  });
+
+  it('offers support from the modal where the user cannot leave', async () => {
+    mockWindDown = windDownWith(WindDownStatus.GatedClosed);
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ onContactSupport: mockSendDepositSupportEmail }),
+    );
+    expect(mockUseMigrationSupportEmail).toHaveBeenCalledWith(
+      MigrationSupportReason.DepositPending,
+    );
+  });
+
+  it('checks again from OK once the gate is armed, and lets the user through once it lands', async () => {
+    mockWindDown = windDownWith(WindDownStatus.GatedClosed);
+    const recheck = jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Clear });
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true, recheck }),
+    );
+
+    const { getByTestId, rerender } = await render(<MigrationGate />);
+
+    expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ showCloseIconButton: false }),
+    );
+
+    await fireEvent.press(getByTestId('gate-pending-deposit-ok'));
+    await act(async () => {});
+
+    expect(recheck).toHaveBeenCalledTimes(1);
+    expect(mockGoBack).not.toHaveBeenCalled();
+
+    mockPendingDepositModal.mockClear();
+    mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState());
+    await rerender(<MigrationGate />);
+
+    expect(mockPendingDepositModal).not.toHaveBeenCalled();
+    expect(mockRequiredScreen).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mode: 'gate', isExitBlocked: true }),
+    );
+  });
+
+  it('stays on the modal when checking again from OK fails', async () => {
+    mockWindDown = windDownWith(WindDownStatus.GatedClosed);
+    const recheck = jest.fn().mockResolvedValue({
+      status: PendingDepositCheckStatus.Unknown,
+      error: new Error('network'),
+    });
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true, recheck }),
+    );
+
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-pending-deposit-ok'));
+    await act(async () => {});
+
+    expect(recheck).toHaveBeenCalledTimes(1);
+    expect(getByTestId('gate-pending-deposit-ok')).toBeTruthy();
+  });
+
+  it('holds a locked migration on the modal instead of resuming it', async () => {
+    mockIsMigrationLocked = true;
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
+    expect(mockPendingDepositModal).toHaveBeenCalledWith(
+      expect.objectContaining({ showCloseIconButton: false }),
+    );
+    expect(mockRequiredScreen).toHaveBeenCalledWith(
+      expect.objectContaining({ isExitBlocked: true }),
+    );
+  });
+
+  it('shows the check running on the modal instead of the loading screen', async () => {
+    mockWindDown = windDownWith(WindDownStatus.GatedClosed);
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true, isRecheckRunning: true }),
+    );
+
+    const { queryByTestId } = await render(<MigrationGate />);
+
+    expect(queryByTestId('migration-gate-loading')).toBeNull();
+    expect(mockPendingDepositModal).toHaveBeenCalledWith(
+      expect.objectContaining({ isChecking: true }),
+    );
+  });
+
+  it('checks the deposits again when the gate regains focus after the dollar transfer', async () => {
+    const check = jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Clear });
+    mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState({ check }));
+
+    const { rerender } = await render(<MigrationGate />);
+    mockIsFocused = false;
+    await rerender(<MigrationGate />);
+
+    expect(check).not.toHaveBeenCalled();
+
+    mockIsFocused = true;
+    await rerender(<MigrationGate />);
+
+    expect(check).toHaveBeenCalledTimes(1);
+  });
+
+  describe('asking for the deposits only where the answer is used', () => {
+    /** The lock is read fresh on every mount, so asking alongside it would spend a request
+     *  on every resume of a committed migration, which ignores the answer. */
+    it('waits for the lock before asking', async () => {
+      mockLockLoading = true;
+
+      await render(<MigrationGate />);
+
+      expect(mockUseCustodialPendingDeposits).toHaveBeenLastCalledWith({ skip: true });
+    });
+
+    it('never asks for a committed migration', async () => {
+      mockIsMigrationLocked = true;
+      mockIsMigrationCommitted = true;
+
+      await render(<MigrationGate />);
+
+      expect(mockUseCustodialPendingDeposits).toHaveBeenLastCalledWith({ skip: true });
+    });
+
+    it('asks once the lock says nothing has been committed', async () => {
+      await render(<MigrationGate />);
+
+      expect(mockUseCustodialPendingDeposits).toHaveBeenLastCalledWith({ skip: false });
+    });
+
+    /** A refetch runs even on a skipped query, so the focus check has to hold back too. */
+    it('does not ask again on focus for a committed migration', async () => {
+      mockIsMigrationLocked = true;
+      mockIsMigrationCommitted = true;
+      const check = jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Clear });
+      mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState({ check }));
+
+      const { rerender } = await render(<MigrationGate />);
+      mockIsFocused = false;
+      await rerender(<MigrationGate />);
+      mockIsFocused = true;
+      await rerender(<MigrationGate />);
+
+      expect(check).not.toHaveBeenCalled();
+    });
+  });
+
+  it('resumes a committed migration past a pending deposit, since the balance has left', async () => {
+    mockIsMigrationLocked = true;
+    mockIsMigrationCommitted = true;
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockPendingDepositModal).not.toHaveBeenCalled();
+    expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1);
+  });
+
+  it('resumes a committed migration without waiting on, or failing with, the deposit check', async () => {
+    mockIsMigrationLocked = true;
+    mockIsMigrationCommitted = true;
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasError: true, isReady: false }),
+    );
+
+    const { queryByTestId } = await render(<MigrationGate />);
+
+    expect(queryByTestId('gate-retry-button')).toBeNull();
+    expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1);
+  });
+
+  /** The check it ignores stays out of its retry too, so that check failing can neither
+   *  fail the retry nor send a report for a read that does not apply. */
+  it("leaves the deposit check out of a committed migration's retry", async () => {
+    mockIsMigrationLocked = true;
+    mockIsMigrationCommitted = true;
+    const refetchApiKeys = jest.fn().mockResolvedValue(undefined);
+    const check = jest.fn().mockResolvedValue({
+      status: PendingDepositCheckStatus.Unknown,
+      error: new Error('network'),
+    });
+    mockUseActiveApiKeys.mockReturnValue(
+      apiKeysState({ hasError: true, isReady: false, refetch: refetchApiKeys }),
+    );
+    mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState({ check }));
+
+    const { getByTestId } = await render(<MigrationGate />);
+    await fireEvent.press(getByTestId('gate-retry-button'));
+    await act(async () => {});
+
+    expect(refetchApiKeys).toHaveBeenCalledTimes(1);
+    expect(check).not.toHaveBeenCalled();
+  });
+
+  describe('a deposit check run by the retry', () => {
+    const retryWithCheck = async (check: jest.Mock) => {
+      mockUseActiveApiKeys.mockReturnValue(
+        apiKeysState({
+          hasError: true,
+          isReady: false,
+          refetch: jest.fn().mockResolvedValue(undefined),
+        }),
+      );
+      mockUseCustodialPendingDeposits.mockReturnValue(pendingDepositsState({ check }));
+
+      const { getByTestId } = await render(<MigrationGate />);
+      await fireEvent.press(getByTestId('gate-retry-button'));
+      await act(async () => {});
+    };
+
+    it('reports a request that failed with the error it raised', async () => {
+      await retryWithCheck(
+        jest.fn().mockResolvedValue({
+          status: PendingDepositCheckStatus.Unknown,
+          error: new Error('network'),
+        }),
+      );
+
+      expect(mockReportError).toHaveBeenCalledWith(
+        'Migration gate retry',
+        expect.objectContaining({ message: 'network' }),
+      );
+    });
+
+    it('reports nothing for one that answered without the list', async () => {
+      await retryWithCheck(
+        jest.fn().mockResolvedValue({ status: PendingDepositCheckStatus.Unknown, error: null }),
+      );
+
+      const retryReports = mockReportError.mock.calls.filter(
+        ([operation]) => operation === 'Migration gate retry',
+      );
+      expect(retryReports).toHaveLength(0);
+    });
+  });
+
+  it('keeps the spinner off on the armed gate until the user checks again', async () => {
+    mockWindDown = windDownWith(WindDownStatus.GatedClosed);
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true, loading: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ isChecking: false }),
+    );
+  });
+
+  it('says the deposit is still confirming once the check OK started finds it pending', async () => {
+    mockWindDown = windDownWith(WindDownStatus.GatedClosed);
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true, isStillPending: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ isStillPending: true }),
+    );
+  });
+
+  it('leaves the still confirming line out until the check OK started finds the deposit pending', async () => {
+    mockWindDown = windDownWith(WindDownStatus.GatedClosed);
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ isStillPending: false }),
+    );
+  });
+
+  it('leaves the still confirming line out where OK only leaves', async () => {
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true, isStillPending: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockPendingDepositModal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ isStillPending: false }),
+    );
+  });
+
+  it('keeps the OK spinner off where OK only leaves', async () => {
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true, isRecheckRunning: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockPendingDepositModal).toHaveBeenCalledWith(
+      expect.objectContaining({ isChecking: false }),
+    );
+  });
+
+  it('hides the pending-deposit modal while a pushed screen has focus', async () => {
+    mockIsFocused = false;
+    mockUseCustodialPendingDeposits.mockReturnValue(
+      pendingDepositsState({ hasPendingDeposit: true }),
+    );
+
+    await render(<MigrationGate />);
+
+    expect(mockPendingDepositModal).toHaveBeenCalledWith(
+      expect.objectContaining({ isVisible: false }),
+    );
   });
 });
 

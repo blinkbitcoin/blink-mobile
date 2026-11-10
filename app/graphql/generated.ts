@@ -302,6 +302,19 @@ export type MigrationOwnerQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type MigrationOwnerQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string } } | null };
 
+export type MigrationPendingDepositsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MigrationPendingDepositsQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly pendingIncomingTransactions: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: Types.TxStatus, readonly direction: Types.TxDirection, readonly memo: string | null, readonly createdAt: number, readonly settlementAmount: number, readonly settlementFee: number, readonly settlementDisplayFee: string, readonly settlementCurrency: Types.WalletCurrency, readonly settlementDisplayAmount: string, readonly settlementDisplayCurrency: string, readonly settlementPrice: { readonly __typename: 'PriceOfOneSettlementMinorUnitInDisplayMinorUnit', readonly base: number, readonly offset: number, readonly currencyUnit: string, readonly formattedAmount: string }, readonly initiationVia:
+          | { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId: string | null, readonly counterPartyUsername: string | null }
+          | { readonly __typename: 'InitiationViaLn', readonly paymentHash: string, readonly paymentRequest: string }
+          | { readonly __typename: 'InitiationViaOnChain', readonly address: string }
+        , readonly settlementVia:
+          | { readonly __typename: 'SettlementViaIntraLedger', readonly counterPartyWalletId: string | null, readonly counterPartyUsername: string | null, readonly preImage: string | null }
+          | { readonly __typename: 'SettlementViaLn', readonly preImage: string | null }
+          | { readonly __typename: 'SettlementViaOnChain', readonly transactionHash: string | null, readonly arrivalInMempoolEstimatedAt: number | null }
+         }> } } | null };
+
 export type MigrationStartMutationVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -2807,6 +2820,46 @@ export function useMigrationOwnerLazyQuery(baseOptions?: ApolloReactHooks.LazyQu
 export type MigrationOwnerQueryHookResult = ReturnType<typeof useMigrationOwnerQuery>;
 export type MigrationOwnerLazyQueryHookResult = ReturnType<typeof useMigrationOwnerLazyQuery>;
 export type MigrationOwnerQueryResult = ApolloReactCommon.QueryResult<MigrationOwnerQuery, MigrationOwnerQueryVariables>;
+export const MigrationPendingDepositsDocument = gql`
+    query migrationPendingDeposits {
+  me {
+    id
+    defaultAccount {
+      id
+      pendingIncomingTransactions {
+        ...Transaction
+      }
+    }
+  }
+}
+    ${TransactionFragmentDoc}`;
+
+/**
+ * __useMigrationPendingDepositsQuery__
+ *
+ * To run a query within a React component, call `useMigrationPendingDepositsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useMigrationPendingDepositsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useMigrationPendingDepositsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useMigrationPendingDepositsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>(MigrationPendingDepositsDocument, options);
+      }
+export function useMigrationPendingDepositsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>(MigrationPendingDepositsDocument, options);
+        }
+export type MigrationPendingDepositsQueryHookResult = ReturnType<typeof useMigrationPendingDepositsQuery>;
+export type MigrationPendingDepositsLazyQueryHookResult = ReturnType<typeof useMigrationPendingDepositsLazyQuery>;
+export type MigrationPendingDepositsQueryResult = ApolloReactCommon.QueryResult<MigrationPendingDepositsQuery, MigrationPendingDepositsQueryVariables>;
 export const MigrationStartDocument = gql`
     mutation migrationStart {
   migrationStart {
