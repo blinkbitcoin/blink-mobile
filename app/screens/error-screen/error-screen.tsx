@@ -98,7 +98,6 @@ export const ErrorScreen = ({ error, resetError }: { error: Error; resetError: (
           SupportChannels.StatusPage,
           SupportChannels.Email,
           SupportChannels.Telegram,
-          SupportChannels.Mattermost,
         ]}
       />
     </Screen>

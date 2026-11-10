@@ -186,4 +186,4 @@ CI runs on [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/share
 - [Blink Website](https://blink.sv)
 - [Blink API Docs](https://dev.blink.sv)
 - [Galoy GitHub](https://github.com/GaloyMoney)
-- [Community Chat](https://chat.blink.sv)
+- [Community (Telegram)](https://t.me/blinkbtc)

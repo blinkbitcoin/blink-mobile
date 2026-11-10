@@ -88,7 +88,6 @@ jest.mock('@app/components/contact-modal/contact-modal', () => ({
     StatusPage: 'statusPage',
     Email: 'email',
     Telegram: 'telegram',
-    Mattermost: 'mattermost',
   },
 }));
 
@@ -182,7 +181,7 @@ describe('ErrorScreen actions', () => {
     expect(order).toEqual(['logout', 'reset']);
   });
 
-  it('passes iOS support details and the five support channels to the contact modal', async () => {
+  it('passes iOS support details and the four support channels to the contact modal', async () => {
     await renderErrorScreen(new Error('boom'));
 
     expect(lastContactModalProps()).toEqual({
@@ -190,7 +189,7 @@ describe('ErrorScreen actions', () => {
       toggleModal: expect.any(Function),
       messageBody: 'support message iOS 1.0.0 Blink',
       messageSubject: 'subject Blink',
-      supportChannels: ['faq', 'statusPage', 'email', 'telegram', 'mattermost'],
+      supportChannels: ['faq', 'statusPage', 'email', 'telegram'],
     });
   });
 

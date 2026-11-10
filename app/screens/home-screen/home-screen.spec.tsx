@@ -4288,16 +4288,18 @@ describe('HomeScreen header and actions', () => {
       currentLevel: AccountLevel.One,
     };
 
-    const { findByTestId } = await render(
+    const view = await render(
       <ContextForScreen>
         <LevelContextProvider value={levelOne}>
           <HomeScreen />
         </LevelContextProvider>
       </ContextForScreen>,
     );
-    await flushEffects();
+    // The header re-mounts the username while the queries settle; a press on a copy
+    // that has since been replaced reaches no handler.
+    await waitForStableRender(view);
 
-    await fireEvent.press(await findByTestId('home-username'));
+    await fireEvent.press(await view.findByTestId('home-username'));
 
     expect(mockNavigate).toHaveBeenCalledWith('profileScreen');
   });
