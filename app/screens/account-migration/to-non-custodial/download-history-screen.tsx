@@ -14,6 +14,13 @@ import { toastShow } from '@app/utils/toast';
 import { useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useCallback, useState } from 'react';
+import { Platform } from 'react-native';
+
+/** Android's share chooser reports success as soon as the user picks a target app, before
+ *  that app saves or sends the file, so a cancelled Drive or Gmail upload still reads as
+ *  a download. iOS reports from the activity's own completion, so only Android keeps a way
+ *  to download again once the primary CTA has moved on to Continue. */
+const canRedownloadAfterExport = (): boolean => Platform.OS === 'android';
 
 export const MigrationDownloadHistoryScreen: React.FC = () => {
   const { LL } = useI18nContext();
@@ -35,13 +42,12 @@ export const MigrationDownloadHistoryScreen: React.FC = () => {
    *  optional step. Skip only waits on the routing's own reads, and a failed one answers
    *  the tap with a retry rather than holding the button off. */
   const isDownloadDisabled = isBusy || !areWalletsReady;
-  const secondaryButtonTitle = hasDownloaded ? LL.common.continue() : LL.common.skip();
 
   const handleDownload = useCallback(async () => {
     setIsDownloading(true);
     try {
       /** A dismissed share sheet resolves false: not an error, but not a download
-       *  either, so the secondary action keeps reading Skip. */
+       *  either, so the screen stays on Download + Skip. */
       const hasShared = await exportCsv(walletIds);
       if (hasShared) setHasDownloaded(true);
     } catch (err) {
@@ -57,18 +63,35 @@ export const MigrationDownloadHistoryScreen: React.FC = () => {
       footer={
         <>
           <BlinkPrimaryButton
-            title={LL.AccountMigration.downloadHistoryDownloadCta()}
-            loading={isDownloading}
-            disabled={isDownloadDisabled}
-            onPress={handleDownload}
+            title={
+              hasDownloaded
+                ? LL.common.continue()
+                : LL.AccountMigration.downloadHistoryDownloadCta()
+            }
+            loading={!hasDownloaded && isDownloading}
+            disabled={hasDownloaded ? isBusy : isDownloadDisabled}
+            onPress={hasDownloaded ? continuePastHistory : handleDownload}
             {...testProps('migration-download-history-cta')}
           />
-          <BlinkSecondaryButton
-            title={secondaryButtonTitle}
-            disabled={isBusy}
-            onPress={continuePastHistory}
-            {...testProps('migration-download-history-continue')}
-          />
+          {/** Once the history is downloaded the primary CTA is the way forward, so the
+           *  screen drops Skip rather than offering it twice. */}
+          {!hasDownloaded && (
+            <BlinkSecondaryButton
+              title={LL.common.skip()}
+              disabled={isBusy}
+              onPress={continuePastHistory}
+              {...testProps('migration-download-history-continue')}
+            />
+          )}
+          {hasDownloaded && canRedownloadAfterExport() && (
+            <BlinkSecondaryButton
+              title={LL.AccountMigration.downloadHistoryDownloadCta()}
+              loading={isDownloading}
+              disabled={isDownloadDisabled}
+              onPress={handleDownload}
+              {...testProps('migration-download-history-redownload')}
+            />
+          )}
         </>
       }
     >
