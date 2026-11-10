@@ -137,6 +137,16 @@ const overviewTree = ({
 
 const renderOverview = async (options: RenderOptions = {}) => render(overviewTree(options));
 
+/** The balance row is the nearest ancestor that sets a minimum height. */
+const balanceRowOf = (node: ReactTestInstance): ReactTestInstance => {
+  let row = node.parent;
+  while (row && StyleSheet.flatten(row.props.style)?.minHeight === undefined) {
+    row = row.parent;
+  }
+  if (!row) throw new Error('no balance row above this node');
+  return row;
+};
+
 const nearestOpacity = (node: ReactTestInstance | null): number | undefined => {
   if (!node) return undefined;
   const opacity = StyleSheet.flatten(node.props.style)?.opacity;
@@ -276,6 +286,65 @@ describe('WalletOverview', () => {
 
       expect(getByText('Bitcoin')).toBeTruthy();
       expect(getByText('Dollar')).toBeTruthy();
+    });
+
+    it('lets each balance row grow with the font size', async () => {
+      const loading = await renderOverview({ loading: true });
+      await flushEffects();
+      const rowStyleOf = (node: ReactTestInstance) =>
+        StyleSheet.flatten(balanceRowOf(node).props.style);
+      const loadingRows = loading.getAllByTestId('balance-skeleton').map(rowStyleOf);
+      await loading.unmount();
+
+      const loaded = await renderOverview();
+      await flushEffects();
+      const loadedRows = [
+        rowStyleOf(loaded.getByTestId('bitcoin-balance')),
+        rowStyleOf(loaded.getByTestId('stablesats-balance')),
+      ];
+
+      expect(loadingRows).toHaveLength(2);
+      [...loadingRows, ...loadedRows].forEach(({ minHeight, height, maxHeight }) => {
+        expect({ minHeight, height, maxHeight }).toEqual({
+          minHeight: expect.any(Number),
+          height: undefined,
+          maxHeight: undefined,
+        });
+      });
+    });
+
+    it("sizes the skeleton to the row's minimum height, so the rows do not jump on load", async () => {
+      const { getAllByTestId } = await renderOverview({ loading: true });
+      await flushEffects();
+
+      getAllByTestId('balance-skeleton').forEach((skeleton) => {
+        const { minHeight } = StyleSheet.flatten(balanceRowOf(skeleton).props.style);
+        const { height, marginTop, marginBottom, marginVertical, margin } = StyleSheet.flatten(
+          skeleton.props.style,
+        );
+
+        // ContentLoader draws into one host SVG view, which carries the height it was given.
+        const svgs = skeleton.queryAll((node) => node.type === 'RNSVGSvgView');
+        expect(svgs).toHaveLength(1);
+        expect(svgs[0].props.height).toBe(minHeight);
+        expect({ height, marginTop, marginBottom, marginVertical, margin }).toEqual({
+          height: undefined,
+          marginTop: undefined,
+          marginBottom: undefined,
+          marginVertical: undefined,
+          margin: undefined,
+        });
+      });
+    });
+
+    it('keeps the skeleton centred vertically when the row grows', async () => {
+      const { getAllByTestId } = await renderOverview({ loading: true });
+      await flushEffects();
+
+      getAllByTestId('balance-skeleton').forEach((skeleton) => {
+        expect(StyleSheet.flatten(balanceRowOf(skeleton).props.style).alignItems).toBe('center');
+        expect(StyleSheet.flatten(skeleton.props.style).alignSelf).toBeUndefined();
+      });
     });
 
     it('masks the balances when hide amount is enabled', async () => {
