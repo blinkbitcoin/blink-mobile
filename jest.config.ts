@@ -49,9 +49,19 @@ const config: Config = {
   testRegex: '/(app|__tests__)/.*\\.(test|spec)\\.(ts|tsx|js)$',
   // Other checkouts inside this one: shared-workflows, which CI checks out
   // into .workflows/, and local git worktrees under .claude/worktrees/.
-  // Without this Jest collects their tests too.
-  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/\\.workflows/', '<rootDir>/\\.claude/'],
-  modulePathIgnorePatterns: ['<rootDir>/\\.workflows/', '<rootDir>/\\.claude/'],
+  // Without this Jest collects their tests too. vendor/ holds the MeaWallet SDK where
+  // scripts/install-meawallet-mpp.sh installed it: a package of its own, not app code.
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '<rootDir>/\\.workflows/',
+    '<rootDir>/\\.claude/',
+    '<rootDir>/vendor/',
+  ],
+  modulePathIgnorePatterns: [
+    '<rootDir>/\\.workflows/',
+    '<rootDir>/\\.claude/',
+    '<rootDir>/vendor/',
+  ],
   coveragePathIgnorePatterns: ['/node_modules/', '<rootDir>/\\.workflows/', '<rootDir>/\\.claude/'],
   // Every app module counts, loaded by a test or not, so an untested file reports 0% instead
   // of going missing. The same scope app-tooling.json gives check-test-siblings.

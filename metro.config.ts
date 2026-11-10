@@ -3,6 +3,8 @@ import path from 'node:path';
 
 import { getDefaultConfig, type MetroConfig, mergeConfig } from '@react-native/metro-config';
 
+import { meawalletMppModules } from './scripts/meawallet-mpp.mts';
+
 const projectRoot = import.meta.dirname;
 const require = createRequire(import.meta.url);
 
@@ -37,6 +39,9 @@ const config: MetroConfig = {
     extraNodeModules: {
       stream: path.resolve(projectRoot, 'node_modules/readable-stream'),
       zlib: path.resolve(projectRoot, 'node_modules/browserify-zlib'),
+      /** The MeaWallet SDK is vendored outside node_modules, see scripts/meawallet-mpp.mts.
+       *  Without it the app's optional require of the package fails and no wallet is offered. */
+      ...meawalletMppModules(),
     },
 
     resolverMainFields: ['sbmodern', 'react-native', 'browser', 'main'],

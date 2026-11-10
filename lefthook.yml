@@ -14,3 +14,11 @@ post-checkout:
   commands:
     install:
       run: bash node_modules/@blinkbitcoin/app-tooling/hooks/install-if-lockfile-changed.sh post-checkout {1} {2} {3}
+
+# The MeaWallet pods pod install adds on a machine with access never reach a commit
+# (docs/dev.md, "Card push provisioning SDK").
+pre-commit:
+  commands:
+    podfile-lock:
+      glob: 'ios/Podfile.lock'
+      run: sh scripts/check-podfile-lock.sh

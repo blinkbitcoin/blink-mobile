@@ -5,12 +5,8 @@ import { toastShow } from '@app/utils/toast';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import {
-  addCardToWallet,
-  canAddCardToWallet,
-  WalletAddResult,
-  type WalletCard,
-} from '../utils/wallet-provisioning';
+import { WalletAddResult, type WalletCard } from '../types';
+import { addCardToWallet, canAddCardToWallet } from '../utils/wallet-provisioning';
 
 export const useAddToWallet = (cardId: string | undefined, lastFour: string | undefined) => {
   const { LL } = useI18nContext();

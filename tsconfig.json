@@ -29,5 +29,13 @@
     "scripts",
     "utils"
   ],
-  "exclude": ["node_modules", ".workflows", ".claude"]
+  // The MeaWallet contract compiles only against the vendored SDK, with its own config
+  // (scripts/tsconfig.meawallet-mpp-contract.json); vendor/ holds that SDK where installed.
+  "exclude": [
+    "node_modules",
+    ".workflows",
+    ".claude",
+    "vendor",
+    "scripts/meawallet-mpp-contract.ts"
+  ]
 }

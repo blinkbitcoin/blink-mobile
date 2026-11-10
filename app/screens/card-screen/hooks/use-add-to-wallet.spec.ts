@@ -1,11 +1,10 @@
 import { useAddToWallet } from '@app/screens/card-screen/hooks/use-add-to-wallet';
-import { WalletAddResult } from '@app/screens/card-screen/utils/wallet-provisioning';
+import { WalletAddResult } from '@app/screens/card-screen/types';
 import { act, renderHook } from '@testing-library/react-native';
 
 const mockCanAddCardToWallet = jest.fn();
 const mockAddCardToWallet = jest.fn();
 jest.mock('@app/screens/card-screen/utils/wallet-provisioning', () => ({
-  ...jest.requireActual('@app/screens/card-screen/utils/wallet-provisioning'),
   canAddCardToWallet: (...args: readonly unknown[]) => mockCanAddCardToWallet(...args),
   addCardToWallet: (...args: readonly unknown[]) => mockAddCardToWallet(...args),
 }));

@@ -52,6 +52,10 @@ target 'BlinkApp' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
+  # The MeaWallet SDK configuration, present only where scripts/install-meawallet-mpp.sh
+  # could install it.
+  pod 'BlinkMeaConfig', path: './MeaConfig' if File.exist?(File.join(__dir__, 'MeaConfig', 'mea_config'))
+
 
   post_install do |installer|
     installer.pods_project.targets.each do |target|
