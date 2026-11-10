@@ -40,6 +40,7 @@ const renderRow = async (apiKey: ApiKeyItem, onRevoke = jest.fn()) =>
     </ThemeProvider>,
   );
 
+/** Inactive keys sit in their own collapsed section now, so their rows are not dimmed. */
 const isDimmed = () => {
   let node = screen.getByTestId('BTCPay').parent;
   while (node) {
@@ -82,7 +83,7 @@ describe('ApiKeyRow', () => {
     expect(onRevoke).toHaveBeenCalledWith(apiKey);
   });
 
-  it('dims a revoked key, labels it revoked and offers no revoke action', async () => {
+  it('labels a revoked key revoked, undimmed, and offers no revoke action', async () => {
     const onRevoke = jest.fn();
     await renderRow(makeApiKey({ revoked: true, expiresAt: EXPIRES_AT }), onRevoke);
 
@@ -91,13 +92,13 @@ describe('ApiKeyRow', () => {
         `${LL.ApiScreen.scopeRead()}, ${LL.ApiScreen.scopeReceive()} · ${LL.ApiScreen.revoked()}`,
       ),
     ).toBeTruthy();
-    expect(isDimmed()).toBe(true);
+    expect(isDimmed()).toBe(false);
 
     await fireEvent.press(screen.getByTestId('BTCPay-right'));
     expect(onRevoke).not.toHaveBeenCalled();
   });
 
-  it('labels an expired key with its expiry date', async () => {
+  it('labels an expired key with its expiry date, undimmed', async () => {
     await renderRow(makeApiKey({ expired: true, expiresAt: EXPIRES_AT }));
 
     expect(
@@ -105,7 +106,7 @@ describe('ApiKeyRow', () => {
         `${LL.ApiScreen.scopeRead()}, ${LL.ApiScreen.scopeReceive()} · ${LL.ApiScreen.expired({ date: expiryDate })}`,
       ),
     ).toBeTruthy();
-    expect(isDimmed()).toBe(true);
+    expect(isDimmed()).toBe(false);
   });
 
   it('labels an expired key without a date when expiresAt is missing', async () => {

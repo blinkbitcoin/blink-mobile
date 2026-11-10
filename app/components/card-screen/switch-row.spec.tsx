@@ -43,6 +43,12 @@ describe('SwitchRow', () => {
   });
 
   describe('rendering', () => {
+    it('pads 14 above and below, as the design system row does', async () => {
+      const { toJSON } = await renderWithTheme(<SwitchRow {...defaultProps} />);
+
+      expect(JSON.stringify(toJSON())).toContain('"paddingVertical":14');
+    });
+
     it('renders without crashing', async () => {
       const { toJSON } = await renderWithTheme(<SwitchRow {...defaultProps} />);
       expect(toJSON()).toBeTruthy();

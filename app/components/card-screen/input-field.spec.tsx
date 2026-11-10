@@ -160,6 +160,14 @@ describe('InputField', () => {
       expect(onChangeText).toHaveBeenCalledWith('Nakamoto');
     });
 
+    it('caps the input at maxLength', async () => {
+      const { getByLabelText } = await render(
+        <InputField label="Key name" value="" onChangeText={jest.fn()} maxLength={64} />,
+      );
+
+      expect(getByLabelText('Key name').props.maxLength).toBe(64);
+    });
+
     it('displays the label in editable mode', async () => {
       const { getByText } = await render(
         <InputField label="Address" value="123 Main St" editable />,
@@ -216,6 +224,14 @@ describe('InputField', () => {
 
       expect(tree).toContain('"minHeight":13');
       expect(tree).not.toContain('Max $10,000 per day');
+    });
+
+    it('drops the reserved helper line when reserveHelperLine is false', async () => {
+      const { toJSON } = await render(
+        <InputField label="Key name" value="" editable reserveHelperLine={false} />,
+      );
+
+      expect(JSON.stringify(toJSON())).not.toContain('"minHeight":13');
     });
   });
 

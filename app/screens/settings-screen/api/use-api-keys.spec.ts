@@ -72,7 +72,7 @@ describe('useApiKeysList', () => {
     expect(mockUseApiKeysQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
   });
 
-  it('sorts active keys before inactive ones, newest first within each group', async () => {
+  it('splits active keys from revoked and expired ones, newest first in each', async () => {
     mockUseApiKeysQuery.mockReturnValue(
       queryResult([
         makeApiKey({ id: 'revoked-new', revoked: true, createdAt: 1700000400 }),
@@ -84,12 +84,8 @@ describe('useApiKeysList', () => {
 
     const { result } = await renderHook(() => useApiKeysList());
 
-    expect(result.current.apiKeys.map((k) => k.id)).toEqual([
-      'active-new',
-      'active-old',
-      'revoked-new',
-      'expired-old',
-    ]);
+    expect(result.current.activeKeys.map((k) => k.id)).toEqual(['active-new', 'active-old']);
+    expect(result.current.inactiveKeys.map((k) => k.id)).toEqual(['revoked-new', 'expired-old']);
   });
 
   it('reports loading while the first fetch is in flight', async () => {
@@ -98,7 +94,8 @@ describe('useApiKeysList', () => {
     const { result } = await renderHook(() => useApiKeysList());
 
     expect(result.current.loading).toBe(true);
-    expect(result.current.apiKeys).toEqual([]);
+    expect(result.current.activeKeys).toEqual([]);
+    expect(result.current.inactiveKeys).toEqual([]);
   });
 
   it('keeps showing cached keys instead of a loading state during a background refresh', async () => {
@@ -107,7 +104,7 @@ describe('useApiKeysList', () => {
     const { result } = await renderHook(() => useApiKeysList());
 
     expect(result.current.loading).toBe(false);
-    expect(result.current.apiKeys).toHaveLength(1);
+    expect(result.current.activeKeys).toHaveLength(1);
   });
 
   it('reports errors', async () => {
