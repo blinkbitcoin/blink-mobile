@@ -87,7 +87,6 @@ import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { GateReason } from '@app/types/account';
 import { CARD, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { ConvertDirection, DepositStatus } from '@app/types/payment';
-import { RateFreshness } from '@app/types/price';
 import { TwoFactorPrompt } from '@app/types/two-factor-enforcement';
 import { AccountType } from '@app/types/wallet';
 import { isIos } from '@app/utils/helper';
@@ -401,16 +400,13 @@ export const HomeScreen: React.FC = () => {
   const showStableBalanceToggle = stableBalanceEnabled && isSelfCustodial && isStableBalanceActive;
 
   const { formatMoneyAmount } = useDisplayCurrency();
-  const { priceFreshness, isSatsOnly } = usePriceConversion();
+  const { isSatsOnly } = usePriceConversion();
 
   const isShowingSats = showStableBalanceToggle && balanceMode === BalanceMode.Btc;
 
   const formattedBalance = isShowingSats
     ? formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(satsBalance) })
     : defaultFormattedBalance;
-
-  /** A sats figure needs no rate, so it is never stale; only a converted one can be. */
-  const isRateStale = priceFreshness === RateFreshness.Stale && !isShowingSats;
 
   const accountId = dataAuthed?.me?.defaultAccount?.id;
   const levelAccount = dataAuthed?.me?.defaultAccount?.level;
@@ -993,7 +989,6 @@ export const HomeScreen: React.FC = () => {
         showStableBalanceToggle={showStableBalanceToggle}
         mode={balanceMode}
         onModeChange={toggleBalanceMode}
-        isRateStale={isRateStale}
         isSatsOnly={isSatsOnly}
       />
       <View style={styles.badgeSlot}>

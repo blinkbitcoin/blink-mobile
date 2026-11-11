@@ -4263,7 +4263,6 @@
     "payment": "Pagay"
   },
   "SelfCustodialStaleRate": {
-    "notice": "Chaninchay yupay manaraqchá musuqchu",
     "satsOnly": "Sats-pi rikuchisqa — mana chaninchay yupay kanchu"
   },
   "SelfCustodialOffline": {

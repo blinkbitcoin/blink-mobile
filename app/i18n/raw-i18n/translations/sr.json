@@ -4263,7 +4263,6 @@
     "payment": "Плаћање"
   },
   "SelfCustodialStaleRate": {
-    "notice": "Курс можда није ажуран",
     "satsOnly": "Приказ у сатима — курс није доступан"
   },
   "SelfCustodialOffline": {
