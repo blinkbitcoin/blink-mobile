@@ -293,6 +293,7 @@ type DetailFields = {
   isSendingMax: boolean;
   canSetMemo: boolean;
   memo?: string;
+  comment?: string;
   lnurlParams?: Record<string, unknown>;
   sendPaymentMutation?: jest.Mock;
   successAction?: unknown;
@@ -326,7 +327,7 @@ const makeDetail = (fields: DetailFields): Record<string, unknown> => ({
     ? undefined
     : (memo: string) => {
         mockSetMemo(memo);
-        return makeDetail({ ...fields, memo });
+        return makeDetail({ ...fields, memo, comment: memo });
       },
   setSuccessAction: (successAction: unknown) => {
     mockSetSuccessAction(successAction);
@@ -1120,8 +1121,8 @@ describe('SendBitcoinDetailsScreen lnurl invoice', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('requests the invoice from the vetted params with the memo as comment', async () => {
-    seedLnurl();
+  it('requests the invoice from the vetted params with the typed note as comment', async () => {
+    seedLnurl({ comment: 'lunch' });
     await renderScreen();
 
     await pressNext();
