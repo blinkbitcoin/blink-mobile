@@ -208,6 +208,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
     lastSeenUsdId,
     latestBtcTxId,
     latestUsdTxId,
+    isNewEnoughToAnnounce,
     markTxSeen,
   } = useTransactionSeenState({
     accountId: accountId || '',
@@ -233,7 +234,10 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   if (!loading) {
     if (highlightBaselineLastSeen === null) {
       setHighlightBaselineLastSeen({ btcId: lastSeenBtcId, usdId: lastSeenUsdId });
-    } else {
+    } else if (!activeWallet.isSelfCustodial) {
+      /** Only the custodial cache read can land after the first render, so only it fills
+       *  in an id the baseline is missing. The device store is there from the start: an
+       *  empty id is that baseline, and a later one could only be this screen's own mark. */
       const missingBtc = !highlightBaselineLastSeen.btcId && lastSeenBtcId;
       const missingUsd = !highlightBaselineLastSeen.usdId && lastSeenUsdId;
 
@@ -289,6 +293,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
         settlementCurrency === WalletCurrency.Btc ? latestBtcTxId : latestUsdTxId;
 
       if (activeWallet.isSelfCustodial) {
+        if (!isNewEnoughToAnnounce({ createdAt })) return false;
         return shouldHighlightByTimestamp({
           createdAt,
           baselineCreatedAt:
@@ -319,6 +324,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
       latestUsdTxId,
       activeWallet.isSelfCustodial,
       lastSeenCreatedAt,
+      isNewEnoughToAnnounce,
     ],
   );
 

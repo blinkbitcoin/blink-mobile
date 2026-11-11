@@ -17,6 +17,8 @@ import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { i18nObject, loadedFormatters, loadedLocales } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { HomeScreen } from '@app/screens/home-screen';
+import { PersistentStateContext } from '@app/store/persistent-state';
+import { defaultPersistentState } from '@app/store/persistent-state/state-migrations';
 import { GateReason } from '@app/types/account';
 import { CARD } from '@app/types/amounts';
 import { ConvertDirection } from '@app/types/payment';
@@ -31,6 +33,7 @@ import { it } from '@jest/globals';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { GraphQLError } from 'graphql';
 import type React from 'react';
+import type { PropsWithChildren } from 'react';
 import { Alert, RefreshControl, type RefreshControlProps, StyleSheet } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 import { networkFailure } from '../../../__tests__/helpers/apollo-errors';
@@ -1989,16 +1992,39 @@ describe('HomeScreen', () => {
       mockBalanceModeValue = 'usd';
     });
 
-    it('shows the unseen badge for a received self-custodial transaction', async () => {
-      const receivedTransaction: NormalizedTransaction = {
-        id: 'sc-received-tx',
-        amount: { amount: 1000, currency: 'BTC', currencyCode: 'BTC' },
-        direction: TransactionDirection.Receive,
-        status: TransactionStatus.Completed,
-        timestamp: 1747691078,
-        paymentType: PaymentType.Lightning,
-      };
+    const receivedTransaction: NormalizedTransaction = {
+      id: 'sc-received-tx',
+      amount: { amount: 1000, currency: 'BTC', currencyCode: 'BTC' },
+      direction: TransactionDirection.Receive,
+      status: TransactionStatus.Completed,
+      timestamp: 1747691078,
+      paymentType: PaymentType.Lightning,
+    };
 
+    const SELF_CUSTODIAL_ACCOUNT_ID = 'sc-account';
+
+    /** An account that already has its seen record, so this reads the badge itself
+     *  rather than the start of a new or restored account. */
+    const EstablishedSeenRecord: React.FC<PropsWithChildren> = ({ children }) => (
+      <PersistentStateContext.Provider
+        value={{
+          persistentState: {
+            ...defaultPersistentState,
+            activeAccountId: SELF_CUSTODIAL_ACCOUNT_ID,
+            txLastSeenByAccountId: {
+              [SELF_CUSTODIAL_ACCOUNT_ID]: { btcId: '', usdId: '' },
+            },
+          },
+          updateState: () => {},
+          resetState: () => {},
+          clearToken: async () => true,
+        }}
+      >
+        {children}
+      </PersistentStateContext.Provider>
+    );
+
+    it('shows the unseen badge for a received self-custodial transaction', async () => {
       mockSelfCustodialWalletOverride = {
         ...mockSelfCustodialWalletOverride,
         allTransactions: [receivedTransaction],
@@ -2006,13 +2032,32 @@ describe('HomeScreen', () => {
 
       const { findByLabelText } = await render(
         <ContextForScreen>
-          <HomeScreen />
+          <EstablishedSeenRecord>
+            <HomeScreen />
+          </EstablishedSeenRecord>
         </ContextForScreen>,
       );
 
       expect(await findByLabelText(/^\+/)).toBeTruthy();
 
       await flushEffects();
+    });
+
+    it('shows no unseen badge before the account has a seen record', async () => {
+      mockSelfCustodialWalletOverride = {
+        ...mockSelfCustodialWalletOverride,
+        allTransactions: [receivedTransaction],
+      };
+
+      const { queryByLabelText } = await render(
+        <ContextForScreen>
+          <HomeScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+
+      expect(queryByLabelText(/^\+/)).toBeNull();
     });
 
     it('shows no unseen badge when the self-custodial wallet has no transactions', async () => {

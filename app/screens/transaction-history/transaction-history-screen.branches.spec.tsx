@@ -118,6 +118,7 @@ type SeenState = {
   lastSeenUsdId: string;
   latestBtcTxId: string;
   latestUsdTxId: string;
+  isNewEnoughToAnnounce: (transaction: { createdAt: number } | undefined) => boolean;
   markTxSeen: jest.Mock;
 };
 const mockMarkTxSeen = jest.fn();
@@ -238,6 +239,8 @@ describe('TransactionHistoryScreen branches', () => {
       lastSeenUsdId: '',
       latestBtcTxId: '',
       latestUsdTxId: '',
+      // Past any restore cutoff: these rows are the account's own, not a replayed history.
+      isNewEnoughToAnnounce: () => true,
       markTxSeen: mockMarkTxSeen,
     };
     mockUseWalletOverviewQuery.mockReturnValue({ data: undefined });
