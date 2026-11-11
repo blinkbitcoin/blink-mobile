@@ -22,6 +22,7 @@ type IconButtonProps = {
   size: string;
   backgroundColor: string;
   style: object;
+  touchPadding?: number;
 };
 
 const mockIconButtonProps = jest.fn<void, [IconButtonProps]>();
@@ -127,6 +128,9 @@ describe('headerCloseControlOptions', () => {
     expect(props?.size).toBe('medium');
     expect(props?.accessibilityLabel).toBe('Close');
     expect(props?.backgroundColor).toBe(theme.lightColors?.grey5);
-    expect(StyleSheet.flatten(props?.style)).toEqual({ marginRight: 20 });
+    // The 48dp touch box puts the circle 7dp in from its right edge; the margin gives
+    // those 7dp back, so the circle stays 20dp from the screen edge.
+    expect(props?.touchPadding).toBe(7);
+    expect(StyleSheet.flatten(props?.style)).toEqual({ marginRight: 13 });
   });
 });

@@ -6,7 +6,7 @@ import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 
 import { BlinkIconButton } from '../atomic/blink-icon-button';
-import { headerRightNoGlass } from '../header-no-glass';
+import { HEADER_ICON_BUTTON_TOUCH_PADDING, headerRightNoGlass } from '../header-no-glass';
 
 type HeaderCloseControlParams = {
   navigateTo?: keyof RootStackParamList;
@@ -28,6 +28,7 @@ const HeaderCloseButton: React.FC<HeaderCloseControlParams> = ({ navigateTo = 'P
       name="close"
       backgroundColor={colors.grey5}
       style={styles.headerCloseButton}
+      touchPadding={HEADER_ICON_BUTTON_TOUCH_PADDING}
     />
   );
 };
@@ -41,7 +42,9 @@ export const headerCloseControlOptions = ({
   headerRightNoGlass(() => <HeaderCloseButton navigateTo={navigateTo} />);
 
 const useStyles = makeStyles(() => ({
+  // The 48dp box puts the 34dp circle 7dp in from its right edge: the margin gives
+  // those 7dp back, so the circle stays 20dp from the screen edge.
   headerCloseButton: {
-    marginRight: 20,
+    marginRight: 20 - HEADER_ICON_BUTTON_TOUCH_PADDING,
   },
 }));

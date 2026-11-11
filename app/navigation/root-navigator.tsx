@@ -4,7 +4,7 @@ import MapIcon from '@app/assets/icons/map.svg';
 import ScanIcon from '@app/assets/icons/scan.svg';
 import { headerBackControl } from '@app/components/header-back-control/header-back-control';
 import { headerCloseControlOptions } from '@app/components/header-close-control';
-import { headerRightNoGlass } from '@app/components/header-no-glass';
+import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { AcceptTermsAndConditionsScreen } from '@app/screens/accept-t-and-c';
@@ -1392,7 +1392,9 @@ const useStyles = makeStyles(({ colors }) => ({
   title: {
     color: colors.black,
   },
+  // 48dp box around the 18dp icon: the margin gives back the 15dp it grew by.
   SendBitcoinScreenScanIcon: {
-    marginRight: 20,
+    ...headerIconTouchArea,
+    marginRight: 5,
   },
 }));

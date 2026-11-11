@@ -1,7 +1,11 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
-import { headerRightNoGlass, noHeaderRight } from '@app/components/header-no-glass';
+import {
+  HEADER_ICON_TOUCH_SIZE,
+  headerRightNoGlass,
+  noHeaderRight,
+} from '@app/components/header-no-glass';
 import {
   MnemonicWordInput,
   type MnemonicWordInputHandle,
@@ -29,9 +33,6 @@ import { isValidStepTwoWords } from '../utils';
 import { RestoreStatus, useRestorePhrase } from './hooks/use-restore-phrase';
 
 type RestorePhraseRouteProp = RouteProp<RootStackParamList, 'selfCustodialRestorePhrase'>;
-
-// The clear tertiary button has no padding, so its hit area is the text bounds.
-const HEADER_BUTTON_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
 
 type RestorePhraseContentProps = {
   step: PhraseStep;
@@ -99,7 +100,6 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
           title={pasteLabel}
           onPress={handlePasteFromClipboard}
           containerStyle={styles.headerButton}
-          hitSlop={HEADER_BUTTON_HIT_SLOP}
           {...testProps('restore-paste-button')}
           accessibilityLabel={pasteLabel}
         />
@@ -282,8 +282,14 @@ const useStyles = makeStyles(({ colors }) => ({
   inputList: {
     gap: 10,
   },
+  // The header touch box. `hitSlop` can't reach past the native header item, so the
+  // box itself grows, its text kept against the right edge where it was.
   headerButton: {
     marginRight: 16,
+    minWidth: HEADER_ICON_TOUCH_SIZE,
+    minHeight: HEADER_ICON_TOUCH_SIZE,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   errorContainer: {
     flexDirection: 'row',

@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
-import { headerRightNoGlass } from '@app/components/header-no-glass';
+import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { RestrictedRegionBanner, useRestrictedRegion } from '@app/components/restricted-region';
 import { Screen } from '@app/components/screen';
 import { VersionComponent } from '@app/components/version';
@@ -167,8 +167,11 @@ export const SettingsScreen: React.FC = () => {
       0;
     navigation.setOptions(
       headerRightNoGlass(() => (
-        <TouchableOpacity onPress={() => navigation.navigate('notificationHistory')}>
-          <BlinkIcon name="bell" size={24} style={styles.headerRight} />
+        <TouchableOpacity
+          style={styles.headerRight}
+          onPress={() => navigation.navigate('notificationHistory')}
+        >
+          <BlinkIcon name="bell" size={24} />
           {count !== 0 && (
             <Text type="p4" style={styles.notificationCount} testID="notification-badge" />
           )}
@@ -224,13 +227,16 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'column',
     rowGap: 18,
   },
+  // The 48dp box centres the 24dp bell, 12dp in from each edge: the margin and the
+  // badge offsets are the old ones less those 12dp, so neither moves.
   headerRight: {
-    marginRight: 12,
+    ...headerIconTouchArea,
+    marginRight: 0,
   },
   notificationCount: {
     position: 'absolute',
     right: 9,
-    top: -3,
+    top: 9,
     color: colors._darkGrey,
     backgroundColor: colors.black,
     textAlign: 'center',

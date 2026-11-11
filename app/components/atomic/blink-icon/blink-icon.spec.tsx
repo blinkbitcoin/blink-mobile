@@ -130,7 +130,7 @@ describe('BlinkIcon', () => {
         margin: 3,
         opacity: 1,
         backgroundColor: 'red',
-        borderRadius: 34,
+        borderRadius: 17,
         width: 34,
         height: 34,
         alignItems: 'center',
@@ -150,7 +150,7 @@ describe('BlinkIcon', () => {
 
       expect(rootStyle(view)).toMatchObject({
         opacity: 0.4,
-        borderRadius: 50,
+        borderRadius: 25,
         width: 50,
         height: 50,
       });
@@ -313,6 +313,60 @@ describe('BlinkIcon', () => {
           )
         ).toJSON(),
       ).not.toBeNull();
+    });
+  });
+
+  describe('background container', () => {
+    const container = async (ui: React.ReactElement) => {
+      const json = (await renderWithTheme(ui)).toJSON();
+      if (!json || Array.isArray(json)) throw new Error('expected a single root element');
+      return json;
+    };
+    const containerStyle = async (ui: React.ReactElement) =>
+      StyleSheet.flatten((await container(ui)).props.style);
+
+    /** An iconOnly button's container is transparent at rest. Fabric flattens
+     *  that view away, and the Android view it creates on press, once the
+     *  background turns grey, has no border radius: the highlight is a square. */
+    it('keeps a transparent phosphor container as a native view', async () => {
+      expect(
+        (await container(<BlinkIcon name="menu" size={24} backgroundColor="transparent" />)).props
+          .collapsable,
+      ).toBe(false);
+    });
+
+    it('keeps a transparent custom svg container as a native view', async () => {
+      expect(
+        (
+          await container(
+            <BlinkIcon name="warning-with-background" size={24} backgroundColor="transparent" />,
+          )
+        ).props.collapsable,
+      ).toBe(false);
+    });
+
+    it("rounds a phosphor icon's container to a circle", async () => {
+      const style = await containerStyle(
+        <BlinkIcon name="menu" size={24} backgroundColor="red" opacity={0.7} />,
+      );
+
+      expect(style.borderRadius).toBe(style.width / 2);
+    });
+
+    it("rounds a custom svg's container to a circle", async () => {
+      const style = await containerStyle(
+        <BlinkIcon name="warning-with-background" size={24} backgroundColor="red" />,
+      );
+
+      expect(style.borderRadius).toBe(style.width / 2);
+    });
+
+    it('rounds a fixed-size container to a circle', async () => {
+      const style = await containerStyle(
+        <BlinkIcon name="info" size={24} backgroundColor="red" containerSize={60} />,
+      );
+
+      expect(style).toMatchObject({ width: 60, height: 60, borderRadius: 30 });
     });
   });
 });

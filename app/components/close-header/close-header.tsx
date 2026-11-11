@@ -1,4 +1,8 @@
 import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import {
+  HEADER_ICON_BUTTON_TOUCH_PADDING,
+  headerIconButtonTouchPaddingAbove,
+} from '@app/components/header-no-glass';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
@@ -44,6 +48,7 @@ export const CloseHeader: React.FC<CloseHeaderProps> = ({ onClose, isHidden = fa
           size="medium"
           backgroundColor={colors.grey5}
           onPress={onClose ?? leaveFlow}
+          touchPadding={headerIconButtonTouchPaddingAbove}
           {...testProps(testID)}
           accessibilityLabel={LL.common.close()}
         />
@@ -58,7 +63,10 @@ const useStyles = makeStyles(() => ({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 10,
+    // The touch box grows into the padding above and beside the close button, so the
+    // button and the 44dp row stay where they were.
+    paddingLeft: 20,
+    paddingRight: 20 - HEADER_ICON_BUTTON_TOUCH_PADDING,
+    paddingTop: 10 - HEADER_ICON_BUTTON_TOUCH_PADDING,
   },
 }));

@@ -6,7 +6,7 @@ import {
   CardBalanceSection,
   CardTransactionsSection,
 } from '@app/components/card-screen';
-import { headerRightNoGlass } from '@app/components/header-no-glass';
+import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { Screen } from '@app/components/screen';
 import { useCardBalance, useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -193,9 +193,10 @@ const useStyles = makeStyles(({ colors }) => ({
   loadMore: {
     marginTop: 16,
   },
+  // 48dp box around the 24dp icon (was 40dp from padding): the margin gives back 4dp.
   headerRight: {
-    padding: 8,
-    marginRight: 16,
+    ...headerIconTouchArea,
+    marginRight: 12,
   },
 }));
 

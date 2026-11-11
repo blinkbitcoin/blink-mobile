@@ -15,6 +15,10 @@ import {
 import { DisabledFeature } from '@app/components/disabled-feature';
 import { DollarBalanceRestrictionModal } from '@app/components/dollar-balance-restriction-modal';
 import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
+import {
+  HEADER_ICON_BUTTON_TOUCH_PADDING,
+  headerIconButtonTouchPaddingAbove,
+} from '@app/components/header-no-glass';
 import { MigrateNowModal } from '@app/components/migrate-now-modal';
 import { MigrationReminderBulletin } from '@app/components/migration-reminder-bulletin';
 import { NetworkStatusBanner } from '@app/components/network-status-banner';
@@ -953,8 +957,9 @@ export const HomeScreen: React.FC = () => {
             name="graph"
             iconOnly={true}
             weight="bold"
+            touchPadding={headerIconButtonTouchPaddingAbove}
           />
-          <View>
+          <View style={styles.headerTitle}>
             {!loading && usernameTitle && (
               <Pressable onPress={canSwitchAccount ? handleSwitchPress : undefined}>
                 <View style={styles.profileContainer}>
@@ -978,6 +983,7 @@ export const HomeScreen: React.FC = () => {
             name="menu"
             iconOnly={true}
             weight="bold"
+            touchPadding={headerIconButtonTouchPaddingAbove}
           />
         </View>
       </View>
@@ -1159,8 +1165,10 @@ const useStyles = makeStyles(({ colors }) => ({
     flexGrow: 1,
     alignItems: 'center',
   },
+  // The price and menu touch boxes grow 7dp up and sideways into the row's margins (no
+  // room is free below them). The icons stay 13dp down (6 + 0 + 7) and the balance at 47dp.
   balanceContainer: {
-    marginTop: 7,
+    marginTop: 6,
     flexDirection: 'column',
     minHeight: 40,
   },
@@ -1168,8 +1176,12 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginHorizontal: 20,
-    marginTop: 6,
+    marginHorizontal: 20 - HEADER_ICON_BUTTON_TOUCH_PADDING,
+    marginTop: 0,
+  },
+  // Matches the padding above the icons, so the username stays centred on them.
+  headerTitle: {
+    paddingTop: HEADER_ICON_BUTTON_TOUCH_PADDING,
   },
   error: {
     alignSelf: 'center',

@@ -29,6 +29,8 @@ lighning = "lighning"
 splitted = "splitted"
 # Ancestor node ids in the recovery bundle exporter spec ("anc-01", ...).
 anc = "anc"
+# React Native's View prop (collapsable={false}), spelled as the framework spells it.
+collapsable = "collapsable"
 
 [files]
 extend-exclude = [
