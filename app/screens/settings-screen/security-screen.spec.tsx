@@ -302,7 +302,9 @@ describe('SecurityScreen security score card', () => {
     const { getByTestId } = await renderScreen();
     await fireEvent.press(getByTestId('security-score-twoFactor'));
 
-    expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationInitiate');
+    expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationInitiate', {
+      offersOnboarding: true,
+    });
   });
 
   it('routes the email signal to email registration', async () => {

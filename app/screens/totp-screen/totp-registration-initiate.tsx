@@ -1,5 +1,6 @@
 import { gql } from '@apollo/client';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
 import { StepLayout } from '@app/components/step-layout';
@@ -19,7 +20,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
-import { useNavigation } from '@react-navigation/native';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -69,7 +70,9 @@ const qrCodeSize = (screenWidth: number): number =>
  * The setup key screen: the key first, to copy into an authenticator app on this phone,
  * which is where most users keep one and where they cannot scan their own screen; the
  * QR code second, for an app on another device. Next takes the key on to the code
- * screen, and from there to its backup.
+ * screen, and from there to its backup. Opened straight from the settings, it also
+ * offers the onboarding, below Next, to a user new to authenticator apps; the
+ * onboarding comes back here, to the same key.
  */
 export const TotpRegistrationInitiateScreen: React.FC = () => {
   /** The key and its QR code are on screen: no screenshot, recording or app-switcher
@@ -77,6 +80,8 @@ export const TotpRegistrationInitiateScreen: React.FC = () => {
   useScreenSecurity();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, 'totpRegistrationInitiate'>>();
+  const { params } = useRoute<RouteProp<RootStackParamList, 'totpRegistrationInitiate'>>();
+  const offersOnboarding = params?.offersOnboarding === true;
 
   const [totpRegistrationInitiate] = useUserTotpRegistrationInitiateMutation();
 
@@ -156,6 +161,10 @@ export const TotpRegistrationInitiateScreen: React.FC = () => {
     navigation.navigate('totpRegistrationValidate', { totpRegistrationId, secret });
   }, [navigation, totpRegistrationId, secret]);
 
+  const openOnboarding = useCallback(() => {
+    navigation.navigate('totpRegistrationIntro', { isOpenedFromSetupKey: true });
+  }, [navigation]);
+
   if (hasStartFailed) {
     return (
       <StepLayout
@@ -188,11 +197,20 @@ export const TotpRegistrationInitiateScreen: React.FC = () => {
     <StepLayout
       contentStyle={styles.content}
       footer={
-        <BlinkPrimaryButton
-          title={LL.common.next()}
-          onPress={handleNext}
-          {...testProps('totp-registration-next')}
-        />
+        <>
+          <BlinkPrimaryButton
+            title={LL.common.next()}
+            onPress={handleNext}
+            {...testProps('totp-registration-next')}
+          />
+          {offersOnboarding && (
+            <BlinkSecondaryButton
+              title={LL.AuthenticatorOnboarding.learnHow()}
+              onPress={openOnboarding}
+              {...testProps('totp-registration-onboarding')}
+            />
+          )}
+        </>
       }
     >
       <View style={styles.keyGroup}>
