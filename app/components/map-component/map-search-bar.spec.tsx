@@ -1,4 +1,4 @@
-import { MapSearchBar, searchBarBottom } from '@app/components/map-component/map-search-bar';
+import { MapSearchBar } from '@app/components/map-component/map-search-bar';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { light } from '@app/rne-theme/colors';
@@ -46,13 +46,6 @@ beforeEach(() => {
   loadLocale('en');
 });
 
-describe('searchBarBottom', () => {
-  it('is the inset plus the gap above the bar plus the bar itself', () => {
-    expect(searchBarBottom(0)).toBe(56);
-    expect(searchBarBottom(47)).toBe(103);
-  });
-});
-
 describe('MapSearchBar', () => {
   it('opens the search from a field labelled as one', async () => {
     const { getByTestId, getByText, onSearchPress, onFilterPress } = await renderBar();
@@ -80,7 +73,7 @@ describe('MapSearchBar', () => {
     expect(onSearchPress).not.toHaveBeenCalled();
   });
 
-  it('sits below the inset it is handed', async () => {
+  it('sits below the inset it is handed, 20 from the edges like every map control', async () => {
     const { getByTestId } = await renderBar({ topInset: 30 });
 
     // The bar is the container that lets presses through to the map around it.
@@ -89,7 +82,9 @@ describe('MapSearchBar', () => {
 
     expect(StyleSheet.flatten(bar?.props.style)).toMatchObject({
       position: 'absolute',
-      top: 42,
+      top: 50,
+      left: 20,
+      right: 20,
     });
   });
 

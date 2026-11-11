@@ -1,29 +1,23 @@
 import { PLACE_CATEGORIES, type PlaceCategory } from '@app/btcmap';
+import { PAN_TEST_ID } from '@app/components/bottom-sheet';
 import { CategoryFilterSheet } from '@app/components/map-component/category-filter-sheet';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import type React from 'react';
-import { Dimensions, StyleSheet } from 'react-native';
+import type { LegacyPanGesture as PanGesture } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 // The rows are `Switch`, whose animated style predates the explicit-dependency
-// convention and throws without the Babel plugin. Same stand-in as switch.spec.
-//
-// The shared value is held in a ref and the animated style is run on every
-// render, so the sheet's slide can be read off its style.
-const mockWithTiming = jest.fn((value: number, _config?: unknown) => value);
+// convention and throws without the Babel plugin. Only that one hook is stubbed
+// now: the sheet around them is `BottomSheet`, which reaches gesture-handler
+// through the rest of the real module, and replacing the whole of it wholesale
+// — as this did while the sheet was hand-rolled here — leaves gesture-handler
+// unable to build its animated wrapper.
 jest.mock('react-native-reanimated', () => {
-  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  return {
-    __esModule: true,
-    default: { View },
-    useSharedValue: (initial: number) =>
-      jest.requireActual<typeof import('react')>('react').useRef({ value: initial }).current,
-    useAnimatedStyle: (worklet: () => object) => worklet(),
-    withTiming: (value: number, config?: unknown) => mockWithTiming(value, config),
-    interpolateColor: () => 'transparent',
-  };
+  const actual = jest.requireActual('react-native-reanimated');
+  return { __esModule: true, ...actual, useAnimatedStyle: () => ({}) };
 });
 
 jest.mock('react-native-safe-area-context', () => ({
@@ -106,63 +100,23 @@ describe('CategoryFilterSheet', () => {
     // fifteen presses.
     expect(onChange).toHaveBeenCalledWith(new Set());
   });
-
-  it('closes when the scrim behind it is pressed', async () => {
+  it('can be thrown away, the same as the sheet a merchant opens', async () => {
+    // It could not before it shared their sheet: the filter was a partial copy
+    // that had left the gesture behind, so the only way out of it was the
+    // scrim.
     const onClose = jest.fn();
-    const { getByLabelText } = await renderSheet({ onClose });
+    const { getByTestId } = await renderSheet({ onClose });
 
-    await waitFor(() => expect(getByLabelText('Close')).toBeTruthy());
-    await fireEvent.press(getByLabelText('Close'));
+    await waitFor(() => expect(getByTestId('category-restaurants')).toBeTruthy());
 
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
+    await act(async () => {
+      fireGestureHandler<PanGesture>(getByGestureTestId(PAN_TEST_ID), [
+        { translationY: 0, velocityY: 0 },
+        { translationY: 200, velocityY: 0 },
+        { state: 5, translationY: 200, velocityY: 0 },
+      ]);
+    });
 
-  it('closes on the system back gesture', async () => {
-    const onClose = jest.fn();
-    const view = await renderSheet({ onClose });
-
-    // Modal is a host element in the React Native Jest preset's Modal mock.
-    const modalHosts = () => view.container.queryAll((node) => node.type === 'Modal');
-    await waitFor(() => expect(modalHosts()).toHaveLength(1));
-    modalHosts()[0].props.onRequestClose();
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('is sized to six tenths of the window and slides up from below it', async () => {
-    const sheetHeight = Math.round(Dimensions.get('window').height * 0.6);
-    const { getByTestId } = await renderSheet();
-
-    await waitFor(() => expect(getByTestId('category-filter-sheet')).toBeTruthy());
-    const style = StyleSheet.flatten(getByTestId('category-filter-sheet').props.style);
-
-    expect(style.height).toBe(sheetHeight);
-    // The first frame is drawn before the slide starts: still a sheet's height down.
-    expect(style.transform).toEqual([{ translateY: sheetHeight }]);
-    expect(mockWithTiming).toHaveBeenCalledWith(0, { duration: 220 });
-  });
-
-  it('slides back down when it is hidden', async () => {
-    const sheetHeight = Math.round(Dimensions.get('window').height * 0.6);
-    const { queryByTestId, rerender } = await renderSheet();
-    await waitFor(() => expect(mockWithTiming).toHaveBeenCalledWith(0, { duration: 220 }));
-    mockWithTiming.mockClear();
-
-    await rerender(
-      <ContextForScreen>
-        <CategoryFilterSheet
-          isVisible={false}
-          selected={new Set<PlaceCategory>()}
-          onChange={jest.fn()}
-          onClose={jest.fn()}
-        />
-      </ContextForScreen>,
-    );
-
-    await waitFor(() =>
-      expect(mockWithTiming).toHaveBeenCalledWith(sheetHeight, { duration: 220 }),
-    );
-    // The modal it sits in is hidden too, so nothing of it is left on screen.
-    expect(queryByTestId('category-filter-sheet')).toBeNull();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 });

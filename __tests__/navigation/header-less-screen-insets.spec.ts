@@ -134,7 +134,8 @@ const HANDLES_ITS_OWN_INSETS = new Set([
   // An icon, not a screen: send-bitcoin-completed-screen's status icon returns one directly,
   // which reads as a hand-off; it draws no chrome.
   'BlinkIcon',
-  // Full-bleed map; MapComponent offsets its own controls by insets.top.
+  // Full-bleed map; MapComponent offsets its own controls by insets.top. The
+  // tab bar takes insets.bottom and Screen takes left/right.
   'MapScreen',
   // Decorative full-bleed maps and quiz backdrops, unchanged by this rule.
   'EarnMapScreen',

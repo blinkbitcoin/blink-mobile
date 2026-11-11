@@ -393,12 +393,15 @@ describe('PlaceSheet on Android', () => {
     Platform.OS = originalOS;
   });
 
-  it('navigates with a geo: link rather than Apple Maps', async () => {
+  it('navigates with a geo: link rather than Apple Maps when Google Maps is not installed', async () => {
     Platform.OS = 'android';
+    const canOpen = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false);
     const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Navigate')).toBeTruthy());
     await fireEvent.press(getByText('Navigate'));
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalled());
+    canOpen.mockRestore();
 
     const url = (Linking.openURL as jest.Mock).mock.calls[0][0] as string;
     expect(url).toMatch(/^geo:/);

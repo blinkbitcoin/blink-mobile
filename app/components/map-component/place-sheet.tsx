@@ -1,7 +1,7 @@
 import {
   BTCMAP_SITE_URL,
   type BtcMapPlace,
-  directionsUrl,
+  directionsUrls,
   formatSurveyDate,
   hostOf,
   isBoosted,
@@ -24,6 +24,7 @@ import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon
 import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
+import { BottomSheet } from '@app/components/bottom-sheet';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { recordAppError, toError } from '@app/utils/error-reporting';
@@ -31,56 +32,15 @@ import { openExternalUrl } from '@app/utils/external';
 import { toastShow } from '@app/utils/toast';
 import { makeStyles, Skeleton, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
-import {
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  Share,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, {
-  Extrapolation,
-  interpolate,
-  runOnJS,
-  useAnimatedRef,
-  useAnimatedStyle,
-  useScrollViewOffset,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import { Linking, Platform, Pressable, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const REFRESH_INTERVAL_MS = 60_000;
-const SCRIM_COLOR = 'rgba(0, 0, 0, 0.4)';
 
 // How much of the screen the sheet covers once fully open. Short of the whole
 // thing on purpose: the pin stays visible, so it is still clear which place is
 // being read about.
 const SHEET_RATIO = 0.88;
-
-// Dragged this much further down than the snap point it started from, the sheet
-// is being dismissed rather than resized.
-const DISMISS_DISTANCE = 80;
-
-// Where a flick would end up, so a fast short drag still snaps the way it was
-// thrown rather than the way it happens to have stopped.
-const VELOCITY_PROJECTION = 0.15;
-
-const SPRING = { damping: 20, stiffness: 220, mass: 0.6 };
-const CLOSE_DURATION_MS = 200;
-
-// The sheet's outer shape is a rounded path, so Android antialiases every edge
-// of it — including the straight bottom one. The top and sides hide that under
-// their 1px border; the bottom has no border to hide it under, and the half-lit
-// pixel that is left reads as a hairline of scrim between the sheet and the
-// screen. The sheet has no bottom edge worth showing anyway — it rests on the
-// screen's — so it is drawn this much taller and pulled down by the same
-// amount, which puts the seam off-screen without moving anything that is on it.
-const BOTTOM_OVERHANG = 1;
 
 // Brand names, so they stay untranslated. They are also what the ODbL credit is
 // split on below, to find the two spans that should be drawn as links.
@@ -129,15 +89,10 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
   } = useTheme();
   const { LL, locale } = useI18nContext();
   const insets = useSafeAreaInsets();
-  const { height: windowHeight } = useWindowDimensions();
-
-  const sheetHeight = Math.round(windowHeight * SHEET_RATIO);
-
   // Hold on to what was last opened so the sheet still has something to draw
   // while it slides back out; `place` goes null the moment it is dismissed.
   const [shown, setShown] = React.useState<BtcMapPlace | null>(place);
   const [now, setNow] = React.useState(() => new Date());
-  const [isExpanded, setExpanded] = React.useState(false);
 
   // Opening the sheet re-reads the clock whatever is on it. `now` also dates the
   // verification badge, and this component mounts with the map rather than with
@@ -149,8 +104,6 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
     if (place) {
       setShown(place);
       setNow(() => new Date());
-      // Reopening always starts low again, however it was left last time.
-      setExpanded(false);
     }
   }
 
@@ -174,115 +127,9 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
     return () => clearInterval(timer);
   }, [place, isTimeSensitive]);
 
-  // Offset from the sheet's own top: 0 is fully open, `sheetHeight` is off the
-  // bottom of the screen.
-  const offset = useSharedValue(sheetHeight);
-  const dragStart = useSharedValue(0);
-  // The resting offset that leaves the header block showing, once it has been
-  // measured. Until then the sheet stays off-screen rather than guessing.
-  const peekOffset = useSharedValue(sheetHeight);
-  // The peek's bottom edge within the sheet (y + height), not its bare height:
-  // the border, padding, and handle above it sit inside the visible window too,
-  // and counting only the height clipped their worth off the peek's last row.
-  const [peekBottom, setPeekBottom] = React.useState(0);
-
-  const scrollRef = useAnimatedRef<Animated.ScrollView>();
-  // Read straight off the scroll view, so the pan can tell a drag on a list
-  // that is already at its top from one that is scrolling it back up.
-  const scrollOffset = useScrollViewOffset(scrollRef);
-
-  // Exactly the measured bottom edge. The home indicator is cleared by padding
-  // inside the peek instead (see `peek` below), so the strip above it belongs to
-  // the peek: resting any higher than this uncovers the top of the row behind
-  // it, and a row sliced through its glyphs reads as a rendering fault.
-  const restingOffset = peekBottom ? Math.max(0, sheetHeight - peekBottom) : sheetHeight;
-
-  React.useEffect(() => {
-    peekOffset.set(restingOffset);
-  }, [restingOffset, peekOffset]);
-
-  React.useEffect(() => {
-    if (!place) {
-      offset.set(withTiming(sheetHeight, { duration: CLOSE_DURATION_MS }));
-      return;
-    }
-    // Follow the measurement only while resting low. The header block grows
-    // once the details land — a place that can only be paid through another app
-    // gains a whole card — and a sheet the user has already pulled up must not
-    // drop back down under them when that happens.
-    if (peekBottom && !isExpanded) {
-      offset.set(withSpring(restingOffset, SPRING));
-    }
-  }, [place, peekBottom, restingOffset, sheetHeight, isExpanded, offset]);
-
-  const pan = React.useMemo(
-    () =>
-      Gesture.Pan()
-        // Small movements belong to whatever is underneath — a tap on a link
-        // should not have to be perfectly still.
-        .activeOffsetY([-12, 12])
-        // So a downward drag at the top of the list can collapse the sheet
-        // instead of the scroll view swallowing it. The cast is a types-only
-        // gap: gesture-handler declares a ref to a component *type* here, and
-        // reads the instance the animated ref actually holds.
-        // NOTE: gesture-handler resolves this ref through `handlerTag`, which
-        // React Native's own ScrollView does not have, so the relation has never
-        // applied. This stays on the deprecated Gesture builder until a device
-        // check decides between keeping today's behaviour and gesture-handler 3's
-        // real relation (useNativeGesture on the list + simultaneousWith).
-        .simultaneousWithExternalGesture(
-          // oxlint-disable-next-line react/refs -- the ref object is handed over, not read: gesture-handler resolves it when the gesture attaches, after render
-          scrollRef as unknown as React.RefObject<React.ComponentType>,
-        )
-        .onBegin(() => {
-          dragStart.set(offset.get());
-        })
-        .onUpdate((event) => {
-          // Fully open with the list scrolled down, a downward drag is the list
-          // being scrolled back up, not the sheet being pulled shut.
-          if (dragStart.get() === 0 && scrollOffset.value > 0 && event.translationY > 0) {
-            return;
-          }
-          offset.set(Math.max(0, dragStart.get() + event.translationY));
-        })
-        .onEnd((event) => {
-          const projected = offset.get() + event.velocityY * VELOCITY_PROJECTION;
-
-          if (projected > peekOffset.get() + DISMISS_DISTANCE) {
-            offset.set(
-              withTiming(sheetHeight, { duration: CLOSE_DURATION_MS }, (finished) => {
-                if (finished) runOnJS(onClose)();
-              }),
-            );
-            return;
-          }
-
-          const toFull = projected < peekOffset.get() / 2;
-          offset.set(withSpring(toFull ? 0 : peekOffset.get(), SPRING));
-          runOnJS(setExpanded)(toFull);
-        }),
-    [dragStart, offset, peekOffset, scrollOffset, scrollRef, sheetHeight, onClose, setExpanded],
-  );
-
-  // Dependency arrays are passed explicitly rather than left to the Babel
-  // plugin to infer, so these still work where it is not applied — the test
-  // environment among them.
-  const sheetStyle = useAnimatedStyle(
-    () => ({ transform: [{ translateY: offset.value }] }),
-    [offset],
-  );
-
-  const backdropStyle = useAnimatedStyle(
-    () => ({
-      opacity: interpolate(
-        offset.value,
-        [sheetHeight, peekOffset.value],
-        [0, 1],
-        Extrapolation.CLAMP,
-      ),
-    }),
-    [offset, peekOffset, sheetHeight],
-  );
+  // Navigate awaits the OS before it opens anything, so a second tap in that
+  // gap would open the maps app twice.
+  const isNavigating = React.useRef(false);
 
   const boosted = isBoosted(details?.boostedUntil ?? shown?.boostedUntil, now);
   const styles = useStyles({ bottomInset: insets.bottom });
@@ -298,15 +145,32 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
   const verification = verificationStateAt(details?.verifiedAt, now);
 
   // Web destinations get the in-app browser the rest of the app uses, so a tap
-  // on a merchant's site does not strand the user in Safari. tel:, geo:/maps:
-  // and lightning: have to reach the OS instead — InAppBrowser cannot open them.
+  // on a merchant's site does not strand the user in Safari. tel:, mailto: and
+  // lightning: have to reach the OS instead — InAppBrowser cannot open them.
   const openUrl = (url: string) => {
     const open = isWebUrl(url) ? openExternalUrl(url) : Linking.openURL(url);
     open.catch(() => toastShow({ message: LL.MapScreen.cannotOpenLink(), LL }));
   };
 
-  const navigate = () =>
-    openUrl(directionsUrl(shown, name, Platform.OS === 'ios' ? 'ios' : 'android'));
+  // Straight to the OS rather than through openUrl: in the in-app browser the
+  // Android Google Maps link would stay a web page, where the OS hands it to
+  // the app.
+  const navigate = () => {
+    if (isNavigating.current) return;
+    isNavigating.current = true;
+    const { probe, google, fallback } = directionsUrls(
+      shown,
+      name,
+      Platform.OS === 'ios' ? 'ios' : 'android',
+    );
+    Linking.canOpenURL(probe)
+      .catch(() => false)
+      .then((hasGoogleMaps) => Linking.openURL(hasGoogleMaps ? google : fallback))
+      .catch(() => toastShow({ message: LL.MapScreen.cannotOpenLink(), LL }))
+      .finally(() => {
+        isNavigating.current = false;
+      });
+  };
 
   const share = () => {
     // A dismissed share sheet resolves; a rejection is the OS refusing, which
@@ -367,265 +231,190 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
   }[verification]();
 
   return (
-    <Modal visible={Boolean(place)} transparent animationType="none" onRequestClose={onClose}>
-      {/* Gestures inside a Modal need their own root on Android — the one in
-          app.tsx does not reach into a separate window. */}
-      <GestureHandlerRootView style={styles.root}>
-        <Animated.View style={[styles.backdrop, backdropStyle]}>
-          <Pressable
-            style={styles.backdropPress}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={LL.common.close()}
-          />
-        </Animated.View>
+    <BottomSheet
+      testID="place-sheet"
+      headerTestID="place-sheet-peek"
+      scrollTestID="place-sheet-scroll"
+      isVisible={Boolean(place)}
+      onClose={onClose}
+      heightRatio={SHEET_RATIO}
+      restsOnHeader
+      headerStyle={styles.peek}
+      contentContainerStyle={styles.scrollContent}
+      /* What the lower resting position shows. Its measured bottom edge sets
+         the snap point, so this block decides where the sheet stops. */
+      header={
+        <>
+          <View style={styles.header}>
+            {isLoading && !details ? (
+              <Skeleton animation="pulse" style={styles.nameSkeleton} />
+            ) : (
+              <Text style={styles.name} numberOfLines={2}>
+                {name || LL.MapScreen.unnamedPlace()}
+              </Text>
+            )}
 
-        <GestureDetector gesture={pan}>
-          <Animated.View
-            style={[styles.sheet, { height: sheetHeight + BOTTOM_OVERHANG }, sheetStyle]}
-            testID="place-sheet"
-          >
-            <View style={styles.handle} />
-
-            {/* What the lower resting position shows. Its measured bottom edge
-                sets the snap point, so this block decides where the sheet
-                stops. */}
-            <View
-              testID="place-sheet-peek"
-              style={styles.peek}
-              onLayout={(event) =>
-                setPeekBottom(event.nativeEvent.layout.y + event.nativeEvent.layout.height)
-              }
+            <Pressable
+              testID="share-place"
+              onPress={share}
+              accessibilityRole="button"
+              accessibilityLabel={LL.common.share()}
+              hitSlop={12}
             >
-              <View style={styles.header}>
-                {isLoading && !details ? (
-                  <Skeleton animation="pulse" style={styles.nameSkeleton} />
-                ) : (
-                  <Text style={styles.name} numberOfLines={2}>
-                    {name || LL.MapScreen.unnamedPlace()}
-                  </Text>
-                )}
+              <BlinkIcon name="share" size={22} color={colors.primary} />
+            </Pressable>
+          </View>
 
-                <Pressable
-                  testID="share-place"
-                  onPress={share}
-                  accessibilityRole="button"
-                  accessibilityLabel={LL.common.share()}
-                  hitSlop={12}
-                >
-                  <BlinkIcon name="share" size={22} color={colors.primary} />
-                </Pressable>
-              </View>
+          <BlinkPrimaryButton title={LL.MapScreen.navigate()} onPress={navigate} />
 
-              <BlinkPrimaryButton title={LL.MapScreen.navigate()} onPress={navigate} />
-
-              {/* Sits with the header rather than down among the contact rows:
+          {/* Sits with the header rather than down among the contact rows:
                   "you cannot pay here with this wallet" is worth knowing before
                   setting off, so it has to be visible without expanding. */}
-              {Boolean(appUrl) && (
-                <View testID="requires-app-card">
-                  <BlinkInfo>
-                    {LL.MapScreen.requiresApp()}
-                    {/* biome-ignore lint/correctness/noReactNativeRawText: BlinkInfo renders its children inside its own Text; wrapping the break in another themed Text would restyle the line it ends */}
-                    {'\n'}
-                    {/* The scheme is noise here — what is worth reading is
+          {Boolean(appUrl) && (
+            <View testID="requires-app-card">
+              <BlinkInfo>
+                {LL.MapScreen.requiresApp()}
+                {/* biome-ignore lint/correctness/noReactNativeRawText: BlinkInfo renders its children inside its own Text; wrapping the break in another themed Text would restyle the line it ends */}
+                {'\n'}
+                {/* The scheme is noise here — what is worth reading is
                         where it goes, path and all. */}
-                    <Text
-                      type="p3"
-                      style={styles.requiresAppLink}
-                      onPress={() => openUrl(appUrl ?? '')}
-                      accessibilityRole="link"
-                    >
-                      {(appUrl ?? '').replace(/^https?:\/\//i, '')}
-                    </Text>
-                  </BlinkInfo>
-                </View>
-              )}
+                <Text
+                  type="p3"
+                  style={styles.requiresAppLink}
+                  onPress={() => openUrl(appUrl ?? '')}
+                  accessibilityRole="link"
+                >
+                  {(appUrl ?? '').replace(/^https?:\/\//i, '')}
+                </Text>
+              </BlinkInfo>
+            </View>
+          )}
 
-              <View style={styles.status}>
-                {openingState !== OpeningState.Unknown && (
-                  <View style={styles.badge}>
-                    <Text
-                      style={
-                        openingState === OpeningState.Open ? styles.badgeOpen : styles.badgeClosed
-                      }
-                    >
-                      {openingState === OpeningState.Open
-                        ? LL.MapScreen.openNow()
-                        : LL.MapScreen.closedNow()}
-                    </Text>
-                  </View>
-                )}
-                {boosted && (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeBoosted}>{LL.MapScreen.boosted()}</Text>
-                  </View>
-                )}
-                {Boolean(details) && (
-                  <View style={styles.verification}>
-                    <BlinkIcon
-                      name={
-                        verification === VerificationState.Verified ? 'check-circle' : 'warning'
-                      }
-                      size={14}
-                      color={
-                        verification === VerificationState.Verified ? colors._green : colors.grey2
-                      }
-                    />
-                    <Text style={styles.verificationText}>{verificationLabel}</Text>
-                  </View>
-                )}
+          <View style={styles.status}>
+            {openingState !== OpeningState.Unknown && (
+              <View style={styles.badge}>
+                <Text
+                  style={openingState === OpeningState.Open ? styles.badgeOpen : styles.badgeClosed}
+                >
+                  {openingState === OpeningState.Open
+                    ? LL.MapScreen.openNow()
+                    : LL.MapScreen.closedNow()}
+                </Text>
               </View>
+            )}
+            {boosted && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeBoosted}>{LL.MapScreen.boosted()}</Text>
+              </View>
+            )}
+            {Boolean(details) && (
+              <View style={styles.verification}>
+                <BlinkIcon
+                  name={verification === VerificationState.Verified ? 'check-circle' : 'warning'}
+                  size={14}
+                  color={verification === VerificationState.Verified ? colors._green : colors.grey2}
+                />
+                <Text style={styles.verificationText}>{verificationLabel}</Text>
+              </View>
+            )}
+          </View>
 
-              {/* Where the place is and when it is open, under the status row as
+          {/* Where the place is and when it is open, under the status row as
                   the design has them: both are read on the way to deciding
                   whether to set off, so neither is worth a drag to reach. */}
-              {Boolean(details?.address) && <Text style={styles.peekFact}>{details?.address}</Text>}
-              {Boolean(details?.openingHours) && (
-                <Text style={styles.peekFact}>{details?.openingHours}</Text>
-              )}
-            </View>
+          {Boolean(details?.address) && <Text style={styles.peekFact}>{details?.address}</Text>}
+          {Boolean(details?.openingHours) && (
+            <Text style={styles.peekFact}>{details?.openingHours}</Text>
+          )}
+        </>
+      }
+    >
+      {hasError && (
+        <Pressable style={styles.errorRow} onPress={retry}>
+          <BlinkIcon name="warning" size={16} color={colors.error} />
+          <Text style={styles.errorText}>{LL.MapScreen.detailsError()}</Text>
+          <Text style={styles.retryText}>{LL.common.tryAgain()}</Text>
+        </Pressable>
+      )}
 
-            <Animated.ScrollView
-              testID="place-sheet-scroll"
-              ref={scrollRef}
-              style={styles.scroll}
-              contentContainerStyle={styles.scrollContent}
-              showsVerticalScrollIndicator={false}
-              // Below full height the sheet itself takes the drag; a list that
-              // cannot be seen has nothing to scroll.
-              scrollEnabled={isExpanded}
-            >
-              {hasError && (
-                <Pressable style={styles.errorRow} onPress={retry}>
-                  <BlinkIcon name="warning" size={16} color={colors.error} />
-                  <Text style={styles.errorText}>{LL.MapScreen.detailsError()}</Text>
-                  <Text style={styles.retryText}>{LL.common.tryAgain()}</Text>
-                </Pressable>
-              )}
+      {isLoading && !details && (
+        <View style={styles.skeletonBlock}>
+          <Skeleton animation="pulse" style={styles.skeletonRow} />
+          <Skeleton animation="pulse" style={styles.skeletonRow} />
+          <Skeleton animation="pulse" style={styles.skeletonRow} />
+        </View>
+      )}
 
-              {isLoading && !details && (
-                <View style={styles.skeletonBlock}>
-                  <Skeleton animation="pulse" style={styles.skeletonRow} />
-                  <Skeleton animation="pulse" style={styles.skeletonRow} />
-                  <Skeleton animation="pulse" style={styles.skeletonRow} />
-                </View>
-              )}
-
-              <View style={styles.rows}>
-                {/* The number and address are worth reading even when they are
+      <View style={styles.rows}>
+        {/* The number and address are worth reading even when they are
                     not in a shape we are willing to hand to the dialer or mail
                     app, so these two rows stay — they just stop being tappable. */}
-                {Boolean(details?.phone) &&
-                  renderRow(
-                    'phone',
-                    details?.phone ?? '',
-                    phoneUrl ? () => openUrl(phoneUrl) : undefined,
-                  )}
-                {Boolean(websiteUrl) &&
-                  renderRow('globe', hostOf(websiteUrl ?? ''), () => openUrl(websiteUrl ?? ''))}
-                {Boolean(details?.email) &&
-                  renderRow(
-                    'email-add',
-                    details?.email ?? '',
-                    emailUrl ? () => openUrl(emailUrl) : undefined,
-                  )}
-                {Boolean(details?.paymentUrl) &&
-                  renderRow('lightning', LL.MapScreen.payMerchant(), () =>
-                    openUrl(details?.paymentUrl ?? ''),
-                  )}
-                {/* No brand glyphs in the icon set, so they share one. */}
-                {socials.map(([label, url]) => (
-                  <React.Fragment key={label}>
-                    {renderRow('link', label, () => openUrl(url))}
-                  </React.Fragment>
-                ))}
-              </View>
+        {Boolean(details?.phone) &&
+          renderRow('phone', details?.phone ?? '', phoneUrl ? () => openUrl(phoneUrl) : undefined)}
+        {Boolean(websiteUrl) &&
+          renderRow('globe', hostOf(websiteUrl ?? ''), () => openUrl(websiteUrl ?? ''))}
+        {Boolean(details?.email) &&
+          renderRow(
+            'email-add',
+            details?.email ?? '',
+            emailUrl ? () => openUrl(emailUrl) : undefined,
+          )}
+        {Boolean(details?.paymentUrl) &&
+          renderRow('lightning', LL.MapScreen.payMerchant(), () =>
+            openUrl(details?.paymentUrl ?? ''),
+          )}
+        {/* No brand glyphs in the icon set, so they share one. */}
+        {socials.map(([label, url]) => (
+          <React.Fragment key={label}>
+            {renderRow('link', label, () => openUrl(url))}
+          </React.Fragment>
+        ))}
+      </View>
 
-              {Boolean(details?.description) && (
-                <Text style={styles.description}>{details?.description}</Text>
-              )}
+      {Boolean(details?.description) && (
+        <Text style={styles.description}>{details?.description}</Text>
+      )}
 
-              {/* Dragging the sheet down closes it, but that is a gesture you
+      {/* Dragging the sheet down closes it, but that is a gesture you
                   have to know about. This is the same thing, spelled out, and
                   it is the last thing you reach going down the detail. */}
-              <BlinkSecondaryButton
-                testID="close-place-sheet"
-                title={LL.common.close()}
-                onPress={onClose}
-                containerStyle={styles.close}
-              />
+      <BlinkSecondaryButton
+        testID="close-place-sheet"
+        title={LL.common.close()}
+        onPress={onClose}
+        containerStyle={styles.close}
+      />
 
-              {/* The places are OpenStreetMap data under ODbL, which asks that
+      {/* The places are OpenStreetMap data under ODbL, which asks that
                   anyone looking at it can see where it came from and reach the
                   licence. It reads as a footnote here rather than as a chip on
                   the map, where a large system font size grew it until it
                   covered the streets it was crediting. */}
-              <Text testID="place-sheet-attribution" style={styles.attribution}>
-                {attribution.map((part, index) => {
-                  const url = ATTRIBUTION_LINKS[part];
-                  return url ? (
-                    <Text
-                      // biome-ignore lint/suspicious/noArrayIndexKey: a translation may name a brand twice, so the position is what keeps the key unique; a new key scheme would change how React reconciles these spans
-                      key={`${part}-${index}`}
-                      style={styles.attributionLink}
-                      onPress={() => openUrl(url)}
-                      accessibilityRole="link"
-                    >
-                      {part}
-                    </Text>
-                  ) : (
-                    part
-                  );
-                })}
-              </Text>
-            </Animated.ScrollView>
-          </Animated.View>
-        </GestureDetector>
-      </GestureHandlerRootView>
-    </Modal>
+      <Text testID="place-sheet-attribution" style={styles.attribution}>
+        {attribution.map((part, index) => {
+          const url = ATTRIBUTION_LINKS[part];
+          return url ? (
+            <Text
+              // biome-ignore lint/suspicious/noArrayIndexKey: a translation may name a brand twice, so the position is what keeps the key unique; a new key scheme would change how React reconciles these spans
+              key={`${part}-${index}`}
+              style={styles.attributionLink}
+              onPress={() => openUrl(url)}
+              accessibilityRole="link"
+            >
+              {part}
+            </Text>
+          ) : (
+            part
+          );
+        })}
+      </Text>
+    </BottomSheet>
   );
 };
 
 type StyleProps = { bottomInset: number };
 
 const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
-  root: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  backdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    // A scrim has to darken in both themes; the theme's backdrop tokens invert
-    // and would brighten the map behind the sheet in dark mode.
-    backgroundColor: SCRIM_COLOR,
-  },
-  backdropPress: {
-    flex: 1,
-  },
-  sheet: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: colors.grey4,
-    paddingTop: 8,
-    // Cancels the extra height above, so only the seam moves off-screen.
-    marginBottom: -BOTTOM_OVERHANG,
-  },
-  handle: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.grey3,
-    marginBottom: 8,
-  },
   peek: {
     paddingHorizontal: 20,
     rowGap: 14,
@@ -699,9 +488,6 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   peekFact: {
     fontSize: 14,
     color: colors.grey1,
-  },
-  scroll: {
-    flex: 1,
   },
   scrollContent: {
     paddingHorizontal: 20,

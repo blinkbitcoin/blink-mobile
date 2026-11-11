@@ -1,4 +1,6 @@
 import LocationButtonCopy from '@app/components/map-component/location-button-copy';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
@@ -15,16 +17,23 @@ jest.mock('react-native-permissions', () => ({
   },
 }));
 
-const renderButton = async (permissionStatus?: 'granted' | 'denied' | 'blocked') => {
+beforeEach(() => {
+  loadLocale('en');
+});
+
+const renderButton = async (permissionStatus?: 'granted' | 'denied' | 'blocked', bottom = 48) => {
   const centerOnUser = jest.fn();
   const requestPermissions = jest.fn();
   const screen = await render(
     <ThemeProvider theme={theme}>
-      <LocationButtonCopy
-        permissionStatus={permissionStatus}
-        centerOnUser={centerOnUser}
-        requestPermissions={requestPermissions}
-      />
+      <TypesafeI18n locale="en">
+        <LocationButtonCopy
+          permissionStatus={permissionStatus}
+          centerOnUser={centerOnUser}
+          requestPermissions={requestPermissions}
+          bottom={bottom}
+        />
+      </TypesafeI18n>
     </ThemeProvider>,
   );
   return { ...screen, centerOnUser, requestPermissions };
@@ -67,5 +76,21 @@ describe('LocationButtonCopy', () => {
       borderRadius: 22,
       backgroundColor: light.white,
     });
+  });
+
+  it('sits at the bottom it is handed, 20 from the right edge', async () => {
+    const { getByTestId } = await renderButton('granted', 96);
+
+    expect(StyleSheet.flatten(getByTestId('location-button-anchor').props.style)).toMatchObject({
+      position: 'absolute',
+      bottom: 96,
+      right: 20,
+    });
+  });
+
+  it('is a button a screen reader can name', async () => {
+    const { getByRole } = await renderButton('denied');
+
+    expect(getByRole('button', { name: 'Show my location' })).toBeTruthy();
   });
 });
