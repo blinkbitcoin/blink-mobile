@@ -90,7 +90,7 @@ export const PriceHistory = () => {
   const startPriceData = prices[0]?.y;
   const delta =
     currentPriceData && startPriceData ? (currentPriceData - startPriceData) / startPriceData : 0;
-  const color = delta > 0 ? { color: colors._green } : { color: colors.red };
+  const color = delta > 0 ? { color: colors.staticSuccess } : { color: colors.error };
 
   const activePrice = useDerivedValue(() => {
     const price = isActive
@@ -132,7 +132,10 @@ export const PriceHistory = () => {
   return (
     <View style={styles.screen}>
       <View {...testProps(LL.PriceHistoryScreen.satPrice())} style={styles.textView}>
-        <AnimatedText text={activePrice} style={[styles.priceText, { color: colors.black }]} />
+        <AnimatedText
+          text={activePrice}
+          style={[styles.priceText, { color: colors.textOnBackground }]}
+        />
         <View style={styles.subtextContainer}>
           {!isActive && !loading ? (
             <Text type="p1" {...testProps('range')}>
@@ -144,7 +147,7 @@ export const PriceHistory = () => {
           ) : (
             <AnimatedText
               text={activeTimestamp}
-              style={[styles.subtext, { color: colors.black }]}
+              style={[styles.subtext, { color: colors.textOnBackground }]}
             />
           )}
         </View>
@@ -156,22 +159,17 @@ export const PriceHistory = () => {
           <CartesianChart data={prices} yKeys={['y']} chartPressState={state}>
             {({ points }) => (
               <>
-                <Line
-                  points={points.y}
-                  color={colors.primary}
-                  strokeWidth={2}
-                  curveType="natural"
-                />
+                <Line points={points.y} color={colors.accent} strokeWidth={2} curveType="natural" />
 
                 {isActive && (
-                  <ToolTip x={state.x.position} y={state.y.y.position} color={colors.primary} />
+                  <ToolTip x={state.x.position} y={state.y.y.position} color={colors.accent} />
                 )}
               </>
             )}
           </CartesianChart>
         ) : (
           <View style={styles.verticalAlignment}>
-            <ActivityIndicator animating size="large" color={colors.primary} />
+            <ActivityIndicator animating size="large" color={colors.accent} />
           </View>
         )}
       </View>
@@ -272,7 +270,7 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 24,
   },
   buttonStyleTimeActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     borderRadius: 40,
     width: 48,
     height: 48,
@@ -297,7 +295,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginBottom: 16,
   },
   titleStyleTime: {
-    color: colors.grey3,
+    color: colors.textDisabled,
   },
   screen: {
     paddingVertical: 16,

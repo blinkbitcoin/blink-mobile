@@ -13,7 +13,9 @@ jest.mock('@rn-vui/themed', () => ({
   Text: (props: React.ComponentProps<typeof ReactNativeText>) => <ReactNativeText {...props} />,
   // Runs the real style factory so the styles the component asks for are real.
   makeStyles: (factory: (theme: { colors: Record<string, string> }) => object) => () =>
-    factory({ colors: { grey4: 'grey4', grey5: 'grey5', primary: 'primary' } }),
+    factory({
+      colors: { neutral: 'neutral', surfaceInteractive: 'surfaceInteractive', accent: 'accent' },
+    }),
 }));
 
 jest.mock('@app/components/atomic/blink-icon', () => ({
@@ -232,7 +234,7 @@ describe('CurrencyKeyboard key styles', () => {
     const { getByTestId } = await render(
       <CurrencyKeyboard onPress={jest.fn()} disabledKeys={new Set([Key[1]])} />,
     );
-    const key = expect.objectContaining({ borderColor: 'grey4' });
+    const key = expect.objectContaining({ borderColor: 'neutral' });
 
     expect(styleOf(getByTestId('Key 1'))({ pressed: false })).toEqual([
       key,
@@ -242,14 +244,14 @@ describe('CurrencyKeyboard key styles', () => {
     expect(styleOf(getByTestId('Key 2'))({ pressed: true })).toEqual([
       key,
       false,
-      { backgroundColor: 'grey5' },
+      { backgroundColor: 'surfaceInteractive' },
     ]);
   });
 
   it('draws the backspace icon in the primary color', async () => {
     const { getByTestId } = await render(<CurrencyKeyboard onPress={jest.fn()} />);
 
-    expect(getByTestId('blink-icon-back-space').props.color).toBe('primary');
+    expect(getByTestId('blink-icon-back-space').props.color).toBe('accent');
   });
 });
 

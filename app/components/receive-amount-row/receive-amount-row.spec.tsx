@@ -33,9 +33,9 @@ jest.mock('@rn-vui/themed', () => {
     useTheme: () => ({
       theme: {
         colors: {
-          black: 'black',
-          grey1: 'grey1',
-          grey5: 'grey5',
+          textOnBackground: 'textOnBackground',
+          textSecondary: 'textSecondary',
+          surfaceInteractive: 'surfaceInteractive',
           background: 'background',
         },
       },
@@ -44,9 +44,9 @@ jest.mock('@rn-vui/themed', () => {
       (factory: (theme: { colors: Record<string, string> }) => Record<string, object>) => () =>
         factory({
           colors: {
-            black: 'black',
-            grey5: 'grey5',
-            grey6: 'grey6',
+            textOnBackground: 'black',
+            surfaceInteractive: 'grey5',
+            surfacePressed: 'grey6',
             background: 'background',
           },
         }),

@@ -78,7 +78,7 @@ export const ApiScreen: React.FC = () => {
     ),
   ];
 
-  const LinkIcon = <BlinkIcon name="arrow-square-out" size={20} color={colors.primary} />;
+  const LinkIcon = <BlinkIcon name="arrow-square-out" size={20} color={colors.accent} />;
 
   const apiSettings = [
     () => (

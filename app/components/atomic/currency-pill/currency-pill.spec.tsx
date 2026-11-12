@@ -23,13 +23,15 @@ jest.mock('@rn-vui/themed', () => {
     useTheme: () => ({
       theme: {
         colors: {
-          white: 'white',
-          _white: '_white',
-          primary: 'primary',
-          _green: '_green',
-          grey1: 'grey1',
-          grey3: 'grey3',
-          grey4: 'grey4',
+          backgroundDefault: 'backgroundDefault',
+          textOnAccent: 'textOnAccent',
+          surfaceInactive: 'surfaceInactive',
+          staticWhite: 'staticWhite',
+          accent: 'accent',
+          staticSuccess: 'staticSuccess',
+          textSecondary: 'textSecondary',
+          textDisabled: 'textDisabled',
+          neutral: 'neutral',
           transparent: 'transparent',
         },
       },
@@ -115,9 +117,9 @@ describe('CurrencyPill styling', () => {
     const view = await render(<CurrencyPill currency={WalletCurrency.Btc} />);
 
     const { text, container } = styleOf(view, 'Bitcoin');
-    expect(text).toEqual({ color: 'white', fontSize: 14, fontWeight: 'bold' });
+    expect(text).toEqual({ color: 'textOnAccent', fontSize: 14, fontWeight: 'bold' });
     expect(container).toMatchObject({
-      backgroundColor: 'primary',
+      backgroundColor: 'accent',
       borderColor: 'transparent',
       minWidth: 40,
       minHeight: 20,
@@ -131,34 +133,34 @@ describe('CurrencyPill styling', () => {
     const view = await render(<CurrencyPill currency={WalletCurrency.Btc} highlighted={false} />);
 
     const { text, container } = styleOf(view, 'Bitcoin');
-    expect(text.color).toBe('_white');
-    expect(container.backgroundColor).toBe('grey3');
+    expect(text.color).toBe('staticWhite');
+    expect(container.backgroundColor).toBe('surfaceInactive');
   });
 
   it('fills a highlighted USD pill with green', async () => {
     const view = await render(<CurrencyPill currency={WalletCurrency.Usd} />);
 
     const { text, container } = styleOf(view, 'Dollar');
-    expect(text.color).toBe('_white');
-    expect(container.backgroundColor).toBe('_green');
+    expect(text.color).toBe('staticWhite');
+    expect(container.backgroundColor).toBe('staticSuccess');
   });
 
   it('greys out a USD pill that is not highlighted', async () => {
     const view = await render(<CurrencyPill currency={WalletCurrency.Usd} highlighted={false} />);
 
     const { text, container } = styleOf(view, 'Dollar');
-    expect(text.color).toBe('_white');
-    expect(container.backgroundColor).toBe('grey3');
+    expect(text.color).toBe('staticWhite');
+    expect(container.backgroundColor).toBe('surfaceInactive');
   });
 
   it('renders the translated All label as a primary outline', async () => {
     const view = await render(<CurrencyPill currency="ALL" />);
 
     const { text, container } = styleOf(view, 'All');
-    expect(text.color).toBe('primary');
+    expect(text.color).toBe('accent');
     expect(container).toMatchObject({
       backgroundColor: 'transparent',
-      borderColor: 'primary',
+      borderColor: 'accent',
     });
   });
 
@@ -187,14 +189,14 @@ describe('CurrencyPill styling', () => {
 
     const { text, container } = styleOf(view, 'SAT');
     expect(text).toEqual({
-      color: 'grey1',
+      color: 'textSecondary',
       fontSize: 16,
       fontWeight: '700',
       lineHeight: 22,
     });
     expect(container).toMatchObject({
       backgroundColor: 'transparent',
-      borderColor: 'grey1',
+      borderColor: 'textSecondary',
       minWidth: 52,
       paddingVertical: 4,
       paddingHorizontal: 11,

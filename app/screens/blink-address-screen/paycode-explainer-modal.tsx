@@ -6,7 +6,7 @@ import Modal from 'react-native-modal';
 
 const useStyles = makeStyles(({ colors }) => ({
   modalView: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.backgroundDefault,
     maxFlex: 1,
     maxHeight: '75%',
     borderRadius: 16,
@@ -45,7 +45,7 @@ export const PayCodeExplainerModal = ({ modalVisible, toggleModal }: SetAddressM
     <Modal
       isVisible={modalVisible}
       backdropOpacity={0.3}
-      backdropColor={colors.grey3}
+      backdropColor={colors.textDisabled}
       onBackdropPress={toggleModal}
       swipeDirection={modalVisible ? ['down'] : ['up']}
     >
@@ -55,7 +55,7 @@ export const PayCodeExplainerModal = ({ modalVisible, toggleModal }: SetAddressM
             {LL.BlinkAddressScreen.howToUseYourPaycode()}
           </Text>
           <TouchableOpacity onPress={toggleModal}>
-            <BlinkIcon name="close" size={32} color={colors.black} />
+            <BlinkIcon name="close" size={32} color={colors.textOnBackground} />
           </TouchableOpacity>
         </View>
         <Text style={styles.bodyText}>{LL.BlinkAddressScreen.howToUseYourPaycodeExplainer()}</Text>

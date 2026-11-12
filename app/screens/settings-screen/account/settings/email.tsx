@@ -85,10 +85,10 @@ export const EmailSetting: React.FC = () => {
   const RightIcon = email ? (
     emailVerified ? (
       bothEmailAndPhoneVerified ? (
-        <BlinkIcon name="close" size={20} color={colors.red} />
+        <BlinkIcon name="close" size={20} color={colors.error} />
       ) : null
     ) : (
-      <BlinkIcon name="refresh" size={20} color={colors.primary} />
+      <BlinkIcon name="refresh" size={20} color={colors.accent} />
     )
   ) : undefined;
 

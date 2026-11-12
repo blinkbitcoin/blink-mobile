@@ -4,7 +4,7 @@ import * as React from 'react';
 
 const useStyles = makeStyles(({ colors }) => ({
   inputContainerFocused: {
-    borderBottomColor: colors.grey3,
+    borderBottomColor: colors.borderStrong,
   },
 }));
 

@@ -1,7 +1,7 @@
 import { NotificationCardUI } from '@app/components/notifications/notification-card-ui';
 import { fireEvent, render } from '@testing-library/react-native';
 import type * as React from 'react';
-import { Text as ReactNativeText, TouchableOpacity, View } from 'react-native';
+import { Text as ReactNativeText, StyleSheet, TouchableOpacity, View } from 'react-native';
 import type { TestInstance } from 'test-renderer';
 
 jest.mock('@rn-vui/themed', () => {
@@ -10,15 +10,28 @@ jest.mock('@rn-vui/themed', () => {
     useTheme: () => ({
       theme: {
         colors: {
-          primary: 'primary',
-          grey5: 'grey5',
-          grey2: 'grey2',
-          black: 'black',
-          white: 'white',
+          accent: 'accent',
+          surfaceInteractive: 'surfaceInteractive',
+          textMuted: 'textMuted',
+          textOnBackground: 'textOnBackground',
+          backgroundDefault: 'backgroundDefault',
+          textOnAccent: 'textOnAccent',
         },
       },
     }),
-    makeStyles: () => () => ({}),
+    /** The real styles, run on sentinel colours: backgroundDefault and textOnAccent share
+     *  a value in the palette, so only distinct names show which one a style picked. */
+    makeStyles: (factory: (theme: { colors: Record<string, string> }) => object) => () =>
+      factory({
+        colors: {
+          accent: 'accent',
+          surfaceInteractive: 'surfaceInteractive',
+          textMuted: 'textMuted',
+          textOnBackground: 'textOnBackground',
+          backgroundDefault: 'backgroundDefault',
+          textOnAccent: 'textOnAccent',
+        },
+      }),
   };
 });
 
@@ -51,9 +64,17 @@ jest.mock('@app/components/atomic/blink-icon-button', () => ({
 }));
 
 jest.mock('@app/components/atomic/blink-primary-button', () => ({
-  BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress?: () => void }) => (
+  BlinkPrimaryButton: ({
+    title,
+    onPress,
+    titleStyle,
+  }: {
+    title: string;
+    onPress?: () => void;
+    titleStyle?: object;
+  }) => (
     <TouchableOpacity testID="primary-button" onPress={onPress}>
-      <ReactNativeText>{title}</ReactNativeText>
+      <ReactNativeText style={titleStyle}>{title}</ReactNativeText>
     </TouchableOpacity>
   ),
 }));
@@ -127,6 +148,14 @@ describe('NotificationCardUI', () => {
 
     expect(queryByTestId('primary-button')).toBeTruthy();
     expect(getByText('Learn more')).toBeTruthy();
+  });
+
+  it('labels the accent button in textOnAccent', async () => {
+    const { getByText } = await render(
+      <NotificationCardUI {...defaultProps} buttonLabel="Learn more" />,
+    );
+
+    expect(StyleSheet.flatten(getByText('Learn more').props.style).color).toBe('textOnAccent');
   });
 
   it('does not render button when buttonLabel is not provided', async () => {

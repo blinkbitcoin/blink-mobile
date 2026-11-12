@@ -45,7 +45,7 @@ jest.mock('react-native-reanimated', () => {
 });
 
 jest.mock('@rn-vui/themed', () => {
-  const colors = { grey2: '#999', grey3: '#666', grey5: '#f5f5f5' };
+  const colors = { textMuted: '#999', textDisabled: '#666', surfaceInteractive: '#f5f5f5' };
   return {
     makeStyles: (fn: (...args: unknown[]) => Record<string, object>) => (props?: unknown) =>
       fn({ colors }, props ?? {}),

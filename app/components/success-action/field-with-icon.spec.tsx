@@ -5,7 +5,7 @@ import { Linking, StyleSheet } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => {
   const ReactNs = jest.requireActual<typeof import('react')>('react');
-  const colors = { grey2: '#999', black: '#000', primary: '#fc5805' };
+  const colors = { textMuted: '#999', textOnBackground: '#000', accent: '#fc5805' };
   const Text = ({ children, ...props }: { children: React.ReactNode }) =>
     ReactNs.createElement('Text', props, children);
   return {

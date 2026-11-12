@@ -23,7 +23,7 @@ export const QrCodeComponent = ({ value, size = DEFAULT_SIZE, containerStyle }: 
 const useStyles = makeStyles(({ colors }) => ({
   spacingAround: {
     padding: 20,
-    backgroundColor: colors._white,
+    backgroundColor: colors.staticWhite,
     borderRadius: 10,
   },
 }));

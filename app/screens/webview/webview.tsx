@@ -98,11 +98,11 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
     navigation.setOptions({
       ...headerLeftNoGlass(() => (
         <TouchableOpacity style={styles.iconContainer} onPress={handleBackPress}>
-          <BlinkIcon name="caret-left" size={20} color={colors.black} />
+          <BlinkIcon name="caret-left" size={20} color={colors.textOnBackground} />
         </TouchableOpacity>
       )),
     });
-  }, [navigation, handleBackPress, LL, styles.iconContainer, colors.black]);
+  }, [navigation, handleBackPress, LL, styles.iconContainer, colors.textOnBackground]);
 
   React.useEffect(() => {
     if (entryAllowed) return;

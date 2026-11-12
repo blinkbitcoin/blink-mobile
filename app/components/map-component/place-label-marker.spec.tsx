@@ -125,7 +125,7 @@ describe('PlaceLabelMarker', () => {
 
   it('draws dark text on a darkened halo in light mode', async () => {
     expect(labelStyle(await renderLabel())).toMatchObject({
-      color: light.black,
+      color: light.textOnBackground,
       textShadowColor: LABEL_HALO_COLOR_LIGHT,
     });
     expect(LABEL_HALO_COLOR_LIGHT).toBe('#666666');
@@ -133,8 +133,8 @@ describe('PlaceLabelMarker', () => {
 
   it('draws light text on a black halo in dark mode', async () => {
     expect(labelStyle(await renderLabel({ mode: 'dark' }))).toMatchObject({
-      color: dark.black,
-      textShadowColor: dark.white,
+      color: dark.textOnBackground,
+      textShadowColor: dark.backgroundDefault,
     });
   });
 

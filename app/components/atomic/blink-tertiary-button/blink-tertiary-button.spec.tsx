@@ -66,7 +66,7 @@ describe('BlinkTertiaryButton', () => {
       await renderButton({ containerStyle });
 
       expect(titleStyle()).toMatchObject({
-        color: light.white,
+        color: light.backgroundDefault,
         fontFamily: fonts.bold,
         opacity: 1,
         fontSize: 14,
@@ -74,12 +74,12 @@ describe('BlinkTertiaryButton', () => {
         textAlign: 'center',
       });
       expect(pressableStyle(false)).toEqual([
-        { backgroundColor: light.primary },
+        { backgroundColor: light.accent },
         containerStyle,
         padded,
       ]);
       expect(pressableStyle(true)).toEqual([
-        { backgroundColor: light.primary },
+        { backgroundColor: light.accent },
         containerStyle,
         padded,
       ]);
@@ -96,12 +96,12 @@ describe('BlinkTertiaryButton', () => {
     it('draws black text on a transparent, bordered background', async () => {
       await renderButton({ outline: true });
 
-      expect(titleStyle().color).toBe(light.black);
+      expect(titleStyle().color).toBe(light.textOnBackground);
       expect(pressableStyle(false)).toEqual([
         {
           opacity: 1,
           backgroundColor: light.transparent,
-          borderColor: light.primary,
+          borderColor: light.accent,
           borderWidth: 1.5,
         },
         undefined,
@@ -113,8 +113,8 @@ describe('BlinkTertiaryButton', () => {
       await renderButton({ outline: true });
 
       expect(pressableStyle(true)[0]).toEqual({
-        borderColor: light.primary,
-        backgroundColor: light.primary,
+        borderColor: light.accent,
+        backgroundColor: light.accent,
         borderWidth: 1.5,
       });
     });
@@ -130,7 +130,7 @@ describe('BlinkTertiaryButton', () => {
     it('draws primary text in the bold face on a transparent, unpadded background', async () => {
       await renderButton({ clear: true });
 
-      expect(titleStyle()).toMatchObject({ color: light.primary, fontFamily: fonts.bold });
+      expect(titleStyle()).toMatchObject({ color: light.accent, fontFamily: fonts.bold });
       expect(pressableStyle(false)).toEqual([
         { backgroundColor: light.transparent },
         undefined,
@@ -148,10 +148,10 @@ describe('BlinkTertiaryButton', () => {
   it('lets outline win the pressed style and clear win the text colour when both are set', async () => {
     await renderButton({ outline: true, clear: true });
 
-    expect(titleStyle().color).toBe(light.primary);
+    expect(titleStyle().color).toBe(light.accent);
     expect(pressableStyle(true)[0]).toEqual({
-      borderColor: light.primary,
-      backgroundColor: light.primary,
+      borderColor: light.accent,
+      backgroundColor: light.accent,
       borderWidth: 1.5,
     });
     expect(pressableStyle(false)[0].borderWidth).toBe(1.5);

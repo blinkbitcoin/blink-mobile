@@ -93,14 +93,14 @@ describe('MapSearchBar', () => {
 
     const filter = getByTestId('open-category-filter');
     expect(filter.props.accessibilityState).toMatchObject({ selected: false });
-    expect(StyleSheet.flatten(filter.props.style).backgroundColor).toBe(light.white);
+    expect(StyleSheet.flatten(filter.props.style).backgroundColor).toBe(light.backgroundDefault);
     expect(iconNamed('ellipsis')).toMatchObject({
-      color: light.primary,
+      color: light.accent,
       weight: 'bold',
       size: 22,
     });
     expect(iconNamed('magnifying-glass')).toMatchObject({
-      color: light.primary,
+      color: light.accent,
       size: 20,
     });
   });
@@ -110,7 +110,7 @@ describe('MapSearchBar', () => {
 
     const filter = getByTestId('open-category-filter');
     expect(filter.props.accessibilityState).toMatchObject({ selected: true });
-    expect(StyleSheet.flatten(filter.props.style).backgroundColor).toBe(light.primary);
-    expect(iconNamed('ellipsis')).toMatchObject({ color: light.white });
+    expect(StyleSheet.flatten(filter.props.style).backgroundColor).toBe(light.accent);
+    expect(iconNamed('ellipsis')).toMatchObject({ color: light.textOnAccent });
   });
 });

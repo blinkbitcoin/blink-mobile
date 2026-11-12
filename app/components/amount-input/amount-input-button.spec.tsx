@@ -156,7 +156,9 @@ describe('AmountInputButton', () => {
     it('uses the error background when in error, even when pressed or disabled', async () => {
       const view = await renderButton({ error: true, disabled: true });
 
-      expect(await resolvedStyle(view, true)).toMatchObject({ backgroundColor: colors.error9 });
+      expect(await resolvedStyle(view, true)).toMatchObject({
+        backgroundColor: colors.errorBackground,
+      });
       expect((await resolvedStyle(view, true)).opacity).toBeUndefined();
     });
 
@@ -164,7 +166,7 @@ describe('AmountInputButton', () => {
       const view = await renderButton();
 
       expect(await resolvedStyle(view, true)).toMatchObject({
-        backgroundColor: colors.grey5,
+        backgroundColor: colors.surfaceInteractive,
         opacity: 0.5,
       });
     });
@@ -173,7 +175,7 @@ describe('AmountInputButton', () => {
       const view = await renderButton({ disabled: true });
 
       expect(await resolvedStyle(view, false)).toMatchObject({
-        backgroundColor: colors.grey5,
+        backgroundColor: colors.surfaceInteractive,
         opacity: 0.5,
       });
     });
@@ -182,7 +184,7 @@ describe('AmountInputButton', () => {
       const view = await renderButton();
 
       const style = await resolvedStyle(view, false);
-      expect(style).toMatchObject({ backgroundColor: colors.grey5 });
+      expect(style).toMatchObject({ backgroundColor: colors.surfaceInteractive });
       expect(style.opacity).toBeUndefined();
     });
 

@@ -40,14 +40,14 @@ describe('IconTransaction', () => {
   it('shows a primary lightning icon for an off-chain bitcoin transaction', async () => {
     const { getByTestId, queryByTestId } = await renderIcon({});
 
-    expect(getByTestId('icon-lightning').props.color).toBe(colors.primary);
+    expect(getByTestId('icon-lightning').props.color).toBe(colors.accent);
     expect(queryByTestId('icon-onchain')).toBeNull();
   });
 
   it('shows the lightning icon for a pending off-chain bitcoin transaction too', async () => {
     const { getByTestId } = await renderIcon({ pending: true });
 
-    expect(getByTestId('icon-lightning').props.color).toBe(colors.primary);
+    expect(getByTestId('icon-lightning').props.color).toBe(colors.accent);
   });
 
   it('treats a missing onChain flag as off-chain', async () => {
@@ -59,19 +59,19 @@ describe('IconTransaction', () => {
   it('shows a primary on-chain icon for a settled on-chain bitcoin transaction', async () => {
     const { getByTestId, queryByTestId } = await renderIcon({ onChain: true });
 
-    expect(getByTestId('icon-onchain').props.color).toBe(colors.primary);
+    expect(getByTestId('icon-onchain').props.color).toBe(colors.accent);
     expect(queryByTestId('icon-lightning')).toBeNull();
   });
 
   it('greys out the on-chain icon while the transaction is pending', async () => {
     const { getByTestId } = await renderIcon({ onChain: true, pending: true });
 
-    expect(getByTestId('icon-onchain').props.color).toBe(colors.grey3);
+    expect(getByTestId('icon-onchain').props.color).toBe(colors.textDisabled);
   });
 
   it('shows a primary dollar icon for a dollar transaction, on-chain or not', async () => {
     const offChain = await renderIcon({ walletCurrency: WalletCurrency.Usd });
-    expect(offChain.getByTestId('icon-dollar').props.color).toBe(colors.primary);
+    expect(offChain.getByTestId('icon-dollar').props.color).toBe(colors.accent);
     await offChain.unmount();
 
     const onChainPending = await renderIcon({
@@ -79,7 +79,7 @@ describe('IconTransaction', () => {
       onChain: true,
       pending: true,
     });
-    expect(onChainPending.getByTestId('icon-dollar').props.color).toBe(colors.primary);
+    expect(onChainPending.getByTestId('icon-dollar').props.color).toBe(colors.accent);
   });
 
   it('renders an empty view for an unknown currency', async () => {

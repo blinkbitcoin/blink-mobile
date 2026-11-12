@@ -42,7 +42,7 @@ const rootStyle = (view: Awaited<ReturnType<typeof render>>) => {
 
 const marginStyle = { margin: 3 };
 
-const lightBlack = theme.lightColors?.black;
+const lightBlack = theme.lightColors?.textOnBackground;
 
 describe('circleDiameterThatContainsSquare', () => {
   it("rounds the square's diagonal", () => {
@@ -240,7 +240,7 @@ describe('BlinkIcon', () => {
     it('falls back to the theme colour when none is given', async () => {
       const { getByTestId } = await renderWithTheme(<BlinkIcon name="info" size={24} />);
 
-      expect(getByTestId('icon-info').props.color).toBe(theme.lightColors?.black);
+      expect(getByTestId('icon-info').props.color).toBe(theme.lightColors?.textOnBackground);
     });
 
     it('takes its size from width and height when size is absent', async () => {

@@ -17,7 +17,7 @@ const ModeProbe: React.FC = () => {
   return (
     <>
       <Text testID="mode">{mode}</Text>
-      <Text testID="primary">{colors.primary}</Text>
+      <Text testID="primary">{colors.accent}</Text>
     </>
   );
 };
@@ -104,6 +104,6 @@ describe('BlinkThemeProvider', () => {
       </BlinkThemeProvider>,
     );
 
-    expect(getByTestId('primary').props.children).toBe(theme.darkColors?.primary);
+    expect(getByTestId('primary').props.children).toBe(theme.darkColors?.accent);
   });
 });

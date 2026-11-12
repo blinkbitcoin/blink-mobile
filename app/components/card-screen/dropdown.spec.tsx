@@ -8,11 +8,11 @@ jest.mock('@rn-vui/themed', () => ({
   useTheme: () => ({
     theme: {
       colors: {
-        primary: '#3B82F6',
-        grey1: '#999999',
-        grey3: '#CCCCCC',
-        grey4: '#E0E0E0',
-        grey5: '#F5F5F5',
+        accent: '#3B82F6',
+        textSecondary: '#999999',
+        textDisabled: '#CCCCCC',
+        neutral: '#E0E0E0',
+        surfaceInteractive: '#F5F5F5',
       },
     },
   }),
@@ -20,11 +20,11 @@ jest.mock('@rn-vui/themed', () => ({
     (factory: (theme: { colors: Record<string, string> }) => Record<string, object>) => () =>
       factory({
         colors: {
-          primary: '#3B82F6',
-          grey1: '#999999',
-          grey3: '#CCCCCC',
-          grey4: '#E0E0E0',
-          grey5: '#F5F5F5',
+          accent: '#3B82F6',
+          textSecondary: '#999999',
+          textDisabled: '#CCCCCC',
+          neutral: '#E0E0E0',
+          surfaceInteractive: '#F5F5F5',
         },
       }),
 }));

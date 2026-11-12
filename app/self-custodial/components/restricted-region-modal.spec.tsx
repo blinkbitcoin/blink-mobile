@@ -30,7 +30,7 @@ const LL = i18nObject('en');
 
 /** Reads the palette from inside the same provider the modal renders under, so the
  *  colour assertion follows the theme instead of hardcoding a hex. */
-const mockThemeColors = jest.fn<void, [{ primary: string }]>();
+const mockThemeColors = jest.fn<void, [{ accent: string }]>();
 const ThemeProbe: React.FC = () => {
   mockThemeColors(useTheme().theme.colors);
   return null;
@@ -77,13 +77,13 @@ describe('RestrictedRegionModal', () => {
 
   /** The brand primary, matching the custodial full-screen block, so the two sanctions
    *  surfaces read as one feature. It must not fall back to the warning colour. */
-  it('tints the icon with the theme primary', async () => {
+  it('tints the icon with the theme accent', async () => {
     await renderModal(jest.fn());
 
     expect(mockBlinkIcon).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'warning',
-        color: mockThemeColors.mock.lastCall?.[0]?.primary,
+        color: mockThemeColors.mock.lastCall?.[0]?.accent,
       }),
     );
   });

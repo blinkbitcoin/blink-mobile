@@ -80,13 +80,13 @@ describe('BalancePairCard', () => {
   it('renders the dollar value in the regular colour when not muted', async () => {
     await renderCard();
 
-    expect(colorOf('$12.34')).toBe(light.black);
+    expect(colorOf('$12.34')).toBe(light.textOnBackground);
   });
 
   it('mutes the dollar value when asked', async () => {
     await renderCard({ isDollarValueMuted: true });
 
-    expect(colorOf('$12.34')).toBe(light.grey2);
+    expect(colorOf('$12.34')).toBe(light.textMuted);
   });
 
   it('holds back the dollar value behind a spinner while it is pending', async () => {
@@ -98,7 +98,7 @@ describe('BalancePairCard', () => {
     const spinners = screen.container.queryAll((node) => node.type === 'ActivityIndicator');
     expect(spinners).toHaveLength(1);
     expect(spinners[0].props.size).toBe('small');
-    expect(colorOf('Dollar balance')).toBe(light.grey1);
+    expect(colorOf('Dollar balance')).toBe(light.textSecondary);
     // The bitcoin row keeps rendering while the dollar row waits.
     expect(screen.getByText('21,000 sats')).toBeTruthy();
   });

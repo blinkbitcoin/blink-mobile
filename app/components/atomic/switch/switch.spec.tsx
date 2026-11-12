@@ -315,23 +315,23 @@ describe('Switch', () => {
         height: 31,
         borderRadius: 15.5,
         paddingHorizontal: 2,
-        backgroundColor: light.grey4,
+        backgroundColor: light.neutral,
       });
       expect(trackStyle().opacity).toBeUndefined();
       expect(thumbStyle()).toMatchObject({
         height: 27,
         borderRadius: 13.5,
-        backgroundColor: light._white,
-        shadowColor: light._black,
+        backgroundColor: light.staticWhite,
+        shadowColor: light.staticBlack,
         transform: [{ translateX: 0 }],
       });
-      expect(mockInterpolateColor).toHaveBeenCalledWith(0, [0, 1], [light.grey4, light.primary]);
+      expect(mockInterpolateColor).toHaveBeenCalledWith(0, [0, 1], [light.neutral, light.accent]);
     });
 
     it('draws an on switch with a primary track and the thumb moved across', async () => {
       await renderWithTheme(<Switch value={true} onValueChange={mockOnValueChange} />);
 
-      expect(trackStyle().backgroundColor).toBe(light.primary);
+      expect(trackStyle().backgroundColor).toBe(light.accent);
       // 51 track - 27 thumb - 2 * 2 offset
       expect(thumbStyle().transform).toEqual([{ translateX: 20 }]);
     });

@@ -70,7 +70,7 @@ describe('BlinkSecondaryButton', () => {
     await renderButton({ onPress });
 
     expect(titleStyle()).toMatchObject({
-      color: light.primary,
+      color: light.accent,
       fontSize: 20,
       lineHeight: 24,
       fontWeight: '700',
@@ -102,22 +102,22 @@ describe('BlinkSecondaryButton', () => {
       opacity: 0.35,
       backgroundColor: light.transparent,
     });
-    expect(props.loadingProps).toEqual({ color: light.primary });
+    expect(props.loadingProps).toEqual({ color: light.accent });
     expect(mockRNTouchableHighlightProps.mock.lastCall?.[0].underlayColor).toBe(light.transparent);
   });
 
   it('greys out the title, disabled title and icon when grey', async () => {
     await renderButton({ grey: true, iconName: 'close' });
 
-    expect(titleStyle().color).toBe(light.grey3);
-    expect(buttonProps().disabledTitleStyle).toEqual({ color: light.grey3 });
-    expect(blinkIcon().props.color).toBe(light.grey3);
+    expect(titleStyle().color).toBe(light.textDisabled);
+    expect(buttonProps().disabledTitleStyle).toEqual({ color: light.textDisabled });
+    expect(blinkIcon().props.color).toBe(light.textDisabled);
   });
 
   it('keeps the disabled title in the primary colour when not grey', async () => {
     await renderButton({ disabled: true });
 
-    expect(buttonProps().disabledTitleStyle).toEqual({ color: light.primary });
+    expect(buttonProps().disabledTitleStyle).toEqual({ color: light.accent });
   });
 
   it("puts the caller's title style after its own", async () => {
@@ -139,7 +139,7 @@ describe('BlinkSecondaryButton', () => {
     expect(blinkIcon().props).toMatchObject({
       name: 'close',
       size: 18,
-      color: light.primary,
+      color: light.accent,
       style: { marginRight: 10, marginLeft: 10 },
     });
   });
@@ -167,6 +167,6 @@ describe('BlinkSecondaryButton', () => {
 
     expect(
       screen.container.queryAll((node) => node.type === 'ActivityIndicator')[0].props.color,
-    ).toBe(light.primary);
+    ).toBe(light.accent);
   });
 });

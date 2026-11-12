@@ -83,7 +83,7 @@ jest.mock('@rn-vui/base', () => ({
 jest.mock('@rn-vui/themed', () => {
   const ReactActual = jest.requireActual<typeof import('react')>('react');
   const RN = jest.requireActual<typeof import('react-native')>('react-native');
-  const colors = { grey1: '#111', grey3: '#333', white: '#fff' };
+  const colors = { textSecondary: '#111', textDisabled: '#333', backgroundDefault: '#fff' };
   return {
     makeStyles: (fn: (theme: { colors: typeof colors }) => Record<string, object>) => () =>
       fn({ colors }),

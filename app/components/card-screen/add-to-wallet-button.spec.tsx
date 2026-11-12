@@ -8,14 +8,14 @@ jest.mock('@rn-vui/themed', () => ({
   useTheme: () => ({
     theme: {
       colors: {
-        _white: '#FFFFFF',
-        _darkGrey: '#1d1d1d',
+        staticWhite: '#FFFFFF',
+        staticDarkGrey: '#1d1d1d',
       },
     },
   }),
   makeStyles:
     (factory: (theme: { colors: Record<string, string> }) => Record<string, object>) => () =>
-      factory({ colors: { _white: '#FFFFFF', _darkGrey: '#1d1d1d' } }),
+      factory({ colors: { staticWhite: '#FFFFFF', staticDarkGrey: '#1d1d1d' } }),
 }));
 
 jest.mock('@app/i18n/i18n-react', () => ({

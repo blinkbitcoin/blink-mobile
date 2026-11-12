@@ -6,12 +6,12 @@ import { Text as RNText, View } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => {
   const colors = {
-    black: '#000000',
-    primary: '#3B82F6',
-    grey2: '#666666',
-    grey4: '#E0E0E0',
+    textOnBackground: '#000000',
+    accent: '#3B82F6',
+    textMuted: '#666666',
+    neutral: '#E0E0E0',
     transparent: 'transparent',
-    _green: '#00C853',
+    staticSuccess: '#00C853',
   };
   return {
     Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,

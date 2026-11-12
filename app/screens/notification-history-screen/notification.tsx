@@ -43,7 +43,7 @@ export const Notification: React.FC<NotificationProps> = ({
   }
 
   const iconName = toBlinkIconName(icon);
-  const iconColor = isAcknowledged ? colors.grey2 : colors.black;
+  const iconColor = isAcknowledged ? colors.textMuted : colors.textOnBackground;
 
   return (
     <Pressable
@@ -85,7 +85,7 @@ const useStyles = makeStyles(({ colors }, { isAcknowledged }: { isAcknowledged: 
   container: {
     padding: 10,
     borderBottomWidth: 1,
-    borderBottomColor: colors.grey5,
+    borderBottomColor: colors.surfaceInteractive,
     display: 'flex',
     flexDirection: 'row',
     columnGap: 12,
@@ -99,6 +99,6 @@ const useStyles = makeStyles(({ colors }, { isAcknowledged }: { isAcknowledged: 
     flex: 1,
   },
   text: {
-    color: isAcknowledged ? colors.grey2 : colors.black,
+    color: isAcknowledged ? colors.textMuted : colors.textOnBackground,
   },
 }));

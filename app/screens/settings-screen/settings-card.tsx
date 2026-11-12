@@ -29,7 +29,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
   } = useTheme();
 
   const resolvedBorder = borderColor ? String(colors[borderColor]) : undefined;
-  const resolvedIcon = iconColor ? String(colors[iconColor]) : String(colors.grey2);
+  const resolvedIcon = iconColor ? String(colors[iconColor]) : String(colors.textMuted);
   const resolvedTitle = titleColor ? String(colors[titleColor]) : undefined;
 
   const styles = useStyles({ borderColor: resolvedBorder });
@@ -44,7 +44,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
           </Text>
           <Text style={styles.description}>{description}</Text>
         </View>
-        <BlinkIcon name="caret-right" size={20} color={String(colors.primary)} />
+        <BlinkIcon name="caret-right" size={20} color={String(colors.accent)} />
       </View>
     </Pressable>
   );
@@ -53,7 +53,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
 const useStyles = makeStyles(({ colors }, { borderColor }: { borderColor?: string }) => ({
   container: {
     borderRadius: 12,
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     padding: 14,
     borderWidth: borderColor ? 1 : 0,
     borderColor: borderColor ?? 'transparent',
@@ -71,12 +71,12 @@ const useStyles = makeStyles(({ colors }, { borderColor }: { borderColor?: strin
     fontSize: 14,
     fontWeight: '700',
     lineHeight: 20,
-    color: colors.black,
+    color: colors.textOnBackground,
   },
   description: {
     fontSize: 14,
     fontWeight: '400',
     lineHeight: 20,
-    color: colors.black,
+    color: colors.textOnBackground,
   },
 }));

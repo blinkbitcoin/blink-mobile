@@ -66,7 +66,7 @@ describe('AccountBtcpay', () => {
     expect(rightIcon.props).toEqual({
       name: 'arrow-square-out',
       size: 20,
-      color: theme.lightColors?.primary,
+      color: theme.lightColors?.accent,
     });
 
     await act(() => (props.action as () => void)());

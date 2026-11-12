@@ -69,7 +69,7 @@ const ApiKeySecretRevealContent: React.FC<
       <View style={styles.body}>
         <IconHero
           icon="check-badge"
-          iconColor={colors._green}
+          iconColor={colors.staticSuccess}
           title={name}
           subtitle={LL.ApiScreen.secretWarning()}
         />
@@ -92,7 +92,7 @@ const ApiKeySecretRevealContent: React.FC<
           title={LL.common.share()}
           icon={
             <View style={styles.shareIcon}>
-              <BlinkIcon name="share" size={SHARE_ICON_SIZE} color={colors.primary} />
+              <BlinkIcon name="share" size={SHARE_ICON_SIZE} color={colors.accent} />
             </View>
           }
           hitSlop={SHARE_HIT_SLOP}

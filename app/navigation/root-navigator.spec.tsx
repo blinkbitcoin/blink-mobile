@@ -84,13 +84,13 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 const mockColors = {
-  black: '#000001',
-  white: '#fffffe',
-  primary: '#ff0001',
-  grey2: '#222222',
-  grey4: '#444444',
+  textOnBackground: '#000001',
+  backgroundDefault: '#fffffe',
+  accent: '#ff0001',
+  textMuted: '#222222',
+  neutral: '#444444',
   _blue: '#0000ff',
-  _white: '#ffffff',
+  staticWhite: '#ffffff',
 };
 jest.mock('@rn-vui/themed', () => ({
   makeStyles: (factory: (theme: { colors: typeof mockColors }) => unknown) => () =>
@@ -526,9 +526,9 @@ const optionsFor = (
 const sharedHeaderOptions = {
   gestureEnabled: true,
   headerBackTitle: LL.common.back(),
-  headerStyle: { backgroundColor: mockColors.white },
-  headerTitleStyle: { color: mockColors.black },
-  headerTintColor: mockColors.black,
+  headerStyle: { backgroundColor: mockColors.backgroundDefault },
+  headerTitleStyle: { color: mockColors.textOnBackground },
+  headerTintColor: mockColors.textOnBackground,
   headerShadowVisible: false,
 };
 
@@ -658,7 +658,7 @@ describe('RootStack', () => {
       },
       earnsSection: {
         headerStyle: { backgroundColor: mockColors._blue },
-        headerTintColor: mockColors._white,
+        headerTintColor: mockColors.staticWhite,
         headerTitleStyle: { fontWeight: 'bold', fontSize: 18 },
       },
       earnsQuiz: { headerShown: false, animation: 'slide_from_bottom' },
@@ -951,7 +951,7 @@ describe('RootStack', () => {
 
       await render((options.headerRight as () => React.ReactElement)());
 
-      expect(screen.getByTestId('scan-icon').props.fill).toBe(mockColors.black);
+      expect(screen.getByTestId('scan-icon').props.fill).toBe(mockColors.textOnBackground);
     });
 
     it('asks the destination screen to scan by stamping the current time into its params', async () => {
@@ -1171,13 +1171,13 @@ describe('PrimaryNavigator', () => {
 
     expect(nav.props.initialRouteName).toBe('Home');
     expect(nav.props.screenOptions).toEqual({
-      tabBarActiveTintColor: mockColors.primary,
-      tabBarInactiveTintColor: mockColors.grey2,
+      tabBarActiveTintColor: mockColors.accent,
+      tabBarInactiveTintColor: mockColors.textMuted,
       tabBarStyle: [
         {
           paddingTop: 4,
-          backgroundColor: mockColors.white,
-          borderTopColor: mockColors.grey4,
+          backgroundColor: mockColors.backgroundDefault,
+          borderTopColor: mockColors.neutral,
         },
         { height: 94, paddingBottom: 34 },
       ],

@@ -50,7 +50,7 @@ describe('QrCodeComponent', () => {
     expect(root).toHaveStyle({
       padding: 20,
       borderRadius: 10,
-      backgroundColor: theme.lightColors?._white,
+      backgroundColor: theme.lightColors?.staticWhite,
     });
   });
 
@@ -60,7 +60,7 @@ describe('QrCodeComponent', () => {
     expect(root).toHaveStyle({
       padding: 14,
       borderRadius: 20,
-      backgroundColor: theme.lightColors?._white,
+      backgroundColor: theme.lightColors?.staticWhite,
     });
   });
 });

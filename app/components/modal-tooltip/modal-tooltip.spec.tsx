@@ -60,7 +60,7 @@ describe('ModalTooltip', () => {
 
     const icon = getByTestId('blink-icon-info');
     expect(icon.props.size).toBe(24);
-    expect(icon.props.color).toBe(light.black);
+    expect(icon.props.color).toBe(light.textOnBackground);
   });
 
   it('renders the advice trigger as a lightbulb in the error colour at a custom size', async () => {

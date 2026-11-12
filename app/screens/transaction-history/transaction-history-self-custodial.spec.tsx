@@ -39,13 +39,13 @@ jest.mock('@app/utils/run-when-idle', () => ({
 
 jest.mock('@rn-vui/themed', () => {
   const colors: Record<string, string> = {
-    grey0: '#ccc',
-    grey1: '#aaa',
-    grey2: '#999',
-    grey5: '#f5f5f5',
-    primary: '#fc5805',
-    black: '#000',
-    white: '#fff',
+    textPrimary: '#ccc',
+    textSecondary: '#aaa',
+    textMuted: '#999',
+    surfaceInteractive: '#f5f5f5',
+    accent: '#fc5805',
+    textOnBackground: '#000',
+    backgroundDefault: '#fff',
   };
   return {
     makeStyles:

@@ -149,11 +149,11 @@ describe('PeopleTabIcon', () => {
     const [dot, ring] = badgeViews(await renderIcon(false));
 
     expect(dot.props.style).toEqual([
-      expect.objectContaining({ backgroundColor: theme.lightColors?.grey2 }),
+      expect.objectContaining({ backgroundColor: theme.lightColors?.textMuted }),
       {},
     ]);
     expect(ring.props.style).toEqual([
-      expect.objectContaining({ borderColor: theme.lightColors?.grey2 }),
+      expect.objectContaining({ borderColor: theme.lightColors?.textMuted }),
       {},
     ]);
   });
@@ -161,7 +161,7 @@ describe('PeopleTabIcon', () => {
   it('draws the badge in the primary color when the tab is focused', async () => {
     const [dot, ring] = badgeViews(await renderIcon(true));
 
-    expect(dot.props.style[1]).toEqual({ backgroundColor: theme.lightColors?.primary });
-    expect(ring.props.style[1]).toEqual({ borderColor: theme.lightColors?.primary });
+    expect(dot.props.style[1]).toEqual({ backgroundColor: theme.lightColors?.accent });
+    expect(ring.props.style[1]).toEqual({ borderColor: theme.lightColors?.accent });
   });
 });

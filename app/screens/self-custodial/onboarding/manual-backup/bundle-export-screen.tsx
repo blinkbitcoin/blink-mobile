@@ -104,7 +104,7 @@ export const BundleExportScreen: React.FC = () => {
     >
       <IconHero
         icon="emergency-kit"
-        iconColor={colors._green}
+        iconColor={colors.staticSuccess}
         title={LL.BackupScreen.BundleExport.title()}
         subtitle={LL.BackupScreen.BundleExport.body()}
       />
@@ -122,7 +122,7 @@ export const BundleExportScreen: React.FC = () => {
         isVisible={confirmingDownload}
         toggleModal={() => setConfirmingDownload(false)}
         showCloseIconButton={true}
-        image={<BlinkIcon name="eye-slash" size={52} color={colors.primary} />}
+        image={<BlinkIcon name="eye-slash" size={52} color={colors.accent} />}
         title={LL.BackupScreen.BundleExport.sensitiveTitle()}
         body={
           <Text type="p2" style={styles.modalBody}>
@@ -142,13 +142,13 @@ const useStyles = makeStyles(({ colors }) => ({
   inactiveButton: {
     minHeight: 50,
     opacity: 0.5,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
   },
   inactiveTitle: {
     fontSize: 20,
     lineHeight: 24,
     fontFamily: fonts.bold,
-    color: colors.grey5,
+    color: colors.textOnAccentDisabled,
   },
   learnMore: {
     paddingTop: 10,

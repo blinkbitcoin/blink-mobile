@@ -33,7 +33,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderWidth: 2,
     borderBottomWidth: 2,
     paddingHorizontal: 10,
-    borderColor: colors.primary5,
+    borderColor: colors.accent4,
     borderRadius: 8,
     marginRight: 0,
   },
@@ -116,7 +116,12 @@ export const CodeInput: React.FC<Props> = ({
           </View>
         )}
         {loading && (
-          <ActivityIndicator style={styles.activityIndicator} size="large" color={colors.primary} />
+          <ActivityIndicator
+            style={styles.activityIndicator}
+            size="large"
+            // oxlint-disable-next-line color-tokens/no-legacy -- React Navigation's theme, not the app palette: `primary` is its own key
+            color={colors.primary}
+          />
         )}
       </View>
     </Screen>

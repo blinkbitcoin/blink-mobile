@@ -46,7 +46,7 @@ export const CloseHeader: React.FC<CloseHeaderProps> = ({ onClose, isHidden = fa
         <BlinkIconButton
           name="close"
           size="medium"
-          backgroundColor={colors.grey5}
+          backgroundColor={colors.surfaceInteractive}
           onPress={onClose ?? leaveFlow}
           touchPadding={headerIconButtonTouchPaddingAbove}
           {...testProps(testID)}

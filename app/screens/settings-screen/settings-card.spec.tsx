@@ -5,10 +5,10 @@ import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => {
   const colors: Record<string, string> = {
-    grey2: '#999',
-    grey5: '#f5f5f5',
-    black: '#000',
-    primary: '#007',
+    textMuted: '#999',
+    surfaceInteractive: '#f5f5f5',
+    textOnBackground: '#000',
+    accent: '#007',
     error: '#f00',
     transparent: 'transparent',
   };
@@ -118,7 +118,7 @@ describe('SettingsCard', () => {
     const plain = await render(<SettingsCard {...defaultProps} />);
     expect(flatStyle(plain.getByText('Backup').props.style).color).toBe('#000');
 
-    const tinted = await render(<SettingsCard {...defaultProps} titleColor="primary" />);
+    const tinted = await render(<SettingsCard {...defaultProps} titleColor="accent" />);
     expect(flatStyle(tinted.getByText('Backup').props.style).color).toBe('#007');
   });
 });

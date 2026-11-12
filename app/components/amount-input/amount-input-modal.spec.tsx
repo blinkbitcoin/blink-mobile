@@ -12,7 +12,16 @@ jest.mock('@rn-vui/themed', () => ({
   makeStyles:
     (factory: (theme: { colors: Record<string, string> }, props: unknown) => unknown) =>
     (props: unknown) =>
-      factory({ colors: { white: 'white', grey3: 'grey3', grey4: 'grey4' } }, props),
+      factory(
+        {
+          colors: {
+            backgroundDefault: 'backgroundDefault',
+            textDisabled: 'textDisabled',
+            neutral: 'neutral',
+          },
+        },
+        props,
+      ),
 }));
 
 // The preset's Modal mock renders nothing while hidden, so there would be no host
@@ -211,8 +220,8 @@ describe('AmountInputModal', () => {
 
     expect(sheet.props.style).toMatchObject({
       paddingBottom: 34,
-      backgroundColor: 'white',
-      borderColor: 'grey4',
+      backgroundColor: 'backgroundDefault',
+      borderColor: 'neutral',
     });
     expect(overlay.props.style).toMatchObject({ backgroundColor: 'rgba(0,0,0,0.5)' });
   });

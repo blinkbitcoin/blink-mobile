@@ -196,7 +196,7 @@ describe('CloudBackupScreen', () => {
     const iconHeroMock = IconHero as unknown as jest.Mock;
     const props = iconHeroMock.mock.calls[0][0];
 
-    expect(props.iconColor).toBe(theme.lightColors?._green);
+    expect(props.iconColor).toBe(theme.lightColors?.staticSuccess);
     expect(props.icon).toBe('cloud');
   });
 

@@ -154,8 +154,8 @@ describe('AmountBadge visibility', () => {
       <AmountBadge amountText="-$1.00" variant="outgoing" />,
     );
 
-    expect(getByText('+$1.00').props.style.color).toBe(theme.lightColors?._green);
-    expect(getOutgoing('-$1.00').props.style.color).toBe(theme.lightColors?.grey2);
+    expect(getByText('+$1.00').props.style.color).toBe(theme.lightColors?.staticSuccess);
+    expect(getOutgoing('-$1.00').props.style.color).toBe(theme.lightColors?.textMuted);
   });
 });
 

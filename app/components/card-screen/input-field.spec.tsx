@@ -13,11 +13,11 @@ jest.mock('@rn-vui/themed', () => ({
       factory(
         {
           colors: {
-            primary: '#000',
-            black: '#111',
-            grey2: '#666',
-            grey3: '#999',
-            grey5: '#F5F5F5',
+            accent: '#000',
+            textOnBackground: '#111',
+            textMuted: '#666',
+            textDisabled: '#999',
+            surfaceInteractive: '#F5F5F5',
             error: '#E00',
           },
         },
@@ -26,9 +26,9 @@ jest.mock('@rn-vui/themed', () => ({
   useTheme: () => ({
     theme: {
       colors: {
-        primary: '#000',
-        grey2: '#666',
-        grey3: '#999',
+        accent: '#000',
+        textMuted: '#666',
+        textDisabled: '#999',
         error: '#E00',
       },
     },

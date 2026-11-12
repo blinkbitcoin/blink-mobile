@@ -4,7 +4,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { useEffect } from 'react';
 
-type Palette = { black: string; grey2: string };
+type Palette = { textOnBackground: string; textMuted: string };
 
 const ThemeProbe: React.FC<{ onColors: (colors: Palette) => void }> = ({ onColors }) => {
   const { colors } = useTheme().theme;
@@ -40,20 +40,20 @@ describe('RichText', () => {
       </ThemeProvider>,
     );
 
-  it('renders plain text as a single body text in grey2', async () => {
+  it('renders plain text as a single body text in textMuted', async () => {
     const { getByText } = await renderRich(<RichText text="Just words" />);
 
     expect(getByText('Just words')).toHaveStyle({
       fontSize: 13,
       lineHeight: 18,
-      color: palette().grey2,
+      color: palette().textMuted,
     });
   });
 
-  it('renders <bold> segments bold and black, keeping the surrounding text', async () => {
+  it('renders <bold> segments bold and textOnBackground, keeping the surrounding text', async () => {
     const { getByText } = await renderRich(<RichText text="Keep <bold>this</bold> safe" />);
 
-    expect(getByText('this')).toHaveStyle({ fontWeight: '700', color: palette().black });
+    expect(getByText('this')).toHaveStyle({ fontWeight: '700', color: palette().textOnBackground });
     expect(getByText('Keep this safe')).toBeTruthy();
   });
 
@@ -62,7 +62,7 @@ describe('RichText', () => {
 
     expect(getByText('terms')).toHaveStyle({
       textDecorationLine: 'underline',
-      color: palette().black,
+      color: palette().textOnBackground,
     });
   });
 

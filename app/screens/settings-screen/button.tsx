@@ -34,9 +34,9 @@ const useStyles = makeStyles(({ colors }, variant: 'warning' | 'danger' | 'criti
   buttonStyle: {
     height: 42,
     borderRadius: 12,
-    backgroundColor: variant === 'critical' ? colors.red : colors.grey5,
+    backgroundColor: variant === 'critical' ? colors.error : colors.surfaceInteractive,
   },
   titleStyle: {
-    color: variant === 'critical' ? 'white' : variant === 'warning' ? colors.primary : colors.red,
+    color: variant === 'critical' ? 'white' : variant === 'warning' ? colors.accent : colors.error,
   },
 }));

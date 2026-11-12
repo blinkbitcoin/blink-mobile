@@ -99,7 +99,11 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
         <Animated.View style={styles.touchArea}>
           <Animated.View style={[styles.progressContainer, containerAnimatedStyle]}>
             <Animated.View
-              style={[styles.progressFill, { backgroundColor: colors.grey3 }, progressBarStyle]}
+              style={[
+                styles.progressFill,
+                { backgroundColor: colors.textDisabled },
+                progressBarStyle,
+              ]}
             />
           </Animated.View>
           <Pressable
@@ -116,9 +120,9 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
                 style={[styles.iconContainer, iconAnimatedStyle, pressed && styles.iconPressed]}
               >
                 {isLoading ? (
-                  <ActivityIndicator size="small" color={colors.grey2} />
+                  <ActivityIndicator size="small" color={colors.textMuted} />
                 ) : (
-                  <BlinkIcon name="caret-up" size={18} color={colors.grey2} />
+                  <BlinkIcon name="caret-up" size={18} color={colors.textMuted} />
                 )}
               </Animated.View>
             )}
@@ -150,7 +154,7 @@ const useStyles = makeStyles(({ colors }, { bottomOffset }: { bottomOffset: numb
     width: 46,
     height: 64,
     borderRadius: 23,
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'flex-end',
@@ -169,7 +173,7 @@ const useStyles = makeStyles(({ colors }, { bottomOffset }: { bottomOffset: numb
     justifyContent: 'center',
   },
   iconPressed: {
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     borderRadius: 20,
   },
 }));

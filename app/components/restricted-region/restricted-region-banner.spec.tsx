@@ -1,6 +1,7 @@
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import theme from '@app/rne-theme/theme';
 import { ThemeProvider, useTheme } from '@rn-vui/themed';
 import { render } from '@testing-library/react-native';
 import type React from 'react';
@@ -15,7 +16,7 @@ const LL = i18nObject('en');
 
 /** Reads the palette from inside the same provider the banner renders under, so the
  *  colour assertions follow the theme instead of hardcoding hexes. */
-const probedTheme: { colors?: { primary: string; grey5: string } } = {};
+const probedTheme: { colors?: { accent: string; surfaceInteractive: string } } = {};
 const ThemeProbe: React.FC = () => {
   const { colors } = useTheme().theme;
   useEffect(() => {
@@ -31,7 +32,7 @@ const palette = () => {
 
 const renderBanner = async () =>
   render(
-    <ThemeProvider>
+    <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
         <ThemeProbe />
         <RestrictedRegionBanner />
@@ -51,16 +52,16 @@ describe('RestrictedRegionBanner', () => {
   });
 
   /** Sits directly above the backup nudge in Settings, which renders through
-   *  SettingsCard with primary border and title over grey5. Two warning banners stacked
+   *  SettingsCard with accent border and title over surfaceInteractive. Two warning banners stacked
    *  in one list must not disagree on their colours. */
-  it('wears the same primary border and grey5 fill as the backup nudge', async () => {
+  it('wears the same accent border and surfaceInteractive fill as the backup nudge', async () => {
     const { getByTestId, getByText } = await renderBanner();
-    const { primary, grey5 } = palette();
+    const { accent, surfaceInteractive } = palette();
 
     expect(getByTestId('restricted-region-banner')).toHaveStyle({
-      borderColor: primary,
-      backgroundColor: grey5,
+      borderColor: accent,
+      backgroundColor: surfaceInteractive,
     });
-    expect(getByText(LL.RestrictedRegion.title())).toHaveStyle({ color: primary });
+    expect(getByText(LL.RestrictedRegion.title())).toHaveStyle({ color: accent });
   });
 });

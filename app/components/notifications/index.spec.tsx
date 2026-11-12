@@ -8,7 +8,7 @@ import type React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => {
-  const colors = { primary3: 'primary3-color' };
+  const colors = { accent2: 'accent2-color' };
   return {
     Text: (props: React.ComponentProps<typeof Text>) => <Text {...props} />,
     useTheme: () => ({ theme: { colors } }),
@@ -179,7 +179,7 @@ describe('NotificationsProvider modal notifications', () => {
     expect(body.props.style).toEqual({ textAlign: 'center' });
 
     const icon = utils.getByTestId('blink-icon-warning');
-    expect(icon.props.accessibilityHint).toBe('primary3-color');
+    expect(icon.props.accessibilityHint).toBe('accent2-color');
     expect(icon.props.accessibilityLabel).toBe('100');
   });
 

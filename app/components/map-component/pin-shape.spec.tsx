@@ -43,7 +43,7 @@ const readIn = async (mode: 'light' | 'dark', element: React.ReactElement, testI
 
 describe('usePinColor', () => {
   it("is the theme's primary in light mode", async () => {
-    expect(await readIn('light', <PinColor isBoosted={false} />, 'pin-color')).toBe(light.primary);
+    expect(await readIn('light', <PinColor isBoosted={false} />, 'pin-color')).toBe(light.accent);
   });
 
   it('is its own periwinkle in dark mode, where primary turns amber', async () => {
@@ -60,9 +60,9 @@ describe('usePinColor', () => {
 
 describe('usePinGlyphColor', () => {
   it("is pinned white in both modes rather than following the theme's white", async () => {
-    expect(await readIn('light', <GlyphColor />, 'glyph-color')).toBe(light._white);
-    expect(await readIn('dark', <GlyphColor />, 'glyph-color')).toBe(dark._white);
-    expect(dark._white).toBe('#FFFFFF');
+    expect(await readIn('light', <GlyphColor />, 'glyph-color')).toBe(light.staticWhite);
+    expect(await readIn('dark', <GlyphColor />, 'glyph-color')).toBe(dark.staticWhite);
+    expect(dark.staticWhite).toBe('#FFFFFF');
   });
 });
 

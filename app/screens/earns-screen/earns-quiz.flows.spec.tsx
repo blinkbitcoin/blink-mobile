@@ -329,7 +329,7 @@ describe('EarnQuiz flows', () => {
       await answer(2);
       await answer(0);
 
-      expect(letterBadgeColor('A')).toBe(light._green);
+      expect(letterBadgeColor('A')).toBe(light.staticSuccess);
       expect(letterBadgeColor('C')).toBe(light.error);
       expect(screen.getByText(feedback[0])).toBeTruthy();
       expect(screen.queryByText(feedback[2])).toBeNull();

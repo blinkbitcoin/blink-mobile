@@ -392,7 +392,9 @@ describe('EarnMapScreen flows', () => {
       expect(screen.getByText(LL.EarnScreen.finishText())).toBeTruthy();
       expect(screen.getByTestId('left-finished')).toBeTruthy();
       expect(screen.queryByTestId('right-finished')).toBeNull();
-      expect(screen.getByTestId('mountain-header').props.children).toBe(`7 ${light._orange} true`);
+      expect(screen.getByTestId('mountain-header').props.children).toBe(
+        `7 ${light.staticBrandOrange} true`,
+      );
     });
 
     it('finishes an even-length map on the right', async () => {

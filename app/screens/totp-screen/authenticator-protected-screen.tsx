@@ -36,7 +36,7 @@ export const AuthenticatorProtectedScreen: React.FC = () => {
     >
       <IconHero
         icon="check-badge"
-        iconColor={colors._green}
+        iconColor={colors.staticSuccess}
         title={LL.AuthenticatorOnboarding.protectedTitle()}
         subtitle={
           <Text type="p3" style={styles.description}>
@@ -53,15 +53,15 @@ export const AuthenticatorProtectedScreen: React.FC = () => {
 
 const useStyles = makeStyles(({ colors }) => ({
   description: {
-    color: colors.grey1,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
   tip: {
     marginTop: 30,
     marginHorizontal: 20,
-    backgroundColor: colors.grey7,
+    backgroundColor: colors.surfaceStatic,
     borderLeftWidth: 2,
-    borderLeftColor: colors.black,
+    borderLeftColor: colors.textOnBackground,
     borderRadius: 6,
     paddingLeft: 14,
     paddingRight: 10,
@@ -70,6 +70,6 @@ const useStyles = makeStyles(({ colors }) => ({
   tipText: {
     fontSize: 12,
     lineHeight: 18,
-    color: colors.black,
+    color: colors.textOnBackground,
   },
 }));

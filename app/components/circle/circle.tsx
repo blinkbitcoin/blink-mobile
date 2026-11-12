@@ -90,7 +90,7 @@ export const Circle = forwardRef<CircleRef, CircleProps>(
             <View style={styles.helpBtn}>
               {helpBtnModal}
               <TouchableOpacity onPress={helpBtnModalEnable}>
-                <BlinkIcon name="question" size={23} color={colors.primary} />
+                <BlinkIcon name="question" size={23} color={colors.accent} />
               </TouchableOpacity>
             </View>
           )}
@@ -152,15 +152,15 @@ const useStyles = makeStyles(({ colors }, { subtitleGreen }: { subtitleGreen?: b
     },
     circleSubtitle: {
       textAlign: 'left',
-      backgroundColor: subtitleGreen ? colors._green : colors.black,
+      backgroundColor: subtitleGreen ? colors.staticSuccess : colors.textOnBackground,
       borderRadius: 10,
       paddingHorizontal: 10,
       alignSelf: 'flex-start',
     },
-    circleSubtitleExtra: { color: colors.black, marginTop: 4 },
+    circleSubtitleExtra: { color: colors.textOnBackground, marginTop: 4 },
     circleBubble: {
       position: 'absolute',
-      backgroundColor: colors.backdropWhiter,
+      backgroundColor: colors.backdropStrong,
       top: '50%',
       left: '50%',
     },

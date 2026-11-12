@@ -100,7 +100,7 @@ describe('OpenSettingsModal', () => {
     expect(getByText('Open settings')).toBeTruthy();
     expect(getByText('Back')).toBeTruthy();
     expect(mockIcon).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'info', size: 100, color: light.primary3 }),
+      expect.objectContaining({ name: 'info', size: 100, color: light.accent2 }),
     );
   });
 

@@ -43,8 +43,8 @@ describe('BlinkErrorBox', () => {
     const view = await renderInMode('dark', <BlinkErrorBox errorMessage="Something failed" />);
 
     const message = view.getByText('Something failed');
-    expect(StyleSheet.flatten(message.props.style).color).toBe(dark.black);
-    expect(iconProps(view)).toMatchObject({ color: dark.black });
+    expect(StyleSheet.flatten(message.props.style).color).toBe(dark.textOnBackground);
+    expect(iconProps(view)).toMatchObject({ color: dark.textOnBackground });
   });
 
   it('draws the box on the error background', async () => {
@@ -55,7 +55,7 @@ describe('BlinkErrorBox', () => {
     expect(StyleSheet.flatten(json.props.style)).toMatchObject({
       flexDirection: 'row',
       borderRadius: 8,
-      backgroundColor: light.error9,
+      backgroundColor: light.errorBackground,
     });
   });
 

@@ -20,7 +20,7 @@ import type { LocalizedString } from 'typesafe-i18n';
 const useStyles = makeStyles(({ colors }) => ({
   limitWrapper: {
     padding: 20,
-    backgroundColor: colors.white,
+    backgroundColor: colors.backgroundDefault,
   },
   increaseLimitsButtonContainer: {
     marginVertical: 20,
@@ -38,18 +38,18 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   valueRemaining: {
     fontWeight: 'bold',
-    color: colors._green,
+    color: colors.staticSuccess,
     maxWidth: '50%',
   },
   valueTotal: {
     fontWeight: 'bold',
-    color: colors.grey3,
+    color: colors.textDisabled,
     maxWidth: '50%',
   },
   divider: {
     marginVertical: 0,
     borderWidth: 1,
-    borderColor: colors.grey4,
+    borderColor: colors.neutral,
   },
   errorWrapper: {
     justifyContent: 'center',
@@ -159,7 +159,7 @@ export const TransactionLimitsScreen = () => {
     return (
       <Screen>
         <View style={styles.loadingWrapper}>
-          <ActivityIndicator animating size="large" color={colors.primary} />
+          <ActivityIndicator animating size="large" color={colors.accent} />
         </View>
       </Screen>
     );

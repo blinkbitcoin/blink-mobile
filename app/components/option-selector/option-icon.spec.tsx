@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => ({
   useTheme: () => ({
-    theme: { colors: { primary: 'primary-color', grey3: 'grey3-color' } },
+    theme: { colors: { accent: 'primary-color', textDisabled: 'grey3-color' } },
   }),
   // Run the real style factory so the module's styles are what get asserted
   makeStyles: (factory: () => Record<string, object>) => () => factory(),

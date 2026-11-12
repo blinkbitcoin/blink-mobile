@@ -50,7 +50,11 @@ const YearOptionItem: React.FC<YearOptionItemProps> = ({
       disabled={isDisabled}
       activeOpacity={isDisabled ? 1 : 0.7}
     >
-      <BlinkIcon name="calendar" size={20} color={isDisabled ? colors.grey3 : colors.black} />
+      <BlinkIcon
+        name="calendar"
+        size={20}
+        color={isDisabled ? colors.textDisabled : colors.textOnBackground}
+      />
       <View style={styles.yearOptionContent}>
         <Text
           style={[
@@ -67,7 +71,7 @@ const YearOptionItem: React.FC<YearOptionItemProps> = ({
           </Text>
         )}
       </View>
-      {isSelected && !isDisabled && <BlinkIcon name="check" size={20} color={colors.primary} />}
+      {isSelected && !isDisabled && <BlinkIcon name="check" size={20} color={colors.accent} />}
     </TouchableOpacity>
   );
 };
@@ -118,9 +122,9 @@ export const YearSelector: React.FC<YearSelectorProps> = ({
         accessibilityRole="button"
         accessibilityLabel={`${selectedYear}`}
       >
-        <BlinkIcon name="calendar" size={20} color={colors.black} />
+        <BlinkIcon name="calendar" size={20} color={colors.textOnBackground} />
         <Text style={styles.yearText}>{selectedYear}</Text>
-        <BlinkIcon name="caret-down" size={20} color={colors.primary} />
+        <BlinkIcon name="caret-down" size={20} color={colors.accent} />
       </TouchableOpacity>
 
       <Modal
@@ -160,7 +164,7 @@ const useStyles = makeStyles(({ colors }) => ({
   yearSelector: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 14,
@@ -168,7 +172,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   yearText: {
     flex: 1,
-    color: colors.black,
+    color: colors.textOnBackground,
     fontSize: 18,
     fontFamily: 'Source Sans Pro',
     fontWeight: '700',
@@ -179,7 +183,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 150,
   },
   modalContent: {
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     borderRadius: 8,
     padding: 10,
     maxHeight: MODAL_MAX_HEIGHT,
@@ -201,20 +205,20 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 2,
   },
   yearOptionText: {
-    color: colors.black,
+    color: colors.textOnBackground,
     fontSize: 18,
     fontFamily: 'Source Sans Pro',
     fontWeight: '700',
     lineHeight: 24,
   },
   yearOptionSelected: {
-    color: colors.primary,
+    color: colors.accent,
   },
   yearOptionTextDisabled: {
-    color: colors.grey3,
+    color: colors.textDisabled,
   },
   yearOptionSubtext: {
-    color: colors.grey2,
+    color: colors.textMuted,
     fontSize: 12,
     fontFamily: 'Source Sans Pro',
     fontWeight: '400',

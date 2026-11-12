@@ -29,10 +29,10 @@ export const TEST_BLINK_INSTANCE = {
 };
 
 const colors: Record<string, string> = {
-  grey5: '#f5f5f5',
-  primary: '#fc5805',
-  black: '#000',
-  white: '#fff',
+  surfaceInteractive: '#f5f5f5',
+  accent: '#fc5805',
+  textOnBackground: '#000',
+  backgroundDefault: '#fff',
 };
 
 const MockThemedText = ({ children, ...props }: { children: React.ReactNode }) =>

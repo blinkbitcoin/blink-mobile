@@ -7,8 +7,8 @@ import { Animated, Text as RNText, View } from 'react-native';
 jest.mock('@rn-vui/themed', () => {
   const colors = {
     warning: '#E18E02',
-    grey5: '#EAEAEA',
-    grey7: '#F9F9F9',
+    surfaceInteractive: '#EAEAEA',
+    surfaceStatic: '#F9F9F9',
   };
   return {
     Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,

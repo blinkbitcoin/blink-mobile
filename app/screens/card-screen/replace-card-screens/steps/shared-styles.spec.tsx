@@ -19,7 +19,7 @@ describe('useSharedStepStyles', () => {
 
     expect(result.current.section).toEqual({ gap: 3 });
     expect(result.current.sectionTitle).toEqual({
-      color: light.black,
+      color: light.textOnBackground,
       fontSize: 14,
       fontFamily: 'Source Sans Pro',
       fontWeight: '400',
@@ -35,7 +35,7 @@ describe('useSharedStepStyles', () => {
   it("colours the section title with the dark theme's black", async () => {
     const { result } = await renderStyles('dark');
 
-    expect(result.current.sectionTitle.color).toBe(dark.black);
-    expect(dark.black).not.toBe(light.black);
+    expect(result.current.sectionTitle.color).toBe(dark.textOnBackground);
+    expect(dark.textOnBackground).not.toBe(light.textOnBackground);
   });
 });

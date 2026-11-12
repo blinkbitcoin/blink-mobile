@@ -85,7 +85,7 @@ describe('NotificationBadge', () => {
       width: 12,
       height: 12,
       borderRadius: 6,
-      backgroundColor: light.black,
+      backgroundColor: light.textOnBackground,
     });
     expect(root && !Array.isArray(root) && root.props.pointerEvents).toBe('none');
     expect(root && !Array.isArray(root) && root.children).toEqual([]);
@@ -137,7 +137,7 @@ describe('NotificationBadge', () => {
     expect(label.props.numberOfLines).toBe(1);
     expect(label.props.ellipsizeMode).toBe('tail');
     expect(StyleSheet.flatten(label.props.style)).toMatchObject({
-      color: light.white,
+      color: light.backgroundDefault,
       fontSize: 11,
       fontWeight: '700',
     });

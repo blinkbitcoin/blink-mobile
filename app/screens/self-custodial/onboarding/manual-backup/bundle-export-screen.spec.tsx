@@ -2,10 +2,12 @@ import { UNILATERAL_EXIT_CASE_STUDY_URL } from '@app/config';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { light } from '@app/rne-theme/colors';
 // Direct import: the onboarding barrel pulls in the biometrics screen, whose
 // native fingerprint dep is not transformed for jest.
 import { BundleExportScreen } from '@app/screens/self-custodial/onboarding/manual-backup/bundle-export-screen';
 import type { RecoveryBundleActions } from '@app/screens/self-custodial/recovery-backup/use-recovery-bundle-actions';
+import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Linking, StyleSheet } from 'react-native';
 import type { TestInstance as ReactTestInstance } from 'test-renderer';
@@ -188,6 +190,33 @@ describe('BundleExportScreen', () => {
       expect(isDrawnInactive(button)).toBe(true);
       await fireEvent.press(button);
       expect(mockToastShow).toHaveBeenCalledTimes(1);
+    });
+
+    /** surfaceInteractive and textOnAccentDisabled share a value today, so the
+     *  real palette cannot tell which token the label picked. Distinct
+     *  sentinels can. */
+    it('draws the inactive label in textOnAccentDisabled, like a disabled primary button', async () => {
+      const SURFACE_INTERACTIVE = '#0000B2';
+      const TEXT_ON_ACCENT_DISABLED = '#0000F2';
+      const sentinelTheme = createTheme({
+        lightColors: {
+          ...light,
+          surfaceInteractive: SURFACE_INTERACTIVE,
+          textOnAccentDisabled: TEXT_ON_ACCENT_DISABLED,
+        },
+        mode: 'light',
+      });
+      mockActions.bundleState = null;
+      await render(
+        <ContextForScreen>
+          <ThemeProvider theme={sentinelTheme}>
+            <BundleExportScreen />
+          </ThemeProvider>
+        </ContextForScreen>,
+      );
+
+      const label = screen.getByText(LL.BackupScreen.BundleExport.download());
+      expect(StyleSheet.flatten(label.props.style).color).toBe(TEXT_ON_ACCENT_DISABLED);
     });
 
     it('looks active once the wallet has a bundle', async () => {

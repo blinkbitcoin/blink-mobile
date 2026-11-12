@@ -1,11 +1,14 @@
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { light } from '@app/rne-theme/colors';
+
 import { PinScreen } from '@app/screens/authentication-screen/pin-screen';
 import { PinScreenPurpose } from '@app/utils/enum';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import type { RouteProp } from '@react-navigation/native';
+import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert, BackHandler } from 'react-native';
+import { Alert, BackHandler, StyleSheet } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -1055,6 +1058,60 @@ describe('PinScreen', () => {
 
       expect(screen.getByRole('button', { name: '1' })).not.toBeDisabled();
     });
+  });
+});
+
+/** The page background and the foreground on accent share a value today, so the real
+ *  palette cannot tell which token a style picked. Distinct sentinels can. */
+describe('PinScreen colours', () => {
+  const BACKGROUND_DEFAULT = '#0000B1';
+  const TEXT_ON_ACCENT = '#0000F1';
+
+  const sentinelTheme = createTheme({
+    lightColors: {
+      ...light,
+      backgroundDefault: BACKGROUND_DEFAULT,
+      textOnAccent: TEXT_ON_ACCENT,
+    },
+    mode: 'light',
+  });
+
+  const colorOf = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style).color;
+
+  beforeAll(() => {
+    loadLocale('en');
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    primeStore();
+    mockAddListener.mockReturnValue(jest.fn());
+  });
+
+  it('draws the keypad, the PIN dots and the copy in textOnAccent, not the page background', async () => {
+    await render(
+      <ContextForScreen>
+        <ThemeProvider theme={sentinelTheme}>
+          <PinScreen route={buildRoute(undefined, PinScreenPurpose.SetPin)} />
+        </ThemeProvider>
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    expect(colorOf('1')).toBe(TEXT_ON_ACCENT);
+    expect(colorOf('Set your PIN code')).toBe(TEXT_ON_ACCENT);
+
+    // RNTL 14 queries host elements: the dots are the 16x16 host views.
+    const dots = () =>
+      screen.container
+        .queryAll((node) => node.type === 'View')
+        .map((view) => StyleSheet.flatten(view.props.style))
+        .filter((style) => style?.width === 16 && style?.height === 16);
+    expect(dots()).toHaveLength(4);
+    for (const dot of dots()) expect(dot.borderColor).toBe(TEXT_ON_ACCENT);
+
+    await enterPin('1');
+    expect(dots()[0].backgroundColor).toBe(TEXT_ON_ACCENT);
   });
 });
 

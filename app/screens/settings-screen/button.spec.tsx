@@ -42,22 +42,22 @@ describe('SettingsButton', () => {
   it('uses the primary title colour for the warning variant', async () => {
     await renderButton('warning');
 
-    expect(titleColor()).toBe(light.primary);
-    expect(buttonBackground()).toBe(light.grey5);
+    expect(titleColor()).toBe(light.accent);
+    expect(buttonBackground()).toBe(light.surfaceInteractive);
   });
 
   it('uses the red title colour for the danger variant', async () => {
     await renderButton('danger');
 
-    expect(titleColor()).toBe(light.red);
-    expect(buttonBackground()).toBe(light.grey5);
+    expect(titleColor()).toBe(light.error);
+    expect(buttonBackground()).toBe(light.surfaceInteractive);
   });
 
   it('uses a white title on a red button for the critical variant', async () => {
     await renderButton('critical');
 
     expect(titleColor()).toBe('white');
-    expect(buttonBackground()).toBe(light.red);
+    expect(buttonBackground()).toBe(light.error);
   });
 
   it('renders a skeleton instead of the button while loading', async () => {

@@ -23,7 +23,7 @@ export const useScreenSecurity = (): ScreenSecurityState => {
     // and the content must not be mounted when it does.
     // oxlint-disable-next-line react/set-state-in-effect -- the reset is the fail-closed half of the lease swap this effect performs: it must land with the release of the old lease and the request for the new one, and deriving it in render would leave the content mounted for the commit in between
     setState('activating');
-    const lease = acquireScreenSecurity(colors.black);
+    const lease = acquireScreenSecurity(colors.textOnBackground);
     let mounted = true;
 
     lease.ready.then(
@@ -42,7 +42,7 @@ export const useScreenSecurity = (): ScreenSecurityState => {
       mounted = false;
       lease.release().catch((error: unknown) => reportError('Disable screen security', error));
     };
-  }, [colors.black]);
+  }, [colors.textOnBackground]);
 
   return state;
 };

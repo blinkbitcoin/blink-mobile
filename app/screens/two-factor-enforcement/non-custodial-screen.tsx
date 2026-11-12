@@ -80,7 +80,7 @@ export const TwoFactorNonCustodialScreen: React.FC = () => {
     >
       <IconHero
         icon="key-outline"
-        iconColor={colors._green}
+        iconColor={colors.staticSuccess}
         title={LL.TwoFactorEnforcement.nonCustodialTitle()}
         subtitle={
           <Text type="p3" style={styles.description}>
@@ -97,7 +97,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingTop: 10,
   },
   description: {
-    color: colors.grey1,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
 }));

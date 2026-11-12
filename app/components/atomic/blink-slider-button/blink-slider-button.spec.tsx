@@ -115,11 +115,11 @@ describe('BlinkSliderButton', () => {
     expect(flat<ViewStyle>(track.props.style)).toMatchObject({
       width: buttonWidth,
       height: 60,
-      backgroundColor: themeColors.grey5,
-      borderColor: themeColors.grey4,
+      backgroundColor: themeColors.surfaceInteractive,
+      borderColor: themeColors.neutral,
     });
     expect(screen.getByText('Slide to send')).toBeTruthy();
-    expect(labelStyle()).toMatchObject({ color: themeColors.grey2, opacity: 1 });
+    expect(labelStyle()).toMatchObject({ color: themeColors.textMuted, opacity: 1 });
     expect(translateXOf(labelStyle())).toBe(0);
     expect(screen.queryByText('Sending')).toBeNull();
     expect(hostElements('ActivityIndicator')).toHaveLength(0);
@@ -129,7 +129,7 @@ describe('BlinkSliderButton', () => {
     await renderSlider();
 
     expect(handleStyle()).toMatchObject({
-      backgroundColor: themeColors.primary,
+      backgroundColor: themeColors.accent,
       width: 60,
       height: 60,
     });
@@ -229,10 +229,12 @@ describe('BlinkSliderButton', () => {
 
     expect(screen.queryByTestId('slider')).toBeNull();
     expect(screen.getByText('Sending')).toBeTruthy();
-    expect(flat<TextStyle>(screen.getByText('Sending').props.style).color).toBe(themeColors.grey2);
+    expect(flat<TextStyle>(screen.getByText('Sending').props.style).color).toBe(
+      themeColors.textMuted,
+    );
     expect(hostElements('ActivityIndicator')[0].props).toMatchObject({
       size: 'small',
-      color: themeColors.primary,
+      color: themeColors.accent,
     });
     // The label stays behind the loading text unless the slider is disabled.
     expect(screen.getByText('Slide to send')).toBeTruthy();

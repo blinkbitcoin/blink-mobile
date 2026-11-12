@@ -43,7 +43,7 @@ const oneOfType = (type: string): TestInstance => {
 
 let mockThemeMode = 'light';
 jest.mock('@rn-vui/themed', () => ({
-  useTheme: () => ({ theme: { mode: mockThemeMode, colors: { white: '#FFFFFF' } } }),
+  useTheme: () => ({ theme: { mode: mockThemeMode, colors: { backgroundDefault: '#FFFFFF' } } }),
 }));
 
 let mockIsIos = false;

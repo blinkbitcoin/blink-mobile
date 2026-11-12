@@ -38,7 +38,7 @@ const ViewBackupPhraseContent: React.FC<ViewBackupPhraseContentProps> = ({ isAut
   if (!isAuthenticated) {
     return (
       <Screen preset="fixed">
-        <ActivityIndicator style={styles.loader} color={colors.primary} />
+        <ActivityIndicator style={styles.loader} color={colors.accent} />
       </Screen>
     );
   }

@@ -23,8 +23,8 @@ export const IconTextButton: React.FC<IconTextButtonProps> = ({
     theme: { colors },
   } = useTheme();
 
-  const resolvedIconColor = iconColor ?? colors.primary;
-  const resolvedTextColor = textColor ?? colors.primary;
+  const resolvedIconColor = iconColor ?? colors.accent;
+  const resolvedTextColor = textColor ?? colors.accent;
   const styles = useStyles({ textColor: resolvedTextColor });
 
   return (
@@ -49,7 +49,7 @@ const useStyles = makeStyles(({ colors }, { textColor }: StyleProps) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     borderRadius: 8,
     paddingHorizontal: 11,
     paddingVertical: 8,

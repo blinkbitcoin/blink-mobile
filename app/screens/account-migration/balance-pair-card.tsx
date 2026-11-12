@@ -61,7 +61,7 @@ export const BalancePairCard: React.FC<BalancePairCardProps> = ({
 const useStyles = makeStyles(({ colors }) => ({
   card: {
     width: '100%',
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -69,7 +69,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   separator: {
     height: 1,
-    backgroundColor: colors.grey4,
+    backgroundColor: colors.neutral,
   },
   dollarPendingRow: {
     flexDirection: 'row',
@@ -77,6 +77,6 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'space-between',
   },
   dollarPendingLabel: {
-    color: colors.grey1,
+    color: colors.textSecondary,
   },
 }));

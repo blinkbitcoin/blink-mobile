@@ -73,11 +73,11 @@ const AddressComponent: React.FC<AddressComponentprops> = ({
         <View style={styles.iconsContainer}>
           {useGlobeIcon && (
             <Pressable onPress={() => Linking.openURL(address)}>
-              <BlinkIcon name="globe" size={20} color={colors.black} />
+              <BlinkIcon name="globe" size={20} color={colors.textOnBackground} />
             </Pressable>
           )}
           <Pressable onPress={handleCopyToClipboard}>
-            <BlinkIcon name="copy-paste" size={20} color={colors.black} />
+            <BlinkIcon name="copy-paste" size={20} color={colors.textOnBackground} />
           </Pressable>
           <Pressable
             onPress={() => {
@@ -87,7 +87,7 @@ const AddressComponent: React.FC<AddressComponentprops> = ({
               });
             }}
           >
-            <BlinkIcon name="share" size={20} color={colors.black} />
+            <BlinkIcon name="share" size={20} color={colors.textOnBackground} />
           </Pressable>
         </View>
       </View>
@@ -122,14 +122,14 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     paddingVertical: 16,
     paddingHorizontal: 8,
     borderRadius: 8,
     columnGap: 20,
   },
   address: {
-    color: colors.black,
+    color: colors.textOnBackground,
     fontSize: 14,
     lineHeight: 24,
   },
@@ -141,7 +141,7 @@ const useStyles = makeStyles(({ colors }) => ({
     columnGap: 5,
   },
   descriptionText: {
-    color: colors.primary,
+    color: colors.accent,
     textDecorationLine: 'underline',
     fontSize: 14,
     lineHeight: 18,

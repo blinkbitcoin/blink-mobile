@@ -188,8 +188,8 @@ describe('BlinkIconButton', () => {
       );
 
       expect(iconProps()).toMatchObject({
-        color: light.primary,
-        backgroundColor: light.grey4,
+        color: light.accent,
+        backgroundColor: light.neutral,
       });
       expect(iconProps().opacity).toBeUndefined();
     });
@@ -215,8 +215,8 @@ describe('BlinkIconButton', () => {
 
       expect(iconProps()).toMatchObject({
         opacity: 0.7,
-        color: light.primary,
-        backgroundColor: light.grey4,
+        color: light.accent,
+        backgroundColor: light.neutral,
       });
     });
 
@@ -246,8 +246,8 @@ describe('BlinkIconButton', () => {
 
       expect(iconProps()).toMatchObject({
         opacity: 0.7,
-        color: light.primary,
-        backgroundColor: light.grey4,
+        color: light.accent,
+        backgroundColor: light.neutral,
       });
       expect(pressableProps().disabled).toBe(true);
     });
@@ -273,7 +273,7 @@ describe('BlinkIconButton', () => {
       );
 
       expect(iconProps()).toMatchObject({
-        color: light.primary,
+        color: light.accent,
         backgroundColor: light.transparent,
       });
       expect(iconProps().opacity).toBeUndefined();
@@ -306,8 +306,8 @@ describe('BlinkIconButton', () => {
 
       expect(iconProps()).toMatchObject({
         opacity: 0.7,
-        color: light.primary,
-        backgroundColor: light.grey4,
+        color: light.accent,
+        backgroundColor: light.neutral,
       });
     });
 
@@ -334,7 +334,7 @@ describe('BlinkIconButton', () => {
 
       expect(iconProps()).toMatchObject({
         opacity: 0.7,
-        color: light.primary,
+        color: light.accent,
         backgroundColor: light.transparent,
       });
     });
@@ -377,7 +377,7 @@ describe('BlinkIconButton', () => {
         width: 34,
         height: 34,
         borderRadius: 17,
-        backgroundColor: light.grey4,
+        backgroundColor: light.neutral,
         opacity: 0.7,
         alignItems: 'center',
         justifyContent: 'center',
@@ -408,7 +408,7 @@ describe('BlinkIconButton', () => {
       expect(StyleSheet.flatten(spinner.parent?.props.style).backgroundColor).toBe(
         light.transparent,
       );
-      expect(spinner.props.color).toBe(light.primary);
+      expect(spinner.props.color).toBe(light.accent);
     });
   });
 
@@ -451,7 +451,7 @@ describe('BlinkEditButton', () => {
     expect(iconProps()).toMatchObject({
       name: 'pencil',
       size: 20,
-      color: light.primary,
+      color: light.accent,
       opacity: 1,
     });
     expect(pressableProps().hitSlop).toBe(16);
@@ -470,11 +470,11 @@ describe('BlinkEditButton', () => {
       height: 32,
       borderRadius: 8,
       opacity: 1,
-      backgroundColor: light.grey4,
+      backgroundColor: light.neutral,
       alignItems: 'center',
       justifyContent: 'center',
     });
-    expect(style({ pressed: false })).toMatchObject({ backgroundColor: light.grey5 });
+    expect(style({ pressed: false })).toMatchObject({ backgroundColor: light.surfaceInteractive });
   });
 
   it('dims and disables the button when disabled', async () => {

@@ -27,8 +27,8 @@ describe('useBottomTabBarStyle', () => {
 
     expect(StyleSheet.flatten(result.current) as ViewStyle).toEqual({
       paddingTop: 4,
-      backgroundColor: light.white,
-      borderTopColor: light.grey4,
+      backgroundColor: light.backgroundDefault,
+      borderTopColor: light.neutral,
       height: 60,
       paddingBottom: 0,
     });

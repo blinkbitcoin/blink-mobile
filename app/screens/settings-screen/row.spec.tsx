@@ -144,7 +144,7 @@ describe('SettingsRow', () => {
 
     expect(rowBackground()).toBeUndefined();
     await fireEvent(screen.getByTestId('Language'), 'pressIn');
-    expect(rowBackground()).toBe(theme.lightColors?.grey4);
+    expect(rowBackground()).toBe(theme.lightColors?.neutral);
     await fireEvent(screen.getByTestId('Language'), 'pressOut');
     expect(rowBackground()).toBeUndefined();
 

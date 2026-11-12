@@ -9,16 +9,21 @@ jest.mock('@rn-vui/themed', () => {
     useTheme: () => ({
       theme: {
         colors: {
-          primary: 'primary',
-          grey5: 'grey5',
-          grey6: 'grey6',
-          black: 'black',
+          accent: 'accent',
+          surfaceInteractive: 'surfaceInteractive',
+          surfacePressed: 'surfacePressed',
+          textOnBackground: 'textOnBackground',
         },
       },
     }),
     makeStyles: (factory: (theme: { colors: Record<string, string> }) => unknown) => () =>
       factory({
-        colors: { primary: 'primary', grey5: 'grey5', grey6: 'grey6', black: 'black' },
+        colors: {
+          accent: 'accent',
+          surfaceInteractive: 'surfaceInteractive',
+          surfacePressed: 'surfacePressed',
+          textOnBackground: 'textOnBackground',
+        },
       }),
   };
 });
@@ -96,7 +101,7 @@ describe('ActionButton', () => {
     });
 
     expect(button.props.style).toEqual([
-      expect.objectContaining({ backgroundColor: 'grey5', borderRadius: 8 }),
+      expect.objectContaining({ backgroundColor: 'surfaceInteractive', borderRadius: 8 }),
       false,
       false,
     ]);
@@ -104,8 +109,8 @@ describe('ActionButton', () => {
     await fireEvent(button, 'responderGrant', touchEvent('onResponderGrant'));
 
     expect(button.props.style).toEqual([
-      expect.objectContaining({ backgroundColor: 'grey5' }),
-      { backgroundColor: 'grey6' },
+      expect.objectContaining({ backgroundColor: 'surfaceInteractive' }),
+      { backgroundColor: 'surfacePressed' },
       false,
     ]);
   });
@@ -113,7 +118,7 @@ describe('ActionButton', () => {
   it('styles the label with the theme text colour', async () => {
     const { getByText } = await render(<ActionButton {...defaultProps} />);
 
-    expect(getByText('Copy')).toHaveStyle({ color: 'black', fontSize: 14 });
+    expect(getByText('Copy')).toHaveStyle({ color: 'textOnBackground', fontSize: 14 });
   });
 
   it('ignores presses and reports itself disabled while disabled', async () => {

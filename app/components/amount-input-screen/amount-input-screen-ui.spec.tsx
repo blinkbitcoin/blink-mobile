@@ -65,7 +65,7 @@ const inputGroupStyle = (view: View) => {
     return (
       style?.borderWidth === 1 &&
       style.borderRadius === 12 &&
-      style.backgroundColor === colors.grey5
+      style.backgroundColor === colors.surfaceInteractive
     );
   });
   expect(groups).toHaveLength(1);

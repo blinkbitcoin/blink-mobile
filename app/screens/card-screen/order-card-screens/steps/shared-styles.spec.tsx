@@ -39,7 +39,7 @@ describe('useSharedStepStyles', () => {
     });
 
     expect(result.current.sectionTitle).toEqual({
-      color: light.black,
+      color: light.textOnBackground,
       fontSize: 14,
       fontFamily: 'Source Sans Pro',
       fontWeight: '400',
@@ -53,7 +53,7 @@ describe('useSharedStepStyles', () => {
       wrapper: wrapperFor('dark'),
     });
 
-    expect(result.current.sectionTitle.color).toBe(dark.black);
+    expect(result.current.sectionTitle.color).toBe(dark.textOnBackground);
     expect(result.current.sectionTitle.color).toBe('#FFFFFF');
   });
 });

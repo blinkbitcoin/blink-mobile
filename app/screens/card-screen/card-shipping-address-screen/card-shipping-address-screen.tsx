@@ -68,7 +68,7 @@ export const CardShippingAddressScreen: React.FC = () => {
     return (
       <Screen>
         <View style={styles.loading}>
-          <ActivityIndicator testID="activity-indicator" size="large" color={colors.primary} />
+          <ActivityIndicator testID="activity-indicator" size="large" color={colors.accent} />
         </View>
       </Screen>
     );

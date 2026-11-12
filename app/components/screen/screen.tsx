@@ -19,7 +19,7 @@ function ScreenWithoutScrolling(props: ScreenProps) {
   const style = props.style || {};
   const backgroundStyle = props.backgroundColor
     ? { backgroundColor: props.backgroundColor }
-    : { backgroundColor: colors.white };
+    : { backgroundColor: colors.backgroundDefault };
 
   const Wrapper = props.unsafe ? View : SafeAreaView;
 
@@ -55,7 +55,7 @@ function ScreenWithScrolling(props: ScreenProps) {
   const style = props.style || {};
   const backgroundStyle = props.backgroundColor
     ? { backgroundColor: props.backgroundColor }
-    : { backgroundColor: colors.white };
+    : { backgroundColor: colors.backgroundDefault };
   const Wrapper = props.unsafe ? View : SafeAreaView;
 
   const edges: Edge[] | undefined = props.unsafe

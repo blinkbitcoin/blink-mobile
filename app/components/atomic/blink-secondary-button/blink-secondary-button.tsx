@@ -27,7 +27,7 @@ export const BlinkSecondaryButton: FunctionComponent<BlinkSecondaryButtonProps> 
     <BlinkIcon
       name={iconName}
       size={18}
-      color={grey ? colors.grey3 : colors.primary}
+      color={grey ? colors.textDisabled : colors.accent}
       style={styles.iconStyle}
     />
   ) : null;
@@ -45,7 +45,7 @@ export const BlinkSecondaryButton: FunctionComponent<BlinkSecondaryButtonProps> 
       titleStyle={[styles.buttonTitleStyle, props.titleStyle]}
       disabledTitleStyle={styles.disabledTitleStyle}
       loadingProps={{
-        color: colors.primary,
+        color: colors.accent,
       }}
     />
   );
@@ -60,13 +60,13 @@ const useStyles = makeStyles(({ colors }, props: BlinkSecondaryButtonProps) => (
     backgroundColor: colors.transparent,
   },
   buttonTitleStyle: {
-    color: props.grey ? colors.grey3 : colors.primary,
+    color: props.grey ? colors.textDisabled : colors.accent,
     fontSize: 20,
     lineHeight: 24,
     fontWeight: '700',
   },
   disabledTitleStyle: {
-    color: props.grey ? colors.grey3 : colors.primary,
+    color: props.grey ? colors.textDisabled : colors.accent,
   },
   iconStyle: {
     marginRight: props.iconPosition === 'right' ? 0 : 10,

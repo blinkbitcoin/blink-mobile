@@ -109,7 +109,7 @@ describe('PlaceMarker', () => {
     expect(glyphOf(view)).toMatchObject({
       name: 'local-cafe',
       size: PIN_GLYPH_SIZE,
-      color: light._white,
+      color: light.staticWhite,
     });
     expect(StyleSheet.flatten(glyphOf(view).style)).toEqual({
       position: 'absolute',
@@ -135,7 +135,7 @@ describe('PlaceMarker', () => {
   });
 
   it("fills with the theme's primary in light mode", async () => {
-    expect(fillOf(await renderMarker())).toBe(light.primary);
+    expect(fillOf(await renderMarker())).toBe(light.accent);
   });
 
   it('fills with its own periwinkle in dark mode', async () => {
@@ -151,7 +151,7 @@ describe('PlaceMarker', () => {
   it('goes back to the plain fill once the boost has lapsed', async () => {
     const view = await renderMarker({ ...PLACE, boostedUntil: '2026-05-31T00:00:00Z' });
 
-    expect(fillOf(view)).toBe(light.primary);
+    expect(fillOf(view)).toBe(light.accent);
   });
 
   it('hands the place to the map when tapped', async () => {

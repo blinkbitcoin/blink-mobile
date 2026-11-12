@@ -39,7 +39,7 @@ export const BackupNudgeModal: React.FC<BackupNudgeModalProps> = ({ isVisible, o
         <BlinkIcon
           name="warning"
           size={52}
-          color={colors.primary}
+          color={colors.accent}
           {...testProps('nudge-warning-icon')}
         />
       }
@@ -57,6 +57,6 @@ const useStyles = makeStyles(({ colors }) => ({
     textAlign: 'center',
     fontSize: 16,
     lineHeight: 22,
-    color: colors.black,
+    color: colors.textOnBackground,
   },
 }));

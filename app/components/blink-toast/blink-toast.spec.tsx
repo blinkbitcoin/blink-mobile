@@ -252,7 +252,7 @@ describe('BlinkToast', () => {
           borderWidth: 1,
           borderRadius: 8,
           borderColor: dark[accent],
-          backgroundColor: dark.grey7,
+          backgroundColor: dark.surfaceStatic,
         });
       });
 
@@ -271,18 +271,18 @@ describe('BlinkToast', () => {
       it('keeps the message in the foreground colour, not the accent', async () => {
         const { getByText } = await renderToast(type);
 
-        expect(flatStyle(getByText(MESSAGE)).color).toBe(dark.black);
+        expect(flatStyle(getByText(MESSAGE)).color).toBe(dark.textOnBackground);
       });
 
       it('follows the light theme', async () => {
         const { getByTestId, getByText } = await renderToast(type, 'light');
 
         expect(flatStyle(getByTestId(`toast-${type}`))).toMatchObject({
-          backgroundColor: light.grey7,
+          backgroundColor: light.surfaceStatic,
           borderColor: light[accent],
         });
         expect(getByTestId('toast-icon').props.color).toBe(light[accent]);
-        expect(flatStyle(getByText(MESSAGE)).color).toBe(light.black);
+        expect(flatStyle(getByText(MESSAGE)).color).toBe(light.textOnBackground);
       });
     });
   });

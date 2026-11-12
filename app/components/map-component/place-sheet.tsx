@@ -196,7 +196,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
       disabled={!onPress}
       accessibilityRole={onPress ? 'link' : 'text'}
     >
-      <BlinkIcon name={icon} size={16} color={onPress ? colors.primary : colors.grey1} />
+      <BlinkIcon name={icon} size={16} color={onPress ? colors.accent : colors.textSecondary} />
       <Text style={onPress ? styles.rowLink : styles.rowText}>{text}</Text>
     </Pressable>
   );
@@ -261,7 +261,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
               accessibilityLabel={LL.common.share()}
               hitSlop={12}
             >
-              <BlinkIcon name="share" size={22} color={colors.primary} />
+              <BlinkIcon name="share" size={22} color={colors.accent} />
             </Pressable>
           </View>
 
@@ -312,7 +312,11 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
                 <BlinkIcon
                   name={verification === VerificationState.Verified ? 'check-circle' : 'warning'}
                   size={14}
-                  color={verification === VerificationState.Verified ? colors._green : colors.grey2}
+                  color={
+                    verification === VerificationState.Verified
+                      ? colors.staticSuccess
+                      : colors.textMuted
+                  }
                 />
                 <Text style={styles.verificationText}>{verificationLabel}</Text>
               </View>
@@ -432,7 +436,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
     flex: 1,
     fontSize: 20,
     fontFamily: fonts.bold,
-    color: colors.black,
+    color: colors.textOnBackground,
   },
   nameSkeleton: {
     flex: 1,
@@ -454,7 +458,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
     rowGap: 6,
   },
   badge: {
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -462,7 +466,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   badgeOpen: {
     fontSize: 12,
     fontFamily: fonts.bold,
-    color: colors._green,
+    color: colors.staticSuccess,
   },
   badgeClosed: {
     fontSize: 12,
@@ -472,7 +476,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   badgeBoosted: {
     fontSize: 12,
     fontFamily: fonts.bold,
-    color: colors.primary,
+    color: colors.accent,
   },
   verification: {
     flexDirection: 'row',
@@ -482,12 +486,12 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   },
   verificationText: {
     fontSize: 12,
-    color: colors.grey1,
+    color: colors.textSecondary,
     flexShrink: 1,
   },
   peekFact: {
     fontSize: 14,
-    color: colors.grey1,
+    color: colors.textSecondary,
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -511,18 +515,18 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   rowText: {
     flex: 1,
     fontSize: 14,
-    color: colors.black,
+    color: colors.textOnBackground,
   },
   rowLink: {
     flex: 1,
     fontSize: 14,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.accent,
     textDecorationLine: 'underline',
   },
   description: {
     fontSize: 14,
-    color: colors.grey1,
+    color: colors.textSecondary,
   },
   errorRow: {
     flexDirection: 'row',
@@ -538,7 +542,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   retryText: {
     fontSize: 13,
     fontFamily: fonts.bold,
-    color: colors.primary,
+    color: colors.accent,
   },
   skeletonBlock: {
     rowGap: 10,
@@ -553,13 +557,13 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   },
   attribution: {
     fontSize: 12,
-    color: colors.grey2,
+    color: colors.textMuted,
     textAlign: 'center',
   },
   attributionLink: {
     // Same grey as the sentence around it: this is a credit, not an action, so
     // the underline is the only thing marking the two names as reachable.
-    color: colors.grey2,
+    color: colors.textMuted,
     textDecorationLine: 'underline',
   },
 }));

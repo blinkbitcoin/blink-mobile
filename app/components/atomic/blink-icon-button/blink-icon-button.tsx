@@ -106,36 +106,36 @@ export const BlinkIconButton = ({
       case iconOnly && disabled:
         return {
           opacity: 0.7,
-          color: color || colors.primary,
+          color: color || colors.accent,
           backgroundColor: colors.transparent,
         };
       case iconOnly && pressed:
         return {
           opacity: 0.7,
-          color: color || colors.primary,
-          backgroundColor: backgroundColor || colors.grey4,
+          color: color || colors.accent,
+          backgroundColor: backgroundColor || colors.neutral,
         };
       case iconOnly && !pressed:
         return {
-          color: color || colors.primary,
+          color: color || colors.accent,
           backgroundColor: colors.transparent,
         };
       case !iconOnly && disabled:
         return {
           opacity: 0.7,
-          color: color || colors.primary,
-          backgroundColor: backgroundColor || colors.grey4,
+          color: color || colors.accent,
+          backgroundColor: backgroundColor || colors.neutral,
         };
       case !iconOnly && pressed:
         return {
           opacity: 0.7,
-          color: color || colors.primary,
-          backgroundColor: backgroundColor || colors.grey4,
+          color: color || colors.accent,
+          backgroundColor: backgroundColor || colors.neutral,
         };
       case !iconOnly && !pressed:
         return {
-          color: color || colors.primary,
-          backgroundColor: backgroundColor || colors.grey4,
+          color: color || colors.accent,
+          backgroundColor: backgroundColor || colors.neutral,
         };
       default:
         return {};
@@ -200,7 +200,7 @@ export const BlinkEditButton = ({ disabled, ...remainingProps }: PressableProps)
       height: 32,
       borderRadius: 8,
       opacity: disabled ? 0.7 : 1,
-      backgroundColor: pressed ? colors.grey4 : colors.grey5,
+      backgroundColor: pressed ? colors.neutral : colors.surfaceInteractive,
       alignItems: 'center',
       justifyContent: 'center',
     };
@@ -209,7 +209,7 @@ export const BlinkEditButton = ({ disabled, ...remainingProps }: PressableProps)
   return (
     <Pressable {...remainingProps} hitSlop={16} style={pressableStyle} disabled={disabled}>
       {({ pressed }) => (
-        <BlinkIcon name="pencil" size={20} color={colors.primary} opacity={pressed ? 0.7 : 1} />
+        <BlinkIcon name="pencil" size={20} color={colors.accent} opacity={pressed ? 0.7 : 1} />
       )}
     </Pressable>
   );
@@ -235,7 +235,7 @@ const useStyles = makeStyles(
       width: iconContainerSize,
       height: iconContainerSize,
       borderRadius: iconContainerSize / 2,
-      backgroundColor: isIconOnly ? colors.transparent : customBg || colors.grey4,
+      backgroundColor: isIconOnly ? colors.transparent : customBg || colors.neutral,
       opacity: 0.7,
       alignItems: 'center',
       justifyContent: 'center',

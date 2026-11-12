@@ -37,7 +37,7 @@ const renderInput = async (props: Partial<Props> = {}) =>
 
 const containerStyle = () => screen.getByTestId('themed-input').props.inputContainerStyle;
 
-const focusedStyle = { borderBottomColor: light.grey3 };
+const focusedStyle = { borderBottomColor: light.textDisabled };
 
 describe('BlinkInput', () => {
   it("starts unfocused, keeping the caller's container style", async () => {

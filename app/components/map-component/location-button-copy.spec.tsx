@@ -74,7 +74,7 @@ describe('LocationButtonCopy', () => {
       width: 44,
       height: 44,
       borderRadius: 22,
-      backgroundColor: light.white,
+      backgroundColor: light.backgroundDefault,
     });
   });
 

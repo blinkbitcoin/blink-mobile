@@ -37,7 +37,7 @@ describe('NoteInput', () => {
 
     const input = getByTestId('add-note');
     expect(input.props.placeholder).toBe('Add note');
-    expect(input.props.placeholderTextColor).toBe(light.black);
+    expect(input.props.placeholderTextColor).toBe(light.textOnBackground);
     expect(input.props.maxLength).toBe(500);
     expect(input.props.selectTextOnFocus).toBe(true);
     // Named by its placeholder, not by the test ID.
@@ -46,7 +46,7 @@ describe('NoteInput', () => {
 
     const icon = getByTestId('blink-icon-note');
     expect(icon.props.size).toBe(18);
-    expect(icon.props.color).toBe(light.primary);
+    expect(icon.props.color).toBe(light.accent);
   });
 
   it('is dimmed and tall by default because editable is not set', async () => {

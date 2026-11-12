@@ -63,7 +63,7 @@ describe('Item', () => {
       expect.objectContaining({
         name: 'check-circle',
         size: 18,
-        color: theme.lightColors?._green,
+        color: theme.lightColors?.staticSuccess,
       }),
     );
   });

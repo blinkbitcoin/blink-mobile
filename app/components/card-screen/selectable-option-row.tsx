@@ -45,7 +45,7 @@ export const SelectableOptionRow: React.FC<SelectableOptionRowProps> = ({
         valueColor={valueColor}
         highlighted={isSelected}
       >
-        <BlinkIcon name="caret-right" size={16} color={colors.primary} />
+        <BlinkIcon name="caret-right" size={16} color={colors.accent} />
       </OptionRow>
     </Pressable>
   );

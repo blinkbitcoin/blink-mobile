@@ -53,7 +53,7 @@ describe('theme', () => {
   describe('Text', () => {
     it('defaults to the palette black in the regular font with no size', () => {
       expect(textStyle({})).toEqual({
-        color: light.black,
+        color: light.textOnBackground,
         fontFamily: fonts.regular,
       });
     });

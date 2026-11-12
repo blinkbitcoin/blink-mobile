@@ -28,7 +28,7 @@ export const StepsProgressBar: React.FC<StepsProgressBarProps> = ({ steps, curre
 
   return (
     <View style={styles.container}>
-      <SegmentedProgressBar total={steps.length} filled={currentStep} fillColor={colors.primary} />
+      <SegmentedProgressBar total={steps.length} filled={currentStep} fillColor={colors.accent} />
       <View style={styles.labelsContainer}>
         {steps.map((label, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: labels are not guaranteed unique and the position is the step's identity; a new key would change reconciliation
@@ -55,6 +55,6 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 10,
     lineHeight: 13,
     fontWeight: '400',
-    color: colors.grey2,
+    color: colors.textMuted,
   },
 }));

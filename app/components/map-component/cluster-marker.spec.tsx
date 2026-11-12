@@ -101,8 +101,8 @@ describe('ClusterMarker', () => {
     }));
 
     expect(discs).toEqual([
-      { r: 22.5, cx: 22.5, cy: 22.5, fill: light._green, fillOpacity: 0.3 },
-      { r: 16.5, cx: 22.5, cy: 22.5, fill: light._green, fillOpacity: 0.7 },
+      { r: 22.5, cx: 22.5, cy: 22.5, fill: light.staticSuccess, fillOpacity: 0.3 },
+      { r: 16.5, cx: 22.5, cy: 22.5, fill: light.staticSuccess, fillOpacity: 0.7 },
     ]);
   });
 
@@ -110,7 +110,7 @@ describe('ClusterMarker', () => {
     const { getByText } = await renderCluster();
 
     const style = StyleSheet.flatten(getByText('128').props.style);
-    expect(style).toMatchObject({ color: light._white, fontSize: 14, fontWeight: 'bold' });
+    expect(style).toMatchObject({ color: light.staticWhite, fontSize: 14, fontWeight: 'bold' });
   });
 
   it('stops tracking its view once it has had time to paint, and redraws itself', async () => {

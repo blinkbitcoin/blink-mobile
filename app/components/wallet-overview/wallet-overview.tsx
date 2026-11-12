@@ -292,7 +292,7 @@ const WalletOverview: React.FC<Props> = ({
                 <NotificationBadge visible={showUsdNotification} />
               </View>
               <Pressable onPress={() => setIsStablesatModalVisible(true)}>
-                <BlinkIcon color={colors.grey1} name="question" size={18} />
+                <BlinkIcon color={colors.textSecondary} name="question" size={18} />
               </Pressable>
             </View>
             {isDollarBalanceLoading ? (
@@ -374,7 +374,7 @@ export default WalletOverview;
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     display: 'flex',
     flexDirection: 'column',
     borderRadius: 12,
@@ -404,7 +404,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   separator: {
     height: 1,
-    backgroundColor: colors.grey4,
+    backgroundColor: colors.neutral,
     marginVertical: 2,
   },
   titleSeparator: {

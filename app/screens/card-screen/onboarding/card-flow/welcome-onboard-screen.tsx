@@ -27,7 +27,7 @@ export const WelcomeOnboardScreen: React.FC = () => {
         <View style={styles.contentContainer}>
           <View style={styles.iconContainer}>
             <View style={styles.iconCircle}>
-              <Icon name={'heart-outline'} type="ionicon" color={colors._green} size={40} />
+              <Icon name={'heart-outline'} type="ionicon" color={colors.staticSuccess} size={40} />
             </View>
           </View>
 
@@ -77,7 +77,7 @@ const useStyles = makeStyles(({ colors }) => ({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     justifyContent: 'center',
     alignItems: 'center',
   },

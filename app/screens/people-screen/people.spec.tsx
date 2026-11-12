@@ -3,7 +3,7 @@ import { render } from '@testing-library/react-native';
 import type React from 'react';
 
 jest.mock('@rn-vui/themed', () => {
-  const colors: Record<string, string> = { white: '#FFFFFF' };
+  const colors: Record<string, string> = { backgroundDefault: '#FFFFFF' };
   return {
     makeStyles: (fn: (theme: { colors: Record<string, string> }) => Record<string, object>) => () =>
       fn({ colors }),

@@ -60,6 +60,8 @@ describe('BlinkInfo', () => {
     await renderInfo();
 
     const infoContainer = hostElements('View')[2];
-    expect(StyleSheet.flatten(infoContainer.props.style).backgroundColor).toBe(light.grey5);
+    expect(StyleSheet.flatten(infoContainer.props.style).backgroundColor).toBe(
+      light.surfaceInteractive,
+    );
   });
 });

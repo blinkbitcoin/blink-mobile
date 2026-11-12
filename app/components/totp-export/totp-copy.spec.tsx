@@ -123,7 +123,7 @@ describe('CopySecretComponent', () => {
 
   it('outlines the field in the primary colour only where copying is the step to take', async () => {
     const { unmount } = await renderField({ isHighlighted: true });
-    expect(fieldBorderColor()).toBe(theme.lightColors?.primary);
+    expect(fieldBorderColor()).toBe(theme.lightColors?.accent);
     await unmount();
 
     await renderField({});

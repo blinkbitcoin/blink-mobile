@@ -1,5 +1,7 @@
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { light } from '@app/rne-theme/colors';
+import theme from '@app/rne-theme/theme';
 import { CirclesDashboardScreen } from '@app/screens/people-screen/circles/circles-dashboard-screen';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -214,7 +216,7 @@ const mockQuery = (data: unknown) =>
 
 const renderScreen = async () =>
   render(
-    <ThemeProvider>
+    <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
         <CirclesDashboardScreen />
       </TypesafeI18n>
@@ -397,11 +399,11 @@ describe('CirclesDashboardScreen', () => {
     expect(refreshControl().props.refreshing).toBe(false);
   });
 
-  it('tints the refresh indicator with the primary colour', async () => {
+  it('tints the refresh indicator with the accent colour', async () => {
     await renderScreen();
 
     const { colors, tintColor } = refreshControl().props;
-    expect(typeof tintColor).toBe('string');
+    expect(tintColor).toBe(light.accent);
     expect(colors).toEqual([tintColor]);
   });
 });

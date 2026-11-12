@@ -5,7 +5,7 @@ import React from 'react';
 import { Text } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => {
-  const colors: Record<string, string> = { primary: '#007', grey2: '#999' };
+  const colors: Record<string, string> = { accent: '#007', textMuted: '#999' };
   return {
     makeStyles:
       (

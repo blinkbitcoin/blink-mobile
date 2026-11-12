@@ -127,7 +127,7 @@ describe('headerCloseControlOptions', () => {
     expect(props?.name).toBe('close');
     expect(props?.size).toBe('medium');
     expect(props?.accessibilityLabel).toBe('Close');
-    expect(props?.backgroundColor).toBe(theme.lightColors?.grey5);
+    expect(props?.backgroundColor).toBe(theme.lightColors?.surfaceInteractive);
     // The 48dp touch box puts the circle 7dp in from its right edge; the margin gives
     // those 7dp back, so the circle stays 20dp from the screen edge.
     expect(props?.touchPadding).toBe(7);

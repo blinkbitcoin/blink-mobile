@@ -1,17 +1,26 @@
 import { CheckboxRow } from '@app/components/checkbox-row';
 import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
-import { Text as RNText } from 'react-native';
+import { Text as RNText, View } from 'react-native';
 
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, ...props }: { name: string }) => (
+    <View {...props} testID={`blink-icon-${name}`} />
+  ),
+}));
+
+/** backgroundDefault and textOnAccent share a value in the real palette, so they get
+ *  distinct sentinels here to show which one the checkmark picks. */
 jest.mock('@rn-vui/themed', () => ({
   Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
   useTheme: () => ({
     theme: {
       colors: {
-        white: '#FFFFFF',
-        primary: '#0066FF',
-        grey3: '#CCCCCC',
-        black: '#000000',
+        backgroundDefault: 'backgroundDefault',
+        textOnAccent: 'textOnAccent',
+        accent: '#0066FF',
+        textDisabled: '#CCCCCC',
+        textOnBackground: '#000000',
       },
     },
   }),
@@ -66,6 +75,12 @@ describe('CheckboxRow', () => {
       const checkbox = getByRole('checkbox');
       expect(checkbox.props.accessibilityState).toEqual({ checked: true });
     });
+  });
+
+  it('draws the checkmark in textOnAccent, the role for content on an accent fill', async () => {
+    const { getByTestId } = await render(<CheckboxRow {...defaultProps} isChecked={true} />);
+
+    expect(getByTestId('blink-icon-check').props.color).toBe('textOnAccent');
   });
 
   describe('interactions', () => {

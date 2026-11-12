@@ -119,7 +119,7 @@ const SuccessIconComponent: React.FC<{
       case 'QUEUED':
         return <BlinkIcon name="payment-pending" size={100} />;
       case 'PENDING':
-        return <BlinkIcon name="warning" color={colors._orange} size={100} />;
+        return <BlinkIcon name="warning" color={colors.staticBrandOrange} size={100} />;
     }
   };
 
@@ -413,7 +413,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   viewShot: {
     flexGrow: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.backgroundDefault,
   },
   completedText: {
     textAlign: 'center',
@@ -433,7 +433,7 @@ const useStyles = makeStyles(({ colors }) => ({
   successActionFieldContainer: {
     overflow: 'hidden',
     gap: 20,
-    backgroundColor: colors.grey5,
+    backgroundColor: colors.surfaceInteractive,
     borderRadius: 10,
     alignItems: 'center',
     paddingHorizontal: 10,

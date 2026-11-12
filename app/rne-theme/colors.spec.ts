@@ -35,20 +35,20 @@ describe('colors', () => {
   });
 
   it('swaps white and black in dark mode', () => {
-    expect(light.white).toBe('#FFFFFF');
-    expect(light.black).toBe('#000000');
-    expect(dark.white).toBe('#000000');
-    expect(dark.black).toBe('#FFFFFF');
+    expect(light.backgroundDefault).toBe('#FFFFFF');
+    expect(light.textOnBackground).toBe('#000000');
+    expect(dark.backgroundDefault).toBe('#000000');
+    expect(dark.textOnBackground).toBe('#FFFFFF');
   });
 
   it('reverses the primary ramp in dark mode', () => {
-    expect([light.primary, light.primary3, light.primary4, light.primary5]).toEqual([
+    expect([light.accent, light.accent2, light.accent3, light.accent4]).toEqual([
       '#fc5805',
       '#fd800b',
       '#fe990d',
       '#ffad0d',
     ]);
-    expect([dark.primary, dark.primary3, dark.primary4, dark.primary5]).toEqual([
+    expect([dark.accent, dark.accent2, dark.accent3, dark.accent4]).toEqual([
       '#ffad0d',
       '#fe990d',
       '#fd800b',

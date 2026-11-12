@@ -72,7 +72,7 @@ describe('PinnedPlaceMarker', () => {
     const { getAllByTestId, getByTestId } = await renderMarker();
 
     const [ring, fill] = getAllByTestId('svg-path');
-    expect(ring.props.stroke).toBe(light._white);
+    expect(ring.props.stroke).toBe(light.staticWhite);
     expect(fill.props.fill).toBe(light._blue);
     const [box] = getByTestId('pinned-place-pin').children;
     if (!box || typeof box === 'string') throw new Error('the pin is not drawn in a box');
