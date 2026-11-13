@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type * as React from 'react';
@@ -23,7 +24,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderWidth: 1,
     borderColor: colors.accent,
     borderRadius: 12,
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     padding: 14,
   },
   title: {

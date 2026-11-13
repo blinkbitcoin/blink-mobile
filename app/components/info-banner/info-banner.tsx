@@ -1,3 +1,4 @@
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { type Colors, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -41,7 +42,7 @@ export const InfoBanner: React.FC<InfoBannerProps> = ({
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 14,

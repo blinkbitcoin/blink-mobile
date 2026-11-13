@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import { Animated, Easing, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
@@ -88,7 +89,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderColor: colors.warning,
   },
   static: {
-    backgroundColor: colors.surfaceStatic,
+    ...staticSurface(colors),
   },
   active: {
     backgroundColor: colors.surfaceInteractive,

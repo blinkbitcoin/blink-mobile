@@ -24,6 +24,7 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { toWalletAmount } from '@app/types/amounts';
@@ -78,7 +79,7 @@ const Row = ({
       {content ? (
         content
       ) : (
-        <View style={styles.valueContainer}>
+        <View style={[styles.valueContainer, icons.length === 0 && styles.valueContainerStatic]}>
           <Text selectable={false} style={styles.value}>
             {value}
           </Text>
@@ -623,9 +624,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginVertical: 6,
   },
 
-  amountDetailsContainer: {
-    backgroundColor: colors.surfaceInteractive,
-  },
+  amountDetailsContainer: staticSurface(colors),
 
   amountView: {
     alignItems: 'center',
@@ -659,6 +658,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     borderRadius: 8,
   },
+  valueContainerStatic: staticSurface(colors),
   value: {
     flex: 1,
     fontSize: 14,

@@ -61,7 +61,7 @@ describe('colors', () => {
       blue5: '#4453E2',
       textPrimary: '#3A3C51',
       textSecondary: '#393939',
-      textMuted: '#9292A0',
+      textMuted: '#8C8C97',
       textDisabled: '#AEAEB8',
       neutral: '#E2E2E4',
       surfaceInteractive: '#ECECEE',
@@ -94,5 +94,18 @@ describe('colors', () => {
       errorBackground: '#7F1D1D',
       warning: '#FFC563',
     });
+  });
+});
+
+/** The values design approved for blink-wip#1871. A revert of the palette
+ *  must fail here even when the derived expectations change with it. */
+describe('palette contract', () => {
+  it('paints static surfaces with the approved surfaceStatic', () => {
+    expect(light.surfaceStatic).toBe('#F2F2F2');
+    expect(dark.surfaceStatic).toBe('#171717');
+  });
+
+  it('keeps the darkened light textMuted', () => {
+    expect(light.textMuted).toBe('#8C8C97');
   });
 });

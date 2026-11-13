@@ -90,12 +90,12 @@ describe('MigrationMerchantToolsScreen', () => {
     expect(screen.getByTestId('icon-woocommerce')).toBeTruthy();
   });
 
-  it('groups the tools on the grouped-list surface in both themes', async () => {
+  it('groups the tools on the surfaceStatic card in both themes', async () => {
     await renderScreenInTheme('light');
     await flushEffects();
 
     expect(screen.getByTestId('migration-merchant-tools-card')).toHaveStyle({
-      backgroundColor: light.surfaceInteractive,
+      backgroundColor: light.surfaceStatic,
     });
 
     await screen.unmount();
@@ -103,7 +103,7 @@ describe('MigrationMerchantToolsScreen', () => {
     await flushEffects();
 
     expect(screen.getByTestId('migration-merchant-tools-card')).toHaveStyle({
-      backgroundColor: dark.surfaceInteractive,
+      backgroundColor: dark.surfaceStatic,
     });
   });
 

@@ -7,6 +7,7 @@ import { useKycFlow } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { formatDateFromNow } from '@app/utils/date';
 import { openExternalUrl } from '@app/utils/external';
 import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
@@ -184,7 +185,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingTop: 30,
   },
   cardContainer: {
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 16,
     padding: 18,
     paddingBottom: 5,

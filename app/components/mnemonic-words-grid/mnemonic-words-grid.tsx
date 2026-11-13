@@ -1,3 +1,4 @@
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -49,7 +50,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 8,
     minHeight: 50,
     paddingHorizontal: 14,

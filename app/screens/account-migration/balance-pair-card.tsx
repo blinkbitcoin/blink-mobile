@@ -1,6 +1,6 @@
 import { InfoRow } from '@app/components/card-screen/info-row';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { testProps } from '@app/utils/testProps';
-
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -61,7 +61,7 @@ export const BalancePairCard: React.FC<BalancePairCardProps> = ({
 const useStyles = makeStyles(({ colors }) => ({
   card: {
     width: '100%',
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,

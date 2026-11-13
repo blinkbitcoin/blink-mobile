@@ -6,6 +6,7 @@ import { SpendingPeriod, WalletCurrency } from '@app/graphql/generated';
 import { useCardData } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
 import { parseDollarsToCents, toMajorUnit } from '@app/utils/helper';
 import { useNavigation } from '@react-navigation/native';
@@ -259,7 +260,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   currentLimitsCard: {
     flexDirection: 'row',
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 8,
     minHeight: 80,
     paddingVertical: 18,

@@ -1,4 +1,5 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { TouchableOpacity, View } from 'react-native';
@@ -22,7 +23,7 @@ export const MultiLineField: React.FC<MultiLineFieldProps> = ({
   } = useTheme();
 
   const content = (
-    <View style={styles.container}>
+    <View style={[styles.container, !onPress && styles.static]}>
       {leftIcon && <BlinkIcon name={leftIcon} size={16} />}
       <View style={styles.textContainer}>
         {lines.map((line, index) => (
@@ -63,6 +64,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingRight: 10,
     gap: 14,
   },
+  static: staticSurface(colors),
   textContainer: {
     flex: 1,
   },

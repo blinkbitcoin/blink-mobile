@@ -1,8 +1,8 @@
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast, { type ToastConfigParams } from 'react-native-toast-message';
-
 import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 import { modalContentBleed, toastSideInset, toastTopOffset } from './toast-frame';
 
@@ -115,7 +115,7 @@ const useStyles = makeStyles(
       borderWidth: 1,
       borderRadius: 8,
       borderColor: accent,
-      backgroundColor: colors.surfaceStatic,
+      ...staticSurface(colors),
     },
     text: {
       // Always bold, via the Bold face itself and no fontWeight. Android resolves

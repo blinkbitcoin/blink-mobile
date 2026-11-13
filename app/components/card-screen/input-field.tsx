@@ -1,5 +1,6 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useMemo, useState } from 'react';
@@ -190,7 +191,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   }
 
   const content = (
-    <View style={styles.valueContainer}>
+    <View style={[styles.valueContainer, !onPress && styles.valueContainerStatic]}>
       <Text style={styles.value}>{value}</Text>
       {rightIconElement}
     </View>
@@ -249,6 +250,7 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
     valueContainerDisabled: {
       opacity: 0.5,
     },
+    valueContainerStatic: staticSurface(colors),
     value: {
       flex: 1,
       color: isLarge || isBold ? colors.textOnBackground : colors.textMuted,

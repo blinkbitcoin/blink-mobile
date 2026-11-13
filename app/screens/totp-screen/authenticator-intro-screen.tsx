@@ -7,6 +7,7 @@ import { StepLayout } from '@app/components/step-layout';
 import { useTwoFactorFlowExit } from '@app/custodial/hooks/use-two-factor-flow-exit';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { useHardwareBackGuard } from '@app/screens/account-migration/hooks/use-hardware-back-guard';
 import { TwoFactorMethod } from '@app/types/two-factor-enforcement';
 import { logTwoFactorSetupStarted } from '@app/utils/analytics';
@@ -127,7 +128,7 @@ const useStyles = makeStyles(({ colors }) => ({
   benefitsCard: {
     marginTop: 30,
     marginHorizontal: 20,
-    backgroundColor: colors.surfaceStatic,
+    ...staticSurface(colors),
     borderRadius: 8,
     overflow: 'hidden',
   },

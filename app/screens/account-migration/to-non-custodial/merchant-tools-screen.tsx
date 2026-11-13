@@ -4,6 +4,7 @@ import { SettingItemRow } from '@app/components/card-screen';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
 import { testProps } from '@app/utils/testProps';
 import { Divider, makeStyles, useTheme } from '@rn-vui/themed';
@@ -111,7 +112,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: 20,
   },
   toolsCard: {
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 8,
     overflow: 'hidden',
   },

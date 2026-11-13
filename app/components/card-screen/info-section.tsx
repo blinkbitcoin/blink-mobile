@@ -1,7 +1,7 @@
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
-
 import { InfoRow } from './info-row';
 
 type InfoItem = {
@@ -47,7 +47,7 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 20,
   },
   card: {
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 14,

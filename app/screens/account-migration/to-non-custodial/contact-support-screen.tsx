@@ -8,6 +8,7 @@ import { useClipboard } from '@app/hooks/use-clipboard';
 import { useContactSupport } from '@app/hooks/use-contact-support';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { useHardwareBackGuard } from '@app/screens/account-migration/hooks';
 /** Deep import on purpose: its device-location chain stays out of the hooks barrel. */
 import { useMigrationSupportEmail } from '@app/screens/account-migration/hooks/use-migration-support-email';
@@ -288,7 +289,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   card: {
     width: '100%',
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 14,

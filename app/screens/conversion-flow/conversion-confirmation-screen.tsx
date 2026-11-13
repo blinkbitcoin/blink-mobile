@@ -11,6 +11,7 @@ import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useIntraLedgerConversion } from '@app/hooks/use-intra-ledger-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { toBtcMoneyAmount } from '@app/types/amounts';
 import type { WalletDescriptor } from '@app/types/wallets.types';
 import {
@@ -268,7 +269,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   conversionInfoCard: {
     margin: 20,
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 13,
     padding: 20,
   },
@@ -344,7 +345,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   infoContainer: {
     marginHorizontal: 20,
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 6,
     padding: 20,
     paddingVertical: 12,

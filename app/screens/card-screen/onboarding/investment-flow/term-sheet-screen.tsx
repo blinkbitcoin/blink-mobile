@@ -4,6 +4,7 @@ import { CloseHeader } from '@app/components/close-header';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text } from '@rn-vui/themed';
@@ -100,7 +101,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   cardContainer: {
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 12,
     padding: 15,
     gap: 25,

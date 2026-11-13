@@ -1,6 +1,6 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
-
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -35,7 +35,7 @@ const useStyles = makeStyles(({ colors }) => ({
   card: {
     marginHorizontal: 20,
     marginBottom: 10,
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 13,
     padding: 20,
   },

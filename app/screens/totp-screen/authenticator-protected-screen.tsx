@@ -3,6 +3,7 @@ import { IconHero } from '@app/components/icon-hero';
 import { RichText } from '@app/components/rich-text';
 import { StepLayout } from '@app/components/step-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -59,7 +60,7 @@ const useStyles = makeStyles(({ colors }) => ({
   tip: {
     marginTop: 30,
     marginHorizontal: 20,
-    backgroundColor: colors.surfaceStatic,
+    ...staticSurface(colors),
     borderLeftWidth: 2,
     borderLeftColor: colors.textOnBackground,
     borderRadius: 6,

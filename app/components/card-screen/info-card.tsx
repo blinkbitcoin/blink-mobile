@@ -1,4 +1,5 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -97,7 +98,7 @@ type StyleProps = {
 
 const useStyles = makeStyles(({ colors }, { titleColor, isLg, bulletSpacing }: StyleProps) => ({
   container: {
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 8,
     padding: 14,
     gap: 10,

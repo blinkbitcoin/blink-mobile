@@ -2,6 +2,7 @@ import { ContactSupportRow, InfoCard, StatementItem } from '@app/components/card
 import { Screen } from '@app/components/screen';
 import { YearSelector } from '@app/components/year-selector';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useCallback, useState } from 'react';
@@ -192,7 +193,7 @@ const useStyles = makeStyles(({ colors }) => ({
   currentStatementCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 18,

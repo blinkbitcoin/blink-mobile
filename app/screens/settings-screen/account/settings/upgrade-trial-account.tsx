@@ -5,6 +5,7 @@ import { AccountLevel, useLevel } from '@app/graphql/level-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useFocusEffect } from '@react-navigation/native';
 import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 

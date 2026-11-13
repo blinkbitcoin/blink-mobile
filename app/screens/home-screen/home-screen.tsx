@@ -72,6 +72,7 @@ import { useSelfCustodialInfoBulletinState } from '@app/hooks/use-self-custodial
 import { useTransferGate } from '@app/hooks/use-transfer-blocked';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { staticSurface } from '@app/rne-theme/surfaces';
 /** Deep import on purpose: keeps the migration hooks barrel out of the home graph. */
 import { useWindDownHomeNudges } from '@app/screens/account-migration/hooks/use-wind-down-home-nudges';
 import { isCardUsable } from '@app/screens/card-screen/utils/card-display';
@@ -1106,7 +1107,8 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: 15,
     paddingVertical: 15,
     borderRadius: 12,
-    backgroundColor: colors.surfaceInteractive,
+    // The band itself isn't a press target; only the icon buttons on it are.
+    ...staticSurface(colors),
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
