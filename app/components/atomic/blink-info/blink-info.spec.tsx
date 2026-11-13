@@ -56,12 +56,10 @@ describe('BlinkInfo', () => {
     expect(barColor()).toBe(light.warning);
   });
 
-  it('puts the text on a grey background', async () => {
+  it('puts the text on the static grey surface', async () => {
     await renderInfo();
 
     const infoContainer = hostElements('View')[2];
-    expect(StyleSheet.flatten(infoContainer.props.style).backgroundColor).toBe(
-      light.surfaceInteractive,
-    );
+    expect(StyleSheet.flatten(infoContainer.props.style).backgroundColor).toBe(light.surfaceStatic);
   });
 });

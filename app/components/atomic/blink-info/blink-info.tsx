@@ -1,3 +1,4 @@
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import type { ReactNode } from 'react';
@@ -48,7 +49,7 @@ const useStyles = makeStyles(({ colors }, props: StyleProps) => ({
     paddingVertical: 6,
     borderTopRightRadius: 8,
     borderBottomRightRadius: 8,
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
   },
   verticalLine: {
     width: 3,

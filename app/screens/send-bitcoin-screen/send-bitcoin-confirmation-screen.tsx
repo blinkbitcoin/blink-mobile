@@ -12,6 +12,7 @@ import { isIdempotencyConflict } from '@app/graphql/is-idempotency-conflict';
 import { useClipboard, useDisplayCurrency } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { useSendDustWarning, useTranslateSdkError } from '@app/self-custodial/hooks';
 import { isSelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import {
@@ -492,7 +493,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         </View>
         <View style={styles.fieldContainer}>
           <Text style={styles.fieldTitleText}>{LL.common.from()}</Text>
-          <View style={styles.fieldBackground}>
+          <View style={[styles.fieldBackground, styles.fieldBackgroundStatic]}>
             <View style={styles.walletSelectorTypeContainer}>
               <CurrencyPill
                 currency={sendingWalletDescriptor.currency}
@@ -534,14 +535,14 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         </View>
         <View style={styles.fieldContainer}>
           <Text style={styles.fieldTitleText}>{LL.SendBitcoinScreen.amount()}</Text>
-          <View style={styles.fieldBackground}>
+          <View style={[styles.fieldBackground, styles.fieldBackgroundStatic]}>
             <Text type="p2">{amountText}</Text>
           </View>
         </View>
         {note ? (
           <View style={styles.fieldContainer}>
             <Text style={styles.fieldTitleText}>{LL.SendBitcoinScreen.note()}</Text>
-            <View style={styles.fieldBackground}>
+            <View style={[styles.fieldBackground, styles.fieldBackgroundStatic]}>
               <Text type="p2" style={styles.noteText}>
                 {note}
               </Text>
@@ -556,6 +557,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
           <View
             style={[
               styles.fieldBackground,
+              styles.fieldBackgroundStatic,
               isLightningRecommended() ? styles.warningOutline : undefined,
             ]}
           >
@@ -638,6 +640,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: 10,
     alignItems: 'center',
   },
+  fieldBackgroundStatic: staticSurface(colors),
   warningOutline: {
     borderColor: colors.warning,
     borderWidth: 2,

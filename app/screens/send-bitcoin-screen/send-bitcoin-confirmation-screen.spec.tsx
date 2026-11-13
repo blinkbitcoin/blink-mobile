@@ -3,6 +3,7 @@ import { HideAmountContextProvider } from '@app/graphql/hide-amount-context';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { light } from '@app/rne-theme/colors';
 import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import * as PaymentDetails from '@app/screens/send-bitcoin-screen/payment-details/intraledger';
 import * as PaymentDetailsLightning from '@app/screens/send-bitcoin-screen/payment-details/lightning';
@@ -21,6 +22,7 @@ import { Text, TouchableOpacity } from 'react-native';
 import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { surfaceColor } from '../../../__tests__/helpers/surface-color';
 import { waitForStableRender } from '../../../__tests__/helpers/wait-for-stable-render';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -408,6 +410,42 @@ describe('SendBitcoinConfirmationScreen', () => {
     );
 
     expect(feeRow().getByText('₦0 ($0.00)')).toBeTruthy();
+  });
+
+  it('paints the review fields static and keeps the copyable destination interactive', async () => {
+    const note = 'Dinner split';
+    const routeWithNote = {
+      ...route,
+      params: {
+        paymentDetail: createIntraledgerPaymentDetails({
+          ...defaultParams,
+          senderSpecifiedMemo: note,
+        }),
+      },
+    } as const;
+
+    await renderSettled(
+      <ContextForScreen>
+        <Intraledger route={routeWithNote} />
+      </ContextForScreen>,
+    );
+
+    // The copy button (the touchable around its icon, wider by its hitSlop).
+    let copyDestination = screen.getAllByTestId('icon-copy-paste')[0].parent;
+    while (copyDestination && copyDestination.props.hitSlop !== 30) {
+      copyDestination = copyDestination.parent;
+    }
+    expect(copyDestination).not.toBeNull();
+    expect(surfaceColor(copyDestination)).toBe(light.surfaceInteractive);
+
+    // One value per field, so dropping the static style from any one of them fails here:
+    // the file-level guard only counts the style, not the fields that use it.
+    const from = screen.getByText('$100.00');
+    const amount = screen.getByText('$1.00 (₦1)');
+    const fee = screen.getByTestId('Successful Fee');
+    for (const value of [from, amount, screen.getByText(note), fee]) {
+      expect(surfaceColor(value)).toBe(light.surfaceStatic);
+    }
   });
 
   it('Send Screen Confirmation - Lightning lnurl Payment', async () => {

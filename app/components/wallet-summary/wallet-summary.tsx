@@ -1,6 +1,7 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import type { WalletAmount } from '@app/types/amounts';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type { FunctionComponent } from 'react';
@@ -71,7 +72,7 @@ export const WalletSummary: FunctionComponent<WalletSummaryProps> = ({
 
 const useStyles = makeStyles(({ colors }) => ({
   walletSummaryContainer: {
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 8,
