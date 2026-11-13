@@ -18,6 +18,7 @@ jest.mock('@rn-vui/themed', () => ({
             backgroundDefault: 'backgroundDefault',
             textDisabled: 'textDisabled',
             neutral: 'neutral',
+            scrim: 'scrim',
           },
         },
         props,
@@ -223,6 +224,6 @@ describe('AmountInputModal', () => {
       backgroundColor: 'backgroundDefault',
       borderColor: 'neutral',
     });
-    expect(overlay.props.style).toMatchObject({ backgroundColor: 'rgba(0,0,0,0.5)' });
+    expect(overlay.props.style).toMatchObject({ backgroundColor: 'scrim' });
   });
 });
