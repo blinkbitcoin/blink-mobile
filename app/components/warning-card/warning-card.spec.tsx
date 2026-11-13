@@ -7,8 +7,8 @@ import { Animated, Text as RNText, View } from 'react-native';
 jest.mock('@rn-vui/themed', () => {
   const colors = {
     warning: '#E18E02',
-    surfaceInteractive: '#EAEAEA',
-    surfaceStatic: '#F9F9F9',
+    surfaceInteractive: '#ECECEE',
+    surfaceStatic: '#F2F2F2',
   };
   return {
     Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
@@ -119,7 +119,7 @@ describe('WarningCard', () => {
 
       expect(root.props.style).toEqual([
         { borderRadius: 8, padding: 14, borderWidth: 1, borderColor: '#E18E02' },
-        { backgroundColor: '#F9F9F9' },
+        { backgroundColor: '#F2F2F2' },
         { marginTop: 4 },
       ]);
     });
@@ -132,8 +132,8 @@ describe('WarningCard', () => {
       );
 
       expect(getByText('Tap me')).toBeTruthy();
-      expect(JSON.stringify(toJSON())).toContain('"backgroundColor":"#EAEAEA"');
-      expect(JSON.stringify(toJSON())).not.toContain('"backgroundColor":"#F9F9F9"');
+      expect(JSON.stringify(toJSON())).toContain('"backgroundColor":"#ECECEE"');
+      expect(JSON.stringify(toJSON())).not.toContain('"backgroundColor":"#F2F2F2"');
     });
   });
 
