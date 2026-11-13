@@ -3,9 +3,9 @@ import { dark, light } from '@app/rne-theme/colors';
 import { Delete } from '@app/screens/settings-screen/account/settings/delete';
 
 import { createTheme, ThemeProvider } from '@rn-vui/themed';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type React from 'react';
-import { Alert, type AlertButton } from 'react-native';
+import { Alert, type AlertButton, StyleSheet } from 'react-native';
 
 const mockDeleteAccount = jest.fn();
 const mockSetAccountIsBeingDeleted = jest.fn();
@@ -218,6 +218,20 @@ describe('Delete', () => {
     await pressAlertButton(0, 'Cancel');
 
     expect(screen.queryByTestId('delete-modal')).toBeNull();
+  });
+
+  it('stacks the confirm and cancel buttons in their own column', async () => {
+    await openDeletionModal();
+
+    const buttons = screen.getByTestId('delete-modal-buttons');
+
+    expect(StyleSheet.flatten(buttons.props.style)).toMatchObject({
+      flexDirection: 'column',
+      rowGap: 12,
+    });
+    const [confirm, cancel] = within(buttons).getAllByRole('button');
+    expect(confirm).toBeDisabled();
+    expect(cancel).toBeEnabled();
   });
 
   it('keeps the confirm button disabled until the keyword is typed', async () => {
