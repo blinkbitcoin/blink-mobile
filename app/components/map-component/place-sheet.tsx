@@ -313,9 +313,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
                   name={verification === VerificationState.Verified ? 'check-circle' : 'warning'}
                   size={14}
                   color={
-                    verification === VerificationState.Verified
-                      ? colors.staticSuccess
-                      : colors.textMuted
+                    verification === VerificationState.Verified ? colors.success : colors.textMuted
                   }
                 />
                 <Text style={styles.verificationText}>{verificationLabel}</Text>
@@ -466,7 +464,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   badgeOpen: {
     fontSize: 12,
     fontFamily: fonts.bold,
-    color: colors.staticSuccess,
+    color: colors.success,
   },
   badgeClosed: {
     fontSize: 12,

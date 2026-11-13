@@ -328,7 +328,11 @@ jest.mock('@app/screens/authentication-screen', () =>
 );
 jest.mock('@app/screens/authentication-screen/pin-screen', () => mockStubModule(['PinScreen']));
 jest.mock('@app/screens/earns-map-screen', () => mockStubModule(['EarnMapScreen']));
-jest.mock('@app/screens/earns-screen', () => mockStubModule(['EarnQuiz', 'EarnSection']));
+jest.mock('@app/screens/earns-screen', () => ({
+  ...mockStubModule(['EarnQuiz', 'EarnSection']),
+  // Its own spec pins the options; here, only that the stack hands it the theme colours.
+  earnSectionHeaderOptions: (colors: unknown) => ({ earnSectionHeaderFor: colors }),
+}));
 jest.mock('@app/screens/earns-screen/section-completed', () =>
   mockStubModule(['SectionCompleted']),
 );
@@ -656,11 +660,7 @@ describe('RootStack', () => {
         headerShown: false,
         title: LL.ConversionDetailsScreen.title(),
       },
-      earnsSection: {
-        headerStyle: { backgroundColor: mockColors._blue },
-        headerTintColor: mockColors.staticWhite,
-        headerTitleStyle: { fontWeight: 'bold', fontSize: 18 },
-      },
+      earnsSection: { earnSectionHeaderFor: mockColors },
       earnsQuiz: { headerShown: false, animation: 'slide_from_bottom' },
       settings: { title: LL.SettingsScreen.title() },
       addressScreen: { title: '' },

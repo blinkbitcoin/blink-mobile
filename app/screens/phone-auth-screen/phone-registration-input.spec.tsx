@@ -10,6 +10,7 @@ import {
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 
+import { expectFocusFill, renderedBox } from '../../../__tests__/helpers/field-fill';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -401,5 +402,17 @@ describe('PhoneRegistrationInitiateScreen', () => {
 
     await fireEvent.changeText(field, '7012');
     expect(hook.setPhoneNumber).toHaveBeenCalledWith('7012');
+  });
+
+  it('fills the number field and the country button alike, darker while the field has focus', async () => {
+    const { getByTestId } = await renderScreen();
+    const field = getByTestId('telephoneNumber');
+
+    await expectFocusFill({
+      startsFocused: true,
+      surfaces: () => [renderedBox(field), countryButtonStyle()],
+      focus: () => fireEvent(field, 'focus'),
+      blur: () => fireEvent(field, 'blur'),
+    });
   });
 });

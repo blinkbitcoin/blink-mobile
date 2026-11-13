@@ -40,7 +40,7 @@ export const OpenSettingsModal = React.forwardRef<OpenSettingsElement, Record<ne
         isVisible={isVisible}
         toggleModal={() => toggleVisible(!isVisible)}
         title={LL.MapScreen.navToSettingsTitle()}
-        image={<BlinkIcon name="info" size={100} color={colors.accent2} />}
+        image={<BlinkIcon name="info" size={100} color={colors.accent} />}
         body={
           <View style={styles.body}>
             <Text type={'p2'} style={styles.warningText}>

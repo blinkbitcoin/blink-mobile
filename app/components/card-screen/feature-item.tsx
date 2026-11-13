@@ -26,6 +26,7 @@ export const FeatureItem: React.FC<FeatureItemProps> = ({ feature }) => {
     <View style={styles.featureContainer}>
       <BlinkIcon
         name={feature.icon}
+        // oxlint-disable-next-line color-tokens/no-static -- black icon on the accent fill in both modes
         color={colors.staticBlack}
         backgroundColor={colors.accent}
         style={styles.iconStyle}

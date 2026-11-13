@@ -284,6 +284,7 @@ export const MigrationTransferringFundsScreen: React.FC = () => {
       <StatusScreenLayout
         icon="clock"
         iconColor={colors.warning}
+        // oxlint-disable-next-line color-tokens/no-static -- no themed warning tile token yet; the tile stays pale in dark mode
         iconBackgroundColor={colors.staticWarningBackground}
         footer={screenFooter}
       >

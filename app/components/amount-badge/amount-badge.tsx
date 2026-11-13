@@ -133,6 +133,6 @@ const useStyles = makeStyles(({ colors }, { variant }: { variant: AmountBadgeVar
   text: {
     fontSize: 20,
     flexShrink: 1,
-    color: variant === 'incoming' ? colors.staticSuccess : colors.textMuted,
+    color: variant === 'incoming' ? colors.success : colors.textMuted,
   },
 }));

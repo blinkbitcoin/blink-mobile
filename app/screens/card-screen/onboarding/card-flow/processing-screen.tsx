@@ -27,7 +27,7 @@ export const CardProcessingScreen: React.FC = () => {
         <View style={styles.contentContainer}>
           <View style={styles.iconContainer}>
             <View style={styles.iconCircle}>
-              <Icon name={'time-outline'} color={colors.staticSuccess} size={40} type="ionicon" />
+              <Icon name={'time-outline'} color={colors.success} size={40} type="ionicon" />
             </View>
           </View>
 

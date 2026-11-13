@@ -41,19 +41,13 @@ describe('colors', () => {
     expect(dark.textOnBackground).toBe('#FFFFFF');
   });
 
-  it('reverses the primary ramp in dark mode', () => {
-    expect([light.accent, light.accent2, light.accent3, light.accent4]).toEqual([
-      '#fc5805',
-      '#fd800b',
-      '#fe990d',
-      '#ffad0d',
-    ]);
-    expect([dark.accent, dark.accent2, dark.accent3, dark.accent4]).toEqual([
-      '#ffad0d',
-      '#fe990d',
-      '#fd800b',
-      '#fc5805',
-    ]);
+  it('keeps one accent, with no ramp after it', () => {
+    expect(light.accent).toBe('#fc5805');
+    expect(dark.accent).toBe('#ffad0d');
+    for (const key of ['accent2', 'accent3', 'accent4', 'primary3', 'primary4', 'primary5']) {
+      expect(light).not.toHaveProperty(key);
+      expect(dark).not.toHaveProperty(key);
+    }
   });
 
   it('pins the light greys and surfaces', () => {
@@ -65,7 +59,7 @@ describe('colors', () => {
       textDisabled: '#AEAEB8',
       neutral: '#E2E2E4',
       surfaceInteractive: '#ECECEE',
-      surfacePressed: '#E7E7E7',
+      surfacePressed: '#E1E1E3',
       surfaceStatic: '#F2F2F2',
       loaderForeground: '#ecebeb',
       loaderBackground: '#f3f3f3',

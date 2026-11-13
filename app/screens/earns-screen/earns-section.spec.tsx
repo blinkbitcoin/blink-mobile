@@ -3,8 +3,9 @@ import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
-import { EarnSection } from '@app/screens/earns-screen/earns-section';
+import { EarnSection, earnSectionHeaderOptions } from '@app/screens/earns-screen/earns-section';
 import type { RouteProp } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -385,6 +386,16 @@ describe('EarnSection', () => {
       );
 
       expect(mockNavigate).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('earnSectionHeaderOptions', () => {
+  it('heads the section in white on its fixed blue, which never inverts', () => {
+    expect(earnSectionHeaderOptions(light)).toEqual({
+      headerStyle: { backgroundColor: light.staticBlue },
+      headerTintColor: light.staticWhite,
+      headerTitleStyle: { fontWeight: 'bold', fontSize: 18 },
     });
   });
 });

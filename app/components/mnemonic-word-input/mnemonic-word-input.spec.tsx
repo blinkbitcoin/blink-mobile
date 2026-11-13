@@ -75,9 +75,7 @@ describe('MnemonicWordInput', () => {
     const correct = (await renderInput({ correct: true })).toJSON() as ReactTestRendererJSON;
     const wrong = (await renderInput({ wrong: true })).toJSON() as ReactTestRendererJSON;
 
-    expect(StyleSheet.flatten(correct.props.style).borderColor).toBe(
-      theme.lightColors?.staticSuccess,
-    );
+    expect(StyleSheet.flatten(correct.props.style).borderColor).toBe(theme.lightColors?.success);
     expect(StyleSheet.flatten(wrong.props.style).borderColor).toBe(theme.lightColors?.error);
   });
 

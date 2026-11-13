@@ -10,16 +10,18 @@
 //                           A key looked up at runtime (colors[name]) stays invisible.
 //   color-tokens/no-static  a static* token, which never inverts with the theme, read
 //                           anywhere: allowed only in the files oxlint.config.mts lists.
+//                           Any other use needs an `oxlint-disable-next-line
+//                           color-tokens/no-static -- <why it must not invert>` comment.
 
 /** The deprecated names that have a semantic token to move to (themed.d.ts marks each
- *  one `@deprecated`). The four legacy blues (blue5, _blue, _lightBlue, _sky) are
- *  deprecated too, but have no replacement until design rules on them; main only warns
- *  on them, and oxlint runs with --deny-warnings here, so they are left out. */
+ *  one `@deprecated`). blue5 is deprecated too, but has no replacement until design rules
+ *  on it; main only warns on it, and oxlint runs with --deny-warnings here, so it is left
+ *  out. The other legacy blues (_blue, _lightBlue, _sky) now have their static* tokens. */
 export const LEGACY_NAME =
-  /^(white|black|primary[345]?|grey[0-7]|red|error9|backdropWhite|backdropWhiter|_(white|black|lightGrey|lighterGrey|darkGrey|cardPill|orange|green|primary1|primary2|warningLight))$/;
+  /^(white|black|primary|grey[0-7]|red|error9|backdropWhite|backdropWhiter|_(white|black|lightGrey|lighterGrey|lightBlue|darkGrey|cardPill|blue|orange|sky|green|primary1|primary2|warningLight))$/;
 
-/** The deprecated blues, which have no semantic token yet. */
-export const LEGACY_BLUES = ['blue5', '_blue', '_lightBlue', '_sky'];
+/** The deprecated blue with no semantic token yet. */
+export const LEGACY_BLUES = ['blue5'];
 
 /** The static* tokens: the static* keys of colors.ts, one for one. */
 export const STATIC_NAMES = [
@@ -34,6 +36,9 @@ export const STATIC_NAMES = [
   'staticBrandYellow',
   'staticBrandSunset',
   'staticWarningBackground',
+  'staticBlue',
+  'staticBrightBlue',
+  'staticPaleBlue',
 ];
 
 /** What a palette is called: `colors`, or any `somethingColors`. */
@@ -42,7 +47,7 @@ const PALETTE = /^(colors|\w+Colors)$/;
 const LEGACY_MESSAGE =
   'Deprecated color token: use the semantic token instead (see app/rne-theme/colors.ts).';
 const STATIC_MESSAGE =
-  'static* colors never invert with the theme and are only allowed in the files oxlint.config.mts lists.';
+  'static* colors never invert with the theme: use them only on a surface that never inverts (see the allowlist in oxlint.config.mts).';
 
 type Node = { type: string; [key: string]: unknown };
 type Context = { report: (descriptor: { node: Node; message: string }) => void };

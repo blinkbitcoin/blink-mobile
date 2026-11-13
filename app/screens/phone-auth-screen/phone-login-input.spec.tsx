@@ -13,6 +13,7 @@ import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { type StyleProp, StyleSheet, TextInput, type ViewStyle } from 'react-native';
 
+import { expectFocusFill, renderedBox } from '../../../__tests__/helpers/field-fill';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -456,5 +457,17 @@ describe('PhoneLoginInitiateScreen', () => {
     await renderScreen();
 
     expect(hookState().setPhoneNumber).not.toHaveBeenCalled();
+  });
+
+  it('fills the number field and the country button alike, darker while the field has focus', async () => {
+    const { getByTestId } = await renderScreen();
+    const field = getByTestId('telephoneNumber');
+
+    await expectFocusFill({
+      startsFocused: true,
+      surfaces: () => [renderedBox(field), countryButtonStyle()],
+      focus: () => fireEvent(field, 'focus'),
+      blur: () => fireEvent(field, 'blur'),
+    });
   });
 });

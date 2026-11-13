@@ -119,7 +119,7 @@ const SuccessIconComponent: React.FC<{
       case 'QUEUED':
         return <BlinkIcon name="payment-pending" size={100} />;
       case 'PENDING':
-        return <BlinkIcon name="warning" color={colors.staticBrandOrange} size={100} />;
+        return <BlinkIcon name="warning" color={colors.warning} size={100} />;
     }
   };
 

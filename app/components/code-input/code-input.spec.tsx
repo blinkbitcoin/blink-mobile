@@ -6,6 +6,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as ReactNativeText, View } from 'react-native';
 
+import { expectFocusFill, renderedBox } from '../../../__tests__/helpers/field-fill';
+
 jest.mock('@app/components/screen', () => ({
   Screen: ({ children }: React.PropsWithChildren) => <View>{children}</View>,
 }));
@@ -132,5 +134,17 @@ describe('CodeInput', () => {
     const [spinner] = spinners();
     expect(spinner?.props.size).toBe('large');
     expect(spinner?.props.color).toBe('#0a0b0c');
+  });
+
+  it('fills the field, darker while it has focus, and starts focused', async () => {
+    await renderCodeInput();
+    const field = () => screen.getByTestId('code-input');
+
+    await expectFocusFill({
+      startsFocused: true,
+      surfaces: () => [renderedBox(field())],
+      focus: () => fireEvent(field(), 'focus'),
+      blur: () => fireEvent(field(), 'blur'),
+    });
   });
 });

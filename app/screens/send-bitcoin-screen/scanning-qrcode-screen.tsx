@@ -481,12 +481,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
             disabled={pending}
             onPress={showImagePicker}
           >
-            <BlinkIcon
-              name="image"
-              size={64}
-              color={colors.staticLightGrey}
-              style={galleryIconStyle}
-            />
+            <BlinkIcon name="image" size={64} color={colors.staticWhite} style={galleryIconStyle} />
           </Pressable>
           <Pressable
             onPress={handleInvoicePaste}
@@ -497,7 +492,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
             <BlinkIcon
               name="clipboard"
               size={64}
-              color={colors.staticLightGrey}
+              color={colors.staticWhite}
               style={styles.iconClipboard}
             />
           </Pressable>

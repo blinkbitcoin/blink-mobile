@@ -8,6 +8,7 @@ import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert, type AlertButton } from 'react-native';
 
+import { expectFocusFill, renderedBox } from '../../../__tests__/helpers/field-fill';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -244,5 +245,18 @@ describe('PhoneRegistrationValidateScreen', () => {
       undefined,
       expect.any(Array),
     );
+  });
+
+  it('fills the code field, darker while it has focus, and starts focused', async () => {
+    await renderScreen();
+    await flushEffects();
+    const field = screen.getByPlaceholderText('000000');
+
+    await expectFocusFill({
+      startsFocused: true,
+      surfaces: () => [renderedBox(field)],
+      focus: () => fireEvent(field, 'focus'),
+      blur: () => fireEvent(field, 'blur'),
+    });
   });
 });

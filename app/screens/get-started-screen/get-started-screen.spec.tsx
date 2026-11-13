@@ -137,16 +137,16 @@ jest.mock('@rn-vui/themed', () => {
   return {
     makeStyles: (fn: (theme: { colors: Record<string, string> }) => Record<string, object>) => () =>
       fn({ colors: { accent: '#fc5805' } }),
-    Text: ({ children }: { children: React.ReactNode }) =>
-      ReactActual.createElement('Text', null, children),
-    useTheme: () => ({ theme: { mode: mockThemeMode } }),
+    Text: ({ children, color }: { children: React.ReactNode; color?: string }) =>
+      ReactActual.createElement('Text', { color }, children),
+    useTheme: () => ({
+      theme: {
+        mode: mockThemeMode,
+        colors: { accent: mockThemeMode === 'dark' ? '#ffad0d' : '#fc5805' },
+      },
+    }),
   };
 });
-
-jest.mock('@app/rne-theme/theme', () => ({
-  __esModule: true,
-  default: { darkColors: { staticBrandOrange: '#fc5805' } },
-}));
 
 jest.mock('@app/assets/logo/app-logo-dark.svg', () => 'AppLogoDark');
 jest.mock('@app/assets/logo/blink-logo-light.svg', () => 'AppLogoLight');
@@ -193,6 +193,23 @@ describe('GetStartedScreen', () => {
     const { getByText } = await render(<GetStartedScreen />);
 
     expect(getByText('Staging')).toBeTruthy();
+  });
+
+  it("names the instance in the dark theme's accent under a dark theme", async () => {
+    mockInstanceId = 'Staging';
+
+    const { getByText } = await render(<GetStartedScreen />);
+
+    expect(getByText('Staging').props.color).toBe('#ffad0d');
+  });
+
+  it("names the instance in the light theme's accent under a light theme", async () => {
+    mockInstanceId = 'Staging';
+    mockThemeMode = 'light';
+
+    const { getByText } = await render(<GetStartedScreen />);
+
+    expect(getByText('Staging').props.color).toBe('#fc5805');
   });
 
   it('swaps the logo for the light one under a light theme', async () => {

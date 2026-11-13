@@ -1,3 +1,4 @@
+import { light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
 import { DepositErrorMessage } from '@app/screens/unclaimed-deposits/deposit-error-message';
 import { DepositErrorReason, DepositStatus, type PendingDeposit } from '@app/types/payment';
@@ -68,6 +69,17 @@ describe('DepositErrorMessage', () => {
     });
 
     expect(getByText('Deposit too small after fees')).toBeTruthy();
+  });
+
+  it('tints the warning in the warning token', async () => {
+    const { getByText } = await renderWith({
+      ...baseDeposit,
+      errorReason: DepositErrorReason.BelowDust,
+    });
+
+    expect(getByText('Deposit too small after fees')).toHaveStyle({
+      color: light.warning,
+    });
   });
 
   it('shows the missing-utxo error', async () => {

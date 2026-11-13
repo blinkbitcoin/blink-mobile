@@ -171,7 +171,7 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
           containerStyle={[styles.listStyle, isFirstItem && styles.firstItem]}
         >
           {isCurrentlyActive ? (
-            <BlinkIcon name="check-circle" size={20} color={colors.staticSuccess} />
+            <BlinkIcon name="check-circle" size={20} color={colors.success} />
           ) : (
             <View style={styles.spacerStyle} />
           )}

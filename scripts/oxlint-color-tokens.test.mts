@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -23,13 +25,8 @@ type Config = {
   rules: Record<string, unknown>;
   overrides: { files: string[]; rules: Record<string, unknown> }[];
 };
-const {
-  default: config,
-  STATIC_ALLOWED,
-  STATIC_UNDER_REVIEW,
-}: { default: Config; STATIC_ALLOWED: string[]; STATIC_UNDER_REVIEW: string[] } = await import(
-  pathToFileURL(path.join(root, 'oxlint.config.mts')).href
-);
+const { default: config, STATIC_ALLOWED }: { default: Config; STATIC_ALLOWED: string[] } =
+  await import(pathToFileURL(path.join(root, 'oxlint.config.mts')).href);
 
 // `/** @deprecated … */` keys in themed.d.ts are the legacy names.
 const deprecatedKeys = [
@@ -90,6 +87,7 @@ tester.run('no-static', staticRule, {
   valid: ['const c = colors.accent', 'const { accent } = colors', 'const c = colors[name]'],
   invalid: [
     { code: 'const c = colors.staticWhite', errors: 1 },
+    { code: 'const c = colors.staticBlue', errors: 1 },
     { code: 'const { staticWhite } = colors', errors: 1 },
     { code: "const c = colors['staticBlack']", errors: 1 },
   ],
@@ -101,7 +99,7 @@ describe('legacy color token names', () => {
     for (const key of deprecatedKeys) assert.ok(paletteKeys.includes(key), key);
   });
 
-  it('flags every legacy name but the blues, which have no replacement yet', () => {
+  it('flags every legacy name but blue5, which has no replacement yet', () => {
     for (const key of deprecatedKeys) {
       assert.equal(LEGACY_NAME.test(key), !LEGACY_BLUES.includes(key), key);
     }
@@ -124,20 +122,46 @@ describe('oxlint.config.mts', () => {
     assert.ok(config.jsPlugins.includes('./scripts/oxlint-color-tokens.mts'));
   });
 
-  it('exempts the allowlisted and under-review files from the static rule', () => {
+  it('exempts the allowlisted files from the static rule', () => {
     const exempt = config.overrides.find(
       (override) => override.rules['color-tokens/no-static'] === 'off',
     );
-    assert.deepEqual(exempt?.files, [...STATIC_ALLOWED, ...STATIC_UNDER_REVIEW]);
+    assert.deepEqual(exempt?.files, STATIC_ALLOWED);
   });
 
-  it('lists only under-review files that exist and still use a static token', () => {
-    for (const file of STATIC_UNDER_REVIEW) {
-      const source = read(file);
-      assert.ok(
-        STATIC_NAMES.some((name) => source.includes(name)),
-        `${file} no longer uses a static* token: take it off STATIC_UNDER_REVIEW`,
-      );
-    }
+  it('allows static tokens on a component that paints a fixed-colour surface', () => {
+    assert.ok(STATIC_ALLOWED.includes('app/components/blink-card/**'));
+  });
+
+  it('allows a single use with a disable comment that says why', () => {
+    // Disable comments are the linter's, not the rule's: RuleTester skips them, so this
+    // runs oxlint itself, with this config, on a file outside the allowlist.
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'color-tokens-'));
+    const file = path.join(dir, 'screen.ts');
+    fs.writeFileSync(
+      file,
+      [
+        'export const shadow = (colors: { staticBlack: string }) =>',
+        '  // oxlint-disable-next-line color-tokens/no-static -- a shadow is black in both modes',
+        '  colors.staticBlack;',
+        'export const fill = (colors: { staticBlack: string }) => colors.staticBlack;',
+        '',
+      ].join('\n'),
+    );
+    const run = spawnSync(
+      path.join(root, 'node_modules/.bin/oxlint'),
+      ['-c', path.join(root, 'oxlint.config.mts'), file],
+      { cwd: root, encoding: 'utf8' },
+    );
+    fs.rmSync(dir, { recursive: true, force: true });
+
+    const reported = [
+      ...run.stdout.matchAll(/screen\.ts:(\d+):\d+: error color-tokens\(no-static\)/g),
+    ];
+    assert.deepEqual(
+      reported.map(([, line]) => line),
+      ['4'],
+      run.stdout,
+    );
   });
 });

@@ -179,7 +179,7 @@ export const NotificationsProvider: React.FC<React.PropsWithChildren> = ({ child
           secondaryButtonLoading={modalSecondaryIsLoading}
           image={
             modalInfo.icon && (
-              <BlinkIcon name={modalInfo.icon as IconNamesType} size={100} color={colors.accent2} />
+              <BlinkIcon name={modalInfo.icon as IconNamesType} size={100} color={colors.accent} />
             )
           }
           body={

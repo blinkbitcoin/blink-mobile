@@ -13,94 +13,37 @@ const shared = createOxlintConfig({
   ],
 });
 
-// static* colour tokens never invert with the theme (see app/rne-theme/colors.ts). Main
-// allows them on the QR, camera and earns screens and in the atomic components that
-// paint on coloured surfaces, and only warns in the files that used them before the
-// guard (until design rules on each one, blinkbitcoin/blink-wip#2039). oxlint runs
-// with --deny-warnings here, so those files are exempt instead. Remove a file from
-// STATIC_UNDER_REVIEW once it no longer uses a static* token.
+// static* colour tokens never invert with the theme (see app/rne-theme/colors.ts). As
+// in main, they are allowed only in code whose surface never inverts: the QR code and
+// camera, the earn section (not light/dark aware), and components that paint on a
+// fixed-colour surface. Any other use needs an `oxlint-disable-next-line
+// color-tokens/no-static -- <reason>` comment that says why it must not invert.
 export const STATIC_ALLOWED = [
   'app/rne-theme/colors.ts',
+  '__tests__/**',
+  '**/*.spec.ts',
+  '**/*.spec.tsx',
+  // QR code and camera
   'app/screens/receive-bitcoin-screen/**',
   'app/screens/send-bitcoin-screen/scanning-qrcode-screen.tsx',
   'app/components/totp-export/totp-qr.tsx',
+  'app/components/invite-modal/**',
+  // earn section, which is not light/dark aware
   'app/screens/earns-screen/**',
   'app/screens/earns-map-screen/**',
+  'app/components/mountain-header/**',
+  'app/components/pagination/**',
+  // components that paint on a fixed-colour surface
   'app/components/atomic/switch/**',
   'app/components/atomic/blink-currency-bubble/**',
   'app/components/atomic/blink-currency-bubble-text/**',
   'app/components/atomic/currency-pill/**',
-  '__tests__/**',
-  '**/*.spec.ts',
-  '**/*.spec.tsx',
-];
-
-export const STATIC_UNDER_REVIEW = [
-  'app/components/amount-badge/amount-badge.tsx',
-  'app/components/blink-card/blink-card.tsx',
-  'app/components/card-screen/add-to-wallet-button.tsx',
-  'app/components/card-screen/card-status-layout.tsx',
-  'app/components/card-screen/card-transaction-item.tsx',
-  'app/components/card-screen/feature-item.tsx',
-  'app/components/circle/circle.tsx',
-  'app/components/expiration-time-chooser/expiration-time-modal.tsx',
-  'app/components/blink-toast/blink-toast.tsx',
-  'app/components/invite-modal/invite-modal.tsx',
-  'app/components/map-component/cluster-marker.tsx',
-  'app/components/map-component/map-search-bar.tsx',
-  'app/components/map-component/pin-shape.tsx',
-  'app/components/map-component/place-sheet.tsx',
-  'app/components/menu-select/item.tsx',
-  'app/components/mnemonic-word-input/mnemonic-word-input.tsx',
-  'app/components/mountain-header/mountain-header.tsx',
-  'app/components/pagination/pagination-item.tsx',
-  'app/components/price-history/price-history.tsx',
-  'app/components/security-score-card/security-score-card.tsx',
-  'app/components/transaction-item/transaction-item.tsx',
-  'app/navigation/root-navigator.tsx',
-  'app/screens/account-migration/to-non-custodial/keep-receiving-screen.tsx',
-  'app/screens/account-migration/to-non-custodial/merchant-tools-screen.tsx',
-  'app/screens/account-migration/to-non-custodial/migration-required-screen.tsx',
-  'app/screens/account-migration/to-non-custodial/migration-transferring-funds-screen.tsx',
-  'app/screens/card-screen/card-add-to-mobile-wallet-screen.tsx',
-  'app/screens/card-screen/card-personal-details-screen/card-personal-details-screen.tsx',
-  'app/screens/card-screen/card-status-screen.tsx',
-  'app/screens/card-screen/onboarding/card-flow/card-subscription-screen.tsx',
-  'app/screens/card-screen/onboarding/card-flow/loading-card-screen.tsx',
-  'app/screens/card-screen/onboarding/card-flow/preapproved-screen.tsx',
-  'app/screens/card-screen/onboarding/card-flow/processing-screen.tsx',
-  'app/screens/card-screen/onboarding/card-flow/welcome-onboard-screen.tsx',
-  'app/screens/card-screen/onboarding/investment-flow/company-valuation-screen.tsx',
-  'app/screens/card-screen/onboarding/investment-flow/welcome-invest-screen.tsx',
-  'app/screens/card-screen/order-card-screens/order-card-screen.tsx',
-  'app/screens/card-screen/order-card-screens/steps/confirm-step.tsx',
-  'app/screens/card-screen/order-card-screens/steps/shipping-step.tsx',
-  'app/screens/card-screen/replace-card-screens/replace-card-screen.tsx',
-  'app/screens/card-screen/replace-card-screens/steps/confirm-step.tsx',
-  'app/screens/card-screen/replace-card-screens/steps/delivery-step.tsx',
-  'app/screens/get-started-screen/get-started-screen.tsx',
+  'app/components/blink-card/**',
   'app/screens/people-screen/circles/use-circles-card.tsx',
-  'app/screens/self-custodial/onboarding/backup-method-screen.tsx',
-  'app/screens/self-custodial/onboarding/cloud-backup-screen.tsx',
-  'app/screens/self-custodial/onboarding/manual-backup/backup-phrase-confirm-screen.tsx',
-  'app/screens/self-custodial/onboarding/manual-backup/bundle-export-screen.tsx',
-  'app/screens/self-custodial/onboarding/restore/restore-method-screen.tsx',
-  'app/screens/send-bitcoin-screen/merchant-selection-screen.tsx',
-  'app/screens/send-bitcoin-screen/send-bitcoin-completed-screen.tsx',
-  'app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx',
-  'app/screens/settings-screen/account/multi-account/profile.tsx',
-  'app/screens/settings-screen/api/api-key-secret-reveal.tsx',
-  'app/screens/settings-screen/default-wallet.tsx',
-  'app/screens/settings-screen/self-custodial/profile-row.tsx',
-  'app/screens/settings-screen/settings-screen.tsx',
-  'app/screens/settings-screen/transaction-limits-screen.tsx',
-  'app/screens/totp-screen/authenticator-apps-screen.tsx',
-  'app/screens/totp-screen/authenticator-intro-screen.tsx',
-  'app/screens/totp-screen/authenticator-protected-screen.tsx',
-  'app/screens/totp-screen/setup-key-backup-screen.tsx',
-  'app/screens/two-factor-enforcement/non-custodial-screen.tsx',
-  'app/screens/two-factor-enforcement/setup-screen.tsx',
-  'app/screens/unclaimed-deposits/deposit-error-message.tsx',
+  'app/components/map-component/pin-shape.tsx',
+  'app/components/map-component/cluster-marker.tsx',
+  // wallet-brand button: Apple/Google set its colours
+  'app/components/card-screen/add-to-wallet-button.tsx',
 ];
 
 export default defineConfig({
@@ -109,7 +52,7 @@ export default defineConfig({
   overrides: [
     ...shared.overrides,
     {
-      files: [...STATIC_ALLOWED, ...STATIC_UNDER_REVIEW],
+      files: STATIC_ALLOWED,
       rules: { 'color-tokens/no-static': 'off' },
     },
   ],

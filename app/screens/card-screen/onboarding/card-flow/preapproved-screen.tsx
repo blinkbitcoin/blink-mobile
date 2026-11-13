@@ -28,7 +28,7 @@ export const CardPreapprovedScreen: React.FC = () => {
         <View style={styles.contentContainer}>
           <View style={styles.iconContainer}>
             <View style={styles.iconCircle}>
-              <BlinkIcon name={'check-badge'} color={colors.staticSuccess} size={45} />
+              <BlinkIcon name={'check-badge'} color={colors.success} size={45} />
             </View>
           </View>
 

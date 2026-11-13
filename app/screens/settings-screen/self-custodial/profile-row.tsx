@@ -178,7 +178,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
           containerStyle={[styles.listStyle, isFirstItem && styles.firstItem]}
         >
           {isActive ? (
-            <BlinkIcon name="check-circle" size={20} color={colors.staticSuccess} />
+            <BlinkIcon name="check-circle" size={20} color={colors.success} />
           ) : (
             <View style={styles.spacer} />
           )}

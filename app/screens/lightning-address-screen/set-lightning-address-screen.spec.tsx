@@ -6,6 +6,7 @@ import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Keyboard } from 'react-native';
 
+import { expectFocusFill, renderedBox } from '../../../__tests__/helpers/field-fill';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 const mockNavigate = jest.fn();
@@ -386,6 +387,23 @@ describe('SetLightningAddressScreen', () => {
 
       expect(cache.readQuery).not.toHaveBeenCalled();
       expect(cache.modify).not.toHaveBeenCalled();
+    });
+  });
+
+  /** It does not autofocus, so it starts at rest. */
+  it('fills the address field, darker while it has focus', async () => {
+    await render(
+      <ContextForScreen>
+        <SetLightningAddressScreen route={mockRoute} />
+      </ContextForScreen>,
+    );
+    const field = () => screen.getByPlaceholderText('SatoshiNakamoto');
+
+    await expectFocusFill({
+      startsFocused: false,
+      surfaces: () => [renderedBox(field())],
+      focus: () => fireEvent(field(), 'focus'),
+      blur: () => fireEvent(field(), 'blur'),
     });
   });
 });
