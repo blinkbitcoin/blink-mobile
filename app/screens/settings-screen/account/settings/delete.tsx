@@ -228,7 +228,7 @@ export const Delete = () => {
         />
         <View style={styles.modalButtons} testID="delete-modal-buttons">
           <BlinkPrimaryButton
-            title="Confirm"
+            title={LL.common.confirm()}
             disabled={!userWroteDelete}
             onPress={() => {
               closeModal();
@@ -242,7 +242,7 @@ export const Delete = () => {
               );
             }}
           />
-          <BlinkSecondaryButton title="Cancel" onPress={closeModal} />
+          <BlinkSecondaryButton title={LL.common.cancel()} onPress={closeModal} />
         </View>
       </View>
     </Modal>
