@@ -83,6 +83,8 @@ beforeEach(() => {
           server: () => 'Server error',
           request: () => 'Request failed',
           connection: () => 'No connection',
+          statusCode: ({ statusCode }: { statusCode: number }) => `Status code: ${statusCode}`,
+          errorCode: ({ errorCode }: { errorCode: string }) => `Error code: ${errorCode}`,
         },
       },
     },
@@ -152,6 +154,36 @@ describe('NetworkErrorComponent', () => {
       },
       { timeout: 1000 },
     );
+  });
+
+  it('builds the client error toast from translations, skipping a missing error code', async () => {
+    const { rerender } = await render(<NetworkErrorComponent />);
+
+    (useNetworkError as jest.Mock).mockReturnValue({
+      networkError: serverError(403),
+      clearNetworkError: mockClearNetworkError,
+    });
+
+    await rerender(<NetworkErrorComponent />);
+
+    await waitFor(() => expect(mockToastShow).toHaveBeenCalled());
+    const { message, LL } = mockToastShow.mock.calls[0][0];
+    expect(message(LL)).toBe('Status code: 403\nRequest failed');
+  });
+
+  it('names the server error code in the client error toast', async () => {
+    const { rerender } = await render(<NetworkErrorComponent />);
+
+    (useNetworkError as jest.Mock).mockReturnValue({
+      networkError: serverError(429, { errors: [{ code: 'TOO_MANY_REQUEST' }] }),
+      clearNetworkError: mockClearNetworkError,
+    });
+
+    await rerender(<NetworkErrorComponent />);
+
+    await waitFor(() => expect(mockToastShow).toHaveBeenCalled());
+    const { message, LL } = mockToastShow.mock.calls[0][0];
+    expect(message(LL)).toBe('Status code: 429\nError code: TOO_MANY_REQUEST\nRequest failed');
   });
 
   it('handles InvalidAuthentication with multiple profiles - switches account', async () => {
@@ -487,6 +519,8 @@ const translations = {
       server: () => 'Server error',
       request: () => 'Request failed',
       connection: () => 'No connection',
+      statusCode: ({ statusCode }: { statusCode: number }) => `Status code: ${statusCode}`,
+      errorCode: ({ errorCode }: { errorCode: string }) => `Error code: ${errorCode}`,
     },
   },
 };
@@ -544,19 +578,18 @@ describe('NetworkErrorComponent toast messages', () => {
 
   it("shows the status and the backend's error code on a 4xx", async () => {
     await raise(serverError(400, { errors: [{ code: 'INVALID_INPUT' }] }));
-    expect(lastToastMessage()).toBe('StatusCode: 400\nError code: INVALID_INPUT\nRequest failed');
+    expect(lastToastMessage()).toBe('Status code: 400\nError code: INVALID_INPUT\nRequest failed');
     expect(mockClearNetworkError).toHaveBeenCalledTimes(1);
   });
 
-  it('prints an undefined error code on a 4xx whose body names none', async () => {
+  it('leaves the error code out on a 4xx whose body names none', async () => {
     await raise(serverError(403));
-    // Looks off: the user is shown the literal text "undefined".
-    expect(lastToastMessage()).toBe('StatusCode: 403\nError code: undefined\nRequest failed');
+    expect(lastToastMessage()).toBe('Status code: 403\nRequest failed');
   });
 
   it('toasts a 401 whose body names another code instead of handling token expiry', async () => {
     await raise(serverError(401, { errors: [{ code: 'SOMETHING_ELSE' }] }), 'current-token');
-    expect(lastToastMessage()).toBe('StatusCode: 401\nError code: SOMETHING_ELSE\nRequest failed');
+    expect(lastToastMessage()).toBe('Status code: 401\nError code: SOMETHING_ELSE\nRequest failed');
     expect(mockLogout).not.toHaveBeenCalled();
     expect(Alert.alert).not.toHaveBeenCalled();
   });
@@ -573,7 +606,7 @@ describe('NetworkErrorComponent reading the error body', () => {
     ['a null first error', JSON.stringify({ errors: [null] })],
   ])('finds no error code in %s', async (_description, body) => {
     await raise(serverErrorWithBody(422, body));
-    expect(lastToastMessage()).toBe('StatusCode: 422\nError code: undefined\nRequest failed');
+    expect(lastToastMessage()).toBe('Status code: 422\nRequest failed');
   });
 
   it.each([

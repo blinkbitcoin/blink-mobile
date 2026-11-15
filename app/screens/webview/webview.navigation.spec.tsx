@@ -297,7 +297,7 @@ describe('WebViewScreen navigation and header', () => {
         nativeEvent: { progress: 0.9, url: 'https://fiat.blink.sv/buy' },
       });
 
-      expect(alertSpy).toHaveBeenCalledWith('Error', 'Webview not ready');
+      expect(alertSpy).toHaveBeenCalledWith('Error', 'Something went wrong');
       expect(mockInjectJavaScript).not.toHaveBeenCalled();
     });
 
