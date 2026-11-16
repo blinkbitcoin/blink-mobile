@@ -4,6 +4,7 @@ import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { AccountType } from '@app/types/wallet';
 import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
 import { useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 

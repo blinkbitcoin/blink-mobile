@@ -12,6 +12,7 @@ import type React from 'react';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { ProfileRow } from '../../self-custodial/profile-row';
+import { AccountDeleteContextProvider } from '../account-delete-context';
 import { ProfileScreen } from './profile';
 import { fetchProfiles } from './utils';
 
@@ -63,28 +64,30 @@ export const SwitchAccount: React.FC = () => {
   };
 
   return (
-    <Screen keyboardShouldPersistTaps="handled">
-      <ScrollView contentContainerStyle={styles.outer}>
-        {profiles.map((profile, index) => (
-          <ProfileScreen
-            key={profile.accountId || profile.userId || index}
-            {...profile}
-            isFirstItem={index === 0}
-            nextProfileToken={nextProfileToken}
-          />
-        ))}
-        {visibleSelfCustodialEntries.map((entry, index) => (
-          <ProfileRow
-            key={entry.id}
-            entry={entry}
-            isFirstItem={profiles.length === 0 && index === 0}
-          />
-        ))}
-      </ScrollView>
-      <View style={styles.buttonsContainer}>
-        <BlinkPrimaryButton onPress={handleAddNew} title={LL.ProfileScreen.addAccount()} />
-      </View>
-    </Screen>
+    <AccountDeleteContextProvider>
+      <Screen keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={styles.outer}>
+          {profiles.map((profile, index) => (
+            <ProfileScreen
+              key={profile.accountId || profile.userId || index}
+              {...profile}
+              isFirstItem={index === 0}
+              nextProfileToken={nextProfileToken}
+            />
+          ))}
+          {visibleSelfCustodialEntries.map((entry, index) => (
+            <ProfileRow
+              key={entry.id}
+              entry={entry}
+              isFirstItem={profiles.length === 0 && index === 0}
+            />
+          ))}
+        </ScrollView>
+        <View style={styles.buttonsContainer}>
+          <BlinkPrimaryButton onPress={handleAddNew} title={LL.ProfileScreen.addAccount()} />
+        </View>
+      </Screen>
+    </AccountDeleteContextProvider>
   );
 };
 

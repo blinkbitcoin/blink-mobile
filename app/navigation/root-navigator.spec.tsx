@@ -160,13 +160,18 @@ jest.mock('@app/screens/account-migration/wind-down-receive-gate', () => {
 });
 
 /** Each factory returns a tagged function so a test can tell which one a header received. */
-jest.mock('@app/components/header-back-control/header-back-control', () => ({
-  headerBackControl: jest.fn((config?: { canGoBack?: boolean }) => {
+jest.mock('@app/components/header-back-control/header-back-control', () => {
+  const tagged = (config?: { canGoBack?: boolean }) => {
     const headerLeft = () => null;
     headerLeft.config = config;
     return headerLeft;
-  }),
-}));
+  };
+  return {
+    headerBackControl: jest.fn(tagged),
+    defaultHeaderBack: tagged(),
+    suppressedHeaderBack: tagged({ canGoBack: false }),
+  };
+});
 jest.mock('@app/components/header-close-control', () => ({
   headerCloseControlOptions: () => ({ headerRight: 'close-control' }),
 }));
@@ -546,10 +551,12 @@ beforeEach(() => {
 });
 
 describe('module-level header controls', () => {
-  it('builds one default back control and one suppressed back control up front', () => {
+  /** The shared controls are built once in header-back-control; the navigator only hands
+   *  them out, so it builds neither again when it loads. */
+  it('builds no default or suppressed back control of its own up front', () => {
     const calls = (headerBackControl as jest.Mock).mock.calls;
-    expect(calls[0]).toEqual([]);
-    expect(calls[1]).toEqual([{ canGoBack: false }]);
+    expect(calls).not.toContainEqual([]);
+    expect(calls).not.toContainEqual([{ canGoBack: false }]);
   });
 });
 

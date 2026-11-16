@@ -9,6 +9,7 @@ import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 const mockNavigate = jest.fn();
+const mockPopTo = jest.fn();
 const mockDispatch = jest.fn();
 const mockReset = jest.fn();
 const mockSaveToken = jest.fn();
@@ -30,6 +31,7 @@ jest.mock('@react-navigation/native', () => ({
     navigate: mockNavigate,
     dispatch: mockDispatch,
     reset: mockReset,
+    popTo: mockPopTo,
   }),
 }));
 
@@ -212,7 +214,7 @@ describe('ProfileScreen', () => {
           message: LL.ProfileScreen.switchAccount(),
         }),
       );
-      expect(mockNavigate).toHaveBeenCalledWith('Primary');
+      expect(mockPopTo).toHaveBeenCalledWith('Primary');
     });
 
     it('shows the please-wait overlay while the token is being saved', async () => {
@@ -260,7 +262,7 @@ describe('ProfileScreen', () => {
       expect(mockLogout).toHaveBeenCalledWith({ stateToDefault: false, token: 'token-a' });
       expect(mockSaveToken).toHaveBeenCalledWith('token-b');
       expect(mockSetActiveAccountId).toHaveBeenCalledWith(DefaultAccountId.Custodial);
-      expect(mockNavigate).toHaveBeenCalledWith('Primary');
+      expect(mockPopTo).toHaveBeenCalledWith('Primary');
       expect(mockToastShow).toHaveBeenNthCalledWith(
         1,
         expect.objectContaining({ message: LL.ProfileScreen.switchAccount() }),

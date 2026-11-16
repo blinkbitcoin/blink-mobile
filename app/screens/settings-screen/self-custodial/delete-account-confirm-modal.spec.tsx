@@ -45,6 +45,7 @@ const lastModalProps: {
   primaryButtonOnPress?: () => void;
   secondaryButtonOnPress?: () => void;
   toggleModal?: () => void;
+  onModalHide?: () => void;
 } = {};
 jest.mock('@app/components/custom-modal/custom-modal', () => {
   const ReactActual = jest.requireActual('react');
@@ -58,6 +59,7 @@ jest.mock('@app/components/custom-modal/custom-modal', () => {
       primaryButtonOnPress: () => void;
       secondaryButtonOnPress?: () => void;
       toggleModal: () => void;
+      onModalHide?: () => void;
     }) => {
       lastModalProps.isVisible = props.isVisible;
       lastModalProps.title = props.title;
@@ -66,6 +68,7 @@ jest.mock('@app/components/custom-modal/custom-modal', () => {
       lastModalProps.primaryButtonOnPress = props.primaryButtonOnPress;
       lastModalProps.secondaryButtonOnPress = props.secondaryButtonOnPress;
       lastModalProps.toggleModal = props.toggleModal;
+      lastModalProps.onModalHide = props.onModalHide;
       return props.isVisible
         ? ReactActual.createElement('View', { testID: 'custom-modal' }, props.body)
         : null;
@@ -155,5 +158,21 @@ describe('DeleteAccountConfirmModal', () => {
     lastModalProps.toggleModal?.();
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes onModalHide through so removal can wait for the modal to close', async () => {
+    const onModalHide = jest.fn();
+    await render(
+      <DeleteAccountConfirmModal
+        isVisible={true}
+        onClose={() => {}}
+        onConfirm={() => {}}
+        onModalHide={onModalHide}
+      />,
+    );
+
+    lastModalProps.onModalHide?.();
+
+    expect(onModalHide).toHaveBeenCalledTimes(1);
   });
 });

@@ -2,7 +2,11 @@ import HomeIcon from '@app/assets/icons/home.svg';
 import LearnIcon from '@app/assets/icons/learn.svg';
 import MapIcon from '@app/assets/icons/map.svg';
 import ScanIcon from '@app/assets/icons/scan.svg';
-import { headerBackControl } from '@app/components/header-back-control/header-back-control';
+import {
+  defaultHeaderBack,
+  headerBackControl,
+  suppressedHeaderBack,
+} from '@app/components/header-back-control/header-back-control';
 import { headerCloseControlOptions } from '@app/components/header-close-control';
 import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -204,15 +208,6 @@ const DeveloperScreen: React.ComponentType | null = __DEV__
   ? // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('../screens/developer-screen').DeveloperScreen
   : null;
-
-/** Built once so every navigator hands `headerLeft` the same function. Calling the factory
- *  inside a navigator's screenOptions would mint a new identity on each render, which stays
- *  invisible only while native-stack invokes headerLeft instead of rendering it as an
- *  element; the day that changes, the back button would remount on every render. */
-const defaultHeaderBack = headerBackControl();
-/** Same reasoning as `defaultHeaderBack`: built once so the screens that refuse a back
- *  press hand `headerLeft` a stable identity instead of minting one per render. */
-const suppressedHeaderBack = headerBackControl({ canGoBack: false });
 
 /**
  * The swipe stays blocked for every entry: leaving by gesture is undirected, so the arrow is
