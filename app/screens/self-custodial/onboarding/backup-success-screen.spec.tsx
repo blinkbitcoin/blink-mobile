@@ -1,6 +1,7 @@
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { BackupSuccessScreen } from '@app/screens/self-custodial/onboarding/backup-success-screen';
+import { it } from '@jest/globals';
 import { act, render } from '@testing-library/react-native';
 import type React from 'react';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
@@ -41,10 +42,21 @@ jest.mock('@app/screens/account-migration/hooks', () => ({
 }));
 
 const mockDispatch = jest.fn();
+type BeforeRemoveEvent = {
+  data: { action: { type: string } };
+  preventDefault: () => void;
+};
+let mockBeforeRemove: ((event: BeforeRemoveEvent) => void) | null = null;
+const mockAddListener = jest.fn((_name: string, listener: (event: BeforeRemoveEvent) => void) => {
+  mockBeforeRemove = listener;
+  return () => {
+    mockBeforeRemove = null;
+  };
+});
 const mockRouteParams = jest.fn<{ reBackup?: boolean; message?: string } | undefined, []>();
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useNavigation: () => ({ dispatch: mockDispatch }),
+  useNavigation: () => ({ dispatch: mockDispatch, addListener: mockAddListener }),
   useRoute: () => ({ params: mockRouteParams() }),
   CommonActions: {
     reset: (config: { index: number; routes: { name: string }[] }) => ({
@@ -61,6 +73,7 @@ describe('BackupSuccessScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockRouteParams.mockReturnValue(undefined);
+    mockBeforeRemove = null;
   });
 
   it('renders success message', async () => {
@@ -171,5 +184,68 @@ describe('BackupSuccessScreen', () => {
     jest.useRealTimers();
 
     expect(mockClearCheckpoint).not.toHaveBeenCalled();
+  });
+  /** Leaving clears the reset to Primary this screen holds, and every way here lands
+   *  with the flow already over: a restore's terms behind it, the account already
+   *  active. So the user's back goes home at once instead. */
+  describe("on the user's back", () => {
+    const HOME_RESET = expect.objectContaining({
+      type: 'RESET',
+      payload: { index: 0, routes: [{ name: 'Primary' }] },
+    });
+
+    const removeWith = async (type: string) => {
+      const preventDefault = jest.fn();
+      await act(() => {
+        mockBeforeRemove?.({ data: { action: { type } }, preventDefault });
+      });
+      return preventDefault;
+    };
+
+    it.each(['GO_BACK', 'POP'])('goes home at once on %s', async (type) => {
+      await render(
+        <ContextForScreen>
+          <BackupSuccessScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+      mockDispatch.mockClear();
+
+      const preventDefault = await removeWith(type);
+
+      expect(preventDefault).toHaveBeenCalledTimes(1);
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
+      expect(mockDispatch).toHaveBeenCalledWith(HOME_RESET);
+    });
+
+    /** The reset it dispatches is a removal too, and so is a logout or a gate: those
+     *  go through untouched, or going home would refuse itself. */
+    it('lets a removal the app dispatched through', async () => {
+      await render(
+        <ContextForScreen>
+          <BackupSuccessScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+      mockDispatch.mockClear();
+
+      const preventDefault = await removeWith('RESET');
+
+      expect(preventDefault).not.toHaveBeenCalled();
+      expect(mockDispatch).not.toHaveBeenCalled();
+    });
+
+    it('stops listening once the screen is gone', async () => {
+      const { unmount } = await render(
+        <ContextForScreen>
+          <BackupSuccessScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+
+      await unmount();
+
+      expect(mockBeforeRemove).toBeNull();
+    });
   });
 });

@@ -12,6 +12,7 @@ export {
   addSdkEventListener,
   disconnectSdk,
   initSdk,
+  RestoreConnectTimeoutError,
   readmitSdkStorage,
   removeSdkEventListener,
   retireSdkStorage,

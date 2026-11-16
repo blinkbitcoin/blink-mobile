@@ -738,7 +738,7 @@ describe('RootStack', () => {
         title: LL.BackupScreen.ManualBackup.Confirm.headerTitle(),
       },
       selfCustodialBackupBundleExport: { title: '' },
-      selfCustodialBackupSuccess: { headerShown: false },
+      selfCustodialBackupSuccess: { headerShown: false, gestureEnabled: false },
       selfCustodialModeSwitchSuccess: { headerShown: false },
       selfCustodialWalletCreation: { title: '' },
       stableBalanceSettings: { title: LL.StableBalance.settingsTitle() },
