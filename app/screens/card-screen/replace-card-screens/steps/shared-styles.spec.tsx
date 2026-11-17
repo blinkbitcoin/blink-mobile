@@ -1,4 +1,5 @@
 import { dark, light } from '@app/rne-theme/colors';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useSharedStepStyles } from '@app/screens/card-screen/replace-card-screens/steps/shared-styles';
 import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { renderHook } from '@testing-library/react-native';
@@ -17,9 +18,9 @@ describe('useSharedStepStyles', () => {
   it('returns the section, title, group and divider styles', async () => {
     const { result } = await renderStyles('light');
 
-    expect(result.current.section).toEqual({ gap: 3 });
+    expect(result.current.section).toEqual({ gap: groupTitleGap });
     expect(result.current.sectionTitle).toEqual({
-      color: light.textOnBackground,
+      color: light.textSecondary,
       fontSize: 14,
       fontFamily: 'Source Sans Pro',
       fontWeight: '400',
@@ -32,10 +33,10 @@ describe('useSharedStepStyles', () => {
     expect(result.current.dividerStyle).toEqual({ marginHorizontal: 22 });
   });
 
-  it("colours the section title with the dark theme's black", async () => {
+  it("colours the section title with the dark theme's secondary text", async () => {
     const { result } = await renderStyles('dark');
 
-    expect(result.current.sectionTitle.color).toBe(dark.textOnBackground);
-    expect(dark.textOnBackground).not.toBe(light.textOnBackground);
+    expect(result.current.sectionTitle.color).toBe(dark.textSecondary);
+    expect(dark.textSecondary).not.toBe(light.textSecondary);
   });
 });

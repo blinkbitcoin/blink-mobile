@@ -4,6 +4,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useSelfCustodialAccountInfo } from '@app/self-custodial/hooks/use-self-custodial-account-info';
 import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
 import { testProps } from '@app/utils/testProps';
@@ -124,10 +125,10 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 20,
   },
   fieldGroup: {
-    gap: 3,
+    gap: groupTitleGap,
   },
   label: {
-    color: colors.textOnBackground,
+    color: colors.textSecondary,
     fontSize: 14,
     lineHeight: 20,
   },

@@ -14,6 +14,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useSendDustWarning, useTranslateSdkError } from '@app/self-custodial/hooks';
 import { isSelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import {
@@ -647,8 +648,9 @@ const useStyles = makeStyles(({ colors }) => ({
     borderWidth: 2,
   },
   fieldTitleText: {
+    color: colors.textSecondary,
     fontWeight: 'bold',
-    marginBottom: 4,
+    marginBottom: groupTitleGap,
   },
   walletSelectorTypeContainer: {
     justifyContent: 'center',

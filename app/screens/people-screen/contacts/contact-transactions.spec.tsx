@@ -2,12 +2,14 @@ import { TRANSACTION_LIST_WINDOW_SIZE } from '@app/components/transaction-item';
 import { TxStatus, type UserContact } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { light } from '@app/rne-theme/colors';
 import { radius } from '@app/rne-theme/radius';
 import theme from '@app/rne-theme/theme';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { ContactTransactions } from '@app/screens/people-screen/contacts/contact-transactions';
 import { AccountType } from '@app/types/wallet';
 import { ThemeProvider } from '@rn-vui/themed';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 // Only host elements reach the rendered tree, so the real SectionList is wrapped to
@@ -423,6 +425,23 @@ describe('ContactTransactions', () => {
       const container = list.parent;
 
       expect(StyleSheet.flatten(container?.props.style)).toMatchObject({ flex: 1 });
+    });
+
+    it('draws the date group title in textSecondary, 5px above the group', async () => {
+      mockUseQuery.mockReturnValue(
+        custodialQuery({ edges: [{ node: makeFragment('custodial-tx') }] }),
+      );
+
+      const screen = await renderContactTransactions();
+      // The rows are mocked to bare views, so the list's only text is its date group title.
+      const title = within(screen.getByTestId('contact-transactions-list')).getByText(/\S/);
+
+      expect(StyleSheet.flatten(title.props.style)).toMatchObject({
+        color: light.textSecondary,
+        fontSize: 14,
+        lineHeight: 20,
+        marginBottom: groupTitleGap,
+      });
     });
 
     it('dates every row, so a payment is placed within its day', async () => {

@@ -1,6 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -111,8 +112,8 @@ const useStyles = makeStyles(({ colors }) => ({
   title: {
     fontSize: 14,
     fontFamily: fonts.bold,
-    color: colors.textOnBackground,
-    marginBottom: 6,
+    color: colors.textSecondary,
+    marginBottom: groupTitleGap,
   },
   fieldBackground: {
     flexDirection: 'row',

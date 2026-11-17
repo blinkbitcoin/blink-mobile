@@ -3,6 +3,7 @@ import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { Linking, Pressable, Share, View } from 'react-native';
 
@@ -102,7 +103,7 @@ const useStyles = makeStyles(({ colors }) => ({
   container: {
     display: 'flex',
     flexDirection: 'column',
-    rowGap: 20,
+    rowGap: groupTitleGap,
     width: '100%',
   },
   titleContainer: {
@@ -113,6 +114,7 @@ const useStyles = makeStyles(({ colors }) => ({
     width: '100%',
   },
   addressTitle: {
+    color: colors.textSecondary,
     fontSize: 16,
     lineHeight: 24,
     flexShrink: 1,

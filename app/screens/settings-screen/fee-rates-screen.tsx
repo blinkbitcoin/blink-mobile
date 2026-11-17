@@ -4,12 +4,12 @@ import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useFeeRatesQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { formatDepositFeeTiers } from '@app/utils/deposit-fees';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useCallback, useMemo } from 'react';
 import { ActivityIndicator, Button, View } from 'react-native';
-
 import { SettingsGroup } from './group';
 
 gql`
@@ -344,15 +344,16 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   section: {
-    gap: 5,
+    gap: groupTitleGap,
   },
   sectionTitle: {
-    color: colors.textOnBackground,
+    color: colors.textSecondary,
     fontSize: 16,
     fontWeight: '400',
     lineHeight: 24,
   },
   groupCard: {
+    marginTop: 0,
     paddingVertical: 5,
   },
   hiddenDivider: {

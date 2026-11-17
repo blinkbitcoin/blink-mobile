@@ -8,6 +8,7 @@ import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
 import { parseDollarsToCents, toMajorUnit } from '@app/utils/helper';
 import { useNavigation } from '@react-navigation/native';
@@ -254,7 +255,7 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 24,
   },
   currentLimitsTitle: {
-    color: colors.textOnBackground,
+    color: colors.textSecondary,
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '400',
@@ -266,7 +267,7 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: 80,
     paddingVertical: 18,
     paddingHorizontal: 10,
-    marginTop: 3,
+    marginTop: groupTitleGap,
   },
   currentLimitColumn: {
     flex: 1,

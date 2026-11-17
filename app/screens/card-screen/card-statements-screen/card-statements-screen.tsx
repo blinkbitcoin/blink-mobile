@@ -4,11 +4,11 @@ import { YearSelector } from '@app/components/year-selector';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-
 import { useStatementsData } from './hooks';
 
 export const CardStatementsScreen: React.FC = () => {
@@ -182,10 +182,10 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   section: {
-    gap: 3,
+    gap: groupTitleGap,
   },
   sectionLabel: {
-    color: colors.textOnBackground,
+    color: colors.textSecondary,
     fontSize: 14,
     fontFamily: 'Source Sans Pro',
     fontWeight: '400',

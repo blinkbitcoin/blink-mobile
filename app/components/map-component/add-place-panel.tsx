@@ -13,6 +13,7 @@ import { BottomSheet } from '@app/components/bottom-sheet';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import {
@@ -385,7 +386,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     rowGap: 16,
   },
   field: {
-    rowGap: 8,
+    rowGap: groupTitleGap,
   },
   label: {
     fontSize: 14,

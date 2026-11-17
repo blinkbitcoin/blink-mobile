@@ -1,5 +1,6 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -79,7 +80,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   dateLabel: {
     color: colors.textSecondary,
-    marginBottom: 8,
+    marginBottom: groupTitleGap,
   },
   transactionsList: {
     backgroundColor: colors.neutral,

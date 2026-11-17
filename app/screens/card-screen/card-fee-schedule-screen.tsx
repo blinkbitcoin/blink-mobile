@@ -8,6 +8,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { openExternalUrl } from '@app/utils/external';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -209,12 +210,12 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
   },
   section: {
-    gap: 3,
+    gap: groupTitleGap,
   },
   sectionLabel: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.textOnBackground,
+    color: colors.textSecondary,
   },
   card: {
     ...staticSurface(colors),

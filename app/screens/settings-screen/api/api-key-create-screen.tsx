@@ -6,11 +6,11 @@ import { Screen } from '@app/components/screen';
 import { ApiKeysDocument, Scope, useApiKeyCreateMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
 import { View } from 'react-native';
-
 import { SettingsGroup } from '../group';
 import { ApiKeySecretReveal } from './api-key-secret-reveal';
 
@@ -122,7 +122,9 @@ export const ApiKeyCreateScreen: React.FC = () => {
         </Text>
 
         <View style={styles.expiry}>
-          <Text type="p3">{LL.ApiScreen.expiry()}</Text>
+          <Text type="p3" color={colors.textSecondary}>
+            {LL.ApiScreen.expiry()}
+          </Text>
           <PercentageSelector
             testIdPrefix="api-key-expiry"
             options={EXPIRY_OPTIONS}
@@ -166,7 +168,7 @@ const useStyles = makeStyles(() => ({
     borderRadius: radius.default,
   },
   expiry: {
-    rowGap: 5,
+    rowGap: groupTitleGap,
   },
   // wraps rather than clips when large accessibility text outgrows a narrow screen
   expiryOptions: {

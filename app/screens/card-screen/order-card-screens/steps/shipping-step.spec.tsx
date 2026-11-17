@@ -7,6 +7,7 @@ import { Text as RNText, View } from 'react-native';
 jest.mock('@rn-vui/themed', () => {
   const colors = {
     textOnBackground: '#000000',
+    textSecondary: '#393939',
     accent: '#3B82F6',
     textMuted: '#666666',
     neutral: '#E0E0E0',
@@ -379,11 +380,11 @@ describe('ShippingStep', () => {
   });
 
   describe('layout styles', () => {
-    it('styles the section titles with the theme black', async () => {
+    it('styles the section titles in the theme secondary text', async () => {
       const { getByText } = await render(<ShippingStep {...defaultProps} />);
 
       expect(getByText('Delivery').props.style).toEqual(
-        expect.objectContaining({ color: '#000000', fontSize: 14 }),
+        expect.objectContaining({ color: '#393939', fontSize: 14 }),
       );
     });
 

@@ -9,6 +9,7 @@ import { IconTextButton } from '@app/components/icon-text-button';
 import { Screen } from '@app/components/screen';
 import { OnboardingStatus } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -188,10 +189,10 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 18,
   },
   section: {
-    gap: 3,
+    gap: groupTitleGap,
   },
   sectionTitle: {
-    color: colors.textOnBackground,
+    color: colors.textSecondary,
     fontSize: 14,
     fontFamily: 'Source Sans Pro',
     fontWeight: '400',

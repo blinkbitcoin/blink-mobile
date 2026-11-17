@@ -1,4 +1,4 @@
-import { radius, spacing } from '@app/rne-theme/tokens';
+import { groupTitleGap, radius, spacing } from '@app/rne-theme/tokens';
 
 describe('brand spacing and radius tokens', () => {
   it('steps the spacing scale up from 3 to 30', () => {
@@ -17,5 +17,10 @@ describe('brand spacing and radius tokens', () => {
 
   it('offers a small, a large and a fully rounded radius', () => {
     expect(radius).toEqual({ sm: 8, lg: 16, full: 999 });
+  });
+
+  it('spaces a title 5 above what it labels', () => {
+    expect(groupTitleGap).toBe(spacing.sm);
+    expect(groupTitleGap).toBe(5);
   });
 });

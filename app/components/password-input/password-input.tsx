@@ -1,4 +1,6 @@
 import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
@@ -68,8 +70,8 @@ const useStyles = makeStyles(({ colors }) => ({
   label: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.textOnBackground,
-    marginBottom: 3,
+    color: colors.textSecondary,
+    marginBottom: groupTitleGap,
   },
   inputContainer: {
     flexDirection: 'row',

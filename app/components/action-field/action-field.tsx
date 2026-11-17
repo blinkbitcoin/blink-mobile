@@ -1,5 +1,6 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { TouchableOpacity, View } from 'react-native';
@@ -55,10 +56,10 @@ export const ActionField: React.FC<ActionFieldProps> = ({
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    gap: 3,
+    gap: groupTitleGap,
   },
   label: {
-    color: colors.textOnBackground,
+    color: colors.textSecondary,
     fontSize: 14,
     fontFamily: 'Source Sans Pro',
     fontWeight: '400',

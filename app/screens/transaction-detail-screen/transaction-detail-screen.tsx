@@ -26,6 +26,7 @@ import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { toWalletAmount } from '@app/types/amounts';
@@ -644,7 +645,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   entry: {
-    marginVertical: 4,
+    color: colors.textSecondary,
+    marginBottom: groupTitleGap,
+    marginTop: 4,
   },
 
   transactionDetailView: {

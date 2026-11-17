@@ -16,6 +16,7 @@ import { useScanContext } from '@app/hooks/use-scan-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useSelfCustodialContactList } from '@app/self-custodial/hooks/use-contact-list';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
@@ -1125,8 +1126,9 @@ const usestyles = makeStyles(({ colors }) => ({
     color: colors.textOnBackground,
   },
   fieldTitleText: {
+    color: colors.textSecondary,
     fontWeight: 'bold',
-    marginBottom: 5,
+    marginBottom: groupTitleGap,
   },
   iconContainer: {
     justifyContent: 'center',

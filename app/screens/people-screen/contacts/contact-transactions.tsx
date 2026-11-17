@@ -14,6 +14,7 @@ import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useContactTransactions } from '@app/hooks/use-contact-transactions';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import type { SectionTransactions } from '@app/screens/transaction-history/index.types';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import { AccountType } from '@app/types/wallet';
@@ -259,13 +260,13 @@ const useStyles = makeStyles(({ colors }) => ({
   sectionHeaderContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingBottom: 3,
     paddingTop: 10,
   },
 
   sectionHeaderText: {
-    color: colors.textOnBackground,
+    color: colors.textSecondary,
     fontSize: 14,
     lineHeight: 20,
+    marginBottom: groupTitleGap,
   },
 }));

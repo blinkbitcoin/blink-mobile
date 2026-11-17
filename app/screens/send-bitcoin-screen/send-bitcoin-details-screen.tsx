@@ -22,6 +22,7 @@ import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import {
   DisplayCurrency,
   type MoneyAmount,
@@ -735,8 +736,9 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
   },
   fieldTitleText: {
+    color: colors.textSecondary,
     fontWeight: 'bold',
-    marginBottom: 4,
+    marginBottom: groupTitleGap,
   },
   fieldContainer: {
     marginBottom: 12,
