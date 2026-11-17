@@ -138,6 +138,11 @@ patchedDependencies:
   # used to install from GitHub (Android module and build fixes, the split JS sources)
   # and blink's own fixes: the same files, from the registry, as check-lockfile requires.
   'react-native-fingerprint-scanner@6.0.0': patches/react-native-fingerprint-scanner@6.0.0.patch
+  # main's #4404: iOS RNFS.read declared its length and position as `NSInteger *`, which
+  # the TurboModule interop cannot pass a JS number to, so every read rejected and the
+  # wallet log export failed. Upstream PR itinance/react-native-fs#1247, not in 2.20.0
+  # (the latest release). Guarded by __tests__/patches/react-native-fs.spec.ts.
+  'react-native-fs@2.20.0': patches/react-native-fs@2.20.0.patch
   # Android hands the picker's result to its callback once, and Android and iOS decode a
   # large gallery photo downsampled (the gallery QR scan); none of it is upstream as of
   # 8.3.0. Guarded by __tests__/patches/image-picker-patch.spec.ts.
