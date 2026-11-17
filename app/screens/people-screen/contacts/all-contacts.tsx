@@ -8,6 +8,7 @@ import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useContacts } from '@app/hooks/use-contacts';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { unifiedContactToUserContact } from '@app/self-custodial/mappers/contact';
 import type { Contact } from '@app/types/contact';
 import { AccountType } from '@app/types/wallet';
@@ -279,7 +280,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   itemContainer: {
-    borderRadius: 8,
+    borderRadius: radius.default,
     backgroundColor: colors.surfaceInteractive,
   },
 

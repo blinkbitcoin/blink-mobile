@@ -71,7 +71,7 @@ describe('TelegramLoginButton', () => {
     expect(surfaceOf(getByRole('button'))).toHaveStyle({
       backgroundColor: '#229ED9',
       minHeight: 50,
-      borderRadius: 8,
+      borderRadius: 12,
       paddingHorizontal: 16,
     });
   });

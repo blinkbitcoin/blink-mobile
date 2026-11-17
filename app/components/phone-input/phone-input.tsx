@@ -1,6 +1,7 @@
 import { useSupportedCountriesQuery } from '@app/graphql/generated';
 import useDeviceLocation from '@app/hooks/use-device-location';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import type { InputRef } from '@app/types/themed-input.types';
 import { testProps } from '@app/utils/testProps';
 import type { IconNode } from '@rn-vui/base';
@@ -198,7 +199,7 @@ const useStyles = makeStyles(({ colors }, props: { bgColor?: string }) => ({
   },
   countryPickerButtonStyle: {
     backgroundColor: props.bgColor || colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     paddingHorizontal: 15,
     flexDirection: 'row',
     justifyContent: 'center',
@@ -216,7 +217,7 @@ const useStyles = makeStyles(({ colors }, props: { bgColor?: string }) => ({
     borderColor: colors.transparent,
     paddingHorizontal: 10,
     backgroundColor: props.bgColor || colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   disabledInput: { opacity: 0.6 },
 }));

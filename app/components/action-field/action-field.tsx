@@ -1,4 +1,5 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { TouchableOpacity, View } from 'react-native';
@@ -68,7 +69,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     height: 50,
     paddingHorizontal: 10,
   },

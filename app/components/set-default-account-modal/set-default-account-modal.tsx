@@ -7,6 +7,7 @@ import {
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
 import { useDefaultAccountModalShown } from '@app/hooks/use-default-account-modal-shown';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { reportError } from '@app/utils/error-logging';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
@@ -225,7 +226,7 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 12,
     backgroundColor: colors.neutral,
     minHeight: 90,
-    borderRadius: 12,
+    borderRadius: radius.default,
     columnGap: 12,
     justifyContent: 'center',
   },
@@ -242,7 +243,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceInteractive,
     maxHeight: '80%',
     minHeight: 'auto',
-    borderRadius: 16,
+    borderRadius: radius.popup,
     padding: 20,
   },
   modalCard: {

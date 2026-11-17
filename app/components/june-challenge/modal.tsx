@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { useCirclesCard } from '@app/screens/people-screen/circles/use-circles-card';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type * as React from 'react';
@@ -111,7 +112,7 @@ const useStyles = makeStyles(({ colors }) => ({
   top: { marginTop: 40 },
   modalCard: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 16,
+    borderRadius: radius.popup,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',

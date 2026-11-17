@@ -11,6 +11,7 @@ import { useAppConfig } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { PeopleStackParamList, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { listContacts as bridgeListContacts } from '@app/self-custodial/bridge';
 import { sdkContactToUserContact } from '@app/self-custodial/mappers/contact';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
@@ -173,7 +174,7 @@ const useStyles = makeStyles(({ colors }) => ({
     display: 'flex',
     flexDirection: 'column',
     marginBottom: 20,
-    borderRadius: 12,
+    borderRadius: radius.default,
     padding: 12,
     justifyContent: 'center',
     rowGap: 14,

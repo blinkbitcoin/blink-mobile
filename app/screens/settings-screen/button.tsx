@@ -1,3 +1,4 @@
+import { radius } from '@app/rne-theme/radius';
 import { labelledTestProps } from '@app/utils/testProps';
 import { Button, makeStyles, Skeleton } from '@rn-vui/themed';
 import type React from 'react';
@@ -29,11 +30,11 @@ export const SettingsButton: React.FC<Props> = ({ title, onPress, variant, loadi
 const useStyles = makeStyles(({ colors }, variant: 'warning' | 'danger' | 'critical') => ({
   containerStyle: {
     height: 42,
-    borderRadius: 12,
+    borderRadius: radius.default,
   },
   buttonStyle: {
     height: 42,
-    borderRadius: 12,
+    borderRadius: radius.default,
     backgroundColor: variant === 'critical' ? colors.error : colors.surfaceInteractive,
   },
   titleStyle: {

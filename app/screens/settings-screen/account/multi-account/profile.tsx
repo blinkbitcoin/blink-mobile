@@ -8,6 +8,7 @@ import useLogout from '@app/hooks/use-logout';
 import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { AccountType, DefaultAccountId } from '@app/types/wallet';
 import { labelledTestProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
@@ -232,7 +233,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginHorizontal: 20,
     backgroundColor: colors.surfaceInteractive,
     padding: 20,
-    borderRadius: 20,
+    borderRadius: radius.popup,
     display: 'flex',
     flexDirection: 'column',
     rowGap: 20,

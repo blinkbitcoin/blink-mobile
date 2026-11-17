@@ -6,6 +6,7 @@ import { CopySecretComponent } from '@app/components/totp-export';
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { useHardwareBackGuard } from '@app/screens/account-migration/hooks/use-hardware-back-guard';
 import { testProps } from '@app/utils/testProps';
 import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
@@ -105,7 +106,7 @@ const useStyles = makeStyles(({ colors }) => ({
   /** The card's surface sits behind the row, so the row's own pressed shade shows. */
   option: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     overflow: 'hidden',
   },
   manualCopy: {

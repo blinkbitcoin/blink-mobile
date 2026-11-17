@@ -5,6 +5,7 @@ import { CountryCodePicker } from '@app/components/phone-input/country-code-pick
 import { PhoneCodeChannelType } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import type { InputRef } from '@app/types/themed-input.types';
 import { testProps } from '@app/utils/testProps';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
@@ -61,7 +62,7 @@ const useStyles = makeStyles(({ colors }) => ({
   countryPickerButtonStyle: {
     minWidth: 110,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     paddingHorizontal: 10,
     flexDirection: 'row',
     justifyContent: 'center',
@@ -84,7 +85,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderBottomWidth: 0,
     paddingHorizontal: 10,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   /** Applied to the country picker too: it always looks like the number field. */
   fieldFocused: {

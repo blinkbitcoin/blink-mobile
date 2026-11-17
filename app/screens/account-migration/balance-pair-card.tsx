@@ -1,4 +1,5 @@
 import { InfoRow } from '@app/components/card-screen/info-row';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text } from '@rn-vui/themed';
@@ -62,7 +63,7 @@ const useStyles = makeStyles(({ colors }) => ({
   card: {
     width: '100%',
     ...staticSurface(colors),
-    borderRadius: 8,
+    borderRadius: radius.default,
     paddingHorizontal: 14,
     paddingVertical: 10,
     gap: 10,

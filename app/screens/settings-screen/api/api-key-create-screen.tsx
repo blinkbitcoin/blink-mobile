@@ -5,6 +5,7 @@ import { PercentageSelector } from '@app/components/percentage-selector';
 import { Screen } from '@app/components/screen';
 import { ApiKeysDocument, Scope, useApiKeyCreateMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
@@ -162,7 +163,7 @@ const useStyles = makeStyles(() => ({
   },
   scopeCard: {
     marginTop: 0,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   expiry: {
     rowGap: 5,

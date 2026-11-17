@@ -101,7 +101,7 @@ describe('ActionButton', () => {
     });
 
     expect(button.props.style).toEqual([
-      expect.objectContaining({ backgroundColor: 'surfaceInteractive', borderRadius: 8 }),
+      expect.objectContaining({ backgroundColor: 'surfaceInteractive', borderRadius: 12 }),
       false,
       false,
     ]);

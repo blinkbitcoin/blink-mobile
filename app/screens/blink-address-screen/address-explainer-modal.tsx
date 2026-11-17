@@ -1,5 +1,6 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
@@ -18,7 +19,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.backgroundDefault,
     maxFlex: 1,
     maxHeight: '75%',
-    borderRadius: 16,
+    borderRadius: radius.popup,
     padding: 20,
   },
   titleContainer: {

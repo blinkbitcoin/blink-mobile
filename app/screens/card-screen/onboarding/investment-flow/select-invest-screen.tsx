@@ -4,6 +4,7 @@ import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -117,7 +118,7 @@ const useStyles = makeStyles(({ colors }) => ({
   limitOptionSelected: {
     borderColor: colors.accent,
     backgroundColor: colors.surfacePressed,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   limitSeparator: {
     width: '97%',

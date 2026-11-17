@@ -1,6 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -87,7 +88,7 @@ const useStyles = makeStyles(({ colors }, { isHighlighted }: StyleProps) => ({
     minHeight: 48,
     paddingLeft: 14,
     paddingRight: 10,
-    borderRadius: 8,
+    borderRadius: radius.default,
     borderWidth: 1,
     borderColor: isHighlighted ? colors.accent : colors.transparent,
     backgroundColor: colors.surfaceInteractive,

@@ -399,7 +399,7 @@ describe('ShippingStep', () => {
         return matches[0];
       };
 
-      const deliveryCard = viewWithStyle({ borderRadius: 8, overflow: 'hidden' });
+      const deliveryCard = viewWithStyle({ borderRadius: 12, overflow: 'hidden' });
       expect(within(deliveryCard).getByTestId('option-row')).toBeTruthy();
 
       const checkboxGroup = viewWithStyle({ gap: 17 });

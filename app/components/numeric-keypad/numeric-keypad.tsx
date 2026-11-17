@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -120,7 +121,7 @@ const useStyles = makeStyles(({ colors }) => ({
   key: {
     flex: 1,
     minHeight: 54,
-    borderRadius: 12,
+    borderRadius: radius.default,
     borderWidth: 1,
     borderColor: colors.neutral,
     alignItems: 'center',

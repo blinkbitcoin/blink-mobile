@@ -54,7 +54,7 @@ describe('BlinkErrorBox', () => {
     if (!json || Array.isArray(json)) throw new Error('expected a single root element');
     expect(StyleSheet.flatten(json.props.style)).toMatchObject({
       flexDirection: 'row',
-      borderRadius: 8,
+      borderRadius: 12,
       backgroundColor: light.errorBackground,
     });
   });

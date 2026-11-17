@@ -9,6 +9,7 @@ import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { Delivery, type ShippingAddress } from '@app/screens/card-screen/types';
 import { addressToLines } from '@app/screens/card-screen/utils';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -147,7 +148,7 @@ const useLocalStyles = makeStyles(() => ({
     gap: 17,
   },
   deliveryCard: {
-    borderRadius: 8,
+    borderRadius: radius.default,
     overflow: 'hidden',
   },
 }));

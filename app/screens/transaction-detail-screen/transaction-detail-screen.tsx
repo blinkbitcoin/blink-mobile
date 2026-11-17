@@ -24,6 +24,7 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
@@ -656,7 +657,7 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 14,
     backgroundColor: colors.surfaceInteractive,
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   valueContainerStatic: staticSurface(colors),
   value: {

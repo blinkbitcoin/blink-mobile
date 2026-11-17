@@ -1,5 +1,6 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type * as React from 'react';
 import { Image, Linking, View } from 'react-native';
@@ -131,7 +132,7 @@ const useCustodialStyles = makeStyles(({ colors }) => ({
   },
   modalCard: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 16,
+    borderRadius: radius.popup,
     paddingVertical: 18,
   },
   cardTitleContainer: {

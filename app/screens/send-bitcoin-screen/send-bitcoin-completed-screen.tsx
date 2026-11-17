@@ -13,6 +13,7 @@ import { useScreenshot } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { formatUnixTimestampYMDHM } from '@app/utils/date';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
@@ -434,7 +435,7 @@ const useStyles = makeStyles(({ colors }) => ({
     overflow: 'hidden',
     gap: 20,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 10,
+    borderRadius: radius.default,
     alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 14,

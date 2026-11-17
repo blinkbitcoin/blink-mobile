@@ -118,7 +118,7 @@ describe('WarningCard', () => {
       const root = toJSON() as unknown as { props: { style: object } };
 
       expect(root.props.style).toEqual([
-        { borderRadius: 8, padding: 14, borderWidth: 1, borderColor: '#E18E02' },
+        { borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#E18E02' },
         { backgroundColor: '#F2F2F2' },
         { marginTop: 4 },
       ]);

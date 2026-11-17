@@ -79,6 +79,17 @@ describe('CustomModal', () => {
     mockThemeMode = 'light';
   });
 
+  it('rounds the popup card at 20', async () => {
+    const { container } = await render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
+    const radii = container
+      .queryAll((node) => typeof node.type === 'string')
+      .map((node) => StyleSheet.flatten(node.props.style)?.borderRadius)
+      .filter((value) => typeof value === 'number');
+
+    expect(radii).toContain(20);
+    expect(radii).not.toContain(16);
+  });
+
   it('does not render when invisible', async () => {
     const { queryByTestId } = await render(
       <CustomModal {...baseProps} isVisible={false} toggleModal={jest.fn()} />,

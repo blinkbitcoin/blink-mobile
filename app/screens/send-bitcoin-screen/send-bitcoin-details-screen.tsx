@@ -21,6 +21,7 @@ import { useClipboard, usePriceConversion } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import {
   DisplayCurrency,
   type MoneyAmount,
@@ -676,7 +677,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderStyle: 'solid',
     overflow: 'hidden',
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 10,
+    borderRadius: radius.default,
     alignItems: 'center',
     padding: 14,
     minHeight: 60,
@@ -686,7 +687,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderStyle: 'solid',
     overflow: 'hidden',
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 10,
+    borderRadius: radius.default,
     alignItems: 'center',
     padding: 14,
     minHeight: 60,
@@ -703,7 +704,7 @@ const useStyles = makeStyles(({ colors }) => ({
     overflow: 'hidden',
     backgroundColor: colors.surfaceInteractive,
     paddingHorizontal: 14,
-    borderRadius: 10,
+    borderRadius: radius.default,
     alignItems: 'center',
     marginBottom: 10,
     minHeight: 60,

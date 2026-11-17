@@ -80,7 +80,7 @@ const optionRowStyle = (label: Node) => {
     const style = StyleSheet.flatten(node.props.style as object) as
       | { borderRadius?: number }
       | undefined;
-    if (style?.borderRadius === 10) return style;
+    if (style?.borderRadius === 12) return style;
     node = node.parent;
   }
   return undefined;

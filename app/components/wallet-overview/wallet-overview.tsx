@@ -18,6 +18,7 @@ import { useDollarBalanceGate } from '@app/hooks/use-dollar-balance-restricted';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { GateReason } from '@app/types/account';
 import { CARD, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { labelledTestProps, testProps } from '@app/utils/testProps';
@@ -377,7 +378,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceInteractive,
     display: 'flex',
     flexDirection: 'column',
-    borderRadius: 12,
+    borderRadius: radius.default,
     padding: 12,
     paddingBottom: 5,
   },

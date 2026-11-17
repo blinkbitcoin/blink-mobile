@@ -3,6 +3,8 @@ import { type Feature, FeatureItem } from '@app/components/card-screen';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -81,7 +83,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   cardContainer: {
     ...staticSurface(colors),
-    borderRadius: 12,
+    borderRadius: radius.default,
     padding: 15,
     gap: 30,
   },

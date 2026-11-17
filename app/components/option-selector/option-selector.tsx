@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { useEffect } from 'react';
@@ -93,7 +94,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderStyle: 'solid',
     backgroundColor: colors.surfaceInteractive,
     paddingHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: radius.default,
     minHeight: 56,
     borderWidth: 1.5,
   },

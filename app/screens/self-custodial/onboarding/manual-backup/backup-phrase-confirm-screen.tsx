@@ -5,6 +5,7 @@ import { ScreenSecurityGate } from '@app/components/screen-security-gate';
 import { SuggestionBar } from '@app/components/suggestion-bar';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
 import { logSelfCustodialBackupCompleted } from '@app/self-custodial/analytics';
 import { BackupMethod } from '@app/self-custodial/providers/backup-state';
@@ -257,7 +258,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     borderWidth: 1,
     borderColor: colors.transparent,
     minHeight: 50,

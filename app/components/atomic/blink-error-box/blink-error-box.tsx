@@ -1,7 +1,7 @@
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
-
 import { BlinkIcon } from '../blink-icon';
 
 type BlinkErrorBoxProps = {
@@ -34,7 +34,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'flex-start',
     paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: radius.default,
     backgroundColor: colors.errorBackground,
     zIndex: 1,
   },

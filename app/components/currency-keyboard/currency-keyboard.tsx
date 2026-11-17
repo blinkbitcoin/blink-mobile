@@ -1,3 +1,4 @@
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
@@ -132,7 +133,7 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: 45,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: radius.default,
     borderWidth: 1,
     borderColor: colors.neutral,
   },

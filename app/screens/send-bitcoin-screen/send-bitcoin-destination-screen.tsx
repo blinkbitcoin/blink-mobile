@@ -15,6 +15,7 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useScanContext } from '@app/hooks/use-scan-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { useSelfCustodialContactList } from '@app/self-custodial/hooks/use-contact-list';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
@@ -1093,7 +1094,7 @@ const usestyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     overflow: 'hidden',
     backgroundColor: colors.surfacePressed,
-    borderRadius: 10,
+    borderRadius: radius.default,
     borderColor: colors.transparent,
     borderWidth: 1,
     justifyContent: 'center',
@@ -1224,7 +1225,7 @@ const usestyles = makeStyles(({ colors }) => ({
     borderColor: colors.transparent,
     borderWidth: 1,
     marginHorizontal: 32,
-    borderRadius: 8,
+    borderRadius: radius.default,
     overflow: 'hidden',
   },
   listContainerSelected: {

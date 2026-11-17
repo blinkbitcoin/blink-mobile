@@ -6,6 +6,7 @@ import { useHideBalanceSetting } from '@app/hooks/use-hide-balance-setting';
 import { useSecurityScore } from '@app/hooks/use-security-score';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { radius } from '@app/rne-theme/radius';
 import type { SecuritySignalKey } from '@app/types/security-score.types';
 import { type RouteProp, useFocusEffect } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -249,7 +250,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   settingContainer: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 12,
+    borderRadius: radius.default,
   },
   textContainer: {
     color: colors.textDisabled,

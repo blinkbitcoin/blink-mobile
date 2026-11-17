@@ -6,6 +6,7 @@ import { ContactSupportButton } from '@app/components/contact-support-button/con
 import { CountryCodePicker } from '@app/components/phone-input/country-code-picker';
 import { PhoneCodeChannelType } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type { CountryCode as PhoneNumberCountryCode } from 'libphonenumber-js/mobile';
@@ -232,7 +233,7 @@ const useStyles = makeStyles(({ colors }) => ({
   countryPickerButtonStyle: {
     minWidth: 110,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     paddingHorizontal: 10,
     flexDirection: 'row',
     justifyContent: 'center',
@@ -250,7 +251,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderBottomWidth: 0,
     paddingHorizontal: 10,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   /** Applied to the country picker too: it always looks like the number field. */
   fieldFocused: {

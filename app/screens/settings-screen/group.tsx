@@ -1,6 +1,6 @@
 import { DisabledFeature } from '@app/components/disabled-feature';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
-
 import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { type StyleProp, type TextStyle, View, type ViewStyle } from 'react-native';
@@ -68,7 +68,7 @@ const useStyles = makeStyles(({ colors }) => ({
   groupCard: {
     marginTop: 5,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 12,
+    borderRadius: radius.default,
     overflow: 'hidden',
   },
   divider: {

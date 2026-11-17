@@ -6,6 +6,7 @@ import { SpendingPeriod, WalletCurrency } from '@app/graphql/generated';
 import { useCardData } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
 import { parseDollarsToCents, toMajorUnit } from '@app/utils/helper';
@@ -261,7 +262,7 @@ const useStyles = makeStyles(({ colors }) => ({
   currentLimitsCard: {
     flexDirection: 'row',
     ...staticSurface(colors),
-    borderRadius: 8,
+    borderRadius: radius.default,
     minHeight: 80,
     paddingVertical: 18,
     paddingHorizontal: 10,
@@ -297,14 +298,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   settingsGroupContainer: {
     marginTop: 0,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   atmControlsFailure: {
     gap: 10,
   },
   atmSwitchCard: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     overflow: 'hidden',
   },
   dividerStyle: {

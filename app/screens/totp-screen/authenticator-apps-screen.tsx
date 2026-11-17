@@ -8,6 +8,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { AuthenticatorApp } from '@app/types/two-factor-enforcement';
 import {
   logAuthenticatorAppSelected,
@@ -179,7 +180,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: 14,
     paddingLeft: 14,
     paddingRight: 10,
-    borderRadius: 8,
+    borderRadius: radius.default,
     backgroundColor: colors.surfaceInteractive,
   },
   appIcon: {

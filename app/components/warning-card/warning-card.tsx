@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
@@ -83,7 +84,7 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
-    borderRadius: 8,
+    borderRadius: radius.default,
     padding: 14,
     borderWidth: 1,
     borderColor: colors.warning,

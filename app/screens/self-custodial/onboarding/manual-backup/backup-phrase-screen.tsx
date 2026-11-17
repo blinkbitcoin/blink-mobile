@@ -15,6 +15,7 @@ import {
   PhraseStep,
   type RootStackParamList,
 } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
@@ -168,7 +169,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   card: {
-    borderRadius: 8,
+    borderRadius: radius.default,
     marginTop: 0,
   },
   divider: {

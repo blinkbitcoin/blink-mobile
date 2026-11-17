@@ -12,6 +12,7 @@ import { isIdempotencyConflict } from '@app/graphql/is-idempotency-conflict';
 import { useClipboard, useDisplayCurrency } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { useSendDustWarning, useTranslateSdkError } from '@app/self-custodial/hooks';
 import { isSelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
@@ -637,7 +638,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceInteractive,
     padding: 14,
     minHeight: 60,
-    borderRadius: 10,
+    borderRadius: radius.default,
     alignItems: 'center',
   },
   fieldBackgroundStatic: staticSurface(colors),

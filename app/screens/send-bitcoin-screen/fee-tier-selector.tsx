@@ -1,7 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
-
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
@@ -117,7 +117,7 @@ const useStyles = makeStyles(({ colors }) => ({
   fieldBackground: {
     flexDirection: 'row',
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 10,
+    borderRadius: radius.default,
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -145,7 +145,7 @@ const useStyles = makeStyles(({ colors }) => ({
   optionRow: {
     flexDirection: 'row',
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 10,
+    borderRadius: radius.default,
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 12,

@@ -1,4 +1,6 @@
 import { CheckboxRow } from '@app/components/checkbox-row';
+import { radius } from '@app/rne-theme/radius';
+
 import { makeStyles } from '@rn-vui/themed';
 import type React from 'react';
 import { useEffect, useEffectEvent, useState } from 'react';
@@ -87,7 +89,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   card: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },

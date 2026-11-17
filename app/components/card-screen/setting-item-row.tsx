@@ -1,4 +1,5 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
@@ -94,7 +95,7 @@ const useStyles = makeStyles(({ colors }, { hovering, hasSubtitle }: StyleProps)
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: hovering ? colors.neutral : baseBackground,
-      borderRadius: hasSubtitle ? 8 : 0,
+      borderRadius: hasSubtitle ? radius.default : 0,
       paddingVertical: 14,
       paddingLeft: 14,
       paddingRight: 10,

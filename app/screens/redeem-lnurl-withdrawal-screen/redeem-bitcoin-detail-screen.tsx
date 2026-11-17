@@ -8,6 +8,7 @@ import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { usePayments } from '@app/hooks/use-payments';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import {
   DisplayCurrency,
   type MoneyAmount,
@@ -200,7 +201,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   currencyInputContainer: {
     padding: 20,
-    borderRadius: 10,
+    borderRadius: radius.default,
   },
   infoText: {
     color: colors.textMuted,
@@ -227,7 +228,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   button: {
     height: 60,
-    borderRadius: 10,
+    borderRadius: radius.default,
     marginTop: 40,
   },
   contentContainer: {

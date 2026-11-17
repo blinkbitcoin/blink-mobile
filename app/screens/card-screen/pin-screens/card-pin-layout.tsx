@@ -1,9 +1,9 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { NumericKey, NumericKeypad } from '@app/components/numeric-keypad';
-
 import { Screen } from '@app/components/screen';
 import { StepsProgressBar } from '@app/components/steps-progress-bar';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useCallback, useState } from 'react';
@@ -184,7 +184,7 @@ const useStyles = makeStyles(({ colors }) => ({
     minWidth: 124,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: radius.default,
     borderWidth: 1,
     borderColor: colors.accent,
     backgroundColor: colors.surfaceInteractive,

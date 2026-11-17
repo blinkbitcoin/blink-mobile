@@ -1,5 +1,6 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -238,7 +239,7 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
     },
     valueContainer: {
       backgroundColor: colors.surfaceInteractive,
-      borderRadius: 8,
+      borderRadius: radius.default,
       minHeight: isLarge ? 52 : 50,
       paddingLeft: 14,
       paddingRight: 10,

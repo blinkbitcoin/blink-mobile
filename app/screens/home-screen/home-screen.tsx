@@ -72,6 +72,7 @@ import { useSelfCustodialInfoBulletinState } from '@app/hooks/use-self-custodial
 import { useTransferGate } from '@app/hooks/use-transfer-blocked';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 /** Deep import on purpose: keeps the migration hooks barrel out of the home graph. */
 import { useWindDownHomeNudges } from '@app/screens/account-migration/hooks/use-wind-down-home-nudges';
@@ -1106,7 +1107,7 @@ const useStyles = makeStyles(({ colors }) => ({
   listItemsContainer: {
     paddingHorizontal: 15,
     paddingVertical: 15,
-    borderRadius: 12,
+    borderRadius: radius.default,
     // The band itself isn't a press target; only the icon buttons on it are.
     ...staticSurface(colors),
     display: 'flex',
@@ -1151,8 +1152,8 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     columnGap: 10,
     backgroundColor: colors.surfaceInteractive,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
+    borderTopLeftRadius: radius.default,
+    borderTopRightRadius: radius.default,
     borderColor: colors.surfaceInteractive,
     borderBottomWidth: 2,
     paddingVertical: 14,

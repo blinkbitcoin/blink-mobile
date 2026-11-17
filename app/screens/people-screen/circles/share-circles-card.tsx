@@ -1,6 +1,7 @@
 import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { PressableCard } from '@app/components/pressable-card';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text } from '@rn-vui/themed';
 import { View } from 'react-native';
 
@@ -38,7 +39,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceInteractive,
     display: 'flex',
     flexDirection: 'row',
-    borderRadius: 12,
+    borderRadius: radius.default,
     padding: 12,
     columnGap: 4,
     alignItems: 'center',

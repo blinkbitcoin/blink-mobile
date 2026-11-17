@@ -1,3 +1,4 @@
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
@@ -113,7 +114,7 @@ const useStyles = makeStyles(
       paddingHorizontal: 12,
       paddingVertical: 14,
       borderWidth: 1,
-      borderRadius: 8,
+      borderRadius: radius.default,
       borderColor: accent,
       ...staticSurface(colors),
     },

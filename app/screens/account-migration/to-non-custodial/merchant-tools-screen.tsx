@@ -4,6 +4,7 @@ import { SettingItemRow } from '@app/components/card-screen';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
 import { testProps } from '@app/utils/testProps';
@@ -113,7 +114,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   toolsCard: {
     ...staticSurface(colors),
-    borderRadius: 8,
+    borderRadius: radius.default,
     overflow: 'hidden',
   },
   toolsDivider: {

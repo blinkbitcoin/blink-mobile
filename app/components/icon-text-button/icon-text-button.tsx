@@ -1,7 +1,7 @@
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { TouchableOpacity } from 'react-native';
-
 import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 type IconTextButtonProps = {
@@ -50,7 +50,7 @@ const useStyles = makeStyles(({ colors }, { textColor }: StyleProps) => ({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     paddingHorizontal: 11,
     paddingVertical: 8,
     gap: 8,

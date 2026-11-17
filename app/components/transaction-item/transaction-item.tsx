@@ -10,6 +10,7 @@ import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { useAppConfig } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { toWalletAmount } from '@app/types/amounts';
 import { testProps } from '@app/utils/testProps';
 import { useIsFocused } from '@react-navigation/native';
@@ -270,8 +271,8 @@ const useStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
     overflow: 'hidden',
     backgroundColor: props.highlight ? colors.neutral : colors.surfaceInteractive,
     borderTopWidth: (props.isFirst && props.isOnHomeScreen) || !props.isFirst ? 1 : 0,
-    borderBottomLeftRadius: props.isLast && props.isOnHomeScreen ? 12 : 0,
-    borderBottomRightRadius: props.isLast && props.isOnHomeScreen ? 12 : 0,
+    borderBottomLeftRadius: props.isLast && props.isOnHomeScreen ? radius.default : 0,
+    borderBottomRightRadius: props.isLast && props.isOnHomeScreen ? radius.default : 0,
   },
   hiddenBalanceContainer: {
     fontSize: 16,

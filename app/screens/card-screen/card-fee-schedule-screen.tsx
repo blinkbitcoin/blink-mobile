@@ -6,6 +6,7 @@ import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { openExternalUrl } from '@app/utils/external';
 import { useNavigation } from '@react-navigation/native';
@@ -217,7 +218,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   card: {
     ...staticSurface(colors),
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   row: {
     flexDirection: 'row',
@@ -254,7 +255,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   noticeCard: {
     ...staticSurface(colors),
-    borderRadius: 8,
+    borderRadius: radius.default,
     padding: 14,
     gap: 14,
   },
@@ -306,7 +307,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   detailsCard: {
     ...staticSurface(colors),
-    borderRadius: 8,
+    borderRadius: radius.default,
     padding: 14,
     gap: 12,
   },

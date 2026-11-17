@@ -4,6 +4,7 @@ import { PressableCard } from '@app/components/pressable-card';
 import { useCirclesQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text } from '@rn-vui/themed';
@@ -102,7 +103,7 @@ const useStyles = makeStyles(({ colors }) => ({
     display: 'flex',
     flexDirection: 'column',
     marginBottom: 20,
-    borderRadius: 12,
+    borderRadius: radius.default,
     padding: 12,
     paddingBottom: 0,
     rowGap: 14,

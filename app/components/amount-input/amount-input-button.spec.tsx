@@ -193,7 +193,7 @@ describe('AmountInputButton', () => {
         minHeight: 60,
         paddingVertical: 8,
         paddingHorizontal: 12,
-        borderRadius: 8,
+        borderRadius: 12,
         justifyContent: 'center',
       });
       expect(await resolvedStyle(await renderButton({ big: false }), false)).toMatchObject({

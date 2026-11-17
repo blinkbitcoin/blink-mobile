@@ -3,6 +3,7 @@ import { Screen } from '@app/components/screen';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -159,7 +160,7 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 10,
     marginTop: 10,
     ...staticSurface(colors),
-    borderRadius: 10,
+    borderRadius: radius.default,
   },
   withdrawableDescriptionText: {
     textAlign: 'center',

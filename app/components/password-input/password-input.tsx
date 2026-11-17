@@ -1,8 +1,8 @@
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-
 import { BlinkIcon } from '../atomic/blink-icon';
 
 type PasswordInputProps = {
@@ -75,7 +75,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     minHeight: 50,
     paddingLeft: 14,
     paddingRight: 10,

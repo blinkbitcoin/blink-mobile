@@ -1,4 +1,5 @@
 import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import { useTheme } from '@react-navigation/native';
 import { Input, makeStyles, Text } from '@rn-vui/themed';
@@ -34,7 +35,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderBottomWidth: 0,
     paddingHorizontal: 10,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     marginRight: 0,
   },
   fieldFocused: {

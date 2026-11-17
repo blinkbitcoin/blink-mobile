@@ -1,6 +1,6 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { radius } from '@app/rne-theme/radius';
 import { labelledTestProps } from '@app/utils/testProps';
-
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { ActivityIndicator, Pressable } from 'react-native';
@@ -71,7 +71,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceInteractive,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: radius.default,
     flexShrink: 1,
     minWidth: 0,
   },

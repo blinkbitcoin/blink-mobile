@@ -1,6 +1,7 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import type { WalletAmount } from '@app/types/amounts';
 import { makeStyles, Text } from '@rn-vui/themed';
@@ -75,7 +76,7 @@ const useStyles = makeStyles(({ colors }) => ({
     ...staticSurface(colors),
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: radius.default,
     padding: 14,
   },
   amountsContainer: {

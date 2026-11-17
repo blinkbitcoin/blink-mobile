@@ -1,3 +1,4 @@
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { Pressable, View } from 'react-native';
@@ -46,7 +47,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     paddingVertical: 12,
   },
   text: {

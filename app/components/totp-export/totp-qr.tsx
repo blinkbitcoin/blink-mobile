@@ -1,3 +1,4 @@
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles } from '@rn-vui/themed';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
@@ -24,6 +25,6 @@ const useStyles = makeStyles(({ colors }) => ({
   spacingAround: {
     padding: 20,
     backgroundColor: colors.staticWhite,
-    borderRadius: 10,
+    borderRadius: radius.default,
   },
 }));

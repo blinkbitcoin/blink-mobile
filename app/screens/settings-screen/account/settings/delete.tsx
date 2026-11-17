@@ -14,6 +14,7 @@ import {
   useSwitchToNextProfile,
 } from '@app/hooks/use-switch-to-next-profile';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { useState } from 'react';
@@ -259,7 +260,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginHorizontal: 20,
     backgroundColor: colors.surfaceInteractive,
     padding: 20,
-    borderRadius: 20,
+    borderRadius: radius.popup,
     display: 'flex',
     flexDirection: 'column',
     rowGap: 20,
@@ -269,7 +270,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.neutral,
     padding: 12,
     color: colors.textOnBackground,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   actionButtons: {
     display: 'flex',

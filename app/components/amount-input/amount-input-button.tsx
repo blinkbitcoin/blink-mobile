@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -62,7 +63,7 @@ export const AmountInputButton: React.FC<AmountInputButtonProps> = ({
     const sizeStyles = {
       paddingVertical: 8,
       paddingHorizontal: 12,
-      borderRadius: 8,
+      borderRadius: radius.default,
       minHeight: big ? 60 : 50,
       justifyContent: 'center',
     };

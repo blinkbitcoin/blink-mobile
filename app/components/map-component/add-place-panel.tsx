@@ -12,6 +12,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { BottomSheet } from '@app/components/bottom-sheet';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import {
@@ -397,7 +398,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     alignItems: 'center',
     columnGap: 12,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     minHeight: 60,
     paddingLeft: 14,
     paddingRight: 10,
@@ -415,7 +416,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     alignItems: 'center',
     columnGap: 10,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     minHeight: 60,
     paddingLeft: 14,
     paddingRight: 10,

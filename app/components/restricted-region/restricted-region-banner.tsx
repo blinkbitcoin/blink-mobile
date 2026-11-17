@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text } from '@rn-vui/themed';
@@ -23,7 +24,7 @@ const useStyles = makeStyles(({ colors }) => ({
   container: {
     borderWidth: 1,
     borderColor: colors.accent,
-    borderRadius: 12,
+    borderRadius: radius.default,
     ...staticSurface(colors),
     padding: 14,
   },

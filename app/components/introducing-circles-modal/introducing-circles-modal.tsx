@@ -2,6 +2,7 @@ import { useApolloClient } from '@apollo/client/react';
 import { setIntroducingCirclesModalShown } from '@app/graphql/client-only-query';
 import { useIntroducingCirclesModalShownQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useEffect } from 'react';
@@ -95,7 +96,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   modalCard: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 16,
+    borderRadius: radius.popup,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',

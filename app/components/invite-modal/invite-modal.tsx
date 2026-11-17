@@ -6,6 +6,7 @@ import { useInviteQuery } from '@app/graphql/generated';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { reportError } from '@app/utils/error-logging';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -187,11 +188,11 @@ const useStyles = makeStyles(({ colors }) => ({
   qrCard: {
     backgroundColor: colors.staticWhite,
     padding: 20,
-    borderRadius: 12,
+    borderRadius: radius.default,
   },
   modalCard: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 16,
+    borderRadius: radius.popup,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',

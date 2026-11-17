@@ -1,3 +1,4 @@
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles } from '@rn-vui/themed';
 
 export const useSharedStepStyles = makeStyles(({ colors }) => ({
@@ -13,7 +14,7 @@ export const useSharedStepStyles = makeStyles(({ colors }) => ({
   },
   settingsGroupContainer: {
     marginTop: 0,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   dividerStyle: {
     marginHorizontal: 22,

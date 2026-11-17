@@ -1,8 +1,8 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-
 import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 import { BlinkIconButton } from '../atomic/blink-icon-button';
 import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
@@ -99,7 +99,7 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
 const useStyles = makeStyles(({ colors }) => ({
   buttonContainer: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     flexDirection: 'column',
   },
   contentSection: {
@@ -129,7 +129,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'column',
     padding: 14,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     minHeight: 80,
     justifyContent: 'center',
     alignItems: 'center',

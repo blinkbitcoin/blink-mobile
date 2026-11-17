@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -79,7 +80,7 @@ const useStyles = makeStyles(
       overflow: 'hidden',
       backgroundColor: colors.surfaceInteractive,
       paddingHorizontal: 10,
-      borderRadius: 10,
+      borderRadius: radius.default,
       alignItems: 'center',
       minHeight: big ? 60 : 50,
       opacity: editable ? 1 : 0.5,

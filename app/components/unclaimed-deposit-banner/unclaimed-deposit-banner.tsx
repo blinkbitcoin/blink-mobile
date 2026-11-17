@@ -1,5 +1,6 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { DepositStatus, type PendingDeposit } from '@app/types/payment';
 import { testProps } from '@app/utils/testProps';
 import { useNavigation } from '@react-navigation/native';
@@ -70,7 +71,7 @@ export const UnclaimedDepositBanner: React.FC<Props> = ({ deposits }) => {
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 12,
+    borderRadius: radius.default,
     padding: 14,
   },
   content: {

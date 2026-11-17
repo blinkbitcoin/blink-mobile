@@ -27,7 +27,7 @@ describe('useSharedStepStyles', () => {
     });
     expect(result.current.settingsGroupContainer).toEqual({
       marginTop: 0,
-      borderRadius: 8,
+      borderRadius: 12,
     });
     expect(result.current.dividerStyle).toEqual({ marginHorizontal: 22 });
   });

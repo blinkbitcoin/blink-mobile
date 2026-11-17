@@ -5,6 +5,7 @@ import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import {
   DisplayCurrency,
@@ -162,7 +163,7 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     flexDirection: 'row',
-    borderRadius: 12,
+    borderRadius: radius.default,
     minHeight: 67,
     overflow: 'hidden',
     backgroundColor: colors.surfaceInteractive,

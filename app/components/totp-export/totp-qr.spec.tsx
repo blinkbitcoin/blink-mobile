@@ -49,9 +49,15 @@ describe('QrCodeComponent', () => {
     expect(root?.type).toBe('View');
     expect(root).toHaveStyle({
       padding: 20,
-      borderRadius: 10,
+      borderRadius: 12,
       backgroundColor: theme.lightColors?.staticWhite,
     });
+  });
+
+  it('rounds the white frame at the default 12px corner', async () => {
+    const { root } = await renderCode({});
+
+    expect(root).toHaveStyle({ padding: 20, borderRadius: 12 });
   });
 
   it('lets the screen restyle the white frame around the code', async () => {

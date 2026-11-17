@@ -11,6 +11,7 @@ import { AccountLevel, useLevel } from '@app/graphql/level-context';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { radius } from '@app/rne-theme/radius';
 import {
   logUpgradeLoginAttempt,
   logUpgradeLoginSuccess,
@@ -476,7 +477,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderBottomWidth: 0,
     paddingHorizontal: 10,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
     marginRight: 0,
   },
   fieldFocused: {

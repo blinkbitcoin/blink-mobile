@@ -1,4 +1,5 @@
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, type TextProps, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -181,7 +182,7 @@ const useStyles = makeStyles(({ colors }, props: UseStylesProps) => ({
     backgroundColor: props.backgroundModalColor ?? colors.surfaceInteractive,
     maxHeight: '95%',
     minHeight: props.minHeight || 'auto',
-    borderRadius: 16,
+    borderRadius: radius.popup,
     padding: 20,
   },
   modalCard: {

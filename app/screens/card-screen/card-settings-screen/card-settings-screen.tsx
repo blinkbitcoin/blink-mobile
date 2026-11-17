@@ -4,6 +4,8 @@ import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+
+import { radius } from '@app/rne-theme/radius';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
 import { isIos } from '@app/utils/helper';
 import { useNavigation } from '@react-navigation/native';
@@ -254,7 +256,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   settingsGroupContainer: {
     marginTop: 0,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   dividerStyle: {
     marginHorizontal: 22,

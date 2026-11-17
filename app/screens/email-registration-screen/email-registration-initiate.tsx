@@ -6,6 +6,7 @@ import { Screen } from '@app/components/screen';
 import { useUserEmailRegistrationInitiateMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { useLoginMethods } from '@app/screens/settings-screen/account/login-methods-hook';
 import { LoginMethodAddition, TotpStepUpErrorCode } from '@app/types/two-factor-enforcement';
 import { labelledTestProps } from '@app/utils/testProps';
@@ -47,7 +48,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderBottomWidth: 0,
     paddingHorizontal: 10,
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   fieldFocused: {
     backgroundColor: colors.surfaceFocused,

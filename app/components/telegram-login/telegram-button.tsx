@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { radius } from '@app/rne-theme/radius';
 import { labelledTestProps } from '@app/utils/testProps';
 import { TouchableHighlight } from '@app/utils/touchable-wrapper';
 import { Button, type ButtonProps, makeStyles } from '@rn-vui/themed';
@@ -32,7 +33,7 @@ const useStyles = makeStyles(({ colors }) => ({
   buttonStyle: {
     minHeight: 50,
     backgroundColor: '#229ED9',
-    borderRadius: 8,
+    borderRadius: radius.default,
     paddingHorizontal: 16,
   },
   titleStyle: {

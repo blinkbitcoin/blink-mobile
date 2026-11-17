@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -82,7 +83,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   transactionsList: {
     backgroundColor: colors.neutral,
-    borderRadius: 8,
+    borderRadius: radius.default,
     overflow: 'hidden',
     rowGap: 1,
   },

@@ -1,6 +1,8 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { SegmentedProgressBar } from '@app/components/segmented-progress-bar';
 import { useI18nContext } from '@app/i18n/i18n-react';
+
+import { radius } from '@app/rne-theme/radius';
 import type {
   SecurityScore,
   SecurityScoreLevel,
@@ -95,7 +97,7 @@ const useStyles = makeStyles(({ colors }) => ({
    *  on, so the card reads as one of them. */
   surface: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 12,
+    borderRadius: radius.default,
     paddingHorizontal: 16,
     paddingVertical: 12,
     rowGap: 4,

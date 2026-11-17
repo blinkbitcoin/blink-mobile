@@ -5,6 +5,7 @@ import { PressableCard } from '@app/components/pressable-card';
 import { getInviteLink } from '@app/config/appinfo';
 import { useInviteQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { reportError } from '@app/utils/error-logging';
 import { makeStyles, Text } from '@rn-vui/themed';
 import { useState } from 'react';
@@ -81,7 +82,7 @@ const useStyles = makeStyles(({ colors }) => ({
     display: 'flex',
     flexDirection: 'row',
     marginBottom: 20,
-    borderRadius: 12,
+    borderRadius: radius.default,
     padding: 12,
     columnGap: 4,
     alignItems: 'center',

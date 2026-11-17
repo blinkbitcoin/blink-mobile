@@ -1,4 +1,6 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { radius } from '@app/rne-theme/radius';
+
 import { type Colors, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { Pressable, View } from 'react-native';
@@ -52,7 +54,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
 
 const useStyles = makeStyles(({ colors }, { borderColor }: { borderColor?: string }) => ({
   container: {
-    borderRadius: 12,
+    borderRadius: radius.default,
     backgroundColor: colors.surfaceInteractive,
     padding: 14,
     borderWidth: borderColor ? 1 : 0,

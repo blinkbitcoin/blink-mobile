@@ -2,6 +2,7 @@ import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { labelledTestProps } from '@app/utils/testProps';
 import { CheckBox, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -106,7 +107,7 @@ export const ConfirmDestinationModal: React.FC<ConfirmDestinationModalProps> = (
 const useStyles = makeStyles(({ colors }) => ({
   modalCard: {
     backgroundColor: colors.backgroundDefault,
-    borderRadius: 16,
+    borderRadius: radius.popup,
     padding: 18,
   },
   warningText: {
@@ -133,7 +134,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 8,
+    borderRadius: radius.default,
   },
   checkBoxText: {
     flex: 1,

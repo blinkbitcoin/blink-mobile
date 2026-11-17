@@ -1,6 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -46,7 +47,7 @@ export const ConfirmFeesModal: React.FC<ConfirmFeesModalProps> = ({
 const useStyles = makeStyles(({ colors }) => ({
   modalCard: {
     backgroundColor: colors.backgroundDefault,
-    borderRadius: 16,
+    borderRadius: radius.popup,
     padding: 18,
   },
   warningText: {

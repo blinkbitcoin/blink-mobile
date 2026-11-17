@@ -4,6 +4,7 @@ import { CheckboxRow } from '@app/components/checkbox-row';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { DepositStatus } from '@app/types/payment';
@@ -219,7 +220,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   card: {
     backgroundColor: colors.surfaceInteractive,
-    borderRadius: 12,
+    borderRadius: radius.default,
     padding: 20,
     gap: 14,
   },
@@ -266,7 +267,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   fieldInput: {
     backgroundColor: colors.backgroundDefault,
-    borderRadius: 10,
+    borderRadius: radius.default,
     paddingHorizontal: 14,
     minHeight: 48,
     justifyContent: 'center',
@@ -278,7 +279,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   fieldGroup: {
     backgroundColor: colors.backgroundDefault,
-    borderRadius: 10,
+    borderRadius: radius.default,
     paddingHorizontal: 14,
     paddingVertical: 10,
     gap: 12,

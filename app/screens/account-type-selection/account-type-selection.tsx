@@ -13,6 +13,7 @@ import {
   ChooseExperienceContinueRoute,
   type RootStackParamList,
 } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { AccountTypeMode } from '@app/types/account';
 import { testProps } from '@app/utils/testProps';
@@ -172,7 +173,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   banner: {
     ...staticSurface(colors),
-    borderRadius: 8,
+    borderRadius: radius.default,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginBottom: 16,
