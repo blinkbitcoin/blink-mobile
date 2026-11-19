@@ -57,11 +57,16 @@ const apiKeyCreateMock = jest.fn(() =>
   }),
 );
 
+const mockApiKeyCreateOptions = jest.fn();
+
 jest.mock('@app/graphql/generated', () => {
   const actual = jest.requireActual('@app/graphql/generated');
   return {
     ...actual,
-    useApiKeyCreateMutation: () => [apiKeyCreateMock, { loading: false }],
+    useApiKeyCreateMutation: (options: unknown) => {
+      mockApiKeyCreateOptions(options);
+      return [apiKeyCreateMock, { loading: false }];
+    },
   };
 });
 
@@ -99,6 +104,15 @@ const pressCreate = async () => fireEvent.press(screen.getByTestId(LL.ApiScreen.
 describe('ApiKeyCreateScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('keeps the key secret out of the Apollo cache, which is persisted to disk', async () => {
+    await renderScreen();
+    await flushEffects();
+
+    expect(mockApiKeyCreateOptions).toHaveBeenCalledWith(
+      expect.objectContaining({ fetchPolicy: 'no-cache' }),
+    );
   });
 
   it('does not submit while the name is empty', async () => {

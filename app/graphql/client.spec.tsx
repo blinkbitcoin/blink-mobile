@@ -1,5 +1,6 @@
 import { ApolloClient, type ErrorLike, gql, type Operation } from '@apollo/client';
 import { useApolloClient } from '@apollo/client/react';
+import { CACHE_SCHEMA_VERSION, cacheOwnerTag } from '@app/graphql/cache-persistence';
 import { BlinkClient } from '@app/graphql/client';
 import { useRealtimePriceQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
@@ -57,6 +58,7 @@ jest.mock('@app/screens/get-started-screen/use-device-token', () => ({
 jest.mock('@app/utils/storage', () => ({
   loadString: jest.fn(),
   saveString: jest.fn(),
+  removeOrThrow: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('@app/utils/helper', () => ({
   get isIos() {
@@ -91,6 +93,8 @@ jest.mock('apollo3-cache-persist', () => ({
   CachePersistor: jest.fn(() => ({
     restore: jest.fn(() => Promise.resolve()),
     purge: jest.fn(() => Promise.resolve()),
+    pause: jest.fn(),
+    resume: jest.fn(),
   })),
 }));
 jest.mock('graphql-ws', () => ({
@@ -182,7 +186,11 @@ const renderClient = async () => {
 
 const lastPersistor = () => {
   const results = mockCachePersistor.mock.results;
-  return results[results.length - 1].value as { restore: jest.Mock; purge: jest.Mock };
+  return results[results.length - 1].value as {
+    restore: jest.Mock;
+    purge: jest.Mock;
+    resume: jest.Mock;
+  };
 };
 const lastPersistorOptions = (): PersistorOptions => {
   const calls = mockCachePersistor.mock.calls;
@@ -215,7 +223,7 @@ beforeEach(() => {
   mockIsIos = true;
   mockLanguage = 'DEFAULT';
   mockLoadString.mockResolvedValue('1');
-  mockSaveString.mockResolvedValue(undefined);
+  mockSaveString.mockResolvedValue(true);
   mockGetAppCheckToken.mockResolvedValue(undefined);
   fetchMock = jest.fn(() =>
     Promise.resolve(
@@ -296,36 +304,63 @@ describe('BlinkClient', () => {
   });
 
   describe('cache persistence', () => {
-    it('restores the persisted cache when the schema version matches and there is a token', async () => {
+    /** The markers an earlier session of `owner` left: the cache schema and its owner tag. */
+    const storeMarkers = (schemaVersion: string | null, owner: string | null) =>
+      mockLoadString.mockImplementation(async (key: string) =>
+        key === 'schema_version_key' ? schemaVersion : owner,
+      );
+
+    it('restores the persisted cache only into the session that owns it', async () => {
       mockToken = 'user-token';
+      storeMarkers(CACHE_SCHEMA_VERSION, cacheOwnerTag('user-token'));
       await renderClient();
 
       expect(mockLoadString).toHaveBeenCalledWith('schema_version_key');
+      expect(mockLoadString).toHaveBeenCalledWith('apollo_cache_owner_key');
       expect(lastPersistor().restore).toHaveBeenCalledTimes(1);
       expect(lastPersistor().purge).not.toHaveBeenCalled();
+      expect(lastPersistor().resume).toHaveBeenCalledTimes(1);
       expect(mockSaveString).not.toHaveBeenCalled();
     });
 
-    it('neither restores nor purges when the schema matches but there is no token', async () => {
-      await renderClient();
-
-      expect(lastPersistor().restore).not.toHaveBeenCalled();
-      expect(lastPersistor().purge).not.toHaveBeenCalled();
-      expect(mockSaveString).not.toHaveBeenCalled();
-    });
-
-    it('purges the cache and saves the schema version when the stored one differs', async () => {
+    it("purges another account's cache and names this session its owner", async () => {
       mockToken = 'user-token';
-      mockLoadString.mockResolvedValue(null);
+      storeMarkers(CACHE_SCHEMA_VERSION, cacheOwnerTag('other-token'));
       await renderClient();
 
       expect(lastPersistor().restore).not.toHaveBeenCalled();
       expect(lastPersistor().purge).toHaveBeenCalledTimes(1);
-      expect(mockSaveString).toHaveBeenCalledWith('schema_version_key', '1');
+      expect(mockSaveString).toHaveBeenCalledWith('schema_version_key', CACHE_SCHEMA_VERSION);
+      expect(mockSaveString).toHaveBeenCalledWith(
+        'apollo_cache_owner_key',
+        cacheOwnerTag('user-token'),
+      );
+      expect(lastPersistor().resume).toHaveBeenCalledTimes(1);
+    });
+
+    it('purges the cache and saves the markers when the stored schema differs', async () => {
+      mockToken = 'user-token';
+      storeMarkers(null, cacheOwnerTag('user-token'));
+      await renderClient();
+
+      expect(lastPersistor().restore).not.toHaveBeenCalled();
+      expect(lastPersistor().purge).toHaveBeenCalledTimes(1);
+      expect(mockSaveString).toHaveBeenCalledWith('schema_version_key', CACHE_SCHEMA_VERSION);
+    });
+
+    it("keeps an account's cache without restoring or persisting when there is no token", async () => {
+      storeMarkers(CACHE_SCHEMA_VERSION, cacheOwnerTag('user-token'));
+      await renderClient();
+
+      expect(lastPersistor().restore).not.toHaveBeenCalled();
+      expect(lastPersistor().purge).not.toHaveBeenCalled();
+      expect(lastPersistor().resume).not.toHaveBeenCalled();
+      expect(mockSaveString).not.toHaveBeenCalled();
     });
 
     it("purges the persisted cache when an authed client's store is cleared", async () => {
       mockToken = 'user-token';
+      storeMarkers(CACHE_SCHEMA_VERSION, cacheOwnerTag('user-token'));
       await renderClient();
       expect(lastPersistor().purge).not.toHaveBeenCalled();
 
@@ -337,6 +372,7 @@ describe('BlinkClient', () => {
     });
 
     it("leaves the persisted cache alone when an unauthed client's store is cleared", async () => {
+      storeMarkers(CACHE_SCHEMA_VERSION, cacheOwnerTag('user-token'));
       await renderClient();
 
       await act(async () => {
@@ -346,12 +382,14 @@ describe('BlinkClient', () => {
       expect(lastPersistor().purge).not.toHaveBeenCalled();
     });
 
-    it('persists the cache data unchanged', async () => {
+    it('persists the cache without its mutation results', async () => {
       await renderClient();
 
-      await expect(lastPersistorOptions().persistenceMapper('cached-data')).resolves.toBe(
-        'cached-data',
-      );
+      await expect(
+        lastPersistorOptions().persistenceMapper(
+          JSON.stringify({ ROOT_QUERY: { me: null }, ROOT_MUTATION: { secret: 's' } }),
+        ),
+      ).resolves.toBe(JSON.stringify({ ROOT_QUERY: { me: null } }));
     });
   });
 
