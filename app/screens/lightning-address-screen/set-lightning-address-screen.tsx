@@ -15,6 +15,7 @@ import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -199,6 +200,7 @@ export const SetLightningAddressScreen: React.FC<{
 
         <View style={[styles.textInputContainerStyle, isFieldFocused && styles.fieldFocused]}>
           <TextInput
+            maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             autoCorrect={false}
             autoComplete="off"
             style={styles.textInputStyle}

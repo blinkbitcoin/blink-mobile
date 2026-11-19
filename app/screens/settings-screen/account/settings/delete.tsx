@@ -15,6 +15,7 @@ import {
 } from '@app/hooks/use-switch-to-next-profile';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { useState } from 'react';
@@ -210,6 +211,7 @@ export const Delete = () => {
         </View>
         <Text type="p1">{LL.support.typeDelete({ delete: LL.support.delete() })}</Text>
         <TextInput
+          maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
           autoCapitalize="none"
           style={styles.textInput}
           onChangeText={setText}

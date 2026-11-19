@@ -6,6 +6,7 @@ import { SuggestionBar } from '@app/components/suggestion-bar';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
 import { logSelfCustodialBackupCompleted } from '@app/self-custodial/analytics';
 import { BackupMethod } from '@app/self-custodial/providers/backup-state';
@@ -103,6 +104,7 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
                       {challenge.index + 1}.
                     </Text>
                     <TextInput
+                      maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
                       ref={(ref) => {
                         inputRefs.current[i] = ref;
                       }}

@@ -10,7 +10,7 @@ import {
   type UseRequestPhoneCodeReturn,
 } from '@app/screens/phone-auth-screen/request-phone-code-login';
 import type { RouteProp } from '@react-navigation/native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { type StyleProp, StyleSheet, TextInput, type ViewStyle } from 'react-native';
 
 import { expectFocusFill, renderedBox } from '../../../__tests__/helpers/field-fill';
@@ -441,7 +441,8 @@ describe('PhoneLoginInitiateScreen', () => {
     await renderScreen();
 
     // A Salvadoran number: chosen with it, so a detected country cannot make it invalid.
-    expect(hookState().setCountryCode).toHaveBeenCalledWith('SV');
+    // The screen fills it on a zero timeout after mount, which the render does not wait for.
+    await waitFor(() => expect(hookState().setCountryCode).toHaveBeenCalledWith('SV'));
     expect(hookState().setPhoneNumber).toHaveBeenCalledWith('66667777');
   });
 

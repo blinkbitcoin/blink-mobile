@@ -5,6 +5,7 @@ import { useCirclesQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
+import { cappedFontScale } from '@app/rne-theme/text-scaling';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text } from '@rn-vui/themed';
@@ -149,7 +150,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   pointsText: {
     paddingBottom: 8,
-    maxWidth: 80,
+    /** Wide enough for the label at the default text size; it grows with the text so the
+     *  same words keep wrapping the same way instead of breaking mid-word. */
+    maxWidth: 80 * cappedFontScale(),
   },
   backdropCircle: {
     position: 'absolute',

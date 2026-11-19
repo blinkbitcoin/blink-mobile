@@ -2,7 +2,7 @@ import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type * as React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 type ScreenRegistration = {
   name: string;
@@ -498,9 +498,14 @@ import {
   RootStack,
 } from '@app/navigation/root-navigator';
 import { ChooseExperienceContinueRoute } from '@app/navigation/stack-param-lists';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { HeaderTitle } from '@react-navigation/elements';
 
 loadLocale('en');
 const LL = i18nObject('en');
+
+type TabBarLabel = (props: { color: string; children: string }) => React.ReactElement;
+type HeaderTitleRenderer = (props: { children: string; tintColor?: string }) => React.ReactElement;
 
 type HeaderLeft = (() => null) & { config?: { canGoBack?: boolean } };
 type Options = Record<string, unknown> & { headerLeft?: HeaderLeft };
@@ -537,6 +542,7 @@ const sharedHeaderOptions = {
   headerBackTitle: LL.common.back(),
   headerStyle: { backgroundColor: mockColors.backgroundDefault },
   headerTitleStyle: { color: mockColors.textOnBackground },
+  headerTitle: expect.any(Function),
   headerTintColor: mockColors.textOnBackground,
   headerShadowVisible: false,
 };
@@ -1047,6 +1053,15 @@ describe('OnboardingNavigator', () => {
     const nav = await navigatorFor(<OnboardingNavigator />);
 
     expect(nav.props.screenOptions).toEqual(sharedHeaderOptions);
+    const title = (nav.props.screenOptions as { headerTitle: HeaderTitleRenderer }).headerTitle;
+    // The library's own title (placement, font, tint kept), with only the ceiling added.
+    const titleElement = title({ children: 'Welcome', tintColor: '#000001' });
+    expect(titleElement.type).toBe(HeaderTitle);
+    expect(titleElement.props).toEqual({
+      children: 'Welcome',
+      tintColor: '#000001',
+      maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER,
+    });
     expect(nav.screens.map((s) => s.name)).toEqual([
       'welcomeLevel1',
       'emailBenefits',
@@ -1188,16 +1203,30 @@ describe('PrimaryNavigator', () => {
         },
         { height: 94, paddingBottom: 34 },
       ],
-      tabBarLabelStyle: {
-        paddingBottom: 6,
-        fontSize: 12,
-        fontWeight: 'bold',
-        width: '100%',
-      },
+      tabBarLabel: expect.any(Function),
       tabBarHideOnKeyboard: true,
     });
     expect(nav.screens.map((s) => s.name)).toEqual(['Home', 'People', 'Map', 'Earn']);
     expect(registration(nav, 'People').component).toBe(ContactNavigator);
+  });
+
+  it('draws each tab label on one line in the tint, capped at the text-size ceiling', async () => {
+    const nav = await navigatorFor(<PrimaryNavigator />);
+    const label = (nav.props.screenOptions as { tabBarLabel: TabBarLabel }).tabBarLabel;
+
+    await render(label({ color: '#123456', children: 'People' }));
+
+    const text = screen.getByText('People');
+    expect(text.props.maxFontSizeMultiplier).toBe(MAX_FONT_SIZE_MULTIPLIER);
+    expect(text.props.numberOfLines).toBe(1);
+    expect(StyleSheet.flatten(text.props.style)).toEqual({
+      paddingBottom: 6,
+      fontSize: 12,
+      fontWeight: 'bold',
+      width: '100%',
+      textAlign: 'center',
+      color: '#123456',
+    });
   });
 
   it.each([

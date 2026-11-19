@@ -1,5 +1,6 @@
 import type { TxStatus } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { formatShortDate, isToday, isYesterday } from '@app/utils/date';
 import { Text } from 'react-native';
 
@@ -57,7 +58,15 @@ export const formatDateForTransaction = ({
 export const TransactionDate = ({ createdAt, status, includeTime }: TransactionDateProps) => {
   const { LL, locale } = useI18nContext();
   if (status === 'PENDING') {
-    return <Text>{LL.common.pending().toUpperCase()}</Text>;
+    return (
+      <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}>
+        {LL.common.pending().toUpperCase()}
+      </Text>
+    );
   }
-  return <Text>{formatDateForTransaction({ createdAt, locale, includeTime })}</Text>;
+  return (
+    <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}>
+      {formatDateForTransaction({ createdAt, locale, includeTime })}
+    </Text>
+  );
 };

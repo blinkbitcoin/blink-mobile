@@ -9,6 +9,7 @@ import { useContacts } from '@app/hooks/use-contacts';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { unifiedContactToUserContact } from '@app/self-custodial/mappers/contact';
 import type { Contact } from '@app/types/contact';
 import { AccountType } from '@app/types/wallet';
@@ -162,6 +163,7 @@ export const AllContactsScreen: React.FC = () => {
   if (contacts.length > 0) {
     SearchBarContent = (
       <SearchBar
+        maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
         {...labelledTestProps(LL.common.search())}
         placeholder={LL.common.search()}
         value={searchText}
@@ -186,7 +188,9 @@ export const AllContactsScreen: React.FC = () => {
   if (contacts.length > 0) {
     ListEmptyContent = (
       <View style={styles.emptyListNoMatching}>
-        <Text style={styles.emptyListTitle}>{LL.PeopleScreen.noMatchingContacts()}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.emptyListTitle}>
+          {LL.PeopleScreen.noMatchingContacts()}
+        </Text>
       </View>
     );
   } else if (loading) {
@@ -199,12 +203,15 @@ export const AllContactsScreen: React.FC = () => {
     ListEmptyContent = (
       <View style={styles.emptyListNoContacts}>
         <Text
+          maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
           {...labelledTestProps(LL.PeopleScreen.noContactsTitle())}
           style={styles.emptyListTitle}
         >
           {LL.PeopleScreen.noContactsTitle()}
         </Text>
-        <Text style={styles.emptyListText}>{LL.PeopleScreen.noContactsYet()}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.emptyListText}>
+          {LL.PeopleScreen.noContactsYet()}
+        </Text>
       </View>
     );
   }

@@ -2,6 +2,7 @@ import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -153,6 +154,7 @@ export const InputField: React.FC<InputFieldProps> = ({
         <Text style={styles.label}>{label}</Text>
         <View style={[styles.valueContainer, disabled && styles.valueContainerDisabled]}>
           <TextInput
+            maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             style={[styles.value, styles.editableInput]}
             value={displayValue}
             onChangeText={(text) => {

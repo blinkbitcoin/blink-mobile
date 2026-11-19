@@ -4,8 +4,10 @@ import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { light } from '@app/rne-theme/colors';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import theme from '@app/rne-theme/theme';
 import { EarnSection, earnSectionHeaderOptions } from '@app/screens/earns-screen/earns-section';
+import { HeaderTitle } from '@react-navigation/elements';
 import type { RouteProp } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -392,10 +394,21 @@ describe('EarnSection', () => {
 
 describe('earnSectionHeaderOptions', () => {
   it('heads the section in white on its fixed blue, which never inverts', () => {
-    expect(earnSectionHeaderOptions(light)).toEqual({
+    const options = earnSectionHeaderOptions(light);
+    expect(options).toEqual({
       headerStyle: { backgroundColor: light.staticBlue },
       headerTintColor: light.staticWhite,
-      headerTitleStyle: { fontWeight: 'bold', fontSize: 18 },
+      headerTitle: expect.any(Function),
+    });
+
+    // The library's own title in bold 18, capped at the text-size ceiling.
+    const title = options.headerTitle({ children: 'Bitcoin', tintColor: light.staticWhite });
+    expect(title.type).toBe(HeaderTitle);
+    expect(title.props).toEqual({
+      children: 'Bitcoin',
+      tintColor: light.staticWhite,
+      maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER,
+      style: { fontWeight: 'bold', fontSize: 18 },
     });
   });
 });

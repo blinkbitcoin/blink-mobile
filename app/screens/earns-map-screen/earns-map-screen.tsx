@@ -2,8 +2,8 @@ import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BackendFeatureGate } from '@app/components/backend-feature-gate';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
@@ -105,7 +105,9 @@ const Finish = ({ currSection, length, sectionsCount }: FinishProps) => {
 
   return (
     <>
-      <Text style={styles.finishText}>{LL.EarnScreen.finishText()}</Text>
+      <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.finishText}>
+        {LL.EarnScreen.finishText()}
+      </Text>
       {length % 2 ? <LeftFinish /> : <RightFinish />}
     </>
   );
@@ -200,7 +202,9 @@ const BoxAdding: React.FC<IBoxAdding> = ({
             <View style={styles.fullView}>
               <ProgressBar progress={progressSection} />
               <Icon style={styles.icon} width={50} height={50} />
-              <Text style={styles.textStyleBox}>{text}</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.textStyleBox}>
+                {text}
+              </Text>
             </View>
           </Pressable>
         </View>
@@ -366,7 +370,10 @@ const EarnMapScreenContent: React.FC = () => {
                 {progress === 0 && <BottomStart height={159} width={BADGER_WIDTH} />}
               </View>
               <View style={styles.bottomSectionInner}>
-                <Text style={styles.bottomSectionText}>
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+                  style={styles.bottomSectionText}
+                >
                   {rewardsAvailable
                     ? LL.EarnScreen.motivatingBadger()
                     : LL.EarnScreen.motivatingBadgerNoRewards()}
@@ -386,7 +393,7 @@ const EarnMapScreenContent: React.FC = () => {
         backgroundModalColor={colors.backgroundDefault}
         body={
           <View style={styles.modalBody}>
-            <Text style={styles.modalBodyText}>
+            <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.modalBodyText}>
               {LL.EarnScreen.customMessages.oneSectionADay.message()}
             </Text>
           </View>

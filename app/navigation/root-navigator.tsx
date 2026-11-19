@@ -11,6 +11,7 @@ import { headerCloseControlOptions } from '@app/components/header-close-control'
 import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { AcceptTermsAndConditionsScreen } from '@app/screens/accept-t-and-c';
 import {
   MigrationBalancesOverviewScreen,
@@ -153,6 +154,7 @@ import { OfflineGate } from '@app/self-custodial/components';
 import { useSelfCustodialUnavailable } from '@app/self-custodial/hooks/use-unavailable';
 import { testProps } from '@app/utils/testProps';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { HeaderTitle } from '@react-navigation/elements';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
@@ -160,7 +162,7 @@ import {
 } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type * as React from 'react';
-import { TouchableOpacity } from 'react-native';
+import { Text as RNText, StyleSheet, TouchableOpacity } from 'react-native';
 import { AccountTypeSelectionScreen } from '../screens/account-type-selection';
 import {
   AuthenticationCheckScreen,
@@ -208,6 +210,48 @@ const DeveloperScreen: React.ComponentType | null = __DEV__
   ? // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('../screens/developer-screen').DeveloperScreen
   : null;
+
+const tabBarLabelStyles = StyleSheet.create({
+  label: {
+    paddingBottom: 6,
+    fontSize: 12,
+    fontWeight: 'bold',
+    width: '100%',
+    textAlign: 'center',
+  },
+});
+
+/**
+ * The tab labels are drawn by the navigator's own Text, which the theme's ceiling never
+ * reaches, and they sit in a bar of fixed height: at the largest OS text sizes they grow
+ * out of it and clip mid-word ("Peop.."). Rendering the label here is what lets them carry
+ * the same ceiling as the rest of the app, and it replaces `tabBarLabelStyle`, which the
+ * navigator only applies to the label it renders itself.
+ *
+ * Built once, like the header controls above, so the option keeps one identity across
+ * renders rather than remounting every label.
+ */
+/**
+ * The header title is drawn by the navigator too, and it is the widest single line in the
+ * app: at the largest OS text sizes it grows until a screen name clips mid-word
+ * ("Lightning in…"). Wrapping the library's own title keeps its placement, font and tint
+ * exactly as they are, and adds only the ceiling the rest of the app follows.
+ *
+ * Built once for the same reason as the controls above.
+ */
+const renderHeaderTitle = (props: { children: string; tintColor?: string }) => (
+  <HeaderTitle {...props} maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} />
+);
+
+const renderTabBarLabel = ({ color, children }: { color: string; children: string }) => (
+  <RNText
+    style={[tabBarLabelStyles.label, { color }]}
+    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+    numberOfLines={1}
+  >
+    {children}
+  </RNText>
+);
 
 /**
  * The swipe stays blocked for every entry: leaving by gesture is undirected, so the arrow is
@@ -403,6 +447,7 @@ export const RootStack = () => {
         headerBackTitle: LL.common.back(),
         headerStyle: styles.headerStyle,
         headerTitleStyle: styles.title,
+        headerTitle: renderHeaderTitle,
         headerTintColor: colors.textOnBackground,
         headerShadowVisible: false,
         headerLeft: defaultHeaderBack,
@@ -1132,6 +1177,7 @@ export const OnboardingNavigator = () => {
         headerBackTitle: LL.common.back(),
         headerStyle: styles.headerStyle,
         headerTitleStyle: styles.title,
+        headerTitle: renderHeaderTitle,
         headerTintColor: colors.textOnBackground,
         headerShadowVisible: false,
       }}
@@ -1187,6 +1233,7 @@ export const ContactNavigator = () => {
         headerBackTitle: LL.common.back(),
         headerStyle: styles.headerStyle,
         headerTitleStyle: styles.title,
+        headerTitle: renderHeaderTitle,
         headerTintColor: colors.textOnBackground,
         headerShadowVisible: false,
         headerLeft: defaultHeaderBack,
@@ -1245,6 +1292,7 @@ export const PhoneLoginNavigator = () => {
         headerBackTitle: LL.common.back(),
         headerStyle: styles.headerStyle,
         headerTitleStyle: styles.title,
+        headerTitle: renderHeaderTitle,
         headerTintColor: colors.textOnBackground,
         headerShadowVisible: false,
         headerLeft: defaultHeaderBack,
@@ -1297,12 +1345,7 @@ export const PrimaryNavigator = () => {
           tabBarActiveTintColor: colors.accent,
           tabBarInactiveTintColor: colors.textMuted,
           tabBarStyle,
-          tabBarLabelStyle: {
-            paddingBottom: 6,
-            fontSize: 12,
-            fontWeight: 'bold',
-            width: '100%',
-          },
+          tabBarLabel: renderTabBarLabel,
           tabBarHideOnKeyboard: true,
         }}
       >

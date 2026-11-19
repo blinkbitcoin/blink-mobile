@@ -14,6 +14,7 @@ import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useContactTransactions } from '@app/hooks/use-contact-transactions';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import type { SectionTransactions } from '@app/screens/transaction-history/index.types';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
@@ -147,7 +148,9 @@ export const ContactTransactions = ({ contact }: Props) => {
   const renderSectionHeader = React.useCallback(
     ({ section: { title } }: { section: { title: string } }) => (
       <View style={styles.sectionHeaderContainer}>
-        <Text style={styles.sectionHeaderText}>{title}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.sectionHeaderText}>
+          {title}
+        </Text>
       </View>
     ),
     [styles.sectionHeaderContainer, styles.sectionHeaderText],
@@ -211,7 +214,9 @@ export const ContactTransactions = ({ contact }: Props) => {
     </View>
   ) : (
     <View style={styles.noTransactionView} testID="contact-no-transactions">
-      <Text style={styles.noTransactionText}>{LL.TransactionScreen.noTransaction()}</Text>
+      <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.noTransactionText}>
+        {LL.TransactionScreen.noTransaction()}
+      </Text>
     </View>
   );
 

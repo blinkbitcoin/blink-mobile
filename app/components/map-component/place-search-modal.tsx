@@ -11,6 +11,7 @@ import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import {
@@ -187,6 +188,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
       <View style={styles.screen}>
         <View style={styles.field}>
           <TextInput
+            maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             testID="place-search-input"
             ref={inputRef}
             style={styles.input}

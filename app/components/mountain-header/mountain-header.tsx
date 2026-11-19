@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { makeStyles } from '@rn-vui/themed';
 import { Text, View } from 'react-native';
 
@@ -47,8 +48,12 @@ export const MountainHeader = ({ amount, color, isAvailable }: Props) => {
       <View style={styles.topView}>
         {isAvailable ? (
           <View style={styles.amountContainer}>
-            <Text style={styles.headerSection}>{LL.EarnScreen.youEarned()}</Text>
-            <Text style={styles.titleSection}>{amount} sats</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.headerSection}>
+              {LL.EarnScreen.youEarned()}
+            </Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.titleSection}>
+              {amount} sats
+            </Text>
           </View>
         ) : null}
       </View>

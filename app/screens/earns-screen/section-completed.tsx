@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button } from '@rn-vui/base';
@@ -80,9 +81,14 @@ export const SectionCompleted: React.FC<Props> = ({ route }) => {
       <View style={styles.container}>
         <View style={styles.divider} />
         <BadgerShovelBitcoin />
-        <Text style={styles.headerSection}>{LL.EarnScreen.sectionsCompleted()}</Text>
-        <Text style={styles.titleSection}>{sectionTitle}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.headerSection}>
+          {LL.EarnScreen.sectionsCompleted()}
+        </Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.titleSection}>
+          {sectionTitle}
+        </Text>
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           title={LL.EarnScreen.keepDigging()}
           type="solid"
           buttonStyle={styles.buttonStyle}

@@ -3,6 +3,8 @@ import { PaginationItem } from '@app/components/pagination';
 import { useLevel } from '@app/graphql/level-context';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { HeaderTitle } from '@react-navigation/elements';
 import { type RouteProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button } from '@rn-vui/base';
@@ -155,14 +157,21 @@ type Props = {
   route: RouteProp<RootStackParamList, 'earnsSection'>;
 };
 
+const earnsHeaderTitleStyle = { fontWeight: 'bold' as const, fontSize: 18 };
+
+const renderEarnsHeaderTitle = (props: { children: string; tintColor?: string }) => (
+  <HeaderTitle
+    {...props}
+    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+    style={earnsHeaderTitleStyle}
+  />
+);
+
 // The header sits on the section's fixed blue backdrop, so it never inverts.
 export const earnSectionHeaderOptions = (colors: Pick<Colors, 'staticBlue' | 'staticWhite'>) => ({
   headerStyle: { backgroundColor: colors.staticBlue },
   headerTintColor: colors.staticWhite,
-  headerTitleStyle: {
-    fontWeight: 'bold' as const,
-    fontSize: 18,
-  },
+  headerTitle: renderEarnsHeaderTitle,
 });
 
 export const EarnSection = ({ route }: Props) => {
@@ -252,10 +261,15 @@ export const EarnSection = ({ route }: Props) => {
             <View style={styles.svgContainer}>{SVGs({ name: item.id, width: screenWidth })}</View>
           </Pressable>
           <View>
-            <Text style={styles.itemTitle} numberOfLines={3}>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
+              style={styles.itemTitle}
+              numberOfLines={3}
+            >
               {item.title}
             </Text>
             <Button
+              titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
               onPress={() => open(item.id)}
               disabled={!item.enabled}
               disabledStyle={styles.buttonStyleDisabled}
@@ -286,8 +300,12 @@ export const EarnSection = ({ route }: Props) => {
         </View>
         {!item.enabled && (
           <>
-            <Text style={styles.unlockQuestion}>{LL.EarnScreen.unlockQuestion()}</Text>
-            <Text style={styles.unlock}>{item.nonEnabledMessage}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.unlockQuestion}>
+              {LL.EarnScreen.unlockQuestion()}
+            </Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.unlock}>
+              {item.nonEnabledMessage}
+            </Text>
           </>
         )}
       </>

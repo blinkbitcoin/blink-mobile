@@ -1,6 +1,7 @@
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
@@ -65,6 +66,7 @@ export const CloseCardModal: React.FC<CloseCardModalProps> = ({
             })}
           </Text>
           <TextInput
+            maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             autoCapitalize="none"
             style={styles.textInput}
             onChangeText={setConfirmText}

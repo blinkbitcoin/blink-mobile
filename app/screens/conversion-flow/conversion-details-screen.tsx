@@ -19,6 +19,7 @@ import { useDollarBalanceRestrictionGuard } from '@app/hooks/use-dollar-balance-
 import { useTransferBlockedGuard } from '@app/hooks/use-transfer-blocked-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { cappedFontScale } from '@app/rne-theme/text-scaling';
 import {
   type DrainConversionReturn,
   useConsumeDrainConversionArmed,
@@ -863,7 +864,9 @@ const useStyles = makeStyles(({ colors }, currencyInput: boolean) => ({
     flexDirection: 'column',
     marginHorizontal: 20,
     marginTop: 16,
-    ...(currencyInput ? { minHeight: 70 } : {}),
+    /** The selector clips what overflows it, so the row that holds the amount has to grow
+     *  with the amount: fixed, the figure loses its top half at the larger text sizes. */
+    ...(currencyInput ? { minHeight: 70 * cappedFontScale() } : {}),
   },
   walletSelectorContainer: {
     flexDirection: 'column',

@@ -16,6 +16,7 @@ import { useScanContext } from '@app/hooks/use-scan-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useSelfCustodialContactList } from '@app/self-custodial/hooks/use-contact-list';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
@@ -742,6 +743,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           onResponderRelease={() => onFocusedInput(InputType.Search)}
         >
           <SearchBar
+            maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             {...labelledTestProps(LL.SendBitcoinScreen.placeholder())}
             placeholder={LL.SendBitcoinScreen.placeholder()}
             value={activeInput === InputType.Search ? destinationState.unparsedDestination : ''}

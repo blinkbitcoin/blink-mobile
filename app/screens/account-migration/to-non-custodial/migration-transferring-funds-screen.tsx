@@ -4,6 +4,7 @@ import { Screen } from '@app/components/screen';
 import { StatusScreenLayout } from '@app/components/status-screen-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useCompleteMigration, useHardwareBackGuard } from '@app/screens/account-migration/hooks';
 import { useMigrationTransfer } from '@app/screens/account-migration/hooks/use-migration-transfer';
 import {
@@ -288,7 +289,9 @@ export const MigrationTransferringFundsScreen: React.FC = () => {
         iconBackgroundColor={colors.staticWarningBackground}
         footer={screenFooter}
       >
-        <Text style={styles.message}>{message}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.message}>
+          {message}
+        </Text>
       </StatusScreenLayout>
     </Screen>
   );

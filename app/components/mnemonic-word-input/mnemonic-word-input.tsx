@@ -1,4 +1,5 @@
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { testProps } from '@app/utils/testProps';
 
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -42,6 +43,7 @@ export const MnemonicWordInput = forwardRef<MnemonicWordInputHandle, MnemonicWor
           {index + 1}.
         </Text>
         <TextInput
+          maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
           ref={inputRef}
           style={styles.input}
           placeholder={placeholder}

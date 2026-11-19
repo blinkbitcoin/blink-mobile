@@ -2,6 +2,7 @@ import { gql } from '@apollo/client';
 import { type PricePoint, useBtcPriceListQuery, WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { labelledTestProps, testProps } from '@app/utils/testProps';
 import { Button } from '@rn-vui/base';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -175,6 +176,7 @@ export const PriceHistory = () => {
       </View>
       <View style={styles.pricesContainer}>
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           {...labelledTestProps(LL.PriceHistoryScreen.oneDay())}
           title={LL.PriceHistoryScreen.oneDay()}
           /* eslint @typescript-eslint/ban-ts-comment: "off" */
@@ -183,6 +185,7 @@ export const PriceHistory = () => {
           onPress={() => setGraphRange(GraphRange.ONE_DAY)}
         />
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           {...labelledTestProps(LL.PriceHistoryScreen.oneWeek())}
           title={LL.PriceHistoryScreen.oneWeek()}
           buttonStyle={buttonStyleForRange(GraphRange.ONE_WEEK)}
@@ -190,6 +193,7 @@ export const PriceHistory = () => {
           onPress={() => setGraphRange(GraphRange.ONE_WEEK)}
         />
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           {...labelledTestProps(LL.PriceHistoryScreen.oneMonth())}
           title={LL.PriceHistoryScreen.oneMonth()}
           buttonStyle={buttonStyleForRange(GraphRange.ONE_MONTH)}
@@ -197,6 +201,7 @@ export const PriceHistory = () => {
           onPress={() => setGraphRange(GraphRange.ONE_MONTH)}
         />
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           {...labelledTestProps(LL.PriceHistoryScreen.oneYear())}
           title={LL.PriceHistoryScreen.oneYear()}
           buttonStyle={buttonStyleForRange(GraphRange.ONE_YEAR)}
@@ -204,6 +209,7 @@ export const PriceHistory = () => {
           onPress={() => setGraphRange(GraphRange.ONE_YEAR)}
         />
         <Button
+          titleProps={{ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER }}
           {...labelledTestProps(LL.PriceHistoryScreen.fiveYears())}
           title={LL.PriceHistoryScreen.fiveYears()}
           buttonStyle={buttonStyleForRange(GraphRange.FIVE_YEARS)}
@@ -244,6 +250,7 @@ function AnimatedText({ text, ...rest }: AnimatedTextProps) {
   return (
     <AnimText
       {...rest}
+      maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
       value={text.value}
       // @ts-expect-error
       animatedProps={animProps}

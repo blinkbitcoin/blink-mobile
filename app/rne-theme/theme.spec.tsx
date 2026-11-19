@@ -1,5 +1,6 @@
 import { dark, light } from '@app/rne-theme/colors';
 import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import theme from '@app/rne-theme/theme';
 import { Text, type TextProps, ThemeProvider } from '@rn-vui/themed';
 import { render } from '@testing-library/react-native';
@@ -43,11 +44,16 @@ describe('theme', () => {
     expect(theme.darkColors).toMatchObject(dark);
   });
 
-  it('rounds buttons into pills with fixed padding', () => {
+  it('rounds buttons into pills with fixed padding, their titles capped at the ceiling', () => {
     expect(theme.components?.Button).toEqual({
+      titleProps: { maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER },
       containerStyle: { borderRadius: 50 },
       buttonStyle: { paddingHorizontal: 32, paddingVertical: 8, borderRadius: 50 },
     });
+  });
+
+  it('caps typed text and placeholders at the ceiling', () => {
+    expect(theme.components?.Input).toEqual({ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER });
   });
 
   describe('Text', () => {

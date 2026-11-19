@@ -21,6 +21,7 @@ import { useHasTransitioned, useTransactionSeenState } from '@app/hooks';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import {
   type HighlightBaseline,
@@ -393,7 +394,9 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   const renderSectionHeader = React.useCallback(
     ({ section: { title } }: { section: { title: string } }) => (
       <View style={styles.sectionHeaderContainer}>
-        <Text style={styles.sectionHeaderText}>{title}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.sectionHeaderText}>
+          {title}
+        </Text>
       </View>
     ),
     [styles.sectionHeaderContainer, styles.sectionHeaderText],
@@ -479,7 +482,9 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
         renderSectionHeader={renderSectionHeader}
         ListEmptyComponent={
           <View style={styles.noTransactionView}>
-            <Text style={styles.noTransactionText}>{LL.TransactionScreen.noTransaction()}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER} style={styles.noTransactionText}>
+              {LL.TransactionScreen.noTransaction()}
+            </Text>
           </View>
         }
         sections={sections}

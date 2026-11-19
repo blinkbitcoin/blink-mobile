@@ -5,6 +5,7 @@ import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { DepositStatus } from '@app/types/payment';
@@ -144,6 +145,7 @@ export const UnclaimedDepositsScreen: React.FC = () => {
                     <Text style={styles.fieldLabel}>{LL.UnclaimedDeposit.refundAddress()}</Text>
                     <View style={styles.fieldInput}>
                       <TextInput
+                        maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
                         style={styles.fieldInputText}
                         placeholder={addressPlaceholderFor(network)}
                         placeholderTextColor={colors.textMuted}

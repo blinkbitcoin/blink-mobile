@@ -13,6 +13,7 @@ import { BottomSheet } from '@app/components/bottom-sheet';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
@@ -291,6 +292,7 @@ export const AddPlacePanel: React.FC<Props> = ({ location, onSubmit, onClose, on
             <Text style={styles.label}>{LL.MapScreen.placeName()}</Text>
             <View style={styles.inputRow}>
               <TextInput
+                maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
                 testID="place-name-input"
                 style={styles.input}
                 value={name}
