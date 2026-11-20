@@ -2,6 +2,7 @@ import ApplePay from '@app/assets/icons/apple-pay.svg';
 import Chain from '@app/assets/icons/chain.svg';
 import GooglePay from '@app/assets/icons/google-pay.svg';
 import Telegram from '@app/assets/icons/telegram.svg';
+import Alert from '@app/assets/icons-redesign/alert.svg';
 import Bitcoin from '@app/assets/icons-redesign/bitcoin.svg';
 import BlinkLogoIcon from '@app/assets/icons-redesign/blink-icon.svg';
 import BtcBook from '@app/assets/icons-redesign/btc-book.svg';
@@ -240,6 +241,7 @@ const customSvgMap = {
   upgrade: Upgrade,
   'visa-platinum': VisaPlatinum,
   'warning-with-background': WarningWithBackground,
+  alert: Alert,
   welcome: Welcome,
   'qr-code': QrCode,
   'btc-hand': BtcHand,

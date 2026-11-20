@@ -21,7 +21,10 @@
     "webln",
     // MeaWallet's SDK, from its private registry: vendored by scripts/install-meawallet-mpp.sh
     // where there is access, never in package.json.
-    "@meawallet/react-native-mpp"
+    "@meawallet/react-native-mpp",
+    // react-native-svg-transformer loads it (through @react-native/metro-config); the
+    // busy-state alert-glyph spec stands in for it to read the SVG transform's output.
+    "@react-native/metro-babel-transformer"
   ],
   "ignoreUnresolved": ["./jest.timezone-environment.ts"]
 }

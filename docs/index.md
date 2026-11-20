@@ -57,6 +57,7 @@ pnpm ios             # iOS (terminal 2)
 | [Self-Custodial Backend Independence](./self-custodial-backend-independence.md) | Phased plan for keeping self-custodial usable while Blink services are down                                |
 | [Self-custodial wallet logs](./self-custodial-logs.md)                          | Where users download the Breez SDK log, what it contains, and how support reads it                         |
 | [CI migration QA](./CI_MIGRATION_QA.md)                                         | Device QA for the CI migration stack: behaviour changes, pinned suspected bugs, unreachable code           |
+| [Universal busy-state screen](./universal-busy-state-screen.md)                 | Shared pending/error screen (`BusyStateScreen`): caller API, route options, lifecycle, design rulings      |
 | [README](../README.md)                                                          | Project overview and basic instructions                                                                    |
 | [Contributing](../CONTRIBUTING.MD)                                              | Contribution guidelines                                                                                    |
 
