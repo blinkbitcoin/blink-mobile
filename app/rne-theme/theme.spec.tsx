@@ -44,16 +44,21 @@ describe('theme', () => {
     expect(theme.darkColors).toMatchObject(dark);
   });
 
-  it('rounds buttons into pills with fixed padding, their titles capped at the ceiling', () => {
+  it('rounds buttons into pills with fixed padding, their bold titles capped at the ceiling', () => {
     expect(theme.components?.Button).toEqual({
       titleProps: { maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER },
+      titleStyle: { fontFamily: fonts.bold },
       containerStyle: { borderRadius: 50 },
       buttonStyle: { paddingHorizontal: 32, paddingVertical: 8, borderRadius: 50 },
     });
   });
 
-  it('caps typed text and placeholders at the ceiling', () => {
-    expect(theme.components?.Input).toEqual({ maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER });
+  it('caps typed text and placeholders at the ceiling, in the regular face', () => {
+    expect(theme.components?.Input).toEqual({
+      maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER,
+      inputStyle: { fontFamily: fonts.regular },
+      errorStyle: { fontFamily: fonts.regular },
+    });
   });
 
   describe('Text', () => {

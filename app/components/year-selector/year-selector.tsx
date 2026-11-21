@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -175,8 +176,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     color: colors.textOnBackground,
     fontSize: 18,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 24,
   },
   modal: {
@@ -208,8 +208,7 @@ const useStyles = makeStyles(({ colors }) => ({
   yearOptionText: {
     color: colors.textOnBackground,
     fontSize: 18,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 24,
   },
   yearOptionSelected: {
@@ -221,8 +220,7 @@ const useStyles = makeStyles(({ colors }) => ({
   yearOptionSubtext: {
     color: colors.textMuted,
     fontSize: 12,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 16,
   },
 }));

@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { SteppedCardLayout } from '@app/screens/card-screen/stepped-card-layout';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
@@ -152,7 +153,7 @@ describe('SteppedCardLayout', () => {
       expect(getByText('Report card Issue').props.style).toMatchObject({
         color: '#000000',
         fontSize: 20,
-        fontWeight: '700',
+        fontFamily: fonts.bold,
       });
       expect(getByText('Let us know what happened.').props.style).toMatchObject({
         color: '#666666',

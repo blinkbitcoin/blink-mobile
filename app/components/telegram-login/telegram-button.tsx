@@ -1,7 +1,9 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { labelledTestProps } from '@app/utils/testProps';
 import { TouchableHighlight } from '@app/utils/touchable-wrapper';
+
 import { Button, type ButtonProps, makeStyles } from '@rn-vui/themed';
 import type { FC, PropsWithChildren } from 'react';
 
@@ -39,7 +41,7 @@ const useStyles = makeStyles(({ colors }) => ({
   titleStyle: {
     fontSize: 20,
     lineHeight: 24,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.backgroundDefault,
   },
   disabledTitleStyle: {

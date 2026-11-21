@@ -5,6 +5,7 @@ import { getInviteLink } from '@app/config/appinfo';
 import { useCirclesQuery, type WelcomeProfile } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import theme from '@app/rne-theme/theme';
 import { logBreadcrumb } from '@app/utils/error-reporting';
 import { makeStyles, Text, ThemeProvider, useTheme } from '@rn-vui/themed';
@@ -224,7 +225,7 @@ const useStyles = makeStyles(({ colors }) => ({
     textAlign: 'left',
     color: colors.textDisabled,
   },
-  boldText: { fontWeight: '700' },
+  boldText: { fontFamily: fonts.bold },
   rankText: {
     paddingHorizontal: 40,
   },

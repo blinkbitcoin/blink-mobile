@@ -1,7 +1,7 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { testProps } from '@app/utils/testProps';
-
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { TextInput, type TextInputInstance, View } from 'react-native';
@@ -96,7 +96,7 @@ const useStyles = makeStyles(({ colors }) => ({
   input: {
     flex: 1,
     fontSize: 14,
-    fontFamily: 'SourceSansPro-Regular',
+    fontFamily: fonts.regular,
     color: colors.textOnBackground,
   },
 }));

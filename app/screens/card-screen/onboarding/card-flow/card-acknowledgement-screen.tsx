@@ -5,6 +5,7 @@ import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { openExternalUrl } from '@app/utils/external';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -129,7 +130,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   link: {
     color: colors.accent,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   buttonsContainer: {
     justifyContent: 'flex-end',

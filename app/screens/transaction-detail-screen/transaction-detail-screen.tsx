@@ -24,6 +24,7 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { groupTitleGap } from '@app/rne-theme/tokens';
@@ -666,7 +667,7 @@ const useStyles = makeStyles(({ colors }) => ({
   value: {
     flex: 1,
     fontSize: 14,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
   valueIcons: {
     flexDirection: 'row',

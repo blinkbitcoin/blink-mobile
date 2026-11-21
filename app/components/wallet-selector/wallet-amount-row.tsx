@@ -1,6 +1,7 @@
 import { CurrencyPill } from '@app/components/atomic/currency-pill';
 import { APPROXIMATE_PREFIX } from '@app/config';
 import type { WalletCurrency } from '@app/graphql/generated';
+import { fonts } from '@app/rne-theme/fonts';
 import type { InputRef } from '@app/types/themed-input.types';
 import type { IconNode } from '@rn-vui/base';
 import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -160,7 +161,7 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 0,
     margin: 0,
     color: colors.textOnBackground,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
   primaryNumberInputContainer: { borderBottomWidth: 0, paddingBottom: 0 },
   disabledOpacity: { opacity: 0.5 },

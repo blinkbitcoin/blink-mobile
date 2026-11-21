@@ -5,6 +5,7 @@ import { ScreenSecurityGate } from '@app/components/screen-security-gate';
 import { SuggestionBar } from '@app/components/suggestion-bar';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
@@ -287,7 +288,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     fontSize: 14,
     color: colors.textOnBackground,
-    fontFamily: 'SourceSansPro-Regular',
+    fontFamily: fonts.regular,
   },
   errorContainer: {
     flexDirection: 'row',

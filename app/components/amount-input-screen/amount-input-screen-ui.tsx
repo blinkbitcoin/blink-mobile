@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -207,7 +208,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   amountText: {
     fontSize: 20,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 24,
     textAlign: 'right',
     color: colors.textOnBackground,

@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { Pressable, View } from 'react-native';
@@ -66,8 +67,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     color: colors.textOnBackground,
     fontSize: 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
   },
   centered: {

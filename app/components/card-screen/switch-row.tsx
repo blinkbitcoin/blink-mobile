@@ -1,4 +1,5 @@
 import { Switch } from '@app/components/atomic/switch';
+import { fonts } from '@app/rne-theme/fonts';
 import { ListItem, makeStyles } from '@rn-vui/themed';
 import type React from 'react';
 
@@ -48,11 +49,11 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textOnBackground,
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
   },
   listItemSubtitle: {
     color: colors.textMuted,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     fontSize: 14,
     lineHeight: 16,
   },

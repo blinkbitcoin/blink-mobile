@@ -6,6 +6,7 @@ import type { CardTransactionDetailsFragment } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { toastShow } from '@app/utils/toast';
 import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -235,16 +236,14 @@ const useStyles = makeStyles(({ colors }) => ({
   amount: {
     color: colors.textOnBackground,
     fontSize: 20,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 24,
     textAlign: 'center',
   },
   merchantName: {
     color: colors.textMuted,
     fontSize: 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
     textAlign: 'center',
   },
@@ -255,8 +254,7 @@ const useStyles = makeStyles(({ colors }) => ({
   helpDescription: {
     color: colors.textMuted,
     fontSize: 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 16,
   },
   helpLink: {

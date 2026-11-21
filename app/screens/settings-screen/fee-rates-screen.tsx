@@ -4,6 +4,7 @@ import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useFeeRatesQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { fonts } from '@app/rne-theme/fonts';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import { formatDepositFeeTiers } from '@app/utils/deposit-fees';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -349,7 +350,7 @@ const useStyles = makeStyles(({ colors }) => ({
   sectionTitle: {
     color: colors.textSecondary,
     fontSize: 16,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 24,
   },
   groupCard: {

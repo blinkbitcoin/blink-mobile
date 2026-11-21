@@ -1,5 +1,6 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { CARD, type CardCurrency } from '@app/types/amounts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { type LayoutChangeEvent, type StyleProp, View, type ViewStyle } from 'react-native';
@@ -9,7 +10,7 @@ export const CURRENCY_PILL_BORDER_WIDTH = 1;
 
 export const CURRENCY_PILL_TEXT_STYLE = {
   fontSize: 14,
-  fontWeight: 'bold',
+  fontFamily: fonts.bold,
 } as const;
 
 export const CurrencyPill = ({
@@ -163,7 +164,7 @@ const useStyles = makeStyles(
     },
     outlinedText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontFamily: fonts.bold,
       lineHeight: 22,
     },
   }),

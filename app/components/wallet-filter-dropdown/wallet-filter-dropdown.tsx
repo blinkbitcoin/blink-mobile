@@ -1,6 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -159,11 +160,11 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
   },
   walletSelectorTypeLabelBtcText: {
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     color: colors.backgroundDefault,
   },
   walletSelectorTypeLabelAllText: {
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     color: colors.accent,
   },
   walletSelectorTypeTextContainer: {

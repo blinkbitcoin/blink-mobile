@@ -3,6 +3,7 @@ import { BlinkCard } from '@app/components/blink-card/blink-card';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { formatDateFromNow } from '@app/utils/date';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -83,7 +84,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
   },
   boldText: {
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
   forContainer: {
     alignItems: 'center',

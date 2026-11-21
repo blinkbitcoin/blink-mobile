@@ -11,6 +11,7 @@ import { useAppConfig } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { useLightningAddressGated } from '@app/self-custodial/hooks/use-lightning-address-gate';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { AccountType } from '@app/types/wallet';
@@ -136,7 +137,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   titleStyle: {
     color: colors.accent,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     fontSize: 50,
     includeFontPadding: false,
   },

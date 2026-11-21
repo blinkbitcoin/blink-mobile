@@ -1,5 +1,6 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { isIos } from '@app/utils/helper';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -66,8 +67,7 @@ const useStyles = makeStyles(({ colors }) => ({
   buttonText: {
     color: colors.staticDarkGrey,
     fontSize: 20,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 24,
   },
 }));

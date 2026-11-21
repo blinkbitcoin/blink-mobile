@@ -4,6 +4,7 @@ import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { light } from '@app/rne-theme/colors';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import theme from '@app/rne-theme/theme';
 import { EarnSection, earnSectionHeaderOptions } from '@app/screens/earns-screen/earns-section';
@@ -408,7 +409,7 @@ describe('earnSectionHeaderOptions', () => {
       children: 'Bitcoin',
       tintColor: light.staticWhite,
       maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER,
-      style: { fontWeight: 'bold', fontSize: 18 },
+      style: { fontFamily: fonts.bold, fontSize: 18 },
     });
   });
 });

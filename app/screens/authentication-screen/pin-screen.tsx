@@ -1,5 +1,6 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -450,12 +451,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   forgotPinText: {
+    fontFamily: fonts.regular,
     color: colors.textOnAccent,
     fontSize: 16,
     textDecorationLine: 'underline',
   },
 
   helperText: {
+    fontFamily: fonts.regular,
     color: colors.textOnAccent,
     fontSize: 20,
   },
@@ -488,13 +491,13 @@ const useStyles = makeStyles(({ colors }) => ({
   pinPadButtonTitle: {
     color: colors.textOnAccent,
     fontSize: 26,
-    fontWeight: '500',
+    fontFamily: fonts.regular,
   },
 
   pinPadButtonTitleDisabled: {
     color: colors.textOnAccent,
     fontSize: 26,
-    fontWeight: '500',
+    fontFamily: fonts.regular,
     opacity: 0.4,
   },
 

@@ -14,6 +14,7 @@ import {
   useSwitchToNextProfile,
 } from '@app/hooks/use-switch-to-next-profile';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
@@ -268,6 +269,7 @@ const useStyles = makeStyles(({ colors }) => ({
     rowGap: 20,
   },
   textInput: {
+    fontFamily: fonts.regular,
     fontSize: 16,
     backgroundColor: colors.neutral,
     padding: 12,

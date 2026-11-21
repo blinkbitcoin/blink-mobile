@@ -21,6 +21,7 @@ import { useClipboard, usePriceConversion } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import {
@@ -724,7 +725,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'center',
   },
   walletCurrencyText: {
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     fontSize: 18,
   },
   walletSelectorTypeTextContainer: {
@@ -737,7 +738,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   fieldTitleText: {
     color: colors.textSecondary,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     marginBottom: groupTitleGap,
   },
   fieldContainer: {
@@ -767,7 +768,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flexGrow: 1,
   },
   amountText: {
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
   amountRightMaxField: {
     flexDirection: 'row',

@@ -16,6 +16,7 @@ import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useIsMounted } from '@app/hooks/use-is-mounted';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { usePaymentRequest as useSelfCustodialPaymentRequest } from '@app/self-custodial/hooks';
 import { ActiveWalletStatus } from '@app/types/wallet';
 import { testProps } from '@app/utils/testProps';
@@ -454,7 +455,7 @@ const useStyles = makeStyles(({ colors }) => ({
   paymentIdentifierText: {
     color: colors.textOnBackground,
     fontSize: 16,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 22,
     textAlign: 'center',
   },

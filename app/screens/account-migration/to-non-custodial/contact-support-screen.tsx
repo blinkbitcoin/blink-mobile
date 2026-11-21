@@ -8,6 +8,7 @@ import { useClipboard } from '@app/hooks/use-clipboard';
 import { useContactSupport } from '@app/hooks/use-contact-support';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { useHardwareBackGuard } from '@app/screens/account-migration/hooks';
@@ -304,8 +305,7 @@ const useStyles = makeStyles(({ colors }) => ({
   label: {
     color: colors.textMuted,
     fontSize: 16,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 22,
   },
   /** No numberOfLines: every value renders complete, wrapping as needed, because support
@@ -313,8 +313,7 @@ const useStyles = makeStyles(({ colors }) => ({
   value: {
     color: colors.textOnBackground,
     fontSize: 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 20,
     textAlign: 'right',
     maxWidth: 200,

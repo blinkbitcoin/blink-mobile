@@ -12,6 +12,7 @@ import { isIdempotencyConflict } from '@app/graphql/is-idempotency-conflict';
 import { useClipboard, useDisplayCurrency } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { groupTitleGap } from '@app/rne-theme/tokens';
@@ -649,7 +650,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   fieldTitleText: {
     color: colors.textSecondary,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     marginBottom: groupTitleGap,
   },
   walletSelectorTypeContainer: {
@@ -673,7 +674,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'flex-end',
   },
   walletCurrencyText: {
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     fontSize: 18,
   },
   walletSelectorBalanceContainer: {
@@ -693,7 +694,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   maxFeeWarningText: {
     color: colors.warning,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
   noteIconContainer: {
     marginRight: 12,

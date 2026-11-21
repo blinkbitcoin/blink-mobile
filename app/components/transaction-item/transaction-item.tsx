@@ -10,6 +10,7 @@ import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { useAppConfig } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { toWalletAmount } from '@app/types/amounts';
 import { testProps } from '@app/utils/testProps';
@@ -296,13 +297,13 @@ const useStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
   title: {
     fontSize: 16,
     lineHeight: 22,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
   },
   subtitle: {
     color: colors.textMuted,
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
   },
   amountWrapper: {
     alignItems: 'flex-end',

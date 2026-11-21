@@ -7,6 +7,7 @@ import {
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
 import { useDefaultAccountModalShown } from '@app/hooks/use-default-account-modal-shown';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { reportError } from '@app/utils/error-logging';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -236,7 +237,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   currencyButtonText: {
     color: colors.textOnBackground,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 22,
   },
   container: {
@@ -256,7 +257,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   modalTitleText: {
     fontSize: 24,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 32,
     maxWidth: '80%',
     textAlign: 'center',

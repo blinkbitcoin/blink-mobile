@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { labelledTestProps } from '@app/utils/testProps';
 import { TouchableHighlight } from '@app/utils/touchable-wrapper';
 import { Button, type ButtonProps, makeStyles, useTheme } from '@rn-vui/themed';
@@ -63,7 +64,7 @@ const useStyles = makeStyles(({ colors }, props: BlinkSecondaryButtonProps) => (
     color: props.grey ? colors.textDisabled : colors.accent,
     fontSize: 20,
     lineHeight: 24,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   disabledTitleStyle: {
     color: props.grey ? colors.textDisabled : colors.accent,

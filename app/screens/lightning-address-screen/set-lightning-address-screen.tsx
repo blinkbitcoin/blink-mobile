@@ -14,6 +14,7 @@ import {
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
@@ -278,6 +279,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceFocused,
   },
   textInputStyle: {
+    fontFamily: fonts.regular,
     flex: 1,
     fontSize: 18,
     color: colors.textOnBackground,

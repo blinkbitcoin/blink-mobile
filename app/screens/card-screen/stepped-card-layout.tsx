@@ -2,6 +2,7 @@ import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { StepsProgressBar } from '@app/components/steps-progress-bar';
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { ScrollView, View } from 'react-native';
@@ -101,17 +102,15 @@ const useStyles = makeStyles(({ colors }) => ({
     maxWidth: 264,
   },
   title: {
-    fontFamily: 'Source Sans Pro',
+    fontFamily: fonts.bold,
     fontSize: 20,
-    fontWeight: '700',
     lineHeight: 24,
     color: colors.textOnBackground,
     textAlign: 'center',
   },
   subtitle: {
-    fontFamily: 'Source Sans Pro',
+    fontFamily: fonts.regular,
     fontSize: 12,
-    fontWeight: '400',
     lineHeight: 18,
     color: colors.textMuted,
     textAlign: 'center',

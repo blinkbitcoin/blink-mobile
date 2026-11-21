@@ -1,6 +1,7 @@
 import { gql } from '@apollo/client';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -249,6 +250,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'space-between',
   },
   textInputStyle: {
+    fontFamily: fonts.regular,
     paddingTop: 0,
     paddingBottom: 0,
     flex: 1,

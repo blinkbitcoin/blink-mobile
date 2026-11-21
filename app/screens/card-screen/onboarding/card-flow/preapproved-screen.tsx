@@ -3,6 +3,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -73,7 +74,7 @@ const useStyles = makeStyles(({ colors }) => ({
   welcomeTitle: {
     marginBottom: 16,
     textAlign: 'center',
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
   buttonsContainer: {
     justifyContent: 'flex-end',

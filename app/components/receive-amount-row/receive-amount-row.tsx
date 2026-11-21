@@ -5,6 +5,7 @@ import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import {
@@ -191,19 +192,19 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   amountText: {
     fontSize: 16,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 22,
     color: colors.textOnBackground,
   },
   placeholderText: {
     fontSize: 16,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 22,
     color: colors.textOnBackground,
   },
   secondaryText: {
     fontSize: 12,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 18,
     color: colors.textOnBackground,
   },

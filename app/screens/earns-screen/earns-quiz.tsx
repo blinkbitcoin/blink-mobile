@@ -8,6 +8,7 @@ import { getErrorMessages } from '@app/graphql/utils';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { useQuizCompletions } from '@app/hooks/use-quiz-completions';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { toastShow } from '@app/utils/toast';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
@@ -67,16 +68,18 @@ const useStyles = makeStyles(({ colors }) => ({
   completedTitleStyle: {
     color: colors.staticBrightBlue,
     fontSize: 18,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
 
   correctAnswerText: {
+    fontFamily: fonts.regular,
     color: colors.staticSuccess,
     flex: 1,
     fontSize: 16,
   },
 
   incorrectAnswerText: {
+    fontFamily: fonts.regular,
     color: colors.error,
     fontSize: 16,
     flex: 1,
@@ -121,7 +124,7 @@ const useStyles = makeStyles(({ colors }) => ({
 
   quizButtonTitleStyle: {
     color: colors.staticWhite,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
   },
 
@@ -149,11 +152,13 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   text: {
+    fontFamily: fonts.regular,
     fontSize: 24,
     color: colors.staticBlack,
   },
 
   answerChoiceText: {
+    fontFamily: fonts.regular,
     fontSize: 20,
     flex: 1,
     color: colors.staticBlack,
@@ -167,12 +172,12 @@ const useStyles = makeStyles(({ colors }) => ({
   textEarn: {
     color: colors.staticDarkGrey,
     fontSize: 16,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
 
   title: {
     fontSize: 32,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     paddingBottom: 12,
     color: colors.staticBlack,
   },
@@ -180,7 +185,7 @@ const useStyles = makeStyles(({ colors }) => ({
   titleStyle: {
     color: colors.staticWhite,
     fontSize: 18,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
 
   buttonRowWithFeedback: {
@@ -189,6 +194,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   modalBodyText: {
+    fontFamily: fonts.regular,
     fontSize: 17,
     color: colors.textOnBackground,
     textAlign: 'left',

@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -35,6 +36,7 @@ const useStyles = makeStyles(({ colors }) => ({
   divider: { flex: 0.5, minHeight: 30 },
 
   headerSection: {
+    fontFamily: fonts.regular,
     color: colors.staticWhite,
     fontSize: 16,
     paddingTop: 18,
@@ -43,14 +45,14 @@ const useStyles = makeStyles(({ colors }) => ({
   titleSection: {
     color: colors.staticWhite,
     fontSize: 24,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     paddingTop: 6,
   },
 
   titleStyle: {
     color: colors.staticBrightBlue,
     fontSize: 18,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     flex: 1,
     justifyContent: 'center',
   },

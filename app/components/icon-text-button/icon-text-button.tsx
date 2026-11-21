@@ -1,4 +1,6 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { TouchableOpacity } from 'react-native';
@@ -58,8 +60,7 @@ const useStyles = makeStyles(({ colors }, { textColor }: StyleProps) => ({
   label: {
     color: textColor,
     fontSize: 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 20,
   },
 }));

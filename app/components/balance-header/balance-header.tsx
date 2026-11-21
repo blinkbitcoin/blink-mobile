@@ -2,6 +2,7 @@ import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeho
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { BalanceMode } from '@app/hooks/use-balance-mode';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles } from '@rn-vui/themed';
@@ -126,7 +127,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   primaryBalanceText: {
     fontSize: 32,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     color: colors.textOnBackground,
   },
   loaderBackground: {
@@ -136,6 +137,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.loaderForeground,
   },
   satsOnlyText: {
+    fontFamily: fonts.regular,
     marginTop: 4,
     fontSize: 12,
     textAlign: 'center',
@@ -148,7 +150,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   modeToggleText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.textMuted,
     letterSpacing: 0.6,
   },

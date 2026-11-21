@@ -6,6 +6,7 @@ import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { groupTitleGap } from '@app/rne-theme/tokens';
@@ -235,7 +236,7 @@ const useStyles = makeStyles(({ colors }) => ({
   rowTitle: {
     fontSize: 12,
     lineHeight: 18,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.textOnBackground,
   },
   rowSubtitle: {
@@ -246,7 +247,7 @@ const useStyles = makeStyles(({ colors }) => ({
   rowValue: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.textOnBackground,
     textAlign: 'right',
   },
@@ -268,7 +269,7 @@ const useStyles = makeStyles(({ colors }) => ({
   noticeTitle: {
     fontSize: 16,
     lineHeight: 22,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.textOnBackground,
   },
   noticeBody: {
@@ -293,7 +294,7 @@ const useStyles = makeStyles(({ colors }) => ({
   infoLink: {
     fontSize: 12,
     lineHeight: 18,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.accent,
   },
   expandTitleRow: {
@@ -318,7 +319,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
   },
   detailsBold: {
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   buttonsContainer: {
     justifyContent: 'flex-end',

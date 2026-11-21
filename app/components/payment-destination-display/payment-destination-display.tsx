@@ -1,10 +1,11 @@
 import { useAppConfig } from '@app/hooks';
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text } from '@rn-vui/themed';
 import { ActivityIndicator } from 'react-native';
 
 const useStyles = makeStyles(() => ({
   highlight: {
-    fontWeight: '800',
+    fontFamily: fonts.bold,
     fontSize: 15,
   },
   primaryTextStyle: {

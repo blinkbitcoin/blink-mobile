@@ -1,7 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { TouchableOpacity, View } from 'react-native';
@@ -26,7 +26,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   bodyText: {
     fontSize: 18,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
   },
 }));
 

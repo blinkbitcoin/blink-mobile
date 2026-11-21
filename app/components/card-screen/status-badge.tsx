@@ -1,5 +1,6 @@
 import { TransactionStatus } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -57,8 +58,7 @@ const useStyles = makeStyles((_theme, { backgroundColor }: StyleProps) => ({
   },
   text: {
     fontSize: 10,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 13,
   },
 }));

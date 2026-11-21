@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import type { InputRef } from '@app/types/themed-input.types';
 import { testProps } from '@app/utils/testProps';
 import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -132,7 +133,7 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 0,
     margin: 0,
     color: colors.textOnBackground,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
   inputContainer: {
     borderBottomWidth: 0,

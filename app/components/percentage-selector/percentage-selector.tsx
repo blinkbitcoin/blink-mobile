@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { useMemo } from 'react';
@@ -113,7 +114,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   chipText: {
     color: colors.accent,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
   chipTextSelected: {
     color: colors.textOnAccent,

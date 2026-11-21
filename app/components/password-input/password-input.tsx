@@ -1,7 +1,7 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
-
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
@@ -85,6 +85,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingRight: 10,
   },
   input: {
+    fontFamily: fonts.regular,
     flex: 1,
     fontSize: 14,
     lineHeight: 20,

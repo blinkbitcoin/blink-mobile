@@ -1,5 +1,6 @@
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { light } from '@app/rne-theme/colors';
+import { fonts } from '@app/rne-theme/fonts';
 import theme from '@app/rne-theme/theme';
 import { TouchableHighlight } from '@app/utils/touchable-wrapper';
 import { type ButtonProps, ThemeProvider } from '@rn-vui/themed';
@@ -73,7 +74,7 @@ describe('BlinkSecondaryButton', () => {
       color: light.accent,
       fontSize: 20,
       lineHeight: 24,
-      fontWeight: '700',
+      fontFamily: fonts.bold,
     });
 
     await fireEvent.press(screen.getByText('Back'));

@@ -1,4 +1,5 @@
 import { PaymentDestinationDisplay } from '@app/components/payment-destination-display';
+import { fonts } from '@app/rne-theme/fonts';
 import { render } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
@@ -65,8 +66,8 @@ describe('PaymentDestinationDisplay', () => {
 
     const first = getByText('lnbc12');
     const last = getByText('end999');
-    expect(StyleSheet.flatten(first.props.style).fontWeight).toBe('800');
-    expect(StyleSheet.flatten(last.props.style).fontWeight).toBe('800');
+    expect(StyleSheet.flatten(first.props.style).fontFamily).toBe(fonts.bold);
+    expect(StyleSheet.flatten(last.props.style).fontFamily).toBe(fonts.bold);
 
     // the long form never appends the domain, even for intraledger
     const whole = getByText(`lnbc12${'x'.repeat(30)}end999`);

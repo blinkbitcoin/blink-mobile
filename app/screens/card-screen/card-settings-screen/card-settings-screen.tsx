@@ -4,7 +4,7 @@ import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
@@ -250,9 +250,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   sectionTitle: {
     color: colors.textSecondary,
-    fontFamily: 'Source Sans Pro',
+    fontFamily: fonts.regular,
     fontSize: 14,
-    fontWeight: '400',
     lineHeight: 20,
   },
   settingsGroupContainer: {
@@ -268,8 +267,7 @@ const useStyles = makeStyles(({ colors }) => ({
   dangerZoneTitle: {
     color: colors.error,
     fontSize: 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
   },
   dangerZoneRowTitle: {

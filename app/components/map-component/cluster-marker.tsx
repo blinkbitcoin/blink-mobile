@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import { View } from 'react-native';
@@ -96,7 +97,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   count: {
     fontSize: 14,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     // The inner disc carries the accent at 70% in both themes, so the count is
     // pinned white rather than following the theme's inverted `black`.
     color: colors.staticWhite,

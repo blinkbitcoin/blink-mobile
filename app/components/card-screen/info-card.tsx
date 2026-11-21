@@ -1,4 +1,5 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -113,15 +114,13 @@ const useStyles = makeStyles(({ colors }, { titleColor, isLg, bulletSpacing }: S
   title: {
     color: titleColor,
     fontSize: 16,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 22,
   },
   standaloneTitle: {
     color: titleColor,
     fontSize: 16,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 22,
     paddingBottom: 5,
   },
@@ -131,8 +130,7 @@ const useStyles = makeStyles(({ colors }, { titleColor, isLg, bulletSpacing }: S
   description: {
     color: colors.textMuted,
     fontSize: isLg ? 16 : 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: isLg ? 22 : 16,
   },
   bulletList: {
@@ -156,8 +154,7 @@ const useStyles = makeStyles(({ colors }, { titleColor, isLg, bulletSpacing }: S
     flex: 1,
     color: colors.textMuted,
     fontSize: isLg ? 16 : 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: isLg ? 24 : 16,
   },
 }));

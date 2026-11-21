@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { forwardRef, useImperativeHandle } from 'react';
@@ -136,7 +137,7 @@ const useStyles = makeStyles(({ colors }, { subtitleGreen }: { subtitleGreen?: b
       zIndex: -1,
     },
     circleValue: {
-      fontWeight: '700',
+      fontFamily: fonts.bold,
       fontSize: 48,
       minWidth: 60,
       textAlign: 'center',

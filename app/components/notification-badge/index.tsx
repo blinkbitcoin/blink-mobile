@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useIsFocused } from '@react-navigation/native';
 import { makeStyles } from '@rn-vui/themed';
@@ -97,7 +98,7 @@ const useStyles = makeStyles(
     pillText: {
       color: colors.backgroundDefault,
       fontSize: 11,
-      fontWeight: '700',
+      fontFamily: fonts.bold,
       includeFontPadding: false,
     },
   }),

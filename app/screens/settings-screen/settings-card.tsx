@@ -1,6 +1,6 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
-
 import { type Colors, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { Pressable, View } from 'react-native';
@@ -71,13 +71,13 @@ const useStyles = makeStyles(({ colors }, { borderColor }: { borderColor?: strin
   },
   title: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 20,
     color: colors.textOnBackground,
   },
   description: {
     fontSize: 14,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
     color: colors.textOnBackground,
   },

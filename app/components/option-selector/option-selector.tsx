@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
@@ -109,7 +110,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   label: {
     fontSize: 20,
-    fontWeight: '500',
+    fontFamily: fonts.regular,
   },
   labelSelected: {
     color: colors.accent,
@@ -128,7 +129,7 @@ const useStyles = makeStyles(({ colors }) => ({
   recommended: {
     fontStyle: 'italic',
     fontSize: 15,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     marginLeft: 8,
     color: colors.textMuted,
   },

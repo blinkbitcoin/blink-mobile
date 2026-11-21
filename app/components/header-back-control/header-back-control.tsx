@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { HeaderBackButton } from '@react-navigation/elements';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackHeaderBackProps } from '@react-navigation/native-stack';
@@ -71,6 +72,7 @@ const HeaderBackButtonWithTheme = ({
       pressColor={colors.surfaceInteractive}
       pressOpacity={1}
       style={styles.backButton}
+      labelStyle={styles.backLabel}
     />
   );
 };
@@ -119,6 +121,12 @@ const useStyles = makeStyles(() => {
     backButton: {
       marginLeft: backButtonInsetCorrection,
       ...(isAndroid && ANDROID_BACK_BUTTON_CIRCLE),
+    },
+    // The iOS label ("Back" or the previous title). HeaderBackButton draws it in the
+    // navigation theme's System font, and headerBackTitleStyle only reaches the native
+    // back item this control replaces.
+    backLabel: {
+      fontFamily: fonts.regular,
     },
   };
 });

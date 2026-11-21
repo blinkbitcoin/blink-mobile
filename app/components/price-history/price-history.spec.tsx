@@ -1,4 +1,5 @@
 import { PriceHistory } from '@app/components/price-history/price-history';
+import { fonts } from '@app/rne-theme/fonts';
 import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 
@@ -270,7 +271,7 @@ describe('PriceHistory', () => {
 
     const { getByText } = await render(<PriceHistory />);
 
-    expect(getByText(/^25\.00%/)).toHaveStyle({ color: '#0f0', fontWeight: 'bold' });
+    expect(getByText(/^25\.00%/)).toHaveStyle({ color: '#0f0', fontFamily: fonts.bold });
   });
 
   it('shows a fall over the range as a red percentage', async () => {

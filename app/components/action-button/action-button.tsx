@@ -1,4 +1,5 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -84,7 +85,7 @@ const useStyles = makeStyles(({ colors }) => ({
   label: {
     flexShrink: 1,
     fontSize: 14,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     color: colors.textOnBackground,
   },
   // Same footprint as the icon, so the row does not shift while it spins.

@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -68,7 +69,7 @@ const useStyles = makeStyles(({ colors }) => ({
   title: {
     fontSize: 20,
     lineHeight: 24,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     textAlign: 'center',
     width: '100%',
   },

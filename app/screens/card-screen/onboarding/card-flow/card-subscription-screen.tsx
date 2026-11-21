@@ -7,6 +7,7 @@ import { useKycFlow } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { formatDateFromNow } from '@app/utils/date';
 import { openExternalUrl } from '@app/utils/external';
@@ -194,14 +195,14 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textOnBackground,
     textAlign: 'center',
     marginBottom: 5,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 22,
   },
   price: {
     color: colors.accent,
     textAlign: 'center',
     marginBottom: 5,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 32,
   },
   perYear: {
@@ -222,17 +223,17 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   statusPending: {
     color: colors.accent,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 20,
   },
   statusSubscribe: {
     color: colors.success,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 20,
   },
   value: {
     color: colors.textOnBackground,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 20,
   },
   checkboxesContainer: {
@@ -245,11 +246,11 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   link: {
     color: colors.accent,
-    fontWeight: '500',
+    fontFamily: fonts.regular,
   },
   feeScheduleLink: {
     color: colors.accent,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 16,
   },
   buttonsContainer: {

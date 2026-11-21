@@ -21,6 +21,7 @@ import { useHasTransitioned, useTransactionSeenState } from '@app/hooks';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import {
@@ -501,6 +502,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
 const useStyles = makeStyles(({ colors }) => ({
   skeletonWrapper: { flex: 1, alignSelf: 'stretch' },
   noTransactionText: {
+    fontFamily: fonts.regular,
     fontSize: 24,
   },
 
@@ -518,6 +520,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   sectionHeaderText: {
+    fontFamily: fonts.regular,
     color: colors.textOnBackground,
     fontSize: 18,
   },

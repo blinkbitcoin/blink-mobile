@@ -1,4 +1,5 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -106,16 +107,14 @@ const useStyles = makeStyles(({ colors }, { hovering, hasSubtitle }: StyleProps)
     },
     title: {
       color: colors.textOnBackground,
-      fontFamily: 'Source Sans Pro',
+      fontFamily: fonts.regular,
       fontSize: 14,
-      fontWeight: '400',
       lineHeight: 20,
     },
     subtitle: {
       color: colors.textMuted,
-      fontFamily: 'Source Sans Pro',
+      fontFamily: fonts.regular,
       fontSize: 14,
-      fontWeight: '400',
       lineHeight: 20,
     },
   };

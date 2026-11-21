@@ -8,6 +8,7 @@ import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useContacts } from '@app/hooks/use-contacts';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { unifiedContactToUserContact } from '@app/self-custodial/mappers/contact';
@@ -268,6 +269,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   emptyListText: {
+    fontFamily: fonts.regular,
     fontSize: 18,
     marginTop: 30,
     textAlign: 'center',
@@ -277,7 +279,7 @@ const useStyles = makeStyles(({ colors }) => ({
   emptyListTitle: {
     color: colors.textOnBackground,
     fontSize: 24,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     textAlign: 'center',
   },
 
@@ -311,6 +313,7 @@ const useStyles = makeStyles(({ colors }) => ({
 
   searchBarText: {
     color: colors.textOnBackground,
+    fontFamily: fonts.regular,
     textDecorationLine: 'none',
   },
 

@@ -1,4 +1,5 @@
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -64,21 +65,18 @@ const useStyles = makeStyles(({ colors }, { highlighted }: StyleProps) => ({
   title: {
     color: colors.textOnBackground,
     fontSize: 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
   },
   subtitle: {
     color: colors.textMuted,
     fontSize: 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
   },
   value: {
     fontSize: 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
   },
 }));

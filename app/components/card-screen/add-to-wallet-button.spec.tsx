@@ -1,4 +1,5 @@
 import { AddToWalletButton } from '@app/components/card-screen/add-to-wallet-button';
+import { fonts } from '@app/rne-theme/fonts';
 import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as RNText, StyleSheet, View } from 'react-native';
@@ -316,7 +317,7 @@ describe('AddToWalletButton', () => {
       expect(StyleSheet.flatten(getByText('Add to').props.style)).toMatchObject({
         color: '#1d1d1d',
         fontSize: 20,
-        fontWeight: '700',
+        fontFamily: fonts.bold,
       });
       expect(getByTestId('blink-icon-google-pay').props.accessibilityHint).toBe('#1d1d1d-62-24');
     });

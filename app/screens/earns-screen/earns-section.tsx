@@ -3,6 +3,7 @@ import { PaginationItem } from '@app/components/pagination';
 import { useLevel } from '@app/graphql/level-context';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { HeaderTitle } from '@react-navigation/elements';
 import { type RouteProp, useIsFocused, useNavigation } from '@react-navigation/native';
@@ -83,7 +84,7 @@ const useStyles = makeStyles(({ colors }, { screenWidth }: { screenWidth: number
   itemTitle: {
     color: colors.staticWhite,
     fontSize: 20,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     height: 72,
     marginHorizontal: 24,
     textAlign: 'center',
@@ -100,7 +101,7 @@ const useStyles = makeStyles(({ colors }, { screenWidth }: { screenWidth: number
 
   titleStyle: {
     color: colors.staticBrightBlue,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
 
   titleStyleDisabled: {
@@ -109,17 +110,19 @@ const useStyles = makeStyles(({ colors }, { screenWidth }: { screenWidth: number
 
   titleStyleFulfilled: {
     color: colors.staticWhite,
+    fontFamily: fonts.bold,
   },
 
   unlock: {
     alignSelf: 'center',
     color: colors.staticWhite,
     fontSize: 16,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     textAlign: 'center',
   },
 
   unlockQuestion: {
+    fontFamily: fonts.regular,
     alignSelf: 'center',
     color: colors.staticWhite,
     fontSize: 16,
@@ -157,7 +160,7 @@ type Props = {
   route: RouteProp<RootStackParamList, 'earnsSection'>;
 };
 
-const earnsHeaderTitleStyle = { fontWeight: 'bold' as const, fontSize: 18 };
+const earnsHeaderTitleStyle = { fontFamily: fonts.bold, fontSize: 18 };
 
 const renderEarnsHeaderTitle = (props: { children: string; tintColor?: string }) => (
   <HeaderTitle

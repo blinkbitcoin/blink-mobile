@@ -1,5 +1,6 @@
 import { useDropInOutAnimation } from '@app/components/animations';
 import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { makeStyles } from '@rn-vui/themed';
 import * as React from 'react';
@@ -127,6 +128,7 @@ const useStyles = makeStyles(({ colors }, { variant }: { variant: AmountBadgeVar
     alignSelf: 'center',
   },
   text: {
+    fontFamily: fonts.regular,
     fontSize: 20,
     flexShrink: 1,
     color: variant === 'incoming' ? colors.success : colors.textMuted,

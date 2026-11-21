@@ -1,4 +1,5 @@
 import { InputField, ValueStyle } from '@app/components/card-screen/input-field';
+import { fonts } from '@app/rne-theme/fonts';
 import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as RNText, StyleSheet } from 'react-native';
@@ -558,7 +559,7 @@ describe('InputField', () => {
       expect(await valueStyleOf(<InputField label="L" value="V" />)).toMatchObject({
         color: '#111',
         fontSize: 14,
-        fontWeight: '700',
+        fontFamily: fonts.bold,
         lineHeight: 20,
       });
     });
@@ -569,7 +570,7 @@ describe('InputField', () => {
       ).toMatchObject({
         color: '#666',
         fontSize: 16,
-        fontWeight: '400',
+        fontFamily: fonts.regular,
         lineHeight: 22,
       });
     });
@@ -582,7 +583,7 @@ describe('InputField', () => {
       expect(flat(ui.getByText('V').props.style)).toMatchObject({
         color: '#111',
         fontSize: 18,
-        fontWeight: '400',
+        fontFamily: fonts.regular,
         lineHeight: 24,
       });
       expect(rowStyle(ui.getByText('V'))).toMatchObject({

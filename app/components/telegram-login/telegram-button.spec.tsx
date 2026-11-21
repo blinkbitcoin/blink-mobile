@@ -1,4 +1,5 @@
 import { TelegramLoginButton } from '@app/components/telegram-login/telegram-button';
+import { fonts } from '@app/rne-theme/fonts';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
@@ -39,7 +40,7 @@ describe('TelegramLoginButton', () => {
     expect(getByText('Login with Telegram')).toHaveStyle({
       fontSize: 20,
       lineHeight: 24,
-      fontWeight: '700',
+      fontFamily: fonts.bold,
       color: '#FFFFFF',
     });
   });

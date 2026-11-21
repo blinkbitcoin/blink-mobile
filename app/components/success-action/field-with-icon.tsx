@@ -1,4 +1,5 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, Text } from '@rn-vui/themed';
 import { Linking, View } from 'react-native';
@@ -73,7 +74,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'flex-start',
   },
   titleFieldBackground: {
-    fontWeight: '300',
+    fontFamily: fonts.regular,
     fontStyle: 'normal',
     color: colors.textMuted,
     minWidth: 80,

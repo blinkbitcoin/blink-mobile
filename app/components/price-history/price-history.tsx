@@ -2,6 +2,7 @@ import { gql } from '@apollo/client';
 import { type PricePoint, useBtcPriceListQuery, WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { labelledTestProps, testProps } from '@app/utils/testProps';
 import { Button } from '@rn-vui/base';
@@ -128,7 +129,9 @@ export const PriceHistory = () => {
     return graphRange === buttonGraphRange ? styles.buttonStyleTimeActive : styles.buttonStyleTime;
   };
   const titleStyleForRange = (titleGraphRange: GraphRangeType): StyleProp<TextStyle> => {
-    return graphRange === titleGraphRange ? null : styles.titleStyleTime;
+    return graphRange === titleGraphRange
+      ? styles.titleStyle
+      : [styles.titleStyle, styles.titleStyleTime];
   };
   return (
     <View style={styles.screen}>
@@ -288,7 +291,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   delta: {
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
   },
 
   pricesContainer: {
@@ -301,6 +304,11 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: 16,
     marginBottom: 16,
   },
+  // Imported from @rn-vui/base, so the theme's button face does not reach it.
+  titleStyle: {
+    fontFamily: fonts.regular,
+  },
+
   titleStyleTime: {
     color: colors.textDisabled,
   },

@@ -13,6 +13,7 @@ import { groupTransactionsByDate } from '@app/graphql/transactions';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useContactTransactions } from '@app/hooks/use-contact-transactions';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
@@ -246,6 +247,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   noTransactionText: {
+    fontFamily: fonts.regular,
     fontSize: 24,
   },
 
@@ -269,6 +271,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   sectionHeaderText: {
+    fontFamily: fonts.regular,
     color: colors.textSecondary,
     fontSize: 14,
     lineHeight: 20,

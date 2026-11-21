@@ -1,5 +1,6 @@
 import { CurrencyPill } from '@app/components/atomic/currency-pill';
 import { WalletCurrency } from '@app/graphql/generated';
+import { fonts } from '@app/rne-theme/fonts';
 import { fireEvent, render } from '@testing-library/react-native';
 import type * as React from 'react';
 import { Text as ReactNativeText, StyleSheet } from 'react-native';
@@ -117,7 +118,7 @@ describe('CurrencyPill styling', () => {
     const view = await render(<CurrencyPill currency={WalletCurrency.Btc} />);
 
     const { text, container } = styleOf(view, 'Bitcoin');
-    expect(text).toEqual({ color: 'textOnAccent', fontSize: 14, fontWeight: 'bold' });
+    expect(text).toEqual({ color: 'textOnAccent', fontSize: 14, fontFamily: fonts.bold });
     expect(container).toMatchObject({
       backgroundColor: 'accent',
       borderColor: 'transparent',
@@ -191,7 +192,7 @@ describe('CurrencyPill styling', () => {
     expect(text).toEqual({
       color: 'textSecondary',
       fontSize: 16,
-      fontWeight: '700',
+      fontFamily: fonts.bold,
       lineHeight: 22,
     });
     expect(container).toMatchObject({

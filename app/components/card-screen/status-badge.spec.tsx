@@ -1,5 +1,6 @@
 import { StatusBadge } from '@app/components/card-screen/status-badge';
 import { TransactionStatus } from '@app/graphql/generated';
+import { fonts } from '@app/rne-theme/fonts';
 import { render } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as RNText, StyleSheet } from 'react-native';
@@ -195,7 +196,7 @@ describe('StatusBadge', () => {
       expect(StyleSheet.flatten(getByText('Pending').props.style)).toMatchObject({
         color: '#000000',
         fontSize: 10,
-        fontWeight: '700',
+        fontFamily: fonts.bold,
       });
     });
   });

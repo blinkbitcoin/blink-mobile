@@ -5,6 +5,7 @@ import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useScanContext } from '@app/hooks/use-scan-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { logParseDestinationResult } from '@app/utils/analytics';
 import { recordAppError } from '@app/utils/error-reporting';
@@ -232,7 +233,7 @@ const useStyles = makeStyles(({ colors }) => ({
   title: {
     color: colors.textOnBackground,
     fontSize: 16,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     marginBottom: 4,
   },
   description: {

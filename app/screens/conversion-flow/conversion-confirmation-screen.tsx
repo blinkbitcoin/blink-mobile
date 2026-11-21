@@ -11,6 +11,7 @@ import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useIntraLedgerConversion } from '@app/hooks/use-intra-ledger-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { toBtcMoneyAmount } from '@app/types/amounts';
 import type { WalletDescriptor } from '@app/types/wallets.types';
@@ -285,17 +286,17 @@ const useStyles = makeStyles(({ colors }) => ({
   conversionInfoFieldTitle: {
     color: colors.textSecondary,
     lineHeight: 25,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
   },
   conversionInfoFieldValue: {
     color: colors.textSecondary,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     fontSize: 20,
   },
   conversionInfoFieldConvertValue: {
     color: colors.textMuted,
     fontSize: 14,
-    fontWeight: 'normal',
+    fontFamily: fonts.regular,
   },
   errorContainer: {
     marginBottom: 10,

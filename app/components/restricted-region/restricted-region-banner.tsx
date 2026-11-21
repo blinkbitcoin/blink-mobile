@@ -1,4 +1,6 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { testProps } from '@app/utils/testProps';
@@ -30,14 +32,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   title: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 20,
     color: colors.accent,
     marginBottom: 2,
   },
   body: {
     fontSize: 14,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
     color: colors.textOnBackground,
   },

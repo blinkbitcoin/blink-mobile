@@ -1,5 +1,7 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
@@ -156,7 +158,7 @@ const useStyles = makeStyles(({ colors }) => ({
   bulletinButtonTitle: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.textOnAccent,
   },
 }));

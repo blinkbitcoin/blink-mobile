@@ -4,6 +4,7 @@ import { PressableCard } from '@app/components/pressable-card';
 import { useCirclesQuery } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { cappedFontScale } from '@app/rne-theme/text-scaling';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -145,7 +146,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   pointsNumber: {
     color: colors.textOnBackground,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     fontSize: 50,
   },
   pointsText: {

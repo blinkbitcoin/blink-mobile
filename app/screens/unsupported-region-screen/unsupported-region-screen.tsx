@@ -4,6 +4,7 @@ import { Screen } from '@app/components/screen';
 import { AccountOption, useAccountTypeOptions } from '@app/hooks/use-account-type-options';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { CreationBlockReason } from '@app/types/account';
 import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -95,7 +96,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   title: {
     fontSize: 20,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 24,
     color: colors.textOnBackground,
     textAlign: 'center',

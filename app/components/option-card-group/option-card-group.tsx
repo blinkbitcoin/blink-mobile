@@ -1,6 +1,6 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
-
 import { makeStyles, Text } from '@rn-vui/themed';
 import { Pressable, View } from 'react-native';
 
@@ -87,7 +87,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   cardTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 20,
     color: colors.textOnBackground,
     textAlign: 'center',

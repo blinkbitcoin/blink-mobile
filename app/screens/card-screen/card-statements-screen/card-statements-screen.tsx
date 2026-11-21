@@ -2,6 +2,7 @@ import { ContactSupportRow, InfoCard, StatementItem } from '@app/components/card
 import { Screen } from '@app/components/screen';
 import { YearSelector } from '@app/components/year-selector';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { groupTitleGap } from '@app/rne-theme/tokens';
@@ -187,8 +188,7 @@ const useStyles = makeStyles(({ colors }) => ({
   sectionLabel: {
     color: colors.textSecondary,
     fontSize: 14,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
   },
   currentStatementCard: {
@@ -207,15 +207,13 @@ const useStyles = makeStyles(({ colors }) => ({
   currentStatementLabel: {
     color: colors.textMuted,
     fontSize: 12,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 18,
   },
   currentStatementValue: {
     color: colors.textOnBackground,
     fontSize: 18,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: 24,
   },
   statementsContainer: {

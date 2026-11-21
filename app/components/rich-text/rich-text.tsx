@@ -1,3 +1,4 @@
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import type { StyleProp, TextStyle } from 'react-native';
@@ -49,7 +50,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textMuted,
   },
   bold: {
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.textOnBackground,
   },
   link: {

@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -45,8 +46,7 @@ const useStyles = makeStyles(({ colors }, { size }: StyleProps) => ({
   text: {
     color: colors.accent,
     fontSize: size * 0.65,
-    fontFamily: 'Source Sans Pro',
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     lineHeight: size * 0.87,
   },
 }));

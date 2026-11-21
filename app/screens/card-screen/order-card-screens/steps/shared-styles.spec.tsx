@@ -1,4 +1,5 @@
 import { dark, light } from '@app/rne-theme/colors';
+import { fonts } from '@app/rne-theme/fonts';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useSharedStepStyles } from '@app/screens/card-screen/order-card-screens/steps/shared-styles';
 import { createTheme, ThemeProvider } from '@rn-vui/themed';
@@ -42,8 +43,7 @@ describe('useSharedStepStyles', () => {
     expect(result.current.sectionTitle).toEqual({
       color: light.textSecondary,
       fontSize: 14,
-      fontFamily: 'Source Sans Pro',
-      fontWeight: '400',
+      fontFamily: fonts.regular,
       lineHeight: 20,
     });
     expect(result.current.sectionTitle.color).toBe('#393939');

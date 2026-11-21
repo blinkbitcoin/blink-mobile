@@ -1,4 +1,5 @@
 import { useEqualPillWidth } from '@app/components/atomic/currency-pill/use-equal-pill-width';
+import { fonts } from '@app/rne-theme/fonts';
 import { act, renderHook } from '@testing-library/react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import rnTextSize from 'react-native-text-size-latest';
@@ -96,7 +97,7 @@ describe('useEqualPillWidth', () => {
       expect(measure).toHaveBeenCalledWith({
         text: 'Bitcoin',
         fontSize: 14,
-        fontWeight: 'bold',
+        fontFamily: fonts.bold,
         usePreciseWidth: true,
         allowFontScaling: true,
       });

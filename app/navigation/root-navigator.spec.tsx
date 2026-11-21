@@ -1,5 +1,6 @@
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { fonts } from '@app/rne-theme/fonts';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type * as React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -541,7 +542,8 @@ const sharedHeaderOptions = {
   gestureEnabled: true,
   headerBackTitle: LL.common.back(),
   headerStyle: { backgroundColor: mockColors.backgroundDefault },
-  headerTitleStyle: { color: mockColors.textOnBackground },
+  headerTitleStyle: { color: mockColors.textOnBackground, fontFamily: fonts.bold, fontSize: 20 },
+  headerBackTitleStyle: { fontFamily: fonts.regular },
   headerTitle: expect.any(Function),
   headerTintColor: mockColors.textOnBackground,
   headerShadowVisible: false,
@@ -1061,6 +1063,7 @@ describe('OnboardingNavigator', () => {
       children: 'Welcome',
       tintColor: '#000001',
       maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER,
+      style: { fontFamily: fonts.bold, fontSize: 20 },
     });
     expect(nav.screens.map((s) => s.name)).toEqual([
       'welcomeLevel1',
@@ -1222,7 +1225,7 @@ describe('PrimaryNavigator', () => {
     expect(StyleSheet.flatten(text.props.style)).toEqual({
       paddingBottom: 6,
       fontSize: 12,
-      fontWeight: 'bold',
+      fontFamily: fonts.bold,
       width: '100%',
       textAlign: 'center',
       color: '#123456',

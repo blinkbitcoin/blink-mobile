@@ -1,4 +1,5 @@
 import { SegmentedProgressBar } from '@app/components/segmented-progress-bar';
+import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { type TextStyle, View } from 'react-native';
@@ -51,10 +52,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   label: {
     flex: 1,
-    fontFamily: 'Source Sans Pro',
+    fontFamily: fonts.regular,
     fontSize: 10,
     lineHeight: 13,
-    fontWeight: '400',
     color: colors.textMuted,
   },
 }));

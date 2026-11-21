@@ -15,6 +15,7 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useScanContext } from '@app/hooks/use-scan-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
@@ -1129,7 +1130,7 @@ const usestyles = makeStyles(({ colors }) => ({
   },
   fieldTitleText: {
     color: colors.textSecondary,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     marginBottom: groupTitleGap,
   },
   iconContainer: {
@@ -1150,6 +1151,7 @@ const usestyles = makeStyles(({ colors }) => ({
   },
   searchBarText: {
     color: colors.textOnBackground,
+    fontFamily: fonts.regular,
     textDecorationLine: 'none',
   },
   icon: {
@@ -1173,7 +1175,7 @@ const usestyles = makeStyles(({ colors }) => ({
   emptyListTitle: {
     color: colors.warning,
     fontSize: 24,
-    fontWeight: 'bold',
+    fontFamily: fonts.bold,
     textAlign: 'center',
   },
   itemContainer: {

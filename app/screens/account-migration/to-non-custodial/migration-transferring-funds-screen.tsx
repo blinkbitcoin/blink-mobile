@@ -4,6 +4,7 @@ import { Screen } from '@app/components/screen';
 import { StatusScreenLayout } from '@app/components/status-screen-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useCompleteMigration, useHardwareBackGuard } from '@app/screens/account-migration/hooks';
 import { useMigrationTransfer } from '@app/screens/account-migration/hooks/use-migration-transfer';
@@ -301,7 +302,7 @@ const useStyles = makeStyles(({ colors }) => ({
   message: {
     fontSize: 18,
     lineHeight: 24,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     color: colors.textOnBackground,
     textAlign: 'center',
   },

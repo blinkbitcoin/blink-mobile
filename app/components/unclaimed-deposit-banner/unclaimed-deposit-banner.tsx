@@ -1,5 +1,6 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { DepositStatus, type PendingDeposit } from '@app/types/payment';
 import { testProps } from '@app/utils/testProps';
@@ -85,7 +86,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   title: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
     color: colors.textOnBackground,
   },
   description: {

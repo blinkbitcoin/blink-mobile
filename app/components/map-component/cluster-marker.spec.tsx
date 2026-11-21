@@ -3,6 +3,7 @@ import {
   type ClusterMarkerData,
 } from '@app/components/map-component/cluster-marker';
 import { light } from '@app/rne-theme/colors';
+import { fonts } from '@app/rne-theme/fonts';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render } from '@testing-library/react-native';
@@ -110,7 +111,7 @@ describe('ClusterMarker', () => {
     const { getByText } = await renderCluster();
 
     const style = StyleSheet.flatten(getByText('128').props.style);
-    expect(style).toMatchObject({ color: light.staticWhite, fontSize: 14, fontWeight: 'bold' });
+    expect(style).toMatchObject({ color: light.staticWhite, fontSize: 14, fontFamily: fonts.bold });
   });
 
   it('stops tracking its view once it has had time to paint, and redraws itself', async () => {

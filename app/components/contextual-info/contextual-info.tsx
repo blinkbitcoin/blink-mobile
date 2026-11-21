@@ -3,6 +3,7 @@ import { ExpirationTimeModal } from '@app/components/expiration-time-chooser/exp
 import type { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { fonts } from '@app/rne-theme/fonts';
 import { Invoice, type InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import {
   type DepositFeesInformation,
@@ -182,7 +183,7 @@ const useStyles = makeStyles(({ colors }) => ({
   linkText: {
     color: colors.textSecondary,
     fontSize: 14,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
     textAlign: 'center',
   },
@@ -195,7 +196,7 @@ const useStyles = makeStyles(({ colors }) => ({
   depositFeeText: {
     color: colors.textSecondary,
     fontSize: 14,
-    fontWeight: '400',
+    fontFamily: fonts.regular,
     lineHeight: 20,
     flex: 1,
   },

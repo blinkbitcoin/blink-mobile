@@ -1,4 +1,5 @@
 import { RichText } from '@app/components/rich-text';
+import { fonts } from '@app/rne-theme/fonts';
 import { ThemeProvider, useTheme } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
@@ -53,7 +54,10 @@ describe('RichText', () => {
   it('renders <bold> segments bold and textOnBackground, keeping the surrounding text', async () => {
     const { getByText } = await renderRich(<RichText text="Keep <bold>this</bold> safe" />);
 
-    expect(getByText('this')).toHaveStyle({ fontWeight: '700', color: palette().textOnBackground });
+    expect(getByText('this')).toHaveStyle({
+      fontFamily: fonts.bold,
+      color: palette().textOnBackground,
+    });
     expect(getByText('Keep this safe')).toBeTruthy();
   });
 
