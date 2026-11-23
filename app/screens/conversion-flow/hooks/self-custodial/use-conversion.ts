@@ -2,9 +2,15 @@ import type { WalletCurrency } from '@app/graphql/generated';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { measure, ScEvent } from '@app/self-custodial/measurement';
 import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
-import { type ConvertParams, PaymentResultStatus } from '@app/types/payment';
+import {
+  ConvertErrorCode,
+  type ConvertParams,
+  type PaymentError,
+  PaymentResultStatus,
+} from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
 import { triggerHapticFeedback } from '@app/utils/helper';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -12,6 +18,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildConvertParams } from '../../build-convert-params';
 
 import { useConversionQuote } from '../use-conversion-quote';
+
+/** What a failed conversion tells the user: the app's own words for the outcomes the
+ *  bridge names, the SDK's message for anything else. */
+const conversionErrorMessage = (
+  LL: TranslationFunctions,
+  error: PaymentError | undefined,
+): string => {
+  const ownWords: Record<string, () => string> = {
+    [ConvertErrorCode.OutcomeUnknown]: LL.SelfCustodialError.outcomeUnknown,
+    [ConvertErrorCode.EarlierConversionPending]: LL.SelfCustodialError.earlierConversionPending,
+    [ConvertErrorCode.EarlierConversionFound]: LL.SelfCustodialError.earlierConversionFound,
+    [ConvertErrorCode.HistoryUnavailable]: LL.errors.generic,
+    [ConvertErrorCode.ConversionFailed]: LL.errors.generic,
+    [ConvertErrorCode.AlreadyConverted]: LL.SelfCustodialError.convertedMeanwhile,
+  };
+  const translate = error?.code === undefined ? undefined : ownWords[error.code];
+  return translate?.() ?? error?.message ?? LL.errors.generic();
+};
 
 type Params = {
   fromCurrency: WalletCurrency;
@@ -42,7 +66,6 @@ export const useSelfCustodialConversion = ({
   const guard = useInFlightGuard();
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
-
   const liveQuoteParams = useMemo(() => {
     if (!enabled || !convertMoneyAmount) return null;
     const fromAmount = convertMoneyAmount(moneyAmount, fromCurrency);
@@ -138,7 +161,7 @@ export const useSelfCustodialConversion = ({
 
         /** A failed execute invalidates the pinned quote, so the retry re-quotes. */
         requote();
-        setErrorMessage(result.errors?.[0]?.message ?? LL.errors.generic());
+        setErrorMessage(conversionErrorMessage(LL, result.errors?.[0]));
         triggerHapticFeedback('notificationError');
       } catch (err) {
         reportError('Self-custodial conversion execute', err);

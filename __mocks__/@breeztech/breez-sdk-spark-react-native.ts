@@ -35,6 +35,18 @@ const PaymentDetails = {
   Withdraw: createInstanceOf('Withdraw'),
 };
 
+const ConversionInfo = {
+  Amm: createInstanceOf('Amm'),
+  Orchestra: createInstanceOf('Orchestra'),
+  Boltz: createInstanceOf('Boltz'),
+};
+
+const ConversionPurpose = {
+  OngoingPayment: createInstanceOf('OngoingPayment'),
+  SelfTransfer: createInstanceOf('SelfTransfer'),
+  AutoConversion: createInstanceOf('AutoConversion'),
+};
+
 const SdkError_Tags = {
   SparkError: 'SparkError',
   InsufficientFunds: 'InsufficientFunds',
@@ -115,6 +127,8 @@ const mockModule = {
   PaymentRequest: {
     Input: jest.fn().mockImplementation((args) => ({ tag: 'Input', inner: args })),
   },
+  GetPaymentRequest: { create: <T>(p: T) => p },
+  ListPaymentsRequest: { create: <T>(p: T) => p },
   PrepareSendPaymentRequest: { create: <T>(p: T) => p },
   RegisterLightningAddressRequest: { create: <T>(p: T) => p },
   SendPaymentRequest: { create: <T>(p: T) => p },
@@ -148,6 +162,9 @@ const mockModule = {
   PaymentType: { Send: 0, Receive: 1 },
   PaymentDetails_Tags,
   PaymentDetails,
+  ConversionInfo,
+  ConversionPurpose,
+  ConversionStatus: { Pending: 0, Completed: 1, Failed: 2, RefundNeeded: 3, Refunded: 4 },
   SdkError,
   SdkError_Tags,
   ServiceStatus: {
@@ -177,6 +194,9 @@ export const {
   Seed,
   StableBalanceActiveLabel,
   ConversionType,
+  ConversionStatus,
+  GetPaymentRequest,
+  ListPaymentsRequest,
   AmountAdjustmentReason,
   PaymentRequest,
   PrepareSendPaymentRequest,
@@ -193,5 +213,14 @@ export const {
   GetSparkStatusRequest,
   getSparkStatus,
 } = mockModule;
-export { PaymentDetails, PaymentDetails_Tags, SdkError, SdkError_Tags, SdkEvent_Tags };
+
+export {
+  ConversionInfo,
+  ConversionPurpose,
+  PaymentDetails,
+  PaymentDetails_Tags,
+  SdkError,
+  SdkError_Tags,
+  SdkEvent_Tags,
+};
 export default mockModule;

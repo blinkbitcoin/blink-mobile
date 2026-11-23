@@ -21,6 +21,7 @@ import {
 import { storageDirFor } from '../config';
 import { logSdkEvent, SdkLogLevel } from '../logging';
 import { measureObservedPayment } from '../measurement';
+import { scopeLostAttemptsTo } from '../payment-details/lost-attempts';
 import {
   getOnlineState,
   getServiceStatus,
@@ -41,6 +42,7 @@ import {
   loadMoreTransactions,
   mergeOrderedTransactions,
 } from '../providers/wallet-snapshot';
+import { lostAttemptsWalletId } from '../storage/lost-attempts';
 
 import { useLnurlServer } from './use-lnurl-server';
 import { useSparkNetwork } from './use-spark-network';
@@ -260,6 +262,8 @@ export const useSdkLifecycle = (
         return;
       }
 
+      /** Before any send can see the wallet: lost attempts are its own, not another's. */
+      scopeLostAttemptsTo(lostAttemptsWalletId(accountId, network));
       sdkRef.current = connectedSdk;
       setSdk(connectedSdk);
       setConnectedAccountId(accountId);

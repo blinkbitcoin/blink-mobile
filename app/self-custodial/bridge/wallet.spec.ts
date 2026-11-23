@@ -2,10 +2,13 @@ import {
   checkLightningAddressAvailable,
   deriveWalletIdentityPubkey,
   getLightningAddress,
+  getPaymentById,
   getUserSettings,
   getWalletInfo,
   listAllPayments,
   listPayments,
+  listReceivedPaymentsOldestFirst,
+  listReceivedPaymentsSince,
   listSentPaymentsSince,
   registerLightningAddress,
   syncSelfCustodialWallet,
@@ -231,6 +234,46 @@ describe('listSentPaymentsSince', () => {
   });
 });
 
+describe('listReceivedPaymentsSince', () => {
+  it('asks for the same page of incoming payments', () => {
+    const listPaymentsFn = jest.fn().mockResolvedValue({ payments: [] });
+
+    listReceivedPaymentsSince({ listPayments: listPaymentsFn } as never, {
+      fromTimestamp: BigInt(1747691078),
+      limit: 50,
+      offset: 100,
+    });
+
+    expect(listPaymentsFn).toHaveBeenCalledWith({
+      typeFilter: [1],
+      statusFilter: undefined,
+      assetFilter: undefined,
+      paymentDetailsFilter: undefined,
+      fromTimestamp: BigInt(1747691078),
+      toTimestamp: undefined,
+      offset: 100,
+      limit: 50,
+      sortAscending: false,
+    });
+  });
+});
+
+describe('listReceivedPaymentsOldestFirst', () => {
+  it('asks for the same page of incoming payments, oldest first', () => {
+    const listPaymentsFn = jest.fn().mockResolvedValue({ payments: [] });
+
+    listReceivedPaymentsOldestFirst({ listPayments: listPaymentsFn } as never, {
+      fromTimestamp: BigInt(1747691078),
+      limit: 50,
+      offset: 0,
+    });
+
+    expect(listPaymentsFn).toHaveBeenCalledWith(
+      expect.objectContaining({ typeFilter: [1], sortAscending: true }),
+    );
+  });
+});
+
 describe('listAllPayments', () => {
   const payment = (id: string) => ({ id });
 
@@ -360,5 +403,33 @@ describe('getLightningAddress', () => {
 
     expect(getAddress).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ lightningAddress: 'bob@staging.blink.sv' });
+  });
+});
+
+describe('getPaymentById', () => {
+  const sdkThrowing = (err: unknown) => ({ getPayment: jest.fn().mockRejectedValue(err) }) as never;
+
+  it('answers the payment the wallet holds under the id', async () => {
+    const payment = { id: 'p1' };
+    const sdk = { getPayment: jest.fn().mockResolvedValue({ payment }) } as never;
+
+    await expect(getPaymentById(sdk, 'p1')).resolves.toBe(payment);
+  });
+
+  it.each([
+    ['SQLite storage answers no rows', { tag: 'StorageError', inner: ['Query returned no rows'] }],
+    ['another backend answers not found', { tag: 'InvalidInput', inner: ['Not found'] }],
+  ])('answers no payment when %s', async (_, err) => {
+    await expect(getPaymentById(sdkThrowing(err), 'p1')).resolves.toBeUndefined();
+  });
+
+  it.each([
+    ['a plain error', new Error('offline')],
+    ['a tagged error with no message list', { tag: 'StorageError', inner: 'no rows' }],
+    ['a tagged error whose message is not text', { tag: 'StorageError', inner: [42] }],
+    ['another storage failure', { tag: 'StorageError', inner: ['disk I/O error'] }],
+    ['another invalid input', { tag: 'InvalidInput', inner: ['Bad id'] }],
+  ])('throws %s: the wallet could not be read', async (_, err) => {
+    await expect(getPaymentById(sdkThrowing(err), 'p1')).rejects.toBe(err);
   });
 });

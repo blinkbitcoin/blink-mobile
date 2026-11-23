@@ -2,6 +2,7 @@ import { WalletCurrency } from '@app/graphql/generated';
 import type {
   BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
+  IdempotencyKeyRef,
   PaymentDetail,
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetMemo,
@@ -16,13 +17,14 @@ import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native'
 import { buildConversionType } from '../bridge';
 import { ScRail } from '../measurement';
 
-import { createGetFee, createSendMutation } from './send-helpers';
+import { createGetFee, createSendMutation, requestedAsOf } from './send-helpers';
 
 type CreateLightningParams<T extends WalletCurrency> = {
   sdk: BreezSdkInterface;
   paymentRequest: string;
   unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>;
   hasAmount: boolean;
+  idempotencyKeyRef?: IdempotencyKeyRef;
 } & BaseCreatePaymentDetailsParams<T>;
 
 export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurrency>(
@@ -38,6 +40,18 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
     destinationSpecifiedMemo,
     senderSpecifiedMemo,
   } = params;
+
+  /**
+   * Same holder for every rebuild, as the LNURL detail keeps it: the send hook mints the
+   * key into it on the first attempt and reads it back on a retry, so a bitcoin send
+   * retried after a throw is refused by the SDK as a duplicate rather than paid twice.
+   * What a lost attempt leaves behind is kept by destination, apart from the detail.
+   */
+  const idempotencyKeyRef: IdempotencyKeyRef = params.idempotencyKeyRef ?? {};
+  const paramsWithKey: CreateLightningParams<T> = {
+    ...params,
+    idempotencyKeyRef,
+  };
 
   const memo = destinationSpecifiedMemo || senderSpecifiedMemo;
   const settlementAmount = convertMoneyAmount(
@@ -60,14 +74,21 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
       : undefined,
   };
 
+  /** An invoice with an amount fixes it: there is no other amount to tell a send by. */
+  const requestedAs = hasAmount ? undefined : requestedAsOf(unitOfAccountAmount, settlementAmount);
+
   const sendPaymentAndGetFee: PaymentDetailSendPaymentGetFee<T> = settlementAmount.amount
     ? {
         canSendPayment: true,
         canGetFee: true,
         getFee: createGetFee(prepareParams),
         sendPaymentMutation: createSendMutation(prepareParams, {
-          rail: ScRail.Bolt11,
-          sendingWallet: sendingWalletDescriptor.currency,
+          telemetry: {
+            rail: ScRail.Bolt11,
+            sendingWallet: sendingWalletDescriptor.currency,
+          },
+          idempotencyKeyRef,
+          requestedAs,
         }),
       }
     : { canSendPayment: false, canGetFee: false };
@@ -78,25 +99,30 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
         canSetMemo: true,
         setMemo: (newMemo) =>
           createSelfCustodialLightningPaymentDetails({
-            ...params,
+            ...paramsWithKey,
             senderSpecifiedMemo: newMemo,
           }),
       };
 
   const setAmount: SetAmount<T> = (newAmount) =>
     createSelfCustodialLightningPaymentDetails({
-      ...params,
+      ...paramsWithKey,
+      idempotencyKeyRef: undefined,
       unitOfAccountAmount: newAmount,
     });
 
   const setSendingWalletDescriptor: SetSendingWalletDescriptor<T> = (desc) =>
     createSelfCustodialLightningPaymentDetails({
-      ...params,
+      ...paramsWithKey,
+      idempotencyKeyRef: undefined,
       sendingWalletDescriptor: desc,
     });
 
   const setConvertMoneyAmount = (fn: ConvertMoneyAmount) =>
-    createSelfCustodialLightningPaymentDetails({ ...params, convertMoneyAmount: fn });
+    createSelfCustodialLightningPaymentDetails({
+      ...paramsWithKey,
+      convertMoneyAmount: fn,
+    });
 
   return {
     destination: paymentRequest,
@@ -109,6 +135,7 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
     unitOfAccountAmount,
     sendingWalletDescriptor,
     setSendingWalletDescriptor,
+    idempotencyKeyRef,
     ...(hasAmount
       ? { canSetAmount: false as const, destinationSpecifiedAmount: unitOfAccountAmount }
       : { canSetAmount: true as const, setAmount }),

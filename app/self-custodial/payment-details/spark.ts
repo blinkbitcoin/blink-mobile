@@ -2,6 +2,7 @@ import type { WalletCurrency } from '@app/graphql/generated';
 import type {
   BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
+  IdempotencyKeyRef,
   PaymentDetail,
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetMemo,
@@ -15,12 +16,13 @@ import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native'
 import { resolveSendTokenIdentifier, toSdkSendAmount } from '../bridge';
 import { ScRail } from '../measurement';
 
-import { createGetFee, createSendMutation } from './send-helpers';
+import { createGetFee, createSendMutation, requestedAsOf } from './send-helpers';
 
 type CreateSparkParams<T extends WalletCurrency> = {
   sdk: BreezSdkInterface;
   address: string;
   unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>;
+  idempotencyKeyRef?: IdempotencyKeyRef;
 } & BaseCreatePaymentDetailsParams<T>;
 
 export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>(
@@ -35,6 +37,15 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
     destinationSpecifiedMemo,
     senderSpecifiedMemo,
   } = params;
+
+  /**
+   * Same holder for every rebuild, as the LNURL detail keeps it: the send hook mints the
+   * key into it on the first attempt and reads it back on a retry, so a bitcoin send
+   * retried after a throw is refused by the SDK as a duplicate rather than paid twice.
+   * What a lost attempt leaves behind is kept by destination, apart from the detail.
+   */
+  const idempotencyKeyRef: IdempotencyKeyRef = params.idempotencyKeyRef ?? {};
+  const paramsWithKey: CreateSparkParams<T> = { ...params, idempotencyKeyRef };
 
   const memo = destinationSpecifiedMemo || senderSpecifiedMemo;
   const settlementAmount = convertMoneyAmount(
@@ -57,15 +68,20 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
         canGetFee: true,
         getFee: createGetFee(prepareParams),
         sendPaymentMutation: createSendMutation(prepareParams, {
-          rail: ScRail.Spark,
-          sendingWallet: sendingWalletDescriptor.currency,
+          telemetry: {
+            rail: ScRail.Spark,
+            sendingWallet: sendingWalletDescriptor.currency,
+          },
+          idempotencyKeyRef,
+          requestedAs: requestedAsOf(unitOfAccountAmount, settlementAmount),
         }),
       }
     : { canSendPayment: false, canGetFee: false };
 
   const setAmount: SetAmount<T> = (newAmount) =>
     createSelfCustodialSparkPaymentDetails({
-      ...params,
+      ...paramsWithKey,
+      idempotencyKeyRef: undefined,
       unitOfAccountAmount: newAmount,
     });
 
@@ -75,19 +91,20 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
         canSetMemo: true,
         setMemo: (newMemo) =>
           createSelfCustodialSparkPaymentDetails({
-            ...params,
+            ...paramsWithKey,
             senderSpecifiedMemo: newMemo,
           }),
       };
 
   const setSendingWalletDescriptor: SetSendingWalletDescriptor<T> = (desc) =>
     createSelfCustodialSparkPaymentDetails({
-      ...params,
+      ...paramsWithKey,
+      idempotencyKeyRef: undefined,
       sendingWalletDescriptor: desc,
     });
 
   const setConvertMoneyAmount = (fn: ConvertMoneyAmount) =>
-    createSelfCustodialSparkPaymentDetails({ ...params, convertMoneyAmount: fn });
+    createSelfCustodialSparkPaymentDetails({ ...paramsWithKey, convertMoneyAmount: fn });
 
   return {
     destination: address,
@@ -100,6 +117,7 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
     unitOfAccountAmount,
     sendingWalletDescriptor,
     setSendingWalletDescriptor,
+    idempotencyKeyRef,
     canSetAmount: true,
     setAmount,
     ...setMemo,

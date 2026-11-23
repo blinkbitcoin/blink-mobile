@@ -44,6 +44,7 @@ import { testProps } from '../../utils/testProps';
 import { useSendBalances } from './hooks/use-send-wallets';
 import { useVerifyPaymentSettled } from './hooks/use-verify-payment-settled';
 import type { PaymentSendExtraInfo } from './payment-details/index.types';
+import { PaymentErrorActions } from './payment-error-actions';
 import useFee from './use-fee';
 import { useSaveLnAddressContact } from './use-save-lnaddress-contact';
 import {
@@ -127,6 +128,13 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   });
 
   const [paymentError, setPaymentError] = useState<string | undefined>(undefined);
+  /** What the last send that did not go out said about itself, for the actions it
+   *  offers under its error. */
+  const [failedSend, setFailedSend] = useState<PaymentSendExtraInfo | undefined>(undefined);
+  const clearPaymentError = React.useCallback(() => {
+    setPaymentError(undefined);
+    setFailedSend(undefined);
+  }, []);
   const [isVerifying, setIsVerifying] = useState(false);
   const verifyPaymentSettled = useVerifyPaymentSettled();
   const { LL } = useI18nContext();
@@ -286,6 +294,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       return sendPayment;
     }
 
+    setFailedSend(undefined);
     try {
       logPaymentAttempt({
         paymentType: paymentDetail.paymentType,
@@ -312,6 +321,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         return;
       }
 
+      setFailedSend(extraInfo);
       setPaymentError(
         translateSdkError(errorsMessage) || LL.SendBitcoinConfirmationScreen.somethingWentWrong(),
       );
@@ -383,6 +393,13 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     translateSdkError,
   ]);
 
+  /** The sender checked their history and chose to send anyway: the destination was
+   *  released, so the send goes out now, as the button says. */
+  const sendAgainAnyway = React.useCallback(() => {
+    clearPaymentError();
+    handleSendPayment();
+  }, [clearPaymentError, handleSendPayment]);
+
   let validAmount = true;
   let invalidAmountErrorMessage = '';
 
@@ -441,6 +458,9 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   };
 
   const errorMessage = paymentError || invalidAmountErrorMessage;
+  /** What stops a send from this screen: the slider's gates, which "send anyway" honours
+   *  too, since it sends in the slider's place. */
+  const isSliderDisabled = !validAmount || !sendPayment || feeUnavailable || dustNotEvaluable;
 
   const transactionType = () => {
     if (paymentType === 'intraledger') return LL.common.intraledger();
@@ -602,6 +622,11 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
             </Text>
           </View>
         ) : null}
+        <PaymentErrorActions
+          failedSend={failedSend}
+          canSendAnyway={!isSliderDisabled}
+          onSendAnyway={sendAgainAnyway}
+        />
         <View style={styles.buttonContainer}>
           <GestureDetector gesture={sliderAreaPan}>
             <View style={styles.sliderContainer}>
@@ -610,7 +635,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
                 initialText={LL.SendBitcoinConfirmationScreen.slideToConfirm()}
                 loadingText={LL.SendBitcoinConfirmationScreen.slideConfirming()}
                 onSwipe={handleSendPayment}
-                disabled={!validAmount || !sendPayment || feeUnavailable || dustNotEvaluable}
+                disabled={isSliderDisabled}
               />
             </View>
           </GestureDetector>

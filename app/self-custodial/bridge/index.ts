@@ -30,13 +30,22 @@ export {
   createReceiveLightning,
   createReceiveOnchain,
 } from './receive';
-export type { OnchainFeeTiers, PrepareLnurlOptions, PrepareSendOptions } from './send';
+export type {
+  ExecuteSendOptions,
+  OnchainFeeTiers,
+  PreparedTokenLegs,
+  PrepareLnurlOptions,
+  PrepareSendOptions,
+  SendIdentity,
+} from './send';
 export {
   executeLnurl,
   executeSend,
   extractLightningFee,
   extractLnurlFee,
   extractOnchainFees,
+  hasTokenLeg,
+  identifyPreparedSend,
   prepareLnurl,
   prepareSend,
   resolveSendTokenIdentifier,
