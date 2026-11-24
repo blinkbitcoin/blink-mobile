@@ -12,6 +12,7 @@ import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-det
 import type { PaymentSendCompletedStatus } from '@app/screens/send-bitcoin-screen/use-send-payment';
 import type { AccountMode, AccountTypeMode, CreationBlockReason } from '@app/types/account';
 import type { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { CardApplicationAnswers } from '@app/types/card-application.types';
 import type { MigrationSupportOrigin, MigrationSupportReason } from '@app/types/migration';
 import type {
   LoginMethodAdditionParams,
@@ -325,9 +326,10 @@ export type RootStackParamList = {
   cardOnboardingDepositPendingScreen: undefined;
   cardOnboardingCompanyValuationScreen: undefined;
   cardOnboardingPersonalInfoScreen: undefined;
-  cardOnboardingAcknowledgementScreen: undefined;
+  cardOnboardingAcknowledgementScreen: CardApplicationAnswers;
   cardOnboardingPreapprovedScreen: undefined;
-  cardOnboardingProcessingScreen: undefined;
+  cardOnboardingDeclinedScreen: undefined;
+  cardOnboardingProcessingScreen: { applicationId: string };
   cardOnboardingApprovedScreen: undefined;
   selfCustodialBackupMethod: undefined;
   selfCustodialCloudBackup: undefined;

@@ -48,6 +48,7 @@ import { CardFeeScheduleScreen } from '@app/screens/card-screen/card-fee-schedul
 import {
   CardAcknowledgementScreen,
   CardApprovedScreen,
+  CardDeclinedScreen,
   CardIntroducingScreen,
   CardPersonalInformationScreen,
   CardPreapprovedScreen,
@@ -1034,9 +1035,8 @@ export const RootStack = () => {
         name="cardOnboardingProcessingScreen"
         component={CardProcessingScreen}
         options={{
-          title: '',
-          headerBackVisible: false,
-          ...headerCloseControlOptions(),
+          headerShown: false,
+          gestureEnabled: false,
         }}
       />
       <RootNavigator.Screen
@@ -1045,7 +1045,16 @@ export const RootStack = () => {
         options={{
           title: '',
           ...noHeaderBack,
-          ...headerCloseControlOptions(),
+          ...headerCloseControlOptions({ shouldPopTo: true }),
+        }}
+      />
+      <RootNavigator.Screen
+        name="cardOnboardingDeclinedScreen"
+        component={CardDeclinedScreen}
+        options={{
+          title: '',
+          ...noHeaderBack,
+          ...headerCloseControlOptions({ shouldPopTo: true }),
         }}
       />
       <RootNavigator.Screen

@@ -174,7 +174,10 @@ jest.mock('@app/components/header-back-control/header-back-control', () => {
   };
 });
 jest.mock('@app/components/header-close-control', () => ({
-  headerCloseControlOptions: () => ({ headerRight: 'close-control' }),
+  // A close that pops back to the Home under it is told apart from one that navigates.
+  headerCloseControlOptions: (params?: { shouldPopTo?: boolean }) => ({
+    headerRight: params?.shouldPopTo ? 'close-control-pop' : 'close-control',
+  }),
 }));
 jest.mock('@app/components/header-no-glass', () => ({
   headerRightNoGlass: (renderRight: () => React.ReactNode) => ({
@@ -426,6 +429,7 @@ jest.mock('@app/screens/card-screen/onboarding', () =>
     'CardPersonalInformationScreen',
     'CardAcknowledgementScreen',
     'CardPreapprovedScreen',
+    'CardDeclinedScreen',
     'CardProcessingScreen',
     'CardApprovedScreen',
     'WelcomeInvestScreen',
@@ -650,7 +654,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialOperatorUnreachable');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(127);
+    expect(names).toHaveLength(128);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -796,6 +800,7 @@ describe('RootStack', () => {
       'cardOnboardingWelcomeScreen',
       'cardOnboardingPersonalInfoScreen',
       'cardOnboardingPreapprovedScreen',
+      'cardOnboardingDeclinedScreen',
     ]) {
       expect((optionsFor(nav, name).headerLeft as () => unknown)()).toBeNull();
     }
@@ -837,15 +842,21 @@ describe('RootStack', () => {
       title: '',
       headerRight: 'close-control',
     });
+    // The wait has no header, so no back or close, and refuses the swipe.
     expect(optionsFor(nav, 'cardOnboardingProcessingScreen')).toEqual({
-      title: '',
-      headerBackVisible: false,
-      headerRight: 'close-control',
+      headerShown: false,
+      gestureEnabled: false,
     });
+    // The outcomes replaced the wait over the Home, so their close pops back to it.
     expect(optionsFor(nav, 'cardOnboardingPreapprovedScreen')).toEqual({
       title: '',
       ...noHeaderBack,
-      headerRight: 'close-control',
+      headerRight: 'close-control-pop',
+    });
+    expect(optionsFor(nav, 'cardOnboardingDeclinedScreen')).toEqual({
+      title: '',
+      ...noHeaderBack,
+      headerRight: 'close-control-pop',
     });
     expect(optionsFor(nav, 'cardOnboardingApprovedScreen')).toEqual({
       title: LL.CardFlow.CardStatus.title(),
@@ -1485,6 +1496,7 @@ describe('route wiring', () => {
       '@app/screens/card-screen/onboarding',
       'CardPreapprovedScreen',
     ],
+    ['cardOnboardingDeclinedScreen', '@app/screens/card-screen/onboarding', 'CardDeclinedScreen'],
     ['cardOnboardingApprovedScreen', '@app/screens/card-screen/onboarding', 'CardApprovedScreen'],
     [
       'cardOnboardingWelcomeInvestScreen',

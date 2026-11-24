@@ -1,6 +1,8 @@
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import theme from '@app/rne-theme/theme';
 import { CardPreapprovedScreen } from '@app/screens/card-screen/onboarding/card-flow/preapproved-screen';
 import { act, fireEvent, render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 /** The burst itself is covered by the confetti spec; here only its presence matters. */
@@ -9,14 +11,14 @@ jest.mock('@app/components/confetti', () => {
   return { Confetti: () => <View testID="confetti" /> };
 });
 
-const mockNavigate = jest.fn();
+const mockPopTo = jest.fn();
 
 jest.mock('@react-navigation/native', () => {
   const actualNav = jest.requireActual('@react-navigation/native');
   return {
     ...actualNav,
     useNavigation: () => ({
-      navigate: mockNavigate,
+      popTo: mockPopTo,
     }),
   };
 });
@@ -52,6 +54,26 @@ describe('CardPreapprovedScreen', () => {
     expect(getByText('You can now activate your card and start using it')).toBeTruthy();
   });
 
+  it("sets the subtitle as the design's secondary paragraph", async () => {
+    const { getByText } = await render(
+      <ContextForScreen>
+        <CardPreapprovedScreen />
+      </ContextForScreen>,
+    );
+
+    await act(async () => {});
+
+    expect(
+      StyleSheet.flatten(
+        getByText('You can now activate your card and start using it').props.style,
+      ),
+    ).toMatchObject({
+      fontSize: 14,
+      lineHeight: 18,
+      color: theme.lightColors?.textSecondary,
+    });
+  });
+
   it('displays continue button', async () => {
     const { getByText } = await render(
       <ContextForScreen>
@@ -76,7 +98,7 @@ describe('CardPreapprovedScreen', () => {
     expect(getByTestId('confetti')).toBeTruthy();
   });
 
-  it('navigates to Primary on button press', async () => {
+  it('goes back to the Home under it on Close, rather than stacking another', async () => {
     const { getByText } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
@@ -90,6 +112,6 @@ describe('CardPreapprovedScreen', () => {
       await fireEvent.press(button);
     });
 
-    expect(mockNavigate).toHaveBeenCalledWith('Primary');
+    expect(mockPopTo).toHaveBeenCalledWith('Primary');
   });
 });

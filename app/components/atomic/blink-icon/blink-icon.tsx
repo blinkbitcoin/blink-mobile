@@ -13,6 +13,7 @@ import CaretUpCircle from '@app/assets/icons-redesign/caret-up-circle.svg';
 import CheckBadge from '@app/assets/icons-redesign/check-badge.svg';
 import CloseCrossWithBackground from '@app/assets/icons-redesign/close-cross-with-background.svg';
 import CloudArrowUp from '@app/assets/icons-redesign/cloud-arrow-up.svg';
+import Declined from '@app/assets/icons-redesign/declined.svg';
 import DonationButton from '@app/assets/icons-redesign/donation-button.svg';
 import EmergencyKit from '@app/assets/icons-redesign/emergency-kit.svg';
 import HeartOutline from '@app/assets/icons-redesign/heart-outline.svg';
@@ -228,6 +229,7 @@ const customSvgMap = {
   'blink-icon': BlinkLogoIcon,
   'btc-book': BtcBook,
   'close-cross-with-background': CloseCrossWithBackground,
+  declined: Declined,
   'google-pay': GooglePay,
   'lightning-address': LightningAddress,
   'payment-error': PaymentError,

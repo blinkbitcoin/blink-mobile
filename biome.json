@@ -17,6 +17,14 @@
   },
   "linter": {
     "rules": {
+      "correctness": {
+        "noReactNativeRawText": {
+          "level": "error",
+          "options": {
+            "skip": ["Trans", "CheckboxRow"]
+          }
+        }
+      },
       "style": {
         "noRestrictedImports": {
           "level": "error",

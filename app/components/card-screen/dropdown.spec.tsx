@@ -11,6 +11,7 @@ jest.mock('@rn-vui/themed', () => ({
         accent: '#3B82F6',
         textSecondary: '#999999',
         textDisabled: '#CCCCCC',
+        textMuted: '#AAAAAA',
         neutral: '#E0E0E0',
         surfaceInteractive: '#F5F5F5',
       },
@@ -23,6 +24,7 @@ jest.mock('@rn-vui/themed', () => ({
           accent: '#3B82F6',
           textSecondary: '#999999',
           textDisabled: '#CCCCCC',
+          textMuted: '#AAAAAA',
           neutral: '#E0E0E0',
           surfaceInteractive: '#F5F5F5',
         },
@@ -35,6 +37,15 @@ jest.mock('react-native-vector-icons/Ionicons', () => {
     __esModule: true,
     default: ({ name }: { name: string; size: number; color: string }) => (
       <MockView testID={`icon-${name}`} />
+    ),
+  };
+});
+
+jest.mock('@app/components/atomic/blink-icon', () => {
+  const { View: MockView } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    BlinkIcon: ({ name }: { name: string; size: number; color: string }) => (
+      <MockView testID={`blink-icon-${name}`} />
     ),
   };
 });
@@ -130,6 +141,13 @@ describe('DropdownComponent', () => {
       );
 
       expect(getByText('Canada')).toBeTruthy();
+    });
+
+    it("draws the design's caret to open the list", async () => {
+      const { getByTestId, queryByTestId } = await render(<DropdownComponent {...defaultProps} />);
+
+      expect(getByTestId('blink-icon-caret-down')).toBeTruthy();
+      expect(queryByTestId('icon-chevron-down')).toBeNull();
     });
   });
 
@@ -254,7 +272,7 @@ describe('DropdownComponent', () => {
       );
 
       expect(StyleSheet.flatten(getByText('Select a country').props.style)).toEqual({
-        color: '#CCCCCC',
+        color: '#AAAAAA',
       });
 
       await rerender(<DropdownComponent {...defaultProps} selectedValue="mx" />);

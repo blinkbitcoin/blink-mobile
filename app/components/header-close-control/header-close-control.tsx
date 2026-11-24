@@ -1,6 +1,6 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { useNavigation } from '@react-navigation/native';
+import { StackActions, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -10,6 +10,9 @@ import { HEADER_ICON_BUTTON_TOUCH_PADDING, headerRightNoGlass } from '../header-
 
 type HeaderCloseControlParams = {
   navigateTo?: keyof RootStackParamList;
+  /** Pops back to `navigateTo` instead of navigating to it. A screen that ends a flow
+   *  closes onto the Home already under it, since navigating stacks a second one. */
+  shouldPopTo?: boolean;
 };
 
 /** The native header already insets its right item by 16 on both platforms (Android
@@ -26,17 +29,28 @@ const CLOSE_TOUCH_PADDING = {
   left: HEADER_ICON_BUTTON_TOUCH_PADDING * 2 - CLOSE_RIGHT_TOUCH_PADDING,
 };
 
-const HeaderCloseButton: React.FC<Required<HeaderCloseControlParams>> = ({ navigateTo }) => {
+const HeaderCloseButton: React.FC<Required<HeaderCloseControlParams>> = ({
+  navigateTo,
+  shouldPopTo,
+}) => {
   const {
     theme: { colors },
   } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { LL } = useI18nContext();
 
+  const close = () => {
+    if (shouldPopTo) {
+      navigation.dispatch(StackActions.popTo(navigateTo));
+      return;
+    }
+    navigation.navigate(navigateTo as never);
+  };
+
   return (
     <BlinkIconButton
       accessibilityLabel={LL.common.close()}
-      onPress={() => navigation.navigate(navigateTo as never)}
+      onPress={close}
       size="medium"
       name="close"
       backgroundColor={colors.surfaceInteractive}
@@ -50,5 +64,6 @@ const HeaderCloseButton: React.FC<Required<HeaderCloseControlParams>> = ({ navig
 // export: a bare `headerRight: <close button>` would get the glass capsule back.
 export const headerCloseControlOptions = ({
   navigateTo = 'Primary',
+  shouldPopTo = false,
 }: HeaderCloseControlParams = {}) =>
-  headerRightNoGlass(() => <HeaderCloseButton navigateTo={navigateTo} />);
+  headerRightNoGlass(() => <HeaderCloseButton navigateTo={navigateTo} shouldPopTo={shouldPopTo} />);

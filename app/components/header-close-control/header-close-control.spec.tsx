@@ -1,13 +1,15 @@
 import { headerCloseControlOptions } from '@app/components/header-close-control';
 import theme from '@app/rne-theme/theme';
+import { StackActions } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 const mockNavigate = jest.fn();
+const mockDispatch = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useNavigation: () => ({ navigate: mockNavigate }),
+  useNavigation: () => ({ navigate: mockNavigate, dispatch: mockDispatch }),
 }));
 
 jest.mock('@app/i18n/i18n-react', () => ({
@@ -101,6 +103,30 @@ describe('headerCloseControlOptions', () => {
     await fireEvent.press(getByTestId('icon-button-close'));
 
     expect(mockNavigate).toHaveBeenCalledWith('settings');
+  });
+
+  /** Navigating from the end of a flow stacks a second Home over the screens it closes. */
+  it('pops back to the Home under it when the screen ends a flow', async () => {
+    const options = headerCloseControlOptions({ shouldPopTo: true });
+    const { getByTestId } = await renderElement(
+      options.headerRight?.({ canGoBack: false }) as React.ReactElement,
+    );
+
+    await fireEvent.press(getByTestId('icon-button-close'));
+
+    expect(mockDispatch).toHaveBeenCalledWith(StackActions.popTo('Primary'));
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('pops back to the route it is given', async () => {
+    const options = headerCloseControlOptions({ navigateTo: 'settings', shouldPopTo: true });
+    const { getByTestId } = await renderElement(
+      options.headerRight?.({ canGoBack: false }) as React.ReactElement,
+    );
+
+    await fireEvent.press(getByTestId('icon-button-close'));
+
+    expect(mockDispatch).toHaveBeenCalledWith(StackActions.popTo('settings'));
   });
 
   it('renders a medium close icon on the interactive surface with its circle 20dp from the edge', async () => {
