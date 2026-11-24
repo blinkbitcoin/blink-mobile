@@ -419,6 +419,7 @@ jest.mock('@app/screens/card-screen/onboarding', () =>
   mockStubModule([
     'CardIntroducingScreen',
     'CardDetailsScreen',
+    'CardVerifyIdentityScreen',
     'WelcomeOnboardScreen',
     'CardSubscriptionScreen',
     'LoadingCardScreen',
@@ -649,7 +650,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialOperatorUnreachable');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(126);
+    expect(names).toHaveLength(127);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -735,7 +736,6 @@ describe('RootStack', () => {
       orderCardScreen: { title: LL.CardFlow.OrderPhysicalCard.title() },
       replaceCardScreen: { title: LL.CardFlow.ReplaceCard.title() },
       onboarding: { headerShown: false },
-      cardOnboardingWelcomeScreen: { title: '' },
       cardOnboardingPaymentScreen: {
         title: LL.CardFlow.Onboarding.CardSubscription.paymentTitle(),
       },
@@ -789,6 +789,16 @@ describe('RootStack', () => {
 
   it('adds the close control to the card onboarding steps that offer one', async () => {
     const nav = await navigatorFor(<RootStack />);
+    /** headerBackVisible hides only the native back; the navigator's own headerLeft
+     *  back is cleared with a null element. */
+    const noHeaderBack = { headerBackVisible: false, headerLeft: expect.any(Function) };
+    for (const name of [
+      'cardOnboardingWelcomeScreen',
+      'cardOnboardingPersonalInfoScreen',
+      'cardOnboardingPreapprovedScreen',
+    ]) {
+      expect((optionsFor(nav, name).headerLeft as () => unknown)()).toBeNull();
+    }
 
     expect(optionsFor(nav, 'cardOnboardingIntroducingScreen')).toEqual({
       title: LL.CardFlow.Onboarding.CardIntroducing.title(),
@@ -798,8 +808,20 @@ describe('RootStack', () => {
       title: LL.CardFlow.Onboarding.CardDetails.title(),
       headerRight: 'close-control',
     });
+    // The screen sets its own title: the free offer has none.
     expect(optionsFor(nav, 'cardOnboardingSubscribeScreen')).toEqual({
-      title: LL.CardFlow.Onboarding.CardSubscription.subscribeTitle(),
+      title: '',
+      headerRight: 'close-control',
+    });
+    // The design leaves this step untitled; it keeps the way back.
+    expect(optionsFor(nav, 'cardOnboardingVerifyIdentityScreen')).toEqual({
+      title: '',
+      headerRight: 'close-control',
+    });
+    // Close only: both back controls cleared.
+    expect(optionsFor(nav, 'cardOnboardingWelcomeScreen')).toEqual({
+      title: '',
+      ...noHeaderBack,
       headerRight: 'close-control',
     });
     expect(optionsFor(nav, 'cardOnboardingLoadingScreen')).toEqual({
@@ -808,7 +830,7 @@ describe('RootStack', () => {
     });
     expect(optionsFor(nav, 'cardOnboardingPersonalInfoScreen')).toEqual({
       title: LL.CardFlow.Onboarding.PersonalInformation.title(),
-      headerBackVisible: false,
+      ...noHeaderBack,
       headerRight: 'close-control',
     });
     expect(optionsFor(nav, 'cardOnboardingAcknowledgementScreen')).toEqual({
@@ -822,7 +844,7 @@ describe('RootStack', () => {
     });
     expect(optionsFor(nav, 'cardOnboardingPreapprovedScreen')).toEqual({
       title: '',
-      headerBackVisible: false,
+      ...noHeaderBack,
       headerRight: 'close-control',
     });
     expect(optionsFor(nav, 'cardOnboardingApprovedScreen')).toEqual({
@@ -1426,6 +1448,11 @@ describe('route wiring', () => {
       'CardIntroducingScreen',
     ],
     ['cardOnboardingDetailsScreen', '@app/screens/card-screen/onboarding', 'CardDetailsScreen'],
+    [
+      'cardOnboardingVerifyIdentityScreen',
+      '@app/screens/card-screen/onboarding',
+      'CardVerifyIdentityScreen',
+    ],
     ['cardOnboardingWelcomeScreen', '@app/screens/card-screen/onboarding', 'WelcomeOnboardScreen'],
     [
       'cardOnboardingSubscribeScreen',

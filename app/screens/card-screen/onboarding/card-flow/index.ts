@@ -2,6 +2,7 @@ export * from './card-acknowledgement-screen';
 export * from './card-details-screen';
 export * from './card-introducing-screen';
 export * from './card-subscription-screen';
+export * from './card-verify-identity-screen';
 export * from './loading-card-screen';
 export * from './personal-information-screen';
 export * from './preapproved-screen';

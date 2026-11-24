@@ -31,6 +31,7 @@ export const STATIC_NAMES = [
   'staticLighterGrey',
   'staticDarkGrey',
   'staticCardPill',
+  'staticCardBackground',
   'staticBrandOrange',
   'staticSuccess',
   'staticBrandYellow',

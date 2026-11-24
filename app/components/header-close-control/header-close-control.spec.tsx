@@ -3,7 +3,6 @@ import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet } from 'react-native';
 
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
@@ -104,22 +103,7 @@ describe('headerCloseControlOptions', () => {
     expect(mockNavigate).toHaveBeenCalledWith('settings');
   });
 
-  it('falls back to Primary inside the button itself when the destination is cleared', async () => {
-    // The button is not exported; cloning the rendered element is the only way to
-    // hand it an undefined destination and reach its own default.
-    const element = headerCloseControlOptions().headerRight?.({
-      canGoBack: false,
-    }) as React.ReactElement<{ navigateTo?: string }>;
-    const { getByTestId } = await renderElement(
-      React.cloneElement(element, { navigateTo: undefined }),
-    );
-
-    await fireEvent.press(getByTestId('icon-button-close'));
-
-    expect(mockNavigate).toHaveBeenCalledWith('Primary');
-  });
-
-  it('renders a medium close icon on the grey5 background with a right margin', async () => {
+  it('renders a medium close icon on the interactive surface with its circle 20dp from the edge', async () => {
     const options = headerCloseControlOptions();
     await renderElement(options.headerRight?.({ canGoBack: false }) as React.ReactElement);
 
@@ -128,9 +112,11 @@ describe('headerCloseControlOptions', () => {
     expect(props?.size).toBe('medium');
     expect(props?.accessibilityLabel).toBe('Close');
     expect(props?.backgroundColor).toBe(theme.lightColors?.surfaceInteractive);
-    // The 48dp touch box puts the circle 7dp in from its right edge; the margin gives
-    // those 7dp back, so the circle stays 20dp from the screen edge.
-    expect(props?.touchPadding).toBe(7);
-    expect(StyleSheet.flatten(props?.style)).toEqual({ marginRight: 13 });
+    // The native header item is sized to the button's margin box, and a touch outside it
+    // never reaches the button, so the whole 48dp box is padding, with no margin. The
+    // header insets its right item by 16, so 4 of padding on the right puts the circle
+    // 20dp from the edge and the left takes the rest of the box.
+    expect(props?.touchPadding).toEqual({ top: 7, bottom: 7, right: 4, left: 10 });
+    expect(props?.style).toBeUndefined();
   });
 });

@@ -112,6 +112,7 @@
     "react-native-credentials-manager": "0.9.1",
     "react-native-device-info": "^15.0.2",
     "react-native-error-boundary": "^3.1.0",
+    "react-native-fast-confetti": "^2.0.2",
     "react-native-fingerprint-scanner": "6.0.0",
     "react-native-fs": "^2.20.0",
     "react-native-gesture-handler": "3.5.1",

@@ -97,6 +97,12 @@ describe('BlinkIcon', () => {
       });
     });
 
+    it('renders the card icon', async () => {
+      const { getByTestId } = await renderWithTheme(<BlinkIcon name="card" size={17} />);
+
+      expect(getByTestId('icon-card')).toBeTruthy();
+    });
+
     it('resolves a size variant', async () => {
       const view = await renderWithTheme(<BlinkIcon name="info" sizeVariant="lg" />);
 

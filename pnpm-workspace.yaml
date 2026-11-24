@@ -134,6 +134,11 @@ patchedDependencies:
   # provider's exception outside CreateCredentialException rejects instead of crashing the
   # app. Not upstream as of 0.9.1. Guarded by __tests__/patches/credentials-manager-patch.spec.ts.
   'react-native-credentials-manager@0.9.1': patches/react-native-credentials-manager@0.9.1.patch
+  # main's #4399 confetti imports @shopify/react-native-skia; this app runs the same
+  # library under its unscoped name, react-native-skia 2.15 (victory-native 44's), so the
+  # patch points its imports and its peer there instead of installing a second Skia.
+  # Guarded by __tests__/patches/react-native-fast-confetti.spec.ts.
+  'react-native-fast-confetti@2.0.2': patches/react-native-fast-confetti@2.0.2.patch
   # npm's 6.0.0 plus the hieuvp/react-native-fingerprint-scanner commit 9cecc0d the app
   # used to install from GitHub (Android module and build fixes, the split JS sources)
   # and blink's own fixes: the same files, from the registry, as check-lockfile requires.

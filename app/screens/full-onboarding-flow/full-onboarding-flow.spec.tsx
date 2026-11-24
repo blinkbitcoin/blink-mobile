@@ -200,6 +200,94 @@ describe('FullOnboardingFlowScreen', () => {
     });
   };
 
+  // Ahead of 'should not ask again while a KYC flow is already starting': that start
+  // never settles, and useKycFlow holds a start in flight for every mounted screen
+  // until it answers, so a confirmation after it could not start one.
+  describe('Name confirmation', () => {
+    const kycMockForNames: MockedResponse = {
+      request: {
+        query: KycFlowStartDocument,
+        variables: { input: { firstName: 'Satoshi', lastName: 'Nakamoto' } },
+      },
+      result: {
+        data: {
+          kycFlowStart: {
+            __typename: 'KycFlowStartPayload',
+            workflowRunId: 'workflow-456',
+            tokenWeb: 'named-token',
+          },
+        },
+      },
+    };
+
+    const fillNamesAndPressNext = async () => {
+      await render(
+        <ContextForScreen>
+          <FullOnboardingFlowScreen />
+        </ContextForScreen>,
+      );
+      await fireEvent.changeText(await screen.findByPlaceholderText('First name'), 'Satoshi');
+      await fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Nakamoto');
+      expect(screen.getByDisplayValue('Satoshi')).toBeTruthy();
+      expect(screen.getByDisplayValue('Nakamoto')).toBeTruthy();
+      await act(async () => {
+        await fireEvent.press(screen.getByText('Next'));
+      });
+    };
+
+    it('asks the user to confirm the typed names, and cancelling starts nothing', async () => {
+      // Ahead of the generated trap, which matches any start: MockLink takes the first match.
+      currentMocks = [
+        kycMockForNames,
+        ...generateFullOnboardingMock({ onboardingStatus: OnboardingStatus.NotStarted }),
+      ];
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+      await fillNamesAndPressNext();
+
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Name confirmation',
+        'Is the spelling of your name correct?\n\nSatoshi Nakamoto\n\nIt must match the name on your ID.',
+        [
+          { text: 'Cancel', onPress: expect.any(Function) },
+          { text: 'Yes', onPress: expect.any(Function) },
+        ],
+      );
+      const buttons = alertSpy.mock.calls[0][2] as AlertButton[];
+      await act(async () => {
+        buttons[0].onPress?.();
+      });
+      expect(mockNavigate).not.toHaveBeenCalled();
+      alertSpy.mockRestore();
+    });
+
+    it('starts KYC with the typed names when the user confirms', async () => {
+      // Ahead of the generated trap, which matches any start: MockLink takes the first match.
+      currentMocks = [
+        kycMockForNames,
+        ...generateFullOnboardingMock({ onboardingStatus: OnboardingStatus.NotStarted }),
+      ];
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+      await fillNamesAndPressNext();
+
+      const buttons = alertSpy.mock.calls[0][2] as AlertButton[];
+      await act(async () => {
+        buttons[1].onPress?.();
+      });
+
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalledWith(
+          'webView',
+          expect.objectContaining({
+            url: expect.stringContaining('token=named-token'),
+          }),
+        );
+      });
+      alertSpy.mockRestore();
+    });
+  });
+
   describe('WebView navigation for KYC flow', () => {
     it('should not start the KYC flow while the user is typing their name', async () => {
       currentMocks = generateFullOnboardingMock({
@@ -577,91 +665,6 @@ describe('FullOnboardingFlowScreen', () => {
 
       expect(await screen.findByPlaceholderText('First name')).toBeTruthy();
       expect(screen.getByPlaceholderText('Last name')).toBeTruthy();
-    });
-  });
-
-  describe('Name confirmation', () => {
-    const kycMockForNames: MockedResponse = {
-      request: {
-        query: KycFlowStartDocument,
-        variables: { input: { firstName: 'Satoshi', lastName: 'Nakamoto' } },
-      },
-      result: {
-        data: {
-          kycFlowStart: {
-            __typename: 'KycFlowStartPayload',
-            workflowRunId: 'workflow-456',
-            tokenWeb: 'named-token',
-          },
-        },
-      },
-    };
-
-    const fillNamesAndPressNext = async () => {
-      await render(
-        <ContextForScreen>
-          <FullOnboardingFlowScreen />
-        </ContextForScreen>,
-      );
-      await fireEvent.changeText(await screen.findByPlaceholderText('First name'), 'Satoshi');
-      await fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Nakamoto');
-      expect(screen.getByDisplayValue('Satoshi')).toBeTruthy();
-      expect(screen.getByDisplayValue('Nakamoto')).toBeTruthy();
-      await act(async () => {
-        await fireEvent.press(screen.getByText('Next'));
-      });
-    };
-
-    it('asks the user to confirm the typed names, and cancelling starts nothing', async () => {
-      // Ahead of the generated trap, which matches any start: MockLink takes the first match.
-      currentMocks = [
-        kycMockForNames,
-        ...generateFullOnboardingMock({ onboardingStatus: OnboardingStatus.NotStarted }),
-      ];
-      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-
-      await fillNamesAndPressNext();
-
-      expect(alertSpy).toHaveBeenCalledWith(
-        'Name confirmation',
-        'Is the spelling of your name correct?\n\nSatoshi Nakamoto\n\nIt must match the name on your ID.',
-        [
-          { text: 'Cancel', onPress: expect.any(Function) },
-          { text: 'Yes', onPress: expect.any(Function) },
-        ],
-      );
-      const buttons = alertSpy.mock.calls[0][2] as AlertButton[];
-      await act(async () => {
-        buttons[0].onPress?.();
-      });
-      expect(mockNavigate).not.toHaveBeenCalled();
-      alertSpy.mockRestore();
-    });
-
-    it('starts KYC with the typed names when the user confirms', async () => {
-      // Ahead of the generated trap, which matches any start: MockLink takes the first match.
-      currentMocks = [
-        kycMockForNames,
-        ...generateFullOnboardingMock({ onboardingStatus: OnboardingStatus.NotStarted }),
-      ];
-      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-
-      await fillNamesAndPressNext();
-
-      const buttons = alertSpy.mock.calls[0][2] as AlertButton[];
-      await act(async () => {
-        buttons[1].onPress?.();
-      });
-
-      await waitFor(() => {
-        expect(mockNavigate).toHaveBeenCalledWith(
-          'webView',
-          expect.objectContaining({
-            url: expect.stringContaining('token=named-token'),
-          }),
-        );
-      });
-      alertSpy.mockRestore();
     });
   });
 });

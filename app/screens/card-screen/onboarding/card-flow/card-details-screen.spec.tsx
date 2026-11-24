@@ -3,14 +3,6 @@ import { CardDetailsScreen } from '@app/screens/card-screen/onboarding/card-flow
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
-jest.mock('@react-native-community/blur', () => ({
-  BlurView: 'BlurView',
-}));
-
-jest.mock('react-native-linear-gradient', () => ({
-  LinearGradient: 'LinearGradient',
-}));
-
 const mockNavigate = jest.fn();
 
 jest.mock('@react-navigation/native', () => {
@@ -23,108 +15,73 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
+const renderScreen = async () => {
+  const screen = await render(
+    <ContextForScreen>
+      <CardDetailsScreen />
+    </ContextForScreen>,
+  );
+  await act(async () => {});
+  return screen;
+};
+
 describe('CardDetailsScreen', () => {
   beforeEach(() => {
     loadLocale('en');
     jest.clearAllMocks();
   });
 
-  it('renders without crashing', async () => {
-    const { toJSON } = await render(
-      <ContextForScreen>
-        <CardDetailsScreen />
-      </ContextForScreen>,
-    );
+  it('lists what the card comes with today, each with its detail', async () => {
+    const { getByText } = await renderScreen();
 
-    await act(async () => {});
-
-    expect(toJSON()).toBeTruthy();
+    expect(getByText('Blink Card')).toBeTruthy();
+    expect(getByText('your Visa card, ready today')).toBeTruthy();
+    expect(getByText('Personal account manager')).toBeTruthy();
+    expect(getByText('and priority support')).toBeTruthy();
   });
 
-  it('displays account manager feature title', async () => {
-    const { getByText } = await render(
-      <ContextForScreen>
-        <CardDetailsScreen />
-      </ContextForScreen>,
-    );
+  it('marks on/off ramping as coming later, with when it arrives', async () => {
+    const { getByText, getAllByText } = await renderScreen();
 
-    await act(async () => {});
-
-    expect(getByText('Dedicated account manager')).toBeTruthy();
+    expect(getByText('On/Off ramping')).toBeTruthy();
+    expect(getAllByText('in 12 months')).toHaveLength(1);
   });
 
-  it('displays support feature title', async () => {
-    const { getByText } = await render(
-      <ContextForScreen>
-        <CardDetailsScreen />
-      </ContextForScreen>,
-    );
+  it("draws each service with the design's icon", async () => {
+    const { getByTestId } = await renderScreen();
 
-    await act(async () => {});
-
-    expect(getByText('Priority support')).toBeTruthy();
+    expect(getByTestId('icon-card')).toBeTruthy();
+    expect(getByTestId('icon-headset')).toBeTruthy();
+    expect(getByTestId('icon-bitcoin')).toBeTruthy();
   });
 
-  it('displays onchain deposits feature title', async () => {
-    const { getByText } = await render(
-      <ContextForScreen>
-        <CardDetailsScreen />
-      </ContextForScreen>,
-    );
+  /** Business and virtual accounts are Builder services and up, not Blink Orange's. */
+  it("lists none of the higher tiers' accounts", async () => {
+    const { queryByText } = await renderScreen();
 
-    await act(async () => {});
-
-    expect(getByText('50% back on transaction fees')).toBeTruthy();
+    expect(queryByText('Business accounts')).toBeNull();
+    expect(queryByText('Virtual accounts')).toBeNull();
   });
 
-  it('displays circular economies feature title', async () => {
-    const { getByText } = await render(
-      <ContextForScreen>
-        <CardDetailsScreen />
-      </ContextForScreen>,
-    );
+  it('explains the wait with the same number of months as the badges', async () => {
+    const { getByText } = await renderScreen();
 
-    await act(async () => {});
-
-    expect(getByText('$100 to circular economies')).toBeTruthy();
-  });
-
-  it('displays and more text', async () => {
-    const { getByText } = await render(
-      <ContextForScreen>
-        <CardDetailsScreen />
-      </ContextForScreen>,
-    );
-
-    await act(async () => {});
-
-    expect(getByText('... and more coming in 2026')).toBeTruthy();
+    expect(
+      getByText('Some features will be available within 12 months. The card is ready today.'),
+    ).toBeTruthy();
   });
 
   it('displays continue button', async () => {
-    const { getByText } = await render(
-      <ContextForScreen>
-        <CardDetailsScreen />
-      </ContextForScreen>,
-    );
-
-    await act(async () => {});
+    const { getByText } = await renderScreen();
 
     expect(getByText('Continue')).toBeTruthy();
   });
 
   it('navigates to cardOnboardingSubscribeScreen on button press', async () => {
-    const { getByText } = await render(
-      <ContextForScreen>
-        <CardDetailsScreen />
-      </ContextForScreen>,
-    );
+    const { getByText } = await renderScreen();
 
-    await act(async () => {});
-
-    const button = getByText('Continue');
     await act(async () => {
-      await fireEvent.press(button);
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingSubscribeScreen');

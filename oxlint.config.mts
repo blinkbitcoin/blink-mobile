@@ -44,6 +44,8 @@ export const STATIC_ALLOWED = [
   'app/components/map-component/cluster-marker.tsx',
   // wallet-brand button: Apple/Google set its colours
   'app/components/card-screen/add-to-wallet-button.tsx',
+  // confetti pieces: a fixed celebration palette that reads the same in both modes
+  'app/components/confetti/**',
 ];
 
 // Shrink-only baseline for import-boundaries/layers: the files that crossed a layer when
