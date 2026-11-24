@@ -6,7 +6,7 @@ Based on the PR's changed files, read relevant docs thoroughly:
 
 | Document                       | When to Read                                                                                                                                                    |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| /docs/architecture.md          | Changes to providers, navigation, state management, auth flow                                                                                                   |
+| /docs/architecture.md          | Adding or moving files, changes to providers, navigation, state management, auth flow                                                                           |
 | /docs/api-reference.md         | GraphQL queries/mutations, Apollo client changes                                                                                                                |
 | /docs/source-tree-analysis.md  | New files, directory structure questions                                                                                                                        |
 | /docs/technology-stack.md      | Dependency changes, build config, new packages                                                                                                                  |
@@ -24,3 +24,4 @@ Based on the PR's changed files, read relevant docs thoroughly:
 - Package manager is pnpm (never yarn or npm). The toolchain comes from the Nix flake; CI installs the same versions from `.mise.toml`
 - Never edit `node_modules`. Fix a third-party package with `pnpm patch <pkg>@<version>` + `pnpm patch-commit`, never patch-package (see /docs/pr-review.md, "Native / dependencies")
 - Run `make ci` before calling work done: it runs exactly the gates CI runs
+- Place code by layer and account namespace (see "Code Organization" in /docs/architecture.md); new code must pass the layer lint; the files in `LAYERS_BASELINE` (`oxlint.config.mts`) are a shrink-only baseline: remove a file once it is fixed, never add one

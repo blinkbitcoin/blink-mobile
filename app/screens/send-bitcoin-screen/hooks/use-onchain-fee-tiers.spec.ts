@@ -1,8 +1,9 @@
-import { FeeTierOption } from '@app/screens/send-bitcoin-screen/hooks/fee-tiers.types';
 import {
   SdkFeeError,
   useOnchainFeeTiers,
 } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tiers';
+
+import { FeeTierOption } from '@app/types/fee-tiers';
 import { renderHook, waitFor } from '@testing-library/react-native';
 
 const mockPrepareSend = jest.fn();

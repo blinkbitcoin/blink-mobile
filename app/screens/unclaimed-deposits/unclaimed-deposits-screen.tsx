@@ -8,6 +8,7 @@ import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { FeeTierOption } from '@app/types/fee-tiers';
 import { DepositStatus } from '@app/types/payment';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -16,7 +17,6 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 
 import { buildFeeTierOptions, feeTierLabels } from '../send-bitcoin-screen/fee-tier-options';
-import { FeeTierOption } from '../send-bitcoin-screen/hooks/fee-tiers.types';
 
 import { DepositErrorMessage } from './deposit-error-message';
 import { useDepositActions } from './hooks/use-deposit-actions';

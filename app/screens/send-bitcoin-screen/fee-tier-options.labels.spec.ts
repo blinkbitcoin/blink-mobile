@@ -7,12 +7,8 @@ import {
   buildFeeTierOptions,
   feeTierLabels,
 } from '@app/screens/send-bitcoin-screen/fee-tier-options';
-import {
-  buildZeroTiers,
-  type FeeTierOption,
-  FeeUnit,
-} from '@app/screens/send-bitcoin-screen/hooks/fee-tiers.types';
 import { CUSTODIAL_PAYOUT_ETA_MINUTES } from '@app/screens/send-bitcoin-screen/hooks/use-custodial-onchain-fee-tiers';
+import { buildZeroTiers, type FeeTierOption, FeeUnit } from '@app/types/fee-tiers';
 import { FEE_TIER_ETA_MINUTES } from '@app/types/payment';
 
 import { LEDGER, TIER_KEY_NAMES } from '../../../__tests__/i18n/fee-tier-ledger';

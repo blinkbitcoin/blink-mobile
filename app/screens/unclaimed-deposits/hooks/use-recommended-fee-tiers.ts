@@ -1,17 +1,18 @@
 import {
-  buildZeroTiers,
-  type FeeTierInfo,
-  type FeeTierOption,
-  FeeUnit,
-  FeeTierOption as Tier,
-} from '@app/screens/send-bitcoin-screen/hooks/fee-tiers.types';
-import {
   classifySdkFeeError,
   ETA_MINUTES,
   type SdkFeeError,
 } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tiers';
 import { useQuoteStatus } from '@app/screens/send-bitcoin-screen/hooks/use-quote-status';
+
 import { getRecommendedFees } from '@app/self-custodial/bridge';
+import {
+  buildZeroTiers,
+  type FeeTierInfo,
+  type FeeTierOption,
+  FeeUnit,
+  FeeTierOption as Tier,
+} from '@app/types/fee-tiers';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 

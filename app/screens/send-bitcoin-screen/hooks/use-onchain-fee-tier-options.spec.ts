@@ -1,9 +1,9 @@
 import { PayoutSpeed, WalletCurrency } from '@app/graphql/generated';
-import { FeeTierOption, FeeUnit } from '@app/screens/send-bitcoin-screen/hooks/fee-tiers.types';
 import { useOnchainFeeTierOptions } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tier-options';
 import { SdkFeeError } from '@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tiers';
 import { OnchainFeeQuote } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
+import { FeeTierOption, FeeUnit } from '@app/types/fee-tiers';
 import { act, renderHook } from '@testing-library/react-native';
 
 const mockSdk = { id: 'sdk' } as never;

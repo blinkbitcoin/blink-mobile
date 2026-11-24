@@ -1,6 +1,6 @@
-import { FeeTierOption, FeeUnit } from '@app/screens/send-bitcoin-screen/hooks/fee-tiers.types';
 import { useCustodialOnchainFeeTiers } from '@app/screens/send-bitcoin-screen/hooks/use-custodial-onchain-fee-tiers';
 import { OnchainFeeQuote } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import { FeeTierOption, FeeUnit } from '@app/types/fee-tiers';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { graphQLErrors, networkFailure } from '../../../../__tests__/helpers/apollo-errors';
 

@@ -1,4 +1,5 @@
 import { extractOnchainFees, prepareSend } from '@app/self-custodial/bridge';
+import { buildZeroTiers, type FeeTierInfo, FeeTierOption, FeeUnit } from '@app/types/fee-tiers';
 import { FEE_TIER_ETA_MINUTES } from '@app/types/payment';
 import {
   type BreezSdkInterface,
@@ -7,7 +8,6 @@ import {
 } from '@breeztech/breez-sdk-spark-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { buildZeroTiers, type FeeTierInfo, FeeTierOption, FeeUnit } from './fee-tiers.types';
 import { useQuoteStatus } from './use-quote-status';
 
 export const ETA_MINUTES: Record<FeeTierOption, number> = FEE_TIER_ETA_MINUTES;

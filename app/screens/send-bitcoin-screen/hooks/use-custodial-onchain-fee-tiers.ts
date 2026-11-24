@@ -8,12 +8,12 @@ import {
   useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery,
   useOnChainUsdTxFeeBySpeedLazyQuery,
 } from '@app/graphql/generated';
+import { buildZeroTiers, type FeeTierInfo, FeeTierOption, FeeUnit } from '@app/types/fee-tiers';
 import { reportError } from '@app/utils/error-logging';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { OnchainFeeQuote } from '../payment-details/index.types';
 
-import { buildZeroTiers, type FeeTierInfo, FeeTierOption, FeeUnit } from './fee-tiers.types';
 import { useQuoteStatus } from './use-quote-status';
 
 export const PAYOUT_SPEED_BY_FEE_TIER: Record<FeeTierOption, PayoutSpeed> = {

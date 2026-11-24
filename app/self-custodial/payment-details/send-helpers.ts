@@ -1,7 +1,6 @@
 /* eslint-disable camelcase */
 
 import { PaymentSendResult, type WalletCurrency } from '@app/graphql/generated';
-import { FeeTierOption } from '@app/screens/send-bitcoin-screen/hooks/fee-tiers.types';
 import type {
   GetFee,
   IdempotencyKeyRef,
@@ -13,6 +12,7 @@ import {
   type WalletAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import { FeeTierOption } from '@app/types/fee-tiers';
 import type { ConvertAmountAdjustment } from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
 import {

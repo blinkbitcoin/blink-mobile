@@ -1,5 +1,4 @@
 import type { WalletCurrency } from '@app/graphql/generated';
-import { FeeTierOption } from '@app/screens/send-bitcoin-screen/hooks/fee-tiers.types';
 import type {
   BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
@@ -11,6 +10,7 @@ import type {
   SetSendingWalletDescriptor,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { FeeTierOption } from '@app/types/fee-tiers';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
