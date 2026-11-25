@@ -59,6 +59,7 @@ export const fakeMeaWalletSdk = (mode: FakeDeviceWalletMode): MeaWalletSdk => ({
 
 /** What the backend would hand over for the card, made up: the stand-in reads none of it. */
 export const fakeCardProvisioningData = async (cardId: string): Promise<CardProvisioningData> => ({
+  processorCardId: `fake-processor-${cardId}`,
   cardSecret: `fake-secret-${cardId}`,
   displayName: 'Blink Card (fake wallet)',
   address: {
