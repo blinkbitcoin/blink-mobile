@@ -1,6 +1,7 @@
 export * from './use-account-registry';
 export * from './use-active-wallet';
 export * from './use-app-config';
+export * from './use-card-activation';
 export * from './use-card-balance';
 export * from './use-card-data';
 export * from './use-card-holder';
