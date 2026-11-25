@@ -1,16 +1,19 @@
 import {
+  moneyAmountToNumberPadReducerState,
+  numberPadNumberToMoneyAmount,
+} from '@app/components/amount-input-screen/number-pad-amount';
+import {
   formatNumberPadNumber,
   getDisabledKeys,
   type Key,
-  type NumberPadNumber,
   NumberPadReducerActionType,
-  type NumberPadReducerState,
   numberPadReducer,
 } from '@app/components/amount-input-screen/number-pad-reducer';
+
 import { APPROXIMATE_PREFIX } from '@app/config';
 import type { WalletCurrency } from '@app/graphql/generated';
 import { useDebouncedEffect } from '@app/hooks/use-debounce';
-import { type CurrencyInfo, useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type {
   InputField,
@@ -25,7 +28,6 @@ import {
 } from '@app/types/amounts';
 import type * as React from 'react';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-
 import { AmountInputScreenUI } from './amount-input-screen-ui';
 
 export type AmountInputScreenProps = {
@@ -50,61 +52,6 @@ export enum ConvertInputType {
   TO = 'toInput',
   CURRENCY = 'currencyInput',
 }
-
-const numberPadNumberToMoneyAmount = ({
-  numberPadNumber,
-  currency,
-  currencyInfo,
-}: {
-  numberPadNumber: NumberPadNumber;
-  currency: WalletOrDisplayCurrency;
-  currencyInfo: Record<WalletOrDisplayCurrency, CurrencyInfo>;
-}): MoneyAmount<WalletOrDisplayCurrency> => {
-  const { majorAmount, minorAmount } = numberPadNumber;
-  const { minorUnitToMajorUnitOffset, currencyCode } = currencyInfo[currency];
-  const majorInMinor = 10 ** minorUnitToMajorUnitOffset * Number(majorAmount);
-  const slicedMinor = minorAmount.slice(0, minorUnitToMajorUnitOffset);
-  const missing = minorUnitToMajorUnitOffset - slicedMinor.length;
-  const amount = majorInMinor + Number(minorAmount) * 10 ** missing;
-  return { amount, currency, currencyCode };
-};
-
-const moneyAmountToNumberPadReducerState = ({
-  moneyAmount,
-  currencyInfo,
-}: {
-  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>;
-  currencyInfo: ReturnType<typeof useDisplayCurrency>['currencyInfo'];
-}): NumberPadReducerState => {
-  const amountString = moneyAmount.amount.toString();
-  const { minorUnitToMajorUnitOffset, showFractionDigits } = currencyInfo[moneyAmount.currency];
-
-  let numberPadNumber: NumberPadNumber;
-
-  if (amountString === '0') {
-    numberPadNumber = { majorAmount: '', minorAmount: '', hasDecimal: false };
-  } else if (amountString.length <= minorUnitToMajorUnitOffset) {
-    numberPadNumber = {
-      majorAmount: '0',
-      minorAmount: showFractionDigits ? amountString.padStart(minorUnitToMajorUnitOffset, '0') : '',
-      hasDecimal: showFractionDigits,
-    };
-  } else {
-    numberPadNumber = {
-      majorAmount: amountString.slice(0, amountString.length - minorUnitToMajorUnitOffset),
-      minorAmount: showFractionDigits
-        ? amountString.slice(amountString.length - minorUnitToMajorUnitOffset)
-        : '',
-      hasDecimal: showFractionDigits && minorUnitToMajorUnitOffset > 0,
-    };
-  }
-
-  return {
-    numberPadNumber,
-    numberOfDecimalsAllowed: showFractionDigits ? minorUnitToMajorUnitOffset : 0,
-    currency: moneyAmount.currency,
-  };
-};
 
 const snapshotKey = (values: InputValues) => {
   const focusedValue = (isFocused: boolean) => (isFocused ? 1 : 0);

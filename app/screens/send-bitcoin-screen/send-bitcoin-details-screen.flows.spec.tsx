@@ -1,7 +1,7 @@
 import theme from '@app/rne-theme/theme';
 import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
 import { ThemeProvider } from '@rn-vui/themed';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 
 /** A captured prop, read back loosely: compared, read field by field, or called. */
@@ -28,7 +28,10 @@ const CONVERT = (amount: Amount, toCurrency: string): Amount => ({
 });
 const OTHER_CONVERT = (amount: Amount, toCurrency: string): Amount => CONVERT(amount, toCurrency);
 
-let mockPriceConversion: { convertMoneyAmount: unknown } = { convertMoneyAmount: CONVERT };
+let mockPriceConversion: { convertMoneyAmount: unknown; displayCurrency?: string } = {
+  convertMoneyAmount: CONVERT,
+  displayCurrency: 'DISPLAY',
+};
 jest.mock('@app/hooks/use-price-conversion', () => ({
   usePriceConversion: () => mockPriceConversion,
 }));
@@ -42,20 +45,47 @@ const DISPLAY_CURRENCY = {
     moneyAmount: Amount;
     isApproximate?: boolean;
   }) => `${isApproximate ? '~' : ''}${moneyAmount.currencyCode}:${moneyAmount.amount}`,
+  /** The hook's own rule: nothing when the wallet is in the display currency, the wallet
+   *  amount under a display-currency primary, the display amount otherwise. */
+  getSecondaryAmountIfCurrencyIsDifferent: ({
+    primaryAmount,
+    walletAmount,
+    displayAmount,
+  }: {
+    primaryAmount: Amount;
+    walletAmount: Amount;
+    displayAmount: Amount;
+  }) => {
+    if (walletAmount.currency === displayAmount.currencyCode) return undefined;
+    return primaryAmount.currency === 'DisplayCurrency' ? walletAmount : displayAmount;
+  },
   zeroDisplayAmount: ZERO_DISPLAY,
 };
 jest.mock('@app/hooks/use-display-currency', () => ({
   useDisplayCurrency: () => DISPLAY_CURRENCY,
 }));
 
+const LN_ADDRESS_HOSTNAME = 'blink.test';
+const APP_CONFIG = {
+  appConfig: { blinkInstance: { lnAddressHostname: LN_ADDRESS_HOSTNAME } },
+};
+jest.mock('@app/hooks/use-app-config', () => ({
+  useAppConfig: () => APP_CONFIG,
+}));
+
+const mockInitialFocus = jest.fn();
+jest.mock('@app/hooks/use-initial-accessibility-focus', () => ({
+  useInitialAccessibilityFocus: (target: unknown) => mockInitialFocus(target),
+}));
+
+let mockKeyboardVisible = false;
+jest.mock('@app/hooks/use-keyboard-visible', () => ({
+  useKeyboardVisible: () => mockKeyboardVisible,
+}));
+
 const LEVEL = { currentLevel: 'ONE' };
 jest.mock('@app/graphql/level-context', () => ({
   useLevel: () => LEVEL,
-}));
-
-let mockHideAmount = false;
-jest.mock('@app/graphql/hide-amount-context', () => ({
-  useHideAmount: () => ({ hideAmount: mockHideAmount }),
 }));
 
 let mockIsAuthed = true;
@@ -127,19 +157,68 @@ jest.mock('@blinkbitcoin/blink-client', () => ({
   decodeInvoiceString: (...args: unknown[]) => mockDecodeInvoiceString(...args),
 }));
 
-/** The wallet picker opens through react-native-modal; a stand-in that renders its
- *  children only while visible keeps the picker's open/closed state observable. */
-jest.mock('react-native-modal', () => {
-  const ReactActual = jest.requireActual('react');
-  const { View } = jest.requireActual('react-native');
-  const MockModal = (props: { isVisible: boolean; children: React.ReactNode }) => {
-    mockCapture('walletModal', props);
-    return props.isVisible
-      ? ReactActual.createElement(View, { testID: 'wallet-modal' }, props.children)
-      : null;
-  };
-  return MockModal;
+/** The keypad's state lives in useNumberPad; a stand-in hands back this pad, which the tests
+ *  set per case, and records the args the screen gave it (onAmountChange among them). */
+type AmountPad = {
+  padCurrency: string;
+  padAmount: Amount;
+  typedAmountText: string;
+  hasTyped: boolean;
+  disabledKeys: Set<string>;
+  onKeyPress: jest.Mock;
+  showAmount: jest.Mock;
+  toggleCurrency: jest.Mock;
+};
+const makeAmountPad = (): AmountPad => ({
+  padCurrency: 'DisplayCurrency',
+  padAmount: { amount: 7, currency: 'DisplayCurrency', currencyCode: 'DISPLAY' },
+  typedAmountText: '',
+  hasTyped: false,
+  disabledKeys: new Set(),
+  onKeyPress: jest.fn(),
+  showAmount: jest.fn(),
+  toggleCurrency: jest.fn(),
 });
+let mockAmountPad = makeAmountPad();
+const mockUseNumberPad = jest.fn();
+jest.mock('@app/components/amount-input-screen/use-number-pad', () => ({
+  useNumberPad: (args: unknown) => {
+    mockUseNumberPad(args);
+    return mockAmountPad;
+  },
+}));
+
+/** The args of the screen's latest useNumberPad call. */
+const numberPadArgs = () => mockUseNumberPad.mock.lastCall?.[0] as CapturedProps;
+
+jest.mock('@app/components/currency-keyboard', () => {
+  const ReactActual = jest.requireActual('react');
+  const { Text } = jest.requireActual('react-native');
+  return {
+    CurrencyKeyboard: (props: unknown) => {
+      mockCapture('keyboard', props);
+      return ReactActual.createElement(Text, null, 'keypad');
+    },
+  };
+});
+
+jest.mock('@app/screens/send-bitcoin-screen/send-hero', () => {
+  const ReactActual = jest.requireActual('react');
+  const { Text } = jest.requireActual('react-native');
+  return {
+    SendHero: (props: { caption: string }) => {
+      mockCapture('hero', props);
+      return ReactActual.createElement(Text, null, `hero:${props.caption}`);
+    },
+  };
+});
+
+jest.mock('@app/screens/send-bitcoin-screen/amount-entry/send-wallet-summary', () => ({
+  SendWalletSummary: (props: unknown) => {
+    mockCapture('walletSummary', props);
+    return null;
+  },
+}));
 
 jest.mock('@app/components/screen', () => {
   const ReactActual = jest.requireActual('react');
@@ -150,49 +229,11 @@ jest.mock('@app/components/screen', () => {
   };
 });
 
-jest.mock('@app/components/amount-input/amount-input', () => ({
-  AmountInput: (props: unknown) => {
-    mockCapture('amountInput', props);
-    return null;
-  },
-}));
-
 jest.mock('@app/components/note-input', () => ({
   NoteInput: (props: unknown) => {
     mockCapture('noteInput', props);
     return null;
   },
-}));
-
-jest.mock('@app/components/payment-destination-display', () => {
-  const ReactActual = jest.requireActual('react');
-  const { Text } = jest.requireActual('react-native');
-  return {
-    PaymentDestinationDisplay: ({ destination }: { destination: string }) =>
-      ReactActual.createElement(Text, null, `destination:${destination}`),
-  };
-});
-
-jest.mock('@app/components/hidden-balance-placeholder/hidden-balance-placeholder', () => {
-  const ReactActual = jest.requireActual('react');
-  const { Text } = jest.requireActual('react-native');
-  return {
-    HiddenBalancePlaceholder: () => ReactActual.createElement(Text, null, 'hidden-balance'),
-  };
-});
-
-jest.mock('@app/components/atomic/blink-icon', () => {
-  const ReactActual = jest.requireActual('react');
-  const { Text } = jest.requireActual('react-native');
-  return {
-    BlinkIcon: ({ name }: { name: string }) =>
-      ReactActual.createElement(Text, null, `icon:${name}`),
-  };
-});
-
-jest.mock('@app/components/atomic/currency-pill', () => ({
-  CurrencyPill: () => null,
-  useEqualPillWidth: () => ({ widthStyle: {}, onPillLayout: () => undefined }),
 }));
 
 jest.mock('@app/components/atomic/blink-primary-button', () => {
@@ -203,19 +244,6 @@ jest.mock('@app/components/atomic/blink-primary-button', () => {
       mockCapture('nextButton', props);
       return ReactActual.createElement(Text, null, props.title);
     },
-  };
-});
-
-jest.mock('@app/components/atomic/blink-tertiary-button', () => {
-  const ReactActual = jest.requireActual('react');
-  const { Pressable, Text } = jest.requireActual('react-native');
-  return {
-    BlinkTertiaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
-      ReactActual.createElement(
-        Pressable,
-        { onPress },
-        ReactActual.createElement(Text, null, title),
-      ),
   };
 });
 
@@ -286,10 +314,9 @@ type DetailFields = {
   paymentType: string;
   destination: string;
   sendingWalletDescriptor: { id: string; currency: string };
-  unitOfAccountAmount?: Amount;
+  unitOfAccountAmount: Amount;
   settlementAmount?: Amount;
   canSetAmount: boolean;
-  canSendMax: boolean;
   isSendingMax: boolean;
   canSetMemo: boolean;
   memo?: string;
@@ -350,7 +377,6 @@ const baseFields = (overrides: Partial<DetailFields> = {}): DetailFields => ({
   unitOfAccountAmount: { amount: 1000, currency: 'BTC', currencyCode: 'BTC' },
   settlementAmount: { amount: 1000, currency: 'BTC', currencyCode: 'BTC' },
   canSetAmount: false,
-  canSendMax: false,
   isSendingMax: false,
   canSetMemo: true,
   memo: 'lunch',
@@ -385,23 +411,30 @@ const pressNext = async () => {
   });
 };
 
+/** Types an amount the way the keypad does: through the callback the screen gave the pad. */
+const typeAmount = (amount: Amount) => act(() => numberPadArgs().onAmountChange(amount));
+
+const FEE = { amount: 5, currency: 'BTC', currencyCode: 'BTC' };
+const FEE_QUOTE = { selectedTierFee: FEE, hasFeeQuote: true };
+
 const defaultFeeTier = () => ({
   feeTier: 'medium',
   setFeeTier: jest.fn(),
-  feeTierOptions: [{ value: 'medium' }],
+  feeTierOptions: [{ id: 'medium', label: 'medium-with-fee' }],
   feeTierErrorMessage: undefined,
-  isFeeTierErrorBlocking: false,
+  isSelfPayment: false,
   isQuotingFees: false,
+  isQuotingFeesForNext: false,
   isOnchain: false,
-  selectedTierFee: { amount: 5, currency: 'BTC', currencyCode: 'BTC' },
-  hasFeeQuote: true,
+  quoteFeesForNext: jest.fn(async () => FEE_QUOTE),
 });
 
 beforeEach(() => {
   jest.clearAllMocks();
   for (const key of Object.keys(mockCaptured)) delete mockCaptured[key];
-  mockPriceConversion = { convertMoneyAmount: CONVERT };
-  mockHideAmount = false;
+  mockPriceConversion = { convertMoneyAmount: CONVERT, displayCurrency: 'DISPLAY' };
+  mockAmountPad = makeAmountPad();
+  mockKeyboardVisible = false;
   mockIsAuthed = true;
   mockFeeTier = defaultFeeTier();
   mockSendWallets.mockReturnValue(WALLETS);
@@ -420,6 +453,7 @@ describe('SendBitcoinDetailsScreen seeding', () => {
 
     expect(toJSON()).toBeNull();
     expect(mockCreatePaymentDetail).not.toHaveBeenCalled();
+    expect(mockInitialFocus).toHaveBeenLastCalledWith(undefined);
   });
 
   it('renders nothing while there is no default wallet', async () => {
@@ -439,7 +473,26 @@ describe('SendBitcoinDetailsScreen seeding', () => {
       convertMoneyAmount: CONVERT,
       sendingWalletDescriptor: { id: BTC_WALLET.id, currency: 'BTC' },
     });
-    expect(screen.getByText('destination:alice')).toBeTruthy();
+    expect(screen.getByText(`hero:alice@${LN_ADDRESS_HOSTNAME}`)).toBeTruthy();
+  });
+
+  it('seeds from the wallet the caller asked for when the flow offers it', async () => {
+    await render(
+      <ThemeProvider theme={theme}>
+        <SendBitcoinDetailsScreen
+          route={
+            {
+              params: { paymentDestination: PAYMENT_DESTINATION, sendingWalletId: USD_WALLET.id },
+            } as never
+          }
+        />
+      </ThemeProvider>,
+    );
+
+    expect(mockCreatePaymentDetail).toHaveBeenCalledWith({
+      convertMoneyAmount: CONVERT,
+      sendingWalletDescriptor: { id: USD_WALLET.id, currency: 'USD' },
+    });
   });
 
   it('starts an amount-settable payment at zero in the display currency', async () => {
@@ -448,14 +501,14 @@ describe('SendBitcoinDetailsScreen seeding', () => {
     await renderScreen();
 
     expect(mockSetAmount).toHaveBeenCalledWith(ZERO_DISPLAY, undefined);
-    expect(mockCaptured.amountInput.unitOfAccountAmount).toEqual(ZERO_DISPLAY);
+    expect(numberPadArgs().amountOfRecord).toEqual(ZERO_DISPLAY);
   });
 
   it("leaves a fixed-amount payment's amount alone", async () => {
     await renderScreen();
 
     expect(mockSetAmount).not.toHaveBeenCalled();
-    expect(mockCaptured.amountInput.unitOfAccountAmount).toEqual({
+    expect(numberPadArgs().amountOfRecord).toEqual({
       amount: 1000,
       currency: 'BTC',
       currencyCode: 'BTC',
@@ -466,10 +519,63 @@ describe('SendBitcoinDetailsScreen seeding', () => {
     const { rerender } = await renderScreen();
     expect(mockSetConvert).not.toHaveBeenCalled();
 
-    mockPriceConversion = { convertMoneyAmount: OTHER_CONVERT };
+    mockPriceConversion = { convertMoneyAmount: OTHER_CONVERT, displayCurrency: 'DISPLAY' };
     await rerenderScreen(rerender);
 
     expect(mockSetConvert).toHaveBeenCalledWith(OTHER_CONVERT);
+    expect(mockCreatePaymentDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the payment on its last conversion when the price goes away', async () => {
+    const { rerender } = await renderScreen();
+
+    mockPriceConversion = { convertMoneyAmount: undefined, displayCurrency: 'DISPLAY' };
+    await rerenderScreen(rerender);
+
+    expect(mockSetConvert).not.toHaveBeenCalled();
+    expect(screen.getByText(`hero:alice@${LN_ADDRESS_HOSTNAME}`)).toBeTruthy();
+  });
+
+  it('re-prices from what the amount settles to when the display currency changes', async () => {
+    seedWith({
+      canSetAmount: true,
+      settlementAmount: { amount: 300, currency: 'BTC', currencyCode: 'BTC' },
+    });
+    const { rerender } = await renderScreen();
+    mockSetAmount.mockClear();
+
+    mockPriceConversion = { convertMoneyAmount: CONVERT, displayCurrency: 'EUR' };
+    await rerenderScreen(rerender);
+
+    expect(mockSetAmount).toHaveBeenCalledWith(
+      { amount: 300, currency: 'BTC', currencyCode: 'BTC' },
+      false,
+    );
+    expect(mockSetConvert).toHaveBeenCalledWith(CONVERT);
+    expect(numberPadArgs().amountOfRecord).toEqual({
+      amount: 300,
+      currency: 'BTC',
+      currencyCode: 'BTC',
+    });
+    expect(mockCreatePaymentDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it('restarts at zero in the new display currency when nothing settles yet', async () => {
+    seedWith({
+      canSetAmount: true,
+      settlementAmount: { amount: 0, currency: 'BTC', currencyCode: 'BTC' },
+    });
+    const { rerender } = await renderScreen();
+    mockSetAmount.mockClear();
+
+    mockPriceConversion = { convertMoneyAmount: CONVERT, displayCurrency: 'EUR' };
+    await rerenderScreen(rerender);
+
+    expect(numberPadArgs().amountOfRecord).toEqual({
+      amount: 0,
+      currency: 'DisplayCurrency',
+      currencyCode: 'EUR',
+    });
     expect(mockCreatePaymentDetail).toHaveBeenCalledTimes(1);
   });
 
@@ -579,13 +685,15 @@ describe('SendBitcoinDetailsScreen limits', () => {
     );
   });
 
-  it('asks the high-fee check about the current payment and the quoted fee', async () => {
+  it('asks the high-fee check about the current payment and the fee quoted on next', async () => {
     await renderScreen();
+
+    await pressNext();
 
     expect(mockShouldWarn).toHaveBeenLastCalledWith({
       paymentDetail: expect.objectContaining({ destination: 'alice' }),
       isSelfCustodial: false,
-      selectedTierFee: { amount: 5, currency: 'BTC', currencyCode: 'BTC' },
+      selectedTierFee: FEE,
       hasFeeQuote: true,
     });
   });
@@ -593,32 +701,22 @@ describe('SendBitcoinDetailsScreen limits', () => {
 
 describe('SendBitcoinDetailsScreen destination', () => {
   it.each([
-    ['intraledger', 'common.intraledger'],
-    ['onchain', 'common.onchain'],
-    ['lightning', 'common.lightning'],
-    ['lnurl', 'common.lightning'],
-    ['spark', 'common.spark'],
-  ])('labels a %s payment as %s', async (paymentType, label) => {
-    seedWith({ paymentType });
+    ['intraledger', 'alice', `alice@${LN_ADDRESS_HOSTNAME}`],
+    ['lnurl', 'alice@pay.example', 'alice@pay.example'],
+    ['lightning', 'lnbc1abcdefghijklmnopqrstuvwxyz0123456789', 'lnbc1abcde...23456789'],
+    ['onchain', 'bc1q6pwejx0000000000000000000mg9fq4aw', 'bc1q6pwejx...mg9fq4aw'],
+  ])('captions a %s payment to %s as %s', async (paymentType, destination, caption) => {
+    seedWith({ paymentType, destination });
 
     await renderScreen();
 
-    expect(screen.getByText(`SendBitcoinScreen.destination - ${label}`)).toBeTruthy();
+    expect(mockCaptured.hero.caption).toBe(caption);
   });
 
-  it('leaves the type label empty for a payment type it does not know', async () => {
-    seedWith({ paymentType: 'mystery' });
-
+  it('copies the destination to the clipboard on a long press of the caption', async () => {
     await renderScreen();
 
-    // The default normalizer trims the trailing space after the dash.
-    expect(screen.getByText('SendBitcoinScreen.destination -')).toBeTruthy();
-  });
-
-  it('copies the destination to the clipboard', async () => {
-    await renderScreen();
-
-    await fireEvent.press(screen.getByText('icon:copy-paste'));
+    await act(() => mockCaptured.hero.onCaptionLongPress());
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: 'alice',
@@ -631,54 +729,51 @@ describe('SendBitcoinDetailsScreen sending wallet', () => {
   it("shows the bitcoin wallet's balance and its display value", async () => {
     await renderScreen();
 
-    expect(screen.getAllByText('BTC:100000').length).toBeGreaterThan(0);
-    expect(screen.getByTestId('BTC Wallet Balance')).toHaveTextContent('~DISPLAY:100000');
-    expect(screen.queryByText('hidden-balance')).toBeNull();
+    expect(mockCaptured.walletSummary).toEqual(
+      expect.objectContaining({
+        currency: 'BTC',
+        balancePrimary: 'BTC:100000',
+        balanceSecondary: '~DISPLAY:100000',
+        hasError: false,
+      }),
+    );
   });
 
-  it("shows the dollar wallet's balance and its bitcoin value", async () => {
+  it("shows the dollar wallet's balance and its display value", async () => {
     seedWith({ sendingWalletDescriptor: { id: USD_WALLET.id, currency: 'USD' } });
 
     await renderScreen();
 
-    expect(screen.getByText('USD:5000')).toBeTruthy();
-    expect(screen.getByTestId('USD Wallet Balance')).toHaveTextContent('~BTC:5000');
+    expect(mockCaptured.walletSummary).toEqual(
+      expect.objectContaining({
+        currency: 'USD',
+        balancePrimary: 'USD:5000',
+        balanceSecondary: '~DISPLAY:5000',
+      }),
+    );
   });
 
-  it('hides the balance behind a placeholder when amounts are hidden', async () => {
-    mockHideAmount = true;
+  it('shows no secondary balance when the wallet is in the display currency', async () => {
+    mockPriceConversion = {
+      convertMoneyAmount: (amount: Amount, toCurrency: string) => ({
+        ...CONVERT(amount, toCurrency),
+        currencyCode: toCurrency === 'DisplayCurrency' ? 'BTC' : toCurrency,
+      }),
+      displayCurrency: 'BTC',
+    };
+    // The payment detail converts with the relabelling convert, so stand its own in too.
+    mockCreatePaymentDetail.mockReturnValue({
+      ...makeDetail(baseFields()),
+      convertMoneyAmount: (amount: Amount, toCurrency: string) => ({
+        ...CONVERT(amount, toCurrency),
+        currencyCode: toCurrency === 'DisplayCurrency' ? 'BTC' : toCurrency,
+      }),
+    });
 
     await renderScreen();
 
-    expect(screen.getByText('hidden-balance')).toBeTruthy();
-    expect(screen.queryByTestId('BTC Wallet Balance')).toBeNull();
-  });
-
-  it('opens a picker listing every wallet with its balances', async () => {
-    await renderScreen();
-    expect(screen.queryByTestId('wallet-modal')).toBeNull();
-
-    await fireEvent.press(screen.getByTestId('choose-wallet-to-send-from'));
-
-    expect(screen.getByTestId('wallet-modal')).toBeTruthy();
-    expect(screen.getByTestId('BTC')).toBeTruthy();
-    expect(screen.getByTestId('USD')).toBeTruthy();
-    expect(screen.getAllByText('BTC:100000')).toHaveLength(2);
-    expect(screen.getAllByText('~DISPLAY:100000')).toHaveLength(2);
-    expect(screen.getByText('USD:5000')).toBeTruthy();
-    expect(screen.getByText('~BTC:5000')).toBeTruthy();
-  });
-
-  it('closes the picker from the back button and the backdrop', async () => {
-    await renderScreen();
-
-    await fireEvent.press(screen.getByTestId('choose-wallet-to-send-from'));
-    await act(() => mockCaptured.walletModal.onBackButtonPress());
-    expect(screen.queryByTestId('wallet-modal')).toBeNull();
-
-    await fireEvent.press(screen.getByTestId('choose-wallet-to-send-from'));
-    await act(() => mockCaptured.walletModal.onBackdropPress());
-    expect(screen.queryByTestId('wallet-modal')).toBeNull();
+    expect(mockCaptured.walletSummary.balanceSecondary).toBeUndefined();
+    expect(mockCaptured.hero.secondaryAmount).toBeUndefined();
   });
 
   it('switches wallet and carries the amount over in the display currency', async () => {
@@ -686,179 +781,320 @@ describe('SendBitcoinDetailsScreen sending wallet', () => {
     await renderScreen();
     mockSetAmount.mockClear();
 
-    await fireEvent.press(screen.getByTestId('choose-wallet-to-send-from'));
-    await fireEvent.press(screen.getByTestId('USD'));
+    await act(() => mockCaptured.walletSummary.onSwitch());
 
     expect(mockSetWallet).toHaveBeenCalledWith({ id: USD_WALLET.id, currency: 'USD' });
     // The seeded zero display amount, converted back to the display currency.
-    expect(mockSetAmount).toHaveBeenCalledWith(
-      { amount: 0, currency: 'DisplayCurrency', currencyCode: 'DISPLAY' },
-      undefined,
-    );
-    expect(screen.queryByTestId('wallet-modal')).toBeNull();
-    expect(screen.getByTestId('USD Wallet Balance')).toBeTruthy();
+    expect(mockSetAmount).toHaveBeenCalledWith(ZERO_DISPLAY, undefined);
+    expect(mockCaptured.walletSummary.currency).toBe('USD');
+    expect(numberPadArgs().walletCurrency).toBe('USD');
+    // The pad already types in the display currency, so it is left as it is.
+    expect(mockAmountPad.showAmount).not.toHaveBeenCalled();
+  });
+
+  it('moves the keypad to the display currency when it typed in the old wallet unit', async () => {
+    mockAmountPad.padCurrency = 'BTC';
+    seedWith({ canSetAmount: true });
+    await renderScreen();
+
+    await act(() => mockCaptured.walletSummary.onSwitch());
+
+    expect(mockAmountPad.showAmount).toHaveBeenCalledWith(ZERO_DISPLAY, 'DisplayCurrency');
   });
 
   it('switches wallet without touching a fixed amount', async () => {
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('choose-wallet-to-send-from'));
-    await fireEvent.press(screen.getByTestId('USD'));
+    await act(() => mockCaptured.walletSummary.onSwitch());
 
     expect(mockSetWallet).toHaveBeenCalledWith({ id: USD_WALLET.id, currency: 'USD' });
     expect(mockSetAmount).not.toHaveBeenCalled();
+    expect(mockAmountPad.showAmount).not.toHaveBeenCalled();
   });
 
-  it('renders no picker when there is no wallet list', async () => {
+  it('offers no switch when there is no wallet list', async () => {
     mockSendWallets.mockReturnValue({ ...WALLETS, wallets: undefined });
+
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('choose-wallet-to-send-from'));
+    expect(mockCaptured.walletSummary.onSwitch).toBeUndefined();
+  });
 
-    expect(screen.queryByTestId('wallet-modal')).toBeNull();
-    expect(mockCaptured.walletModal).toBeUndefined();
+  it('offers no switch when there is no other wallet', async () => {
+    mockSendWallets.mockReturnValue({ ...WALLETS, wallets: [BTC_WALLET] });
+
+    await renderScreen();
+
+    expect(mockCaptured.walletSummary.onSwitch).toBeUndefined();
+  });
+
+  it('offers no switch while the fee for next is being quoted', async () => {
+    mockFeeTier = { ...defaultFeeTier(), isQuotingFeesForNext: true };
+
+    await renderScreen();
+
+    expect(mockCaptured.walletSummary.onSwitch).toBeUndefined();
+  });
+
+  it.each([
+    ['InsufficientBalance', true],
+    ['InsufficientLimit', true],
+    ['NoAmount', false],
+  ])('outlines the wallet for an amount invalid by %s: %s', async (invalidReason, hasError) => {
+    mockIsValidAmount.mockReturnValue({ validAmount: false, invalidReason });
+
+    await renderScreen();
+
+    expect(mockCaptured.walletSummary.hasError).toBe(hasError);
+  });
+
+  it('leaves the wallet alone for a fee error', async () => {
+    mockFeeTier = { ...defaultFeeTier(), feeTierErrorMessage: 'fee failed' };
+
+    await renderScreen();
+
+    expect(mockCaptured.walletSummary.hasError).toBe(false);
   });
 });
 
 describe('SendBitcoinDetailsScreen amount', () => {
-  it("caps the amount at the sending wallet's balance", async () => {
+  it('sets the keypad up in the sending wallet with the payment conversion', async () => {
+    seedWith({ canSetAmount: true });
+
     await renderScreen();
 
-    expect(mockCaptured.amountInput).toEqual(
+    expect(numberPadArgs()).toEqual(
       expect.objectContaining({
         walletCurrency: 'BTC',
-        canSetAmount: false,
-        isSendingMax: false,
-        maxAmount: { amount: 100000, currency: 'BTC', currencyCode: 'BTC' },
-        maxAmountIsBalance: true,
-        minAmount: undefined,
         convertMoneyAmount: CONVERT,
+        amountOfRecord: ZERO_DISPLAY,
       }),
     );
-  });
-
-  it("caps and floors an lnurl amount at the service's limits", async () => {
-    seedWith({ paymentType: 'lnurl', lnurlParams: { max: 900, min: 10 } });
-
-    await renderScreen();
-
-    expect(mockCaptured.amountInput).toEqual(
+    expect(mockCaptured.keyboard).toEqual(
       expect.objectContaining({
-        maxAmount: { amount: 900, currency: 'BTC', currencyCode: 'BTC' },
-        maxAmountIsBalance: false,
-        minAmount: { amount: 10, currency: 'BTC', currencyCode: 'BTC' },
+        onPress: mockAmountPad.onKeyPress,
+        disabledKeys: mockAmountPad.disabledKeys,
+        disabled: false,
+        safeMode: true,
       }),
     );
   });
 
-  it('ignores lnurl params on a payment that is not lnurl', async () => {
-    seedWith({ paymentType: 'lightning', lnurlParams: { max: 900, min: 10 } });
+  it('sets the keypad up in the default wallet before the payment exists', async () => {
+    mockPriceConversion = { convertMoneyAmount: undefined };
 
     await renderScreen();
 
-    expect(mockCaptured.amountInput.maxAmountIsBalance).toBe(true);
-    expect(mockCaptured.amountInput.minAmount).toBeUndefined();
+    expect(numberPadArgs()).toEqual(
+      expect.objectContaining({ walletCurrency: 'BTC', amountOfRecord: undefined }),
+    );
   });
 
-  it('applies an amount typed into the input', async () => {
+  it('falls back to bitcoin for the keypad when there is no default wallet', async () => {
+    mockSendWallets.mockReturnValue({ ...WALLETS, defaultWallet: undefined });
+
+    await renderScreen();
+
+    expect(numberPadArgs().walletCurrency).toBe('BTC');
+  });
+
+  it('shows no keypad for a fixed amount', async () => {
+    await renderScreen();
+
+    expect(screen.queryByText('keypad')).toBeNull();
+  });
+
+  it('gives the keypad up to the system keyboard while the note is typed', async () => {
+    mockKeyboardVisible = true;
+    seedWith({ canSetAmount: true });
+
+    await renderScreen();
+
+    expect(screen.queryByText('keypad')).toBeNull();
+  });
+
+  it('disables the keypad while the fee for next is being quoted', async () => {
+    mockFeeTier = { ...defaultFeeTier(), isQuotingFeesForNext: true };
+    seedWith({ canSetAmount: true });
+
+    await renderScreen();
+
+    expect(mockCaptured.keyboard.disabled).toBe(true);
+  });
+
+  it('applies an amount typed on the keypad', async () => {
+    seedWith({ canSetAmount: true });
     await renderScreen();
     const typed = { amount: 42, currency: 'BTC', currencyCode: 'BTC' };
 
-    await act(() => mockCaptured.amountInput.setAmount(typed));
+    await typeAmount(typed);
 
     expect(mockSetAmount).toHaveBeenCalledWith(typed, undefined);
-    expect(mockCaptured.amountInput.unitOfAccountAmount).toEqual(typed);
+    expect(numberPadArgs().amountOfRecord).toEqual(typed);
   });
 
   it('keeps the payment as is when it cannot take an amount', async () => {
     seedWith({ withoutSetAmount: true });
     await renderScreen();
-    const before = mockCaptured.amountInput.unitOfAccountAmount;
+    const before = numberPadArgs().amountOfRecord;
 
-    await act(() =>
-      mockCaptured.amountInput.setAmount({
-        amount: 42,
-        currency: 'BTC',
-        currencyCode: 'BTC',
+    await typeAmount({ amount: 42, currency: 'BTC', currencyCode: 'BTC' });
+
+    expect(numberPadArgs().amountOfRecord).toBe(before);
+  });
+
+  it('leads with the pad amount, muted, before anything is typed', async () => {
+    seedWith({ canSetAmount: true });
+
+    await renderScreen();
+
+    expect(mockCaptured.hero).toEqual(
+      expect.objectContaining({
+        active: true,
+        primaryAmount: 'DISPLAY:7',
+        primaryCurrency: 'DisplayCurrency',
+        secondaryAmount: 'BTC:0',
+        isEmpty: true,
       }),
     );
-
-    expect(mockCaptured.amountInput.unitOfAccountAmount).toBe(before);
+    expect(typeof mockCaptured.hero.onSwapCurrency).toBe('function');
   });
 
-  it('offers max only when the payment can send max and is not already', async () => {
-    seedWith({ canSendMax: true, isSendingMax: true });
+  it('leads with the text typed so far once the sender types', async () => {
+    mockAmountPad.hasTyped = true;
+    mockAmountPad.typedAmountText = '$0.4';
+    seedWith({ canSetAmount: true });
     await renderScreen();
 
-    expect(screen.queryByText('SendBitcoinScreen.maxAmount')).toBeNull();
+    await typeAmount({ amount: 40, currency: 'DisplayCurrency', currencyCode: 'DISPLAY' });
+
+    expect(mockCaptured.hero.primaryAmount).toBe('$0.4');
+    expect(mockCaptured.hero.isEmpty).toBe(false);
+    expect(mockCaptured.hero.secondaryAmount).toBe('BTC:40');
   });
 
-  it('sends the whole bitcoin balance on max', async () => {
-    seedWith({ canSendMax: true });
+  it('leads a fixed amount with its own denomination and no swap', async () => {
     await renderScreen();
 
-    await fireEvent.press(screen.getByText('SendBitcoinScreen.maxAmount'));
-
-    expect(mockSetAmount).toHaveBeenCalledWith(
-      { amount: 100000, currency: 'BTC', currencyCode: 'BTC' },
-      true,
+    expect(mockCaptured.hero).toEqual(
+      expect.objectContaining({
+        primaryAmount: 'BTC:1000',
+        primaryCurrency: 'BTC',
+        secondaryAmount: 'DISPLAY:1000',
+        isEmpty: false,
+        onSwapCurrency: undefined,
+      }),
     );
-    expect(screen.queryByText('SendBitcoinScreen.maxAmount')).toBeNull();
-    expect(mockCaptured.amountInput.isSendingMax).toBe(true);
   });
 
-  it('sends the whole dollar balance on max', async () => {
-    seedWith({
-      canSendMax: true,
-      sendingWalletDescriptor: { id: USD_WALLET.id, currency: 'USD' },
+  it('swaps the keypad from the display currency to the wallet currency', async () => {
+    seedWith({ canSetAmount: true });
+    await renderScreen();
+
+    await act(() => mockCaptured.hero.onSwapCurrency());
+
+    expect(mockAmountPad.toggleCurrency).toHaveBeenCalledWith('BTC', ZERO_DISPLAY);
+  });
+
+  it('swaps the keypad from the wallet currency back to the display currency', async () => {
+    mockAmountPad.padCurrency = 'BTC';
+    seedWith({ canSetAmount: true });
+    await renderScreen();
+
+    await act(() => mockCaptured.hero.onSwapCurrency());
+
+    expect(mockAmountPad.toggleCurrency).toHaveBeenCalledWith('DisplayCurrency', ZERO_DISPLAY);
+  });
+
+  it('focuses the keypad for a screen reader while no amount is entered', async () => {
+    seedWith({ canSetAmount: true });
+
+    await renderScreen();
+
+    expect(mockInitialFocus).toHaveBeenLastCalledWith(mockCaptured.keyboard.firstKeyRef);
+  });
+
+  it('focuses next for a screen reader once there is an amount', async () => {
+    await renderScreen();
+
+    expect(mockInitialFocus).toHaveBeenLastCalledWith(mockCaptured.nextButton.pressableRef);
+  });
+
+  describe('lnurl bounds', () => {
+    /** An lnurl that takes an amount seeds at zero, so the amount under test is typed. */
+    const typeLnurlAmount = async (amount: number, paymentType = 'lnurl') => {
+      seedWith({
+        paymentType,
+        canSetAmount: true,
+        sendPaymentMutation: undefined,
+        lnurlParams: { max: 900, min: 10 },
+      });
+      await renderScreen();
+      if (amount) await typeAmount({ amount, currency: 'BTC', currencyCode: 'BTC' });
+    };
+
+    it("holds next over the service's maximum", async () => {
+      await typeLnurlAmount(901);
+
+      expect(mockCaptured.extraInfo.errorMessage).toBe('AmountInputScreen.maxAmountExceeded');
+      expect(mockCaptured.nextButton.disabled).toBe(true);
+      expect(mockCaptured.walletSummary.hasError).toBe(true);
     });
-    await renderScreen();
 
-    await fireEvent.press(screen.getByText('SendBitcoinScreen.maxAmount'));
+    it("holds next under the service's minimum", async () => {
+      await typeLnurlAmount(9);
 
-    expect(mockSetAmount).toHaveBeenCalledWith(
-      { amount: 5000, currency: 'USD', currencyCode: 'USD' },
-      true,
-    );
-  });
-
-  it('sends zero on max when the bitcoin wallet is missing', async () => {
-    mockSendWallets.mockReturnValue({ ...WALLETS, btcWallet: undefined });
-    seedWith({ canSendMax: true });
-    await renderScreen();
-
-    await fireEvent.press(screen.getByText('SendBitcoinScreen.maxAmount'));
-
-    expect(mockSetAmount).toHaveBeenCalledWith(
-      { amount: 0, currency: 'BTC', currencyCode: 'BTC' },
-      true,
-    );
-  });
-
-  it('sends zero on max when the dollar wallet is missing', async () => {
-    mockSendWallets.mockReturnValue({ ...WALLETS, usdWallet: undefined });
-    seedWith({
-      canSendMax: true,
-      sendingWalletDescriptor: { id: USD_WALLET.id, currency: 'USD' },
+      expect(mockCaptured.extraInfo.errorMessage).toBe('AmountInputScreen.minAmountNotMet');
+      expect(mockCaptured.nextButton.disabled).toBe(true);
+      expect(mockCaptured.walletSummary.hasError).toBe(true);
     });
-    await renderScreen();
 
-    await fireEvent.press(screen.getByText('SendBitcoinScreen.maxAmount'));
+    it('lets an amount within the bounds through', async () => {
+      await typeLnurlAmount(500);
 
-    expect(mockSetAmount).toHaveBeenCalledWith(
-      { amount: 0, currency: 'USD', currencyCode: 'USD' },
-      true,
-    );
-  });
+      expect(mockCaptured.extraInfo.errorMessage).toBeUndefined();
+      expect(mockCaptured.nextButton.disabled).toBe(false);
+      expect(mockCaptured.walletSummary.hasError).toBe(false);
+    });
 
-  it('does nothing on max when the payment cannot take an amount', async () => {
-    seedWith({ canSendMax: true, withoutSetAmount: true });
-    await renderScreen();
+    it('does not judge a zero amount against the bounds', async () => {
+      await typeLnurlAmount(0);
 
-    await fireEvent.press(screen.getByText('SendBitcoinScreen.maxAmount'));
+      expect(mockCaptured.extraInfo.errorMessage).toBeUndefined();
+      expect(mockCaptured.walletSummary.hasError).toBe(false);
+      expect(mockCaptured.nextButton.title).toBe('SendBitcoinScreen.addAmount');
+    });
 
-    expect(mockSetAmount).not.toHaveBeenCalled();
-    expect(screen.getByText('SendBitcoinScreen.maxAmount')).toBeTruthy();
+    it('applies no bound the service does not give', async () => {
+      seedWith({
+        paymentType: 'lnurl',
+        canSetAmount: true,
+        sendPaymentMutation: undefined,
+        lnurlParams: {},
+      });
+      await renderScreen();
+      await typeAmount({ amount: 5, currency: 'BTC', currencyCode: 'BTC' });
+
+      expect(mockCaptured.extraInfo.errorMessage).toBeUndefined();
+      expect(mockCaptured.nextButton.disabled).toBe(false);
+    });
+
+    it('ignores lnurl params on a payment that is not lnurl', async () => {
+      await typeLnurlAmount(901, 'lightning');
+
+      expect(mockCaptured.extraInfo.errorMessage).toBeUndefined();
+    });
+
+    it('ignores the bounds on an lnurl payment whose amount is fixed', async () => {
+      seedWith({
+        paymentType: 'lnurl',
+        lnurlParams: { max: 900, min: 10 },
+        unitOfAccountAmount: { amount: 901, currency: 'BTC', currencyCode: 'BTC' },
+      });
+      await renderScreen();
+
+      expect(mockCaptured.extraInfo.errorMessage).toBeUndefined();
+    });
   });
 });
 
@@ -869,19 +1105,27 @@ describe('SendBitcoinDetailsScreen fee tier', () => {
     expect(screen.queryByText('fee-tier:SendBitcoinScreen.feeTier')).toBeNull();
   });
 
-  it("shows the fee tier selector on-chain with the hook's options", async () => {
-    mockFeeTier = { ...defaultFeeTier(), isOnchain: true, isQuotingFees: true };
+  it("shows the fee tier selector on-chain with the hook's options, named by tier", async () => {
+    mockFeeTier = { ...defaultFeeTier(), isOnchain: true };
 
     await renderScreen();
 
     expect(screen.getByText('fee-tier:SendBitcoinScreen.feeTier')).toBeTruthy();
     expect(mockCaptured.feeTierSelector).toEqual(
       expect.objectContaining({
-        options: [{ value: 'medium' }],
+        options: [{ id: 'medium', label: 'SendBitcoinScreen.medium' }],
         selected: 'medium',
-        loading: true,
+        disabled: false,
       }),
     );
+  });
+
+  it('disables the fee tier selector while the fee for next is being quoted', async () => {
+    mockFeeTier = { ...defaultFeeTier(), isOnchain: true, isQuotingFeesForNext: true };
+
+    await renderScreen();
+
+    expect(mockCaptured.feeTierSelector.disabled).toBe(true);
   });
 
   it('replaces the payment with the one rebuilt for the picked tier', async () => {
@@ -895,7 +1139,7 @@ describe('SendBitcoinDetailsScreen fee tier', () => {
       'fast',
       expect.objectContaining({ destination: 'alice' }),
     );
-    expect(screen.getByText('destination:rebuilt-for-fast')).toBeTruthy();
+    expect(screen.getByText(`hero:rebuilt-for-fast@${LN_ADDRESS_HOSTNAME}`)).toBeTruthy();
   });
 
   it('keeps the payment when the tier change rebuilds nothing', async () => {
@@ -906,7 +1150,7 @@ describe('SendBitcoinDetailsScreen fee tier', () => {
     await act(() => mockCaptured.feeTierSelector.onSelect('slow'));
 
     expect(setFeeTier).toHaveBeenCalledWith('slow', expect.anything());
-    expect(screen.getByText('destination:alice')).toBeTruthy();
+    expect(screen.getByText(`hero:alice@${LN_ADDRESS_HOSTNAME}`)).toBeTruthy();
   });
 });
 
@@ -929,6 +1173,14 @@ describe('SendBitcoinDetailsScreen note', () => {
     await renderScreen();
 
     expect(mockCaptured.noteInput.value).toBe('');
+    expect(mockCaptured.noteInput.editable).toBe(false);
+  });
+
+  it('locks the note while the fee for next is being quoted', async () => {
+    mockFeeTier = { ...defaultFeeTier(), isQuotingFeesForNext: true };
+
+    await renderScreen();
+
     expect(mockCaptured.noteInput.editable).toBe(false);
   });
 
@@ -965,7 +1217,7 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
     expect(mockCaptured.extraInfo.errorMessage).toBe('fee failed');
   });
 
-  it('withholds a non-blocking fee error while the amount is invalid', async () => {
+  it('withholds a fee error while the amount is invalid', async () => {
     mockIsValidAmount.mockReturnValue({ validAmount: false });
     mockFeeTier = { ...defaultFeeTier(), feeTierErrorMessage: 'fee failed' };
 
@@ -974,43 +1226,36 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
     expect(mockCaptured.extraInfo.errorMessage).toBeUndefined();
   });
 
-  it('shows a blocking fee error even while the amount is invalid', async () => {
-    mockIsValidAmount.mockReturnValue({ validAmount: false });
-    mockFeeTier = {
-      ...defaultFeeTier(),
-      feeTierErrorMessage: 'fee failed',
-      isFeeTierErrorBlocking: true,
-    };
-
-    await renderScreen();
-
-    expect(mockCaptured.extraInfo.errorMessage).toBe('fee failed');
-  });
-
   it('enables next for a valid payment that can be sent', async () => {
     await renderScreen();
 
     expect(screen.getByText('common.next')).toBeTruthy();
     expect(mockCaptured.nextButton.disabled).toBe(false);
     expect(mockCaptured.nextButton.loading).toBe(false);
+    expect(mockCaptured.nextButton.accessibilityLabel).toBe('common.next');
     expect(typeof mockCaptured.nextButton.onPress).toBe('function');
+  });
+
+  it('asks for an amount while an amount-settable payment has none', async () => {
+    seedWith({ canSetAmount: true });
+
+    await renderScreen();
+
+    expect(screen.getByText('SendBitcoinScreen.addAmount')).toBeTruthy();
+    expect(mockCaptured.nextButton.accessibilityLabel).toBe('SendBitcoinScreen.addAmount');
+  });
+
+  it('says funds are low when the amount is over the balance', async () => {
+    mockIsValidAmount.mockReturnValue({ validAmount: false, invalidReason: 'InsufficientBalance' });
+
+    await renderScreen();
+
+    expect(screen.getByText('SendBitcoinScreen.lowFunds')).toBeTruthy();
+    expect(mockCaptured.nextButton.disabled).toBe(true);
   });
 
   it('disables next when there is nothing to send with', async () => {
     seedWith({ paymentType: 'lightning', sendPaymentMutation: undefined });
-
-    await renderScreen();
-
-    expect(mockCaptured.nextButton.disabled).toBe(true);
-    expect(mockCaptured.nextButton.onPress).toBeUndefined();
-  });
-
-  it('disables next for an lnurl payment without an amount', async () => {
-    seedWith({
-      paymentType: 'lnurl',
-      sendPaymentMutation: undefined,
-      unitOfAccountAmount: undefined,
-    });
 
     await renderScreen();
 
@@ -1026,8 +1271,8 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
     expect(mockCaptured.nextButton.disabled).toBe(true);
   });
 
-  it('disables next while a fee error blocks the send', async () => {
-    mockFeeTier = { ...defaultFeeTier(), isFeeTierErrorBlocking: true };
+  it('disables next for a payment to oneself', async () => {
+    mockFeeTier = { ...defaultFeeTier(), isSelfPayment: true };
 
     await renderScreen();
 
@@ -1042,6 +1287,14 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
     expect(mockCaptured.nextButton.disabled).toBe(true);
   });
 
+  it('shows the loader while the fee for next is being quoted', async () => {
+    mockFeeTier = { ...defaultFeeTier(), isQuotingFeesForNext: true };
+
+    await renderScreen();
+
+    expect(mockCaptured.nextButton.loading).toBe(true);
+  });
+
   it('goes to confirmation with the payment when the fee is fine', async () => {
     await renderScreen();
 
@@ -1051,6 +1304,45 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
       paymentDetail: expect.objectContaining({ destination: 'alice' }),
     });
     expect(mockCaptured.confirmFees.isVisible).toBe(false);
+  });
+
+  it('stays put when the fee for next cannot be quoted', async () => {
+    const quoteFeesForNext = jest.fn(async () => undefined);
+    mockFeeTier = { ...defaultFeeTier(), quoteFeesForNext };
+    await renderScreen();
+
+    await pressNext();
+
+    expect(quoteFeesForNext).toHaveBeenCalled();
+    expect(mockShouldWarn).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('drops a quote for a payment that changed while it was out', async () => {
+    let resolveQuote: (value: unknown) => void = () => undefined;
+    mockFeeTier = {
+      ...defaultFeeTier(),
+      quoteFeesForNext: jest.fn(
+        () =>
+          new Promise((resolve) => {
+            resolveQuote = resolve;
+          }),
+      ),
+    };
+    await renderScreen();
+
+    let pending: Promise<unknown> = Promise.resolve();
+    await act(async () => {
+      pending = mockCaptured.nextButton.onPress() as Promise<unknown>;
+    });
+    await act(() => mockCaptured.noteInput.onChangeText('dinner'));
+    await act(async () => {
+      resolveQuote(FEE_QUOTE);
+      await pending;
+    });
+
+    expect(mockShouldWarn).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('asks for confirmation first when the fee is high', async () => {
@@ -1178,7 +1470,7 @@ describe('SendBitcoinDetailsScreen lnurl invoice', () => {
     await renderScreen();
 
     let pending: Promise<unknown> = Promise.resolve();
-    await act(() => {
+    await act(async () => {
       pending = mockCaptured.nextButton.onPress() as Promise<unknown>;
     });
     expect(mockCaptured.nextButton.loading).toBe(true);

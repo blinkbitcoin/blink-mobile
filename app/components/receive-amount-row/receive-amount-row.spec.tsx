@@ -437,15 +437,17 @@ describe('ReceiveAmountRow', () => {
       },
     );
 
-    it('spins the icon before toggling the wallet', async () => {
-      const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} />);
+    // The switch spins once the wallet has changed, not on the press itself.
+    it('toggles the wallet on press and spins the icon once the wallet changes', async () => {
+      const { getByLabelText, rerender } = await render(<ReceiveAmountRow {...defaultProps} />);
 
       await fireEvent.press(getByLabelText('Toggle wallet'));
+      expect(mockOnToggleWallet).toHaveBeenCalledTimes(1);
+      expect(mockTriggerSpin).not.toHaveBeenCalled();
+
+      await rerender(<ReceiveAmountRow {...defaultProps} walletCurrency={WalletCurrency.Usd} />);
 
       expect(mockTriggerSpin).toHaveBeenCalledTimes(1);
-      expect(mockTriggerSpin.mock.invocationCallOrder[0]).toBeLessThan(
-        mockOnToggleWallet.mock.invocationCallOrder[0],
-      );
     });
   });
 

@@ -2,13 +2,21 @@ import { fonts } from '@app/rne-theme/fonts';
 import { labelledTestProps } from '@app/utils/testProps';
 import { TouchableHighlight } from '@app/utils/touchable-wrapper';
 import { Button, type ButtonProps, makeStyles, useTheme } from '@rn-vui/themed';
-import type { FC, PropsWithChildren } from 'react';
+import type { FC, PropsWithChildren, Ref } from 'react';
+import type { HostInstance } from 'react-native';
 
-export const BlinkPrimaryButton: FC<PropsWithChildren<ButtonProps>> = (props) => {
+type BlinkPrimaryButtonProps = PropsWithChildren<ButtonProps> & {
+  /** The button's native pressable, e.g. to move screen reader focus to it. */
+  pressableRef?: Ref<HostInstance>;
+};
+
+export const BlinkPrimaryButton: FC<BlinkPrimaryButtonProps> = ({ pressableRef, ...props }) => {
   const styles = useStyles();
   const {
     theme: { colors },
   } = useTheme();
+  // RNE hands its unknown props to the touchable, which passes this one on as its ref.
+  const touchableProps = pressableRef ? { hostRef: pressableRef } : {};
 
   return (
     <Button
@@ -23,6 +31,7 @@ export const BlinkPrimaryButton: FC<PropsWithChildren<ButtonProps>> = (props) =>
       titleStyle={styles.titleStyle}
       disabledStyle={styles.disabledStyle}
       disabledTitleStyle={styles.disabledTitleStyle}
+      {...touchableProps}
       {...props}
     />
   );
@@ -30,9 +39,10 @@ export const BlinkPrimaryButton: FC<PropsWithChildren<ButtonProps>> = (props) =>
 
 const useStyles = makeStyles(({ colors }) => ({
   titleStyle: {
+    flexGrow: 1,
+    fontFamily: fonts.bold,
     fontSize: 20,
     lineHeight: 24,
-    fontFamily: fonts.bold,
     color: colors.textOnAccent,
   },
   disabledTitleStyle: {

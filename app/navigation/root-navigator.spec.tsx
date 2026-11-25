@@ -666,7 +666,8 @@ describe('RootStack', () => {
       unsupportedRegion: { title: '' },
       Primary: { headerShown: false, title: LL.PrimaryScreen.title() },
       scanningQRCode: { title: LL.ScanningQRCodeScreen.title(), headerShown: false },
-      sendBitcoinDetails: { title: LL.SendBitcoinScreen.title() },
+      // The screen leads with its own send icon and destination, so the bar stays bare.
+      sendBitcoinDetails: { title: '' },
       merchantSelection: { title: LL.MerchantSelectionScreen.title() },
       sendBitcoinConfirmation: { title: LL.SendBitcoinScreen.title() },
       sendBitcoinCompleted: { title: LL.SendBitcoinScreen.title(), headerShown: false },

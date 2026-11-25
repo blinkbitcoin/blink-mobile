@@ -181,7 +181,7 @@ jest.mock('react-native-config', () => {
 });
 
 const flushAsync = async () =>
-  act(
+  await act(
     () =>
       new Promise<void>((resolve) => {
         setTimeout(resolve, 0);
@@ -272,7 +272,7 @@ it('SendScreen Details', async () => {
   await act(async () => {});
 });
 
-it('applies send amount when Set Amount is pressed', async () => {
+it('applies the amount typed on the in-screen keypad', async () => {
   loadLocale('en');
   const LL = i18nObject('en');
 
@@ -288,14 +288,8 @@ it('applies send amount when Set Amount is pressed', async () => {
   await flushAsync();
   await flushAsync();
 
-  await fireEvent.press(screen.getByTestId('Amount Input Button'));
-  await flushAsync();
-
   await fireEvent.press(screen.getByTestId('Key 1'));
   await flushAsync();
-
-  const setAmountButtons = screen.getAllByText(LL.AmountInputScreen.setAmount());
-  await fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
 
   await waitFor(() => {
     expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(false);
@@ -555,7 +549,7 @@ describe('onchain fee tier gating', () => {
     await flushAsync();
 
     // A zeroed placeholder must never read as a fee somebody quoted.
-    expect(screen.getByText(LL.SendBitcoinScreen.fast())).toBeTruthy();
+    expect(screen.getByText(new RegExp(`^${LL.SendBitcoinScreen.fast()} ~ `))).toBeTruthy();
     expect(screen.queryByText(`${LL.SendBitcoinScreen.fast()} (0 sats)`)).toBeNull();
   });
 
@@ -575,10 +569,10 @@ describe('onchain fee tier gating', () => {
     await fireEvent.press(screen.getByTestId('fee-tier-slow'));
     await flushAsync();
 
-    expect(screen.getAllByText(LL.SendBitcoinScreen.slow()).length).toBeGreaterThan(0);
+    expect(screen.getByText(new RegExp(`^${LL.SendBitcoinScreen.slow()} ~ `))).toBeTruthy();
   });
 
-  it('carries the quoted fee into the tier label', async () => {
+  it('shows the custodial payout windows on the row and in the options', async () => {
     loadLocale('en');
     const LL = i18nObject('en');
 
@@ -590,18 +584,37 @@ describe('onchain fee tier gating', () => {
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
 
-    await fireEvent.press(screen.getByTestId('Amount Input Button'));
+    // Custodial sends wait on the payout queues, so Standard is ~ 4h here, not the
+    // self-custodial ~ 30m.
+    expect(screen.getByText(`${LL.SendBitcoinScreen.fast()} ~ 10m`)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('fee-tier-dropdown'));
+    expect(screen.getByText('~ 4h')).toBeTruthy();
+    expect(screen.getByText('~ 24h')).toBeTruthy();
+    expect(screen.queryByText('~ 30m')).toBeNull();
+  });
+
+  it('keeps the quoted fee off the priority row', async () => {
+    loadLocale('en');
+    const LL = i18nObject('en');
+
+    await render(
+      <ContextForScreen>
+        <Onchain />
+      </ContextForScreen>,
+    );
+    await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
     await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    const setAmountButtons = screen.getAllByText(LL.AmountInputScreen.setAmount());
-    await fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
     await flushAsync();
 
-    // The fee itself is formatted in the display currency, so only its presence is asserted.
+    // The fee shows on review only, so a landed quote leaves the row at name and ETA.
     await waitFor(() => {
-      expect(screen.getByText(new RegExp(`^${LL.SendBitcoinScreen.fast()} \\(`))).toBeTruthy();
+      expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(false);
     });
+    expect(screen.getByText(new RegExp(`^${LL.SendBitcoinScreen.fast()} ~ `))).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('fee-tier-dropdown'));
+    expect(screen.queryByText(new RegExp(`^${LL.SendBitcoinScreen.fast()} \\(`))).toBeNull();
     expect(screen.queryByText(LL.common.feeError())).toBeNull();
     expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(false);
   });
@@ -618,13 +631,8 @@ describe('onchain fee tier gating', () => {
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-
-    await fireEvent.press(screen.getByTestId('Amount Input Button'));
-    await flushAsync();
     await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    const setAmountButtons = screen.getAllByText(LL.AmountInputScreen.setAmount());
-    await fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
     await flushAsync();
 
     /**
@@ -654,12 +662,7 @@ describe('onchain fee tier gating', () => {
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-
-    await fireEvent.press(screen.getByTestId('Amount Input Button'));
-    await flushAsync();
-    await fireEvent.press(screen.getByTestId('Key 1'));
-    await flushAsync();
-    // Held open: the async press would otherwise settle an already-resolved quote first.
+    // Held open: the awaited press would otherwise settle an already-resolved quote first.
     const pendingQuotes: ((value: unknown) => void)[] = [];
     mockQuoteFees.mockImplementation(
       () =>
@@ -667,8 +670,7 @@ describe('onchain fee tier gating', () => {
           pendingQuotes.push(resolve);
         }),
     );
-    const setAmountButtons = screen.getAllByText(LL.AmountInputScreen.setAmount());
-    await fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
+    await fireEvent.press(screen.getByTestId('Key 1'));
 
     // Asserted before the quote lands: it goes out on this render and nothing is back yet.
     expect(pendingQuotes.length).toBeGreaterThan(0);
@@ -701,17 +703,12 @@ describe('onchain fee tier gating', () => {
     );
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
-
-    await fireEvent.press(screen.getByTestId('Amount Input Button'));
-    await flushAsync();
     // Against the mocked price 9,999 NGN is $99.99, well past the $5 left on the limit.
     await fireEvent.press(screen.getByTestId('Key 9'));
     await fireEvent.press(screen.getByTestId('Key 9'));
     await fireEvent.press(screen.getByTestId('Key 9'));
     await fireEvent.press(screen.getByTestId('Key 9'));
     await flushAsync();
-    const setAmountButtons = screen.getAllByText(LL.AmountInputScreen.setAmount());
-    await fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
     await flushAsync();
 
     // Matched by its opening words, since the allowance is formatted into the rest of it.

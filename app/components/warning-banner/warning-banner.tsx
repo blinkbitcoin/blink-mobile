@@ -1,4 +1,5 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { useAccessibilityAnnouncement } from '@app/hooks/use-accessibility-announcement';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -6,13 +7,21 @@ import { View } from 'react-native';
 export type WarningBannerProps = {
   children: React.ReactNode;
   numberOfLines?: number;
+  /** Speaks the warning as it appears, for one that shows without moving focus. Off by
+   *  default, since a screen that opens with a warning is already read. */
+  announce?: boolean;
 };
 
-export const WarningBanner: React.FC<WarningBannerProps> = ({ children, numberOfLines }) => {
+export const WarningBanner: React.FC<WarningBannerProps> = ({
+  children,
+  numberOfLines,
+  announce = false,
+}) => {
   const styles = useStyles();
   const {
     theme: { colors },
   } = useTheme();
+  useAccessibilityAnnouncement(announce && typeof children === 'string' ? children : undefined);
 
   return (
     <View style={styles.container}>

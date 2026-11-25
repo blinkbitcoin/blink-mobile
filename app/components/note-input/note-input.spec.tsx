@@ -24,6 +24,8 @@ const renderNote = async (ui: React.ReactElement) =>
     </ThemeProvider>,
   );
 
+// The pencil is hidden from the screen reader (the field is the one target), so the
+// queries for it reach hidden elements.
 const outerStyle = (root: ReturnType<Awaited<ReturnType<typeof render>>['toJSON']>) => {
   if (!root || Array.isArray(root)) throw new Error('expected a single root node');
   return StyleSheet.flatten(root.props.style);
@@ -40,11 +42,11 @@ describe('NoteInput', () => {
     expect(input.props.placeholderTextColor).toBe(light.textOnBackground);
     expect(input.props.maxLength).toBe(500);
     expect(input.props.selectTextOnFocus).toBe(true);
-    // Named by its placeholder, not by the test ID.
-    expect(input.props.accessibilityLabel).toBeUndefined();
+    // Named for what it is, not by the test ID.
+    expect(input.props.accessibilityLabel).toBe('Add note');
     expect(StyleSheet.flatten(input.props.style).fontSize).toBe(16);
 
-    const icon = getByTestId('blink-icon-note');
+    const icon = getByTestId('blink-icon-pencil', { includeHiddenElements: true });
     expect(icon.props.size).toBe(18);
     expect(icon.props.color).toBe(light.accent);
   });
@@ -74,7 +76,7 @@ describe('NoteInput', () => {
 
     expect(outerStyle(toJSON()).marginTop).toBe(7);
     expect(StyleSheet.flatten(getByTestId('add-note').props.style).fontSize).toBe(20);
-    expect(getByTestId('blink-icon-note').props.size).toBe(30);
+    expect(getByTestId('blink-icon-pencil', { includeHiddenElements: true }).props.size).toBe(30);
   });
 
   it('shows the value and forwards text changes and blur', async () => {
@@ -97,7 +99,7 @@ describe('NoteInput', () => {
     const focus = jest.spyOn(TextInput.prototype, 'focus');
     const { getByTestId } = await renderNote(<NoteInput editable />);
 
-    await fireEvent.press(getByTestId('blink-icon-note'));
+    await fireEvent.press(getByTestId('blink-icon-pencil', { includeHiddenElements: true }));
 
     expect(focus).toHaveBeenCalledTimes(1);
     focus.mockRestore();

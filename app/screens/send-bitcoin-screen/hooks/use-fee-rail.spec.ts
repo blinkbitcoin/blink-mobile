@@ -34,6 +34,7 @@ jest.mock('@app/screens/send-bitcoin-screen/hooks/use-custodial-onchain-fee-tier
 
 const TIERS = { fast: { amount: 10 } } as never;
 const FEE_QUOTE = { kind: 'quote' } as never;
+const QUOTE = jest.fn();
 
 const paymentDetail = (overrides: Record<string, unknown> = {}) =>
   ({
@@ -52,7 +53,13 @@ describe('useSelfCustodialFeeRail', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockSdk = { id: 'sdk' };
-    mockUseOnchainFeeTiers.mockReturnValue({ tiers: TIERS, error: null, hasQuote: true });
+    mockUseOnchainFeeTiers.mockReturnValue({
+      tiers: TIERS,
+      error: null,
+      hasQuote: true,
+      isQuoting: false,
+      quote: QUOTE,
+    });
   });
 
   it('quotes the destination and settlement amount through the sdk while active', async () => {
@@ -61,11 +68,14 @@ describe('useSelfCustodialFeeRail', () => {
     );
 
     expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith({ id: 'sdk' }, 'bc1qaddress', 5000);
+    // The sdk has no self-payment check, and quotes only through quote(), on Next.
     expect(result.current).toEqual({
       tiers: TIERS,
       errorMessage: undefined,
+      isSelfPayment: false,
       hasQuote: true,
-      isErrorBlocking: false,
+      isQuoting: false,
+      quote: QUOTE,
     });
   });
 
@@ -102,8 +112,14 @@ describe('useSelfCustodialFeeRail', () => {
     [SdkFeeError.InvalidInput, 'Amount is too low for an on-chain transaction.'],
     [SdkFeeError.NetworkError, 'Network error. Please check your connection and try again.'],
     [SdkFeeError.Generic, 'Unable to estimate fees. Please try a different amount.'],
-  ])('maps the %s sdk error to a blocking message', async (error, message) => {
-    mockUseOnchainFeeTiers.mockReturnValue({ tiers: TIERS, error, hasQuote: false });
+  ])('maps the %s sdk error to its message', async (error, message) => {
+    mockUseOnchainFeeTiers.mockReturnValue({
+      tiers: TIERS,
+      error,
+      hasQuote: false,
+      isQuoting: false,
+      quote: QUOTE,
+    });
 
     const { result } = await renderHook(() =>
       useSelfCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: true }),
@@ -112,8 +128,10 @@ describe('useSelfCustodialFeeRail', () => {
     expect(result.current).toEqual({
       tiers: TIERS,
       errorMessage: message,
+      isSelfPayment: false,
       hasQuote: false,
-      isErrorBlocking: true,
+      isQuoting: false,
+      quote: QUOTE,
     });
   });
 });
@@ -124,6 +142,7 @@ describe('useCustodialFeeRail', () => {
     mockUseCustodialOnchainFeeTiers.mockReturnValue({
       tiers: TIERS,
       hasError: false,
+      isSelfPayment: false,
       hasQuote: true,
       isQuoting: false,
     });
@@ -143,8 +162,8 @@ describe('useCustodialFeeRail', () => {
     expect(result.current).toEqual({
       tiers: TIERS,
       errorMessage: undefined,
+      isSelfPayment: false,
       hasQuote: true,
-      isErrorBlocking: false,
       isQuoting: false,
     });
   });
@@ -192,6 +211,7 @@ describe('useCustodialFeeRail', () => {
     mockUseCustodialOnchainFeeTiers.mockReturnValue({
       tiers: TIERS,
       hasError: true,
+      isSelfPayment: false,
       hasQuote: false,
       isQuoting: true,
     });
@@ -203,10 +223,29 @@ describe('useCustodialFeeRail', () => {
     expect(result.current).toEqual({
       tiers: TIERS,
       errorMessage: i18nObject('en').common.feeError(),
+      isSelfPayment: false,
       hasQuote: false,
-      isErrorBlocking: false,
       isQuoting: true,
     });
     expect(result.current.errorMessage).toBe('Unable to calculate fee');
+  });
+
+  it('names a self-payment rejection, which no retry can fix', async () => {
+    mockUseCustodialOnchainFeeTiers.mockReturnValue({
+      tiers: TIERS,
+      hasError: true,
+      isSelfPayment: true,
+      hasQuote: false,
+      isQuoting: false,
+    });
+
+    const { result } = await renderHook(() =>
+      useCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: true }),
+    );
+
+    expect(result.current.isSelfPayment).toBe(true);
+    expect(result.current.errorMessage).toBe(
+      i18nObject('en').SendBitcoinScreen.onchainSelfPayment(),
+    );
   });
 });

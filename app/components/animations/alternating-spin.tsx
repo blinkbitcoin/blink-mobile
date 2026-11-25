@@ -37,9 +37,12 @@ export const useAlternatingSpin = (duration = 200) => {
     spinTo({ rotation, target: target.current, duration });
   }, [duration, rotation]);
 
-  const spinStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${rotation.value}deg` }],
-  }));
+  const spinStyle = useAnimatedStyle(
+    () => ({
+      transform: [{ rotate: `${rotation.value}deg` }],
+    }),
+    [rotation],
+  );
 
   return { triggerSpin, spinStyle };
 };

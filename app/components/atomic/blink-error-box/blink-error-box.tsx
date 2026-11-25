@@ -1,4 +1,6 @@
+import { useAccessibilityAnnouncement } from '@app/hooks/use-accessibility-announcement';
 import { radius } from '@app/rne-theme/radius';
+
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -7,13 +9,36 @@ import { BlinkIcon } from '../blink-icon';
 type BlinkErrorBoxProps = {
   errorMessage: string;
   noIcon?: boolean;
+  /** The unfilled variant is a bare centred line, for an error that sits right above the
+   *  field it is about (which carries the red outline) rather than in a box of its own. */
+  filled?: boolean;
+  /** Speaks the error as it appears, for an error that shows without moving focus. Off by
+   *  default, since a screen that opens with an error is already read. */
+  announce?: boolean;
 };
 
-export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({ errorMessage, noIcon }) => {
+export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({
+  errorMessage,
+  noIcon,
+  filled = true,
+  announce = false,
+}) => {
   const {
     theme: { colors, mode },
   } = useTheme();
   const styles = useStyles();
+  useAccessibilityAnnouncement(announce ? errorMessage : undefined);
+
+  if (!filled) {
+    return (
+      <View style={styles.unfilledContainer}>
+        {!noIcon && <BlinkIcon name="info" size={16} color={colors.error} />}
+        <Text style={styles.unfilledText} type="p3" color={colors.error}>
+          {errorMessage}
+        </Text>
+      </View>
+    );
+  }
 
   const color = mode === 'light' ? colors.error : colors.textOnBackground;
 
@@ -42,5 +67,17 @@ const useStyles = makeStyles(({ colors }) => ({
     overflow: 'hidden',
     marginLeft: 4,
     flex: 1,
+  },
+  unfilledContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    columnGap: 8,
+    paddingVertical: 3,
+  },
+  unfilledText: {
+    flexShrink: 1,
+    textAlign: 'center',
+    lineHeight: 20,
   },
 }));

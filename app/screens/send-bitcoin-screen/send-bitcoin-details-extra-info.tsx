@@ -1,5 +1,5 @@
 import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
-import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
 import type { AccountLevel } from '@app/graphql/level-context';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
@@ -44,7 +44,7 @@ export const SendBitcoinDetailsExtraInfo = ({
   const styles = useStyles();
 
   if (errorMessage) {
-    return <BlinkErrorBox errorMessage={errorMessage} />;
+    return <BlinkErrorBox errorMessage={errorMessage} filled={false} announce />;
   }
 
   if (amountStatus.validAmount) {
@@ -56,6 +56,8 @@ export const SendBitcoinDetailsExtraInfo = ({
       return (
         <>
           <BlinkErrorBox
+            filled={false}
+            announce
             errorMessage={LL.SendBitcoinScreen.amountExceedsLimit({
               limit: formatMoneyAmount({
                 moneyAmount: amountStatus.remainingLimit,
@@ -75,7 +77,10 @@ export const SendBitcoinDetailsExtraInfo = ({
             </Text>
           ) : null}
           {currentLevel === 'ONE' ? (
-            <BlinkPrimaryButton
+            <BlinkTertiaryButton
+              clear
+              containerStyle={styles.increaseLimitsButton}
+              hitSlop={12}
               title={LL.TransactionLimitsScreen.increaseLimits()}
               onPress={() => navigation.navigate('fullOnboardingFlow')}
             />
@@ -85,6 +90,8 @@ export const SendBitcoinDetailsExtraInfo = ({
     case AmountInvalidReason.InsufficientBalance:
       return (
         <BlinkErrorBox
+          filled={false}
+          announce
           errorMessage={LL.SendBitcoinScreen.amountExceed({
             balance: formatMoneyAmount({ moneyAmount: amountStatus.balance }),
           })}
@@ -99,7 +106,14 @@ const useStyles = makeStyles(() => {
   return {
     upgradeAccountText: {
       marginTop: 5,
+      marginBottom: 10,
+      textAlign: 'center',
       textDecorationLine: 'underline',
+    },
+    increaseLimitsButton: {
+      alignSelf: 'center',
+      marginTop: 5,
+      marginBottom: 10,
     },
   };
 });

@@ -214,3 +214,53 @@ describe('Screen layout', () => {
     expect(getByTestId('safe-area').props.edges).toEqual(['left', 'right', 'bottom']);
   });
 });
+
+describe('Screen keyboard avoidance', () => {
+  const keyboardAvoidingProps = async (props: React.ComponentProps<typeof Screen> = {}) => {
+    await renderScreen(props);
+    return oneOfType('KeyboardAvoidingView').props;
+  };
+
+  beforeEach(() => {
+    mockIsIos = true;
+  });
+
+  it('lifts the content on iOS', async () => {
+    expect((await keyboardAvoidingProps()).behavior).toBe('padding');
+  });
+
+  it('leaves Android alone unless the screen asks', async () => {
+    mockIsIos = false;
+    expect((await keyboardAvoidingProps()).behavior).toBeUndefined();
+  });
+
+  /** Edge-to-edge no longer resizes Android's window for the keyboard. */
+  it('lifts the content on Android when the screen asks', async () => {
+    mockIsIos = false;
+    expect((await keyboardAvoidingProps({ avoidKeyboardOnAndroid: true })).behavior).toBe(
+      'padding',
+    );
+  });
+
+  it('takes an exact offset over the preset one', async () => {
+    expect(
+      (await keyboardAvoidingProps({ keyboardOffset: 'navigationHeader' })).keyboardVerticalOffset,
+    ).toBe(100);
+    expect(
+      (
+        await keyboardAvoidingProps({
+          keyboardOffset: 'navigationHeader',
+          keyboardVerticalOffset: 64,
+        })
+      ).keyboardVerticalOffset,
+    ).toBe(64);
+  });
+
+  it('can turn the lift off, on scrolling screens too', async () => {
+    expect((await keyboardAvoidingProps()).enabled).toBe(true);
+    expect((await keyboardAvoidingProps({ avoidKeyboardEnabled: false })).enabled).toBe(false);
+    expect(
+      (await keyboardAvoidingProps({ preset: 'scroll', avoidKeyboardEnabled: false })).enabled,
+    ).toBe(false);
+  });
+});

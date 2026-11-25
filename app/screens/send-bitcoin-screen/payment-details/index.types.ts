@@ -23,6 +23,7 @@ import type {
 } from '@app/graphql/generated';
 import type {
   BtcMoneyAmount,
+  ConvertMoneyAmount,
   MoneyAmount,
   WalletAmount,
   WalletOrDisplayCurrency,
@@ -32,10 +33,8 @@ import type { WalletDescriptor } from '@app/types/wallets.types';
 import type { PaymentType } from '@blinkbitcoin/blink-client';
 import type { LNURLPaySuccessAction, LnUrlPayServiceResponse } from 'lnurl-pay';
 
-export type ConvertMoneyAmount = <W extends WalletOrDisplayCurrency>(
-  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
-  toCurrency: W,
-) => MoneyAmount<W>;
+/** Lives in app/types, so shared code reaches it without a screen. */
+export type { ConvertMoneyAmount };
 
 /**
  * Carrier for the payment's X-Idempotency-Key. It is a mutable holder rather than a
