@@ -7,7 +7,7 @@ import { View } from 'react-native';
 
 export type AmountInputScreenUIProps = {
   errorMessage?: string;
-  onKeyPress: (key: Key) => void;
+  onKeyPress: (key: Key) => boolean;
   disabledKeys?: ReadonlySet<Key>;
   disabled?: boolean;
 };
@@ -34,12 +34,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
         </Text>
       </View>
       <View style={styles.keyboardContainer}>
-        <CurrencyKeyboard
-          onPress={onKeyPress}
-          disabledKeys={disabledKeys}
-          disabled={disabled}
-          safeMode
-        />
+        <CurrencyKeyboard onPress={onKeyPress} disabledKeys={disabledKeys} disabled={disabled} />
       </View>
     </View>
   );

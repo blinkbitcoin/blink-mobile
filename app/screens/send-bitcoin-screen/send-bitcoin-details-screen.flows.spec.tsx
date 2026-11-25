@@ -875,7 +875,6 @@ describe('SendBitcoinDetailsScreen amount', () => {
         onPress: mockAmountPad.onKeyPress,
         disabledKeys: mockAmountPad.disabledKeys,
         disabled: false,
-        safeMode: true,
       }),
     );
   });

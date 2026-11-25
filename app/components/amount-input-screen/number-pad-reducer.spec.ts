@@ -1,6 +1,7 @@
 import {
   formatNumberPadNumber,
   getDisabledKeys,
+  isKeyAccepted,
   Key,
   type NumberPadNumber,
   type NumberPadReducerAction,
@@ -14,7 +15,7 @@ import {
 import { WalletCurrency } from '@app/graphql/generated';
 import type { CurrencyInfo } from '@app/hooks/use-display-currency';
 import type { WalletOrDisplayCurrency } from '@app/types/amounts';
-import { describe } from '@jest/globals';
+import { describe, it } from '@jest/globals';
 import { groupedInLocale, withDeviceLocale } from '../../../__tests__/helpers/device-locale';
 
 const currencyInfo: Record<WalletOrDisplayCurrency, CurrencyInfo> = {
@@ -535,5 +536,43 @@ describe('numberPadReducer', () => {
       expect(next.currency).toBe('DisplayCurrency');
       expect(next.numberOfDecimalsAllowed).toBe(2);
     });
+  });
+});
+
+/**
+ * A refused key must leave the state untouched: it is what keeps a refused press silent and
+ * stops a held backspace at an empty amount.
+ */
+describe('isKeyAccepted', () => {
+  const usd = (value: string): NumberPadReducerState => ({
+    numberPadNumber: parseStringToNumberPad(value),
+    numberOfDecimalsAllowed: 2,
+    currency: WalletCurrency.Usd,
+  });
+  const sats = (value: string): NumberPadReducerState => ({
+    ...usd(value),
+    numberOfDecimalsAllowed: 0,
+    currency: WalletCurrency.Btc,
+  });
+  const empty = { ...usd(''), numberPadNumber: emptyNumber };
+
+  it.each([
+    ['backspace on an empty amount', empty, Key.Backspace],
+    ['a second decimal point', usd('1.'), Key.Decimal],
+    ['a decimal point after its digits', usd('1.23'), Key.Decimal],
+    ['a third decimal digit', usd('1.23'), Key[4]],
+    ['a decimal point where none is allowed', sats('12'), Key.Decimal],
+  ])('refuses %s', (_case, state, key) => {
+    expect(isKeyAccepted(state, key)).toBe(false);
+  });
+
+  it.each([
+    ['a digit on an empty amount', empty, Key[1]],
+    ['backspace on a lone decimal point', usd('.'), Key.Backspace],
+    ['backspace on a digit', usd('1'), Key.Backspace],
+    ['a first decimal point', usd('1'), Key.Decimal],
+    ['a second decimal digit', usd('1.2'), Key[3]],
+  ])('accepts %s', (_case, state, key) => {
+    expect(isKeyAccepted(state, key)).toBe(true);
   });
 });

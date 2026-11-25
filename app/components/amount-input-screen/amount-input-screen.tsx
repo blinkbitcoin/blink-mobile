@@ -25,6 +25,7 @@ import {
 import {
   formatNumberPadNumber,
   getDisabledKeys,
+  isKeyAccepted,
   type Key,
   NumberPadReducerActionType,
   numberPadReducer,
@@ -96,12 +97,14 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
   });
 
   const onKeyPress = (key: Key) => {
+    if (!isKeyAccepted(numberPadState, key)) return false;
     dispatchNumberPadAction({
       action: NumberPadReducerActionType.HandleKeyPress,
       payload: {
         key,
       },
     });
+    return true;
   };
 
   const onPaste = (keys: number) => {
