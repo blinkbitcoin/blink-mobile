@@ -35,11 +35,13 @@ import {
   CardCreatePinScreen,
   CardDetailsScreen,
   CardLimitsScreen,
+  CardOrderOfferScreen,
   CardPersonalDetailsScreen,
   CardSettingsScreen,
   CardShippingAddressScreen,
   CardStatementsScreen,
   CardStatusScreen,
+  CardTopUpScreen,
   CardTransactionDetailsScreen,
   OrderCardScreen,
   ReplaceCardScreen,
@@ -1069,7 +1071,20 @@ export const RootStack = () => {
         component={CardApprovedScreen}
         options={{
           title: LL.CardFlow.CardStatus.title(),
-          ...headerCloseControlOptions(),
+          ...headerCloseControlOptions({ shouldPopTo: true }),
+        }}
+      />
+      <RootNavigator.Screen
+        name="cardActivationOrderOfferScreen"
+        component={CardOrderOfferScreen}
+        options={{ title: LL.CardFlow.CardStatus.title() }}
+      />
+      <RootNavigator.Screen
+        name="cardActivationTopUpScreen"
+        component={CardTopUpScreen}
+        options={{
+          title: '',
+          ...headerCloseControlOptions({ shouldPopTo: true }),
         }}
       />
       <RootNavigator.Screen

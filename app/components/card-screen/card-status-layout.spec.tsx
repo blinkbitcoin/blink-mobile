@@ -155,6 +155,13 @@ describe('CardStatusLayout', () => {
       expect(queryByTestId('add-to-wallet-button')).toBeNull();
     });
 
+    it('offers no wallet on a screen that does not handle it', async () => {
+      const { onAddToWallet: _onAddToWallet, ...propsWithoutWallet } = defaultProps;
+      const { queryByTestId } = await render(<CardStatusLayout {...propsWithoutWallet} />);
+
+      expect(queryByTestId('add-to-wallet-button')).toBeNull();
+    });
+
     it('calls onAddToWallet when AddToWalletButton is pressed', async () => {
       const { getByTestId } = await render(
         <CardStatusLayout {...defaultProps} showAddToWallet={true} />,
