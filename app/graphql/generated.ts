@@ -257,7 +257,7 @@ export type LevelQuery = { readonly __typename: 'Query', readonly me: { readonly
 export type CardActivationQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CardActivationQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cardActivation: { readonly __typename: 'CardActivation', readonly step: Types.CardActivationStep, readonly setupCompletedAt: string | null } | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly cardType: Types.CardType, readonly status: Types.CardStatus, readonly pinSetAt: string | null }> } } | null };
+export type CardActivationQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cardActivation: { readonly __typename: 'CardActivation', readonly step: Types.CardActivationStep, readonly setupCompletedAt: string | null } | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly cardType: Types.CardType, readonly status: Types.CardStatus, readonly pinSetAt: string | null, readonly walletAddedAt: string | null }> } } | null };
 
 export type CardActivationStepUpdateMutationVariables = Exact<{
   input: Types.CardActivationStepUpdateInput;
@@ -2642,6 +2642,7 @@ export const CardActivationDocument = gql`
           cardType
           status
           pinSetAt
+          walletAddedAt
         }
       }
     }

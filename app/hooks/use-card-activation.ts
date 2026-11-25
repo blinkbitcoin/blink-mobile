@@ -13,7 +13,6 @@ import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
-  ACTIVATION_DONE,
   type ActivationHandoff,
   type ActivationPlace,
   type ActivationRead,
@@ -53,6 +52,7 @@ gql`
             cardType
             status
             pinSetAt
+            walletAddedAt
           }
         }
       }
@@ -84,7 +84,9 @@ gql`
 type ActivationAccount = NonNullable<CardActivationQuery['me']>['defaultAccount'];
 type Activation = NonNullable<ActivationAccount['cardActivation']>;
 type FlowRoute = { name: keyof RootStackParamList; params?: object; key?: string };
-type LearnedFacts = Partial<Pick<CardActivationFacts, 'isPinSet' | 'hasPhysicalCard'>>;
+type LearnedFacts = Partial<
+  Pick<CardActivationFacts, 'isPinSet' | 'hasPhysicalCard' | 'isWalletAdded'>
+>;
 type OrderPlacedParams = RootStackParamList['cardStatusScreen'];
 
 /** How long a step taken while the activation's first read is out waits for it. The
@@ -125,7 +127,14 @@ const activationFacts = (
     isSetupComplete: isComplete,
     isPinSet: Boolean(cards[0]?.pinSetAt),
     hasPhysicalCard: cards.some(({ cardType }) => cardType === CardType.Physical),
+    isWalletAdded: cards.some(({ walletAddedAt }) => Boolean(walletAddedAt)),
   };
+};
+
+/** The screen of where the member belongs, or none while the activation is unknown. */
+const screenOfPlace = (facts: CardActivationFacts | undefined) => {
+  if (!facts) return undefined;
+  return activationScreen(activationPlace(facts), facts);
 };
 
 type UseCardActivationOptions = {
@@ -152,6 +161,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
   const account = data?.me?.defaultAccount;
   const facts = useMemo(() => activationFacts(account), [account]);
   const place = facts ? activationPlace(facts) : undefined;
+  const placeScreen = screenOfPlace(facts);
   const isComplete = facts?.isSetupComplete ?? false;
   /** A read that failed leaves the activation unknown, which keeps every card screen as
    *  it was before the flow existed. */
@@ -255,7 +265,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
 
   const showPlace = useCallback(
     (routePlace: ActivationPlace, routeFacts: CardActivationFacts) => {
-      show({ name: activationScreen(routePlace) }, routePlace, routeFacts);
+      show({ name: activationScreen(routePlace, routeFacts) }, routePlace, routeFacts);
     },
     [show],
   );
@@ -272,14 +282,14 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
   const redirect = useCallback(() => {
     if (hasRedirectedRef.current) return;
     hasRedirectedRef.current = true;
-    navigation.replace(place ? activationScreen(place) : 'cardDashboardScreen');
-  }, [place, navigation]);
+    navigation.replace(placeScreen ?? 'cardDashboardScreen');
+  }, [placeScreen, navigation]);
 
   /** Home's Card line lives in a tab navigator, which cannot reset the root stack, so the
    *  step's screen is pushed over the Home. */
   const resume = useCallback(() => {
-    navigation.navigate(place ? activationScreen(place) : 'cardDashboardScreen');
-  }, [place, navigation]);
+    navigation.navigate(placeScreen ?? 'cardDashboardScreen');
+  }, [placeScreen, navigation]);
 
   /** The read gave no answer in time. What the member did stays done, and the screen's
    *  button, free again, only reads and moves on. */
@@ -368,7 +378,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
   const leaveFlow = useCallback(() => {
     if (hasLeftFlowRef.current) return;
     hasLeftFlowRef.current = true;
-    resetStack((routes) => routesPastFlow(routes, { name: activationScreen(ACTIVATION_DONE) }));
+    resetStack((routes) => routesPastFlow(routes, { name: 'cardDashboardScreen' }));
   }, [resetStack]);
 
   /** One completion at a time: a second tap before the first answers would land the
