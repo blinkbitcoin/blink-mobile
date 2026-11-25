@@ -4,7 +4,7 @@ import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { Text as ReactNativeText, View } from 'react-native';
+import { Platform, Text as ReactNativeText, View } from 'react-native';
 
 import { expectFocusFill, renderedBox } from '../../../__tests__/helpers/field-fill';
 
@@ -134,6 +134,32 @@ describe('CodeInput', () => {
     const [spinner] = spinners();
     expect(spinner?.props.size).toBe('large');
     expect(spinner?.props.color).toBe('#0a0b0c');
+  });
+
+  describe('cursor', () => {
+    const originalOS = Platform.OS;
+    const field = () => screen.getByTestId('code-input');
+
+    afterEach(() => {
+      Platform.OS = originalOS;
+    });
+
+    /** Single-line, Android draws the cursor at the right end once the digits are deleted. */
+    it('lays the field out multiline on Android, the return key submitting', async () => {
+      Platform.OS = 'android';
+      await renderCodeInput();
+
+      expect(field().props.multiline).toBe(true);
+      expect(field().props.submitBehavior).toBe('blurAndSubmit');
+    });
+
+    it('keeps the field single-line on iOS', async () => {
+      Platform.OS = 'ios';
+      await renderCodeInput();
+
+      expect(field().props.multiline).toBe(false);
+      expect(field().props.submitBehavior).toBeUndefined();
+    });
   });
 
   it('fills the field, darker while it has focus, and starts focused', async () => {
