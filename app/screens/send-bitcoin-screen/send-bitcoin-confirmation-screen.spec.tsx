@@ -7,9 +7,11 @@ import { light } from '@app/rne-theme/colors';
 import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import * as PaymentDetails from '@app/screens/send-bitcoin-screen/payment-details/intraledger';
 import * as PaymentDetailsLightning from '@app/screens/send-bitcoin-screen/payment-details/lightning';
+import * as PaymentDetailsOnchain from '@app/screens/send-bitcoin-screen/payment-details/onchain';
 import SendBitcoinConfirmationScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen';
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from '@app/screens/send-bitcoin-screen/use-send-payment';
 import type { useNonCustodialConversionLimits } from '@app/self-custodial/hooks/use-non-custodial-conversion-limits';
+import { createSelfCustodialSparkPaymentDetails } from '@app/self-custodial/payment-details/spark';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
 import { DisplayCurrency, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { ConvertAmountAdjustment } from '@app/types/payment';
@@ -632,7 +634,13 @@ describe('SendBitcoinConfirmationScreen', () => {
         };
         const routes = action.payload?.routes ?? action.routes ?? [];
         const completed = routes.find((r) => r.name === 'sendBitcoinCompleted');
-        if (completed) return completed.params as { successAction?: unknown; note?: unknown };
+        if (completed)
+          return completed.params as {
+            successAction?: unknown;
+            note?: unknown;
+            destination?: unknown;
+            paymentType?: unknown;
+          };
       }
       throw new Error('sendBitcoinCompleted route was not dispatched');
     };
@@ -732,6 +740,77 @@ describe('SendBitcoinConfirmationScreen', () => {
 
       const params = findCompletedRouteParams();
       expect(params.note).toBe(memo);
+    });
+
+    // The receipt decides how to print a recipient (receipt-destination.ts), so every
+    // rail hands it the destination untouched.
+    it.each([
+      {
+        rail: 'an on-chain',
+        build: () =>
+          PaymentDetailsOnchain.createAmountOnchainPaymentDetails<WalletCurrency>({
+            address: 'bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297',
+            destinationSpecifiedAmount: toBtcMoneyAmount(10000),
+            convertMoneyAmount: convertMoneyAmountMock,
+            sendingWalletDescriptor: btcSendingWalletDescriptor,
+          }),
+      },
+      {
+        rail: 'an LNURL',
+        build: () =>
+          PaymentDetailsLightning.createLnurlPaymentDetails({
+            ...defaultLightningParams,
+            lnurl:
+              'LNURL1DP68GURN8GHJ7CN5VDCXZ7FWV4UXZMTSD3JJUCM0D5H5Y4ZR9A25JNZW24FYCTMSV9UJ76F0XAYXKVJ3D5U4SCF52F6YCAELVD6HYUN9DE3HJ0242DZZVCTDDA6KUAPAX5S4RG46',
+          }),
+      },
+      {
+        rail: 'a Spark',
+        build: () =>
+          createSelfCustodialSparkPaymentDetails<WalletCurrency>({
+            sdk: {} as never,
+            address: `sp1${'pgss9qzk8dxs7ehvlwrjr3qyrmsy'.repeat(3)}`,
+            unitOfAccountAmount: toBtcMoneyAmount(1000),
+            convertMoneyAmount: convertMoneyAmountMock,
+            sendingWalletDescriptor: btcSendingWalletDescriptor,
+          }),
+      },
+      {
+        rail: 'a Lightning invoice',
+        build: () =>
+          PaymentDetailsLightning.createAmountLightningPaymentDetails<WalletCurrency>({
+            paymentRequest: `lnbc10u1p${'5qk3z7tpp5qk3z7t'.repeat(5)}`,
+            paymentRequestAmount: toBtcMoneyAmount(1000),
+            convertMoneyAmount: convertMoneyAmountMock,
+            sendingWalletDescriptor: btcSendingWalletDescriptor,
+          }),
+      },
+    ])('passes $rail recipient to the receipt untouched', async ({ build }) => {
+      const paymentDetail = build();
+      const route = {
+        key: 'sendBitcoinConfirmationScreen',
+        name: 'sendBitcoinConfirmation',
+        params: { paymentDetail },
+      } as const;
+
+      sendPaymentMock.mockResolvedValueOnce({
+        status: 'SUCCESS',
+        extraInfo: { preimage: 'p' },
+      });
+
+      await render(
+        <ContextForScreen>
+          <SendBitcoinConfirmationScreen route={route} />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {
+        await fireEvent.press(screen.getByTestId('slider'));
+      });
+
+      const params = findCompletedRouteParams();
+      expect(params.destination).toBe(paymentDetail.destination);
+      expect(params.paymentType).toBe(paymentDetail.paymentType);
     });
   });
 });
@@ -1684,7 +1763,8 @@ describe('SendBitcoinConfirmationScreen — outcomes and labels', () => {
       });
     });
 
-    it('ellipsizes a long non-intraledger destination on completion', async () => {
+    // The receipt prints the recipient in full; it wraps rather than being cut.
+    it('hands a long non-intraledger destination to the receipt in full', async () => {
       const destination = `bc1q${'a'.repeat(60)}`;
       sendPaymentMock.mockResolvedValueOnce({ status: 'PENDING' });
       await renderDetail(
@@ -1692,9 +1772,7 @@ describe('SendBitcoinConfirmationScreen — outcomes and labels', () => {
       );
       await swipe();
 
-      expect(completedParams().destination).toBe(
-        `${destination.slice(0, 13)}...${destination.slice(-8)}`,
-      );
+      expect(completedParams().destination).toBe(destination);
     });
 
     it('falls back to zero amounts when the display currency matches the wallet', async () => {

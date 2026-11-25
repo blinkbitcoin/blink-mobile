@@ -32,7 +32,6 @@ import {
 } from '@app/types/amounts';
 import { logPaymentAttempt, logPaymentResult } from '@app/utils/analytics';
 import { reportError } from '@app/utils/error-logging';
-import { ellipsizeMiddle } from '@app/utils/helper';
 import { CommonActions, type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -252,15 +251,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
               satAmount,
               currencyFeeAmount,
               satFeeAmount,
-              destination:
-                paymentDetail?.paymentType === 'intraledger'
-                  ? destination
-                  : ellipsizeMiddle(destination, {
-                      maxLength: 50,
-                      maxResultLeft: 13,
-                      maxResultRight: 8,
-                    }),
-              paymentType: paymentDetail?.paymentType,
+              destination,
+              paymentType,
               createdAt: transaction?.createdAt,
             },
           },

@@ -8,7 +8,10 @@ import type {
   PaymentDestination,
   ReceiveDestination,
 } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
-import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import type {
+  PaymentDetail,
+  PaymentDetailType,
+} from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import type { PaymentSendCompletedStatus } from '@app/screens/send-bitcoin-screen/use-send-payment';
 import type { AccountMode, AccountTypeMode, CreationBlockReason } from '@app/types/account';
 import type { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
@@ -166,7 +169,7 @@ export type RootStackParamList = {
     currencyFeeAmount?: string;
     satFeeAmount?: string;
     destination?: string;
-    paymentType?: string;
+    paymentType?: PaymentDetailType;
     createdAt?: number;
   };
   setLightningAddress: { onboarding?: boolean };

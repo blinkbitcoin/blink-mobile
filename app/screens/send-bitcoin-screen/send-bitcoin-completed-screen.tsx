@@ -3,6 +3,7 @@ import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
 import { SuccessActionComponent } from '@app/components/success-action';
 import { SuccessActionTag } from '@app/components/success-action/success-action';
@@ -14,6 +15,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { formatUnixTimestampYMDHM } from '@app/utils/date';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
@@ -26,6 +28,8 @@ import { AppState, ScrollView, View } from 'react-native';
 import ViewShot, { type ViewShotRef } from 'react-native-view-shot';
 import { testProps } from '../../utils/testProps';
 import { formatTimeToMempool, timeToMempool } from '../transaction-detail-screen/format-time';
+import type { PaymentDetailType } from './payment-details/index.types';
+import { receiptDestination } from './receipt-destination';
 import type { PaymentSendCompletedStatus } from './use-send-payment';
 
 type StatusProcessed = 'SUCCESS' | 'PENDING' | 'QUEUED';
@@ -161,7 +165,7 @@ const PaymentDetailsSection: React.FC<{
   usernameTitle: string;
   destination?: string;
   createdAt?: number;
-  paymentType?: PaymentType | string;
+  paymentType?: PaymentDetailType;
   LL: TranslationFunctions;
 }> = ({
   currencyAmount,
@@ -203,7 +207,9 @@ const PaymentDetailsSection: React.FC<{
         />
         <SuccessActionComponent
           title={LL.SendBitcoinScreen.recipient()}
-          text={destination}
+          text={
+            destination && paymentType ? receiptDestination(paymentType, destination) : destination
+          }
           key="recipient"
           visible={Boolean(destination)}
         />
@@ -387,12 +393,14 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
           </View>
 
           {!isTakingScreenshot && (
-            <BlinkPrimaryButton
-              style={styles.shareButton}
-              onPress={captureAndShare}
-              title={LL.common.share()}
-              underlayColor="transparent"
-            />
+            <View style={styles.actions}>
+              <BlinkPrimaryButton
+                onPress={captureAndShare}
+                title={LL.common.share()}
+                underlayColor="transparent"
+              />
+              <BlinkSecondaryButton title={LL.common.close()} onPress={handleNavigateHome} />
+            </View>
           )}
         </View>
       </ViewShot>
@@ -427,14 +435,15 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     marginTop: 20,
   },
-  shareButton: {
+  actions: {
+    gap: 10,
     marginTop: 10,
     marginBottom: 20,
   },
   successActionFieldContainer: {
     overflow: 'hidden',
     gap: 20,
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: radius.default,
     alignItems: 'center',
     paddingHorizontal: 10,
