@@ -409,4 +409,40 @@ describe('QRView', () => {
     expect(mockPressIn).toHaveBeenCalledTimes(1);
     expect(mockPressOut).toHaveBeenCalledTimes(1);
   });
+
+  describe('a request that still needs something', () => {
+    it('asks for it where the QR goes', async () => {
+      const { getByText, queryByTestId } = await render(
+        <QRView {...defaultProps} prompt="Set an amount" />,
+      );
+
+      expect(getByText('Set an amount')).toBeTruthy();
+      expect(queryByTestId('QR-Code')).toBeNull();
+    });
+
+    it('shows a payment as done over the prompt', async () => {
+      const { getByTestId, queryByText } = await render(
+        <QRView {...defaultProps} prompt="Set an amount" completed />,
+      );
+
+      expect(getByTestId('Success Icon')).toBeTruthy();
+      expect(queryByText('Set an amount')).toBeNull();
+    });
+  });
+
+  describe('a payment on its way', () => {
+    it("names the wait in the request's own words", async () => {
+      const { getByText } = await render(
+        <QRView {...defaultProps} converting convertingMessage="Adding to your card" />,
+      );
+
+      expect(getByText('Adding to your card')).toBeTruthy();
+    });
+
+    it('speaks of a conversion when the request names nothing else', async () => {
+      const { getByText } = await render(<QRView {...defaultProps} converting />);
+
+      expect(getByText('Please wait for conversion')).toBeTruthy();
+    });
+  });
 });
