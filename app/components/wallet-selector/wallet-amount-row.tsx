@@ -1,8 +1,10 @@
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { CurrencyPill } from '@app/components/atomic/currency-pill';
 import { APPROXIMATE_PREFIX } from '@app/config';
 import type { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
+import type { CardCurrency } from '@app/types/amounts';
 import type { InputRef } from '@app/types/themed-input.types';
 import type { IconNode } from '@rn-vui/base';
 import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -24,7 +26,10 @@ export type WalletAmountRowProps = {
   isLocked: boolean;
   onOverlayPress: () => void;
   onFocus: () => void;
-  currency: WalletCurrency;
+  currency: WalletCurrency | CardCurrency;
+  /** Set when the row can switch to another balance: the pill shows the switch icon and
+   *  a tap on it switches. */
+  onPillPress?: () => void;
   balancePrimary: string;
   balanceSecondary?: string | null;
   pillContainerStyle?: StyleProp<ViewStyle>;
@@ -44,6 +49,7 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
   onOverlayPress,
   onFocus,
   currency,
+  onPillPress,
   balancePrimary,
   balanceSecondary,
   pillContainerStyle,
@@ -81,12 +87,23 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
       />
       <View style={styles.rightColumn}>
         <View style={[styles.currencyBubbleText, pillWrapperStyle]}>
-          <CurrencyPill
-            currency={currency}
-            containerSize="medium"
-            containerStyle={pillContainerStyle}
-            onLayout={pillOnLayout}
-          />
+          <TouchableOpacity
+            style={styles.pillSwitch}
+            onPress={onPillPress}
+            disabled={!onPillPress}
+            accessibilityRole="button"
+            testID={`wallet-switch-${currency}`}
+          >
+            {onPillPress && (
+              <BlinkIcon name="refresh" size={PILL_SWITCH_ICON_SIZE} color={colors.textMuted} />
+            )}
+            <CurrencyPill
+              currency={currency}
+              containerSize="medium"
+              containerStyle={pillContainerStyle}
+              onLayout={pillOnLayout}
+            />
+          </TouchableOpacity>
         </View>
         <View style={styles.walletSelectorBalanceContainer}>
           <Text style={styles.primaryBalanceText}>{balancePrimary}</Text>
@@ -118,7 +135,15 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
   );
 };
 
+const PILL_SWITCH_ICON_SIZE = 12;
+
 const useStyles = makeStyles(({ colors }) => ({
+  pillSwitch: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    zIndex: 11,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',

@@ -7,7 +7,6 @@ import { PERCENTAGE_OPTIONS, PercentageSelector } from '@app/components/percenta
 import { Screen } from '@app/components/screen';
 import { AmountInputScreen, ConvertInputType } from '@app/components/transfer-amount-input';
 import { WalletAmountRow, WalletToggleButton } from '@app/components/wallet-selector';
-import { getDevScenario } from '@app/config/dev-scenario';
 import {
   useConversionScreenQuery,
   useRealtimePriceQuery,
@@ -16,6 +15,7 @@ import {
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useDollarBalanceGate } from '@app/hooks/use-dollar-balance-restricted';
 import { useDollarBalanceRestrictionGuard } from '@app/hooks/use-dollar-balance-restriction-guard';
 import { useTransferBlockedGuard } from '@app/hooks/use-transfer-blocked-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -25,7 +25,6 @@ import {
   type DrainConversionReturn,
   useConsumeDrainConversionArmed,
 } from '@app/screens/conversion-flow/drain-conversion';
-import { resolveInitialConvertWallets } from '@app/screens/conversion-flow/migration-convert-wallets';
 import {
   type InputField,
   type InputValues,
@@ -33,35 +32,45 @@ import {
 } from '@app/screens/conversion-flow/use-convert-money-details';
 import { useNonCustodialConversionLimits } from '@app/self-custodial/hooks';
 import {
+  CARD,
+  type CardCurrency,
   DisplayCurrency,
   lessThan,
   type MoneyAmount,
-  toBtcMoneyAmount,
   toDisplayAmount,
-  toUsdMoneyAmount,
   toWalletAmount,
   toWalletMoneyAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import { convertDirectionFromCurrency } from '@app/types/payment';
-import type { InputRef } from '@app/types/themed-input.types';
+import type { InputRef } from '@app/types/themed-input';
 import { AccountType } from '@app/types/wallet';
 import { haptics } from '@app/utils/haptics';
 import { testProps } from '@app/utils/testProps';
-import { type NavigationProp, useNavigation } from '@react-navigation/native';
+import {
+  type NavigationProp,
+  type RouteProp,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, View } from 'react-native';
 import { BTC_SUFFIX, findBtcSuffixIndex } from './btc-format';
 import {
+  type TransferCard,
+  type TransferWallet,
   useConversionFormatting,
   useConversionOverlayFocus,
   useInitialTransferFocus,
   useLastTransferChoice,
   useSelfCustodialConversionGuard,
   useSyncedInputValues,
+  useTransferCard,
+  useTransferWallets,
 } from './hooks';
 import { resolveInitialTransferInput } from './initial-transfer-input';
+import { transferSideSwitch } from './transfer-side-switch';
 
 gql`
   query conversionScreen {
@@ -79,6 +88,28 @@ gql`
   }
 `;
 
+const placeholderOf = (wallet: TransferWallet) =>
+  wallet.walletCurrency === WalletCurrency.Usd ? '$0' : `0 ${BTC_SUFFIX}`;
+
+type BalanceFormatters = Pick<
+  ReturnType<typeof useDisplayCurrency>,
+  'displayCurrency' | 'formatMoneyAmount' | 'moneyAmountToDisplayCurrencyString'
+>;
+
+/** A balance as its row shows it, with its display-currency equivalent unless a dollar
+ *  amount would only repeat itself. */
+const balanceTextsOf = (
+  balance: MoneyAmount<WalletCurrency>,
+  { displayCurrency, formatMoneyAmount, moneyAmountToDisplayCurrencyString }: BalanceFormatters,
+) => {
+  const isDollarShownInDollars =
+    balance.currency === WalletCurrency.Usd && displayCurrency === WalletCurrency.Usd;
+  const secondary = isDollarShownInDollars
+    ? null
+    : moneyAmountToDisplayCurrencyString({ moneyAmount: balance });
+  return { primary: formatMoneyAmount({ moneyAmount: balance }), secondary };
+};
+
 const ANIMATION_CONFIG = {
   duration: 120,
   easing: Easing.inOut(Easing.quad),
@@ -90,31 +121,52 @@ const ANIMATION_CONFIG = {
 const FULL_BALANCE_PERCENTAGE = 100;
 
 export const ConversionDetailsScreen = () => {
+  const route = useRoute<RouteProp<RootStackParamList, 'conversionDetails'>>();
   const drainConversion = useConsumeDrainConversionArmed();
   const isDrainConversion = drainConversion !== null;
+  const { card, isPending: isCardPending } = useTransferCard();
+  const isCardHolder = card !== undefined;
 
   /** A drain conversion waives the region restriction that would otherwise bounce a
    *  restricted user home: emptying the dollar balance is the one way to migrate or to
    *  switch to Anon Mode, and the flow arming the flag (not a deep-linkable param) is
-   *  what confirms it. */
-  const isGuardEnabled = !isDrainConversion;
+   *  what confirms it. A card holder keeps the Transfer wherever they are, since it is
+   *  how they fund the card (D82); a restricted Dollar Balance is left out of its
+   *  choices instead. */
+  const isGuardEnabled = !isDrainConversion && !isCardHolder && !isCardPending;
   const dollarBalanceGuard = useDollarBalanceRestrictionGuard({ enabled: isGuardEnabled });
   const transferGuard = useTransferBlockedGuard({ enabled: isGuardEnabled });
+  const dollarBalanceGate = useDollarBalanceGate();
 
-  const devRegionPending = __DEV__ && getDevScenario() === 'convert:region-pending';
-  const isRefused = !devRegionPending && (dollarBalanceGuard.isGated || transferGuard.isGated);
+  const isRefused = dollarBalanceGuard.isGated || transferGuard.isGated;
+  const isCardHolderDollarPending = isCardHolder && dollarBalanceGate.isRegionPending;
   const isRegionPending =
-    devRegionPending || dollarBalanceGuard.isRegionPending || transferGuard.isRegionPending;
+    dollarBalanceGuard.isRegionPending ||
+    transferGuard.isRegionPending ||
+    isCardHolderDollarPending;
+  const isDollarBalanceOffered = !dollarBalanceGate.isGated || isDrainConversion;
+  /** Only the member's own card is ever the fixed destination, so a link that asks for
+   *  it without a card opens the usual Transfer. */
+  const isCardDestination = isCardHolder && route.params?.destination === CARD;
+  const destination = isCardDestination ? CARD : undefined;
 
   /** A refusal is already navigating the user away, so there is nothing to render. */
   if (isRefused) return null;
 
   /** The wait is not a refusal, and this screen is reachable by routes other than the home
    *  transfer button, which hides itself while pending. Rendering nothing here would leave
-   *  a deep-linked user on an empty area under the header until the verdict lands. */
-  if (isRegionPending) return <ConversionDetailsRegionPending />;
+   *  a deep-linked user on an empty area under the header until the verdict lands. The
+   *  card lookup is waited on the same way, since it decides which guard applies. */
+  if (isRegionPending || isCardPending) return <ConversionDetailsRegionPending />;
 
-  return <ConversionDetailsScreenContent drainConversion={drainConversion} />;
+  return (
+    <ConversionDetailsScreenContent
+      drainConversion={drainConversion}
+      card={card}
+      destination={destination}
+      isDollarBalanceOffered={isDollarBalanceOffered}
+    />
+  );
 };
 
 const ConversionDetailsRegionPending = () => {
@@ -138,10 +190,16 @@ const ConversionDetailsRegionPending = () => {
 
 type ConversionDetailsScreenContentProps = {
   drainConversion: DrainConversionReturn | null;
+  card: TransferCard | undefined;
+  destination: CardCurrency | undefined;
+  isDollarBalanceOffered: boolean;
 };
 
 const ConversionDetailsScreenContent = ({
   drainConversion,
+  card,
+  destination,
+  isDollarBalanceOffered,
 }: ConversionDetailsScreenContentProps) => {
   const isDrainConversion = drainConversion !== null;
   const {
@@ -195,14 +253,16 @@ const ConversionDetailsScreenContent = ({
     selfCustodialWalletsForConvert?.usd ?? getUsdWallet(data?.me?.defaultAccount?.wallets);
 
   const { openingChoice, saveChoice } = useLastTransferChoice();
-  const initialWallets = useMemo(
-    () =>
-      resolveInitialConvertWallets(btcWallet, usdWallet, {
-        isMigrationConversion: isDrainConversion,
-        lastFromCurrency: openingChoice.fromCurrency,
-      }),
-    [btcWallet, usdWallet, isDrainConversion, openingChoice.fromCurrency],
-  );
+  const { transferWallets, balances, balanceAmounts, initialWallets, isDirectionFixed } =
+    useTransferWallets({
+      btcWallet,
+      usdWallet,
+      card,
+      destination,
+      isDollarBalanceOffered,
+      isDrainConversion,
+      lastFromCurrency: openingChoice.fromCurrency,
+    });
 
   const {
     fromWallet,
@@ -215,7 +275,7 @@ const ConversionDetailsScreenContent = ({
     moneyAmount,
     canToggleWallet,
     toggleWallet,
-  } = useConvertMoneyDetails(initialWallets);
+  } = useConvertMoneyDetails<TransferWallet>(initialWallets);
 
   const convertDirection =
     isSelfCustodial && fromWallet
@@ -263,7 +323,7 @@ const ConversionDetailsScreenContent = ({
   const [loadingPercent, setLoadingPercent] = useState<number | null>(null);
   const [selectedPercent, setSelectedPercent] = useState<number | null>(null);
   const pillLabels = useMemo(
-    () => ({ BTC: LL.common.bitcoin(), USD: LL.common.dollar() }),
+    () => ({ BTC: LL.common.bitcoin(), USD: LL.common.dollar(), CARD: LL.common.card() }),
     [LL.common],
   );
   const { widthStyle: pillWidthStyle, onPillLayout } = useEqualPillWidth({
@@ -274,8 +334,6 @@ const ConversionDetailsScreenContent = ({
   const toInputRef = useRef<InputRef | null>(null);
   const currencyInputRef = useRef<InputRef | null>(null);
   const toggleInitiated = useRef(false);
-  /** Mirrors toggleInitiated for rendering; both are set and cleared together. */
-  const [isToggleRecalculating, setIsToggleRecalculating] = useState(false);
   const pendingFocusId = useRef<ConvertInputType | null>(null);
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -319,7 +377,7 @@ const ConversionDetailsScreenContent = ({
       })
     : undefined;
 
-  useInitialTransferFocus({
+  const hadInitialFocus = useInitialTransferFocus({
     overlaysReady,
     initialId: initialFocusId,
     inputFormattedValues,
@@ -328,32 +386,26 @@ const ConversionDetailsScreenContent = ({
     setFocusedInputValues,
   });
 
-  /** Whether the screen has focused an input yet, its own initial focus included. Until it
-   *  has, the input it will focus is drawn highlighted. */
-  const [hasFocusedInput, setHasFocusedInput] = useState(false);
-  if (!hasFocusedInput && focusedInputValues) setHasFocusedInput(true);
-
-  /** Created once and kept for the screen's lifetime, so the row animations never restart.
-   *  The input the screen will focus starts highlighted. */
-  const [inputAnimations] = useState(() =>
+  const inputAnimations = useRef(
     Object.fromEntries(
       [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].map((type) => [
         type,
         new Animated.Value(type === initialFocusId ? 1 : 0),
       ]),
     ),
-  );
-  const highlightedId = focusedInputValues?.id ?? (hasFocusedInput ? undefined : initialFocusId);
+  ).current;
+  const highlightedId =
+    focusedInputValues?.id ?? (hadInitialFocus.current ? undefined : initialFocusId);
 
   /** The display currency (USD is the fallback) and the wallets can resolve after the first
    *  render, which moves initialFocusId. Until the initial focus lands, the highlight jumps
    *  to it before paint instead of fading over from the input it guessed first. */
   useLayoutEffect(() => {
-    if (hasFocusedInput) return;
-    for (const type of [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY]) {
-      inputAnimations[type].setValue(type === initialFocusId ? 1 : 0);
-    }
-  }, [initialFocusId, inputAnimations, hasFocusedInput]);
+    if (hadInitialFocus.current) return;
+    [ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY].forEach((type) =>
+      inputAnimations[type].setValue(type === initialFocusId ? 1 : 0),
+    );
+  }, [initialFocusId, inputAnimations, hadInitialFocus]);
 
   useEffect(() => {
     const focusedId = highlightedId;
@@ -375,15 +427,13 @@ const ConversionDetailsScreenContent = ({
     }),
   });
 
-  /** Moving focus to another input releases the formatting lock held by the typed one. */
-  if (
-    focusedInputValues &&
-    lockFormattingInputId &&
-    lockFormattingInputId !== focusedInputValues.id
-  ) {
-    setLockFormattingInputId(null);
-    setIsTyping(false);
-  }
+  useEffect(() => {
+    if (!focusedInputValues) return;
+    if (lockFormattingInputId && lockFormattingInputId !== focusedInputValues.id) {
+      setLockFormattingInputId(null);
+      setIsTyping(false);
+    }
+  }, [focusedInputValues, lockFormattingInputId]);
 
   useEffect(() => {
     if (fromWallet || !initialWallets) return;
@@ -461,11 +511,14 @@ const ConversionDetailsScreenContent = ({
     }
   }, [displayCurrency, renderValue]);
 
-  if ((!isSelfCustodial && !data?.me?.defaultAccount) || !fromWallet) return null;
+  if ((!isSelfCustodial && !data?.me?.defaultAccount) || !fromWallet) return <></>;
 
-  /** Swaps the direction and saves it, so the next visit opens the same way round. */
+  /** Swaps the direction and saves it, so the next visit opens the same way round. Only a
+   *  wallet is saved as the source: the Transfer never opens on a move off the card. */
   const flipWallets = () => {
     toggleWallet();
+    const isCardNewSource = toWallet.kind === CARD;
+    if (isCardNewSource) return;
     saveChoice({ fromCurrency: toWallet.walletCurrency });
   };
 
@@ -485,7 +538,6 @@ const ConversionDetailsScreenContent = ({
 
     if (hasValidAmountToRecalc) {
       toggleInitiated.current = true;
-      setIsToggleRecalculating(true);
       setUiLocked(true);
     }
 
@@ -566,28 +618,32 @@ const ConversionDetailsScreenContent = ({
     }
   };
 
-  const btcWalletBalance = toBtcMoneyAmount(btcWallet?.balance ?? NaN);
-  const usdWalletBalance = toUsdMoneyAmount(usdWallet?.balance ?? NaN);
-
-  const fromWalletBalance =
-    fromWallet.walletCurrency === WalletCurrency.Btc ? btcWalletBalance : usdWalletBalance;
-  const toWalletBalance =
-    toWallet.walletCurrency === WalletCurrency.Btc ? btcWalletBalance : usdWalletBalance;
-
-  const fromWalletBalanceFormatted = formatMoneyAmount({ moneyAmount: fromWalletBalance });
-  const fromSatsFormatted =
-    fromWallet.walletCurrency === WalletCurrency.Usd && displayCurrency === WalletCurrency.Usd
-      ? null
-      : moneyAmountToDisplayCurrencyString({ moneyAmount: fromWalletBalance });
-
-  const toWalletBalanceFormatted = formatMoneyAmount({ moneyAmount: toWalletBalance });
-  const toSatsFormatted =
-    toWallet.walletCurrency === WalletCurrency.Usd && displayCurrency === WalletCurrency.Usd
-      ? null
-      : moneyAmountToDisplayCurrencyString({ moneyAmount: toWalletBalance });
+  const formatters = {
+    displayCurrency,
+    formatMoneyAmount,
+    moneyAmountToDisplayCurrencyString,
+  };
+  const fromBalanceTexts = balanceTextsOf(balanceAmounts[fromWallet.kind], formatters);
+  const toBalanceTexts = balanceTextsOf(balanceAmounts[toWallet.kind], formatters);
+  const { onSourcePillPress, onDestinationPillPress, isFlipOffered } = transferSideSwitch({
+    fromWallet,
+    toWallet,
+    sides: transferWallets,
+    balances,
+    destination,
+    uiLocked,
+    focusedInputValues,
+    inputValues,
+    setWallets,
+    setFocusedInputValues,
+    setLockFormattingInputId,
+    setIsTyping,
+    setSelectedPercent,
+    setInitialAmount,
+  });
 
   const exceedsBalance = lessThan({
-    value: fromWalletBalance,
+    value: balanceAmounts[fromWallet.kind],
     lessThan: settlementSendAmount,
   });
 
@@ -622,7 +678,7 @@ const ConversionDetailsScreenContent = ({
 
   /** A recalculation in flight (a wallet toggle, live typing, or a percentage chip applying
    *  its amount), during which the amount inputs must not be re-driven. */
-  const isRecalculating = isToggleRecalculating || isTyping || Boolean(loadingPercent);
+  const isRecalculating = toggleInitiated.current || isTyping || Boolean(loadingPercent);
   const isPercentageSelectorLocked = uiLocked || isRecalculating;
 
   const isReviewDisabled =
@@ -636,7 +692,8 @@ const ConversionDetailsScreenContent = ({
     conversionGuard.hasQuoteError ||
     isSelfCustodialBooting;
 
-  const isWalletToggleDisabled = !canToggleWallet || uiLocked || isDrainConversion;
+  const isWalletToggleDisabled =
+    !canToggleWallet || uiLocked || isDrainConversion || !isFlipOffered;
   const drainLockedPercentages = isDrainConversion
     ? PERCENTAGE_OPTIONS.filter((percentage) => percentage !== FULL_BALANCE_PERCENTAGE)
     : undefined;
@@ -648,7 +705,8 @@ const ConversionDetailsScreenContent = ({
 
   const moveToNextScreen = () => {
     navigation.navigate('conversionConfirmation', {
-      fromWalletCurrency: fromWallet.walletCurrency,
+      fromBalance: fromWallet.kind,
+      toBalance: toWallet.kind,
       moneyAmount,
       drainConversion,
     });
@@ -667,9 +725,7 @@ const ConversionDetailsScreenContent = ({
             <WalletAmountRow
               inputRef={fromInputRef}
               value={renderValue(ConvertInputType.FROM)}
-              placeholder={
-                fromWallet.walletCurrency === WalletCurrency.Usd ? '$0' : `0 ${BTC_SUFFIX}`
-              }
+              placeholder={placeholderOf(fromWallet)}
               selection={caretSelectionFor(ConvertInputType.FROM)}
               isLocked={uiLocked}
               onOverlayPress={() => {
@@ -689,11 +745,12 @@ const ConversionDetailsScreenContent = ({
                   },
                 });
               }}
-              currency={fromWallet.walletCurrency}
-              balancePrimary={fromWalletBalanceFormatted}
-              balanceSecondary={fromSatsFormatted}
+              currency={fromWallet.kind}
+              onPillPress={onSourcePillPress}
+              balancePrimary={fromBalanceTexts.primary}
+              balanceSecondary={fromBalanceTexts.secondary}
               pillContainerStyle={pillContainerStyle}
-              pillOnLayout={onPillLayout(fromWallet.walletCurrency)}
+              pillOnLayout={onPillLayout(fromWallet.kind)}
               pillWrapperStyle={styles.topRowPillAlign}
               inputContainerStyle={styles.topRowInputAlign}
             />
@@ -713,6 +770,7 @@ const ConversionDetailsScreenContent = ({
             <WalletToggleButton
               loading={isRecalculating}
               disabled={isWalletToggleDisabled}
+              isDirectionFixed={isDirectionFixed}
               onPress={toggleInputs}
               containerStyle={styles.switchButton}
               testID="wallet-toggle-button"
@@ -726,9 +784,7 @@ const ConversionDetailsScreenContent = ({
             <WalletAmountRow
               inputRef={toInputRef}
               value={renderValue(ConvertInputType.TO)}
-              placeholder={
-                fromWallet.walletCurrency === WalletCurrency.Usd ? `0 ${BTC_SUFFIX}` : '$0'
-              }
+              placeholder={placeholderOf(toWallet)}
               selection={caretSelectionFor(ConvertInputType.TO)}
               isLocked={uiLocked}
               onOverlayPress={() => {
@@ -748,11 +804,12 @@ const ConversionDetailsScreenContent = ({
                   },
                 });
               }}
-              currency={toWallet.walletCurrency}
-              balancePrimary={toWalletBalanceFormatted}
-              balanceSecondary={toSatsFormatted}
+              currency={toWallet.kind}
+              onPillPress={onDestinationPillPress}
+              balancePrimary={toBalanceTexts.primary}
+              balanceSecondary={toBalanceTexts.secondary}
               pillContainerStyle={pillContainerStyle}
-              pillOnLayout={onPillLayout(toWallet.walletCurrency)}
+              pillOnLayout={onPillLayout(toWallet.kind)}
             />
           </Animated.View>
         </View>
@@ -791,12 +848,7 @@ const ConversionDetailsScreenContent = ({
         </View>
 
         <View style={styles.errorRow}>
-          <BlinkIcon
-            accessible={false}
-            name="warning"
-            size={14}
-            color={hasError ? colors.error : 'transparent'}
-          />
+          <BlinkIcon name="warning" size={14} color={hasError ? colors.error : 'transparent'} />
           <Text
             type="p3"
             color={hasError ? colors.error : 'transparent'}
@@ -844,7 +896,6 @@ const ConversionDetailsScreenContent = ({
               setLoadingPercent(null);
               if (toggleInitiated.current) {
                 toggleInitiated.current = false;
-                setIsToggleRecalculating(false);
                 flipWallets();
                 if (moneyAmount) handleSetMoneyAmount(moneyAmount);
                 const id = pendingFocusId.current;

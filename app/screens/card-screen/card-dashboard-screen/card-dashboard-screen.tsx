@@ -12,6 +12,7 @@ import { useDevScenario } from '@app/config/dev-scenario';
 import { useCardActivation, useCardBalance, useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { CARD } from '@app/types/amounts';
 import { toastShow } from '@app/utils/toast';
 import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -79,6 +80,11 @@ const CardDashboardScreenContent: React.FC = () => {
 
   const handleSettingsPress = useCallback(() => {
     navigation.navigate('cardSettingsScreen');
+  }, [navigation]);
+
+  /** Add funds is the Transfer into the Card Balance (D82). */
+  const openAddFunds = useCallback(() => {
+    navigation.navigate('conversionDetails', { destination: CARD });
   }, [navigation]);
 
   useEffect(() => {
@@ -208,10 +214,7 @@ const CardDashboardScreenContent: React.FC = () => {
           balancePrimary={balancePrimary}
           balanceSecondary={balanceSecondary}
           isDisabled={isFrozen}
-          onAddFunds={() =>
-            // biome-ignore lint/suspicious/noConsole: placeholder handler until the feature ships; the spec pins this log as today's behaviour
-            console.log('Add funds pressed')
-          }
+          onAddFunds={openAddFunds}
         />
 
         <CardActionButtons

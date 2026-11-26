@@ -623,6 +623,13 @@ export type ConversionScreenQuery = { readonly __typename: 'Query', readonly me:
         | { readonly __typename: 'UsdWallet', readonly id: string, readonly balance: number, readonly walletCurrency: Types.WalletCurrency }
       > } } | null };
 
+export type CardCollateralWithdrawMutationVariables = Exact<{
+  input: Types.CardCollateralWithdrawInput;
+}>;
+
+
+export type CardCollateralWithdrawMutation = { readonly __typename: 'Mutation', readonly cardCollateralWithdraw: { readonly __typename: 'CardCollateralWithdrawal', readonly id: string, readonly amountSats: number, readonly status: Types.CardCollateralWithdrawalStatus, readonly requestedAt: string } };
+
 export type DebugScreenQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -4717,6 +4724,40 @@ export function useConversionScreenLazyQuery(baseOptions?: ApolloReactHooks.Lazy
 export type ConversionScreenQueryHookResult = ReturnType<typeof useConversionScreenQuery>;
 export type ConversionScreenLazyQueryHookResult = ReturnType<typeof useConversionScreenLazyQuery>;
 export type ConversionScreenQueryResult = ApolloReactCommon.QueryResult<ConversionScreenQuery, ConversionScreenQueryVariables>;
+export const CardCollateralWithdrawDocument = gql`
+    mutation cardCollateralWithdraw($input: CardCollateralWithdrawInput!) {
+  cardCollateralWithdraw(input: $input) {
+    id
+    amountSats
+    status
+    requestedAt
+  }
+}
+    `;
+
+/**
+ * __useCardCollateralWithdrawMutation__
+ *
+ * To run a mutation, you first call `useCardCollateralWithdrawMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardCollateralWithdrawMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardCollateralWithdrawMutation, { data, loading, error }] = useCardCollateralWithdrawMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardCollateralWithdrawMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardCollateralWithdrawMutation, CardCollateralWithdrawMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<CardCollateralWithdrawMutation, CardCollateralWithdrawMutationVariables>(CardCollateralWithdrawDocument, options);
+      }
+export type CardCollateralWithdrawMutationHookResult = ReturnType<typeof useCardCollateralWithdrawMutation>;
+export type CardCollateralWithdrawMutationResult = ApolloReactCommon.MutationResult<CardCollateralWithdrawMutation>;
 export const DebugScreenDocument = gql`
     query debugScreen {
   me {

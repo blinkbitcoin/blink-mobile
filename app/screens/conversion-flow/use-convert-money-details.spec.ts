@@ -1,4 +1,4 @@
-import { WalletCurrency } from '@app/graphql/generated';
+import { type Wallet, WalletCurrency } from '@app/graphql/generated';
 import { useConvertMoneyDetails } from '@app/screens/conversion-flow/use-convert-money-details';
 import {
   DisplayCurrency,
@@ -40,8 +40,18 @@ jest.mock('@app/hooks/use-display-currency', () => ({
   useDisplayCurrency: () => ({ zeroDisplayAmount }),
 }));
 
-const btcWallet = { id: 'btc-wallet', balance: 1000, walletCurrency: WalletCurrency.Btc };
-const usdWallet = { id: 'usd-wallet', balance: 500, walletCurrency: WalletCurrency.Usd };
+type WalletFragment = Pick<Wallet, 'id' | 'balance' | 'walletCurrency'>;
+
+const btcWallet: WalletFragment = {
+  id: 'btc-wallet',
+  balance: 1000,
+  walletCurrency: WalletCurrency.Btc,
+};
+const usdWallet: WalletFragment = {
+  id: 'usd-wallet',
+  balance: 500,
+  walletCurrency: WalletCurrency.Usd,
+};
 
 const btc = (amount: number): MoneyAmount<WalletCurrency> => ({
   amount,

@@ -1,6 +1,7 @@
 import type { IconNamesType } from '@app/components/atomic/blink-icon';
 import type { PhoneCodeChannelType, UserContact, WalletCurrency } from '@app/graphql/generated';
 import type { DrainConversionReturn } from '@app/screens/conversion-flow/drain-conversion';
+import type { TransferBalance } from '@app/screens/conversion-flow/transfer-balances';
 import type { EarnSectionType } from '@app/screens/earns-screen/sections';
 import type { PhoneLoginInitiateType } from '@app/screens/phone-auth-screen/phone-login-initiate-type';
 import type {
@@ -160,7 +161,8 @@ export type RootStackParamList = {
       }
     | undefined;
   conversionConfirmation: {
-    fromWalletCurrency: WalletCurrency;
+    fromBalance: TransferBalance;
+    toBalance: TransferBalance;
     moneyAmount: MoneyAmount<WalletOrDisplayCurrency>;
     /** Where a completed drain convert lands (back in its flow, not Home). Navigation-only,
      *  never a privilege: the region waiver comes from the armed flag, not this forgeable param. */
