@@ -84,6 +84,21 @@ describe('useConvertMoneyDetails', () => {
     withPrices();
   });
 
+  it('keeps the extra fields of each side', async () => {
+    const btcSide = { ...btcWallet, balance: 22, kind: 'BTC' };
+    const cardSide = {
+      id: 'card-1',
+      balance: 125000,
+      walletCurrency: WalletCurrency.Btc,
+      kind: 'CARD',
+    };
+    const { result } = await renderHook(() =>
+      useConvertMoneyDetails({ initialFromWallet: btcSide, initialToWallet: cardSide }),
+    );
+
+    expect(result.current.toWallet?.kind).toBe('CARD');
+  });
+
   describe('without usable inputs', () => {
     it('returns an inert result when no wallets are given', async () => {
       const { result } = await renderHook(() => useConvertMoneyDetails());
