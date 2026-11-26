@@ -1,265 +1,448 @@
-import BlinkSliderButton from '@app/components/atomic/blink-slider-button/blink-slider-button';
-import theme from '@app/rne-theme/theme';
-import { type Colors, ThemeProvider, useTheme } from '@rn-vui/themed';
-import { act, render, screen } from '@testing-library/react-native';
+import BlinkSliderButton, {
+  SLIDER_PAN_TEST_ID,
+  SLIDER_TRACK_TEST_ID,
+} from '@app/components/atomic/blink-slider-button/blink-slider-button';
+import { reportError } from '@app/utils/error-logging';
+import { act, configure, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { useEffect } from 'react';
-import { Dimensions, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, StyleSheet, type ViewStyle } from 'react-native';
+import { State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
+import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
+import { getAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 
-type PanConfig = {
-  enabled: boolean;
-  onUpdate: (event: { translationX: number }) => void;
-  onDeactivate: () => void;
-};
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-let mockPanConfig: PanConfig | undefined;
-const mockWithSpring = jest.fn((value: number) => value);
+jest.mock('@app/utils/error-logging', () => ({ reportError: jest.fn() }));
 
-jest.mock('react-native-gesture-handler', () => ({
-  usePanGesture: (config: PanConfig) => {
-    mockPanConfig = config;
-    return config;
-  },
-  GestureDetector: ({ children }: { children: React.ReactNode }) => children,
+// The busy border's frame loop crashes against fake timers; the arc is not under test.
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  ...jest.requireActual('react-native-reanimated'),
+  useFrameCallback: jest.fn(),
+  useReducedMotion: jest.fn(() => false),
 }));
 
-// Shared values live in a ref and animated styles are computed on every render, so a
-// re-render after a gesture shows where the handle and label have moved to.
-jest.mock('react-native-reanimated', () => {
-  const { useRef } = jest.requireActual<typeof import('react')>('react');
-  const RN = jest.requireActual<typeof import('react-native')>('react-native');
-  const interpolate = (value: number, input: number[], output: number[]) => {
-    const ratio = (value - input[0]) / (input[1] - input[0]);
-    const clamped = Math.min(1, Math.max(0, ratio));
-    return output[0] + clamped * (output[1] - output[0]);
-  };
-  const fade = { duration: (ms: number) => ({ fadeMs: ms }) };
-  return {
-    __esModule: true,
-    default: { View: RN.View, Text: RN.Text },
-    Extrapolate: { CLAMP: 'clamp' },
-    Extrapolation: { CLAMP: 'clamp' },
-    FadeIn: fade,
-    FadeOut: fade,
-    interpolate,
-    runOnJS: (fn: () => void) => fn,
-    useAnimatedStyle: (updater: () => object) => updater(),
-    useSharedValue: (initial: number) => useRef({ value: initial }).current,
-    withSpring: (value: number) => mockWithSpring(value),
-  };
-});
+// The track's labels are drawn for sight and hidden from screen readers (the handle speaks
+// for them), so text queries here must reach hidden elements.
+configure({ defaultIncludeHiddenElements: true });
 
-// Stands in for the handle's icon with a host element carrying the props the
-// slider handed it.
-jest.mock('@app/components/atomic/blink-icon', () => {
-  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  return {
-    BlinkIcon: (props: Record<string, unknown>) => <View testID="blink-icon" {...props} />,
-  };
-});
+const TRACK_WIDTH = 350;
+const HANDLE_SIZE = 60;
+const TRAVEL = TRACK_WIDTH - HANDLE_SIZE;
 
-// Host instances of the given type, in render order.
-const hostElements = (type: string) => screen.container.queryAll((node) => node.type === type);
+type Props = Partial<React.ComponentProps<typeof BlinkSliderButton>>;
 
-let themeColors: Colors;
-const CaptureColors = () => {
-  const { colors } = useTheme().theme;
-  useEffect(() => {
-    themeColors = colors;
-  }, [colors]);
-  return null;
+const realSetImmediate: typeof setImmediate = jest.requireActual('timers').setImmediate;
+
+const renderSlider = async (props: Props = {}) => {
+  const onSwipe = props.onSwipe ?? jest.fn();
+  await render(
+    <ContextForScreen>
+      <BlinkSliderButton
+        initialText="Slide to send"
+        loadingText="Confirming"
+        {...props}
+        onSwipe={onSwipe}
+      />
+    </ContextForScreen>,
+  );
+  await fireEvent(screen.getByTestId(SLIDER_TRACK_TEST_ID), 'layout', {
+    nativeEvent: { layout: { width: TRACK_WIDTH, height: 60, x: 0, y: 0 } },
+  });
+  // Gesture handler queues config updates on the setImmediate it bound at import,
+  // before fake timers were installed, so wait a real tick for the new width to land.
+  await act(async () => {
+    await new Promise((resolve) => {
+      realSetImmediate(resolve);
+    });
+  });
+  return onSwipe;
 };
 
-type Props = React.ComponentProps<typeof BlinkSliderButton>;
+/** Drives the pan, then flushes the `runOnJS` hop, which goes through a faked microtask. */
+const pan = async (events: Parameters<typeof fireGestureHandler>[1]) =>
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId(SLIDER_PAN_TEST_ID), events);
+    jest.runAllTicks();
+  });
 
-const element = (props: Partial<Props> = {}) => (
-  <ThemeProvider theme={theme}>
-    <CaptureColors />
-    <BlinkSliderButton
-      onSwipe={jest.fn()}
-      initialText="Slide to send"
-      loadingText="Sending"
-      {...props}
-    />
-  </ThemeProvider>
-);
+const drag = (distance: number) =>
+  pan([
+    { state: State.BEGAN, translationX: 0 },
+    // The first ACTIVE event only starts the gesture; updates come after it.
+    { state: State.ACTIVE, translationX: 0 },
+    { state: State.ACTIVE, translationX: distance },
+    { state: State.END, translationX: distance },
+  ]);
 
-const renderSlider = async (props: Partial<Props> = {}) => render(element(props));
+const typingTime = (text: string) => 35 * text.length;
 
-const pan = () => {
-  if (!mockPanConfig) throw new Error('usePanGesture was not called');
-  return mockPanConfig;
-};
+// reanimated types getAnimatedStyle as taking no arguments, though it reads the
+// animated style off the rendered node it is given
+const readAnimatedStyle = getAnimatedStyle as unknown as (node: unknown) => { opacity: number };
+const handleOpacity = () => readAnimatedStyle(screen.getByTestId('slider')).opacity;
 
-const flat = <T,>(style: unknown) => StyleSheet.flatten(style as never) as T;
-
-const handleStyle = () => flat<ViewStyle>(screen.getByTestId('slider').props.style);
-const labelStyle = () => flat<TextStyle>(screen.getByText('Slide to send').props.style);
-const translateXOf = (style: ViewStyle | TextStyle) =>
-  (style.transform as { translateX: number }[])[0].translateX;
-
-// The screen less 40 of padding, and the travel stops 50 short of its end.
-const buttonWidth = Dimensions.get('window').width - 40;
-const swipeRange = buttonWidth - 50;
+const handleColor = () =>
+  (StyleSheet.flatten(screen.getByTestId('slider').props.style) as ViewStyle).backgroundColor;
 
 describe('BlinkSliderButton', () => {
   beforeEach(() => {
-    mockPanConfig = undefined;
-    mockWithSpring.mockClear();
+    jest.useFakeTimers();
   });
 
-  it('draws a track as wide as the screen less its padding, with the label and handle', async () => {
-    await renderSlider();
+  afterEach(() => {
+    jest.useRealTimers();
+  });
 
-    const track = hostElements('View')[0];
-    expect(flat<ViewStyle>(track.props.style)).toMatchObject({
-      width: buttonWidth,
-      height: 60,
-      backgroundColor: themeColors.surfaceInteractive,
-      borderColor: themeColors.neutral,
+  describe('idle', () => {
+    it('shows the initial label', async () => {
+      await renderSlider();
+      expect(screen.getByText('Slide to send')).toBeTruthy();
     });
-    expect(screen.getByText('Slide to send')).toBeTruthy();
-    expect(labelStyle()).toMatchObject({ color: themeColors.textMuted, opacity: 1 });
-    expect(translateXOf(labelStyle())).toBe(0);
-    expect(screen.queryByText('Sending')).toBeNull();
-    expect(hostElements('ActivityIndicator')).toHaveLength(0);
-  });
 
-  it('draws the handle in the primary colour with a right arrow, at the start', async () => {
-    await renderSlider();
-
-    expect(handleStyle()).toMatchObject({
-      backgroundColor: themeColors.accent,
-      width: 60,
-      height: 60,
+    it('shows the disabled label while disabled', async () => {
+      await renderSlider({ disabled: true, disabledText: 'Calculating fee…' });
+      expect(screen.getByText('Calculating fee…')).toBeTruthy();
+      expect(screen.queryByText('Slide to send')).toBeNull();
     });
-    expect(translateXOf(handleStyle())).toBe(0);
-    expect(screen.getByTestId('slider').props.accessibilityLabel).toBeUndefined();
-    expect(screen.getByTestId('slider').props.exiting).toEqual({ fadeMs: 400 });
-    expect(screen.getByTestId('blink-icon').props).toMatchObject({
-      name: 'arrow-right',
-      size: 30,
-      color: 'white',
+
+    it('falls back to the initial label when disabled without its own', async () => {
+      await renderSlider({ disabled: true });
+      expect(screen.getByText('Slide to send')).toBeTruthy();
+    });
+
+    it('ignores the disabled label while enabled', async () => {
+      await renderSlider({ disabledText: 'Calculating fee…' });
+      expect(screen.queryByText('Calculating fee…')).toBeNull();
+    });
+
+    it('dims the handle while disabled', async () => {
+      await renderSlider({ disabled: true });
+      expect(handleOpacity()).toBe(0.5);
+    });
+
+    it('shows the handle at full strength while enabled', async () => {
+      await renderSlider();
+      expect(handleOpacity()).toBe(1);
+    });
+
+    it('paints the handle in the accent colour', async () => {
+      await renderSlider({ accentColor: '#00A700' });
+      expect(handleColor()).toBe('#00A700');
+    });
+
+    /* The handle rests on the start of the track, so the idle label keeps clear of it: at the
+     * larger text sizes it otherwise grew under the handle and read as a half word. */
+    it('keeps the idle label clear of the handle', async () => {
+      await renderSlider();
+      let node = screen.getByText('Slide to send').parent;
+      let padding: ViewStyle['paddingHorizontal'];
+      while (node && padding === undefined) {
+        padding = (StyleSheet.flatten(node.props.style) as ViewStyle | undefined)
+          ?.paddingHorizontal;
+        node = node.parent;
+      }
+      expect(padding).toBe(HANDLE_SIZE);
     });
   });
 
-  it('springs the handle back to the start on mount', async () => {
-    await renderSlider();
-
-    expect(mockWithSpring).toHaveBeenCalledWith(0);
-  });
-
-  it('enables the pan gesture when neither loading nor disabled', async () => {
-    await renderSlider();
-
-    expect(pan().enabled).toBe(true);
-  });
-
-  it('moves the handle and slides and fades the label as it is dragged', async () => {
-    const { rerender } = await renderSlider();
-
-    await act(() => pan().onUpdate({ translationX: 100 }));
-    await rerender(element());
-
-    expect(translateXOf(handleStyle())).toBeCloseTo((80 / (buttonWidth - 20)) * buttonWidth);
-    expect(translateXOf(labelStyle())).toBeCloseTo((80 / (swipeRange - 20)) * (buttonWidth / 3));
-    expect(labelStyle().opacity).toBeCloseTo(1 - 100 / (buttonWidth / 4));
-  });
-
-  it("follows the drag's distance whichever way it goes", async () => {
-    const { rerender } = await renderSlider();
-
-    await act(() => pan().onUpdate({ translationX: -100 }));
-    await rerender(element());
-
-    expect(translateXOf(handleStyle())).toBeCloseTo((80 / (buttonWidth - 20)) * buttonWidth);
-  });
-
-  it('keeps the handle where it was when dragged past the end of its travel', async () => {
-    const { rerender } = await renderSlider();
-
-    await act(() => pan().onUpdate({ translationX: swipeRange }));
-    await act(() => pan().onUpdate({ translationX: swipeRange + 1 }));
-    await rerender(element());
-
-    expect(translateXOf(handleStyle())).toBeCloseTo(
-      ((swipeRange - 20) / (buttonWidth - 20)) * buttonWidth,
-    );
-    expect(labelStyle().opacity).toBe(0);
-    expect(translateXOf(labelStyle())).toBeCloseTo(buttonWidth / 3);
-  });
-
-  it('springs back without swiping when let go short of 60% of the travel', async () => {
-    const onSwipe = jest.fn();
-    const { rerender } = await renderSlider({ onSwipe });
-    mockWithSpring.mockClear();
-
-    await act(() => pan().onUpdate({ translationX: swipeRange * 0.6 - 1 }));
-    await act(() => pan().onDeactivate());
-    await rerender(element({ onSwipe }));
-
-    expect(onSwipe).not.toHaveBeenCalled();
-    expect(mockWithSpring).toHaveBeenCalledWith(0);
-    expect(translateXOf(handleStyle())).toBe(0);
-  });
-
-  it('swipes when let go at 60% of the travel or more', async () => {
-    const onSwipe = jest.fn();
-    await renderSlider({ onSwipe });
-    mockWithSpring.mockClear();
-
-    await act(() => pan().onUpdate({ translationX: swipeRange * 0.6 }));
-    await act(() => pan().onDeactivate());
-
-    expect(onSwipe).toHaveBeenCalledTimes(1);
-    expect(mockWithSpring).not.toHaveBeenCalled();
-  });
-
-  it('greys out the handle, hides the label and disables the gesture when disabled', async () => {
-    await renderSlider({ disabled: true });
-
-    expect(handleStyle().backgroundColor).toBe(themeColors.disabled);
-    expect(themeColors.disabled).toEqual(expect.any(String));
-    expect(screen.queryByText('Slide to send')).toBeNull();
-    expect(pan().enabled).toBe(false);
-  });
-
-  it('swaps the handle for the loading text and a spinner while loading', async () => {
-    await renderSlider({ isLoading: true });
-
-    expect(screen.queryByTestId('slider')).toBeNull();
-    expect(screen.getByText('Sending')).toBeTruthy();
-    expect(flat<TextStyle>(screen.getByText('Sending').props.style).color).toBe(
-      themeColors.textMuted,
-    );
-    expect(hostElements('ActivityIndicator')[0].props).toMatchObject({
-      size: 'small',
-      color: themeColors.accent,
+  describe('drag', () => {
+    it('does not send on a partial drag', async () => {
+      const onSwipe = await renderSlider();
+      await drag(TRAVEL * 0.69);
+      expect(onSwipe).not.toHaveBeenCalled();
+      expect(screen.getByText('Slide to send')).toBeTruthy();
     });
-    // The label stays behind the loading text unless the slider is disabled.
-    expect(screen.getByText('Slide to send')).toBeTruthy();
-    expect(pan().enabled).toBe(false);
+
+    it('sends on release past 70% of the travel', async () => {
+      const onSwipe = await renderSlider({
+        onSwipe: jest.fn(() => new Promise(() => {})),
+      });
+      await drag(TRAVEL * 0.7);
+      expect(onSwipe).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends only once when the drag keeps going past the threshold', async () => {
+      const onSwipe = await renderSlider({
+        onSwipe: jest.fn(() => new Promise(() => {})),
+      });
+      await pan([
+        { state: State.BEGAN, translationX: 0 },
+        { state: State.ACTIVE, translationX: 0 },
+        { state: State.ACTIVE, translationX: TRAVEL * 0.75 },
+        { state: State.ACTIVE, translationX: TRAVEL * 0.9 },
+        { state: State.ACTIVE, translationX: TRAVEL },
+        { state: State.END, translationX: TRAVEL },
+      ]);
+      expect(onSwipe).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not send when dragged past 70% and back before release', async () => {
+      const onSwipe = await renderSlider();
+      await pan([
+        { state: State.BEGAN, translationX: 0 },
+        { state: State.ACTIVE, translationX: 0 },
+        { state: State.ACTIVE, translationX: TRAVEL * 0.9 },
+        { state: State.ACTIVE, translationX: TRAVEL * 0.5 },
+        { state: State.END, translationX: TRAVEL * 0.5 },
+      ]);
+      expect(onSwipe).not.toHaveBeenCalled();
+    });
+
+    it('does not send when the gesture is cancelled past 70%', async () => {
+      // e.g. the conversion screen's outer pan taking the gesture over.
+      const onSwipe = await renderSlider();
+      await pan([
+        { state: State.BEGAN, translationX: 0 },
+        { state: State.ACTIVE, translationX: 0 },
+        { state: State.ACTIVE, translationX: TRAVEL * 0.9 },
+        { state: State.CANCELLED, translationX: TRAVEL * 0.9 },
+      ]);
+      expect(onSwipe).not.toHaveBeenCalled();
+    });
+
+    it('confirms the send with a haptic', async () => {
+      await renderSlider({ onSwipe: jest.fn(() => new Promise(() => {})) });
+      await drag(TRAVEL);
+      expect(triggerHapticFeedback).toHaveBeenCalledWith('impactMedium', {
+        ignoreAndroidSystemSettings: true,
+      });
+    });
+
+    // The handle fades out over the last tenth of the travel.
+    for (const [at, opacity] of [
+      [0.9, 1],
+      [0.95, 0.5],
+      [1, 0],
+    ]) {
+      it(`shows the handle at ${opacity} opacity at ${at * 100}% of the travel`, async () => {
+        await renderSlider();
+        // Held, not released: the glide's timing doesn't step under these fake timers.
+        await pan([
+          { state: State.BEGAN, translationX: 0 },
+          { state: State.ACTIVE, translationX: 0 },
+          { state: State.ACTIVE, translationX: TRAVEL * at },
+        ]);
+        for (let i = 0; i < 5; i += 1) await act(() => jest.advanceTimersByTime(16));
+        expect(handleOpacity()).toBeCloseTo(opacity);
+      });
+    }
+
+    it('reports a rejected onSwipe and returns to rest', async () => {
+      const error = new Error('send failed');
+      const onSwipe = await renderSlider({
+        onSwipe: jest.fn(() => Promise.reject(error)),
+      });
+      await drag(TRAVEL);
+      expect(reportError).toHaveBeenCalledWith('Slider onSwipe', error);
+      await drag(TRAVEL);
+      expect(onSwipe).toHaveBeenCalledTimes(2);
+    });
+
+    it('sends again after an onSwipe that settles at once', async () => {
+      // e.g. a conversion re-quoting on swipe: `isLoading` never turns on in between.
+      const onSwipe = await renderSlider({ onSwipe: jest.fn() });
+      await drag(TRAVEL);
+      await drag(TRAVEL);
+      expect(onSwipe).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not send while disabled', async () => {
+      const onSwipe = await renderSlider({ disabled: true });
+      await drag(TRAVEL);
+      expect(onSwipe).not.toHaveBeenCalled();
+    });
+
+    it('does not send while loading', async () => {
+      const onSwipe = await renderSlider({ isLoading: true });
+      await drag(TRAVEL);
+      expect(onSwipe).not.toHaveBeenCalled();
+    });
   });
 
-  it('does not spring back while loading, and springs back once loading ends', async () => {
-    const { rerender } = await renderSlider();
-    await act(() => pan().onUpdate({ translationX: swipeRange }));
-    mockWithSpring.mockClear();
+  describe('busy', () => {
+    const labels = ['Reviewing', 'Signing', 'Hang tight'];
 
-    await rerender(element({ isLoading: true }));
-    expect(mockWithSpring).not.toHaveBeenCalled();
+    it('locks into the busy state as soon as the send commits', async () => {
+      await renderSlider({ busyLabels: labels, onSwipe: () => new Promise(() => {}) });
+      await drag(TRAVEL);
+      await act(() => jest.advanceTimersByTime(typingTime('Reviewing')));
+      expect(screen.getByText('Reviewing', { exact: false })).toBeTruthy();
+      expect(screen.queryByText('Slide to send')).toBeNull();
+    });
 
-    await rerender(element({ isLoading: false }));
-    expect(mockWithSpring).toHaveBeenCalledWith(0);
-    // The reset happens in an effect, after that render, so the next one shows it.
-    await rerender(element({ isLoading: false }));
-    expect(translateXOf(handleStyle())).toBe(0);
+    it('types each label in', async () => {
+      await renderSlider({ busyLabels: labels, isLoading: true });
+      await act(() => jest.advanceTimersByTime(35 * 3));
+      expect(screen.getByText('Rev', { exact: false })).toBeTruthy();
+      expect(screen.queryByText('Reviewing', { exact: false })).toBeNull();
+    });
+
+    it('types a character together with the marks on it', async () => {
+      // Thai "ก่อน": the tone mark ่ belongs to ก and never shows on its own.
+      await renderSlider({ busyLabels: ['ก่อน'], isLoading: true });
+      await act(() => jest.advanceTimersByTime(35));
+      expect(screen.getByText('ก่', { exact: false })).toBeTruthy();
+      await act(() => jest.advanceTimersByTime(35));
+      expect(screen.getByText('ก่อ', { exact: false })).toBeTruthy();
+    });
+
+    it('shows each label whole with reduce motion on', async () => {
+      jest.mocked(useReducedMotion).mockReturnValue(true);
+      try {
+        await renderSlider({ busyLabels: labels, isLoading: true });
+        expect(screen.getByText('Reviewing...')).toBeTruthy();
+
+        await act(() => jest.advanceTimersByTime(3000));
+        expect(screen.getByText('Signing...')).toBeTruthy();
+      } finally {
+        jest.mocked(useReducedMotion).mockReturnValue(false);
+      }
+    });
+
+    it('moves to the next label every 3 seconds and holds on the last', async () => {
+      await renderSlider({ busyLabels: labels, isLoading: true });
+
+      // Separate acts: the typing interval starts in an effect after each label change.
+      await act(() => jest.advanceTimersByTime(3000));
+      await act(() => jest.advanceTimersByTime(typingTime('Signing')));
+      expect(screen.getByText('Signing', { exact: false })).toBeTruthy();
+
+      await act(() => jest.advanceTimersByTime(3000 - typingTime('Signing')));
+      await act(() => jest.advanceTimersByTime(typingTime('Hang tight')));
+      expect(screen.getByText('Hang tight', { exact: false })).toBeTruthy();
+
+      await act(() => jest.advanceTimersByTime(30000));
+      expect(screen.getByText('Hang tight', { exact: false })).toBeTruthy();
+      expect(screen.queryByText('Reviewing', { exact: false })).toBeNull();
+    });
+
+    it('shows the loading label when no labels rotate', async () => {
+      await renderSlider({ isLoading: true });
+      expect(screen.getByText('Confirming')).toBeTruthy();
+    });
+
+    it('stays busy while the parent is still loading after the swipe settles', async () => {
+      let settle = () => {};
+      const onSwipe = () =>
+        new Promise<void>((resolve) => {
+          settle = resolve;
+        });
+      await render(
+        <ContextForScreen>
+          <BlinkSliderButton
+            initialText="Slide to send"
+            loadingText="Confirming"
+            onSwipe={onSwipe}
+            isLoading
+          />
+        </ContextForScreen>,
+      );
+      await act(async () => settle());
+      expect(screen.getByText('Confirming')).toBeTruthy();
+    });
+
+    it('returns to rest once the send settles without leaving the screen', async () => {
+      let settle = () => {};
+      await renderSlider({
+        onSwipe: () =>
+          new Promise<void>((resolve) => {
+            settle = resolve;
+          }),
+      });
+      await drag(TRAVEL);
+      expect(screen.getByText('Confirming')).toBeTruthy();
+
+      await act(async () => settle());
+      expect(screen.getByText('Slide to send')).toBeTruthy();
+      expect(screen.queryByText('Confirming')).toBeNull();
+    });
   });
 
-  it('renders its loading row as a plain Text label beside the spinner', async () => {
-    await renderSlider({ isLoading: true, disabled: true });
+  /** A screen reader, Switch Control or Voice Control can't drag the handle. */
+  describe('screen reader', () => {
+    const handle = () => screen.getByTestId('slider');
+    const activate = async () =>
+      await act(async () => {
+        await fireEvent(handle(), 'accessibilityAction', {
+          nativeEvent: { actionName: 'activate' },
+        });
+      });
 
-    expect(screen.queryByText('Slide to send')).toBeNull();
-    expect(hostElements('Text').map((node) => node.props.children)).toContain('Sending');
+    it("reads the handle as a button named for the track's label", async () => {
+      await renderSlider();
+
+      expect(handle().props.accessibilityRole).toBe('button');
+      expect(handle().props.accessibilityLabel).toBe('Slide to send');
+      expect(handle().props.accessibilityActions).toEqual([{ name: 'activate' }]);
+    });
+
+    it('announces the busy label on activate', async () => {
+      const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+      await renderSlider({
+        busyLabels: ['Reviewing', 'Signing'],
+        onSwipe: () => new Promise<void>(() => {}),
+      });
+
+      await activate();
+
+      expect(announce).toHaveBeenCalledWith('Reviewing');
+      announce.mockRestore();
+    });
+
+    it('turns busy on activate, as a full slide does', async () => {
+      await renderSlider({ onSwipe: () => new Promise<void>(() => {}) });
+
+      await activate();
+
+      expect(handle().props.accessibilityLabel).toBe('Confirming');
+      expect(handle().props.accessibilityState).toEqual({ disabled: true, busy: true });
+    });
+
+    it('counts one send for repeated activates', async () => {
+      const onSwipe = jest.fn(() => new Promise<void>(() => {}));
+      await renderSlider({ onSwipe });
+
+      await activate();
+      await activate();
+
+      expect(onSwipe).toHaveBeenCalledTimes(1);
+    });
+
+    it('counts one send for activates that land before the busy render', async () => {
+      // Two in one tick: the second can't see `busy` yet, only the handle's lock.
+      const onSwipe = jest.fn(() => new Promise<void>(() => {}));
+      await renderSlider({ onSwipe });
+
+      await act(async () => {
+        const event = { nativeEvent: { actionName: 'activate' } };
+        await fireEvent(handle(), 'accessibilityAction', event);
+        await fireEvent(handle(), 'accessibilityAction', event);
+      });
+
+      expect(onSwipe).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends again on a second activate after an onSwipe that settles at once', async () => {
+      const onSwipe = jest.fn();
+      await renderSlider({ onSwipe });
+
+      await activate();
+      await activate();
+
+      expect(onSwipe).toHaveBeenCalledTimes(2);
+    });
+
+    it('ignores activate while disabled and says so', async () => {
+      const onSwipe = jest.fn();
+      await renderSlider({ onSwipe, disabled: true, disabledText: 'Calculating fee' });
+
+      await activate();
+
+      expect(onSwipe).not.toHaveBeenCalled();
+      expect(handle().props.accessibilityLabel).toBe('Calculating fee');
+      expect(handle().props.accessibilityState).toEqual({ disabled: true, busy: false });
+    });
   });
 });

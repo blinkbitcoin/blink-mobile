@@ -1,90 +1,79 @@
-import theme from '@app/rne-theme/theme';
-import { ThemeProvider } from '@rn-vui/themed';
-import { act, render, screen } from '@testing-library/react-native';
-import type React from 'react';
-import { Dimensions, I18nManager, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
+import BlinkSliderButton, {
+  SLIDER_PAN_TEST_ID,
+  SLIDER_TRACK_TEST_ID,
+} from '@app/components/atomic/blink-slider-button/blink-slider-button';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
-type PanConfig = {
-  onUpdate: (event: { translationX: number }) => void;
-};
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-let mockPanConfig: PanConfig | undefined;
-
-jest.mock('react-native-gesture-handler', () => ({
-  usePanGesture: (config: PanConfig) => {
-    mockPanConfig = config;
-    return config;
-  },
-  GestureDetector: ({ children }: { children: React.ReactNode }) => children,
-}));
-
-jest.mock('react-native-reanimated', () => {
-  const { useRef } = jest.requireActual<typeof import('react')>('react');
-  const RN = jest.requireActual<typeof import('react-native')>('react-native');
-  const interpolate = (value: number, input: number[], output: number[]) => {
-    const ratio = (value - input[0]) / (input[1] - input[0]);
-    const clamped = Math.min(1, Math.max(0, ratio));
-    return output[0] + clamped * (output[1] - output[0]);
-  };
-  const fade = { duration: (ms: number) => ({ fadeMs: ms }) };
-  return {
-    __esModule: true,
-    default: { View: RN.View, Text: RN.Text },
-    Extrapolate: { CLAMP: 'clamp' },
-    Extrapolation: { CLAMP: 'clamp' },
-    FadeIn: fade,
-    FadeOut: fade,
-    interpolate,
-    runOnJS: (fn: () => void) => fn,
-    useAnimatedStyle: (updater: () => object) => updater(),
-    useSharedValue: (initial: number) => useRef({ value: initial }).current,
-    withSpring: (value: number) => value,
-  };
+// The slider reads the layout direction once, at import, so this file runs right to left.
+jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
+  const actual = jest.requireActual('react-native/Libraries/ReactNative/I18nManager');
+  return { __esModule: true, default: { ...actual.default, isRTL: true } };
 });
 
-// The component reads isRTL once, when its module loads, so it is loaded only after
-// the layout direction has been switched.
-I18nManager.isRTL = true;
-const BlinkSliderButton = (
-  jest.requireActual(
-    '@app/components/atomic/blink-slider-button/blink-slider-button',
-  ) as typeof import('@app/components/atomic/blink-slider-button/blink-slider-button')
-).default;
+// The busy border's frame loop crashes against fake timers; the arc is not under test.
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  ...jest.requireActual('react-native-reanimated'),
+  useFrameCallback: jest.fn(),
+}));
 
-const element = () => (
-  <ThemeProvider theme={theme}>
-    <BlinkSliderButton onSwipe={jest.fn()} initialText="Slide to send" loadingText="Sending" />
-  </ThemeProvider>
-);
+const TRACK_WIDTH = 350;
+const TRAVEL = TRACK_WIDTH - 60;
 
-const translateXOf = (style: unknown) =>
-  (
-    (StyleSheet.flatten(style as never) as ViewStyle | TextStyle).transform as {
-      translateX: number;
-    }[]
-  )[0].translateX;
+const realSetImmediate: typeof setImmediate = jest.requireActual('timers').setImmediate;
 
-describe('BlinkSliderButton in a right-to-left layout', () => {
-  it("points the handle's arrow left", async () => {
-    await render(element());
+const renderSlider = async () => {
+  const onSwipe = jest.fn(() => new Promise<void>(() => {}));
+  await render(
+    <ContextForScreen>
+      <BlinkSliderButton initialText="Slide to send" loadingText="Confirming" onSwipe={onSwipe} />
+    </ContextForScreen>,
+  );
+  await fireEvent(screen.getByTestId(SLIDER_TRACK_TEST_ID), 'layout', {
+    nativeEvent: { layout: { width: TRACK_WIDTH, height: 60, x: 0, y: 0 } },
+  });
+  // Gesture handler queues config updates on the setImmediate it bound at import.
+  await act(async () => {
+    await new Promise((resolve) => {
+      realSetImmediate(resolve);
+    });
+  });
+  return onSwipe;
+};
 
-    expect(screen.getByTestId('icon-arrow-left')).toBeTruthy();
-    expect(screen.queryByTestId('icon-arrow-right')).toBeNull();
+const drag = async (distance: number) =>
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId(SLIDER_PAN_TEST_ID), [
+      { state: State.BEGAN, translationX: 0 },
+      { state: State.ACTIVE, translationX: 0 },
+      { state: State.ACTIVE, translationX: distance },
+      { state: State.END, translationX: distance },
+    ]);
+    jest.runAllTicks();
   });
 
-  it('moves the handle and the label leftwards as it is dragged', async () => {
-    const { rerender } = await render(element());
+describe('BlinkSliderButton, right to left', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
 
-    await act(() => mockPanConfig?.onUpdate({ translationX: -100 }));
-    await rerender(element());
+  afterEach(() => {
+    jest.useRealTimers();
+  });
 
-    const buttonWidth = Dimensions.get('window').width - 40;
-    const swipeRange = buttonWidth - 50;
-    expect(translateXOf(screen.getByTestId('slider').props.style)).toBeCloseTo(
-      -(80 / (buttonWidth - 20)) * buttonWidth,
-    );
-    expect(translateXOf(screen.getByText('Slide to send').props.style)).toBeCloseTo(
-      -(80 / (swipeRange - 20)) * (buttonWidth / 3),
-    );
+  it('sends on a leftward drag', async () => {
+    const onSwipe = await renderSlider();
+    await drag(-TRAVEL);
+    expect(onSwipe).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not send on a rightward drag', async () => {
+    const onSwipe = await renderSlider();
+    await drag(TRAVEL);
+    expect(onSwipe).not.toHaveBeenCalled();
   });
 });

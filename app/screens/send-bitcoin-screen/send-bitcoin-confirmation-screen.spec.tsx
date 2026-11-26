@@ -1,8 +1,10 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { HideAmountContextProvider } from '@app/graphql/hide-amount-context';
+import * as PriceConversion from '@app/hooks/use-price-conversion';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import * as colors from '@app/rne-theme/colors';
 import { light } from '@app/rne-theme/colors';
 import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import * as PaymentDetails from '@app/screens/send-bitcoin-screen/payment-details/intraledger';
@@ -39,6 +41,21 @@ const LightningLnURL = ({
 }: {
   route: RouteProp<RootStackParamList, 'sendBitcoinConfirmation'>;
 }) => <SendBitcoinConfirmationScreen route={route} />;
+
+/** An __esModule copy of the hook's module, so a describe can stand a price in: the real
+ *  module's namespace is not writable, so jest.spyOn cannot replace the hook on it. */
+const mockUsePriceConversionOverride: { current?: () => unknown } = {};
+jest.mock('@app/hooks/use-price-conversion', () => {
+  const actual = jest.requireActual('@app/hooks/use-price-conversion');
+  return {
+    ...actual,
+    __esModule: true,
+    usePriceConversion: (...args: unknown[]) =>
+      mockUsePriceConversionOverride.current
+        ? mockUsePriceConversionOverride.current()
+        : actual.usePriceConversion(...args),
+  };
+});
 
 jest.mock('@app/store/persistent-state', () => ({
   ...jest.requireActual('@app/store/persistent-state'),
@@ -232,7 +249,8 @@ const mockUseNonCustodialConversionLimits = jest.fn(
   (): ConversionLimitsResult => defaultConversionLimits,
 );
 jest.mock('@app/self-custodial/hooks/use-non-custodial-conversion-limits', () => ({
-  useNonCustodialConversionLimits: () => mockUseNonCustodialConversionLimits(),
+  useNonCustodialConversionLimits: () =>
+    mockUseNonCustodialConversionLimits() ?? defaultConversionLimits,
 }));
 
 const useActiveWalletMock = jest.fn(() => ({
@@ -272,11 +290,13 @@ jest.mock('@app/components/hidden-balance-placeholder/hidden-balance-placeholder
  *  land can be read here and nowhere else. */
 const mockSliderDisabledRenders: boolean[] = [];
 
+const mockSliderProps = jest.fn();
 jest.mock('@app/components/atomic/blink-slider-button/blink-slider-button', () => {
   type Props = {
     onSwipe: () => void;
     testID?: string;
     initialText?: string;
+    disabledText?: string;
     disabled?: boolean;
   };
 
@@ -285,13 +305,16 @@ jest.mock('@app/components/atomic/blink-slider-button/blink-slider-button', () =
    * still fires onSwipe, so a regression that disabled the slider outright would slip
    * past every case that swipes and only be caught by the ones that read the state.
    */
-  const MockBlinkSliderButton = ({
-    onSwipe,
-    testID = 'slider',
-    initialText = 'Slide',
-    disabled = false,
-  }: Props) => {
-    mockSliderDisabledRenders.push(disabled);
+  const MockBlinkSliderButton = (props: Props) => {
+    mockSliderProps(props);
+    mockSliderDisabledRenders.push(props.disabled ?? false);
+    const {
+      onSwipe,
+      testID = 'slider',
+      initialText = 'Slide',
+      disabledText,
+      disabled = false,
+    } = props;
     return (
       <TouchableOpacity
         testID={testID}
@@ -299,13 +322,15 @@ jest.mock('@app/components/atomic/blink-slider-button/blink-slider-button', () =
         disabled={disabled}
         accessibilityState={{ disabled }}
       >
-        <Text>{initialText}</Text>
+        <Text>{disabled ? (disabledText ?? initialText) : initialText}</Text>
       </TouchableOpacity>
     );
   };
 
   return { __esModule: true, default: MockBlinkSliderButton };
 });
+
+const lastSliderProps = () => mockSliderProps.mock.calls.at(-1)?.[0];
 
 /**
  * Every describe in this file renders the screen, so the mocks that render reads are
@@ -473,7 +498,7 @@ describe('SendBitcoinConfirmationScreen', () => {
     expect(screen.getByText(lnurl)).toBeTruthy();
     expect(screen.getByText('$0.05 (₦100)')).toBeTruthy();
     expect(screen.getByTestId('slider')).toBeTruthy();
-    expect(LL.SendBitcoinConfirmationScreen.slideToConfirm()).toBeTruthy();
+    expect(screen.getByText(LL.SendBitcoinConfirmationScreen.slideToSend())).toBeTruthy();
   });
 
   it('Calls saveLnAddressContact when LNURL payment is SUCCESS', async () => {
@@ -1233,6 +1258,12 @@ describe('SendBitcoinConfirmationScreen — fee error messages', () => {
   const genericFeeError = /Unable to calculate fee/i;
   const insufficientFunds = /Not enough funds to cover the amount and network fees/i;
 
+  /** The fee row's matches. A failed quote also dims the slider to the generic string. */
+  const inFeeRow = (matcher: RegExp) => {
+    const inSlider = within(screen.getByTestId('slider')).queryAllByText(matcher);
+    return screen.queryAllByText(matcher).filter((node) => !inSlider.includes(node));
+  };
+
   const renderWithFee = async (fee: Record<string, unknown>) => {
     mockUseFee.mockReturnValue(fee);
     const view = await render(
@@ -1255,7 +1286,7 @@ describe('SendBitcoinConfirmationScreen — fee error messages', () => {
     });
 
     expect(screen.getByText(insufficientFunds)).toBeTruthy();
-    expect(screen.queryByText(genericFeeError)).toBeNull();
+    expect(inFeeRow(genericFeeError)).toHaveLength(0);
   });
 
   it('translates the network-error code too', async () => {
@@ -1275,7 +1306,7 @@ describe('SendBitcoinConfirmationScreen — fee error messages', () => {
   it('falls back to the generic string when the quote carries no code', async () => {
     await renderWithFee({ status: 'error' });
 
-    expect(screen.getByText(genericFeeError)).toBeTruthy();
+    expect(inFeeRow(genericFeeError)).toHaveLength(1);
   });
 
   // Custodial errors are raw GraphQL text, not something to put in front of a user, and
@@ -1291,7 +1322,7 @@ describe('SendBitcoinConfirmationScreen — fee error messages', () => {
       ],
     });
 
-    expect(screen.getByText(genericFeeError)).toBeTruthy();
+    expect(inFeeRow(genericFeeError)).toHaveLength(1);
     expect(screen.queryByText(/Unbalanced transaction/i)).toBeNull();
   });
 
@@ -1301,7 +1332,7 @@ describe('SendBitcoinConfirmationScreen — fee error messages', () => {
       amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: 'USD' },
     });
 
-    expect(screen.queryByText(genericFeeError)).toBeNull();
+    expect(inFeeRow(genericFeeError)).toHaveLength(0);
     expect(screen.queryByText(insufficientFunds)).toBeNull();
   });
 });
@@ -1387,6 +1418,40 @@ describe('SendBitcoinConfirmationScreen — 409 idempotency conflict recovery', 
     expect(params.status).toBe('SUCCESS');
     expect(params.createdAt).toBe(1700000000);
     expect(screen.queryByText(/Payment already attempted/i)).toBeNull();
+  });
+
+  it('keeps the slider busy while the 409 is verified, with no sheet or error (S6)', async () => {
+    let settleVerify: (value: undefined) => void = () => {};
+    sendPaymentMock.mockRejectedValueOnce(conflictError);
+    verifyPaymentSettledMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        settleVerify = resolve;
+      }),
+    );
+
+    await render(
+      <ContextForScreen>
+        <LightningLnURL route={buildLnurlRoute()} />
+      </ContextForScreen>,
+    );
+
+    // The slider's own swipe, not awaited inside the act: its promise is the send, which
+    // holds until the 409 is verified (an awaited press would wait on it forever).
+    let swipe: Promise<void> = Promise.resolve();
+    await act(async () => {
+      swipe = mockSliderProps.mock.calls.at(-1)?.[0].onSwipe();
+    });
+
+    expect(verifyPaymentSettledMock).toHaveBeenCalledTimes(1);
+    expect(mockSliderProps.mock.calls.at(-1)?.[0].isLoading).toBe(true);
+    expect(screen.queryByText(/Payment already attempted/i)).toBeNull();
+
+    await act(async () => {
+      settleVerify(undefined);
+      await swipe;
+    });
+
+    expect(mockSliderProps.mock.calls.at(-1)?.[0].isLoading).toBe(false);
   });
 
   it('falls back to the already-attempted message when settlement cannot be confirmed', async () => {
@@ -1885,6 +1950,161 @@ describe('SendBitcoinConfirmationScreen — outcomes and labels', () => {
         ).toBeTruthy();
       });
     });
+  });
+});
+
+describe('SendBitcoinConfirmationScreen — slide to send', () => {
+  let LL: ReturnType<typeof i18nObject>;
+  const actualUsePriceConversion = jest.requireActual<typeof PriceConversion>(
+    '@app/hooks/use-price-conversion',
+  ).usePriceConversion;
+
+  afterEach(() => {
+    mockUsePriceConversionOverride.current = undefined;
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    // A price that is there from the first render: through MockLink it sometimes lands
+    // after the flush, and the dust check reads pending or not depending on the race.
+    mockUsePriceConversionOverride.current = () => ({
+      ...actualUsePriceConversion(),
+      convertMoneyAmount: convertMoneyAmountMock,
+      priceStatus: PriceConversion.PriceStatus.Ready,
+    });
+    loadLocale('en');
+    LL = i18nObject('en');
+    mockUseSendPayment.mockReturnValue({
+      loading: false,
+      hasAttemptedSend: false,
+      sendPayment: sendPaymentMock,
+    });
+    mockUseFee.mockReturnValue({
+      status: 'set',
+      amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: 'USD' },
+    });
+    mockUseSendBalances.mockReturnValue({
+      btcWallet: {
+        id: 'btc-wallet-id',
+        balance: 500000,
+        walletCurrency: WalletCurrency.Btc,
+      },
+      usdWallet: {
+        id: 'usd-wallet-id',
+        balance: 10000,
+        walletCurrency: WalletCurrency.Usd,
+      },
+    });
+  });
+
+  const renderRoute = async (
+    paymentRoute: ReturnType<typeof buildUsdSettlementRoute | typeof buildBtcSettlementRoute>,
+  ) => {
+    await render(
+      <ContextForScreen>
+        <Intraledger route={paymentRoute} />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+  };
+
+  it("reads 'Slide to send' once the fee has resolved", async () => {
+    await renderRoute(buildUsdSettlementRoute(200));
+
+    expect(screen.getByText(LL.SendBitcoinConfirmationScreen.slideToSend())).toBeTruthy();
+    expect(lastSliderProps().disabled).toBe(false);
+  });
+
+  it("reads 'Calculating fee…' while the fee quote is loading", async () => {
+    mockUseFee.mockReturnValue({ status: 'loading' });
+
+    await renderRoute(buildUsdSettlementRoute(200));
+
+    expect(screen.getByText(LL.SendBitcoinConfirmationScreen.calculatingFee())).toBeTruthy();
+    expect(lastSliderProps().disabled).toBe(true);
+  });
+
+  it('says the fee failed, not that it is calculating, when the quote failed without an amount', async () => {
+    mockUseFee.mockReturnValue({ status: 'error' });
+
+    await renderRoute(buildUsdSettlementRoute(200));
+
+    expect(lastSliderProps().disabled).toBe(true);
+    expect(lastSliderProps().disabledText).toBe(LL.common.feeError());
+    expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.calculatingFee())).toBeNull();
+  });
+
+  it("reads 'Calculating fee…' while the dust check is pending", async () => {
+    mockUseFee.mockReturnValue({
+      status: 'set',
+      amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: 'USD' },
+      amountAdjustment: ConvertAmountAdjustment.IncreasedToAvoidDust,
+    });
+    mockUseNonCustodialConversionLimits.mockReturnValue({
+      limits: null,
+      loading: true,
+      error: null,
+    });
+
+    await renderRoute(buildUsdSettlementRoute(200));
+
+    expect(screen.getByText(LL.SendBitcoinConfirmationScreen.calculatingFee())).toBeTruthy();
+    expect(lastSliderProps().disabled).toBe(true);
+  });
+
+  it('stays disabled without claiming to calculate when the dust check is blocked (N1 deferred)', async () => {
+    mockUseFee.mockReturnValue({
+      status: 'set',
+      amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: 'USD' },
+      amountAdjustment: ConvertAmountAdjustment.IncreasedToAvoidDust,
+    });
+    mockUseNonCustodialConversionLimits.mockReturnValue({
+      limits: null,
+      loading: false,
+      error: new Error('limits failed'),
+    });
+
+    await renderRoute(buildUsdSettlementRoute(200));
+
+    expect(lastSliderProps().disabled).toBe(true);
+    expect(lastSliderProps().disabledText).toBeUndefined();
+    expect(screen.getByText(LL.SendBitcoinConfirmationScreen.slideToSend())).toBeTruthy();
+  });
+
+  it('does not claim to calculate when the amount is over balance', async () => {
+    await renderRoute(buildUsdSettlementRoute(11000));
+
+    expect(lastSliderProps().disabled).toBe(true);
+    expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.calculatingFee())).toBeNull();
+  });
+
+  it('uses the Dollar accent for a Dollar send', async () => {
+    await renderRoute(buildUsdSettlementRoute(200));
+
+    expect(lastSliderProps().accentColor).toBe(colors.dark.success);
+  });
+
+  it('uses the primary accent for a Bitcoin send', async () => {
+    await renderRoute(buildBtcSettlementRoute(1000));
+
+    expect([colors.light.primary, colors.dark.primary]).toContain(lastSliderProps().accentColor);
+  });
+
+  it("rotates the send progress labels in the ticket's order", async () => {
+    await renderRoute(buildUsdSettlementRoute(200));
+
+    const progress = LL.SendBitcoinConfirmationScreen.sendProgress;
+    expect(lastSliderProps().busyLabels).toEqual([
+      progress.reviewing(),
+      progress.signing(),
+      progress.findingRoute(),
+      progress.broadcasting(),
+      progress.checkingDelivery(),
+      progress.almostThere(),
+      progress.anyTimeNow(),
+      progress.hangTight(),
+      progress.stillOnItsWay(),
+    ]);
   });
 });
 
