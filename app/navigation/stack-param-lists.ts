@@ -14,7 +14,12 @@ import type {
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import type { PaymentSendCompletedStatus } from '@app/screens/send-bitcoin-screen/use-send-payment';
 import type { AccountMode, AccountTypeMode, CreationBlockReason } from '@app/types/account';
-import type { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import type {
+  CardCurrency,
+  DisplayCurrency,
+  MoneyAmount,
+  WalletOrDisplayCurrency,
+} from '@app/types/amounts';
 import type { CardApplicationAnswers } from '@app/types/card-application.types';
 import type { MigrationSupportOrigin, MigrationSupportReason } from '@app/types/migration';
 import type {
@@ -147,7 +152,13 @@ export type RootStackParamList = {
      *  retires its hint. */
     usedAmountSlider?: boolean;
   };
-  conversionDetails: undefined;
+  conversionDetails:
+    | {
+        /** The Card Balance as the destination, fixed: Add funds and the activation's
+         *  top-up move money into the card, never off it. */
+        destination?: CardCurrency;
+      }
+    | undefined;
   conversionConfirmation: {
     fromWalletCurrency: WalletCurrency;
     moneyAmount: MoneyAmount<WalletOrDisplayCurrency>;

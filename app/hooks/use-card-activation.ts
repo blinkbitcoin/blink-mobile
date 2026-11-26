@@ -106,6 +106,20 @@ type MoveOnOptions = {
   outsideFlow?: OutsideFlowScreen;
 };
 
+/** A screen opened over the dashboard once the activation is complete, with the params
+ *  its route takes. */
+export type ActivationThen = {
+  [Name in keyof RootStackParamList]: undefined extends RootStackParamList[Name]
+    ? { name: Name; params?: RootStackParamList[Name] }
+    : { name: Name; params: RootStackParamList[Name] };
+}[keyof RootStackParamList];
+
+type CompleteOptions = {
+  /** The way the member chose to go on with: opened over the dashboard, so leaving it
+   *  lands on the dashboard. */
+  then?: ActivationThen;
+};
+
 /** The facts of a member whose activation has started, read from the cards it counts:
  *  a failed order or a canceled card would hold the member on a PIN no card can take. An
  *  open activation at a step this build doesn't know is left unknown, as before the flow
@@ -375,11 +389,17 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
   /** Every flow screen goes once the activation is done: going back never reopens a
    *  step. Once, since the completion's answer also comes back as a read, and leaving
    *  twice would open the dashboard again. */
-  const leaveFlow = useCallback(() => {
-    if (hasLeftFlowRef.current) return;
-    hasLeftFlowRef.current = true;
-    resetStack((routes) => routesPastFlow(routes, { name: 'cardDashboardScreen' }));
-  }, [resetStack]);
+  const leaveFlow = useCallback(
+    (then?: ActivationThen) => {
+      if (hasLeftFlowRef.current) return;
+      hasLeftFlowRef.current = true;
+      resetStack((routes) => {
+        const doneRoutes = routesPastFlow(routes, { name: 'cardDashboardScreen' });
+        return then ? [...doneRoutes, then] : doneRoutes;
+      });
+    },
+    [resetStack],
+  );
 
   /** One completion at a time: a second tap before the first answers would land the
    *  member on the dashboard twice. Every flow screen goes once it is done, whether the
@@ -387,7 +407,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
    *  completion still counts, and wherever they went stays. An activation already
    *  complete is only left, never completed again. */
   const complete = useCallback(
-    () =>
+    ({ then }: CompleteOptions = {}) =>
       run(async () => {
         const isReadComplete = readRef.current.facts?.isSetupComplete ?? false;
         const isAlreadyComplete = isReadComplete || isCompletedHereRef.current;
@@ -402,7 +422,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
           }
         }
         if (!navigation.isFocused()) return;
-        leaveFlow();
+        leaveFlow(then);
       }),
     [run, completeActivation, navigation, leaveFlow, LL],
   );

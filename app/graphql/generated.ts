@@ -283,6 +283,20 @@ export type CardQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type CardQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly lastFour: string, readonly cardType: Types.CardType, readonly status: Types.CardStatus, readonly createdAt: string, readonly dailyLimitCents: number | null, readonly monthlyLimitCents: number | null }>, readonly cardConsumerApplications: ReadonlyArray<{ readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: Types.ApplicationStatus }> } } | null };
 
+export type CardCollateralDepositIntentCreateMutationVariables = Exact<{
+  input: Types.CardCollateralDepositIntentCreateInput;
+}>;
+
+
+export type CardCollateralDepositIntentCreateMutation = { readonly __typename: 'Mutation', readonly cardCollateralDepositIntentCreate: { readonly __typename: 'CardCollateralDepositIntentCreatePayload', readonly intentId: string, readonly method: Types.CardCollateralDepositMethod, readonly destination: string, readonly expiresAt: string } };
+
+export type CardCollateralDepositIntentQueryVariables = Exact<{
+  intentId: string | number;
+}>;
+
+
+export type CardCollateralDepositIntentQuery = { readonly __typename: 'Query', readonly cardCollateralDepositIntent: { readonly __typename: 'CardCollateralDepositIntent', readonly id: string, readonly status: Types.CardCollateralDepositIntentStatus, readonly creditedSats: number | null } | null };
+
 export type CardHolderQueryVariables = Exact<{
   cardId: string | number;
 }>;
@@ -2826,6 +2840,77 @@ export function useCardLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOpt
 export type CardQueryHookResult = ReturnType<typeof useCardQuery>;
 export type CardLazyQueryHookResult = ReturnType<typeof useCardLazyQuery>;
 export type CardQueryResult = ApolloReactCommon.QueryResult<CardQuery, CardQueryVariables>;
+export const CardCollateralDepositIntentCreateDocument = gql`
+    mutation cardCollateralDepositIntentCreate($input: CardCollateralDepositIntentCreateInput!) {
+  cardCollateralDepositIntentCreate(input: $input) {
+    intentId
+    method
+    destination
+    expiresAt
+  }
+}
+    `;
+
+/**
+ * __useCardCollateralDepositIntentCreateMutation__
+ *
+ * To run a mutation, you first call `useCardCollateralDepositIntentCreateMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardCollateralDepositIntentCreateMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardCollateralDepositIntentCreateMutation, { data, loading, error }] = useCardCollateralDepositIntentCreateMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardCollateralDepositIntentCreateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardCollateralDepositIntentCreateMutation, CardCollateralDepositIntentCreateMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<CardCollateralDepositIntentCreateMutation, CardCollateralDepositIntentCreateMutationVariables>(CardCollateralDepositIntentCreateDocument, options);
+      }
+export type CardCollateralDepositIntentCreateMutationHookResult = ReturnType<typeof useCardCollateralDepositIntentCreateMutation>;
+export type CardCollateralDepositIntentCreateMutationResult = ApolloReactCommon.MutationResult<CardCollateralDepositIntentCreateMutation>;
+export const CardCollateralDepositIntentDocument = gql`
+    query cardCollateralDepositIntent($intentId: ID!) {
+  cardCollateralDepositIntent(intentId: $intentId) {
+    id
+    status
+    creditedSats
+  }
+}
+    `;
+
+/**
+ * __useCardCollateralDepositIntentQuery__
+ *
+ * To run a query within a React component, call `useCardCollateralDepositIntentQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardCollateralDepositIntentQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardCollateralDepositIntentQuery({
+ *   variables: {
+ *      intentId: // value for 'intentId'
+ *   },
+ * });
+ */
+export function useCardCollateralDepositIntentQuery(baseOptions: ApolloReactHooks.QueryHookOptions<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables> & ({ variables: CardCollateralDepositIntentQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables>(CardCollateralDepositIntentDocument, options);
+      }
+export function useCardCollateralDepositIntentLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables>(CardCollateralDepositIntentDocument, options);
+        }
+export type CardCollateralDepositIntentQueryHookResult = ReturnType<typeof useCardCollateralDepositIntentQuery>;
+export type CardCollateralDepositIntentLazyQueryHookResult = ReturnType<typeof useCardCollateralDepositIntentLazyQuery>;
+export type CardCollateralDepositIntentQueryResult = ApolloReactCommon.QueryResult<CardCollateralDepositIntentQuery, CardCollateralDepositIntentQueryVariables>;
 export const CardHolderDocument = gql`
     query cardHolder($cardId: ID!) {
   cardHolder(cardId: $cardId) {

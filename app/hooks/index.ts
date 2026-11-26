@@ -4,6 +4,7 @@ export * from './use-app-config';
 export * from './use-card-activation';
 export * from './use-card-balance';
 export * from './use-card-data';
+export * from './use-card-deposit-intent';
 export * from './use-card-holder';
 export * from './use-clipboard';
 export * from './use-countdown';
