@@ -8,5 +8,6 @@ export * from './use-conversion-quote';
 export * from './use-initial-transfer-focus';
 export * from './use-last-transfer-choice';
 export * from './use-synced-input-values';
+export * from './use-transfer-access';
 export * from './use-transfer-card';
 export * from './use-transfer-wallets';
