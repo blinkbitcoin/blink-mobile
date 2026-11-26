@@ -1,7 +1,6 @@
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 import { useCallback } from 'react';
-
-import { SelfCustodialErrorCode } from '../sdk-error';
 
 export const useTranslateSdkError = () => {
   const { LL } = useI18nContext();

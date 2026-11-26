@@ -4,8 +4,8 @@ import BlinkSliderButton, {
 } from '@app/components/atomic/blink-slider-button/blink-slider-button';
 import { reportError } from '@app/utils/error-logging';
 import { act, configure, fireEvent, render, screen } from '@testing-library/react-native';
-import type React from 'react';
-import { AccessibilityInfo, StyleSheet, type ViewStyle } from 'react-native';
+import React from 'react';
+import { AccessibilityInfo, type HostInstance, StyleSheet, type ViewStyle } from 'react-native';
 import { State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
@@ -376,6 +376,16 @@ describe('BlinkSliderButton', () => {
       expect(handle().props.accessibilityRole).toBe('button');
       expect(handle().props.accessibilityLabel).toBe('Slide to send');
       expect(handle().props.accessibilityActions).toEqual([{ name: 'activate' }]);
+    });
+
+    it('hands the native handle to handleRef, so a screen can move focus to it', async () => {
+      const handleRef = React.createRef<HostInstance>();
+      await renderSlider({ handleRef });
+
+      expect(typeof handleRef.current?.measure).toBe('function');
+      expect((handleRef.current as unknown as { props: { testID?: string } }).props.testID).toBe(
+        'slider',
+      );
     });
 
     it('announces the busy label on activate', async () => {

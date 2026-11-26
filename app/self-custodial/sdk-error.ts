@@ -1,28 +1,7 @@
+import { SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 import { SdkError, SdkError_Tags as SdkErrorTags } from '@breeztech/breez-sdk-spark-react-native';
 
-export const SelfCustodialErrorCode = {
-  InsufficientFunds: 'sc_insufficient_funds',
-  BelowMinimum: 'sc_below_minimum',
-  NetworkError: 'sc_network_error',
-  InvalidInput: 'sc_invalid_input',
-  Generic: 'sc_generic',
-  /** Not from the SDK: a send threw after dispatch and nothing can tell whether it paid,
-   *  so the app refuses to send it again until the sender has checked their history. */
-  OutcomeUnknown: 'sc_outcome_unknown',
-  /** Not from the SDK: an earlier attempt to the destination turned out to have paid,
-   *  for another amount, so nothing was sent this time and the sender is shown it. */
-  EarlierPaymentFound: 'sc_earlier_payment_found',
-} as const;
-
-export type SelfCustodialErrorCode =
-  (typeof SelfCustodialErrorCode)[keyof typeof SelfCustodialErrorCode];
-
-const ERROR_CODES: ReadonlySet<string> = new Set(Object.values(SelfCustodialErrorCode));
-
-/** Lets shared screens tell a classified self-custodial code apart from a custodial GraphQL message. */
-export const isSelfCustodialErrorCode = (
-  value: string | undefined,
-): value is SelfCustodialErrorCode => value !== undefined && ERROR_CODES.has(value);
+export { isSelfCustodialErrorCode, SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 
 const TAG_TO_CODE: Record<SdkErrorTags, SelfCustodialErrorCode> = {
   [SdkErrorTags.InsufficientFunds]: SelfCustodialErrorCode.InsufficientFunds,

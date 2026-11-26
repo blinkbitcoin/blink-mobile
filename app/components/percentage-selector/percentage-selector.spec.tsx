@@ -1,5 +1,5 @@
 import { PercentageSelector } from '@app/components/percentage-selector/percentage-selector';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as ReactNativeText, StyleSheet } from 'react-native';
 
@@ -146,7 +146,9 @@ describe('PercentageSelector', () => {
     );
 
     expect(getByTestId('test-75%')).toBeTruthy();
-    expect(queryByText('75%')).toBeNull();
+    // The label stays mounted under the spinner so the chip keeps its width, but hidden.
+    expect(StyleSheet.flatten(queryByText('75%')?.props.style).opacity).toBe(0);
+    expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')[0]).toBeTruthy();
   });
 
   it('shows percentage text when not loading', async () => {
@@ -242,5 +244,22 @@ describe('PercentageSelector', () => {
 
     expect(StyleSheet.flatten(getByText('50%').props.style).color).toBe('textOnAccent');
     expect(StyleSheet.flatten(getByText('25%').props.style).color).toBe('accent');
+  });
+
+  /** Each chip used to be read as its test-ID prefix ("send", "convert"). */
+  it('reads each chip as its percentage', async () => {
+    const { getByLabelText, queryByLabelText } = await render(
+      <PercentageSelector
+        isLocked={false}
+        loadingPercent={null}
+        onSelect={mockOnSelect}
+        testIdPrefix="send"
+      />,
+    );
+
+    ['25%', '50%', '75%', '100%'].forEach((label) => {
+      expect(getByLabelText(label).props.accessibilityRole).toBe('button');
+    });
+    expect(queryByLabelText('send')).toBeNull();
   });
 });

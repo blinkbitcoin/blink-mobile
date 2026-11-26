@@ -28,6 +28,7 @@ import type {
   WalletAmount,
   WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import type { FeeTierOption } from '@app/types/fee-tiers';
 import type { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
 import type { WalletDescriptor } from '@app/types/wallets.types';
 import type { PaymentType } from '@blinkbitcoin/blink-client';
@@ -200,6 +201,9 @@ type PaymentDetailSetSuccessAction<T extends WalletCurrency> = {
 type PaymentDetailSetPayoutSpeed<T extends WalletCurrency> = {
   setPayoutSpeed?: SetPayoutSpeed<T>;
   payoutSpeed?: PayoutSpeed;
+  /** Self-custodial on-chain only: the tier the fee was quoted and the send is made on.
+   *  Read-only, for the review screen; changing it means rebuilding the detail. */
+  feeTier?: FeeTierOption;
 };
 
 /**

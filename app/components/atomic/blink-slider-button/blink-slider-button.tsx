@@ -1,10 +1,11 @@
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type Ref, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   type AccessibilityActionEvent,
   AccessibilityInfo,
+  type HostInstance,
   I18nManager,
   type LayoutChangeEvent,
   View,
@@ -73,6 +74,8 @@ type SwipeButtonPropsType = {
   disabled?: boolean;
   /** Handle colour; defaults to `accent`. The arrow on it is white in both themes. */
   accentColor?: string;
+  /** The handle, the one element a screen reader reaches, e.g. to move focus to it. */
+  handleRef?: Ref<HostInstance>;
 };
 
 const BlinkSliderButton = ({
@@ -84,6 +87,7 @@ const BlinkSliderButton = ({
   isLoading = false,
   disabled = false,
   accentColor,
+  handleRef,
 }: SwipeButtonPropsType) => {
   const {
     theme: { colors },
@@ -236,6 +240,7 @@ const BlinkSliderButton = ({
       )}
       <GestureDetector gesture={panGesture}>
         <Animated.View
+          ref={handleRef}
           style={[styles.handle, { backgroundColor: accentColor ?? colors.accent }, handleStyle]}
           pointerEvents={busy ? 'none' : 'auto'}
           {...testProps('slider')}

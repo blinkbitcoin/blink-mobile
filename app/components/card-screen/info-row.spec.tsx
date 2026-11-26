@@ -1,5 +1,5 @@
 import { InfoRow } from '@app/components/card-screen/info-row';
-import { render } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as RNText, StyleSheet } from 'react-native';
 
@@ -24,6 +24,9 @@ jest.mock('@rn-vui/themed', () => ({
     value: { fontWeight: '700' },
     mutedValue: { color: '#666666', fontWeight: '400' },
     secondaryValue: { fontWeight: '400' },
+    loadingSlot: { flex: 1 },
+    hidden: { opacity: 0 },
+    spinner: { position: 'absolute' },
   }),
 }));
 
@@ -177,6 +180,73 @@ describe('InfoRow', () => {
       );
 
       expect(getByText('21,493 SAT ($22.42)')).toBeTruthy();
+    });
+  });
+
+  describe('with loading', () => {
+    it('shows a spinner in place of the value', async () => {
+      const { queryByText } = await render(<InfoRow label="Fee" value="$0.10" loading />);
+
+      expect(queryByText('$0.10')).toBeNull();
+      expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(
+        1,
+      );
+    });
+
+    /** An invisible line of value text holds the row's height, so the row doesn't jump
+     *  when the value replaces the spinner. */
+    it('keeps a hidden line of value text to hold the row height', async () => {
+      await render(<InfoRow label="Fee" value="$0.10" loading />);
+
+      const spacer = screen.container
+        .queryAll((node) => node.type === 'Text')
+        .find((node) => StyleSheet.flatten(node.props.style)?.opacity === 0);
+      expect(spacer).toBeDefined();
+      expect(StyleSheet.flatten(spacer?.props.style).fontWeight).toBe('700');
+    });
+
+    it('shows the value and no spinner when not loading', async () => {
+      const { getByText } = await render(<InfoRow label="Fee" value="$0.10" />);
+
+      expect(getByText('$0.10')).toBeTruthy();
+      expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(
+        0,
+      );
+    });
+  });
+
+  describe('with valueTestId', () => {
+    it('tags the value text', async () => {
+      const { getByTestId } = await render(
+        <InfoRow label="Fee" value="$0.10" valueTestId="Successful Fee" />,
+      );
+
+      expect(getByTestId('Successful Fee').props.children).toContain('$0.10');
+    });
+  });
+
+  describe('screen reader', () => {
+    /** Read as one row, not a label and a test-ID-named value. */
+    it('reads the label and value together', async () => {
+      await render(
+        <InfoRow
+          label="Fee"
+          value="12 SAT"
+          secondaryValue="($0.01)"
+          valueTestId="Successful Fee"
+        />,
+      );
+
+      expect(screen.getByLabelText('Fee, 12 SAT, ($0.01)')).toBeTruthy();
+      expect(screen.queryByLabelText('Successful Fee')).toBeNull();
+    });
+
+    it('reads only the label, and busy, while the value loads', async () => {
+      await render(<InfoRow label="Fee" value="" loading />);
+
+      expect(screen.getByLabelText('Fee').props.accessibilityState).toEqual({
+        busy: true,
+      });
     });
   });
 });

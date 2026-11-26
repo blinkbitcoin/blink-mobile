@@ -972,14 +972,14 @@ describe('SendBitcoinDetailsScreen amount', () => {
     expect(mockCaptured.hero.secondaryAmount).toBe('BTC:40');
   });
 
-  it('leads a fixed amount with its own denomination and no swap', async () => {
+  it('leads a fixed amount with the display currency, as review does, and no swap', async () => {
     await renderScreen();
 
     expect(mockCaptured.hero).toEqual(
       expect.objectContaining({
-        primaryAmount: 'BTC:1000',
-        primaryCurrency: 'BTC',
-        secondaryAmount: 'DISPLAY:1000',
+        primaryAmount: 'DISPLAY:1000',
+        primaryCurrency: 'DisplayCurrency',
+        secondaryAmount: 'BTC:1000',
         isEmpty: false,
         onSwapCurrency: undefined,
       }),

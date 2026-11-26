@@ -1,6 +1,6 @@
-import { useTranslateSdkError } from '@app/self-custodial/hooks/use-translate-sdk-error';
+import { useTranslateSdkError } from '@app/hooks/use-translate-sdk-error';
 
-import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
+import { SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 import { renderHook } from '@testing-library/react-native';
 
 const insufficientFunds = jest.fn(() => 'Insufficient funds');

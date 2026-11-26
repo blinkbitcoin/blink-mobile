@@ -9,7 +9,7 @@ import { BlinkIcon } from '../blink-icon';
 type BlinkErrorBoxProps = {
   errorMessage: string;
   noIcon?: boolean;
-  /** The unfilled variant is a bare centred line, for an error that sits right above the
+  /** The unfilled variant is a bare left-aligned line, for an error that sits right above the
    *  field it is about (which carries the red outline) rather than in a box of its own. */
   filled?: boolean;
   /** Speaks the error as it appears, for an error that shows without moving focus. Off by
@@ -32,7 +32,9 @@ export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({
   if (!filled) {
     return (
       <View style={styles.unfilledContainer}>
-        {!noIcon && <BlinkIcon name="info" size={16} color={colors.error} />}
+        {!noIcon && (
+          <BlinkIcon name="info" size={16} color={colors.error} style={styles.unfilledIcon} />
+        )}
         <Text style={styles.unfilledText} type="p3" color={colors.error}>
           {errorMessage}
         </Text>
@@ -70,14 +72,17 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   unfilledContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
     columnGap: 8,
     paddingVertical: 3,
   },
+  unfilledIcon: {
+    marginTop: 2,
+  },
   unfilledText: {
     flexShrink: 1,
-    textAlign: 'center',
+    textAlign: 'left',
     lineHeight: 20,
   },
 }));

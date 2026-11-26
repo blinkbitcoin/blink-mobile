@@ -143,6 +143,26 @@ describe('headerBackControl', () => {
     expect(getByLabelText('Settings, back')).toBeTruthy();
   });
 
+  /* With no tint from the header, HeaderBackButton passes an undefined tint to its icon,
+   * which drops the icon's own default and draws the raw black glyph. */
+  it('tints the arrow with the theme foreground when the header gives no tint', async () => {
+    const rendered = await renderHeaderLeft(headerBackControl()(headerProps));
+
+    expect(rendered.container.queryAll((node) => node.type === 'Image')[0].props.tintColor).toBe(
+      theme.lightColors?.textOnBackground,
+    );
+  });
+
+  it('keeps the tint a header supplies', async () => {
+    const rendered = await renderHeaderLeft(
+      headerBackControl()({ ...headerProps, tintColor: '#123456' }),
+    );
+
+    expect(rendered.container.queryAll((node) => node.type === 'Image')[0].props.tintColor).toBe(
+      '#123456',
+    );
+  });
+
   /* headerBackTitleStyle only reaches the native back item, which this control replaces,
    * so the label HeaderBackButton draws has to name the face itself. It also renders
    * hidden copies to measure, so every one is checked. */

@@ -669,7 +669,7 @@ describe('RootStack', () => {
       // The screen leads with its own send icon and destination, so the bar stays bare.
       sendBitcoinDetails: { title: '' },
       merchantSelection: { title: LL.MerchantSelectionScreen.title() },
-      sendBitcoinConfirmation: { title: LL.SendBitcoinScreen.title() },
+      sendBitcoinConfirmation: { title: '' },
       sendBitcoinCompleted: { title: LL.SendBitcoinScreen.title(), headerShown: false },
       receiveBitcoin: { title: LL.ReceiveScreen.title() },
       setLightningAddress: { title: LL.SetAddressModal.mainTitle() },

@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react';
 
 import type { GetFee } from './payment-details/index.types';
 
-type FeeType =
+export type FeeType =
   | {
       status: 'loading' | 'unset';
       amount?: undefined | null;
