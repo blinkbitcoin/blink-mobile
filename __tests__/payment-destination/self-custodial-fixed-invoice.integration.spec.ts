@@ -10,7 +10,7 @@ import {
   type MoneyAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
-import { Network as SparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { PaymentStatus, Network as SparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
 import { renderHook } from '@testing-library/react-native';
 import { encode, sign } from 'bolt11';
 
@@ -202,7 +202,9 @@ describe('paying a fixed-amount BOLT11 invoice from a self-custodial wallet', ()
     connectedWallets += 1;
     scopeLostAttemptsTo(`wallet-${connectedWallets}`, keepsNothing);
     mockPrepareSendPayment.mockResolvedValue(lightningQuote);
-    mockSendPayment.mockResolvedValue(undefined);
+    /** The SDK's payment only feeds the settlement telemetry; every dispatched send
+     *  reports SUCCESS whatever its status. */
+    mockSendPayment.mockResolvedValue({ payment: { status: PaymentStatus.Completed } });
   });
 
   FIXED_AMOUNTS.forEach(({ millisatoshis, debitedSats, shown, shape }) => {

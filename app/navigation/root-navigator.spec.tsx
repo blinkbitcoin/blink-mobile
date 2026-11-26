@@ -669,8 +669,7 @@ describe('RootStack', () => {
       // The screen leads with its own send icon and destination, so the bar stays bare.
       sendBitcoinDetails: { title: '' },
       merchantSelection: { title: LL.MerchantSelectionScreen.title() },
-      sendBitcoinConfirmation: { title: '' },
-      sendBitcoinCompleted: { title: LL.SendBitcoinScreen.title(), headerShown: false },
+      sendBitcoinConfirmation: { headerShown: false },
       receiveBitcoin: { title: LL.ReceiveScreen.title() },
       setLightningAddress: { title: LL.SetAddressModal.mainTitle() },
       redeemBitcoinDetail: { title: LL.RedeemBitcoinScreen.title() },
@@ -782,6 +781,23 @@ describe('RootStack', () => {
         options: expected,
       });
     });
+  });
+
+  /** Sent already played on review, so the receipt replaces it in one cut; a receipt
+   *  that opens on its own (pending, or the gate dropped review) slides in as usual. */
+  it('cuts to the receipt with no animation only once Sent has played', async () => {
+    const nav = await navigatorFor(<RootStack />);
+
+    for (const [hasShownSuccess, animation] of [
+      [true, 'none'],
+      [false, 'default'],
+    ] as const) {
+      expect(optionsFor(nav, 'sendBitcoinCompleted', { hasShownSuccess })).toEqual({
+        title: LL.SendBitcoinScreen.title(),
+        headerShown: false,
+        animation,
+      });
+    }
   });
 
   it('uses the unlock screen options for the unlock routes', async () => {

@@ -1,4 +1,7 @@
-import { useHomeOnBackAfterSend } from '@app/screens/send-bitcoin-screen/hooks/use-home-on-back-after-send';
+import {
+  homeAfterSendAction,
+  useHomeOnBackAfterSend,
+} from '@app/screens/send-bitcoin-screen/hooks/use-home-on-back-after-send';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
   createNavigationContainerRef,
@@ -57,18 +60,26 @@ const ReviewStub = ({ route }: { route: { params: { hasAttemptedSend: boolean } 
   const navigation = useNavigation();
   useHomeOnBackAfterSend(route.params.hasAttemptedSend);
   return (
-    <Pressable testID="go-back" onPress={() => navigation.goBack()}>
-      <Text>review</Text>
-    </Pressable>
+    <>
+      <Pressable testID="go-back" onPress={() => navigation.goBack()}>
+        <Text>review</Text>
+      </Pressable>
+      {/* Sent's Close, as review dispatches it. */}
+      <Pressable testID="sent-close" onPress={() => navigation.dispatch(homeAfterSendAction())}>
+        <Text>close</Text>
+      </Pressable>
+    </>
   );
 };
 
 const renderSend = async ({
   fromContact,
   hasAttemptedSend,
+  leaveBy = 'go-back',
 }: {
   fromContact: boolean;
   hasAttemptedSend: boolean;
+  leaveBy?: 'go-back' | 'sent-close';
 }) => {
   await render(
     <NavigationContainer ref={navigationRef}>
@@ -97,7 +108,7 @@ const renderSend = async ({
   await act(async () => {
     navigationRef.navigate('sendBitcoinConfirmation', { hasAttemptedSend });
   });
-  await fireEvent.press(screen.getByTestId('go-back'));
+  await fireEvent.press(screen.getByTestId(leaveBy));
 };
 
 /** The root routes, the selected tab, and the screen on top of that tab's own stack. */
@@ -139,5 +150,29 @@ describe("useHomeOnBackAfterSend on the app's navigators", () => {
     await renderSend({ fromContact: true, hasAttemptedSend: false });
 
     expect(where().root).toEqual(['Primary', 'sendBitcoinDetails']);
+  });
+});
+
+/** Close on Sent leaves by the same action. Once Sent has settled, review hands back to
+ *  Sent's own hold and the hook is off, so the action has to reach Home on its own. */
+describe("Sent's Close on the app's navigators", () => {
+  it('lands on Home for a send started from Home', async () => {
+    await renderSend({
+      fromContact: false,
+      hasAttemptedSend: false,
+      leaveBy: 'sent-close',
+    });
+
+    expect(where()).toEqual({ root: ['Primary'], tab: 'Home', tabTop: undefined });
+  });
+
+  it('lands on Home, not the contact, for a send started from People', async () => {
+    await renderSend({
+      fromContact: true,
+      hasAttemptedSend: false,
+      leaveBy: 'sent-close',
+    });
+
+    expect(where()).toEqual({ root: ['Primary'], tab: 'Home', tabTop: undefined });
   });
 });
