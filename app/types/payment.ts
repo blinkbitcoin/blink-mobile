@@ -1,6 +1,11 @@
 import { WalletCurrency } from '@app/graphql/generated';
 
-import type { MoneyAmount, UsdMoneyAmount } from './amounts';
+import type {
+  BtcMoneyAmount,
+  MoneyAmount,
+  UsdMoneyAmount,
+  WalletOrDisplayCurrency,
+} from './amounts';
 
 export type PaymentError = {
   message: string;
@@ -292,3 +297,16 @@ export type ConvertQuote = {
 };
 
 export type GetConversionQuoteAdapter = (params: ConvertParams) => Promise<ConvertQuote | null>;
+
+/** Whether sending leaves a USD remainder too small to keep, which the SDK sweeps into the
+ *  send; what review shows for it. */
+export type SendDustWarning =
+  | { status: 'hidden' }
+  | { status: 'pending' }
+  | { status: 'blocked' }
+  | {
+      status: 'visible';
+      remaining: MoneyAmount<WalletOrDisplayCurrency>;
+      remainingSats: BtcMoneyAmount;
+      minimum: UsdMoneyAmount;
+    };

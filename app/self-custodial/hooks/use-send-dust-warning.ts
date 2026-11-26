@@ -1,11 +1,9 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import {
-  type BtcMoneyAmount,
   type MoneyAmount,
   toBtcMoneyAmount,
   toUsdMoneyAmount,
-  type UsdMoneyAmount,
   type WalletAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
@@ -13,6 +11,7 @@ import {
   ConvertAmountAdjustment,
   ConvertDirection,
   resolveDustAdjustment,
+  type SendDustWarning,
 } from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
 import { useEffect, useMemo } from 'react';
@@ -30,16 +29,7 @@ type Params = {
 };
 
 /** Decision only; the screen formats. `pending`/`blocked` are fail-closed states the caller must disable the slider on. */
-export type SendDustWarning =
-  | { status: 'hidden' }
-  | { status: 'pending' }
-  | { status: 'blocked' }
-  | {
-      status: 'visible';
-      remaining: MoneyAmount<WalletOrDisplayCurrency>;
-      remainingSats: BtcMoneyAmount;
-      minimum: UsdMoneyAmount;
-    };
+export type { SendDustWarning } from '@app/types/payment';
 
 const HIDDEN = { status: 'hidden' } as const;
 const PENDING = { status: 'pending' } as const;

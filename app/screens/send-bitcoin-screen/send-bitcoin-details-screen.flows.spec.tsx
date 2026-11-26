@@ -111,7 +111,7 @@ jest.mock('@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tier-options',
 }));
 
 const mockShouldWarn = jest.fn();
-jest.mock('@app/screens/send-bitcoin-screen/hooks/onchain-fee-alert', () => ({
+jest.mock('@app/screens/send-bitcoin-screen/hooks/high-fee-alert', () => ({
   shouldWarnAboutHighFee: (args: unknown) => mockShouldWarn(args),
 }));
 
@@ -247,9 +247,16 @@ jest.mock('@app/components/atomic/blink-primary-button', () => {
   };
 });
 
-jest.mock('@app/screens/send-bitcoin-screen/confirm-fees-modal', () => ({
-  ConfirmFeesModal: (props: unknown) => {
+jest.mock('@app/screens/send-bitcoin-screen/high-fee-sheet', () => ({
+  HighFeeSheet: (props: unknown) => {
     mockCapture('confirmFees', props);
+    return null;
+  },
+}));
+
+jest.mock('@app/screens/send-bitcoin-screen/amount-entry/amount-entry-error-sheet', () => ({
+  AmountEntryErrorSheet: (props: unknown) => {
+    mockCapture('errorSheet', props);
     return null;
   },
 }));
@@ -692,7 +699,6 @@ describe('SendBitcoinDetailsScreen limits', () => {
 
     expect(mockShouldWarn).toHaveBeenLastCalledWith({
       paymentDetail: expect.objectContaining({ destination: 'alice' }),
-      isSelfCustodial: false,
       selectedTierFee: FEE,
       hasFeeQuote: true,
     });
@@ -841,7 +847,12 @@ describe('SendBitcoinDetailsScreen sending wallet', () => {
     ['InsufficientLimit', true],
     ['NoAmount', false],
   ])('outlines the wallet for an amount invalid by %s: %s', async (invalidReason, hasError) => {
-    mockIsValidAmount.mockReturnValue({ validAmount: false, invalidReason });
+    // A limit the amount is over comes with what is left of it, which the sheet names.
+    mockIsValidAmount.mockReturnValue({
+      validAmount: false,
+      invalidReason,
+      remainingLimit: { amount: 100, currency: 'USD', currencyCode: 'USD' },
+    });
 
     await renderScreen();
 
@@ -1359,7 +1370,7 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
     await renderScreen();
     await pressNext();
 
-    await act(() => mockCaptured.confirmFees.action());
+    await act(() => mockCaptured.confirmFees.onAccept());
 
     expect(mockCaptured.confirmFees.isVisible).toBe(false);
     expect(mockNavigate).toHaveBeenCalledWith('sendBitcoinConfirmation', {
@@ -1372,7 +1383,7 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
     await renderScreen();
     await pressNext();
 
-    await act(() => mockCaptured.confirmFees.cancel());
+    await act(() => mockCaptured.confirmFees.onClose());
 
     expect(mockCaptured.confirmFees.isVisible).toBe(false);
     expect(mockNavigate).not.toHaveBeenCalled();
