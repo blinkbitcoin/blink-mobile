@@ -1,4 +1,5 @@
 import { useSendBitcoinDestinationQuery } from '@app/graphql/generated';
+import { INITIAL_FOCUS_DELAY_MS } from '@app/hooks/use-initial-accessibility-focus';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { parseDestination } from '@app/screens/send-bitcoin-screen/payment-destination';
@@ -20,6 +21,7 @@ import { it } from '@jest/globals';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import type { LnUrlPayServiceResponse, Satoshis } from 'lnurl-pay';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -127,6 +129,10 @@ jest.mock('@react-native-clipboard/clipboard', () => ({
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => mockNavigation,
+  useFocusEffect: (callback: () => undefined | (() => void)) => {
+    const { useEffect } = jest.requireActual('react');
+    useEffect(callback, [callback]);
+  },
 }));
 
 // When set, the phone input reports its country info to the screen only once.
@@ -719,6 +725,33 @@ describe('SendBitcoinDestinationScreen', () => {
     await flushAsync();
 
     expect(await screen.findByText(expectedText(LL))).toBeTruthy();
+  });
+
+  it('starts screen reader focus on the destination field', async () => {
+    // react-native's jest mocks: no screen reader by default, and no focus sent.
+    const isScreenReaderEnabled = jest.mocked(AccessibilityInfo.isScreenReaderEnabled);
+    const sendAccessibilityEvent = jest.mocked(AccessibilityInfo.sendAccessibilityEvent);
+    isScreenReaderEnabled.mockResolvedValue(true);
+
+    await render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    );
+    await act(
+      () =>
+        new Promise<void>((resolve) => {
+          setTimeout(resolve, INITIAL_FOCUS_DELAY_MS + 50);
+        }),
+    );
+
+    const focused = sendAccessibilityEvent.mock.calls.map(
+      ([node, event]) =>
+        event === 'focus' &&
+        (node as unknown as { props: { accessibilityLabel?: string } }).props.accessibilityLabel,
+    );
+    expect(focused).toEqual([LL.SendBitcoinScreen.placeholder()]);
+    isScreenReaderEnabled.mockResolvedValue(false);
   });
 
   it('validates clipboard content when pasting into the search input', async () => {
@@ -1394,6 +1427,38 @@ describe('SendBitcoinDestinationScreen paste buttons', () => {
     await flushAsync();
 
     expect(screen.getByLabelText(LL.common.phoneNumber()).props.value).toBeTruthy();
+
+    await flushEffects();
+  });
+
+  it('keeps the search placeholder to one line, cut off at the end', async () => {
+    await render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    );
+
+    const placeholder = screen.getByText(LL.SendBitcoinScreen.placeholder());
+    expect(placeholder.props.numberOfLines).toBe(1);
+    expect(placeholder.props.ellipsizeMode).toBe('tail');
+
+    await flushEffects();
+  });
+
+  it('renders both paste labels in the bold face', async () => {
+    await render(
+      <ContextForScreen>
+        <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
+      </ContextForScreen>,
+    );
+
+    const pasteLabels = screen.getAllByText(LL.common.paste());
+    expect(pasteLabels).toHaveLength(2);
+    pasteLabels.forEach((label) => {
+      expect(StyleSheet.flatten(label.props.style)).toMatchObject({
+        fontFamily: 'SourceSansPro-Bold',
+      });
+    });
 
     await flushEffects();
   });

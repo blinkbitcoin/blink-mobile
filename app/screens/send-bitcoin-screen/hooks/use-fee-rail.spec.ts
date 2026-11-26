@@ -73,6 +73,7 @@ describe('useSelfCustodialFeeRail', () => {
       tiers: TIERS,
       errorMessage: undefined,
       isSelfPayment: false,
+      isAmountTooLow: false,
       hasQuote: true,
       isQuoting: false,
       quote: QUOTE,
@@ -129,6 +130,8 @@ describe('useSelfCustodialFeeRail', () => {
       tiers: TIERS,
       errorMessage: message,
       isSelfPayment: false,
+      // Too low is the one fee error the sender fixes on amount entry.
+      isAmountTooLow: error === SdkFeeError.InvalidInput,
       hasQuote: false,
       isQuoting: false,
       quote: QUOTE,
@@ -143,6 +146,7 @@ describe('useCustodialFeeRail', () => {
       tiers: TIERS,
       hasError: false,
       isSelfPayment: false,
+      isAmountTooLow: false,
       hasQuote: true,
       isQuoting: false,
     });
@@ -163,6 +167,7 @@ describe('useCustodialFeeRail', () => {
       tiers: TIERS,
       errorMessage: undefined,
       isSelfPayment: false,
+      isAmountTooLow: false,
       hasQuote: true,
       isQuoting: false,
     });
@@ -212,6 +217,7 @@ describe('useCustodialFeeRail', () => {
       tiers: TIERS,
       hasError: true,
       isSelfPayment: false,
+      isAmountTooLow: false,
       hasQuote: false,
       isQuoting: true,
     });
@@ -224,6 +230,7 @@ describe('useCustodialFeeRail', () => {
       tiers: TIERS,
       errorMessage: i18nObject('en').common.feeError(),
       isSelfPayment: false,
+      isAmountTooLow: false,
       hasQuote: false,
       isQuoting: true,
     });
@@ -235,6 +242,7 @@ describe('useCustodialFeeRail', () => {
       tiers: TIERS,
       hasError: true,
       isSelfPayment: true,
+      isAmountTooLow: false,
       hasQuote: false,
       isQuoting: false,
     });

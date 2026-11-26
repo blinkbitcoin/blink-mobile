@@ -5,6 +5,7 @@ import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet } from 'react-native';
+import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -170,6 +171,53 @@ describe('ErrorMsgBottomSheet', () => {
 
       expect(onClose).toHaveBeenCalledTimes(1);
       expect(onPrimaryPress).not.toHaveBeenCalled();
+    });
+  });
+  describe('haptic', () => {
+    beforeEach(() => {
+      jest.mocked(triggerHapticFeedback).mockClear();
+    });
+
+    it('buzzes the error haptic as it opens, for errors and warnings alike', async () => {
+      await renderSheet();
+
+      expect(triggerHapticFeedback).toHaveBeenCalledWith('notificationError', expect.anything());
+    });
+
+    it('stays silent for a notice: nothing failed', async () => {
+      await renderSheet({ hasHaptic: false });
+
+      expect(triggerHapticFeedback).not.toHaveBeenCalled();
+    });
+
+    /** It stays mounted and only toggles `isVisible`, so each opening is a new buzz. */
+    it('buzzes once while open, and again each time it opens', async () => {
+      const sheet = (isVisible: boolean, body = 'The payment could not be completed.') => (
+        <ContextForScreen>
+          <ErrorMsgBottomSheet
+            isVisible={isVisible}
+            title="A small problem"
+            body={body}
+            primaryLabel="Try again"
+            onClose={jest.fn()}
+            onPrimaryPress={jest.fn()}
+          />
+        </ContextForScreen>
+      );
+      const errorBuzzes = () =>
+        jest
+          .mocked(triggerHapticFeedback)
+          .mock.calls.filter(([type]) => type === 'notificationError').length;
+
+      const { rerender } = await render(sheet(true));
+      expect(errorBuzzes()).toBe(1);
+
+      await rerender(sheet(true, 'Another line for the same opening.'));
+      expect(errorBuzzes()).toBe(1);
+
+      await rerender(sheet(false));
+      await rerender(sheet(true));
+      expect(errorBuzzes()).toBe(2);
     });
   });
 });

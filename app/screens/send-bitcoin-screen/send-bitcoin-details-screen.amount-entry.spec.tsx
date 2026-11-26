@@ -13,6 +13,7 @@ import {
 import {
   createAmountLightningPaymentDetails,
   createIntraledgerPaymentDetails,
+  createLnurlPaymentDetails,
   type PaymentDetail,
 } from '@app/screens/send-bitcoin-screen/payment-details';
 import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
@@ -24,6 +25,7 @@ import {
 } from '@app/types/amounts';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import type { LnUrlPayServiceResponse, Satoshis } from 'lnurl-pay';
 import type React from 'react';
 import { AccessibilityInfo, Keyboard, ScrollView, StyleSheet } from 'react-native';
 
@@ -58,11 +60,19 @@ jest.mock('@react-navigation/native', () => ({
   },
 }));
 
+const mockHapticReject = jest.fn();
 const mockHapticTap = jest.fn();
 
 jest.mock('@app/utils/haptics', () => {
   const actual = jest.requireActual('@app/utils/haptics');
-  return { ...actual, haptics: { ...actual.haptics, tap: () => mockHapticTap() } };
+  return {
+    ...actual,
+    haptics: {
+      ...actual.haptics,
+      reject: () => mockHapticReject(),
+      tap: () => mockHapticTap(),
+    },
+  };
 });
 
 /** Laid over the real fee options, so a spec can stand in a fee error the quote returned. */
@@ -270,6 +280,8 @@ beforeEach(() => {
   mockSetAmount.mockClear();
   mockNavigate.mockClear();
   mockFeeTierOverride.current = {};
+  mockHapticReject.mockClear();
+  mockHapticTap.mockClear();
   mockSavePreferredAmountCurrency.mockClear();
   mockHapticTap.mockClear();
   mockDisplayCurrency.current = 'NGN';
@@ -507,6 +519,28 @@ describe('free amount', () => {
     expect(colorOf('send-hero-amount-primary')).not.toBe(emptyPrimary);
   });
 
+  /** The light refusal for an amount fixed in place: once as it goes over, not again while
+   *  it stays over, and again after it comes back under and goes over once more. */
+  it('buzzes a refusal each time the amount goes over the balance', async () => {
+    await renderScreen(intraledgerDestination());
+    await settle();
+
+    await typeKeys('2', '2');
+    await settle();
+    expect(mockHapticReject).toHaveBeenCalledTimes(1);
+
+    await typeKeys('2');
+    await settle();
+    expect(mockHapticReject).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByTestId('Key ⌫'));
+    await fireEvent.press(screen.getByTestId('Key ⌫'));
+    await settle();
+    await typeKeys('2');
+    await settle();
+    expect(mockHapticReject).toHaveBeenCalledTimes(2);
+  });
+
   /** ₦22 is past the bitcoin balance against the mocked price (see the switch spec below). */
   it('reads Low funds and outlines the wallet when the amount exceeds its balance', async () => {
     await renderScreen(intraledgerDestination());
@@ -580,6 +614,99 @@ describe('free amount', () => {
  * hook to the screen. The SDK reserves the wallet's funds to quote, so it is asked once,
  * on Next, and never while the amount is typed.
  */
+describe('LNURL bounds', () => {
+  const lnurlDestination = (bounds: { min: number; max: number }) => {
+    const lnurlParams: LnUrlPayServiceResponse = {
+      callback: 'https://example.com/cb',
+      fixed: false,
+      min: bounds.min as Satoshis,
+      max: bounds.max as Satoshis,
+      domain: 'example.com',
+      metadata: [['text/plain', 'Pay alice']],
+      metadataHash: '',
+      identifier: 'alice@example.com',
+      description: 'Pay alice',
+      image: '',
+      commentAllowed: 0,
+      rawData: { metadata: '[["text/plain","Pay alice"]]' },
+    };
+    return {
+      valid: true,
+      validDestination: {
+        valid: true,
+        paymentType: PaymentType.Lnurl,
+        lnurl: 'lnurl1alice',
+        lnurlParams,
+      },
+      destinationDirection: DestinationDirection.Send,
+      createPaymentDetail: <T extends WalletCurrency>({
+        convertMoneyAmount,
+        sendingWalletDescriptor,
+      }: CreatePaymentDetailParams<T>) =>
+        recordAmounts(
+          createLnurlPaymentDetails({
+            lnurl: 'lnurl1alice',
+            lnurlParams,
+            unitOfAccountAmount: ZeroBtcMoneyAmount,
+            convertMoneyAmount,
+            sendingWalletDescriptor,
+            isMerchant: false,
+          }),
+        ),
+    } as unknown as PaymentDestination;
+  };
+
+  const minNotMetText = /Amount must be at least/;
+  const maxExceededText = /Amount must not exceed/;
+
+  /** Every amount starts under a minimum as it is typed: ₦1 is about 4,200 sats, under the
+   *  10,000 minimum, on the way to ₦15, which is inside it and the balance. The inline text
+   *  says so while it lasts, but nothing was refused. */
+  it('stays silent while the amount is typed up past the minimum', async () => {
+    await renderScreen(lnurlDestination({ min: 10000, max: 1000000 }));
+    await settle();
+
+    await typeKeys('1');
+    await settle();
+    expect(screen.getByText(minNotMetText)).toBeTruthy();
+    expect(isNextDisabled()).toBe(true);
+
+    await typeKeys('5');
+    await settle();
+    expect(screen.queryByText(minNotMetText)).toBeNull();
+    expect(isNextDisabled()).toBe(false);
+
+    expect(mockHapticTap).toHaveBeenCalledTimes(2);
+    expect(mockHapticReject).not.toHaveBeenCalled();
+  });
+
+  /** Over a maximum, each further digit only goes further over: ₦5 is about 20,800 sats,
+   *  past the 10,000 maximum. Once as it goes over, not again while it stays over, and
+   *  again after it comes back and goes over once more. */
+  it('buzzes a refusal each time the amount goes over the maximum', async () => {
+    await renderScreen(lnurlDestination({ min: 1, max: 10000 }));
+    await settle();
+
+    await typeKeys('5');
+    await settle();
+    expect(screen.getByText(maxExceededText)).toBeTruthy();
+    expect(mockHapticReject).toHaveBeenCalledTimes(1);
+
+    await typeKeys('1');
+    await settle();
+    expect(mockHapticReject).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByTestId('Key ⌫'));
+    await fireEvent.press(screen.getByTestId('Key ⌫'));
+    await settle();
+    expect(screen.queryByText(maxExceededText)).toBeNull();
+
+    await typeKeys('5');
+    await settle();
+    expect(mockHapticReject).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('a self-custodial on-chain fee', () => {
   const ONCHAIN_ADDRESS = 'bc1qamountentryspec';
   /** ₦1 is about 4,164 sats against the mocked price, ₦10 about 41,640. */
@@ -663,12 +790,52 @@ describe('a self-custodial on-chain fee', () => {
 
     expect(screen.queryByText(tooLow)).toBeNull();
     expect(isNextDisabled()).toBe(false);
+    expect(mockHapticReject).not.toHaveBeenCalled();
 
     await fireEvent.press(nextButton());
     await settle();
 
     expect(screen.getByText(tooLow)).toBeTruthy();
     expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockHapticReject).toHaveBeenCalledTimes(1);
+  });
+
+  /** The light refusal of an amount fixed in place, like Low funds: once per showing. An
+   *  amount change hides the error, so the next Next that shows it buzzes again. */
+  it('buzzes a refusal each time Next shows the amount is too low', async () => {
+    await renderScreen(onchainDestination);
+    await settle();
+    await typeKeys('1');
+    await settle();
+
+    await fireEvent.press(nextButton());
+    await settle();
+    expect(mockHapticReject).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByTestId('Key ⌫'));
+    await typeKeys('2');
+    await settle();
+    expect(screen.queryByText(tooLow)).toBeNull();
+    expect(mockHapticReject).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(nextButton());
+    await settle();
+    expect(screen.getByText(tooLow)).toBeTruthy();
+    expect(mockHapticReject).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays silent for a fee error no amount fixes', async () => {
+    mockPrepareSend.mockRejectedValueOnce(new Error('Failed to select leaves'));
+    await renderScreen(onchainDestination);
+    await settle();
+    await typeKeys('1', '0');
+    await settle();
+
+    await fireEvent.press(nextButton());
+    await settle();
+
+    expect(screen.getByText(LL.SendBitcoinScreen.sdkGenericError())).toBeTruthy();
+    expect(mockHapticReject).not.toHaveBeenCalled();
   });
 
   /** The reported bug: a quote that failed for a cause no amount fixes left the sender
@@ -822,6 +989,8 @@ describe("a custodial on-chain payment to the sender's own address", () => {
     expect(screen.getAllByText(selfPayment)).toHaveLength(2);
     expect(screen.queryByText(LL.common.feeError())).toBeNull();
     expect(isNextDisabled()).toBe(true);
+    // The sheet's error haptic is the one buzz; the inline error adds no refusal.
+    expect(mockHapticReject).not.toHaveBeenCalled();
   });
 
   it('leaves Next on for any other fee error, as before', async () => {
@@ -836,6 +1005,7 @@ describe("a custodial on-chain payment to the sender's own address", () => {
 
     expect(screen.getByText(LL.common.feeError())).toBeTruthy();
     expect(isNextDisabled()).toBe(false);
+    expect(mockHapticReject).not.toHaveBeenCalled();
   });
 });
 

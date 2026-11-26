@@ -13,6 +13,7 @@ import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useLevel } from '@app/graphql/level-context';
 import { useAppConfig, useClipboard, usePriceConversion } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { ErrorHaptic } from '@app/hooks/use-error-haptic';
 import { useInitialAccessibilityFocus } from '@app/hooks/use-initial-accessibility-focus';
 import { useKeyboardVisible } from '@app/hooks/use-keyboard-visible';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -182,6 +183,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     feeTierOptions,
     feeTierErrorMessage,
     isSelfPayment,
+    isFeeTierAmountTooLow,
     isQuotingFees,
     isQuotingFeesForNext,
     isOnchain,
@@ -371,8 +373,11 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   /**
    * The LNURL service's bounds, which the amount modal this screen replaced enforced before
    * it let an amount through. With the keypad in-screen they hold Next instead.
+   *
+   * Over the maximum, every further digit only goes further over. Under the minimum is
+   * where every amount starts as it is typed, on its way to a valid one.
    */
-  const lnurlBoundsErrorMessage = (() => {
+  const lnurlBoundsError = ((): { message: string; isOverMax: boolean } | undefined => {
     if (!lnurlParams || !paymentDetail.canSetAmount) return undefined;
     const amount = paymentDetail.unitOfAccountAmount;
     if (!amount.amount) return undefined;
@@ -380,21 +385,28 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     if (lnurlParams.max) {
       const max = toBtcMoneyAmount(lnurlParams.max);
       if (greaterThan({ value: btcAmount, greaterThan: max })) {
-        return LL.AmountInputScreen.maxAmountExceeded({
-          maxAmount: formatMoneyAmount({ moneyAmount: max }),
-        });
+        return {
+          message: LL.AmountInputScreen.maxAmountExceeded({
+            maxAmount: formatMoneyAmount({ moneyAmount: max }),
+          }),
+          isOverMax: true,
+        };
       }
     }
     if (lnurlParams.min) {
       const min = toBtcMoneyAmount(lnurlParams.min);
       if (lessThan({ value: btcAmount, lessThan: min })) {
-        return LL.AmountInputScreen.minAmountNotMet({
-          minAmount: formatMoneyAmount({ moneyAmount: min }),
-        });
+        return {
+          message: LL.AmountInputScreen.minAmountNotMet({
+            minAmount: formatMoneyAmount({ moneyAmount: min }),
+          }),
+          isOverMax: false,
+        };
       }
     }
     return undefined;
   })();
+  const lnurlBoundsErrorMessage = lnurlBoundsError?.message;
 
   const handleCopyToClipboard = () => {
     copyToClipboard({
@@ -662,6 +674,19 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
         onRetryLimits={retryLimits}
         onRetry={canGoToNextScreen ? goToNextScreen : undefined}
         onChangeAmount={clearAmount}
+      />
+      {/* An amount the sender fixes right here gets the light refusal, the too-low
+          on-chain amount once Next shows it. Under an LNURL minimum stays silent: the
+          amount is still being typed towards it, and the inline text already says so.
+          Over the daily limit and the sender's own address open the error sheet, which
+          buzzes for itself. Every other fee error is the service's, so it stays silent. */}
+      <ErrorHaptic
+        error={
+          (lnurlBoundsError?.isOverMax ? lnurlBoundsError.message : undefined) ||
+          (isLowFunds ? 'lowFunds' : undefined) ||
+          (amountStatus.validAmount && isFeeTierAmountTooLow ? feeTierErrorMessage : undefined)
+        }
+        kind="reject"
       />
       <HighFeeSheet
         isVisible={isHighFeeSheetVisible}

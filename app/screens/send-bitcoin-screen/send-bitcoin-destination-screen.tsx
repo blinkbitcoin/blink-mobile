@@ -12,6 +12,7 @@ import {
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useAppConfig, useDisplayCurrency } from '@app/hooks';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { useInitialAccessibilityFocus } from '@app/hooks/use-initial-accessibility-focus';
 import { useScanContext } from '@app/hooks/use-scan-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -37,11 +38,12 @@ import { SearchBar } from '@rn-vui/base';
 import { ListItem, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type { CountryCode, PhoneNumber } from 'libphonenumber-js/mobile';
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, type TextInputInstance, TouchableOpacity, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { isInt } from 'validator';
 import { ConfirmDestinationModal } from './confirm-destination-modal';
 import { DestinationInformation } from './destination-information';
+import { useDestinationErrorFeedback } from './hooks/use-destination-error-feedback';
 import { toWalletBalances } from './hooks/use-send-wallets';
 import {
   DestinationDirection,
@@ -56,6 +58,7 @@ import {
   type SendBitcoinDestinationState,
   sendBitcoinDestinationReducer,
 } from './send-bitcoin-reducer';
+import { SingleLinePlaceholderInput } from './single-line-placeholder-input';
 
 gql`
   query sendBitcoinDestination {
@@ -120,6 +123,10 @@ const wordMatchesContact = (searchWord: string, contact: UserContact): boolean =
   return contactNameMatchesSearchWord || contactPrettyNameMatchesSearchWord;
 };
 
+/** A contact's handle as an address: a bare username gets this instance's host. */
+const toContactAddress = (handle: string, lnAddressHostname: string): string =>
+  handle && !handle.includes('@') ? `${handle}@${lnAddressHostname}` : handle;
+
 const matchCheck = (
   newSearchText: string,
   allContacts: UserContact[],
@@ -164,6 +171,8 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   // mirrors activeInputRef for rendering; the ref stays for reads in handlers and effects
   // that must see a focus change made earlier in the same handler
   const [activeInput, setActiveInput] = useState<TInputType>(InputType.Search);
+  const destinationFieldRef = useRef<TextInputInstance>(null);
+  useInitialAccessibilityFocus(destinationFieldRef);
 
   const [rawPhoneNumber, setRawPhoneNumber] = useState<string>('');
   const [keepCountryCode, setKeepCountryCode] = useState<boolean>(true);
@@ -227,40 +236,12 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     setSelectedId((currentId) => (currentId === id ? '' : id));
   }, []);
 
-  let ListEmptyContent: React.ReactElement | undefined;
-
-  if (loading) {
-    ListEmptyContent = (
-      <View style={styles.activityIndicatorContainer}>
-        <ActivityIndicator size="large" color={colors.accent} />
-      </View>
-    );
-  } else if (
-    // TODO: refactor: ideally this should come from destinationState.destination
-    // but currently this is not validated when the user is typing,
-    // only validated on paste, or when the user is pressing the send button
-    // so there is no way to dynamically know if this is a bitcoin or lightning or lnurl
-    // until a refactor is done
-    destinationState.unparsedDestination.startsWith('bc1') ||
-    destinationState.unparsedDestination.startsWith('tb1') ||
-    destinationState.unparsedDestination.startsWith('lnurl') ||
-    destinationState.unparsedDestination.startsWith('lightning:') ||
-    destinationState.unparsedDestination.startsWith('bitcoin:') ||
-    destinationState.unparsedDestination.startsWith('1') ||
-    destinationState.unparsedDestination.startsWith('3') ||
-    destinationState.unparsedDestination.startsWith('lnbc1') ||
-    // if the user is typing a lightning address
-    // ideally we should filter from the rules below contact from the same instance
-    // ie: test and test@blink.sv are the same user
-    // but anyhow, more refactor is needed for contacts to have extenral contacts
-    destinationState.unparsedDestination.includes('@')
-  ) {
-    ListEmptyContent = undefined;
-  } else if (allContacts.length > 0) {
-    ListEmptyContent = undefined;
-  } else {
-    ListEmptyContent = undefined;
-  }
+  // The list shows nothing when no contact matches; only loading has something to show.
+  const ListEmptyContent = loading ? (
+    <View style={styles.activityIndicatorContainer}>
+      <ActivityIndicator size="large" color={colors.accent} />
+    </View>
+  ) : undefined;
 
   const updateMatchingContacts = useCallback(
     (newSearchText: string) => {
@@ -636,8 +617,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     async (item: UserContact) => {
       if (destinationState.destinationState === DestinationState.Validating) return;
       const handle = item?.handle?.trim() ?? '';
-      const displayHandle =
-        handle && !handle.includes('@') ? `${handle}@${lnAddressHostname}` : handle;
+      const displayHandle = toContactAddress(handle, lnAddressHostname);
       /**
        * parse the raw handle: a phone contact should enter the phone flow, but a
        * handle that is already a lightning address never should, even when its
@@ -687,12 +667,13 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
     ],
   );
 
+  const isDestinationError = useDestinationErrorFeedback(destinationState.destinationState);
+
   const inputContainerStyle = useMemo(() => {
+    if (isDestinationError) return styles.errorInputContainer;
     switch (destinationState.destinationState) {
       case DestinationState.Validating:
         return styles.enteringInputContainer;
-      case DestinationState.Invalid:
-        return styles.errorInputContainer;
       case DestinationState.RequiresUsernameConfirmation:
         return styles.warningInputContainer;
       case DestinationState.Valid:
@@ -700,14 +681,15 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           return styles.validInputContainer;
         }
         return styles.warningInputContainer;
-      case DestinationState.PhoneInvalid:
-        return styles.errorInputContainer;
-      case DestinationState.PhoneNotAllowed:
-        return styles.errorInputContainer;
       default:
         return {};
     }
-  }, [destinationState.destinationState, destinationState.confirmationUsernameType, styles]);
+  }, [
+    isDestinationError,
+    destinationState.destinationState,
+    destinationState.confirmationUsernameType,
+    styles,
+  ]);
 
   if (isSelfCustodial && !isWalletReady) {
     const isOfflineOrError =
@@ -747,6 +729,8 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
             maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             {...labelledTestProps(LL.SendBitcoinScreen.placeholder())}
             placeholder={LL.SendBitcoinScreen.placeholder()}
+            InputComponent={SingleLinePlaceholderInput}
+            {...{ fieldRef: destinationFieldRef }}
             value={activeInput === InputType.Search ? destinationState.unparsedDestination : ''}
             onFocus={() => onFocusedInput(InputType.Search)}
             onChangeText={(text) => {
@@ -776,7 +760,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           ) : (
             <TouchableOpacity onPress={handlePaste}>
               <View style={styles.iconContainer}>
-                <Text color={colors.accent} type="p2">
+                <Text color={colors.accent} type="p2" bold>
                   {LL.common.paste()}
                 </Text>
               </View>
@@ -817,8 +801,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           ListEmptyComponent={ListEmptyContent}
           renderItem={({ item, index }) => {
             const handle = item?.handle?.trim() ?? '';
-            const displayHandle =
-              handle && !handle.includes('@') ? `${handle}@${lnAddressHostname}` : handle;
+            const displayHandle = toContactAddress(handle, lnAddressHostname);
 
             return (
               <View
@@ -859,9 +842,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
             }
             loading={destinationState.destinationState === DestinationState.Validating}
             disabled={
-              destinationState.destinationState === DestinationState.Invalid ||
-              destinationState.destinationState === DestinationState.PhoneInvalid ||
-              destinationState.destinationState === DestinationState.PhoneNotAllowed ||
+              isDestinationError ||
               !destinationState.unparsedDestination ||
               (activeInput === InputType.Phone && rawPhoneNumber === '')
             }
@@ -1040,7 +1021,7 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
               </TouchableOpacity>
             ) : (
               <TouchableOpacity onPress={handlePastePhone}>
-                <Text color={colors.accent} type="p2">
+                <Text color={colors.accent} type="p2" bold>
                   {LL.common.paste()}
                 </Text>
               </TouchableOpacity>

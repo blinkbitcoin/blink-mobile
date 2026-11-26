@@ -1,4 +1,5 @@
 import { reportError } from '@app/utils/error-logging';
+import { haptics } from '@app/utils/haptics';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { type Ref, useCallback, useEffect, useMemo, useState } from 'react';
@@ -148,6 +149,11 @@ const BlinkSliderButton = ({
   const panGesture = usePanGesture({
     testID: SLIDER_PAN_TEST_ID,
     enabled: !busy && !disabled && travel > 0,
+    /** A light buzz as the finger lands on the handle, before it moves: it has the
+     *  handle and can slide. Silent while disabled or busy, when the pan is off. */
+    onBegin: () => {
+      runOnJS(haptics.grab)();
+    },
     onUpdate: (e) => {
       if (hasCommitted.value) return;
       const distance = isRTL ? -e.translationX : e.translationX;
