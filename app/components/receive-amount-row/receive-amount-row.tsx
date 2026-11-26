@@ -8,6 +8,7 @@ import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import {
+  type CardCurrency,
   DisplayCurrency,
   isNonZeroMoneyAmount,
   type MoneyAmount,
@@ -59,6 +60,9 @@ const formatAmounts = ({
 type ReceiveAmountRowProps = {
   unitOfAccountAmount?: MoneyAmount<WalletOrDisplayCurrency>;
   walletCurrency: WalletCurrency;
+  /** A balance other than the wallet the amount is counted in, such as the Card
+   *  Balance, named by the pill in place of the wallet. */
+  destination?: CardCurrency;
   convertMoneyAmount: ConvertMoneyAmount;
   setAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void;
   canSetAmount: boolean;
@@ -70,6 +74,7 @@ type ReceiveAmountRowProps = {
 export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
   unitOfAccountAmount,
   walletCurrency,
+  destination,
   convertMoneyAmount,
   setAmount,
   canSetAmount,
@@ -83,6 +88,9 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
   const { formatMoneyAmount, getSecondaryAmountIfCurrencyIsDifferent } = useDisplayCurrency();
   const [isPressed, setIsPressed] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  /** A fixed destination, such as the Card Balance, takes the wallet's place in the pill. */
+  const pillCurrency = destination ?? walletCurrency;
 
   const { formattedPrimary, formattedSecondary } = formatAmounts({
     unitOfAccountAmount,
@@ -144,7 +152,7 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Toggle wallet"
         >
-          <WalletSwitch currency={walletCurrency} canToggle={canToggleWallet} />
+          <WalletSwitch currency={pillCurrency} canToggle={canToggleWallet} />
         </Pressable>
       </View>
       <AmountInputModal

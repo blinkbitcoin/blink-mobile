@@ -1,7 +1,7 @@
 import { ReceiveAmountRow } from '@app/components/receive-amount-row';
 import { WalletCurrency } from '@app/graphql/generated';
 import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
-import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { CARD, type MoneyAmount, type WalletOrDisplayCurrency } from '@app/types/amounts';
 import { haptics } from '@app/utils/haptics';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
@@ -78,14 +78,17 @@ jest.mock('@app/components/animations', () => ({
   }),
 }));
 
+const mockPillProps = jest.fn();
+const mockEqualWidthStyle = { width: 72 };
 jest.mock('@app/components/atomic/currency-pill', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    CurrencyPill: ({ currency }: { currency: string }) => (
-      <View testID={`currency-pill-${currency}`} />
-    ),
+    CurrencyPill: (props: { currency: string }) => {
+      mockPillProps(props);
+      return <View testID={`currency-pill-${props.currency}`} />;
+    },
     useEqualPillWidth: () => ({
-      widthStyle: {},
+      widthStyle: mockEqualWidthStyle,
       onPillLayout: () => jest.fn(),
     }),
   };
@@ -481,5 +484,35 @@ describe('ReceiveAmountRow', () => {
     expect(overlay?.props.style).toEqual(
       expect.objectContaining({ backgroundColor: 'background', opacity: 0.5 }),
     );
+  });
+
+  describe('fixed destination', () => {
+    it('names the Card Balance in the pill when the payment lands there', async () => {
+      const { getByTestId, queryByTestId } = await render(
+        <ReceiveAmountRow {...defaultProps} destination={CARD} canToggleWallet={false} />,
+      );
+
+      expect(getByTestId('currency-pill-CARD')).toBeTruthy();
+      expect(queryByTestId('currency-pill-BTC')).toBeNull();
+    });
+
+    it('keeps the Card pill its own width, since it never flips with a wallet', async () => {
+      await render(<ReceiveAmountRow {...defaultProps} destination={CARD} />);
+
+      expect(mockPillProps).toHaveBeenLastCalledWith(
+        expect.objectContaining({ containerStyle: undefined, onLayout: undefined }),
+      );
+    });
+
+    it('gives the wallet pills one width, so the row does not jump on a flip', async () => {
+      await render(<ReceiveAmountRow {...defaultProps} />);
+
+      expect(mockPillProps).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          containerStyle: mockEqualWidthStyle,
+          onLayout: expect.any(Function),
+        }),
+      );
+    });
   });
 });
