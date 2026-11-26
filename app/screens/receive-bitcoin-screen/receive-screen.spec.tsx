@@ -4,6 +4,7 @@ import {
   Invoice,
   PaymentRequestState,
 } from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import { CARD } from '@app/types/amounts';
 import { ActiveWalletStatus } from '@app/types/wallet';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render } from '@testing-library/react-native';
@@ -23,6 +24,9 @@ const mockUseOnchainResolver = jest.fn();
 const mockUseDisplayPaymentRequest = jest.fn();
 const mockUseReceiveFlow = jest.fn();
 const mockUsePaidDismiss = jest.fn();
+const mockUseCardDepositRequest = jest.fn();
+const mockNoteInput = jest.fn();
+let mockRouteParams: { destination?: typeof CARD } | undefined;
 const mockNavigation = { navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() };
 let mockFocusEffect: (() => void) | undefined;
 let mockDollarBalanceGated = false;
@@ -92,7 +96,7 @@ jest.mock('@app/components/screen', () => {
 });
 
 jest.mock('@app/components/note-input', () => ({
-  NoteInput: () => null,
+  NoteInput: (props: unknown) => recordingMock(mockNoteInput)(props),
 }));
 
 jest.mock('@app/components/amount-input/amount-input-modal', () => ({
@@ -122,6 +126,7 @@ jest.mock('@react-navigation/native', () => ({
   useFocusEffect: (cb: () => void) => {
     mockFocusEffect = cb;
   },
+  useRoute: () => ({ params: mockRouteParams }),
 }));
 
 jest.mock('@app/hooks/use-active-wallet', () => ({
@@ -129,6 +134,7 @@ jest.mock('@app/hooks/use-active-wallet', () => ({
 }));
 
 jest.mock('@app/screens/receive-bitcoin-screen/hooks', () => ({
+  useCardDepositRequest: () => mockUseCardDepositRequest(),
   useDisplayPaymentRequest: () => mockUseDisplayPaymentRequest(),
   useNfcReceive: jest.fn(() => ({})),
   useOnchainResolver: () => mockUseOnchainResolver(),
@@ -192,6 +198,7 @@ const renderScreen = async () =>
 describe('ReceiveScreen — routing', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockRouteParams = undefined;
     mockPriceConversionOverride = null;
     mockUsePaidDismiss.mockReturnValue({ completed: false, converting: false });
     mockUseReceiveCarousel.mockReturnValue({ items: [], setIndex: jest.fn() });
@@ -647,5 +654,200 @@ describe('ReceiveScreen — content', () => {
           .shouldShowAutoConvertMinWarning,
       ).toBe(false);
     });
+  });
+});
+
+const cardRequest = (overrides: Record<string, unknown> = {}) => ({
+  type: Invoice.Lightning,
+  state: PaymentRequestState.Idle,
+  setType: jest.fn(),
+  setMemo: jest.fn(),
+  setAmount: jest.fn(),
+  switchReceivingWallet: jest.fn(),
+  setExpirationTime: jest.fn(),
+  regenerateInvoice: jest.fn(),
+  expiresInSeconds: null,
+  canSetExpirationTime: false,
+  memoChangeText: 'Card Balance Top-up',
+  setMemoChangeText: jest.fn(),
+  convertMoneyAmount: jest.fn(),
+  receivingWalletDescriptor: { id: CARD, currency: WalletCurrency.Btc },
+  canSetAmount: true,
+  canSetMemo: false,
+  canUsePaycode: false,
+  lnAddressHostname: '',
+  feesInformation: undefined,
+  pr: null,
+  destination: CARD,
+  amountPrompt: 'Set an amount',
+  convertingMessage: 'Adding to your Card Balance',
+  requestOnchainAddress: jest.fn(),
+  ...overrides,
+});
+
+const qrPropsFor = (type: string) =>
+  mockQRView.mock.calls
+    .map(([props]) => props)
+    .filter((props) => props.type === type)
+    .pop();
+
+describe('ReceiveScreen — Card Balance', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockRouteParams = { destination: CARD };
+    mockPriceConversionOverride = null;
+    mockUsePaidDismiss.mockReturnValue({ completed: false, converting: false });
+    mockUseReceiveFlow.mockReturnValue({});
+    mockUseOnchainResolver.mockReturnValue({});
+    mockUseActiveWallet.mockReturnValue({
+      isSelfCustodial: false,
+      status: ActiveWalletStatus.Ready,
+    });
+    mockUseReceiveCarousel.mockReturnValue({
+      isOnChainPage: false,
+      onchainWalletCurrency: WalletCurrency.Btc,
+      syncOnchainWallet: jest.fn(),
+      handleSnap: jest.fn(),
+    });
+    mockUseDisplayPaymentRequest.mockReturnValue({
+      displayPaymentRequest: '',
+      showActions: true,
+    });
+    mockUseCardDepositRequest.mockReturnValue(cardRequest());
+  });
+
+  it('mints nothing on the wallets, since the payment lands in the Card Balance', async () => {
+    await renderScreen();
+
+    expect(mockUseCardDepositRequest).toHaveBeenCalled();
+    expect(mockUsePaymentRequest).not.toHaveBeenCalled();
+    expect(mockUseSelfCustodialPaymentRequest).not.toHaveBeenCalled();
+  });
+
+  it('shows a loader until the card deposit can count an amount', async () => {
+    mockUseCardDepositRequest.mockReturnValue(null);
+
+    const { getByTestId } = await renderScreen();
+
+    expect(getByTestId('receive-loading')).toBeTruthy();
+  });
+
+  it('names the Card Balance in the pill, with no wallet to switch to', async () => {
+    await renderScreen();
+
+    expect(mockReceiveAmountRow).toHaveBeenLastCalledWith(
+      expect.objectContaining({ destination: CARD, canToggleWallet: false }),
+    );
+  });
+
+  it('prefills the note and keeps it fixed', async () => {
+    await renderScreen();
+
+    expect(mockNoteInput).toHaveBeenLastCalledWith(
+      expect.objectContaining({ value: 'Card Balance Top-up', editable: false }),
+    );
+  });
+
+  it('asks for an amount on both pages, and names the crediting wait', async () => {
+    await renderScreen();
+
+    expect(qrPropsFor(Invoice.Lightning)).toMatchObject({
+      prompt: 'Set an amount',
+      convertingMessage: 'Adding to your Card Balance',
+    });
+    expect(qrPropsFor(Invoice.OnChain)).toMatchObject({
+      prompt: 'Set an amount',
+      convertingMessage: 'Adding to your Card Balance',
+    });
+  });
+
+  it('says why the invoice failed when the deposit names it', async () => {
+    mockUseCardDepositRequest.mockReturnValue(
+      cardRequest({ state: PaymentRequestState.Error, errorMessage: 'Too many top-ups' }),
+    );
+
+    await renderScreen();
+
+    expect(qrPropsFor(Invoice.Lightning)?.err).toBe('Too many top-ups');
+  });
+
+  it('says why the address failed when the deposit names it', async () => {
+    mockUseOnchainResolver.mockReturnValue({ failed: true, address: null });
+    mockUseCardDepositRequest.mockReturnValue(
+      cardRequest({ onchainErrorMessage: 'Could not load the address' }),
+    );
+
+    await renderScreen();
+
+    expect(qrPropsFor(Invoice.OnChain)?.err).toBe('Could not load the address');
+  });
+
+  it('asks blink-card for the address once the on-chain page is open', async () => {
+    const requestOnchainAddress = jest.fn();
+    mockUseCardDepositRequest.mockReturnValue(cardRequest({ requestOnchainAddress }));
+
+    const { rerender } = await renderScreen();
+    expect(requestOnchainAddress).not.toHaveBeenCalled();
+
+    mockUseReceiveCarousel.mockReturnValue({
+      isOnChainPage: true,
+      onchainWalletCurrency: WalletCurrency.Btc,
+      syncOnchainWallet: jest.fn(),
+      handleSnap: jest.fn(),
+    });
+    await rerender(
+      <ThemeProvider theme={theme}>
+        <ReceiveScreen />
+      </ThemeProvider>,
+    );
+
+    expect(requestOnchainAddress).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no new address, since blink-card keeps one for the card', async () => {
+    mockUseReceiveCarousel.mockReturnValue({
+      isOnChainPage: true,
+      onchainWalletCurrency: WalletCurrency.Btc,
+      syncOnchainWallet: jest.fn(),
+      handleSnap: jest.fn(),
+    });
+
+    await renderScreen();
+
+    const icons = mockActionButton.mock.calls.map(([props]) => props.icon);
+    expect(icons).toContain('copy-paste');
+    expect(icons).not.toContain('refresh');
+  });
+
+  const lastActionFor = (icon: string) =>
+    mockActionButton.mock.calls
+      .map(([props]) => props)
+      .filter((props) => props.icon === icon)
+      .pop();
+
+  it('keeps copy and share off until blink-card mints the invoice', async () => {
+    await renderScreen();
+
+    expect(lastActionFor('copy-paste')?.disabled).toBe(true);
+    expect(lastActionFor('share')?.disabled).toBe(true);
+  });
+
+  it('offers copy and share once the invoice is minted', async () => {
+    const info = {
+      data: {
+        invoiceType: Invoice.Lightning,
+        paymentRequest: 'lnbc100',
+        getFullUriFn: () => 'lnbc100',
+        getCopyableInvoiceFn: () => 'lnbc100',
+      },
+    };
+    mockUseCardDepositRequest.mockReturnValue(
+      cardRequest({ state: PaymentRequestState.Created, amountPrompt: undefined, info }),
+    );
+
+    await renderScreen();
+
+    expect(lastActionFor('copy-paste')?.disabled).toBe(false);
+    expect(lastActionFor('share')?.disabled).toBe(false);
   });
 });
