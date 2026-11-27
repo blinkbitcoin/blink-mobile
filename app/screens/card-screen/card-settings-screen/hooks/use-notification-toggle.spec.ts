@@ -13,19 +13,21 @@ const mockUseEnableMutation = jest.fn();
 const mockUseDisableMutation = jest.fn();
 const mockIsAuthed = jest.fn();
 
-const settingsData = {
+/** The settings the server answers, with the categories it holds off. */
+const settingsWith = (disabledCategories: string[]) => ({
   me: {
     defaultAccount: {
       id: 'account-1',
       notificationSettings: {
         push: {
           enabled: true,
-          disabledCategories: ['Marketing'],
+          disabledCategories,
         },
       },
     },
   },
-};
+});
+const settingsData = settingsWith(['Marketing']);
 
 type OptimisticFn = (vars: { input: { category: string } }) => unknown;
 const enableOptions = (): { optimisticResponse?: OptimisticFn } =>
@@ -338,5 +340,35 @@ describe('useNotificationToggle', () => {
     });
 
     expect(mockToastShow).not.toHaveBeenCalled();
+  });
+  /** Cards are on staging only, so no member has the old card switch's Payments opt-out.
+   *  An account that has one keeps it: the card switch reads its own category and leaves
+   *  the account-wide Payments mute alone. */
+  describe('with a legacy Payments opt-out from the old card switch', () => {
+    beforeEach(() => {
+      mockUseNotificationSettingsQuery.mockReturnValue({ data: settingsWith(['Payments']) });
+    });
+
+    it('reads the card alerts as on', async () => {
+      const { result } = await renderHook(() => useNotificationToggle());
+
+      expect(result.current.isCategoryEnabled(NotificationCategory.CardAlerts)).toBe(true);
+    });
+
+    it('turns only the card alerts off, and keeps the Payments mute', async () => {
+      const { result } = await renderHook(() => useNotificationToggle());
+
+      await act(async () => {
+        await result.current.toggleCategory(NotificationCategory.CardAlerts, false);
+      });
+
+      expect(mockDisableMutate).toHaveBeenCalledTimes(1);
+      expect(mockDisableMutate).toHaveBeenCalledWith({
+        variables: {
+          input: { category: 'CardAlerts', channel: NotificationChannel.Push },
+        },
+      });
+      expect(mockEnableMutate).not.toHaveBeenCalled();
+    });
   });
 });
