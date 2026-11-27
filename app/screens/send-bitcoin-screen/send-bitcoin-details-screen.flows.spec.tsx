@@ -592,6 +592,7 @@ describe('SendBitcoinDetailsScreen seeding', () => {
     expect(mockUseOnchainFeeTierOptions).toHaveBeenLastCalledWith({
       paymentDetail: expect.objectContaining({ destination: 'alice' }),
       isSelfCustodial: false,
+      isAmountSliding: false,
       paymentDestination: PAYMENT_DESTINATION,
       convertMoneyAmount: CONVERT,
     });
@@ -1312,6 +1313,7 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
 
     expect(mockNavigate).toHaveBeenCalledWith('sendBitcoinConfirmation', {
       paymentDetail: expect.objectContaining({ destination: 'alice' }),
+      usedAmountSlider: false,
     });
     expect(mockCaptured.confirmFees.isVisible).toBe(false);
   });
@@ -1375,6 +1377,7 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
     expect(mockCaptured.confirmFees.isVisible).toBe(false);
     expect(mockNavigate).toHaveBeenCalledWith('sendBitcoinConfirmation', {
       paymentDetail: expect.objectContaining({ destination: 'alice' }),
+      usedAmountSlider: false,
     });
   });
 
@@ -1465,6 +1468,7 @@ describe('SendBitcoinDetailsScreen lnurl invoice', () => {
         paymentType: 'lightning',
         successAction: SUCCESS_ACTION,
       }),
+      usedAmountSlider: false,
     });
     expect(mockCaptured.nextButton.loading).toBe(false);
   });
@@ -1550,6 +1554,7 @@ describe('SendBitcoinDetailsScreen lnurl invoice', () => {
     expect(mockRequestInvoiceWithServiceParams).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith('sendBitcoinConfirmation', {
       paymentDetail: expect.objectContaining({ paymentType: 'lnurl' }),
+      usedAmountSlider: false,
     });
   });
 });

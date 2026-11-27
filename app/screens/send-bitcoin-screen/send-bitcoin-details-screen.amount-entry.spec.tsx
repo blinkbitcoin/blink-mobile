@@ -4,6 +4,8 @@ import { HideAmountContextProvider } from '@app/graphql/hide-amount-context';
 import { INITIAL_FOCUS_DELAY_MS } from '@app/hooks/use-initial-accessibility-focus';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { light } from '@app/rne-theme/colors';
+import { AMOUNT_SLIDER_TEST_ID } from '@app/screens/send-bitcoin-screen/amount-entry/amount-slider';
 import {
   type CreatePaymentDetailParams,
   DestinationDirection,
@@ -32,6 +34,21 @@ import { AccessibilityInfo, Keyboard, ScrollView, StyleSheet } from 'react-nativ
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 const mockNavigate = jest.fn();
+
+/** RNTL 14 renders host elements only, so the real slider renders inside a probe that
+ *  records the props the screen gave it. */
+const mockAmountSliderProps = jest.fn();
+jest.mock('@app/screens/send-bitcoin-screen/amount-entry/amount-slider', () => {
+  const actual = jest.requireActual('@app/screens/send-bitcoin-screen/amount-entry/amount-slider');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    AmountSlider: (props: Record<string, unknown>) => {
+      mockAmountSliderProps(props);
+      return createElement(actual.AmountSlider, props);
+    },
+  };
+});
 
 /** Test Renderer exposes host elements only, so the real Screen renders inside a probe
  *  that records the props the send screen gave it. */
@@ -77,6 +94,8 @@ jest.mock('@app/utils/haptics', () => {
 
 /** Laid over the real fee options, so a spec can stand in a fee error the quote returned. */
 const mockFeeTierOverride: { current: Record<string, unknown> } = { current: {} };
+/** What the screen last handed the fee options, so a spec can read what it asked for. */
+const mockFeeTierArgs = jest.fn();
 
 jest.mock('@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tier-options', () => {
   const actual = jest.requireActual(
@@ -84,10 +103,13 @@ jest.mock('@app/screens/send-bitcoin-screen/hooks/use-onchain-fee-tier-options',
   );
   return {
     ...actual,
-    useOnchainFeeTierOptions: (...args: unknown[]) => ({
-      ...actual.useOnchainFeeTierOptions(...args),
-      ...mockFeeTierOverride.current,
-    }),
+    useOnchainFeeTierOptions: (...args: unknown[]) => {
+      mockFeeTierArgs(...args);
+      return {
+        ...actual.useOnchainFeeTierOptions(...args),
+        ...mockFeeTierOverride.current,
+      };
+    },
   };
 });
 
@@ -103,6 +125,9 @@ jest.mock('@app/utils/helper', () => {
   };
 });
 
+/** Set once the sender has slid to an amount on a send that went out. */
+const mockHasLearnedAmountSlider: { current?: boolean } = {};
+
 jest.mock('@app/store/persistent-state', () => ({
   ...jest.requireActual('@app/store/persistent-state'),
   usePersistentStateContext: () => ({
@@ -110,6 +135,7 @@ jest.mock('@app/store/persistent-state', () => ({
       schemaVersion: 12,
       blinkInstance: { id: 'Main' },
       blinkAuthToken: '',
+      hasLearnedAmountSlider: mockHasLearnedAmountSlider.current,
     },
     updateState: jest.fn(),
     resetState: jest.fn(),
@@ -280,12 +306,14 @@ beforeEach(() => {
   mockSetAmount.mockClear();
   mockNavigate.mockClear();
   mockFeeTierOverride.current = {};
+  mockFeeTierArgs.mockClear();
   mockHapticReject.mockClear();
   mockHapticTap.mockClear();
   mockSavePreferredAmountCurrency.mockClear();
   mockHapticTap.mockClear();
   mockDisplayCurrency.current = 'NGN';
   mockPreferredAmountCurrency.current = undefined;
+  mockHasLearnedAmountSlider.current = undefined;
 });
 
 const mockSetAmount = jest.fn();
@@ -404,6 +432,10 @@ const typeKeys = async (...keys: string[]) => {
   }
 };
 
+/** The slider's own drag is covered in amount-slider.spec.tsx; here it hands a percent over. */
+const amountSlider = () => ({ props: mockAmountSliderProps.mock.calls.at(-1)?.[0] });
+const slideTo = (percent: number) => act(() => amountSlider().props.onSlide(percent));
+
 describe('free amount', () => {
   /** The keypad's tap reaches the screen's pad: one per accepted key, none for a refused
    *  one. It buzzes in Android silent mode too, see haptics.spec.ts. */
@@ -479,11 +511,14 @@ describe('free amount', () => {
     }
   });
 
-  it('opens with the keypad and a disabled Add amount', async () => {
+  it('opens with the keypad, the amount slider and a disabled Add amount', async () => {
     await renderScreen(intraledgerDestination());
     await settle();
 
     expect(screen.getByTestId('Key 1')).toBeTruthy();
+    expect(screen.getByTestId(AMOUNT_SLIDER_TEST_ID)).toBeTruthy();
+    // The slider replaces the percent chips.
+    expect(screen.queryByTestId('send-25%')).toBeNull();
     expect(within(nextButton()).getByText(LL.SendBitcoinScreen.addAmount())).toBeTruthy();
     // Read as what it shows, not as its test ID "Next".
     expect(nextButton().props.accessibilityLabel).toBe(LL.SendBitcoinScreen.addAmount());
@@ -517,6 +552,46 @@ describe('free amount', () => {
     expect(emptyPrimary).not.toBe(emptySecondary);
     expect(colorOf('send-hero-amount-secondary')).toBe(emptyPrimary);
     expect(colorOf('send-hero-amount-primary')).not.toBe(emptyPrimary);
+  });
+
+  it("sets the slider's share of the selected wallet's balance", async () => {
+    await renderScreen(intraledgerDestination());
+    await settle();
+
+    await slideTo(50);
+    await settle();
+
+    expect(mockSetAmount).toHaveBeenLastCalledWith(
+      { amount: Math.floor(btcWallet.balance / 2), currency: 'BTC', currencyCode: 'BTC' },
+      false,
+    );
+    expect(isNextDisabled()).toBe(false);
+  });
+
+  it('sends the whole balance as a send-all where the rail supports one', async () => {
+    await renderScreen(intraledgerDestination({ canSendMax: true }));
+    await settle();
+
+    await slideTo(100);
+    await settle();
+
+    expect(mockSetAmount).toHaveBeenLastCalledWith(
+      { amount: btcWallet.balance, currency: 'BTC', currencyCode: 'BTC' },
+      true,
+    );
+  });
+
+  it('sends 100% as a plain amount where the rail has no send-all', async () => {
+    await renderScreen(intraledgerDestination());
+    await settle();
+
+    await slideTo(100);
+    await settle();
+
+    expect(mockSetAmount).toHaveBeenLastCalledWith(
+      { amount: btcWallet.balance, currency: 'BTC', currencyCode: 'BTC' },
+      false,
+    );
   });
 
   /** The light refusal for an amount fixed in place: once as it goes over, not again while
@@ -880,6 +955,29 @@ describe('a self-custodial on-chain fee', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
+  it('tells review the slider was used when the high-fee sheet is accepted', async () => {
+    mockPrepareSend.mockResolvedValue({});
+    await renderScreen(onchainDestination);
+    await settle();
+    await slideTo(1);
+    await settle();
+    await fireEvent.press(screen.getByTestId('send-hero-amount-primary'));
+    await settle();
+    for (let i = 0; i < 8; i += 1) await fireEvent.press(screen.getByTestId('Key ⌫'));
+    await typeKeys('3', '0', '0');
+    await settle();
+    await fireEvent.press(nextButton());
+    await settle();
+
+    await fireEvent.press(screen.getByText(LL.SendBitcoinScreen.highFeeSheet.acceptFee()));
+    await settle();
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      'sendBitcoinConfirmation',
+      expect.objectContaining({ usedAmountSlider: true }),
+    );
+  });
+
   /** The quote is for the payment on screen when Next was pressed, so nothing on that
    *  payment may change until it lands: review would get a tier or note the user left. */
   describe('while the quote after Next is out', () => {
@@ -894,7 +992,7 @@ describe('a self-custodial on-chain fee', () => {
       return () => release();
     };
 
-    it('holds the keypad, wallet switch, priority and note, then goes to review', async () => {
+    it('holds the keypad, slider, wallet switch, priority and note, then goes to review', async () => {
       const release = holdQuote();
       await renderScreen(onchainDestination);
       await settle();
@@ -910,6 +1008,9 @@ describe('a self-custodial on-chain fee', () => {
       ).toBe(true);
       expect(screen.getByTestId('fee-tier-dropdown').props.accessibilityState?.disabled).toBe(true);
       expect(screen.getByTestId('add-note').props.editable).toBe(false);
+      expect(screen.getByTestId(AMOUNT_SLIDER_TEST_ID).props.accessibilityState?.disabled).toBe(
+        true,
+      );
       expect(mockNavigate).not.toHaveBeenCalled();
 
       await act(async () => release());
@@ -919,6 +1020,9 @@ describe('a self-custodial on-chain fee', () => {
       expect(mockNavigate).toHaveBeenCalledWith('sendBitcoinConfirmation', expect.anything());
       expect(screen.getByTestId('Key 1').props.accessibilityState?.disabled).toBe(false);
       expect(screen.getByTestId('add-note').props.editable).toBe(true);
+      expect(screen.getByTestId(AMOUNT_SLIDER_TEST_ID).props.accessibilityState?.disabled).toBe(
+        false,
+      );
     });
 
     it('stays on the screen when the payment changed under the quote', async () => {
@@ -1009,12 +1113,279 @@ describe("a custodial on-chain payment to the sender's own address", () => {
   });
 });
 
+describe('amount slider', () => {
+  it("shows 'Slide to select amount' until the slider is learned", async () => {
+    await renderScreen(intraledgerDestination());
+    await settle();
+
+    // Read out as the slider's own label, so the caption itself is hidden from readers.
+    expect(
+      screen.getByText(LL.SendBitcoinScreen.slideToSelectAmount(), {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
+  });
+
+  it('drops the hint once a slid send has gone out', async () => {
+    mockHasLearnedAmountSlider.current = true;
+    await renderScreen(intraledgerDestination());
+    await settle();
+
+    expect(screen.getByTestId(AMOUNT_SLIDER_TEST_ID)).toBeTruthy();
+    expect(
+      screen.queryByText(LL.SendBitcoinScreen.slideToSelectAmount(), {
+        includeHiddenElements: true,
+      }),
+    ).toBeNull();
+  });
+
+  it("moves the thumb to a typed amount's share of the balance", async () => {
+    await renderScreen(intraledgerDestination());
+    await settle();
+    expect(amountSlider().props.share).toBe(0);
+
+    await typeKeys('1', '0', '0');
+    await settle();
+    const typedShare = amountSlider().props.share;
+    await typeKeys('0');
+    await settle();
+
+    expect(typedShare).toBeGreaterThan(0);
+    // A tenfold amount sits ten times as far along, give or take a sat of rounding.
+    expect(amountSlider().props.share / typedShare).toBeCloseTo(10, 3);
+  });
+
+  it('puts the thumb at a slid share of the balance', async () => {
+    await renderScreen(intraledgerDestination());
+    await settle();
+
+    await slideTo(50);
+    await settle();
+
+    expect(amountSlider().props.share).toBeCloseTo(0.5, 2);
+  });
+
+  it('tells review the amount came from the slider', async () => {
+    await renderScreen(intraledgerDestination());
+    await settle();
+
+    await slideTo(25);
+    await settle();
+    await fireEvent.press(nextButton());
+    await settle();
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      'sendBitcoinConfirmation',
+      expect.objectContaining({ usedAmountSlider: true }),
+    );
+  });
+
+  // Ruled 2026-11-17: a sender who slid has seen the slider work, whatever they typed after.
+  it('still tells review the slider was used when the amount is typed over after', async () => {
+    await renderScreen(intraledgerDestination());
+    await settle();
+
+    await slideTo(25);
+    await settle();
+    await typeKeys('⌫', '1');
+    await settle();
+    await fireEvent.press(nextButton());
+    await settle();
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      'sendBitcoinConfirmation',
+      expect.objectContaining({ usedAmountSlider: true }),
+    );
+  });
+
+  it('tells review a typed amount did not', async () => {
+    await renderScreen(intraledgerDestination());
+    await settle();
+
+    await typeKeys('1');
+    await settle();
+    await fireEvent.press(nextButton());
+    await settle();
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      'sendBitcoinConfirmation',
+      expect.objectContaining({ usedAmountSlider: false }),
+    );
+  });
+
+  describe('the on-chain fee quote', () => {
+    const isAmountSliding = () =>
+      (mockFeeTierArgs.mock.lastCall?.[0] as { isAmountSliding?: boolean } | undefined)
+        ?.isAmountSliding;
+    const hold = () => act(() => amountSlider().props.onHoldChange(true));
+    const letGo = () => act(() => amountSlider().props.onHoldChange(false));
+
+    it('waits while a held thumb moves the amount, and goes out on release', async () => {
+      await renderScreen(intraledgerDestination());
+      await settle();
+
+      expect(isAmountSliding()).toBe(false);
+      await hold();
+      await slideTo(50);
+      expect(isAmountSliding()).toBe(true);
+      await letGo();
+      expect(isAmountSliding()).toBe(false);
+    });
+
+    // A touch that changes nothing would drop a valid quote and ask for the same fee again.
+    it('keeps the quote it has when a touch leaves the amount where it was', async () => {
+      await renderScreen(intraledgerDestination());
+      await settle();
+      await slideTo(30);
+      await settle();
+
+      await hold();
+      await slideTo(30);
+
+      expect(isAmountSliding()).toBe(false);
+    });
+
+    it('starts each hold afresh after an amount set outside one', async () => {
+      await renderScreen(intraledgerDestination());
+      await settle();
+      await slideTo(30);
+      await settle();
+
+      await hold();
+
+      expect(isAmountSliding()).toBe(false);
+    });
+  });
+
+  describe('with a screen reader', () => {
+    const swipe = async (actionName: 'increment' | 'decrement') =>
+      await act(
+        async () =>
+          await fireEvent(screen.getByTestId(AMOUNT_SLIDER_TEST_ID), 'accessibilityAction', {
+            nativeEvent: { actionName },
+          }),
+      );
+
+    it('steps the amount a tenth of the balance a swipe', async () => {
+      await renderScreen(intraledgerDestination());
+      await settle();
+
+      await swipe('increment');
+      await settle();
+      await swipe('increment');
+      await settle();
+
+      expect(mockSetAmount).toHaveBeenLastCalledWith(
+        {
+          amount: Math.floor(btcWallet.balance / 5),
+          currency: 'BTC',
+          currencyCode: 'BTC',
+        },
+        false,
+      );
+      expect(screen.getByTestId(AMOUNT_SLIDER_TEST_ID).props.accessibilityValue.now).toBe(20);
+    });
+
+    it('reaches the send-all where the rail supports one', async () => {
+      await renderScreen(intraledgerDestination({ canSendMax: true }));
+      await settle();
+
+      await slideTo(90);
+      await settle();
+      await swipe('increment');
+      await settle();
+
+      expect(mockSetAmount).toHaveBeenLastCalledWith(
+        { amount: btcWallet.balance, currency: 'BTC', currencyCode: 'BTC' },
+        true,
+      );
+    });
+
+    it('tells review the slider was used', async () => {
+      await renderScreen(intraledgerDestination());
+      await settle();
+
+      await swipe('increment');
+      await settle();
+      await fireEvent.press(nextButton());
+      await settle();
+
+      expect(mockNavigate).toHaveBeenCalledWith(
+        'sendBitcoinConfirmation',
+        expect.objectContaining({ usedAmountSlider: true }),
+      );
+    });
+  });
+
+  describe('on a wallet switch', () => {
+    const switchWallet = async () => {
+      await fireEvent.press(screen.getByTestId('choose-wallet-to-send-from'));
+      await settle();
+    };
+
+    it("measures the amount against the new wallet's balance", async () => {
+      await renderScreen(intraledgerDestination());
+      await settle();
+      await slideTo(50);
+      await settle();
+      const bitcoinShare = amountSlider().props.share;
+
+      await switchWallet();
+
+      expect(bitcoinShare).toBeCloseTo(0.5, 2);
+      expect(amountSlider().props.share).not.toBeCloseTo(bitcoinShare, 2);
+    });
+
+    it('turns the fill green for the Dollar wallet', async () => {
+      await renderScreen(intraledgerDestination());
+      await settle();
+      expect(amountSlider().props.accentColor).toBe(light.accent);
+
+      await switchWallet();
+
+      expect(amountSlider().props.accentColor).toBe(light.success);
+    });
+
+    it('no longer sends all after a 100% slide', async () => {
+      await renderScreen(intraledgerDestination({ canSendMax: true }));
+      await settle();
+      await slideTo(100);
+      await settle();
+      expect(mockSetAmount).toHaveBeenLastCalledWith(expect.anything(), true);
+      mockSetAmount.mockClear();
+
+      await switchWallet();
+
+      // The amount is set again in the new wallet, as a plain amount.
+      expect(mockSetAmount).toHaveBeenCalled();
+      expect(mockSetAmount.mock.lastCall?.[1]).not.toBe(true);
+    });
+  });
+
+  it("holds the screen's scroll while the thumb is held", async () => {
+    await renderScreen(intraledgerDestination());
+    await settle();
+    const scrollEnabled = () =>
+      screen.container.queryAll(
+        (node) =>
+          node.type === 'RCTScrollView' && node.props.keyboardShouldPersistTaps === 'handled',
+      )[0]?.props.scrollEnabled;
+
+    await act(() => amountSlider().props.onHoldChange(true));
+    expect(scrollEnabled()).toBe(false);
+
+    await act(() => amountSlider().props.onHoldChange(false));
+    expect(scrollEnabled()).toBe(true);
+  });
+});
+
 describe('fixed amount', () => {
-  it('hides the keypad and offers Next straight away', async () => {
+  it('hides the keypad and slider and offers Next straight away', async () => {
     await renderScreen(invoiceDestination);
     await settle();
 
     expect(screen.queryByTestId('Key 1')).toBeNull();
+    expect(screen.queryByTestId(AMOUNT_SLIDER_TEST_ID)).toBeNull();
     expect(within(nextButton()).getByText(LL.common.next())).toBeTruthy();
     expect(isNextDisabled()).toBe(false);
   });

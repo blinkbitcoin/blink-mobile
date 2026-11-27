@@ -27,6 +27,21 @@ import { graphQLErrors } from '../../../__tests__/helpers/apollo-errors';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 /** react-native-modal grabs an InteractionManager handle on open, which RN warns is deprecated. */
+/** RNTL 14 renders host elements only, so the real slider renders inside a probe that
+ *  records the props the screen gave it. */
+const mockAmountSliderProps = jest.fn();
+jest.mock('@app/screens/send-bitcoin-screen/amount-entry/amount-slider', () => {
+  const actual = jest.requireActual('@app/screens/send-bitcoin-screen/amount-entry/amount-slider');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    AmountSlider: (props: Record<string, unknown>) => {
+      mockAmountSliderProps(props);
+      return createElement(actual.AmountSlider, props);
+    },
+  };
+});
+
 jest.mock('react-native-modal', () => {
   const MockModal = ({ children, isVisible }: { children: React.ReactNode; isVisible: boolean }) =>
     isVisible ? React.createElement('View', { testID: 'modal' }, children) : null;
@@ -698,6 +713,30 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
     expect(errorSheet()).toBeNull();
     expect(screen.getByText(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount())).toBeTruthy();
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('clears the invoice error on a slid amount, as on a typed one', async () => {
+    const LL = i18nObject('en');
+    mockRequestInvoiceWithServiceParams.mockResolvedValue({
+      invoice: 'lnbc-wrong-amount',
+      successAction: undefined,
+    });
+    mockNextDecodedInvoice.current = { millisatoshis: '1000' };
+    await renderLnurl();
+    await pressNext(LL);
+    await act(async () => {
+      await fireEvent.press(
+        within(screen.getByTestId(ERROR_SHEET_TEST_ID)).getByText(LL.common.close()),
+      );
+    });
+    expect(screen.getByText(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount())).toBeTruthy();
+
+    await act(async () => {
+      mockAmountSliderProps.mock.calls.at(-1)?.[0].onSlide(50);
+    });
+    await flushAsync();
+
+    expect(screen.queryByText(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount())).toBeNull();
   });
 
   /** Over the limit Next is off, so only a new amount can clear the old request's error. */
