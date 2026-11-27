@@ -2,7 +2,7 @@ import {
   useWindDownStatus,
   WindDownStatusProvider,
 } from '@app/screens/account-migration/hooks/use-wind-down-status';
-import { WindDownStatus } from '@app/types/wind-down';
+import { WindDownReason, WindDownStatus } from '@app/types/wind-down';
 import { act, renderHook } from '@testing-library/react-native';
 import type React from 'react';
 
@@ -26,6 +26,7 @@ jest.mock('@app/graphql/is-authed-context', () => ({
 const serverWindDown = {
   __typename: 'AccountWindDown' as const,
   status: WindDownStatus.PreCutoff,
+  reason: WindDownReason.LevelZero,
   receiveDisabledAt: 1_790_000_000,
   finalDeadline: 1_790_100_000,
   gateArmsAt: 1_790_200_000,

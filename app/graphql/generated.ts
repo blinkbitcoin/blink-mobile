@@ -357,7 +357,7 @@ export type MigrationCommitMutation = { readonly __typename: 'Mutation', readonl
 export type WindDownQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type WindDownQuery = { readonly __typename: 'Query', readonly windDown: { readonly __typename: 'AccountWindDown', readonly status: Types.WindDownStatus, readonly receiveDisabledAt: number, readonly finalDeadline: number, readonly gateArmsAt: number, readonly timezone: string } | null };
+export type WindDownQuery = { readonly __typename: 'Query', readonly windDown: { readonly __typename: 'AccountWindDown', readonly status: Types.WindDownStatus, readonly reason: Types.WindDownReason, readonly receiveDisabledAt: number, readonly finalDeadline: number, readonly gateArmsAt: number, readonly timezone: string } | null };
 
 export type AddressScreenQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3147,6 +3147,7 @@ export const WindDownDocument = gql`
     query windDown {
   windDown {
     status
+    reason
     receiveDisabledAt
     finalDeadline
     gateArmsAt

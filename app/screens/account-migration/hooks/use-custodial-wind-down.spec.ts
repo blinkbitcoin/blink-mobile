@@ -3,7 +3,7 @@ import {
   useCustodialWindDownRead,
 } from '@app/screens/account-migration/hooks/use-custodial-wind-down';
 import { AccountType } from '@app/types/wallet';
-import { type WindDown, WindDownStatus } from '@app/types/wind-down';
+import { type WindDown, WindDownReason, WindDownStatus } from '@app/types/wind-down';
 import { renderHook } from '@testing-library/react-native';
 
 let mockActiveAccount: { type: AccountType } | undefined;
@@ -20,6 +20,7 @@ jest.mock('@app/screens/account-migration/hooks/use-wind-down-status', () => ({
 
 const affectedWindDown: WindDown = {
   status: WindDownStatus.ReceiveDisabled,
+  reason: WindDownReason.Region,
   receiveDisabledAt: 1_000,
   finalDeadline: 2_000,
   gateArmsAt: 3_000,

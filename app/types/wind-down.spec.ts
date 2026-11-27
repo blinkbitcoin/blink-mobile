@@ -1,4 +1,10 @@
-import { type WindDown, WindDownStatus } from '@app/types/wind-down';
+import { type WindDown, WindDownReason, WindDownStatus } from '@app/types/wind-down';
+
+describe('WindDownReason', () => {
+  it('maps each reason to the string the backend reports', () => {
+    expect(WindDownReason).toEqual({ LevelZero: 'LEVEL_ZERO', Region: 'REGION' });
+  });
+});
 
 describe('WindDownStatus', () => {
   it('maps each phase to the status string the backend reports', () => {
@@ -18,6 +24,7 @@ describe('WindDownStatus', () => {
   it('types a backend wind-down state with a status from the enum', () => {
     const state: WindDown = {
       status: WindDownStatus.ReceiveDisabled,
+      reason: WindDownReason.Region,
       receiveDisabledAt: 1_785_542_400,
       finalDeadline: 1_788_134_400,
       gateArmsAt: 1_788_220_800,

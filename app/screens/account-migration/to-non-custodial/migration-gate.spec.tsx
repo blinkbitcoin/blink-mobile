@@ -4,7 +4,7 @@ import {
   MigrationSupportReason,
   PendingDepositCheckStatus,
 } from '@app/types/migration';
-import { type WindDown, WindDownStatus } from '@app/types/wind-down';
+import { type WindDown, WindDownReason, WindDownStatus } from '@app/types/wind-down';
 import { StorageFailure } from '@app/utils/storage/storage-failure';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import type React from 'react';
@@ -138,6 +138,7 @@ const pendingDepositsState = (overrides: Record<string, unknown> = {}) => ({
 /** Only the status drives the intro mode, so the display fields stay fixed across cases. */
 const windDownWith = (status: WindDownStatus): WindDown => ({
   status,
+  reason: WindDownReason.Region,
   receiveDisabledAt: 0,
   finalDeadline: 0,
   gateArmsAt: 0,
