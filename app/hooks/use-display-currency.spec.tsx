@@ -41,6 +41,7 @@ const setCurrencyList = (
     currencyList,
     loading: false,
     isUnavailable: false,
+    hasPendingSource: false,
   });
 };
 
@@ -460,6 +461,29 @@ describe('useDisplayCurrency', () => {
       displayCurrency: 'USD',
     });
     expect(result.current.getCurrencySymbol({ currency: 'EUR' })).toBe('EUR');
+  });
+
+  describe('hasCurrencyInfo', () => {
+    it('knows a code the list carries and not one it lacks', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
+
+      expect(result.current.hasCurrencyInfo('EUR')).toBe(true);
+      expect(result.current.hasCurrencyInfo('JPY')).toBe(false);
+    });
+
+    it('knows no code while the list is still loading', async () => {
+      mockUseCurrencyListQuery.mockReturnValue({
+        currencyList: [],
+        loading: true,
+        isUnavailable: false,
+        hasPendingSource: true,
+      });
+
+      const { result } = await renderHook(() => useDisplayCurrency());
+
+      expect(result.current.hasCurrencyInfo('USD')).toBe(false);
+      expect(result.current.currencyListPending).toBe(true);
+    });
   });
 
   describe('getSecondaryAmountIfCurrencyIsDifferent', () => {
