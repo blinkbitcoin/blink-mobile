@@ -1,7 +1,10 @@
 import { PercentageSelector } from '@app/components/percentage-selector/percentage-selector';
+import { haptics } from '@app/utils/haptics';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as ReactNativeText, StyleSheet } from 'react-native';
+
+jest.mock('@app/utils/haptics', () => ({ haptics: { select: jest.fn() } }));
 
 jest.mock('@rn-vui/themed', () => ({
   Text: (props: React.ComponentProps<typeof ReactNativeText>) => <ReactNativeText {...props} />,
@@ -133,6 +136,48 @@ describe('PercentageSelector', () => {
     await fireEvent.press(getByText('50%'));
 
     expect(mockOnSelect).not.toHaveBeenCalled();
+  });
+
+  describe('select haptic', () => {
+    it('fires once per chip press, before the selection', async () => {
+      const order: string[] = [];
+      jest.mocked(haptics.select).mockImplementation(() => order.push('haptic'));
+      mockOnSelect.mockImplementation(() => order.push('select'));
+      await render(
+        <PercentageSelector isLocked={false} loadingPercent={null} onSelect={mockOnSelect} />,
+      );
+
+      await fireEvent.press(screen.getByText('25%'));
+      await fireEvent.press(screen.getByText('100%'));
+
+      expect(haptics.select).toHaveBeenCalledTimes(2);
+      expect(order).toEqual(['haptic', 'select', 'haptic', 'select']);
+    });
+
+    it('stays silent on a locked chip', async () => {
+      await render(
+        <PercentageSelector isLocked={true} loadingPercent={null} onSelect={mockOnSelect} />,
+      );
+
+      await fireEvent.press(screen.getByText('50%'));
+
+      expect(haptics.select).not.toHaveBeenCalled();
+    });
+
+    it('stays silent on a disabled option', async () => {
+      await render(
+        <PercentageSelector
+          isLocked={false}
+          loadingPercent={null}
+          onSelect={mockOnSelect}
+          disabledOptions={[100]}
+        />,
+      );
+
+      await fireEvent.press(screen.getByText('100%'));
+
+      expect(haptics.select).not.toHaveBeenCalled();
+    });
   });
 
   it('shows ActivityIndicator when loadingPercent matches option', async () => {

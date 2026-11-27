@@ -12,7 +12,6 @@ import {
   View,
 } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
 import Animated, {
   createAnimatedComponent,
   Easing,
@@ -115,9 +114,7 @@ const BlinkSliderButton = ({
 
   const commit = useCallback(async () => {
     setCommitted(true);
-    triggerHapticFeedback('impactMedium', {
-      ignoreAndroidSystemSettings: true,
-    });
+    haptics.commit();
     try {
       await onSwipe();
     } catch (err) {

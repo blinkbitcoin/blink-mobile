@@ -12,6 +12,7 @@ import {
   type MoneyAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import { haptics } from '@app/utils/haptics';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
@@ -118,7 +119,10 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
         </Pressable>
         <Pressable
           style={styles.walletSection}
-          onPress={onToggleWallet}
+          onPress={() => {
+            haptics.select();
+            onToggleWallet();
+          }}
           onPressIn={() => setIsPressed(true)}
           onPressOut={() => setIsPressed(false)}
           disabled={!canToggleWallet}

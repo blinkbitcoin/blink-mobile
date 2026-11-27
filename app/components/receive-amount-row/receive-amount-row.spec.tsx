@@ -2,6 +2,7 @@ import { ReceiveAmountRow } from '@app/components/receive-amount-row';
 import { WalletCurrency } from '@app/graphql/generated';
 import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { haptics } from '@app/utils/haptics';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import {
@@ -10,6 +11,8 @@ import {
   StyleSheet,
   type ViewStyle,
 } from 'react-native';
+
+jest.mock('@app/utils/haptics', () => ({ haptics: { select: jest.fn() } }));
 
 const mockFormatMoneyAmount = jest.fn(
   ({ moneyAmount }: { moneyAmount: MoneyAmount<WalletOrDisplayCurrency> }) =>
@@ -234,6 +237,24 @@ describe('ReceiveAmountRow', () => {
       await fireEvent.press(getByLabelText('Toggle wallet'));
 
       expect(mockOnToggleWallet).not.toHaveBeenCalled();
+    });
+
+    it('fires the select haptic once per wallet switch', async () => {
+      const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} />);
+
+      await fireEvent.press(getByLabelText('Toggle wallet'));
+
+      expect(haptics.select).toHaveBeenCalledTimes(1);
+    });
+
+    it("stays silent when the wallet can't be switched", async () => {
+      const { getByLabelText } = await render(
+        <ReceiveAmountRow {...defaultProps} canToggleWallet={false} />,
+      );
+
+      await fireEvent.press(getByLabelText('Toggle wallet'));
+
+      expect(haptics.select).not.toHaveBeenCalled();
     });
   });
 

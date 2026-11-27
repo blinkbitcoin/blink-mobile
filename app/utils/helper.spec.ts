@@ -10,10 +10,8 @@ import {
   shuffle,
   toMajorUnit,
   toNumber,
-  triggerHapticFeedback,
 } from '@app/utils/helper';
 import { Platform } from 'react-native';
-import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 
 describe('ellipsizeMiddle', () => {
   it('returns original text when it fits', () => {
@@ -313,20 +311,5 @@ describe('pickRandomIndices', () => {
   it('returns all indices when count exceeds total', () => {
     const result = pickRandomIndices(3, 5);
     expect(result).toEqual([0, 1, 2]);
-  });
-});
-
-describe('triggerHapticFeedback', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  it('triggers the given type while ignoring Android system settings', () => {
-    triggerHapticFeedback('notificationSuccess');
-
-    // oxlint-disable-next-line import/no-named-as-default-member -- the module under test calls the default object's trigger, which is what the shared mock exposes
-    expect(ReactNativeHapticFeedback.trigger).toHaveBeenCalledWith('notificationSuccess', {
-      ignoreAndroidSystemSettings: true,
-    });
   });
 });

@@ -2,6 +2,7 @@ import { cancelPendingClipboardClear } from '@app/hooks/use-clipboard';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { reportError } from '@app/utils/error-logging';
+import { haptics } from '@app/utils/haptics';
 import { toastShow } from '@app/utils/toast';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { useCallback } from 'react';
@@ -28,6 +29,7 @@ export const usePaymentActions = ({ copyableContent, invoiceType }: PaymentActio
 
     cancelPendingClipboardClear();
     Clipboard.setString(copyableContent);
+    haptics.select();
     toastShow({
       message: toastMessageByType[invoiceType],
       LL,

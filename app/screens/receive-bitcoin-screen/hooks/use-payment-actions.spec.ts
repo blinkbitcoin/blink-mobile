@@ -1,7 +1,10 @@
 import { usePaymentActions } from '@app/screens/receive-bitcoin-screen/hooks/use-payment-actions';
 import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import { haptics } from '@app/utils/haptics';
 import { act, renderHook } from '@testing-library/react-native';
 import { Alert, Share } from 'react-native';
+
+jest.mock('@app/utils/haptics', () => ({ haptics: { select: jest.fn() } }));
 
 const mockLL = {
   ReceiveScreen: {
@@ -58,6 +61,26 @@ describe('usePaymentActions', () => {
 
       expect(mockSetString).not.toHaveBeenCalled();
       expect(mockToastShow).not.toHaveBeenCalled();
+      expect(haptics.select).not.toHaveBeenCalled();
+    });
+
+    it('fires the select haptic once per copy, with the toast', async () => {
+      const order: string[] = [];
+      jest.mocked(haptics.select).mockImplementationOnce(() => order.push('haptic'));
+      mockToastShow.mockImplementationOnce(() => order.push('toast'));
+      const { result } = await renderHook(() =>
+        usePaymentActions({
+          copyableContent: 'lnbc1invoice',
+          invoiceType: Invoice.Lightning,
+        }),
+      );
+
+      await act(() => {
+        result.current.copyToClipboard();
+      });
+
+      expect(haptics.select).toHaveBeenCalledTimes(1);
+      expect(order).toEqual(['haptic', 'toast']);
     });
 
     it('copies content and shows lightning toast', async () => {

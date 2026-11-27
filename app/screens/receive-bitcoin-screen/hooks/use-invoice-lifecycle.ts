@@ -1,8 +1,8 @@
 import type { WalletCurrency } from '@app/graphql/generated';
 import { useLnUpdateHashPaid } from '@app/graphql/ln-update-context';
 import { useCountdown } from '@app/hooks';
+import { haptics } from '@app/utils/haptics';
 import { useCallback, useEffect, useState } from 'react';
-import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
 
 import {
   type GeneratePaymentRequestMutations,
@@ -58,9 +58,7 @@ export const useInvoiceLifecycle = (
     ) {
       // oxlint-disable-next-line react/set-state-in-effect -- reacts to the paid hash pushed by the ln-update subscription; deriving Paid during render would revert it when a later hash arrives
       setPR((current) => current?.setState(PaymentRequestState.Paid) ?? null);
-      triggerHapticFeedback('notificationSuccess', {
-        ignoreAndroidSystemSettings: true,
-      });
+      haptics.success();
     }
   }, [lastHash, pr]);
 

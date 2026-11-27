@@ -1,4 +1,5 @@
 import { Chip } from '@app/components/atomic/chip';
+import { haptics } from '@app/utils/haptics';
 import { makeStyles } from '@rn-vui/themed';
 import { useMemo } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
@@ -52,7 +53,10 @@ export const PercentageSelector = <T extends number = number>({
           loading={loadingPercent === p}
           selected={selectedPercent === p}
           disabled={isLocked || (disabledOptions?.includes(p) ?? false)}
-          onPress={() => onSelect(p)}
+          onPress={() => {
+            haptics.select();
+            onSelect(p);
+          }}
         />
       ))}
     </View>

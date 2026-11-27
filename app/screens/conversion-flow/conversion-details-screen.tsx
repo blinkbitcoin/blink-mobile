@@ -45,6 +45,7 @@ import {
 import { convertDirectionFromCurrency } from '@app/types/payment';
 import type { InputRef } from '@app/types/themed-input.types';
 import { AccountType } from '@app/types/wallet';
+import { haptics } from '@app/utils/haptics';
 import { testProps } from '@app/utils/testProps';
 import { type NavigationProp, useNavigation } from '@react-navigation/native';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -458,6 +459,7 @@ const ConversionDetailsScreenContent = ({
   const toggleInputs = () => {
     if (uiLocked) return;
 
+    haptics.select();
     setLockFormattingInputId(null);
     setIsTyping(false);
     setSelectedPercent(null);

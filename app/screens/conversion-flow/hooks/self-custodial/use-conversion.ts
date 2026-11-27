@@ -12,7 +12,7 @@ import {
   PaymentResultStatus,
 } from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
-import { triggerHapticFeedback } from '@app/utils/helper';
+import { haptics } from '@app/utils/haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildConvertParams } from '../../build-convert-params';
@@ -144,7 +144,7 @@ export const useSelfCustodialConversion = ({
       try {
         if (!quote) {
           setErrorMessage(LL.errors.generic());
-          triggerHapticFeedback('notificationError');
+          haptics.error();
           return;
         }
 
@@ -154,7 +154,7 @@ export const useSelfCustodialConversion = ({
         const isSuccess = result.status === PaymentResultStatus.Success;
 
         if (isSuccess) {
-          triggerHapticFeedback('notificationSuccess');
+          haptics.success();
           await onSuccess();
           return;
         }
@@ -162,12 +162,12 @@ export const useSelfCustodialConversion = ({
         /** A failed execute invalidates the pinned quote, so the retry re-quotes. */
         requote();
         setErrorMessage(conversionErrorMessage(LL, result.errors?.[0]));
-        triggerHapticFeedback('notificationError');
+        haptics.error();
       } catch (err) {
         reportError('Self-custodial conversion execute', err);
         requote();
         setErrorMessage(err instanceof Error ? err.message : LL.errors.generic());
-        triggerHapticFeedback('notificationError');
+        haptics.error();
       } finally {
         setLoading(false);
       }

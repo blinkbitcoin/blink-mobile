@@ -1,6 +1,5 @@
 import { MASK_CHAR } from '@app/config/appinfo';
 import { Platform } from 'react-native';
-import ReactNativeHapticFeedback, { type HapticFeedbackTypes } from 'react-native-haptic-feedback';
 
 // https://stackoverflow.com/questions/2450954/how-to-randomize-shuffle-a-javascript-array
 export const shuffle = <T>(array: T[]): T[] => {
@@ -127,7 +126,3 @@ export const toNumber = (value: bigint | string | number): number => {
   if (Number.isNaN(parsed)) return 0;
   return parsed;
 };
-
-export const triggerHapticFeedback = (type: keyof typeof HapticFeedbackTypes) =>
-  // oxlint-disable-next-line import/no-named-as-default-member -- the shared jest mock of react-native-haptic-feedback exposes only the default object, and specs (e.g. use-intra-ledger-conversion.spec) assert on its trigger; the named export would be undefined in tests
-  ReactNativeHapticFeedback.trigger(type, { ignoreAndroidSystemSettings: true });

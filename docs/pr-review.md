@@ -183,6 +183,8 @@ Before accepting new helper code, check the repo already has the utility — rev
 - The shared password `validatePassword` utility (with at most a custom regex) instead of
   ad-hoc JS validation — "custom JS password logic is almost always the wrong path"
   (#3835, the bluntest rejection in the sample).
+- `haptics.<intent>()` from `app/utils/haptics.ts` for any vibration. Importing
+  `react-native-haptic-feedback` directly is a lint error; see [Haptics](./haptics.md).
 - `useInFlightGuard` for concurrent-call protection, "same pattern as use-create-wallet /
   use-restore-wallet" (#3868).
 - **Extend existing GraphQL queries rather than adding new ones**: adding `cards { id }`
@@ -438,6 +440,8 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 - [ ] External links go through `openExternalUrl` (#3899).
 - [ ] Route types updated in `app/navigation/stack-param-lists.ts`; watch for Android
       Fabric jank with non-native-stack navigators (#3840).
+- [ ] A new haptic uses an existing intent where one fits, fires in the press handler (not
+      an effect), and stays silent when the press changes nothing ([Haptics](./haptics.md)).
 - [ ] All states of an enum-driven UI rendered deliberately (loading / error / each status
       value) (#3899, #3824).
 - [ ] Gestures use gesture-handler 3's hooks (`usePanGesture`, `useTapGesture`, ...) and its
@@ -456,6 +460,8 @@ Deep reviews label structural findings by principle, and authors answer per-prin
       `pnpm patch-commit <that directory>`; it writes `patches/<pkg>@<version>.patch`
       and the `pnpm-workspace.yaml` entry. A version bump means re-running both steps,
       since the old key no longer matches and `pnpm install` fails.
+      `__tests__/patches/patch-policy.spec.ts` fails a patch that misses the pin or the
+      link; never add a new patch to its exceptions.
 - [ ] Audit fixes via `overrides` in `pnpm-workspace.yaml` (#3833), each lifted within its major; an advisory that cannot be lifted goes in `auditConfig.ignoreGhsas` with its reason
       alignment.
 - [ ] New env vars: consider R8 embedding/extractability before adding secrets (#3877).
