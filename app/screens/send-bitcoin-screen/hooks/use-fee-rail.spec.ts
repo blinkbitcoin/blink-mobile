@@ -67,7 +67,12 @@ describe('useSelfCustodialFeeRail', () => {
       useSelfCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: true }),
     );
 
-    expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith({ id: 'sdk' }, 'bc1qaddress', 5000);
+    expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith({
+      sdk: { id: 'sdk' },
+      address: 'bc1qaddress',
+      amountSats: 5000,
+      isFeeIncluded: false,
+    });
     // The sdk has no self-payment check, and quotes only through quote(), on Next.
     expect(result.current).toEqual({
       tiers: TIERS,
@@ -85,7 +90,12 @@ describe('useSelfCustodialFeeRail', () => {
       useSelfCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: false }),
     );
 
-    expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith({ id: 'sdk' }, undefined, undefined);
+    expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith({
+      sdk: { id: 'sdk' },
+      address: undefined,
+      amountSats: undefined,
+      isFeeIncluded: false,
+    });
   });
 
   it('passes a null sdk and no amount when there is no sdk or no amount', async () => {
@@ -99,13 +109,36 @@ describe('useSelfCustodialFeeRail', () => {
       }),
     );
 
-    expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith(null, 'bc1qaddress', undefined);
+    expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith({
+      sdk: null,
+      address: 'bc1qaddress',
+      amountSats: undefined,
+      isFeeIncluded: false,
+    });
+  });
+
+  it('quotes a send-all with the fee taken out of the amount', async () => {
+    await renderHook(() =>
+      useSelfCustodialFeeRail({
+        paymentDetail: paymentDetail({ isFeeIncluded: true }),
+        isActive: true,
+      }),
+    );
+
+    expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith(
+      expect.objectContaining({ isFeeIncluded: true }),
+    );
   });
 
   it('passes nothing when there is no payment detail', async () => {
     await renderHook(() => useSelfCustodialFeeRail({ paymentDetail: null, isActive: true }));
 
-    expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith({ id: 'sdk' }, undefined, undefined);
+    expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith({
+      sdk: { id: 'sdk' },
+      address: undefined,
+      amountSats: undefined,
+      isFeeIncluded: false,
+    });
   });
 
   it.each([

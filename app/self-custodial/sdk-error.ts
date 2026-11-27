@@ -3,6 +3,14 @@ import { SdkError, SdkError_Tags as SdkErrorTags } from '@breeztech/breez-sdk-sp
 
 export { isSelfCustodialErrorCode, SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 
+/** Thrown before a send-all goes out when its fresh quote moved since review. */
+export class QuoteMovedError extends Error {
+  constructor() {
+    super("The send-all's quote moved since review");
+    this.name = 'QuoteMovedError';
+  }
+}
+
 const TAG_TO_CODE: Record<SdkErrorTags, SelfCustodialErrorCode> = {
   [SdkErrorTags.InsufficientFunds]: SelfCustodialErrorCode.InsufficientFunds,
   [SdkErrorTags.MaxDepositClaimFeeExceeded]: SelfCustodialErrorCode.InsufficientFunds,
@@ -62,6 +70,7 @@ const readStringInner = (err: unknown): string | undefined => {
 };
 
 export const classifySdkError = (err: unknown): SelfCustodialErrorCode => {
+  if (err instanceof QuoteMovedError) return SelfCustodialErrorCode.QuoteMoved;
   if (!SdkError.instanceOf(err)) return SelfCustodialErrorCode.Generic;
   if (INNER_REFINEMENT_TAGS.has(err.tag)) {
     const inner = readStringInner(err)?.toLowerCase();

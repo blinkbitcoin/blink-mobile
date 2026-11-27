@@ -16,6 +16,7 @@ jest.mock('react-native-reanimated', () => ({
   Easing: {
     quad: 'quad',
     out: (easing: string) => `out(${easing})`,
+    inOut: (easing: string) => `inOut(${easing})`,
   },
 }));
 
@@ -52,6 +53,35 @@ describe('bounceInAnimation', () => {
 
     expect(writes[0]).toBe(0.88);
     expect(writes[1]).toEqual(bounceSequence(250));
+  });
+
+  it('grows from a shrink and springs back by default', () => {
+    const scale = { value: 1 };
+
+    bounceInAnimation({ scale: scale as never, duration: 120 });
+
+    expect(scale.value).toEqual(bounceSequence(120));
+  });
+
+  it('grows, shrinks and comes back to size once for a single bounce', () => {
+    const scale = { value: 1 };
+
+    bounceInAnimation({
+      scale: scale as never,
+      duration: 80,
+      isSingleBounce: true,
+      peak: 1.3,
+    });
+
+    const step = { duration: 80, easing: 'inOut(quad)' };
+    expect(scale.value).toEqual({
+      kind: 'sequence',
+      steps: [
+        { kind: 'timing', toValue: 1.3, config: step },
+        { kind: 'timing', toValue: 0.88, config: step },
+        { kind: 'timing', toValue: 1, config: step },
+      ],
+    });
   });
 });
 

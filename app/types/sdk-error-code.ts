@@ -12,6 +12,10 @@ export const SelfCustodialErrorCode = {
   /** Not from the SDK: an earlier attempt to the destination turned out to have paid,
    *  for another amount, so nothing was sent this time and the sender is shown it. */
   EarlierPaymentFound: 'sc_earlier_payment_found',
+  /** Not from the SDK: a send-all quoted again at the slide moved what arrives by the
+   *  ruled margin since review, so nothing was sent and review quotes it again
+   *  (blink-wip#2048 E4). */
+  QuoteMoved: 'sc_quote_moved',
 } as const;
 
 export type SelfCustodialErrorCode =

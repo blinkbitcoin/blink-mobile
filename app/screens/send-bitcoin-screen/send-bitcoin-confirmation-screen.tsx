@@ -51,7 +51,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SendWalletSummary } from './amount-entry/send-wallet-summary';
-import { isAmountFixableError } from './amount-fixable-error';
+import { isAmountFixableError, isQuoteMovedError } from './amount-fixable-error';
 import { feeTierLabels, formatEta } from './fee-tier-options';
 import {
   CUSTODIAL_PAYOUT_ETA_MINUTES,
@@ -71,6 +71,7 @@ import { usePaymentFailure } from './review/use-payment-failure';
 import { useReviewFeeText } from './review/use-review-fee-text';
 import { useReviewQuote } from './review/use-review-quote';
 import { useSentTransition } from './review/use-sent-transition';
+import { useSettledAmountText } from './review/use-settled-amount-text';
 import { SendHero } from './send-hero';
 import { useSettledSendHold } from './settled-send-hold';
 import { useSaveLnAddressContact } from './use-save-lnaddress-contact';
@@ -94,6 +95,7 @@ gql`
 
 type Props = { route: RouteProp<RootStackParamList, 'sendBitcoinConfirmation'> };
 
+// eslint-disable-next-line max-lines-per-function -- review, the send and Sent share one component; splitting it solely to meet the line cap is a refactor of its own
 const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   // Catches horizontal drags around the slide-to-confirm button, so the screen's
   // swipe-back cannot fire mid-slide (#3240). It needs no callbacks.
@@ -164,7 +166,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const { copyToClipboard } = useClipboard();
   const tierLabels = feeTierLabels(LL);
 
-  const { fee, recipientAmount, isAwaitingIncludedFee, isFeeOverAmount } =
+  const { fee, recipientAmount, isAwaitingIncludedFee, isFeeOverAmount, requote } =
     useReviewQuote(paymentDetail);
 
   /** The receipt a landed payment opens from Sent, kept until the sender asks for it. */
@@ -252,6 +254,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     loading: sendPaymentLoading,
     sendPayment,
     hasAttemptedSend,
+    forgetAttempt,
   } = useSendPayment(sendPaymentMutation, paymentDetail.idempotencyKeyRef);
   // Once Sent takes over, its own hold owns back.
   useHomeOnBackAfterSend(hasAttemptedSend && !sentTransition.isSettled);
@@ -289,6 +292,11 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const heroSecondaryText =
     heroSecondaryAmount && formatMoneyAmount({ moneyAmount: heroSecondaryAmount });
 
+  const { hero, settle } = useSettledAmountText(paymentDetail, leadsWithWalletCurrency, {
+    heroPrimaryText,
+    heroSecondaryText,
+  });
+
   const {
     stageRef,
     heroRef,
@@ -315,7 +323,9 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
    *  is spoken as Sent appears, also when it first appears on the sender's return. */
   useAccessibilityAnnouncement(
     sentPlay
-      ? LL.SendBitcoinConfirmationScreen.sentAnnouncement({ amount: heroPrimaryText })
+      ? LL.SendBitcoinConfirmationScreen.sentAnnouncement({
+          amount: hero.heroPrimaryText,
+        })
       : undefined,
   );
 
@@ -341,6 +351,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         }).catch((err) => reportError('send-bitcoin-confirmation:save-contact', err));
       };
 
+      const sent = settle(extraInfo?.settled);
       const isSuccess = status === 'SUCCESS';
       const params: RootStackParamList['sendBitcoinCompleted'] = {
         arrivalAtMempoolEstimate: extraInfo?.arrivalAtMempoolEstimate,
@@ -352,6 +363,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         satAmount,
         currencyFeeAmount,
         satFeeAmount,
+        ...sent.receipt,
         destination,
         paymentType: paymentDetail?.paymentType,
         createdAt: transaction?.createdAt,
@@ -377,8 +389,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         holdSettledSend();
         sentReceiptRef.current = params;
         await playSent({
-          primaryAmount: heroPrimaryText,
-          hasSecondaryAmount: Boolean(heroSecondaryText),
+          primaryAmount: sent.heroPrimaryText,
+          hasSecondaryAmount: Boolean(sent.heroSecondaryText),
         });
         return;
       }
@@ -394,8 +406,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       isRouteLive,
       usedAmountSlider,
       markAmountSliderLearned,
-      heroPrimaryText,
-      heroSecondaryText,
+      settle,
       saveLnAddressContact,
       paymentType,
       destination,
@@ -434,6 +445,14 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
       if (status === 'ALREADY_PAID') {
         setPaymentError(LL.SendBitcoinConfirmationScreen.invoiceAlreadyPaid(), undefined, 'home');
+        return;
+      }
+
+      /** Refused before anything went out (blink-wip#2048 E4), so review is as it was
+       *  before the slide: back, the balance check and the high-fee sheet included. */
+      if (isQuoteMovedError(errorsMessage)) {
+        forgetAttempt();
+        requote();
         return;
       }
 
@@ -507,6 +526,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     verifyPaymentSettled,
     failureCopy,
     errorMsgActionFor,
+    forgetAttempt,
+    requote,
   ]);
 
   let validAmount = true;
@@ -526,7 +547,11 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     : feeInSettlementCurrency;
   const totalAmount = addMoneyAmounts({ a: settlementAmount, b: feeAddedToTotal });
 
-  const skipBalanceCheck = isSendingMax || hasAttemptedSend;
+  /** The backend's own send-all (custodial on-chain) settles whatever the balance holds, so
+   *  review leaves it to it. One whose fee comes out of the amount sends the balance the
+   *  slider read, which may have dropped since, so that one is still checked. */
+  const isBackendSendAll = isSendingMax && !paymentDetail.isFeeIncluded;
+  const skipBalanceCheck = isBackendSendAll || hasAttemptedSend;
 
   if (
     moneyAmountIsCurrencyType(settlementAmount, WalletCurrency.Btc) &&
@@ -696,12 +721,17 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
                     ? LL.SendBitcoinConfirmationScreen.sent()
                     : LL.SendBitcoinConfirmationScreen.sending()
                 }
-                primaryAmount={heroPrimaryText}
-                secondaryAmount={heroSecondaryText}
+                primaryAmount={hero.heroPrimaryText}
+                secondaryAmount={hero.heroSecondaryText}
                 sentProgress={heroProgress}
                 isSent={isSent}
                 sentPlay={sentPlay}
                 isSentAtEnd={isAtEnd}
+                /* A send-all at 100% picked the whole balance; review leads with it
+                   less the fee, so the amount bounces to show it changed. */
+                isAmountBounced={
+                  Boolean(isSendingMax) && recipientAmount.amount !== settlementAmount.amount
+                }
               />
             </Animated.View>
           </View>

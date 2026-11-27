@@ -39,6 +39,7 @@ export type {
   SendIdentity,
 } from './send';
 export {
+  assertFeePolicyApplied,
   executeLnurl,
   executeSend,
   extractLightningFee,
@@ -46,6 +47,7 @@ export {
   extractOnchainFees,
   hasTokenLeg,
   identifyPreparedSend,
+  onchainQuoteExpiresAt,
   prepareLnurl,
   prepareSend,
   resolveSendTokenIdentifier,

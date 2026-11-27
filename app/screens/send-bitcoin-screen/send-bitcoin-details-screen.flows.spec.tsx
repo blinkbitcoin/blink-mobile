@@ -1290,12 +1290,14 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
     expect(mockCaptured.nextButton.disabled).toBe(true);
   });
 
-  it('disables next while fees are being quoted', async () => {
+  /** The hold shows as Next's spinner, not a dimmed Next, since a quote can take seconds. */
+  it('holds next on its spinner while fees are being quoted', async () => {
     mockFeeTier = { ...defaultFeeTier(), isQuotingFees: true };
 
     await renderScreen();
 
-    expect(mockCaptured.nextButton.disabled).toBe(true);
+    expect(mockCaptured.nextButton.loading).toBe(true);
+    expect(mockCaptured.nextButton.disabled).toBe(false);
   });
 
   it('shows the loader while the fee for next is being quoted', async () => {
