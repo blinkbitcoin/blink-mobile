@@ -10,7 +10,6 @@ import { getAnalytics, logScreenView } from '@react-native-firebase/analytics';
 import {
   createNavigationContainerRef,
   DarkTheme,
-  getStateFromPath,
   type LinkingOptions,
   NavigationContainer,
   type NavigationState,
@@ -23,7 +22,7 @@ import { Linking } from 'react-native';
 import { hide as hideBootSplash } from 'react-native-bootsplash';
 import { bootSplashGate } from './boot-splash-gate';
 
-import { DEEP_LINK_SCREENS, isCardDeepLinkPath } from './deep-link-screens';
+import { DEEP_LINK_SCREENS, getDeepLinkState, isCardDeepLinkPath } from './deep-link-screens';
 import { isMigrationRoute } from './migration-routes';
 import type { RootStackParamList } from './stack-param-lists';
 import { isSetupKeyAtStake } from './two-factor-remedy-routes';
@@ -345,7 +344,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
     getStateFromPath: (path, options) => {
       const isCardLinkWithoutCard = !isCustodialAccountConfirmed && isCardDeepLinkPath(path);
       if (isCardLinkWithoutCard) return undefined;
-      return getStateFromPath(path, options);
+      return getDeepLinkState(path, options);
     },
     getInitialURL: async () => {
       const url = await Linking.getInitialURL();
