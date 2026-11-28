@@ -3,7 +3,6 @@ import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { BackupPhraseConfirmScreen } from '@app/screens/self-custodial/onboarding/manual-backup/backup-phrase-confirm-screen';
 import { AccountType } from '@app/types/wallet';
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
 import { flushEffects } from '../../../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
@@ -375,17 +374,15 @@ describe('BackupPhraseConfirmScreen', () => {
     expect(input.props.value).toBe('youth');
   });
 
-  /** The number slot stays mounted with a fixed width so the row cannot reflow on the
-   *  first keystroke; empty inputs hide it with opacity only. */
   it('reveals the word number when the input gains content', async () => {
-    const { getByPlaceholderText, getByText } = await render(
+    const { getByPlaceholderText, getByText, queryByText } = await render(
       <ContextForScreen>
         <BackupPhraseConfirmScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    expect(StyleSheet.flatten(getByText('1.').props.style).opacity).toBe(0);
+    expect(queryByText('1.')).toBeNull();
 
     await fireEvent.changeText(
       getByPlaceholderText(`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} 1`),
@@ -393,7 +390,7 @@ describe('BackupPhraseConfirmScreen', () => {
     );
     await fireEvent.press(getByText('youth'));
 
-    expect(StyleSheet.flatten(getByText('1.').props.style).opacity).toBeUndefined();
+    expect(getByText('1.')).toBeTruthy();
   });
 
   const fillAllChallenges = async (getByPlaceholderText: (p: string) => unknown) => {

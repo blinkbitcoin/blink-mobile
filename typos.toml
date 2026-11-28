@@ -31,6 +31,10 @@ splitted = "splitted"
 anc = "anc"
 # React Native's View prop (collapsable={false}), spelled as the framework spells it.
 collapsable = "collapsable"
+# Unfinished backup words ("abl" for "able", "hel" for "hello") in the BIP39 input hook
+# and its spec: a prefix that is not a backup word is the case they test and describe.
+abl = "abl"
+hel = "hel"
 
 [files]
 extend-exclude = [

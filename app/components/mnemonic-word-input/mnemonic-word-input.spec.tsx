@@ -31,26 +31,32 @@ describe('MnemonicWordInput', () => {
     jest.clearAllMocks();
   });
 
-  /** The number slot is always mounted with a fixed width so the row cannot reflow on
-   *  the first keystroke; empty inputs hide it with opacity only. */
-  it('keeps the number invisible but mounted while the input is empty', async () => {
-    const { getByText } = await renderInput({ value: '' });
+  /** The design starts the placeholder at the field's padding, so an empty field
+   *  keeps no room for the number. */
+  it('leaves the number out while the input is empty', async () => {
+    const { queryByText } = await renderInput({ value: '' });
 
-    const number = getByText('1.');
-    expect(StyleSheet.flatten(number.props.style).opacity).toBe(0);
+    expect(queryByText('1.')).toBeNull();
   });
 
   it('shows the number once the input has content', async () => {
     const { getByText } = await renderInput({ value: 'abandon', index: 4 });
 
-    const number = getByText('5.');
-    expect(StyleSheet.flatten(number.props.style).opacity).toBeUndefined();
+    expect(getByText('5.')).toBeTruthy();
   });
 
   it('treats whitespace-only content as empty for the number', async () => {
-    const { getByText } = await renderInput({ value: '   ' });
+    const { queryByText } = await renderInput({ value: '   ' });
 
-    expect(StyleSheet.flatten(getByText('1.').props.style).opacity).toBe(0);
+    expect(queryByText('1.')).toBeNull();
+  });
+
+  it('pads the field 14 on the left and 10 on the right, as the design does', async () => {
+    const root = (await renderInput({})).toJSON() as ReactTestRendererJSON;
+    const style = StyleSheet.flatten(root.props.style);
+
+    expect(style.paddingLeft).toBe(14);
+    expect(style.paddingRight).toBe(10);
   });
 
   it('forwards text changes and focus to the callbacks', async () => {

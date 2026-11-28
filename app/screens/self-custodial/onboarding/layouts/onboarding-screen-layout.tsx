@@ -1,7 +1,12 @@
 import { Screen } from '@app/components/screen';
+import { useKeyboardVisible } from '@app/hooks/use-keyboard-visible';
+import { isIos } from '@app/utils/helper';
+import { HeaderHeightContext } from '@react-navigation/elements';
 import { makeStyles } from '@rn-vui/themed';
 import type React from 'react';
+import { useContext } from 'react';
 import { ScrollView, View } from 'react-native';
+import type { Edge } from 'react-native-safe-area-context';
 
 type OnboardingScreenLayoutProps = {
   children: React.ReactNode;
@@ -10,7 +15,13 @@ type OnboardingScreenLayoutProps = {
   keyboardShouldPersistTaps?: 'handled' | 'always' | 'never';
   /** Add when the screen has no navigation header, so the top safe-area inset applies. */
   headerless?: boolean;
+  /** Lift the content and footer above the keyboard, as the send amount screen does, for
+   *  screens with text fields low enough for the keyboard to cover. */
+  avoidKeyboard?: boolean;
 };
+
+const keyboardEdges = (headerless: boolean): Edge[] =>
+  headerless ? ['top', 'left', 'right'] : ['left', 'right'];
 
 export const OnboardingScreenLayout: React.FC<OnboardingScreenLayoutProps> = ({
   children,
@@ -18,9 +29,25 @@ export const OnboardingScreenLayout: React.FC<OnboardingScreenLayoutProps> = ({
   scrollable = false,
   keyboardShouldPersistTaps,
   headerless = false,
+  avoidKeyboard = false,
 }) => {
   const styles = useStyles();
   const headerShown = headerless ? false : undefined;
+  const headerHeight = useContext(HeaderHeightContext);
+  const isKeyboardVisible = useKeyboardVisible();
+
+  /** Android reports a closed keyboard as a keyboard change, which leaves a stale lift;
+   *  iOS settles back by itself and needs the lift on as the keyboard starts to move.
+   *  The bottom inset goes while the keyboard covers it. */
+  const keyboardProps = avoidKeyboard
+    ? {
+        keyboardOffset: 'navigationHeader' as const,
+        keyboardVerticalOffset: headerHeight,
+        avoidKeyboardOnAndroid: true,
+        avoidKeyboardEnabled: isIos || isKeyboardVisible,
+        edges: isKeyboardVisible ? keyboardEdges(headerless) : undefined,
+      }
+    : {};
 
   const content = scrollable ? (
     <ScrollView
@@ -34,7 +61,7 @@ export const OnboardingScreenLayout: React.FC<OnboardingScreenLayoutProps> = ({
   );
 
   return (
-    <Screen preset="fixed" headerShown={headerShown}>
+    <Screen preset="fixed" headerShown={headerShown} {...keyboardProps}>
       <View style={styles.container}>
         {content}
         {footer && <View style={styles.footer}>{footer}</View>}
