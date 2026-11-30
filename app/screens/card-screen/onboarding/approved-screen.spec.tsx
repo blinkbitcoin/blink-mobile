@@ -354,19 +354,21 @@ describe('CardApprovedScreen', () => {
       });
     });
 
-    it.each([WalletAddResult.Cancelled, WalletAddResult.Busy, undefined])(
-      'stays when the wallet does not take the card (%s)',
-      async (walletAnswer) => {
-        mockAddToWallet.mockResolvedValue(walletAnswer);
-        await renderScreen();
+    it.each([
+      WalletAddResult.Cancelled,
+      WalletAddResult.Busy,
+      WalletAddResult.Unconfirmed,
+      undefined,
+    ])('stays unless blink-card recorded the card in the wallet (%s)', async (walletAnswer) => {
+      mockAddToWallet.mockResolvedValue(walletAnswer);
+      await renderScreen();
 
-        await act(async () => {
-          await lastLayoutProps().onAddToWallet();
-        });
+      await act(async () => {
+        await lastLayoutProps().onAddToWallet();
+      });
 
-        expect(mockMoveOn).not.toHaveBeenCalled();
-      },
-    );
+      expect(mockMoveOn).not.toHaveBeenCalled();
+    });
 
     it('hides the add to wallet button when the wallet cannot take the card', async () => {
       mockUseAddToWallet.mockReturnValue({

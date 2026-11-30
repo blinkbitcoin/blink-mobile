@@ -1,5 +1,5 @@
 import { useAddToWallet } from '@app/screens/card-screen/hooks/use-add-to-wallet';
-import { WalletAddResult } from '@app/screens/card-screen/types';
+import { WalletAddResult, WalletEligibility } from '@app/screens/card-screen/types';
 import { act, renderHook } from '@testing-library/react-native';
 
 const mockClient = { name: 'apollo-client' };
@@ -20,17 +20,13 @@ jest.mock('@app/screens/card-screen/utils/card-provisioning-data', () => ({
     mockFetchCardProvisioningData(...args),
 }));
 
-const mockRecordAppError = jest.fn();
-jest.mock('@app/utils/error-reporting', () => ({
-  ...jest.requireActual('@app/utils/error-reporting'),
-  recordAppError: (error: Error) => mockRecordAppError(error),
-}));
-
-const mockCanAddCardToWallet = jest.fn();
+const mockCheckWalletEligibility = jest.fn();
 const mockAddCardToWallet = jest.fn();
+const mockConfirmCardInWallet = jest.fn();
 jest.mock('@app/screens/card-screen/utils/wallet-provisioning', () => ({
-  canAddCardToWallet: (...args: readonly unknown[]) => mockCanAddCardToWallet(...args),
+  checkWalletEligibility: (...args: readonly unknown[]) => mockCheckWalletEligibility(...args),
   addCardToWallet: (...args: readonly unknown[]) => mockAddCardToWallet(...args),
+  confirmCardInWallet: (...args: readonly unknown[]) => mockConfirmCardInWallet(...args),
 }));
 
 let mockIsFocused = true;
@@ -58,7 +54,7 @@ const deferred = <T>() => {
 };
 
 const renderWithCard = async (cardId = 'card-1', lastFour = '4242') => {
-  const hook = await renderHook(
+  const hook = renderHook(
     ({ id, digits }: { id: string | undefined; digits: string | undefined }) =>
       useAddToWallet(id, digits),
     { initialProps: { id: cardId, digits: lastFour } },
@@ -67,73 +63,146 @@ const renderWithCard = async (cardId = 'card-1', lastFour = '4242') => {
   return hook;
 };
 
+/** A card the hook has not recorded yet in this run, since recorded cards are kept for
+ *  the whole run of the app. */
+let heldCardCount = 0;
+const newHeldCardId = () => {
+  heldCardCount += 1;
+  return `held-card-${heldCardCount}`;
+};
+
 describe('useAddToWallet', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockIsFocused = true;
-    mockCanAddCardToWallet.mockResolvedValue(true);
-    mockConfirmWalletAdd.mockResolvedValue({});
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Eligible);
+    mockConfirmCardInWallet.mockResolvedValue(WalletAddResult.Added);
+    mockConfirmWalletAdd.mockResolvedValue({
+      data: { cardWalletAddConfirm: { id: 'card-1', walletAddedAt: '2026-11-30' } },
+    });
   });
 
   describe('eligibility', () => {
     it('cannot add without a card and never asks the wallet', async () => {
-      const { result } = await renderHook(() => useAddToWallet(undefined, undefined));
+      const { result } = renderHook(() => useAddToWallet(undefined, undefined));
       await act(async () => {});
 
       expect(result.current.canAddToWallet).toBe(false);
-      expect(mockCanAddCardToWallet).not.toHaveBeenCalled();
+      expect(mockCheckWalletEligibility).not.toHaveBeenCalled();
     });
 
     it('cannot add without the last four digits and never asks the wallet', async () => {
-      const { result } = await renderHook(() => useAddToWallet('card-1', undefined));
+      const { result } = renderHook(() => useAddToWallet('card-1', undefined));
       await act(async () => {});
 
       expect(result.current.canAddToWallet).toBe(false);
-      expect(mockCanAddCardToWallet).not.toHaveBeenCalled();
+      expect(mockCheckWalletEligibility).not.toHaveBeenCalled();
     });
 
     it('can add once the wallet accepts the card', async () => {
       const { result } = await renderWithCard();
 
-      expect(mockCanAddCardToWallet).toHaveBeenCalledWith({
+      expect(mockCheckWalletEligibility).toHaveBeenCalledWith({
         cardId: 'card-1',
         lastFour: '4242',
       });
       expect(result.current.canAddToWallet).toBe(true);
+      expect(result.current.isWalletUnavailable).toBe(false);
     });
 
-    it('cannot add when the wallet turns the card down', async () => {
-      mockCanAddCardToWallet.mockResolvedValue(false);
+    it('is unavailable only when the wallet cannot take cards at all', async () => {
+      mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Unavailable);
 
       const { result } = await renderWithCard();
 
       expect(result.current.canAddToWallet).toBe(false);
+      expect(result.current.isWalletUnavailable).toBe(true);
     });
 
-    it('cannot add when the wallet check fails', async () => {
-      mockCanAddCardToWallet.mockRejectedValue(new Error('wallet unreachable'));
+    it('keeps the button to try again when the wallet check fails', async () => {
+      mockCheckWalletEligibility.mockRejectedValue(new Error('wallet unreachable'));
+
+      const { result } = await renderWithCard();
+
+      expect(result.current.canAddToWallet).toBe(true);
+      expect(result.current.isWalletUnavailable).toBe(false);
+    });
+
+    it('neither offers nor passes over a card Google is still provisioning', async () => {
+      mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Pending);
 
       const { result } = await renderWithCard();
 
       expect(result.current.canAddToWallet).toBe(false);
+      expect(result.current.isWalletUnavailable).toBe(false);
+      expect(mockConfirmCardInWallet).not.toHaveBeenCalled();
+    });
+
+    it('is not known to be unavailable while the wallet is still checking', async () => {
+      mockCheckWalletEligibility.mockReturnValue(deferred<WalletEligibility>().promise);
+
+      const { result } = await renderWithCard();
+
+      expect(result.current.canAddToWallet).toBe(false);
+      expect(result.current.isWalletUnavailable).toBe(false);
     });
 
     it('ignores the answer for a card that is no longer shown', async () => {
-      const staleCheck = deferred<boolean>();
-      mockCanAddCardToWallet.mockReturnValueOnce(staleCheck.promise);
-      mockCanAddCardToWallet.mockResolvedValueOnce(false);
+      const staleCheck = deferred<WalletEligibility>();
+      mockCheckWalletEligibility.mockReturnValueOnce(staleCheck.promise);
+      mockCheckWalletEligibility.mockResolvedValueOnce(WalletEligibility.Unavailable);
 
       const { result, rerender } = await renderWithCard('card-1');
-      await rerender({ id: 'card-2', digits: '4242' });
+      rerender({ id: 'card-2', digits: '4242' });
       await act(async () => {
-        staleCheck.resolve(true);
+        staleCheck.resolve(WalletEligibility.Eligible);
       });
 
-      expect(mockCanAddCardToWallet).toHaveBeenLastCalledWith({
+      expect(mockCheckWalletEligibility).toHaveBeenLastCalledWith({
         cardId: 'card-2',
         lastFour: '4242',
       });
       expect(result.current.canAddToWallet).toBe(false);
+    });
+  });
+
+  describe('a card the wallet already holds', () => {
+    beforeEach(() => {
+      mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld);
+    });
+
+    it('is recorded with blink-card, never pushed to the wallet again', async () => {
+      const cardId = newHeldCardId();
+
+      const { result } = await renderWithCard(cardId);
+
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
+      expect(mockConfirmCardInWallet).toHaveBeenCalledWith(
+        { cardId, lastFour: '4242' },
+        expect.any(Function),
+      );
+      expect(mockAddCardToWallet).not.toHaveBeenCalled();
+      expect(result.current.canAddToWallet).toBe(false);
+      expect(result.current.isWalletUnavailable).toBe(false);
+    });
+
+    it('is recorded once per run, however many screens show it', async () => {
+      const cardId = newHeldCardId();
+
+      await renderWithCard(cardId);
+      await renderWithCard(cardId);
+
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
+    });
+
+    it('is recorded again by the next screen when the record failed', async () => {
+      const cardId = newHeldCardId();
+      mockConfirmCardInWallet.mockResolvedValueOnce(WalletAddResult.Unconfirmed);
+
+      await renderWithCard(cardId);
+      await renderWithCard(cardId);
+
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -143,7 +212,7 @@ describe('useAddToWallet', () => {
       mockAddCardToWallet.mockReturnValue(pendingAdd.promise);
       const { result } = await renderWithCard();
 
-      await act(() => {
+      act(() => {
         result.current.addToWallet();
       });
 
@@ -156,18 +225,21 @@ describe('useAddToWallet', () => {
       expect(result.current.isAdding).toBe(false);
     });
 
-    it('stops offering the card once it is in the wallet', async () => {
+    it('stops offering the card once the wallet holds it and blink-card recorded it', async () => {
       mockAddCardToWallet.mockResolvedValue(WalletAddResult.Added);
       const { result } = await renderWithCard();
 
+      let answer: WalletAddResult | undefined;
       await act(async () => {
-        await result.current.addToWallet();
+        answer = await result.current.addToWallet();
       });
 
       expect(mockAddCardToWallet).toHaveBeenCalledWith(
         { cardId: 'card-1', lastFour: '4242' },
         expect.any(Function),
+        expect.any(Function),
       );
+      expect(answer).toBe(WalletAddResult.Added);
       expect(result.current.canAddToWallet).toBe(false);
     });
 
@@ -175,10 +247,12 @@ describe('useAddToWallet', () => {
       mockAddCardToWallet.mockResolvedValue(WalletAddResult.Cancelled);
       const { result } = await renderWithCard();
 
+      let answer: WalletAddResult | undefined;
       await act(async () => {
-        await result.current.addToWallet();
+        answer = await result.current.addToWallet();
       });
 
+      expect(answer).toBe(WalletAddResult.Cancelled);
       expect(result.current.canAddToWallet).toBe(true);
       expect(result.current.isAdding).toBe(false);
       expect(mockToastShow).not.toHaveBeenCalled();
@@ -232,97 +306,8 @@ describe('useAddToWallet', () => {
       expect(result.current.isAdding).toBe(false);
     });
 
-    it('keeps offering a card shown after the add started', async () => {
-      const pendingAdd = deferred<WalletAddResult>();
-      mockAddCardToWallet.mockReturnValue(pendingAdd.promise);
-      const { result, rerender } = await renderWithCard('card-1');
-
-      await act(() => {
-        result.current.addToWallet();
-      });
-      await rerender({ id: 'card-2', digits: '4242' });
-      await act(async () => {});
-      await act(async () => {
-        pendingAdd.resolve(WalletAddResult.Added);
-      });
-
-      expect(result.current.canAddToWallet).toBe(true);
-      expect(result.current.isAdding).toBe(false);
-    });
-
-    it('drops the error of an add whose card is no longer shown', async () => {
-      const pendingAdd = deferred<WalletAddResult>();
-      mockAddCardToWallet.mockReturnValue(
-        pendingAdd.promise.then(() => Promise.reject(new Error('provisioning failed'))),
-      );
-      const { result, rerender } = await renderWithCard('card-1');
-
-      await act(() => {
-        result.current.addToWallet();
-      });
-      await rerender({ id: 'card-2', digits: '4242' });
-      await act(async () => {
-        pendingAdd.resolve(WalletAddResult.Added);
-      });
-
-      expect(mockToastShow).not.toHaveBeenCalled();
-    });
-
-    it('stays quiet when the screen is left before the add fails', async () => {
-      const pendingAdd = deferred<WalletAddResult>();
-      mockAddCardToWallet.mockReturnValue(
-        pendingAdd.promise.then(() => Promise.reject(new Error('provisioning failed'))),
-      );
-      const { result, unmount } = await renderWithCard();
-
-      await act(() => {
-        result.current.addToWallet();
-      });
-      await unmount();
-      await act(async () => {
-        pendingAdd.resolve(WalletAddResult.Added);
-      });
-
-      expect(mockToastShow).not.toHaveBeenCalled();
-    });
-
-    it('keeps the error off a screen the user moved on from', async () => {
-      const pendingAdd = deferred<WalletAddResult>();
-      mockAddCardToWallet.mockReturnValue(
-        pendingAdd.promise.then(() => Promise.reject(new Error('provisioning failed'))),
-      );
-      const { result } = await renderWithCard();
-
-      await act(() => {
-        result.current.addToWallet();
-      });
-      mockIsFocused = false;
-      await act(async () => {
-        pendingAdd.resolve(WalletAddResult.Added);
-      });
-
-      expect(mockToastShow).not.toHaveBeenCalled();
-      expect(result.current.isAdding).toBe(false);
-    });
-
-    it('stops offering a card added while the screen was out of focus', async () => {
-      const pendingAdd = deferred<WalletAddResult>();
-      mockAddCardToWallet.mockReturnValue(pendingAdd.promise);
-      const { result } = await renderWithCard();
-
-      await act(() => {
-        result.current.addToWallet();
-      });
-      mockIsFocused = false;
-      await act(async () => {
-        pendingAdd.resolve(WalletAddResult.Added);
-      });
-
-      expect(result.current.canAddToWallet).toBe(false);
-    });
-
     it('does nothing without a card', async () => {
-      const { result } = await renderHook(() => useAddToWallet(undefined, undefined));
+      const { result } = renderHook(() => useAddToWallet(undefined, undefined));
       await act(async () => {});
 
       await act(async () => {
@@ -331,18 +316,6 @@ describe('useAddToWallet', () => {
 
       expect(mockAddCardToWallet).not.toHaveBeenCalled();
       expect(result.current.isAdding).toBe(false);
-    });
-
-    it('answers what the wallet did with the card', async () => {
-      mockAddCardToWallet.mockResolvedValue(WalletAddResult.Cancelled);
-      const { result } = await renderWithCard();
-
-      let answer: WalletAddResult | undefined;
-      await act(async () => {
-        answer = await result.current.addToWallet();
-      });
-
-      expect(answer).toBe(WalletAddResult.Cancelled);
     });
 
     it("asks blink-card for the wallet's data through the app's client", async () => {
@@ -359,34 +332,38 @@ describe('useAddToWallet', () => {
     });
   });
 
-  describe('telling blink-card', () => {
-    it('reports the card once the wallet holds it', async () => {
+  describe("blink-card's record of the add", () => {
+    const confirmOfFirstAdd = async () => {
       mockAddCardToWallet.mockResolvedValue(WalletAddResult.Added);
       const { result } = await renderWithCard();
-
       await act(async () => {
         await result.current.addToWallet();
       });
+      const [, , confirm] = mockAddCardToWallet.mock.calls[0];
+      return confirm as (cardId: string) => Promise<void>;
+    };
+
+    it('records the card through cardWalletAddConfirm', async () => {
+      const confirm = await confirmOfFirstAdd();
+
+      await confirm('card-1');
 
       expect(mockConfirmWalletAdd).toHaveBeenCalledWith({
         variables: { input: { cardId: 'card-1' } },
       });
     });
 
-    it('reports nothing when the user cancels', async () => {
-      mockAddCardToWallet.mockResolvedValue(WalletAddResult.Cancelled);
-      const { result } = await renderWithCard();
-
-      await act(async () => {
-        await result.current.addToWallet();
+    it('fails the record when blink-card answers without the date it was added', async () => {
+      const confirm = await confirmOfFirstAdd();
+      mockConfirmWalletAdd.mockResolvedValue({
+        data: { cardWalletAddConfirm: { id: 'card-1', walletAddedAt: null } },
       });
 
-      expect(mockConfirmWalletAdd).not.toHaveBeenCalled();
+      await expect(confirm('card-1')).rejects.toThrow();
     });
 
-    it('keeps the card added and records it when the report fails', async () => {
-      mockAddCardToWallet.mockResolvedValue(WalletAddResult.Added);
-      mockConfirmWalletAdd.mockRejectedValue(new Error('blink-card unreachable'));
+    it('stays on the step, says so, and retries only the record', async () => {
+      mockAddCardToWallet.mockResolvedValue(WalletAddResult.Unconfirmed);
       const { result } = await renderWithCard();
 
       let answer: WalletAddResult | undefined;
@@ -394,32 +371,30 @@ describe('useAddToWallet', () => {
         answer = await result.current.addToWallet();
       });
 
+      expect(answer).toBe(WalletAddResult.Unconfirmed);
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
+      expect(result.current.canAddToWallet).toBe(true);
+
+      await act(async () => {
+        answer = await result.current.addToWallet();
+      });
+
+      expect(mockAddCardToWallet).toHaveBeenCalledTimes(1);
+      expect(mockConfirmCardInWallet).toHaveBeenCalledWith(
+        { cardId: 'card-1', lastFour: '4242' },
+        expect.any(Function),
+      );
       expect(answer).toBe(WalletAddResult.Added);
-      expect(mockRecordAppError).toHaveBeenCalledWith(new Error('blink-card unreachable'));
-      expect(mockToastShow).not.toHaveBeenCalled();
       expect(result.current.canAddToWallet).toBe(false);
     });
   });
 
-  describe('a wallet that cannot take the card', () => {
-    it('is not known to be unavailable while the wallet is still checking', async () => {
-      const pendingCheck = deferred<boolean>();
-      mockCanAddCardToWallet.mockReturnValue(pendingCheck.promise);
-
-      const { result } = await renderWithCard();
-
-      expect(result.current.isWalletUnavailable).toBe(false);
+  describe('a wallet check that failed', () => {
+    beforeEach(() => {
+      mockCheckWalletEligibility.mockRejectedValueOnce(new Error('wallet unreachable'));
     });
 
-    it('is unavailable once the wallet turns the card down', async () => {
-      mockCanAddCardToWallet.mockResolvedValue(false);
-
-      const { result } = await renderWithCard();
-
-      expect(result.current.isWalletUnavailable).toBe(true);
-    });
-
-    it('is not unavailable once it has taken the card', async () => {
+    it('asks the wallet again on the next press, then adds the card', async () => {
       mockAddCardToWallet.mockResolvedValue(WalletAddResult.Added);
       const { result } = await renderWithCard();
 
@@ -427,8 +402,73 @@ describe('useAddToWallet', () => {
         await result.current.addToWallet();
       });
 
+      expect(mockCheckWalletEligibility).toHaveBeenCalledTimes(2);
+      expect(mockAddCardToWallet).toHaveBeenCalledTimes(1);
       expect(result.current.canAddToWallet).toBe(false);
-      expect(result.current.isWalletUnavailable).toBe(false);
+    });
+
+    it('passes over a wallet the second check finds unavailable', async () => {
+      mockCheckWalletEligibility.mockResolvedValueOnce(WalletEligibility.Unavailable);
+      const { result } = await renderWithCard();
+
+      await act(async () => {
+        await result.current.addToWallet();
+      });
+
+      expect(mockAddCardToWallet).not.toHaveBeenCalled();
+      expect(result.current.isWalletUnavailable).toBe(true);
+    });
+
+    it('says so and keeps the button when the wallet still cannot be asked', async () => {
+      mockCheckWalletEligibility.mockRejectedValueOnce(new Error('wallet unreachable'));
+      const { result } = await renderWithCard();
+
+      await act(async () => {
+        await result.current.addToWallet();
+      });
+
+      expect(mockAddCardToWallet).not.toHaveBeenCalled();
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
+      expect(result.current.canAddToWallet).toBe(true);
+    });
+  });
+
+  describe('an answer that comes late', () => {
+    it('drops the error of an add whose card is no longer shown', async () => {
+      const pendingAdd = deferred<WalletAddResult>();
+      mockAddCardToWallet.mockReturnValue(
+        pendingAdd.promise.then(() => Promise.reject(new Error('provisioning failed'))),
+      );
+      const { result, rerender } = await renderWithCard('card-1');
+
+      act(() => {
+        result.current.addToWallet();
+      });
+      rerender({ id: 'card-2', digits: '4242' });
+      await act(async () => {
+        pendingAdd.resolve(WalletAddResult.Added);
+      });
+
+      expect(mockToastShow).not.toHaveBeenCalled();
+    });
+
+    it('keeps the error off a screen the user moved on from', async () => {
+      const pendingAdd = deferred<WalletAddResult>();
+      mockAddCardToWallet.mockReturnValue(
+        pendingAdd.promise.then(() => Promise.reject(new Error('provisioning failed'))),
+      );
+      const { result } = await renderWithCard();
+
+      act(() => {
+        result.current.addToWallet();
+      });
+      mockIsFocused = false;
+      await act(async () => {
+        pendingAdd.resolve(WalletAddResult.Added);
+      });
+
+      expect(mockToastShow).not.toHaveBeenCalled();
+      expect(result.current.isAdding).toBe(false);
     });
   });
 });

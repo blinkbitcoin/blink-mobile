@@ -1,14 +1,13 @@
 import {
-  FakeDeviceWalletMode,
-  resetFakeDeviceWalletModeForTests,
-  setFakeDeviceWalletMode,
-} from '@app/config/fake-device-wallet';
-import { type CardProvisioningData, WalletAddResult } from '@app/screens/card-screen/types';
-import { FAKE_WALLET_SHEET_MS } from '@app/screens/card-screen/utils/fake-meawallet-sdk';
+  type CardProvisioningData,
+  WalletAddResult,
+  WalletEligibility,
+} from '@app/screens/card-screen/types';
 import type { MeaWalletSdk } from '@app/screens/card-screen/utils/meawallet-sdk';
 import {
   addCardToWallet,
-  canAddCardToWallet,
+  checkWalletEligibility,
+  confirmCardInWallet,
 } from '@app/screens/card-screen/utils/wallet-provisioning';
 
 const mockRecordAppError = jest.fn();
@@ -19,6 +18,10 @@ jest.mock('@app/utils/error-reporting', () => ({
 
 const mockFetchProvisioningData = jest.fn();
 const fetchProvisioningData = (cardId: string) => mockFetchProvisioningData(cardId);
+
+/** blink-card's record of the card in the wallet. */
+const mockConfirm = jest.fn();
+const confirm = (cardId: string) => mockConfirm(cardId);
 
 const mockGetMeaWalletSdk = jest.fn();
 jest.mock('@app/screens/card-screen/utils/meawallet-sdk', () => ({
@@ -74,7 +77,7 @@ const deferredProvisioning = () => {
   return { promise, resolve, reject };
 };
 
-describe('canAddCardToWallet', () => {
+describe('checkWalletEligibility', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -82,29 +85,31 @@ describe('canAddCardToWallet', () => {
   it('never asks the backend, only the wallet on the device', async () => {
     mockGetMeaWalletSdk.mockResolvedValue(fakeSdk());
 
-    await canAddCardToWallet(card);
+    await checkWalletEligibility(card);
 
     expect(mockFetchProvisioningData).not.toHaveBeenCalled();
   });
 
-  it('does not offer the card when the build carries no device wallet SDK', async () => {
+  it('is unavailable when the build carries no device wallet SDK', async () => {
     mockGetMeaWalletSdk.mockResolvedValue(null);
 
-    await expect(canAddCardToWallet(card)).resolves.toBe(false);
+    await expect(checkWalletEligibility(card)).resolves.toBe(WalletEligibility.Unavailable);
   });
 
-  it('offers the card when the device wallet can take it', async () => {
-    mockGetMeaWalletSdk.mockResolvedValue(fakeSdk());
-
-    await expect(canAddCardToWallet(card)).resolves.toBe(true);
-  });
-
-  it('does not offer the card the device wallet cannot take', async () => {
+  it('passes on what the device wallet answers', async () => {
     const sdk = fakeSdk();
-    sdk.applePay.canAddPaymentPass.mockResolvedValue(false);
+    sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix.mockResolvedValue(false);
     mockGetMeaWalletSdk.mockResolvedValue(sdk);
 
-    await expect(canAddCardToWallet(card)).resolves.toBe(false);
+    await expect(checkWalletEligibility(card)).resolves.toBe(WalletEligibility.AlreadyHeld);
+  });
+
+  it('fails when the wallet cannot be asked, rather than calling it unavailable', async () => {
+    const sdk = fakeSdk();
+    sdk.applePay.canAddPaymentPass.mockRejectedValue(new Error('wallet unreachable'));
+    mockGetMeaWalletSdk.mockResolvedValue(sdk);
+
+    await expect(checkWalletEligibility(card)).rejects.toThrow('wallet unreachable');
   });
 });
 
@@ -112,13 +117,51 @@ describe('addCardToWallet', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockFetchProvisioningData.mockResolvedValue(provisioning);
+    mockConfirm.mockResolvedValue(undefined);
+  });
+
+  it('records the card with blink-card once the wallet takes it', async () => {
+    mockGetMeaWalletSdk.mockResolvedValue(fakeSdk());
+
+    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).resolves.toBe(
+      WalletAddResult.Added,
+    );
+    expect(mockConfirm).toHaveBeenCalledWith('card-1');
+  });
+
+  it("records nothing when the user dismisses the wallet's sheet", async () => {
+    const sdk = fakeSdk();
+    sdk.applePay.showAddPaymentPassView.mockRejectedValue(
+      Object.assign(new Error('dismissed'), {
+        code: '1',
+        domain: 'PKAddPaymentPassErrorDomain',
+      }),
+    );
+    mockGetMeaWalletSdk.mockResolvedValue(sdk);
+
+    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).resolves.toBe(
+      WalletAddResult.Cancelled,
+    );
+    expect(mockConfirm).not.toHaveBeenCalled();
+  });
+
+  it('leaves the add unconfirmed, not failed, when blink-card does not record it', async () => {
+    mockGetMeaWalletSdk.mockResolvedValue(fakeSdk());
+    mockConfirm.mockRejectedValue(new Error('blink-card unreachable'));
+
+    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).resolves.toBe(
+      WalletAddResult.Unconfirmed,
+    );
+    expect(mockRecordAppError).toHaveBeenCalledWith(new Error('blink-card unreachable'));
   });
 
   it('adds the card with the data the backend provisions for it', async () => {
     const sdk = fakeSdk();
     mockGetMeaWalletSdk.mockResolvedValue(sdk);
 
-    await expect(addCardToWallet(card, fetchProvisioningData)).resolves.toBe(WalletAddResult.Added);
+    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).resolves.toBe(
+      WalletAddResult.Added,
+    );
     expect(mockFetchProvisioningData).toHaveBeenCalledWith('card-1');
     expect(sdk.cardWithSecret).toHaveBeenCalledWith('processor-1', 'secret-1');
     expect(mockRecordAppError).not.toHaveBeenCalled();
@@ -127,7 +170,7 @@ describe('addCardToWallet', () => {
   it('fails and reports when the build carries no device wallet SDK', async () => {
     mockGetMeaWalletSdk.mockResolvedValue(null);
 
-    await expect(addCardToWallet(card, fetchProvisioningData)).rejects.toThrow(
+    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).rejects.toThrow(
       'This build carries no device wallet SDK',
     );
     expect(mockFetchProvisioningData).not.toHaveBeenCalled();
@@ -140,7 +183,7 @@ describe('addCardToWallet', () => {
     mockGetMeaWalletSdk.mockResolvedValue(fakeSdk());
     mockFetchProvisioningData.mockRejectedValue(new Error('provisioning unavailable'));
 
-    await expect(addCardToWallet(card, fetchProvisioningData)).rejects.toThrow(
+    await expect(addCardToWallet(card, fetchProvisioningData, confirm)).rejects.toThrow(
       'provisioning unavailable',
     );
     expect(mockRecordAppError).toHaveBeenCalledTimes(1);
@@ -151,12 +194,28 @@ describe('addCardToWallet', () => {
       mockGetMeaWalletSdk.mockResolvedValue(fakeSdk());
     });
 
+    it('pushes and records once for every screen that joins the same card', async () => {
+      const pending = deferredProvisioning();
+      mockFetchProvisioningData.mockReturnValueOnce(pending.promise);
+
+      const first = addCardToWallet(card, fetchProvisioningData, confirm);
+      const second = addCardToWallet(card, fetchProvisioningData, confirm);
+      pending.resolve(provisioning);
+
+      await expect(Promise.all([first, second])).resolves.toEqual([
+        WalletAddResult.Added,
+        WalletAddResult.Added,
+      ]);
+      expect(mockFetchProvisioningData).toHaveBeenCalledTimes(1);
+      expect(mockConfirm).toHaveBeenCalledTimes(1);
+    });
+
     it('joins the add already running for the same card', async () => {
       const pending = deferredProvisioning();
       mockFetchProvisioningData.mockReturnValueOnce(pending.promise);
 
-      const first = addCardToWallet(card, fetchProvisioningData);
-      const second = addCardToWallet(card, fetchProvisioningData);
+      const first = addCardToWallet(card, fetchProvisioningData, confirm);
+      const second = addCardToWallet(card, fetchProvisioningData, confirm);
       expect(second).toBe(first);
 
       pending.reject(new Error('provisioning unavailable'));
@@ -168,8 +227,8 @@ describe('addCardToWallet', () => {
       const pending = deferredProvisioning();
       mockFetchProvisioningData.mockReturnValueOnce(pending.promise);
 
-      const first = addCardToWallet(card, fetchProvisioningData);
-      await expect(addCardToWallet(otherCard, fetchProvisioningData)).resolves.toBe(
+      const first = addCardToWallet(card, fetchProvisioningData, confirm);
+      await expect(addCardToWallet(otherCard, fetchProvisioningData, confirm)).resolves.toBe(
         WalletAddResult.Busy,
       );
 
@@ -178,10 +237,10 @@ describe('addCardToWallet', () => {
     });
 
     it('starts a new add once the previous one settles', async () => {
-      const first = addCardToWallet(card, fetchProvisioningData);
+      const first = addCardToWallet(card, fetchProvisioningData, confirm);
       await expect(first).resolves.toBe(WalletAddResult.Added);
 
-      const second = addCardToWallet(otherCard, fetchProvisioningData);
+      const second = addCardToWallet(otherCard, fetchProvisioningData, confirm);
 
       expect(second).not.toBe(first);
       await expect(second).resolves.toBe(WalletAddResult.Added);
@@ -189,64 +248,62 @@ describe('addCardToWallet', () => {
 
     it('starts a new add once the previous one fails', async () => {
       mockFetchProvisioningData.mockRejectedValueOnce(new Error('provisioning unavailable'));
-      const first = addCardToWallet(card, fetchProvisioningData);
+      const first = addCardToWallet(card, fetchProvisioningData, confirm);
       await expect(first).rejects.toThrow();
 
-      await expect(addCardToWallet(otherCard, fetchProvisioningData)).resolves.toBe(
+      await expect(addCardToWallet(otherCard, fetchProvisioningData, confirm)).resolves.toBe(
         WalletAddResult.Added,
       );
     });
   });
 });
 
-describe('the developer stand-in for the device wallet', () => {
+describe('confirmCardInWallet', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    resetFakeDeviceWalletModeForTests();
-    /** As on a machine without MeaWallet access, and before the backend provisions cards. */
-    mockIsProvisioningAvailable = false;
-    mockGetMeaWalletSdk.mockResolvedValue(null);
+    mockFetchProvisioningData.mockResolvedValue(provisioning);
+    mockConfirm.mockResolvedValue(undefined);
   });
 
-  afterEach(() => {
-    resetFakeDeviceWalletModeForTests();
-    jest.useRealTimers();
-  });
+  it('records a card the wallet holds without pushing it to the wallet again', async () => {
+    const sdk = fakeSdk();
+    mockGetMeaWalletSdk.mockResolvedValue(sdk);
 
-  it('offers nothing while its switch is off', async () => {
-    await expect(canAddCardToWallet(card)).resolves.toBe(false);
-  });
-
-  it('offers the card with no SDK and no provisioning backend', async () => {
-    setFakeDeviceWalletMode(FakeDeviceWalletMode.Adds);
-
-    await expect(canAddCardToWallet(card)).resolves.toBe(true);
-    expect(mockGetMeaWalletSdk).not.toHaveBeenCalled();
-  });
-
-  it('adds the card without touching the real SDK or the backend', async () => {
-    jest.useFakeTimers();
-    setFakeDeviceWalletMode(FakeDeviceWalletMode.Adds);
-
-    const result = addCardToWallet(card);
-    await jest.advanceTimersByTimeAsync(FAKE_WALLET_SHEET_MS);
-
-    await expect(result).resolves.toBe(WalletAddResult.Added);
-    expect(mockGetMeaWalletSdk).not.toHaveBeenCalled();
+    await expect(confirmCardInWallet(card, confirm)).resolves.toBe(WalletAddResult.Added);
+    expect(mockConfirm).toHaveBeenCalledWith('card-1');
     expect(mockFetchProvisioningData).not.toHaveBeenCalled();
+    expect(sdk.applePay.showAddPaymentPassView).not.toHaveBeenCalled();
   });
 
-  it('fails and reports the add the way a real wallet failure does', async () => {
-    jest.useFakeTimers();
-    setFakeDeviceWalletMode(FakeDeviceWalletMode.Fails);
+  it('stays unconfirmed when the record fails again', async () => {
+    mockConfirm.mockRejectedValue(new Error('blink-card unreachable'));
 
-    const result = addCardToWallet(card);
-    const settled = result.catch((error: unknown) => error);
-    await jest.advanceTimersByTimeAsync(FAKE_WALLET_SHEET_MS);
+    await expect(confirmCardInWallet(card, confirm)).resolves.toBe(WalletAddResult.Unconfirmed);
+  });
 
-    await expect(settled).resolves.toEqual(
-      new Error('Fake device wallet: the wallet refused the card'),
-    );
-    expect(mockRecordAppError).toHaveBeenCalledTimes(1);
+  it('joins an add running for the same card instead of recording twice', async () => {
+    mockGetMeaWalletSdk.mockResolvedValue(fakeSdk());
+    const pending = deferredProvisioning();
+    mockFetchProvisioningData.mockReturnValueOnce(pending.promise);
+
+    const add = addCardToWallet(card, fetchProvisioningData, confirm);
+    const record = confirmCardInWallet(card, confirm);
+    pending.resolve(provisioning);
+
+    await expect(record).resolves.toBe(WalletAddResult.Added);
+    await expect(add).resolves.toBe(WalletAddResult.Added);
+    expect(mockConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('is turned away as busy while another card is being added', async () => {
+    mockGetMeaWalletSdk.mockResolvedValue(fakeSdk());
+    const pending = deferredProvisioning();
+    mockFetchProvisioningData.mockReturnValueOnce(pending.promise);
+
+    const add = addCardToWallet(otherCard, fetchProvisioningData, confirm);
+
+    await expect(confirmCardInWallet(card, confirm)).resolves.toBe(WalletAddResult.Busy);
+    pending.resolve(provisioning);
+    await add;
   });
 });
