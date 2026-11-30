@@ -86,7 +86,7 @@ Only themed Blink variables are used. No raw hexes in the component.
 | Connector stroke | `colors.textMuted`          | `#CCCCCC` | `#8C8C97` |
 | Title            | `colors.textOnBackground`   | `#FFFFFF` | `#000000` |
 | Body             | `colors.textSecondary`      | `#E9E8E8` | `#393939` |
-| Error glyph      | `colors.error`              | `#DC2626` | `#DC2626` |
+| Error glyph      | `colors.error`              | `#FF5B5B` | `#FF5B5B` |
 | Error button bar | `colors.backgroundDefault`  | `#000000` | `#FFFFFF` |
 
 `colors.textOnBackground` is this theme's _inverting foreground_ token — it is `#FFFFFF` in
