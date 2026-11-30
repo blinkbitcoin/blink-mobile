@@ -112,6 +112,12 @@ jest.mock('@react-navigation/native', () => ({
   }),
 }));
 
+/** No case here has a card, and the card balance query keeps its 30 s poll even while
+ *  skipped, which the scenarios' runAllTimers would chase forever. */
+jest.mock('@app/hooks/use-card-balance', () => ({
+  useCardBalance: () => ({ availableSats: undefined }),
+}));
+
 const mockUseActiveWallet = jest.fn();
 const mockUseNonCustodialConversionLimits = jest.fn();
 
@@ -1685,7 +1691,8 @@ describe('Navigation', () => {
     expect(mockNavigate).toHaveBeenCalledWith(
       'conversionConfirmation',
       expect.objectContaining({
-        fromWalletCurrency: WalletCurrency.Btc,
+        fromBalance: WalletCurrency.Btc,
+        toBalance: WalletCurrency.Usd,
         moneyAmount: expect.objectContaining({
           currency: expect.any(String),
           amount: expect.any(Number),
@@ -2378,7 +2385,8 @@ describe('Comprehensive conversion scenarios', () => {
       expect(mockNavigate).toHaveBeenCalledWith(
         'conversionConfirmation',
         expect.objectContaining({
-          fromWalletCurrency: fromCurrency,
+          fromBalance: fromCurrency,
+          toBalance: toCurrency,
           moneyAmount: expect.objectContaining({
             currency: expect.any(String),
             amount: expect.any(Number),
@@ -2600,7 +2608,8 @@ describe('Self-custodial percentage chip happy-path', () => {
     expect(mockNavigate).toHaveBeenCalledWith(
       'conversionConfirmation',
       expect.objectContaining({
-        fromWalletCurrency: WalletCurrency.Btc,
+        fromBalance: WalletCurrency.Btc,
+        toBalance: WalletCurrency.Usd,
         moneyAmount: expect.objectContaining({
           currency: expect.any(String),
           amount: expect.any(Number),
