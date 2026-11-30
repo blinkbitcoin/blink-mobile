@@ -12,7 +12,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { ActivityIndicator, View } from 'react-native';
 import { useShippingAddressData } from '../card-shipping-address-screen/hooks';
 import { SteppedCardLayout } from '../stepped-card-layout';
-import type { ShippingAddress } from '../types';
+import { toShippingAddressInput } from '../utils';
 import { Step, useCreateCard, useOrderCardFlow } from './hooks';
 import { ConfirmStep, ShippingStep } from './steps';
 
@@ -25,19 +25,6 @@ type StepConfig = {
   onButtonPress: () => void;
   isButtonDisabled: boolean;
 };
-
-const mapToShippingInput = (address: ShippingAddress, phoneNumber: string) => ({
-  firstName: address.firstName,
-  lastName: address.lastName,
-  line1: address.line1,
-  line2: address.line2,
-  city: address.city,
-  region: address.region,
-  postalCode: address.postalCode,
-  countryCode: address.countryCode,
-  // TODO: UI has no phone number input field — using account phone as fallback
-  phoneNumber,
-});
 
 export const OrderCardScreen: React.FC = () => {
   const styles = useStyles();
@@ -111,7 +98,7 @@ export const OrderCardScreen: React.FC = () => {
       }
       const result = await createCard({
         applicationId,
-        shippingAddress: mapToShippingInput(shippingAddress, phone),
+        shippingAddress: toShippingAddressInput(shippingAddress, phone),
       });
       if (!result) return;
 
