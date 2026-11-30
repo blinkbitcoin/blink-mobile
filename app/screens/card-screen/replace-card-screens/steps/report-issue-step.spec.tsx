@@ -40,9 +40,8 @@ jest.mock('@app/i18n/i18n-react', () => ({
             damagedCard: () => 'Damaged card',
             damagedCardDescription: () => 'My card is physically damaged.',
             whatHappensNext: () => 'What happens next?',
-            bullet1: () => 'Your current card will be frozen for security',
+            bullet1: () => 'A lost or stolen card is canceled for good',
             bullet2: () => 'A new card with different numbers will be issued',
-            bullet3: () => 'You can unfreeze if you find your card later',
           },
         },
       },
@@ -76,7 +75,9 @@ jest.mock('@app/components/card-screen', () => ({
     <View testID="info-card">
       <RNText>{title}</RNText>
       {bulletItems?.map((item: string) => (
-        <RNText key={item}>{item}</RNText>
+        <RNText key={item} testID="info-card-bullet">
+          {item}
+        </RNText>
       ))}
     </View>
   ),
@@ -130,13 +131,14 @@ describe('ReportIssueStep', () => {
       expect(getByText('My card is physically damaged.')).toBeTruthy();
     });
 
+    /** A lost or stolen card is canceled for good, so nothing says it can be unfrozen. */
     it('displays what happens next bullet list', async () => {
-      const { getByText } = await render(<ReportIssueStep {...defaultProps} />);
+      const { getByText, getAllByTestId } = await render(<ReportIssueStep {...defaultProps} />);
 
       expect(getByText('What happens next?')).toBeTruthy();
-      expect(getByText('Your current card will be frozen for security')).toBeTruthy();
+      expect(getByText('A lost or stolen card is canceled for good')).toBeTruthy();
       expect(getByText('A new card with different numbers will be issued')).toBeTruthy();
-      expect(getByText('You can unfreeze if you find your card later')).toBeTruthy();
+      expect(getAllByTestId('info-card-bullet')).toHaveLength(2);
     });
   });
 
