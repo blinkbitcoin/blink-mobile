@@ -37,16 +37,40 @@ jest.mock('@app/components/atomic/blink-icon', () => ({
 }));
 
 jest.mock('@app/components/atomic/blink-primary-button', () => ({
-  BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
-    <View testID="blink-primary-button" onTouchEnd={onPress}>
+  BlinkPrimaryButton: ({
+    title,
+    onPress,
+    disabled,
+  }: {
+    title: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <View
+      testID="blink-primary-button"
+      onTouchEnd={onPress}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+    >
       <Text>{title}</Text>
     </View>
   ),
 }));
 
 jest.mock('@app/components/atomic/blink-secondary-button', () => ({
-  BlinkSecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
-    <View testID="blink-secondary-button" onTouchEnd={onPress}>
+  BlinkSecondaryButton: ({
+    title,
+    onPress,
+    disabled,
+  }: {
+    title: string;
+    onPress: () => void;
+    disabled?: boolean;
+  }) => (
+    <View
+      testID="blink-secondary-button"
+      onTouchEnd={onPress}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+    >
       <Text>{title}</Text>
     </View>
   ),
@@ -179,6 +203,41 @@ describe('CardStatusLayout', () => {
 
       expect(getByTestId('add-to-wallet-button').props.accessibilityState).toEqual({
         disabled: true,
+      });
+    });
+
+    /** Until the wallet's sheet shows, leaving for another step would let a late answer
+     *  move the member on from wherever they went. */
+    it("holds the screen's other actions while the card is being added", () => {
+      const { getByTestId, rerender } = render(
+        <CardStatusLayout
+          {...defaultProps}
+          secondaryButtonLabel="Skip for now"
+          onSecondaryButtonPress={jest.fn()}
+          isAddingToWallet={true}
+        />,
+      );
+
+      expect(getByTestId('blink-primary-button').props.accessibilityState).toEqual({
+        disabled: true,
+      });
+      expect(getByTestId('blink-secondary-button').props.accessibilityState).toEqual({
+        disabled: true,
+      });
+
+      rerender(
+        <CardStatusLayout
+          {...defaultProps}
+          secondaryButtonLabel="Skip for now"
+          onSecondaryButtonPress={jest.fn()}
+        />,
+      );
+
+      expect(getByTestId('blink-primary-button').props.accessibilityState).toEqual({
+        disabled: false,
+      });
+      expect(getByTestId('blink-secondary-button').props.accessibilityState).toEqual({
+        disabled: false,
       });
     });
   });

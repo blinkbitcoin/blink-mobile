@@ -144,7 +144,8 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
     if (!walletCard) return undefined;
 
     /** One wallet sheet at a time, and an answer only lands on the screen and the card
-     *  that asked for it: a card switched or a screen left mid-add drops the late result. */
+     *  that asked for it, while that screen is in front: a card switched or a screen left
+     *  mid-add gets a stale answer, so it never moves the member on from elsewhere. */
     return run(async () => {
       const isStillShown = () => isMounted() && shownCardRef.current === walletCard;
       const isStillInFront = () => isStillShown() && navigation.isFocused();
@@ -158,8 +159,9 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
           setIsAdded(isCardAdded);
           setIsUnconfirmed(isCardUnconfirmed);
         }
-        const shouldWarnUnconfirmed = isCardUnconfirmed && isStillInFront();
-        if (shouldWarnUnconfirmed) toastShow({ message: LL.errors.unexpectedError(), LL });
+        const isAnswerStale = (isCardAdded || isCardUnconfirmed) && !isStillInFront();
+        if (isAnswerStale) return WalletAddResult.Stale;
+        if (isCardUnconfirmed) toastShow({ message: LL.errors.unexpectedError(), LL });
         return result;
       } catch {
         /** A screen left mounted under the one the user moved on to keeps its state, but
