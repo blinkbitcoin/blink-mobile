@@ -3116,6 +3116,7 @@
     "validation": {
       "required": "Hierdie veld is verpligtend",
       "minChars": "Moet ten minste {min} karakters wees",
+      "maxChars": "Moet hoogstens {max} karakters wees",
       "invalidPostalCode": "Ongeldige poskode, waarskynlik 'n tikfout",
       "invalidRegion": "Ongeldige streekkeuse"
     },
@@ -3609,6 +3610,8 @@
       "important": "Belangrik",
       "importantDescription": "Maak asseblief seker dat jou adres akkuraat en volledig is.",
       "noPOBoxes": "Kaarte kan nie by posbusse afgelewer word nie",
+      "addressCharacters": "Gebruik slegs letters A-Z, syfers en . , # ' / & ( ) ° -",
+      "nameCharacters": "Gebruik slegs letters A-Z, spasies en koppeltekens",
       "signatureRequired": "Handtekening mag by aflewering vereis word",
       "supportedRegions": "Adres moet binne ondersteunde afleweringsgebiede wees",
       "useKycAddress": "Gebruik KYC-adres as afleweringsadres",
