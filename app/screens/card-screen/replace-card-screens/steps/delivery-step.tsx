@@ -21,6 +21,7 @@ type DeliveryStepProps = {
   onToggleUseKycAddress: () => void;
   customAddress: ShippingAddress;
   onCustomAddressChange: (address: ShippingAddress) => void;
+  onFormValidityChange?: (isValid: boolean) => void;
 };
 
 export const DeliveryStep: React.FC<DeliveryStepProps> = ({
@@ -31,6 +32,7 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({
   onToggleUseKycAddress,
   customAddress,
   onCustomAddressChange,
+  onFormValidityChange,
 }) => {
   const sharedStyles = useSharedStepStyles();
   const {
@@ -84,6 +86,7 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({
         <ShippingAddressForm
           address={customAddress}
           onAddressChange={onCustomAddressChange}
+          onValidityChange={onFormValidityChange}
           showFullName={false}
         />
       </KycAddressChoice>

@@ -3896,6 +3896,7 @@ const en: BaseTranslation = {
         shippingCost: 'Shipping cost',
         importantInformation: 'Important information',
         samePin: 'Your new card will have the same PIN number',
+        shippingAddress: 'Shipping address',
         submitRequest: 'Submit request',
       },
       Status: {
@@ -3908,6 +3909,8 @@ const en: BaseTranslation = {
         replaceFailed: 'Failed to replace your card. Please try again.',
         replaceFailedCardLocked:
           'Your card was locked but the replacement failed. Please contact support for assistance.',
+        alreadyRequested:
+          'You already asked to replace this card. Contact support to change the request.',
       },
     },
     OrderPhysicalCard: {

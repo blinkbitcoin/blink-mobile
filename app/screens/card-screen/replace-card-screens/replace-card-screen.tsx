@@ -13,8 +13,15 @@ import { useCallback, useMemo } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useShippingAddressData } from '../card-shipping-address-screen/hooks';
 import { SteppedCardLayout } from '../stepped-card-layout';
-import { isAddressValid } from '../utils';
-import { Step, type StepName, useLockCard, useReplaceCard, useReplaceCardFlow } from './hooks';
+import { isAddressValid, toShippingAddressInput } from '../utils';
+import {
+  ReplaceCardOutcome,
+  Step,
+  type StepName,
+  useLockCard,
+  useReplaceCard,
+  useReplaceCardFlow,
+} from './hooks';
 import { ConfirmStep, DeliveryStep, Issue, ReportIssueStep } from './steps';
 
 type StepConfig = {
@@ -68,25 +75,17 @@ export const ReplaceCardScreen: React.FC = () => {
     return stepOrder.map((step) => labelMap[step]);
   }, [LL, stepOrder]);
 
-  /** A virtual card ships nothing, yet blink-card takes an address: the one on file. A
-   *  physical card ships to the KYC address once the member picks it, else to the
+  /** A physical card ships to the KYC address once the member picks it, else to the
    *  address they typed, which never starts as home (D42). */
-  const isCustomAddressSent = !isVirtualCard && !state.useKycAddress;
-  const chosenAddress = state.useKycAddress ? kycAddress : state.customAddress;
-  const shippingAddress = isVirtualCard ? initialAddress : chosenAddress;
+  const chosenKycAddress = state.useKycAddress ? kycAddress : null;
+  const shippingAddress = chosenKycAddress ?? state.customAddress;
   const isCustomAddressValid = useMemo(
     () => isAddressValid(state.customAddress, { checkFullName: false }),
     [state.customAddress],
   );
-  /** A typed address has to pass the form's checks; one on file only has to exist. */
-  const isShippingAddressReady = isCustomAddressSent
-    ? isCustomAddressValid
-    : shippingAddress !== null;
-  const hasPhoneNumber = phone !== '';
-  /** Everything the request sends: the address and the courier's phone. */
-  const isRequestReady = isShippingAddressReady && hasPhoneNumber;
-  /** Only a request with everything it needs goes out. */
-  const requestAddress = isRequestReady ? shippingAddress : null;
+  /** A virtual card ships nothing; a typed address has to pass the form's checks. */
+  const isTypedAddressSent = !isVirtualCard && chosenKycAddress === null;
+  const isRequestReady = !isTypedAddressSent || isCustomAddressValid;
 
   const handleReportIssueContinue = useCallback(async () => {
     if (!state.selectedIssue) return;
@@ -105,15 +104,21 @@ export const ReplaceCardScreen: React.FC = () => {
   const handleSubmit = useCallback(async () => {
     if (!state.selectedIssue) return;
     /** Fails closed on the same check that enables the buttons. */
-    if (!requestAddress) return;
+    if (!isRequestReady) return;
 
-    const isRequested = await replaceCard({
+    /** A virtual card has nothing to ship, so its request goes without an address. */
+    const shippingAddressInput = isVirtualCard
+      ? undefined
+      : toShippingAddressInput(shippingAddress, phone, { includeFullName: false });
+
+    const outcome = await replaceCard({
       cardId,
       issue: state.selectedIssue,
-      shippingAddress: requestAddress,
-      phoneNumber: phone,
+      shippingAddress: shippingAddressInput,
     });
-    if (!isRequested) {
+    if (outcome === ReplaceCardOutcome.AlreadyRequested) return;
+
+    if (outcome === ReplaceCardOutcome.Failed) {
       if (state.selectedIssue !== Issue.Damaged) {
         toastShow({
           message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
@@ -139,7 +144,9 @@ export const ReplaceCardScreen: React.FC = () => {
     replaceCard,
     cardId,
     state.selectedIssue,
-    requestAddress,
+    isRequestReady,
+    isVirtualCard,
+    shippingAddress,
     phone,
     completeFlow,
     navigation,
@@ -218,7 +225,13 @@ export const ReplaceCardScreen: React.FC = () => {
         );
       case Step.Confirm:
         if (!state.selectedIssue) return null;
-        return <ConfirmStep issueType={state.selectedIssue} isVirtualCard={isVirtualCard} />;
+        return (
+          <ConfirmStep
+            issueType={state.selectedIssue}
+            isVirtualCard={isVirtualCard}
+            shippingAddress={shippingAddress}
+          />
+        );
     }
   }, [
     currentStep,
@@ -229,6 +242,7 @@ export const ReplaceCardScreen: React.FC = () => {
     toggleUseKycAddress,
     setCustomAddress,
     isVirtualCard,
+    shippingAddress,
   ]);
 
   if (cardLoading || addressLoading) {

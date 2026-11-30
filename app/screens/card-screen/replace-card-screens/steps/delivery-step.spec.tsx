@@ -113,9 +113,20 @@ jest.mock('@app/components/card-screen', () => ({
       </RNText>
     </View>
   ),
-  ShippingAddressForm: ({ address }: { address: ShippingAddress }) => (
-    <View testID="shipping-address-form">
+  ShippingAddressForm: ({
+    address,
+    onValidityChange,
+    showFullName,
+  }: {
+    address: ShippingAddress;
+    onValidityChange?: (isValid: boolean) => void;
+    showFullName?: boolean;
+  }) => (
+    <View testID="shipping-address-form" accessibilityHint={String(showFullName)}>
       <RNText>{address.line1}</RNText>
+      <RNText testID="form-becomes-valid" onPress={() => onValidityChange?.(true)}>
+        valid
+      </RNText>
     </View>
   ),
 }));
@@ -248,6 +259,23 @@ describe('DeliveryStep', () => {
 
       const form = within(getByTestId('kyc-address-choice')).getByTestId('shipping-address-form');
       expect(within(form).getByText('123 Main Street')).toBeTruthy();
+    });
+
+    it('asks for the address without the name', () => {
+      const { getByTestId } = render(<DeliveryStep {...defaultProps} />);
+
+      expect(getByTestId('shipping-address-form').props.accessibilityHint).toBe('false');
+    });
+
+    it('tells the screen when the address is complete', () => {
+      const onFormValidityChange = jest.fn();
+      const { getByTestId } = render(
+        <DeliveryStep {...defaultProps} onFormValidityChange={onFormValidityChange} />,
+      );
+
+      fireEvent.press(getByTestId('form-becomes-valid'));
+
+      expect(onFormValidityChange).toHaveBeenCalledWith(true);
     });
   });
 
