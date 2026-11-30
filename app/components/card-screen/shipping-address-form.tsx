@@ -159,6 +159,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
               rightIcon="caret-down"
               valueStyle={ValueStyle.Regular}
               onPress={handleStateSelect}
+              errorMessage={errors.region}
             />
           ) : (
             <InputField
