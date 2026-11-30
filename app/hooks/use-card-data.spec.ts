@@ -298,6 +298,61 @@ describe('useCardData', () => {
 
     expect(result.current.applicationId).toBeNull();
   });
+
+  /** A physical order that failed, or a card canceled since, stays newest first. */
+  for (const status of ['FAILED', 'CANCELED']) {
+    it(`leaves a ${status} physical card out of the physical card and the PIN card`, async () => {
+      const deadPhysical = { ...mockCard, id: 'card-dead', cardType: 'PHYSICAL', status };
+      mockUseCardQuery.mockReturnValue({
+        data: {
+          me: {
+            ...mockData.me,
+            defaultAccount: {
+              ...mockData.me.defaultAccount,
+              cards: [deadPhysical, mockCard],
+            },
+          },
+        },
+        loading: false,
+        error: undefined,
+        refetch: jest.fn(),
+      });
+
+      const { result } = await renderHook(() => useCardData());
+
+      expect(result.current.card?.id).toBe('card-dead');
+      expect(result.current.hasPhysicalCard).toBe(false);
+      expect(result.current.pinCard?.id).toBe('card-1');
+    });
+  }
+
+  it('counts a physical card still on its way and puts the PIN on it', async () => {
+    const orderedPhysical = {
+      ...mockCard,
+      id: 'card-ordered',
+      cardType: 'PHYSICAL',
+      status: 'NOT_ACTIVATED',
+    };
+    mockUseCardQuery.mockReturnValue({
+      data: {
+        me: {
+          ...mockData.me,
+          defaultAccount: {
+            ...mockData.me.defaultAccount,
+            cards: [orderedPhysical, mockCard],
+          },
+        },
+      },
+      loading: false,
+      error: undefined,
+      refetch: jest.fn(),
+    });
+
+    const { result } = await renderHook(() => useCardData());
+
+    expect(result.current.hasPhysicalCard).toBe(true);
+    expect(result.current.pinCard?.id).toBe('card-ordered');
+  });
 });
 
 describe('useCardData against the Apollo client', () => {
