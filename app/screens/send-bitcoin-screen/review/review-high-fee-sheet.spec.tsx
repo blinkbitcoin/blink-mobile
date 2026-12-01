@@ -43,14 +43,14 @@ const ui = (props: Partial<React.ComponentProps<typeof ReviewHighFeeSheet>> = {}
 );
 
 describe('ReviewHighFeeSheet', () => {
-  it('opens once a Lightning quote lands at half the amount or more', async () => {
+  it('opens once a Lightning quote lands above a quarter of the amount', async () => {
     await render(ui());
 
     expect(mockSheet.isVisible).toBe(true);
   });
 
-  it('stays closed for a fee under half the amount', async () => {
-    await render(ui({ fee: quote(400) }));
+  it('stays closed for a fee of a quarter of the amount or less', async () => {
+    await render(ui({ fee: quote(250) }));
 
     expect(mockSheet.isVisible).toBe(false);
   });
