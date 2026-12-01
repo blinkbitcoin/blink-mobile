@@ -2675,7 +2675,7 @@ PODS:
     - Yoga
   - RNInAppBrowser (3.7.1):
     - React-Core
-  - RNKeychain (10.0.0):
+  - RNKeychain (11.0.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3671,7 +3671,7 @@ SPEC CHECKSUMS:
   RNGestureHandler: 10d7f6d625062ccac4b3423c4327f49a484b45e3
   RNGoogleSignin: 0ba63e8ff3cc6b2b81647df2bbc2666d8840bb2d
   RNInAppBrowser: b53e6f6072c931115bc22ac9dc9510ac2cbea62d
-  RNKeychain: 25555f9d11852e1cb2708f2df140736b54f1b076
+  RNKeychain: 66bd5da276859822cbb4309a81ad0ef1e67a772c
   RNLocalize: 637d0b053b3a0f96db3e8f35bd874606b1be6de5
   RNPermissions: d9805e1097d981048db34aadf12ceb100eeaa5ce
   RNQrGenerator: f0290f5c21125359c7cb62888052962abfba3973
