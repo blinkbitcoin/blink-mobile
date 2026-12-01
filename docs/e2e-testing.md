@@ -3,6 +3,7 @@
 There is currently **no end-to-end suite** in this repository.
 
 The legacy E2E stacks have been removed:
+
 - Detox (`e2e/detox`, `.detoxrc.js`, the Android `DetoxTest`)
 - Appium/WebdriverIO with BrowserStack (`e2e/*.e2e.spec.ts`, `e2e/config`)
 - their Tilt fixture seeding (`dev/bin/dev-setup.sh`)

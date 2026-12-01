@@ -36,7 +36,6 @@ export const AccountId: React.FC = () => {
     ? LL.AccountScreen.copiedPublicKey()
     : LL.AccountScreen.copiedAccountId();
 
-  // biome-ignore lint/correctness/noComponentHookFactories: SettingsGroup takes prop-less components (it calls each as x({}) to filter, then renders <Element />), so the row must close over this render's values; hoisting needs a SettingsGroup API change and would stop the row (and SettingsRow's hover state) remounting on every render
   const AccountIdRow = () => {
     if (!loading && !accountId) return null;
     return (

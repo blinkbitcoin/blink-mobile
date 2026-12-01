@@ -125,6 +125,7 @@ blink-mobile/
 ### `/app/graphql/` - API Layer
 
 The GraphQL directory contains the entire data layer:
+
 - `client.tsx`: Apollo Client setup with WebSocket, caching, auth
 - `generated.ts`: 10,469 lines of auto-generated types and hooks
 - 192 queries, 50 mutations, 1 subscription
@@ -132,6 +133,7 @@ The GraphQL directory contains the entire data layer:
 ### `/app/screens/` - User Interface
 
 30 screen directories organized by feature:
+
 - Authentication flow (login, registration, PIN)
 - Bitcoin operations (send, receive, convert)
 - Social features (contacts, circles)
@@ -140,6 +142,7 @@ The GraphQL directory contains the entire data layer:
 ### `/app/components/` - Reusable UI
 
 55 component directories with shared UI elements:
+
 - Input components (amount, currency, code)
 - Display components (balance, transactions)
 - Modal components (actions, confirmations)
@@ -148,6 +151,7 @@ The GraphQL directory contains the entire data layer:
 ### `/app/i18n/` - Internationalization
 
 28 supported languages with type-safe translations:
+
 - English as base language
 - Complete translations for major languages
 - typesafe-i18n for compile-time safety

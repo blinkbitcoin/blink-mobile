@@ -24,6 +24,7 @@ Blink is a Bitcoin Lightning wallet built for circular economies. Originally cre
 Stablesats is the technology that powers Blink's dollar-denominated account. It allows users to hold a balance that is **stable in USD terms** without using traditional stablecoins (like USDT/USDC) or the banking system. Instead, it uses Bitcoin derivatives (perpetual inverse swaps) to hedge the BTC/USD price risk.
 
 Key technical facts:
+
 - **Not a stablecoin.** There is no token. The user holds Bitcoin that is hedged to USD value.
 - **Not connected to banks.** The traditional banking system is not involved.
 - **Users don't "receive USD."** They receive Bitcoin into an account where the USD value is kept stable.
@@ -283,11 +284,13 @@ _Section added per I Am Me's product vision (2026-02-22)._
 In the future, Bitcoin and Dollar accounts will become **expandable top-level categories** with various sub-account types underneath:
 
 **Bitcoin account sub-accounts:**
+
 - Savings
 - Node Yield
 - _(other future categories)_
 
 **Dollar account sub-accounts:**
+
 - Stablesats (custodial, Bitcoin-hedged)
 - USDT
 - USDC
@@ -331,6 +334,7 @@ In the future, Bitcoin and Dollar accounts will become **expandable top-level ca
 ### Impact on Approach B (Stablesats Account)
 
 This future architecture is a **strong argument against Approach B.** If the account is named "Stablesats" today, the team would face:
+
 - A forced rename when sub-accounts launch (confusing for users, expensive in dev/translation work)
 - OR maintaining separate naming for custodial ("Stablesats account") vs self-custodial ("Dollar account" or something else) — which creates inconsistency and translation complexity that the team explicitly wants to avoid
 - Neither option is acceptable, making "Dollar account" the more future-proof choice
@@ -342,6 +346,7 @@ This future architecture is a **strong argument against Approach B.** If the acc
 **"Dollar account" in the UI labels, "powered by Stablesats" in all explanatory text.**
 
 This is what the PR currently implements. The pattern:
+
 - **Labels, buttons, navigation:** Always "Dollar account" — simple, clear, no jargon
 - **Explanatory text:** Always mentions "Stablesats" with "powered by" phrasing — preserves brand, explains technology
 - **Modal body:** Adds explicit "not actual dollars" clarification — addresses regulatory concern head-on
@@ -372,6 +377,7 @@ All other strings are identical to Approach A (see string-by-string comparison a
 ## Current PR State
 
 PR #3672 (supersedes #3666) implements **Approach C (Hybrid)** with the following commits:
+
 1. Rename "BTC Account" → "Bitcoin Account", "USD Account" → "Dollar Account"
 2. "Receive USD" → "Receive to Dollar account", "Redeem for USD" → "Redeem to Dollar account"
 3. "$1,000 USD" / "$1000" → "USD 1,000" formatting
@@ -385,6 +391,7 @@ PR #3672 (supersedes #3666) implements **Approach C (Hybrid)** with the followin
 ### Translation Policy (updated 2026-02-25)
 
 **Both "Dollar" and "account" are fully translated** in each language. This is a change from the earlier spec which treated "Dollar account" as an untranslated product name. The updated decision (confirmed by I Am Me):
+
 - "Dollar" → localized per language (e.g., "Dólar", "Dollár", "Dolar", "ドル", "Idola", "Δολάριο", etc.)
 - "account" → localized per language (e.g., "cuenta", "Konto", "rekening", "ウォレット", etc.)
 - "Bitcoin" → stays as "Bitcoin" in Latin-script languages; transliterated in non-Latin scripts (ビットコイン, Բdelays delays delays, etc.)

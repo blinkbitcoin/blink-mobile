@@ -318,114 +318,114 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 ### GraphQL
 
 - [ ] `app/graphql/generated.ts` (and `generated.gql`) never hand-edited — regenerate with
-  `pnpm dev:codegen`; CI's `Checks / Generated` (`check:generated`) catches drift (#3859).
+      `pnpm dev:codegen`; CI's `Checks / Generated` (`check:generated`) catches drift (#3859).
 - [ ] Apollo Client 4 errors: GraphQL errors via `CombinedGraphQLErrors.is(error)`, and
-  "did the request reach the server" via `isNetworkFailure` (`app/graphql/transport-error.ts`),
-  never `instanceof` or the v3 `networkError` / `graphQLErrors` fields. That check
-  relies on `createNetworkFailureLink` staying first in `client.tsx`'s link chain.
+      "did the request reach the server" via `isNetworkFailure` (`app/graphql/transport-error.ts`),
+      never `instanceof` or the v3 `networkError` / `graphQLErrors` fields. That check
+      relies on `createNetworkFailureLink` staying first in `client.tsx`'s link chain.
 - [ ] Generated hooks keep two Apollo Client 3 behaviours through
-  `app/graphql/apollo-react-hooks.ts`: a lazy query's `execute` resolves with
-  `{ data, error }` and never rejects, and a same-variables refetch of a
-  cache-and-network query reports `loading` (networkStatus 4). New code that wants
-  Apollo Client 4's own behaviour imports the hook from `@apollo/client/react`.
-  To retire the layer: move the awaited lazy-query call sites to try/catch and the
-  pull-to-refresh screens to their own refreshing state, then point codegen back at
-  `@apollo/client/react`; `app/graphql/apollo-react-hooks.spec.tsx` lists the
-  behaviours each step must keep.
+      `app/graphql/apollo-react-hooks.ts`: a lazy query's `execute` resolves with
+      `{ data, error }` and never rejects, and a same-variables refetch of a
+      cache-and-network query reports `loading` (networkStatus 4). New code that wants
+      Apollo Client 4's own behaviour imports the hook from `@apollo/client/react`.
+      To retire the layer: move the awaited lazy-query call sites to try/catch and the
+      pull-to-refresh screens to their own refreshing state, then point codegen back at
+      `@apollo/client/react`; `app/graphql/apollo-react-hooks.spec.tsx` lists the
+      behaviours each step must keep.
 - [ ] Test mocks agree on one `me` (user and account ids): mocks that disagree make Apollo
-  Client 4 refetch the other queries back and forth until the test times out.
+      Client 4 refetch the other queries back and forth until the test times out.
 - [ ] New data needs: extend an existing query (e.g. `homeAuthed`) before adding a new
-  one; scrutinize any new query mounted on hot paths like the home screen (#3899).
+      one; scrutinize any new query mounted on hot paths like the home screen (#3899).
 - [ ] No retry logic on payment mutations.
 - [ ] Cache behavior considered (Apollo cache + `apollo3-cache-persist` — will stale
-  persisted data break the new code path?).
+      persisted data break the new code path?).
 
 ### i18n
 
 - [ ] `app/i18n/en/index.ts` and `raw-i18n/translations/<lang>.json` are hand-edited;
-  `i18n-types.ts`, `raw-i18n/source/en.json` and the locale folders are generated via
-  `pnpm update-translations`.
+      `i18n-types.ts`, `raw-i18n/source/en.json` and the locale folders are generated via
+      `pnpm update-translations`.
 - [ ] A copy change regenerates **all ~30 locales in the same PR** (expect a wide but
-  mechanical diff, ~30 files for two strings — #3884).
+      mechanical diff, ~30 files for two strings — #3884).
 - [ ] No stale English fallbacks left in individual locales (#3862 ar/th).
 - [ ] Copy is user-facing language — no internal rationale leaking into strings ("Due to
-  user experience concerns we decided…" is a finding, #3862).
+      user experience concerns we decided…" is a finding, #3862).
 - [ ] Test assertions updated alongside copy changes — the most common `Tests` failure
-  (#3862, #3882).
+      (#3862, #3882).
 - [ ] Keys are per-domain; intentional key sharing across domains is commented (#3864).
 - [ ] For languages a reviewer speaks, sanity-check the actual translation, not just the
-  mechanics (#3862 HU/VI/DE review).
+      mechanics (#3862 HU/VI/DE review).
 
 ### Self-custodial / custodial (Breez Spark SDK)
 
 - [ ] **"Custodial path preserved 1:1"** — the custodial flow being untouched is a stated
-  invariant; regressions there are blocking (#3824, #3849).
+      invariant; regressions there are blocking (#3824, #3849).
 - [ ] **Adapter-pattern conformance** (see §2.5): bridge → adapters → mappers → providers
-  layering respected; adapters return result objects; no new `isSelfCustodial`
-  branches at screen/call sites; no parallel `enabled: isSelfCustodial` pathways
-  mirroring the custodial flow (#3758, #3761, #3765).
+      layering respected; adapters return result objects; no new `isSelfCustodial`
+      branches at screen/call sites; no parallel `enabled: isSelfCustodial` pathways
+      mirroring the custodial flow (#3758, #3761, #3765).
 - [ ] Pure/account-agnostic core, account-type routing in the outer layer: parsers and
-  shared logic stay wallet-agnostic; self-custodial specifics live in
-  `app/self-custodial/` adapters/bridges (#3849).
+      shared logic stay wallet-agnostic; self-custodial specifics live in
+      `app/self-custodial/` adapters/bridges (#3849).
 - [ ] Adapter pattern over forked UI: one presentational component, thin
-  custodial/self-custodial containers exposing a uniform result shape (#3868, #3824).
+      custodial/self-custodial containers exposing a uniform result shape (#3868, #3824).
 - [ ] Mappers handle every enum case (`satisfies never`) with a crashlytics-recorded
-  fallback for unknowns (#3761).
+      fallback for unknowns (#3761).
 - [ ] SDK calls: bounded waits, distinct not-connected errors, no premature success
-  (#3824); concurrency guarded with `useInFlightGuard` (#3868).
+      (#3824); concurrency guarded with `useInFlightGuard` (#3868).
 - [ ] Fees/limits from the SDK: don't rely on SDK defaults silently (default fee caps bit
-  us in #3903); make chosen fee policy explicit and remote-configurable.
+      us in #3903); make chosen fee policy explicit and remote-configurable.
 
 ### Feature flags / Remote Config
 
 - [ ] New behavior ships behind a Remote Config key with a **registered default that is
       the safe value** (#3903, #3880).
 - [ ] Remote values are **shape-validated** before use (`Array.isArray` etc.) — an
-  operator typo in the console must not throw mid-render (#3804).
+      operator typo in the console must not throw mid-render (#3804).
 - [ ] Risky rollouts get a kill-switch (#3880).
 - [ ] Flag wiring follows `app/config/feature-flags-context.tsx` conventions.
 
 ### State / persistence
 
 - [ ] Persistent state (`app/store/persistent-state/`) changes are per-account where
-  relevant, and cache reads can't bypass restrictions (#3880, #3847).
+      relevant, and cache reads can't bypass restrictions (#3880, #3847).
 - [ ] Migration story stated when a persisted shape changes.
 
 ### UI / navigation
 
 - [ ] Screenshots or video in the PR for anything visual; Figma link when there's a design
-  source (#3799).
+      source (#3799).
 - [ ] All interactive-looking elements actually work — a link styled like other tappable
-  links with no `onPress` is a finding (#3899).
+      links with no `onPress` is a finding (#3899).
 - [ ] External links go through `openExternalUrl` (#3899).
 - [ ] Route types updated in `app/navigation/stack-param-lists.ts`; watch for Android
-  Fabric jank with non-native-stack navigators (#3840).
+      Fabric jank with non-native-stack navigators (#3840).
 - [ ] All states of an enum-driven UI rendered deliberately (loading / error / each status
-  value) (#3899, #3824).
+      value) (#3899, #3824).
 - [ ] Gestures use gesture-handler 3's hooks (`usePanGesture`, `useTapGesture`, ...) and its
-  `Pressable`, not the deprecated `Gesture.*()` builders or its `Touchable*` components.
-  A `Modal` is its own window on Android: gestures inside one need their own
-  `GestureHandlerRootView` (see `place-sheet.tsx`).
+      `Pressable`, not the deprecated `Gesture.*()` builders or its `Touchable*` components.
+      A `Modal` is its own window on Android: gestures inside one need their own
+      `GestureHandlerRootView` (see `place-sheet.tsx`).
 - [ ] Refs are typed with React Native's instance types (`TextInputInstance`,
-  `ScrollViewInstance`, `ViewInstance`; `InputRef` for `@rn-vui` inputs), not the
-  component: under RN 0.88's strict types `useRef<TextInput>` has no `focus()`.
+      `ScrollViewInstance`, `ViewInstance`; `InputRef` for `@rn-vui` inputs), not the
+      component: under RN 0.88's strict types `useRef<TextInput>` has no `focus()`.
 
 ### Native / dependencies
 
 - [ ] Patch changes: exact version pin in the dependency and in `patchedDependencies`,
-  upstream issue filed and linked in the patch (#3825). Make or update a patch with
-  `pnpm patch <pkg>@<version>`, edit the printed directory, then
-  `pnpm patch-commit <that directory>`; it writes `patches/<pkg>@<version>.patch`
-  and the `pnpm-workspace.yaml` entry. A version bump means re-running both steps,
-  since the old key no longer matches and `pnpm install` fails.
+      upstream issue filed and linked in the patch (#3825). Make or update a patch with
+      `pnpm patch <pkg>@<version>`, edit the printed directory, then
+      `pnpm patch-commit <that directory>`; it writes `patches/<pkg>@<version>.patch`
+      and the `pnpm-workspace.yaml` entry. A version bump means re-running both steps,
+      since the old key no longer matches and `pnpm install` fails.
 - [ ] Audit fixes via `overrides` in `pnpm-workspace.yaml` (#3833); run `pnpm deps:check` for RN ecosystem
-  alignment.
+      alignment.
 - [ ] New env vars: consider R8 embedding/extractability before adding secrets (#3877).
 
 ### Docs
 
 - [ ] New dependency, directory, architecture change, or GraphQL surface → corresponding
-  doc update (see `.github/instructions/docs-review.instructions.md`).
+      doc update (see `.github/instructions/docs-review.instructions.md`).
 
 ---
 

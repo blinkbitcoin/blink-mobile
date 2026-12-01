@@ -1,7 +1,6 @@
 ---
-
-applyTo: "**/*"
-excludeAgent: "coding-agent"
+applyTo: '**/*'
+excludeAgent: 'coding-agent'
 ---
 
 # Documentation Freshness Review
@@ -22,6 +21,7 @@ See [docs/index.md](../../docs/index.md) for the complete documentation catalog.
 ## Review Checklist
 
 Flag if PR includes:
+
 - New dependencies without `technology-stack.md` update
 - New directories/modules without `source-tree-analysis.md` update
 - Architecture changes without `architecture.md` update

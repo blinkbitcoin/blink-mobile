@@ -110,6 +110,7 @@ RootStack (Stack Navigator)
 ### GraphQL Operations
 
 **Queries (192 hooks)** - Data fetching:
+
 - `useWalletOverviewScreenQuery` - Main dashboard data
 - `useRealtimePriceQuery` - Bitcoin price updates
 - `useTransactionsQuery` - Transaction history
@@ -117,6 +118,7 @@ RootStack (Stack Navigator)
 - `useAnalyticsQuery` - Analytics data
 
 **Mutations (50 hooks)** - Data modifications:
+
 - `useIntraLedgerPaymentSendMutation` - Internal transfers
 - `useLnInvoicePaymentSendMutation` - Lightning payments
 - `useOnChainPaymentSendMutation` - On-chain transactions
@@ -124,6 +126,7 @@ RootStack (Stack Navigator)
 - `useDeviceNotificationTokenCreateMutation` - Push notifications
 
 **Subscriptions (1 hook)** - Real-time updates:
+
 - Price updates via WebSocket
 
 ### State Management Layers
@@ -180,6 +183,7 @@ cache, `AsyncStorage_db_size_in_MB` is raised from the 6 MB default in
 ```
 
 **Supported Auth Methods:**
+
 1. Phone number (SMS verification)
 2. Email (code verification)
 3. TOTP (authenticator app)

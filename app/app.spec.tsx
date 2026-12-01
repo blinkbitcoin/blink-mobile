@@ -7,7 +7,6 @@ import type { TestInstance as ReactTestInstance } from 'test-renderer';
 function mockProvider(name: string) {
   const ReactActual = jest.requireActual('react');
   const { View } = jest.requireActual('react-native');
-  // biome-ignore lint/correctness/noComponentHookFactories: factory runs once per jest.mock, outside any render, and each mocked module needs its own component carrying its name; jest.mock factories cannot reference module-level components
   const Provider = ({ children }: { children?: React.ReactNode }) =>
     ReactActual.createElement(View, { testID: name }, children);
   Provider.displayName = name;
@@ -17,7 +16,6 @@ function mockProvider(name: string) {
 function mockLeaf(name: string) {
   const ReactActual = jest.requireActual('react');
   const { Text } = jest.requireActual('react-native');
-  // biome-ignore lint/correctness/noComponentHookFactories: factory runs once per jest.mock, outside any render, and each mocked module needs its own component carrying its name; jest.mock factories cannot reference module-level components
   const Leaf = () => ReactActual.createElement(Text, { testID: name }, name);
   Leaf.displayName = name;
   return Leaf;

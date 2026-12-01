@@ -50,7 +50,6 @@ function mockNavigatorFactory() {
 function mockStub(name: string) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { Text: RNText } = require('react-native');
-  // biome-ignore lint/correctness/noComponentHookFactories: each mocked screen export must be its own component that records its props under its own name, so the stub has to close over that name; the jest.mock factory builds it once per module
   const Stub = (props: Record<string, unknown>) => {
     // oxlint-disable-next-line react/immutability -- the stub exists to record the props each screen was rendered with into a store the jest.mock factory can reach; recording from an effect instead would miss renders that never commit
     mockScreenProps[name] = props;
