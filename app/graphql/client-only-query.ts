@@ -79,7 +79,7 @@ export default gql`
   }
 `
 
-export const activateBeta = (client: ApolloClient<unknown>, status: boolean) => {
+export const activateBeta = (client: ApolloClient, status: boolean) => {
   try {
     client.writeQuery<BetaQuery>({
       query: BetaDocument,
@@ -93,10 +93,7 @@ export const activateBeta = (client: ApolloClient<unknown>, status: boolean) => 
   }
 }
 
-export const updateCountryCode = (
-  client: ApolloClient<unknown>,
-  countryCode: CountryCode,
-) => {
+export const updateCountryCode = (client: ApolloClient, countryCode: CountryCode) => {
   try {
     client.writeQuery<CountryCodeQuery>({
       query: CountryCodeDocument,
@@ -110,7 +107,7 @@ export const updateCountryCode = (
   }
 }
 
-export const updateMapLastCoords = (client: ApolloClient<unknown>, region: Region) => {
+export const updateMapLastCoords = (client: ApolloClient, region: Region) => {
   try {
     client.writeQuery<RegionQuery>({
       query: RegionDocument,
@@ -127,7 +124,7 @@ export const updateMapLastCoords = (client: ApolloClient<unknown>, region: Regio
   }
 }
 
-export const setIntroducingCirclesModalShown = (client: ApolloClient<unknown>) => {
+export const setIntroducingCirclesModalShown = (client: ApolloClient) => {
   try {
     client.writeQuery<IntroducingCirclesModalShownQuery>({
       query: IntroducingCirclesModalShownDocument,
@@ -142,7 +139,7 @@ export const setIntroducingCirclesModalShown = (client: ApolloClient<unknown>) =
 }
 
 export const setInnerCircleCachedValue = (
-  client: ApolloClient<unknown>,
+  client: ApolloClient,
   innerCircleValue: number,
 ) => {
   try {
@@ -159,7 +156,7 @@ export const setInnerCircleCachedValue = (
 }
 
 export const setUpgradeModalLastShownAt = (
-  client: ApolloClient<unknown>,
+  client: ApolloClient,
   isoDatetime: string | null,
 ): string | null => {
   try {
@@ -184,7 +181,7 @@ export type PreferredAmountCurrency =
   (typeof PreferredAmountCurrency)[keyof typeof PreferredAmountCurrency]
 
 export const savePreferredAmountCurrency = (
-  client: ApolloClient<unknown>,
+  client: ApolloClient,
   currency: PreferredAmountCurrency,
 ): PreferredAmountCurrency | null => {
   try {
@@ -199,7 +196,7 @@ export const savePreferredAmountCurrency = (
 }
 
 export const setDeviceSessionCount = (
-  client: ApolloClient<unknown>,
+  client: ApolloClient,
   count: number,
 ): number | null => {
   try {
@@ -214,7 +211,7 @@ export const setDeviceSessionCount = (
 }
 
 export const updateDeviceSessionCount = (
-  client: ApolloClient<unknown>,
+  client: ApolloClient,
   { reset = false }: { reset?: boolean } = {},
 ): number | null => {
   if (reset) return setDeviceSessionCount(client, 0)
@@ -233,7 +230,7 @@ export const markTxLastSeenId = ({
   currency,
   id,
 }: {
-  client: ApolloClient<unknown>
+  client: ApolloClient
   accountId: string
   currency: WalletCurrency
   id: string

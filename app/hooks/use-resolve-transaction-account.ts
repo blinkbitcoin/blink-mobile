@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import { gql, useApolloClient } from "@apollo/client"
+import { gql } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 
 import {
   TransactionByIdForWalletQuery,

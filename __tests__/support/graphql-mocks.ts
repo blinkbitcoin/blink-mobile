@@ -1434,7 +1434,7 @@ const mocks = [
         ],
       },
     },
-    newData: () => ({
+    result: () => ({
       data: {
         me: {
           __typename: "User",
@@ -1519,7 +1519,7 @@ const mocks = [
         ],
       },
     },
-    newData: () => ({
+    result: () => ({
       data: {
         me: {
           __typename: "User",
@@ -1601,7 +1601,7 @@ const mocks = [
         walletIds: ["e821e124-1c70-4aab-9416-074ee5be21f6"],
       },
     },
-    newData: () => ({
+    result: () => ({
       data: {
         me: {
           __typename: "User",

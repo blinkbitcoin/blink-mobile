@@ -1,4 +1,7 @@
-import { ApolloLink, execute, FetchResult, gql, Observable } from "@apollo/client"
+import { ApolloLink, execute, gql } from "@apollo/client"
+import { of } from "rxjs"
+
+import { linkContext } from "../helpers/apollo-link"
 
 import {
   createServerTimeLink,
@@ -18,19 +21,23 @@ type ResponseContext = {
 }
 
 /** Runs one operation through the afterware with the given response context on it. */
-const observe = (context: ResponseContext): Promise<FetchResult | undefined> => {
+const observe = (context: ResponseContext): Promise<ApolloLink.Result | undefined> => {
   const terminating = new ApolloLink((operation) => {
     operation.setContext(context)
-    return Observable.of({ data: { ok: true } })
+    return of({ data: { ok: true } })
   })
   return new Promise((resolve) => {
-    execute(ApolloLink.from([createServerTimeLink(), terminating]), {
-      query: gql`
-        query Ping {
-          __typename
-        }
-      `,
-    }).subscribe((result) => resolve(result))
+    execute(
+      ApolloLink.from([createServerTimeLink(), terminating]),
+      {
+        query: gql`
+          query Ping {
+            __typename
+          }
+        `,
+      },
+      linkContext,
+    ).subscribe((result) => resolve(result))
   })
 }
 

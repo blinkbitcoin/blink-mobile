@@ -4,7 +4,8 @@ import DeviceInfo from "react-native-device-info"
 import { ScrollView } from "react-native-gesture-handler"
 import { InAppBrowser } from "react-native-inappbrowser-reborn"
 
-import { gql, useApolloClient } from "@apollo/client"
+import { gql } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 import { GaloyInput } from "@app/components/atomic/galoy-input"
 import {
   GALOY_INSTANCES,

@@ -1,7 +1,8 @@
 import React from "react"
 import { fireEvent, render, waitFor } from "@testing-library/react-native"
 
-import { MockedProvider, MockedResponse } from "@apollo/client/testing"
+import { MockedResponse } from "@apollo/client/testing"
+import { MockedProvider } from "@apollo/client/testing/react"
 import { ThemeProvider } from "@rn-vui/themed"
 import TypesafeI18n from "@app/i18n/i18n-react"
 import { loadLocale } from "@app/i18n/i18n-util.sync"

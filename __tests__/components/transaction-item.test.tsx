@@ -13,7 +13,7 @@ jest.mock("react-native-reanimated", () => ({
 }))
 
 // --- @apollo/client ---
-jest.mock("@apollo/client", () => ({
+jest.mock("@apollo/client/react", () => ({
   useFragment: jest.fn(),
 }))
 
@@ -155,7 +155,7 @@ jest.mock("@app/types/amounts", () => ({
 }))
 
 // ─── imports needed for mocking ───────────────────────────────────────────────
-import { useFragment } from "@apollo/client"
+import { useFragment } from "@apollo/client/react"
 import { useIsFocused } from "@react-navigation/native"
 import { useHideAmount } from "@app/graphql/hide-amount-context"
 import { useAppConfig } from "@app/hooks"

@@ -13,8 +13,8 @@ const mockResetUpgradeModal = jest.fn()
 const mockUpdateDeviceSessionCount = jest.fn()
 const mockRecordError = jest.fn()
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({}),
 }))
 

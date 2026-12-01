@@ -10,8 +10,8 @@ import { PersistentState } from "@app/store/persistent-state/state-migrations"
 const mockReadQuery = jest.fn()
 
 // requireActual: generated.ts builds its documents with the real gql at import time.
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({ readQuery: mockReadQuery }),
 }))
 

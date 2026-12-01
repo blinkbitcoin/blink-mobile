@@ -2,7 +2,8 @@ import React, { PropsWithChildren } from "react"
 import { act, renderHook, waitFor } from "@testing-library/react-native"
 
 import { InMemoryCache } from "@apollo/client"
-import { MockedProvider, MockedResponse } from "@apollo/client/testing"
+import { MockedResponse } from "@apollo/client/testing"
+import { MockedProvider } from "@apollo/client/testing/react"
 import {
   AccountLevel,
   AccountLimitsByLevelDocument,

@@ -10,8 +10,10 @@ jest.mock("@app/graphql/generated", () => ({
 }))
 
 jest.mock("@app/graphql/utils", () => ({
-  getErrorMessages: (errors: { message: string }[]) =>
-    errors.map((e) => e.message).join(", "),
+  getErrorMessages: (
+    input:
+      ReadonlyArray<{ message: string }> | { errors: ReadonlyArray<{ message: string }> },
+  ) => ("errors" in input ? input.errors : input).map((e) => e.message).join(", "),
 }))
 
 jest.mock("@app/utils/toast", () => ({
@@ -33,6 +35,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
 }))
 
 import { toastShow } from "@app/utils/toast"
+import { graphQLErrors } from "../../../../helpers/apollo-errors"
 
 describe("useLockCard", () => {
   beforeEach(() => {
@@ -64,7 +67,7 @@ describe("useLockCard", () => {
   it("shows toast and returns false on GraphQL errors", async () => {
     mockMutate.mockResolvedValue({
       data: null,
-      errors: [{ message: "Lock error" }],
+      error: graphQLErrors("Lock error"),
     })
 
     const { result } = renderHook(() => useLockCard())

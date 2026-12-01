@@ -3,6 +3,7 @@ import { loadLocale } from "@app/i18n/i18n-util.sync"
 
 import { useCreateCard } from "@app/screens/card-screen/order-card-screens/hooks/use-create-card"
 import { toastShow } from "@app/utils/toast"
+import { graphQLErrors } from "../../../../helpers/apollo-errors"
 
 const mockMutate = jest.fn()
 jest.mock("@app/graphql/generated", () => ({
@@ -11,8 +12,10 @@ jest.mock("@app/graphql/generated", () => ({
 }))
 
 jest.mock("@app/graphql/utils", () => ({
-  getErrorMessages: (errors: { message: string }[]) =>
-    errors.map((e) => e.message).join(", "),
+  getErrorMessages: (
+    input:
+      ReadonlyArray<{ message: string }> | { errors: ReadonlyArray<{ message: string }> },
+  ) => ("errors" in input ? input.errors : input).map((e) => e.message).join(", "),
 }))
 
 jest.mock("@app/utils/toast", () => ({
@@ -89,7 +92,7 @@ describe("useCreateCard", () => {
   it("shows toast on GraphQL errors", async () => {
     mockMutate.mockResolvedValue({
       data: null,
-      errors: [{ message: "Some error" }],
+      error: graphQLErrors("Some error"),
     })
 
     const { result } = renderHook(() => useCreateCard())

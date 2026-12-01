@@ -1,5 +1,6 @@
 import { useCallback } from "react"
-import { gql, useApolloClient } from "@apollo/client"
+import { gql } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 
 import { updateDeviceSessionCount } from "@app/graphql/client-only-query"
 import { useGetUsernamesLazyQuery } from "@app/graphql/generated"

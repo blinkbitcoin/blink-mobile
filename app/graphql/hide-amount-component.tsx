@@ -8,7 +8,7 @@ import {
   useState,
 } from "react"
 
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 
 import { useHideBalanceSetting } from "@app/hooks/use-hide-balance-setting"
 import { usePersistentStateContext } from "@app/store/persistent-state"

@@ -9,8 +9,8 @@ const mockFetchLanguage = jest.fn()
 const mockReadQuery = jest.fn()
 const mockUpdateState = jest.fn()
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({ readQuery: mockReadQuery }),
 }))
 

@@ -16,7 +16,14 @@ import { waitForStableRender } from "../helpers/wait-for-stable-render"
 import { ContextForScreen } from "./helper"
 
 let currentMocks: MockedResponse[] = []
-const DEFAULT_ACCOUNT_ID = "account-id"
+
+/** The user and account the shared mocks answer `me` with. A session has one `me`: mocks
+ *  that disagree make each response re-point the cache's `me`, the other queries come up
+ *  incomplete, and Apollo Client 4 refetches them back and forth without end. */
+const SHARED_USER_ID = "70df9822-efe0-419c-b864-c9efa99872ea"
+const SHARED_ACCOUNT_ID = "84b26b88-89b0-5c6f-9d3d-fbead08f79d8"
+// The account the screen reads its id from, so the seeded last-seen record is its own.
+const DEFAULT_ACCOUNT_ID = SHARED_ACCOUNT_ID
 let currentTxLastSeen = { btcId: "", usdId: "" }
 
 // Run deferred work immediately so the screen's queries start on first render.
@@ -222,10 +229,10 @@ const buildTransactionMocks = ({
     data: {
       me: {
         __typename: "User",
-        id: "user-id",
+        id: SHARED_USER_ID,
         defaultAccount: {
           __typename: "ConsumerAccount",
-          id: "account-id",
+          id: SHARED_ACCOUNT_ID,
           wallets,
           pendingIncomingTransactions: [],
           transactions: {
@@ -251,7 +258,6 @@ const buildTransactionMocks = ({
         first: 21,
         walletIds,
       },
-      newData: () => makeResult(edges),
     },
     maxUsageCount: Number.POSITIVE_INFINITY,
     result: makeResult(edges),

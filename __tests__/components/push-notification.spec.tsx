@@ -8,8 +8,8 @@ import { BulletinsDocument } from "@app/graphql/generated"
 import { flushEffects } from "../helpers/flush-effects"
 
 const mockRefetchQueries = jest.fn()
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({
     refetchQueries: mockRefetchQueries,
   }),

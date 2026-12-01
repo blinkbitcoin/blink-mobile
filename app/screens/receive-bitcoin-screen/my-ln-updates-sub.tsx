@@ -1,6 +1,7 @@
 import React, { PropsWithChildren, useState } from "react"
 
-import { gql, useApolloClient } from "@apollo/client"
+import { gql } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 import { HomeAuthedDocument, useMyLnUpdatesSubscription } from "@app/graphql/generated"
 import { LnUpdateHashPaidProvider } from "@app/graphql/ln-update-context"
 

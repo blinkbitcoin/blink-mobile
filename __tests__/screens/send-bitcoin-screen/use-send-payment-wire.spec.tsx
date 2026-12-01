@@ -1,15 +1,10 @@
 import { renderHook, act } from "@testing-library/react-native"
 import React from "react"
 import Crypto from "react-native-quick-crypto"
+import { of } from "rxjs"
 
-import {
-  ApolloClient,
-  ApolloLink,
-  ApolloProvider,
-  InMemoryCache,
-  Observable,
-  Operation,
-} from "@apollo/client"
+import { ApolloClient, ApolloLink, InMemoryCache, Operation } from "@apollo/client"
+import { ApolloProvider } from "@apollo/client/react"
 import { hasIdempotencyKey } from "@app/graphql/retry-policy"
 import { useSendPayment } from "@app/screens/send-bitcoin-screen/use-send-payment"
 
@@ -29,7 +24,7 @@ const captured: Operation[] = []
 
 const capturingLink = new ApolloLink((operation) => {
   captured.push(operation)
-  return Observable.of({
+  return of({
     data: {
       lnInvoicePaymentSend: {
         __typename: "PaymentSendPayload",

@@ -9,8 +9,8 @@ const mockUseAccountRegistry = jest.fn()
 const mockClientQuery = jest.fn()
 const mockUpdateCountryCode = jest.fn()
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({ query: (options: unknown) => mockClientQuery(options) }),
 }))
 

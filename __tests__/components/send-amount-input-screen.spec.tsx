@@ -11,8 +11,8 @@ const mockPreferredCurrencyData = {
   data: null as { preferredAmountCurrency: string } | null,
 }
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({
     writeQuery: jest.fn(),
   }),

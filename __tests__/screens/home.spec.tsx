@@ -13,7 +13,9 @@ import {
   HomeAuthedDocument,
   HomeUnauthedDocument,
   Network,
+  SettingsScreenDocument,
   useBulletinsQuery,
+  WalletOverviewScreenDocument,
 } from "@app/graphql/generated"
 import { HideAmountContextProvider } from "@app/graphql/hide-amount-context"
 import { IsAuthedContextProvider } from "@app/graphql/is-authed-context"
@@ -26,6 +28,12 @@ import {
   TransactionStatus,
 } from "@app/types/transaction"
 import { WindDownStatus } from "@app/types/wind-down"
+
+/** The user and account the shared mocks answer `me` with. A session has one `me`: mocks
+ *  that disagree make each response re-point the cache's `me`, the other queries come up
+ *  incomplete, and Apollo Client 4 refetches them back and forth without end. */
+const SHARED_USER_ID = "70df9822-efe0-419c-b864-c9efa99872ea"
+const SHARED_ACCOUNT_ID = "84b26b88-89b0-5c6f-9d3d-fbead08f79d8"
 
 let currentMocks: MockedResponse[] = []
 
@@ -500,6 +508,37 @@ jest.mock("react-native-config", () => {
   }
 })
 
+/**
+ * The shared mocks' answer to `query`, re-pointed at the wallets this test set up. The home
+ * screen runs these queries too, and with the shared balances they would overwrite the
+ * account the test built: a server answers every query about one account the same way.
+ */
+const sharedMockWithWallets = (
+  query: typeof SettingsScreenDocument | typeof WalletOverviewScreenDocument,
+  btcBalance: number,
+  usdBalance: number,
+): MockedResponse => {
+  const shared = (
+    jest.requireActual("../support/graphql-mocks") as { default: MockedResponse[] }
+  ).default.find((mock) => mock.request.query === query)
+  if (!shared?.result || typeof shared.result === "function") {
+    throw new Error("sharedMockWithWallets: no fixed shared mock for this query")
+  }
+  const data = JSON.parse(JSON.stringify(shared.result.data))
+  const account = data.me.defaultAccount
+  account.wallets = account.wallets.map((wallet: { walletCurrency: string }) => ({
+    ...wallet,
+    id: wallet.walletCurrency === "BTC" ? "btc-wallet" : "usd-wallet",
+    balance: wallet.walletCurrency === "BTC" ? btcBalance : usdBalance,
+  }))
+  if ("defaultWalletId" in account) account.defaultWalletId = "btc-wallet"
+  return {
+    request: shared.request,
+    result: { data },
+    maxUsageCount: Number.POSITIVE_INFINITY,
+  }
+}
+
 export const generateHomeMock = ({
   level,
   network,
@@ -539,7 +578,7 @@ export const generateHomeMock = ({
         data: {
           me: {
             __typename: "User",
-            id: "user-id",
+            id: SHARED_USER_ID,
             language: "en",
             username: "test-user",
             phone: "+50365055539",
@@ -552,7 +591,7 @@ export const generateHomeMock = ({
               ? null
               : {
                   __typename: "ConsumerAccount",
-                  id: "account-id",
+                  id: SHARED_ACCOUNT_ID,
                   level,
                   defaultWalletId: "btc-wallet",
                   wallets: [
@@ -586,6 +625,12 @@ export const generateHomeMock = ({
         },
       },
     },
+    ...(defaultAccountMissing
+      ? []
+      : [
+          sharedMockWithWallets(SettingsScreenDocument, btcBalance, usdBalance),
+          sharedMockWithWallets(WalletOverviewScreenDocument, btcBalance, usdBalance),
+        ]),
   ]
 }
 

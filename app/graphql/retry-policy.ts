@@ -1,5 +1,4 @@
-import type { Operation } from "@apollo/client"
-import type { NetworkError } from "@apollo/client/errors"
+import type { ErrorLike, Operation } from "@apollo/client"
 import { RetryLink } from "@apollo/client/link/retry"
 
 import { isUnauthorizedError } from "./transport-error"
@@ -78,7 +77,7 @@ export const hasIdempotencyKey = (operation: Operation): boolean => {
  * (auth is handled by a dedicated retry link with its own backoff).
  */
 export const shouldRetryOperation = (
-  error: NetworkError,
+  error: ErrorLike | null | undefined,
   operationName: string,
 ): boolean => {
   const hasError = Boolean(error)
@@ -93,7 +92,7 @@ export const shouldRetryOperation = (
  * above gain nothing from it and risk a second, irreversible landing.
  */
 export const shouldRetryUnauthorized = (
-  error: NetworkError,
+  error: ErrorLike | null | undefined,
   operationName: string,
 ): boolean => isUnauthorizedError(error) && !noRetryOperations.includes(operationName)
 
@@ -107,7 +106,7 @@ export const createUnauthorizedRetryLink = (): RetryLink =>
       max: 2,
       retryIf: (error, operation) =>
         !hasIdempotencyKey(operation) &&
-        shouldRetryUnauthorized(error, operation.operationName),
+        shouldRetryUnauthorized(error, operation.operationName ?? ""),
     },
     delay: {
       initial: UNAUTHORIZED_RETRY_INITIAL_DELAY_MS,

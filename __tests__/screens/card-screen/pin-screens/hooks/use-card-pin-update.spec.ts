@@ -24,8 +24,10 @@ jest.mock("@app/screens/card-screen/utils/card-encryption", () => ({
 }))
 
 jest.mock("@app/graphql/utils", () => ({
-  getErrorMessages: (errors: { message: string }[]) =>
-    errors.map((e) => e.message).join(", "),
+  getErrorMessages: (
+    input:
+      ReadonlyArray<{ message: string }> | { errors: ReadonlyArray<{ message: string }> },
+  ) => ("errors" in input ? input.errors : input).map((e) => e.message).join(", "),
 }))
 
 jest.mock("@app/utils/toast", () => ({
@@ -48,6 +50,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
 }))
 
 import { toastShow } from "@app/utils/toast"
+import { graphQLErrors } from "../../../../helpers/apollo-errors"
 
 describe("useCardPinUpdate", () => {
   beforeEach(() => {
@@ -113,7 +116,7 @@ describe("useCardPinUpdate", () => {
   it("returns false and shows toast on GQL errors", async () => {
     mockMutate.mockResolvedValue({
       data: null,
-      errors: [{ message: "server error" }],
+      error: graphQLErrors("server error"),
     })
 
     const { result } = renderHook(() => useCardPinUpdate())

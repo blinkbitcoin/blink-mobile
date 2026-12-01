@@ -20,7 +20,7 @@
 import React from "react"
 import { StyleSheet } from "react-native"
 import { act, render, waitFor } from "@testing-library/react-native"
-import { MockedProvider } from "@apollo/client/testing"
+import { MockedProvider } from "@apollo/client/testing/react"
 import { NavigationContainer, useNavigation } from "@react-navigation/native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { ThemeProvider } from "@rn-vui/themed"

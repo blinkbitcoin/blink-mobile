@@ -1,4 +1,5 @@
 import { ApolloLink } from "@apollo/client"
+import { map } from "rxjs"
 
 /**
  * The latest gap (ms) between this device's clock and the server's, from the HTTP `Date`
@@ -17,11 +18,13 @@ const recordServerTime = (dateHeader: string): void => {
 /** Afterware that records the server clock from each response's `Date` header. */
 export const createServerTimeLink = (): ApolloLink =>
   new ApolloLink((operation, forward) =>
-    forward(operation).map((result) => {
-      const dateHeader = operation.getContext().response?.headers?.get?.("date")
-      if (dateHeader) recordServerTime(dateHeader)
-      return result
-    }),
+    forward(operation).pipe(
+      map((result) => {
+        const dateHeader = operation.getContext().response?.headers?.get?.("date")
+        if (dateHeader) recordServerTime(dateHeader)
+        return result
+      }),
+    ),
   )
 
 /** The backend rejects a proof more than ten minutes off its own clock, so matching that

@@ -17,6 +17,14 @@ generates:
       - add:
           content: "\/* eslint-disable *\/"
     config:
+      # Apollo Client 4 keeps the React hooks and their option and result types in
+      # @apollo/client/react. It has no MutationFunction or BaseMutationOptions, so
+      # the plugin's aliases built on them are off (nothing used them). The hooks come
+      # through apollo-react-hooks.ts, which keeps Apollo Client 3's lazy-query promise.
+      apolloReactCommonImportFrom: "@apollo/client/react"
+      apolloReactHooksImportFrom: "@app/graphql/apollo-react-hooks"
+      withMutationFn: false
+      withMutationOptionsType: false
       # typesPrefix: GQL
       enumsAsConst: true
       immutableTypes: true

@@ -12,10 +12,9 @@ const CONFLICT_MESSAGE_PATTERN = /409:?\s*conflict|idempotency key already exist
 
 /**
  * Whether an error thrown by a payment mutation is the server rejecting a replay of an
- * already-processed request: HTTP 409 on the X-Idempotency-Key. Covers an ApolloError
- * wrapping a ServerError or ServerParseError (both carry statusCode — the parse error is
- * how the "response was malformed" variant surfaces), a bare ServerError/ServerParseError,
- * and a message-pattern fallback. A 409 means the first attempt reached the server, so the
+ * already-processed request: HTTP 409 on the X-Idempotency-Key. Covers the ServerError or
+ * ServerParseError the mutation rejects with (Apollo Client 4 hands them over unwrapped;
+ * both carry statusCode) and a message-pattern fallback. A 409 means the first attempt reached the server, so the
  * payment may well have succeeded despite the thrown error.
  */
 export const isIdempotencyConflict = (err: unknown): boolean => {

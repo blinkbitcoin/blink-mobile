@@ -1,14 +1,12 @@
 import { renderHook, waitFor } from "@testing-library/react-native"
 
-import { ApolloError } from "@apollo/client"
-import { GraphQLError } from "graphql"
-
 import {
   FeeTierOption,
   FeeUnit,
 } from "@app/screens/send-bitcoin-screen/hooks/fee-tiers.types"
 import { OnchainFeeQuote } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import { useCustodialOnchainFeeTiers } from "@app/screens/send-bitcoin-screen/hooks/use-custodial-onchain-fee-tiers"
+import { graphQLErrors, networkFailure } from "../../../helpers/apollo-errors"
 
 const mockFetchBtcFees = jest.fn()
 const mockFetchUsdFees = jest.fn()
@@ -236,9 +234,7 @@ describe("useCustodialOnchainFeeTiers", () => {
    * non-fatal on every keystroke.
    */
   it("reports a backend rejection as expected rather than as a defect", async () => {
-    const rejection = new ApolloError({
-      graphQLErrors: [new GraphQLError("Amount is too small to send onchain")],
-    })
+    const rejection = graphQLErrors("Amount is too small to send onchain")
     mockFetchBtcFees.mockResolvedValue({ data: undefined, error: rejection })
 
     const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams))
@@ -256,7 +252,7 @@ describe("useCustodialOnchainFeeTiers", () => {
   /** The transport failing is what the connectivity classifier downgrades, so it must
    *  arrive carrying the cause rather than a stand-in that reads like a defect. */
   it("reports a transport failure with the cause the classifier reads", async () => {
-    const outage = new ApolloError({ networkError: new Error("Network request failed") })
+    const outage = networkFailure()
     mockFetchBtcFees.mockResolvedValue({ data: undefined, error: outage })
 
     const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams))

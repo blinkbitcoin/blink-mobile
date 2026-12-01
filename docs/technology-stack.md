@@ -35,8 +35,8 @@
 ### State Management
 | Package | Purpose |
 |---------|---------|
-| @apollo/client | GraphQL client with caching |
-| apollo3-cache-persist | Cache persistence |
+| @apollo/client | GraphQL client with caching (4.x, configured to behave as 3.x did: `notifyOnNetworkStatusChange` off by default, generated hooks go through `app/graphql/apollo-react-hooks.ts` (lazy queries resolve with their error; a cache-and-network refetch shows `loading`), network failures marked by a link in `app/graphql/transport-error.ts`) |
+| apollo3-cache-persist | Cache persistence (declares Apollo 3 only; `__tests__/graphql/cache-persist.spec.ts` proves it on 4) |
 | @react-native-async-storage/async-storage | Key-value storage |
 | React Context | Local state management |
 

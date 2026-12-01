@@ -3,6 +3,7 @@ import { act, renderHook } from "@testing-library/react-native"
 import { useEnsureMigrationStarted } from "@app/screens/account-migration/hooks/use-ensure-migration-started"
 
 import { flushEffects } from "../../../helpers/flush-effects"
+import { networkFailure } from "../../../helpers/apollo-errors"
 
 const mockMigrationStart = jest.fn()
 const mockReportError = jest.fn()
@@ -26,11 +27,6 @@ const refusedWith = (message: string) => ({
 })
 
 const DOLLAR_BALANCE_REFUSAL = "Dollar balance must be empty before migration"
-
-const networkFailure = () => {
-  const err = new Error("Network request failed")
-  return Object.assign(err, { networkError: new Error("offline") })
-}
 
 describe("useEnsureMigrationStarted", () => {
   beforeEach(() => {

@@ -53,7 +53,8 @@ import {
   waitFor,
   within,
 } from "@testing-library/react-native"
-import { MockedProvider, MockedResponse } from "@apollo/client/testing"
+import { MockedResponse } from "@apollo/client/testing"
+import { MockedProvider } from "@apollo/client/testing/react"
 import { createCache } from "@app/graphql/cache"
 import { SettingsScreenDocument } from "@app/graphql/generated"
 import { IsAuthedContextProvider } from "@app/graphql/is-authed-context"
@@ -184,8 +185,8 @@ jest.mock("@react-navigation/native", () => ({
   useIsFocused: () => true,
 }))
 
-jest.mock("@apollo/client", () => {
-  const actual = jest.requireActual("@apollo/client")
+jest.mock("@apollo/client/react", () => {
+  const actual = jest.requireActual("@apollo/client/react")
   return {
     ...actual,
     useApolloClient: () => ({

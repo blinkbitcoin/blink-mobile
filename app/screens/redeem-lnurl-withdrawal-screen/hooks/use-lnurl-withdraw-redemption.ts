@@ -1,6 +1,6 @@
 import fetch from "cross-fetch"
 import { useEffect, useState } from "react"
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 
 import { HomeAuthedDocument, useLnInvoiceCreateMutation } from "@app/graphql/generated"
 import { useLnUpdateHashPaid } from "@app/graphql/ln-update-context"

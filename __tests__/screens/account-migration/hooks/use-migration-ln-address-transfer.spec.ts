@@ -8,6 +8,7 @@ import {
 import { MigrationSdkStatus } from "@app/self-custodial/migration-transfer-request"
 
 import { flushEffects } from "../../../helpers/flush-effects"
+import { networkFailure } from "../../../helpers/apollo-errors"
 
 const mockBuildProof = jest.fn()
 const mockTransfer = jest.fn()
@@ -53,8 +54,7 @@ const payload = (
   errors: { message: string }[] = [],
 ) => ({ data: { migrationLnAddressTransfer: { errors, results } } })
 
-const networkError = () =>
-  Object.assign(new Error("offline"), { networkError: new Error("net") })
+const networkError = () => networkFailure("offline")
 
 const renderTransfer = (
   overrides: Partial<Parameters<typeof useMigrationLnAddressTransfer>[0]> = {},

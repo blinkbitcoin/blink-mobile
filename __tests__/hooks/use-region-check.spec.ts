@@ -12,8 +12,8 @@ jest.mock("@app/graphql/generated", () => ({
   useRegionCheckQuery: (options: unknown) => mockUseRegionCheckQuery(options),
 }))
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({ query: (options: unknown) => mockClientQuery(options) }),
 }))
 

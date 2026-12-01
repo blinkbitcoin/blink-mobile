@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { i18nObject } from "@app/i18n/i18n-util"
-import { MockedProvider } from "@apollo/client/testing"
+import { MockedProvider } from "@apollo/client/testing/react"
 import { RouteProp } from "@react-navigation/native"
 
 import { createCache } from "@app/graphql/cache"

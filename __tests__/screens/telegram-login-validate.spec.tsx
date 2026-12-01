@@ -2,7 +2,7 @@ import React from "react"
 import { render, screen, waitFor } from "@testing-library/react-native"
 import { RouteProp } from "@react-navigation/native"
 
-import { MockedProvider } from "@apollo/client/testing"
+import { MockedProvider } from "@apollo/client/testing/react"
 
 import { createCache } from "@app/graphql/cache"
 import { TelegramLoginScreen } from "@app/screens/telegram-login-screen/telegram-login-validate"

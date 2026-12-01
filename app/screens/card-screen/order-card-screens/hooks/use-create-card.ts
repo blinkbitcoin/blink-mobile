@@ -41,7 +41,7 @@ export const useCreateCard = () => {
       shippingAddress,
     }: CreateCardParams): Promise<CreateResult | null> => {
       try {
-        const { data, errors } = await cardCreateMutation({
+        const { data, error } = await cardCreateMutation({
           variables: {
             input: {
               applicationId,
@@ -51,8 +51,8 @@ export const useCreateCard = () => {
           },
         })
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL })
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL })
           return null
         }
 

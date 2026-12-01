@@ -9,6 +9,7 @@ import { MigrationSdkStatus } from "@app/self-custodial/migration-transfer-reque
 import { MigrationSupportReason } from "@app/types/migration"
 
 import { flushEffects } from "../../../helpers/flush-effects"
+import { networkFailure } from "../../../helpers/apollo-errors"
 
 const mockBuildTransferRequest = jest.fn()
 const mockCommitMigration = jest.fn()
@@ -96,8 +97,7 @@ const collectedRequest = {
 
 /** A dropped connection: an Apollo error carrying a truthy networkError, the same shape
  *  isNetworkFailure keys on, as opposed to a plain throw the server actually answered. */
-const networkError = () =>
-  Object.assign(new Error("offline"), { networkError: new Error("net") })
+const networkError = () => networkFailure("offline")
 
 const renderTransfer = (
   overrides: Partial<Parameters<typeof useMigrationTransfer>[0]> = {},

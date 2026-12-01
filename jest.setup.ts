@@ -33,3 +33,11 @@ jest.mock("react-native-gesture-handler/lib/module/v3/components/Pressable", () 
   __esModule: true,
   default: jest.requireActual("react-native").Pressable,
 }))
+
+// Apollo Client 4's MockLink answers each mocked operation after a random 20-50ms by
+// default (realisticDelay), where Apollo Client 3 answered at once. Specs that read
+// rendered data without waiting would race it, and differently on every run, so mocked
+// responses arrive immediately unless a mock sets its own `delay`.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { MockLink } = require("@apollo/client/testing")
+MockLink.defaultOptions = { delay: 0 }

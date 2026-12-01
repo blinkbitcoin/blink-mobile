@@ -56,12 +56,12 @@ export const useCloseCardAccount = () => {
     }
 
     try {
-      const { data, errors } = await cardUpdateMutation({
+      const { data, error } = await cardUpdateMutation({
         variables: { input: { cardId, status: CardStatus.Canceled } },
       })
 
-      if (errors) {
-        toastShow({ message: getErrorMessages(errors), LL })
+      if (error) {
+        toastShow({ message: getErrorMessages(error), LL })
         return
       }
 

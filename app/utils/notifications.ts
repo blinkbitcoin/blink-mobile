@@ -22,7 +22,7 @@ gql`
 
 // This is a global variable to avoid adding the device token multiple times at the same time
 let addingDeviceToken = false
-export const addDeviceToken = async (client: ApolloClient<unknown>): Promise<void> => {
+export const addDeviceToken = async (client: ApolloClient): Promise<void> => {
   if (addingDeviceToken) {
     return
   }

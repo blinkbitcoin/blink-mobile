@@ -7,7 +7,7 @@ import Animated, {
 } from "react-native-reanimated"
 import { useIsFocused } from "@react-navigation/native"
 import { Text, makeStyles, ListItem } from "@rn-vui/themed"
-import { useFragment } from "@apollo/client"
+import { useFragment } from "@apollo/client/react"
 
 import {
   TransactionFragment,

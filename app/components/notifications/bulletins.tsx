@@ -1,6 +1,6 @@
 import React from "react"
 import { Animated, Linking } from "react-native"
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 
 import { useNotifications } from "."
 import { NotificationCardUI } from "./notification-card-ui"

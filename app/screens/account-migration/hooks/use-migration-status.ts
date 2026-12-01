@@ -1,6 +1,6 @@
 import { useCallback } from "react"
 
-import { ApolloError, gql } from "@apollo/client"
+import { gql, type ErrorLike } from "@apollo/client"
 
 import { MigrationStatus, useMigrationStatusQuery } from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
@@ -27,7 +27,7 @@ type UseMigrationStatus = {
   loading: boolean
   /** Set when the read itself failed, so a caller can tell "the server has not said" apart
    *  from "we could not ask" and block with a retry rather than treat it as not-started. */
-  error?: ApolloError
+  error?: ErrorLike
   /** Re-reads the phase and returns the fresh status, for a retry or a re-check of whether a
    *  lost commit has since advanced it. */
   refetch: () => Promise<MigrationStatus | null>

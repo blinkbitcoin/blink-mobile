@@ -1,6 +1,6 @@
 import React, { useEffect } from "react"
 
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 import { BulletinsDocument } from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { addDeviceToken, hasNotificationPermission } from "@app/utils/notifications"

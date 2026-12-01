@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react-native"
 
 import { useMigrationPreview } from "@app/screens/account-migration/hooks/use-migration-preview"
+import { graphQLErrors, networkFailure } from "../../../helpers/apollo-errors"
 
 const mockUseMigrationQuery = jest.fn()
 
@@ -76,7 +77,7 @@ describe("useMigrationPreview", () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { networkError: new Error("Network request failed") },
+      error: networkFailure(),
     })
 
     const { result } = renderHook(() => useMigrationPreview())
@@ -89,7 +90,7 @@ describe("useMigrationPreview", () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { graphQLErrors: [new Error("Unexpected server error")] },
+      error: graphQLErrors("Unexpected server error"),
     })
 
     const { result } = renderHook(() => useMigrationPreview())

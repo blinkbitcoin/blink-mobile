@@ -1,15 +1,15 @@
 import { useEffect, useRef } from "react"
 
-import { ApolloClient, NormalizedCacheObject } from "@apollo/client"
+import { ApolloClient } from "@apollo/client"
 import crashlytics from "@react-native-firebase/crashlytics"
 
 import { reportError } from "@app/utils/error-logging"
 
-type RegisterActiveClient = (client: ApolloClient<NormalizedCacheObject>) => void
+type RegisterActiveClient = (client: ApolloClient) => void
 
 /** Logs the token-swap as a breadcrumb and aborts the outgoing client; `stop()` failures are reported but never block the new client's build. */
 const handleRebuild = (
-  previousClient: ApolloClient<NormalizedCacheObject> | null,
+  previousClient: ApolloClient | null,
   nextTokenPresent: boolean,
 ): void => {
   if (!previousClient) return
@@ -24,7 +24,7 @@ const handleRebuild = (
 export const useApolloRebuildLifecycle = (
   effectiveToken: string,
 ): { registerActiveClient: RegisterActiveClient } => {
-  const previousClientRef = useRef<ApolloClient<NormalizedCacheObject> | null>(null)
+  const previousClientRef = useRef<ApolloClient | null>(null)
 
   useEffect(() => {
     handleRebuild(previousClientRef.current, Boolean(effectiveToken))

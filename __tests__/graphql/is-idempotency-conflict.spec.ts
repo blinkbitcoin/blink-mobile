@@ -1,6 +1,6 @@
-import { ApolloError } from "@apollo/client"
-
 import { isIdempotencyConflict } from "@app/graphql/is-idempotency-conflict"
+
+import { serverError, serverParseError } from "../helpers/apollo-errors"
 
 /** A ServerError-shaped network error: non-2xx with a parsed JSON body. */
 const serverError409 = Object.assign(
@@ -8,22 +8,21 @@ const serverError409 = Object.assign(
   { statusCode: 409, result: { error: "the idempotency key already exist" } },
 )
 
-/** A ServerParseError-shaped network error: the "response was malformed" variant. */
-const serverParseError409 = Object.assign(new Error("JSON parse error"), {
-  statusCode: 409,
-  bodyText: '{"error":"the idempotency key already exist"}',
-})
-
 describe("isIdempotencyConflict", () => {
-  it("detects an ApolloError wrapping a 409 ServerError", () => {
-    expect(isIdempotencyConflict(new ApolloError({ networkError: serverError409 }))).toBe(
-      true,
-    )
+  /** What a payment mutation rejects with in Apollo Client 4: the ServerError itself. */
+  it("detects the 409 ServerError a replayed payment is rejected with", () => {
+    expect(
+      isIdempotencyConflict(
+        serverError(409, { error: "the idempotency key already exist" }),
+      ),
+    ).toBe(true)
   })
 
-  it("detects an ApolloError wrapping a 409 ServerParseError", () => {
+  it("detects a 409 ServerParseError", () => {
     expect(
-      isIdempotencyConflict(new ApolloError({ networkError: serverParseError409 })),
+      isIdempotencyConflict(
+        serverParseError(409, '{"error":"the idempotency key already exist"'),
+      ),
     ).toBe(true)
   })
 

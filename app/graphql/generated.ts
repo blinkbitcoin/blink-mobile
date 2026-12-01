@@ -2,7 +2,8 @@
 /* eslint-disable */
 import { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
 import { gql } from '@apollo/client';
-import * as Apollo from '@apollo/client';
+import * as ApolloReactCommon from '@apollo/client/react';
+import * as ApolloReactHooks from '@app/graphql/apollo-react-hooks';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -4287,22 +4288,17 @@ export const MobileUpdateDocument = gql`
  *   },
  * });
  */
-export function useMobileUpdateQuery(baseOptions?: Apollo.QueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>) {
+export function useMobileUpdateQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(MobileUpdateDocument, options);
+        return ApolloReactHooks.useQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(MobileUpdateDocument, options);
       }
-export function useMobileUpdateLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>) {
+export function useMobileUpdateLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(MobileUpdateDocument, options);
-        }
-export function useMobileUpdateSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MobileUpdateQuery, MobileUpdateQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(MobileUpdateDocument, options);
+          return ApolloReactHooks.useLazyQuery<MobileUpdateQuery, MobileUpdateQueryVariables>(MobileUpdateDocument, options);
         }
 export type MobileUpdateQueryHookResult = ReturnType<typeof useMobileUpdateQuery>;
 export type MobileUpdateLazyQueryHookResult = ReturnType<typeof useMobileUpdateLazyQuery>;
-export type MobileUpdateSuspenseQueryHookResult = ReturnType<typeof useMobileUpdateSuspenseQuery>;
-export type MobileUpdateQueryResult = Apollo.QueryResult<MobileUpdateQuery, MobileUpdateQueryVariables>;
+export type MobileUpdateQueryResult = ApolloReactCommon.QueryResult<MobileUpdateQuery, MobileUpdateQueryVariables>;
 export const InviteDocument = gql`
     query invite {
   me {
@@ -4327,22 +4323,17 @@ export const InviteDocument = gql`
  *   },
  * });
  */
-export function useInviteQuery(baseOptions?: Apollo.QueryHookOptions<InviteQuery, InviteQueryVariables>) {
+export function useInviteQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<InviteQuery, InviteQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
+        return ApolloReactHooks.useQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
       }
-export function useInviteLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<InviteQuery, InviteQueryVariables>) {
+export function useInviteLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<InviteQuery, InviteQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
-        }
-export function useInviteSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<InviteQuery, InviteQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
+          return ApolloReactHooks.useLazyQuery<InviteQuery, InviteQueryVariables>(InviteDocument, options);
         }
 export type InviteQueryHookResult = ReturnType<typeof useInviteQuery>;
 export type InviteLazyQueryHookResult = ReturnType<typeof useInviteLazyQuery>;
-export type InviteSuspenseQueryHookResult = ReturnType<typeof useInviteSuspenseQuery>;
-export type InviteQueryResult = Apollo.QueryResult<InviteQuery, InviteQueryVariables>;
+export type InviteQueryResult = ApolloReactCommon.QueryResult<InviteQuery, InviteQueryVariables>;
 export const BtcPriceListDocument = gql`
     query btcPriceList($range: PriceGraphRange!) {
   btcPriceList(range: $range) {
@@ -4372,22 +4363,17 @@ export const BtcPriceListDocument = gql`
  *   },
  * });
  */
-export function useBtcPriceListQuery(baseOptions: Apollo.QueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables> & ({ variables: BtcPriceListQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useBtcPriceListQuery(baseOptions: ApolloReactHooks.QueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables> & ({ variables: BtcPriceListQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(BtcPriceListDocument, options);
+        return ApolloReactHooks.useQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(BtcPriceListDocument, options);
       }
-export function useBtcPriceListLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables>) {
+export function useBtcPriceListLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(BtcPriceListDocument, options);
-        }
-export function useBtcPriceListSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<BtcPriceListQuery, BtcPriceListQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(BtcPriceListDocument, options);
+          return ApolloReactHooks.useLazyQuery<BtcPriceListQuery, BtcPriceListQueryVariables>(BtcPriceListDocument, options);
         }
 export type BtcPriceListQueryHookResult = ReturnType<typeof useBtcPriceListQuery>;
 export type BtcPriceListLazyQueryHookResult = ReturnType<typeof useBtcPriceListLazyQuery>;
-export type BtcPriceListSuspenseQueryHookResult = ReturnType<typeof useBtcPriceListSuspenseQuery>;
-export type BtcPriceListQueryResult = Apollo.QueryResult<BtcPriceListQuery, BtcPriceListQueryVariables>;
+export type BtcPriceListQueryResult = ApolloReactCommon.QueryResult<BtcPriceListQuery, BtcPriceListQueryVariables>;
 export const SetDefaultAccountModalDocument = gql`
     query setDefaultAccountModal {
   me {
@@ -4420,22 +4406,17 @@ export const SetDefaultAccountModalDocument = gql`
  *   },
  * });
  */
-export function useSetDefaultAccountModalQuery(baseOptions?: Apollo.QueryHookOptions<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>) {
+export function useSetDefaultAccountModalQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(SetDefaultAccountModalDocument, options);
+        return ApolloReactHooks.useQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(SetDefaultAccountModalDocument, options);
       }
-export function useSetDefaultAccountModalLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>) {
+export function useSetDefaultAccountModalLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(SetDefaultAccountModalDocument, options);
-        }
-export function useSetDefaultAccountModalSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(SetDefaultAccountModalDocument, options);
+          return ApolloReactHooks.useLazyQuery<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>(SetDefaultAccountModalDocument, options);
         }
 export type SetDefaultAccountModalQueryHookResult = ReturnType<typeof useSetDefaultAccountModalQuery>;
 export type SetDefaultAccountModalLazyQueryHookResult = ReturnType<typeof useSetDefaultAccountModalLazyQuery>;
-export type SetDefaultAccountModalSuspenseQueryHookResult = ReturnType<typeof useSetDefaultAccountModalSuspenseQuery>;
-export type SetDefaultAccountModalQueryResult = Apollo.QueryResult<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>;
+export type SetDefaultAccountModalQueryResult = ApolloReactCommon.QueryResult<SetDefaultAccountModalQuery, SetDefaultAccountModalQueryVariables>;
 export const UserUpdateUsernameDocument = gql`
     mutation userUpdateUsername($input: UserUpdateUsernameInput!) {
   userUpdateUsername(input: $input) {
@@ -4449,7 +4430,6 @@ export const UserUpdateUsernameDocument = gql`
   }
 }
     `;
-export type UserUpdateUsernameMutationFn = Apollo.MutationFunction<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>;
 
 /**
  * __useUserUpdateUsernameMutation__
@@ -4468,13 +4448,12 @@ export type UserUpdateUsernameMutationFn = Apollo.MutationFunction<UserUpdateUse
  *   },
  * });
  */
-export function useUserUpdateUsernameMutation(baseOptions?: Apollo.MutationHookOptions<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>) {
+export function useUserUpdateUsernameMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>(UserUpdateUsernameDocument, options);
+        return ApolloReactHooks.useMutation<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>(UserUpdateUsernameDocument, options);
       }
 export type UserUpdateUsernameMutationHookResult = ReturnType<typeof useUserUpdateUsernameMutation>;
-export type UserUpdateUsernameMutationResult = Apollo.MutationResult<UserUpdateUsernameMutation>;
-export type UserUpdateUsernameMutationOptions = Apollo.BaseMutationOptions<UserUpdateUsernameMutation, UserUpdateUsernameMutationVariables>;
+export type UserUpdateUsernameMutationResult = ApolloReactCommon.MutationResult<UserUpdateUsernameMutation>;
 export const MyUserIdDocument = gql`
     query myUserId {
   me {
@@ -4498,22 +4477,17 @@ export const MyUserIdDocument = gql`
  *   },
  * });
  */
-export function useMyUserIdQuery(baseOptions?: Apollo.QueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>) {
+export function useMyUserIdQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
+        return ApolloReactHooks.useQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
       }
-export function useMyUserIdLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>) {
+export function useMyUserIdLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
-        }
-export function useMyUserIdSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MyUserIdQuery, MyUserIdQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
+          return ApolloReactHooks.useLazyQuery<MyUserIdQuery, MyUserIdQueryVariables>(MyUserIdDocument, options);
         }
 export type MyUserIdQueryHookResult = ReturnType<typeof useMyUserIdQuery>;
 export type MyUserIdLazyQueryHookResult = ReturnType<typeof useMyUserIdLazyQuery>;
-export type MyUserIdSuspenseQueryHookResult = ReturnType<typeof useMyUserIdSuspenseQuery>;
-export type MyUserIdQueryResult = Apollo.QueryResult<MyUserIdQuery, MyUserIdQueryVariables>;
+export type MyUserIdQueryResult = ApolloReactCommon.QueryResult<MyUserIdQuery, MyUserIdQueryVariables>;
 export const WalletOverviewScreenDocument = gql`
     query walletOverviewScreen {
   me {
@@ -4545,22 +4519,17 @@ export const WalletOverviewScreenDocument = gql`
  *   },
  * });
  */
-export function useWalletOverviewScreenQuery(baseOptions?: Apollo.QueryHookOptions<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>) {
+export function useWalletOverviewScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(WalletOverviewScreenDocument, options);
+        return ApolloReactHooks.useQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(WalletOverviewScreenDocument, options);
       }
-export function useWalletOverviewScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>) {
+export function useWalletOverviewScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(WalletOverviewScreenDocument, options);
-        }
-export function useWalletOverviewScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(WalletOverviewScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>(WalletOverviewScreenDocument, options);
         }
 export type WalletOverviewScreenQueryHookResult = ReturnType<typeof useWalletOverviewScreenQuery>;
 export type WalletOverviewScreenLazyQueryHookResult = ReturnType<typeof useWalletOverviewScreenLazyQuery>;
-export type WalletOverviewScreenSuspenseQueryHookResult = ReturnType<typeof useWalletOverviewScreenSuspenseQuery>;
-export type WalletOverviewScreenQueryResult = Apollo.QueryResult<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>;
+export type WalletOverviewScreenQueryResult = ApolloReactCommon.QueryResult<WalletOverviewScreenQuery, WalletOverviewScreenQueryVariables>;
 export const UserContactUpdateAliasDocument = gql`
     mutation userContactUpdateAlias($input: UserContactUpdateAliasInput!) {
   userContactUpdateAlias(input: $input) {
@@ -4574,7 +4543,6 @@ export const UserContactUpdateAliasDocument = gql`
   }
 }
     `;
-export type UserContactUpdateAliasMutationFn = Apollo.MutationFunction<UserContactUpdateAliasMutation, UserContactUpdateAliasMutationVariables>;
 
 /**
  * __useUserContactUpdateAliasMutation__
@@ -4593,13 +4561,12 @@ export type UserContactUpdateAliasMutationFn = Apollo.MutationFunction<UserConta
  *   },
  * });
  */
-export function useUserContactUpdateAliasMutation(baseOptions?: Apollo.MutationHookOptions<UserContactUpdateAliasMutation, UserContactUpdateAliasMutationVariables>) {
+export function useUserContactUpdateAliasMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserContactUpdateAliasMutation, UserContactUpdateAliasMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserContactUpdateAliasMutation, UserContactUpdateAliasMutationVariables>(UserContactUpdateAliasDocument, options);
+        return ApolloReactHooks.useMutation<UserContactUpdateAliasMutation, UserContactUpdateAliasMutationVariables>(UserContactUpdateAliasDocument, options);
       }
 export type UserContactUpdateAliasMutationHookResult = ReturnType<typeof useUserContactUpdateAliasMutation>;
-export type UserContactUpdateAliasMutationResult = Apollo.MutationResult<UserContactUpdateAliasMutation>;
-export type UserContactUpdateAliasMutationOptions = Apollo.BaseMutationOptions<UserContactUpdateAliasMutation, UserContactUpdateAliasMutationVariables>;
+export type UserContactUpdateAliasMutationResult = ApolloReactCommon.MutationResult<UserContactUpdateAliasMutation>;
 export const ExportCsvSettingDocument = gql`
     query ExportCsvSetting($walletIds: [WalletId!]!) {
   me {
@@ -4628,22 +4595,17 @@ export const ExportCsvSettingDocument = gql`
  *   },
  * });
  */
-export function useExportCsvSettingQuery(baseOptions: Apollo.QueryHookOptions<ExportCsvSettingQuery, ExportCsvSettingQueryVariables> & ({ variables: ExportCsvSettingQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useExportCsvSettingQuery(baseOptions: ApolloReactHooks.QueryHookOptions<ExportCsvSettingQuery, ExportCsvSettingQueryVariables> & ({ variables: ExportCsvSettingQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(ExportCsvSettingDocument, options);
+        return ApolloReactHooks.useQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(ExportCsvSettingDocument, options);
       }
-export function useExportCsvSettingLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>) {
+export function useExportCsvSettingLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(ExportCsvSettingDocument, options);
-        }
-export function useExportCsvSettingSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(ExportCsvSettingDocument, options);
+          return ApolloReactHooks.useLazyQuery<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>(ExportCsvSettingDocument, options);
         }
 export type ExportCsvSettingQueryHookResult = ReturnType<typeof useExportCsvSettingQuery>;
 export type ExportCsvSettingLazyQueryHookResult = ReturnType<typeof useExportCsvSettingLazyQuery>;
-export type ExportCsvSettingSuspenseQueryHookResult = ReturnType<typeof useExportCsvSettingSuspenseQuery>;
-export type ExportCsvSettingQueryResult = Apollo.QueryResult<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>;
+export type ExportCsvSettingQueryResult = ApolloReactCommon.QueryResult<ExportCsvSettingQuery, ExportCsvSettingQueryVariables>;
 export const AnalyticsDocument = gql`
     query analytics {
   me {
@@ -4671,22 +4633,17 @@ export const AnalyticsDocument = gql`
  *   },
  * });
  */
-export function useAnalyticsQuery(baseOptions?: Apollo.QueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>) {
+export function useAnalyticsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<AnalyticsQuery, AnalyticsQueryVariables>(AnalyticsDocument, options);
+        return ApolloReactHooks.useQuery<AnalyticsQuery, AnalyticsQueryVariables>(AnalyticsDocument, options);
       }
-export function useAnalyticsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>) {
+export function useAnalyticsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<AnalyticsQuery, AnalyticsQueryVariables>(AnalyticsDocument, options);
-        }
-export function useAnalyticsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<AnalyticsQuery, AnalyticsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<AnalyticsQuery, AnalyticsQueryVariables>(AnalyticsDocument, options);
+          return ApolloReactHooks.useLazyQuery<AnalyticsQuery, AnalyticsQueryVariables>(AnalyticsDocument, options);
         }
 export type AnalyticsQueryHookResult = ReturnType<typeof useAnalyticsQuery>;
 export type AnalyticsLazyQueryHookResult = ReturnType<typeof useAnalyticsLazyQuery>;
-export type AnalyticsSuspenseQueryHookResult = ReturnType<typeof useAnalyticsSuspenseQuery>;
-export type AnalyticsQueryResult = Apollo.QueryResult<AnalyticsQuery, AnalyticsQueryVariables>;
+export type AnalyticsQueryResult = ApolloReactCommon.QueryResult<AnalyticsQuery, AnalyticsQueryVariables>;
 export const RealtimePriceDocument = gql`
     query realtimePrice {
   me {
@@ -4726,22 +4683,17 @@ export const RealtimePriceDocument = gql`
  *   },
  * });
  */
-export function useRealtimePriceQuery(baseOptions?: Apollo.QueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>) {
+export function useRealtimePriceQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(RealtimePriceDocument, options);
+        return ApolloReactHooks.useQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(RealtimePriceDocument, options);
       }
-export function useRealtimePriceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>) {
+export function useRealtimePriceLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(RealtimePriceDocument, options);
-        }
-export function useRealtimePriceSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<RealtimePriceQuery, RealtimePriceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(RealtimePriceDocument, options);
+          return ApolloReactHooks.useLazyQuery<RealtimePriceQuery, RealtimePriceQueryVariables>(RealtimePriceDocument, options);
         }
 export type RealtimePriceQueryHookResult = ReturnType<typeof useRealtimePriceQuery>;
 export type RealtimePriceLazyQueryHookResult = ReturnType<typeof useRealtimePriceLazyQuery>;
-export type RealtimePriceSuspenseQueryHookResult = ReturnType<typeof useRealtimePriceSuspenseQuery>;
-export type RealtimePriceQueryResult = Apollo.QueryResult<RealtimePriceQuery, RealtimePriceQueryVariables>;
+export type RealtimePriceQueryResult = ApolloReactCommon.QueryResult<RealtimePriceQuery, RealtimePriceQueryVariables>;
 export const RealtimePriceUnauthedDocument = gql`
     query realtimePriceUnauthed($currency: DisplayCurrency) {
   realtimePrice(currency: $currency) {
@@ -4776,22 +4728,17 @@ export const RealtimePriceUnauthedDocument = gql`
  *   },
  * });
  */
-export function useRealtimePriceUnauthedQuery(baseOptions?: Apollo.QueryHookOptions<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>) {
+export function useRealtimePriceUnauthedQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(RealtimePriceUnauthedDocument, options);
+        return ApolloReactHooks.useQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(RealtimePriceUnauthedDocument, options);
       }
-export function useRealtimePriceUnauthedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>) {
+export function useRealtimePriceUnauthedLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(RealtimePriceUnauthedDocument, options);
-        }
-export function useRealtimePriceUnauthedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(RealtimePriceUnauthedDocument, options);
+          return ApolloReactHooks.useLazyQuery<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>(RealtimePriceUnauthedDocument, options);
         }
 export type RealtimePriceUnauthedQueryHookResult = ReturnType<typeof useRealtimePriceUnauthedQuery>;
 export type RealtimePriceUnauthedLazyQueryHookResult = ReturnType<typeof useRealtimePriceUnauthedLazyQuery>;
-export type RealtimePriceUnauthedSuspenseQueryHookResult = ReturnType<typeof useRealtimePriceUnauthedSuspenseQuery>;
-export type RealtimePriceUnauthedQueryResult = Apollo.QueryResult<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>;
+export type RealtimePriceUnauthedQueryResult = ApolloReactCommon.QueryResult<RealtimePriceUnauthedQuery, RealtimePriceUnauthedQueryVariables>;
 export const HideBalanceDocument = gql`
     query hideBalance {
   hideBalance @client
@@ -4813,22 +4760,17 @@ export const HideBalanceDocument = gql`
  *   },
  * });
  */
-export function useHideBalanceQuery(baseOptions?: Apollo.QueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>) {
+export function useHideBalanceQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<HideBalanceQuery, HideBalanceQueryVariables>(HideBalanceDocument, options);
+        return ApolloReactHooks.useQuery<HideBalanceQuery, HideBalanceQueryVariables>(HideBalanceDocument, options);
       }
-export function useHideBalanceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>) {
+export function useHideBalanceLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<HideBalanceQuery, HideBalanceQueryVariables>(HideBalanceDocument, options);
-        }
-export function useHideBalanceSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<HideBalanceQuery, HideBalanceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<HideBalanceQuery, HideBalanceQueryVariables>(HideBalanceDocument, options);
+          return ApolloReactHooks.useLazyQuery<HideBalanceQuery, HideBalanceQueryVariables>(HideBalanceDocument, options);
         }
 export type HideBalanceQueryHookResult = ReturnType<typeof useHideBalanceQuery>;
 export type HideBalanceLazyQueryHookResult = ReturnType<typeof useHideBalanceLazyQuery>;
-export type HideBalanceSuspenseQueryHookResult = ReturnType<typeof useHideBalanceSuspenseQuery>;
-export type HideBalanceQueryResult = Apollo.QueryResult<HideBalanceQuery, HideBalanceQueryVariables>;
+export type HideBalanceQueryResult = ApolloReactCommon.QueryResult<HideBalanceQuery, HideBalanceQueryVariables>;
 export const BetaDocument = gql`
     query beta {
   beta @client
@@ -4850,22 +4792,17 @@ export const BetaDocument = gql`
  *   },
  * });
  */
-export function useBetaQuery(baseOptions?: Apollo.QueryHookOptions<BetaQuery, BetaQueryVariables>) {
+export function useBetaQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<BetaQuery, BetaQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
+        return ApolloReactHooks.useQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
       }
-export function useBetaLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<BetaQuery, BetaQueryVariables>) {
+export function useBetaLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<BetaQuery, BetaQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
-        }
-export function useBetaSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<BetaQuery, BetaQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
+          return ApolloReactHooks.useLazyQuery<BetaQuery, BetaQueryVariables>(BetaDocument, options);
         }
 export type BetaQueryHookResult = ReturnType<typeof useBetaQuery>;
 export type BetaLazyQueryHookResult = ReturnType<typeof useBetaLazyQuery>;
-export type BetaSuspenseQueryHookResult = ReturnType<typeof useBetaSuspenseQuery>;
-export type BetaQueryResult = Apollo.QueryResult<BetaQuery, BetaQueryVariables>;
+export type BetaQueryResult = ApolloReactCommon.QueryResult<BetaQuery, BetaQueryVariables>;
 export const CountryCodeDocument = gql`
     query countryCode {
   countryCode @client
@@ -4887,22 +4824,17 @@ export const CountryCodeDocument = gql`
  *   },
  * });
  */
-export function useCountryCodeQuery(baseOptions?: Apollo.QueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>) {
+export function useCountryCodeQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CountryCodeQuery, CountryCodeQueryVariables>(CountryCodeDocument, options);
+        return ApolloReactHooks.useQuery<CountryCodeQuery, CountryCodeQueryVariables>(CountryCodeDocument, options);
       }
-export function useCountryCodeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>) {
+export function useCountryCodeLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CountryCodeQuery, CountryCodeQueryVariables>(CountryCodeDocument, options);
-        }
-export function useCountryCodeSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CountryCodeQuery, CountryCodeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CountryCodeQuery, CountryCodeQueryVariables>(CountryCodeDocument, options);
+          return ApolloReactHooks.useLazyQuery<CountryCodeQuery, CountryCodeQueryVariables>(CountryCodeDocument, options);
         }
 export type CountryCodeQueryHookResult = ReturnType<typeof useCountryCodeQuery>;
 export type CountryCodeLazyQueryHookResult = ReturnType<typeof useCountryCodeLazyQuery>;
-export type CountryCodeSuspenseQueryHookResult = ReturnType<typeof useCountryCodeSuspenseQuery>;
-export type CountryCodeQueryResult = Apollo.QueryResult<CountryCodeQuery, CountryCodeQueryVariables>;
+export type CountryCodeQueryResult = ApolloReactCommon.QueryResult<CountryCodeQuery, CountryCodeQueryVariables>;
 export const RegionDocument = gql`
     query region {
   region @client {
@@ -4929,22 +4861,17 @@ export const RegionDocument = gql`
  *   },
  * });
  */
-export function useRegionQuery(baseOptions?: Apollo.QueryHookOptions<RegionQuery, RegionQueryVariables>) {
+export function useRegionQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<RegionQuery, RegionQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
+        return ApolloReactHooks.useQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
       }
-export function useRegionLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<RegionQuery, RegionQueryVariables>) {
+export function useRegionLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<RegionQuery, RegionQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
-        }
-export function useRegionSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<RegionQuery, RegionQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
+          return ApolloReactHooks.useLazyQuery<RegionQuery, RegionQueryVariables>(RegionDocument, options);
         }
 export type RegionQueryHookResult = ReturnType<typeof useRegionQuery>;
 export type RegionLazyQueryHookResult = ReturnType<typeof useRegionLazyQuery>;
-export type RegionSuspenseQueryHookResult = ReturnType<typeof useRegionSuspenseQuery>;
-export type RegionQueryResult = Apollo.QueryResult<RegionQuery, RegionQueryVariables>;
+export type RegionQueryResult = ApolloReactCommon.QueryResult<RegionQuery, RegionQueryVariables>;
 export const IntroducingCirclesModalShownDocument = gql`
     query introducingCirclesModalShown {
   introducingCirclesModalShown @client
@@ -4966,22 +4893,17 @@ export const IntroducingCirclesModalShownDocument = gql`
  *   },
  * });
  */
-export function useIntroducingCirclesModalShownQuery(baseOptions?: Apollo.QueryHookOptions<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>) {
+export function useIntroducingCirclesModalShownQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>(IntroducingCirclesModalShownDocument, options);
+        return ApolloReactHooks.useQuery<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>(IntroducingCirclesModalShownDocument, options);
       }
-export function useIntroducingCirclesModalShownLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>) {
+export function useIntroducingCirclesModalShownLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>(IntroducingCirclesModalShownDocument, options);
-        }
-export function useIntroducingCirclesModalShownSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>(IntroducingCirclesModalShownDocument, options);
+          return ApolloReactHooks.useLazyQuery<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>(IntroducingCirclesModalShownDocument, options);
         }
 export type IntroducingCirclesModalShownQueryHookResult = ReturnType<typeof useIntroducingCirclesModalShownQuery>;
 export type IntroducingCirclesModalShownLazyQueryHookResult = ReturnType<typeof useIntroducingCirclesModalShownLazyQuery>;
-export type IntroducingCirclesModalShownSuspenseQueryHookResult = ReturnType<typeof useIntroducingCirclesModalShownSuspenseQuery>;
-export type IntroducingCirclesModalShownQueryResult = Apollo.QueryResult<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>;
+export type IntroducingCirclesModalShownQueryResult = ApolloReactCommon.QueryResult<IntroducingCirclesModalShownQuery, IntroducingCirclesModalShownQueryVariables>;
 export const InnerCircleValueDocument = gql`
     query innerCircleValue {
   innerCircleValue @client
@@ -5003,22 +4925,17 @@ export const InnerCircleValueDocument = gql`
  *   },
  * });
  */
-export function useInnerCircleValueQuery(baseOptions?: Apollo.QueryHookOptions<InnerCircleValueQuery, InnerCircleValueQueryVariables>) {
+export function useInnerCircleValueQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<InnerCircleValueQuery, InnerCircleValueQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(InnerCircleValueDocument, options);
+        return ApolloReactHooks.useQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(InnerCircleValueDocument, options);
       }
-export function useInnerCircleValueLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<InnerCircleValueQuery, InnerCircleValueQueryVariables>) {
+export function useInnerCircleValueLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<InnerCircleValueQuery, InnerCircleValueQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(InnerCircleValueDocument, options);
-        }
-export function useInnerCircleValueSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<InnerCircleValueQuery, InnerCircleValueQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(InnerCircleValueDocument, options);
+          return ApolloReactHooks.useLazyQuery<InnerCircleValueQuery, InnerCircleValueQueryVariables>(InnerCircleValueDocument, options);
         }
 export type InnerCircleValueQueryHookResult = ReturnType<typeof useInnerCircleValueQuery>;
 export type InnerCircleValueLazyQueryHookResult = ReturnType<typeof useInnerCircleValueLazyQuery>;
-export type InnerCircleValueSuspenseQueryHookResult = ReturnType<typeof useInnerCircleValueSuspenseQuery>;
-export type InnerCircleValueQueryResult = Apollo.QueryResult<InnerCircleValueQuery, InnerCircleValueQueryVariables>;
+export type InnerCircleValueQueryResult = ApolloReactCommon.QueryResult<InnerCircleValueQuery, InnerCircleValueQueryVariables>;
 export const UpgradeModalLastShownAtDocument = gql`
     query upgradeModalLastShownAt {
   upgradeModalLastShownAt @client
@@ -5040,22 +4957,17 @@ export const UpgradeModalLastShownAtDocument = gql`
  *   },
  * });
  */
-export function useUpgradeModalLastShownAtQuery(baseOptions?: Apollo.QueryHookOptions<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>) {
+export function useUpgradeModalLastShownAtQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>(UpgradeModalLastShownAtDocument, options);
+        return ApolloReactHooks.useQuery<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>(UpgradeModalLastShownAtDocument, options);
       }
-export function useUpgradeModalLastShownAtLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>) {
+export function useUpgradeModalLastShownAtLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>(UpgradeModalLastShownAtDocument, options);
-        }
-export function useUpgradeModalLastShownAtSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>(UpgradeModalLastShownAtDocument, options);
+          return ApolloReactHooks.useLazyQuery<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>(UpgradeModalLastShownAtDocument, options);
         }
 export type UpgradeModalLastShownAtQueryHookResult = ReturnType<typeof useUpgradeModalLastShownAtQuery>;
 export type UpgradeModalLastShownAtLazyQueryHookResult = ReturnType<typeof useUpgradeModalLastShownAtLazyQuery>;
-export type UpgradeModalLastShownAtSuspenseQueryHookResult = ReturnType<typeof useUpgradeModalLastShownAtSuspenseQuery>;
-export type UpgradeModalLastShownAtQueryResult = Apollo.QueryResult<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>;
+export type UpgradeModalLastShownAtQueryResult = ApolloReactCommon.QueryResult<UpgradeModalLastShownAtQuery, UpgradeModalLastShownAtQueryVariables>;
 export const DeviceSessionCountDocument = gql`
     query deviceSessionCount {
   deviceSessionCount @client
@@ -5077,22 +4989,17 @@ export const DeviceSessionCountDocument = gql`
  *   },
  * });
  */
-export function useDeviceSessionCountQuery(baseOptions?: Apollo.QueryHookOptions<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>) {
+export function useDeviceSessionCountQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(DeviceSessionCountDocument, options);
+        return ApolloReactHooks.useQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(DeviceSessionCountDocument, options);
       }
-export function useDeviceSessionCountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>) {
+export function useDeviceSessionCountLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(DeviceSessionCountDocument, options);
-        }
-export function useDeviceSessionCountSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(DeviceSessionCountDocument, options);
+          return ApolloReactHooks.useLazyQuery<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>(DeviceSessionCountDocument, options);
         }
 export type DeviceSessionCountQueryHookResult = ReturnType<typeof useDeviceSessionCountQuery>;
 export type DeviceSessionCountLazyQueryHookResult = ReturnType<typeof useDeviceSessionCountLazyQuery>;
-export type DeviceSessionCountSuspenseQueryHookResult = ReturnType<typeof useDeviceSessionCountSuspenseQuery>;
-export type DeviceSessionCountQueryResult = Apollo.QueryResult<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>;
+export type DeviceSessionCountQueryResult = ApolloReactCommon.QueryResult<DeviceSessionCountQuery, DeviceSessionCountQueryVariables>;
 export const PreferredAmountCurrencyDocument = gql`
     query preferredAmountCurrency {
   preferredAmountCurrency @client
@@ -5114,22 +5021,17 @@ export const PreferredAmountCurrencyDocument = gql`
  *   },
  * });
  */
-export function usePreferredAmountCurrencyQuery(baseOptions?: Apollo.QueryHookOptions<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>) {
+export function usePreferredAmountCurrencyQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>(PreferredAmountCurrencyDocument, options);
+        return ApolloReactHooks.useQuery<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>(PreferredAmountCurrencyDocument, options);
       }
-export function usePreferredAmountCurrencyLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>) {
+export function usePreferredAmountCurrencyLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>(PreferredAmountCurrencyDocument, options);
-        }
-export function usePreferredAmountCurrencySuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>(PreferredAmountCurrencyDocument, options);
+          return ApolloReactHooks.useLazyQuery<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>(PreferredAmountCurrencyDocument, options);
         }
 export type PreferredAmountCurrencyQueryHookResult = ReturnType<typeof usePreferredAmountCurrencyQuery>;
 export type PreferredAmountCurrencyLazyQueryHookResult = ReturnType<typeof usePreferredAmountCurrencyLazyQuery>;
-export type PreferredAmountCurrencySuspenseQueryHookResult = ReturnType<typeof usePreferredAmountCurrencySuspenseQuery>;
-export type PreferredAmountCurrencyQueryResult = Apollo.QueryResult<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>;
+export type PreferredAmountCurrencyQueryResult = ApolloReactCommon.QueryResult<PreferredAmountCurrencyQuery, PreferredAmountCurrencyQueryVariables>;
 export const TxLastSeenDocument = gql`
     query txLastSeen($accountId: ID!) {
   txLastSeen(accountId: $accountId) @client {
@@ -5156,22 +5058,17 @@ export const TxLastSeenDocument = gql`
  *   },
  * });
  */
-export function useTxLastSeenQuery(baseOptions: Apollo.QueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables> & ({ variables: TxLastSeenQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useTxLastSeenQuery(baseOptions: ApolloReactHooks.QueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables> & ({ variables: TxLastSeenQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(TxLastSeenDocument, options);
+        return ApolloReactHooks.useQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(TxLastSeenDocument, options);
       }
-export function useTxLastSeenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables>) {
+export function useTxLastSeenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(TxLastSeenDocument, options);
-        }
-export function useTxLastSeenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TxLastSeenQuery, TxLastSeenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(TxLastSeenDocument, options);
+          return ApolloReactHooks.useLazyQuery<TxLastSeenQuery, TxLastSeenQueryVariables>(TxLastSeenDocument, options);
         }
 export type TxLastSeenQueryHookResult = ReturnType<typeof useTxLastSeenQuery>;
 export type TxLastSeenLazyQueryHookResult = ReturnType<typeof useTxLastSeenLazyQuery>;
-export type TxLastSeenSuspenseQueryHookResult = ReturnType<typeof useTxLastSeenSuspenseQuery>;
-export type TxLastSeenQueryResult = Apollo.QueryResult<TxLastSeenQuery, TxLastSeenQueryVariables>;
+export type TxLastSeenQueryResult = ApolloReactCommon.QueryResult<TxLastSeenQuery, TxLastSeenQueryVariables>;
 export const NetworkDocument = gql`
     query network {
   globals {
@@ -5195,22 +5092,17 @@ export const NetworkDocument = gql`
  *   },
  * });
  */
-export function useNetworkQuery(baseOptions?: Apollo.QueryHookOptions<NetworkQuery, NetworkQueryVariables>) {
+export function useNetworkQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<NetworkQuery, NetworkQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
+        return ApolloReactHooks.useQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
       }
-export function useNetworkLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<NetworkQuery, NetworkQueryVariables>) {
+export function useNetworkLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<NetworkQuery, NetworkQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
-        }
-export function useNetworkSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<NetworkQuery, NetworkQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
+          return ApolloReactHooks.useLazyQuery<NetworkQuery, NetworkQueryVariables>(NetworkDocument, options);
         }
 export type NetworkQueryHookResult = ReturnType<typeof useNetworkQuery>;
 export type NetworkLazyQueryHookResult = ReturnType<typeof useNetworkLazyQuery>;
-export type NetworkSuspenseQueryHookResult = ReturnType<typeof useNetworkSuspenseQuery>;
-export type NetworkQueryResult = Apollo.QueryResult<NetworkQuery, NetworkQueryVariables>;
+export type NetworkQueryResult = ApolloReactCommon.QueryResult<NetworkQuery, NetworkQueryVariables>;
 export const LevelDocument = gql`
     query level {
   me {
@@ -5238,22 +5130,17 @@ export const LevelDocument = gql`
  *   },
  * });
  */
-export function useLevelQuery(baseOptions?: Apollo.QueryHookOptions<LevelQuery, LevelQueryVariables>) {
+export function useLevelQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<LevelQuery, LevelQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
+        return ApolloReactHooks.useQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
       }
-export function useLevelLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<LevelQuery, LevelQueryVariables>) {
+export function useLevelLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<LevelQuery, LevelQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
-        }
-export function useLevelSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<LevelQuery, LevelQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
+          return ApolloReactHooks.useLazyQuery<LevelQuery, LevelQueryVariables>(LevelDocument, options);
         }
 export type LevelQueryHookResult = ReturnType<typeof useLevelQuery>;
 export type LevelLazyQueryHookResult = ReturnType<typeof useLevelLazyQuery>;
-export type LevelSuspenseQueryHookResult = ReturnType<typeof useLevelSuspenseQuery>;
-export type LevelQueryResult = Apollo.QueryResult<LevelQuery, LevelQueryVariables>;
+export type LevelQueryResult = ApolloReactCommon.QueryResult<LevelQuery, LevelQueryVariables>;
 export const CustodialRestrictionsDocument = gql`
     query custodialRestrictions {
   custodialRestrictions {
@@ -5278,22 +5165,17 @@ export const CustodialRestrictionsDocument = gql`
  *   },
  * });
  */
-export function useCustodialRestrictionsQuery(baseOptions?: Apollo.QueryHookOptions<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>) {
+export function useCustodialRestrictionsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(CustodialRestrictionsDocument, options);
+        return ApolloReactHooks.useQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(CustodialRestrictionsDocument, options);
       }
-export function useCustodialRestrictionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>) {
+export function useCustodialRestrictionsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(CustodialRestrictionsDocument, options);
-        }
-export function useCustodialRestrictionsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(CustodialRestrictionsDocument, options);
+          return ApolloReactHooks.useLazyQuery<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>(CustodialRestrictionsDocument, options);
         }
 export type CustodialRestrictionsQueryHookResult = ReturnType<typeof useCustodialRestrictionsQuery>;
 export type CustodialRestrictionsLazyQueryHookResult = ReturnType<typeof useCustodialRestrictionsLazyQuery>;
-export type CustodialRestrictionsSuspenseQueryHookResult = ReturnType<typeof useCustodialRestrictionsSuspenseQuery>;
-export type CustodialRestrictionsQueryResult = Apollo.QueryResult<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>;
+export type CustodialRestrictionsQueryResult = ApolloReactCommon.QueryResult<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>;
 export const DisplayCurrencyDocument = gql`
     query displayCurrency {
   me {
@@ -5321,22 +5203,17 @@ export const DisplayCurrencyDocument = gql`
  *   },
  * });
  */
-export function useDisplayCurrencyQuery(baseOptions?: Apollo.QueryHookOptions<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>) {
+export function useDisplayCurrencyQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(DisplayCurrencyDocument, options);
+        return ApolloReactHooks.useQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(DisplayCurrencyDocument, options);
       }
-export function useDisplayCurrencyLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>) {
+export function useDisplayCurrencyLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(DisplayCurrencyDocument, options);
-        }
-export function useDisplayCurrencySuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(DisplayCurrencyDocument, options);
+          return ApolloReactHooks.useLazyQuery<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>(DisplayCurrencyDocument, options);
         }
 export type DisplayCurrencyQueryHookResult = ReturnType<typeof useDisplayCurrencyQuery>;
 export type DisplayCurrencyLazyQueryHookResult = ReturnType<typeof useDisplayCurrencyLazyQuery>;
-export type DisplayCurrencySuspenseQueryHookResult = ReturnType<typeof useDisplayCurrencySuspenseQuery>;
-export type DisplayCurrencyQueryResult = Apollo.QueryResult<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>;
+export type DisplayCurrencyQueryResult = ApolloReactCommon.QueryResult<DisplayCurrencyQuery, DisplayCurrencyQueryVariables>;
 export const CurrencyListDocument = gql`
     query currencyList {
   currencyList {
@@ -5365,22 +5242,17 @@ export const CurrencyListDocument = gql`
  *   },
  * });
  */
-export function useCurrencyListQuery(baseOptions?: Apollo.QueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>) {
+export function useCurrencyListQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CurrencyListQuery, CurrencyListQueryVariables>(CurrencyListDocument, options);
+        return ApolloReactHooks.useQuery<CurrencyListQuery, CurrencyListQueryVariables>(CurrencyListDocument, options);
       }
-export function useCurrencyListLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>) {
+export function useCurrencyListLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CurrencyListQuery, CurrencyListQueryVariables>(CurrencyListDocument, options);
-        }
-export function useCurrencyListSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CurrencyListQuery, CurrencyListQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CurrencyListQuery, CurrencyListQueryVariables>(CurrencyListDocument, options);
+          return ApolloReactHooks.useLazyQuery<CurrencyListQuery, CurrencyListQueryVariables>(CurrencyListDocument, options);
         }
 export type CurrencyListQueryHookResult = ReturnType<typeof useCurrencyListQuery>;
 export type CurrencyListLazyQueryHookResult = ReturnType<typeof useCurrencyListLazyQuery>;
-export type CurrencyListSuspenseQueryHookResult = ReturnType<typeof useCurrencyListSuspenseQuery>;
-export type CurrencyListQueryResult = Apollo.QueryResult<CurrencyListQuery, CurrencyListQueryVariables>;
+export type CurrencyListQueryResult = ApolloReactCommon.QueryResult<CurrencyListQuery, CurrencyListQueryVariables>;
 export const UserEmailDeleteDocument = gql`
     mutation userEmailDelete {
   userEmailDelete {
@@ -5399,7 +5271,6 @@ export const UserEmailDeleteDocument = gql`
   }
 }
     `;
-export type UserEmailDeleteMutationFn = Apollo.MutationFunction<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>;
 
 /**
  * __useUserEmailDeleteMutation__
@@ -5417,13 +5288,12 @@ export type UserEmailDeleteMutationFn = Apollo.MutationFunction<UserEmailDeleteM
  *   },
  * });
  */
-export function useUserEmailDeleteMutation(baseOptions?: Apollo.MutationHookOptions<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>) {
+export function useUserEmailDeleteMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>(UserEmailDeleteDocument, options);
+        return ApolloReactHooks.useMutation<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>(UserEmailDeleteDocument, options);
       }
 export type UserEmailDeleteMutationHookResult = ReturnType<typeof useUserEmailDeleteMutation>;
-export type UserEmailDeleteMutationResult = Apollo.MutationResult<UserEmailDeleteMutation>;
-export type UserEmailDeleteMutationOptions = Apollo.BaseMutationOptions<UserEmailDeleteMutation, UserEmailDeleteMutationVariables>;
+export type UserEmailDeleteMutationResult = ApolloReactCommon.MutationResult<UserEmailDeleteMutation>;
 export const UserEmailRegistrationInitiateDocument = gql`
     mutation userEmailRegistrationInitiate($input: UserEmailRegistrationInitiateInput!) {
   userEmailRegistrationInitiate(input: $input) {
@@ -5441,7 +5311,6 @@ export const UserEmailRegistrationInitiateDocument = gql`
   }
 }
     `;
-export type UserEmailRegistrationInitiateMutationFn = Apollo.MutationFunction<UserEmailRegistrationInitiateMutation, UserEmailRegistrationInitiateMutationVariables>;
 
 /**
  * __useUserEmailRegistrationInitiateMutation__
@@ -5460,13 +5329,12 @@ export type UserEmailRegistrationInitiateMutationFn = Apollo.MutationFunction<Us
  *   },
  * });
  */
-export function useUserEmailRegistrationInitiateMutation(baseOptions?: Apollo.MutationHookOptions<UserEmailRegistrationInitiateMutation, UserEmailRegistrationInitiateMutationVariables>) {
+export function useUserEmailRegistrationInitiateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserEmailRegistrationInitiateMutation, UserEmailRegistrationInitiateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserEmailRegistrationInitiateMutation, UserEmailRegistrationInitiateMutationVariables>(UserEmailRegistrationInitiateDocument, options);
+        return ApolloReactHooks.useMutation<UserEmailRegistrationInitiateMutation, UserEmailRegistrationInitiateMutationVariables>(UserEmailRegistrationInitiateDocument, options);
       }
 export type UserEmailRegistrationInitiateMutationHookResult = ReturnType<typeof useUserEmailRegistrationInitiateMutation>;
-export type UserEmailRegistrationInitiateMutationResult = Apollo.MutationResult<UserEmailRegistrationInitiateMutation>;
-export type UserEmailRegistrationInitiateMutationOptions = Apollo.BaseMutationOptions<UserEmailRegistrationInitiateMutation, UserEmailRegistrationInitiateMutationVariables>;
+export type UserEmailRegistrationInitiateMutationResult = ApolloReactCommon.MutationResult<UserEmailRegistrationInitiateMutation>;
 export const CaptchaCreateChallengeDocument = gql`
     mutation captchaCreateChallenge {
   captchaCreateChallenge {
@@ -5482,7 +5350,6 @@ export const CaptchaCreateChallengeDocument = gql`
   }
 }
     `;
-export type CaptchaCreateChallengeMutationFn = Apollo.MutationFunction<CaptchaCreateChallengeMutation, CaptchaCreateChallengeMutationVariables>;
 
 /**
  * __useCaptchaCreateChallengeMutation__
@@ -5500,13 +5367,12 @@ export type CaptchaCreateChallengeMutationFn = Apollo.MutationFunction<CaptchaCr
  *   },
  * });
  */
-export function useCaptchaCreateChallengeMutation(baseOptions?: Apollo.MutationHookOptions<CaptchaCreateChallengeMutation, CaptchaCreateChallengeMutationVariables>) {
+export function useCaptchaCreateChallengeMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CaptchaCreateChallengeMutation, CaptchaCreateChallengeMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CaptchaCreateChallengeMutation, CaptchaCreateChallengeMutationVariables>(CaptchaCreateChallengeDocument, options);
+        return ApolloReactHooks.useMutation<CaptchaCreateChallengeMutation, CaptchaCreateChallengeMutationVariables>(CaptchaCreateChallengeDocument, options);
       }
 export type CaptchaCreateChallengeMutationHookResult = ReturnType<typeof useCaptchaCreateChallengeMutation>;
-export type CaptchaCreateChallengeMutationResult = Apollo.MutationResult<CaptchaCreateChallengeMutation>;
-export type CaptchaCreateChallengeMutationOptions = Apollo.BaseMutationOptions<CaptchaCreateChallengeMutation, CaptchaCreateChallengeMutationVariables>;
+export type CaptchaCreateChallengeMutationResult = ApolloReactCommon.MutationResult<CaptchaCreateChallengeMutation>;
 export const KycFlowStartDocument = gql`
     mutation kycFlowStart($input: KycFlowStartInput!) {
   kycFlowStart(input: $input) {
@@ -5515,7 +5381,6 @@ export const KycFlowStartDocument = gql`
   }
 }
     `;
-export type KycFlowStartMutationFn = Apollo.MutationFunction<KycFlowStartMutation, KycFlowStartMutationVariables>;
 
 /**
  * __useKycFlowStartMutation__
@@ -5534,13 +5399,12 @@ export type KycFlowStartMutationFn = Apollo.MutationFunction<KycFlowStartMutatio
  *   },
  * });
  */
-export function useKycFlowStartMutation(baseOptions?: Apollo.MutationHookOptions<KycFlowStartMutation, KycFlowStartMutationVariables>) {
+export function useKycFlowStartMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<KycFlowStartMutation, KycFlowStartMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<KycFlowStartMutation, KycFlowStartMutationVariables>(KycFlowStartDocument, options);
+        return ApolloReactHooks.useMutation<KycFlowStartMutation, KycFlowStartMutationVariables>(KycFlowStartDocument, options);
       }
 export type KycFlowStartMutationHookResult = ReturnType<typeof useKycFlowStartMutation>;
-export type KycFlowStartMutationResult = Apollo.MutationResult<KycFlowStartMutation>;
-export type KycFlowStartMutationOptions = Apollo.BaseMutationOptions<KycFlowStartMutation, KycFlowStartMutationVariables>;
+export type KycFlowStartMutationResult = ApolloReactCommon.MutationResult<KycFlowStartMutation>;
 export const AccountLimitsByLevelDocument = gql`
     query accountLimitsByLevel {
   globals {
@@ -5567,22 +5431,17 @@ export const AccountLimitsByLevelDocument = gql`
  *   },
  * });
  */
-export function useAccountLimitsByLevelQuery(baseOptions?: Apollo.QueryHookOptions<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>) {
+export function useAccountLimitsByLevelQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(AccountLimitsByLevelDocument, options);
+        return ApolloReactHooks.useQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(AccountLimitsByLevelDocument, options);
       }
-export function useAccountLimitsByLevelLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>) {
+export function useAccountLimitsByLevelLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(AccountLimitsByLevelDocument, options);
-        }
-export function useAccountLimitsByLevelSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(AccountLimitsByLevelDocument, options);
+          return ApolloReactHooks.useLazyQuery<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>(AccountLimitsByLevelDocument, options);
         }
 export type AccountLimitsByLevelQueryHookResult = ReturnType<typeof useAccountLimitsByLevelQuery>;
 export type AccountLimitsByLevelLazyQueryHookResult = ReturnType<typeof useAccountLimitsByLevelLazyQuery>;
-export type AccountLimitsByLevelSuspenseQueryHookResult = ReturnType<typeof useAccountLimitsByLevelSuspenseQuery>;
-export type AccountLimitsByLevelQueryResult = Apollo.QueryResult<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>;
+export type AccountLimitsByLevelQueryResult = ApolloReactCommon.QueryResult<AccountLimitsByLevelQuery, AccountLimitsByLevelQueryVariables>;
 export const UserLogoutDocument = gql`
     mutation userLogout($input: UserLogoutInput!) {
   userLogout(input: $input) {
@@ -5590,7 +5449,6 @@ export const UserLogoutDocument = gql`
   }
 }
     `;
-export type UserLogoutMutationFn = Apollo.MutationFunction<UserLogoutMutation, UserLogoutMutationVariables>;
 
 /**
  * __useUserLogoutMutation__
@@ -5609,13 +5467,12 @@ export type UserLogoutMutationFn = Apollo.MutationFunction<UserLogoutMutation, U
  *   },
  * });
  */
-export function useUserLogoutMutation(baseOptions?: Apollo.MutationHookOptions<UserLogoutMutation, UserLogoutMutationVariables>) {
+export function useUserLogoutMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserLogoutMutation, UserLogoutMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserLogoutMutation, UserLogoutMutationVariables>(UserLogoutDocument, options);
+        return ApolloReactHooks.useMutation<UserLogoutMutation, UserLogoutMutationVariables>(UserLogoutDocument, options);
       }
 export type UserLogoutMutationHookResult = ReturnType<typeof useUserLogoutMutation>;
-export type UserLogoutMutationResult = Apollo.MutationResult<UserLogoutMutation>;
-export type UserLogoutMutationOptions = Apollo.BaseMutationOptions<UserLogoutMutation, UserLogoutMutationVariables>;
+export type UserLogoutMutationResult = ApolloReactCommon.MutationResult<UserLogoutMutation>;
 export const RegionCheckDocument = gql`
     query regionCheck {
   regionCheck {
@@ -5641,22 +5498,17 @@ export const RegionCheckDocument = gql`
  *   },
  * });
  */
-export function useRegionCheckQuery(baseOptions?: Apollo.QueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>) {
+export function useRegionCheckQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<RegionCheckQuery, RegionCheckQueryVariables>(RegionCheckDocument, options);
+        return ApolloReactHooks.useQuery<RegionCheckQuery, RegionCheckQueryVariables>(RegionCheckDocument, options);
       }
-export function useRegionCheckLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>) {
+export function useRegionCheckLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<RegionCheckQuery, RegionCheckQueryVariables>(RegionCheckDocument, options);
-        }
-export function useRegionCheckSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<RegionCheckQuery, RegionCheckQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<RegionCheckQuery, RegionCheckQueryVariables>(RegionCheckDocument, options);
+          return ApolloReactHooks.useLazyQuery<RegionCheckQuery, RegionCheckQueryVariables>(RegionCheckDocument, options);
         }
 export type RegionCheckQueryHookResult = ReturnType<typeof useRegionCheckQuery>;
 export type RegionCheckLazyQueryHookResult = ReturnType<typeof useRegionCheckLazyQuery>;
-export type RegionCheckSuspenseQueryHookResult = ReturnType<typeof useRegionCheckSuspenseQuery>;
-export type RegionCheckQueryResult = Apollo.QueryResult<RegionCheckQuery, RegionCheckQueryVariables>;
+export type RegionCheckQueryResult = ApolloReactCommon.QueryResult<RegionCheckQuery, RegionCheckQueryVariables>;
 export const TransactionOwnershipProbeDocument = gql`
     query transactionOwnershipProbe($first: Int) {
   me {
@@ -5697,22 +5549,17 @@ export const TransactionOwnershipProbeDocument = gql`
  *   },
  * });
  */
-export function useTransactionOwnershipProbeQuery(baseOptions?: Apollo.QueryHookOptions<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>) {
+export function useTransactionOwnershipProbeQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>(TransactionOwnershipProbeDocument, options);
+        return ApolloReactHooks.useQuery<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>(TransactionOwnershipProbeDocument, options);
       }
-export function useTransactionOwnershipProbeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>) {
+export function useTransactionOwnershipProbeLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>(TransactionOwnershipProbeDocument, options);
-        }
-export function useTransactionOwnershipProbeSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>(TransactionOwnershipProbeDocument, options);
+          return ApolloReactHooks.useLazyQuery<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>(TransactionOwnershipProbeDocument, options);
         }
 export type TransactionOwnershipProbeQueryHookResult = ReturnType<typeof useTransactionOwnershipProbeQuery>;
 export type TransactionOwnershipProbeLazyQueryHookResult = ReturnType<typeof useTransactionOwnershipProbeLazyQuery>;
-export type TransactionOwnershipProbeSuspenseQueryHookResult = ReturnType<typeof useTransactionOwnershipProbeSuspenseQuery>;
-export type TransactionOwnershipProbeQueryResult = Apollo.QueryResult<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>;
+export type TransactionOwnershipProbeQueryResult = ApolloReactCommon.QueryResult<TransactionOwnershipProbeQuery, TransactionOwnershipProbeQueryVariables>;
 export const TransactionByIdForWalletDocument = gql`
     query transactionByIdForWallet($walletId: WalletId!, $txId: ID!) {
   me {
@@ -5747,22 +5594,17 @@ export const TransactionByIdForWalletDocument = gql`
  *   },
  * });
  */
-export function useTransactionByIdForWalletQuery(baseOptions: Apollo.QueryHookOptions<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables> & ({ variables: TransactionByIdForWalletQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useTransactionByIdForWalletQuery(baseOptions: ApolloReactHooks.QueryHookOptions<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables> & ({ variables: TransactionByIdForWalletQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>(TransactionByIdForWalletDocument, options);
+        return ApolloReactHooks.useQuery<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>(TransactionByIdForWalletDocument, options);
       }
-export function useTransactionByIdForWalletLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>) {
+export function useTransactionByIdForWalletLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>(TransactionByIdForWalletDocument, options);
-        }
-export function useTransactionByIdForWalletSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>(TransactionByIdForWalletDocument, options);
+          return ApolloReactHooks.useLazyQuery<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>(TransactionByIdForWalletDocument, options);
         }
 export type TransactionByIdForWalletQueryHookResult = ReturnType<typeof useTransactionByIdForWalletQuery>;
 export type TransactionByIdForWalletLazyQueryHookResult = ReturnType<typeof useTransactionByIdForWalletLazyQuery>;
-export type TransactionByIdForWalletSuspenseQueryHookResult = ReturnType<typeof useTransactionByIdForWalletSuspenseQuery>;
-export type TransactionByIdForWalletQueryResult = Apollo.QueryResult<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>;
+export type TransactionByIdForWalletQueryResult = ApolloReactCommon.QueryResult<TransactionByIdForWalletQuery, TransactionByIdForWalletQueryVariables>;
 export const GetUsernamesDocument = gql`
     query getUsernames {
   me {
@@ -5794,22 +5636,17 @@ export const GetUsernamesDocument = gql`
  *   },
  * });
  */
-export function useGetUsernamesQuery(baseOptions?: Apollo.QueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>) {
+export function useGetUsernamesQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(GetUsernamesDocument, options);
+        return ApolloReactHooks.useQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(GetUsernamesDocument, options);
       }
-export function useGetUsernamesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>) {
+export function useGetUsernamesLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(GetUsernamesDocument, options);
-        }
-export function useGetUsernamesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetUsernamesQuery, GetUsernamesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(GetUsernamesDocument, options);
+          return ApolloReactHooks.useLazyQuery<GetUsernamesQuery, GetUsernamesQueryVariables>(GetUsernamesDocument, options);
         }
 export type GetUsernamesQueryHookResult = ReturnType<typeof useGetUsernamesQuery>;
 export type GetUsernamesLazyQueryHookResult = ReturnType<typeof useGetUsernamesLazyQuery>;
-export type GetUsernamesSuspenseQueryHookResult = ReturnType<typeof useGetUsernamesSuspenseQuery>;
-export type GetUsernamesQueryResult = Apollo.QueryResult<GetUsernamesQuery, GetUsernamesQueryVariables>;
+export type GetUsernamesQueryResult = ApolloReactCommon.QueryResult<GetUsernamesQuery, GetUsernamesQueryVariables>;
 export const MigrationApiKeysDocument = gql`
     query migrationApiKeys {
   me {
@@ -5838,22 +5675,17 @@ export const MigrationApiKeysDocument = gql`
  *   },
  * });
  */
-export function useMigrationApiKeysQuery(baseOptions?: Apollo.QueryHookOptions<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>) {
+export function useMigrationApiKeysQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(MigrationApiKeysDocument, options);
+        return ApolloReactHooks.useQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(MigrationApiKeysDocument, options);
       }
-export function useMigrationApiKeysLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>) {
+export function useMigrationApiKeysLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(MigrationApiKeysDocument, options);
-        }
-export function useMigrationApiKeysSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(MigrationApiKeysDocument, options);
+          return ApolloReactHooks.useLazyQuery<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>(MigrationApiKeysDocument, options);
         }
 export type MigrationApiKeysQueryHookResult = ReturnType<typeof useMigrationApiKeysQuery>;
 export type MigrationApiKeysLazyQueryHookResult = ReturnType<typeof useMigrationApiKeysLazyQuery>;
-export type MigrationApiKeysSuspenseQueryHookResult = ReturnType<typeof useMigrationApiKeysSuspenseQuery>;
-export type MigrationApiKeysQueryResult = Apollo.QueryResult<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>;
+export type MigrationApiKeysQueryResult = ApolloReactCommon.QueryResult<MigrationApiKeysQuery, MigrationApiKeysQueryVariables>;
 export const MigrationOwnerDocument = gql`
     query migrationOwner {
   me {
@@ -5880,22 +5712,17 @@ export const MigrationOwnerDocument = gql`
  *   },
  * });
  */
-export function useMigrationOwnerQuery(baseOptions?: Apollo.QueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>) {
+export function useMigrationOwnerQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(MigrationOwnerDocument, options);
+        return ApolloReactHooks.useQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(MigrationOwnerDocument, options);
       }
-export function useMigrationOwnerLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>) {
+export function useMigrationOwnerLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(MigrationOwnerDocument, options);
-        }
-export function useMigrationOwnerSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationOwnerQuery, MigrationOwnerQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(MigrationOwnerDocument, options);
+          return ApolloReactHooks.useLazyQuery<MigrationOwnerQuery, MigrationOwnerQueryVariables>(MigrationOwnerDocument, options);
         }
 export type MigrationOwnerQueryHookResult = ReturnType<typeof useMigrationOwnerQuery>;
 export type MigrationOwnerLazyQueryHookResult = ReturnType<typeof useMigrationOwnerLazyQuery>;
-export type MigrationOwnerSuspenseQueryHookResult = ReturnType<typeof useMigrationOwnerSuspenseQuery>;
-export type MigrationOwnerQueryResult = Apollo.QueryResult<MigrationOwnerQuery, MigrationOwnerQueryVariables>;
+export type MigrationOwnerQueryResult = ApolloReactCommon.QueryResult<MigrationOwnerQuery, MigrationOwnerQueryVariables>;
 export const MigrationStartDocument = gql`
     mutation migrationStart {
   migrationStart {
@@ -5909,7 +5736,6 @@ export const MigrationStartDocument = gql`
   }
 }
     `;
-export type MigrationStartMutationFn = Apollo.MutationFunction<MigrationStartMutation, MigrationStartMutationVariables>;
 
 /**
  * __useMigrationStartMutation__
@@ -5927,13 +5753,12 @@ export type MigrationStartMutationFn = Apollo.MutationFunction<MigrationStartMut
  *   },
  * });
  */
-export function useMigrationStartMutation(baseOptions?: Apollo.MutationHookOptions<MigrationStartMutation, MigrationStartMutationVariables>) {
+export function useMigrationStartMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<MigrationStartMutation, MigrationStartMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<MigrationStartMutation, MigrationStartMutationVariables>(MigrationStartDocument, options);
+        return ApolloReactHooks.useMutation<MigrationStartMutation, MigrationStartMutationVariables>(MigrationStartDocument, options);
       }
 export type MigrationStartMutationHookResult = ReturnType<typeof useMigrationStartMutation>;
-export type MigrationStartMutationResult = Apollo.MutationResult<MigrationStartMutation>;
-export type MigrationStartMutationOptions = Apollo.BaseMutationOptions<MigrationStartMutation, MigrationStartMutationVariables>;
+export type MigrationStartMutationResult = ApolloReactCommon.MutationResult<MigrationStartMutation>;
 export const MigrationTransactionsPresenceDocument = gql`
     query migrationTransactionsPresence {
   me {
@@ -5965,22 +5790,17 @@ export const MigrationTransactionsPresenceDocument = gql`
  *   },
  * });
  */
-export function useMigrationTransactionsPresenceQuery(baseOptions?: Apollo.QueryHookOptions<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>) {
+export function useMigrationTransactionsPresenceQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>(MigrationTransactionsPresenceDocument, options);
+        return ApolloReactHooks.useQuery<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>(MigrationTransactionsPresenceDocument, options);
       }
-export function useMigrationTransactionsPresenceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>) {
+export function useMigrationTransactionsPresenceLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>(MigrationTransactionsPresenceDocument, options);
-        }
-export function useMigrationTransactionsPresenceSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>(MigrationTransactionsPresenceDocument, options);
+          return ApolloReactHooks.useLazyQuery<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>(MigrationTransactionsPresenceDocument, options);
         }
 export type MigrationTransactionsPresenceQueryHookResult = ReturnType<typeof useMigrationTransactionsPresenceQuery>;
 export type MigrationTransactionsPresenceLazyQueryHookResult = ReturnType<typeof useMigrationTransactionsPresenceLazyQuery>;
-export type MigrationTransactionsPresenceSuspenseQueryHookResult = ReturnType<typeof useMigrationTransactionsPresenceSuspenseQuery>;
-export type MigrationTransactionsPresenceQueryResult = Apollo.QueryResult<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>;
+export type MigrationTransactionsPresenceQueryResult = ApolloReactCommon.QueryResult<MigrationTransactionsPresenceQuery, MigrationTransactionsPresenceQueryVariables>;
 export const MigrationLnAddressTransferDocument = gql`
     mutation migrationLnAddressTransfer($input: MigrationLnAddressTransferInput!) {
   migrationLnAddressTransfer(input: $input) {
@@ -5996,7 +5816,6 @@ export const MigrationLnAddressTransferDocument = gql`
   }
 }
     `;
-export type MigrationLnAddressTransferMutationFn = Apollo.MutationFunction<MigrationLnAddressTransferMutation, MigrationLnAddressTransferMutationVariables>;
 
 /**
  * __useMigrationLnAddressTransferMutation__
@@ -6015,13 +5834,12 @@ export type MigrationLnAddressTransferMutationFn = Apollo.MutationFunction<Migra
  *   },
  * });
  */
-export function useMigrationLnAddressTransferMutation(baseOptions?: Apollo.MutationHookOptions<MigrationLnAddressTransferMutation, MigrationLnAddressTransferMutationVariables>) {
+export function useMigrationLnAddressTransferMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<MigrationLnAddressTransferMutation, MigrationLnAddressTransferMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<MigrationLnAddressTransferMutation, MigrationLnAddressTransferMutationVariables>(MigrationLnAddressTransferDocument, options);
+        return ApolloReactHooks.useMutation<MigrationLnAddressTransferMutation, MigrationLnAddressTransferMutationVariables>(MigrationLnAddressTransferDocument, options);
       }
 export type MigrationLnAddressTransferMutationHookResult = ReturnType<typeof useMigrationLnAddressTransferMutation>;
-export type MigrationLnAddressTransferMutationResult = Apollo.MutationResult<MigrationLnAddressTransferMutation>;
-export type MigrationLnAddressTransferMutationOptions = Apollo.BaseMutationOptions<MigrationLnAddressTransferMutation, MigrationLnAddressTransferMutationVariables>;
+export type MigrationLnAddressTransferMutationResult = ApolloReactCommon.MutationResult<MigrationLnAddressTransferMutation>;
 export const MigrationDocument = gql`
     query migration {
   migration {
@@ -6050,22 +5868,17 @@ export const MigrationDocument = gql`
  *   },
  * });
  */
-export function useMigrationQuery(baseOptions?: Apollo.QueryHookOptions<MigrationQuery, MigrationQueryVariables>) {
+export function useMigrationQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<MigrationQuery, MigrationQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationQuery, MigrationQueryVariables>(MigrationDocument, options);
+        return ApolloReactHooks.useQuery<MigrationQuery, MigrationQueryVariables>(MigrationDocument, options);
       }
-export function useMigrationLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationQuery, MigrationQueryVariables>) {
+export function useMigrationLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MigrationQuery, MigrationQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationQuery, MigrationQueryVariables>(MigrationDocument, options);
-        }
-export function useMigrationSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationQuery, MigrationQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationQuery, MigrationQueryVariables>(MigrationDocument, options);
+          return ApolloReactHooks.useLazyQuery<MigrationQuery, MigrationQueryVariables>(MigrationDocument, options);
         }
 export type MigrationQueryHookResult = ReturnType<typeof useMigrationQuery>;
 export type MigrationLazyQueryHookResult = ReturnType<typeof useMigrationLazyQuery>;
-export type MigrationSuspenseQueryHookResult = ReturnType<typeof useMigrationSuspenseQuery>;
-export type MigrationQueryResult = Apollo.QueryResult<MigrationQuery, MigrationQueryVariables>;
+export type MigrationQueryResult = ApolloReactCommon.QueryResult<MigrationQuery, MigrationQueryVariables>;
 export const MigrationStatusDocument = gql`
     query migrationStatus {
   migration {
@@ -6089,22 +5902,17 @@ export const MigrationStatusDocument = gql`
  *   },
  * });
  */
-export function useMigrationStatusQuery(baseOptions?: Apollo.QueryHookOptions<MigrationStatusQuery, MigrationStatusQueryVariables>) {
+export function useMigrationStatusQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<MigrationStatusQuery, MigrationStatusQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(MigrationStatusDocument, options);
+        return ApolloReactHooks.useQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(MigrationStatusDocument, options);
       }
-export function useMigrationStatusLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationStatusQuery, MigrationStatusQueryVariables>) {
+export function useMigrationStatusLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MigrationStatusQuery, MigrationStatusQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(MigrationStatusDocument, options);
-        }
-export function useMigrationStatusSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationStatusQuery, MigrationStatusQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(MigrationStatusDocument, options);
+          return ApolloReactHooks.useLazyQuery<MigrationStatusQuery, MigrationStatusQueryVariables>(MigrationStatusDocument, options);
         }
 export type MigrationStatusQueryHookResult = ReturnType<typeof useMigrationStatusQuery>;
 export type MigrationStatusLazyQueryHookResult = ReturnType<typeof useMigrationStatusLazyQuery>;
-export type MigrationStatusSuspenseQueryHookResult = ReturnType<typeof useMigrationStatusSuspenseQuery>;
-export type MigrationStatusQueryResult = Apollo.QueryResult<MigrationStatusQuery, MigrationStatusQueryVariables>;
+export type MigrationStatusQueryResult = ApolloReactCommon.QueryResult<MigrationStatusQuery, MigrationStatusQueryVariables>;
 export const MigrationSupportDetailsDocument = gql`
     query migrationSupportDetails {
   me {
@@ -6136,22 +5944,17 @@ export const MigrationSupportDetailsDocument = gql`
  *   },
  * });
  */
-export function useMigrationSupportDetailsQuery(baseOptions?: Apollo.QueryHookOptions<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>) {
+export function useMigrationSupportDetailsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>(MigrationSupportDetailsDocument, options);
+        return ApolloReactHooks.useQuery<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>(MigrationSupportDetailsDocument, options);
       }
-export function useMigrationSupportDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>) {
+export function useMigrationSupportDetailsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>(MigrationSupportDetailsDocument, options);
-        }
-export function useMigrationSupportDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>(MigrationSupportDetailsDocument, options);
+          return ApolloReactHooks.useLazyQuery<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>(MigrationSupportDetailsDocument, options);
         }
 export type MigrationSupportDetailsQueryHookResult = ReturnType<typeof useMigrationSupportDetailsQuery>;
 export type MigrationSupportDetailsLazyQueryHookResult = ReturnType<typeof useMigrationSupportDetailsLazyQuery>;
-export type MigrationSupportDetailsSuspenseQueryHookResult = ReturnType<typeof useMigrationSupportDetailsSuspenseQuery>;
-export type MigrationSupportDetailsQueryResult = Apollo.QueryResult<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>;
+export type MigrationSupportDetailsQueryResult = ApolloReactCommon.QueryResult<MigrationSupportDetailsQuery, MigrationSupportDetailsQueryVariables>;
 export const MigrationCommitDocument = gql`
     mutation migrationCommit($input: MigrationCommitInput!) {
   migrationCommit(input: $input) {
@@ -6162,7 +5965,6 @@ export const MigrationCommitDocument = gql`
   }
 }
     `;
-export type MigrationCommitMutationFn = Apollo.MutationFunction<MigrationCommitMutation, MigrationCommitMutationVariables>;
 
 /**
  * __useMigrationCommitMutation__
@@ -6181,13 +5983,12 @@ export type MigrationCommitMutationFn = Apollo.MutationFunction<MigrationCommitM
  *   },
  * });
  */
-export function useMigrationCommitMutation(baseOptions?: Apollo.MutationHookOptions<MigrationCommitMutation, MigrationCommitMutationVariables>) {
+export function useMigrationCommitMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<MigrationCommitMutation, MigrationCommitMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<MigrationCommitMutation, MigrationCommitMutationVariables>(MigrationCommitDocument, options);
+        return ApolloReactHooks.useMutation<MigrationCommitMutation, MigrationCommitMutationVariables>(MigrationCommitDocument, options);
       }
 export type MigrationCommitMutationHookResult = ReturnType<typeof useMigrationCommitMutation>;
-export type MigrationCommitMutationResult = Apollo.MutationResult<MigrationCommitMutation>;
-export type MigrationCommitMutationOptions = Apollo.BaseMutationOptions<MigrationCommitMutation, MigrationCommitMutationVariables>;
+export type MigrationCommitMutationResult = ApolloReactCommon.MutationResult<MigrationCommitMutation>;
 export const WindDownDocument = gql`
     query windDown {
   windDown {
@@ -6215,22 +6016,17 @@ export const WindDownDocument = gql`
  *   },
  * });
  */
-export function useWindDownQuery(baseOptions?: Apollo.QueryHookOptions<WindDownQuery, WindDownQueryVariables>) {
+export function useWindDownQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<WindDownQuery, WindDownQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
+        return ApolloReactHooks.useQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
       }
-export function useWindDownLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<WindDownQuery, WindDownQueryVariables>) {
+export function useWindDownLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<WindDownQuery, WindDownQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
-        }
-export function useWindDownSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<WindDownQuery, WindDownQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
+          return ApolloReactHooks.useLazyQuery<WindDownQuery, WindDownQueryVariables>(WindDownDocument, options);
         }
 export type WindDownQueryHookResult = ReturnType<typeof useWindDownQuery>;
 export type WindDownLazyQueryHookResult = ReturnType<typeof useWindDownLazyQuery>;
-export type WindDownSuspenseQueryHookResult = ReturnType<typeof useWindDownSuspenseQuery>;
-export type WindDownQueryResult = Apollo.QueryResult<WindDownQuery, WindDownQueryVariables>;
+export type WindDownQueryResult = ApolloReactCommon.QueryResult<WindDownQuery, WindDownQueryVariables>;
 export const CardBalanceDocument = gql`
     query cardBalance($cardId: ID!) {
   cardBalance(cardId: $cardId) {
@@ -6257,22 +6053,17 @@ export const CardBalanceDocument = gql`
  *   },
  * });
  */
-export function useCardBalanceQuery(baseOptions: Apollo.QueryHookOptions<CardBalanceQuery, CardBalanceQueryVariables> & ({ variables: CardBalanceQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useCardBalanceQuery(baseOptions: ApolloReactHooks.QueryHookOptions<CardBalanceQuery, CardBalanceQueryVariables> & ({ variables: CardBalanceQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardBalanceQuery, CardBalanceQueryVariables>(CardBalanceDocument, options);
+        return ApolloReactHooks.useQuery<CardBalanceQuery, CardBalanceQueryVariables>(CardBalanceDocument, options);
       }
-export function useCardBalanceLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardBalanceQuery, CardBalanceQueryVariables>) {
+export function useCardBalanceLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CardBalanceQuery, CardBalanceQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardBalanceQuery, CardBalanceQueryVariables>(CardBalanceDocument, options);
-        }
-export function useCardBalanceSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardBalanceQuery, CardBalanceQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardBalanceQuery, CardBalanceQueryVariables>(CardBalanceDocument, options);
+          return ApolloReactHooks.useLazyQuery<CardBalanceQuery, CardBalanceQueryVariables>(CardBalanceDocument, options);
         }
 export type CardBalanceQueryHookResult = ReturnType<typeof useCardBalanceQuery>;
 export type CardBalanceLazyQueryHookResult = ReturnType<typeof useCardBalanceLazyQuery>;
-export type CardBalanceSuspenseQueryHookResult = ReturnType<typeof useCardBalanceSuspenseQuery>;
-export type CardBalanceQueryResult = Apollo.QueryResult<CardBalanceQuery, CardBalanceQueryVariables>;
+export type CardBalanceQueryResult = ApolloReactCommon.QueryResult<CardBalanceQuery, CardBalanceQueryVariables>;
 export const CardUpdateDocument = gql`
     mutation cardUpdate($input: CardUpdateInput!) {
   cardUpdate(input: $input) {
@@ -6281,7 +6072,6 @@ export const CardUpdateDocument = gql`
   }
 }
     `;
-export type CardUpdateMutationFn = Apollo.MutationFunction<CardUpdateMutation, CardUpdateMutationVariables>;
 
 /**
  * __useCardUpdateMutation__
@@ -6300,13 +6090,12 @@ export type CardUpdateMutationFn = Apollo.MutationFunction<CardUpdateMutation, C
  *   },
  * });
  */
-export function useCardUpdateMutation(baseOptions?: Apollo.MutationHookOptions<CardUpdateMutation, CardUpdateMutationVariables>) {
+export function useCardUpdateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardUpdateMutation, CardUpdateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardUpdateMutation, CardUpdateMutationVariables>(CardUpdateDocument, options);
+        return ApolloReactHooks.useMutation<CardUpdateMutation, CardUpdateMutationVariables>(CardUpdateDocument, options);
       }
 export type CardUpdateMutationHookResult = ReturnType<typeof useCardUpdateMutation>;
-export type CardUpdateMutationResult = Apollo.MutationResult<CardUpdateMutation>;
-export type CardUpdateMutationOptions = Apollo.BaseMutationOptions<CardUpdateMutation, CardUpdateMutationVariables>;
+export type CardUpdateMutationResult = ApolloReactCommon.MutationResult<CardUpdateMutation>;
 export const CardTransactionsPaginatedDocument = gql`
     query cardTransactionsPaginated($cardId: ID!, $first: Int!, $after: String) {
   cardTransactionsPaginated(cardId: $cardId, first: $first, after: $after) {
@@ -6350,22 +6139,17 @@ export const CardTransactionsPaginatedDocument = gql`
  *   },
  * });
  */
-export function useCardTransactionsPaginatedQuery(baseOptions: Apollo.QueryHookOptions<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables> & ({ variables: CardTransactionsPaginatedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useCardTransactionsPaginatedQuery(baseOptions: ApolloReactHooks.QueryHookOptions<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables> & ({ variables: CardTransactionsPaginatedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>(CardTransactionsPaginatedDocument, options);
+        return ApolloReactHooks.useQuery<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>(CardTransactionsPaginatedDocument, options);
       }
-export function useCardTransactionsPaginatedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>) {
+export function useCardTransactionsPaginatedLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>(CardTransactionsPaginatedDocument, options);
-        }
-export function useCardTransactionsPaginatedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>(CardTransactionsPaginatedDocument, options);
+          return ApolloReactHooks.useLazyQuery<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>(CardTransactionsPaginatedDocument, options);
         }
 export type CardTransactionsPaginatedQueryHookResult = ReturnType<typeof useCardTransactionsPaginatedQuery>;
 export type CardTransactionsPaginatedLazyQueryHookResult = ReturnType<typeof useCardTransactionsPaginatedLazyQuery>;
-export type CardTransactionsPaginatedSuspenseQueryHookResult = ReturnType<typeof useCardTransactionsPaginatedSuspenseQuery>;
-export type CardTransactionsPaginatedQueryResult = Apollo.QueryResult<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>;
+export type CardTransactionsPaginatedQueryResult = ApolloReactCommon.QueryResult<CardTransactionsPaginatedQuery, CardTransactionsPaginatedQueryVariables>;
 export const CardUpdateLimitsDocument = gql`
     mutation cardUpdateLimits($input: CardUpdateInput!) {
   cardUpdate(input: $input) {
@@ -6375,7 +6159,6 @@ export const CardUpdateLimitsDocument = gql`
   }
 }
     `;
-export type CardUpdateLimitsMutationFn = Apollo.MutationFunction<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>;
 
 /**
  * __useCardUpdateLimitsMutation__
@@ -6394,13 +6177,12 @@ export type CardUpdateLimitsMutationFn = Apollo.MutationFunction<CardUpdateLimit
  *   },
  * });
  */
-export function useCardUpdateLimitsMutation(baseOptions?: Apollo.MutationHookOptions<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>) {
+export function useCardUpdateLimitsMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>(CardUpdateLimitsDocument, options);
+        return ApolloReactHooks.useMutation<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>(CardUpdateLimitsDocument, options);
       }
 export type CardUpdateLimitsMutationHookResult = ReturnType<typeof useCardUpdateLimitsMutation>;
-export type CardUpdateLimitsMutationResult = Apollo.MutationResult<CardUpdateLimitsMutation>;
-export type CardUpdateLimitsMutationOptions = Apollo.BaseMutationOptions<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>;
+export type CardUpdateLimitsMutationResult = ApolloReactCommon.MutationResult<CardUpdateLimitsMutation>;
 export const PersonalDetailsDocument = gql`
     query personalDetails {
   me {
@@ -6450,22 +6232,17 @@ export const PersonalDetailsDocument = gql`
  *   },
  * });
  */
-export function usePersonalDetailsQuery(baseOptions?: Apollo.QueryHookOptions<PersonalDetailsQuery, PersonalDetailsQueryVariables>) {
+export function usePersonalDetailsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<PersonalDetailsQuery, PersonalDetailsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(PersonalDetailsDocument, options);
+        return ApolloReactHooks.useQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(PersonalDetailsDocument, options);
       }
-export function usePersonalDetailsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PersonalDetailsQuery, PersonalDetailsQueryVariables>) {
+export function usePersonalDetailsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<PersonalDetailsQuery, PersonalDetailsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(PersonalDetailsDocument, options);
-        }
-export function usePersonalDetailsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<PersonalDetailsQuery, PersonalDetailsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(PersonalDetailsDocument, options);
+          return ApolloReactHooks.useLazyQuery<PersonalDetailsQuery, PersonalDetailsQueryVariables>(PersonalDetailsDocument, options);
         }
 export type PersonalDetailsQueryHookResult = ReturnType<typeof usePersonalDetailsQuery>;
 export type PersonalDetailsLazyQueryHookResult = ReturnType<typeof usePersonalDetailsLazyQuery>;
-export type PersonalDetailsSuspenseQueryHookResult = ReturnType<typeof usePersonalDetailsSuspenseQuery>;
-export type PersonalDetailsQueryResult = Apollo.QueryResult<PersonalDetailsQuery, PersonalDetailsQueryVariables>;
+export type PersonalDetailsQueryResult = ApolloReactCommon.QueryResult<PersonalDetailsQuery, PersonalDetailsQueryVariables>;
 export const CardDocument = gql`
     query card {
   me {
@@ -6507,22 +6284,17 @@ export const CardDocument = gql`
  *   },
  * });
  */
-export function useCardQuery(baseOptions?: Apollo.QueryHookOptions<CardQuery, CardQueryVariables>) {
+export function useCardQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<CardQuery, CardQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardQuery, CardQueryVariables>(CardDocument, options);
+        return ApolloReactHooks.useQuery<CardQuery, CardQueryVariables>(CardDocument, options);
       }
-export function useCardLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardQuery, CardQueryVariables>) {
+export function useCardLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CardQuery, CardQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardQuery, CardQueryVariables>(CardDocument, options);
-        }
-export function useCardSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardQuery, CardQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardQuery, CardQueryVariables>(CardDocument, options);
+          return ApolloReactHooks.useLazyQuery<CardQuery, CardQueryVariables>(CardDocument, options);
         }
 export type CardQueryHookResult = ReturnType<typeof useCardQuery>;
 export type CardLazyQueryHookResult = ReturnType<typeof useCardLazyQuery>;
-export type CardSuspenseQueryHookResult = ReturnType<typeof useCardSuspenseQuery>;
-export type CardQueryResult = Apollo.QueryResult<CardQuery, CardQueryVariables>;
+export type CardQueryResult = ApolloReactCommon.QueryResult<CardQuery, CardQueryVariables>;
 export const CardEncryptionPublicKeyDocument = gql`
     query cardEncryptionPublicKey {
   cardEncryptionPublicKey
@@ -6544,22 +6316,17 @@ export const CardEncryptionPublicKeyDocument = gql`
  *   },
  * });
  */
-export function useCardEncryptionPublicKeyQuery(baseOptions?: Apollo.QueryHookOptions<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>) {
+export function useCardEncryptionPublicKeyQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>(CardEncryptionPublicKeyDocument, options);
+        return ApolloReactHooks.useQuery<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>(CardEncryptionPublicKeyDocument, options);
       }
-export function useCardEncryptionPublicKeyLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>) {
+export function useCardEncryptionPublicKeyLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>(CardEncryptionPublicKeyDocument, options);
-        }
-export function useCardEncryptionPublicKeySuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>(CardEncryptionPublicKeyDocument, options);
+          return ApolloReactHooks.useLazyQuery<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>(CardEncryptionPublicKeyDocument, options);
         }
 export type CardEncryptionPublicKeyQueryHookResult = ReturnType<typeof useCardEncryptionPublicKeyQuery>;
 export type CardEncryptionPublicKeyLazyQueryHookResult = ReturnType<typeof useCardEncryptionPublicKeyLazyQuery>;
-export type CardEncryptionPublicKeySuspenseQueryHookResult = ReturnType<typeof useCardEncryptionPublicKeySuspenseQuery>;
-export type CardEncryptionPublicKeyQueryResult = Apollo.QueryResult<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>;
+export type CardEncryptionPublicKeyQueryResult = ApolloReactCommon.QueryResult<CardEncryptionPublicKeyQuery, CardEncryptionPublicKeyQueryVariables>;
 export const CardCreateDocument = gql`
     mutation cardCreate($input: CardCreateInput!) {
   cardCreate(input: $input) {
@@ -6570,7 +6337,6 @@ export const CardCreateDocument = gql`
   }
 }
     `;
-export type CardCreateMutationFn = Apollo.MutationFunction<CardCreateMutation, CardCreateMutationVariables>;
 
 /**
  * __useCardCreateMutation__
@@ -6589,19 +6355,17 @@ export type CardCreateMutationFn = Apollo.MutationFunction<CardCreateMutation, C
  *   },
  * });
  */
-export function useCardCreateMutation(baseOptions?: Apollo.MutationHookOptions<CardCreateMutation, CardCreateMutationVariables>) {
+export function useCardCreateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardCreateMutation, CardCreateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardCreateMutation, CardCreateMutationVariables>(CardCreateDocument, options);
+        return ApolloReactHooks.useMutation<CardCreateMutation, CardCreateMutationVariables>(CardCreateDocument, options);
       }
 export type CardCreateMutationHookResult = ReturnType<typeof useCardCreateMutation>;
-export type CardCreateMutationResult = Apollo.MutationResult<CardCreateMutation>;
-export type CardCreateMutationOptions = Apollo.BaseMutationOptions<CardCreateMutation, CardCreateMutationVariables>;
+export type CardCreateMutationResult = ApolloReactCommon.MutationResult<CardCreateMutation>;
 export const CardPinUpdateDocument = gql`
     mutation cardPinUpdate($input: CardPinUpdateInput!) {
   cardPinUpdate(input: $input)
 }
     `;
-export type CardPinUpdateMutationFn = Apollo.MutationFunction<CardPinUpdateMutation, CardPinUpdateMutationVariables>;
 
 /**
  * __useCardPinUpdateMutation__
@@ -6620,13 +6384,12 @@ export type CardPinUpdateMutationFn = Apollo.MutationFunction<CardPinUpdateMutat
  *   },
  * });
  */
-export function useCardPinUpdateMutation(baseOptions?: Apollo.MutationHookOptions<CardPinUpdateMutation, CardPinUpdateMutationVariables>) {
+export function useCardPinUpdateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardPinUpdateMutation, CardPinUpdateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardPinUpdateMutation, CardPinUpdateMutationVariables>(CardPinUpdateDocument, options);
+        return ApolloReactHooks.useMutation<CardPinUpdateMutation, CardPinUpdateMutationVariables>(CardPinUpdateDocument, options);
       }
 export type CardPinUpdateMutationHookResult = ReturnType<typeof useCardPinUpdateMutation>;
-export type CardPinUpdateMutationResult = Apollo.MutationResult<CardPinUpdateMutation>;
-export type CardPinUpdateMutationOptions = Apollo.BaseMutationOptions<CardPinUpdateMutation, CardPinUpdateMutationVariables>;
+export type CardPinUpdateMutationResult = ApolloReactCommon.MutationResult<CardPinUpdateMutation>;
 export const CardReplaceDocument = gql`
     mutation cardReplace($input: CardReplaceInput!) {
   cardReplace(input: $input) {
@@ -6637,7 +6400,6 @@ export const CardReplaceDocument = gql`
   }
 }
     `;
-export type CardReplaceMutationFn = Apollo.MutationFunction<CardReplaceMutation, CardReplaceMutationVariables>;
 
 /**
  * __useCardReplaceMutation__
@@ -6656,13 +6418,12 @@ export type CardReplaceMutationFn = Apollo.MutationFunction<CardReplaceMutation,
  *   },
  * });
  */
-export function useCardReplaceMutation(baseOptions?: Apollo.MutationHookOptions<CardReplaceMutation, CardReplaceMutationVariables>) {
+export function useCardReplaceMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardReplaceMutation, CardReplaceMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CardReplaceMutation, CardReplaceMutationVariables>(CardReplaceDocument, options);
+        return ApolloReactHooks.useMutation<CardReplaceMutation, CardReplaceMutationVariables>(CardReplaceDocument, options);
       }
 export type CardReplaceMutationHookResult = ReturnType<typeof useCardReplaceMutation>;
-export type CardReplaceMutationResult = Apollo.MutationResult<CardReplaceMutation>;
-export type CardReplaceMutationOptions = Apollo.BaseMutationOptions<CardReplaceMutation, CardReplaceMutationVariables>;
+export type CardReplaceMutationResult = ApolloReactCommon.MutationResult<CardReplaceMutation>;
 export const ConversionScreenDocument = gql`
     query conversionScreen {
   me {
@@ -6694,22 +6455,17 @@ export const ConversionScreenDocument = gql`
  *   },
  * });
  */
-export function useConversionScreenQuery(baseOptions?: Apollo.QueryHookOptions<ConversionScreenQuery, ConversionScreenQueryVariables>) {
+export function useConversionScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<ConversionScreenQuery, ConversionScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(ConversionScreenDocument, options);
+        return ApolloReactHooks.useQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(ConversionScreenDocument, options);
       }
-export function useConversionScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ConversionScreenQuery, ConversionScreenQueryVariables>) {
+export function useConversionScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<ConversionScreenQuery, ConversionScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(ConversionScreenDocument, options);
-        }
-export function useConversionScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ConversionScreenQuery, ConversionScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(ConversionScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<ConversionScreenQuery, ConversionScreenQueryVariables>(ConversionScreenDocument, options);
         }
 export type ConversionScreenQueryHookResult = ReturnType<typeof useConversionScreenQuery>;
 export type ConversionScreenLazyQueryHookResult = ReturnType<typeof useConversionScreenLazyQuery>;
-export type ConversionScreenSuspenseQueryHookResult = ReturnType<typeof useConversionScreenSuspenseQuery>;
-export type ConversionScreenQueryResult = Apollo.QueryResult<ConversionScreenQuery, ConversionScreenQueryVariables>;
+export type ConversionScreenQueryResult = ApolloReactCommon.QueryResult<ConversionScreenQuery, ConversionScreenQueryVariables>;
 export const DebugScreenDocument = gql`
     query debugScreen {
   me {
@@ -6736,22 +6492,17 @@ export const DebugScreenDocument = gql`
  *   },
  * });
  */
-export function useDebugScreenQuery(baseOptions?: Apollo.QueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>) {
+export function useDebugScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<DebugScreenQuery, DebugScreenQueryVariables>(DebugScreenDocument, options);
+        return ApolloReactHooks.useQuery<DebugScreenQuery, DebugScreenQueryVariables>(DebugScreenDocument, options);
       }
-export function useDebugScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>) {
+export function useDebugScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<DebugScreenQuery, DebugScreenQueryVariables>(DebugScreenDocument, options);
-        }
-export function useDebugScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<DebugScreenQuery, DebugScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<DebugScreenQuery, DebugScreenQueryVariables>(DebugScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<DebugScreenQuery, DebugScreenQueryVariables>(DebugScreenDocument, options);
         }
 export type DebugScreenQueryHookResult = ReturnType<typeof useDebugScreenQuery>;
 export type DebugScreenLazyQueryHookResult = ReturnType<typeof useDebugScreenLazyQuery>;
-export type DebugScreenSuspenseQueryHookResult = ReturnType<typeof useDebugScreenSuspenseQuery>;
-export type DebugScreenQueryResult = Apollo.QueryResult<DebugScreenQuery, DebugScreenQueryVariables>;
+export type DebugScreenQueryResult = ApolloReactCommon.QueryResult<DebugScreenQuery, DebugScreenQueryVariables>;
 export const MyQuizQuestionsDocument = gql`
     query myQuizQuestions {
   me {
@@ -6786,22 +6537,17 @@ export const MyQuizQuestionsDocument = gql`
  *   },
  * });
  */
-export function useMyQuizQuestionsQuery(baseOptions?: Apollo.QueryHookOptions<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>) {
+export function useMyQuizQuestionsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(MyQuizQuestionsDocument, options);
+        return ApolloReactHooks.useQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(MyQuizQuestionsDocument, options);
       }
-export function useMyQuizQuestionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>) {
+export function useMyQuizQuestionsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(MyQuizQuestionsDocument, options);
-        }
-export function useMyQuizQuestionsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(MyQuizQuestionsDocument, options);
+          return ApolloReactHooks.useLazyQuery<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>(MyQuizQuestionsDocument, options);
         }
 export type MyQuizQuestionsQueryHookResult = ReturnType<typeof useMyQuizQuestionsQuery>;
 export type MyQuizQuestionsLazyQueryHookResult = ReturnType<typeof useMyQuizQuestionsLazyQuery>;
-export type MyQuizQuestionsSuspenseQueryHookResult = ReturnType<typeof useMyQuizQuestionsSuspenseQuery>;
-export type MyQuizQuestionsQueryResult = Apollo.QueryResult<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>;
+export type MyQuizQuestionsQueryResult = ApolloReactCommon.QueryResult<MyQuizQuestionsQuery, MyQuizQuestionsQueryVariables>;
 export const QuizClaimDocument = gql`
     mutation quizClaim($input: QuizClaimInput!) {
   quizClaim(input: $input) {
@@ -6818,7 +6564,6 @@ export const QuizClaimDocument = gql`
   }
 }
     `;
-export type QuizClaimMutationFn = Apollo.MutationFunction<QuizClaimMutation, QuizClaimMutationVariables>;
 
 /**
  * __useQuizClaimMutation__
@@ -6837,13 +6582,12 @@ export type QuizClaimMutationFn = Apollo.MutationFunction<QuizClaimMutation, Qui
  *   },
  * });
  */
-export function useQuizClaimMutation(baseOptions?: Apollo.MutationHookOptions<QuizClaimMutation, QuizClaimMutationVariables>) {
+export function useQuizClaimMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<QuizClaimMutation, QuizClaimMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<QuizClaimMutation, QuizClaimMutationVariables>(QuizClaimDocument, options);
+        return ApolloReactHooks.useMutation<QuizClaimMutation, QuizClaimMutationVariables>(QuizClaimDocument, options);
       }
 export type QuizClaimMutationHookResult = ReturnType<typeof useQuizClaimMutation>;
-export type QuizClaimMutationResult = Apollo.MutationResult<QuizClaimMutation>;
-export type QuizClaimMutationOptions = Apollo.BaseMutationOptions<QuizClaimMutation, QuizClaimMutationVariables>;
+export type QuizClaimMutationResult = ApolloReactCommon.MutationResult<QuizClaimMutation>;
 export const UserEmailRegistrationValidateDocument = gql`
     mutation userEmailRegistrationValidate($input: UserEmailRegistrationValidateInput!) {
   userEmailRegistrationValidate(input: $input) {
@@ -6860,7 +6604,6 @@ export const UserEmailRegistrationValidateDocument = gql`
   }
 }
     `;
-export type UserEmailRegistrationValidateMutationFn = Apollo.MutationFunction<UserEmailRegistrationValidateMutation, UserEmailRegistrationValidateMutationVariables>;
 
 /**
  * __useUserEmailRegistrationValidateMutation__
@@ -6879,13 +6622,12 @@ export type UserEmailRegistrationValidateMutationFn = Apollo.MutationFunction<Us
  *   },
  * });
  */
-export function useUserEmailRegistrationValidateMutation(baseOptions?: Apollo.MutationHookOptions<UserEmailRegistrationValidateMutation, UserEmailRegistrationValidateMutationVariables>) {
+export function useUserEmailRegistrationValidateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserEmailRegistrationValidateMutation, UserEmailRegistrationValidateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserEmailRegistrationValidateMutation, UserEmailRegistrationValidateMutationVariables>(UserEmailRegistrationValidateDocument, options);
+        return ApolloReactHooks.useMutation<UserEmailRegistrationValidateMutation, UserEmailRegistrationValidateMutationVariables>(UserEmailRegistrationValidateDocument, options);
       }
 export type UserEmailRegistrationValidateMutationHookResult = ReturnType<typeof useUserEmailRegistrationValidateMutation>;
-export type UserEmailRegistrationValidateMutationResult = Apollo.MutationResult<UserEmailRegistrationValidateMutation>;
-export type UserEmailRegistrationValidateMutationOptions = Apollo.BaseMutationOptions<UserEmailRegistrationValidateMutation, UserEmailRegistrationValidateMutationVariables>;
+export type UserEmailRegistrationValidateMutationResult = ApolloReactCommon.MutationResult<UserEmailRegistrationValidateMutation>;
 export const FullOnboardingScreenDocument = gql`
     query fullOnboardingScreen {
   me {
@@ -6915,22 +6657,17 @@ export const FullOnboardingScreenDocument = gql`
  *   },
  * });
  */
-export function useFullOnboardingScreenQuery(baseOptions?: Apollo.QueryHookOptions<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>) {
+export function useFullOnboardingScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(FullOnboardingScreenDocument, options);
+        return ApolloReactHooks.useQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(FullOnboardingScreenDocument, options);
       }
-export function useFullOnboardingScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>) {
+export function useFullOnboardingScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(FullOnboardingScreenDocument, options);
-        }
-export function useFullOnboardingScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(FullOnboardingScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>(FullOnboardingScreenDocument, options);
         }
 export type FullOnboardingScreenQueryHookResult = ReturnType<typeof useFullOnboardingScreenQuery>;
 export type FullOnboardingScreenLazyQueryHookResult = ReturnType<typeof useFullOnboardingScreenLazyQuery>;
-export type FullOnboardingScreenSuspenseQueryHookResult = ReturnType<typeof useFullOnboardingScreenSuspenseQuery>;
-export type FullOnboardingScreenQueryResult = Apollo.QueryResult<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>;
+export type FullOnboardingScreenQueryResult = ApolloReactCommon.QueryResult<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>;
 export const AddressScreenDocument = gql`
     query addressScreen {
   me {
@@ -6955,22 +6692,17 @@ export const AddressScreenDocument = gql`
  *   },
  * });
  */
-export function useAddressScreenQuery(baseOptions?: Apollo.QueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
+export function useAddressScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
+        return ApolloReactHooks.useQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
       }
-export function useAddressScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
+export function useAddressScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
-        }
-export function useAddressScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
         }
 export type AddressScreenQueryHookResult = ReturnType<typeof useAddressScreenQuery>;
 export type AddressScreenLazyQueryHookResult = ReturnType<typeof useAddressScreenLazyQuery>;
-export type AddressScreenSuspenseQueryHookResult = ReturnType<typeof useAddressScreenSuspenseQuery>;
-export type AddressScreenQueryResult = Apollo.QueryResult<AddressScreenQuery, AddressScreenQueryVariables>;
+export type AddressScreenQueryResult = ApolloReactCommon.QueryResult<AddressScreenQuery, AddressScreenQueryVariables>;
 export const HomeAuthedDocument = gql`
     query homeAuthed {
   me {
@@ -7018,22 +6750,17 @@ ${TransactionListFragmentDoc}`;
  *   },
  * });
  */
-export function useHomeAuthedQuery(baseOptions?: Apollo.QueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>) {
+export function useHomeAuthedQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(HomeAuthedDocument, options);
+        return ApolloReactHooks.useQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(HomeAuthedDocument, options);
       }
-export function useHomeAuthedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>) {
+export function useHomeAuthedLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(HomeAuthedDocument, options);
-        }
-export function useHomeAuthedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<HomeAuthedQuery, HomeAuthedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(HomeAuthedDocument, options);
+          return ApolloReactHooks.useLazyQuery<HomeAuthedQuery, HomeAuthedQueryVariables>(HomeAuthedDocument, options);
         }
 export type HomeAuthedQueryHookResult = ReturnType<typeof useHomeAuthedQuery>;
 export type HomeAuthedLazyQueryHookResult = ReturnType<typeof useHomeAuthedLazyQuery>;
-export type HomeAuthedSuspenseQueryHookResult = ReturnType<typeof useHomeAuthedSuspenseQuery>;
-export type HomeAuthedQueryResult = Apollo.QueryResult<HomeAuthedQuery, HomeAuthedQueryVariables>;
+export type HomeAuthedQueryResult = ApolloReactCommon.QueryResult<HomeAuthedQuery, HomeAuthedQueryVariables>;
 export const HomeUnauthedDocument = gql`
     query homeUnauthed {
   globals {
@@ -7064,22 +6791,17 @@ export const HomeUnauthedDocument = gql`
  *   },
  * });
  */
-export function useHomeUnauthedQuery(baseOptions?: Apollo.QueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>) {
+export function useHomeUnauthedQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(HomeUnauthedDocument, options);
+        return ApolloReactHooks.useQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(HomeUnauthedDocument, options);
       }
-export function useHomeUnauthedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>) {
+export function useHomeUnauthedLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(HomeUnauthedDocument, options);
-        }
-export function useHomeUnauthedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<HomeUnauthedQuery, HomeUnauthedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(HomeUnauthedDocument, options);
+          return ApolloReactHooks.useLazyQuery<HomeUnauthedQuery, HomeUnauthedQueryVariables>(HomeUnauthedDocument, options);
         }
 export type HomeUnauthedQueryHookResult = ReturnType<typeof useHomeUnauthedQuery>;
 export type HomeUnauthedLazyQueryHookResult = ReturnType<typeof useHomeUnauthedLazyQuery>;
-export type HomeUnauthedSuspenseQueryHookResult = ReturnType<typeof useHomeUnauthedSuspenseQuery>;
-export type HomeUnauthedQueryResult = Apollo.QueryResult<HomeUnauthedQuery, HomeUnauthedQueryVariables>;
+export type HomeUnauthedQueryResult = ApolloReactCommon.QueryResult<HomeUnauthedQuery, HomeUnauthedQueryVariables>;
 export const BulletinsDocument = gql`
     query Bulletins($first: Int!, $after: String) {
   me {
@@ -7138,22 +6860,17 @@ export const BulletinsDocument = gql`
  *   },
  * });
  */
-export function useBulletinsQuery(baseOptions: Apollo.QueryHookOptions<BulletinsQuery, BulletinsQueryVariables> & ({ variables: BulletinsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useBulletinsQuery(baseOptions: ApolloReactHooks.QueryHookOptions<BulletinsQuery, BulletinsQueryVariables> & ({ variables: BulletinsQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<BulletinsQuery, BulletinsQueryVariables>(BulletinsDocument, options);
+        return ApolloReactHooks.useQuery<BulletinsQuery, BulletinsQueryVariables>(BulletinsDocument, options);
       }
-export function useBulletinsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<BulletinsQuery, BulletinsQueryVariables>) {
+export function useBulletinsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<BulletinsQuery, BulletinsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<BulletinsQuery, BulletinsQueryVariables>(BulletinsDocument, options);
-        }
-export function useBulletinsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<BulletinsQuery, BulletinsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<BulletinsQuery, BulletinsQueryVariables>(BulletinsDocument, options);
+          return ApolloReactHooks.useLazyQuery<BulletinsQuery, BulletinsQueryVariables>(BulletinsDocument, options);
         }
 export type BulletinsQueryHookResult = ReturnType<typeof useBulletinsQuery>;
 export type BulletinsLazyQueryHookResult = ReturnType<typeof useBulletinsLazyQuery>;
-export type BulletinsSuspenseQueryHookResult = ReturnType<typeof useBulletinsSuspenseQuery>;
-export type BulletinsQueryResult = Apollo.QueryResult<BulletinsQuery, BulletinsQueryVariables>;
+export type BulletinsQueryResult = ApolloReactCommon.QueryResult<BulletinsQuery, BulletinsQueryVariables>;
 export const StatefulNotificationAcknowledgeDocument = gql`
     mutation StatefulNotificationAcknowledge($input: StatefulNotificationAcknowledgeInput!) {
   statefulNotificationAcknowledge(input: $input) {
@@ -7163,7 +6880,6 @@ export const StatefulNotificationAcknowledgeDocument = gql`
   }
 }
     `;
-export type StatefulNotificationAcknowledgeMutationFn = Apollo.MutationFunction<StatefulNotificationAcknowledgeMutation, StatefulNotificationAcknowledgeMutationVariables>;
 
 /**
  * __useStatefulNotificationAcknowledgeMutation__
@@ -7182,13 +6898,12 @@ export type StatefulNotificationAcknowledgeMutationFn = Apollo.MutationFunction<
  *   },
  * });
  */
-export function useStatefulNotificationAcknowledgeMutation(baseOptions?: Apollo.MutationHookOptions<StatefulNotificationAcknowledgeMutation, StatefulNotificationAcknowledgeMutationVariables>) {
+export function useStatefulNotificationAcknowledgeMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<StatefulNotificationAcknowledgeMutation, StatefulNotificationAcknowledgeMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<StatefulNotificationAcknowledgeMutation, StatefulNotificationAcknowledgeMutationVariables>(StatefulNotificationAcknowledgeDocument, options);
+        return ApolloReactHooks.useMutation<StatefulNotificationAcknowledgeMutation, StatefulNotificationAcknowledgeMutationVariables>(StatefulNotificationAcknowledgeDocument, options);
       }
 export type StatefulNotificationAcknowledgeMutationHookResult = ReturnType<typeof useStatefulNotificationAcknowledgeMutation>;
-export type StatefulNotificationAcknowledgeMutationResult = Apollo.MutationResult<StatefulNotificationAcknowledgeMutation>;
-export type StatefulNotificationAcknowledgeMutationOptions = Apollo.BaseMutationOptions<StatefulNotificationAcknowledgeMutation, StatefulNotificationAcknowledgeMutationVariables>;
+export type StatefulNotificationAcknowledgeMutationResult = ApolloReactCommon.MutationResult<StatefulNotificationAcknowledgeMutation>;
 export const StatefulNotificationsDocument = gql`
     query StatefulNotifications($after: String) {
   me {
@@ -7239,22 +6954,17 @@ export const StatefulNotificationsDocument = gql`
  *   },
  * });
  */
-export function useStatefulNotificationsQuery(baseOptions?: Apollo.QueryHookOptions<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>) {
+export function useStatefulNotificationsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(StatefulNotificationsDocument, options);
+        return ApolloReactHooks.useQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(StatefulNotificationsDocument, options);
       }
-export function useStatefulNotificationsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>) {
+export function useStatefulNotificationsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(StatefulNotificationsDocument, options);
-        }
-export function useStatefulNotificationsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(StatefulNotificationsDocument, options);
+          return ApolloReactHooks.useLazyQuery<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>(StatefulNotificationsDocument, options);
         }
 export type StatefulNotificationsQueryHookResult = ReturnType<typeof useStatefulNotificationsQuery>;
 export type StatefulNotificationsLazyQueryHookResult = ReturnType<typeof useStatefulNotificationsLazyQuery>;
-export type StatefulNotificationsSuspenseQueryHookResult = ReturnType<typeof useStatefulNotificationsSuspenseQuery>;
-export type StatefulNotificationsQueryResult = Apollo.QueryResult<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>;
+export type StatefulNotificationsQueryResult = ApolloReactCommon.QueryResult<StatefulNotificationsQuery, StatefulNotificationsQueryVariables>;
 export const CirclesDocument = gql`
     query Circles {
   me {
@@ -7294,22 +7004,17 @@ export const CirclesDocument = gql`
  *   },
  * });
  */
-export function useCirclesQuery(baseOptions?: Apollo.QueryHookOptions<CirclesQuery, CirclesQueryVariables>) {
+export function useCirclesQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<CirclesQuery, CirclesQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
+        return ApolloReactHooks.useQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
       }
-export function useCirclesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<CirclesQuery, CirclesQueryVariables>) {
+export function useCirclesLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CirclesQuery, CirclesQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
-        }
-export function useCirclesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<CirclesQuery, CirclesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
+          return ApolloReactHooks.useLazyQuery<CirclesQuery, CirclesQueryVariables>(CirclesDocument, options);
         }
 export type CirclesQueryHookResult = ReturnType<typeof useCirclesQuery>;
 export type CirclesLazyQueryHookResult = ReturnType<typeof useCirclesLazyQuery>;
-export type CirclesSuspenseQueryHookResult = ReturnType<typeof useCirclesSuspenseQuery>;
-export type CirclesQueryResult = Apollo.QueryResult<CirclesQuery, CirclesQueryVariables>;
+export type CirclesQueryResult = ApolloReactCommon.QueryResult<CirclesQuery, CirclesQueryVariables>;
 export const ContactsDocument = gql`
     query contacts {
   me {
@@ -7340,22 +7045,17 @@ export const ContactsDocument = gql`
  *   },
  * });
  */
-export function useContactsQuery(baseOptions?: Apollo.QueryHookOptions<ContactsQuery, ContactsQueryVariables>) {
+export function useContactsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<ContactsQuery, ContactsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
+        return ApolloReactHooks.useQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
       }
-export function useContactsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ContactsQuery, ContactsQueryVariables>) {
+export function useContactsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<ContactsQuery, ContactsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
-        }
-export function useContactsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ContactsQuery, ContactsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
+          return ApolloReactHooks.useLazyQuery<ContactsQuery, ContactsQueryVariables>(ContactsDocument, options);
         }
 export type ContactsQueryHookResult = ReturnType<typeof useContactsQuery>;
 export type ContactsLazyQueryHookResult = ReturnType<typeof useContactsLazyQuery>;
-export type ContactsSuspenseQueryHookResult = ReturnType<typeof useContactsSuspenseQuery>;
-export type ContactsQueryResult = Apollo.QueryResult<ContactsQuery, ContactsQueryVariables>;
+export type ContactsQueryResult = ApolloReactCommon.QueryResult<ContactsQuery, ContactsQueryVariables>;
 export const TransactionListForContactDocument = gql`
     query transactionListForContact($username: Username!, $first: Int, $after: String, $last: Int, $before: String) {
   me {
@@ -7389,22 +7089,17 @@ export const TransactionListForContactDocument = gql`
  *   },
  * });
  */
-export function useTransactionListForContactQuery(baseOptions: Apollo.QueryHookOptions<TransactionListForContactQuery, TransactionListForContactQueryVariables> & ({ variables: TransactionListForContactQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useTransactionListForContactQuery(baseOptions: ApolloReactHooks.QueryHookOptions<TransactionListForContactQuery, TransactionListForContactQueryVariables> & ({ variables: TransactionListForContactQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TransactionListForContactQuery, TransactionListForContactQueryVariables>(TransactionListForContactDocument, options);
+        return ApolloReactHooks.useQuery<TransactionListForContactQuery, TransactionListForContactQueryVariables>(TransactionListForContactDocument, options);
       }
-export function useTransactionListForContactLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TransactionListForContactQuery, TransactionListForContactQueryVariables>) {
+export function useTransactionListForContactLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<TransactionListForContactQuery, TransactionListForContactQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TransactionListForContactQuery, TransactionListForContactQueryVariables>(TransactionListForContactDocument, options);
-        }
-export function useTransactionListForContactSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TransactionListForContactQuery, TransactionListForContactQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TransactionListForContactQuery, TransactionListForContactQueryVariables>(TransactionListForContactDocument, options);
+          return ApolloReactHooks.useLazyQuery<TransactionListForContactQuery, TransactionListForContactQueryVariables>(TransactionListForContactDocument, options);
         }
 export type TransactionListForContactQueryHookResult = ReturnType<typeof useTransactionListForContactQuery>;
 export type TransactionListForContactLazyQueryHookResult = ReturnType<typeof useTransactionListForContactLazyQuery>;
-export type TransactionListForContactSuspenseQueryHookResult = ReturnType<typeof useTransactionListForContactSuspenseQuery>;
-export type TransactionListForContactQueryResult = Apollo.QueryResult<TransactionListForContactQuery, TransactionListForContactQueryVariables>;
+export type TransactionListForContactQueryResult = ApolloReactCommon.QueryResult<TransactionListForContactQuery, TransactionListForContactQueryVariables>;
 export const ContactsCardDocument = gql`
     query ContactsCard {
   me {
@@ -7435,22 +7130,17 @@ export const ContactsCardDocument = gql`
  *   },
  * });
  */
-export function useContactsCardQuery(baseOptions?: Apollo.QueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>) {
+export function useContactsCardQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ContactsCardQuery, ContactsCardQueryVariables>(ContactsCardDocument, options);
+        return ApolloReactHooks.useQuery<ContactsCardQuery, ContactsCardQueryVariables>(ContactsCardDocument, options);
       }
-export function useContactsCardLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>) {
+export function useContactsCardLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ContactsCardQuery, ContactsCardQueryVariables>(ContactsCardDocument, options);
-        }
-export function useContactsCardSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ContactsCardQuery, ContactsCardQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ContactsCardQuery, ContactsCardQueryVariables>(ContactsCardDocument, options);
+          return ApolloReactHooks.useLazyQuery<ContactsCardQuery, ContactsCardQueryVariables>(ContactsCardDocument, options);
         }
 export type ContactsCardQueryHookResult = ReturnType<typeof useContactsCardQuery>;
 export type ContactsCardLazyQueryHookResult = ReturnType<typeof useContactsCardLazyQuery>;
-export type ContactsCardSuspenseQueryHookResult = ReturnType<typeof useContactsCardSuspenseQuery>;
-export type ContactsCardQueryResult = Apollo.QueryResult<ContactsCardQuery, ContactsCardQueryVariables>;
+export type ContactsCardQueryResult = ApolloReactCommon.QueryResult<ContactsCardQuery, ContactsCardQueryVariables>;
 export const UserLoginDocument = gql`
     mutation userLogin($input: UserLoginInput!) {
   userLogin(input: $input) {
@@ -7463,7 +7153,6 @@ export const UserLoginDocument = gql`
   }
 }
     `;
-export type UserLoginMutationFn = Apollo.MutationFunction<UserLoginMutation, UserLoginMutationVariables>;
 
 /**
  * __useUserLoginMutation__
@@ -7482,13 +7171,12 @@ export type UserLoginMutationFn = Apollo.MutationFunction<UserLoginMutation, Use
  *   },
  * });
  */
-export function useUserLoginMutation(baseOptions?: Apollo.MutationHookOptions<UserLoginMutation, UserLoginMutationVariables>) {
+export function useUserLoginMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserLoginMutation, UserLoginMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserLoginMutation, UserLoginMutationVariables>(UserLoginDocument, options);
+        return ApolloReactHooks.useMutation<UserLoginMutation, UserLoginMutationVariables>(UserLoginDocument, options);
       }
 export type UserLoginMutationHookResult = ReturnType<typeof useUserLoginMutation>;
-export type UserLoginMutationResult = Apollo.MutationResult<UserLoginMutation>;
-export type UserLoginMutationOptions = Apollo.BaseMutationOptions<UserLoginMutation, UserLoginMutationVariables>;
+export type UserLoginMutationResult = ApolloReactCommon.MutationResult<UserLoginMutation>;
 export const UserLoginUpgradeDocument = gql`
     mutation userLoginUpgrade($input: UserLoginUpgradeInput!) {
   userLoginUpgrade(input: $input) {
@@ -7501,7 +7189,6 @@ export const UserLoginUpgradeDocument = gql`
   }
 }
     `;
-export type UserLoginUpgradeMutationFn = Apollo.MutationFunction<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>;
 
 /**
  * __useUserLoginUpgradeMutation__
@@ -7520,13 +7207,12 @@ export type UserLoginUpgradeMutationFn = Apollo.MutationFunction<UserLoginUpgrad
  *   },
  * });
  */
-export function useUserLoginUpgradeMutation(baseOptions?: Apollo.MutationHookOptions<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>) {
+export function useUserLoginUpgradeMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>(UserLoginUpgradeDocument, options);
+        return ApolloReactHooks.useMutation<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>(UserLoginUpgradeDocument, options);
       }
 export type UserLoginUpgradeMutationHookResult = ReturnType<typeof useUserLoginUpgradeMutation>;
-export type UserLoginUpgradeMutationResult = Apollo.MutationResult<UserLoginUpgradeMutation>;
-export type UserLoginUpgradeMutationOptions = Apollo.BaseMutationOptions<UserLoginUpgradeMutation, UserLoginUpgradeMutationVariables>;
+export type UserLoginUpgradeMutationResult = ApolloReactCommon.MutationResult<UserLoginUpgradeMutation>;
 export const UserPhoneRegistrationValidateDocument = gql`
     mutation userPhoneRegistrationValidate($input: UserPhoneRegistrationValidateInput!) {
   userPhoneRegistrationValidate(input: $input) {
@@ -7545,7 +7231,6 @@ export const UserPhoneRegistrationValidateDocument = gql`
   }
 }
     `;
-export type UserPhoneRegistrationValidateMutationFn = Apollo.MutationFunction<UserPhoneRegistrationValidateMutation, UserPhoneRegistrationValidateMutationVariables>;
 
 /**
  * __useUserPhoneRegistrationValidateMutation__
@@ -7564,13 +7249,12 @@ export type UserPhoneRegistrationValidateMutationFn = Apollo.MutationFunction<Us
  *   },
  * });
  */
-export function useUserPhoneRegistrationValidateMutation(baseOptions?: Apollo.MutationHookOptions<UserPhoneRegistrationValidateMutation, UserPhoneRegistrationValidateMutationVariables>) {
+export function useUserPhoneRegistrationValidateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserPhoneRegistrationValidateMutation, UserPhoneRegistrationValidateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserPhoneRegistrationValidateMutation, UserPhoneRegistrationValidateMutationVariables>(UserPhoneRegistrationValidateDocument, options);
+        return ApolloReactHooks.useMutation<UserPhoneRegistrationValidateMutation, UserPhoneRegistrationValidateMutationVariables>(UserPhoneRegistrationValidateDocument, options);
       }
 export type UserPhoneRegistrationValidateMutationHookResult = ReturnType<typeof useUserPhoneRegistrationValidateMutation>;
-export type UserPhoneRegistrationValidateMutationResult = Apollo.MutationResult<UserPhoneRegistrationValidateMutation>;
-export type UserPhoneRegistrationValidateMutationOptions = Apollo.BaseMutationOptions<UserPhoneRegistrationValidateMutation, UserPhoneRegistrationValidateMutationVariables>;
+export type UserPhoneRegistrationValidateMutationResult = ApolloReactCommon.MutationResult<UserPhoneRegistrationValidateMutation>;
 export const CaptchaRequestAuthCodeDocument = gql`
     mutation captchaRequestAuthCode($input: CaptchaRequestAuthCodeInput!) {
   captchaRequestAuthCode(input: $input) {
@@ -7582,7 +7266,6 @@ export const CaptchaRequestAuthCodeDocument = gql`
   }
 }
     `;
-export type CaptchaRequestAuthCodeMutationFn = Apollo.MutationFunction<CaptchaRequestAuthCodeMutation, CaptchaRequestAuthCodeMutationVariables>;
 
 /**
  * __useCaptchaRequestAuthCodeMutation__
@@ -7601,13 +7284,12 @@ export type CaptchaRequestAuthCodeMutationFn = Apollo.MutationFunction<CaptchaRe
  *   },
  * });
  */
-export function useCaptchaRequestAuthCodeMutation(baseOptions?: Apollo.MutationHookOptions<CaptchaRequestAuthCodeMutation, CaptchaRequestAuthCodeMutationVariables>) {
+export function useCaptchaRequestAuthCodeMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CaptchaRequestAuthCodeMutation, CaptchaRequestAuthCodeMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<CaptchaRequestAuthCodeMutation, CaptchaRequestAuthCodeMutationVariables>(CaptchaRequestAuthCodeDocument, options);
+        return ApolloReactHooks.useMutation<CaptchaRequestAuthCodeMutation, CaptchaRequestAuthCodeMutationVariables>(CaptchaRequestAuthCodeDocument, options);
       }
 export type CaptchaRequestAuthCodeMutationHookResult = ReturnType<typeof useCaptchaRequestAuthCodeMutation>;
-export type CaptchaRequestAuthCodeMutationResult = Apollo.MutationResult<CaptchaRequestAuthCodeMutation>;
-export type CaptchaRequestAuthCodeMutationOptions = Apollo.BaseMutationOptions<CaptchaRequestAuthCodeMutation, CaptchaRequestAuthCodeMutationVariables>;
+export type CaptchaRequestAuthCodeMutationResult = ApolloReactCommon.MutationResult<CaptchaRequestAuthCodeMutation>;
 export const SupportedCountriesDocument = gql`
     query supportedCountries {
   globals {
@@ -7634,22 +7316,17 @@ export const SupportedCountriesDocument = gql`
  *   },
  * });
  */
-export function useSupportedCountriesQuery(baseOptions?: Apollo.QueryHookOptions<SupportedCountriesQuery, SupportedCountriesQueryVariables>) {
+export function useSupportedCountriesQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SupportedCountriesQuery, SupportedCountriesQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(SupportedCountriesDocument, options);
+        return ApolloReactHooks.useQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(SupportedCountriesDocument, options);
       }
-export function useSupportedCountriesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SupportedCountriesQuery, SupportedCountriesQueryVariables>) {
+export function useSupportedCountriesLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SupportedCountriesQuery, SupportedCountriesQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(SupportedCountriesDocument, options);
-        }
-export function useSupportedCountriesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SupportedCountriesQuery, SupportedCountriesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(SupportedCountriesDocument, options);
+          return ApolloReactHooks.useLazyQuery<SupportedCountriesQuery, SupportedCountriesQueryVariables>(SupportedCountriesDocument, options);
         }
 export type SupportedCountriesQueryHookResult = ReturnType<typeof useSupportedCountriesQuery>;
 export type SupportedCountriesLazyQueryHookResult = ReturnType<typeof useSupportedCountriesLazyQuery>;
-export type SupportedCountriesSuspenseQueryHookResult = ReturnType<typeof useSupportedCountriesSuspenseQuery>;
-export type SupportedCountriesQueryResult = Apollo.QueryResult<SupportedCountriesQuery, SupportedCountriesQueryVariables>;
+export type SupportedCountriesQueryResult = ApolloReactCommon.QueryResult<SupportedCountriesQuery, SupportedCountriesQueryVariables>;
 export const UserPhoneRegistrationInitiateDocument = gql`
     mutation userPhoneRegistrationInitiate($input: UserPhoneRegistrationInitiateInput!) {
   userPhoneRegistrationInitiate(input: $input) {
@@ -7660,7 +7337,6 @@ export const UserPhoneRegistrationInitiateDocument = gql`
   }
 }
     `;
-export type UserPhoneRegistrationInitiateMutationFn = Apollo.MutationFunction<UserPhoneRegistrationInitiateMutation, UserPhoneRegistrationInitiateMutationVariables>;
 
 /**
  * __useUserPhoneRegistrationInitiateMutation__
@@ -7679,13 +7355,12 @@ export type UserPhoneRegistrationInitiateMutationFn = Apollo.MutationFunction<Us
  *   },
  * });
  */
-export function useUserPhoneRegistrationInitiateMutation(baseOptions?: Apollo.MutationHookOptions<UserPhoneRegistrationInitiateMutation, UserPhoneRegistrationInitiateMutationVariables>) {
+export function useUserPhoneRegistrationInitiateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserPhoneRegistrationInitiateMutation, UserPhoneRegistrationInitiateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserPhoneRegistrationInitiateMutation, UserPhoneRegistrationInitiateMutationVariables>(UserPhoneRegistrationInitiateDocument, options);
+        return ApolloReactHooks.useMutation<UserPhoneRegistrationInitiateMutation, UserPhoneRegistrationInitiateMutationVariables>(UserPhoneRegistrationInitiateDocument, options);
       }
 export type UserPhoneRegistrationInitiateMutationHookResult = ReturnType<typeof useUserPhoneRegistrationInitiateMutation>;
-export type UserPhoneRegistrationInitiateMutationResult = Apollo.MutationResult<UserPhoneRegistrationInitiateMutation>;
-export type UserPhoneRegistrationInitiateMutationOptions = Apollo.BaseMutationOptions<UserPhoneRegistrationInitiateMutation, UserPhoneRegistrationInitiateMutationVariables>;
+export type UserPhoneRegistrationInitiateMutationResult = ApolloReactCommon.MutationResult<UserPhoneRegistrationInitiateMutation>;
 export const PriceHistoryScreenDocument = gql`
     query priceHistoryScreen {
   me {
@@ -7712,22 +7387,17 @@ export const PriceHistoryScreenDocument = gql`
  *   },
  * });
  */
-export function usePriceHistoryScreenQuery(baseOptions?: Apollo.QueryHookOptions<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>) {
+export function usePriceHistoryScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(PriceHistoryScreenDocument, options);
+        return ApolloReactHooks.useQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(PriceHistoryScreenDocument, options);
       }
-export function usePriceHistoryScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>) {
+export function usePriceHistoryScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(PriceHistoryScreenDocument, options);
-        }
-export function usePriceHistoryScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(PriceHistoryScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>(PriceHistoryScreenDocument, options);
         }
 export type PriceHistoryScreenQueryHookResult = ReturnType<typeof usePriceHistoryScreenQuery>;
 export type PriceHistoryScreenLazyQueryHookResult = ReturnType<typeof usePriceHistoryScreenLazyQuery>;
-export type PriceHistoryScreenSuspenseQueryHookResult = ReturnType<typeof usePriceHistoryScreenSuspenseQuery>;
-export type PriceHistoryScreenQueryResult = Apollo.QueryResult<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>;
+export type PriceHistoryScreenQueryResult = ApolloReactCommon.QueryResult<PriceHistoryScreenQuery, PriceHistoryScreenQueryVariables>;
 export const OnChainAddressCurrentDocument = gql`
     mutation onChainAddressCurrent($input: OnChainAddressCurrentInput!) {
   onChainAddressCurrent(input: $input) {
@@ -7738,7 +7408,6 @@ export const OnChainAddressCurrentDocument = gql`
   }
 }
     `;
-export type OnChainAddressCurrentMutationFn = Apollo.MutationFunction<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>;
 
 /**
  * __useOnChainAddressCurrentMutation__
@@ -7757,13 +7426,12 @@ export type OnChainAddressCurrentMutationFn = Apollo.MutationFunction<OnChainAdd
  *   },
  * });
  */
-export function useOnChainAddressCurrentMutation(baseOptions?: Apollo.MutationHookOptions<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>) {
+export function useOnChainAddressCurrentMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>(OnChainAddressCurrentDocument, options);
+        return ApolloReactHooks.useMutation<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>(OnChainAddressCurrentDocument, options);
       }
 export type OnChainAddressCurrentMutationHookResult = ReturnType<typeof useOnChainAddressCurrentMutation>;
-export type OnChainAddressCurrentMutationResult = Apollo.MutationResult<OnChainAddressCurrentMutation>;
-export type OnChainAddressCurrentMutationOptions = Apollo.BaseMutationOptions<OnChainAddressCurrentMutation, OnChainAddressCurrentMutationVariables>;
+export type OnChainAddressCurrentMutationResult = ApolloReactCommon.MutationResult<OnChainAddressCurrentMutation>;
 export const LnNoAmountInvoiceCreateDocument = gql`
     mutation lnNoAmountInvoiceCreate($input: LnNoAmountInvoiceCreateInput!) {
   lnNoAmountInvoiceCreate(input: $input) {
@@ -7780,7 +7448,6 @@ export const LnNoAmountInvoiceCreateDocument = gql`
   }
 }
     `;
-export type LnNoAmountInvoiceCreateMutationFn = Apollo.MutationFunction<LnNoAmountInvoiceCreateMutation, LnNoAmountInvoiceCreateMutationVariables>;
 
 /**
  * __useLnNoAmountInvoiceCreateMutation__
@@ -7799,13 +7466,12 @@ export type LnNoAmountInvoiceCreateMutationFn = Apollo.MutationFunction<LnNoAmou
  *   },
  * });
  */
-export function useLnNoAmountInvoiceCreateMutation(baseOptions?: Apollo.MutationHookOptions<LnNoAmountInvoiceCreateMutation, LnNoAmountInvoiceCreateMutationVariables>) {
+export function useLnNoAmountInvoiceCreateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnNoAmountInvoiceCreateMutation, LnNoAmountInvoiceCreateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnNoAmountInvoiceCreateMutation, LnNoAmountInvoiceCreateMutationVariables>(LnNoAmountInvoiceCreateDocument, options);
+        return ApolloReactHooks.useMutation<LnNoAmountInvoiceCreateMutation, LnNoAmountInvoiceCreateMutationVariables>(LnNoAmountInvoiceCreateDocument, options);
       }
 export type LnNoAmountInvoiceCreateMutationHookResult = ReturnType<typeof useLnNoAmountInvoiceCreateMutation>;
-export type LnNoAmountInvoiceCreateMutationResult = Apollo.MutationResult<LnNoAmountInvoiceCreateMutation>;
-export type LnNoAmountInvoiceCreateMutationOptions = Apollo.BaseMutationOptions<LnNoAmountInvoiceCreateMutation, LnNoAmountInvoiceCreateMutationVariables>;
+export type LnNoAmountInvoiceCreateMutationResult = ApolloReactCommon.MutationResult<LnNoAmountInvoiceCreateMutation>;
 export const LnInvoiceCreateDocument = gql`
     mutation lnInvoiceCreate($input: LnInvoiceCreateInput!) {
   lnInvoiceCreate(input: $input) {
@@ -7823,7 +7489,6 @@ export const LnInvoiceCreateDocument = gql`
   }
 }
     `;
-export type LnInvoiceCreateMutationFn = Apollo.MutationFunction<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>;
 
 /**
  * __useLnInvoiceCreateMutation__
@@ -7842,13 +7507,12 @@ export type LnInvoiceCreateMutationFn = Apollo.MutationFunction<LnInvoiceCreateM
  *   },
  * });
  */
-export function useLnInvoiceCreateMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>) {
+export function useLnInvoiceCreateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>(LnInvoiceCreateDocument, options);
+        return ApolloReactHooks.useMutation<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>(LnInvoiceCreateDocument, options);
       }
 export type LnInvoiceCreateMutationHookResult = ReturnType<typeof useLnInvoiceCreateMutation>;
-export type LnInvoiceCreateMutationResult = Apollo.MutationResult<LnInvoiceCreateMutation>;
-export type LnInvoiceCreateMutationOptions = Apollo.BaseMutationOptions<LnInvoiceCreateMutation, LnInvoiceCreateMutationVariables>;
+export type LnInvoiceCreateMutationResult = ApolloReactCommon.MutationResult<LnInvoiceCreateMutation>;
 export const LnUsdInvoiceCreateDocument = gql`
     mutation lnUsdInvoiceCreate($input: LnUsdInvoiceCreateInput!) {
   lnUsdInvoiceCreate(input: $input) {
@@ -7866,7 +7530,6 @@ export const LnUsdInvoiceCreateDocument = gql`
   }
 }
     `;
-export type LnUsdInvoiceCreateMutationFn = Apollo.MutationFunction<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>;
 
 /**
  * __useLnUsdInvoiceCreateMutation__
@@ -7885,13 +7548,12 @@ export type LnUsdInvoiceCreateMutationFn = Apollo.MutationFunction<LnUsdInvoiceC
  *   },
  * });
  */
-export function useLnUsdInvoiceCreateMutation(baseOptions?: Apollo.MutationHookOptions<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>) {
+export function useLnUsdInvoiceCreateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>(LnUsdInvoiceCreateDocument, options);
+        return ApolloReactHooks.useMutation<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>(LnUsdInvoiceCreateDocument, options);
       }
 export type LnUsdInvoiceCreateMutationHookResult = ReturnType<typeof useLnUsdInvoiceCreateMutation>;
-export type LnUsdInvoiceCreateMutationResult = Apollo.MutationResult<LnUsdInvoiceCreateMutation>;
-export type LnUsdInvoiceCreateMutationOptions = Apollo.BaseMutationOptions<LnUsdInvoiceCreateMutation, LnUsdInvoiceCreateMutationVariables>;
+export type LnUsdInvoiceCreateMutationResult = ApolloReactCommon.MutationResult<LnUsdInvoiceCreateMutation>;
 export const PaymentRequestDocument = gql`
     query paymentRequest {
   globals {
@@ -7938,22 +7600,17 @@ export const PaymentRequestDocument = gql`
  *   },
  * });
  */
-export function usePaymentRequestQuery(baseOptions?: Apollo.QueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>) {
+export function usePaymentRequestQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(PaymentRequestDocument, options);
+        return ApolloReactHooks.useQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(PaymentRequestDocument, options);
       }
-export function usePaymentRequestLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>) {
+export function usePaymentRequestLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(PaymentRequestDocument, options);
-        }
-export function usePaymentRequestSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<PaymentRequestQuery, PaymentRequestQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(PaymentRequestDocument, options);
+          return ApolloReactHooks.useLazyQuery<PaymentRequestQuery, PaymentRequestQueryVariables>(PaymentRequestDocument, options);
         }
 export type PaymentRequestQueryHookResult = ReturnType<typeof usePaymentRequestQuery>;
 export type PaymentRequestLazyQueryHookResult = ReturnType<typeof usePaymentRequestLazyQuery>;
-export type PaymentRequestSuspenseQueryHookResult = ReturnType<typeof usePaymentRequestSuspenseQuery>;
-export type PaymentRequestQueryResult = Apollo.QueryResult<PaymentRequestQuery, PaymentRequestQueryVariables>;
+export type PaymentRequestQueryResult = ApolloReactCommon.QueryResult<PaymentRequestQuery, PaymentRequestQueryVariables>;
 export const MyLnUpdatesDocument = gql`
     subscription myLnUpdates {
   myUpdates {
@@ -7985,12 +7642,12 @@ export const MyLnUpdatesDocument = gql`
  *   },
  * });
  */
-export function useMyLnUpdatesSubscription(baseOptions?: Apollo.SubscriptionHookOptions<MyLnUpdatesSubscription, MyLnUpdatesSubscriptionVariables>) {
+export function useMyLnUpdatesSubscription(baseOptions?: ApolloReactHooks.SubscriptionHookOptions<MyLnUpdatesSubscription, MyLnUpdatesSubscriptionVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useSubscription<MyLnUpdatesSubscription, MyLnUpdatesSubscriptionVariables>(MyLnUpdatesDocument, options);
+        return ApolloReactHooks.useSubscription<MyLnUpdatesSubscription, MyLnUpdatesSubscriptionVariables>(MyLnUpdatesDocument, options);
       }
 export type MyLnUpdatesSubscriptionHookResult = ReturnType<typeof useMyLnUpdatesSubscription>;
-export type MyLnUpdatesSubscriptionResult = Apollo.SubscriptionResult<MyLnUpdatesSubscription>;
+export type MyLnUpdatesSubscriptionResult = ApolloReactCommon.SubscriptionResult<MyLnUpdatesSubscription>;
 export const OnChainTxFeeBySpeedDocument = gql`
     query onChainTxFeeBySpeed($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!) {
   fast: onChainTxFee(
@@ -8038,22 +7695,17 @@ export const OnChainTxFeeBySpeedDocument = gql`
  *   },
  * });
  */
-export function useOnChainTxFeeBySpeedQuery(baseOptions: Apollo.QueryHookOptions<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables> & ({ variables: OnChainTxFeeBySpeedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useOnChainTxFeeBySpeedQuery(baseOptions: ApolloReactHooks.QueryHookOptions<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables> & ({ variables: OnChainTxFeeBySpeedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(OnChainTxFeeBySpeedDocument, options);
+        return ApolloReactHooks.useQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(OnChainTxFeeBySpeedDocument, options);
       }
-export function useOnChainTxFeeBySpeedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>) {
+export function useOnChainTxFeeBySpeedLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(OnChainTxFeeBySpeedDocument, options);
-        }
-export function useOnChainTxFeeBySpeedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(OnChainTxFeeBySpeedDocument, options);
+          return ApolloReactHooks.useLazyQuery<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>(OnChainTxFeeBySpeedDocument, options);
         }
 export type OnChainTxFeeBySpeedQueryHookResult = ReturnType<typeof useOnChainTxFeeBySpeedQuery>;
 export type OnChainTxFeeBySpeedLazyQueryHookResult = ReturnType<typeof useOnChainTxFeeBySpeedLazyQuery>;
-export type OnChainTxFeeBySpeedSuspenseQueryHookResult = ReturnType<typeof useOnChainTxFeeBySpeedSuspenseQuery>;
-export type OnChainTxFeeBySpeedQueryResult = Apollo.QueryResult<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>;
+export type OnChainTxFeeBySpeedQueryResult = ApolloReactCommon.QueryResult<OnChainTxFeeBySpeedQuery, OnChainTxFeeBySpeedQueryVariables>;
 export const OnChainUsdTxFeeBySpeedDocument = gql`
     query onChainUsdTxFeeBySpeed($walletId: WalletId!, $address: OnChainAddress!, $amount: CentAmount!) {
   fast: onChainUsdTxFee(
@@ -8101,22 +7753,17 @@ export const OnChainUsdTxFeeBySpeedDocument = gql`
  *   },
  * });
  */
-export function useOnChainUsdTxFeeBySpeedQuery(baseOptions: Apollo.QueryHookOptions<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables> & ({ variables: OnChainUsdTxFeeBySpeedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useOnChainUsdTxFeeBySpeedQuery(baseOptions: ApolloReactHooks.QueryHookOptions<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables> & ({ variables: OnChainUsdTxFeeBySpeedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(OnChainUsdTxFeeBySpeedDocument, options);
+        return ApolloReactHooks.useQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(OnChainUsdTxFeeBySpeedDocument, options);
       }
-export function useOnChainUsdTxFeeBySpeedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>) {
+export function useOnChainUsdTxFeeBySpeedLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(OnChainUsdTxFeeBySpeedDocument, options);
-        }
-export function useOnChainUsdTxFeeBySpeedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(OnChainUsdTxFeeBySpeedDocument, options);
+          return ApolloReactHooks.useLazyQuery<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>(OnChainUsdTxFeeBySpeedDocument, options);
         }
 export type OnChainUsdTxFeeBySpeedQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeBySpeedQuery>;
 export type OnChainUsdTxFeeBySpeedLazyQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeBySpeedLazyQuery>;
-export type OnChainUsdTxFeeBySpeedSuspenseQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeBySpeedSuspenseQuery>;
-export type OnChainUsdTxFeeBySpeedQueryResult = Apollo.QueryResult<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>;
+export type OnChainUsdTxFeeBySpeedQueryResult = ApolloReactCommon.QueryResult<OnChainUsdTxFeeBySpeedQuery, OnChainUsdTxFeeBySpeedQueryVariables>;
 export const OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument = gql`
     query onChainUsdTxFeeAsBtcDenominatedBySpeed($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!) {
   fast: onChainUsdTxFeeAsBtcDenominated(
@@ -8164,22 +7811,17 @@ export const OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument = gql`
  *   },
  * });
  */
-export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedQuery(baseOptions: Apollo.QueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables> & ({ variables: OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedQuery(baseOptions: ApolloReactHooks.QueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables> & ({ variables: OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
+        return ApolloReactHooks.useQuery<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
       }
-export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>) {
+export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
-        }
-export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
+          return ApolloReactHooks.useLazyQuery<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedBySpeedDocument, options);
         }
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedQuery>;
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery>;
-export type OnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedSuspenseQuery>;
-export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryResult = Apollo.QueryResult<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>;
+export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryResult = ApolloReactCommon.QueryResult<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>;
 export const TransactionsByPaymentHashDocument = gql`
     query transactionsByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
   me {
@@ -8217,22 +7859,17 @@ export const TransactionsByPaymentHashDocument = gql`
  *   },
  * });
  */
-export function useTransactionsByPaymentHashQuery(baseOptions: Apollo.QueryHookOptions<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables> & ({ variables: TransactionsByPaymentHashQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useTransactionsByPaymentHashQuery(baseOptions: ApolloReactHooks.QueryHookOptions<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables> & ({ variables: TransactionsByPaymentHashQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>(TransactionsByPaymentHashDocument, options);
+        return ApolloReactHooks.useQuery<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>(TransactionsByPaymentHashDocument, options);
       }
-export function useTransactionsByPaymentHashLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>) {
+export function useTransactionsByPaymentHashLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>(TransactionsByPaymentHashDocument, options);
-        }
-export function useTransactionsByPaymentHashSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>(TransactionsByPaymentHashDocument, options);
+          return ApolloReactHooks.useLazyQuery<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>(TransactionsByPaymentHashDocument, options);
         }
 export type TransactionsByPaymentHashQueryHookResult = ReturnType<typeof useTransactionsByPaymentHashQuery>;
 export type TransactionsByPaymentHashLazyQueryHookResult = ReturnType<typeof useTransactionsByPaymentHashLazyQuery>;
-export type TransactionsByPaymentHashSuspenseQueryHookResult = ReturnType<typeof useTransactionsByPaymentHashSuspenseQuery>;
-export type TransactionsByPaymentHashQueryResult = Apollo.QueryResult<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>;
+export type TransactionsByPaymentHashQueryResult = ApolloReactCommon.QueryResult<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>;
 export const ScanningQrCodeScreenDocument = gql`
     query scanningQRCodeScreen {
   globals {
@@ -8270,22 +7907,17 @@ export const ScanningQrCodeScreenDocument = gql`
  *   },
  * });
  */
-export function useScanningQrCodeScreenQuery(baseOptions?: Apollo.QueryHookOptions<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>) {
+export function useScanningQrCodeScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(ScanningQrCodeScreenDocument, options);
+        return ApolloReactHooks.useQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(ScanningQrCodeScreenDocument, options);
       }
-export function useScanningQrCodeScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>) {
+export function useScanningQrCodeScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(ScanningQrCodeScreenDocument, options);
-        }
-export function useScanningQrCodeScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(ScanningQrCodeScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>(ScanningQrCodeScreenDocument, options);
         }
 export type ScanningQrCodeScreenQueryHookResult = ReturnType<typeof useScanningQrCodeScreenQuery>;
 export type ScanningQrCodeScreenLazyQueryHookResult = ReturnType<typeof useScanningQrCodeScreenLazyQuery>;
-export type ScanningQrCodeScreenSuspenseQueryHookResult = ReturnType<typeof useScanningQrCodeScreenSuspenseQuery>;
-export type ScanningQrCodeScreenQueryResult = Apollo.QueryResult<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>;
+export type ScanningQrCodeScreenQueryResult = ApolloReactCommon.QueryResult<ScanningQrCodeScreenQuery, ScanningQrCodeScreenQueryVariables>;
 export const SendBitcoinConfirmationScreenDocument = gql`
     query sendBitcoinConfirmationScreen {
   me {
@@ -8317,22 +7949,17 @@ export const SendBitcoinConfirmationScreenDocument = gql`
  *   },
  * });
  */
-export function useSendBitcoinConfirmationScreenQuery(baseOptions?: Apollo.QueryHookOptions<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>) {
+export function useSendBitcoinConfirmationScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>(SendBitcoinConfirmationScreenDocument, options);
+        return ApolloReactHooks.useQuery<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>(SendBitcoinConfirmationScreenDocument, options);
       }
-export function useSendBitcoinConfirmationScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>) {
+export function useSendBitcoinConfirmationScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>(SendBitcoinConfirmationScreenDocument, options);
-        }
-export function useSendBitcoinConfirmationScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>(SendBitcoinConfirmationScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>(SendBitcoinConfirmationScreenDocument, options);
         }
 export type SendBitcoinConfirmationScreenQueryHookResult = ReturnType<typeof useSendBitcoinConfirmationScreenQuery>;
 export type SendBitcoinConfirmationScreenLazyQueryHookResult = ReturnType<typeof useSendBitcoinConfirmationScreenLazyQuery>;
-export type SendBitcoinConfirmationScreenSuspenseQueryHookResult = ReturnType<typeof useSendBitcoinConfirmationScreenSuspenseQuery>;
-export type SendBitcoinConfirmationScreenQueryResult = Apollo.QueryResult<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>;
+export type SendBitcoinConfirmationScreenQueryResult = ApolloReactCommon.QueryResult<SendBitcoinConfirmationScreenQuery, SendBitcoinConfirmationScreenQueryVariables>;
 export const SendBitcoinDestinationDocument = gql`
     query sendBitcoinDestination {
   globals {
@@ -8372,22 +7999,17 @@ export const SendBitcoinDestinationDocument = gql`
  *   },
  * });
  */
-export function useSendBitcoinDestinationQuery(baseOptions?: Apollo.QueryHookOptions<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>) {
+export function useSendBitcoinDestinationQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(SendBitcoinDestinationDocument, options);
+        return ApolloReactHooks.useQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(SendBitcoinDestinationDocument, options);
       }
-export function useSendBitcoinDestinationLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>) {
+export function useSendBitcoinDestinationLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(SendBitcoinDestinationDocument, options);
-        }
-export function useSendBitcoinDestinationSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(SendBitcoinDestinationDocument, options);
+          return ApolloReactHooks.useLazyQuery<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>(SendBitcoinDestinationDocument, options);
         }
 export type SendBitcoinDestinationQueryHookResult = ReturnType<typeof useSendBitcoinDestinationQuery>;
 export type SendBitcoinDestinationLazyQueryHookResult = ReturnType<typeof useSendBitcoinDestinationLazyQuery>;
-export type SendBitcoinDestinationSuspenseQueryHookResult = ReturnType<typeof useSendBitcoinDestinationSuspenseQuery>;
-export type SendBitcoinDestinationQueryResult = Apollo.QueryResult<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>;
+export type SendBitcoinDestinationQueryResult = ApolloReactCommon.QueryResult<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>;
 export const AccountDefaultWalletDocument = gql`
     query accountDefaultWallet($walletCurrency: WalletCurrency, $username: Username!) {
   accountDefaultWallet(walletCurrency: $walletCurrency, username: $username) {
@@ -8413,22 +8035,17 @@ export const AccountDefaultWalletDocument = gql`
  *   },
  * });
  */
-export function useAccountDefaultWalletQuery(baseOptions: Apollo.QueryHookOptions<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables> & ({ variables: AccountDefaultWalletQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useAccountDefaultWalletQuery(baseOptions: ApolloReactHooks.QueryHookOptions<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables> & ({ variables: AccountDefaultWalletQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(AccountDefaultWalletDocument, options);
+        return ApolloReactHooks.useQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(AccountDefaultWalletDocument, options);
       }
-export function useAccountDefaultWalletLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>) {
+export function useAccountDefaultWalletLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(AccountDefaultWalletDocument, options);
-        }
-export function useAccountDefaultWalletSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(AccountDefaultWalletDocument, options);
+          return ApolloReactHooks.useLazyQuery<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>(AccountDefaultWalletDocument, options);
         }
 export type AccountDefaultWalletQueryHookResult = ReturnType<typeof useAccountDefaultWalletQuery>;
 export type AccountDefaultWalletLazyQueryHookResult = ReturnType<typeof useAccountDefaultWalletLazyQuery>;
-export type AccountDefaultWalletSuspenseQueryHookResult = ReturnType<typeof useAccountDefaultWalletSuspenseQuery>;
-export type AccountDefaultWalletQueryResult = Apollo.QueryResult<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>;
+export type AccountDefaultWalletQueryResult = ApolloReactCommon.QueryResult<AccountDefaultWalletQuery, AccountDefaultWalletQueryVariables>;
 export const SendBitcoinDetailsScreenDocument = gql`
     query sendBitcoinDetailsScreen {
   globals {
@@ -8464,22 +8081,17 @@ export const SendBitcoinDetailsScreenDocument = gql`
  *   },
  * });
  */
-export function useSendBitcoinDetailsScreenQuery(baseOptions?: Apollo.QueryHookOptions<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>) {
+export function useSendBitcoinDetailsScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>(SendBitcoinDetailsScreenDocument, options);
+        return ApolloReactHooks.useQuery<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>(SendBitcoinDetailsScreenDocument, options);
       }
-export function useSendBitcoinDetailsScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>) {
+export function useSendBitcoinDetailsScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>(SendBitcoinDetailsScreenDocument, options);
-        }
-export function useSendBitcoinDetailsScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>(SendBitcoinDetailsScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>(SendBitcoinDetailsScreenDocument, options);
         }
 export type SendBitcoinDetailsScreenQueryHookResult = ReturnType<typeof useSendBitcoinDetailsScreenQuery>;
 export type SendBitcoinDetailsScreenLazyQueryHookResult = ReturnType<typeof useSendBitcoinDetailsScreenLazyQuery>;
-export type SendBitcoinDetailsScreenSuspenseQueryHookResult = ReturnType<typeof useSendBitcoinDetailsScreenSuspenseQuery>;
-export type SendBitcoinDetailsScreenQueryResult = Apollo.QueryResult<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>;
+export type SendBitcoinDetailsScreenQueryResult = ApolloReactCommon.QueryResult<SendBitcoinDetailsScreenQuery, SendBitcoinDetailsScreenQueryVariables>;
 export const SendBitcoinWithdrawalLimitsDocument = gql`
     query sendBitcoinWithdrawalLimits {
   me {
@@ -8513,22 +8125,17 @@ export const SendBitcoinWithdrawalLimitsDocument = gql`
  *   },
  * });
  */
-export function useSendBitcoinWithdrawalLimitsQuery(baseOptions?: Apollo.QueryHookOptions<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>) {
+export function useSendBitcoinWithdrawalLimitsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>(SendBitcoinWithdrawalLimitsDocument, options);
+        return ApolloReactHooks.useQuery<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>(SendBitcoinWithdrawalLimitsDocument, options);
       }
-export function useSendBitcoinWithdrawalLimitsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>) {
+export function useSendBitcoinWithdrawalLimitsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>(SendBitcoinWithdrawalLimitsDocument, options);
-        }
-export function useSendBitcoinWithdrawalLimitsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>(SendBitcoinWithdrawalLimitsDocument, options);
+          return ApolloReactHooks.useLazyQuery<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>(SendBitcoinWithdrawalLimitsDocument, options);
         }
 export type SendBitcoinWithdrawalLimitsQueryHookResult = ReturnType<typeof useSendBitcoinWithdrawalLimitsQuery>;
 export type SendBitcoinWithdrawalLimitsLazyQueryHookResult = ReturnType<typeof useSendBitcoinWithdrawalLimitsLazyQuery>;
-export type SendBitcoinWithdrawalLimitsSuspenseQueryHookResult = ReturnType<typeof useSendBitcoinWithdrawalLimitsSuspenseQuery>;
-export type SendBitcoinWithdrawalLimitsQueryResult = Apollo.QueryResult<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>;
+export type SendBitcoinWithdrawalLimitsQueryResult = ApolloReactCommon.QueryResult<SendBitcoinWithdrawalLimitsQuery, SendBitcoinWithdrawalLimitsQueryVariables>;
 export const SendBitcoinInternalLimitsDocument = gql`
     query sendBitcoinInternalLimits {
   me {
@@ -8562,22 +8169,17 @@ export const SendBitcoinInternalLimitsDocument = gql`
  *   },
  * });
  */
-export function useSendBitcoinInternalLimitsQuery(baseOptions?: Apollo.QueryHookOptions<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>) {
+export function useSendBitcoinInternalLimitsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>(SendBitcoinInternalLimitsDocument, options);
+        return ApolloReactHooks.useQuery<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>(SendBitcoinInternalLimitsDocument, options);
       }
-export function useSendBitcoinInternalLimitsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>) {
+export function useSendBitcoinInternalLimitsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>(SendBitcoinInternalLimitsDocument, options);
-        }
-export function useSendBitcoinInternalLimitsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>(SendBitcoinInternalLimitsDocument, options);
+          return ApolloReactHooks.useLazyQuery<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>(SendBitcoinInternalLimitsDocument, options);
         }
 export type SendBitcoinInternalLimitsQueryHookResult = ReturnType<typeof useSendBitcoinInternalLimitsQuery>;
 export type SendBitcoinInternalLimitsLazyQueryHookResult = ReturnType<typeof useSendBitcoinInternalLimitsLazyQuery>;
-export type SendBitcoinInternalLimitsSuspenseQueryHookResult = ReturnType<typeof useSendBitcoinInternalLimitsSuspenseQuery>;
-export type SendBitcoinInternalLimitsQueryResult = Apollo.QueryResult<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>;
+export type SendBitcoinInternalLimitsQueryResult = ApolloReactCommon.QueryResult<SendBitcoinInternalLimitsQuery, SendBitcoinInternalLimitsQueryVariables>;
 export const LnNoAmountInvoiceFeeProbeDocument = gql`
     mutation lnNoAmountInvoiceFeeProbe($input: LnNoAmountInvoiceFeeProbeInput!) {
   lnNoAmountInvoiceFeeProbe(input: $input) {
@@ -8588,7 +8190,6 @@ export const LnNoAmountInvoiceFeeProbeDocument = gql`
   }
 }
     `;
-export type LnNoAmountInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnNoAmountInvoiceFeeProbeMutation, LnNoAmountInvoiceFeeProbeMutationVariables>;
 
 /**
  * __useLnNoAmountInvoiceFeeProbeMutation__
@@ -8607,13 +8208,12 @@ export type LnNoAmountInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnNoAm
  *   },
  * });
  */
-export function useLnNoAmountInvoiceFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnNoAmountInvoiceFeeProbeMutation, LnNoAmountInvoiceFeeProbeMutationVariables>) {
+export function useLnNoAmountInvoiceFeeProbeMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnNoAmountInvoiceFeeProbeMutation, LnNoAmountInvoiceFeeProbeMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnNoAmountInvoiceFeeProbeMutation, LnNoAmountInvoiceFeeProbeMutationVariables>(LnNoAmountInvoiceFeeProbeDocument, options);
+        return ApolloReactHooks.useMutation<LnNoAmountInvoiceFeeProbeMutation, LnNoAmountInvoiceFeeProbeMutationVariables>(LnNoAmountInvoiceFeeProbeDocument, options);
       }
 export type LnNoAmountInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnNoAmountInvoiceFeeProbeMutation>;
-export type LnNoAmountInvoiceFeeProbeMutationResult = Apollo.MutationResult<LnNoAmountInvoiceFeeProbeMutation>;
-export type LnNoAmountInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnNoAmountInvoiceFeeProbeMutation, LnNoAmountInvoiceFeeProbeMutationVariables>;
+export type LnNoAmountInvoiceFeeProbeMutationResult = ApolloReactCommon.MutationResult<LnNoAmountInvoiceFeeProbeMutation>;
 export const LnInvoiceFeeProbeDocument = gql`
     mutation lnInvoiceFeeProbe($input: LnInvoiceFeeProbeInput!) {
   lnInvoiceFeeProbe(input: $input) {
@@ -8624,7 +8224,6 @@ export const LnInvoiceFeeProbeDocument = gql`
   }
 }
     `;
-export type LnInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>;
 
 /**
  * __useLnInvoiceFeeProbeMutation__
@@ -8643,13 +8242,12 @@ export type LnInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnInvoiceFeePr
  *   },
  * });
  */
-export function useLnInvoiceFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>) {
+export function useLnInvoiceFeeProbeMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>(LnInvoiceFeeProbeDocument, options);
+        return ApolloReactHooks.useMutation<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>(LnInvoiceFeeProbeDocument, options);
       }
 export type LnInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnInvoiceFeeProbeMutation>;
-export type LnInvoiceFeeProbeMutationResult = Apollo.MutationResult<LnInvoiceFeeProbeMutation>;
-export type LnInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnInvoiceFeeProbeMutation, LnInvoiceFeeProbeMutationVariables>;
+export type LnInvoiceFeeProbeMutationResult = ApolloReactCommon.MutationResult<LnInvoiceFeeProbeMutation>;
 export const LnUsdInvoiceFeeProbeDocument = gql`
     mutation lnUsdInvoiceFeeProbe($input: LnUsdInvoiceFeeProbeInput!) {
   lnUsdInvoiceFeeProbe(input: $input) {
@@ -8660,7 +8258,6 @@ export const LnUsdInvoiceFeeProbeDocument = gql`
   }
 }
     `;
-export type LnUsdInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>;
 
 /**
  * __useLnUsdInvoiceFeeProbeMutation__
@@ -8679,13 +8276,12 @@ export type LnUsdInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnUsdInvoic
  *   },
  * });
  */
-export function useLnUsdInvoiceFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>) {
+export function useLnUsdInvoiceFeeProbeMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>(LnUsdInvoiceFeeProbeDocument, options);
+        return ApolloReactHooks.useMutation<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>(LnUsdInvoiceFeeProbeDocument, options);
       }
 export type LnUsdInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnUsdInvoiceFeeProbeMutation>;
-export type LnUsdInvoiceFeeProbeMutationResult = Apollo.MutationResult<LnUsdInvoiceFeeProbeMutation>;
-export type LnUsdInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnUsdInvoiceFeeProbeMutation, LnUsdInvoiceFeeProbeMutationVariables>;
+export type LnUsdInvoiceFeeProbeMutationResult = ApolloReactCommon.MutationResult<LnUsdInvoiceFeeProbeMutation>;
 export const LnNoAmountUsdInvoiceFeeProbeDocument = gql`
     mutation lnNoAmountUsdInvoiceFeeProbe($input: LnNoAmountUsdInvoiceFeeProbeInput!) {
   lnNoAmountUsdInvoiceFeeProbe(input: $input) {
@@ -8696,7 +8292,6 @@ export const LnNoAmountUsdInvoiceFeeProbeDocument = gql`
   }
 }
     `;
-export type LnNoAmountUsdInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnNoAmountUsdInvoiceFeeProbeMutation, LnNoAmountUsdInvoiceFeeProbeMutationVariables>;
 
 /**
  * __useLnNoAmountUsdInvoiceFeeProbeMutation__
@@ -8715,13 +8310,12 @@ export type LnNoAmountUsdInvoiceFeeProbeMutationFn = Apollo.MutationFunction<LnN
  *   },
  * });
  */
-export function useLnNoAmountUsdInvoiceFeeProbeMutation(baseOptions?: Apollo.MutationHookOptions<LnNoAmountUsdInvoiceFeeProbeMutation, LnNoAmountUsdInvoiceFeeProbeMutationVariables>) {
+export function useLnNoAmountUsdInvoiceFeeProbeMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnNoAmountUsdInvoiceFeeProbeMutation, LnNoAmountUsdInvoiceFeeProbeMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnNoAmountUsdInvoiceFeeProbeMutation, LnNoAmountUsdInvoiceFeeProbeMutationVariables>(LnNoAmountUsdInvoiceFeeProbeDocument, options);
+        return ApolloReactHooks.useMutation<LnNoAmountUsdInvoiceFeeProbeMutation, LnNoAmountUsdInvoiceFeeProbeMutationVariables>(LnNoAmountUsdInvoiceFeeProbeDocument, options);
       }
 export type LnNoAmountUsdInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnNoAmountUsdInvoiceFeeProbeMutation>;
-export type LnNoAmountUsdInvoiceFeeProbeMutationResult = Apollo.MutationResult<LnNoAmountUsdInvoiceFeeProbeMutation>;
-export type LnNoAmountUsdInvoiceFeeProbeMutationOptions = Apollo.BaseMutationOptions<LnNoAmountUsdInvoiceFeeProbeMutation, LnNoAmountUsdInvoiceFeeProbeMutationVariables>;
+export type LnNoAmountUsdInvoiceFeeProbeMutationResult = ApolloReactCommon.MutationResult<LnNoAmountUsdInvoiceFeeProbeMutation>;
 export const OnChainTxFeeDocument = gql`
     query onChainTxFee($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!, $speed: PayoutSpeed!) {
   onChainTxFee(
@@ -8754,22 +8348,17 @@ export const OnChainTxFeeDocument = gql`
  *   },
  * });
  */
-export function useOnChainTxFeeQuery(baseOptions: Apollo.QueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables> & ({ variables: OnChainTxFeeQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useOnChainTxFeeQuery(baseOptions: ApolloReactHooks.QueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables> & ({ variables: OnChainTxFeeQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(OnChainTxFeeDocument, options);
+        return ApolloReactHooks.useQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(OnChainTxFeeDocument, options);
       }
-export function useOnChainTxFeeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>) {
+export function useOnChainTxFeeLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(OnChainTxFeeDocument, options);
-        }
-export function useOnChainTxFeeSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(OnChainTxFeeDocument, options);
+          return ApolloReactHooks.useLazyQuery<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>(OnChainTxFeeDocument, options);
         }
 export type OnChainTxFeeQueryHookResult = ReturnType<typeof useOnChainTxFeeQuery>;
 export type OnChainTxFeeLazyQueryHookResult = ReturnType<typeof useOnChainTxFeeLazyQuery>;
-export type OnChainTxFeeSuspenseQueryHookResult = ReturnType<typeof useOnChainTxFeeSuspenseQuery>;
-export type OnChainTxFeeQueryResult = Apollo.QueryResult<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>;
+export type OnChainTxFeeQueryResult = ApolloReactCommon.QueryResult<OnChainTxFeeQuery, OnChainTxFeeQueryVariables>;
 export const OnChainUsdTxFeeDocument = gql`
     query onChainUsdTxFee($walletId: WalletId!, $address: OnChainAddress!, $amount: CentAmount!, $speed: PayoutSpeed!) {
   onChainUsdTxFee(
@@ -8802,22 +8391,17 @@ export const OnChainUsdTxFeeDocument = gql`
  *   },
  * });
  */
-export function useOnChainUsdTxFeeQuery(baseOptions: Apollo.QueryHookOptions<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables> & ({ variables: OnChainUsdTxFeeQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useOnChainUsdTxFeeQuery(baseOptions: ApolloReactHooks.QueryHookOptions<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables> & ({ variables: OnChainUsdTxFeeQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(OnChainUsdTxFeeDocument, options);
+        return ApolloReactHooks.useQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(OnChainUsdTxFeeDocument, options);
       }
-export function useOnChainUsdTxFeeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>) {
+export function useOnChainUsdTxFeeLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(OnChainUsdTxFeeDocument, options);
-        }
-export function useOnChainUsdTxFeeSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(OnChainUsdTxFeeDocument, options);
+          return ApolloReactHooks.useLazyQuery<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>(OnChainUsdTxFeeDocument, options);
         }
 export type OnChainUsdTxFeeQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeQuery>;
 export type OnChainUsdTxFeeLazyQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeLazyQuery>;
-export type OnChainUsdTxFeeSuspenseQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeSuspenseQuery>;
-export type OnChainUsdTxFeeQueryResult = Apollo.QueryResult<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>;
+export type OnChainUsdTxFeeQueryResult = ApolloReactCommon.QueryResult<OnChainUsdTxFeeQuery, OnChainUsdTxFeeQueryVariables>;
 export const OnChainUsdTxFeeAsBtcDenominatedDocument = gql`
     query onChainUsdTxFeeAsBtcDenominated($walletId: WalletId!, $address: OnChainAddress!, $amount: SatAmount!, $speed: PayoutSpeed!) {
   onChainUsdTxFeeAsBtcDenominated(
@@ -8850,22 +8434,17 @@ export const OnChainUsdTxFeeAsBtcDenominatedDocument = gql`
  *   },
  * });
  */
-export function useOnChainUsdTxFeeAsBtcDenominatedQuery(baseOptions: Apollo.QueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables> & ({ variables: OnChainUsdTxFeeAsBtcDenominatedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useOnChainUsdTxFeeAsBtcDenominatedQuery(baseOptions: ApolloReactHooks.QueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables> & ({ variables: OnChainUsdTxFeeAsBtcDenominatedQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
+        return ApolloReactHooks.useQuery<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
       }
-export function useOnChainUsdTxFeeAsBtcDenominatedLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>) {
+export function useOnChainUsdTxFeeAsBtcDenominatedLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
-        }
-export function useOnChainUsdTxFeeAsBtcDenominatedSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
+          return ApolloReactHooks.useLazyQuery<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>(OnChainUsdTxFeeAsBtcDenominatedDocument, options);
         }
 export type OnChainUsdTxFeeAsBtcDenominatedQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedQuery>;
 export type OnChainUsdTxFeeAsBtcDenominatedLazyQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedLazyQuery>;
-export type OnChainUsdTxFeeAsBtcDenominatedSuspenseQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedSuspenseQuery>;
-export type OnChainUsdTxFeeAsBtcDenominatedQueryResult = Apollo.QueryResult<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>;
+export type OnChainUsdTxFeeAsBtcDenominatedQueryResult = ApolloReactCommon.QueryResult<OnChainUsdTxFeeAsBtcDenominatedQuery, OnChainUsdTxFeeAsBtcDenominatedQueryVariables>;
 export const ContactCreateDocument = gql`
     mutation contactCreate($input: ContactCreateInput!) {
   contactCreate(input: $input) {
@@ -8878,7 +8457,6 @@ export const ContactCreateDocument = gql`
   }
 }
     `;
-export type ContactCreateMutationFn = Apollo.MutationFunction<ContactCreateMutation, ContactCreateMutationVariables>;
 
 /**
  * __useContactCreateMutation__
@@ -8897,13 +8475,12 @@ export type ContactCreateMutationFn = Apollo.MutationFunction<ContactCreateMutat
  *   },
  * });
  */
-export function useContactCreateMutation(baseOptions?: Apollo.MutationHookOptions<ContactCreateMutation, ContactCreateMutationVariables>) {
+export function useContactCreateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<ContactCreateMutation, ContactCreateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<ContactCreateMutation, ContactCreateMutationVariables>(ContactCreateDocument, options);
+        return ApolloReactHooks.useMutation<ContactCreateMutation, ContactCreateMutationVariables>(ContactCreateDocument, options);
       }
 export type ContactCreateMutationHookResult = ReturnType<typeof useContactCreateMutation>;
-export type ContactCreateMutationResult = Apollo.MutationResult<ContactCreateMutation>;
-export type ContactCreateMutationOptions = Apollo.BaseMutationOptions<ContactCreateMutation, ContactCreateMutationVariables>;
+export type ContactCreateMutationResult = ApolloReactCommon.MutationResult<ContactCreateMutation>;
 export const IntraLedgerPaymentSendDocument = gql`
     mutation intraLedgerPaymentSend($input: IntraLedgerPaymentSendInput!) {
   intraLedgerPaymentSend(input: $input) {
@@ -8917,7 +8494,6 @@ export const IntraLedgerPaymentSendDocument = gql`
   }
 }
     `;
-export type IntraLedgerPaymentSendMutationFn = Apollo.MutationFunction<IntraLedgerPaymentSendMutation, IntraLedgerPaymentSendMutationVariables>;
 
 /**
  * __useIntraLedgerPaymentSendMutation__
@@ -8936,13 +8512,12 @@ export type IntraLedgerPaymentSendMutationFn = Apollo.MutationFunction<IntraLedg
  *   },
  * });
  */
-export function useIntraLedgerPaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<IntraLedgerPaymentSendMutation, IntraLedgerPaymentSendMutationVariables>) {
+export function useIntraLedgerPaymentSendMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<IntraLedgerPaymentSendMutation, IntraLedgerPaymentSendMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<IntraLedgerPaymentSendMutation, IntraLedgerPaymentSendMutationVariables>(IntraLedgerPaymentSendDocument, options);
+        return ApolloReactHooks.useMutation<IntraLedgerPaymentSendMutation, IntraLedgerPaymentSendMutationVariables>(IntraLedgerPaymentSendDocument, options);
       }
 export type IntraLedgerPaymentSendMutationHookResult = ReturnType<typeof useIntraLedgerPaymentSendMutation>;
-export type IntraLedgerPaymentSendMutationResult = Apollo.MutationResult<IntraLedgerPaymentSendMutation>;
-export type IntraLedgerPaymentSendMutationOptions = Apollo.BaseMutationOptions<IntraLedgerPaymentSendMutation, IntraLedgerPaymentSendMutationVariables>;
+export type IntraLedgerPaymentSendMutationResult = ApolloReactCommon.MutationResult<IntraLedgerPaymentSendMutation>;
 export const IntraLedgerUsdPaymentSendDocument = gql`
     mutation intraLedgerUsdPaymentSend($input: IntraLedgerUsdPaymentSendInput!) {
   intraLedgerUsdPaymentSend(input: $input) {
@@ -8956,7 +8531,6 @@ export const IntraLedgerUsdPaymentSendDocument = gql`
   }
 }
     `;
-export type IntraLedgerUsdPaymentSendMutationFn = Apollo.MutationFunction<IntraLedgerUsdPaymentSendMutation, IntraLedgerUsdPaymentSendMutationVariables>;
 
 /**
  * __useIntraLedgerUsdPaymentSendMutation__
@@ -8975,13 +8549,12 @@ export type IntraLedgerUsdPaymentSendMutationFn = Apollo.MutationFunction<IntraL
  *   },
  * });
  */
-export function useIntraLedgerUsdPaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<IntraLedgerUsdPaymentSendMutation, IntraLedgerUsdPaymentSendMutationVariables>) {
+export function useIntraLedgerUsdPaymentSendMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<IntraLedgerUsdPaymentSendMutation, IntraLedgerUsdPaymentSendMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<IntraLedgerUsdPaymentSendMutation, IntraLedgerUsdPaymentSendMutationVariables>(IntraLedgerUsdPaymentSendDocument, options);
+        return ApolloReactHooks.useMutation<IntraLedgerUsdPaymentSendMutation, IntraLedgerUsdPaymentSendMutationVariables>(IntraLedgerUsdPaymentSendDocument, options);
       }
 export type IntraLedgerUsdPaymentSendMutationHookResult = ReturnType<typeof useIntraLedgerUsdPaymentSendMutation>;
-export type IntraLedgerUsdPaymentSendMutationResult = Apollo.MutationResult<IntraLedgerUsdPaymentSendMutation>;
-export type IntraLedgerUsdPaymentSendMutationOptions = Apollo.BaseMutationOptions<IntraLedgerUsdPaymentSendMutation, IntraLedgerUsdPaymentSendMutationVariables>;
+export type IntraLedgerUsdPaymentSendMutationResult = ApolloReactCommon.MutationResult<IntraLedgerUsdPaymentSendMutation>;
 export const LnNoAmountInvoicePaymentSendDocument = gql`
     mutation lnNoAmountInvoicePaymentSend($input: LnNoAmountInvoicePaymentInput!) {
   lnNoAmountInvoicePaymentSend(input: $input) {
@@ -8995,7 +8568,6 @@ export const LnNoAmountInvoicePaymentSendDocument = gql`
   }
 }
     `;
-export type LnNoAmountInvoicePaymentSendMutationFn = Apollo.MutationFunction<LnNoAmountInvoicePaymentSendMutation, LnNoAmountInvoicePaymentSendMutationVariables>;
 
 /**
  * __useLnNoAmountInvoicePaymentSendMutation__
@@ -9014,13 +8586,12 @@ export type LnNoAmountInvoicePaymentSendMutationFn = Apollo.MutationFunction<LnN
  *   },
  * });
  */
-export function useLnNoAmountInvoicePaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<LnNoAmountInvoicePaymentSendMutation, LnNoAmountInvoicePaymentSendMutationVariables>) {
+export function useLnNoAmountInvoicePaymentSendMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnNoAmountInvoicePaymentSendMutation, LnNoAmountInvoicePaymentSendMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnNoAmountInvoicePaymentSendMutation, LnNoAmountInvoicePaymentSendMutationVariables>(LnNoAmountInvoicePaymentSendDocument, options);
+        return ApolloReactHooks.useMutation<LnNoAmountInvoicePaymentSendMutation, LnNoAmountInvoicePaymentSendMutationVariables>(LnNoAmountInvoicePaymentSendDocument, options);
       }
 export type LnNoAmountInvoicePaymentSendMutationHookResult = ReturnType<typeof useLnNoAmountInvoicePaymentSendMutation>;
-export type LnNoAmountInvoicePaymentSendMutationResult = Apollo.MutationResult<LnNoAmountInvoicePaymentSendMutation>;
-export type LnNoAmountInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<LnNoAmountInvoicePaymentSendMutation, LnNoAmountInvoicePaymentSendMutationVariables>;
+export type LnNoAmountInvoicePaymentSendMutationResult = ApolloReactCommon.MutationResult<LnNoAmountInvoicePaymentSendMutation>;
 export const LnInvoicePaymentSendDocument = gql`
     mutation lnInvoicePaymentSend($input: LnInvoicePaymentInput!) {
   lnInvoicePaymentSend(input: $input) {
@@ -9042,7 +8613,6 @@ export const LnInvoicePaymentSendDocument = gql`
   }
 }
     `;
-export type LnInvoicePaymentSendMutationFn = Apollo.MutationFunction<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>;
 
 /**
  * __useLnInvoicePaymentSendMutation__
@@ -9061,13 +8631,12 @@ export type LnInvoicePaymentSendMutationFn = Apollo.MutationFunction<LnInvoicePa
  *   },
  * });
  */
-export function useLnInvoicePaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>) {
+export function useLnInvoicePaymentSendMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>(LnInvoicePaymentSendDocument, options);
+        return ApolloReactHooks.useMutation<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>(LnInvoicePaymentSendDocument, options);
       }
 export type LnInvoicePaymentSendMutationHookResult = ReturnType<typeof useLnInvoicePaymentSendMutation>;
-export type LnInvoicePaymentSendMutationResult = Apollo.MutationResult<LnInvoicePaymentSendMutation>;
-export type LnInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<LnInvoicePaymentSendMutation, LnInvoicePaymentSendMutationVariables>;
+export type LnInvoicePaymentSendMutationResult = ApolloReactCommon.MutationResult<LnInvoicePaymentSendMutation>;
 export const LnNoAmountUsdInvoicePaymentSendDocument = gql`
     mutation lnNoAmountUsdInvoicePaymentSend($input: LnNoAmountUsdInvoicePaymentInput!) {
   lnNoAmountUsdInvoicePaymentSend(input: $input) {
@@ -9081,7 +8650,6 @@ export const LnNoAmountUsdInvoicePaymentSendDocument = gql`
   }
 }
     `;
-export type LnNoAmountUsdInvoicePaymentSendMutationFn = Apollo.MutationFunction<LnNoAmountUsdInvoicePaymentSendMutation, LnNoAmountUsdInvoicePaymentSendMutationVariables>;
 
 /**
  * __useLnNoAmountUsdInvoicePaymentSendMutation__
@@ -9100,13 +8668,12 @@ export type LnNoAmountUsdInvoicePaymentSendMutationFn = Apollo.MutationFunction<
  *   },
  * });
  */
-export function useLnNoAmountUsdInvoicePaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<LnNoAmountUsdInvoicePaymentSendMutation, LnNoAmountUsdInvoicePaymentSendMutationVariables>) {
+export function useLnNoAmountUsdInvoicePaymentSendMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnNoAmountUsdInvoicePaymentSendMutation, LnNoAmountUsdInvoicePaymentSendMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<LnNoAmountUsdInvoicePaymentSendMutation, LnNoAmountUsdInvoicePaymentSendMutationVariables>(LnNoAmountUsdInvoicePaymentSendDocument, options);
+        return ApolloReactHooks.useMutation<LnNoAmountUsdInvoicePaymentSendMutation, LnNoAmountUsdInvoicePaymentSendMutationVariables>(LnNoAmountUsdInvoicePaymentSendDocument, options);
       }
 export type LnNoAmountUsdInvoicePaymentSendMutationHookResult = ReturnType<typeof useLnNoAmountUsdInvoicePaymentSendMutation>;
-export type LnNoAmountUsdInvoicePaymentSendMutationResult = Apollo.MutationResult<LnNoAmountUsdInvoicePaymentSendMutation>;
-export type LnNoAmountUsdInvoicePaymentSendMutationOptions = Apollo.BaseMutationOptions<LnNoAmountUsdInvoicePaymentSendMutation, LnNoAmountUsdInvoicePaymentSendMutationVariables>;
+export type LnNoAmountUsdInvoicePaymentSendMutationResult = ApolloReactCommon.MutationResult<LnNoAmountUsdInvoicePaymentSendMutation>;
 export const OnChainPaymentSendDocument = gql`
     mutation onChainPaymentSend($input: OnChainPaymentSendInput!) {
   onChainPaymentSend(input: $input) {
@@ -9125,7 +8692,6 @@ export const OnChainPaymentSendDocument = gql`
   }
 }
     `;
-export type OnChainPaymentSendMutationFn = Apollo.MutationFunction<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>;
 
 /**
  * __useOnChainPaymentSendMutation__
@@ -9144,13 +8710,12 @@ export type OnChainPaymentSendMutationFn = Apollo.MutationFunction<OnChainPaymen
  *   },
  * });
  */
-export function useOnChainPaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>) {
+export function useOnChainPaymentSendMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>(OnChainPaymentSendDocument, options);
+        return ApolloReactHooks.useMutation<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>(OnChainPaymentSendDocument, options);
       }
 export type OnChainPaymentSendMutationHookResult = ReturnType<typeof useOnChainPaymentSendMutation>;
-export type OnChainPaymentSendMutationResult = Apollo.MutationResult<OnChainPaymentSendMutation>;
-export type OnChainPaymentSendMutationOptions = Apollo.BaseMutationOptions<OnChainPaymentSendMutation, OnChainPaymentSendMutationVariables>;
+export type OnChainPaymentSendMutationResult = ApolloReactCommon.MutationResult<OnChainPaymentSendMutation>;
 export const OnChainPaymentSendAllDocument = gql`
     mutation onChainPaymentSendAll($input: OnChainPaymentSendAllInput!) {
   onChainPaymentSendAll(input: $input) {
@@ -9164,7 +8729,6 @@ export const OnChainPaymentSendAllDocument = gql`
   }
 }
     `;
-export type OnChainPaymentSendAllMutationFn = Apollo.MutationFunction<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>;
 
 /**
  * __useOnChainPaymentSendAllMutation__
@@ -9183,13 +8747,12 @@ export type OnChainPaymentSendAllMutationFn = Apollo.MutationFunction<OnChainPay
  *   },
  * });
  */
-export function useOnChainPaymentSendAllMutation(baseOptions?: Apollo.MutationHookOptions<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>) {
+export function useOnChainPaymentSendAllMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>(OnChainPaymentSendAllDocument, options);
+        return ApolloReactHooks.useMutation<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>(OnChainPaymentSendAllDocument, options);
       }
 export type OnChainPaymentSendAllMutationHookResult = ReturnType<typeof useOnChainPaymentSendAllMutation>;
-export type OnChainPaymentSendAllMutationResult = Apollo.MutationResult<OnChainPaymentSendAllMutation>;
-export type OnChainPaymentSendAllMutationOptions = Apollo.BaseMutationOptions<OnChainPaymentSendAllMutation, OnChainPaymentSendAllMutationVariables>;
+export type OnChainPaymentSendAllMutationResult = ApolloReactCommon.MutationResult<OnChainPaymentSendAllMutation>;
 export const OnChainUsdPaymentSendDocument = gql`
     mutation onChainUsdPaymentSend($input: OnChainUsdPaymentSendInput!) {
   onChainUsdPaymentSend(input: $input) {
@@ -9203,7 +8766,6 @@ export const OnChainUsdPaymentSendDocument = gql`
   }
 }
     `;
-export type OnChainUsdPaymentSendMutationFn = Apollo.MutationFunction<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>;
 
 /**
  * __useOnChainUsdPaymentSendMutation__
@@ -9222,13 +8784,12 @@ export type OnChainUsdPaymentSendMutationFn = Apollo.MutationFunction<OnChainUsd
  *   },
  * });
  */
-export function useOnChainUsdPaymentSendMutation(baseOptions?: Apollo.MutationHookOptions<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>) {
+export function useOnChainUsdPaymentSendMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>(OnChainUsdPaymentSendDocument, options);
+        return ApolloReactHooks.useMutation<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>(OnChainUsdPaymentSendDocument, options);
       }
 export type OnChainUsdPaymentSendMutationHookResult = ReturnType<typeof useOnChainUsdPaymentSendMutation>;
-export type OnChainUsdPaymentSendMutationResult = Apollo.MutationResult<OnChainUsdPaymentSendMutation>;
-export type OnChainUsdPaymentSendMutationOptions = Apollo.BaseMutationOptions<OnChainUsdPaymentSendMutation, OnChainUsdPaymentSendMutationVariables>;
+export type OnChainUsdPaymentSendMutationResult = ApolloReactCommon.MutationResult<OnChainUsdPaymentSendMutation>;
 export const OnChainUsdPaymentSendAsBtcDenominatedDocument = gql`
     mutation onChainUsdPaymentSendAsBtcDenominated($input: OnChainUsdPaymentSendAsBtcDenominatedInput!) {
   onChainUsdPaymentSendAsBtcDenominated(input: $input) {
@@ -9242,7 +8803,6 @@ export const OnChainUsdPaymentSendAsBtcDenominatedDocument = gql`
   }
 }
     `;
-export type OnChainUsdPaymentSendAsBtcDenominatedMutationFn = Apollo.MutationFunction<OnChainUsdPaymentSendAsBtcDenominatedMutation, OnChainUsdPaymentSendAsBtcDenominatedMutationVariables>;
 
 /**
  * __useOnChainUsdPaymentSendAsBtcDenominatedMutation__
@@ -9261,13 +8821,12 @@ export type OnChainUsdPaymentSendAsBtcDenominatedMutationFn = Apollo.MutationFun
  *   },
  * });
  */
-export function useOnChainUsdPaymentSendAsBtcDenominatedMutation(baseOptions?: Apollo.MutationHookOptions<OnChainUsdPaymentSendAsBtcDenominatedMutation, OnChainUsdPaymentSendAsBtcDenominatedMutationVariables>) {
+export function useOnChainUsdPaymentSendAsBtcDenominatedMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<OnChainUsdPaymentSendAsBtcDenominatedMutation, OnChainUsdPaymentSendAsBtcDenominatedMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<OnChainUsdPaymentSendAsBtcDenominatedMutation, OnChainUsdPaymentSendAsBtcDenominatedMutationVariables>(OnChainUsdPaymentSendAsBtcDenominatedDocument, options);
+        return ApolloReactHooks.useMutation<OnChainUsdPaymentSendAsBtcDenominatedMutation, OnChainUsdPaymentSendAsBtcDenominatedMutationVariables>(OnChainUsdPaymentSendAsBtcDenominatedDocument, options);
       }
 export type OnChainUsdPaymentSendAsBtcDenominatedMutationHookResult = ReturnType<typeof useOnChainUsdPaymentSendAsBtcDenominatedMutation>;
-export type OnChainUsdPaymentSendAsBtcDenominatedMutationResult = Apollo.MutationResult<OnChainUsdPaymentSendAsBtcDenominatedMutation>;
-export type OnChainUsdPaymentSendAsBtcDenominatedMutationOptions = Apollo.BaseMutationOptions<OnChainUsdPaymentSendAsBtcDenominatedMutation, OnChainUsdPaymentSendAsBtcDenominatedMutationVariables>;
+export type OnChainUsdPaymentSendAsBtcDenominatedMutationResult = ApolloReactCommon.MutationResult<OnChainUsdPaymentSendAsBtcDenominatedMutation>;
 export const AccountDeleteDocument = gql`
     mutation accountDelete {
   accountDelete {
@@ -9279,7 +8838,6 @@ export const AccountDeleteDocument = gql`
   }
 }
     `;
-export type AccountDeleteMutationFn = Apollo.MutationFunction<AccountDeleteMutation, AccountDeleteMutationVariables>;
 
 /**
  * __useAccountDeleteMutation__
@@ -9297,13 +8855,12 @@ export type AccountDeleteMutationFn = Apollo.MutationFunction<AccountDeleteMutat
  *   },
  * });
  */
-export function useAccountDeleteMutation(baseOptions?: Apollo.MutationHookOptions<AccountDeleteMutation, AccountDeleteMutationVariables>) {
+export function useAccountDeleteMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<AccountDeleteMutation, AccountDeleteMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountDeleteMutation, AccountDeleteMutationVariables>(AccountDeleteDocument, options);
+        return ApolloReactHooks.useMutation<AccountDeleteMutation, AccountDeleteMutationVariables>(AccountDeleteDocument, options);
       }
 export type AccountDeleteMutationHookResult = ReturnType<typeof useAccountDeleteMutation>;
-export type AccountDeleteMutationResult = Apollo.MutationResult<AccountDeleteMutation>;
-export type AccountDeleteMutationOptions = Apollo.BaseMutationOptions<AccountDeleteMutation, AccountDeleteMutationVariables>;
+export type AccountDeleteMutationResult = ApolloReactCommon.MutationResult<AccountDeleteMutation>;
 export const UserPhoneDeleteDocument = gql`
     mutation userPhoneDelete {
   userPhoneDelete {
@@ -9322,7 +8879,6 @@ export const UserPhoneDeleteDocument = gql`
   }
 }
     `;
-export type UserPhoneDeleteMutationFn = Apollo.MutationFunction<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>;
 
 /**
  * __useUserPhoneDeleteMutation__
@@ -9340,13 +8896,12 @@ export type UserPhoneDeleteMutationFn = Apollo.MutationFunction<UserPhoneDeleteM
  *   },
  * });
  */
-export function useUserPhoneDeleteMutation(baseOptions?: Apollo.MutationHookOptions<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>) {
+export function useUserPhoneDeleteMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>(UserPhoneDeleteDocument, options);
+        return ApolloReactHooks.useMutation<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>(UserPhoneDeleteDocument, options);
       }
 export type UserPhoneDeleteMutationHookResult = ReturnType<typeof useUserPhoneDeleteMutation>;
-export type UserPhoneDeleteMutationResult = Apollo.MutationResult<UserPhoneDeleteMutation>;
-export type UserPhoneDeleteMutationOptions = Apollo.BaseMutationOptions<UserPhoneDeleteMutation, UserPhoneDeleteMutationVariables>;
+export type UserPhoneDeleteMutationResult = ApolloReactCommon.MutationResult<UserPhoneDeleteMutation>;
 export const WarningSecureAccountDocument = gql`
     query warningSecureAccount {
   me {
@@ -9379,22 +8934,17 @@ export const WarningSecureAccountDocument = gql`
  *   },
  * });
  */
-export function useWarningSecureAccountQuery(baseOptions?: Apollo.QueryHookOptions<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>) {
+export function useWarningSecureAccountQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(WarningSecureAccountDocument, options);
+        return ApolloReactHooks.useQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(WarningSecureAccountDocument, options);
       }
-export function useWarningSecureAccountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>) {
+export function useWarningSecureAccountLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(WarningSecureAccountDocument, options);
-        }
-export function useWarningSecureAccountSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(WarningSecureAccountDocument, options);
+          return ApolloReactHooks.useLazyQuery<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>(WarningSecureAccountDocument, options);
         }
 export type WarningSecureAccountQueryHookResult = ReturnType<typeof useWarningSecureAccountQuery>;
 export type WarningSecureAccountLazyQueryHookResult = ReturnType<typeof useWarningSecureAccountLazyQuery>;
-export type WarningSecureAccountSuspenseQueryHookResult = ReturnType<typeof useWarningSecureAccountSuspenseQuery>;
-export type WarningSecureAccountQueryResult = Apollo.QueryResult<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>;
+export type WarningSecureAccountQueryResult = ApolloReactCommon.QueryResult<WarningSecureAccountQuery, WarningSecureAccountQueryVariables>;
 export const ApiKeysDocument = gql`
     query apiKeys {
   me {
@@ -9429,22 +8979,17 @@ export const ApiKeysDocument = gql`
  *   },
  * });
  */
-export function useApiKeysQuery(baseOptions?: Apollo.QueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>) {
+export function useApiKeysQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
+        return ApolloReactHooks.useQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
       }
-export function useApiKeysLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>) {
+export function useApiKeysLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
-        }
-export function useApiKeysSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<ApiKeysQuery, ApiKeysQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
+          return ApolloReactHooks.useLazyQuery<ApiKeysQuery, ApiKeysQueryVariables>(ApiKeysDocument, options);
         }
 export type ApiKeysQueryHookResult = ReturnType<typeof useApiKeysQuery>;
 export type ApiKeysLazyQueryHookResult = ReturnType<typeof useApiKeysLazyQuery>;
-export type ApiKeysSuspenseQueryHookResult = ReturnType<typeof useApiKeysSuspenseQuery>;
-export type ApiKeysQueryResult = Apollo.QueryResult<ApiKeysQuery, ApiKeysQueryVariables>;
+export type ApiKeysQueryResult = ApolloReactCommon.QueryResult<ApiKeysQuery, ApiKeysQueryVariables>;
 export const ApiKeyCreateDocument = gql`
     mutation apiKeyCreate($input: ApiKeyCreateInput!) {
   apiKeyCreate(input: $input) {
@@ -9463,7 +9008,6 @@ export const ApiKeyCreateDocument = gql`
   }
 }
     `;
-export type ApiKeyCreateMutationFn = Apollo.MutationFunction<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>;
 
 /**
  * __useApiKeyCreateMutation__
@@ -9482,13 +9026,12 @@ export type ApiKeyCreateMutationFn = Apollo.MutationFunction<ApiKeyCreateMutatio
  *   },
  * });
  */
-export function useApiKeyCreateMutation(baseOptions?: Apollo.MutationHookOptions<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>) {
+export function useApiKeyCreateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>(ApiKeyCreateDocument, options);
+        return ApolloReactHooks.useMutation<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>(ApiKeyCreateDocument, options);
       }
 export type ApiKeyCreateMutationHookResult = ReturnType<typeof useApiKeyCreateMutation>;
-export type ApiKeyCreateMutationResult = Apollo.MutationResult<ApiKeyCreateMutation>;
-export type ApiKeyCreateMutationOptions = Apollo.BaseMutationOptions<ApiKeyCreateMutation, ApiKeyCreateMutationVariables>;
+export type ApiKeyCreateMutationResult = ApolloReactCommon.MutationResult<ApiKeyCreateMutation>;
 export const ApiKeyRevokeDocument = gql`
     mutation apiKeyRevoke($input: ApiKeyRevokeInput!) {
   apiKeyRevoke(input: $input) {
@@ -9506,7 +9049,6 @@ export const ApiKeyRevokeDocument = gql`
   }
 }
     `;
-export type ApiKeyRevokeMutationFn = Apollo.MutationFunction<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>;
 
 /**
  * __useApiKeyRevokeMutation__
@@ -9525,13 +9067,12 @@ export type ApiKeyRevokeMutationFn = Apollo.MutationFunction<ApiKeyRevokeMutatio
  *   },
  * });
  */
-export function useApiKeyRevokeMutation(baseOptions?: Apollo.MutationHookOptions<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>) {
+export function useApiKeyRevokeMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>(ApiKeyRevokeDocument, options);
+        return ApolloReactHooks.useMutation<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>(ApiKeyRevokeDocument, options);
       }
 export type ApiKeyRevokeMutationHookResult = ReturnType<typeof useApiKeyRevokeMutation>;
-export type ApiKeyRevokeMutationResult = Apollo.MutationResult<ApiKeyRevokeMutation>;
-export type ApiKeyRevokeMutationOptions = Apollo.BaseMutationOptions<ApiKeyRevokeMutation, ApiKeyRevokeMutationVariables>;
+export type ApiKeyRevokeMutationResult = ApolloReactCommon.MutationResult<ApiKeyRevokeMutation>;
 export const AccountUpdateDefaultWalletIdDocument = gql`
     mutation accountUpdateDefaultWalletId($input: AccountUpdateDefaultWalletIdInput!) {
   accountUpdateDefaultWalletId(input: $input) {
@@ -9545,7 +9086,6 @@ export const AccountUpdateDefaultWalletIdDocument = gql`
   }
 }
     `;
-export type AccountUpdateDefaultWalletIdMutationFn = Apollo.MutationFunction<AccountUpdateDefaultWalletIdMutation, AccountUpdateDefaultWalletIdMutationVariables>;
 
 /**
  * __useAccountUpdateDefaultWalletIdMutation__
@@ -9564,13 +9104,12 @@ export type AccountUpdateDefaultWalletIdMutationFn = Apollo.MutationFunction<Acc
  *   },
  * });
  */
-export function useAccountUpdateDefaultWalletIdMutation(baseOptions?: Apollo.MutationHookOptions<AccountUpdateDefaultWalletIdMutation, AccountUpdateDefaultWalletIdMutationVariables>) {
+export function useAccountUpdateDefaultWalletIdMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<AccountUpdateDefaultWalletIdMutation, AccountUpdateDefaultWalletIdMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountUpdateDefaultWalletIdMutation, AccountUpdateDefaultWalletIdMutationVariables>(AccountUpdateDefaultWalletIdDocument, options);
+        return ApolloReactHooks.useMutation<AccountUpdateDefaultWalletIdMutation, AccountUpdateDefaultWalletIdMutationVariables>(AccountUpdateDefaultWalletIdDocument, options);
       }
 export type AccountUpdateDefaultWalletIdMutationHookResult = ReturnType<typeof useAccountUpdateDefaultWalletIdMutation>;
-export type AccountUpdateDefaultWalletIdMutationResult = Apollo.MutationResult<AccountUpdateDefaultWalletIdMutation>;
-export type AccountUpdateDefaultWalletIdMutationOptions = Apollo.BaseMutationOptions<AccountUpdateDefaultWalletIdMutation, AccountUpdateDefaultWalletIdMutationVariables>;
+export type AccountUpdateDefaultWalletIdMutationResult = ApolloReactCommon.MutationResult<AccountUpdateDefaultWalletIdMutation>;
 export const SetDefaultWalletScreenDocument = gql`
     query setDefaultWalletScreen {
   me {
@@ -9603,22 +9142,17 @@ export const SetDefaultWalletScreenDocument = gql`
  *   },
  * });
  */
-export function useSetDefaultWalletScreenQuery(baseOptions?: Apollo.QueryHookOptions<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>) {
+export function useSetDefaultWalletScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(SetDefaultWalletScreenDocument, options);
+        return ApolloReactHooks.useQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(SetDefaultWalletScreenDocument, options);
       }
-export function useSetDefaultWalletScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>) {
+export function useSetDefaultWalletScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(SetDefaultWalletScreenDocument, options);
-        }
-export function useSetDefaultWalletScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(SetDefaultWalletScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>(SetDefaultWalletScreenDocument, options);
         }
 export type SetDefaultWalletScreenQueryHookResult = ReturnType<typeof useSetDefaultWalletScreenQuery>;
 export type SetDefaultWalletScreenLazyQueryHookResult = ReturnType<typeof useSetDefaultWalletScreenLazyQuery>;
-export type SetDefaultWalletScreenSuspenseQueryHookResult = ReturnType<typeof useSetDefaultWalletScreenSuspenseQuery>;
-export type SetDefaultWalletScreenQueryResult = Apollo.QueryResult<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>;
+export type SetDefaultWalletScreenQueryResult = ApolloReactCommon.QueryResult<SetDefaultWalletScreenQuery, SetDefaultWalletScreenQueryVariables>;
 export const AccountUpdateDisplayCurrencyDocument = gql`
     mutation accountUpdateDisplayCurrency($input: AccountUpdateDisplayCurrencyInput!) {
   accountUpdateDisplayCurrency(input: $input) {
@@ -9632,7 +9166,6 @@ export const AccountUpdateDisplayCurrencyDocument = gql`
   }
 }
     `;
-export type AccountUpdateDisplayCurrencyMutationFn = Apollo.MutationFunction<AccountUpdateDisplayCurrencyMutation, AccountUpdateDisplayCurrencyMutationVariables>;
 
 /**
  * __useAccountUpdateDisplayCurrencyMutation__
@@ -9651,13 +9184,12 @@ export type AccountUpdateDisplayCurrencyMutationFn = Apollo.MutationFunction<Acc
  *   },
  * });
  */
-export function useAccountUpdateDisplayCurrencyMutation(baseOptions?: Apollo.MutationHookOptions<AccountUpdateDisplayCurrencyMutation, AccountUpdateDisplayCurrencyMutationVariables>) {
+export function useAccountUpdateDisplayCurrencyMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<AccountUpdateDisplayCurrencyMutation, AccountUpdateDisplayCurrencyMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountUpdateDisplayCurrencyMutation, AccountUpdateDisplayCurrencyMutationVariables>(AccountUpdateDisplayCurrencyDocument, options);
+        return ApolloReactHooks.useMutation<AccountUpdateDisplayCurrencyMutation, AccountUpdateDisplayCurrencyMutationVariables>(AccountUpdateDisplayCurrencyDocument, options);
       }
 export type AccountUpdateDisplayCurrencyMutationHookResult = ReturnType<typeof useAccountUpdateDisplayCurrencyMutation>;
-export type AccountUpdateDisplayCurrencyMutationResult = Apollo.MutationResult<AccountUpdateDisplayCurrencyMutation>;
-export type AccountUpdateDisplayCurrencyMutationOptions = Apollo.BaseMutationOptions<AccountUpdateDisplayCurrencyMutation, AccountUpdateDisplayCurrencyMutationVariables>;
+export type AccountUpdateDisplayCurrencyMutationResult = ApolloReactCommon.MutationResult<AccountUpdateDisplayCurrencyMutation>;
 export const FeeRatesDocument = gql`
     query feeRates {
   globals {
@@ -9690,22 +9222,17 @@ export const FeeRatesDocument = gql`
  *   },
  * });
  */
-export function useFeeRatesQuery(baseOptions?: Apollo.QueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>) {
+export function useFeeRatesQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
+        return ApolloReactHooks.useQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
       }
-export function useFeeRatesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>) {
+export function useFeeRatesLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
-        }
-export function useFeeRatesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<FeeRatesQuery, FeeRatesQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
+          return ApolloReactHooks.useLazyQuery<FeeRatesQuery, FeeRatesQueryVariables>(FeeRatesDocument, options);
         }
 export type FeeRatesQueryHookResult = ReturnType<typeof useFeeRatesQuery>;
 export type FeeRatesLazyQueryHookResult = ReturnType<typeof useFeeRatesLazyQuery>;
-export type FeeRatesSuspenseQueryHookResult = ReturnType<typeof useFeeRatesSuspenseQuery>;
-export type FeeRatesQueryResult = Apollo.QueryResult<FeeRatesQuery, FeeRatesQueryVariables>;
+export type FeeRatesQueryResult = ApolloReactCommon.QueryResult<FeeRatesQuery, FeeRatesQueryVariables>;
 export const LanguageDocument = gql`
     query language {
   me {
@@ -9730,22 +9257,17 @@ export const LanguageDocument = gql`
  *   },
  * });
  */
-export function useLanguageQuery(baseOptions?: Apollo.QueryHookOptions<LanguageQuery, LanguageQueryVariables>) {
+export function useLanguageQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<LanguageQuery, LanguageQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
+        return ApolloReactHooks.useQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
       }
-export function useLanguageLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<LanguageQuery, LanguageQueryVariables>) {
+export function useLanguageLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<LanguageQuery, LanguageQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
-        }
-export function useLanguageSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<LanguageQuery, LanguageQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
+          return ApolloReactHooks.useLazyQuery<LanguageQuery, LanguageQueryVariables>(LanguageDocument, options);
         }
 export type LanguageQueryHookResult = ReturnType<typeof useLanguageQuery>;
 export type LanguageLazyQueryHookResult = ReturnType<typeof useLanguageLazyQuery>;
-export type LanguageSuspenseQueryHookResult = ReturnType<typeof useLanguageSuspenseQuery>;
-export type LanguageQueryResult = Apollo.QueryResult<LanguageQuery, LanguageQueryVariables>;
+export type LanguageQueryResult = ApolloReactCommon.QueryResult<LanguageQuery, LanguageQueryVariables>;
 export const UserUpdateLanguageDocument = gql`
     mutation userUpdateLanguage($input: UserUpdateLanguageInput!) {
   userUpdateLanguage(input: $input) {
@@ -9759,7 +9281,6 @@ export const UserUpdateLanguageDocument = gql`
   }
 }
     `;
-export type UserUpdateLanguageMutationFn = Apollo.MutationFunction<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>;
 
 /**
  * __useUserUpdateLanguageMutation__
@@ -9778,13 +9299,12 @@ export type UserUpdateLanguageMutationFn = Apollo.MutationFunction<UserUpdateLan
  *   },
  * });
  */
-export function useUserUpdateLanguageMutation(baseOptions?: Apollo.MutationHookOptions<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>) {
+export function useUserUpdateLanguageMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>(UserUpdateLanguageDocument, options);
+        return ApolloReactHooks.useMutation<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>(UserUpdateLanguageDocument, options);
       }
 export type UserUpdateLanguageMutationHookResult = ReturnType<typeof useUserUpdateLanguageMutation>;
-export type UserUpdateLanguageMutationResult = Apollo.MutationResult<UserUpdateLanguageMutation>;
-export type UserUpdateLanguageMutationOptions = Apollo.BaseMutationOptions<UserUpdateLanguageMutation, UserUpdateLanguageMutationVariables>;
+export type UserUpdateLanguageMutationResult = ApolloReactCommon.MutationResult<UserUpdateLanguageMutation>;
 export const NotificationSettingsDocument = gql`
     query notificationSettings {
   me {
@@ -9817,22 +9337,17 @@ export const NotificationSettingsDocument = gql`
  *   },
  * });
  */
-export function useNotificationSettingsQuery(baseOptions?: Apollo.QueryHookOptions<NotificationSettingsQuery, NotificationSettingsQueryVariables>) {
+export function useNotificationSettingsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<NotificationSettingsQuery, NotificationSettingsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(NotificationSettingsDocument, options);
+        return ApolloReactHooks.useQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(NotificationSettingsDocument, options);
       }
-export function useNotificationSettingsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<NotificationSettingsQuery, NotificationSettingsQueryVariables>) {
+export function useNotificationSettingsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<NotificationSettingsQuery, NotificationSettingsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(NotificationSettingsDocument, options);
-        }
-export function useNotificationSettingsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<NotificationSettingsQuery, NotificationSettingsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(NotificationSettingsDocument, options);
+          return ApolloReactHooks.useLazyQuery<NotificationSettingsQuery, NotificationSettingsQueryVariables>(NotificationSettingsDocument, options);
         }
 export type NotificationSettingsQueryHookResult = ReturnType<typeof useNotificationSettingsQuery>;
 export type NotificationSettingsLazyQueryHookResult = ReturnType<typeof useNotificationSettingsLazyQuery>;
-export type NotificationSettingsSuspenseQueryHookResult = ReturnType<typeof useNotificationSettingsSuspenseQuery>;
-export type NotificationSettingsQueryResult = Apollo.QueryResult<NotificationSettingsQuery, NotificationSettingsQueryVariables>;
+export type NotificationSettingsQueryResult = ApolloReactCommon.QueryResult<NotificationSettingsQuery, NotificationSettingsQueryVariables>;
 export const AccountEnableNotificationChannelDocument = gql`
     mutation accountEnableNotificationChannel($input: AccountEnableNotificationChannelInput!) {
   accountEnableNotificationChannel(input: $input) {
@@ -9851,7 +9366,6 @@ export const AccountEnableNotificationChannelDocument = gql`
   }
 }
     `;
-export type AccountEnableNotificationChannelMutationFn = Apollo.MutationFunction<AccountEnableNotificationChannelMutation, AccountEnableNotificationChannelMutationVariables>;
 
 /**
  * __useAccountEnableNotificationChannelMutation__
@@ -9870,13 +9384,12 @@ export type AccountEnableNotificationChannelMutationFn = Apollo.MutationFunction
  *   },
  * });
  */
-export function useAccountEnableNotificationChannelMutation(baseOptions?: Apollo.MutationHookOptions<AccountEnableNotificationChannelMutation, AccountEnableNotificationChannelMutationVariables>) {
+export function useAccountEnableNotificationChannelMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<AccountEnableNotificationChannelMutation, AccountEnableNotificationChannelMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountEnableNotificationChannelMutation, AccountEnableNotificationChannelMutationVariables>(AccountEnableNotificationChannelDocument, options);
+        return ApolloReactHooks.useMutation<AccountEnableNotificationChannelMutation, AccountEnableNotificationChannelMutationVariables>(AccountEnableNotificationChannelDocument, options);
       }
 export type AccountEnableNotificationChannelMutationHookResult = ReturnType<typeof useAccountEnableNotificationChannelMutation>;
-export type AccountEnableNotificationChannelMutationResult = Apollo.MutationResult<AccountEnableNotificationChannelMutation>;
-export type AccountEnableNotificationChannelMutationOptions = Apollo.BaseMutationOptions<AccountEnableNotificationChannelMutation, AccountEnableNotificationChannelMutationVariables>;
+export type AccountEnableNotificationChannelMutationResult = ApolloReactCommon.MutationResult<AccountEnableNotificationChannelMutation>;
 export const AccountDisableNotificationChannelDocument = gql`
     mutation accountDisableNotificationChannel($input: AccountDisableNotificationChannelInput!) {
   accountDisableNotificationChannel(input: $input) {
@@ -9895,7 +9408,6 @@ export const AccountDisableNotificationChannelDocument = gql`
   }
 }
     `;
-export type AccountDisableNotificationChannelMutationFn = Apollo.MutationFunction<AccountDisableNotificationChannelMutation, AccountDisableNotificationChannelMutationVariables>;
 
 /**
  * __useAccountDisableNotificationChannelMutation__
@@ -9914,13 +9426,12 @@ export type AccountDisableNotificationChannelMutationFn = Apollo.MutationFunctio
  *   },
  * });
  */
-export function useAccountDisableNotificationChannelMutation(baseOptions?: Apollo.MutationHookOptions<AccountDisableNotificationChannelMutation, AccountDisableNotificationChannelMutationVariables>) {
+export function useAccountDisableNotificationChannelMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<AccountDisableNotificationChannelMutation, AccountDisableNotificationChannelMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountDisableNotificationChannelMutation, AccountDisableNotificationChannelMutationVariables>(AccountDisableNotificationChannelDocument, options);
+        return ApolloReactHooks.useMutation<AccountDisableNotificationChannelMutation, AccountDisableNotificationChannelMutationVariables>(AccountDisableNotificationChannelDocument, options);
       }
 export type AccountDisableNotificationChannelMutationHookResult = ReturnType<typeof useAccountDisableNotificationChannelMutation>;
-export type AccountDisableNotificationChannelMutationResult = Apollo.MutationResult<AccountDisableNotificationChannelMutation>;
-export type AccountDisableNotificationChannelMutationOptions = Apollo.BaseMutationOptions<AccountDisableNotificationChannelMutation, AccountDisableNotificationChannelMutationVariables>;
+export type AccountDisableNotificationChannelMutationResult = ApolloReactCommon.MutationResult<AccountDisableNotificationChannelMutation>;
 export const AccountEnableNotificationCategoryDocument = gql`
     mutation accountEnableNotificationCategory($input: AccountEnableNotificationCategoryInput!) {
   accountEnableNotificationCategory(input: $input) {
@@ -9939,7 +9450,6 @@ export const AccountEnableNotificationCategoryDocument = gql`
   }
 }
     `;
-export type AccountEnableNotificationCategoryMutationFn = Apollo.MutationFunction<AccountEnableNotificationCategoryMutation, AccountEnableNotificationCategoryMutationVariables>;
 
 /**
  * __useAccountEnableNotificationCategoryMutation__
@@ -9958,13 +9468,12 @@ export type AccountEnableNotificationCategoryMutationFn = Apollo.MutationFunctio
  *   },
  * });
  */
-export function useAccountEnableNotificationCategoryMutation(baseOptions?: Apollo.MutationHookOptions<AccountEnableNotificationCategoryMutation, AccountEnableNotificationCategoryMutationVariables>) {
+export function useAccountEnableNotificationCategoryMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<AccountEnableNotificationCategoryMutation, AccountEnableNotificationCategoryMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountEnableNotificationCategoryMutation, AccountEnableNotificationCategoryMutationVariables>(AccountEnableNotificationCategoryDocument, options);
+        return ApolloReactHooks.useMutation<AccountEnableNotificationCategoryMutation, AccountEnableNotificationCategoryMutationVariables>(AccountEnableNotificationCategoryDocument, options);
       }
 export type AccountEnableNotificationCategoryMutationHookResult = ReturnType<typeof useAccountEnableNotificationCategoryMutation>;
-export type AccountEnableNotificationCategoryMutationResult = Apollo.MutationResult<AccountEnableNotificationCategoryMutation>;
-export type AccountEnableNotificationCategoryMutationOptions = Apollo.BaseMutationOptions<AccountEnableNotificationCategoryMutation, AccountEnableNotificationCategoryMutationVariables>;
+export type AccountEnableNotificationCategoryMutationResult = ApolloReactCommon.MutationResult<AccountEnableNotificationCategoryMutation>;
 export const AccountDisableNotificationCategoryDocument = gql`
     mutation accountDisableNotificationCategory($input: AccountDisableNotificationCategoryInput!) {
   accountDisableNotificationCategory(input: $input) {
@@ -9983,7 +9492,6 @@ export const AccountDisableNotificationCategoryDocument = gql`
   }
 }
     `;
-export type AccountDisableNotificationCategoryMutationFn = Apollo.MutationFunction<AccountDisableNotificationCategoryMutation, AccountDisableNotificationCategoryMutationVariables>;
 
 /**
  * __useAccountDisableNotificationCategoryMutation__
@@ -10002,13 +9510,12 @@ export type AccountDisableNotificationCategoryMutationFn = Apollo.MutationFuncti
  *   },
  * });
  */
-export function useAccountDisableNotificationCategoryMutation(baseOptions?: Apollo.MutationHookOptions<AccountDisableNotificationCategoryMutation, AccountDisableNotificationCategoryMutationVariables>) {
+export function useAccountDisableNotificationCategoryMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<AccountDisableNotificationCategoryMutation, AccountDisableNotificationCategoryMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<AccountDisableNotificationCategoryMutation, AccountDisableNotificationCategoryMutationVariables>(AccountDisableNotificationCategoryDocument, options);
+        return ApolloReactHooks.useMutation<AccountDisableNotificationCategoryMutation, AccountDisableNotificationCategoryMutationVariables>(AccountDisableNotificationCategoryDocument, options);
       }
 export type AccountDisableNotificationCategoryMutationHookResult = ReturnType<typeof useAccountDisableNotificationCategoryMutation>;
-export type AccountDisableNotificationCategoryMutationResult = Apollo.MutationResult<AccountDisableNotificationCategoryMutation>;
-export type AccountDisableNotificationCategoryMutationOptions = Apollo.BaseMutationOptions<AccountDisableNotificationCategoryMutation, AccountDisableNotificationCategoryMutationVariables>;
+export type AccountDisableNotificationCategoryMutationResult = ApolloReactCommon.MutationResult<AccountDisableNotificationCategoryMutation>;
 export const UnacknowledgedNotificationCountDocument = gql`
     query UnacknowledgedNotificationCount {
   me {
@@ -10033,22 +9540,17 @@ export const UnacknowledgedNotificationCountDocument = gql`
  *   },
  * });
  */
-export function useUnacknowledgedNotificationCountQuery(baseOptions?: Apollo.QueryHookOptions<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>) {
+export function useUnacknowledgedNotificationCountQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>(UnacknowledgedNotificationCountDocument, options);
+        return ApolloReactHooks.useQuery<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>(UnacknowledgedNotificationCountDocument, options);
       }
-export function useUnacknowledgedNotificationCountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>) {
+export function useUnacknowledgedNotificationCountLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>(UnacknowledgedNotificationCountDocument, options);
-        }
-export function useUnacknowledgedNotificationCountSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>(UnacknowledgedNotificationCountDocument, options);
+          return ApolloReactHooks.useLazyQuery<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>(UnacknowledgedNotificationCountDocument, options);
         }
 export type UnacknowledgedNotificationCountQueryHookResult = ReturnType<typeof useUnacknowledgedNotificationCountQuery>;
 export type UnacknowledgedNotificationCountLazyQueryHookResult = ReturnType<typeof useUnacknowledgedNotificationCountLazyQuery>;
-export type UnacknowledgedNotificationCountSuspenseQueryHookResult = ReturnType<typeof useUnacknowledgedNotificationCountSuspenseQuery>;
-export type UnacknowledgedNotificationCountQueryResult = Apollo.QueryResult<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>;
+export type UnacknowledgedNotificationCountQueryResult = ApolloReactCommon.QueryResult<UnacknowledgedNotificationCountQuery, UnacknowledgedNotificationCountQueryVariables>;
 export const SettingsScreenDocument = gql`
     query SettingsScreen {
   me {
@@ -10089,22 +9591,17 @@ export const SettingsScreenDocument = gql`
  *   },
  * });
  */
-export function useSettingsScreenQuery(baseOptions?: Apollo.QueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>) {
+export function useSettingsScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(SettingsScreenDocument, options);
+        return ApolloReactHooks.useQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(SettingsScreenDocument, options);
       }
-export function useSettingsScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>) {
+export function useSettingsScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(SettingsScreenDocument, options);
-        }
-export function useSettingsScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<SettingsScreenQuery, SettingsScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(SettingsScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<SettingsScreenQuery, SettingsScreenQueryVariables>(SettingsScreenDocument, options);
         }
 export type SettingsScreenQueryHookResult = ReturnType<typeof useSettingsScreenQuery>;
 export type SettingsScreenLazyQueryHookResult = ReturnType<typeof useSettingsScreenLazyQuery>;
-export type SettingsScreenSuspenseQueryHookResult = ReturnType<typeof useSettingsScreenSuspenseQuery>;
-export type SettingsScreenQueryResult = Apollo.QueryResult<SettingsScreenQuery, SettingsScreenQueryVariables>;
+export type SettingsScreenQueryResult = ApolloReactCommon.QueryResult<SettingsScreenQuery, SettingsScreenQueryVariables>;
 export const UserTotpDeleteDocument = gql`
     mutation userTotpDelete {
   userTotpDelete {
@@ -10123,7 +9620,6 @@ export const UserTotpDeleteDocument = gql`
   }
 }
     `;
-export type UserTotpDeleteMutationFn = Apollo.MutationFunction<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>;
 
 /**
  * __useUserTotpDeleteMutation__
@@ -10141,13 +9637,12 @@ export type UserTotpDeleteMutationFn = Apollo.MutationFunction<UserTotpDeleteMut
  *   },
  * });
  */
-export function useUserTotpDeleteMutation(baseOptions?: Apollo.MutationHookOptions<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>) {
+export function useUserTotpDeleteMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>(UserTotpDeleteDocument, options);
+        return ApolloReactHooks.useMutation<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>(UserTotpDeleteDocument, options);
       }
 export type UserTotpDeleteMutationHookResult = ReturnType<typeof useUserTotpDeleteMutation>;
-export type UserTotpDeleteMutationResult = Apollo.MutationResult<UserTotpDeleteMutation>;
-export type UserTotpDeleteMutationOptions = Apollo.BaseMutationOptions<UserTotpDeleteMutation, UserTotpDeleteMutationVariables>;
+export type UserTotpDeleteMutationResult = ApolloReactCommon.MutationResult<UserTotpDeleteMutation>;
 export const AccountLimitsDocument = gql`
     query accountLimits {
   me {
@@ -10191,22 +9686,17 @@ export const AccountLimitsDocument = gql`
  *   },
  * });
  */
-export function useAccountLimitsQuery(baseOptions?: Apollo.QueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>) {
+export function useAccountLimitsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(AccountLimitsDocument, options);
+        return ApolloReactHooks.useQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(AccountLimitsDocument, options);
       }
-export function useAccountLimitsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>) {
+export function useAccountLimitsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(AccountLimitsDocument, options);
-        }
-export function useAccountLimitsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<AccountLimitsQuery, AccountLimitsQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(AccountLimitsDocument, options);
+          return ApolloReactHooks.useLazyQuery<AccountLimitsQuery, AccountLimitsQueryVariables>(AccountLimitsDocument, options);
         }
 export type AccountLimitsQueryHookResult = ReturnType<typeof useAccountLimitsQuery>;
 export type AccountLimitsLazyQueryHookResult = ReturnType<typeof useAccountLimitsLazyQuery>;
-export type AccountLimitsSuspenseQueryHookResult = ReturnType<typeof useAccountLimitsSuspenseQuery>;
-export type AccountLimitsQueryResult = Apollo.QueryResult<AccountLimitsQuery, AccountLimitsQueryVariables>;
+export type AccountLimitsQueryResult = ApolloReactCommon.QueryResult<AccountLimitsQuery, AccountLimitsQueryVariables>;
 export const UserLoginUpgradeTelegramDocument = gql`
     mutation userLoginUpgradeTelegram($input: UserLoginUpgradeTelegramInput!) {
   userLoginUpgradeTelegram(input: $input) {
@@ -10218,7 +9708,6 @@ export const UserLoginUpgradeTelegramDocument = gql`
   }
 }
     `;
-export type UserLoginUpgradeTelegramMutationFn = Apollo.MutationFunction<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>;
 
 /**
  * __useUserLoginUpgradeTelegramMutation__
@@ -10237,13 +9726,12 @@ export type UserLoginUpgradeTelegramMutationFn = Apollo.MutationFunction<UserLog
  *   },
  * });
  */
-export function useUserLoginUpgradeTelegramMutation(baseOptions?: Apollo.MutationHookOptions<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>) {
+export function useUserLoginUpgradeTelegramMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>(UserLoginUpgradeTelegramDocument, options);
+        return ApolloReactHooks.useMutation<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>(UserLoginUpgradeTelegramDocument, options);
       }
 export type UserLoginUpgradeTelegramMutationHookResult = ReturnType<typeof useUserLoginUpgradeTelegramMutation>;
-export type UserLoginUpgradeTelegramMutationResult = Apollo.MutationResult<UserLoginUpgradeTelegramMutation>;
-export type UserLoginUpgradeTelegramMutationOptions = Apollo.BaseMutationOptions<UserLoginUpgradeTelegramMutation, UserLoginUpgradeTelegramMutationVariables>;
+export type UserLoginUpgradeTelegramMutationResult = ApolloReactCommon.MutationResult<UserLoginUpgradeTelegramMutation>;
 export const TotpRegistrationScreenDocument = gql`
     query totpRegistrationScreen {
   me {
@@ -10268,22 +9756,17 @@ export const TotpRegistrationScreenDocument = gql`
  *   },
  * });
  */
-export function useTotpRegistrationScreenQuery(baseOptions?: Apollo.QueryHookOptions<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>) {
+export function useTotpRegistrationScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(TotpRegistrationScreenDocument, options);
+        return ApolloReactHooks.useQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(TotpRegistrationScreenDocument, options);
       }
-export function useTotpRegistrationScreenLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>) {
+export function useTotpRegistrationScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(TotpRegistrationScreenDocument, options);
-        }
-export function useTotpRegistrationScreenSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(TotpRegistrationScreenDocument, options);
+          return ApolloReactHooks.useLazyQuery<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>(TotpRegistrationScreenDocument, options);
         }
 export type TotpRegistrationScreenQueryHookResult = ReturnType<typeof useTotpRegistrationScreenQuery>;
 export type TotpRegistrationScreenLazyQueryHookResult = ReturnType<typeof useTotpRegistrationScreenLazyQuery>;
-export type TotpRegistrationScreenSuspenseQueryHookResult = ReturnType<typeof useTotpRegistrationScreenSuspenseQuery>;
-export type TotpRegistrationScreenQueryResult = Apollo.QueryResult<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>;
+export type TotpRegistrationScreenQueryResult = ApolloReactCommon.QueryResult<TotpRegistrationScreenQuery, TotpRegistrationScreenQueryVariables>;
 export const UserTotpRegistrationInitiateDocument = gql`
     mutation userTotpRegistrationInitiate {
   userTotpRegistrationInitiate {
@@ -10295,7 +9778,6 @@ export const UserTotpRegistrationInitiateDocument = gql`
   }
 }
     `;
-export type UserTotpRegistrationInitiateMutationFn = Apollo.MutationFunction<UserTotpRegistrationInitiateMutation, UserTotpRegistrationInitiateMutationVariables>;
 
 /**
  * __useUserTotpRegistrationInitiateMutation__
@@ -10313,13 +9795,12 @@ export type UserTotpRegistrationInitiateMutationFn = Apollo.MutationFunction<Use
  *   },
  * });
  */
-export function useUserTotpRegistrationInitiateMutation(baseOptions?: Apollo.MutationHookOptions<UserTotpRegistrationInitiateMutation, UserTotpRegistrationInitiateMutationVariables>) {
+export function useUserTotpRegistrationInitiateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserTotpRegistrationInitiateMutation, UserTotpRegistrationInitiateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserTotpRegistrationInitiateMutation, UserTotpRegistrationInitiateMutationVariables>(UserTotpRegistrationInitiateDocument, options);
+        return ApolloReactHooks.useMutation<UserTotpRegistrationInitiateMutation, UserTotpRegistrationInitiateMutationVariables>(UserTotpRegistrationInitiateDocument, options);
       }
 export type UserTotpRegistrationInitiateMutationHookResult = ReturnType<typeof useUserTotpRegistrationInitiateMutation>;
-export type UserTotpRegistrationInitiateMutationResult = Apollo.MutationResult<UserTotpRegistrationInitiateMutation>;
-export type UserTotpRegistrationInitiateMutationOptions = Apollo.BaseMutationOptions<UserTotpRegistrationInitiateMutation, UserTotpRegistrationInitiateMutationVariables>;
+export type UserTotpRegistrationInitiateMutationResult = ApolloReactCommon.MutationResult<UserTotpRegistrationInitiateMutation>;
 export const UserTotpRegistrationValidateDocument = gql`
     mutation userTotpRegistrationValidate($input: UserTotpRegistrationValidateInput!) {
   userTotpRegistrationValidate(input: $input) {
@@ -10338,7 +9819,6 @@ export const UserTotpRegistrationValidateDocument = gql`
   }
 }
     `;
-export type UserTotpRegistrationValidateMutationFn = Apollo.MutationFunction<UserTotpRegistrationValidateMutation, UserTotpRegistrationValidateMutationVariables>;
 
 /**
  * __useUserTotpRegistrationValidateMutation__
@@ -10357,13 +9837,12 @@ export type UserTotpRegistrationValidateMutationFn = Apollo.MutationFunction<Use
  *   },
  * });
  */
-export function useUserTotpRegistrationValidateMutation(baseOptions?: Apollo.MutationHookOptions<UserTotpRegistrationValidateMutation, UserTotpRegistrationValidateMutationVariables>) {
+export function useUserTotpRegistrationValidateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<UserTotpRegistrationValidateMutation, UserTotpRegistrationValidateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<UserTotpRegistrationValidateMutation, UserTotpRegistrationValidateMutationVariables>(UserTotpRegistrationValidateDocument, options);
+        return ApolloReactHooks.useMutation<UserTotpRegistrationValidateMutation, UserTotpRegistrationValidateMutationVariables>(UserTotpRegistrationValidateDocument, options);
       }
 export type UserTotpRegistrationValidateMutationHookResult = ReturnType<typeof useUserTotpRegistrationValidateMutation>;
-export type UserTotpRegistrationValidateMutationResult = Apollo.MutationResult<UserTotpRegistrationValidateMutation>;
-export type UserTotpRegistrationValidateMutationOptions = Apollo.BaseMutationOptions<UserTotpRegistrationValidateMutation, UserTotpRegistrationValidateMutationVariables>;
+export type UserTotpRegistrationValidateMutationResult = ApolloReactCommon.MutationResult<UserTotpRegistrationValidateMutation>;
 export const TransactionListForDefaultAccountDocument = gql`
     query transactionListForDefaultAccount($first: Int, $after: String, $walletIds: [WalletId!]) {
   me {
@@ -10400,22 +9879,17 @@ ${TransactionListFragmentDoc}`;
  *   },
  * });
  */
-export function useTransactionListForDefaultAccountQuery(baseOptions?: Apollo.QueryHookOptions<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>) {
+export function useTransactionListForDefaultAccountQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>(TransactionListForDefaultAccountDocument, options);
+        return ApolloReactHooks.useQuery<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>(TransactionListForDefaultAccountDocument, options);
       }
-export function useTransactionListForDefaultAccountLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>) {
+export function useTransactionListForDefaultAccountLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>(TransactionListForDefaultAccountDocument, options);
-        }
-export function useTransactionListForDefaultAccountSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>(TransactionListForDefaultAccountDocument, options);
+          return ApolloReactHooks.useLazyQuery<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>(TransactionListForDefaultAccountDocument, options);
         }
 export type TransactionListForDefaultAccountQueryHookResult = ReturnType<typeof useTransactionListForDefaultAccountQuery>;
 export type TransactionListForDefaultAccountLazyQueryHookResult = ReturnType<typeof useTransactionListForDefaultAccountLazyQuery>;
-export type TransactionListForDefaultAccountSuspenseQueryHookResult = ReturnType<typeof useTransactionListForDefaultAccountSuspenseQuery>;
-export type TransactionListForDefaultAccountQueryResult = Apollo.QueryResult<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>;
+export type TransactionListForDefaultAccountQueryResult = ApolloReactCommon.QueryResult<TransactionListForDefaultAccountQuery, TransactionListForDefaultAccountQueryVariables>;
 export const DeviceNotificationTokenCreateDocument = gql`
     mutation deviceNotificationTokenCreate($input: DeviceNotificationTokenCreateInput!) {
   deviceNotificationTokenCreate(input: $input) {
@@ -10426,7 +9900,6 @@ export const DeviceNotificationTokenCreateDocument = gql`
   }
 }
     `;
-export type DeviceNotificationTokenCreateMutationFn = Apollo.MutationFunction<DeviceNotificationTokenCreateMutation, DeviceNotificationTokenCreateMutationVariables>;
 
 /**
  * __useDeviceNotificationTokenCreateMutation__
@@ -10445,13 +9918,12 @@ export type DeviceNotificationTokenCreateMutationFn = Apollo.MutationFunction<De
  *   },
  * });
  */
-export function useDeviceNotificationTokenCreateMutation(baseOptions?: Apollo.MutationHookOptions<DeviceNotificationTokenCreateMutation, DeviceNotificationTokenCreateMutationVariables>) {
+export function useDeviceNotificationTokenCreateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<DeviceNotificationTokenCreateMutation, DeviceNotificationTokenCreateMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<DeviceNotificationTokenCreateMutation, DeviceNotificationTokenCreateMutationVariables>(DeviceNotificationTokenCreateDocument, options);
+        return ApolloReactHooks.useMutation<DeviceNotificationTokenCreateMutation, DeviceNotificationTokenCreateMutationVariables>(DeviceNotificationTokenCreateDocument, options);
       }
 export type DeviceNotificationTokenCreateMutationHookResult = ReturnType<typeof useDeviceNotificationTokenCreateMutation>;
-export type DeviceNotificationTokenCreateMutationResult = Apollo.MutationResult<DeviceNotificationTokenCreateMutation>;
-export type DeviceNotificationTokenCreateMutationOptions = Apollo.BaseMutationOptions<DeviceNotificationTokenCreateMutation, DeviceNotificationTokenCreateMutationVariables>;
+export type DeviceNotificationTokenCreateMutationResult = ApolloReactCommon.MutationResult<DeviceNotificationTokenCreateMutation>;
 
 
 export type ResolverTypeWrapper<T> = Promise<T> | T;

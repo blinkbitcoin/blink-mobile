@@ -12,12 +12,12 @@ export const useLockCard = () => {
   const lockCard = useCallback(
     async (cardId: string): Promise<boolean> => {
       try {
-        const { data, errors } = await cardUpdateMutation({
+        const { data, error } = await cardUpdateMutation({
           variables: { input: { cardId, status: CardStatus.Locked } },
         })
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL })
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL })
           return false
         }
 

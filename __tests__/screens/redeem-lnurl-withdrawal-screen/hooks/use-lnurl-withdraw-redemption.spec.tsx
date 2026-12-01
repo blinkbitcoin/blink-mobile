@@ -69,8 +69,8 @@ jest.mock("@app/graphql/ln-update-context", () => ({
   useLnUpdateHashPaid: () => mockUseLnUpdateHashPaid(),
 }))
 
-jest.mock("@apollo/client", () => {
-  const actual = jest.requireActual("@apollo/client")
+jest.mock("@apollo/client/react", () => {
+  const actual = jest.requireActual("@apollo/client/react")
   return {
     ...actual,
     useApolloClient: () => ({ refetchQueries: mockApolloRefetch }),

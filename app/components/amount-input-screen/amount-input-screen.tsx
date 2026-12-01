@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useCallback, useEffect, useMemo, useReducer } from "react"
 
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 
 import {
   PreferredAmountCurrency,

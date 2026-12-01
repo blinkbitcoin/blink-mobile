@@ -21,7 +21,7 @@ jest.mock("@react-navigation/native", () => ({
 }))
 
 const mockClient = { link: "mock-client" }
-jest.mock("@apollo/client", () => ({
+jest.mock("@apollo/client/react", () => ({
   useApolloClient: () => mockClient,
 }))
 

@@ -11,6 +11,7 @@ import KeyStoreWrapper from "@app/utils/storage/secureStorage"
 import { useNetworkError } from "@app/graphql/network-error-context"
 import { NetworkErrorCode } from "@app/graphql/error-code"
 import { NetworkErrorComponent } from "@app/graphql/network-error-component"
+import { networkFailure, serverError } from "../helpers/apollo-errors"
 
 jest.mock("@app/graphql/network-error-context")
 jest.mock("@app/i18n/i18n-react")
@@ -89,7 +90,7 @@ describe("NetworkErrorComponent", () => {
     const { rerender } = render(<NetworkErrorComponent />)
 
     ;(useNetworkError as jest.Mock).mockReturnValue({
-      networkError: { statusCode: 500 },
+      networkError: serverError(500),
       clearNetworkError: mockClearNetworkError,
     })
 
@@ -111,7 +112,7 @@ describe("NetworkErrorComponent", () => {
     const { rerender } = render(<NetworkErrorComponent />)
 
     ;(useNetworkError as jest.Mock).mockReturnValue({
-      networkError: { statusCode: 403 },
+      networkError: serverError(403),
       clearNetworkError: mockClearNetworkError,
     })
 
@@ -138,10 +139,9 @@ describe("NetworkErrorComponent", () => {
     const { rerender } = render(<NetworkErrorComponent />)
 
     ;(useNetworkError as jest.Mock).mockReturnValue({
-      networkError: {
-        statusCode: 401,
-        result: { errors: [{ code: NetworkErrorCode.InvalidAuthentication }] },
-      },
+      networkError: serverError(401, {
+        errors: [{ code: NetworkErrorCode.InvalidAuthentication }],
+      }),
       token: "current-token",
       clearNetworkError: mockClearNetworkError,
     })
@@ -171,7 +171,7 @@ describe("NetworkErrorComponent", () => {
     const { rerender } = render(<NetworkErrorComponent />)
 
     ;(useNetworkError as jest.Mock).mockReturnValue({
-      networkError: { statusCode: 401 },
+      networkError: serverError(401),
       token: "current-token",
       clearNetworkError: mockClearNetworkError,
     })
@@ -199,7 +199,7 @@ describe("NetworkErrorComponent", () => {
     const { rerender } = render(<NetworkErrorComponent />)
 
     ;(useNetworkError as jest.Mock).mockReturnValue({
-      networkError: { statusCode: 401 },
+      networkError: serverError(401),
       clearNetworkError: mockClearNetworkError,
     })
 
@@ -224,7 +224,7 @@ describe("NetworkErrorComponent", () => {
     const { rerender } = render(<NetworkErrorComponent />)
 
     ;(useNetworkError as jest.Mock).mockReturnValue({
-      networkError: { message: "Network request failed" },
+      networkError: networkFailure(),
       clearNetworkError: mockClearNetworkError,
     })
 
@@ -250,10 +250,9 @@ describe("NetworkErrorComponent", () => {
     const { rerender } = render(<NetworkErrorComponent />)
 
     ;(useNetworkError as jest.Mock).mockReturnValue({
-      networkError: {
-        statusCode: 401,
-        result: { errors: [{ code: NetworkErrorCode.InvalidAuthentication }] },
-      },
+      networkError: serverError(401, {
+        errors: [{ code: NetworkErrorCode.InvalidAuthentication }],
+      }),
       token: "stale-token",
       clearNetworkError: mockClearNetworkError,
     })
@@ -280,7 +279,7 @@ describe("NetworkErrorComponent", () => {
     const { rerender } = render(<NetworkErrorComponent />)
 
     ;(useNetworkError as jest.Mock).mockReturnValue({
-      networkError: { statusCode: 401 },
+      networkError: serverError(401),
       token: "current-token",
       clearNetworkError: mockClearNetworkError,
     })
@@ -314,7 +313,7 @@ describe("NetworkErrorComponent", () => {
     const { rerender } = render(<NetworkErrorComponent />)
 
     ;(useNetworkError as jest.Mock).mockReturnValue({
-      networkError: { statusCode: 401 },
+      networkError: serverError(401),
       token: "current-token",
       clearNetworkError: mockClearNetworkError,
     })

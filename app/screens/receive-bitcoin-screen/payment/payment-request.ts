@@ -1,3 +1,4 @@
+import { CombinedGraphQLErrors } from "@apollo/client"
 import { bech32 } from "bech32"
 
 import { WalletCurrency } from "@app/graphql/generated"
@@ -40,7 +41,7 @@ export const createPaymentRequest = (
 
     // On Chain BTC
     if (pr.type === Invoice.OnChain) {
-      const { data, errors } = await mutations.onChainAddressCurrent({
+      const { data, error } = await mutations.onChainAddressCurrent({
         variables: { input: { walletId: pr.receivingWalletDescriptor.id } },
       })
 
@@ -72,7 +73,7 @@ export const createPaymentRequest = (
             }
           : undefined,
         applicationErrors: data?.onChainAddressCurrent?.errors,
-        gqlErrors: errors,
+        gqlErrors: CombinedGraphQLErrors.is(error) ? error.errors : undefined,
       }
 
       // Lightning without Amount (or zero-amount)
@@ -80,7 +81,7 @@ export const createPaymentRequest = (
       pr.type === Invoice.Lightning &&
       (pr.settlementAmount === undefined || pr.settlementAmount.amount === 0)
     ) {
-      const { data, errors } = await mutations.lnNoAmountInvoiceCreate({
+      const { data, error } = await mutations.lnNoAmountInvoiceCreate({
         variables: {
           input: {
             walletId: pr.receivingWalletDescriptor.id,
@@ -117,7 +118,7 @@ export const createPaymentRequest = (
             }
           : undefined,
         applicationErrors: data?.lnNoAmountInvoiceCreate?.errors,
-        gqlErrors: errors,
+        gqlErrors: CombinedGraphQLErrors.is(error) ? error.errors : undefined,
       }
 
       // Lightning with BTC Amount
@@ -126,7 +127,7 @@ export const createPaymentRequest = (
       pr.settlementAmount &&
       pr.settlementAmount?.currency === WalletCurrency.Btc
     ) {
-      const { data, errors } = await mutations.lnInvoiceCreate({
+      const { data, error } = await mutations.lnInvoiceCreate({
         variables: {
           input: {
             walletId: pr.receivingWalletDescriptor.id,
@@ -164,7 +165,7 @@ export const createPaymentRequest = (
             }
           : undefined,
         applicationErrors: data?.lnInvoiceCreate?.errors,
-        gqlErrors: errors,
+        gqlErrors: CombinedGraphQLErrors.is(error) ? error.errors : undefined,
       }
       // Lightning with USD Amount
     } else if (
@@ -172,7 +173,7 @@ export const createPaymentRequest = (
       pr.settlementAmount &&
       pr.settlementAmount?.currency === WalletCurrency.Usd
     ) {
-      const { data, errors } = await mutations.lnUsdInvoiceCreate({
+      const { data, error } = await mutations.lnUsdInvoiceCreate({
         variables: {
           input: {
             walletId: pr.receivingWalletDescriptor.id,
@@ -210,7 +211,7 @@ export const createPaymentRequest = (
             }
           : undefined,
         applicationErrors: data?.lnUsdInvoiceCreate?.errors,
-        gqlErrors: errors,
+        gqlErrors: CombinedGraphQLErrors.is(error) ? error.errors : undefined,
       }
 
       // Paycode

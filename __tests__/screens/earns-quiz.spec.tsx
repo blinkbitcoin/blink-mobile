@@ -1,7 +1,8 @@
 import React from "react"
 import type { ReactTestInstance } from "react-test-renderer"
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native"
-import { MockedProvider, MockedResponse } from "@apollo/client/testing"
+import { MockedResponse } from "@apollo/client/testing"
+import { MockedProvider } from "@apollo/client/testing/react"
 import { RouteProp } from "@react-navigation/native"
 
 import { MyQuizQuestionsDocument, QuizClaimDocument } from "@app/graphql/generated"
@@ -137,7 +138,7 @@ const renderEarnQuiz = ({
   const route = buildRoute(routeParams)
   return render(
     <ContextForScreen>
-      <MockedProvider mocks={mocks} cache={createCache()} addTypename={true}>
+      <MockedProvider mocks={mocks} cache={createCache()}>
         <EarnQuiz route={route} />
       </MockedProvider>
     </ContextForScreen>,

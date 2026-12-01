@@ -317,6 +317,21 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 
 - [ ] `app/graphql/generated.ts` (and `generated.gql`) never hand-edited — regenerate with
       `pnpm dev:codegen`; CI's `Checks / Generated` (`check:generated`) catches drift (#3859).
+- [ ] Apollo Client 4 errors: GraphQL errors via `CombinedGraphQLErrors.is(error)`, and
+      "did the request reach the server" via `isNetworkFailure` (`app/graphql/transport-error.ts`),
+      never `instanceof` or the v3 `networkError` / `graphQLErrors` fields. That check
+      relies on `createNetworkFailureLink` staying first in `client.tsx`'s link chain.
+- [ ] Generated hooks keep two Apollo Client 3 behaviours through
+      `app/graphql/apollo-react-hooks.ts`: a lazy query's `execute` resolves with
+      `{ data, error }` and never rejects, and a same-variables refetch of a
+      cache-and-network query reports `loading` (networkStatus 4). New code that wants
+      Apollo Client 4's own behaviour imports the hook from `@apollo/client/react`.
+      To retire the layer: move the awaited lazy-query call sites to try/catch and the
+      pull-to-refresh screens to their own refreshing state, then point codegen back at
+      `@apollo/client/react`; `__tests__/graphql/apollo-react-hooks.spec.tsx` lists the
+      behaviours each step must keep.
+- [ ] Test mocks agree on one `me` (user and account ids): mocks that disagree make Apollo
+      Client 4 refetch the other queries back and forth until the test times out.
 - [ ] New data needs: extend an existing query (e.g. `homeAuthed`) before adding a new
       one; scrutinize any new query mounted on hot paths like the home screen (#3899).
 - [ ] No retry logic on payment mutations.

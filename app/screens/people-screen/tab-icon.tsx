@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { View } from "react-native"
 
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 import PeopleIcon from "@app/assets/icons/people.svg"
 import { setInnerCircleCachedValue } from "@app/graphql/client-only-query"
 import { useCirclesQuery, useInnerCircleValueQuery } from "@app/graphql/generated"

@@ -6,7 +6,7 @@ import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { updateDeviceSessionCount } from "@app/graphql/client-only-query"
 

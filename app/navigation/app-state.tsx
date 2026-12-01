@@ -4,7 +4,7 @@ import { AppState, AppStateStatus } from "react-native"
 import { useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 import { useRemoteConfig } from "@app/config/feature-flags-context"
 import {
   CustodialRestrictionsDocument,

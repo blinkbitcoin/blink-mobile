@@ -1,14 +1,14 @@
 import { renderHook } from "@testing-library/react-hooks"
 
-jest.mock("@apollo/client", () => {
-  const actual = jest.requireActual("@apollo/client")
+jest.mock("@apollo/client/react", () => {
+  const actual = jest.requireActual("@apollo/client/react")
   return {
     ...actual,
     useApolloClient: jest.fn(),
   }
 })
 
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 
 import {
   TxDirection,

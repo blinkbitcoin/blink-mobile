@@ -1,5 +1,4 @@
-import type { Operation } from "@apollo/client"
-import type { NetworkError } from "@apollo/client/errors"
+import type { ErrorLike, Operation } from "@apollo/client"
 
 import {
   hasIdempotencyKey,
@@ -8,9 +7,9 @@ import {
 } from "@app/graphql/retry-policy"
 
 /** A settled network failure with no HTTP status, as a lost response surfaces. */
-const networkError = new Error("Network request failed") as NetworkError
+const networkError = new Error("Network request failed") as ErrorLike
 /** An expired-token failure the dedicated 401 retry link owns instead. */
-const unauthorizedError = { statusCode: 401 } as unknown as NetworkError
+const unauthorizedError = { statusCode: 401 } as unknown as ErrorLike
 
 const RETRYABLE_OPERATION = "someRetryableQuery"
 const NON_IDEMPOTENT_PAYMENT = "lnInvoicePaymentSend"

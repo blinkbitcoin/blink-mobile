@@ -8,6 +8,7 @@ import {
 } from "@app/graphql/generated"
 import { useIntraLedgerConversion } from "@app/hooks/use-intra-ledger-conversion"
 import { WalletDescriptor } from "@app/types/wallets"
+import { graphQLErrors } from "../helpers/apollo-errors"
 
 type ConversionParams = {
   fromWallet: WalletDescriptor<WalletCurrency>
@@ -159,7 +160,7 @@ describe("useIntraLedgerConversion", () => {
   it("translates top-level GraphQL errors through getErrorMessages", async () => {
     mockBtcSend.mockResolvedValue({
       data: { intraLedgerPaymentSend: { status: PaymentSendResult.Failure, errors: [] } },
-      errors: [{ message: "Network error" }],
+      error: graphQLErrors("Network error"),
     })
     const onSuccess = jest.fn()
 
@@ -174,7 +175,7 @@ describe("useIntraLedgerConversion", () => {
       data: {
         intraLedgerUsdPaymentSend: { status: PaymentSendResult.Failure, errors: [] },
       },
-      errors: [{ message: "USD network error" }],
+      error: graphQLErrors("USD network error"),
     })
     const onSuccess = jest.fn()
 

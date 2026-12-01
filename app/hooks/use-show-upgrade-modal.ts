@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 
 import {
   useUpgradeModalLastShownAtQuery,

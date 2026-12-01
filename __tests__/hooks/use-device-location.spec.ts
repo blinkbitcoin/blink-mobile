@@ -47,7 +47,7 @@ jest.mock("@app/graphql/client-only-query", () => ({
 }))
 
 const mockUseApolloClient = jest.fn(() => ({ mockClient: true }))
-jest.mock("@apollo/client", () => ({
+jest.mock("@apollo/client/react", () => ({
   useApolloClient: () => mockUseApolloClient(),
 }))
 

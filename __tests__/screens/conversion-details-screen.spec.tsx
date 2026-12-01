@@ -7,7 +7,8 @@ import {
 } from "react-native"
 import { describe, it } from "@jest/globals"
 import { fireEvent, render, waitFor, act } from "@testing-library/react-native"
-import { MockedProvider, MockedResponse } from "@apollo/client/testing"
+import { MockedResponse } from "@apollo/client/testing"
+import { MockedProvider } from "@apollo/client/testing/react"
 import { NavigationContainer } from "@react-navigation/native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { ThemeProvider } from "@rn-vui/themed"
@@ -433,7 +434,7 @@ const createTestWrapper = (mocks: MockedResponse[]) => {
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="Test">
             {() => (
-              <MockedProvider mocks={mocks} cache={createCache()} addTypename={true}>
+              <MockedProvider mocks={mocks} cache={createCache()}>
                 <TypesafeI18n locale="en">
                   <IsAuthedContextProvider value={true}>
                     {children}

@@ -3,6 +3,7 @@ import { gql } from "@apollo/client"
 import { MigrationQuery, useMigrationQuery } from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { AccountMigrationPreview } from "@app/types/migration"
+import { isNetworkFailure } from "@app/graphql/transport-error"
 
 gql`
   query migration {
@@ -74,7 +75,7 @@ export const useMigrationPreview = (): UseMigrationPreview => {
     preview: toMigrationPreview(data?.migration),
     loading,
     isSkipped,
-    hasConnectionIssue: Boolean(error?.networkError),
+    hasConnectionIssue: isNetworkFailure(error),
     refetch,
   }
 }

@@ -1,4 +1,5 @@
 import { AsyncStorageWrapper, CachePersistor } from "apollo3-cache-persist"
+import type { GraphQLFormattedError } from "graphql"
 import { createClient } from "graphql-ws"
 import jsSha256 from "js-sha256"
 import React, { PropsWithChildren, useCallback, useEffect, useRef, useState } from "react"
@@ -7,14 +8,14 @@ import DeviceInfo from "react-native-device-info"
 import {
   ApolloClient,
   ApolloLink,
-  ApolloProvider,
+  CombinedGraphQLErrors,
   HttpLink,
-  NormalizedCacheObject,
-  split,
+  ServerError,
+  type ErrorLike,
 } from "@apollo/client"
-import { NetworkError } from "@apollo/client/errors"
-import { setContext } from "@apollo/client/link/context"
-import { onError } from "@apollo/client/link/error"
+import { ApolloProvider } from "@apollo/client/react"
+import { SetContextLink } from "@apollo/client/link/context"
+import { ErrorLink } from "@apollo/client/link/error"
 import { createPersistedQueryLink } from "@apollo/client/link/persisted-queries"
 import { RetryLink } from "@apollo/client/link/retry"
 import { GraphQLWsLink } from "@apollo/client/link/subscriptions"
@@ -49,6 +50,22 @@ import {
   hasIdempotencyKey,
   shouldRetryOperation,
 } from "./retry-policy"
+import { createNetworkFailureLink } from "./transport-error"
+
+/** The GraphQL errors in a response body, if it is a GraphQL response at all. */
+const graphQLErrorsInBody = (bodyText: string): GraphQLFormattedError[] => {
+  try {
+    const body: unknown = JSON.parse(bodyText)
+    return body &&
+      typeof body === "object" &&
+      "errors" in body &&
+      Array.isArray(body.errors)
+      ? body.errors
+      : []
+  } catch {
+    return []
+  }
+}
 
 const getAuthorizationHeader = (token: string): string => {
   return `Bearer ${token}`
@@ -58,7 +75,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
   const { appConfig } = useAppConfig()
   const effectiveToken = useEffectiveAuthToken()
 
-  const [networkError, setNetworkError] = useState<NetworkError | undefined>(undefined)
+  const [networkError, setNetworkError] = useState<ErrorLike | undefined>(undefined)
   const hasNetworkErrorRef = useRef<boolean>(false)
 
   const clearNetworkError = useCallback(() => {
@@ -67,7 +84,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
   }, [])
 
   const [apolloClient, setApolloClient] = useState<{
-    client: ApolloClient<NormalizedCacheObject>
+    client: ApolloClient
     isAuthed: boolean
   }>()
 
@@ -83,7 +100,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
         }`,
       )
 
-      const appCheckLink = setContext(async (_, { headers }) => {
+      const appCheckLink = new SetContextLink(async ({ headers }) => {
         const appCheckToken = await getAppCheckToken()
         return appCheckToken
           ? {
@@ -134,27 +151,33 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
         }),
       )
 
-      const errorLink = onError(({ graphQLErrors, networkError }) => {
-        // graphqlErrors should be managed locally
-        if (graphQLErrors)
-          graphQLErrors.forEach(({ message, locations, path }) => {
-            if (message === "PersistedQueryNotFound") {
-              console.log(`[GraphQL info]: Message: ${message}, Path: ${path}}`, {
-                locations,
-              })
-            } else {
-              console.warn(`[GraphQL error]: Message: ${message}, Path: ${path}}`, {
-                locations,
-              })
-            }
-          })
-        // only network error are managed globally
-        if (networkError) {
-          console.log(`[Network error]: ${networkError}`)
-          if (!hasNetworkErrorRef.current) {
-            setNetworkError(networkError)
-            hasNetworkErrorRef.current = true
+      const logGraphQLErrors = (errors: ReadonlyArray<GraphQLFormattedError>) =>
+        errors.forEach(({ message, locations, path }) => {
+          if (message === "PersistedQueryNotFound") {
+            console.log(`[GraphQL info]: Message: ${message}, Path: ${path}}`, {
+              locations,
+            })
+          } else {
+            console.warn(`[GraphQL error]: Message: ${message}, Path: ${path}}`, {
+              locations,
+            })
           }
+        })
+
+      const errorLink = new ErrorLink(({ error }) => {
+        // graphqlErrors should be managed locally
+        if (CombinedGraphQLErrors.is(error)) {
+          logGraphQLErrors(error.errors)
+          return
+        }
+        // A non-2xx response's GraphQL errors, logged as Apollo Client 3 did before
+        // reporting the network error.
+        if (ServerError.is(error)) logGraphQLErrors(graphQLErrorsInBody(error.bodyText))
+        // only network error are managed globally
+        console.log(`[Network error]: ${error}`)
+        if (!hasNetworkErrorRef.current) {
+          setNetworkError(error)
+          hasNetworkErrorRef.current = true
         }
       })
 
@@ -165,7 +188,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
             console.debug(JSON.stringify(error), "retry on error")
             return (
               !hasIdempotencyKey(operation) &&
-              shouldRetryOperation(error, operation.operationName)
+              shouldRetryOperation(error, operation.operationName ?? "")
             )
           },
         },
@@ -175,14 +198,14 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
 
       let authLink: ApolloLink
       if (token) {
-        authLink = setContext((request, { headers }) => ({
+        authLink = new SetContextLink(({ headers }) => ({
           headers: {
             authorization: getAuthorizationHeader(token),
             ...headers,
           },
         }))
       } else {
-        authLink = setContext((request, { headers }) => ({
+        authLink = new SetContextLink(({ headers }) => ({
           headers: {
             authorization: "",
             ...headers,
@@ -205,13 +228,19 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
 
       const httpLink = new HttpLink({
         uri: appConfig.galoyInstance.graphqlUri,
+        // Apollo Client 4 asks for application/graphql-response+json by default, and it
+        // reads such a response's errors as GraphQL errors whatever the HTTP status: a 401
+        // or 5xx would stop being a ServerError, and the 401 retry, the transient retries
+        // and the network-error banner all key off that. Ask for what Apollo Client 3 did,
+        // so the server answers exactly as before.
+        headers: { accept: "*/*" },
       })
 
       /** Records the server clock from each response's Date header, so a migration proof
        *  the backend later rejects for device clock skew can be told from a real failure. */
       const serverTimeLink = createServerTimeLink()
 
-      const link = split(
+      const link = ApolloLink.split(
         ({ query }) => {
           const definition = getMainDefinition(query)
           return (
@@ -253,10 +282,20 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
 
       const client = new ApolloClient({
         cache,
-        link,
-        name: isIos ? "iOS" : "Android",
-        version: readableVersion,
-        connectToDevTools: true,
+        // First, so every error the chain emits (subscriptions included) is marked as the
+        // network failure Apollo Client 3 called networkError; see transport-error.ts.
+        link: ApolloLink.from([createNetworkFailureLink(), link]),
+        clientAwareness: {
+          name: isIos ? "iOS" : "Android",
+          version: readableVersion,
+        },
+        // Apollo Client 4 adds its own name and version to every request body; Apollo
+        // Client 3 sent only the headers above.
+        enhancedClientAwareness: { transport: false },
+        // Apollo Client 4 turned this on by default, which flips `loading` on every refetch
+        // and poll. Off, as in Apollo Client 3; a query that wants it still opts in.
+        defaultOptions: { watchQuery: { notifyOnNetworkStatusChange: false } },
+        devtools: { enabled: true },
       })
 
       const SCHEMA_VERSION = "1"

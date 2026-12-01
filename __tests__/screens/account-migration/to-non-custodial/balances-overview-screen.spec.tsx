@@ -11,6 +11,7 @@ import { MigrationBalancesOverviewScreen } from "@app/screens/account-migration/
 import { ContextForScreen } from "../../helper"
 import { walletOverviewQueryResult } from "../helpers"
 import { flushEffects } from "../../../helpers/flush-effects"
+import { graphQLErrors, networkFailure } from "../../../helpers/apollo-errors"
 
 loadLocale("en")
 const LL = i18nObject("en")
@@ -353,7 +354,7 @@ describe("MigrationBalancesOverviewScreen", () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { graphQLErrors: [new Error("Unexpected server error")] },
+      error: graphQLErrors("Unexpected server error"),
     })
     renderScreen()
     await flushEffects()
@@ -404,7 +405,7 @@ describe("MigrationBalancesOverviewScreen", () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { graphQLErrors: [new Error("forbidden")] },
+      error: graphQLErrors("forbidden"),
     })
     renderScreen()
     await flushEffects()
@@ -508,9 +509,7 @@ describe("MigrationBalancesOverviewScreen", () => {
   })
 
   it("offers a retry when the connection is what stopped the start", async () => {
-    const offline = Object.assign(new Error("Network request failed"), {
-      networkError: new Error("offline"),
-    })
+    const offline = networkFailure()
     mockMigrationStart.mockRejectedValue(offline)
     renderScreen()
     await flushEffects()
@@ -522,9 +521,7 @@ describe("MigrationBalancesOverviewScreen", () => {
   /** The start can fail over a preview that loaded fine, so the balances are on screen
    *  and a bare retry underneath them would carry no reason at all. */
   it("explains the retry even when the figures loaded", async () => {
-    const offline = Object.assign(new Error("Network request failed"), {
-      networkError: new Error("offline"),
-    })
+    const offline = networkFailure()
     mockMigrationStart.mockRejectedValue(offline)
     renderScreen()
     await flushEffects()
@@ -550,9 +547,7 @@ describe("MigrationBalancesOverviewScreen", () => {
   })
 
   it("retries the start alongside the queries", async () => {
-    const offline = Object.assign(new Error("Network request failed"), {
-      networkError: new Error("offline"),
-    })
+    const offline = networkFailure()
     mockMigrationStart.mockRejectedValueOnce(offline)
     mockUseMigrationQuery.mockReturnValue({
       ...migrationQueryResult({
@@ -584,7 +579,7 @@ describe("MigrationBalancesOverviewScreen", () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { graphQLErrors: [new Error("forbidden")] },
+      error: graphQLErrors("forbidden"),
     })
     renderScreen()
     await flushEffects()
@@ -599,7 +594,7 @@ describe("MigrationBalancesOverviewScreen", () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { networkError: new Error("Network request failed") },
+      error: networkFailure(),
     })
     renderScreen()
     await flushEffects()
@@ -616,7 +611,7 @@ describe("MigrationBalancesOverviewScreen", () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { networkError: new Error("Network request failed") },
+      error: networkFailure(),
       refetch: mockRefetchMigration,
     })
     mockUseWalletOverviewScreenQuery.mockReturnValue({
@@ -641,7 +636,7 @@ describe("MigrationBalancesOverviewScreen", () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: { networkError: new Error("Network request failed") },
+      error: networkFailure(),
       refetch: () => Promise.reject(new Error("Network request failed")),
     })
     mockUseWalletOverviewScreenQuery.mockReturnValue({
@@ -893,7 +888,7 @@ describe("MigrationBalancesOverviewScreen", () => {
   it("hands over to support when the server rejects the wallet query", async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
-      error: { graphQLErrors: [new Error("forbidden")] },
+      error: graphQLErrors("forbidden"),
     })
     renderScreen()
     await flushEffects()
@@ -907,7 +902,7 @@ describe("MigrationBalancesOverviewScreen", () => {
   it("offers a retry when the connection is what failed on the wallet query", async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
-      error: { networkError: new Error("Network request failed") },
+      error: networkFailure(),
     })
     renderScreen()
     await flushEffects()

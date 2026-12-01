@@ -226,7 +226,6 @@ const buildTransactionMocks = (
       },
       result,
       maxUsageCount: Number.POSITIVE_INFINITY,
-      newData: () => result,
     },
   ]
 }

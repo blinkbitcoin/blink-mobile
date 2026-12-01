@@ -2,7 +2,7 @@ import * as React from "react"
 import { PropsWithChildren } from "react"
 import { act } from "react-test-renderer"
 
-import { MockedProvider } from "@apollo/client/testing"
+import { MockedProvider } from "@apollo/client/testing/react"
 import {
   CurrencyListDocument,
   DisplayCurrencyDocument,

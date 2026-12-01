@@ -25,7 +25,7 @@ export const useCardFreeze = () => {
         currentStatus === CardStatus.Active ? CardStatus.Locked : CardStatus.Active
 
       try {
-        const { data, errors } = await cardUpdateMutation({
+        const { data, error } = await cardUpdateMutation({
           variables: { input: { cardId, status: nextStatus } },
           optimisticResponse: {
             __typename: "Mutation",
@@ -33,8 +33,8 @@ export const useCardFreeze = () => {
           },
         })
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL })
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL })
           return
         }
 

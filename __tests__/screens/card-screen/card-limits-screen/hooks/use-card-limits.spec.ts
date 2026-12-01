@@ -1,6 +1,7 @@
 import { renderHook, act } from "@testing-library/react-hooks"
 
 import { useCardLimits } from "@app/screens/card-screen/card-limits-screen/hooks/use-card-limits"
+import { graphQLErrors } from "../../../../helpers/apollo-errors"
 
 const mockMutate = jest.fn()
 const mockToastShow = jest.fn()
@@ -11,8 +12,10 @@ jest.mock("@app/graphql/generated", () => ({
 }))
 
 jest.mock("@app/graphql/utils", () => ({
-  getErrorMessages: (errors: ReadonlyArray<{ message: string }>) =>
-    errors.map((e) => e.message).join(", "),
+  getErrorMessages: (
+    input:
+      ReadonlyArray<{ message: string }> | { errors: ReadonlyArray<{ message: string }> },
+  ) => ("errors" in input ? input.errors : input).map((e) => e.message).join(", "),
 }))
 
 jest.mock("@app/i18n/i18n-react", () => ({
@@ -171,7 +174,7 @@ describe("useCardLimits", () => {
     it("shows toast on GraphQL errors", async () => {
       mockMutate.mockResolvedValue({
         data: null,
-        errors: [{ message: "Forbidden" }],
+        error: graphQLErrors("Forbidden"),
       })
 
       const { result } = renderHook(() => useCardLimits("card-1"))

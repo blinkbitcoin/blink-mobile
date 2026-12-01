@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 import messaging from "@react-native-firebase/messaging"
 
 import { HomeAuthedDocument } from "./generated"

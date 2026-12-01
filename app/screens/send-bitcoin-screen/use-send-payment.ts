@@ -187,16 +187,19 @@ gql`
  * without replay protection. The key deliberately overrides any context a factory might
  * supply: this hook owns the header.
  */
-const withIdempotencyKey =
-  <TOptions extends object, TResult>(
-    mutate: (options?: TOptions) => TResult,
-    idempotencyKey: string,
-  ) =>
-  (options?: TOptions): TResult =>
-    mutate({
-      ...(options ?? ({} as TOptions)),
+const withIdempotencyKey = <TMutate extends (options: never) => unknown>(
+  mutate: TMutate,
+  idempotencyKey: string,
+): TMutate => {
+  // Generic over the mutate function itself: Apollo Client 4 types its options as required
+  // whenever the mutation has required variables, so the wrapper keeps that signature.
+  const call = mutate as unknown as (options: object) => ReturnType<TMutate>
+  return ((options?: object) =>
+    call({
+      ...(options ?? {}),
       context: { headers: { "X-Idempotency-Key": idempotencyKey } },
-    })
+    })) as unknown as TMutate
+}
 
 export const useSendPayment = (
   sendPaymentMutation?: SendPaymentMutation | null,

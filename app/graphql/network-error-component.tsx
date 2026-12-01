@@ -14,8 +14,27 @@ import {
   useSwitchToNextProfile,
 } from "@app/hooks/use-switch-to-next-profile"
 
+import { ServerError } from "@apollo/client/errors"
+
 import { NetworkErrorCode } from "./error-code"
 import { useNetworkError } from "./network-error-context"
+
+/** The first error's `code` in a non-2xx response body, which the backend uses to say why
+ *  it refused (an invalid token, for one). Apollo Client 4's ServerError keeps the raw body
+ *  rather than parsing it, so this reads it; a body that is not that JSON has no code. */
+const errorCodeOf = (bodyText: string): string | undefined => {
+  try {
+    const body: unknown = JSON.parse(bodyText)
+    const errors =
+      body && typeof body === "object" && "errors" in body ? body.errors : undefined
+    const code = Array.isArray(errors)
+      ? (errors[0] as { code?: unknown })?.code
+      : undefined
+    return typeof code === "string" ? code : undefined
+  } catch {
+    return undefined
+  }
+}
 
 export const NetworkErrorComponent: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
@@ -123,7 +142,7 @@ export const NetworkErrorComponent: React.FC = () => {
       return
     }
 
-    if ("statusCode" in networkError) {
+    if (ServerError.is(networkError)) {
       if (networkError.statusCode >= 500) {
         // TODO translation
         toastShow({
@@ -135,12 +154,7 @@ export const NetworkErrorComponent: React.FC = () => {
       }
 
       if (networkError.statusCode >= 400 && networkError.statusCode < 500) {
-        let errorCode =
-          "result" in networkError &&
-          typeof networkError.result !== "string" &&
-          networkError.result?.errors?.[0]?.code
-            ? networkError.result.errors[0].code
-            : undefined
+        let errorCode = errorCodeOf(networkError.bodyText)
 
         if (!errorCode) {
           switch (networkError.statusCode) {

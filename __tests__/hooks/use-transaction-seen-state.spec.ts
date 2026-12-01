@@ -4,7 +4,6 @@ jest.mock("@apollo/client", () => {
   const actual = jest.requireActual("@apollo/client")
   return {
     ...actual,
-    useApolloClient: jest.fn(),
     gql: jest.fn((literals: TemplateStringsArray, ...placeholders: string[]) =>
       literals.reduce(
         (result, literal, index) => result + literal + (placeholders[index] || ""),
@@ -13,6 +12,11 @@ jest.mock("@apollo/client", () => {
     ),
   }
 })
+
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
+  useApolloClient: jest.fn(),
+}))
 
 jest.mock("@app/graphql/generated", () => {
   const actual = jest.requireActual("@app/graphql/generated")
@@ -43,7 +47,7 @@ import {
   defaultPersistentState,
   type PersistentState,
 } from "@app/store/persistent-state/state-migrations"
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 import {
   TxDirection,
   TxStatus,

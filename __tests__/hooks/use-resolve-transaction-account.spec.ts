@@ -14,8 +14,8 @@ const mockRecordError = jest.fn()
 const mockCrashlyticsLog = jest.fn()
 
 let mockClient: Record<string, unknown> = {}
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => mockClient,
 }))
 

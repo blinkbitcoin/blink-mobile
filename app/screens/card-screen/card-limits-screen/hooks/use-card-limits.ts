@@ -41,12 +41,12 @@ export const useCardLimits = (cardId: string) => {
 
       setUpdatingField(field)
       try {
-        const { data, errors } = await cardUpdateLimitsMutation({
+        const { data, error } = await cardUpdateLimitsMutation({
           variables: { input: { cardId, [limitInputKey[field]]: minorUnits } },
         })
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL })
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL })
           return
         }
 

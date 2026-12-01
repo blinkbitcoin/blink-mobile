@@ -29,12 +29,12 @@ export const useReplaceCard = () => {
   const replaceCard = useCallback(
     async (cardId: string): Promise<ReplaceResult | null> => {
       try {
-        const { data, errors } = await cardReplaceMutation({
+        const { data, error } = await cardReplaceMutation({
           variables: { input: { cardId } },
         })
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL })
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL })
           return null
         }
 

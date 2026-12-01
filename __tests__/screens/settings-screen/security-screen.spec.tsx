@@ -52,8 +52,11 @@ jest.mock("@app/graphql/level-context", () => ({
 }))
 
 jest.mock("@apollo/client", () => ({
-  useApolloClient: () => ({}),
   gql: () => undefined,
+}))
+
+jest.mock("@apollo/client/react", () => ({
+  useApolloClient: () => ({}),
 }))
 
 /** The real Switch renders, so the hide-balance row can be driven by testID. */

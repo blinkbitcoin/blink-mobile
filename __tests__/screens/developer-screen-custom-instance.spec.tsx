@@ -69,8 +69,8 @@ jest.mock("react-native-inappbrowser-reborn", () => ({
   InAppBrowser: { isAvailable: jest.fn(), open: jest.fn() },
 }))
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({}),
 }))
 

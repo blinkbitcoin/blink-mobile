@@ -41,12 +41,12 @@ export const useCardPinUpdate = () => {
 
         const { encryptedPin, iv, sessionId } = encryptPin(pin, publicKeyPem)
 
-        const { data, errors } = await cardPinUpdateMutation({
+        const { data, error } = await cardPinUpdateMutation({
           variables: { input: { cardId, encryptedPin, iv, sessionId } },
         })
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL })
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL })
           return false
         }
 

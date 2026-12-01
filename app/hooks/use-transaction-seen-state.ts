@@ -1,5 +1,5 @@
 import { useMemo, useCallback } from "react"
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 
 import { useRemoteConfig } from "@app/config/feature-flags-context"
 import { markTxLastSeenId } from "@app/graphql/client-only-query"

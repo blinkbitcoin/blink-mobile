@@ -56,8 +56,8 @@ jest.mock("@app/components/transaction-item", () => ({
 
 const mockUseFragment = jest.fn()
 const mockApolloClient = { readQuery: jest.fn() }
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useFragment: () => mockUseFragment(),
   useApolloClient: () => mockApolloClient,
 }))

@@ -46,8 +46,8 @@ jest.mock("@app/utils/ip-country-lookup", () => ({
   resetIpCountryLookup: () => mockResetIpCountryLookup(),
 }))
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({ refetchQueries: mockRefetchQueries }),
 }))
 

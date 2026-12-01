@@ -1,7 +1,7 @@
 import { CountryCode, parsePhoneNumber } from "libphonenumber-js/mobile"
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 import { updateCountryCode } from "@app/graphql/client-only-query"
 import { useCountryCodeQuery, useSettingsScreenQuery } from "@app/graphql/generated"
 import {

@@ -36,8 +36,8 @@ const runIdleTasks = () =>
     mockIdleTasks.clear()
   })
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({ cache: { batch: mockBatch } }),
 }))
 

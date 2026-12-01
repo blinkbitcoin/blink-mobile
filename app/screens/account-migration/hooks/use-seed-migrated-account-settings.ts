@@ -1,6 +1,6 @@
 import { useCallback } from "react"
 
-import { useApolloClient } from "@apollo/client"
+import { useApolloClient } from "@apollo/client/react"
 
 import {
   DisplayCurrencyDocument,

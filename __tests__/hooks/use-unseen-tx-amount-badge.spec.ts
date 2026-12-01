@@ -50,8 +50,8 @@ jest.mock("@app/config/feature-flags-context", () => ({
 
 const mockReadQuery = jest.fn(() => null as unknown)
 
-jest.mock("@apollo/client", () => ({
-  ...jest.requireActual("@apollo/client"),
+jest.mock("@apollo/client/react", () => ({
+  ...jest.requireActual("@apollo/client/react"),
   useApolloClient: () => ({
     readQuery: mockReadQuery,
   }),

@@ -53,25 +53,25 @@ export const useIntraLedgerConversion = ({
     }
 
     if (fromWallet.currency === WalletCurrency.Btc) {
-      const { data, errors } = await intraLedgerPaymentSend({
+      const { data, error } = await intraLedgerPaymentSend({
         variables: { input },
         refetchQueries: [HomeAuthedDocument],
       })
       const payload = data?.intraLedgerPaymentSend
       return {
         status: payload?.status,
-        failure: errors?.length ? getErrorMessages(errors) : payload?.errors[0]?.message,
+        failure: error ? getErrorMessages(error) : payload?.errors[0]?.message,
       }
     }
 
-    const { data, errors } = await intraLedgerUsdPaymentSend({
+    const { data, error } = await intraLedgerUsdPaymentSend({
       variables: { input },
       refetchQueries: [HomeAuthedDocument],
     })
     const payload = data?.intraLedgerUsdPaymentSend
     return {
       status: payload?.status,
-      failure: errors?.length ? getErrorMessages(errors) : payload?.errors[0]?.message,
+      failure: error ? getErrorMessages(error) : payload?.errors[0]?.message,
     }
   }
 

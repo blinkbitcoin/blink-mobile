@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import { gql } from "@apollo/client"
+import { CombinedGraphQLErrors, gql } from "@apollo/client"
 
 import {
   type OnChainTxFeeBySpeedQuery,
@@ -264,7 +264,8 @@ export const useCustodialOnchainFeeTiers = ({
          * fresh non-fatal on every keystroke. A missing cause is left to be recorded, since
          * an empty response with nothing to explain it is a defect of its own.
          */
-        const isInputRejection = Boolean(error?.graphQLErrors.length)
+        const isInputRejection =
+          CombinedGraphQLErrors.is(error) && error.errors.length > 0
         failQuote(error ?? new Error("Missing on-chain fee data"), isInputRejection)
         return
       }

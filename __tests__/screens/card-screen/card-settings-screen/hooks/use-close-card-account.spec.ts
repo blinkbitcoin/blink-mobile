@@ -1,6 +1,7 @@
 import { renderHook, act } from "@testing-library/react-hooks"
 import { CardStatus } from "@app/graphql/generated"
 import { useCloseCardAccount } from "@app/screens/card-screen/card-settings-screen/hooks"
+import { graphQLErrors } from "../../../../helpers/apollo-errors"
 
 const mockCardUpdateMutation = jest.fn()
 const mockToastShow = jest.fn()
@@ -29,8 +30,10 @@ jest.mock("@app/graphql/is-authed-context", () => ({
 }))
 
 jest.mock("@app/graphql/utils", () => ({
-  getErrorMessages: (errors: readonly { message: string }[]) =>
-    errors.map((e) => e.message).join(", "),
+  getErrorMessages: (
+    input:
+      ReadonlyArray<{ message: string }> | { errors: ReadonlyArray<{ message: string }> },
+  ) => ("errors" in input ? input.errors : input).map((e) => e.message).join(", "),
 }))
 
 jest.mock("@app/hooks/use-display-currency", () => ({
@@ -151,7 +154,7 @@ describe("useCloseCardAccount", () => {
   it("shows toast on GraphQL errors", async () => {
     mockCardUpdateMutation.mockResolvedValue({
       data: null,
-      errors: [{ message: "Card not found" }],
+      error: graphQLErrors("Card not found"),
     })
 
     const { result } = renderHook(() => useCloseCardAccount())
