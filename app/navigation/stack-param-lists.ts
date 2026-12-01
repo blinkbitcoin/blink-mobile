@@ -88,7 +88,7 @@ export type RootStackParamList = {
     isResume?: boolean;
   };
   pin: { screenPurpose: PinScreenPurpose; isResume?: boolean };
-  Primary: undefined;
+  Primary: NavigatorScreenParams<PrimaryStackParamList> | undefined;
   earnsSection: { section: EarnSectionType; isAvailable: boolean };
   earnsQuiz: { id: string; isAvailable: boolean };
   scanningQRCode: undefined;
@@ -359,7 +359,7 @@ export type PhoneValidationStackParamList = {
 
 export type PrimaryStackParamList = {
   Home: undefined;
-  People: undefined;
+  People: NavigatorScreenParams<PeopleStackParamList> | undefined;
   Map: undefined;
   Earn: undefined;
   Web: undefined;

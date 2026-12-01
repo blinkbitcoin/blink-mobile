@@ -84,11 +84,10 @@ patchedDependencies:
   # string). The patch declares the same shape locally. 6.0 rc has the same declaration.
   '@rn-vui/base@5.1.10': patches/@rn-vui__base@5.1.10.patch
   '@rn-vui/themed@5.1.10': patches/@rn-vui__themed@5.1.10.patch
-  'react-native-camera-kit@18.0.0': patches/react-native-camera-kit@18.0.0.patch
+  'react-native-camera-kit@18.0.1': patches/react-native-camera-kit@18.0.1.patch
   'react-native-credentials-manager@0.8.1': patches/react-native-credentials-manager@0.8.1.patch
   'react-native-fingerprint-scanner@6.0.0': patches/react-native-fingerprint-scanner@6.0.0.patch
   'react-native-image-picker@7.1.2': patches/react-native-image-picker@7.1.2.patch
-  'react-native-maps@1.27.2': patches/react-native-maps@1.27.2.patch
   'react-native-modal@13.0.2': patches/react-native-modal@13.0.2.patch
   # Upstream margelo/nitro#2046 (merged, unreleased): keeps cxxreact out of Nitro's
   # public headers, which breaks iOS builds on RN 0.88 (margelo/nitro#2052). Drop at 0.37.3.

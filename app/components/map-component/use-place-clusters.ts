@@ -2,7 +2,7 @@ import type { BtcMapPlace } from '@app/btcmap';
 import { recordAppError } from '@app/utils/error-reporting';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { Region } from 'react-native-maps';
-import Supercluster from 'supercluster';
+import Supercluster, { type AnyProps, type ClusterFeature, type PointFeature } from 'supercluster';
 
 import type { ClusterMarkerData } from './cluster-marker';
 import { longitudeDeltaForZoom, MAX_ZOOM, zoomForRegion } from './viewport';
@@ -42,9 +42,7 @@ const SCOPE_PADDING = 3;
 
 type PlaceProperties = { place: BtcMapPlace };
 
-type ClusterOrPlace =
-  | Supercluster.ClusterFeature<Supercluster.AnyProps>
-  | Supercluster.PointFeature<PlaceProperties>;
+type ClusterOrPlace = ClusterFeature<AnyProps> | PointFeature<PlaceProperties>;
 
 /** West, south, east, north — the order supercluster wants them in. */
 type Bounds = [number, number, number, number];

@@ -2,9 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Pins the react-native-maps marker-removal patch so it cannot silently stop
- * applying on a dependency bump. The artifact under test is a source patch, so
- * source-coupling here is intentional.
+ * Guards the react-native-maps marker-removal fix. blink carried it as a patch until
+ * 1.29.11 shipped the same fix upstream; this keeps a downgrade, or a release that
+ * reverts it, from bringing the bug back unnoticed. The artifact under test is the
+ * library's Android source, so source-coupling here is intentional.
  *
  * `MapView.features` mirrors the view's children one-for-one — `getFeatureCount`
  * reports its size, `getFeatureAt` answers `getChildAt`, and `removeFeatureAt`
@@ -17,22 +18,15 @@ import { join } from 'node:path';
  * moving, so the stale markers are plainly visible and the filter looks broken.
  *
  * Upstream: https://github.com/react-native-maps/react-native-maps/issues/5977
- * A release containing that fix is the exit criterion for deleting this patch.
  */
 
 const REPO_ROOT = join(__dirname, '..', '..');
 const PKG = 'react-native-maps';
 
-const installedVersion = (): string =>
-  JSON.parse(readFileSync(join(REPO_ROOT, 'node_modules', PKG, 'package.json'), 'utf8')).version;
-
-const patchVersion = (): string => {
-  const file = readdirSync(join(REPO_ROOT, 'patches')).find(
+const mapsPatches = (): string[] =>
+  readdirSync(join(REPO_ROOT, 'patches')).filter(
     (name) => name.startsWith(`${PKG}@`) && name.endsWith('.patch'),
   );
-  if (!file) throw new Error(`No patch file found for ${PKG}`);
-  return file.slice(`${PKG}@`.length, -'.patch'.length);
-};
 
 const mapViewSource = (): string =>
   readFileSync(
@@ -48,9 +42,9 @@ const safeAddFeatureBody = (): string => {
   return source.slice(start, end);
 };
 
-describe('react-native-maps marker-removal patch', () => {
-  it('targets the installed package version (bumping the dep without re-pinning fails here)', () => {
-    expect(patchVersion()).toBe(installedVersion());
+describe('react-native-maps marker-removal fix', () => {
+  it('comes from the release itself, with no local patch left over', () => {
+    expect(mapsPatches()).toEqual([]);
   });
 
   it('inserts a feature at its index rather than overwriting whatever is there', () => {
