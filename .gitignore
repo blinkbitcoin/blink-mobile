@@ -61,6 +61,8 @@ app/services/lnd/generated/*
 android/api-8350101450647692243-59029-b9bec84a7e5a.json
 android/app/release/
 android/vendor/bundle
+# Kotlin 2 compiler session data, written by every Gradle build
+android/.kotlin/
 
 galoy.code-workspace
 
