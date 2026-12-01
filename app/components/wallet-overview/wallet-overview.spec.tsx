@@ -122,6 +122,27 @@ describe("WalletOverview", () => {
       expect(getByText("•••• 4242")).toBeTruthy()
     })
 
+    it("hides the Card row when hasCard is not given", async () => {
+      const { queryByText } = render(
+        <ContextForScreen>
+          <IsAuthedContextProvider value={true}>
+            <HideAmountContextProvider
+              value={{ hideAmount: false, toggleHideAmount: jest.fn() }}
+            >
+              <WalletOverview
+                loading={false}
+                wallets={walletsFixture}
+                setIsStablesatModalVisible={mockSetStablesatModalVisible}
+              />
+            </HideAmountContextProvider>
+          </IsAuthedContextProvider>
+        </ContextForScreen>,
+      )
+      await flushEffects()
+
+      expect(queryByText("Card")).toBeNull()
+    })
+
     it("hides the Card row when hasCard is false", async () => {
       const { queryByText } = renderOverview({ hasCard: false })
       await flushEffects()

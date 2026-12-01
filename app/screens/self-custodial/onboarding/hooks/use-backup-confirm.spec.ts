@@ -219,4 +219,47 @@ describe("useBackupConfirm", () => {
 
     expect(mockOnComplete).toHaveBeenCalledTimes(1)
   })
+
+  it("does not fire onComplete again when a new callback arrives after completion", () => {
+    const secondOnComplete = jest.fn()
+    const { result, rerender } = renderHook(
+      ({ onComplete }: { onComplete: () => void }) =>
+        useBackupConfirm({ challenges, onComplete }),
+      { initialProps: { onComplete: mockOnComplete } },
+    )
+
+    act(() => result.current.selectSuggestion(0, "youth"))
+    act(() => result.current.selectSuggestion(1, "bundle"))
+    act(() => result.current.selectSuggestion(2, "harvest"))
+    act(() => jest.advanceTimersByTime(500))
+    expect(mockOnComplete).toHaveBeenCalledTimes(1)
+
+    rerender({ onComplete: secondOnComplete })
+    act(() => jest.advanceTimersByTime(500))
+
+    expect(mockOnComplete).toHaveBeenCalledTimes(1)
+    expect(secondOnComplete).not.toHaveBeenCalled()
+  })
+
+  it("drops the pending completion when the callback changes before the delay elapses", () => {
+    const secondOnComplete = jest.fn()
+    const { result, rerender } = renderHook(
+      ({ onComplete }: { onComplete: () => void }) =>
+        useBackupConfirm({ challenges, onComplete }),
+      { initialProps: { onComplete: mockOnComplete } },
+    )
+
+    act(() => result.current.selectSuggestion(0, "youth"))
+    act(() => result.current.selectSuggestion(1, "bundle"))
+    act(() => result.current.selectSuggestion(2, "harvest"))
+    act(() => jest.advanceTimersByTime(100))
+
+    rerender({ onComplete: secondOnComplete })
+    act(() => jest.advanceTimersByTime(1000))
+
+    // Looks off: the cleanup clears the timer but hasCompleted stays true, so the
+    // confirmation never completes until a word is de-corrected and re-corrected.
+    expect(mockOnComplete).not.toHaveBeenCalled()
+    expect(secondOnComplete).not.toHaveBeenCalled()
+  })
 })

@@ -319,4 +319,64 @@ describe("usePendingDeposits", () => {
 
     expect(result.current.deposits[0]?.id).toBe("fresh:0")
   })
+
+  it("refetch keeps waiting when another listing supersedes the one it was converging on", async () => {
+    mockListPendingDeposits.mockResolvedValue({ deposits: [] })
+
+    const { result, rerender } = renderHook(() => usePendingDeposits())
+    await flush()
+
+    const resolvers: Array<(value: { deposits: PendingDeposit[] }) => void> = []
+    const deferred = () =>
+      new Promise<{ deposits: PendingDeposit[] }>((resolve) => {
+        resolvers.push(resolve)
+      })
+    mockListPendingDeposits
+      .mockReturnValueOnce(deferred())
+      .mockReturnValueOnce(deferred())
+      .mockReturnValueOnce(deferred())
+
+    let refetchSettled = false
+    let refetchPromise: Promise<void> = Promise.resolve()
+    act(() => {
+      refetchPromise = result.current.refetch().then(() => {
+        refetchSettled = true
+      })
+    })
+
+    // Second listing supersedes the refetch's own listing.
+    mockWallets = [{ id: "refresh-1" }]
+    rerender({})
+    await flush()
+
+    // Refetch's own listing settles; refetch now converges on the second one.
+    act(() => {
+      resolvers[0]({ deposits: [] })
+    })
+    await flush()
+    expect(refetchSettled).toBe(false)
+
+    // A third listing lands while refetch is awaiting the second.
+    mockWallets = [{ id: "refresh-2" }]
+    rerender({})
+    await flush()
+
+    act(() => {
+      resolvers[1]({ deposits: [deposit({ id: "second:0", txid: "second" })] })
+    })
+    await flush()
+    expect(refetchSettled).toBe(false)
+    expect(result.current.deposits).toEqual([])
+
+    act(() => {
+      resolvers[2]({ deposits: [deposit()] })
+    })
+    await act(async () => {
+      await refetchPromise
+    })
+
+    expect(mockListPendingDeposits).toHaveBeenCalledTimes(4)
+    expect(refetchSettled).toBe(true)
+    expect(result.current.deposits).toEqual([deposit()])
+  })
 })

@@ -14,9 +14,12 @@ jest.mock("@react-navigation/native", () => ({
   }),
 }))
 
+let mockThemeMode: string | undefined = "light"
+let mockLocale: string | undefined = "en"
+
 jest.mock("@rn-vui/themed", () => ({
   useTheme: () => ({
-    theme: { mode: "light" },
+    theme: { mode: mockThemeMode },
   }),
 }))
 
@@ -48,7 +51,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
       common: { ok: () => "OK" },
       UpgradeAccountModal: { title: () => "Upgrade Account" },
     },
-    locale: "en",
+    locale: mockLocale,
   }),
 }))
 
@@ -59,6 +62,8 @@ jest.spyOn(Alert, "alert")
 describe("useKycFlow", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockThemeMode = "light"
+    mockLocale = "en"
   })
 
   it("returns loading false initially", () => {
@@ -266,5 +271,81 @@ describe("useKycFlow", () => {
     })
 
     expect(result.current.loading).toBe(false)
+  })
+
+  it("builds the exact URL with an empty token and no run id when the mutation returns no data", async () => {
+    mockKycFlowStart.mockResolvedValue({ data: null })
+
+    const { result } = renderHook(() => useKycFlow())
+
+    await act(async () => {
+      await result.current.startKyc()
+    })
+
+    expect(mockNavigate).toHaveBeenCalledWith("webView", {
+      url: "https://kyc.test/webflow?token=&lang=en&theme=light",
+      headerTitle: "Upgrade Account",
+    })
+  })
+
+  it("leaves lang and theme out of the URL when neither is set", async () => {
+    mockLocale = undefined
+    mockThemeMode = undefined
+    mockKycFlowStart.mockResolvedValue({
+      data: { kycFlowStart: { tokenWeb: "tok", workflowRunId: "wf-9" } },
+    })
+
+    const { result } = renderHook(() => useKycFlow())
+
+    await act(async () => {
+      await result.current.startKyc()
+    })
+
+    expect(mockNavigate).toHaveBeenCalledWith("webView", {
+      url: "https://kyc.test/webflow?token=tok&workflow_run_id=wf-9",
+      headerTitle: "Upgrade Account",
+    })
+  })
+
+  it("goes back when the error alert is acknowledged", async () => {
+    const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+    mockKycFlowStart.mockRejectedValue(new Error("Network failure"))
+
+    const { result } = renderHook(() => useKycFlow())
+
+    await act(async () => {
+      await result.current.startKyc()
+    })
+
+    const [title, body, buttons] = jest.mocked(Alert.alert).mock.calls[0]
+    expect(title).toBe("Error")
+    expect(body).toBe("Something went wrong\n\nNetwork failure")
+    expect(mockGoBack).not.toHaveBeenCalled()
+
+    buttons?.[0].onPress?.()
+
+    expect(mockGoBack).toHaveBeenCalledTimes(1)
+    expect(result.current.loading).toBe(false)
+    consoleErrorSpy.mockRestore()
+  })
+
+  it("shows the alert with an empty detail when a non-Error is thrown", async () => {
+    const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+    mockKycFlowStart.mockRejectedValue("canceled")
+
+    const { result } = renderHook(() => useKycFlow())
+
+    await act(async () => {
+      await result.current.startKyc()
+    })
+
+    // A thrown string never matches the "canceled" check, because only Error messages are read.
+    expect(mockGoBack).not.toHaveBeenCalled()
+    expect(Alert.alert).toHaveBeenCalledWith(
+      "Error",
+      "Something went wrong\n\n",
+      expect.any(Array),
+    )
+    consoleErrorSpy.mockRestore()
   })
 })

@@ -1726,3 +1726,183 @@ describe("SelfCustodialWalletProvider — stale-write safety", () => {
     })
   })
 })
+
+describe("SelfCustodialWalletProvider — lightning address refresh and teardown", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockStableBalanceEnabled = true
+    mockGetMnemonicForAccount.mockResolvedValue("word1 word2 word3")
+    mockGetMnemonicNetworkForAccount.mockResolvedValue("regtest")
+    mockInitSdk.mockResolvedValue({ id: "sdk" })
+    mockDisconnectSdk.mockResolvedValue(undefined)
+    mockAddSdkEventListener.mockResolvedValue("listener-id")
+    mockRemoveSdkEventListener.mockResolvedValue(undefined)
+    mockGetUserSettings.mockResolvedValue({
+      stableBalanceActiveLabel: undefined,
+      sparkPrivateModeEnabled: false,
+    })
+    mockState.activeAccountId = "test-self-custodial-uuid"
+    mockListSelfCustodialAccounts.mockResolvedValue([
+      { id: "test-self-custodial-uuid", lightningAddress: null },
+    ])
+    mockGetLightningAddress.mockResolvedValue(null)
+    mockSetSelfCustodialLightningAddress.mockResolvedValue(undefined)
+  })
+
+  it("updateCurrentSelfCustodialAccount stores, persists and reloads a newly resolved address", async () => {
+    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper })
+    await waitFor(() => expect(result.current.connectedAccountId).not.toBeNull())
+    await waitFor(() => expect(mockGetLightningAddress).toHaveBeenCalledTimes(1))
+    const reloadsBefore = mockListSelfCustodialAccounts.mock.calls.length
+
+    mockGetLightningAddress.mockResolvedValueOnce({ lightningAddress: "bob@blink.sv" })
+    await act(async () => {
+      await result.current.updateCurrentSelfCustodialAccount()
+    })
+
+    expect(result.current.lightningAddress).toBe("bob@blink.sv")
+    expect(mockSetSelfCustodialLightningAddress).toHaveBeenCalledWith(
+      "test-self-custodial-uuid",
+      "bob@blink.sv",
+    )
+    expect(mockListSelfCustodialAccounts.mock.calls).toHaveLength(reloadsBefore + 1)
+  })
+
+  it("updateCurrentSelfCustodialAccount clears and persists a null address when the SDK has none", async () => {
+    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper })
+    await waitFor(() => expect(result.current.connectedAccountId).not.toBeNull())
+    await waitFor(() => expect(mockGetLightningAddress).toHaveBeenCalledTimes(1))
+
+    mockGetLightningAddress.mockResolvedValueOnce(null)
+    await act(async () => {
+      await result.current.updateCurrentSelfCustodialAccount()
+    })
+
+    expect(result.current.lightningAddress).toBeNull()
+    expect(mockSetSelfCustodialLightningAddress).toHaveBeenCalledWith(
+      "test-self-custodial-uuid",
+      null,
+    )
+  })
+
+  it("updateCurrentSelfCustodialAccount does nothing while no SDK is connected", async () => {
+    mockGetMnemonicForAccount.mockResolvedValue(null)
+    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper })
+    await waitFor(() =>
+      expect(result.current.status).toBe(ActiveWalletStatus.Unavailable),
+    )
+
+    await act(async () => {
+      await result.current.updateCurrentSelfCustodialAccount()
+    })
+
+    expect(mockGetLightningAddress).not.toHaveBeenCalled()
+    expect(mockSetSelfCustodialLightningAddress).not.toHaveBeenCalled()
+  })
+
+  it("stringifies a non-Error rejection in the refresh failure report", async () => {
+    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper })
+    await waitFor(() => expect(result.current.connectedAccountId).not.toBeNull())
+    await waitFor(() => expect(mockGetLightningAddress).toHaveBeenCalledTimes(1))
+
+    mockGetLightningAddress.mockRejectedValueOnce("plain failure")
+    await act(async () => {
+      await result.current.updateCurrentSelfCustodialAccount()
+    })
+
+    expect(mockCrashlyticsRecordError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: "Lightning address refresh failed: plain failure",
+      }),
+    )
+  })
+
+  it("drops a lightning address that resolves after the provider unmounted", async () => {
+    let resolveAddress: (value: { lightningAddress: string }) => void = () => {}
+    mockGetLightningAddress.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveAddress = resolve
+        }),
+    )
+
+    const { unmount } = renderHook(() => useSelfCustodialWallet(), { wrapper })
+    await waitFor(() => expect(mockGetLightningAddress).toHaveBeenCalledTimes(1))
+
+    unmount()
+    await act(async () => {
+      resolveAddress({ lightningAddress: "late@blink.sv" })
+    })
+    await flushEffects()
+
+    expect(mockSetSelfCustodialLightningAddress).not.toHaveBeenCalled()
+    expect(mockListSelfCustodialAccounts).toHaveBeenCalledTimes(1)
+  })
+
+  it("skips the registry reload when the provider unmounts while the address is being persisted", async () => {
+    mockGetLightningAddress.mockResolvedValue({ lightningAddress: "alice@blink.sv" })
+    let finishPersist: () => void = () => {}
+    mockSetSelfCustodialLightningAddress.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishPersist = resolve
+        }),
+    )
+
+    const { unmount } = renderHook(() => useSelfCustodialWallet(), { wrapper })
+    await waitFor(() => expect(mockSetSelfCustodialLightningAddress).toHaveBeenCalled())
+
+    unmount()
+    await act(async () => {
+      finishPersist()
+    })
+    await flushEffects()
+
+    expect(mockListSelfCustodialAccounts).toHaveBeenCalledTimes(1)
+  })
+
+  it("never connects an SDK while the active account is custodial", async () => {
+    mockUseIsAuthed.mockReturnValue(true)
+    mockState.activeAccountId = "custodial-default"
+    try {
+      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper })
+      await flushEffects()
+
+      expect(mockGetMnemonicForAccount).not.toHaveBeenCalled()
+      expect(mockInitSdk).not.toHaveBeenCalled()
+      expect(result.current.connectedAccountId).toBeNull()
+      expect(result.current.sdk).toBeNull()
+      expect(result.current.status).toBe(ActiveWalletStatus.Unavailable)
+    } finally {
+      mockUseIsAuthed.mockReturnValue(false)
+    }
+  })
+})
+
+describe("useSelfCustodialWallet outside a provider", () => {
+  it("returns the unavailable default state whose actions are inert", async () => {
+    const { result } = renderHook(() => useSelfCustodialWallet())
+
+    expect(result.current).toEqual(
+      expect.objectContaining({
+        wallets: [],
+        allTransactions: [],
+        status: ActiveWalletStatus.Unavailable,
+        accountType: AccountType.SelfCustodial,
+        sdk: null,
+        connectedAccountId: null,
+        lightningAddress: null,
+        lastReceivedPaymentId: null,
+        hasMoreTransactions: false,
+        loadingMore: false,
+      }),
+    )
+    expect(result.current.retry()).toBeUndefined()
+    await expect(result.current.loadMore()).resolves.toBeUndefined()
+    await expect(result.current.refreshWallets()).resolves.toBeUndefined()
+    await expect(result.current.refreshStableBalanceActive()).resolves.toBeUndefined()
+    await expect(
+      result.current.updateCurrentSelfCustodialAccount(),
+    ).resolves.toBeUndefined()
+  })
+})

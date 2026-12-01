@@ -248,6 +248,19 @@ describe("useBackupMethods", () => {
       )
       expect(mockNavigate).not.toHaveBeenCalled()
     })
+
+    it("rejects on an error outside the known credential errors", async () => {
+      mockSave.mockResolvedValue({ success: false, error: "bogus" })
+      const { result } = renderHook(() => useBackupMethods())
+
+      await expect(
+        act(async () => {
+          await result.current.handleCredentialBackup()
+        }),
+      ).rejects.toThrow("Unknown credential error: bogus")
+      expect(mockToastShow).not.toHaveBeenCalled()
+      expect(mockCompleteBackup).not.toHaveBeenCalled()
+    })
   })
 
   describe("handleCloudBackup", () => {

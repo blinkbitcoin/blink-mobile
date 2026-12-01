@@ -1,31 +1,23 @@
 import React from "react"
-import { Text as RNText, View } from "react-native"
+import { Animated, Text as RNText, View } from "react-native"
 import { render, fireEvent } from "@testing-library/react-native"
 
 import { WarningCard } from "@app/components/warning-card"
 
-jest.mock("@rn-vui/themed", () => ({
-  Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
-  useTheme: () => ({
-    theme: {
-      colors: {
-        warning: "#E18E02",
-        grey5: "#EAEAEA",
-        grey7: "#F9F9F9",
-      },
-    },
-  }),
-  makeStyles: () => () => ({
-    card: {},
-    static: {},
-    active: {},
-    content: {},
-    titleBox: {},
-    titleText: {},
-    row: {},
-    body: {},
-  }),
-}))
+jest.mock("@rn-vui/themed", () => {
+  const colors = {
+    warning: "#E18E02",
+    grey5: "#EAEAEA",
+    grey7: "#F9F9F9",
+  }
+  return {
+    Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
+    useTheme: () => ({ theme: { colors } }),
+    makeStyles:
+      (styles: (theme: { colors: typeof colors }) => Record<string, object>) => () =>
+        styles({ colors }),
+  }
+})
 
 jest.mock("@app/components/atomic/galoy-icon", () => ({
   GaloyIcon: ({ name }: { name: string; size: number; color: string }) => (
@@ -34,6 +26,8 @@ jest.mock("@app/components/atomic/galoy-icon", () => ({
     </View>
   ),
 }))
+
+const extraStyle = { marginTop: 4 }
 
 describe("WarningCard", () => {
   describe("rendering", () => {
@@ -91,6 +85,73 @@ describe("WarningCard", () => {
       const { toJSON } = render(<WarningCard title="Static card" />)
 
       expect(toJSON()).toBeTruthy()
+    })
+
+    it("shrinks the card while pressed and restores it on release", () => {
+      const start = jest.fn()
+      const timingSpy = jest
+        .spyOn(Animated, "timing")
+        .mockReturnValue({ start } as unknown as Animated.CompositeAnimation)
+      const { getByText } = render(<WarningCard onPress={jest.fn()}>Tap me</WarningCard>)
+
+      fireEvent(getByText("Tap me"), "pressIn")
+
+      expect(timingSpy).toHaveBeenLastCalledWith(
+        expect.any(Animated.Value),
+        expect.objectContaining({ toValue: 0.95, duration: 200, useNativeDriver: true }),
+      )
+      expect(start).toHaveBeenCalledTimes(1)
+
+      fireEvent(getByText("Tap me"), "pressOut")
+
+      expect(timingSpy).toHaveBeenLastCalledWith(
+        expect.any(Animated.Value),
+        expect.objectContaining({ toValue: 1, duration: 100, useNativeDriver: true }),
+      )
+      expect(start).toHaveBeenCalledTimes(2)
+      timingSpy.mockRestore()
+    })
+  })
+
+  describe("card surface", () => {
+    it("uses the static background and a warning border when not pressable", () => {
+      const { toJSON } = render(<WarningCard style={extraStyle}>Body</WarningCard>)
+      const root = toJSON() as unknown as { props: { style: object } }
+
+      expect(root.props.style).toEqual([
+        { borderRadius: 8, padding: 14, borderWidth: 1, borderColor: "#E18E02" },
+        { backgroundColor: "#F9F9F9" },
+        { marginTop: 4 },
+      ])
+    })
+
+    it("uses the active background when pressable", () => {
+      const { getByText, toJSON } = render(
+        <WarningCard onPress={jest.fn()} style={extraStyle}>
+          Tap me
+        </WarningCard>,
+      )
+
+      expect(getByText("Tap me")).toBeTruthy()
+      expect(JSON.stringify(toJSON())).toContain('"backgroundColor":"#EAEAEA"')
+      expect(JSON.stringify(toJSON())).not.toContain('"backgroundColor":"#F9F9F9"')
+    })
+  })
+
+  describe("empty content", () => {
+    it("renders neither title nor body when both are missing", () => {
+      const { queryByTestId } = render(<WarningCard />)
+
+      expect(queryByTestId("galoy-icon-warning")).toBeNull()
+    })
+  })
+
+  describe("body text", () => {
+    it("passes numberOfLines to the body and ellipsizes at the tail", () => {
+      const { getByText } = render(<WarningCard numberOfLines={3}>Long body</WarningCard>)
+
+      expect(getByText("Long body").props.numberOfLines).toBe(3)
+      expect(getByText("Long body").props.ellipsizeMode).toBe("tail")
     })
   })
 })

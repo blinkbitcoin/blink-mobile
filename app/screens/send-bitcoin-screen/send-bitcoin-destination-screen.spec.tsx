@@ -1,5 +1,6 @@
 import React from "react"
-import { View } from "react-native"
+import { ActivityIndicator, View } from "react-native"
+import { ListItem } from "@rn-vui/themed"
 import { it } from "@jest/globals"
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native"
@@ -24,11 +25,23 @@ import {
 
 import Clipboard from "@react-native-clipboard/clipboard"
 
+import { useSendBitcoinDestinationQuery } from "@app/graphql/generated"
+import { reportError } from "@app/utils/error-logging"
+import { toastShow } from "@app/utils/toast"
+
 import { ContextForScreen } from "../../../__tests__/screens/helper"
 import { flushEffects } from "../../../__tests__/helpers/flush-effects"
 
 const mockNavigate = jest.fn()
 const mockReplace = jest.fn()
+const mockSetParams = jest.fn()
+// a stable navigation object, as React Navigation provides; a fresh object per
+// render would re-run the scanPressed effect forever
+const mockNavigation = {
+  navigate: mockNavigate,
+  replace: mockReplace,
+  setParams: mockSetParams,
+}
 
 type MockedContact = {
   id: string
@@ -97,9 +110,10 @@ jest.mock("@app/screens/send-bitcoin-screen/payment-destination", () => ({
   parseDestination: jest.fn(),
 }))
 
+let mockDeviceCountryCode: string | undefined = "SV"
 jest.mock("@app/hooks/use-device-location", () => ({
   __esModule: true,
-  default: () => ({ countryCode: "SV", loading: false }),
+  default: () => ({ countryCode: mockDeviceCountryCode, loading: false }),
 }))
 
 jest.mock("@app/hooks/use-app-config", () => ({
@@ -121,11 +135,39 @@ jest.mock("@react-native-clipboard/clipboard", () => ({
 
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual("@react-navigation/native"),
-  useNavigation: () => ({
-    navigate: mockNavigate,
-    replace: mockReplace,
-    setParams: jest.fn(),
-  }),
+  useNavigation: () => mockNavigation,
+}))
+
+// When set, the phone input reports its country info to the screen only once.
+// The username route param effect re-runs every time that info changes, and a
+// phone-number username flips focus (and resets the info) on each run, so
+// without this it never settles in a test.
+let mockPhoneInfoOnce = false
+jest.mock("@app/components/phone-input", () => {
+  const actual = jest.requireActual("@app/components/phone-input")
+  const ReactActual = jest.requireActual("react")
+  const PhoneInput = (props: { onChangeInfo?: (info: unknown) => void }) => {
+    const emitted = ReactActual.useRef(false)
+    const onChangeInfo = (info: unknown) => {
+      if (!mockPhoneInfoOnce) {
+        props.onChangeInfo?.(info)
+        return
+      }
+      if (emitted.current || !info) return
+      emitted.current = true
+      props.onChangeInfo?.(info)
+    }
+    return ReactActual.createElement(actual.PhoneInput, { ...props, onChangeInfo })
+  }
+  return { ...actual, PhoneInput }
+})
+
+jest.mock("@app/utils/error-logging", () => ({
+  reportError: jest.fn(),
+}))
+
+jest.mock("@app/utils/toast", () => ({
+  toastShow: jest.fn(),
 }))
 
 const activeWalletWallets = [
@@ -1448,6 +1490,883 @@ describe("SendBitcoinDestinationScreen paste buttons", () => {
           lnurlDomains: ["blink.sv", "blink.sv", "pay.blink.sv", "pay.bbw.sv"],
         }),
       )
+    })
+  })
+})
+
+const waitMs = async (ms: number) => {
+  await act(async () => {
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, ms)
+    })
+  })
+}
+
+const defaultActiveWallet = () => ({
+  isSelfCustodial: false,
+  isReady: true,
+  needsBackendAuth: false,
+  wallets: activeWalletWallets,
+  status: "ready",
+  accountType: "Custodial",
+})
+
+const makeContact = (id: string, handle: string, transactionsCount = 0) => ({
+  id,
+  handle,
+  username: handle,
+  alias: null,
+  transactionsCount,
+})
+
+const intraledgerResult = (handle: string): ParseDestinationResult => ({
+  valid: true,
+  destinationDirection: DestinationDirection.Send,
+  validDestination: {
+    valid: true,
+    paymentType: PaymentType.Intraledger,
+    handle,
+    walletId: "wallet-id",
+  },
+  createPaymentDetail: jest.fn(),
+})
+
+const lnurlResult = (identifier: string): ParseDestinationResult => ({
+  valid: true,
+  destinationDirection: DestinationDirection.Send,
+  validDestination: {
+    valid: true,
+    paymentType: PaymentType.Lnurl,
+    lnurl: "lnurl",
+    isMerchant: false,
+    lnurlParams: {
+      callback: "https://example.com/callback",
+      fixed: true,
+      min: 0 as Satoshis,
+      max: 2000 as Satoshis,
+      domain: "example.com",
+      metadata: [["text/plain", "description"]],
+      metadataHash: "hash",
+      identifier,
+      description: "description",
+      image: "",
+      commentAllowed: 0,
+      rawData: {},
+    },
+  },
+  createPaymentDetail: jest.fn(),
+})
+
+const renderScreen = (route: typeof sendBitcoinDestination = sendBitcoinDestination) =>
+  render(
+    <ContextForScreen>
+      <SendBitcoinDestinationScreen route={route} />
+    </ContextForScreen>,
+  )
+
+const withParams = (params: Record<string, string | boolean | undefined>) =>
+  ({
+    ...sendBitcoinDestination,
+    params: { ...sendBitcoinDestination.params, ...params },
+  }) as unknown as typeof sendBitcoinDestination
+
+// eslint-disable-next-line max-lines-per-function
+describe("SendBitcoinDestinationScreen remaining behaviour", () => {
+  let LL: ReturnType<typeof i18nObject>
+  const parseDestinationMock = parseDestination as jest.MockedFunction<
+    typeof parseDestination
+  >
+  const destinationQueryMock = useSendBitcoinDestinationQuery as jest.Mock
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    loadLocale("en")
+    LL = i18nObject("en")
+    mockPhoneInfoOnce = false
+    mockDeviceCountryCode = "SV"
+    useActiveWalletMock.mockReturnValue(defaultActiveWallet())
+    useSelfCustodialWalletMock.mockReturnValue({ sdk: undefined })
+    useScanContextMock.mockReturnValue({
+      myWalletIds: ["btc-wallet-id"],
+      bitcoinNetwork: "mainnet",
+      lnurlDomains: ["blink.sv"],
+    })
+    mockedDestinationData = {
+      globals: { network: "mainnet" },
+      me: {
+        id: "mocked-user-id",
+        defaultAccount: { id: "mocked-account-id", wallets: [{ id: "btc-wallet-id" }] },
+        contacts: [],
+      },
+    }
+  })
+
+  const searchInput = () => screen.getByLabelText(LL.SendBitcoinScreen.placeholder())
+  const phoneInput = () => screen.getByLabelText("telephoneNumber")
+  const pressNext = () => fireEvent.press(screen.getByLabelText(LL.common.next()))
+  const pressSearchPaste = () =>
+    fireEvent.press(
+      within(getResponderByLabel(LL.SendBitcoinScreen.placeholder())).getByText(
+        LL.common.paste(),
+      ),
+    )
+  const pressPhonePaste = () =>
+    fireEvent.press(
+      within(getResponderByLabel("telephoneNumber")).getByText(LL.common.paste()),
+    )
+
+  describe("self-custodial wallet that is not ready", () => {
+    it.each(["error", "unavailable"])(
+      "shows the wallet offline message when the status is %s",
+      async (status) => {
+        useActiveWalletMock.mockReturnValue({
+          ...defaultActiveWallet(),
+          isSelfCustodial: true,
+          isReady: false,
+          status,
+        })
+
+        renderScreen()
+        await flushEffects()
+
+        expect(screen.getByText(LL.SendBitcoinScreen.walletOffline())).toBeTruthy()
+        expect(screen.queryByLabelText(LL.SendBitcoinScreen.placeholder())).toBeNull()
+        expect(screen.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(0)
+      },
+    )
+
+    it("shows a spinner while the wallet is still loading", async () => {
+      useActiveWalletMock.mockReturnValue({
+        ...defaultActiveWallet(),
+        isSelfCustodial: true,
+        isReady: false,
+        status: "loading",
+      })
+
+      renderScreen()
+      await flushEffects()
+
+      expect(screen.queryByText(LL.SendBitcoinScreen.walletOffline())).toBeNull()
+      expect(screen.UNSAFE_getAllByType(ActivityIndicator)).toHaveLength(1)
+    })
+  })
+
+  describe("contact list", () => {
+    it("shows a spinner in the empty list while contacts are loading", async () => {
+      destinationQueryMock.mockReturnValueOnce({ loading: true, data: undefined })
+      destinationQueryMock.mockReturnValue({ loading: true, data: undefined })
+
+      renderScreen()
+      await flushEffects()
+
+      expect(screen.UNSAFE_getAllByType(ActivityIndicator).length).toBeGreaterThan(0)
+      expect(screen.queryByText(LL.SendBitcoinScreen.orSaved())).toBeNull()
+
+      destinationQueryMock.mockImplementation(() => ({
+        loading: false,
+        data: mockedDestinationData,
+      }))
+    })
+
+    it("lists contacts by transaction count, most used first", async () => {
+      mockedDestinationData.me.contacts = [
+        makeContact("1", "rarely", 1),
+        makeContact("2", "often", 9),
+        makeContact("3", "sometimes", 4),
+      ]
+
+      renderScreen()
+      await flushEffects()
+
+      const shown = screen
+        .getAllByText(/@blink\.sv$/)
+        .map((node) => node.props.children as string)
+      expect(shown).toEqual(["often@blink.sv", "sometimes@blink.sv", "rarely@blink.sv"])
+      expect(screen.getByText(LL.SendBitcoinScreen.orSaved())).toBeTruthy()
+    })
+
+    it("filters contacts by any typed word and skips contacts without a handle", async () => {
+      mockedDestinationData.me.contacts = [
+        makeContact("1", "alice", 2),
+        makeContact("2", "bob", 1),
+        makeContact("3", "", 0),
+      ]
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), "ALI  zed")
+      await flushEffects()
+
+      expect(screen.getByText("alice@blink.sv")).toBeTruthy()
+      expect(screen.queryByText("bob@blink.sv")).toBeNull()
+
+      fireEvent.changeText(searchInput(), "")
+      await flushEffects()
+
+      expect(screen.getByText("bob@blink.sv")).toBeTruthy()
+    })
+
+    it.each([
+      "bc1qxyz",
+      "tb1qxyz",
+      "lnurl1abc",
+      "lightning:lnbc",
+      "bitcoin:bc1",
+      "1BoatSLRHtKNngkdXEeobR76b53LETtpyT",
+      "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy",
+      "lnbc1invoice",
+      "someone@domain.com",
+      "plainname",
+    ])("keeps the screen usable while typing %s", async (typed) => {
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), typed)
+      await flushEffects()
+
+      expect(searchInput().props.value).toBe(typed)
+      expect(screen.getByLabelText(LL.common.next())).toBeTruthy()
+    })
+
+    it("does nothing when a contact is tapped while a destination is validating", async () => {
+      mockedDestinationData.me.contacts = [makeContact("1", "alice", 1)]
+      parseDestinationMock.mockImplementation(() => new Promise(() => {}))
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), "ali")
+      pressNext()
+      await flushAsync()
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1)
+
+      fireEvent.press(screen.getByText("alice@blink.sv"))
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1)
+      expect(searchInput().props.value).toBe("ali")
+    })
+
+    it("validates a tapped username contact as a lightning address and navigates on", async () => {
+      mockedDestinationData.me.contacts = [makeContact("1", "alice", 1)]
+      parseDestinationMock.mockResolvedValue(intraledgerResult("alice"))
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.press(screen.getByText("alice@blink.sv"))
+      await flushAsync()
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: "alice@blink.sv" }),
+      )
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "sendBitcoinDetails",
+        expect.objectContaining({
+          paymentDestination: expect.objectContaining({
+            destinationDirection: DestinationDirection.Send,
+          }),
+        }),
+      )
+    })
+
+    it("validates the same contact again when it is tapped a second time", async () => {
+      mockedDestinationData.me.contacts = [makeContact("1", "alice", 1)]
+      parseDestinationMock.mockResolvedValue(intraledgerResult("alice"))
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.press(screen.getByText("alice@blink.sv"))
+      await flushAsync()
+      await flushAsync()
+      fireEvent.press(screen.getByText("alice@blink.sv"))
+      await flushAsync()
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledTimes(2)
+      expect(mockNavigate).toHaveBeenCalledTimes(2)
+    })
+
+    it("validates an empty destination when a contact without a handle is tapped", async () => {
+      mockedDestinationData.me.contacts = [
+        {
+          id: "1",
+          handle: null as unknown as string,
+          username: null,
+          alias: null,
+          transactionsCount: 0,
+        },
+      ]
+      parseDestinationMock.mockResolvedValue(intraledgerResult("nobody"))
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.press(screen.UNSAFE_getAllByType(ListItem as React.ComponentType)[0])
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: "" }),
+      )
+    })
+
+    it("uses the contact's lightning address in the phone flow when no country is known", async () => {
+      mockDeviceCountryCode = undefined
+      mockedDestinationData.me.contacts = [
+        makeContact("1", "+50370000000", 2),
+        makeContact("2", "alice", 1),
+      ]
+      renderScreen()
+      await flushAsync()
+
+      fireEvent(phoneInput(), "focus")
+      await flushAsync()
+      // the phone input only lists phone-number contacts
+      expect(screen.queryByText("alice@blink.sv")).toBeNull()
+
+      fireEvent.press(screen.getByText("+50370000000@blink.sv"))
+      await flushAsync()
+      await waitMs(150)
+
+      // without a country the address cannot be read as a phone number, so the
+      // phone flow rejects it before resolving anything
+      expect(
+        screen.getByText(LL.SendBitcoinDestinationScreen.invalidPhoneNumber()),
+      ).toBeTruthy()
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+      expect(phoneInput().props.value).toBe("+50370000000@blink.sv")
+    })
+
+    it("re-enables the country code after a tapped phone contact settles", async () => {
+      mockedDestinationData.me.contacts = [makeContact("1", "+50370000000", 1)]
+      parseDestinationMock.mockResolvedValue(lnurlResult("+50370000000"))
+
+      renderScreen()
+      await flushAsync()
+
+      fireEvent.press(screen.getByText("+50370000000@blink.sv"))
+      await flushAsync()
+      await waitMs(150)
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: "+50370000000" }),
+      )
+      expect(phoneInput().props.value).toBe("70000000")
+      // known contact, so no confirmation is needed and the screen moves on
+      expect(mockNavigate).toHaveBeenCalledWith("sendBitcoinDetails", expect.anything())
+    })
+  })
+
+  describe("validation results", () => {
+    it("does not start validating when the bitcoin network is unknown", async () => {
+      useScanContextMock.mockReturnValue({
+        myWalletIds: ["btc-wallet-id"],
+        bitcoinNetwork: undefined as unknown as string,
+        lnurlDomains: [],
+      })
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), "alice")
+      pressNext()
+      await flushAsync()
+
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+      expect(mockNavigate).not.toHaveBeenCalled()
+    })
+
+    it("does not start validating when no wallets are known yet", async () => {
+      destinationQueryMock.mockReturnValue({ loading: false, data: undefined })
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), "alice")
+      pressNext()
+      await flushAsync()
+
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+
+      destinationQueryMock.mockImplementation(() => ({
+        loading: false,
+        data: mockedDestinationData,
+      }))
+    })
+
+    it("navigates to conversion details for a payment to self", async () => {
+      parseDestinationMock.mockResolvedValue({
+        valid: false,
+        invalidReason: InvalidDestinationReason.SelfPayment,
+        invalidPaymentDestination: {
+          valid: false,
+          paymentType: PaymentType.Intraledger,
+          invalidReason: InvalidIntraledgerReason.WrongDomain,
+          handle: "me",
+        },
+      } as ParseDestinationResult)
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), "me")
+      pressNext()
+      await flushAsync()
+
+      expect(mockNavigate).toHaveBeenCalledWith("conversionDetails")
+      expect(searchInput().props.value).toBe("me")
+    })
+
+    it("navigates to redeem details for an lnurl-withdraw destination", async () => {
+      const receiveDestination = {
+        valid: true,
+        destinationDirection: DestinationDirection.Receive,
+        validDestination: {
+          paymentType: PaymentType.Lnurl,
+          valid: true,
+          lnurl: "lnurlw",
+          callback: "https://example.com/withdraw",
+          domain: "example.com",
+          k1: "k1",
+          defaultDescription: "withdraw",
+          minWithdrawable: 1000,
+          maxWithdrawable: 5000,
+        },
+      } as ParseDestinationResult
+      parseDestinationMock.mockResolvedValue(receiveDestination)
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), "lnurl1withdraw")
+      pressNext()
+      await flushAsync()
+      await flushAsync()
+
+      expect(mockNavigate).toHaveBeenCalledWith("redeemBitcoinDetail", {
+        receiveDestination,
+      })
+      expect(mockNavigate).not.toHaveBeenCalledWith(
+        "sendBitcoinDetails",
+        expect.anything(),
+      )
+    })
+
+    it("stays on the screen for a valid destination with no known direction", async () => {
+      // not a shape parseDestination produces today; pins the effect's fall-through
+      parseDestinationMock.mockResolvedValue({
+        valid: true,
+        validDestination: { valid: true, paymentType: PaymentType.Onchain },
+      } as unknown as ParseDestinationResult)
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), "odd")
+      pressNext()
+      await flushAsync()
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1)
+      expect(mockNavigate).not.toHaveBeenCalled()
+    })
+
+    it("skips the confirmation for a phone recipient already confirmed for the same number", async () => {
+      parseDestinationMock.mockResolvedValue(lnurlResult("+50370000000"))
+
+      renderScreen()
+      await flushAsync()
+
+      fireEvent.changeText(phoneInput(), "70000000")
+      await flushAsync()
+      pressNext()
+      await flushAsync()
+
+      fireEvent.press(
+        screen.getByLabelText(
+          LL.SendBitcoinDestinationScreen.confirmUsernameModal.checkBox({
+            lnAddress: "+50370000000@blink.sv",
+          }),
+        ),
+      )
+      fireEvent.press(
+        screen.getByLabelText(
+          LL.SendBitcoinDestinationScreen.confirmUsernameModal.confirmButton(),
+        ),
+      )
+      await flushAsync()
+      expect(mockNavigate).toHaveBeenCalledWith("sendBitcoinDetails", expect.anything())
+
+      pressNext()
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledTimes(2)
+      expect(
+        screen.queryByText(LL.SendBitcoinDestinationScreen.confirmUsernameModal.title()),
+      ).toBeNull()
+      expect(mockNavigate).toHaveBeenCalledTimes(2)
+      await settleModalAnimations()
+    })
+
+    it("marks a valid destination without moving on when submitted from the keyboard", async () => {
+      parseDestinationMock.mockResolvedValue(lnurlResult("someone@example.com"))
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), "someone@example.com")
+      fireEvent(searchInput(), "submitEditing")
+      await flushAsync()
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: "someone@example.com" }),
+      )
+      // submit only validates; only the next button navigates
+      expect(mockNavigate).not.toHaveBeenCalled()
+      expect(screen.getByLabelText(LL.common.next())).toBeTruthy()
+    })
+
+    it("does not validate on keyboard submit when the network is unknown", async () => {
+      useScanContextMock.mockReturnValue({
+        myWalletIds: [],
+        bitcoinNetwork: undefined as unknown as string,
+        lnurlDomains: [],
+      })
+
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), "alice")
+      fireEvent(searchInput(), "submitEditing")
+      await flushAsync()
+
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+    })
+
+    it("asks to confirm a new phone recipient whose lnurl identifier has no domain", async () => {
+      parseDestinationMock.mockResolvedValue(lnurlResult("+50370000000"))
+
+      renderScreen()
+      await flushAsync()
+
+      fireEvent.changeText(phoneInput(), "70000000")
+      await flushAsync()
+      fireEvent(phoneInput(), "submitEditing")
+      await flushAsync()
+      await flushAsync()
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: "+50370000000" }),
+      )
+      expect(
+        await screen.findByText(
+          LL.SendBitcoinDestinationScreen.confirmUsernameModal.title(),
+        ),
+      ).toBeTruthy()
+      await settleModalAnimations()
+    })
+
+    it("does not validate a phone keyboard submit when the network is unknown", async () => {
+      useScanContextMock.mockReturnValue({
+        myWalletIds: [],
+        bitcoinNetwork: undefined as unknown as string,
+        lnurlDomains: [],
+      })
+
+      renderScreen()
+      await flushAsync()
+
+      fireEvent.changeText(phoneInput(), "70000000")
+      await flushAsync()
+      fireEvent(phoneInput(), "submitEditing")
+      await flushAsync()
+
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("route params", () => {
+    it("puts a scanned username into the search input without validating it", async () => {
+      const { rerender } = renderScreen()
+      await flushAsync()
+
+      rerender(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen route={withParams({ username: "alice" })} />
+        </ContextForScreen>,
+      )
+      await flushAsync()
+
+      expect(searchInput().props.value).toBe("alice")
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+    })
+
+    it("bounces a scanned phone-number username back into the search input", async () => {
+      mockPhoneInfoOnce = true
+      const { rerender } = renderScreen()
+      await flushAsync()
+
+      rerender(
+        <ContextForScreen>
+          <SendBitcoinDestinationScreen
+            route={withParams({ username: "+50370000000" })}
+          />
+        </ContextForScreen>,
+      )
+      await flushAsync()
+      mockPhoneInfoOnce = false
+
+      // looks off: the number is first routed to the phone input, but switching
+      // focus clears the phone info, so the effect re-runs and lands it in search
+      expect(searchInput().props.value).toBe("+50370000000")
+      expect(phoneInput().props.value).toBe("")
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+    })
+
+    it("opens the scanner when the scan button was pressed", async () => {
+      renderScreen(withParams({ scanPressed: true as unknown as string }))
+      await flushEffects()
+
+      expect(mockSetParams).toHaveBeenCalledWith({ scanPressed: undefined })
+      expect(mockNavigate).toHaveBeenCalledWith("scanningQRCode")
+      expect(searchInput().props.value).toBe("")
+    })
+  })
+
+  describe("paste buttons", () => {
+    it("reports and toasts when the clipboard cannot be read into the search input", async () => {
+      const failure = new Error("clipboard denied")
+      jest.mocked(Clipboard.getString).mockRejectedValueOnce(failure)
+
+      renderScreen()
+      await flushEffects()
+
+      pressSearchPaste()
+      await flushAsync()
+
+      expect(reportError).toHaveBeenCalledWith("send-bitcoin-destination", failure)
+      expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ type: "error" }))
+      const { message } = jest.mocked(toastShow).mock.calls[0][0] as {
+        message: (ll: typeof LL) => string
+      }
+      expect(message(LL)).toBe(LL.SendBitcoinDestinationScreen.clipboardError())
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+    })
+
+    it("reports and toasts when the clipboard cannot be read into the phone input", async () => {
+      const failure = new Error("clipboard denied")
+      jest.mocked(Clipboard.getString).mockRejectedValueOnce(failure)
+
+      renderScreen()
+      await flushAsync()
+
+      pressPhonePaste()
+      await flushAsync()
+
+      expect(reportError).toHaveBeenCalledWith("send-bitcoin-destination", failure)
+      const { message } = jest.mocked(toastShow).mock.calls[0][0] as {
+        message: (ll: typeof LL) => string
+      }
+      expect(message(LL)).toBe(LL.SendBitcoinDestinationScreen.clipboardError())
+    })
+
+    it("pastes a non-phone clipboard into the phone input as-is when validation cannot start", async () => {
+      useScanContextMock.mockReturnValue({
+        myWalletIds: [],
+        bitcoinNetwork: undefined as unknown as string,
+        lnurlDomains: [],
+      })
+      jest.mocked(Clipboard.getString).mockResolvedValueOnce("12")
+
+      renderScreen()
+      await flushAsync()
+
+      pressPhonePaste()
+      await flushAsync()
+      await waitMs(150)
+
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+      // the raw phone number is never set because validation did not start
+      expect(phoneInput().props.value).toBe("")
+    })
+
+    it("validates a pasted phone number and re-enables the country code afterwards", async () => {
+      jest.mocked(Clipboard.getString).mockResolvedValueOnce("+503 7000 0000")
+      parseDestinationMock.mockResolvedValue(lnurlResult("+50370000000"))
+
+      renderScreen()
+      await flushAsync()
+
+      pressPhonePaste()
+      await flushAsync()
+      await waitMs(150)
+
+      expect(parseDestinationMock).toHaveBeenCalledWith(
+        expect.objectContaining({ rawInput: "+50370000000" }),
+      )
+      expect(phoneInput().props.value).toBe("70000000")
+      await settleModalAnimations()
+    })
+
+    it("ignores the search paste button while a phone destination is validating", async () => {
+      parseDestinationMock.mockImplementation(() => new Promise(() => {}))
+
+      renderScreen()
+      await flushAsync()
+
+      fireEvent.changeText(phoneInput(), "70000000")
+      await flushAsync()
+      pressNext()
+      await flushAsync()
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1)
+
+      pressSearchPaste()
+      await flushAsync()
+
+      expect(Clipboard.getString).not.toHaveBeenCalled()
+      expect(phoneInput().props.value).toBe("70000000")
+    })
+
+    it("ignores the phone paste button while a search destination is validating", async () => {
+      parseDestinationMock.mockImplementation(() => new Promise(() => {}))
+
+      renderScreen()
+      await flushAsync()
+
+      fireEvent.changeText(searchInput(), "alice")
+      pressNext()
+      await flushAsync()
+      expect(parseDestinationMock).toHaveBeenCalledTimes(1)
+
+      pressPhonePaste()
+      await flushAsync()
+
+      expect(Clipboard.getString).not.toHaveBeenCalled()
+      expect(searchInput().props.value).toBe("alice")
+    })
+
+    it("pastes into the search input without validating when the network is unknown", async () => {
+      useScanContextMock.mockReturnValue({
+        myWalletIds: [],
+        bitcoinNetwork: undefined as unknown as string,
+        lnurlDomains: [],
+      })
+      jest.mocked(Clipboard.getString).mockResolvedValueOnce("alice")
+
+      renderScreen()
+      await flushEffects()
+
+      pressSearchPaste()
+      await flushAsync()
+
+      expect(searchInput().props.value).toBe("alice")
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+    })
+
+    it("rejects a phone paste as a search entry when focus moved to search meanwhile", async () => {
+      let resolveClipboard: (value: string) => void = () => {}
+      jest.mocked(Clipboard.getString).mockImplementationOnce(
+        () =>
+          new Promise<string>((resolve) => {
+            resolveClipboard = resolve
+          }),
+      )
+      renderScreen()
+      await flushAsync()
+
+      pressPhonePaste()
+      await flushAsync()
+      fireEvent(searchInput(), "focus")
+      await flushAsync()
+
+      await act(async () => {
+        resolveClipboard("+50370000000")
+      })
+      await waitMs(150)
+
+      // the search input stays active, so the pasted number is validated as a
+      // search entry, where phone numbers are not allowed
+      expect(
+        screen.getByText(LL.SendBitcoinDestinationScreen.phoneNotAllowed()),
+      ).toBeTruthy()
+      expect(parseDestinationMock).not.toHaveBeenCalled()
+      expect(phoneInput().props.value).toBe("")
+    })
+
+    it("clears the search input with its close icon", async () => {
+      renderScreen()
+      await flushEffects()
+
+      fireEvent.changeText(searchInput(), "alice")
+      await flushEffects()
+      expect(
+        within(getResponderByLabel(LL.SendBitcoinScreen.placeholder())).queryByText(
+          LL.common.paste(),
+        ),
+      ).toBeNull()
+
+      const closeButton = within(
+        getResponderByLabel(LL.SendBitcoinScreen.placeholder()),
+      ).UNSAFE_getAllByProps({ name: "close" })[0]
+      fireEvent.press(closeButton)
+      await flushEffects()
+
+      expect(searchInput().props.value).toBe("")
+    })
+  })
+
+  describe("switching between inputs", () => {
+    it("clears the phone number when the search input gains focus", async () => {
+      renderScreen()
+      await flushAsync()
+
+      fireEvent.changeText(phoneInput(), "70000000")
+      await flushAsync()
+      expect(phoneInput().props.value).toBe("70000000")
+
+      fireEvent(searchInput(), "focus")
+      await flushAsync()
+
+      expect(phoneInput().props.value).toBe("")
+    })
+
+    it("clears the search text when the phone input gains focus", async () => {
+      renderScreen()
+      await flushAsync()
+
+      fireEvent.changeText(searchInput(), "alice")
+      await flushAsync()
+
+      fireEvent(phoneInput(), "focus")
+      await flushAsync()
+
+      expect(searchInput().props.value).toBe("")
+    })
+
+    it("lets only the inactive input claim touches to take focus", async () => {
+      renderScreen()
+      await flushAsync()
+
+      const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder())
+      const phoneResponder = getResponderByLabel("telephoneNumber")
+      expect(searchResponder.props.onStartShouldSetResponder()).toBe(false)
+      expect(phoneResponder.props.onStartShouldSetResponder()).toBe(true)
+
+      fireEvent.changeText(phoneInput(), "70000000")
+      await flushAsync()
+
+      expect(
+        getResponderByLabel(
+          LL.SendBitcoinScreen.placeholder(),
+        ).props.onStartShouldSetResponder(),
+      ).toBe(true)
+      expect(
+        getResponderByLabel("telephoneNumber").props.onStartShouldSetResponder(),
+      ).toBe(false)
     })
   })
 })

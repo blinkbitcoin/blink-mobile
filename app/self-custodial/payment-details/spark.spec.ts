@@ -165,4 +165,61 @@ describe("createSelfCustodialSparkPaymentDetails", () => {
 
     expect(updated.sendingWalletDescriptor).toEqual(newDescriptor)
   })
+
+  it("disables memo editing when the destination specifies a memo", () => {
+    const detail = createSelfCustodialSparkPaymentDetails(
+      createParams({
+        destinationSpecifiedMemo: "from destination",
+        senderSpecifiedMemo: "mine",
+      }),
+    )
+
+    expect(detail.memo).toBe("from destination")
+    expect(detail.canSetMemo).toBe(false)
+    expect(detail.setMemo).toBeUndefined()
+  })
+
+  it("setMemo returns a new detail carrying the sender memo", () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams())
+    expect(detail.memo).toBeUndefined()
+    if (!detail.canSetMemo) throw new Error("expected canSetMemo")
+
+    const updated = detail.setMemo("lunch")
+
+    expect(updated.memo).toBe("lunch")
+    expect(updated.canSetMemo).toBe(true)
+  })
+
+  it("setConvertMoneyAmount rebuilds the detail with the new converter", () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams())
+    const converter = jest.fn().mockReturnValue({
+      amount: 4321,
+      currency: WalletCurrency.Btc,
+      currencyCode: WalletCurrency.Btc,
+    })
+
+    const updated = detail.setConvertMoneyAmount(converter)
+
+    expect(updated.convertMoneyAmount).toBe(converter)
+    expect(updated.settlementAmount.amount).toBe(4321)
+    expect(converter).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: 1000 }),
+      WalletCurrency.Btc,
+    )
+  })
+
+  it("builds no fee or send helpers when the settlement amount is 0", () => {
+    createSelfCustodialSparkPaymentDetails(
+      createParams({
+        convertMoneyAmount: jest.fn().mockReturnValue({
+          amount: 0,
+          currency: WalletCurrency.Btc,
+          currencyCode: WalletCurrency.Btc,
+        }),
+      }),
+    )
+
+    expect(mockCreateGetFee).not.toHaveBeenCalled()
+    expect(mockCreateSendMutation).not.toHaveBeenCalled()
+  })
 })

@@ -9,6 +9,7 @@ import { DestinationDirection } from "@app/screens/send-bitcoin-screen/payment-d
 import { resolveMerchantChoiceDestination } from "@app/screens/send-bitcoin-screen/payment-destination/merchant"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
+import { flushEffects } from "../../../__tests__/helpers/flush-effects"
 import { ContextForScreenWithTheme } from "../../../__tests__/screens/helper"
 
 const mockReplace = jest.fn()
@@ -418,5 +419,105 @@ describe("MerchantSelectionScreen", () => {
     expect(darkDescription.color).toBeTruthy()
     expect(darkTitle.color).not.toBe(darkDescription.color)
     expect(darkContainer.backgroundColor).not.toBe(lightContainer.backgroundColor)
+  })
+
+  it("opens the destination screen with the merchant lnurl when no bitcoin network is known", async () => {
+    Object.assign(mockScanContext, { bitcoinNetwork: undefined })
+    renderScreen()
+
+    fireEvent.press(
+      screen.getByLabelText(`${merchants[0].title}. ${merchants[0].description}`),
+    )
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith("sendBitcoinDestination", {
+        payment: merchants[0].lnurl,
+      }),
+    )
+    expect(resolveMerchantChoiceDestinationMock).not.toHaveBeenCalled()
+    expect(screen.getByTestId(`merchant-${merchants[0].id}-selected`)).toBeTruthy()
+  })
+
+  it("keeps the selection and stays silent when resolution fails after blur", async () => {
+    let rejectSelectedMerchant: (reason: unknown) => void
+    resolveMerchantChoiceDestinationMock.mockReturnValue(
+      new Promise((_, reject) => {
+        rejectSelectedMerchant = reject
+      }),
+    )
+    renderScreen()
+
+    fireEvent.press(
+      screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`),
+    )
+    mockFocusCleanups.forEach((cleanup) => cleanup())
+    rejectSelectedMerchant!(new Error("late failure"))
+
+    await flushEffects()
+    expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalledTimes(1)
+    expect(mockRecordError).not.toHaveBeenCalled()
+    expect(Alert.alert).not.toHaveBeenCalled()
+    expect(mockReplace).not.toHaveBeenCalled()
+    expect(screen.getByTestId(`merchant-${merchants[1].id}-selected`)).toBeTruthy()
+  })
+
+  it("clears the selection without alerting when resolution throws a non-error value", async () => {
+    resolveMerchantChoiceDestinationMock.mockRejectedValue("not an error")
+    renderScreen()
+
+    fireEvent.press(
+      screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`),
+    )
+
+    await flushEffects()
+    expect(screen.queryByTestId(`merchant-${merchants[1].id}-selected`)).toBeNull()
+    expect(mockRecordError).not.toHaveBeenCalled()
+    expect(Alert.alert).not.toHaveBeenCalled()
+    expect(mockReplace).not.toHaveBeenCalled()
+  })
+
+  it("falls back to the company name and then the screen title for untitled merchants", async () => {
+    renderScreen("light", {
+      merchants: [
+        { ...merchants[0], id: "no-title", title: "" },
+        {
+          ...merchants[1],
+          id: "no-names",
+          title: "",
+          companyName: "",
+          description: "",
+        },
+      ],
+    })
+    await flushEffects()
+
+    expect(screen.getByTestId("merchant-0-title").props.children).toBe("Money Badger")
+    expect(screen.getByTestId("merchant-1-title").props.children).toBe(
+      "Choose payment option",
+    )
+    expect(
+      screen.getByLabelText(`Money Badger. ${merchants[0].description}`),
+    ).toBeTruthy()
+    expect(screen.getByLabelText("Choose payment option")).toBeTruthy()
+  })
+
+  it("dims a row while it is pressed", async () => {
+    renderScreen()
+    await flushEffects()
+    // The pressed style only exists inside Pressable's style callback, so read it there.
+    let row = screen.getByLabelText(`${merchants[0].title}. ${merchants[0].description}`)
+    while (typeof row.props.style !== "function" && row.parent) row = row.parent
+
+    expect(
+      StyleSheet.flatten(row.props.style({ pressed: false })).opacity,
+    ).toBeUndefined()
+    expect(StyleSheet.flatten(row.props.style({ pressed: true })).opacity).toBe(0.7)
+  })
+
+  it("shows the empty message when there are no merchants", async () => {
+    renderScreen("light", { merchants: [] })
+    await flushEffects()
+
+    expect(screen.getByText("No payment options are available.")).toBeTruthy()
   })
 })

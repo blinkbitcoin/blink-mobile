@@ -1,4 +1,5 @@
 import React from "react"
+import { TouchableOpacity } from "react-native"
 import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
@@ -443,6 +444,22 @@ describe("CardDetailsScreen", () => {
           headerRight: expect.any(Function),
         }),
       )
+    })
+
+    it("navigates to the card settings when the header button is pressed", async () => {
+      render(
+        <ContextForScreen>
+          <CardDetailsScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      const { headerRight } = mockSetOptions.mock.calls[0][0]
+      const header = render(<ContextForScreen>{headerRight()}</ContextForScreen>)
+      fireEvent.press(header.UNSAFE_getByType(TouchableOpacity))
+
+      expect(mockNavigate).toHaveBeenCalledWith("cardSettingsScreen")
     })
   })
 

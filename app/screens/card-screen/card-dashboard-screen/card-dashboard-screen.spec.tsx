@@ -1,4 +1,5 @@
 import React from "react"
+import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native"
 import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
@@ -16,6 +17,7 @@ jest.mock("react-native-linear-gradient", () => ({
 
 const mockSetOptions = jest.fn()
 const mockNavigate = jest.fn()
+const mockIsFocused = jest.fn(() => true)
 jest.mock("@react-navigation/native", () => {
   const actualNav = jest.requireActual("@react-navigation/native")
   return {
@@ -24,7 +26,7 @@ jest.mock("@react-navigation/native", () => {
       navigate: mockNavigate,
       setOptions: mockSetOptions,
     }),
-    useIsFocused: () => true,
+    useIsFocused: () => mockIsFocused(),
   }
 })
 
@@ -168,6 +170,7 @@ describe("CardDashboardScreen", () => {
   beforeEach(() => {
     loadLocale("en")
     jest.clearAllMocks()
+    mockIsFocused.mockReturnValue(true)
     setupMocks()
   })
 
@@ -630,6 +633,238 @@ describe("CardDashboardScreen", () => {
       expect(mockNavigate).toHaveBeenCalledWith("cardTransactionDetailsScreen", {
         transactionId: "tx-1",
       })
+    })
+  })
+  describe("settings header button", () => {
+    it("navigates to the card settings when the header button is pressed", async () => {
+      render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      const { headerRight } = mockSetOptions.mock.calls[0][0]
+      const header = render(<ContextForScreen>{headerRight()}</ContextForScreen>)
+      fireEvent.press(header.UNSAFE_getByType(TouchableOpacity))
+
+      expect(mockNavigate).toHaveBeenCalledWith("cardSettingsScreen")
+    })
+  })
+
+  describe("refetching transactions", () => {
+    it("refetches transactions when the screen is focused", async () => {
+      render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(mockRefetch).toHaveBeenCalledTimes(1)
+    })
+
+    it("does not refetch while the screen is out of focus, and shows no spinner", async () => {
+      mockIsFocused.mockReturnValue(false)
+      setupMocks({ transactions: { loading: true } })
+
+      const view = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(mockRefetch).not.toHaveBeenCalled()
+      expect(
+        view.UNSAFE_getByType(ScrollView).props.refreshControl.props.refreshing,
+      ).toBe(false)
+    })
+
+    it("shows the refresh spinner while transactions load on a focused screen", async () => {
+      setupMocks({ transactions: { loading: true } })
+
+      const view = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(
+        view.UNSAFE_getByType(ScrollView).props.refreshControl.props.refreshing,
+      ).toBe(true)
+    })
+
+    it("refetches on pull to refresh", async () => {
+      const view = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+      mockRefetch.mockClear()
+
+      await act(async () => {
+        await view.UNSAFE_getByType(ScrollView).props.refreshControl.props.onRefresh()
+      })
+
+      expect(mockRefetch).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe("loading more on scroll", () => {
+    const scrollEndEvent = (offsetY: number) => ({
+      nativeEvent: {
+        layoutMeasurement: { height: 800 },
+        contentOffset: { y: offsetY },
+        contentSize: { height: 2000 },
+      },
+    })
+
+    it("loads more when the scroll stops within 300 of the bottom", async () => {
+      const view = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      // 2000 - 800 - 901 = 299 from the bottom
+      fireEvent(
+        view.UNSAFE_getByType(ScrollView),
+        "momentumScrollEnd",
+        scrollEndEvent(901),
+      )
+
+      expect(mockHandleLoadMore).toHaveBeenCalledTimes(1)
+    })
+
+    it("does not load more when the scroll stops 300 or more from the bottom", async () => {
+      const view = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      fireEvent(
+        view.UNSAFE_getByType(ScrollView),
+        "momentumScrollEnd",
+        scrollEndEvent(900),
+      )
+
+      expect(mockHandleLoadMore).not.toHaveBeenCalled()
+    })
+
+    it("shows a second spinner while fetching more", async () => {
+      const idle = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {})
+      const idleSpinners = idle.UNSAFE_queryAllByType(ActivityIndicator).length
+      idle.unmount()
+
+      setupMocks({ transactions: { fetchingMore: true } })
+      const fetching = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {})
+
+      expect(fetching.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(
+        idleSpinners + 1,
+      )
+    })
+  })
+
+  describe("error toast deduplication", () => {
+    const errorOf = (message: string) =>
+      new Error(message) as ReturnType<typeof mockUseCardData>["error"]
+
+    it("toasts a given error once across re-renders, and again after it clears", async () => {
+      setupMocks({ cardData: { error: errorOf("Card fetch failed") } })
+
+      const { rerender } = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {})
+      expect(mockToastShow).toHaveBeenCalledTimes(1)
+
+      // A new Error object with the same message is not toasted again.
+      setupMocks({ cardData: { error: errorOf("Card fetch failed") } })
+      rerender(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {})
+      expect(mockToastShow).toHaveBeenCalledTimes(1)
+
+      setupMocks()
+      rerender(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {})
+
+      setupMocks({ cardData: { error: errorOf("Card fetch failed") } })
+      rerender(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {})
+      expect(mockToastShow).toHaveBeenCalledTimes(2)
+    })
+
+    it("prefers the card error over the balance error", async () => {
+      setupMocks({
+        cardData: { error: errorOf("Card fetch failed") },
+        balance: { error: errorOf("Balance failed") as never },
+      })
+
+      render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {})
+
+      expect(mockToastShow).toHaveBeenCalledTimes(1)
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Card fetch failed" }),
+      )
+    })
+  })
+
+  describe("loading", () => {
+    it("shows only a spinner, no card content", async () => {
+      setupMocks({ cardData: { loading: true, card: undefined } })
+
+      const view = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      )
+      await act(async () => {})
+
+      expect(view.UNSAFE_getAllByType(ActivityIndicator).length).toBeGreaterThan(0)
+      expect(view.queryByText("No cards available")).toBeNull()
+      expect(view.queryByText("Transactions")).toBeNull()
     })
   })
 })

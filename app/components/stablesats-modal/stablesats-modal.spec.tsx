@@ -193,6 +193,35 @@ describe("StableSatsModal", () => {
       )
     })
 
+    it("opens Terms & Conditions on inline link press", () => {
+      const { getByText } = render(
+        <StableSatsModal
+          isVisible={true}
+          setIsVisible={jest.fn()}
+          variant="selfCustodial"
+        />,
+      )
+
+      fireEvent.press(getByText(LL.StablesatsModal.termsAndConditions()))
+      expect(mockLinkingOpenURL).toHaveBeenCalledWith(
+        "https://www.blink.sv/en/terms-conditions",
+      )
+    })
+
+    it("calls setIsVisible(false) when Back home is pressed", () => {
+      const setIsVisible = jest.fn()
+      const { getByText } = render(
+        <StableSatsModal
+          isVisible={true}
+          setIsVisible={setIsVisible}
+          variant="selfCustodial"
+        />,
+      )
+
+      fireEvent.press(getByText(LL.common.backHome()))
+      expect(setIsVisible).toHaveBeenCalledWith(false)
+    })
+
     it("renders the Dollar pill", () => {
       const { getByText } = render(
         <StableSatsModal

@@ -260,4 +260,39 @@ describe("useClipboard", () => {
       expect(mockSetString).not.toHaveBeenCalled()
     })
   })
+  describe("clipboard read failures", () => {
+    it("swallows a failed clipboard read when the timed clear fires", async () => {
+      mockGetString.mockRejectedValue(new Error("clipboard unavailable"))
+      const { result } = renderHook(() => useClipboard(5000))
+
+      act(() => {
+        result.current.copyToClipboard({ content: "secret" })
+      })
+      mockSetString.mockClear()
+
+      act(() => {
+        jest.advanceTimersByTime(5000)
+      })
+      await flushMicrotasks()
+
+      expect(mockGetString).toHaveBeenCalledTimes(1)
+      expect(mockSetString).not.toHaveBeenCalled()
+    })
+
+    it("swallows a failed clipboard read during the unmount clear", async () => {
+      mockGetString.mockRejectedValue(new Error("clipboard unavailable"))
+      const { result, unmount } = renderHook(() => useClipboard(5000))
+
+      act(() => {
+        result.current.copyToClipboard({ content: "secret" })
+      })
+      mockSetString.mockClear()
+
+      unmount()
+      await flushMicrotasks()
+
+      expect(mockGetString).toHaveBeenCalledTimes(1)
+      expect(mockSetString).not.toHaveBeenCalled()
+    })
+  })
 })

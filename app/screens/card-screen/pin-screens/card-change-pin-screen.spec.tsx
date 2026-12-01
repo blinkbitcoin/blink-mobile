@@ -81,6 +81,37 @@ describe("CardChangePinScreen", () => {
     })
   })
 
+  describe("biometric failure", () => {
+    it("shows the biometric-required toast and goes back", async () => {
+      mockUseBiometricGate.mockReturnValue(false)
+
+      render(
+        <ContextForScreen>
+          <CardChangePinScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      const { description, onFailure } = mockUseBiometricGate.mock.calls[0][0] as {
+        description: string
+        onFailure: () => void
+      }
+      expect(description).toBe("Verify your identity to change PIN")
+
+      act(() => {
+        onFailure()
+      })
+
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "Biometric authentication is required to change your PIN.",
+        }),
+      )
+      expect(mockGoBack).toHaveBeenCalledTimes(1)
+    })
+  })
+
   describe("rendering", () => {
     it("renders without crashing", async () => {
       const { toJSON } = render(

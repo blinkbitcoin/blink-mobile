@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { renderHook, waitFor } from "@testing-library/react-native"
+import { act, renderHook, waitFor } from "@testing-library/react-native"
 
 import { useConversionQuote } from "@app/screens/conversion-flow/hooks/use-conversion-quote"
 import {
@@ -202,5 +202,72 @@ describe("useConversionQuote", () => {
 
     // Stale resolve should not overwrite newer state.
     expect(result.current.quote).toBe(second)
+  })
+
+  it("ignores a stale rejection after params change", async () => {
+    let rejectFirst: (reason: Error) => void = () => {}
+    mockGetQuote.mockImplementationOnce(
+      () =>
+        new Promise<ConvertQuote>((_resolve, reject) => {
+          rejectFirst = reject
+        }),
+    )
+    const second = buildQuote()
+    mockGetQuote.mockResolvedValueOnce(second)
+
+    const { result, rerender } = renderHook(
+      ({ direction }: { direction: ConvertDirection }) => useHookUnderTest(direction),
+      { initialProps: { direction: ConvertDirection.BtcToUsd } },
+    )
+
+    rerender({ direction: ConvertDirection.UsdToBtc })
+    await waitFor(() => expect(result.current.quote).toBe(second))
+
+    await act(async () => {
+      rejectFirst(new Error("stale"))
+    })
+
+    expect(result.current.hasQuoteError).toBe(false)
+    expect(result.current.quote).toBe(second)
+  })
+
+  it("reports Loading while the quote is in flight and returns to Idle when params clear", async () => {
+    mockGetQuote.mockImplementationOnce(() => new Promise<ConvertQuote>(() => {}))
+
+    const { result, rerender } = renderHook(
+      ({ direction }: { direction: ConvertDirection | null }) =>
+        useHookUnderTest(direction),
+      {
+        initialProps: { direction: ConvertDirection.BtcToUsd } as {
+          direction: ConvertDirection | null
+        },
+      },
+    )
+
+    expect(result.current.isQuoting).toBe(true)
+    expect(mockGetQuote).toHaveBeenCalledWith(btcToUsdParams)
+
+    rerender({ direction: null })
+
+    await waitFor(() => expect(result.current.isQuoting).toBe(false))
+    expect(result.current.hasQuoteError).toBe(false)
+    expect(result.current.quote).toBeNull()
+  })
+
+  it("stays idle when the payment backend offers no quote function", async () => {
+    const usePaymentsMock = jest.requireMock("@app/hooks/use-payments")
+    const original = usePaymentsMock.usePayments
+    usePaymentsMock.usePayments = () => ({ getConversionQuote: undefined })
+
+    try {
+      const { result } = renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd))
+
+      await waitFor(() => expect(result.current.isQuoting).toBe(false))
+      expect(result.current.quote).toBeNull()
+      expect(result.current.hasQuoteError).toBe(false)
+      expect(mockGetQuote).not.toHaveBeenCalled()
+    } finally {
+      usePaymentsMock.usePayments = original
+    }
   })
 })

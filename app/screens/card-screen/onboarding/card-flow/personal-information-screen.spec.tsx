@@ -1,8 +1,9 @@
 import React from "react"
-import { render, fireEvent, act } from "@testing-library/react-native"
+import { render, fireEvent, act, screen } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
 import { CardPersonalInformationScreen } from "@app/screens/card-screen/onboarding/card-flow/personal-information-screen"
+import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
 import { ContextForScreen } from "../../../../../__tests__/screens/helper"
 
 jest.mock("@react-native-community/blur", () => ({
@@ -172,5 +173,79 @@ describe("CardPersonalInformationScreen", () => {
     })
 
     expect(mockNavigate).toHaveBeenCalledWith("cardOnboardingAcknowledgementScreen")
+  })
+
+  it("ignores the submit handler while a field is still missing", async () => {
+    jest.useFakeTimers()
+
+    const { getByTestId } = render(
+      <ContextForScreen>
+        <CardPersonalInformationScreen />
+      </ContextForScreen>,
+    )
+
+    await act(async () => {})
+
+    await act(async () => {
+      fireEvent.press(getByTestId("Select your occupation"))
+      fireEvent.press(getByTestId("Select your salary range"))
+      fireEvent.press(getByTestId("Select purpose"))
+    })
+
+    const button = screen.UNSAFE_getByType(GaloyPrimaryButton)
+    expect(button.props.disabled).toBe(true)
+    expect(button.props.title).toBe("Select")
+
+    // The button is disabled, so call its handler directly to reach the guard
+    await act(async () => {
+      button.props.onPress()
+    })
+    await act(async () => {
+      jest.advanceTimersByTime(500)
+    })
+
+    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false)
+    expect(mockNavigate).not.toHaveBeenCalled()
+  })
+
+  it("shows a loading button for 500ms before navigating", async () => {
+    jest.useFakeTimers()
+
+    const { getByText, getByTestId } = render(
+      <ContextForScreen>
+        <CardPersonalInformationScreen />
+      </ContextForScreen>,
+    )
+
+    await act(async () => {})
+
+    await act(async () => {
+      fireEvent.press(getByTestId("Select your occupation"))
+      fireEvent.press(getByTestId("Select your salary range"))
+      fireEvent.press(getByTestId("Select purpose"))
+      fireEvent.press(getByTestId("Select your spending range"))
+    })
+
+    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(false)
+
+    await act(async () => {
+      fireEvent.press(getByText("Submit application"))
+    })
+
+    const loadingButton = screen.UNSAFE_getByType(GaloyPrimaryButton)
+    expect(loadingButton.props.loading).toBe(true)
+    expect(loadingButton.props.disabled).toBe(true)
+
+    await act(async () => {
+      jest.advanceTimersByTime(499)
+    })
+    expect(mockNavigate).not.toHaveBeenCalled()
+
+    await act(async () => {
+      jest.advanceTimersByTime(1)
+    })
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1)
+    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false)
   })
 })

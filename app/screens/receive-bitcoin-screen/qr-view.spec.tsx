@@ -1,4 +1,5 @@
 import React from "react"
+import { Platform } from "react-native"
 import { render } from "@testing-library/react-native"
 
 import { QRView } from "@app/screens/receive-bitcoin-screen/qr-view"
@@ -14,18 +15,12 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 }))
 
 jest.mock("@rn-vui/themed", () => ({
-  makeStyles: () => () => ({
-    container: {},
-    errorContainer: {},
-    error: {},
-    qr: {},
-    expiredInvoice: {},
-    cantUsePayCode: {},
-    cantUsePayCodeText: {},
-    logoOverlay: {},
-    logoCircle: {},
-    logoImage: {},
-  }),
+  makeStyles:
+    (factory: (theme: { colors: Record<string, string> }) => Record<string, object>) =>
+    () =>
+      factory({
+        colors: { _white: "#fff", _black: "#000", grey5: "#ccc", error: "red" },
+      }),
   Text: ({ children, ...props }: { children: React.ReactNode; testID?: string }) =>
     React.createElement("Text", props, children),
   useTheme: () => ({
@@ -68,6 +63,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
         regenerateInvoiceButtonTitle: () => "Regenerate",
         setUsernameToAcceptViaPaycode: () => "Set username to accept via paycode",
         setUsernameButtonTitle: () => "Set username",
+        pleaseWaitForConversion: () => "Please wait for conversion",
       },
     },
   }),
@@ -261,14 +257,6 @@ describe("QRView", () => {
     expect(getFullUri).toHaveBeenCalledWith({ uppercase: true })
   })
 
-  it("passes correct ecl config based on type", () => {
-    const { rerender } = render(<QRView {...defaultProps} type={Invoice.Lightning} />)
-
-    rerender(<QRView {...defaultProps} type={Invoice.OnChain} />)
-
-    rerender(<QRView {...defaultProps} type={Invoice.PayCode} />)
-  })
-
   it("renders without crashing for OnChain type", () => {
     const { getByTestId } = render(
       <QRView
@@ -279,5 +267,153 @@ describe("QRView", () => {
     )
 
     expect(getByTestId("QR-Code")).toBeTruthy()
+  })
+
+  describe("states without a scannable code", () => {
+    it("shows the conversion wait instead of the QR while converting", () => {
+      const { getByTestId, getByText, queryByTestId } = render(
+        <QRView {...defaultProps} converting={true} />,
+      )
+
+      expect(getByTestId("Converting")).toBeTruthy()
+      expect(getByText("Please wait for conversion")).toBeTruthy()
+      expect(queryByTestId("QR-Code")).toBeNull()
+      expect(mockTapConfig?.enabled).toBe(false)
+    })
+
+    it("prefers the success state over the conversion wait", () => {
+      const { getByTestId, queryByTestId } = render(
+        <QRView {...defaultProps} completed={true} converting={true} />,
+      )
+
+      expect(getByTestId("Success Icon")).toBeTruthy()
+      expect(queryByTestId("Converting")).toBeNull()
+    })
+
+    it("shows the error text when the invoice failed", () => {
+      const { getByText } = render(
+        <QRView {...defaultProps} err="Something went wrong" />,
+      )
+
+      expect(getByText("Something went wrong")).toBeTruthy()
+    })
+
+    it("shows the expiry notice and regenerates on press, even with a uri available", () => {
+      const { getByText, getByTestId, queryByTestId } = render(
+        <QRView {...defaultProps} expired={true} />,
+      )
+
+      expect(queryByTestId("QR-Code")).toBeNull()
+      expect(getByText("Invoice expired")).toBeTruthy()
+      expect(getByTestId("tertiary-button").props.onPress).toBe(
+        defaultProps.regenerateInvoiceFn,
+      )
+    })
+
+    it("opens the username prompt from the paycode notice", () => {
+      const { getByText, getByTestId } = render(
+        <QRView
+          {...defaultProps}
+          isPayCode={true}
+          canUsePayCode={false}
+          getFullUri={undefined}
+        />,
+      )
+
+      expect(getByText("Set username to accept via paycode")).toBeTruthy()
+      expect(getByTestId("tertiary-button").props.onPress).toBe(
+        defaultProps.toggleIsSetLightningAddressModalVisible,
+      )
+    })
+
+    it("waits on a paycode the user can use until its uri arrives", () => {
+      const { queryByTestId, queryByText } = render(
+        <QRView
+          {...defaultProps}
+          isPayCode={true}
+          canUsePayCode={true}
+          getFullUri={undefined}
+        />,
+      )
+
+      expect(queryByTestId("QR-Code")).toBeNull()
+      expect(queryByText("Set username to accept via paycode")).toBeNull()
+      expect(mockTapConfig?.enabled).toBe(false)
+    })
+
+    it("renders an empty frame when a ready invoice has no uri yet", () => {
+      const { queryByTestId, queryByText } = render(
+        <QRView {...defaultProps} getFullUri={undefined} />,
+      )
+
+      // Looks off: the tap gesture is enabled although no QR is on screen.
+      expect(mockTapConfig?.enabled).toBe(true)
+      expect(queryByTestId("QR-Code")).toBeNull()
+      expect(queryByText("Invoice expired")).toBeNull()
+      expect(queryByTestId("tertiary-button")).toBeNull()
+    })
+  })
+
+  describe("QR content", () => {
+    type QrNode = {
+      type?: string
+      props?: { size?: number; ecl?: string; value?: string }
+      children?: QrNode[] | null
+    }
+    const findQr = (node: QrNode | QrNode[] | null): QrNode | undefined => {
+      if (!node) return undefined
+      if (Array.isArray(node)) return node.map(findQr).find(Boolean)
+      if (node.type === "QRCode") return node
+      return findQr(node.children ?? null)
+    }
+    const renderedQr = (element: React.ReactElement) =>
+      findQr(render(element).toJSON() as QrNode | QrNode[] | null)?.props
+
+    it.each([
+      [Invoice.Lightning, "L"],
+      [Invoice.OnChain, "M"],
+      [Invoice.PayCode, "M"],
+    ])("encodes a %s invoice with error correction %s", (type, ecl) => {
+      expect(renderedQr(<QRView {...defaultProps} type={type} />)).toEqual(
+        expect.objectContaining({ ecl, value: "lnbc1test" }),
+      )
+    })
+
+    describe("on Android", () => {
+      const originalOS = Platform.OS
+
+      beforeEach(() => {
+        Object.defineProperty(Platform, "OS", { configurable: true, value: "android" })
+      })
+
+      afterEach(() => {
+        Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS })
+      })
+
+      it("caps the size on high-density screens", () => {
+        mockWindow.width = 600
+        mockWindow.height = 1200
+        mockWindow.scale = 3.5
+
+        expect(renderedQr(<QRView {...defaultProps} />)?.size).toBe(240)
+      })
+
+      it("keeps the width-based size at ordinary densities", () => {
+        mockWindow.scale = 3
+
+        expect(renderedQr(<QRView {...defaultProps} />)?.size).toBe(194)
+      })
+    })
+  })
+
+  it("gives press feedback without copying when no copy handler is set", () => {
+    render(<QRView {...defaultProps} copyToClipboard={undefined} />)
+
+    mockTapConfig?.onBegin?.()
+    mockTapConfig?.onDeactivate?.()
+    mockTapConfig?.onFinalize?.()
+
+    expect(mockPressIn).toHaveBeenCalledTimes(1)
+    expect(mockPressOut).toHaveBeenCalledTimes(1)
   })
 })

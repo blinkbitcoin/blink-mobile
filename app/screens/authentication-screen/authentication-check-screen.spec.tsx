@@ -1,5 +1,5 @@
 import React from "react"
-import { render } from "@testing-library/react-native"
+import { render, screen } from "@testing-library/react-native"
 
 import { AuthenticationCheckScreen } from "@app/screens/authentication-screen/authentication-check-screen"
 import { updateDeviceSessionCount } from "@app/graphql/client-only-query"
@@ -8,7 +8,10 @@ import { AuthenticationScreenPurpose, PinScreenPurpose } from "@app/utils/enum"
 import KeyStoreWrapper from "@app/utils/storage/secureStorage"
 import type { SecureExists } from "@app/utils/storage/secure-store"
 
-import { ContextForScreen } from "../../../__tests__/screens/helper"
+import {
+  ContextForScreen,
+  ContextForScreenWithTheme,
+} from "../../../__tests__/screens/helper"
 import { flushEffects } from "../../../__tests__/helpers/flush-effects"
 
 const mockReplace = jest.fn()
@@ -45,6 +48,12 @@ jest.mock("@app/utils/storage/secureStorage", () => ({
     getSessionProfiles: jest.fn().mockResolvedValue([]),
   },
 }))
+
+jest.mock("@app/assets/logo/app-logo-dark.svg", () => "AppLogoDark")
+jest.mock("@app/assets/logo/blink-logo-light.svg", () => "AppLogoLight")
+
+const AppLogoDark = "AppLogoDark" as unknown as React.ComponentType
+const AppLogoLight = "AppLogoLight" as unknown as React.ComponentType
 
 const mockedKeyStore = jest.mocked(KeyStoreWrapper)
 const mockedBiometrics = jest.mocked(BiometricWrapper)
@@ -163,6 +172,26 @@ describe("AuthenticationCheckScreen", () => {
       expect(updateDeviceSessionCount).not.toHaveBeenCalled()
       expect(mockReplace).not.toHaveBeenCalled()
     })
+  })
+
+  it("shows the light logo under the default theme", async () => {
+    renderScreen()
+    await flushEffects()
+
+    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeTruthy()
+    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeNull()
+  })
+
+  it("swaps in the dark logo when the theme is dark", async () => {
+    render(
+      <ContextForScreenWithTheme mode="dark">
+        <AuthenticationCheckScreen />
+      </ContextForScreenWithTheme>,
+    )
+    await flushEffects()
+
+    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeTruthy()
+    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeNull()
   })
 
   it("keeps the pin screen when the sensor is unavailable, even with biometrics on", async () => {

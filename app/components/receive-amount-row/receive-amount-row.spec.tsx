@@ -1,6 +1,12 @@
 import React from "react"
-import { Text as ReactNativeText, View } from "react-native"
-import { render, fireEvent } from "@testing-library/react-native"
+import {
+  Text as ReactNativeText,
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from "react-native"
+import { act, render, fireEvent } from "@testing-library/react-native"
 
 import { WalletCurrency } from "@app/graphql/generated"
 import { ReceiveAmountRow } from "@app/components/receive-amount-row"
@@ -12,7 +18,9 @@ const mockFormatMoneyAmount = jest.fn(
     `$${moneyAmount.amount}`,
 )
 
-const mockGetSecondary = jest.fn(() => null)
+const mockGetSecondary = jest.fn<MoneyAmount<WalletOrDisplayCurrency> | null, []>(
+  () => null,
+)
 
 jest.mock("@app/hooks/use-display-currency", () => ({
   useDisplayCurrency: () => ({
@@ -35,17 +43,17 @@ jest.mock("@rn-vui/themed", () => ({
       },
     },
   }),
-  makeStyles: () => () => ({
-    container: {},
-    disabledOverlay: {},
-    textDisabled: { opacity: 0.5 },
-    iconHidden: { opacity: 0 },
-    amountSection: {},
-    amountText: {},
-    placeholderText: {},
-    secondaryText: {},
-    walletSection: {},
-  }),
+  makeStyles:
+    (factory: (theme: { colors: Record<string, string> }) => Record<string, object>) =>
+    () =>
+      factory({
+        colors: {
+          black: "black",
+          grey5: "grey5",
+          grey6: "grey6",
+          background: "background",
+        },
+      }),
 }))
 
 jest.mock("@app/i18n/i18n-react", () => ({
@@ -62,9 +70,10 @@ jest.mock("@app/i18n/i18n-react", () => ({
   }),
 }))
 
+const mockTriggerSpin = jest.fn()
 jest.mock("@app/components/animations", () => ({
   useAlternatingSpin: () => ({
-    triggerSpin: jest.fn(),
+    triggerSpin: mockTriggerSpin,
     spinStyle: {},
   }),
 }))
@@ -83,9 +92,24 @@ jest.mock("@app/components/atomic/galoy-icon", () => ({
   GaloyIcon: ({ name }: { name: string }) => <View testID={`galoy-icon-${name}`} />,
 }))
 
+type ModalProps = {
+  moneyAmount?: MoneyAmount<WalletOrDisplayCurrency>
+  isOpen: boolean
+  onSetAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void
+  close: () => void
+}
+const mockModalProps: { current?: ModalProps } = {}
 jest.mock("@app/components/amount-input/amount-input-modal", () => ({
-  AmountInputModal: () => null,
+  AmountInputModal: (props: ModalProps) => {
+    mockModalProps.current = props
+    return null
+  },
 }))
+
+const modal = (): ModalProps => {
+  if (!mockModalProps.current) throw new Error("AmountInputModal did not render")
+  return mockModalProps.current
+}
 
 jest.mock("react-native-reanimated", () => ({
   __esModule: true,
@@ -254,5 +278,164 @@ describe("ReceiveAmountRow", () => {
 
       expect(mockOnToggleWallet).toHaveBeenCalledTimes(1)
     })
+  })
+
+  describe("with an amount set", () => {
+    const amount = {
+      amount: 5000,
+      currency: WalletCurrency.Btc,
+      currencyCode: "BTC",
+    } as MoneyAmount<WalletOrDisplayCurrency>
+
+    it("shows the display amount instead of the placeholder", () => {
+      const { getByText, getByLabelText, queryByText } = render(
+        <ReceiveAmountRow {...defaultProps} unitOfAccountAmount={amount} />,
+      )
+
+      expect(getByText("$100")).toBeTruthy()
+      expect(getByLabelText("$100")).toBeTruthy()
+      expect(queryByText("Tap to set amount")).toBeNull()
+      expect(mockConvertMoneyAmount).toHaveBeenCalledWith(amount, "DisplayCurrency")
+      expect(mockConvertMoneyAmount).toHaveBeenCalledWith(amount, WalletCurrency.Btc)
+    })
+
+    it("shows the secondary amount underneath when the currencies differ", () => {
+      mockGetSecondary.mockReturnValueOnce({
+        amount: 5000,
+        currency: WalletCurrency.Btc,
+        currencyCode: "BTC",
+      } as MoneyAmount<WalletOrDisplayCurrency>)
+
+      const { getByText } = render(
+        <ReceiveAmountRow {...defaultProps} unitOfAccountAmount={amount} />,
+      )
+
+      expect(getByText("$100")).toBeTruthy()
+      expect(getByText("$5000")).toBeTruthy()
+    })
+
+    it("shows only the primary amount when there is no secondary one", () => {
+      const { queryByText } = render(
+        <ReceiveAmountRow {...defaultProps} unitOfAccountAmount={amount} />,
+      )
+
+      expect(queryByText("$5000")).toBeNull()
+    })
+
+    it("treats a zero amount as unset", () => {
+      const { getByText } = render(
+        <ReceiveAmountRow
+          {...defaultProps}
+          unitOfAccountAmount={{ ...amount, amount: 0 }}
+        />,
+      )
+
+      expect(getByText("Tap to set amount")).toBeTruthy()
+      expect(mockConvertMoneyAmount).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("amount modal", () => {
+    it("stays closed until the amount is pressed", () => {
+      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} />)
+
+      expect(modal().isOpen).toBe(false)
+
+      fireEvent.press(getByLabelText("Tap to set amount"))
+
+      expect(modal().isOpen).toBe(true)
+    })
+
+    it("does not open when the caller cannot set an amount", () => {
+      const rendered = render(<ReceiveAmountRow {...defaultProps} canSetAmount={false} />)
+
+      fireEvent.press(rendered.getByLabelText("Tap to set amount"))
+      expect(modal().isOpen).toBe(false)
+
+      /** The Pressable is disabled as well, so the handler's own guard is only reachable
+       *  by calling it directly; it must still refuse to open the modal. */
+      const [amountPressable] = rendered.UNSAFE_root.findAll(
+        (node) =>
+          node.props.accessibilityLabel === "Tap to set amount" &&
+          typeof node.props.onPress === "function",
+      )
+      act(() => amountPressable.props.onPress())
+      expect(modal().isOpen).toBe(false)
+    })
+
+    it("hands the chosen amount to the caller and closes", () => {
+      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} />)
+      fireEvent.press(getByLabelText("Tap to set amount"))
+
+      const chosen = {
+        amount: 42,
+        currency: WalletCurrency.Usd,
+        currencyCode: "USD",
+      } as MoneyAmount<WalletOrDisplayCurrency>
+      act(() => modal().onSetAmount(chosen))
+
+      expect(mockSetAmount).toHaveBeenCalledWith(chosen)
+      expect(modal().isOpen).toBe(false)
+    })
+
+    it("closes without setting an amount when dismissed", () => {
+      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} />)
+      fireEvent.press(getByLabelText("Tap to set amount"))
+
+      act(() => modal().close())
+
+      expect(modal().isOpen).toBe(false)
+      expect(mockSetAmount).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("press feedback", () => {
+    /** The row is the one view carrying the 67pt minimum height. */
+    const containerBackground = (root: ReturnType<typeof render>) => {
+      const row = root
+        .UNSAFE_getAllByType(View)
+        .find(
+          (node) =>
+            StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>)?.minHeight ===
+            67,
+        )
+      return StyleSheet.flatten(row?.props.style as StyleProp<ViewStyle>)?.backgroundColor
+    }
+
+    it.each(["Tap to set amount", "Toggle wallet"])(
+      "darkens the whole row while %s is held",
+      (label) => {
+        const root = render(<ReceiveAmountRow {...defaultProps} />)
+        expect(containerBackground(root)).toBe("grey5")
+
+        fireEvent(root.getByLabelText(label), "pressIn")
+        expect(containerBackground(root)).toBe("grey6")
+
+        fireEvent(root.getByLabelText(label), "pressOut")
+        expect(containerBackground(root)).toBe("grey5")
+      },
+    )
+
+    it("spins the icon before toggling the wallet", () => {
+      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} />)
+
+      fireEvent.press(getByLabelText("Toggle wallet"))
+
+      expect(mockTriggerSpin).toHaveBeenCalledTimes(1)
+      expect(mockTriggerSpin.mock.invocationCallOrder[0]).toBeLessThan(
+        mockOnToggleWallet.mock.invocationCallOrder[0],
+      )
+    })
+  })
+
+  it("lays a half-opaque overlay over the row when disabled", () => {
+    const rendered = render(<ReceiveAmountRow {...defaultProps} disabled />)
+
+    const overlay = rendered
+      .UNSAFE_getAllByType(View)
+      .find((node) => node.props.pointerEvents === "none")
+    expect(overlay?.props.style).toEqual(
+      expect.objectContaining({ backgroundColor: "background", opacity: 0.5 }),
+    )
   })
 })

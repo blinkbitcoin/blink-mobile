@@ -1,0 +1,357 @@
+import React from "react"
+import { ActivityIndicator, StyleSheet, View } from "react-native"
+
+import { act, fireEvent, render, screen } from "@testing-library/react-native"
+import type { ReactTestInstance } from "react-test-renderer"
+
+import SlideUpHandle from "@app/components/slide-up-handle"
+
+type PanEvent = { translationY: number }
+type PanConfig = {
+  enabled: boolean
+  onActivate: () => void
+  onUpdate: (event: PanEvent) => void
+  onDeactivate: (event: PanEvent) => void
+}
+
+let mockPanConfig: PanConfig | undefined
+
+jest.mock("react-native-gesture-handler", () => ({
+  usePanGesture: (config: PanConfig) => {
+    mockPanConfig = config
+    return config
+  },
+  GestureDetector: ({ children }: { children: React.ReactNode }) => children,
+}))
+
+// Animated styles are evaluated on every render from plain shared values, so
+// the computed styles can be read from the rendered tree.
+jest.mock("react-native-reanimated", () => {
+  const ReactNs = jest.requireActual<typeof import("react")>("react")
+  const RN = jest.requireActual<typeof import("react-native")>("react-native")
+  const interpolate = (
+    value: number,
+    input: [number, number],
+    output: [number, number],
+  ) => {
+    const ratio = Math.min(Math.max((value - input[0]) / (input[1] - input[0]), 0), 1)
+    return output[0] + ratio * (output[1] - output[0])
+  }
+  return {
+    __esModule: true,
+    default: { View: RN.View },
+    Extrapolation: { CLAMP: "clamp" },
+    interpolate,
+    runOnJS: (fn: (...args: unknown[]) => unknown) => fn,
+    useAnimatedStyle: (updater: () => object) => updater(),
+    useSharedValue: (initial: number) => ReactNs.useRef({ value: initial }).current,
+    withSpring: (value: number) => value,
+    withTiming: (value: number) => value,
+  }
+})
+
+jest.mock("@rn-vui/themed", () => {
+  const colors = { grey2: "#999", grey3: "#666", grey5: "#f5f5f5" }
+  return {
+    makeStyles:
+      (fn: (...args: unknown[]) => Record<string, object>) => (props?: unknown) =>
+        fn({ colors }, props ?? {}),
+    useTheme: () => ({ theme: { colors, mode: "light" } }),
+  }
+})
+
+jest.mock("@app/components/atomic/galoy-icon", () => {
+  const ReactNs = jest.requireActual<typeof import("react")>("react")
+  return {
+    GaloyIcon: ({ name, size, color }: { name: string; size: number; color: string }) =>
+      ReactNs.createElement("View", { testID: `icon-${name}`, size, color }),
+  }
+})
+
+const panConfig = (): PanConfig => {
+  if (!mockPanConfig) throw new Error("usePanGesture was not called")
+  return mockPanConfig
+}
+
+// The rendered Pressable is not the type react-native exports, so walk up
+// from its content to the component named Pressable
+const pressable = (): ReactTestInstance => {
+  const content =
+    screen.queryByTestId("icon-caret-up") ?? screen.UNSAFE_getByType(ActivityIndicator)
+  let node: ReactTestInstance | null = content
+  const nameOf = (type: unknown) => {
+    const { displayName, name } = type as { displayName?: string; name?: string }
+    return displayName ?? name
+  }
+  while (node && nameOf(node.type) !== "Pressable") {
+    node = node.parent
+  }
+  if (!node) throw new Error("Pressable not found")
+  return node
+}
+
+const flatStyle = (style: unknown) => StyleSheet.flatten(style as never) ?? {}
+
+describe("SlideUpHandle", () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+    mockPanConfig = undefined
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it("renders the caret icon and positions the overlay 20 above the bottom by default", () => {
+    const { toJSON } = render(<SlideUpHandle onAction={jest.fn()} />)
+
+    const icon = screen.getByTestId("icon-caret-up")
+    expect(icon.props.size).toBe(18)
+    expect(icon.props.color).toBe("#999")
+    expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull()
+
+    const root = toJSON() as unknown as {
+      props: { style: unknown; pointerEvents: string }
+    }
+    expect(root.props.pointerEvents).toBe("box-none")
+    expect(flatStyle(root.props.style)).toMatchObject({
+      position: "absolute",
+      bottom: 20,
+    })
+    expect(panConfig().enabled).toBe(true)
+  })
+
+  it("uses a custom bottom offset", () => {
+    const { toJSON } = render(<SlideUpHandle onAction={jest.fn()} bottomOffset={64} />)
+
+    const root = toJSON() as unknown as { props: { style: unknown } }
+    expect(flatStyle(root.props.style)).toMatchObject({ bottom: 64 })
+  })
+
+  it("runs the action and shows a spinner for one second when pressed", () => {
+    const onAction = jest.fn()
+    render(<SlideUpHandle onAction={onAction} />)
+
+    fireEvent.press(pressable())
+
+    expect(onAction).toHaveBeenCalledTimes(1)
+    const spinner = screen.UNSAFE_getByType(ActivityIndicator)
+    expect(spinner.props.size).toBe("small")
+    expect(spinner.props.color).toBe("#999")
+    expect(screen.queryByTestId("icon-caret-up")).toBeNull()
+    expect(panConfig().enabled).toBe(false)
+
+    act(() => {
+      jest.advanceTimersByTime(999)
+    })
+    expect(screen.UNSAFE_queryByType(ActivityIndicator)).not.toBeNull()
+
+    act(() => {
+      jest.advanceTimersByTime(1)
+    })
+    expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull()
+    expect(screen.getByTestId("icon-caret-up")).toBeTruthy()
+    expect(panConfig().enabled).toBe(true)
+  })
+
+  it("ignores presses while loading", () => {
+    const onAction = jest.fn()
+    render(<SlideUpHandle onAction={onAction} />)
+
+    fireEvent.press(pressable())
+    expect(pressable().props.disabled).toBe(true)
+    // The Pressable is disabled, so call its handler directly to reach the guard
+    act(() => {
+      pressable().props.onPress()
+    })
+
+    expect(onAction).toHaveBeenCalledTimes(1)
+  })
+
+  it("clears the loading timer on unmount", () => {
+    const onAction = jest.fn()
+    const { unmount } = render(<SlideUpHandle onAction={onAction} />)
+
+    fireEvent.press(pressable())
+    expect(jest.getTimerCount()).toBeGreaterThan(0)
+    unmount()
+
+    expect(jest.getTimerCount()).toBe(0)
+  })
+
+  it("does nothing on press and disables the gesture when disabled", () => {
+    const onAction = jest.fn()
+    render(<SlideUpHandle onAction={onAction} disabled />)
+
+    expect(panConfig().enabled).toBe(false)
+    expect(pressable().props.disabled).toBe(true)
+
+    fireEvent.press(pressable())
+    act(() => {
+      pressable().props.onPress()
+    })
+
+    expect(onAction).not.toHaveBeenCalled()
+    expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull()
+  })
+
+  it("adds the pressed background to the icon container only while pressed", () => {
+    render(<SlideUpHandle onAction={jest.fn()} />)
+    const renderContent = pressable().props.children as (state: {
+      pressed: boolean
+    }) => React.ReactElement<{ style: unknown }>
+
+    expect(flatStyle(renderContent({ pressed: true }).props.style)).toMatchObject({
+      width: 40,
+      height: 40,
+      backgroundColor: "#f5f5f5",
+      borderRadius: 20,
+    })
+    expect(flatStyle(renderContent({ pressed: false }).props.style)).not.toHaveProperty(
+      "borderRadius",
+    )
+  })
+
+  describe("progress indicator", () => {
+    const fill = () =>
+      screen
+        .UNSAFE_getAllByType(View)
+        .find((node) => flatStyle(node.props.style).backgroundColor === "#666")!
+    const track = () => fill().parent!
+
+    it("starts hidden and empty", () => {
+      render(<SlideUpHandle onAction={jest.fn()} />)
+
+      expect(flatStyle(fill().props.style)).toMatchObject({ height: 0, width: "100%" })
+      expect(flatStyle(track().props.style)).toMatchObject({ opacity: 0, height: 64 })
+    })
+
+    it("fills completely while loading", () => {
+      render(<SlideUpHandle onAction={jest.fn()} />)
+
+      fireEvent.press(pressable())
+
+      expect(flatStyle(fill().props.style)).toMatchObject({ height: 64 })
+    })
+
+    it("follows the drag distance and lifts and grows the icon while active", () => {
+      const onAction = jest.fn()
+      const { rerender } = render(<SlideUpHandle onAction={onAction} />)
+
+      act(() => {
+        panConfig().onActivate()
+        panConfig().onUpdate({ translationY: -40 })
+      })
+      rerender(<SlideUpHandle onAction={onAction} />)
+
+      expect(flatStyle(fill().props.style)).toMatchObject({ height: 32 })
+      expect(flatStyle(track().props.style)).toMatchObject({ opacity: 1 })
+      const iconContainer = screen.getByTestId("icon-caret-up").parent!.parent!
+      expect(flatStyle(iconContainer.props.style).transform).toEqual([
+        { translateY: -14 },
+        { scale: 1.06 },
+      ])
+    })
+
+    it("caps the drag at the full swipe distance", () => {
+      const onAction = jest.fn()
+      const { rerender } = render(<SlideUpHandle onAction={onAction} />)
+
+      act(() => {
+        panConfig().onUpdate({ translationY: -500 })
+      })
+      rerender(<SlideUpHandle onAction={onAction} />)
+
+      expect(flatStyle(fill().props.style)).toMatchObject({ height: 64 })
+      const iconContainer = screen.getByTestId("icon-caret-up").parent!.parent!
+      expect(flatStyle(iconContainer.props.style).transform).toEqual([
+        { translateY: -28 },
+        { scale: 1 },
+      ])
+    })
+
+    it("snaps back to empty and hidden when released", () => {
+      const onAction = jest.fn()
+      const { rerender } = render(<SlideUpHandle onAction={onAction} />)
+
+      act(() => {
+        panConfig().onActivate()
+        panConfig().onUpdate({ translationY: -40 })
+        panConfig().onDeactivate({ translationY: -40 })
+      })
+      rerender(<SlideUpHandle onAction={onAction} />)
+
+      expect(flatStyle(fill().props.style)).toMatchObject({ height: 0 })
+      expect(flatStyle(track().props.style)).toMatchObject({ opacity: 0 })
+    })
+  })
+
+  describe("swipe gesture", () => {
+    it("runs the action after a full upward swipe", () => {
+      const onAction = jest.fn()
+      render(<SlideUpHandle onAction={onAction} />)
+
+      act(() => {
+        panConfig().onActivate()
+        panConfig().onUpdate({ translationY: -120 })
+        panConfig().onDeactivate({ translationY: -120 })
+      })
+
+      expect(onAction).toHaveBeenCalledTimes(1)
+      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy()
+    })
+
+    it("counts a swipe within the completion tolerance as full", () => {
+      const onAction = jest.fn()
+      render(<SlideUpHandle onAction={onAction} />)
+
+      act(() => {
+        panConfig().onActivate()
+        panConfig().onUpdate({ translationY: -75 })
+        panConfig().onDeactivate({ translationY: -75 })
+      })
+
+      expect(onAction).toHaveBeenCalledTimes(1)
+    })
+
+    it("does not run the action for a partial upward swipe", () => {
+      const onAction = jest.fn()
+      render(<SlideUpHandle onAction={onAction} />)
+
+      act(() => {
+        panConfig().onActivate()
+        panConfig().onUpdate({ translationY: -74 })
+        panConfig().onDeactivate({ translationY: -74 })
+      })
+
+      expect(onAction).not.toHaveBeenCalled()
+      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull()
+    })
+
+    it("resets the drag when moving downward and does not run the action", () => {
+      const onAction = jest.fn()
+      render(<SlideUpHandle onAction={onAction} />)
+
+      act(() => {
+        panConfig().onActivate()
+        panConfig().onUpdate({ translationY: -120 })
+        panConfig().onUpdate({ translationY: 10 })
+        panConfig().onDeactivate({ translationY: 10 })
+      })
+
+      expect(onAction).not.toHaveBeenCalled()
+    })
+
+    it("does not run the action when released downward after a full drag", () => {
+      const onAction = jest.fn()
+      render(<SlideUpHandle onAction={onAction} />)
+
+      act(() => {
+        panConfig().onUpdate({ translationY: -120 })
+        panConfig().onDeactivate({ translationY: 0 })
+      })
+
+      expect(onAction).not.toHaveBeenCalled()
+    })
+  })
+})

@@ -749,3 +749,151 @@ describe("createSelfCustodialLnurlPaymentDetails", () => {
     })
   })
 })
+
+describe("createSelfCustodialLnurlPaymentDetails — setters, defaults and zero amount", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    convertMoneyAmount.mockImplementation((amount, target) => ({
+      amount: amount.amount,
+      currency: target,
+      currencyCode: target,
+    }))
+    mockExtractLnurlFee.mockReturnValue(5)
+  })
+
+  describe("success action decipher stubs", () => {
+    it("returns null from decipher for Message and Url success actions", async () => {
+      mockPrepareLnurl.mockResolvedValue({})
+      mockExecuteLnurl.mockResolvedValueOnce({
+        payment: { id: "p1" },
+        successAction: { tag: "Message", inner: { data: { message: "Thanks!" } } },
+      })
+      mockExecuteLnurl.mockResolvedValueOnce({
+        payment: { id: "p2" },
+        successAction: {
+          tag: "Url",
+          inner: { data: { description: "Receipt", url: "https://r.example/1" } },
+        },
+      })
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams())
+      if (!detail.canSendPayment) throw new Error("expected canSendPayment")
+
+      const messageResult = await detail.sendPaymentMutation({} as never)
+      const urlResult = await detail.sendPaymentMutation({} as never)
+
+      expect(messageResult.extraInfo?.successAction?.decipher("pre")).toBeNull()
+      expect(urlResult.extraInfo?.successAction?.decipher("pre")).toBeNull()
+    })
+
+    it("returns no success action when the SDK response carries none", async () => {
+      mockPrepareLnurl.mockResolvedValue({})
+      mockExecuteLnurl.mockResolvedValue({ payment: { id: "p1", timestamp: 7 } })
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams())
+      if (!detail.canSendPayment) throw new Error("expected canSendPayment")
+
+      const result = await detail.sendPaymentMutation({} as never)
+
+      expect(result.extraInfo?.successAction).toBeUndefined()
+      expect(result.extraInfo?.preimage).toBeUndefined()
+      expect(result.transaction).toEqual({ createdAt: 7 })
+    })
+  })
+
+  describe("recreating setters", () => {
+    it("setConvertMoneyAmount rebuilds the detail with the new converter", () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams())
+      const doubled = jest.fn((amount, target) => ({
+        amount: amount.amount * 2,
+        currency: target,
+        currencyCode: target,
+      }))
+
+      const next = detail.setConvertMoneyAmount(doubled)
+
+      expect(next.convertMoneyAmount).toBe(doubled)
+      expect(next.settlementAmount.amount).toBe(3000)
+      expect(doubled).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: 1500 }),
+        WalletCurrency.Btc,
+      )
+    })
+
+    it("setInvoice rebuilds an equivalent lnurl detail", () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams())
+      if (detail.paymentType !== PaymentType.Lnurl) throw new Error("expected lnurl")
+
+      const next = detail.setInvoice({} as never)
+
+      expect(next.paymentType).toBe(PaymentType.Lnurl)
+      expect(next.destination).toBe("user@example.com")
+      expect(next.settlementAmount.amount).toBe(1500)
+      expect(next.memo).toBe(detail.memo)
+    })
+
+    it("setSuccessAction rebuilds the detail carrying the new success action", () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams())
+      if (detail.paymentType !== PaymentType.Lnurl) throw new Error("expected lnurl")
+      const successAction = {
+        tag: "message",
+        message: "hi",
+        description: null,
+        url: null,
+        ciphertext: null,
+        iv: null,
+        decipher: () => null,
+      }
+
+      const next = detail.setSuccessAction(successAction)
+
+      if (next.paymentType !== PaymentType.Lnurl) throw new Error("expected lnurl")
+      expect(next.successAction).toBe(successAction)
+      expect(detail.successAction).toBeUndefined()
+    })
+  })
+
+  describe("pay request defaults", () => {
+    it("sends an empty domain and no address when the destination gives neither", async () => {
+      mockPrepareLnurl.mockResolvedValue({})
+      const detail = createSelfCustodialLnurlPaymentDetails(
+        createParams({
+          lnurlParams: baseLnurlParams({
+            domain: undefined as unknown as string,
+            identifier: "",
+          }),
+        }),
+      )
+      if (!detail.canGetFee) throw new Error("expected canGetFee")
+      await detail.getFee({} as never)
+
+      expect(mockPrepareLnurl).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.objectContaining({
+          payRequest: expect.objectContaining({
+            domain: "",
+            address: undefined,
+            url: "lnurl1abc",
+          }),
+        }),
+      )
+    })
+  })
+
+  describe("zero amount", () => {
+    it("disables sending and fee quotes while the amount is 0", () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(
+        createParams({
+          unitOfAccountAmount: {
+            amount: 0,
+            currency: WalletCurrency.Btc,
+            currencyCode: WalletCurrency.Btc,
+          },
+        }),
+      )
+
+      expect(detail.canSendPayment).toBe(false)
+      expect(detail.canGetFee).toBe(false)
+      expect(detail).not.toHaveProperty("getFee")
+      expect(detail).not.toHaveProperty("sendPaymentMutation")
+    })
+  })
+})

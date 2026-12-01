@@ -4,10 +4,9 @@ import { useTotalBalance } from "@app/components/balance-header/use-total-balanc
 import { WalletCurrency } from "@app/graphql/generated"
 
 const mockConvertMoneyAmount = jest.fn()
-const mockFormatMoneyAmount = jest.fn(
-  ({ moneyAmount }: { moneyAmount: { amount: number } }) =>
-    `$${(moneyAmount.amount / 100).toFixed(2)}`,
-)
+const defaultFormat = ({ moneyAmount }: { moneyAmount: { amount: number } }) =>
+  `$${(moneyAmount.amount / 100).toFixed(2)}`
+const mockFormatMoneyAmount = jest.fn(defaultFormat)
 
 jest.mock("@app/hooks", () => ({
   usePriceConversion: () => ({ convertMoneyAmount: mockConvertMoneyAmount() }),
@@ -25,6 +24,7 @@ const wallets = [
 describe("useTotalBalance", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockFormatMoneyAmount.mockImplementation(defaultFormat)
   })
 
   /** satsBalance feeds thresholds read without consulting isLoading (the backup nudge),
@@ -79,5 +79,150 @@ describe("useTotalBalance", () => {
     expect(usdCalls[0][0]).toEqual(
       expect.objectContaining({ amount: 50_000, currencyCode: "USD" }),
     )
+  })
+
+  describe("totals", () => {
+    const identity = ({ amount }: { amount: number }) => ({
+      amount,
+      currency: "DisplayCurrency",
+      currencyCode: "USD",
+    })
+
+    it("formats the summed display amount and parses the unsymbolled string as the numeric balance", () => {
+      mockConvertMoneyAmount.mockReturnValue(identity)
+      mockFormatMoneyAmount.mockImplementation(
+        ({
+          moneyAmount,
+          noSymbol,
+        }: {
+          moneyAmount: { amount: number }
+          noSymbol?: boolean
+        }) =>
+          noSymbol
+            ? (moneyAmount.amount / 100).toFixed(2)
+            : `$${(moneyAmount.amount / 100).toFixed(2)}`,
+      )
+
+      const { result } = renderHook(() => useTotalBalance(wallets))
+
+      expect(result.current).toEqual({
+        formattedBalance: "$10500.00",
+        numericBalance: 10500,
+        satsBalance: 1_050_000,
+        isLoading: false,
+      })
+      expect(mockFormatMoneyAmount).toHaveBeenCalledWith({
+        moneyAmount: {
+          amount: 1_050_000,
+          currency: "DisplayCurrency",
+          currencyCode: "USD",
+        },
+        noSymbol: true,
+        noSuffix: true,
+      })
+    })
+
+    it("falls back to 0 when the unsymbolled amount is not a plain number", () => {
+      mockConvertMoneyAmount.mockReturnValue(identity)
+      mockFormatMoneyAmount.mockImplementation(() => "1,050.00")
+
+      const { result } = renderHook(() => useTotalBalance(wallets))
+
+      expect(result.current.numericBalance).toBe(0)
+      expect(result.current.formattedBalance).toBe("1,050.00")
+    })
+
+    it("reports the BTC wallet balance as sats when the USD wallet is empty", () => {
+      // Converting back to BTC would double-count, so the raw BTC balance is used.
+      const convert = jest.fn((amount: { amount: number }, target: string) =>
+        target === WalletCurrency.Btc
+          ? { amount: 999, currency: WalletCurrency.Btc, currencyCode: "BTC" }
+          : identity(amount),
+      )
+      mockConvertMoneyAmount.mockReturnValue(convert)
+
+      const { result } = renderHook(() =>
+        useTotalBalance([
+          { id: "btc", balance: 2_000, walletCurrency: WalletCurrency.Btc },
+          { id: "usd", balance: 0, walletCurrency: WalletCurrency.Usd },
+        ]),
+      )
+
+      expect(result.current.satsBalance).toBe(2_000)
+    })
+
+    it("uses the total converted back to BTC when the USD wallet holds funds", () => {
+      const convert = jest.fn((amount: { amount: number }, target: string) =>
+        target === WalletCurrency.Btc
+          ? { amount: 777, currency: WalletCurrency.Btc, currencyCode: "BTC" }
+          : identity(amount),
+      )
+      mockConvertMoneyAmount.mockReturnValue(convert)
+
+      const { result } = renderHook(() => useTotalBalance(wallets))
+
+      expect(result.current.satsBalance).toBe(777)
+      expect(convert).toHaveBeenLastCalledWith(
+        { amount: 1_050_000, currency: "DisplayCurrency", currencyCode: "USD" },
+        WalletCurrency.Btc,
+      )
+    })
+
+    it("reports 0 sats when both wallets are empty and the BTC conversion fails", () => {
+      const convert = jest.fn((amount: { amount: number }, target: string) =>
+        target === WalletCurrency.Btc ? undefined : identity(amount),
+      )
+      mockConvertMoneyAmount.mockReturnValue(convert)
+
+      const { result } = renderHook(() =>
+        useTotalBalance([
+          { id: "btc", balance: 0, walletCurrency: WalletCurrency.Btc },
+          { id: "usd", balance: 0, walletCurrency: WalletCurrency.Usd },
+        ]),
+      )
+
+      expect(result.current.satsBalance).toBe(0)
+    })
+
+    it("reports 0 sats when the BTC conversion yields a non-numeric amount", () => {
+      const convert = jest.fn((amount: { amount: number }, target: string) =>
+        target === WalletCurrency.Btc
+          ? { amount: "not-a-number", currency: WalletCurrency.Btc, currencyCode: "BTC" }
+          : identity(amount),
+      )
+      mockConvertMoneyAmount.mockReturnValue(convert)
+
+      const { result } = renderHook(() => useTotalBalance(wallets))
+
+      expect(result.current.satsBalance).toBe(0)
+    })
+
+    it("returns the zero total, not loading, when a conversion yields nothing", () => {
+      mockConvertMoneyAmount.mockReturnValue(() => undefined)
+
+      const { result } = renderHook(() => useTotalBalance(wallets))
+
+      expect(result.current).toEqual({
+        formattedBalance: "$0.00",
+        numericBalance: 0,
+        satsBalance: 0,
+        isLoading: false,
+      })
+    })
+
+    it("converts NaN amounts when no wallets are given", () => {
+      const convert = jest.fn(identity)
+      mockConvertMoneyAmount.mockReturnValue(convert)
+
+      const { result } = renderHook(() => useTotalBalance(undefined))
+
+      expect(convert.mock.calls[0][0]).toEqual(
+        expect.objectContaining({ amount: NaN, currencyCode: "BTC" }),
+      )
+      expect(convert.mock.calls[1][0]).toEqual(
+        expect.objectContaining({ amount: NaN, currencyCode: "USD" }),
+      )
+      expect(result.current.satsBalance).toBe(0)
+    })
   })
 })

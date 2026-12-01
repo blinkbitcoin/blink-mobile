@@ -1,5 +1,5 @@
 import React from "react"
-import { Text as RNText, View } from "react-native"
+import { StyleSheet, Text as RNText, View } from "react-native"
 import { render, fireEvent } from "@testing-library/react-native"
 
 import { AddToWalletButton } from "@app/components/card-screen/add-to-wallet-button"
@@ -14,12 +14,10 @@ jest.mock("@rn-vui/themed", () => ({
       },
     },
   }),
-  makeStyles: () => () => ({
-    button: {},
-    buttonDisabled: { opacity: 0.5 },
-    buttonPressed: { opacity: 0.7 },
-    buttonText: {},
-  }),
+  makeStyles:
+    (factory: (theme: { colors: Record<string, string> }) => Record<string, object>) =>
+    () =>
+      factory({ colors: { _white: "#FFFFFF", _darkGrey: "#1d1d1d" } }),
 }))
 
 jest.mock("@app/i18n/i18n-react", () => ({
@@ -258,6 +256,64 @@ describe("AddToWalletButton", () => {
 
       expect(getByTestId("galoy-icon-apple-pay")).toBeTruthy()
       expect(queryByTestId("galoy-icon-google-pay")).toBeNull()
+    })
+  })
+
+  describe("styles", () => {
+    type StyleFn = (state: { pressed: boolean }) => object
+
+    const styleFor = (
+      ui: ReturnType<typeof render>,
+      pressed: boolean,
+    ): Record<string, unknown> =>
+      StyleSheet.flatten(
+        // Pressable is memoised, so find it by its function-valued style prop
+        (
+          ui.UNSAFE_root.findAll((node) => typeof node.props.style === "function")[0]
+            .props.style as StyleFn
+        )({ pressed }),
+      ) as Record<string, unknown>
+
+    it("uses the outlined white pill when idle", () => {
+      const ui = render(<AddToWalletButton {...defaultProps} />)
+
+      const style = styleFor(ui, false)
+      expect(style).toMatchObject({
+        backgroundColor: "#FFFFFF",
+        borderColor: "#1d1d1d",
+        borderRadius: 100,
+        height: 50,
+      })
+      expect(style.opacity).toBeUndefined()
+      expect(style.transform).toBeUndefined()
+    })
+
+    it("dims and shrinks the button while pressed", () => {
+      const ui = render(<AddToWalletButton {...defaultProps} />)
+
+      expect(styleFor(ui, true)).toMatchObject({
+        opacity: 0.7,
+        transform: [{ scale: 0.98 }],
+      })
+    })
+
+    it("dims the button to half opacity when disabled", () => {
+      const ui = render(<AddToWalletButton {...defaultProps} disabled={true} />)
+
+      expect(styleFor(ui, false).opacity).toBe(0.5)
+    })
+
+    it("draws the label and icon in dark grey", () => {
+      const { getByText, getByTestId } = render(<AddToWalletButton {...defaultProps} />)
+
+      expect(StyleSheet.flatten(getByText("Add to").props.style)).toMatchObject({
+        color: "#1d1d1d",
+        fontSize: 20,
+        fontWeight: "700",
+      })
+      expect(getByTestId("galoy-icon-google-pay").props.accessibilityHint).toBe(
+        "#1d1d1d-62-24",
+      )
     })
   })
 })

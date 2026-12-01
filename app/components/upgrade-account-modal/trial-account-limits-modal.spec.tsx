@@ -188,4 +188,32 @@ describe("TrialAccountLimitsModal", () => {
       LL.OnboardingScreen.welcomeLevel1.dailyLimitDescription({ limit: "999" }),
     ).toContain("USD 999")
   })
+
+  it("navigates and closes without a beforeSubmit callback", () => {
+    const closeModal = jest.fn()
+    const { getByText } = render(
+      wrap(<TrialAccountLimitsModal isVisible={true} closeModal={closeModal} />),
+    )
+
+    fireEvent.press(getByText(LL.UpgradeAccountModal.upgradeToLevel({ level: 1 })))
+
+    expect(mockNavigate).toHaveBeenCalledWith("login", {
+      type: "CreateAccount",
+      title: LL.UpgradeAccountModal.upgradeToLevel({ level: 1 }),
+      onboarding: true,
+    })
+    expect(closeModal).toHaveBeenCalledTimes(1)
+  })
+
+  it("closes without navigating when the reader picks not now", () => {
+    const closeModal = jest.fn()
+    const { getByText } = render(
+      wrap(<TrialAccountLimitsModal isVisible={true} closeModal={closeModal} />),
+    )
+
+    fireEvent.press(getByText(LL.common.notNow()))
+
+    expect(closeModal).toHaveBeenCalledTimes(1)
+    expect(mockNavigate).not.toHaveBeenCalled()
+  })
 })

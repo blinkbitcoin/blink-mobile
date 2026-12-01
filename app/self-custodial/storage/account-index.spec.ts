@@ -373,3 +373,98 @@ describe("self-custodial account-index", () => {
     })
   })
 })
+
+describe("self-custodial account-index edge shapes", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSetItem.mockResolvedValue(undefined)
+    mockGetItem.mockResolvedValue(null)
+  })
+
+  it("drops entries whose lightningAddress is neither a string nor null", async () => {
+    mockGetItem.mockImplementation((key: string) =>
+      Promise.resolve(
+        key === ACCOUNT_INDEX_KEY
+          ? JSON.stringify([
+              { id: "ok", lightningAddress: "bob@blink.sv" },
+              { id: "num", lightningAddress: 42 },
+              { id: "missing" },
+              null,
+              "a1",
+            ])
+          : null,
+      ),
+    )
+
+    const result = await listSelfCustodialAccounts()
+
+    expect(result).toEqual({
+      status: StorageReadStatus.Ok,
+      entries: [{ id: "ok", lightningAddress: "bob@blink.sv" }],
+    })
+  })
+
+  it("returns no entries when the canonical index is not an array", async () => {
+    mockGetItem.mockImplementation((key: string) =>
+      Promise.resolve(key === ACCOUNT_INDEX_KEY ? JSON.stringify({ id: "a1" }) : null),
+    )
+
+    const result = await listSelfCustodialAccounts()
+
+    expect(result).toEqual({ status: StorageReadStatus.Ok, entries: [] })
+  })
+
+  it("returns no entries and skips migration when the legacy list is not an array", async () => {
+    mockGetItem.mockImplementation((key: string) =>
+      Promise.resolve(
+        key === LEGACY_ID_LIST_KEY ? JSON.stringify({ ids: ["a1"] }) : null,
+      ),
+    )
+
+    const result = await listSelfCustodialAccounts()
+
+    expect(result).toEqual({ status: StorageReadStatus.Ok, entries: [] })
+    expect(mockSetItem).not.toHaveBeenCalled()
+  })
+
+  it("migrates only the string ids from the legacy list", async () => {
+    mockGetItem.mockImplementation((key: string) =>
+      Promise.resolve(
+        key === LEGACY_ID_LIST_KEY ? JSON.stringify(["a1", 7, null]) : null,
+      ),
+    )
+
+    const result = await listSelfCustodialAccounts()
+
+    expect(result).toEqual({
+      status: StorageReadStatus.Ok,
+      entries: [{ id: "a1", lightningAddress: null }],
+    })
+    expect(mockSetItem).toHaveBeenCalledWith(
+      ACCOUNT_INDEX_KEY,
+      JSON.stringify([{ id: "a1", lightningAddress: null }]),
+    )
+  })
+
+  it("wraps a non-Error read failure and records it", async () => {
+    mockGetItem.mockRejectedValue("disk gone")
+
+    const result = await listSelfCustodialAccounts()
+
+    expect(result.status).toBe(StorageReadStatus.ReadFailed)
+    if (result.status !== StorageReadStatus.ReadFailed)
+      throw new Error("expected failure")
+    expect(result.error).toBeInstanceOf(Error)
+    expect(result.error.message).toBe("Account index read failed: disk gone")
+    expect(mockRecordError).toHaveBeenCalledWith(result.error)
+  })
+
+  it("returns no entries and writes nothing when neither the index nor the legacy list exists", async () => {
+    const result = await listSelfCustodialAccounts()
+
+    expect(result).toEqual({ status: StorageReadStatus.Ok, entries: [] })
+    expect(mockGetItem).toHaveBeenCalledWith(ACCOUNT_INDEX_KEY)
+    expect(mockGetItem).toHaveBeenCalledWith(LEGACY_ID_LIST_KEY)
+    expect(mockSetItem).not.toHaveBeenCalled()
+  })
+})

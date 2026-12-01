@@ -210,6 +210,89 @@ describe("usePinFlow", () => {
       expect(mockAddListener).toHaveBeenCalledWith("beforeRemove", expect.any(Function))
     })
 
+    const fireBeforeRemove = () => {
+      const listener =
+        mockAddListener.mock.calls[mockAddListener.mock.calls.length - 1][1]
+      const event = { preventDefault: jest.fn() }
+      listener(event)
+      return event
+    }
+
+    it("lets the screen be removed when on the first step", () => {
+      renderHook(() => usePinFlow({ totalSteps: 2 }))
+
+      let event: { preventDefault: jest.Mock } | undefined
+      act(() => {
+        event = fireBeforeRemove()
+      })
+
+      expect(event?.preventDefault).not.toHaveBeenCalled()
+    })
+
+    it("steps back instead of leaving when past the first step", () => {
+      const { result } = renderHook(() => usePinFlow({ totalSteps: 3 }))
+
+      act(() => {
+        result.current.setStoredPin("1234")
+        result.current.goToNextStep()
+      })
+      act(() => {
+        result.current.showError("PINs do not match")
+        result.current.confirmPin()
+      })
+      const triggerBefore = result.current.resetTrigger
+
+      let event: { preventDefault: jest.Mock } | undefined
+      act(() => {
+        event = fireBeforeRemove()
+      })
+
+      expect(event?.preventDefault).toHaveBeenCalledTimes(1)
+      expect(result.current.step).toBe(1)
+      expect(result.current.errorMessage).toBe("")
+      expect(result.current.showConfirmButton).toBe(false)
+      expect(result.current.resetTrigger).toBe(triggerBefore + 1)
+      // Not on the final step, so the stored pin is kept
+      expect(result.current.storedPin).toBe("1234")
+    })
+
+    it("clears the stored pin when stepping back from the final step", () => {
+      const { result } = renderHook(() => usePinFlow({ totalSteps: 2 }))
+
+      act(() => {
+        result.current.setStoredPin("1234")
+        result.current.goToNextStep()
+      })
+
+      let event: { preventDefault: jest.Mock } | undefined
+      act(() => {
+        event = fireBeforeRemove()
+      })
+
+      expect(event?.preventDefault).toHaveBeenCalledTimes(1)
+      expect(result.current.step).toBe(1)
+      expect(result.current.storedPin).toBe("")
+    })
+
+    it("lets the screen be removed once the flow is complete", () => {
+      const { result } = renderHook(() => usePinFlow({ totalSteps: 2 }))
+
+      act(() => {
+        result.current.goToNextStep()
+      })
+      act(() => {
+        result.current.completeFlow()
+      })
+
+      let event: { preventDefault: jest.Mock } | undefined
+      act(() => {
+        event = fireBeforeRemove()
+      })
+
+      expect(event?.preventDefault).not.toHaveBeenCalled()
+      expect(result.current.step).toBe(2)
+    })
+
     it("returns unsubscribe function", () => {
       const unsubscribe = jest.fn()
       mockAddListener.mockReturnValue(unsubscribe)

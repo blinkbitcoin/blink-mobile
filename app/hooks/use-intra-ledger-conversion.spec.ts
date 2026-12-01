@@ -229,4 +229,16 @@ describe("useIntraLedgerConversion", () => {
 
     expect(result.current.loading).toBe(true)
   })
+
+  it("ignores a thrown value that is not an Error", async () => {
+    mockBtcSend.mockRejectedValue("not an error")
+    const onSuccess = jest.fn()
+
+    const result = await runExecute(btcToUsdParams, onSuccess)
+
+    expect(mockRecordError).not.toHaveBeenCalled()
+    expect(result.current.errorMessage).toBeUndefined()
+    expect(ReactNativeHapticFeedback.trigger).not.toHaveBeenCalled()
+    expect(onSuccess).not.toHaveBeenCalled()
+  })
 })

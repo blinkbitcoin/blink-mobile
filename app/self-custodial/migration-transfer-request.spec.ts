@@ -438,3 +438,45 @@ describe("buildMigrationLnAddressProof", () => {
     expect(mockReceivePayment).not.toHaveBeenCalled()
   })
 })
+
+describe("per-directory serialization after an unhandled failure", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockGetMnemonic.mockResolvedValue("abandon abandon ability")
+    mockGetWalletInfo.mockResolvedValue({ identityPubkey: SPARK_PUBKEY })
+    mockDisconnectSdk.mockResolvedValue(undefined)
+    mockReceivePayment.mockResolvedValue({ paymentRequest: "lnbcrt1invoice" })
+  })
+
+  it("rejects when classifying the failure throws, and still lets the next run on the directory proceed", async () => {
+    mockInitSdk.mockRejectedValueOnce(new Error("connect failed"))
+    mockClassifySdkError.mockImplementationOnce(() => {
+      throw new Error("classifier blew up")
+    })
+
+    await expect(
+      buildMigrationLnAddressProof({
+        accountId: "sc-account-poisoned",
+        network: Network.Regtest,
+        leewaySatPerVbyte: 1,
+        signChallenge: () => "migrate:challenge",
+      }),
+    ).rejects.toThrow("classifier blew up")
+    expect(mockDisconnectSdk).not.toHaveBeenCalled()
+
+    mockInitSdk.mockResolvedValueOnce(
+      sdkWith(jest.fn().mockResolvedValue({ signature: "sig-after" })),
+    )
+    const next = await buildMigrationLnAddressProof({
+      accountId: "sc-account-poisoned",
+      network: Network.Regtest,
+      leewaySatPerVbyte: 1,
+      signChallenge: () => "migrate:challenge",
+    })
+
+    expect(next).toEqual({
+      status: MigrationSdkStatus.Ok,
+      value: { sparkPubkey: SPARK_PUBKEY, proofSignature: "sig-after" },
+    })
+  })
+})

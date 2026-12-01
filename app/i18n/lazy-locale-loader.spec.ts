@@ -60,6 +60,24 @@ describe("lazy-locale-loader", () => {
       expect(consoleLogSpy).toHaveBeenCalledWith("Loading locale on demand: de")
     })
 
+    it("loads without logging outside development builds", async () => {
+      const globalWithDev = global as unknown as { __DEV__: boolean }
+      const wasDev = globalWithDev.__DEV__
+      globalWithDev.__DEV__ = false
+      try {
+        await ensureLocaleLoaded("it" as Locales)
+      } finally {
+        globalWithDev.__DEV__ = wasDev
+      }
+      expect(mockedLoadLocaleAsync).toHaveBeenCalledWith("it")
+      expect(consoleLogSpy).not.toHaveBeenCalled()
+    })
+
+    it("propagates a failure to load the locale", async () => {
+      mockedLoadLocaleAsync.mockRejectedValueOnce(new Error("chunk missing"))
+      await expect(ensureLocaleLoaded("pt" as Locales)).rejects.toThrow("chunk missing")
+    })
+
     it("skips loadLocaleAsync if locale is already loaded", async () => {
       ;(loadedLocales as Record<string, unknown>).de = { someKey: "value" }
       await ensureLocaleLoaded("de" as Locales)

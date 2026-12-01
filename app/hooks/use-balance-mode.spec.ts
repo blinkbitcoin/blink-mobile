@@ -13,6 +13,11 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
   },
 }))
 
+const mockReportError = jest.fn()
+jest.mock("@app/utils/error-logging", () => ({
+  reportError: (...args: unknown[]) => mockReportError(...args),
+}))
+
 describe("useBalanceMode", () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -86,5 +91,30 @@ describe("useBalanceMode", () => {
 
     await waitFor(() => expect(result.current.loaded).toBe(true))
     expect(result.current.mode).toBe(BalanceMode.Btc)
+  })
+  it("reports a failed write without reverting the chosen mode", async () => {
+    const writeError = new Error("disk full")
+    mockSetItem.mockRejectedValue(writeError)
+    const { result } = renderHook(() => useBalanceMode())
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+
+    act(() => {
+      result.current.setMode(BalanceMode.Usd)
+    })
+
+    await waitFor(() => {
+      expect(mockReportError).toHaveBeenCalledWith("balance-mode", writeError)
+    })
+    expect(result.current.mode).toBe(BalanceMode.Usd)
+  })
+
+  it("reports a failed read", async () => {
+    const readError = new Error("storage down")
+    mockGetItem.mockRejectedValue(readError)
+
+    const { result } = renderHook(() => useBalanceMode())
+
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    expect(mockReportError).toHaveBeenCalledWith("balance-mode", readError)
   })
 })

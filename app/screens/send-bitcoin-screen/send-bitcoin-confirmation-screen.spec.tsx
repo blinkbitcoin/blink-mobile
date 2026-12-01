@@ -17,6 +17,8 @@ import SendBitcoinConfirmationScreen from "@app/screens/send-bitcoin-screen/send
 import { SelfCustodialErrorCode } from "@app/self-custodial/sdk-error"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { RouteProp } from "@react-navigation/native"
+import Clipboard from "@react-native-clipboard/clipboard"
+import ReactNativeHapticFeedback from "react-native-haptic-feedback"
 
 import { flushEffects } from "../../../__tests__/helpers/flush-effects"
 import { ContextForScreen } from "../../../__tests__/screens/helper"
@@ -1349,5 +1351,377 @@ describe("hide balance", () => {
     await flushEffects()
 
     expect(screen.queryAllByTestId("hidden-balance-placeholder")).toHaveLength(0)
+  })
+})
+
+describe("SendBitcoinConfirmationScreen — outcomes and labels", () => {
+  // Loaded here rather than in beforeEach because the it.each table reads strings at definition time.
+  loadLocale("en")
+  const LL = i18nObject("en")
+
+  type Detail = ReturnType<typeof PaymentDetails.createIntraledgerPaymentDetails>
+
+  const intraledgerDetail = (overrides: Partial<Detail> = {}) =>
+    ({
+      ...PaymentDetails.createIntraledgerPaymentDetails({
+        handle: "bob",
+        recipientWalletId: "recipient-wallet",
+        convertMoneyAmount: convertMoneyAmountMock,
+        sendingWalletDescriptor: { currency: WalletCurrency.Usd, id: "usd-wallet-id" },
+        unitOfAccountAmount: toUsdMoneyAmount(100),
+      }),
+      ...overrides,
+    }) as Detail
+
+  const routeFor = (paymentDetail: Detail) =>
+    ({
+      key: "sendBitcoinConfirmationScreen",
+      name: "sendBitcoinConfirmation",
+      params: { paymentDetail },
+    }) as const
+
+  const renderDetail = async (paymentDetail: Detail) => {
+    render(
+      <ContextForScreen>
+        <Intraledger route={routeFor(paymentDetail)} />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+  }
+
+  const swipe = async () => {
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("slider"))
+    })
+  }
+
+  const completedParams = () => {
+    const reducer = navigationDispatchMock.mock.calls[0][0] as (state: unknown) => {
+      payload: { routes: Array<{ name: string; params: Record<string, unknown> }> }
+    }
+    const action = reducer({ index: 0, routes: [] })
+    return action.payload.routes[1].params
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    loadLocale("en")
+    mockUseSendPayment.mockReturnValue({
+      loading: false,
+      hasAttemptedSend: false,
+      sendPayment: sendPaymentMock,
+    })
+    mockUseFee.mockReturnValue({
+      status: "set",
+      amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: "USD" },
+    })
+    mockUseSendBalances.mockReturnValue({
+      btcWallet: {
+        id: "btc-wallet-id",
+        balance: 500000,
+        walletCurrency: WalletCurrency.Btc,
+      },
+      usdWallet: {
+        id: "usd-wallet-id",
+        balance: 10000,
+        walletCurrency: WalletCurrency.Usd,
+      },
+    })
+  })
+
+  describe("destination label", () => {
+    it.each([
+      ["intraledger", LL.common.intraledger()],
+      ["onchain", LL.common.onchain()],
+      ["lightning", LL.common.lightning()],
+      ["lnurl", LL.common.lightning()],
+      ["spark", LL.common.spark()],
+    ] as const)("names a %s payment", async (paymentType, label) => {
+      await renderDetail(intraledgerDetail({ paymentType } as Partial<Detail>))
+
+      expect(
+        screen.getByText(`${LL.SendBitcoinScreen.destination()} - ${label}`),
+      ).toBeTruthy()
+    })
+
+    it("leaves the label empty for a payment type it does not know", async () => {
+      await renderDetail(intraledgerDetail({ paymentType: "unknown" } as never))
+
+      expect(screen.getByText(`${LL.SendBitcoinScreen.destination()} - `)).toBeTruthy()
+    })
+  })
+
+  it("copies the destination to the clipboard", async () => {
+    await renderDetail(intraledgerDetail())
+
+    fireEvent.press(screen.UNSAFE_getAllByProps({ name: "copy-paste" })[0])
+
+    expect(Clipboard.setString).toHaveBeenCalledWith("bob")
+  })
+
+  it("shows the note when the payment carries a memo", async () => {
+    await renderDetail(intraledgerDetail({ memo: "for lunch" }))
+
+    expect(screen.getByText(LL.SendBitcoinScreen.note())).toBeTruthy()
+    expect(screen.getByText("for lunch")).toBeTruthy()
+  })
+
+  it("shows the max-fee fallback when the fee errored with an amount", async () => {
+    mockUseFee.mockReturnValue({
+      status: "error",
+      amount: { amount: 5, currency: WalletCurrency.Usd, currencyCode: "USD" },
+    })
+    await renderDetail(intraledgerDetail())
+
+    expect(screen.getByText(/ \*$/)).toBeTruthy()
+    expect(
+      screen.getByText("*" + LL.SendBitcoinConfirmationScreen.maxFeeSelected()),
+    ).toBeTruthy()
+  })
+
+  it("rejects a btc settlement over the btc balance", async () => {
+    mockUseSendBalances.mockReturnValue({
+      btcWallet: { id: "btc-wallet-id", balance: 50, walletCurrency: WalletCurrency.Btc },
+      usdWallet: { id: "usd-wallet-id", balance: 0, walletCurrency: WalletCurrency.Usd },
+    })
+    mockUseFee.mockReturnValue({
+      status: "set",
+      amount: { amount: 0, currency: WalletCurrency.Btc, currencyCode: "BTC" },
+    })
+    await renderDetail(
+      intraledgerDetail({
+        sendingWalletDescriptor: { currency: WalletCurrency.Btc, id: "btc-wallet-id" },
+        settlementAmount: toBtcMoneyAmount(100),
+      } as Partial<Detail>),
+    )
+
+    expect(screen.getByText(/Amount exceeds your balance of/)).toBeTruthy()
+    expect(screen.getByTestId("slider").props.accessibilityState.disabled).toBe(true)
+  })
+
+  describe("lightning recommendation", () => {
+    it("recommends lightning when the onchain fee is over 2% of the total", async () => {
+      mockUseFee.mockReturnValue({
+        status: "set",
+        amount: { amount: 10, currency: WalletCurrency.Usd, currencyCode: "USD" },
+      })
+      await renderDetail(intraledgerDetail({ paymentType: "onchain" } as Partial<Detail>))
+
+      expect(
+        screen.getByText(LL.SendBitcoinConfirmationScreen.lightningRecommended()),
+      ).toBeTruthy()
+    })
+
+    it("does not recommend lightning for a cheap onchain fee", async () => {
+      mockUseFee.mockReturnValue({
+        status: "set",
+        amount: { amount: 1, currency: WalletCurrency.Usd, currencyCode: "USD" },
+      })
+      await renderDetail(intraledgerDetail({ paymentType: "onchain" } as Partial<Detail>))
+
+      expect(
+        screen.queryByText(LL.SendBitcoinConfirmationScreen.lightningRecommended()),
+      ).toBeNull()
+    })
+
+    it("does not recommend lightning for a non-onchain payment with a high fee", async () => {
+      mockUseFee.mockReturnValue({
+        status: "set",
+        amount: { amount: 50, currency: WalletCurrency.Usd, currencyCode: "USD" },
+      })
+      await renderDetail(intraledgerDetail())
+
+      expect(
+        screen.queryByText(LL.SendBitcoinConfirmationScreen.lightningRecommended()),
+      ).toBeNull()
+    })
+  })
+
+  describe("sending", () => {
+    it("does nothing when swiped with no send available", async () => {
+      mockUseSendPayment.mockReturnValue({
+        loading: false,
+        hasAttemptedSend: false,
+        sendPayment: undefined,
+      })
+      await renderDetail(intraledgerDetail())
+      await swipe()
+
+      expect(navigationDispatchMock).not.toHaveBeenCalled()
+      expect(saveLnAddressContactMock).not.toHaveBeenCalled()
+    })
+
+    it("does not send from a wallet with no currency", async () => {
+      await renderDetail(
+        intraledgerDetail({
+          sendingWalletDescriptor: { id: "x", currency: "" as WalletCurrency },
+        } as Partial<Detail>),
+      )
+      await swipe()
+
+      expect(sendPaymentMock).not.toHaveBeenCalled()
+    })
+
+    it("completes an intraledger payment with the full destination and display amounts", async () => {
+      sendPaymentMock.mockResolvedValueOnce({
+        status: "SUCCESS",
+        transaction: { createdAt: 1700000001 },
+      })
+      await renderDetail(intraledgerDetail())
+      await swipe()
+
+      expect(saveLnAddressContactMock).toHaveBeenCalledWith({
+        paymentType: "intraledger",
+        destination: "bob",
+        isMerchant: undefined,
+      })
+      expect(completedParams()).toEqual(
+        expect.objectContaining({
+          status: "SUCCESS",
+          destination: "bob",
+          paymentType: "intraledger",
+          createdAt: 1700000001,
+          arrivalAtMempoolEstimate: undefined,
+          preimage: undefined,
+        }),
+      )
+      expect(ReactNativeHapticFeedback.trigger).toHaveBeenCalledWith(
+        "notificationSuccess",
+        { ignoreAndroidSystemSettings: true },
+      )
+    })
+
+    it("ellipsizes a long non-intraledger destination on completion", async () => {
+      const destination = "bc1q" + "a".repeat(60)
+      sendPaymentMock.mockResolvedValueOnce({ status: "PENDING" })
+      await renderDetail(
+        intraledgerDetail({ paymentType: "onchain", destination } as Partial<Detail>),
+      )
+      await swipe()
+
+      expect(completedParams().destination).toBe(
+        `${destination.slice(0, 13)}...${destination.slice(-8)}`,
+      )
+    })
+
+    it("falls back to zero amounts when the display currency matches the wallet", async () => {
+      // Display conversions report a BTC code, so no secondary amount differs from the wallet.
+      const btcCodedConvert: ConvertMoneyAmount = (amount, currency) => ({
+        amount: amount.amount,
+        currency,
+        currencyCode: WalletCurrency.Btc,
+      })
+      sendPaymentMock.mockResolvedValueOnce({ status: "SUCCESS" })
+      await renderDetail(
+        intraledgerDetail({
+          convertMoneyAmount: btcCodedConvert,
+          settlementAmount: toBtcMoneyAmount(100),
+          sendingWalletDescriptor: { currency: WalletCurrency.Btc, id: "btc-wallet-id" },
+        } as Partial<Detail>),
+      )
+      await swipe()
+
+      const params = completedParams()
+      expect(params.satAmount).toBe("$0.00")
+      expect(params.satFeeAmount).toBe("$0.00")
+    })
+
+    it("reports an invoice that was already paid", async () => {
+      sendPaymentMock.mockResolvedValueOnce({ status: "ALREADY_PAID" })
+      await renderDetail(intraledgerDetail())
+      await swipe()
+
+      expect(
+        screen.getByText(LL.SendBitcoinConfirmationScreen.invoiceAlreadyPaid()),
+      ).toBeTruthy()
+      expect(ReactNativeHapticFeedback.trigger).toHaveBeenCalledWith(
+        "notificationError",
+        { ignoreAndroidSystemSettings: true },
+      )
+      expect(navigationDispatchMock).not.toHaveBeenCalled()
+    })
+
+    it("translates a classified failure message", async () => {
+      sendPaymentMock.mockResolvedValueOnce({
+        status: "FAILURE",
+        errorsMessage: SelfCustodialErrorCode.InsufficientFunds,
+      })
+      await renderDetail(intraledgerDetail())
+      await swipe()
+
+      expect(screen.getByText(LL.SelfCustodialError.insufficientFunds())).toBeTruthy()
+    })
+
+    it("shows a generic message for a failure with no message", async () => {
+      sendPaymentMock.mockResolvedValueOnce({ status: "FAILURE" })
+      await renderDetail(intraledgerDetail())
+      await swipe()
+
+      expect(
+        screen.getByText(LL.SendBitcoinConfirmationScreen.somethingWentWrong()),
+      ).toBeTruthy()
+      expect(ReactNativeHapticFeedback.trigger).toHaveBeenCalledWith(
+        "notificationError",
+        { ignoreAndroidSystemSettings: true },
+      )
+    })
+
+    it("shows the error name when a thrown error has no message", async () => {
+      sendPaymentMock.mockRejectedValueOnce(new Error(""))
+      await renderDetail(intraledgerDetail())
+      await swipe()
+
+      expect(screen.getByText("Error")).toBeTruthy()
+    })
+
+    it("ignores a thrown value that is not an Error", async () => {
+      sendPaymentMock.mockRejectedValueOnce("boom")
+      await renderDetail(intraledgerDetail())
+      await swipe()
+
+      expect(screen.queryByText("boom")).toBeNull()
+      expect(navigationDispatchMock).not.toHaveBeenCalled()
+    })
+
+    describe("after an idempotency conflict", () => {
+      const conflict = () =>
+        Object.assign(new Error("409: Conflict"), { statusCode: 409 })
+
+      it("verifies a lightning payment by its invoice", async () => {
+        sendPaymentMock.mockRejectedValueOnce(conflict())
+        verifyPaymentSettledMock.mockResolvedValueOnce({
+          status: "PENDING",
+          createdAt: 42,
+        })
+        await renderDetail(
+          intraledgerDetail({
+            paymentType: "lightning",
+            destination: "lnbc1invoice",
+          } as Partial<Detail>),
+        )
+        await swipe()
+
+        expect(verifyPaymentSettledMock).toHaveBeenCalledWith({
+          walletId: "usd-wallet-id",
+          paymentRequest: "lnbc1invoice",
+        })
+        expect(completedParams()).toEqual(
+          expect.objectContaining({ status: "PENDING", createdAt: 42 }),
+        )
+      })
+
+      it("cannot verify an onchain payment and says it was already attempted", async () => {
+        sendPaymentMock.mockRejectedValueOnce(conflict())
+        await renderDetail(
+          intraledgerDetail({ paymentType: "onchain" } as Partial<Detail>),
+        )
+        await swipe()
+
+        expect(verifyPaymentSettledMock).not.toHaveBeenCalled()
+        expect(
+          screen.getByText(LL.SendBitcoinConfirmationScreen.paymentAlreadyAttempted()),
+        ).toBeTruthy()
+      })
+    })
   })
 })

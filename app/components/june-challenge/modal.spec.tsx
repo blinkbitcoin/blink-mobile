@@ -1,0 +1,121 @@
+import React from "react"
+import { Linking } from "react-native"
+
+import { fireEvent, render } from "@testing-library/react-native"
+import { ThemeProvider } from "@rn-vui/themed"
+import TypesafeI18n from "@app/i18n/i18n-react"
+import { i18nObject } from "@app/i18n/i18n-util"
+import { loadLocale } from "@app/i18n/i18n-util.sync"
+
+jest.mock("react-native-modal", () =>
+  jest.requireActual("@mocks/react-native-modal-mock"),
+)
+
+const mockGaloyIcon = jest.fn()
+jest.mock("@app/components/atomic/galoy-icon", () => ({
+  GaloyIcon: (props: { name: string; size?: number }) => {
+    mockGaloyIcon(props)
+    return null
+  },
+}))
+
+jest.mock("@app/components/galoy-toast", () => ({
+  GaloyToast: () => null,
+}))
+
+const mockShare = jest.fn()
+jest.mock("@app/screens/people-screen/circles/use-circles-card", () => ({
+  useCirclesCard: () => ({
+    ShareImg: jest
+      .requireActual<typeof import("react")>("react")
+      .createElement(
+        jest.requireActual<typeof import("react-native")>("react-native").Text,
+        null,
+        "share-image",
+      ),
+    share: mockShare,
+  }),
+}))
+
+import { JuneChallengeModal } from "@app/components/june-challenge/modal"
+
+loadLocale("en")
+const LL = i18nObject("en")
+
+const LEARN_MORE_PAGE_URL = "https://sv24.adoptingbitcoin.org/"
+
+const renderModal = (setIsVisible = jest.fn(), isVisible = true) =>
+  render(
+    <ThemeProvider>
+      <TypesafeI18n locale="en">
+        <JuneChallengeModal isVisible={isVisible} setIsVisible={setIsVisible} />
+      </TypesafeI18n>
+    </ThemeProvider>,
+  )
+
+describe("JuneChallengeModal", () => {
+  let openURLSpy: jest.SpyInstance
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    openURLSpy = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
+  })
+
+  afterEach(() => {
+    openURLSpy.mockRestore()
+  })
+
+  it("renders nothing while hidden", () => {
+    const { queryByText } = renderModal(jest.fn(), false)
+
+    expect(queryByText(LL.Circles.juneChallenge.title())).toBeNull()
+  })
+
+  it("shows the challenge details, the circles share image and the learn-more link", () => {
+    const { getByText } = renderModal()
+
+    expect(getByText(LL.Circles.juneChallenge.title())).toBeTruthy()
+    expect(getByText(LL.Circles.juneChallenge.details())).toBeTruthy()
+    expect(getByText("share-image")).toBeTruthy()
+    expect(getByText(LL.Circles.shareCircles())).toBeTruthy()
+    expect(getByText(LEARN_MORE_PAGE_URL)).toBeTruthy()
+    expect(mockGaloyIcon).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "rank", size: 40 }),
+    )
+  })
+
+  it("prefixes the learn-more link with the learn more copy", () => {
+    const { getByText } = renderModal()
+
+    expect(getByText(`${LL.Circles.learnMore()}${LEARN_MORE_PAGE_URL}`)).toBeTruthy()
+  })
+
+  it("shares the circles card from the share button", () => {
+    const { getByText } = renderModal()
+
+    fireEvent.press(getByText(LL.Circles.shareCircles()))
+
+    expect(mockShare).toHaveBeenCalledTimes(1)
+  })
+
+  it("opens the learn-more page when its link is pressed", () => {
+    const { getByText } = renderModal()
+
+    fireEvent.press(getByText(LEARN_MORE_PAGE_URL))
+
+    expect(openURLSpy).toHaveBeenCalledWith(LEARN_MORE_PAGE_URL)
+  })
+
+  it.each([
+    ["the close button", "close"],
+    ["the backdrop", "backdrop"],
+  ])("closes when %s is pressed", (_label, testID) => {
+    const setIsVisible = jest.fn()
+    const { getByTestId } = renderModal(setIsVisible)
+
+    fireEvent.press(getByTestId(testID))
+
+    expect(setIsVisible).toHaveBeenCalledTimes(1)
+    expect(setIsVisible).toHaveBeenCalledWith(false)
+  })
+})

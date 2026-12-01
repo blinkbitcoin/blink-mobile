@@ -180,4 +180,98 @@ describe("useConversionFormatting", () => {
 
     expect(result.current.renderValue(ConvertInputType.CURRENCY)).toBe("$100")
   })
+
+  it("returns an empty typed value when typing with no formatted values yet", () => {
+    const { result } = renderHook(() =>
+      useConversionFormatting({
+        inputValues: defaultInputValues,
+        inputFormattedValues: null,
+        isTyping: true,
+        typingInputId: ConvertInputType.TO,
+        lockFormattingInputId: null,
+        displayCurrency: DisplayCurrency,
+        getCurrencySymbol: mockGetCurrencySymbol,
+      }),
+    )
+
+    expect(result.current.renderValue(ConvertInputType.TO)).toBe("")
+    expect(result.current.caretSelectionFor(ConvertInputType.TO)).toEqual({
+      start: 0,
+      end: 0,
+    })
+    expect(mockGetCurrencySymbol).not.toHaveBeenCalled()
+  })
+
+  it("returns an empty typed value when the typed digits are empty", () => {
+    const { result } = renderHook(() =>
+      useConversionFormatting({
+        inputValues: defaultInputValues,
+        inputFormattedValues: { ...defaultInputFormattedValues, formattedAmount: "" },
+        isTyping: true,
+        typingInputId: ConvertInputType.FROM,
+        lockFormattingInputId: null,
+        displayCurrency: DisplayCurrency,
+        getCurrencySymbol: mockGetCurrencySymbol,
+      }),
+    )
+
+    expect(result.current.renderValue(ConvertInputType.FROM)).toBe("")
+  })
+
+  it("returns the formatted TO and display currency values when not typing", () => {
+    const { result } = renderHook(() =>
+      useConversionFormatting({
+        inputValues: defaultInputValues,
+        inputFormattedValues: {
+          ...defaultInputFormattedValues,
+          currencyInput: {
+            ...defaultInputFormattedValues.currencyInput,
+            formattedAmount: "€9.00",
+          },
+        },
+        isTyping: false,
+        typingInputId: null,
+        lockFormattingInputId: null,
+        displayCurrency: DisplayCurrency,
+        getCurrencySymbol: mockGetCurrencySymbol,
+      }),
+    )
+
+    expect(result.current.renderValue(ConvertInputType.TO)).toBe("$10.00")
+    expect(result.current.renderValue(ConvertInputType.CURRENCY)).toBe("€9.00")
+  })
+
+  it("shows the formatted value for an input other than the one being typed in", () => {
+    const { result } = renderHook(() =>
+      useConversionFormatting({
+        inputValues: defaultInputValues,
+        inputFormattedValues: defaultInputFormattedValues,
+        isTyping: true,
+        typingInputId: ConvertInputType.FROM,
+        lockFormattingInputId: null,
+        displayCurrency: DisplayCurrency,
+        getCurrencySymbol: mockGetCurrencySymbol,
+      }),
+    )
+
+    expect(result.current.renderValue(ConvertInputType.TO)).toBe("$10.00")
+  })
+
+  it("prefixes the display currency symbol for the currency input while typing", () => {
+    mockGetCurrencySymbol.mockReturnValue("€")
+    const { result } = renderHook(() =>
+      useConversionFormatting({
+        inputValues: defaultInputValues,
+        inputFormattedValues: defaultInputFormattedValues,
+        isTyping: true,
+        typingInputId: ConvertInputType.CURRENCY,
+        lockFormattingInputId: null,
+        displayCurrency: DisplayCurrency,
+        getCurrencySymbol: mockGetCurrencySymbol,
+      }),
+    )
+
+    expect(result.current.renderValue(ConvertInputType.CURRENCY)).toBe("€100")
+    expect(mockGetCurrencySymbol).toHaveBeenCalledWith({ currency: DisplayCurrency })
+  })
 })

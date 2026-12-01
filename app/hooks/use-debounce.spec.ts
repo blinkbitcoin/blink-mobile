@@ -243,4 +243,37 @@ describe("useDebouncedEffect", () => {
     expect(newCallback).toHaveBeenCalledTimes(1)
     expect(counter).toBe(11)
   })
+  it("cancel is a no-op when nothing is pending", () => {
+    const callback = jest.fn()
+
+    const { result } = renderHook(() =>
+      useDebouncedEffect(callback, 500, [], { trailing: false }),
+    )
+
+    expect(result.current.isPending()).toBe(false)
+    act(() => {
+      result.current.cancel()
+      jest.advanceTimersByTime(500)
+    })
+
+    expect(callback).not.toHaveBeenCalled()
+    expect(result.current.isPending()).toBe(false)
+  })
+
+  it("flush does not invoke the callback when nothing is pending", () => {
+    const callback = jest.fn()
+
+    const { result } = renderHook(() => useDebouncedEffect(callback, 500, []))
+
+    act(() => {
+      jest.advanceTimersByTime(500)
+    })
+    expect(callback).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      result.current.flush()
+    })
+
+    expect(callback).toHaveBeenCalledTimes(1)
+  })
 })

@@ -1,0 +1,42 @@
+import React from "react"
+import { renderHook } from "@testing-library/react-native"
+import { createTheme, ThemeProvider } from "@rn-vui/themed"
+
+import { dark, light } from "@app/rne-theme/colors"
+import { useSharedStepStyles } from "@app/screens/card-screen/replace-card-screens/steps/shared-styles"
+
+const renderStyles = (mode: "light" | "dark") =>
+  renderHook(() => useSharedStepStyles(), {
+    wrapper: ({ children }: { children: React.ReactNode }) => (
+      <ThemeProvider theme={createTheme({ lightColors: light, darkColors: dark, mode })}>
+        {children}
+      </ThemeProvider>
+    ),
+  })
+
+describe("useSharedStepStyles", () => {
+  it("returns the section, title, group and divider styles", () => {
+    const { result } = renderStyles("light")
+
+    expect(result.current.section).toEqual({ gap: 3 })
+    expect(result.current.sectionTitle).toEqual({
+      color: light.black,
+      fontSize: 14,
+      fontFamily: "Source Sans Pro",
+      fontWeight: "400",
+      lineHeight: 20,
+    })
+    expect(result.current.settingsGroupContainer).toEqual({
+      marginTop: 0,
+      borderRadius: 8,
+    })
+    expect(result.current.dividerStyle).toEqual({ marginHorizontal: 22 })
+  })
+
+  it("colours the section title with the dark theme's black", () => {
+    const { result } = renderStyles("dark")
+
+    expect(result.current.sectionTitle.color).toBe(dark.black)
+    expect(dark.black).not.toBe(light.black)
+  })
+})

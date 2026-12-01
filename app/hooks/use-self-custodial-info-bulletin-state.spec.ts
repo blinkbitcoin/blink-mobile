@@ -6,6 +6,7 @@ const mockActiveWallet = jest.fn()
 const mockAccountRegistry = jest.fn()
 const mockGetItem = jest.fn()
 const mockSetItem = jest.fn()
+const mockReportError = jest.fn()
 
 jest.mock("@app/hooks/use-active-wallet", () => ({
   useActiveWallet: () => mockActiveWallet(),
@@ -18,6 +19,10 @@ jest.mock("@app/hooks/use-account-registry", () => ({
 jest.mock("@react-native-async-storage/async-storage", () => ({
   getItem: (...args: string[]) => mockGetItem(...args),
   setItem: (...args: string[]) => mockSetItem(...args),
+}))
+
+jest.mock("@app/utils/error-logging", () => ({
+  reportError: (...args: unknown[]) => mockReportError(...args),
 }))
 
 const selfCustodialAccount = { type: "self-custodial", id: "test-self-custodial-uuid" }
@@ -106,5 +111,81 @@ describe("useSelfCustodialInfoBulletinState", () => {
     })
 
     expect(mockSetItem).not.toHaveBeenCalled()
+  })
+
+  it("reports a failed dismissal write but stays dismissed for the session", async () => {
+    const writeError = new Error("disk full")
+    mockSetItem.mockRejectedValue(writeError)
+
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+
+    await act(async () => {})
+    await act(async () => {
+      result.current.dismiss()
+    })
+
+    expect(result.current.shouldShow).toBe(false)
+    expect(mockReportError).toHaveBeenCalledWith(
+      "Self-custodial info bulletin dismiss write",
+      writeError,
+    )
+  })
+
+  it("hides when there is no active account at all", async () => {
+    mockAccountRegistry.mockReturnValue({ activeAccount: undefined })
+
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+
+    await act(async () => {})
+
+    expect(result.current.shouldShow).toBe(false)
+    expect(mockGetItem).not.toHaveBeenCalled()
+  })
+
+  it("ignores a stale dismissal read from the previous account after a switch", async () => {
+    const otherSelfCustodialAccount = {
+      type: "self-custodial",
+      id: "other-self-custodial-uuid",
+    }
+    let resolveFirstRead!: (value: string | null) => void
+    mockGetItem.mockImplementation((key: string) =>
+      key === "selfCustodialInfoBulletinDismissed:test-self-custodial-uuid"
+        ? new Promise((resolve) => {
+            resolveFirstRead = resolve
+          })
+        : Promise.resolve(null),
+    )
+
+    const { result, rerender } = renderHook(() => useSelfCustodialInfoBulletinState())
+    await act(async () => {})
+    expect(result.current.shouldShow).toBe(false)
+
+    mockAccountRegistry.mockReturnValue({ activeAccount: otherSelfCustodialAccount })
+    rerender({})
+    await act(async () => {})
+    expect(result.current.shouldShow).toBe(true)
+
+    // The first account's read lands late; without the isMounted guard it would
+    // overwrite the second account's dismissal and hide the bulletin.
+    await act(async () => {
+      resolveFirstRead("true")
+    })
+
+    expect(mockGetItem).toHaveBeenCalledWith(
+      "selfCustodialInfoBulletinDismissed:other-self-custodial-uuid",
+    )
+    expect(result.current.shouldShow).toBe(true)
+  })
+
+  it("hides again when switching from a self-custodial to a custodial account", async () => {
+    const { result, rerender } = renderHook(() => useSelfCustodialInfoBulletinState())
+    await act(async () => {})
+    expect(result.current.shouldShow).toBe(true)
+
+    mockAccountRegistry.mockReturnValue({ activeAccount: custodialAccount })
+    rerender({})
+    await act(async () => {})
+
+    expect(result.current.shouldShow).toBe(false)
   })
 })

@@ -1,5 +1,5 @@
 import React from "react"
-import { Text as RNText } from "react-native"
+import { StyleSheet, Text as RNText } from "react-native"
 import { render } from "@testing-library/react-native"
 
 import { StatusBadge } from "@app/components/card-screen/status-badge"
@@ -33,10 +33,15 @@ jest.mock("@rn-vui/themed", () => ({
       },
     },
   }),
-  makeStyles: () => (_props: { backgroundColor: string }) => ({
-    badge: {},
-    text: {},
-  }),
+  makeStyles:
+    (
+      factory: (
+        theme: object,
+        props: { backgroundColor: string },
+      ) => Record<string, object>,
+    ) =>
+    (props: { backgroundColor: string }) =>
+      factory({}, props),
 }))
 
 describe("StatusBadge", () => {
@@ -154,6 +159,50 @@ describe("StatusBadge", () => {
       const { getByText } = render(<StatusBadge status={TransactionStatus.Completed} />)
 
       expect(getByText("Completed")).toBeTruthy()
+    })
+  })
+
+  describe("colours and labels per status", () => {
+    const badgeOf = (status: TransactionStatus) => {
+      const { getByText, toJSON } = render(<StatusBadge status={status} />)
+      const tree = toJSON() as unknown as { props: { style: object } }
+      return {
+        background: (StyleSheet.flatten(tree.props.style) as { backgroundColor: string })
+          .backgroundColor,
+        getByText,
+      }
+    }
+
+    it.each([
+      [TransactionStatus.Pending, "Pending", "#CCCCCC"],
+      [TransactionStatus.Completed, "Completed", "#66BB6A"],
+      [TransactionStatus.Declined, "Declined", "#EF5350"],
+      [TransactionStatus.Reversed, "Reversed", "#FFA726"],
+      // Refunded deliberately reuses the "reversed" label
+      [TransactionStatus.Refunded, "Reversed", "#FFA726"],
+      [TransactionStatus.Unknown, "UNKNOWN", "#CCCCCC"],
+    ])("renders %s as %s on %s", (status, label, colour) => {
+      const { background, getByText } = badgeOf(status)
+
+      expect(getByText(label)).toBeTruthy()
+      expect(background).toBe(colour)
+    })
+
+    it("falls back to the raw status on grey for a status it does not know", () => {
+      const { background, getByText } = badgeOf("CHARGEBACK" as TransactionStatus)
+
+      expect(getByText("CHARGEBACK")).toBeTruthy()
+      expect(background).toBe("#CCCCCC")
+    })
+
+    it("draws the label in small bold black text", () => {
+      const { getByText } = render(<StatusBadge status={TransactionStatus.Pending} />)
+
+      expect(StyleSheet.flatten(getByText("Pending").props.style)).toMatchObject({
+        color: "#000000",
+        fontSize: 10,
+        fontWeight: "700",
+      })
     })
   })
 })

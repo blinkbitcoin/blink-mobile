@@ -1,7 +1,15 @@
 import { act, renderHook } from "@testing-library/react-hooks"
 import type { LayoutChangeEvent } from "react-native"
+import rnTextSize from "react-native-text-size-latest"
 
 import { useEqualPillWidth } from "@app/components/atomic/currency-pill/use-equal-pill-width"
+
+const flushMeasure = () =>
+  act(async () => {
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0)
+    })
+  })
 
 const layoutEvent = (width: number) =>
   ({
@@ -43,5 +51,145 @@ describe("useEqualPillWidth", () => {
     })
 
     expect(result.current.widthStyle).toEqual({ minWidth: 140 })
+  })
+
+  it("keeps the larger width when a pill re-reports the same width", () => {
+    const { result } = renderHook(() => useEqualPillWidth())
+
+    act(() => {
+      result.current.onPillLayout("BTC")(layoutEvent(80))
+      result.current.onPillLayout("USD")(layoutEvent(60))
+    })
+    act(() => {
+      result.current.onPillLayout("BTC")(layoutEvent(80))
+    })
+
+    expect(result.current.widthStyle).toEqual({ minWidth: 80 })
+  })
+
+  describe("with labels", () => {
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    it("measures the widest label and adds padding and border", async () => {
+      const measure = jest.spyOn(rnTextSize, "measure")
+      const { result } = renderHook(() =>
+        useEqualPillWidth({ labels: { BTC: "Bitcoin", USD: "Dollar" } }),
+      )
+
+      await flushMeasure()
+
+      // The text-size mock reports length * fontSize * 0.5: "Bitcoin" is 49 wide.
+      expect(result.current.widthStyle).toEqual({ minWidth: 49 + 8 * 2 + 1 * 2 })
+      expect(measure).toHaveBeenCalledWith({
+        text: "Bitcoin",
+        fontSize: 14,
+        fontWeight: "bold",
+        usePreciseWidth: true,
+        allowFontScaling: true,
+      })
+      expect(measure).toHaveBeenCalledTimes(2)
+    })
+
+    it("measures only the labels that are provided", async () => {
+      const measure = jest.spyOn(rnTextSize, "measure")
+      const { result } = renderHook(() => useEqualPillWidth({ labels: { USD: "USD" } }))
+
+      await flushMeasure()
+
+      expect(measure).toHaveBeenCalledTimes(1)
+      expect(result.current.widthStyle).toEqual({ minWidth: 21 + 18 })
+    })
+
+    it("prefers a wider laid-out pill over the measured label", async () => {
+      const { result } = renderHook(() => useEqualPillWidth({ labels: { BTC: "B" } }))
+      await flushMeasure()
+
+      act(() => {
+        result.current.onPillLayout("BTC")(layoutEvent(100))
+        result.current.onPillLayout("USD")(layoutEvent(90))
+      })
+
+      expect(result.current.widthStyle).toEqual({ minWidth: 100 })
+    })
+
+    it("drops the measured width when measuring fails", async () => {
+      jest.spyOn(rnTextSize, "measure").mockRejectedValue(new Error("no font"))
+      const { result, rerender } = renderHook(
+        ({ label }: { label: string }) => useEqualPillWidth({ labels: { BTC: label } }),
+        { initialProps: { label: "Bitcoin" } },
+      )
+
+      await flushMeasure()
+      expect(result.current.widthStyle).toBeUndefined()
+
+      jest.restoreAllMocks()
+      rerender({ label: "Sats" })
+      await flushMeasure()
+      expect(result.current.widthStyle).toEqual({ minWidth: 28 + 18 })
+
+      jest.spyOn(rnTextSize, "measure").mockRejectedValue(new Error("no font"))
+      rerender({ label: "Bitcoin" })
+      await flushMeasure()
+      expect(result.current.widthStyle).toBeUndefined()
+    })
+
+    it("resets the measured width when the labels are removed", async () => {
+      const { result, rerender } = renderHook(
+        ({ labels }: { labels?: { BTC: string } }) => useEqualPillWidth({ labels }),
+        { initialProps: { labels: { BTC: "Bitcoin" } } as { labels?: { BTC: string } } },
+      )
+      await flushMeasure()
+      expect(result.current.widthStyle).toEqual({ minWidth: 67 })
+
+      rerender({ labels: undefined })
+
+      expect(result.current.widthStyle).toBeUndefined()
+    })
+
+    it("ignores a measurement that resolves after unmount", async () => {
+      let resolveMeasure: (size: { width: number }) => void = () => undefined
+      jest.spyOn(rnTextSize, "measure").mockReturnValue(
+        new Promise((resolve) => {
+          resolveMeasure = resolve as typeof resolveMeasure
+        }) as ReturnType<typeof rnTextSize.measure>,
+      )
+      const errors = jest.spyOn(console, "error").mockImplementation(() => undefined)
+      const { result, unmount } = renderHook(() =>
+        useEqualPillWidth({ labels: { BTC: "Bitcoin" } }),
+      )
+
+      unmount()
+      await act(async () => {
+        resolveMeasure({ width: 500 })
+        await Promise.resolve()
+      })
+
+      expect(result.current.widthStyle).toBeUndefined()
+      expect(errors).not.toHaveBeenCalled()
+    })
+
+    it("ignores a measurement failure after unmount", async () => {
+      let rejectMeasure: (error: Error) => void = () => undefined
+      jest.spyOn(rnTextSize, "measure").mockReturnValue(
+        new Promise((_, reject) => {
+          rejectMeasure = reject
+        }) as ReturnType<typeof rnTextSize.measure>,
+      )
+      const errors = jest.spyOn(console, "error").mockImplementation(() => undefined)
+      const { unmount } = renderHook(() =>
+        useEqualPillWidth({ labels: { BTC: "Bitcoin" } }),
+      )
+
+      unmount()
+      await act(async () => {
+        rejectMeasure(new Error("late"))
+        await Promise.resolve()
+        await Promise.resolve()
+      })
+
+      expect(errors).not.toHaveBeenCalled()
+    })
   })
 })

@@ -1,4 +1,5 @@
 import React from "react"
+import { StyleSheet } from "react-native"
 import { render, fireEvent } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 
@@ -147,6 +148,74 @@ describe("StatementItem", () => {
       expect(getByText("June 2025")).toBeTruthy()
       expect(getByText("Jun 1 - Jun 30, 2025")).toBeTruthy()
       expect(getByText("10 transactions, $500.00 spent")).toBeTruthy()
+    })
+  })
+
+  describe("download icon opacity", () => {
+    const iconOpacity = (ui: ReturnType<typeof renderWithTheme>) =>
+      (
+        StyleSheet.flatten(ui.getByTestId("icon-download").props.style) as {
+          opacity?: number
+        }
+      ).opacity
+
+    it("shows the download icon fully opaque until downloaded", () => {
+      const ui = renderWithTheme(<StatementItem {...defaultProps} />)
+
+      expect(iconOpacity(ui)).toBe(1)
+    })
+
+    it("fades the download icon once pressed", () => {
+      const ui = renderWithTheme(<StatementItem {...defaultProps} />)
+
+      fireEvent.press(ui.getByTestId("statement-download-button"))
+
+      expect(iconOpacity(ui)).toBe(0.4)
+    })
+
+    it("starts faded when already downloaded", () => {
+      const ui = renderWithTheme(<StatementItem {...defaultProps} isDownloaded={true} />)
+
+      expect(iconOpacity(ui)).toBe(0.4)
+    })
+
+    it("keeps its own downloaded state when the isDownloaded prop changes later", () => {
+      // isDownloaded only seeds state, so a later prop change is ignored
+      const ui = renderWithTheme(<StatementItem {...defaultProps} />)
+
+      ui.rerender(
+        <ThemeProvider theme={theme}>
+          <StatementItem {...defaultProps} isDownloaded={true} />
+        </ThemeProvider>,
+      )
+
+      expect(iconOpacity(ui)).toBe(1)
+    })
+  })
+
+  describe("without onDownload", () => {
+    it("renders no download button", () => {
+      const { queryByTestId, queryByRole, getByText } = renderWithTheme(
+        <StatementItem title="Read only" />,
+      )
+
+      expect(getByText("Read only")).toBeTruthy()
+      expect(queryByTestId("statement-download-button")).toBeNull()
+      expect(queryByRole("button")).toBeNull()
+    })
+
+    it("still shows the document icon", () => {
+      const { getByTestId } = renderWithTheme(<StatementItem title="Read only" />)
+
+      expect(getByTestId("icon-document-outline")).toBeTruthy()
+    })
+  })
+
+  describe("accessibility", () => {
+    it("labels the download button", () => {
+      const { getByRole } = renderWithTheme(<StatementItem {...defaultProps} />)
+
+      expect(getByRole("button", { name: "Download statement" })).toBeTruthy()
     })
   })
 })

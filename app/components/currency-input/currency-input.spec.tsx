@@ -1,9 +1,11 @@
 import React from "react"
-import { Text as ReactNativeText } from "react-native"
-import { render } from "@testing-library/react-native"
+import { Text as ReactNativeText, TouchableOpacity } from "react-native"
+import { fireEvent, render, screen } from "@testing-library/react-native"
 
 import { CurrencyInput } from "@app/components/currency-input/currency-input"
 import type { InputRef } from "@app/types/themed-input.types"
+
+const mockInputProps = jest.fn()
 
 jest.mock("@rn-vui/themed", () => ({
   Text: (() => {
@@ -23,6 +25,7 @@ jest.mock("@rn-vui/themed", () => ({
           placeholder,
           onFocus: _onFocus,
           testID,
+          ...rest
         }: {
           value: string
           placeholder: string
@@ -30,7 +33,10 @@ jest.mock("@rn-vui/themed", () => ({
           testID?: string
         },
         _ref: React.Ref<InputRef>,
-      ) => <ReactNativeText testID={testID}>{value || placeholder}</ReactNativeText>,
+      ) => {
+        mockInputProps({ value, placeholder, testID, ...rest })
+        return <ReactNativeText testID={testID}>{value || placeholder}</ReactNativeText>
+      },
     )
 
     MockInput.displayName = "MockInput"
@@ -46,18 +52,9 @@ jest.mock("@rn-vui/themed", () => ({
       },
     },
   }),
-  makeStyles: () => () => ({
-    containerBase: {},
-    contentContainer: {},
-    inputSection: {},
-    inputOverlay: {},
-    inputText: {},
-    inputContainer: {},
-    rightIconBox: {},
-    rightIconSpacer: {},
-    currencyBadge: {},
-    currencyText: {},
-  }),
+  // Runs the real style factory so the styles the component asks for are real.
+  makeStyles: (factory: (theme: { colors: Record<string, string> }) => object) => () =>
+    factory({ colors: { grey1: "grey1", grey5: "grey5", black: "black" } }),
 }))
 
 describe("CurrencyInput", () => {
@@ -134,6 +131,130 @@ describe("CurrencyInput", () => {
       />,
     )
 
-    expect(result).toBeTruthy()
+    expect(result.queryByTestId("currency-input-test")).toBeNull()
+    expect(mockInputProps).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ accessibilityLabel: expect.anything() }),
+    )
+  })
+
+  it("keeps the caret at the end of the value", () => {
+    render(
+      <CurrencyInput
+        value="1234"
+        currency="USD"
+        onChangeText={mockOnChangeText}
+        inputRef={inputRef}
+      />,
+    )
+
+    expect(mockInputProps).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        selection: { start: 4, end: 4 },
+        showSoftInputOnFocus: false,
+        pointerEvents: "none",
+        onChangeText: mockOnChangeText,
+      }),
+    )
+  })
+
+  it("puts the caret at the start when there is no value", () => {
+    render(<CurrencyInput currency="USD" onChangeText={mockOnChangeText} />)
+
+    expect(mockInputProps).toHaveBeenLastCalledWith(
+      expect.objectContaining({ selection: { start: 0, end: 0 } }),
+    )
+  })
+
+  it("focuses the input on mount when isFocused is set", () => {
+    const focus = jest.fn()
+    const focusRef = { current: { focus } as unknown as InputRef }
+
+    render(
+      <CurrencyInput
+        value="1"
+        currency="USD"
+        onChangeText={mockOnChangeText}
+        inputRef={focusRef}
+        isFocused
+      />,
+    )
+
+    expect(focus).toHaveBeenCalledTimes(1)
+  })
+
+  it("does not focus the input on mount when isFocused is not set", () => {
+    const focus = jest.fn()
+    const focusRef = { current: { focus } as unknown as InputRef }
+
+    render(
+      <CurrencyInput
+        value="1"
+        currency="USD"
+        onChangeText={mockOnChangeText}
+        inputRef={focusRef}
+      />,
+    )
+
+    expect(focus).not.toHaveBeenCalled()
+  })
+
+  it("focuses the input when the overlay is tapped", () => {
+    const focus = jest.fn()
+    const focusRef = { current: { focus } as unknown as InputRef }
+    render(
+      <CurrencyInput
+        value="1"
+        currency="USD"
+        onChangeText={mockOnChangeText}
+        inputRef={focusRef}
+      />,
+    )
+
+    fireEvent.press(screen.UNSAFE_getByType(TouchableOpacity))
+
+    expect(focus).toHaveBeenCalledTimes(1)
+  })
+
+  it("tolerates a tap on the overlay without an input ref, or with an empty one", () => {
+    const { rerender } = render(
+      <CurrencyInput
+        value="1"
+        currency="USD"
+        onChangeText={mockOnChangeText}
+        isFocused
+      />,
+    )
+    expect(() => fireEvent.press(screen.UNSAFE_getByType(TouchableOpacity))).not.toThrow()
+
+    rerender(
+      <CurrencyInput
+        value="1"
+        currency="USD"
+        onChangeText={mockOnChangeText}
+        inputRef={{ current: null }}
+      />,
+    )
+    expect(() => fireEvent.press(screen.UNSAFE_getByType(TouchableOpacity))).not.toThrow()
+  })
+
+  it("exposes the input ref through its own ref", () => {
+    const input = { focus: jest.fn() } as unknown as InputRef
+    const ref = React.createRef<InputRef>()
+
+    render(
+      <CurrencyInput
+        ref={ref}
+        value="1"
+        currency="USD"
+        onChangeText={mockOnChangeText}
+        inputRef={{ current: input }}
+      />,
+    )
+
+    expect(ref.current).toBe(input)
+  })
+
+  it("is named CurrencyInput for debugging", () => {
+    expect(CurrencyInput.displayName).toBe("CurrencyInput")
   })
 })

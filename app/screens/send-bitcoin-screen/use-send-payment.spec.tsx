@@ -27,6 +27,11 @@ const MUTATION_NAMES = [
 
 type MutationOptions = { context?: { headers?: Record<string, string> } }
 
+const mockReportError = jest.fn()
+jest.mock("@app/utils/error-logging", () => ({
+  reportError: (...args: unknown[]) => mockReportError(...args),
+}))
+
 const mockHookOptions: unknown[] = []
 const mockMutateFns: Record<string, jest.Mock> = {}
 
@@ -330,5 +335,127 @@ describe("useSendPayment attempt gating", () => {
     expect(sendResult).toEqual({ status: PaymentSendResult.Success })
     expect(result.current.hasAttemptedSend).toBe(true)
     expect(result.current.sendPayment).toBeUndefined()
+  })
+})
+
+describe("useSendPayment edge cases", () => {
+  beforeEach(() => {
+    mockHookOptions.length = 0
+    Object.values(mockMutateFns).forEach((fn) => fn.mockClear())
+    randomUUIDMock.mockReset()
+    randomUUIDMock
+      .mockReturnValueOnce(KEY_A)
+      .mockReturnValueOnce(KEY_B)
+      .mockReturnValue(KEY_C)
+  })
+
+  it("offers no send when there is no payment mutation", () => {
+    const { result } = renderHook(() => useSendPayment(null))
+
+    expect(result.current.sendPayment).toBeUndefined()
+    expect(result.current.loading).toBe(false)
+    expect(result.current.hasAttemptedSend).toBe(false)
+  })
+
+  it("flattens the returned errors into one message", async () => {
+    const sendPaymentMutation = jest.fn().mockResolvedValue({
+      status: PaymentSendResult.Failure,
+      errors: [{ message: "first" }, { message: "second" }],
+    })
+    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, {}))
+
+    const sendResult = await invoke(result.current.sendPayment)
+
+    expect(sendResult).toEqual({
+      status: PaymentSendResult.Failure,
+      errorsMessage: "first, second",
+      extraInfo: undefined,
+      transaction: undefined,
+    })
+  })
+
+  it("passes the transaction and extra info back untouched", async () => {
+    const transaction = { id: "tx-1" }
+    const extraInfo = { arrivalAtMempoolEstimate: 123 }
+    const sendPaymentMutation = jest.fn().mockResolvedValue({
+      status: PaymentSendResult.Success,
+      transaction,
+      extraInfo,
+    })
+    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, {}))
+
+    const sendResult = await invoke(result.current.sendPayment)
+
+    expect(sendResult).toEqual({
+      status: PaymentSendResult.Success,
+      errorsMessage: undefined,
+      extraInfo,
+      transaction,
+    })
+  })
+
+  it("mints a fresh key per send when no intent ref is passed", async () => {
+    const { result } = renderHook(() =>
+      useSendPayment(sendAllMutations(PaymentSendResult.Failure)),
+    )
+
+    await invoke(result.current.sendPayment)
+    await invoke(result.current.sendPayment)
+
+    expect(randomUUIDMock).toHaveBeenCalledTimes(2)
+    expect(keysStampedOn("intraLedgerPaymentSend")).toEqual([KEY_A, KEY_B])
+  })
+
+  it("stamps the header even when a mutation is called with no options", async () => {
+    const sendPaymentMutation = async (fns: SendPaymentMutationParams) => {
+      await (fns.intraLedgerPaymentSend as unknown as () => Promise<unknown>)()
+      return { status: PaymentSendResult.Success }
+    }
+    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, {}))
+
+    await invoke(result.current.sendPayment)
+
+    expect(mockMutateFns.intraLedgerPaymentSend).toHaveBeenCalledWith({
+      context: { headers: { "X-Idempotency-Key": KEY_A } },
+    })
+  })
+
+  it("overrides any context the caller supplies with the idempotency header", async () => {
+    const sendPaymentMutation = async (fns: SendPaymentMutationParams) => {
+      await (fns.lnInvoicePaymentSend as unknown as (o: object) => Promise<unknown>)({
+        variables: { input: { paymentRequest: "lnbc1" } },
+        context: { headers: { "X-Other": "1" } },
+      })
+      return { status: PaymentSendResult.Success }
+    }
+    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, {}))
+
+    await invoke(result.current.sendPayment)
+
+    expect(mockMutateFns.lnInvoicePaymentSend).toHaveBeenCalledWith({
+      variables: { input: { paymentRequest: "lnbc1" } },
+      context: { headers: { "X-Idempotency-Key": KEY_A } },
+    })
+  })
+
+  it("reports a CSPRNG failure before refusing to send", async () => {
+    mockReportError.mockClear()
+    const failure = new Error("no entropy")
+    randomUUIDMock.mockReset()
+    randomUUIDMock.mockImplementation(() => {
+      throw failure
+    })
+    const { result } = renderHook(() => useSendPayment(jest.fn(), {}))
+
+    await act(async () => {
+      await expect(result.current.sendPayment?.()).rejects.toThrow(
+        IDEMPOTENCY_KEY_UNAVAILABLE,
+      )
+    })
+
+    expect(mockReportError).toHaveBeenCalledWith(
+      "use-send-payment:idempotency-key",
+      failure,
+    )
   })
 })

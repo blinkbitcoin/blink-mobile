@@ -27,6 +27,26 @@ describe("parseTimer", () => {
     const outputTime = parseTimer(-5)
     expect(outputTime).toStrictEqual("00:00")
   })
+
+  it("returns 00:00 for zero seconds", () => {
+    expect(parseTimer(0)).toStrictEqual("00:00")
+  })
+
+  it("returns 00:00 when seconds is NaN", () => {
+    expect(parseTimer(NaN)).toStrictEqual("00:00")
+  })
+
+  it("pads seconds to 00 on a whole minute", () => {
+    expect(parseTimer(120)).toStrictEqual("02:00")
+  })
+
+  it("keeps counting minutes past an hour instead of rolling over", () => {
+    expect(parseTimer(3725)).toStrictEqual("62:05")
+  })
+
+  it("drops the fractional part of seconds", () => {
+    expect(parseTimer(61.9)).toStrictEqual("01:01")
+  })
 })
 
 describe("formatTimeToMempool", () => {

@@ -9,7 +9,8 @@ jest.mock("react-native-reanimated", () => ({
   __esModule: true,
   default: { View },
   useSharedValue: (initial: number) => ({ value: initial }),
-  useAnimatedStyle: (_fn: () => object) => ({}),
+  // Runs the worklet so the scale it maps onto the row's transform is checkable
+  useAnimatedStyle: (fn: () => object) => fn(),
 }))
 
 // --- @apollo/client ---
@@ -90,7 +91,22 @@ jest.mock("@app/components/icon-transactions", () => ({
 }))
 
 jest.mock("@app/components/transaction-date", () => ({
-  TransactionDate: () => null,
+  TransactionDate: ({
+    createdAt,
+    status,
+    includeTime,
+  }: {
+    createdAt: number
+    status: string
+    includeTime: boolean
+  }) => {
+    const ReactNative = jest.requireActual("react-native")
+    return (
+      <ReactNative.Text testID="transaction-date">
+        {`${createdAt} ${status} ${includeTime}`}
+      </ReactNative.Text>
+    )
+  },
 }))
 
 // --- @rn-vui/themed ---
@@ -133,16 +149,28 @@ jest.mock("@rn-vui/themed", () => {
         },
       },
     }),
-    makeStyles: () => () => ({
-      container: {},
-      hiddenBalanceContainer: {},
-      pending: {},
-      receive: {},
-      send: {},
-      title: {},
-      subtitle: {},
-      amountWrapper: {},
-    }),
+    // Runs the row's real style factory so its prop-driven styles are checkable
+    makeStyles:
+      (
+        factory: (
+          theme: { colors: Record<string, string> },
+          props: unknown,
+        ) => Record<string, unknown>,
+      ) =>
+      (props: unknown) =>
+        factory(
+          {
+            colors: {
+              grey0: "grey0",
+              grey1: "grey1",
+              grey2: "grey2",
+              grey4: "grey4",
+              grey5: "grey5",
+              _green: "green",
+            },
+          },
+          props,
+        ),
   }
 })
 
@@ -413,5 +441,230 @@ describe("MemoizedTransactionItem", () => {
       const { toJSON } = render(<MemoizedTransactionItem txid="tx-1" />)
       expect(toJSON()).toBeNull()
     })
+  })
+
+  describe("description", () => {
+    const descriptionFor = (overrides: Record<string, unknown>) => {
+      mockUseFragment.mockReturnValue({ data: makeTx(overrides) })
+      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" />)
+      return getByTestId("tx-description").props.children
+    }
+
+    it("prefers the memo over anything derived from the settlement", () => {
+      expect(
+        descriptionFor({
+          memo: "Coffee",
+          settlementVia: { __typename: "SettlementViaOnChain" },
+        }),
+      ).toBe("Coffee")
+    })
+
+    it("labels an on-chain payment", () => {
+      expect(
+        descriptionFor({ settlementVia: { __typename: "SettlementViaOnChain" } }),
+      ).toBe("OnChain Payment")
+    })
+
+    it("labels a lightning payment as an invoice", () => {
+      expect(descriptionFor({ settlementVia: { __typename: "SettlementViaLn" } })).toBe(
+        "Invoice",
+      )
+    })
+
+    it("names the sender of an intraledger receive", () => {
+      expect(
+        descriptionFor({
+          direction: "RECEIVE",
+          settlementVia: {
+            __typename: "SettlementViaIntraLedger",
+            counterPartyUsername: "alice",
+          },
+        }),
+      ).toBe("from alice")
+    })
+
+    it("falls back to the bank's user for an intraledger receive without a username", () => {
+      expect(
+        descriptionFor({
+          direction: "RECEIVE",
+          settlementVia: {
+            __typename: "SettlementViaIntraLedger",
+            counterPartyUsername: null,
+          },
+        }),
+      ).toBe("from Blink User")
+    })
+
+    it("names the recipient of an intraledger send", () => {
+      expect(
+        descriptionFor({
+          direction: "SEND",
+          settlementVia: {
+            __typename: "SettlementViaIntraLedger",
+            counterPartyUsername: "bob",
+          },
+        }),
+      ).toBe("to bob")
+    })
+
+    it("falls back to the bank's user for an intraledger send without a username", () => {
+      expect(
+        descriptionFor({
+          direction: "SEND",
+          settlementVia: {
+            __typename: "SettlementViaIntraLedger",
+            counterPartyUsername: "",
+          },
+        }),
+      ).toBe("to Blink User")
+    })
+
+    it("leaves the title empty for an unknown or missing settlement type", () => {
+      expect(descriptionFor({ settlementVia: undefined })).toBeUndefined()
+    })
+  })
+
+  describe("amounts", () => {
+    it("shows the settlement amount beneath the display amount when the currencies differ", () => {
+      const formatMoneyAmount = jest.fn(() => "1,000 sats")
+      const formatCurrency = jest.fn(() => "$10.00")
+      mockUseDisplayCurrency.mockReturnValue({ formatMoneyAmount, formatCurrency })
+
+      const { getByText } = render(<MemoizedTransactionItem txid="tx-1" />)
+
+      expect(getByText("$10.00")).toBeTruthy()
+      expect(getByText("1,000 sats")).toBeTruthy()
+      expect(formatMoneyAmount).toHaveBeenCalledWith({
+        moneyAmount: { amount: 1000, currency: "BTC" },
+      })
+      expect(formatCurrency).toHaveBeenCalledWith({
+        amountInMajorUnits: "10.00",
+        currency: "USD",
+      })
+    })
+
+    it("shows only the display amount when it is already in the settlement currency", () => {
+      mockUseFragment.mockReturnValue({
+        data: makeTx({ settlementCurrency: "USD", settlementDisplayCurrency: "USD" }),
+      })
+
+      const { getByText, queryByText } = render(<MemoizedTransactionItem txid="tx-1" />)
+
+      expect(getByText("$10.00")).toBeTruthy()
+      expect(queryByText("1,000 sats")).toBeNull()
+    })
+
+    it("colours a sent amount grey0", () => {
+      const { getByText } = render(<MemoizedTransactionItem txid="tx-1" />)
+
+      expect(getByText("$10.00")).toHaveStyle({ color: "grey0" })
+      expect(getByText("1,000 sats")).toHaveStyle({ color: "grey0" })
+    })
+
+    it("colours a received amount green", () => {
+      mockUseFragment.mockReturnValue({ data: makeTx({ direction: "RECEIVE" }) })
+
+      const { getByText } = render(<MemoizedTransactionItem txid="tx-1" />)
+
+      expect(getByText("$10.00")).toHaveStyle({ color: "green" })
+    })
+
+    it("colours a pending amount grey1 whatever its direction", () => {
+      mockUseFragment.mockReturnValue({
+        data: makeTx({ direction: "RECEIVE", status: "PENDING" }),
+      })
+
+      const { getByText } = render(<MemoizedTransactionItem txid="tx-1" />)
+
+      expect(getByText("$10.00")).toHaveStyle({ color: "grey1" })
+    })
+  })
+
+  describe("subtitle", () => {
+    it("shows the date without the time when subtitle is on", () => {
+      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" subtitle />)
+
+      expect(getByTestId("transaction-date").props.children).toBe(
+        "1700000000 SUCCESS false",
+      )
+    })
+
+    it("shows no date by default", () => {
+      const { queryByTestId } = render(<MemoizedTransactionItem txid="tx-1" />)
+
+      expect(queryByTestId("transaction-date")).toBeNull()
+    })
+  })
+
+  describe("row styling", () => {
+    const containerStyle = (
+      props: Partial<React.ComponentProps<typeof MemoizedTransactionItem>>,
+    ) => {
+      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" {...props} />)
+      return getByTestId(props.testId ?? "transaction-item").props.containerStyle
+    }
+
+    it("draws a top border and square corners for a middle row", () => {
+      expect(containerStyle({})).toEqual(
+        expect.objectContaining({
+          backgroundColor: "grey5",
+          borderTopWidth: 1,
+          borderBottomLeftRadius: 0,
+          borderBottomRightRadius: 0,
+        }),
+      )
+    })
+
+    it("drops the top border on the first row outside the home screen", () => {
+      expect(containerStyle({ isFirst: true })).toEqual(
+        expect.objectContaining({ borderTopWidth: 0 }),
+      )
+    })
+
+    it("keeps the top border on the first row of the home screen", () => {
+      expect(containerStyle({ isFirst: true, isOnHomeScreen: true })).toEqual(
+        expect.objectContaining({ borderTopWidth: 1 }),
+      )
+    })
+
+    it("rounds the bottom corners of the last row only on the home screen", () => {
+      expect(containerStyle({ isLast: true, isOnHomeScreen: true })).toEqual(
+        expect.objectContaining({
+          borderBottomLeftRadius: 12,
+          borderBottomRightRadius: 12,
+        }),
+      )
+      expect(containerStyle({ isLast: true })).toEqual(
+        expect.objectContaining({
+          borderBottomLeftRadius: 0,
+          borderBottomRightRadius: 0,
+        }),
+      )
+    })
+
+    it("tints a highlighted row", () => {
+      expect(containerStyle({ highlight: true })).toEqual(
+        expect.objectContaining({ backgroundColor: "grey4" }),
+      )
+    })
+
+    it("uses a caller-supplied test id", () => {
+      expect(containerStyle({ testId: "custom-row" })).toBeDefined()
+    })
+
+    it("scales the row through the shared value", () => {
+      const { root } = render(<MemoizedTransactionItem txid="tx-1" />)
+
+      expect(root).toHaveStyle({ transform: [{ scale: 1 }] })
+      expect(root).not.toHaveStyle({ transform: [{ scale: 2 }] })
+    })
+  })
+
+  it("renders nothing while the fragment has no data", () => {
+    mockUseFragment.mockReturnValue({ data: undefined })
+
+    const { toJSON } = render(<MemoizedTransactionItem txid="tx-1" />)
+
+    expect(toJSON()).toBeNull()
   })
 })

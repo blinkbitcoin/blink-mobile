@@ -143,4 +143,17 @@ describe("useMigrationStatus", () => {
     await expect(result.current.refetch()).resolves.toBe(MigrationStatus.InProgress)
     expect(refetch).toHaveBeenCalledTimes(1)
   })
+  it("resolves a refetch that brings back no migration node to null", async () => {
+    const refetch = jest.fn().mockResolvedValue({ data: undefined })
+    mockUseMigrationStatusQuery.mockReturnValue({
+      data: undefined,
+      loading: false,
+      refetch,
+    })
+
+    const { result } = renderHook(() => useMigrationStatus())
+
+    await expect(result.current.refetch()).resolves.toBeNull()
+    expect(refetch).toHaveBeenCalledTimes(1)
+  })
 })

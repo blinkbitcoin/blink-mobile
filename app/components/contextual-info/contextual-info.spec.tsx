@@ -1,5 +1,6 @@
 import React from "react"
 import { Text as ReactNativeText, View } from "react-native"
+import type { ReactTestInstance } from "react-test-renderer"
 import { render, fireEvent } from "@testing-library/react-native"
 
 import { WalletCurrency } from "@app/graphql/generated"
@@ -18,10 +19,9 @@ jest.mock("@rn-vui/themed", () => ({
       },
     },
   }),
-  makeStyles: () => () => ({
-    container: {},
-    linkText: {},
-  }),
+  // Runs the real style factory so the styles the component asks for are real.
+  makeStyles: (factory: (theme: { colors: Record<string, string> }) => object) => () =>
+    factory({ colors: { grey1: "grey1" } }),
 }))
 
 jest.mock("@app/components/atomic/galoy-icon", () => ({
@@ -34,9 +34,11 @@ jest.mock("@app/components/expiration-time-chooser/expiration-time-modal", () =>
   ExpirationTimeModal: ({
     isOpen,
     onSetExpirationTime,
+    close,
   }: {
     isOpen: boolean
     onSetExpirationTime: (time: number) => void
+    close: () => void
   }) =>
     isOpen ? (
       <View testID="expiration-modal">
@@ -45,6 +47,9 @@ jest.mock("@app/components/expiration-time-chooser/expiration-time-modal", () =>
           onPress={() => onSetExpirationTime(30)}
         >
           30 min
+        </ReactNativeText>
+        <ReactNativeText testID="close-expiration" onPress={close}>
+          close
         </ReactNativeText>
       </View>
     ) : null,
@@ -125,6 +130,33 @@ describe("ContextualInfo", () => {
 
       expect(mockSetExpirationTime).toHaveBeenCalledWith(30)
       expect(queryByTestId("expiration-modal")).toBeNull()
+    })
+
+    it("closes the modal without changing the time when dismissed", () => {
+      const { getByText, getByTestId, queryByTestId } = render(
+        <ContextualInfo {...defaultProps} />,
+      )
+
+      fireEvent.press(getByText("Expiration time: 1h"))
+      fireEvent.press(getByTestId("close-expiration"))
+
+      expect(queryByTestId("expiration-modal")).toBeNull()
+      expect(mockSetExpirationTime).not.toHaveBeenCalled()
+    })
+
+    it("exposes the expiration control as a button and dims it while pressed", () => {
+      const { getByRole } = render(<ContextualInfo {...defaultProps} />)
+
+      let pressable: ReactTestInstance | null = getByRole("button", {
+        name: "Expiration time",
+      })
+      while (pressable && typeof pressable.props.style !== "function") {
+        pressable = pressable.parent
+      }
+      const style = pressable!.props.style
+      const container = expect.objectContaining({ flexDirection: "row" })
+      expect(style({ pressed: false })).toEqual([container, false])
+      expect(style({ pressed: true })).toEqual([container, { opacity: 0.5 }])
     })
 
     it("formats minutes correctly", () => {
@@ -248,6 +280,25 @@ describe("ContextualInfo", () => {
           "Deposit fees: 2,500 SAT up to 1M SAT, 4,000 SAT up to 5M SAT, 5,000 SAT above 5M SAT",
         ),
       ).toBeTruthy()
+    })
+
+    it("labels a lone unbounded tier as above zero", () => {
+      const { getByText } = render(
+        <ContextualInfo
+          {...defaultProps}
+          type={Invoice.OnChain}
+          canSetExpirationTime={false}
+          feesInformation={{
+            deposit: {
+              minBankFee: "2500",
+              minBankFeeThreshold: "1000000",
+              tiers: [{ maxAmount: null, amount: "3000" }],
+            },
+          }}
+        />,
+      )
+
+      expect(getByText("Deposit fees: 3,000 SAT above 0 SAT")).toBeTruthy()
     })
 
     it("renders warning icon", () => {

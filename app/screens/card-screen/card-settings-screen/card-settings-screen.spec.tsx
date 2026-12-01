@@ -4,6 +4,7 @@ import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
 import { CardSettingsScreen } from "@app/screens/card-screen/card-settings-screen"
+import { CloseCardModal } from "@app/screens/card-screen/card-settings-screen/close-card-modal"
 import { ContextForScreen } from "../../../../__tests__/screens/helper"
 import { flushEffects } from "../../../../__tests__/helpers/flush-effects"
 
@@ -34,8 +35,11 @@ jest.mock("@app/config/feature-flags-context", () => ({
   }),
 }))
 
+let mockIsIos = false
 jest.mock("@app/utils/helper", () => ({
-  isIos: false,
+  get isIos() {
+    return mockIsIos
+  },
 }))
 
 jest.mock("react-native/Libraries/Linking/Linking", () => ({
@@ -63,12 +67,15 @@ let mockCloseCardAccountReturn = {
   hasPositiveBalance: false,
   balanceDisplay: "",
 }
+const defaultCardData = {
+  card: { id: "card-123", lastFour: "1234", cardType: "PHYSICAL" } as
+    { id: string; lastFour: string; cardType: string } | undefined,
+  hasPhysicalCard: false,
+  loading: false,
+}
+let mockCardData = defaultCardData
 jest.mock("@app/screens/card-screen/hooks/use-card-data", () => ({
-  useCardData: () => ({
-    card: { id: "card-123", lastFour: "1234", cardType: "PHYSICAL" },
-    hasPhysicalCard: false,
-    loading: false,
-  }),
+  useCardData: () => mockCardData,
 }))
 
 jest.mock("@app/screens/card-screen/card-settings-screen/hooks", () => ({
@@ -99,6 +106,8 @@ describe("CardSettingsScreen", () => {
     loadLocale("en")
     jest.clearAllMocks()
     mockNavigate.mockClear()
+    mockIsIos = false
+    mockCardData = defaultCardData
     mockCloseCardAccountReturn = {
       closeCard: mockCloseCard,
       loading: false,
@@ -579,6 +588,130 @@ describe("CardSettingsScreen", () => {
       )
 
       alertSpy.mockRestore()
+    })
+  })
+
+  describe("close card flow", () => {
+    it("opens the close modal only once the balance warning is confirmed", async () => {
+      mockCloseCardAccountReturn = {
+        ...mockCloseCardAccountReturn,
+        hasPositiveBalance: true,
+        balanceDisplay: "~$15.00",
+      }
+      const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {})
+
+      const view = render(
+        <ContextForScreen>
+          <CardSettingsScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      await act(async () => {
+        fireEvent.press(view.getByText("Close card account"))
+      })
+
+      expect(view.UNSAFE_getByType(CloseCardModal).props.isVisible).toBe(false)
+      const [title, , buttons] = alertSpy.mock.calls[0]
+      expect(title).toBe("Warning")
+      expect(buttons).toEqual([
+        { text: "Cancel" },
+        { text: "Yes", onPress: expect.any(Function) },
+      ])
+
+      await act(async () => {
+        buttons?.[1].onPress?.()
+      })
+
+      expect(view.UNSAFE_getByType(CloseCardModal).props.isVisible).toBe(true)
+
+      alertSpy.mockRestore()
+    })
+
+    it("hands the modal the close action and loading state, and hides it on cancel", async () => {
+      mockCloseCardAccountReturn = { ...mockCloseCardAccountReturn, loading: true }
+
+      const view = render(
+        <ContextForScreen>
+          <CardSettingsScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      await act(async () => {
+        fireEvent.press(view.getByText("Close card account"))
+      })
+
+      const modal = view.UNSAFE_getByType(CloseCardModal)
+      expect(modal.props.isVisible).toBe(true)
+      expect(modal.props.onCloseCard).toBe(mockCloseCard)
+      expect(modal.props.loading).toBe(true)
+
+      await act(async () => {
+        modal.props.onClose()
+      })
+
+      expect(view.UNSAFE_getByType(CloseCardModal).props.isVisible).toBe(false)
+      expect(mockCloseCard).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("card variations", () => {
+    it("offers Apple Wallet on iOS", async () => {
+      mockIsIos = true
+
+      const { getByText, queryByText } = render(
+        <ContextForScreen>
+          <CardSettingsScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      expect(getByText("Add to Apple Wallet")).toBeTruthy()
+      expect(queryByText("Add to Google Pay")).toBeNull()
+    })
+
+    it("hides the order physical card row once a physical card exists", async () => {
+      mockCardData = { ...defaultCardData, hasPhysicalCard: true }
+
+      const { getByText, queryByText } = render(
+        <ContextForScreen>
+          <CardSettingsScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      expect(queryByText("Order physical card")).toBeNull()
+      expect(getByText("Replace card")).toBeTruthy()
+    })
+
+    it("passes an empty last four to the wallet screen and ignores replace without a card", async () => {
+      mockCardData = { ...defaultCardData, card: undefined }
+
+      const { getByText } = render(
+        <ContextForScreen>
+          <CardSettingsScreen />
+        </ContextForScreen>,
+      )
+
+      await flushEffects()
+
+      await act(async () => {
+        fireEvent.press(getByText("Replace card"))
+      })
+      expect(mockNavigate).not.toHaveBeenCalled()
+
+      await act(async () => {
+        fireEvent.press(getByText("Add to Google Pay"))
+      })
+      expect(mockNavigate).toHaveBeenCalledWith("cardAddToMobileWalletScreen", {
+        lastFour: "",
+        holderName: "",
+      })
     })
   })
 

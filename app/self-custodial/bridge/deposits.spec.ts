@@ -213,3 +213,47 @@ describe("getRecommendedFees", () => {
     expect(result.minimum).toBe(1)
   })
 })
+
+describe("listDeposits — generic claim errors without a message", () => {
+  const depositWith = (claimError: Record<string, unknown>) => ({
+    deposits: [
+      {
+        txid: "pqr678",
+        vout: 2,
+        amountSats: BigInt(700),
+        isMature: false,
+        refundTxId: undefined,
+        claimError,
+      },
+    ],
+  })
+
+  it("leaves the message undefined when the generic error has no inner payload", async () => {
+    mockListUnclaimedDeposits.mockResolvedValue(depositWith({ tag: "Generic" }))
+
+    const result = await listDeposits(mockSdk)
+
+    expect(result[0].claimError).toEqual({ reason: "generic", message: undefined })
+  })
+
+  it("leaves the message undefined when the inner payload has no message field", async () => {
+    mockListUnclaimedDeposits.mockResolvedValue(
+      depositWith({ tag: "Generic", inner: { code: 42 } }),
+    )
+
+    const result = await listDeposits(mockSdk)
+
+    expect(result[0].claimError).toEqual({ reason: "generic", message: undefined })
+  })
+
+  it("leaves the message undefined when the inner payload is not an object", async () => {
+    mockListUnclaimedDeposits.mockResolvedValue(
+      depositWith({ tag: "Generic", inner: "plain text" }),
+    )
+
+    const result = await listDeposits(mockSdk)
+
+    expect(result[0].claimError).toEqual({ reason: "generic", message: undefined })
+    expect(result[0].isMature).toBe(false)
+  })
+})

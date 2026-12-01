@@ -198,6 +198,42 @@ describe("useWalletMnemonicState", () => {
       expect(result.current).toEqual({ mnemonic: "", loading: false })
     })
   })
+
+  it("settles empty without reading when self-custodial has no active account yet", async () => {
+    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: true })
+    mockUseAccountRegistry.mockReturnValue({ activeAccount: undefined })
+    mockUseMigrationCheckpoint.mockReturnValue({ accountId: MIGRATION_ACCOUNT_ID })
+
+    const { result } = renderHook(() => useWalletMnemonicState())
+
+    await waitFor(() => {
+      expect(result.current).toEqual({ mnemonic: "", loading: false })
+    })
+    expect(mockGetMnemonicForAccount).not.toHaveBeenCalled()
+  })
+
+  it("does not set state when unmounted before the keychain read resolves", async () => {
+    setActiveSelfCustodial()
+    let resolveRead: (value: string) => void = () => {}
+    mockGetMnemonicForAccount.mockReturnValue(
+      new Promise<string>((resolve) => {
+        resolveRead = resolve
+      }),
+    )
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {})
+
+    try {
+      const { result, unmount } = renderHook(() => useWalletMnemonicState())
+      unmount()
+      resolveRead("word1 word2 word3")
+      await new Promise(process.nextTick)
+
+      expect(result.current).toEqual({ mnemonic: "", loading: true })
+      expect(consoleError).not.toHaveBeenCalled()
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
 })
 
 describe("useWalletIdentity", () => {

@@ -1,5 +1,5 @@
 import React from "react"
-import { fireEvent, render } from "@testing-library/react-native"
+import { fireEvent, render, waitFor } from "@testing-library/react-native"
 
 import { MockedResponse } from "@apollo/client/testing"
 import { MockedProvider } from "@apollo/client/testing/react"
@@ -355,5 +355,142 @@ describe("FeeRatesScreen", () => {
 
     expect(await findByText("2,500 SAT")).toBeTruthy()
     expect(await findByText("0 SAT")).toBeTruthy()
+  })
+  const depositData = (
+    tiers: ReadonlyArray<{ maxAmount: string | null; amount: string }>,
+  ) => ({
+    data: {
+      globals: {
+        __typename: "Globals",
+        feesInformation: {
+          __typename: "FeesInformation",
+          deposit: {
+            __typename: "DepositFeesInformation",
+            minBankFee: "2500",
+            minBankFeeThreshold: "1000000",
+            tiers: tiers.map((tier) => ({ __typename: "DepositFeeTier", ...tier })),
+          },
+        },
+      },
+    },
+  })
+
+  it("labels a lone unbounded tier as starting from zero", async () => {
+    const { findByText } = renderWithApolloMocks([
+      {
+        request: { query: FeeRatesDocument },
+        result: depositData([{ maxAmount: null, amount: "5000" }]),
+      },
+    ])
+
+    expect(await findByText("Onchain above 0 SAT")).toBeTruthy()
+    expect(await findByText("5,000 SAT")).toBeTruthy()
+  })
+
+  it("shows only the lightning receive row when the API returns no globals", async () => {
+    const { findByText, queryByTestId, queryByText } = renderWithApolloMocks([
+      { request: { query: FeeRatesDocument }, result: { data: { globals: null } } },
+    ])
+
+    expect(await findByText("Lightning transactions")).toBeTruthy()
+    await waitFor(() => expect(queryByTestId("fee-rates-loading")).toBeNull())
+    expect(queryByText("Unable to fetch fees at this time")).toBeNull()
+    expect(queryByText(/^Onchain (above|below)/)).toBeNull()
+  })
+
+  it("keeps the inline error when Try Again fails too", async () => {
+    const { findByText } = renderWithApolloMocks([
+      { request: { query: FeeRatesDocument }, error: new Error("network error") },
+      { request: { query: FeeRatesDocument }, error: new Error("still down") },
+    ])
+
+    fireEvent.press(await findByText("Try Again"))
+
+    expect(await findByText("Unable to fetch fees at this time")).toBeTruthy()
+    expect(await findByText("Try Again")).toBeTruthy()
+  })
+
+  it("renders a zero onchain priority rate as no fee", async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, onchainPriorityBps: 0 }
+
+    const { getByText, getAllByText, queryByText, findByText } = render(
+      <ContextForScreen>
+        <FeeRatesScreen />
+      </ContextForScreen>,
+    )
+
+    expect(getByText("Onchain Priority (~10m)")).toBeTruthy()
+    expect(queryByText(/^from ~/)).toBeNull()
+    expect(getAllByText("no fee")).toHaveLength(5)
+
+    await findByText("2,500 SAT")
+  })
+
+  it("hides the onchain priority row when remote config sets a negative rate", async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, onchainPriorityBps: -1 }
+
+    const { queryByText, getByText, findByText } = render(
+      <ContextForScreen>
+        <FeeRatesScreen />
+      </ContextForScreen>,
+    )
+
+    expect(queryByText("Onchain Priority (~10m)")).toBeNull()
+    expect(queryByText("from ~0.9%")).toBeNull()
+    expect(getByText("Intraledger")).toBeTruthy()
+
+    await findByText("2,500 SAT")
+  })
+
+  it("charges a routing fee on free lightning sends when routing is priced", async () => {
+    mockFeeRatesConfig = {
+      ...defaultFeeRatesConfig,
+      lightningSendBps: 0,
+      lightningRoutingBps: 10,
+    }
+
+    const { getByText, findByText } = render(
+      <ContextForScreen>
+        <FeeRatesScreen />
+      </ContextForScreen>,
+    )
+
+    expect(getByText("0% + ~0.1% routing fee")).toBeTruthy()
+
+    await findByText("2,500 SAT")
+  })
+
+  it("clamps a negative routing rate to zero on a priced lightning send", async () => {
+    mockFeeRatesConfig = {
+      ...defaultFeeRatesConfig,
+      lightningSendBps: 25,
+      lightningRoutingBps: -5,
+    }
+
+    const { getByText, findByText } = render(
+      <ContextForScreen>
+        <FeeRatesScreen />
+      </ContextForScreen>,
+    )
+
+    expect(getByText("0.25% + ~0% routing fee")).toBeTruthy()
+
+    await findByText("2,500 SAT")
+  })
+
+  it("renders a zero transfer rate as no fee", async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, transferBps: 0 }
+
+    const { getByText, getAllByText, queryByText, findByText } = render(
+      <ContextForScreen>
+        <FeeRatesScreen />
+      </ContextForScreen>,
+    )
+
+    expect(getByText("Transfer fee")).toBeTruthy()
+    expect(queryByText("0.5%")).toBeNull()
+    expect(getAllByText("no fee")).toHaveLength(5)
+
+    await findByText("2,500 SAT")
   })
 })

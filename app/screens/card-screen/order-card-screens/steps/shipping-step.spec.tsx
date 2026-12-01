@@ -1,33 +1,27 @@
 import React from "react"
 import { Text as RNText, View } from "react-native"
-import { render, fireEvent } from "@testing-library/react-native"
+import { render, fireEvent, screen } from "@testing-library/react-native"
 
 import { ShippingStep } from "@app/screens/card-screen/order-card-screens/steps/shipping-step"
 import { ShippingAddress } from "@app/screens/card-screen/types"
 
-jest.mock("@rn-vui/themed", () => ({
-  Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
-  useTheme: () => ({
-    theme: {
-      colors: {
-        black: "#000000",
-        primary: "#3B82F6",
-        grey2: "#666666",
-        grey4: "#E0E0E0",
-        transparent: "transparent",
-        _green: "#00C853",
-      },
-    },
-  }),
-  makeStyles: () => () => ({
-    section: {},
-    sectionTitle: {},
-    settingsGroupContainer: {},
-    dividerStyle: {},
-    checkboxFormGroup: {},
-    deliveryCard: {},
-  }),
-}))
+jest.mock("@rn-vui/themed", () => {
+  const colors = {
+    black: "#000000",
+    primary: "#3B82F6",
+    grey2: "#666666",
+    grey4: "#E0E0E0",
+    transparent: "transparent",
+    _green: "#00C853",
+  }
+  return {
+    Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
+    useTheme: () => ({ theme: { colors } }),
+    makeStyles:
+      (factory: (theme: { colors: typeof colors }) => Record<string, object>) => () =>
+        factory({ colors }),
+  }
+})
 
 jest.mock("@app/i18n/i18n-react", () => ({
   useI18nContext: () => ({
@@ -67,10 +61,11 @@ jest.mock("@app/i18n/i18n-react", () => ({
   }),
 }))
 
+let mockStandardPriceUsd = 0
 jest.mock("@app/config/feature-flags-context", () => ({
   useRemoteConfig: () => ({
     replaceCardDeliveryConfig: {
-      standard: { minDays: 7, maxDays: 10, priceUsd: 0 },
+      standard: { minDays: 7, maxDays: 10, priceUsd: mockStandardPriceUsd },
       express: { minDays: 1, maxDays: 2, priceUsd: 15 },
     },
   }),
@@ -192,7 +187,10 @@ describe("ShippingStep", () => {
     onCustomAddressChange: jest.fn(),
   }
 
-  beforeEach(jest.clearAllMocks)
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockStandardPriceUsd = 0
+  })
 
   describe("rendering", () => {
     it("renders without crashing", () => {
@@ -356,6 +354,77 @@ describe("ShippingStep", () => {
       const { getByTestId } = render(<ShippingStep {...noAddressProps} />)
 
       expect(getByTestId("shipping-address-form")).toBeTruthy()
+    })
+  })
+
+  describe("standard delivery price", () => {
+    it("shows the formatted USD price when standard delivery is not free", () => {
+      mockStandardPriceUsd = 4.5
+
+      const { getByTestId, queryByText } = render(<ShippingStep {...defaultProps} />)
+
+      expect(getByTestId("option-value").props.children).toBe("$4.50")
+      expect(queryByText("FREE")).toBeNull()
+    })
+  })
+
+  describe("registered address chosen but not available", () => {
+    it("shows neither the registered address, the checkbox nor the form", () => {
+      const { queryByText, queryByTestId, getByText } = render(
+        <ShippingStep
+          {...defaultProps}
+          hasRegisteredAddress={false}
+          useRegisteredAddress={true}
+        />,
+      )
+
+      expect(queryByText("Registered address")).toBeNull()
+      expect(queryByTestId("checkbox-row")).toBeNull()
+      expect(queryByTestId("shipping-address-form")).toBeNull()
+      expect(getByText("Standard delivery")).toBeTruthy()
+    })
+  })
+
+  describe("form validity", () => {
+    it("passes the validity callback through to the address form", () => {
+      const onFormValidityChange = jest.fn()
+
+      render(
+        <ShippingStep
+          {...defaultProps}
+          useRegisteredAddress={false}
+          onFormValidityChange={onFormValidityChange}
+        />,
+      )
+
+      expect(onFormValidityChange).toHaveBeenCalledWith(true)
+    })
+  })
+
+  describe("layout styles", () => {
+    it("styles the section titles with the theme black", () => {
+      const { getByText } = render(<ShippingStep {...defaultProps} />)
+
+      expect(getByText("Delivery").props.style).toEqual(
+        expect.objectContaining({ color: "#000000", fontSize: 14 }),
+      )
+    })
+
+    it("rounds the delivery card and spaces the checkbox group", () => {
+      render(<ShippingStep {...defaultProps} />)
+
+      const viewWithStyle = (style: object) =>
+        screen.UNSAFE_root.find(
+          (node) =>
+            node.type === View &&
+            JSON.stringify(node.props.style) === JSON.stringify(style),
+        )
+
+      const deliveryCard = viewWithStyle({ borderRadius: 8, overflow: "hidden" })
+      expect(deliveryCard.findByProps({ testID: "option-row" })).toBeTruthy()
+
+      const checkboxGroup = viewWithStyle({ gap: 17 })
+      expect(checkboxGroup.findByProps({ testID: "checkbox-row" })).toBeTruthy()
     })
   })
 })

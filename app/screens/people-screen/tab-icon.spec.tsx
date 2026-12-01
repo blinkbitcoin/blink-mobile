@@ -1,0 +1,170 @@
+import * as React from "react"
+
+import { render } from "@testing-library/react-native"
+
+import { ThemeProvider } from "@rn-vui/themed"
+
+import theme from "@app/rne-theme/theme"
+import { PeopleTabIcon } from "@app/screens/people-screen/tab-icon"
+
+const mockClient = { name: "apollo-client" }
+const mockUseInnerCircleValueQuery = jest.fn()
+const mockUseCirclesQuery = jest.fn()
+const mockSetInnerCircleCachedValue = jest.fn()
+
+jest.mock("@apollo/client/react", () => ({
+  useApolloClient: () => mockClient,
+}))
+
+jest.mock("@app/graphql/generated", () => ({
+  useInnerCircleValueQuery: () => mockUseInnerCircleValueQuery(),
+  useCirclesQuery: (options: unknown) => mockUseCirclesQuery(options),
+}))
+
+jest.mock("@app/graphql/client-only-query", () => ({
+  setInnerCircleCachedValue: (...args: unknown[]) =>
+    mockSetInnerCircleCachedValue(...args),
+}))
+
+jest.mock("@app/assets/icons/people.svg", () => {
+  const { View: MockView } = jest.requireActual("react-native")
+  const MockPeopleIcon = (props: Record<string, unknown>) => <MockView {...props} />
+  return MockPeopleIcon
+})
+
+/** Real translations so the icon's test id reads like production. */
+jest.mock("@app/i18n/i18n-react", () => {
+  const { loadLocale } = jest.requireActual("@app/i18n/i18n-util.sync")
+  const { i18nObject } = jest.requireActual("@app/i18n/i18n-util")
+  loadLocale("en")
+  const LL = i18nObject("en")
+
+  return { useI18nContext: () => ({ LL, locale: "en" }) }
+})
+
+const cached = (innerCircleValue: number | undefined) => ({
+  data: innerCircleValue === undefined ? undefined : { innerCircleValue },
+})
+
+const network = (innerCircleAllTimeCount: number | undefined) => ({
+  data:
+    innerCircleAllTimeCount === undefined
+      ? undefined
+      : { me: { defaultAccount: { welcomeProfile: { innerCircleAllTimeCount } } } },
+})
+
+const renderIcon = (focused = false, color = "#123456") =>
+  render(
+    <ThemeProvider theme={theme}>
+      <PeopleTabIcon color={color} focused={focused} />
+    </ThemeProvider>,
+  )
+
+type HostNode = { props: { style?: unknown; testID?: string } }
+
+/** The badge is the dot and ring drawn before the icon inside the wrapper view. */
+const badgeViews = (view: ReturnType<typeof renderIcon>) => {
+  const root = view.toJSON() as { children: HostNode[] }
+  const children = root.children
+  expect(children[children.length - 1].props.testID).toBe("People")
+  return children.slice(0, -1) as { props: { style: object[] } }[]
+}
+
+describe("PeopleTabIcon", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockUseInnerCircleValueQuery.mockReturnValue(cached(undefined))
+    mockUseCirclesQuery.mockReturnValue(network(undefined))
+  })
+
+  it("draws the people icon in the given color with the screen title as its test id", () => {
+    const { getByTestId } = renderIcon(false, "#abcdef")
+
+    const icon = getByTestId("People")
+    expect(icon.props.color).toBe("#abcdef")
+    expect(icon.props.accessibilityLabel).toBe("People")
+  })
+
+  it("reads the circles query from the cache first", () => {
+    renderIcon()
+
+    expect(mockUseCirclesQuery).toHaveBeenCalledWith({ fetchPolicy: "cache-first" })
+  })
+
+  it("shows the badge and seeds the cache with 0 when neither value is known", () => {
+    const view = renderIcon()
+
+    expect(badgeViews(view)).toHaveLength(2)
+    expect(mockSetInnerCircleCachedValue).toHaveBeenCalledWith(mockClient, 0)
+  })
+
+  it("treats a cached 0 and a network 0 as unknown", () => {
+    mockUseInnerCircleValueQuery.mockReturnValue(cached(0))
+    mockUseCirclesQuery.mockReturnValue(network(0))
+
+    const view = renderIcon()
+
+    // A cached 0 coerces to -1, so the badge keeps showing for users with no inner circle.
+    expect(badgeViews(view)).toHaveLength(2)
+    expect(mockSetInnerCircleCachedValue).toHaveBeenLastCalledWith(mockClient, 0)
+  })
+
+  it("treats a network response without a welcome profile as unknown", () => {
+    mockUseCirclesQuery.mockReturnValue({ data: { me: { defaultAccount: null } } })
+
+    const view = renderIcon()
+
+    expect(badgeViews(view)).toHaveLength(2)
+    expect(mockSetInnerCircleCachedValue).toHaveBeenCalledWith(mockClient, 0)
+  })
+
+  it("hides the badge when the network count matches the cached count", () => {
+    mockUseInnerCircleValueQuery.mockReturnValue(cached(4))
+    mockUseCirclesQuery.mockReturnValue(network(4))
+
+    const view = renderIcon()
+
+    expect(badgeViews(view)).toHaveLength(0)
+    expect(mockSetInnerCircleCachedValue).toHaveBeenCalledWith(mockClient, 4)
+  })
+
+  it("shows the badge and caches the new count when the inner circle grew", () => {
+    mockUseInnerCircleValueQuery.mockReturnValue(cached(4))
+    mockUseCirclesQuery.mockReturnValue(network(6))
+
+    const view = renderIcon()
+
+    expect(badgeViews(view)).toHaveLength(2)
+    expect(mockSetInnerCircleCachedValue).toHaveBeenCalledWith(mockClient, 6)
+  })
+
+  it("caches -1 when only the cached count is known", () => {
+    mockUseInnerCircleValueQuery.mockReturnValue(cached(3))
+
+    const view = renderIcon()
+
+    // The unknown network count overwrites a known cached count with -1.
+    expect(badgeViews(view)).toHaveLength(2)
+    expect(mockSetInnerCircleCachedValue).toHaveBeenCalledWith(mockClient, -1)
+  })
+
+  it("draws the badge in grey when the tab is not focused", () => {
+    const [dot, ring] = badgeViews(renderIcon(false))
+
+    expect(dot.props.style).toEqual([
+      expect.objectContaining({ backgroundColor: theme.lightColors?.grey2 }),
+      {},
+    ])
+    expect(ring.props.style).toEqual([
+      expect.objectContaining({ borderColor: theme.lightColors?.grey2 }),
+      {},
+    ])
+  })
+
+  it("draws the badge in the primary color when the tab is focused", () => {
+    const [dot, ring] = badgeViews(renderIcon(true))
+
+    expect(dot.props.style[1]).toEqual({ backgroundColor: theme.lightColors?.primary })
+    expect(ring.props.style[1]).toEqual({ borderColor: theme.lightColors?.primary })
+  })
+})

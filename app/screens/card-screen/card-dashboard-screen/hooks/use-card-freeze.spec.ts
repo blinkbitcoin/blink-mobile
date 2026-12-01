@@ -126,6 +126,45 @@ describe("useCardFreeze", () => {
     )
   })
 
+  it("shows no toast when the card update succeeds", async () => {
+    const { result } = renderHook(() => useCardFreeze())
+
+    await act(async () => {
+      await result.current.handleFreeze("card-1", CardStatus.Active)
+    })
+
+    expect(mockToastShow).not.toHaveBeenCalled()
+  })
+
+  it("shows the update error toast when the mutation returns no data at all", async () => {
+    mockMutate.mockResolvedValue({ data: undefined })
+
+    const { result } = renderHook(() => useCardFreeze())
+
+    await act(async () => {
+      await result.current.handleFreeze("card-1", CardStatus.Active)
+    })
+
+    expect(mockToastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Could not update card status" }),
+    )
+  })
+
+  it("swallows a thrown value that is not an Error without a toast", async () => {
+    // Looks off: the user gets no feedback here, while use-card-limits shows a generic toast for the same case
+    mockMutate.mockRejectedValue("boom")
+
+    const { result } = renderHook(() => useCardFreeze())
+
+    await act(async () => {
+      await expect(
+        result.current.handleFreeze("card-1", CardStatus.Active),
+      ).resolves.toBeUndefined()
+    })
+
+    expect(mockToastShow).not.toHaveBeenCalled()
+  })
+
   it("shows toast on network error", async () => {
     mockMutate.mockRejectedValue(new Error("Network failure"))
 

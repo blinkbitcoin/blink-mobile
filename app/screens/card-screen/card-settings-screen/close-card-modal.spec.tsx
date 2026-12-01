@@ -3,6 +3,7 @@ import { Alert } from "react-native"
 import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
+import CustomModal from "@app/components/custom-modal/custom-modal"
 import { CloseCardModal } from "@app/screens/card-screen/card-settings-screen/close-card-modal"
 import { ContextForScreen } from "../../../../__tests__/screens/helper"
 import { flushEffects } from "../../../../__tests__/helpers/flush-effects"
@@ -180,6 +181,48 @@ describe("CloseCardModal", () => {
 
       expect(alertSpy).not.toHaveBeenCalled()
       alertSpy.mockRestore()
+    })
+
+    it("marks confirm disabled until close is typed", async () => {
+      const { UNSAFE_getByType: getByType, getByPlaceholderText } = renderModal()
+
+      await flushEffects()
+
+      expect(getByType(CustomModal).props.primaryButtonDisabled).toBe(true)
+
+      await act(async () => {
+        fireEvent.changeText(getByPlaceholderText("close"), "close")
+      })
+
+      expect(getByType(CustomModal).props.primaryButtonDisabled).toBe(false)
+    })
+
+    it("ignores the confirm handler when it fires without the confirmation word", async () => {
+      const alertSpy = jest.spyOn(Alert, "alert")
+      const { UNSAFE_getByType: getByType, getByPlaceholderText } = renderModal()
+
+      await flushEffects()
+
+      await act(async () => {
+        fireEvent.changeText(getByPlaceholderText("close"), "nope")
+      })
+
+      // The disabled button never calls the handler, so invoke it directly to
+      // prove the guard inside handleConfirm holds on its own.
+      await act(async () => {
+        getByType(CustomModal).props.primaryButtonOnPress()
+      })
+
+      expect(alertSpy).not.toHaveBeenCalled()
+      alertSpy.mockRestore()
+    })
+
+    it("passes the loading flag to the confirm button", async () => {
+      const { UNSAFE_getByType: getByType } = renderModal({ loading: true })
+
+      await flushEffects()
+
+      expect(getByType(CustomModal).props.primaryButtonLoading).toBe(true)
     })
 
     it("does not enable confirm for empty input", async () => {

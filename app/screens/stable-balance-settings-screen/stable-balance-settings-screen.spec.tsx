@@ -396,6 +396,25 @@ describe("StableBalanceSettingsScreen", () => {
     await flushEffects()
   })
 
+  it("treats missing BTC and USD wallets as zero balances and toggles directly", async () => {
+    mockWallet.mockReturnValue({ ...baseContext, wallets: [] })
+    const { getByTestId, queryByTestId } = renderScreen()
+
+    fireEvent(getByTestId("stable-balance-switch"), "pressIn")
+
+    await waitFor(() => {
+      expect(mockActivate).toHaveBeenCalledWith(baseContext.sdk, "USDB")
+    })
+    expect(queryByTestId("stable-balance-confirm-modal")).toBeNull()
+    expect(mockToggleQuote).toHaveBeenCalledWith({
+      fromCurrency: WalletCurrency.Usd,
+      sourceBalance: 0,
+      enabled: false,
+    })
+
+    await flushEffects()
+  })
+
   it("records to crashlytics and shows error toast when deactivation rejects", async () => {
     const failure = new Error("deactivate failed")
     mockDeactivate.mockRejectedValueOnce(failure)

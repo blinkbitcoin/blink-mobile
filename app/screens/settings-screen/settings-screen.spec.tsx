@@ -714,6 +714,37 @@ describe("Settings Screen", () => {
     expect(screen.queryByText("API integration")).toBeNull()
   })
 
+  it("sends a self-custodial account without a finished backup to the backup methods", async () => {
+    mockAccountRegistryOverride.activeAccount = {
+      id: "sc-1",
+      type: AccountType.SelfCustodial,
+    }
+
+    render(
+      <ContextForScreen>
+        <LoggedInWithUsername mock={mocksWithUsername} />
+      </ContextForScreen>,
+    )
+
+    await flushEffects()
+
+    fireEvent.press(screen.getByText("Your funds are at risk"))
+
+    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialBackupMethod")
+  })
+
+  it("shows no backup warning card for a custodial account", async () => {
+    render(
+      <ContextForScreen>
+        <LoggedInWithUsername mock={mocksWithUsername} />
+      </ContextForScreen>,
+    )
+
+    await flushEffects()
+
+    expect(screen.queryByText("Your funds are at risk")).toBeNull()
+  })
+
   it("skips the unread-notifications query when not authenticated", async () => {
     mockUseIsAuthed.mockReturnValue(false)
     const generated = jest.requireMock("@app/graphql/generated")

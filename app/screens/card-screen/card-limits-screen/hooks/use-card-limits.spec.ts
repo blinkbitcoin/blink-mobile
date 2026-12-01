@@ -216,6 +216,37 @@ describe("useCardLimits", () => {
       )
     })
 
+    it("shows the generic update error when a non-Error value is thrown", async () => {
+      mockMutate.mockRejectedValue("boom")
+
+      const { result } = renderHook(() => useCardLimits("card-1"))
+
+      await act(async () => {
+        await result.current.handleUpdateMonthlyLimit("1000")
+      })
+
+      expect(mockToastShow).toHaveBeenCalledTimes(1)
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Failed to update limit" }),
+      )
+      expect(result.current.updatingField).toBeNull()
+    })
+
+    it("shows the update error when the mutation resolves without data", async () => {
+      mockMutate.mockResolvedValue({ data: undefined })
+
+      const { result } = renderHook(() => useCardLimits("card-1"))
+
+      await act(async () => {
+        await result.current.handleUpdateDailyLimit("1000")
+      })
+
+      expect(mockToastShow).toHaveBeenCalledTimes(1)
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Failed to update limit" }),
+      )
+    })
+
     it("resets updatingField after error", async () => {
       mockMutate.mockRejectedValue(new Error("fail"))
 

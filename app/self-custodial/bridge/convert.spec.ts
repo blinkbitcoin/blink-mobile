@@ -404,3 +404,164 @@ describe("mapAmountAdjustment", () => {
     )
   })
 })
+
+describe("createGetConversionQuote — quote refinement paths", () => {
+  const estimate = (amountIn: bigint, amountOut: bigint, fee: bigint) => ({
+    paymentMethod: {},
+    conversionEstimate: { amountIn, amountOut, fee, amountAdjustment: undefined },
+  })
+
+  const sdkWith = (
+    prepareResponses: unknown[],
+    info: Record<string, unknown> = {
+      balanceSats: 1_000_000_000n,
+      tokenBalances: {
+        "usdb-token-id": {
+          balance: 1_000_000_000n,
+          tokenMetadata: { identifier: "usdb-token-id", decimals: 6 },
+        },
+      },
+    },
+  ) => {
+    const prepareSendPayment = jest.fn()
+    prepareResponses.forEach((response) =>
+      prepareSendPayment.mockResolvedValueOnce(response),
+    )
+    return {
+      prepareSendPayment,
+      sendPayment: jest.fn().mockResolvedValue(undefined),
+      receivePayment: jest
+        .fn()
+        .mockResolvedValue({ paymentRequest: "sp1own-spark-address" }),
+      getInfo: jest.fn().mockResolvedValue(info),
+    }
+  }
+
+  const btcToUsd = {
+    fromAmount: toBtcMoneyAmount(5000),
+    toAmount: toUsdMoneyAmount(180),
+    direction: ConvertDirection.BtcToUsd,
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: null })
+  })
+
+  it("throws BelowMinimum when the destination amount is under minToAmount", async () => {
+    mockFetchLimits.mockResolvedValue({ minFromAmount: null, minToAmount: 500 })
+    const sdk = sdkWith([])
+
+    await expect(
+      createGetConversionQuote(sdk as never)({
+        fromAmount: toBtcMoneyAmount(5000),
+        toAmount: toUsdMoneyAmount(137),
+        direction: ConvertDirection.BtcToUsd,
+      }),
+    ).rejects.toMatchObject({
+      code: ConvertErrorCode.BelowMinimum,
+      message: "Destination amount is below the conversion minimum",
+    })
+    expect(sdk.prepareSendPayment).not.toHaveBeenCalled()
+  })
+
+  it("returns null when the discovery quote carries no conversion estimate", async () => {
+    const sdk = sdkWith([{ paymentMethod: {}, conversionEstimate: undefined }])
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd)
+
+    expect(quote).toBeNull()
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps the discovery quote when its amountOut projects to a zero target", async () => {
+    const sdk = sdkWith([estimate(2500n, 0n, 70000n)])
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd)
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(1)
+    expect(quote!.feeAmount.amount).toBe(7)
+  })
+
+  it("caps the input at the actual balance and keeps the final quote when it does not overshoot", async () => {
+    const sdk = sdkWith(
+      [estimate(2500n, 600_000n, 10_000n), estimate(4000n, 960_000n, 20_000n)],
+      { balanceSats: 4000n, tokenBalances: {} },
+    )
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd)
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(2)
+    // 600_000 * 4000 (balance, not the requested 5000) / 2500
+    expect(sdk.prepareSendPayment.mock.calls[1][0].amount).toBe(960_000n)
+    expect(quote!.feeAmount.amount).toBe(2)
+  })
+
+  it("returns null when the final quote carries no conversion estimate", async () => {
+    const sdk = sdkWith([
+      estimate(2500n, 60n, 10_000n),
+      { paymentMethod: {}, conversionEstimate: undefined },
+    ])
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd)
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(2)
+    expect(quote).toBeNull()
+  })
+
+  it("re-quotes once with the ratio-corrected target when the final quote overshoots", async () => {
+    const sdk = sdkWith([
+      estimate(2500n, 60n, 10_000n),
+      estimate(7500n, 180n, 20_000n),
+      estimate(5000n, 80n, 30_000n),
+    ])
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd)
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(3)
+    expect(sdk.prepareSendPayment.mock.calls[1][0].amount).toBe(120n)
+    // 120 * 5000 / 7500
+    expect(sdk.prepareSendPayment.mock.calls[2][0].amount).toBe(80n)
+    expect(quote!.feeAmount.amount).toBe(3)
+  })
+
+  it("falls back to the discovery quote when the corrected target rounds to zero", async () => {
+    const sdk = sdkWith([estimate(5000n, 1n, 40_000n), estimate(10_000n, 1n, 20_000n)])
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd)
+
+    expect(sdk.prepareSendPayment).toHaveBeenCalledTimes(2)
+    expect(quote!.feeAmount.amount).toBe(4)
+  })
+
+  it("treats a missing USDB token as a zero balance on USD → BTC and uses the requested input", async () => {
+    const sdk = sdkWith(
+      [estimate(1_000_000n, 1300n, 0n), estimate(1_000_000n, 1300n, 0n)],
+      { balanceSats: 0n, tokenBalances: {} },
+    )
+
+    const quote = await createGetConversionQuote(sdk as never)({
+      fromAmount: toUsdMoneyAmount(100),
+      toAmount: toBtcMoneyAmount(1300),
+      direction: ConvertDirection.UsdToBtc,
+    })
+
+    expect(quote).not.toBeNull()
+    // 100 cents at the default 6 decimals = 1_000_000 base units, so the target stays at 1300 sats
+    expect(sdk.prepareSendPayment.mock.calls[1][0].amount).toBe(1300n)
+  })
+
+  it("execute() reports a non-Error rejection with a generic message", async () => {
+    const sdk = sdkWith([estimate(2500n, 0n, 0n)])
+    sdk.sendPayment.mockRejectedValue("boom")
+
+    const quote = await createGetConversionQuote(sdk as never)(btcToUsd)
+    const result = await quote!.execute()
+
+    expect(result).toEqual({
+      status: "failed",
+      errors: [{ message: "Conversion failed: boom", code: undefined }],
+    })
+    expect(mockRecordError).toHaveBeenCalled()
+  })
+})

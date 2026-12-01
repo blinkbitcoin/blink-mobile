@@ -32,6 +32,14 @@ jest.mock("@react-native-firebase/crashlytics", () => () => ({
   log: jest.fn(),
 }))
 
+// toastShow receives the message as a function of LL; resolve it the way toastShow would
+const toastMessage = (): string => {
+  const { message } = mockToastShow.mock.calls[0][0] as {
+    message: (ll: typeof mockLL) => string
+  }
+  return message(mockLL)
+}
+
 describe("usePaymentActions", () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -70,6 +78,7 @@ describe("usePaymentActions", () => {
           LL: mockLL,
         }),
       )
+      expect(toastMessage()).toBe("Copied lightning invoice")
     })
 
     it("copies content and shows onchain toast", () => {
@@ -85,7 +94,8 @@ describe("usePaymentActions", () => {
       })
 
       expect(mockSetString).toHaveBeenCalledWith("bc1qtest")
-      expect(mockToastShow).toHaveBeenCalled()
+      expect(mockToastShow).toHaveBeenCalledTimes(1)
+      expect(toastMessage()).toBe("Copied bitcoin address")
     })
 
     it("copies content and shows paycode toast", () => {
@@ -101,7 +111,8 @@ describe("usePaymentActions", () => {
       })
 
       expect(mockSetString).toHaveBeenCalledWith("user@blink.sv")
-      expect(mockToastShow).toHaveBeenCalled()
+      expect(mockToastShow).toHaveBeenCalledTimes(1)
+      expect(toastMessage()).toBe("Copied paycode")
     })
   })
 

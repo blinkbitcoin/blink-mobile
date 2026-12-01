@@ -232,6 +232,43 @@ describe("CardLimitsScreen", () => {
       expect(mockHandleUpdateMonthlyLimit).toHaveBeenCalledWith("8000")
     })
 
+    it("does not call handleUpdateMonthlyLimit when value is unchanged on blur", () => {
+      const { getByLabelText } = render(
+        <ContextForScreen>
+          <CardLimitsScreen />
+        </ContextForScreen>,
+      )
+      fireEvent(getByLabelText("Monthly spending limits"), "blur")
+      expect(mockHandleUpdateMonthlyLimit).not.toHaveBeenCalled()
+    })
+
+    it("treats a missing limit as zero when deciding whether a blur changed it", () => {
+      setupMocks({
+        cardData: {
+          card: { ...activeCard, dailyLimitCents: null, monthlyLimitCents: null },
+        },
+      })
+      const { getByLabelText } = render(
+        <ContextForScreen>
+          <CardLimitsScreen />
+        </ContextForScreen>,
+      )
+      const dailyField = getByLabelText("Daily spending")
+      const monthlyField = getByLabelText("Monthly spending limits")
+
+      fireEvent(dailyField, "blur")
+      fireEvent(monthlyField, "blur")
+      expect(mockHandleUpdateDailyLimit).not.toHaveBeenCalled()
+      expect(mockHandleUpdateMonthlyLimit).not.toHaveBeenCalled()
+
+      fireEvent.changeText(dailyField, "50")
+      fireEvent(dailyField, "blur")
+      fireEvent.changeText(monthlyField, "75")
+      fireEvent(monthlyField, "blur")
+      expect(mockHandleUpdateDailyLimit).toHaveBeenCalledWith("50")
+      expect(mockHandleUpdateMonthlyLimit).toHaveBeenCalledWith("75")
+    })
+
     it("displays helper texts for limit inputs", () => {
       const { getByText } = render(
         <ContextForScreen>

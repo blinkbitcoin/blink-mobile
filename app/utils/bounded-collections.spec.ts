@@ -52,6 +52,16 @@ describe("insertBounded", () => {
     expect(map.size).toBe(3)
   })
 
+  it("stops evicting when the oldest key is undefined, leaving the map above the cap", () => {
+    // Looks off: an undefined key is mistaken for "map exhausted", so the cap is not enforced
+    const map = new Map<string | undefined, number>([
+      [undefined, 0],
+      ["a", 1],
+    ])
+    insertBounded(map, ["b", 2], 1)
+    expect([...map.keys()]).toEqual([undefined, "a", "b"])
+  })
+
   it("is a no-op on size when called with maxSize 0 (drops the just-inserted entry)", () => {
     const map = new Map<string, number>()
     insertBounded(map, ["a", 1], 0)
@@ -91,5 +101,12 @@ describe("addBounded", () => {
     addBounded(set, "f", 3)
     expect([...set]).toEqual(["d", "e", "f"])
     expect(set.size).toBe(3)
+  })
+
+  it("stops evicting when the oldest value is undefined, leaving the set above the cap", () => {
+    // Looks off: an undefined value is mistaken for "set exhausted", so the cap is not enforced
+    const set = new Set<string | undefined>([undefined, "a"])
+    addBounded(set, "b", 1)
+    expect([...set]).toEqual([undefined, "a", "b"])
   })
 })

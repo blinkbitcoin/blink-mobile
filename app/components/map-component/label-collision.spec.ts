@@ -311,4 +311,15 @@ describe("placeLabels", () => {
       }).size,
     ).toBe(0)
   })
+
+  it("settles a dead heat for the lower id, whatever order the places arrived in", () => {
+    // Two merchants registered at the very same coordinate rank identically, so
+    // only the tie-break decides which name draws.
+    const later = place(9, BERLIN_SV.latitude, BERLIN_SV.longitude)
+    const earlier = place(4, BERLIN_SV.latitude, BERLIN_SV.longitude)
+    const both = [later, earlier]
+
+    expect([...placeLabels(both, named(both), OVER_BERLIN)]).toEqual([4])
+    expect([...placeLabels([earlier, later], named(both), OVER_BERLIN)]).toEqual([4])
+  })
 })

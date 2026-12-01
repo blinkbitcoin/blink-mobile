@@ -1,0 +1,437 @@
+import React from "react"
+import { Text } from "react-native"
+import { act, render, screen } from "@testing-library/react-native"
+import remoteConfigInstance from "@react-native-firebase/remote-config"
+
+import {
+  defaultFeeRatesConfig,
+  defaultRemoteConfig,
+  FeatureFlagContextProvider,
+  useFeatureFlags,
+  useRemoteConfig,
+} from "@app/config/feature-flags-context"
+import { logSelfCustodialRolloutExposed } from "@app/self-custodial/analytics"
+import { logError } from "@app/utils/log-error"
+
+type RemoteValue = string | number | boolean
+
+jest.mock("@react-native-firebase/remote-config", () => {
+  const values: Record<string, RemoteValue> = {}
+  const instance = {
+    values,
+    setDefaults: jest.fn(),
+    setConfigSettings: jest.fn(),
+    fetchAndActivate: jest.fn(),
+    getValue: jest.fn((key: string) => {
+      const value = values[key]
+      return {
+        asString: () => (value === undefined ? "" : String(value)),
+        asBoolean: () => value === true || value === "true",
+        asNumber: () => (value === undefined ? 0 : Number(value)),
+      }
+    }),
+  }
+  return { __esModule: true, default: () => instance }
+})
+
+let mockCurrentLevel = "ONE"
+jest.mock("@app/graphql/level-context", () => ({
+  useLevel: () => ({ currentLevel: mockCurrentLevel }),
+}))
+
+let mockGaloyInstanceId = "Main"
+jest.mock("@app/hooks/use-app-config", () => ({
+  useAppConfig: () => ({ appConfig: { galoyInstance: { id: mockGaloyInstanceId } } }),
+}))
+
+let mockHasCustodialAccount = false
+jest.mock("@app/hooks/use-has-custodial-account", () => ({
+  useHasCustodialAccount: () => mockHasCustodialAccount,
+}))
+
+jest.mock("@app/self-custodial/analytics", () => ({
+  logSelfCustodialRolloutExposed: jest.fn(),
+}))
+
+jest.mock("@app/utils/log-error", () => ({
+  logError: jest.fn(),
+}))
+
+type MockRemoteConfig = {
+  values: Record<string, RemoteValue>
+  setDefaults: jest.Mock
+  setConfigSettings: jest.Mock
+  fetchAndActivate: jest.Mock
+}
+
+const remote = remoteConfigInstance() as unknown as MockRemoteConfig
+
+// Captured before any beforeEach clears the mocks: these run once, at import.
+const registeredDefaults = remote.setDefaults.mock.calls[0]?.[0]
+const registeredSettings = remote.setConfigSettings.mock.calls[0]?.[0]
+
+const flagsProbe: { flags?: ReturnType<typeof useFeatureFlags> } = {}
+const configProbe: { config?: ReturnType<typeof useRemoteConfig> } = {}
+
+const Probe = () => {
+  flagsProbe.flags = useFeatureFlags()
+  configProbe.config = useRemoteConfig()
+  return <Text>child rendered</Text>
+}
+
+const flushFetch = async () => {
+  await act(async () => {
+    await Promise.resolve()
+    await Promise.resolve()
+  })
+}
+
+const setRemoteValues = (values: Record<string, RemoteValue>) => {
+  for (const key of Object.keys(remote.values)) delete remote.values[key]
+  Object.assign(remote.values, values)
+}
+
+describe("FeatureFlagContextProvider", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockCurrentLevel = "ONE"
+    mockGaloyInstanceId = "Main"
+    mockHasCustodialAccount = false
+    flagsProbe.flags = undefined
+    configProbe.config = undefined
+    setRemoteValues({})
+    remote.fetchAndActivate.mockResolvedValue(true)
+  })
+
+  describe("module setup", () => {
+    it("registers the defaults with list and object values serialized to JSON", () => {
+      expect(registeredDefaults).toEqual({
+        ...defaultRemoteConfig,
+        replaceCardDeliveryConfig: JSON.stringify(
+          defaultRemoteConfig.replaceCardDeliveryConfig,
+        ),
+        custodialFirstSignupBlockedCountries: JSON.stringify(
+          defaultRemoteConfig.custodialFirstSignupBlockedCountries,
+        ),
+        selfCustodialDollarBalanceBlockedCountries: JSON.stringify(["HK"]),
+        selfCustodialTransferBlockedCountries: JSON.stringify(
+          defaultRemoteConfig.selfCustodialTransferBlockedCountries,
+        ),
+        selfCustodialCreationBlockedCountries: JSON.stringify(
+          defaultRemoteConfig.selfCustodialCreationBlockedCountries,
+        ),
+        offboardOnlyCountries: JSON.stringify(defaultRemoteConfig.offboardOnlyCountries),
+        feeRatesConfig: JSON.stringify(defaultFeeRatesConfig),
+      })
+    })
+
+    it("fetches without a minimum interval", () => {
+      expect(registeredSettings).toEqual({ minimumFetchIntervalMillis: 0 })
+    })
+  })
+
+  describe("hooks outside the provider", () => {
+    it("answer the defaults", () => {
+      render(<Probe />)
+
+      expect(flagsProbe.flags).toEqual({
+        deviceAccountEnabled: false,
+        nonCustodialEnabled: false,
+        stableBalanceEnabled: false,
+        remoteConfigReady: false,
+      })
+      expect(configProbe.config).toBe(defaultRemoteConfig)
+    })
+  })
+
+  describe("before the fetch settles", () => {
+    it("renders nothing for a signed-out user", () => {
+      mockCurrentLevel = "NonAuth"
+      remote.fetchAndActivate.mockReturnValue(new Promise(() => {}))
+
+      render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+
+      expect(screen.queryByText("child rendered")).toBeNull()
+      expect(logSelfCustodialRolloutExposed).not.toHaveBeenCalled()
+    })
+
+    it("renders the children with the defaults for a signed-in user", () => {
+      remote.fetchAndActivate.mockReturnValue(new Promise(() => {}))
+
+      render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+
+      expect(screen.getByText("child rendered")).toBeTruthy()
+      expect(flagsProbe.flags?.remoteConfigReady).toBe(false)
+      expect(configProbe.config).toBe(defaultRemoteConfig)
+      expect(logSelfCustodialRolloutExposed).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("after a successful fetch", () => {
+    it("exposes every remote value read from remote config", async () => {
+      setRemoteValues({
+        deviceAccountEnabledRestAuth: true,
+        balanceLimitToTriggerUpgradeModal: 5000,
+        feedbackEmailAddress: "fb@example.com",
+        supportEmailAddress: "help@example.com",
+        upgradeModalCooldownDays: 3,
+        upgradeModalShowAtSessionNumber: 4,
+        feeReimbursementMemo: "refund",
+        successIconDuration: 1000,
+        appLockGracePeriodSeconds: 30,
+        cardTermsAndConditionsUrl: "https://t.example",
+        cardPrivacyPolicyUrl: "https://p.example",
+        cardCardholderAgreementUrl: "https://a.example",
+        cardESignConsentUrl: "https://e.example",
+        cardIssuerPrivacyPolicyUrl: "https://i.example",
+        cardSubscriptionPriceUsd: 99,
+        cardReplacementFeeUsd: 5,
+        cardUsdTransactionFeePercent: 1.5,
+        cardForeignTransactionFeePercent: 2.5,
+        cardMaxOverdraftUsd: 100,
+        cardLateRepaymentFeeUsd: 20,
+        replaceCardDeliveryConfig: JSON.stringify({
+          express: { minDays: 2, maxDays: 3, priceUsd: 20 },
+          overnight: { minDays: 1, maxDays: 1, priceUsd: 40 },
+        }),
+        sparkCompatibleWalletsUrl: "https://spark.example",
+        backupNudgeBannerThreshold: 1000,
+        backupNudgeModalThreshold: 10000,
+        backupNudgeModalCooldownMs: 3600000,
+        nonCustodialEnabled: true,
+        stableBalanceEnabled: true,
+        btcMapPlacesEnabled: false,
+        autoConvertMaxAttempts: 5,
+        autoConvertPollMaxAttempts: 10,
+        autoConvertPollIntervalMs: 250,
+        autoConvertAmountMatchToleranceBps: 100,
+        custodialFirstSignupBlockedCountries: JSON.stringify(["us", "Ca"]),
+        selfCustodialDollarBalanceBlockedCountries: JSON.stringify(["sg"]),
+        selfCustodialTransferBlockedCountries: JSON.stringify(["DE"]),
+        selfCustodialCreationBlockedCountries: JSON.stringify(["RU"]),
+        offboardOnlyCountries: JSON.stringify([]),
+        selfCustodialDepositClaimLeewayVbyte: 7,
+        migrationReceiveDelayedNoticeMs: 90000,
+        migrationDelayedRedirectEnabled: true,
+        feeRatesConfig: JSON.stringify({ transferBps: 25, lightningSendBps: 10 }),
+      })
+
+      render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+      await flushFetch()
+
+      expect(configProbe.config).toEqual({
+        deviceAccountEnabledRestAuth: true,
+        balanceLimitToTriggerUpgradeModal: 5000,
+        feedbackEmailAddress: "fb@example.com",
+        supportEmailAddress: "help@example.com",
+        upgradeModalCooldownDays: 3,
+        upgradeModalShowAtSessionNumber: 4,
+        feeReimbursementMemo: "refund",
+        successIconDuration: 1000,
+        appLockGracePeriodSeconds: 30,
+        cardTermsAndConditionsUrl: "https://t.example",
+        cardPrivacyPolicyUrl: "https://p.example",
+        cardCardholderAgreementUrl: "https://a.example",
+        cardESignConsentUrl: "https://e.example",
+        cardIssuerPrivacyPolicyUrl: "https://i.example",
+        cardSubscriptionPriceUsd: 99,
+        cardReplacementFeeUsd: 5,
+        cardUsdTransactionFeePercent: 1.5,
+        cardForeignTransactionFeePercent: 2.5,
+        cardMaxOverdraftUsd: 100,
+        cardLateRepaymentFeeUsd: 20,
+        replaceCardDeliveryConfig: {
+          standard: { minDays: 7, maxDays: 10, priceUsd: 0 },
+          express: { minDays: 2, maxDays: 3, priceUsd: 20 },
+          overnight: { minDays: 1, maxDays: 1, priceUsd: 40 },
+        },
+        sparkCompatibleWalletsUrl: "https://spark.example",
+        backupNudgeBannerThreshold: 1000,
+        backupNudgeModalThreshold: 10000,
+        backupNudgeModalCooldownMs: 3600000,
+        nonCustodialEnabled: true,
+        stableBalanceEnabled: true,
+        btcMapPlacesEnabled: false,
+        autoConvertMaxAttempts: 5,
+        autoConvertPollMaxAttempts: 10,
+        autoConvertPollIntervalMs: 250,
+        autoConvertAmountMatchToleranceBps: 100,
+        custodialFirstSignupBlockedCountries: ["US", "CA"],
+        selfCustodialDollarBalanceBlockedCountries: ["SG"],
+        selfCustodialTransferBlockedCountries: ["DE"],
+        selfCustodialCreationBlockedCountries: ["RU"],
+        offboardOnlyCountries: [],
+        selfCustodialDepositClaimLeewayVbyte: 7,
+        migrationReceiveDelayedNoticeMs: 90000,
+        migrationDelayedRedirectEnabled: true,
+        feeRatesConfig: {
+          ...defaultFeeRatesConfig,
+          transferBps: 25,
+          lightningSendBps: 10,
+        },
+      })
+      expect(flagsProbe.flags).toEqual({
+        deviceAccountEnabled: true,
+        nonCustodialEnabled: true,
+        stableBalanceEnabled: true,
+        remoteConfigReady: true,
+      })
+      expect(logError).not.toHaveBeenCalled()
+    })
+
+    it("keeps the default modal cooldown when the remote one is not positive", async () => {
+      setRemoteValues({ backupNudgeModalCooldownMs: 0 })
+
+      render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+      await flushFetch()
+
+      expect(configProbe.config?.backupNudgeModalCooldownMs).toBe(24 * 60 * 60 * 1000)
+    })
+
+    it("falls back to the list, object and number defaults when remote values are unset", async () => {
+      render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+      await flushFetch()
+
+      const config = configProbe.config
+      expect(config?.replaceCardDeliveryConfig).toEqual(
+        defaultRemoteConfig.replaceCardDeliveryConfig,
+      )
+      expect(config?.custodialFirstSignupBlockedCountries).toBe(
+        defaultRemoteConfig.custodialFirstSignupBlockedCountries,
+      )
+      expect(config?.offboardOnlyCountries).toBe(
+        defaultRemoteConfig.offboardOnlyCountries,
+      )
+      expect(config?.migrationReceiveDelayedNoticeMs).toBe(60_000)
+      expect(config?.feeRatesConfig).toBe(defaultFeeRatesConfig)
+      // scalar reads take the raw remote value, so an unset number reads as 0
+      expect(config?.balanceLimitToTriggerUpgradeModal).toBe(0)
+    })
+
+    it("enables stable balance only together with non-custodial", async () => {
+      setRemoteValues({ nonCustodialEnabled: false, stableBalanceEnabled: true })
+
+      render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+      await flushFetch()
+
+      expect(flagsProbe.flags?.stableBalanceEnabled).toBe(false)
+      expect(configProbe.config?.stableBalanceEnabled).toBe(true)
+    })
+
+    it("enables device accounts on the Local instance even when remote config disables them", async () => {
+      mockGaloyInstanceId = "Local"
+
+      render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+      await flushFetch()
+
+      expect(configProbe.config?.deviceAccountEnabledRestAuth).toBe(false)
+      expect(flagsProbe.flags?.deviceAccountEnabled).toBe(true)
+    })
+
+    it("renders the children for a signed-out user once ready", async () => {
+      mockCurrentLevel = "NonAuth"
+
+      render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+      await flushFetch()
+
+      expect(screen.getByText("child rendered")).toBeTruthy()
+    })
+  })
+
+  describe("when the fetch fails", () => {
+    it("logs the error, keeps the defaults and still becomes ready", async () => {
+      const error = new Error("network down")
+      remote.fetchAndActivate.mockRejectedValue(error)
+      mockCurrentLevel = "NonAuth"
+
+      render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+      await flushFetch()
+
+      expect(logError).toHaveBeenCalledWith({
+        scope: "remote-config",
+        error,
+        context: { stage: "fetchAndActivate" },
+        dedupKey: "remote-config-fetch",
+      })
+      expect(screen.getByText("child rendered")).toBeTruthy()
+      expect(configProbe.config).toBe(defaultRemoteConfig)
+      expect(flagsProbe.flags?.remoteConfigReady).toBe(true)
+    })
+  })
+
+  describe("rollout exposure logging", () => {
+    it("logs the rollout exposure once the config is ready", async () => {
+      setRemoteValues({ nonCustodialEnabled: true, stableBalanceEnabled: true })
+      mockHasCustodialAccount = true
+
+      render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+      await flushFetch()
+
+      expect(logSelfCustodialRolloutExposed).toHaveBeenCalledTimes(1)
+      expect(logSelfCustodialRolloutExposed).toHaveBeenCalledWith({
+        nonCustodialEnabled: true,
+        stableBalanceEnabled: true,
+        hasCustodialAccount: true,
+      })
+    })
+
+    it("does not log again when its inputs change later", async () => {
+      const { rerender } = render(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+      await flushFetch()
+      expect(logSelfCustodialRolloutExposed).toHaveBeenCalledTimes(1)
+
+      mockHasCustodialAccount = true
+      rerender(
+        <FeatureFlagContextProvider>
+          <Probe />
+        </FeatureFlagContextProvider>,
+      )
+
+      expect(logSelfCustodialRolloutExposed).toHaveBeenCalledTimes(1)
+    })
+  })
+})

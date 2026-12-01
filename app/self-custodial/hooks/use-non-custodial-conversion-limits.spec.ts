@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react-native"
+import { act, renderHook, waitFor } from "@testing-library/react-native"
 
 import { ConvertDirection } from "@app/types/payment"
 
@@ -100,5 +100,88 @@ describe("useNonCustodialConversionLimits", () => {
     })
 
     expect(mockFetchConversionLimits).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe("useNonCustodialConversionLimits — stale and odd results", () => {
+  const deferred = () => {
+    let resolve: (value: unknown) => void = () => {}
+    let reject: (reason: unknown) => void = () => {}
+    const promise = new Promise((res, rej) => {
+      resolve = res
+      reject = rej
+    })
+    return { promise, resolve, reject }
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockUseSelfCustodialWallet.mockReturnValue({ sdk: fakeSdk })
+  })
+
+  it("wraps a non-Error rejection into an Error carrying its string form", async () => {
+    mockFetchConversionLimits.mockRejectedValue("pool offline")
+
+    const { result } = renderHook(() =>
+      useNonCustodialConversionLimits(ConvertDirection.BtcToUsd),
+    )
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+
+    expect(result.current.error).toBeInstanceOf(Error)
+    expect(result.current.error?.message).toBe("pool offline")
+    expect(result.current.limits).toBeNull()
+  })
+
+  it("drops a result that resolves after the direction is cleared", async () => {
+    const pending = deferred()
+    mockFetchConversionLimits.mockReturnValueOnce(pending.promise)
+
+    const { result, rerender } = renderHook(
+      (direction: ConvertDirection | undefined) =>
+        useNonCustodialConversionLimits(direction),
+      { initialProps: ConvertDirection.BtcToUsd as ConvertDirection | undefined },
+    )
+    expect(result.current.loading).toBe(true)
+
+    rerender(undefined)
+    await act(async () => {
+      pending.resolve({ minFromAmount: 1, minToAmount: 2 })
+    })
+
+    expect(result.current.limits).toBeNull()
+    // Looks off: clearing the direction mid-request leaves loading stuck at true.
+    expect(result.current.loading).toBe(true)
+    expect(mockFetchConversionLimits).toHaveBeenCalledTimes(1)
+  })
+
+  it("drops an error from a request superseded by a new direction", async () => {
+    const first = deferred()
+    const second = deferred()
+    mockFetchConversionLimits
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+
+    const { result, rerender } = renderHook(
+      (direction: ConvertDirection) => useNonCustodialConversionLimits(direction),
+      { initialProps: ConvertDirection.BtcToUsd as ConvertDirection },
+    )
+
+    rerender(ConvertDirection.UsdToBtc)
+    await act(async () => {
+      first.reject(new Error("stale failure"))
+    })
+
+    expect(result.current.error).toBeNull()
+    expect(result.current.loading).toBe(true)
+
+    await act(async () => {
+      second.resolve({ minFromAmount: 7, minToAmount: 8 })
+    })
+
+    expect(result.current.limits).toEqual({ minFromAmount: 7, minToAmount: 8 })
+    expect(result.current.loading).toBe(false)
   })
 })

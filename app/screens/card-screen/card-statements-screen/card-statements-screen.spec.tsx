@@ -3,6 +3,7 @@ import { View } from "react-native"
 import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
+import { YearSelector } from "@app/components/year-selector"
 import { CardStatementsScreen } from "@app/screens/card-screen/card-statements-screen"
 import { ContextForScreen } from "../../../../__tests__/screens/helper"
 
@@ -341,6 +342,67 @@ describe("CardStatementsScreen", () => {
       expect(getByText("Jul 1 - Jul 30, 2025")).toBeTruthy()
       const transactionTexts = getAllByText("5 transactions, $121.00 spent")
       expect(transactionTexts.length).toBeGreaterThanOrEqual(1)
+    })
+  })
+
+  describe("year selector", () => {
+    it("labels each year with its statement count, or no statements for zero", async () => {
+      const { UNSAFE_getByType: getByType } = render(
+        <ContextForScreen>
+          <CardStatementsScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      const selector = getByType(YearSelector)
+      expect(selector.props.years).toBe(mockYearOptions)
+      expect(selector.props.selectedYear).toBe(2025)
+      expect(selector.props.itemLabel(0)).toBe("No statements")
+      expect(selector.props.itemLabel(3)).toBe("3 statements")
+    })
+
+    it("lists only the statements of the newly selected year", async () => {
+      mockUseStatementsData.mockReturnValue({
+        ...loadedReturn,
+        statements: [
+          ...mockStatements,
+          {
+            id: "2024-11",
+            month: "December",
+            year: 2024,
+            period: "Dec 1 - Dec 31, 2024",
+            transactionCount: 2,
+            totalSpent: "$40.00",
+            isCurrent: false,
+          },
+        ],
+        yearOptions: [...mockYearOptions, { year: 2024, itemCount: 1 }],
+      })
+
+      const {
+        UNSAFE_getByType: getByType,
+        getByText,
+        queryByText,
+      } = render(
+        <ContextForScreen>
+          <CardStatementsScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(queryByText("December 2024")).toBeNull()
+
+      await act(async () => {
+        getByType(YearSelector).props.onYearChange(2024)
+      })
+
+      expect(getByText("December 2024")).toBeTruthy()
+      expect(getByText("2 transactions, $40.00 spent")).toBeTruthy()
+      expect(queryByText("July 2025")).toBeNull()
+      // The current statement card is independent of the selected year
+      expect(getByText("Current statement")).toBeTruthy()
     })
   })
 })

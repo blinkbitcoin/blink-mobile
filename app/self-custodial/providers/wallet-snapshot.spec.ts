@@ -640,3 +640,19 @@ describe("findLatestOnchainReceiptId", () => {
     await expect(findLatestOnchainReceiptId(sdk)).rejects.toThrow("sdk offline")
   })
 })
+
+describe("USDB token without decimals metadata", () => {
+  it("treats the raw token balance as cents when decimals are missing", async () => {
+    const sdk = createMockSdk({
+      tokenBalances: {
+        token1: { balance: 150000, tokenMetadata: { identifier: "test-token-id" } },
+      },
+    })
+
+    const { wallets } = await getSelfCustodialWalletSnapshot(sdk as never)
+
+    // Looks off: falling back to 0 decimals shows 150000 base units as $1500.00, while
+    // fetchUsdbDecimals falls back to SparkToken.DefaultDecimals (6) for the same case.
+    expect(wallets[1].balance.amount).toBe(150000)
+  })
+})

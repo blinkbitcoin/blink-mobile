@@ -1,5 +1,5 @@
 import React from "react"
-import { View } from "react-native"
+import { Dimensions, Modal, StyleSheet, View } from "react-native"
 import { fireEvent, render, waitFor } from "@testing-library/react-native"
 
 import { PLACE_CATEGORIES, PlaceCategory } from "@app/btcmap"
@@ -10,12 +10,17 @@ import { ContextForScreen } from "../../../__tests__/screens/helper"
 
 // The rows are `Switch`, whose animated style predates the explicit-dependency
 // convention and throws without the Babel plugin. Same stand-in as switch.spec.
+//
+// The shared value is held in a ref and the animated style is run on every
+// render, so the sheet's slide can be read off its style.
+const mockWithTiming = jest.fn((value: number, _config?: unknown) => value)
 jest.mock("react-native-reanimated", () => ({
   __esModule: true,
   default: { View },
-  useSharedValue: (initial: number) => ({ value: initial }),
-  useAnimatedStyle: () => ({}),
-  withTiming: (value: number) => value,
+  useSharedValue: (initial: number) =>
+    jest.requireActual<typeof React>("react").useRef({ value: initial }).current,
+  useAnimatedStyle: (worklet: () => object) => worklet(),
+  withTiming: (value: number, config?: unknown) => mockWithTiming(value, config),
   interpolateColor: () => "transparent",
 }))
 
@@ -100,5 +105,62 @@ describe("CategoryFilterSheet", () => {
     // Empty is "show everything", so this is the same map — arrived at without
     // fifteen presses.
     expect(onChange).toHaveBeenCalledWith(new Set())
+  })
+
+  it("closes when the scrim behind it is pressed", async () => {
+    const onClose = jest.fn()
+    const { getByLabelText } = renderSheet({ onClose })
+
+    await waitFor(() => expect(getByLabelText("Close")).toBeTruthy())
+    fireEvent.press(getByLabelText("Close"))
+
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("closes on the system back gesture", async () => {
+    const onClose = jest.fn()
+    const view = renderSheet({ onClose })
+
+    await waitFor(() => expect(view.UNSAFE_getByType(Modal)).toBeTruthy())
+    view.UNSAFE_getByType(Modal).props.onRequestClose()
+
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("is sized to six tenths of the window and slides up from below it", async () => {
+    const sheetHeight = Math.round(Dimensions.get("window").height * 0.6)
+    const { getByTestId } = renderSheet()
+
+    await waitFor(() => expect(getByTestId("category-filter-sheet")).toBeTruthy())
+    const style = StyleSheet.flatten(getByTestId("category-filter-sheet").props.style)
+
+    expect(style.height).toBe(sheetHeight)
+    // The first frame is drawn before the slide starts: still a sheet's height down.
+    expect(style.transform).toEqual([{ translateY: sheetHeight }])
+    expect(mockWithTiming).toHaveBeenCalledWith(0, { duration: 220 })
+  })
+
+  it("slides back down when it is hidden", async () => {
+    const sheetHeight = Math.round(Dimensions.get("window").height * 0.6)
+    const { queryByTestId, rerender } = renderSheet()
+    await waitFor(() => expect(mockWithTiming).toHaveBeenCalledWith(0, { duration: 220 }))
+    mockWithTiming.mockClear()
+
+    rerender(
+      <ContextForScreen>
+        <CategoryFilterSheet
+          isVisible={false}
+          selected={new Set<PlaceCategory>()}
+          onChange={jest.fn()}
+          onClose={jest.fn()}
+        />
+      </ContextForScreen>,
+    )
+
+    await waitFor(() =>
+      expect(mockWithTiming).toHaveBeenCalledWith(sheetHeight, { duration: 220 }),
+    )
+    // The modal it sits in is hidden too, so nothing of it is left on screen.
+    expect(queryByTestId("category-filter-sheet")).toBeNull()
   })
 })

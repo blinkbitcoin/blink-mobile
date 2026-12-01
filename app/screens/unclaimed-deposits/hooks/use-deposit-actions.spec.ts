@@ -15,15 +15,21 @@ const mockRefundDeposit = jest.fn()
 const mockGetClaimFee = jest.fn()
 const mockToastShow = jest.fn()
 
+const mockClaimDepositApi = {
+  claimDeposit: mockClaimDeposit,
+  refundDeposit: mockRefundDeposit,
+  getClaimFee: mockGetClaimFee,
+}
+const mockPayments: {
+  listPendingDeposits: jest.Mock | undefined
+  claimDeposit: typeof mockClaimDepositApi | undefined
+} = {
+  listPendingDeposits: mockListPendingDeposits,
+  claimDeposit: mockClaimDepositApi,
+}
+
 jest.mock("@app/hooks/use-payments", () => ({
-  usePayments: () => ({
-    listPendingDeposits: mockListPendingDeposits,
-    claimDeposit: {
-      claimDeposit: mockClaimDeposit,
-      refundDeposit: mockRefundDeposit,
-      getClaimFee: mockGetClaimFee,
-    },
-  }),
+  usePayments: () => mockPayments,
 }))
 
 jest.mock("@app/i18n/i18n-react", () => ({
@@ -62,6 +68,8 @@ const buildDeposit = (overrides: Partial<PendingDeposit> = {}): PendingDeposit =
 describe("useDepositActions", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockPayments.listPendingDeposits = mockListPendingDeposits
+    mockPayments.claimDeposit = mockClaimDepositApi
     mockListPendingDeposits.mockResolvedValue({ deposits: [] })
     mockRefundDeposit.mockResolvedValue({ status: PaymentResultStatus.Success })
     mockClaimDeposit.mockResolvedValue({ status: PaymentResultStatus.Success })
@@ -242,6 +250,223 @@ describe("useDepositActions", () => {
 
       await waitFor(() => expect(result.current.deposits).toHaveLength(1))
       expect(result.current.deposits[0].id).toBe("1")
+    })
+  })
+
+  describe("when the payments capabilities are unavailable", () => {
+    it("keeps the list empty and never lists deposits without listPendingDeposits", async () => {
+      mockPayments.listPendingDeposits = undefined
+
+      const { result } = renderHook(() => useDepositActions())
+      await act(async () => {})
+
+      expect(result.current.deposits).toEqual([])
+      expect(mockListPendingDeposits).not.toHaveBeenCalled()
+    })
+
+    it("shows the generic error toast when claiming without claimDeposit", async () => {
+      mockPayments.claimDeposit = undefined
+
+      const { result } = renderHook(() => useDepositActions())
+      await act(async () => {
+        await result.current.handleClaim(buildDeposit())
+      })
+
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Error" }),
+      )
+      expect(mockClaimDeposit).not.toHaveBeenCalled()
+      expect(result.current.isBusy).toBe(false)
+    })
+
+    it("returns undefined without toasting when refunding without claimDeposit", async () => {
+      mockPayments.claimDeposit = undefined
+
+      const { result } = renderHook(() => useDepositActions())
+      let returned: boolean | undefined = true
+      await act(async () => {
+        returned = await result.current.handleRefund(buildDeposit(), "bc1qaddr", 5)
+      })
+
+      expect(returned).toBeUndefined()
+      expect(mockToastShow).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("handleClaim — failure messages", () => {
+    const claimFailing = async (
+      deposit: PendingDeposit,
+      errors?: { message: string }[],
+    ) => {
+      mockClaimDeposit.mockResolvedValue({ status: PaymentResultStatus.Failed, errors })
+      const { result } = renderHook(() => useDepositActions())
+      await act(async () => {
+        await result.current.handleClaim(deposit)
+      })
+      return result
+    }
+
+    it("shows the below-dust message for a below-dust deposit", async () => {
+      await claimFailing(buildDeposit({ errorReason: DepositErrorReason.BelowDust }), [
+        { message: "ignored" },
+      ])
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Below dust" }),
+      )
+    })
+
+    it("shows a zero required fee when the fee-exceeded deposit has none", async () => {
+      await claimFailing(buildDeposit({ errorReason: DepositErrorReason.FeeExceeded }))
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Fee exceeded 0" }),
+      )
+    })
+
+    it("shows the missing-UTXO message for a missing-UTXO deposit", async () => {
+      await claimFailing(buildDeposit({ errorReason: DepositErrorReason.MissingUtxo }))
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Missing UTXO" }),
+      )
+    })
+
+    it("shows the first SDK error when the deposit has no known reason", async () => {
+      await claimFailing(buildDeposit(), [{ message: "first" }, { message: "second" }])
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Claim failed: first" }),
+      )
+    })
+
+    it("shows the generic error when the SDK returns no errors", async () => {
+      await claimFailing(buildDeposit(), [])
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Error" }),
+      )
+    })
+
+    it("does not refresh the list after a failed claim", async () => {
+      const result = await claimFailing(buildDeposit())
+      expect(mockListPendingDeposits).toHaveBeenCalledTimes(1)
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Error" }),
+      )
+      expect(result.current.isBusy).toBe(false)
+    })
+
+    it("clears the busy state when the SDK throws", async () => {
+      mockClaimDeposit.mockRejectedValue(new Error("boom"))
+      const { result } = renderHook(() => useDepositActions())
+
+      await act(async () => {
+        await expect(result.current.handleClaim(buildDeposit())).rejects.toThrow("boom")
+      })
+
+      expect(result.current.isBusy).toBe(false)
+      expect(mockToastShow).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("handleRefund — failure messages", () => {
+    const refundFailing = async (
+      deposit: PendingDeposit,
+      errors?: { message: string }[],
+    ) => {
+      mockRefundDeposit.mockResolvedValue({ status: PaymentResultStatus.Failed, errors })
+      const { result } = renderHook(() => useDepositActions())
+      await act(async () => {
+        await result.current.handleRefund(deposit, "bc1qaddr", 5)
+      })
+    }
+
+    it("shows the below-dust message for a below-dust deposit", async () => {
+      await refundFailing(buildDeposit({ errorReason: DepositErrorReason.BelowDust }))
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Below dust" }),
+      )
+    })
+
+    it("shows the required fee for a fee-exceeded deposit", async () => {
+      await refundFailing(
+        buildDeposit({
+          errorReason: DepositErrorReason.FeeExceeded,
+          requiredFeeSats: 42,
+        }),
+      )
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Fee exceeded 42" }),
+      )
+    })
+
+    it("shows a zero required fee when the fee-exceeded deposit has none", async () => {
+      await refundFailing(buildDeposit({ errorReason: DepositErrorReason.FeeExceeded }))
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Fee exceeded 0" }),
+      )
+    })
+
+    it("shows the generic error when the SDK returns no errors", async () => {
+      await refundFailing(buildDeposit())
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Error" }),
+      )
+    })
+  })
+
+  describe("busy state", () => {
+    it("marks only the deposit and action in flight as processing", async () => {
+      let resolveClaim: (value: unknown) => void = () => {}
+      mockClaimDeposit.mockReturnValue(
+        new Promise((resolve) => {
+          resolveClaim = resolve
+        }),
+      )
+      const { result } = renderHook(() => useDepositActions())
+      const { DepositActionType } = result.current
+
+      expect(result.current.isBusy).toBe(false)
+      expect(result.current.isProcessing("deposit-1", DepositActionType.Claim)).toBe(
+        false,
+      )
+
+      let pending: Promise<void> = Promise.resolve()
+      act(() => {
+        pending = result.current.handleClaim(buildDeposit())
+      })
+
+      expect(result.current.isBusy).toBe(true)
+      expect(result.current.isProcessing("deposit-1", DepositActionType.Claim)).toBe(true)
+      expect(result.current.isProcessing("deposit-1", DepositActionType.Refund)).toBe(
+        false,
+      )
+      expect(result.current.isProcessing("deposit-2", DepositActionType.Claim)).toBe(
+        false,
+      )
+
+      await act(async () => {
+        resolveClaim({ status: PaymentResultStatus.Success })
+        await pending
+      })
+
+      expect(result.current.isBusy).toBe(false)
+    })
+
+    it("refreshes the list after a successful claim and refund", async () => {
+      const { result } = renderHook(() => useDepositActions())
+      await act(async () => {})
+      expect(mockListPendingDeposits).toHaveBeenCalledTimes(1)
+
+      mockListPendingDeposits.mockResolvedValue({
+        deposits: [buildDeposit({ id: "fresh" })],
+      })
+      await act(async () => {
+        await result.current.handleClaim(buildDeposit())
+      })
+      expect(mockListPendingDeposits).toHaveBeenCalledTimes(2)
+      expect(result.current.deposits.map(({ id }) => id)).toEqual(["fresh"])
+
+      await act(async () => {
+        await result.current.handleRefund(buildDeposit(), "bc1qaddr", 5)
+      })
+      expect(mockListPendingDeposits).toHaveBeenCalledTimes(3)
     })
   })
 })

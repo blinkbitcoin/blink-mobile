@@ -3,8 +3,13 @@ import { act, renderHook, waitFor } from "@testing-library/react-native"
 import { fetchPlacesNear } from "@app/btcmap/api"
 import { BtcMapNamedPlace } from "@app/btcmap/types"
 import { useBtcMapPlaceSearch } from "@app/btcmap/use-place-search"
+import { recordAppError } from "@app/utils/error-reporting"
 
 jest.mock("@app/btcmap/api", () => ({ fetchPlacesNear: jest.fn() }))
+jest.mock("@app/utils/error-reporting", () => ({
+  ...jest.requireActual("@app/utils/error-reporting"),
+  recordAppError: jest.fn(),
+}))
 
 const mockedFetch = fetchPlacesNear as jest.MockedFunction<typeof fetchPlacesNear>
 
@@ -174,5 +179,64 @@ describe("useBtcMapPlaceSearch", () => {
     })
 
     expect(result.current.places[0]?.id).toBe(2)
+  })
+
+  it("reports a failure for an area already left without showing it", async () => {
+    let rejectStale: (error: Error) => void = () => {}
+    mockedFetch.mockReturnValueOnce(
+      new Promise((_resolve, reject) => {
+        rejectStale = reject
+      }),
+    )
+
+    const { result, rerender } = renderHook(
+      (hookProps: Parameters<typeof useBtcMapPlaceSearch>[0]) =>
+        useBtcMapPlaceSearch(hookProps),
+      { initialProps: props() },
+    )
+
+    await act(async () => {
+      rerender(props({ center: { latitude: 51.9, longitude: -0.12 } }))
+    })
+    await waitFor(() => expect(result.current.places).toEqual([PLACE]))
+
+    await act(async () => {
+      rejectStale(new Error("network request failed"))
+    })
+
+    expect(recordAppError).toHaveBeenCalledWith(expect.any(Error), {
+      dedupKey: "btcmap-place-search",
+    })
+    expect(result.current.hasError).toBe(false)
+    expect(result.current.places).toEqual([PLACE])
+  })
+
+  it("drops the area's list after a failure, so a retry starts from empty", async () => {
+    const { result } = renderHook(() => useBtcMapPlaceSearch(props()))
+    await waitFor(() => expect(result.current.places).toEqual([PLACE]))
+
+    mockedFetch.mockRejectedValueOnce(new Error("network request failed"))
+    await act(async () => {
+      result.current.retry()
+    })
+    await waitFor(() => expect(result.current.hasError).toBe(true))
+    expect(result.current.places).toEqual([])
+
+    mockedFetch.mockReturnValueOnce(new Promise(() => {}))
+    await act(async () => {
+      result.current.retry()
+    })
+
+    expect(result.current.isLoading).toBe(true)
+    expect(result.current.places).toEqual([])
+  })
+
+  it("rounds the padded radius to a whole kilometre", async () => {
+    renderHook(() => useBtcMapPlaceSearch(props({ viewportRadiusKm: 8.4 })))
+
+    await waitFor(() => expect(mockedFetch).toHaveBeenCalled())
+    expect(Number.isInteger(radiusOf(0))).toBe(true)
+    expect(radiusOf(0)).toBeGreaterThanOrEqual(8)
+    expect(radiusOf(0)).toBeLessThanOrEqual(25)
   })
 })

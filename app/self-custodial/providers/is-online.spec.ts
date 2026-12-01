@@ -3,7 +3,9 @@ import { ServiceStatus } from "@breeztech/breez-sdk-spark-react-native"
 import {
   getOnlineState,
   getServiceStatus,
+  isDegradedStatus,
   isOnlineStatus,
+  OnlineState,
   STATUS_TIMEOUT_MS,
 } from "@app/self-custodial/providers/is-online"
 
@@ -224,5 +226,50 @@ describe("crashlytics reporting on Spark status failures", () => {
     await fresh.getOnlineState()
 
     expect(mockRecordError).not.toHaveBeenCalled()
+  })
+})
+
+describe("isDegradedStatus", () => {
+  it("returns true only for Degraded", () => {
+    expect(isDegradedStatus(ServiceStatus.Degraded)).toBe(true)
+    for (const status of [
+      ServiceStatus.Operational,
+      ServiceStatus.Partial,
+      ServiceStatus.Unknown,
+      ServiceStatus.Major,
+    ]) {
+      expect(isDegradedStatus(status)).toBe(false)
+    }
+  })
+})
+
+describe("OnlineState", () => {
+  it("exposes the three connectivity states", () => {
+    expect(OnlineState).toEqual({
+      Online: "online",
+      Offline: "offline",
+      Unknown: "unknown",
+    })
+  })
+})
+
+describe("non-Error rejections from the Spark status call", () => {
+  beforeEach(() => {
+    mockRecordError.mockClear()
+    mockLog.mockClear()
+  })
+
+  it("wraps a thrown non-Error value in an Error whose message reads as a transient fetch failure", async () => {
+    const fresh = loadFreshIsOnlineModule()
+    mockGetSparkStatus.mockRejectedValue("auth rejected")
+
+    expect(await fresh.getOnlineState()).toBe("unknown")
+
+    // The wrapped message contains "fetch failed", so it is logged as a breadcrumb
+    // rather than recorded as a non-fatal.
+    expect(mockRecordError).not.toHaveBeenCalled()
+    expect(mockLog).toHaveBeenCalledWith(
+      "[transient] Spark status fetch failed: auth rejected",
+    )
   })
 })

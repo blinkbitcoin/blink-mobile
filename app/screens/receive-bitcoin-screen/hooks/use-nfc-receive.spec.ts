@@ -206,4 +206,113 @@ describe("useNfcReceive", () => {
 
     expect(result.current.displayReceiveNfc).toBe(false)
   })
+
+  describe("after an amount is set from the NFC amount modal", () => {
+    const amount: MoneyAmount<WalletOrDisplayCurrency> = {
+      amount: 500,
+      currency: "BTC",
+      currencyCode: "BTC",
+    }
+
+    type Props = {
+      requestType: (typeof Invoice)[keyof typeof Invoice]
+      requestState: (typeof PaymentRequestState)[keyof typeof PaymentRequestState]
+    }
+
+    const renderPending = (initialProps: Props) => {
+      const rendered = renderHook(
+        (props: Props) =>
+          useNfcReceive({ ...defaultParams, hasSettlementAmount: false, ...props }),
+        { initialProps },
+      )
+      act(() => {
+        rendered.result.current.handleNfcAmountSet(amount)
+      })
+      return rendered
+    }
+
+    it("opens NFC receive once the new lightning invoice is created", async () => {
+      const { result, rerender } = renderPending({
+        requestType: Invoice.Lightning,
+        requestState: PaymentRequestState.Created,
+      })
+      await waitFor(() => expect(mockIsSupported).toHaveBeenCalled())
+
+      expect(result.current.displayReceiveNfc).toBe(false)
+
+      rerender({
+        requestType: Invoice.Lightning,
+        requestState: PaymentRequestState.Loading,
+      })
+      expect(result.current.displayReceiveNfc).toBe(false)
+
+      rerender({
+        requestType: Invoice.Lightning,
+        requestState: PaymentRequestState.Created,
+      })
+      expect(result.current.displayReceiveNfc).toBe(true)
+    })
+
+    it("opens NFC receive only once per amount set", async () => {
+      const { result, rerender } = renderPending({
+        requestType: Invoice.Lightning,
+        requestState: PaymentRequestState.Loading,
+      })
+      await waitFor(() => expect(mockIsSupported).toHaveBeenCalled())
+
+      rerender({
+        requestType: Invoice.Lightning,
+        requestState: PaymentRequestState.Created,
+      })
+      expect(result.current.displayReceiveNfc).toBe(true)
+
+      act(() => {
+        result.current.setDisplayReceiveNfc(false)
+      })
+      rerender({
+        requestType: Invoice.Lightning,
+        requestState: PaymentRequestState.Loading,
+      })
+      rerender({
+        requestType: Invoice.Lightning,
+        requestState: PaymentRequestState.Created,
+      })
+
+      expect(result.current.displayReceiveNfc).toBe(false)
+    })
+
+    it("keeps waiting while the request is a paycode", async () => {
+      const { result, rerender } = renderPending({
+        requestType: Invoice.PayCode,
+        requestState: PaymentRequestState.Loading,
+      })
+      await waitFor(() => expect(mockIsSupported).toHaveBeenCalled())
+
+      rerender({
+        requestType: Invoice.PayCode,
+        requestState: PaymentRequestState.Created,
+      })
+      expect(result.current.displayReceiveNfc).toBe(false)
+
+      rerender({
+        requestType: Invoice.Lightning,
+        requestState: PaymentRequestState.Created,
+      })
+      expect(result.current.displayReceiveNfc).toBe(true)
+    })
+  })
+
+  it("does not open NFC receive on request changes when no amount was set", async () => {
+    const { result, rerender } = renderHook(
+      (props: {
+        requestState: (typeof PaymentRequestState)[keyof typeof PaymentRequestState]
+      }) => useNfcReceive({ ...defaultParams, ...props }),
+      { initialProps: { requestState: PaymentRequestState.Loading } },
+    )
+    await waitFor(() => expect(mockIsSupported).toHaveBeenCalled())
+
+    rerender({ requestState: PaymentRequestState.Created })
+
+    expect(result.current.displayReceiveNfc).toBe(false)
+  })
 })

@@ -69,6 +69,13 @@ describe("toTransactionFragment", () => {
     expect(result.status).toBe(TxStatus.Failure)
   })
 
+  it("falls back to failure for a status outside the known set", () => {
+    const tx = createTx({ status: "unexpected" as TransactionStatus })
+    const result = toTransactionFragment(tx)
+
+    expect(result.status).toBe(TxStatus.Failure)
+  })
+
   it("handles zero fee", () => {
     const tx = createTx()
     const result = toTransactionFragment(tx)

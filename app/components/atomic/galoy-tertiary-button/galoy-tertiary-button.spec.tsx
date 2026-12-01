@@ -1,0 +1,159 @@
+import React from "react"
+import { StyleSheet, Text, type TextStyle } from "react-native"
+import { fireEvent, render, screen } from "@testing-library/react-native"
+import { ThemeProvider } from "@rn-vui/themed"
+
+import {
+  GaloyTertiaryButton,
+  type GaloyTertiaryButtonProps,
+} from "@app/components/atomic/galoy-tertiary-button"
+import { light } from "@app/rne-theme/colors"
+import theme from "@app/rne-theme/theme"
+
+const renderButton = (props: Partial<GaloyTertiaryButtonProps> = {}) =>
+  render(
+    <ThemeProvider theme={theme}>
+      <GaloyTertiaryButton title="Copy" {...props} />
+    </ThemeProvider>,
+  )
+
+const titleStyle = () =>
+  StyleSheet.flatten(screen.getByText("Copy").props.style) as TextStyle
+
+// The pressable's style is a function of its pressed state; Pressable is a memo'd
+// component, so it is found by that function rather than by type.
+const pressable = () =>
+  screen.UNSAFE_root.findAll((node) => typeof node.props.style === "function")[0]
+
+const pressableStyle = (pressed: boolean) => pressable().props.style({ pressed })
+
+const padded = { paddingHorizontal: 16, paddingVertical: 4, borderRadius: 50 }
+const unpadded = { paddingHorizontal: 0, paddingVertical: 0, borderRadius: 50 }
+
+describe("GaloyTertiaryButton", () => {
+  it("renders the title and calls onPress", () => {
+    const onPress = jest.fn()
+    renderButton({ onPress })
+
+    fireEvent.press(screen.getByText("Copy"))
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it("does not call onPress when disabled", () => {
+    const onPress = jest.fn()
+    renderButton({ onPress, disabled: true })
+
+    fireEvent.press(screen.getByText("Copy"))
+    expect(onPress).not.toHaveBeenCalled()
+    expect(pressable().props.disabled).toBe(true)
+  })
+
+  describe("filled (default)", () => {
+    it("draws white semibold text on the primary colour, pressed or not", () => {
+      const containerStyle = { margin: 2 }
+      renderButton({ containerStyle })
+
+      expect(titleStyle()).toMatchObject({
+        color: light.white,
+        fontWeight: "600",
+        opacity: 1,
+        fontSize: 14,
+        lineHeight: 20,
+        textAlign: "center",
+      })
+      expect(pressableStyle(false)).toEqual([
+        { backgroundColor: light.primary },
+        containerStyle,
+        padded,
+      ])
+      expect(pressableStyle(true)).toEqual([
+        { backgroundColor: light.primary },
+        containerStyle,
+        padded,
+      ])
+    })
+
+    it("dims the title when disabled", () => {
+      renderButton({ disabled: true })
+
+      expect(titleStyle().opacity).toBe(0.7)
+    })
+  })
+
+  describe("outline", () => {
+    it("draws black text on a transparent, bordered background", () => {
+      renderButton({ outline: true })
+
+      expect(titleStyle().color).toBe(light.black)
+      expect(pressableStyle(false)).toEqual([
+        {
+          opacity: 1,
+          backgroundColor: light.transparent,
+          borderColor: light.primary,
+          borderWidth: 1.5,
+        },
+        undefined,
+        padded,
+      ])
+    })
+
+    it("fills with the primary colour while pressed", () => {
+      renderButton({ outline: true })
+
+      expect(pressableStyle(true)[0]).toEqual({
+        borderColor: light.primary,
+        backgroundColor: light.primary,
+        borderWidth: 1.5,
+      })
+    })
+
+    it("dims the outline when disabled", () => {
+      renderButton({ outline: true, disabled: true })
+
+      expect(pressableStyle(false)[0].opacity).toBe(0.7)
+    })
+  })
+
+  describe("clear", () => {
+    it("draws bold primary text on a transparent, unpadded background", () => {
+      renderButton({ clear: true })
+
+      expect(titleStyle()).toMatchObject({ color: light.primary, fontWeight: "bold" })
+      expect(pressableStyle(false)).toEqual([
+        { backgroundColor: light.transparent },
+        undefined,
+        unpadded,
+      ])
+    })
+
+    it("fades while pressed", () => {
+      renderButton({ clear: true })
+
+      expect(pressableStyle(true)[0]).toEqual({ opacity: 0.7 })
+    })
+  })
+
+  it("lets outline win the pressed style and clear win the text colour when both are set", () => {
+    renderButton({ outline: true, clear: true })
+
+    expect(titleStyle().color).toBe(light.primary)
+    expect(pressableStyle(true)[0]).toEqual({
+      borderColor: light.primary,
+      backgroundColor: light.primary,
+      borderWidth: 1.5,
+    })
+    expect(pressableStyle(false)[0].borderWidth).toBe(1.5)
+  })
+
+  it("renders an icon after the title when given one", () => {
+    renderButton({ icon: <Text>icon</Text> })
+
+    expect(screen.getByText("icon")).toBeTruthy()
+  })
+
+  it("renders no icon without one", () => {
+    renderButton()
+
+    expect(screen.queryByText("icon")).toBeNull()
+  })
+})

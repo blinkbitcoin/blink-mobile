@@ -19,7 +19,10 @@ jest.mock("@rn-vui/themed", () => {
         },
       },
     }),
-    makeStyles: () => () => ({ container: {}, pressed: {}, label: {} }),
+    makeStyles: (factory: (theme: { colors: Record<string, string> }) => unknown) => () =>
+      factory({
+        colors: { primary: "primary", grey5: "grey5", grey6: "grey6", black: "black" },
+      }),
   }
 })
 
@@ -70,5 +73,28 @@ describe("ActionButton", () => {
     )
 
     expect(getByTestId("icon-share")).toBeTruthy()
+  })
+
+  it("paints the resting background until pressed, then the pressed one", () => {
+    const { UNSAFE_root: root } = render(<ActionButton {...defaultProps} />)
+
+    // The pressed flag lives inside Pressable, so call the style callback directly.
+    const [pressable] = root.findAll((node) => typeof node.props.style === "function")
+    const style = pressable.props.style as (state: { pressed: boolean }) => unknown[]
+
+    expect(style({ pressed: false })).toEqual([
+      expect.objectContaining({ backgroundColor: "grey5", borderRadius: 8 }),
+      false,
+    ])
+    expect(style({ pressed: true })).toEqual([
+      expect.objectContaining({ backgroundColor: "grey5" }),
+      { backgroundColor: "grey6" },
+    ])
+  })
+
+  it("styles the label with the theme text colour", () => {
+    const { getByText } = render(<ActionButton {...defaultProps} />)
+
+    expect(getByText("Copy")).toHaveStyle({ color: "black", fontSize: 14 })
   })
 })

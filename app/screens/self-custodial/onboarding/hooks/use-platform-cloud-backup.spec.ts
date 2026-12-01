@@ -1,0 +1,58 @@
+import { Platform } from "react-native"
+import { renderHook } from "@testing-library/react-native"
+
+import { usePlatformCloudBackup } from "@app/screens/self-custodial/onboarding/hooks/use-platform-cloud-backup"
+
+const mockDriveBackup = { provider: "google-drive" }
+const mockICloudBackup = { provider: "icloud" }
+const mockUseGoogleDriveBackup = jest.fn(() => mockDriveBackup)
+const mockUseICloudBackup = jest.fn(() => mockICloudBackup)
+
+jest.mock("@app/screens/self-custodial/onboarding/hooks/use-google-drive-backup", () => ({
+  useGoogleDriveBackup: () => mockUseGoogleDriveBackup(),
+}))
+
+jest.mock("@app/screens/self-custodial/onboarding/hooks/use-icloud-backup", () => ({
+  useICloudBackup: () => mockUseICloudBackup(),
+}))
+
+describe("usePlatformCloudBackup", () => {
+  const originalPlatform = Platform.OS
+
+  const setPlatform = (os: string) =>
+    Object.defineProperty(Platform, "OS", { configurable: true, value: os })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  afterAll(() => {
+    setPlatform(originalPlatform)
+  })
+
+  it("uses the iCloud backup on iOS", () => {
+    setPlatform("ios")
+
+    const { result } = renderHook(() => usePlatformCloudBackup())
+
+    expect(result.current).toBe(mockICloudBackup)
+  })
+
+  it("uses the Google Drive backup on Android", () => {
+    setPlatform("android")
+
+    const { result } = renderHook(() => usePlatformCloudBackup())
+
+    expect(result.current).toBe(mockDriveBackup)
+  })
+
+  /** Both hooks run on every platform so the hook order stays fixed. */
+  it("calls both platform hooks regardless of the platform", () => {
+    setPlatform("android")
+
+    renderHook(() => usePlatformCloudBackup())
+
+    expect(mockUseGoogleDriveBackup).toHaveBeenCalledTimes(1)
+    expect(mockUseICloudBackup).toHaveBeenCalledTimes(1)
+  })
+})

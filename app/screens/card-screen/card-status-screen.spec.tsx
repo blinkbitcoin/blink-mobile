@@ -2,6 +2,7 @@ import React from "react"
 import { render, fireEvent, act } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
+import { CardStatusLayout } from "@app/components/card-screen"
 import { CardStatusScreen } from "@app/screens/card-screen/card-status-screen"
 import { ContextForScreen } from "../../../__tests__/screens/helper"
 
@@ -490,5 +491,99 @@ describe("CardStatusScreen - BlinkCard component", () => {
     await act(async () => {})
 
     expect(toJSON()).toBeTruthy()
+  })
+})
+
+describe("CardStatusScreen - props passed to the layout", () => {
+  beforeEach(() => {
+    loadLocale("en")
+    jest.clearAllMocks()
+  })
+
+  it("defaults to the green icon, the card and the wallet button", async () => {
+    mockUseRoute.mockReturnValue({ params: cardApprovedParams })
+
+    const { UNSAFE_getByType: getByType } = render(
+      <ContextForScreen>
+        <CardStatusScreen />
+      </ContextForScreen>,
+    )
+
+    await act(async () => {})
+
+    expect(getByType(CardStatusLayout).props).toEqual(
+      expect.objectContaining({
+        title: "Congratulations!",
+        iconName: "approved",
+        iconColor: "#00A700",
+        showCard: true,
+        showAddToWallet: true,
+        cardNumber: "1111",
+        holderName: "TEST USER",
+        validThruDate: "",
+        isFrozen: false,
+      }),
+    )
+  })
+
+  it("passes a custom icon color through", async () => {
+    mockUseRoute.mockReturnValue({ params: cardApprovedWithCustomColorParams })
+
+    const { UNSAFE_getByType: getByType } = render(
+      <ContextForScreen>
+        <CardStatusScreen />
+      </ContextForScreen>,
+    )
+
+    await act(async () => {})
+
+    expect(getByType(CardStatusLayout).props.iconColor).toBe("#FF5500")
+  })
+
+  it("hides the card and the wallet button and blanks missing card details", async () => {
+    mockUseRoute.mockReturnValue({
+      params: {
+        title: "Card Account Closed",
+        subtitle: "Your Visa card has been permanently closed.",
+        buttonLabel: "Back to Home",
+        navigateTo: "Primary",
+        iconName: "info",
+        iconColor: "red",
+        showCard: false,
+        showAddToWallet: false,
+      },
+    })
+
+    const {
+      UNSAFE_getByType: getByType,
+      getByText,
+      queryByText,
+    } = render(
+      <ContextForScreen>
+        <CardStatusScreen />
+      </ContextForScreen>,
+    )
+
+    await act(async () => {})
+
+    expect(getByType(CardStatusLayout).props).toEqual(
+      expect.objectContaining({
+        showCard: false,
+        showAddToWallet: false,
+        cardNumber: "",
+        holderName: "",
+      }),
+    )
+    expect(getByText("Card Account Closed")).toBeTruthy()
+    expect(queryByText("Add to")).toBeNull()
+
+    await act(async () => {
+      fireEvent.press(getByText("Back to Home"))
+    })
+
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: "NAVIGATE",
+      payload: { name: "Primary" },
+    })
   })
 })

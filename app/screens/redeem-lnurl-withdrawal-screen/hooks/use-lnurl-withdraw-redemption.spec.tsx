@@ -299,6 +299,64 @@ describe("useLnurlWithdrawRedemption — self-custodial branch", () => {
   })
 })
 
+describe("useLnurlWithdrawRedemption — self-custodial failures", () => {
+  const mockLnurlWithdraw = jest.fn()
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockUsePayments.mockReturnValue({
+      accountType: AccountType.SelfCustodial,
+      lnurlWithdraw: mockLnurlWithdraw,
+    })
+    mockTranslateSdkError.mockReturnValue(undefined)
+  })
+
+  it("falls back to the redeeming error when the adapter rejects", async () => {
+    mockLnurlWithdraw.mockRejectedValue(new Error("bridge crashed"))
+
+    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams))
+
+    await flushEffects()
+
+    expect(result.current.errorMessage).toBe("fallback-redeeming-error")
+    expect(result.current.paid).toBe(false)
+    expect(result.current.pending).toBe(false)
+  })
+
+  it("ignores a rejection that lands after the hook unmounted", async () => {
+    let rejectAdapter: (err: Error) => void = () => undefined
+    mockLnurlWithdraw.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          rejectAdapter = reject
+        }),
+    )
+
+    const { unmount } = renderHook(() => useLnurlWithdrawRedemption(defaultParams))
+    await flushEffects()
+    unmount()
+
+    await act(async () => {
+      rejectAdapter(new Error("aborted"))
+      await flushEffects()
+    })
+
+    expect(mockRedeemingError).not.toHaveBeenCalled()
+  })
+
+  it("translates an undefined code and leaves the reason empty when the failure carries no errors", async () => {
+    mockLnurlWithdraw.mockResolvedValue({ status: PaymentResultStatus.Failed })
+
+    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams))
+
+    await flushEffects()
+
+    expect(mockTranslateSdkError).toHaveBeenCalledWith(undefined)
+    expect(result.current.errorMessage).toBe("fallback-redeeming-error")
+    expect(result.current.lnServiceErrorReason).toBe("")
+  })
+})
+
 describe("useLnurlWithdrawRedemption — custodial branch", () => {
   let consoleErrorSpy: jest.SpyInstance
 
@@ -505,4 +563,83 @@ describe("useLnurlWithdrawRedemption — custodial branch", () => {
     expect(result.current.errorMessage).toBe("")
     expect(result.current.lnServiceErrorReason).toBe("")
   })
+
+  it("reports the missing data when the mutation resolves without any", async () => {
+    mockLnInvoiceCreate.mockResolvedValueOnce({ data: undefined })
+
+    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams))
+
+    await flushEffects()
+
+    expect(result.current.errorMessage).toBe(
+      "Error: No data returned from lnInvoiceCreate",
+    )
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      expect.any(Error),
+      "error with AddInvoice",
+    )
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it("shows the stringified error when the mutation rejects", async () => {
+    mockLnInvoiceCreate.mockRejectedValueOnce(new Error("network down"))
+
+    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams))
+
+    await flushEffects()
+
+    expect(result.current.errorMessage).toBe("Error: network down")
+    expect(result.current.paid).toBe(false)
+  })
+
+  it("treats a null errors list as success and submits the invoice", async () => {
+    const invoice = { paymentRequest: "lnbc-bolt11-string", paymentHash: "hash-A" }
+    mockLnInvoiceCreate.mockResolvedValueOnce({
+      data: { lnInvoiceCreate: { invoice, errors: null } },
+    })
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ status: "ok" }) })
+
+    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams))
+
+    await flushEffects()
+    await flushEffects()
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      "https://example.com/lnurl/withdraw?k1=random_k1_value&pr=lnbc-bolt11-string",
+    )
+    expect(result.current.errorMessage).toBe("")
+  })
+
+  it("does not submit anything when the mutation returns neither invoice nor errors", async () => {
+    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams))
+
+    await flushEffects()
+    await flushEffects()
+
+    expect(mockFetch).not.toHaveBeenCalled()
+    expect(result.current.errorMessage).toBe("")
+  })
+
+  it.each([
+    ["an empty body", null],
+    ["a body without status", {}],
+    ["an error status without a reason", { status: "ERROR" }],
+  ])(
+    "sets the redeeming error without a reason when the callback answers %s",
+    async (_, body) => {
+      const invoice = { paymentRequest: "lnbc-bolt11-string", paymentHash: "hash-A" }
+      mockLnInvoiceCreate.mockResolvedValueOnce({
+        data: { lnInvoiceCreate: { invoice, errors: [] } },
+      })
+      mockFetch.mockResolvedValueOnce({ ok: true, json: async () => body })
+
+      const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams))
+
+      await flushEffects()
+      await flushEffects()
+
+      expect(result.current.errorMessage).toBe("fallback-redeeming-error")
+      expect(result.current.lnServiceErrorReason).toBe("")
+    },
+  )
 })

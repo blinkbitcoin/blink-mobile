@@ -92,6 +92,8 @@ jest.mock("@app/self-custodial/logging", () => ({
 
 import { Network } from "@breeztech/breez-sdk-spark-react-native"
 
+import { AccountMode } from "@app/types/account"
+
 import {
   addSdkEventListener,
   disconnectSdk,
@@ -450,5 +452,107 @@ describe("selfCustodialRestoreWallet", () => {
     expect(mockRecordError).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining("SDK init refused") }),
     )
+  })
+})
+
+describe("selfCustodialCreateWallet — entropy source", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSetMnemonic.mockResolvedValue(true)
+    mockSetMnemonicNetwork.mockResolvedValue(true)
+  })
+
+  it("asks bip39 for 128 bits of entropy drawn from quick-crypto randomBytes", async () => {
+    let entropy: unknown
+    mockGenerateMnemonic.mockImplementationOnce(
+      (_bits: number, rng: (size: number) => Buffer) => {
+        entropy = rng(16)
+        return "alpha beta gamma"
+      },
+    )
+
+    await selfCustodialCreateWallet("test-account", Network.Regtest)
+
+    expect(mockGenerateMnemonic).toHaveBeenCalledWith(128, expect.any(Function))
+    expect(Buffer.isBuffer(entropy)).toBe(true)
+    expect(entropy as Buffer).toHaveLength(16)
+    expect(mockSetMnemonic).toHaveBeenCalledWith("alpha beta gamma")
+  })
+})
+
+describe("selfCustodialRestoreWallet — server mode recovery", () => {
+  const originalFetch = global.fetch
+  const mockFetch = jest.fn()
+
+  const makeSigningSdk = () => ({
+    ...makeSdk(),
+    getInfo: jest.fn().mockResolvedValue({ identityPubkey: "pubkey-1" }),
+    signMessage: jest.fn().mockResolvedValue({ signature: "sig" }),
+  })
+
+  const restore = () =>
+    selfCustodialRestoreWallet({
+      accountId: "test-account",
+      mnemonic: "alpha beta gamma",
+      network: Network.Regtest,
+      leewaySatPerVbyte: 1,
+    })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockSetMnemonic.mockResolvedValue(true)
+    mockSetMnemonicNetwork.mockResolvedValue(true)
+    mockValidateMnemonic.mockReturnValue(true)
+    mockDisconnect.mockResolvedValue(undefined)
+    mockConnect.mockResolvedValue(makeSigningSdk())
+    global.fetch = mockFetch as unknown as typeof fetch
+  })
+
+  afterAll(() => {
+    global.fetch = originalFetch
+  })
+
+  it("returns the mode the server holds as known", async () => {
+    mockFetch.mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => ({ mode: AccountMode.Anon }),
+    })
+
+    await expect(restore()).resolves.toEqual({
+      serverMode: AccountMode.Anon,
+      isServerModeKnown: true,
+    })
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining("/lnurlpay/pubkey-1/recover"),
+      expect.objectContaining({ method: "POST" }),
+    )
+    expect(mockDisconnect).toHaveBeenCalledTimes(1)
+    expect(mockDeleteMnemonic).not.toHaveBeenCalled()
+  })
+
+  it("returns a known null mode when the server has never heard of the wallet", async () => {
+    mockFetch.mockResolvedValue({ status: 404, ok: false })
+
+    await expect(restore()).resolves.toEqual({
+      serverMode: null,
+      isServerModeKnown: true,
+    })
+  })
+
+  it("reports the failure and returns an unknown mode when the server refuses", async () => {
+    mockFetch.mockResolvedValue({ status: 500, ok: false })
+
+    await expect(restore()).resolves.toEqual({
+      serverMode: null,
+      isServerModeKnown: false,
+    })
+    expect(mockRecordError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining("LNURL server refused recover with 500"),
+      }),
+    )
+    expect(mockDisconnect).toHaveBeenCalledTimes(1)
+    expect(mockDeleteMnemonic).not.toHaveBeenCalled()
   })
 })

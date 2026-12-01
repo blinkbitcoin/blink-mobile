@@ -2,14 +2,23 @@ import React from "react"
 import { it } from "@jest/globals"
 import { MockedResponse } from "@apollo/client/testing"
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native"
-import { RefreshControl, StyleSheet } from "react-native"
+import { Alert, RefreshControl, StyleSheet } from "react-native"
+import ReactNativeModal from "react-native-modal"
 import { SafeAreaView } from "react-native-safe-area-context"
 
 import { HomeScreen } from "@app/screens/home-screen"
+import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
+import { BalanceHeader } from "@app/components/balance-header"
+import WalletOverview from "@app/components/wallet-overview/wallet-overview"
+import { LevelContextProvider } from "@app/graphql/level-context"
+import type { TranslationFunctions } from "@app/i18n/i18n-types"
+import { i18nObject, loadedFormatters, loadedLocales } from "@app/i18n/i18n-util"
+import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { ContextForScreen } from "../../../__tests__/screens/helper"
 import { flushEffects } from "../../../__tests__/helpers/flush-effects"
 import {
   AccountLevel,
+  CardStatus,
   HomeAuthedDocument,
   HomeUnauthedDocument,
   Network,
@@ -97,6 +106,7 @@ let mockRegionPendingOverride = false
 let mockTransferBlockedOverride = false
 let mockTransferRegionPendingOverride = false
 let mockDollarBalanceModalVisible = false
+let mockDollarBalanceModalToggle: (() => void) | undefined
 
 jest.mock("@app/hooks/use-active-wallet", () => ({
   useActiveWallet: () =>
@@ -112,6 +122,7 @@ jest.mock("@app/hooks/use-active-wallet", () => ({
 
 // eslint-disable-next-line prefer-const
 let mockActiveAccountOverride: Record<string, unknown> | null = null
+let mockAccountsOverride: Array<Record<string, unknown>> | null = null
 
 jest.mock("@app/hooks/use-account-registry", () => {
   const actual = jest.requireActual("@app/hooks/use-account-registry")
@@ -119,9 +130,12 @@ jest.mock("@app/hooks/use-account-registry", () => {
     ...actual,
     useAccountRegistry: () => {
       const registry = actual.useAccountRegistry()
-      return mockActiveAccountOverride
-        ? { ...registry, activeAccount: mockActiveAccountOverride }
+      const withAccounts = mockAccountsOverride
+        ? { ...registry, accounts: mockAccountsOverride }
         : registry
+      return mockActiveAccountOverride
+        ? { ...withAccounts, activeAccount: mockActiveAccountOverride }
+        : withAccounts
     },
   }
 })
@@ -323,8 +337,15 @@ jest.mock("@app/components/dollar-balance-restriction-modal", () => {
   const ReactActual = jest.requireActual("react")
   const { Text } = jest.requireActual("react-native")
   return {
-    DollarBalanceRestrictionModal: ({ isVisible }: { isVisible: boolean }) => {
+    DollarBalanceRestrictionModal: ({
+      isVisible,
+      toggleModal,
+    }: {
+      isVisible: boolean
+      toggleModal: () => void
+    }) => {
       mockDollarBalanceModalVisible = isVisible
+      mockDollarBalanceModalToggle = toggleModal
       return ReactActual.createElement(
         Text,
         { testID: "dollar-balance-restriction-modal" },
@@ -476,6 +497,67 @@ jest.mock("@app/components/slide-up-handle", () => {
   )
 
   return { __esModule: true, default: MockSlideUpHandle }
+})
+
+let mockUnseenTxBadgeStateOverride: Record<string, unknown> | null = null
+const mockUnseenTxAmountBadge = jest.fn()
+jest.mock("@app/components/unseen-tx-amount-badge", () => {
+  const ReactActual = jest.requireActual("react")
+  const actual = jest.requireActual("@app/components/unseen-tx-amount-badge")
+  return {
+    ...actual,
+    useUnseenTxBadgeState: (params: unknown) => {
+      const state = actual.useUnseenTxBadgeState(params)
+      return mockUnseenTxBadgeStateOverride
+        ? { ...state, ...mockUnseenTxBadgeStateOverride }
+        : state
+    },
+    UnseenTxAmountBadge: (props: Record<string, unknown>) => {
+      mockUnseenTxAmountBadge(props)
+      return ReactActual.createElement(actual.UnseenTxAmountBadge, props)
+    },
+  }
+})
+
+let mockCardDataOverride: Record<string, unknown> | null = null
+jest.mock("@app/screens/card-screen/hooks/use-card-data", () => {
+  const actual = jest.requireActual("@app/screens/card-screen/hooks/use-card-data")
+  return {
+    ...actual,
+    useCardData: (params: { skip?: boolean }) => {
+      const result = actual.useCardData(params)
+      return mockCardDataOverride ? { ...result, ...mockCardDataOverride } : result
+    },
+  }
+})
+
+let mockOffboardBulletinVisible = false
+jest.mock("@app/screens/account-migration/hooks/use-offboard-only-bulletin", () => ({
+  useOffboardOnlyBulletin: () => ({ isVisible: mockOffboardBulletinVisible }),
+}))
+
+jest.mock("@app/components/offboard-only-bulletin", () => {
+  const ReactActual = jest.requireActual("react")
+  const { View } = jest.requireActual("react-native")
+  return {
+    OffboardOnlyBulletin: () =>
+      ReactActual.createElement(View, { testID: "offboard-only-bulletin" }),
+  }
+})
+
+type SetDefaultAccountModalProps = { isVisible: boolean; toggleModal: () => void }
+const mockSetDefaultAccountModal = jest.fn()
+jest.mock("@app/components/set-default-account-modal", () => {
+  const ReactActual = jest.requireActual("react")
+  const { View } = jest.requireActual("react-native")
+  return {
+    SetDefaultAccountModal: (props: SetDefaultAccountModalProps) => {
+      mockSetDefaultAccountModal(props)
+      return props.isVisible
+        ? ReactActual.createElement(View, { testID: "set-default-account-modal" })
+        : null
+    },
+  }
 })
 
 const mockNavigate = jest.fn()
@@ -949,6 +1031,11 @@ const resetHomeScreenMocks = () => {
   mockReminderBulletinPhase = WindDownStatus.PreCutoff
   mockTransferBlockedOverride = false
   mockDollarBalanceModalVisible = false
+  mockDollarBalanceModalToggle = undefined
+  mockAccountsOverride = null
+  mockUnseenTxBadgeStateOverride = null
+  mockCardDataOverride = null
+  mockOffboardBulletinVisible = false
   mockForcedConversionParams = null
   mockIsAnonMode = false
   mockIsRestrictedRegion = false
@@ -3081,5 +3168,478 @@ describe("HomeScreen sanctioned session", () => {
     const { queryByTestId } = await renderAndSettleUpgradeDelay()
 
     expect(queryByTestId("migrate-now-modal")).toBeNull()
+  })
+})
+
+/**
+ * The rest of this file runs with no locale loaded, where every string is empty and
+ * the action buttons fall back to their icon names as test IDs. The suites below need
+ * readable copy, so they load English for themselves and unload it afterwards.
+ */
+const useEnglishStrings = () => {
+  const strings = {} as { LL: TranslationFunctions }
+  beforeAll(() => {
+    loadLocale("en")
+    strings.LL = i18nObject("en")
+  })
+  afterAll(() => {
+    delete (loadedLocales as Partial<typeof loadedLocales>).en
+    delete (loadedFormatters as Partial<typeof loadedFormatters>).en
+  })
+  return strings
+}
+
+describe("HomeScreen signed-out session", () => {
+  const strings = useEnglishStrings()
+
+  beforeEach(resetHomeScreenMocks)
+
+  const renderSignedOut = () =>
+    render(
+      <ContextForScreen>
+        <IsAuthedContextProvider value={false}>
+          <HomeScreen />
+        </IsAuthedContextProvider>
+      </ContextForScreen>,
+    )
+
+  const accountCreationModal = (
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    getAll: ReturnType<typeof render>["UNSAFE_getAllByType"],
+  ) => {
+    const modal = getAll(ReactNativeModal).find((m) => m.props.swipeThreshold === 50)
+    if (!modal) throw new Error("account creation modal not rendered")
+    return modal
+  }
+
+  it("asks for an account instead of opening a home action", async () => {
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    const { getByTestId, UNSAFE_getAllByType } = renderSignedOut()
+    await flushEffects()
+    expect(accountCreationModal(UNSAFE_getAllByType).props.isVisible).toBe(false)
+    expect(accountCreationModal(UNSAFE_getAllByType).props.swipeDirection).toEqual(["up"])
+
+    fireEvent.press(getByTestId(strings.LL.HomeScreen.send()))
+
+    expect(mockNavigate).not.toHaveBeenCalledWith("sendBitcoinDestination")
+    expect(accountCreationModal(UNSAFE_getAllByType).props.isVisible).toBe(true)
+    expect(accountCreationModal(UNSAFE_getAllByType).props.swipeDirection).toEqual([
+      "down",
+    ])
+  })
+
+  it("sends the user to the terms screen from the account creation sheet", async () => {
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    const { getByTestId, findByText, getByText, UNSAFE_getAllByType } = renderSignedOut()
+    await flushEffects()
+    fireEvent.press(getByTestId(strings.LL.HomeScreen.receive()))
+
+    expect(await findByText(strings.LL.common.needWallet())).toBeTruthy()
+    fireEvent.press(getByText(strings.LL.GetStartedScreen.logInCreateAccount()))
+
+    expect(mockNavigate).toHaveBeenCalledWith("acceptTermsAndConditions", {
+      flow: "phone",
+    })
+    expect(accountCreationModal(UNSAFE_getAllByType).props.isVisible).toBe(false)
+  })
+
+  it("closes the account creation sheet on a swipe", async () => {
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    const { getByTestId, UNSAFE_getAllByType } = renderSignedOut()
+    await flushEffects()
+    fireEvent.press(getByTestId(strings.LL.HomeScreen.send()))
+
+    act(() => {
+      accountCreationModal(UNSAFE_getAllByType).props.onSwipeComplete()
+    })
+
+    expect(accountCreationModal(UNSAFE_getAllByType).props.isVisible).toBe(false)
+  })
+
+  it("closes the account creation sheet when the area above it is tapped", async () => {
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    const { getByTestId, UNSAFE_getAllByType } = renderSignedOut()
+    await flushEffects()
+    fireEvent.press(getByTestId(strings.LL.HomeScreen.send()))
+
+    // The React Native preset swaps Pressable for its own stand-in, so match by name.
+    const [cover] = accountCreationModal(UNSAFE_getAllByType).findAll((node) => {
+      const type = node.type as { displayName?: string; name?: string }
+      return (type.displayName || type.name) === "Pressable"
+    })
+    fireEvent.press(cover)
+
+    expect(accountCreationModal(UNSAFE_getAllByType).props.isVisible).toBe(false)
+  })
+
+  it("settles a signed-out pull-to-refresh without arming the upgrade modal", async () => {
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    const { UNSAFE_getByType } = renderSignedOut()
+    await flushEffects()
+
+    await act(async () => {
+      await expect(UNSAFE_getByType(RefreshControl).props.onRefresh()).resolves.toBe(
+        undefined,
+      )
+    })
+
+    expect(UNSAFE_getByType(RefreshControl).props.refreshing).toBe(false)
+    expect(mockTrialAccountLimitsModal).not.toHaveBeenCalledWith(
+      expect.objectContaining({ isVisible: true }),
+    )
+  })
+})
+
+describe("HomeScreen header and actions", () => {
+  const strings = useEnglishStrings()
+
+  beforeEach(resetHomeScreenMocks)
+
+  const levelOneMocks = () =>
+    generateHomeMock({
+      level: AccountLevel.One,
+      network: Network.Mainnet,
+      btcBalance: 1000,
+      usdBalance: 0,
+    })
+
+  it("opens the price history from the graph button", async () => {
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    const { UNSAFE_getAllByType } = render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+
+    const graph = UNSAFE_getAllByType(GaloyIconButton).find(
+      (button) => button.props.name === "graph",
+    )
+    fireEvent.press(graph!)
+
+    expect(mockNavigate).toHaveBeenCalledWith("priceHistory")
+  })
+
+  it("lets a level-one custodial user open the account switcher from the username", async () => {
+    currentMocks = levelOneMocks()
+    const levelOne = {
+      isAtLeastLevelZero: true,
+      isAtLeastLevelOne: true,
+      isAtLeastLevelTwo: false,
+      isAtLeastLevelThree: false,
+      currentLevel: AccountLevel.One,
+    }
+
+    const { findByTestId } = render(
+      <ContextForScreen>
+        <LevelContextProvider value={levelOne}>
+          <HomeScreen />
+        </LevelContextProvider>
+      </ContextForScreen>,
+    )
+    await flushEffects()
+
+    fireEvent.press(await findByTestId("home-username"))
+
+    expect(mockNavigate).toHaveBeenCalledWith("profileScreen")
+  })
+
+  it("titles a self-custodial account without an address as anonymous once there are several accounts", async () => {
+    mockActiveWalletOverride = selfCustodialReadyWalletOverride(0)
+    mockAccountsOverride = [
+      { id: "account-1", type: "self-custodial" },
+      { id: "account-2", type: "custodial" },
+    ]
+
+    const { findByTestId } = render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+
+    const title = await findByTestId("home-username")
+    expect(title).toHaveTextContent(strings.LL.common.anonymousUser())
+
+    fireEvent.press(title)
+    expect(mockNavigate).toHaveBeenCalledWith("profileScreen")
+  })
+
+  it("offers the default-account explainer on the first receive tap after a transaction", async () => {
+    currentMocks = levelOneMocks()
+    mockUnseenTxBadgeStateOverride = { transactionCount: 1 }
+
+    const { getByTestId, findByTestId, queryByTestId } = render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+
+    fireEvent.press(getByTestId(strings.LL.HomeScreen.receive()))
+
+    expect(await findByTestId("set-default-account-modal")).toBeTruthy()
+    expect(mockNavigate).not.toHaveBeenCalledWith("receiveBitcoin")
+
+    const { toggleModal } = mockSetDefaultAccountModal.mock.lastCall[0]
+    act(() => {
+      toggleModal()
+    })
+
+    expect(mockNavigate).toHaveBeenCalledWith("receiveBitcoin")
+    expect(queryByTestId("set-default-account-modal")).toBeNull()
+  })
+
+  it("alerts when the custodial account does not have exactly two wallets", async () => {
+    const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => undefined)
+    // Every query that answers for this account agrees on the single wallet, so
+    // the cache keeps one list.
+    currentMocks = levelOneMocks().map((mock) => {
+      const result = mock.result as { data: { me?: { defaultAccount?: unknown } } }
+      const account = result.data.me?.defaultAccount as
+        { wallets: Array<{ walletCurrency: string }> } | undefined
+      if (account?.wallets) {
+        account.wallets = account.wallets.filter((w) => w.walletCurrency === "BTC")
+      }
+      return mock
+    })
+
+    try {
+      render(
+        <ContextForScreen>
+          <HomeScreen />
+        </ContextForScreen>,
+      )
+
+      await waitFor(() =>
+        expect(alertSpy).toHaveBeenCalledWith(strings.LL.HomeScreen.walletCountNotTwo()),
+      )
+      await flushEffects()
+    } finally {
+      alertSpy.mockRestore()
+    }
+  })
+
+  it("passes a usable card and its last four digits to the wallet overview", async () => {
+    mockCardDataOverride = { card: { status: CardStatus.Active, lastFour: "4242" } }
+
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    const { UNSAFE_getByType } = render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+
+    expect(UNSAFE_getByType(WalletOverview).props).toEqual(
+      expect.objectContaining({ hasCard: true, cardLastFour: "4242" }),
+    )
+  })
+
+  it("does not count a canceled card, but still forwards its last four digits", async () => {
+    mockCardDataOverride = { card: { status: CardStatus.Canceled, lastFour: "4242" } }
+
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    const { UNSAFE_getByType } = render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+
+    expect(UNSAFE_getByType(WalletOverview).props).toEqual(
+      expect.objectContaining({ hasCard: false, cardLastFour: "4242" }),
+    )
+  })
+
+  it("closes the dollar-balance restriction modal through its own toggle", async () => {
+    mockDollarBalanceRestrictedOverride = true
+    currentMocks = generateHomeMock({
+      level: AccountLevel.Two,
+      network: Network.Mainnet,
+      btcBalance: 1000,
+      usdBalance: 0,
+    })
+    const { getByTestId } = render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+    fireEvent.press(
+      getByTestId(strings.LL.ConversionDetailsScreen.transfer(), {
+        includeHiddenElements: true,
+      }),
+    )
+    expect(mockDollarBalanceModalVisible).toBe(true)
+
+    act(() => {
+      mockDollarBalanceModalToggle?.()
+    })
+
+    expect(mockDollarBalanceModalVisible).toBe(false)
+  })
+
+  it("renders the unseen badge with an empty amount when the outgoing tx has no amount text", async () => {
+    mockUnseenTxBadgeStateOverride = {
+      isOutgoing: true,
+      showOutgoingBadge: true,
+      unseenAmountText: undefined,
+      latestUnseenTxId: "tx-without-amount",
+    }
+
+    render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+
+    expect(mockUnseenTxAmountBadge).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amountText: "", visible: true, isOutgoing: true }),
+    )
+  })
+
+  it("shows the offboard-only bulletin in place of the migration reminder", async () => {
+    mockOffboardBulletinVisible = true
+    mockReminderBulletinVisible = true
+
+    const { findByTestId, queryByTestId } = render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+
+    expect(await findByTestId("offboard-only-bulletin")).toBeTruthy()
+    expect(queryByTestId("migration-reminder-bulletin")).toBeNull()
+  })
+})
+
+describe("HomeScreen Stable Balance in bitcoin mode", () => {
+  beforeEach(() => {
+    resetHomeScreenMocks()
+    mockActiveWalletOverride = selfCustodialReadyWalletOverride(100)
+    mockSelfCustodialWalletOverride = {
+      sdk: { id: "fake-sdk" },
+      wallets: [],
+      allTransactions: [],
+      status: "ready",
+      isStableBalanceActive: true,
+      lastReceivedPaymentId: null,
+      hasMoreTransactions: false,
+      loadingMore: false,
+      loadMore: jest.fn(),
+      refreshWallets: jest.fn(),
+      refreshStableBalanceActive: jest.fn(),
+      retry: jest.fn(),
+    }
+    mockFeatureFlagsOverride = { nonCustodialEnabled: true, stableBalanceEnabled: true }
+  })
+
+  afterEach(() => {
+    mockSelfCustodialWalletOverride = null
+    mockFeatureFlagsOverride = null
+    mockBalanceModeValue = "usd"
+  })
+
+  const renderedBalance = async () => {
+    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
+    const { UNSAFE_getByType, unmount } = render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+    const { formattedBalance, mode } = UNSAFE_getByType(BalanceHeader).props
+    unmount()
+    return { formattedBalance, mode }
+  }
+
+  it("formats the total balance in sats rather than the display currency", async () => {
+    const usd = await renderedBalance()
+    mockBalanceModeValue = "btc"
+    const btc = await renderedBalance()
+
+    expect(btc.mode).toBe("btc")
+    expect(btc.formattedBalance).toMatch(/SAT/)
+    expect(btc.formattedBalance).not.toBe(usd.formattedBalance)
+  })
+})
+
+describe("HomeScreen trial upgrade modal", () => {
+  beforeEach(() => {
+    resetHomeScreenMocks()
+    jest.useFakeTimers({ doNotFake: ["setImmediate", "nextTick", "queueMicrotask"] })
+    currentMocks = generateHomeMock({
+      level: AccountLevel.Zero,
+      network: Network.Mainnet,
+      btcBalance: 5000,
+      usdBalance: 0,
+    })
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  const renderAndSettle = async () => {
+    const view = render(
+      <ContextForScreen>
+        <HomeScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+    await act(async () => {
+      jest.advanceTimersByTime(UPGRADE_MODAL_DELAY_WITH_SLACK_MS)
+    })
+    await flushEffects()
+    await act(async () => {
+      jest.advanceTimersByTime(UPGRADE_MODAL_DELAY_WITH_SLACK_MS)
+    })
+    return view
+  }
+
+  type TrialModalProps = {
+    isVisible: boolean
+    closeModal: () => void
+    beforeSubmit: () => void
+  }
+  const lastTrialModalProps = (): TrialModalProps =>
+    mockTrialAccountLimitsModal.mock.lastCall[0]
+
+  it("stays away while the cooldown has not passed", async () => {
+    mockCanShowUpgradeModal = false
+
+    const { queryByTestId } = await renderAndSettle()
+
+    expect(queryByTestId("trial-account-limits-modal")).toBeNull()
+  })
+
+  it("closes through the modal's own close action", async () => {
+    mockCanShowUpgradeModal = true
+    const { queryByTestId } = await renderAndSettle()
+    expect(queryByTestId("trial-account-limits-modal")).toBeTruthy()
+
+    act(() => {
+      lastTrialModalProps().closeModal()
+    })
+
+    expect(queryByTestId("trial-account-limits-modal")).toBeNull()
+  })
+
+  it("re-presents itself right away after the user left to upgrade", async () => {
+    mockCanShowUpgradeModal = true
+    const { queryByTestId } = await renderAndSettle()
+    expect(queryByTestId("trial-account-limits-modal")).toBeTruthy()
+
+    // The cooldown now blocks the timer path, so only the reopen flag can bring it back.
+    mockCanShowUpgradeModal = false
+    lastTrialModalProps().beforeSubmit()
+    act(() => {
+      lastTrialModalProps().closeModal()
+    })
+
+    expect(queryByTestId("trial-account-limits-modal")).toBeTruthy()
   })
 })

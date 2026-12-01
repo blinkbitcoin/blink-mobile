@@ -293,4 +293,29 @@ describe("addressToLines", () => {
 
     expect(lines[0]).toBe("Satoshi")
   })
+
+  it("omits the name line when both names are missing", () => {
+    const address = { ...fullAddress, firstName: null, lastName: "" }
+
+    expect(addressToLines(address)).toEqual([
+      "123 Main Street",
+      "Apt 4B",
+      "New York, NY, 10001",
+      "United States",
+    ])
+  })
+
+  it("keeps an empty city line when city, region and postal code are all blank", () => {
+    const address = { ...fullAddress, city: "", region: "", postalCode: "" }
+
+    // Looks off: the joined city line is never null, so a blank line survives the filter
+
+    expect(addressToLines(address)).toEqual([
+      "Satoshi Nakamoto",
+      "123 Main Street",
+      "Apt 4B",
+      "",
+      "United States",
+    ])
+  })
 })

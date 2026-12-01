@@ -1,0 +1,92 @@
+import React from "react"
+
+import { render } from "@testing-library/react-native"
+import { ThemeProvider } from "@rn-vui/themed"
+
+import { IconTransaction } from "@app/components/icon-transactions"
+import { WalletCurrency } from "@app/graphql/generated"
+import theme from "@app/rne-theme/theme"
+
+// The svg transform stubs every icon identically; give each one an identity. A function
+// declaration is hoisted, so the hoisted jest.mock factories can call it.
+function mockSvgIcon(testID: string) {
+  const Icon = ({ color }: { color: string }) =>
+    React.createElement("View", { testID, color })
+  Icon.displayName = testID
+  return Icon
+}
+jest.mock("@app/assets/icons-redesign/bitcoin.svg", () => mockSvgIcon("icon-onchain"))
+jest.mock("@app/assets/icons-redesign/dollar.svg", () => mockSvgIcon("icon-dollar"))
+jest.mock("@app/assets/icons-redesign/lightning.svg", () => mockSvgIcon("icon-lightning"))
+
+const colors = theme.lightColors!
+
+const renderIcon = (props: Partial<React.ComponentProps<typeof IconTransaction>>) =>
+  render(
+    <ThemeProvider theme={theme}>
+      <IconTransaction
+        isReceive={true}
+        walletCurrency={WalletCurrency.Btc}
+        onChain={false}
+        {...props}
+      />
+    </ThemeProvider>,
+  )
+
+describe("IconTransaction", () => {
+  it("shows a primary lightning icon for an off-chain bitcoin transaction", () => {
+    const { getByTestId, queryByTestId } = renderIcon({})
+
+    expect(getByTestId("icon-lightning").props.color).toBe(colors.primary)
+    expect(queryByTestId("icon-onchain")).toBeNull()
+  })
+
+  it("shows the lightning icon for a pending off-chain bitcoin transaction too", () => {
+    const { getByTestId } = renderIcon({ pending: true })
+
+    expect(getByTestId("icon-lightning").props.color).toBe(colors.primary)
+  })
+
+  it("treats a missing onChain flag as off-chain", () => {
+    const { getByTestId } = renderIcon({ onChain: undefined })
+
+    expect(getByTestId("icon-lightning")).toBeTruthy()
+  })
+
+  it("shows a primary on-chain icon for a settled on-chain bitcoin transaction", () => {
+    const { getByTestId, queryByTestId } = renderIcon({ onChain: true })
+
+    expect(getByTestId("icon-onchain").props.color).toBe(colors.primary)
+    expect(queryByTestId("icon-lightning")).toBeNull()
+  })
+
+  it("greys out the on-chain icon while the transaction is pending", () => {
+    const { getByTestId } = renderIcon({ onChain: true, pending: true })
+
+    expect(getByTestId("icon-onchain").props.color).toBe(colors.grey3)
+  })
+
+  it("shows a primary dollar icon for a dollar transaction, on-chain or not", () => {
+    const offChain = renderIcon({ walletCurrency: WalletCurrency.Usd })
+    expect(offChain.getByTestId("icon-dollar").props.color).toBe(colors.primary)
+    offChain.unmount()
+
+    const onChainPending = renderIcon({
+      walletCurrency: WalletCurrency.Usd,
+      onChain: true,
+      pending: true,
+    })
+    expect(onChainPending.getByTestId("icon-dollar").props.color).toBe(colors.primary)
+  })
+
+  it("renders an empty view for an unknown currency", () => {
+    const { queryByTestId, toJSON } = renderIcon({
+      walletCurrency: "EUR" as WalletCurrency,
+    })
+
+    expect(queryByTestId("icon-lightning")).toBeNull()
+    expect(queryByTestId("icon-onchain")).toBeNull()
+    expect(queryByTestId("icon-dollar")).toBeNull()
+    expect(toJSON()).toEqual(expect.objectContaining({ type: "View", children: null }))
+  })
+})

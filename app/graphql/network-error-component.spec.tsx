@@ -1,5 +1,6 @@
 import React from "react"
-import { render, waitFor } from "@testing-library/react-native"
+import { act, render, waitFor } from "@testing-library/react-native"
+import { ServerError } from "@apollo/client/errors"
 import { Alert } from "react-native"
 
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -21,9 +22,11 @@ jest.mock("@app/utils/toast")
 jest.mock("@react-navigation/native")
 jest.mock("@app/utils/storage/secureStorage")
 
+let mockIsSelfCustodial = false
+
 jest.mock("@app/hooks/use-active-wallet", () => ({
   useActiveWallet: () => ({
-    isSelfCustodial: false,
+    isSelfCustodial: mockIsSelfCustodial,
     activeWalletId: "current-custodial-id",
   }),
 }))
@@ -49,6 +52,7 @@ const storeProfiles = (profiles: unknown[]) => {
 
 beforeEach(() => {
   jest.clearAllMocks()
+  mockIsSelfCustodial = false
   ;(useNetworkError as jest.Mock).mockReturnValue({
     networkError: null,
     clearNetworkError: mockClearNetworkError,
@@ -334,5 +338,266 @@ describe("NetworkErrorComponent", () => {
       token: "current-token",
       isValidToken: false,
     })
+  })
+})
+
+const translations = {
+  errors: {
+    network: {
+      server: () => "Server error",
+      request: () => "Request failed",
+      connection: () => "No connection",
+    },
+  },
+}
+
+/** The text the component's toast would show, rendered with the spec's translations. */
+const lastToastMessage = (): string => {
+  const { message } = mockToastShow.mock.calls[mockToastShow.mock.calls.length - 1][0]
+  return typeof message === "function" ? message(translations) : message
+}
+
+/** A non-2xx response with an arbitrary raw body, as HttpLink raises it. */
+const serverErrorWithBody = (statusCode: number, bodyText: string): ServerError =>
+  new ServerError(`Response not successful: Received status code ${statusCode}`, {
+    response: new Response(bodyText, { status: statusCode }),
+    bodyText,
+  })
+
+/** Renders the component, then hands it the error as the context would. */
+const raise = (networkError: unknown, token?: string) => {
+  const view = render(<NetworkErrorComponent />)
+  ;(useNetworkError as jest.Mock).mockReturnValue({
+    networkError,
+    token,
+    clearNetworkError: mockClearNetworkError,
+  })
+  view.rerender(<NetworkErrorComponent />)
+  return view
+}
+
+const raiseAgain = (
+  view: ReturnType<typeof render>,
+  networkError: unknown,
+  token?: string,
+) => {
+  ;(useNetworkError as jest.Mock).mockReturnValue({
+    networkError,
+    token,
+    clearNetworkError: mockClearNetworkError,
+  })
+  view.rerender(<NetworkErrorComponent />)
+}
+
+describe("NetworkErrorComponent toast messages", () => {
+  it("tells the user the server failed on a 5xx", () => {
+    raise(serverError(503))
+    expect(lastToastMessage()).toBe("Server error")
+    expect(mockClearNetworkError).toHaveBeenCalledTimes(1)
+  })
+
+  it("tells the user the connection failed on a network failure", () => {
+    raise(networkFailure())
+    expect(lastToastMessage()).toBe("No connection")
+    expect(mockClearNetworkError).toHaveBeenCalledTimes(1)
+  })
+
+  it("shows the status and the backend's error code on a 4xx", () => {
+    raise(serverError(400, { errors: [{ code: "INVALID_INPUT" }] }))
+    expect(lastToastMessage()).toBe(
+      "StatusCode: 400\nError code: INVALID_INPUT\nRequest failed",
+    )
+    expect(mockClearNetworkError).toHaveBeenCalledTimes(1)
+  })
+
+  it("prints an undefined error code on a 4xx whose body names none", () => {
+    raise(serverError(403))
+    // Looks off: the user is shown the literal text "undefined".
+    expect(lastToastMessage()).toBe(
+      "StatusCode: 403\nError code: undefined\nRequest failed",
+    )
+  })
+
+  it("toasts a 401 whose body names another code instead of handling token expiry", () => {
+    raise(serverError(401, { errors: [{ code: "SOMETHING_ELSE" }] }), "current-token")
+    expect(lastToastMessage()).toBe(
+      "StatusCode: 401\nError code: SOMETHING_ELSE\nRequest failed",
+    )
+    expect(mockLogout).not.toHaveBeenCalled()
+    expect(Alert.alert).not.toHaveBeenCalled()
+  })
+})
+
+describe("NetworkErrorComponent reading the error body", () => {
+  it.each([
+    ["a body that is not JSON", "<html>"],
+    ["a JSON null body", "null"],
+    ["a JSON body that is not an object", "42"],
+    ["errors that are not an array", JSON.stringify({ errors: "nope" })],
+    ["an empty errors array", JSON.stringify({ errors: [] })],
+    ["a code that is not a string", JSON.stringify({ errors: [{ code: 7 }] })],
+    ["a null first error", JSON.stringify({ errors: [null] })],
+  ])("finds no error code in %s", (_description, body) => {
+    raise(serverErrorWithBody(422, body))
+    expect(lastToastMessage()).toBe(
+      "StatusCode: 422\nError code: undefined\nRequest failed",
+    )
+  })
+
+  it.each([
+    ["a body that is not JSON", "<html>"],
+    ["a code that is not a string", JSON.stringify({ errors: [{ code: 7 }] })],
+  ])("treats a 401 with %s as an invalid session", async (_description, body) => {
+    storeProfiles([{ token: "current-token", username: "user1" }])
+    raise(serverErrorWithBody(401, body), "current-token")
+
+    await waitFor(() => {
+      expect(Alert.alert).toHaveBeenCalledWith(
+        "Please re-authenticate",
+        "",
+        expect.any(Array),
+      )
+    })
+    expect(mockToastShow).not.toHaveBeenCalled()
+  })
+})
+
+describe("NetworkErrorComponent ignoring errors it does not handle", () => {
+  it("leaves a server error below 400 alone and does not clear it", () => {
+    // Looks off: the error is never cleared, so it lingers in the context.
+    raise(serverError(302))
+    expect(mockToastShow).not.toHaveBeenCalled()
+    expect(mockClearNetworkError).not.toHaveBeenCalled()
+  })
+
+  it("leaves a non-server error with another message alone", () => {
+    raise(new Error("Something unrelated"))
+    expect(mockToastShow).not.toHaveBeenCalled()
+    expect(mockClearNetworkError).not.toHaveBeenCalled()
+  })
+
+  it("leaves an error-like value without a message alone", () => {
+    raise({ name: "Odd" })
+    expect(mockToastShow).not.toHaveBeenCalled()
+    expect(mockClearNetworkError).not.toHaveBeenCalled()
+  })
+})
+
+describe("NetworkErrorComponent with a self-custodial wallet active", () => {
+  beforeEach(() => {
+    mockIsSelfCustodial = true
+  })
+
+  it("does not log out on a 401 when there is no custodial token", async () => {
+    ;(useAppConfig as jest.Mock).mockReturnValue({
+      appConfig: { token: "" },
+      saveToken: mockSaveToken,
+    })
+
+    raise(serverError(401))
+
+    await waitFor(() => expect(mockClearNetworkError).toHaveBeenCalled())
+    await act(async () => {})
+    expect(mockLogout).not.toHaveBeenCalled()
+    expect(mockReset).not.toHaveBeenCalled()
+  })
+
+  it("deactivates the dead session but neither logs out nor alerts when no profile is left", async () => {
+    storeProfiles([{ token: "current-token", username: "user1" }])
+
+    raise(serverError(401), "current-token")
+
+    await waitFor(() =>
+      expect(mockLogout).toHaveBeenCalledWith({
+        stateToDefault: false,
+        token: "current-token",
+        isValidToken: false,
+      }),
+    )
+    await act(async () => {})
+    expect(mockLogout).toHaveBeenCalledTimes(1)
+    expect(Alert.alert).not.toHaveBeenCalled()
+    expect(mockReset).not.toHaveBeenCalled()
+  })
+})
+
+describe("NetworkErrorComponent handling repeated 401s", () => {
+  it("skips a second 401 while the first is still being handled", async () => {
+    const consoleDebugSpy = jest.spyOn(console, "debug").mockImplementation(() => {})
+    ;(useAppConfig as jest.Mock).mockReturnValue({
+      appConfig: { token: null },
+      saveToken: mockSaveToken,
+    })
+    let finishLogout: () => void = () => {}
+    mockLogout.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishLogout = resolve
+        }),
+    )
+
+    const view = raise(serverError(401))
+    await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(1))
+
+    raiseAgain(view, serverError(401))
+
+    expect(consoleDebugSpy).toHaveBeenCalledWith(
+      "Already handling token expiry, skipping",
+    )
+    expect(mockLogout).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      finishLogout()
+    })
+    expect(mockReset).toHaveBeenCalledTimes(1)
+
+    // Once the first is done, the next 401 is handled again.
+    raiseAgain(view, serverError(401))
+    await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(2))
+    consoleDebugSpy.mockRestore()
+  })
+
+  it("does not log out or alert again while the re-auth alert is still open", async () => {
+    ;(Alert.alert as jest.Mock).mockImplementation(() => {})
+    storeProfiles([{ token: "current-token", username: "user1" }])
+
+    const view = raise(serverError(401), "current-token")
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledTimes(1))
+    expect(mockLogout).toHaveBeenCalledWith({ preserveStoredCredentials: false })
+
+    raiseAgain(view, serverError(401), "current-token")
+    await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(4))
+    await act(async () => {})
+
+    // Each 401 deactivates the session again; only the first logs out and alerts.
+    expect(
+      mockLogout.mock.calls.filter(([options]) => "preserveStoredCredentials" in options),
+    ).toHaveLength(1)
+    expect(Alert.alert).toHaveBeenCalledTimes(1)
+    expect(mockReset).not.toHaveBeenCalled()
+  })
+
+  it("navigates to getStarted only once the user dismisses the re-auth alert", async () => {
+    ;(Alert.alert as jest.Mock).mockImplementation(() => {})
+    storeProfiles([{ token: "current-token", username: "user1" }])
+
+    raise(serverError(401), "current-token")
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalledTimes(1))
+    expect(mockReset).not.toHaveBeenCalled()
+    // The real context drops the error once cleared; without this, dismissing the alert
+    // re-renders with the stale 401 still present and handles it a second time.
+    ;(useNetworkError as jest.Mock).mockReturnValue({
+      networkError: undefined,
+      clearNetworkError: mockClearNetworkError,
+    })
+
+    const [title, message, buttons] = (Alert.alert as jest.Mock).mock.calls[0]
+    expect(title).toBe("Please re-authenticate")
+    expect(message).toBe("")
+    expect(buttons[0].text).toBe("OK")
+
+    act(() => buttons[0].onPress())
+
+    expect(mockReset).toHaveBeenCalledWith({ index: 0, routes: [{ name: "getStarted" }] })
   })
 })

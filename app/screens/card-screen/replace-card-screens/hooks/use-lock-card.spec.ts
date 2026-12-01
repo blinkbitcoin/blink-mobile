@@ -4,9 +4,10 @@ import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { useLockCard } from "@app/screens/card-screen/replace-card-screens/hooks/use-lock-card"
 
 const mockMutate = jest.fn()
+let mockLoading = false
 jest.mock("@app/graphql/generated", () => ({
   CardStatus: { Locked: "LOCKED" },
-  useCardUpdateMutation: () => [mockMutate, { loading: false }],
+  useCardUpdateMutation: () => [mockMutate, { loading: mockLoading }],
 }))
 
 jest.mock("@app/graphql/utils", () => ({
@@ -41,6 +42,15 @@ describe("useLockCard", () => {
   beforeEach(() => {
     loadLocale("en")
     jest.clearAllMocks()
+    mockLoading = false
+  })
+
+  it("exposes the mutation loading state", () => {
+    mockLoading = true
+
+    const { result } = renderHook(() => useLockCard())
+
+    expect(result.current.loading).toBe(true)
   })
 
   it("returns true on successful lock", async () => {
@@ -117,6 +127,38 @@ describe("useLockCard", () => {
     expect(lockResult).toBe(false)
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Network error" }),
+    )
+  })
+
+  it("returns false without a toast when something other than an Error is thrown", async () => {
+    mockMutate.mockRejectedValue("boom")
+
+    const { result } = renderHook(() => useLockCard())
+
+    let lockResult = true
+    await act(async () => {
+      lockResult = await result.current.lockCard("card-123")
+    })
+
+    expect(lockResult).toBe(false)
+    expect(toastShow).not.toHaveBeenCalled()
+  })
+
+  it("shows the lock-failed toast when the mutation returns no data", async () => {
+    mockMutate.mockResolvedValue({ data: undefined })
+
+    const { result } = renderHook(() => useLockCard())
+
+    let lockResult = true
+    await act(async () => {
+      lockResult = await result.current.lockCard("card-123")
+    })
+
+    expect(lockResult).toBe(false)
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: "Failed to lock your card. Please try again.",
+      }),
     )
   })
 })

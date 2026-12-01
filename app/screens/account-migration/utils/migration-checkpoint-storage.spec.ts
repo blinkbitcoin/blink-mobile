@@ -593,6 +593,13 @@ describe("migration-checkpoint-storage", () => {
       })
     })
 
+    it("returns an empty map when the storage read rejects", async () => {
+      mockLoadJson.mockRejectedValue(new Error("storage unavailable"))
+
+      await expect(loadPendingProvisionedAccounts("pending-key")).resolves.toEqual({})
+      expect(mockLoadJson).toHaveBeenCalledWith("pending-key")
+    })
+
     it("saves a pending wallet without touching other owners", async () => {
       mockLoadJson.mockResolvedValue({ "custodial-2": "sc-2" })
 

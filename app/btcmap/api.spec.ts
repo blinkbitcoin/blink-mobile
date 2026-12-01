@@ -431,3 +431,311 @@ describe("fetchPlaceNamesNear", () => {
     expect(names.has(2)).toBe(false)
   })
 })
+
+describe("place row validation", () => {
+  it("drops rows that are not plain objects", async () => {
+    mockedGet.mockResolvedValue({
+      data: [null, 7, "place", [1, 10, 20], { id: 1, lat: 10, lon: 20, icon: "hotel" }],
+      headers: {},
+    })
+
+    expect((await fetchPlacesSnapshot()).places.map((place) => place.id)).toEqual([1])
+  })
+
+  it("drops ids that are not positive safe integers", async () => {
+    mockedGet.mockResolvedValue({
+      data: [
+        { id: 0, lat: 10, lon: 20, icon: "hotel" },
+        { id: -3, lat: 10, lon: 20, icon: "hotel" },
+        { id: 1.5, lat: 10, lon: 20, icon: "hotel" },
+        { id: Number.MAX_SAFE_INTEGER + 2, lat: 10, lon: 20, icon: "hotel" },
+        { id: 9, lat: 10, lon: 20, icon: "hotel" },
+      ],
+      headers: {},
+    })
+
+    expect((await fetchPlacesSnapshot()).places.map((place) => place.id)).toEqual([9])
+  })
+
+  it("drops rows whose timestamps are the wrong type", async () => {
+    mockedGet.mockResolvedValue({
+      data: [
+        // eslint-disable-next-line camelcase
+        { id: 1, lat: 10, lon: 20, icon: "hotel", boosted_until: 5 },
+        // eslint-disable-next-line camelcase
+        { id: 2, lat: 10, lon: 20, icon: "hotel", updated_at: 5 },
+        // eslint-disable-next-line camelcase
+        { id: 3, lat: 10, lon: 20, icon: "hotel", deleted_at: 5 },
+        // eslint-disable-next-line camelcase
+        { id: 4, lat: 10, lon: 20, icon: "hotel", deleted_at: null },
+        {
+          id: 5,
+          lat: 10,
+          lon: 20,
+          icon: "hotel",
+          // eslint-disable-next-line camelcase
+          boosted_until: "2026-12-31T00:00:00Z",
+        },
+      ],
+      headers: {},
+    })
+
+    expect((await fetchPlacesSnapshot()).places).toEqual([
+      { id: 4, latitude: 10, longitude: 20, icon: "hotel", boostedUntil: undefined },
+      {
+        id: 5,
+        latitude: 10,
+        longitude: 20,
+        icon: "hotel",
+        boostedUntil: "2026-12-31T00:00:00Z",
+      },
+    ])
+  })
+
+  it("treats an unparseable Last-Modified as no stamp at all", async () => {
+    mockedGet.mockResolvedValue({
+      data: [],
+      headers: { "last-modified": "yesterday-ish" },
+    })
+
+    expect((await fetchPlacesSnapshot()).syncedUpTo).toBe("1970-01-01T00:00:00Z")
+  })
+
+  it("backdates the CDN stamp by exactly two days", async () => {
+    mockedGet.mockResolvedValue({
+      data: [],
+      headers: { "last-modified": "Thu, 13 Aug 2026 22:02:26 GMT" },
+    })
+
+    expect((await fetchPlacesSnapshot()).syncedUpTo).toBe("2026-08-11T22:02:26.000Z")
+  })
+
+  it("reads the snapshot from the CDN with the long timeout", async () => {
+    mockedGet.mockResolvedValue({ data: [], headers: {} })
+
+    await fetchPlacesSnapshot()
+
+    expect(mockedGet).toHaveBeenCalledWith(
+      "https://cdn.static.btcmap.org/api/v4/places.json",
+      { timeout: 60_000 },
+    )
+  })
+})
+
+describe("fetchPlacesDelta edge cases", () => {
+  it("forgets a place whose row comes back without an icon", async () => {
+    mockedGet.mockResolvedValue(
+      // eslint-disable-next-line camelcase
+      page([{ id: 4, lat: 10, lon: 20, updated_at: "2026-08-01T00:00:00.000Z" }]),
+    )
+
+    const delta = await fetchPlacesDelta("2026-07-01T00:00:00.000Z")
+
+    expect(delta.upserted).toEqual([])
+    expect(delta.removedIds).toEqual([4])
+  })
+
+  it("forgets a place whose row comes back without coordinates", async () => {
+    mockedGet.mockResolvedValue(
+      // eslint-disable-next-line camelcase
+      page([{ id: 5, icon: "hotel", updated_at: "2026-08-01T00:00:00.000Z" }]),
+    )
+
+    expect((await fetchPlacesDelta("2026-07-01T00:00:00.000Z")).removedIds).toEqual([5])
+  })
+
+  it("keeps the given cursor when no row carries a timestamp", async () => {
+    mockedGet.mockResolvedValue(page([{ id: 1, lat: 10, lon: 20, icon: "hotel" }]))
+
+    const delta = await fetchPlacesDelta("2026-07-01T00:00:00.000Z")
+
+    expect(delta.syncedUpTo).toBe("2026-07-01T00:00:00.000Z")
+    expect(delta.upserted.map((place) => place.id)).toEqual([1])
+  })
+
+  it("stops after one full page whose last row has no timestamp to advance on", async () => {
+    const rows: unknown[] = Array.from({ length: BTCMAP_PAGE_SIZE }, (_, index) =>
+      wirePlace(
+        index + 1,
+        `2026-08-01T00:00:00.${String(index % 900).padStart(3, "0")}Z`,
+      ),
+    )
+    rows[rows.length - 1] = { id: BTCMAP_PAGE_SIZE, lat: 10, lon: 20, icon: "hotel" }
+    mockedGet.mockResolvedValue(page(rows))
+
+    const delta = await fetchPlacesDelta("2026-07-01T00:00:00.000Z")
+
+    expect(mockedGet).toHaveBeenCalledTimes(1)
+    expect(delta.upserted).toHaveLength(BTCMAP_PAGE_SIZE)
+    expect(delta.syncedUpTo).toBe("2026-07-01T00:00:00.000Z")
+  })
+
+  it("does not ask for a reseed when the first row of a full page is malformed", async () => {
+    const rows: unknown[] = Array.from({ length: BTCMAP_PAGE_SIZE }, (_, index) =>
+      wirePlace(index + 1, "2026-08-01T00:00:00.000Z"),
+    )
+    rows[0] = "garbage"
+    mockedGet.mockResolvedValueOnce(page(rows)).mockResolvedValueOnce(page([]))
+
+    const delta = await fetchPlacesDelta("2026-07-01T00:00:00.000Z")
+
+    expect(delta.needsReseed).toBe(false)
+    expect(delta.upserted).toHaveLength(BTCMAP_PAGE_SIZE - 1)
+    expect(paramsOf(1).updated_since).toBe("2026-07-31T23:59:59.999Z")
+  })
+
+  it("does not ask for a reseed when a full page's first row has no timestamp", async () => {
+    const rows: unknown[] = Array.from({ length: BTCMAP_PAGE_SIZE }, (_, index) =>
+      wirePlace(index + 1, "2026-08-01T00:00:00.000Z"),
+    )
+    rows[0] = { id: 1, lat: 10, lon: 20, icon: "hotel" }
+    rows[rows.length - 1] = "garbage"
+    mockedGet.mockResolvedValue(page(rows))
+
+    const delta = await fetchPlacesDelta("2026-07-01T00:00:00.000Z")
+
+    expect(delta.needsReseed).toBe(false)
+    expect(mockedGet).toHaveBeenCalledTimes(1)
+  })
+
+  it("asks the places endpoint for one capped page at a time", async () => {
+    mockedGet.mockResolvedValue(page([]))
+
+    await fetchPlacesDelta("2026-07-01T00:00:00.000Z")
+
+    expect(mockedGet).toHaveBeenCalledWith("https://api.btcmap.org/v4/places", {
+      params: {
+        // eslint-disable-next-line camelcase
+        updated_since: "2026-07-01T00:00:00.000Z",
+        limit: BTCMAP_PAGE_SIZE,
+        fields: "id,lat,lon,icon,boosted_until,updated_at,deleted_at",
+      },
+      timeout: 15_000,
+    })
+  })
+
+  it("hands back the newest timestamp seen, less a millisecond", async () => {
+    mockedGet.mockResolvedValue(page([wirePlace(1, "2026-08-01T00:00:00.000Z")]))
+
+    const delta = await fetchPlacesDelta("2026-07-01T00:00:00.000Z")
+
+    expect(delta).toEqual({
+      upserted: [expect.objectContaining({ id: 1, icon: "storefront" })],
+      removedIds: [],
+      syncedUpTo: "2026-07-31T23:59:59.999Z",
+      needsReseed: false,
+    })
+  })
+})
+
+describe("toPlaceDetails via fetchPlaceDetails", () => {
+  it("maps every promoted field across", async () => {
+    mockedGet.mockResolvedValue({
+      /* eslint-disable camelcase */
+      data: {
+        id: 7,
+        name: "Cafe",
+        address: "1 Main St",
+        phone: "+1",
+        website: "https://cafe.example",
+        email: "hi@cafe.example",
+        twitter: "@cafe",
+        facebook: "cafe.fb",
+        instagram: "cafe.ig",
+        opening_hours: "Mo-Fr 09:00-17:00",
+        verified_at: "2026-01-01",
+        description: "Coffee",
+        boosted_until: "2026-12-31T00:00:00Z",
+        required_app_url: "https://app.example",
+        osm_id: "node:1",
+      },
+      /* eslint-enable camelcase */
+      headers: {},
+    })
+
+    expect(await fetchPlaceDetails(7)).toEqual({
+      id: 7,
+      name: "Cafe",
+      address: "1 Main St",
+      phone: "+1",
+      website: "https://cafe.example",
+      email: "hi@cafe.example",
+      twitter: "@cafe",
+      facebook: "cafe.fb",
+      instagram: "cafe.ig",
+      openingHours: "Mo-Fr 09:00-17:00",
+      verifiedAt: "2026-01-01",
+      description: "Coffee",
+      boostedUntil: "2026-12-31T00:00:00Z",
+      requiredAppUrl: "https://app.example",
+      osmId: "node:1",
+      paymentUrl: undefined,
+    })
+    expect(mockedGet.mock.calls[0][0]).toBe("https://api.btcmap.org/v4/places/7")
+  })
+
+  it("reads every contact fallback out of the raw OSM tags", async () => {
+    mockedGet.mockResolvedValue({
+      data: {
+        "id": 7,
+        "osm:contact:website": "https://w.example",
+        "osm:contact:email": "e@example",
+        "osm:contact:twitter": "tw",
+        "osm:contact:facebook": "fb",
+        "osm:contact:instagram": "ig",
+      },
+      headers: {},
+    })
+
+    expect(await fetchPlaceDetails(7)).toEqual(
+      expect.objectContaining({
+        website: "https://w.example",
+        email: "e@example",
+        twitter: "tw",
+        facebook: "fb",
+        instagram: "ig",
+      }),
+    )
+  })
+
+  it("ignores an OSM tag that is not a string", async () => {
+    mockedGet.mockResolvedValue({
+      data: { "id": 7, "osm:contact:phone": 5551234 },
+      headers: {},
+    })
+
+    expect((await fetchPlaceDetails(7)).phone).toBeUndefined()
+  })
+
+  it("builds a coinos link from a bare username, escaping it", async () => {
+    mockedGet.mockResolvedValue({
+      data: { "id": 7, "osm:payment:coinos": "bob smith" },
+      headers: {},
+    })
+
+    expect((await fetchPlaceDetails(7)).paymentUrl).toBe("https://coinos.io/bob%20smith")
+  })
+
+  it("prefers the explicit payment URI over hosted wallet usernames", async () => {
+    mockedGet.mockResolvedValue({
+      data: {
+        "id": 7,
+        "osm:payment:uri": "lightning:lnurl1abc",
+        "osm:payment:pouch": "alice",
+        "osm:payment:coinos": "bob",
+      },
+      headers: {},
+    })
+
+    expect((await fetchPlaceDetails(7)).paymentUrl).toBe("lightning:lnurl1abc")
+  })
+
+  it("falls through a blank payment URI to the pouch username", async () => {
+    mockedGet.mockResolvedValue({
+      data: { "id": 7, "osm:payment:uri": "   ", "osm:payment:pouch": "a/b" },
+      headers: {},
+    })
+
+    expect((await fetchPlaceDetails(7)).paymentUrl).toBe("https://app.pouch.ph/a%2Fb")
+  })
+})

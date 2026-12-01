@@ -1,10 +1,15 @@
-import type { ErrorLike, Operation } from "@apollo/client"
+import { ApolloLink, execute, gql, type ErrorLike, type Operation } from "@apollo/client"
+import { Observable } from "rxjs"
 
 import {
+  createUnauthorizedRetryLink,
   hasIdempotencyKey,
   shouldRetryOperation,
   shouldRetryUnauthorized,
 } from "@app/graphql/retry-policy"
+
+import { linkContext } from "../../__tests__/helpers/apollo-link"
+import { serverError } from "../../__tests__/helpers/apollo-errors"
 
 /** A settled network failure with no HTTP status, as a lost response surfaces. */
 const networkError = new Error("Network request failed") as ErrorLike
@@ -137,5 +142,112 @@ describe("hasIdempotencyKey", () => {
 
   it("is false when the context has no headers", () => {
     expect(hasIdempotencyKey(operationWithHeaders(undefined))).toBe(false)
+  })
+})
+
+describe("createUnauthorizedRetryLink", () => {
+  const UNAUTHORIZED_RETRY_DELAY_MS = 5000
+
+  /** The link resolves its retry through promises, so the clock alone does not settle it. */
+  const flush = () =>
+    new Promise<void>((resolve) => {
+      setImmediate(resolve)
+    })
+
+  const runAgainstFailingServer = (
+    request: Parameters<typeof execute>[1],
+    error: ErrorLike = serverError(401),
+  ) => {
+    const attempts = { count: 0 }
+    const failingServer = new ApolloLink(
+      () =>
+        new Observable((observer) => {
+          attempts.count += 1
+          observer.error(error)
+        }),
+    )
+    const errors: unknown[] = []
+    execute(
+      ApolloLink.from([createUnauthorizedRetryLink(), failingServer]),
+      request,
+      linkContext,
+    ).subscribe({ error: (received) => errors.push(received) })
+    return { attempts, errors }
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers({ doNotFake: ["setImmediate"] })
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it("retries an anonymous operation's 401 once after 5 seconds, then surfaces the error", async () => {
+    const { attempts, errors } = runAgainstFailingServer({
+      query: gql`
+        query {
+          me {
+            id
+          }
+        }
+      `,
+    })
+    await flush()
+    expect(attempts.count).toBe(1)
+
+    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS - 1)
+    await flush()
+    expect(attempts.count).toBe(1)
+
+    jest.advanceTimersByTime(1)
+    await flush()
+    expect(attempts.count).toBe(2)
+
+    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS * 10)
+    await flush()
+    expect(attempts.count).toBe(2)
+    expect(errors).toHaveLength(1)
+  })
+
+  it("never retries an operation that carries an idempotency key", async () => {
+    const { attempts, errors } = runAgainstFailingServer({
+      query: gql`
+        query someRetryableQuery {
+          me {
+            id
+          }
+        }
+      `,
+      context: { headers: { "X-Idempotency-Key": "some-uuid" } },
+    })
+    await flush()
+
+    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS * 4)
+    await flush()
+
+    expect(attempts.count).toBe(1)
+    expect(errors).toHaveLength(1)
+  })
+
+  it("does not retry a failure that is not a 401", async () => {
+    const { attempts } = runAgainstFailingServer(
+      {
+        query: gql`
+          query someRetryableQuery {
+            me {
+              id
+            }
+          }
+        `,
+      },
+      serverError(500),
+    )
+    await flush()
+
+    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS * 4)
+    await flush()
+
+    expect(attempts.count).toBe(1)
   })
 })

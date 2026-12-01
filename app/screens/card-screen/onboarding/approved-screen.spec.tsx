@@ -21,8 +21,14 @@ jest.mock("@app/components/card-screen", () => {
       subtitle: string
       buttonLabel: string
       onPrimaryButtonPress: () => void
+      iconName: string
+      cardNumber?: string
+      isFrozen: boolean
     }) => (
       <View>
+        <Text>{`icon:${props.iconName}`}</Text>
+        <Text>{`card:${props.cardNumber ?? "none"}`}</Text>
+        <Text>{`frozen:${String(props.isFrozen)}`}</Text>
         <Text>{props.title}</Text>
         <Text>{props.subtitle}</Text>
         <TouchableOpacity onPress={props.onPrimaryButtonPress}>
@@ -53,10 +59,13 @@ jest.mock("@react-navigation/native", () => {
 
 let mockHasPhysicalCard = false
 let mockCardLastFour: string | undefined = "1234"
+let mockCardStatus = "ACTIVE"
 
 jest.mock("@app/screens/card-screen/hooks/use-card-data", () => ({
   useCardData: () => ({
-    card: mockCardLastFour ? { id: "card-123", lastFour: mockCardLastFour } : null,
+    card: mockCardLastFour
+      ? { id: "card-123", lastFour: mockCardLastFour, status: mockCardStatus }
+      : null,
     hasPhysicalCard: mockHasPhysicalCard,
     loading: false,
   }),
@@ -68,6 +77,52 @@ describe("CardApprovedScreen", () => {
     jest.clearAllMocks()
     mockHasPhysicalCard = false
     mockCardLastFour = "1234"
+    mockCardStatus = "ACTIVE"
+  })
+
+  describe("card preview", () => {
+    it("shows the card's last four digits, unfrozen while active, with a check badge", async () => {
+      const { getByText } = render(
+        <ContextForScreen>
+          <CardApprovedScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(getByText("icon:check-badge")).toBeTruthy()
+      expect(getByText("card:1234")).toBeTruthy()
+      expect(getByText("frozen:false")).toBeTruthy()
+    })
+
+    it("shows the card as frozen when it is locked", async () => {
+      mockCardStatus = "LOCKED"
+
+      const { getByText } = render(
+        <ContextForScreen>
+          <CardApprovedScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(getByText("frozen:true")).toBeTruthy()
+    })
+
+    it("passes no card number and not frozen when there is no card yet", async () => {
+      mockCardLastFour = undefined
+
+      const { getByText } = render(
+        <ContextForScreen>
+          <CardApprovedScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(getByText("card:none")).toBeTruthy()
+      expect(getByText("frozen:false")).toBeTruthy()
+    })
   })
 
   it("renders without crashing", async () => {

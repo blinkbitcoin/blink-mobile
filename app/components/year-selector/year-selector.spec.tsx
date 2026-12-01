@@ -1,5 +1,5 @@
 import React from "react"
-import { View } from "react-native"
+import { TouchableOpacity, View } from "react-native"
 import { render, fireEvent } from "@testing-library/react-native"
 import { ThemeProvider } from "@rn-vui/themed"
 
@@ -209,6 +209,47 @@ describe("YearSelector", () => {
       fireEvent.press(year2024Texts[year2024Texts.length - 1])
 
       expect(mockOnYearChange).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("disabled year guard", () => {
+    // The disabled TouchableOpacity never fires onPress, so the handler's own guard is
+    // only reachable by invoking the option's onPress directly.
+    it("ignores a selection of a disabled year even if its press handler runs", () => {
+      const view = renderWithTheme(<YearSelector {...defaultProps} />)
+
+      fireEvent.press(view.getByText("2025"))
+
+      const options = view.UNSAFE_getAllByType(TouchableOpacity)
+      // index 0 is the selector button, then 2025, 2024, 2023 (disabled)
+      const disabledOption = options[3]
+      expect(disabledOption.props.disabled).toBe(true)
+
+      disabledOption.props.onPress()
+
+      expect(mockOnYearChange).not.toHaveBeenCalled()
+      expect(view.queryByTestId("year-selector-modal")).toBeTruthy()
+    })
+  })
+
+  describe("item labels", () => {
+    it("omits the item label for years without an itemCount", () => {
+      const itemLabel = jest.fn((count: number) => `${count} items`)
+      const { getByText, queryByText } = renderWithTheme(
+        <YearSelector
+          years={[{ year: 2025 }, { year: 2024, itemCount: 2 }]}
+          selectedYear={2025}
+          onYearChange={mockOnYearChange}
+          itemLabel={itemLabel}
+        />,
+      )
+
+      fireEvent.press(getByText("2025"))
+
+      expect(getByText("2 items")).toBeTruthy()
+      expect(queryByText("undefined items")).toBeNull()
+      expect(itemLabel).toHaveBeenCalledTimes(1)
+      expect(itemLabel).toHaveBeenCalledWith(2)
     })
   })
 

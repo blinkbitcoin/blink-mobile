@@ -420,6 +420,37 @@ describe("useDisplayCurrency", () => {
     })
   })
 
+  describe("getFractionDigits", () => {
+    it("should return the fraction digits of a currency in the list", () => {
+      setCurrencyList([{ id: "JPY", symbol: "¥", fractionDigits: 0 }])
+
+      const { result } = renderHook(() => useDisplayCurrency())
+
+      expect(result.current.getFractionDigits({ currency: "JPY" })).toBe(0)
+    })
+
+    it("should fall back to 2 fraction digits for an unknown currency", () => {
+      setCurrencyList([{ id: "JPY", symbol: "¥", fractionDigits: 0 }])
+
+      const { result } = renderHook(() => useDisplayCurrency())
+
+      expect(result.current.getFractionDigits({ currency: "XYZ" })).toBe(2)
+    })
+  })
+
+  it("falls back to the default display currency while the currency list has no data", () => {
+    mockUseCurrencyListQuery.mockReturnValue({ data: undefined })
+
+    const { result } = renderHook(() => useDisplayCurrency())
+
+    expect(result.current).toMatchObject({
+      fractionDigits: 2,
+      fiatSymbol: "$",
+      displayCurrency: "USD",
+    })
+    expect(result.current.getCurrencySymbol({ currency: "EUR" })).toBe("EUR")
+  })
+
   describe("getSecondaryAmountIfCurrencyIsDifferent", () => {
     it("should return undefined when wallet currency matches display currency", () => {
       const { result } = renderHook(() => useDisplayCurrency())

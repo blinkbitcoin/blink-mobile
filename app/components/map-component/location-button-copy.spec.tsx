@@ -1,0 +1,73 @@
+import React from "react"
+import { StyleSheet } from "react-native"
+import { fireEvent, render } from "@testing-library/react-native"
+import { ThemeProvider } from "@rn-vui/themed"
+
+import LocationButtonCopy from "@app/components/map-component/location-button-copy"
+import { light } from "@app/rne-theme/colors"
+import theme from "@app/rne-theme/theme"
+
+jest.mock("react-native-permissions", () => ({
+  RESULTS: {
+    GRANTED: "granted",
+    DENIED: "denied",
+    BLOCKED: "blocked",
+    UNAVAILABLE: "unavailable",
+    LIMITED: "limited",
+  },
+}))
+
+const renderButton = (permissionStatus?: "granted" | "denied" | "blocked") => {
+  const centerOnUser = jest.fn()
+  const requestPermissions = jest.fn()
+  const screen = render(
+    <ThemeProvider theme={theme}>
+      <LocationButtonCopy
+        permissionStatus={permissionStatus}
+        centerOnUser={centerOnUser}
+        requestPermissions={requestPermissions}
+      />
+    </ThemeProvider>,
+  )
+  return { ...screen, centerOnUser, requestPermissions }
+}
+
+describe("LocationButtonCopy", () => {
+  it("centres on the user once location is granted", () => {
+    const { getByTestId, centerOnUser, requestPermissions } = renderButton("granted")
+
+    fireEvent.press(getByTestId("location-button"))
+
+    expect(centerOnUser).toHaveBeenCalledTimes(1)
+    expect(requestPermissions).not.toHaveBeenCalled()
+  })
+
+  it("asks for location while it has not been granted", () => {
+    const { getByTestId, centerOnUser, requestPermissions } = renderButton("denied")
+
+    fireEvent.press(getByTestId("location-button"))
+
+    expect(requestPermissions).toHaveBeenCalledTimes(1)
+    expect(centerOnUser).not.toHaveBeenCalled()
+  })
+
+  it("asks for location before any status is known", () => {
+    const { getByTestId, centerOnUser, requestPermissions } = renderButton()
+
+    fireEvent.press(getByTestId("location-button"))
+
+    expect(requestPermissions).toHaveBeenCalledTimes(1)
+    expect(centerOnUser).not.toHaveBeenCalled()
+  })
+
+  it("is a round button on the background colour", () => {
+    const { getByTestId } = renderButton("granted")
+
+    expect(StyleSheet.flatten(getByTestId("location-button").props.style)).toMatchObject({
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: light.white,
+    })
+  })
+})

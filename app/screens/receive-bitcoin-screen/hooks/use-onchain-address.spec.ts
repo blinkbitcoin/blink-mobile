@@ -220,4 +220,85 @@ describe("useOnChainAddress", () => {
 
     expect(result.current.error).toBeNull()
   })
+
+  it("leaves the address unset when the payload has no onchain field", async () => {
+    mockMutationFn.mockResolvedValue({ data: {} })
+
+    const { result } = renderHook(() => useOnChainAddress("wallet-123"))
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+
+    expect(result.current.address).toBeNull()
+    expect(result.current.error).toBeNull()
+    expect(result.current.getFullUriFn).toBeUndefined()
+  })
+
+  it("leaves the address unset when the result has no data", async () => {
+    mockMutationFn.mockResolvedValue({})
+
+    const { result } = renderHook(() => useOnChainAddress("wallet-123"))
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+
+    expect(result.current.address).toBeNull()
+  })
+
+  it("reports an unknown error when the rejection has no message", async () => {
+    mockMutationFn.mockRejectedValue({})
+
+    const { result } = renderHook(() => useOnChainAddress("wallet-123"))
+
+    await waitFor(() => {
+      expect(result.current.error).toBe("Unknown error")
+    })
+
+    expect(mockToastShow).toHaveBeenCalledWith({
+      message: "Unknown error",
+      LL: mockLL,
+      type: "warning",
+    })
+  })
+
+  it("reports an unknown error when the mutation rejects with nothing", async () => {
+    mockMutationFn.mockRejectedValue(undefined)
+
+    const { result } = renderHook(() => useOnChainAddress("wallet-123"))
+
+    await waitFor(() => {
+      expect(result.current.error).toBe("Unknown error")
+    })
+    expect(result.current.loading).toBe(false)
+  })
+
+  it("is not loading when there is no wallet", () => {
+    const { result } = renderHook(() => useOnChainAddress(undefined))
+
+    expect(result.current.loading).toBe(false)
+    expect(result.current.error).toBeNull()
+  })
+
+  it("getFullUriFn includes the memo and honours uppercase and prefix", async () => {
+    mockMutationFn.mockResolvedValue({
+      data: { onChainAddressCurrent: { address: "bc1qmemo" } },
+    })
+
+    const { result } = renderHook(() =>
+      useOnChainAddress("wallet-123", { amount: 1000, memo: "hi there" }),
+    )
+
+    await waitFor(() => {
+      expect(result.current.address).toBe("bc1qmemo")
+    })
+
+    expect(result.current.getFullUriFn?.({})).toBe(
+      "bitcoin:bc1qmemo?amount=0.00001&message=hi%20there",
+    )
+    expect(result.current.getFullUriFn?.({ prefix: false })).toBe(
+      "bc1qmemo?amount=0.00001&message=hi%20there",
+    )
+  })
 })

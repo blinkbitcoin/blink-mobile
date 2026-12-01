@@ -236,6 +236,21 @@ describe("AuthenticationScreen", () => {
     expect(screen.queryByLabelText("Log Out")).toBeNull()
   })
 
+  it("opens home on a passed prompt for an unrecognized purpose, touching no lock state", async () => {
+    renderScreen(false, "unknown" as AuthenticationScreenPurpose)
+    await flushEffects()
+
+    // The placeholder prompt text is what reaches the OS prompt here; it looks unintended.
+    expect(mockedBiometrics.authenticate).toHaveBeenCalledWith(
+      "attemptAuthentication. should not be displayed?",
+      expect.any(Function),
+      expect.any(Function),
+    )
+    expect(KeyStoreWrapper.clearPinFailureState).not.toHaveBeenCalled()
+    expect(KeyStoreWrapper.setIsBiometricsEnabled).not.toHaveBeenCalled()
+    expect(mockReplace).toHaveBeenCalledWith("Primary")
+  })
+
   it("offers no pin fallback when no pin is set", async () => {
     mockedBiometrics.authenticate.mockImplementation(async () => {})
     renderScreen(true, AuthenticationScreenPurpose.Authenticate, false)

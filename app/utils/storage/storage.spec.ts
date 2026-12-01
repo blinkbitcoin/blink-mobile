@@ -1,19 +1,36 @@
-import { getAllKeys } from "@app/utils/storage"
+import {
+  clear,
+  getAllKeys,
+  loadJson,
+  loadString,
+  remove,
+  save,
+  saveJson,
+  saveString,
+} from "@app/utils/storage"
 
 const mockGetAllKeys = jest.fn()
+const mockGetItem = jest.fn()
+const mockSetItem = jest.fn()
+const mockRemoveItem = jest.fn()
+const mockClear = jest.fn()
 
 jest.mock("@react-native-async-storage/async-storage", () => ({
   __esModule: true,
   default: {
     getAllKeys: (...args: unknown[]) => mockGetAllKeys(...args),
+    getItem: (...args: unknown[]) => mockGetItem(...args),
+    setItem: (...args: unknown[]) => mockSetItem(...args),
+    removeItem: (...args: unknown[]) => mockRemoveItem(...args),
+    clear: (...args: unknown[]) => mockClear(...args),
   },
 }))
 
-describe("getAllKeys", () => {
-  beforeEach(() => {
-    jest.clearAllMocks()
-  })
+beforeEach(() => {
+  jest.clearAllMocks()
+})
 
+describe("getAllKeys", () => {
   it("returns the stored keys", async () => {
     mockGetAllKeys.mockResolvedValue(["a", "b"])
 
@@ -27,5 +44,147 @@ describe("getAllKeys", () => {
     mockGetAllKeys.mockRejectedValue(new Error("storage unavailable"))
 
     expect(await getAllKeys()).toBeNull()
+  })
+})
+
+describe("loadString", () => {
+  it("returns the stored string for the key", async () => {
+    mockGetItem.mockResolvedValue("hello")
+
+    expect(await loadString("greeting")).toBe("hello")
+    expect(mockGetItem).toHaveBeenCalledWith("greeting")
+  })
+
+  it("returns null when nothing is stored", async () => {
+    mockGetItem.mockResolvedValue(null)
+
+    expect(await loadString("missing")).toBeNull()
+  })
+
+  it("returns null when the read fails", async () => {
+    mockGetItem.mockRejectedValue(new Error("read failed"))
+
+    expect(await loadString("greeting")).toBeNull()
+  })
+})
+
+describe("saveString", () => {
+  it("stores the string as is and reports success", async () => {
+    mockSetItem.mockResolvedValue(undefined)
+
+    expect(await saveString("greeting", "hello")).toBe(true)
+    expect(mockSetItem).toHaveBeenCalledWith("greeting", "hello")
+  })
+
+  it("reports failure when the write fails", async () => {
+    mockSetItem.mockRejectedValue(new Error("write failed"))
+
+    expect(await saveString("greeting", "hello")).toBe(false)
+  })
+})
+
+describe("saveJson", () => {
+  it("stores the value serialised as JSON", async () => {
+    mockSetItem.mockResolvedValue(undefined)
+
+    await expect(saveJson("obj", { x: 1, y: [2] })).resolves.toBeUndefined()
+    expect(mockSetItem).toHaveBeenCalledWith("obj", '{"x":1,"y":[2]}')
+  })
+
+  it("propagates the write error to the caller", async () => {
+    const error = new Error("write failed")
+    mockSetItem.mockRejectedValue(error)
+
+    await expect(saveJson("obj", { x: 1 })).rejects.toBe(error)
+  })
+})
+
+describe("loadJson", () => {
+  it("parses the stored JSON", async () => {
+    mockGetItem.mockResolvedValue('{"x":1}')
+
+    expect(await loadJson("obj")).toEqual({ x: 1 })
+    expect(mockGetItem).toHaveBeenCalledWith("obj")
+  })
+
+  it("returns null when nothing is stored", async () => {
+    mockGetItem.mockResolvedValue(null)
+
+    expect(await loadJson("obj")).toBeNull()
+  })
+
+  it("returns null for an empty stored string", async () => {
+    mockGetItem.mockResolvedValue("")
+
+    expect(await loadJson("obj")).toBeNull()
+  })
+
+  it("returns null when the stored value is not valid JSON", async () => {
+    mockGetItem.mockResolvedValue("{not json")
+
+    expect(await loadJson("obj")).toBeNull()
+  })
+
+  it("returns null when the read fails", async () => {
+    mockGetItem.mockRejectedValue(new Error("read failed"))
+
+    expect(await loadJson("obj")).toBeNull()
+  })
+})
+
+describe("save", () => {
+  it("stores the value serialised as JSON and reports success", async () => {
+    mockSetItem.mockResolvedValue(undefined)
+
+    expect(await save("obj", { x: 1 })).toBe(true)
+    expect(mockSetItem).toHaveBeenCalledWith("obj", '{"x":1}')
+  })
+
+  it("reports failure instead of throwing when the write fails", async () => {
+    mockSetItem.mockRejectedValue(new Error("write failed"))
+
+    expect(await save("obj", { x: 1 })).toBe(false)
+  })
+})
+
+describe("remove", () => {
+  it("removes the key", async () => {
+    mockRemoveItem.mockResolvedValue(undefined)
+
+    await remove("obj")
+
+    expect(mockRemoveItem).toHaveBeenCalledWith("obj")
+  })
+
+  it("logs the error instead of throwing when removal fails", async () => {
+    const error = new Error("remove failed")
+    mockRemoveItem.mockRejectedValue(error)
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {})
+
+    await expect(remove("obj")).resolves.toBeUndefined()
+
+    expect(consoleError).toHaveBeenCalledWith(error)
+    consoleError.mockRestore()
+  })
+})
+
+describe("clear", () => {
+  it("clears all storage", async () => {
+    mockClear.mockResolvedValue(undefined)
+
+    await clear()
+
+    expect(mockClear).toHaveBeenCalledWith()
+  })
+
+  it("logs the error instead of throwing when clearing fails", async () => {
+    const error = new Error("clear failed")
+    mockClear.mockRejectedValue(error)
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {})
+
+    await expect(clear()).resolves.toBeUndefined()
+
+    expect(consoleError).toHaveBeenCalledWith(error)
+    consoleError.mockRestore()
   })
 })

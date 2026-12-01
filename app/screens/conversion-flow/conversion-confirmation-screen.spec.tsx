@@ -434,6 +434,68 @@ describe("conversion-confirmation-screen", () => {
   })
 })
 
+describe("conversion-confirmation-screen — prices not loaded", () => {
+  beforeAll(() => {
+    loadLocale("en")
+  })
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    ;(useNavigation as jest.Mock).mockReturnValue({ dispatch: jest.fn() })
+    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false, wallets: [] })
+    mockSelfCustodialConversion.mockReturnValue({
+      isQuoting: false,
+      hasQuoteError: false,
+      feeText: "",
+      adjustmentText: null,
+      canExecute: false,
+      loading: false,
+      execute: jest.fn(),
+    })
+  })
+
+  it("renders nothing while no price converter is available", () => {
+    const defaultPriceConversion = priceConversionMock()
+    priceConversionMock.mockReturnValue({
+      ...defaultPriceConversion,
+      convertMoneyAmount: undefined as never,
+    })
+    const LL = i18nObject("en")
+    const route = {
+      key: "conversionConfirmation",
+      name: "conversionConfirmation",
+      params: {
+        fromWalletCurrency: WalletCurrency.Btc,
+        moneyAmount: {
+          amount: 10000,
+          currency: WalletCurrency.Btc,
+          currencyCode: WalletCurrency.Btc,
+        },
+      },
+    } as const
+
+    try {
+      render(
+        <ContextForScreen>
+          <ConversionConfirmationScreen route={route} />
+        </ContextForScreen>,
+      )
+
+      expect(screen.queryByText(/1 BTC =/)).toBeNull()
+      expect(
+        screen.queryByText(
+          LL.ConversionConfirmationScreen.transferButtonText({
+            fromWallet: LL.common.bitcoin(),
+            toWallet: LL.common.dollar(),
+          }),
+        ),
+      ).toBeNull()
+    } finally {
+      priceConversionMock.mockReturnValue(defaultPriceConversion)
+    }
+  })
+})
+
 describe("conversion-confirmation-screen — self-custodial submit path", () => {
   let LL: ReturnType<typeof i18nObject>
   const dispatchMock = jest.fn()

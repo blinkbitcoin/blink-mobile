@@ -1,5 +1,5 @@
 import React from "react"
-import { Modal } from "react-native"
+import { Modal, TextInput } from "react-native"
 import { fireEvent, render, waitFor } from "@testing-library/react-native"
 
 import { BtcMapNamedPlace, PlaceCategory } from "@app/btcmap"
@@ -215,5 +215,29 @@ describe("PlaceSearchModal", () => {
     view.UNSAFE_getByType(Modal).props.onDismiss?.()
 
     expect(onDismiss).toHaveBeenCalled()
+  })
+
+  it("focuses the field once the modal is on screen, not before", async () => {
+    // autoFocus is unreliable inside a Modal on Android, so the keyboard is
+    // brought up off the modal's own onShow instead.
+    const view = renderModal()
+
+    await waitFor(() => expect(view.UNSAFE_getByType(Modal)).toBeTruthy())
+    const input = view.UNSAFE_getByType(TextInput).instance as { focus: jest.Mock }
+    expect(input.focus).not.toHaveBeenCalled()
+
+    view.UNSAFE_getByType(Modal).props.onShow?.()
+
+    expect(input.focus).toHaveBeenCalledTimes(1)
+  })
+
+  it("closes from the system back gesture", async () => {
+    const onClose = jest.fn()
+    const view = renderModal({ onClose })
+
+    await waitFor(() => expect(view.UNSAFE_getByType(Modal)).toBeTruthy())
+    view.UNSAFE_getByType(Modal).props.onRequestClose?.()
+
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 })

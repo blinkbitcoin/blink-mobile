@@ -1,5 +1,5 @@
 import React from "react"
-import { render } from "@testing-library/react-native"
+import { fireEvent, render } from "@testing-library/react-native"
 
 import { PriceHistory } from "@app/components/price-history/price-history"
 
@@ -60,17 +60,33 @@ jest.mock("victory-native", () => {
     Line: () => null,
     useChartPressState: () => ({
       state: {
-        x: { position: { value: 0 } },
-        y: { y: { value: { value: 0 }, position: { value: 0 } } },
+        x: { position: "x-position" },
+        y: { y: { value: { value: mockChartPress.y }, position: "y-position" } },
       },
-      isActive: false,
+      isActive: mockChartPress.isActive,
     }),
   }
 })
 
+/** What the chart's press gesture reports: whether a finger is down, and the price under it. */
+const mockChartPress = { isActive: false, y: 0 }
+
+const mockCircle = jest.fn()
 jest.mock("@shopify/react-native-skia", () => ({
-  Circle: () => null,
+  Circle: (props: Record<string, unknown>) => {
+    mockCircle(props)
+    return null
+  },
 }))
+
+jest.mock("@app/components/atomic/galoy-error-box", () => {
+  const ReactActual = jest.requireActual("react")
+  const { Text: RNText } = jest.requireActual("react-native")
+  return {
+    GaloyErrorBox: ({ errorMessage }: { errorMessage: string }) =>
+      ReactActual.createElement(RNText, { testID: "error-box" }, errorMessage),
+  }
+})
 
 jest.mock("react-native-reanimated", () => {
   const ReactActual = jest.requireActual("react")
@@ -130,8 +146,15 @@ jest.mock("@rn-vui/themed", () => {
         },
       },
     }),
-    Text: ({ children }: { children: React.ReactNode }) =>
-      ReactActual.createElement(RNText, null, children),
+    Text: ({
+      children,
+      style,
+      testID,
+    }: {
+      children: React.ReactNode
+      style?: unknown
+      testID?: string
+    }) => ReactActual.createElement(RNText, { style, testID }, children),
   }
 })
 
@@ -139,11 +162,21 @@ jest.mock("@rn-vui/base", () => {
   const ReactActual = jest.requireActual("react")
   const { TouchableOpacity, Text } = jest.requireActual("react-native")
   return {
-    Button: ({ title, onPress }: { title: string; onPress: () => void }) =>
+    Button: ({
+      title,
+      onPress,
+      buttonStyle,
+      titleStyle,
+    }: {
+      title: string
+      onPress: () => void
+      buttonStyle: unknown
+      titleStyle: unknown
+    }) =>
       ReactActual.createElement(
         TouchableOpacity,
-        { onPress, testID: `range-${title}` },
-        ReactActual.createElement(Text, null, title),
+        { onPress, testID: `range-${title}`, style: buttonStyle },
+        ReactActual.createElement(Text, { style: titleStyle }, title),
       ),
   }
 })
@@ -157,6 +190,8 @@ const makePricePoint = (timestamp: number, base: number) => ({
 describe("PriceHistory", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockChartPress.isActive = false
+    mockChartPress.y = 0
     mockFormatMoneyAmount.mockImplementation(
       ({ moneyAmount }: { moneyAmount: { amount: number } }) =>
         `$${moneyAmount.amount.toFixed(2)}`,
@@ -207,5 +242,175 @@ describe("PriceHistory", () => {
 
     // 1_200_000_000 / 10^4 = 120000
     expect(getAllByDisplayValue("$120000.00").length).toBeGreaterThan(0)
+  })
+
+  const twoPoints = (start: number, end: number) => ({
+    loading: false,
+    data: {
+      btcPriceList: [makePricePoint(1700000000, start), makePricePoint(1700100000, end)],
+    },
+  })
+
+  it("asks for the last day's prices, uncached, by default", () => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+
+    const { getByTestId } = render(<PriceHistory />)
+
+    expect(mockUseBtcPriceListQuery).toHaveBeenCalledWith({
+      fetchPolicy: "no-cache",
+      variables: { range: "ONE_DAY" },
+    })
+    expect(getByTestId("range")).toHaveTextContent("25.00% Last 24 hours")
+  })
+
+  it("shows a rise over the range as a green percentage", () => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+
+    const { getByText } = render(<PriceHistory />)
+
+    expect(getByText(/^25\.00%/)).toHaveStyle({ color: "#0f0", fontWeight: "bold" })
+  })
+
+  it("shows a fall over the range as a red percentage", () => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(1_000_000_000, 800_000_000))
+
+    const { getByText } = render(<PriceHistory />)
+
+    expect(getByText(/^-20\.00%/)).toHaveStyle({ color: "#f00" })
+  })
+
+  it("shows a flat 0.00% in red when there are no prices to compare", () => {
+    mockUseBtcPriceListQuery.mockReturnValue({
+      loading: false,
+      data: { btcPriceList: [] },
+    })
+
+    const { getByText } = render(<PriceHistory />)
+
+    // A flat price reads as red: only a strict rise is coloured green.
+    expect(getByText(/^0\.00%/)).toHaveStyle({ color: "#f00" })
+  })
+
+  it("shows a spinner instead of the chart while loading", () => {
+    mockUseBtcPriceListQuery.mockReturnValue({ loading: true, data: undefined })
+
+    const { queryByTestId } = render(<PriceHistory />)
+
+    expect(queryByTestId("cartesian-chart")).toBeNull()
+    expect(queryByTestId("range")).toBeNull()
+  })
+
+  it("keeps the spinner while a refetch is loading over old data", () => {
+    mockUseBtcPriceListQuery.mockReturnValue({
+      ...twoPoints(800_000_000, 1_000_000_000),
+      loading: true,
+    })
+
+    const { queryByTestId } = render(<PriceHistory />)
+
+    expect(queryByTestId("cartesian-chart")).toBeNull()
+  })
+
+  it("draws the chart once prices have loaded, with no tooltip while idle", () => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+
+    const { getByTestId } = render(<PriceHistory />)
+
+    expect(getByTestId("cartesian-chart")).toBeTruthy()
+    expect(mockCircle).not.toHaveBeenCalled()
+  })
+
+  it("shows the query's error message", () => {
+    mockUseBtcPriceListQuery.mockReturnValue({
+      loading: false,
+      data: undefined,
+      error: new Error("price service down"),
+    })
+
+    const { getByTestId } = render(<PriceHistory />)
+
+    expect(getByTestId("error-box")).toHaveTextContent("price service down")
+  })
+
+  it.each([
+    ["1W", "ONE_WEEK", "Last week"],
+    ["1M", "ONE_MONTH", "Last month"],
+    ["1Y", "ONE_YEAR", "Last year"],
+    ["5Y", "FIVE_YEARS", "Last 5 years"],
+    ["1D", "ONE_DAY", "Last 24 hours"],
+  ])("switches to the %s range and labels it", (button, range, label) => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+    const { getByTestId } = render(<PriceHistory />)
+
+    // Start from another range so pressing 1D is a real change too.
+    fireEvent.press(getByTestId(button === "1D" ? "range-1W" : "range-1D"))
+    fireEvent.press(getByTestId(`range-${button}`))
+
+    expect(mockUseBtcPriceListQuery).toHaveBeenLastCalledWith({
+      fetchPolicy: "no-cache",
+      variables: { range },
+    })
+    expect(getByTestId("range")).toHaveTextContent(`25.00% ${label}`)
+  })
+
+  it("highlights only the selected range button", () => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+    const { getByTestId, getByText } = render(<PriceHistory />)
+
+    fireEvent.press(getByTestId("range-1M"))
+
+    expect(getByTestId("range-1M")).toHaveStyle({ backgroundColor: "#fc5805" })
+    expect(getByTestId("range-1D")).toHaveStyle({ backgroundColor: "transparent" })
+    expect(getByText("1D")).toHaveStyle({ color: "#999" })
+    expect(getByText("1M")).not.toHaveStyle({ color: "#999" })
+  })
+
+  describe("while the chart is pressed", () => {
+    beforeEach(() => {
+      mockChartPress.isActive = true
+    })
+
+    it("shows the price and time under the finger instead of the range summary", () => {
+      mockChartPress.y = 80_000
+      mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+
+      const { getAllByDisplayValue, queryByTestId } = render(<PriceHistory />)
+
+      const expectedTime = new Date(1700000000 * 1000).toLocaleString(undefined, {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+      expect(getAllByDisplayValue("$80000.00").length).toBeGreaterThan(0)
+      expect(getAllByDisplayValue(expectedTime).length).toBeGreaterThan(0)
+      expect(queryByTestId("range")).toBeNull()
+    })
+
+    it("marks the pressed point with a primary-coloured dot", () => {
+      mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+
+      render(<PriceHistory />)
+
+      expect(mockCircle).toHaveBeenCalledWith(
+        expect.objectContaining({
+          cx: "x-position",
+          cy: "y-position",
+          r: 8,
+          color: "#fc5805",
+        }),
+      )
+    })
+
+    it("shows blank price and time when no point matches the finger", () => {
+      mockChartPress.y = 12345
+      mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+
+      const { getAllByDisplayValue, queryByDisplayValue } = render(<PriceHistory />)
+
+      expect(getAllByDisplayValue("")).toHaveLength(2)
+      expect(queryByDisplayValue("$100000.00")).toBeNull()
+    })
   })
 })

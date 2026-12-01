@@ -28,6 +28,8 @@ let mockFeeTiers = {
 }
 let mockFeeTiersError: SdkFeeError | null = null
 let mockHasFeeRateQuote = true
+let mockSdk: { id: string } | undefined = { id: "sdk" }
+const mockUseRecommendedFeeTiers = jest.fn()
 
 jest.mock("@app/screens/unclaimed-deposits/hooks/use-deposit-actions", () => ({
   useDepositActions: () => ({
@@ -51,16 +53,19 @@ jest.mock("@app/screens/unclaimed-deposits/hooks/use-recommended-fee-tiers", () 
   )
   return {
     ...actual,
-    useRecommendedFeeTiers: () => ({
-      tiers: mockFeeTiers,
-      error: mockFeeTiersError,
-      hasQuote: mockHasFeeRateQuote,
-    }),
+    useRecommendedFeeTiers: (...args: unknown[]) => {
+      mockUseRecommendedFeeTiers(...args)
+      return {
+        tiers: mockFeeTiers,
+        error: mockFeeTiersError,
+        hasQuote: mockHasFeeRateQuote,
+      }
+    },
   }
 })
 
 jest.mock("@app/self-custodial/providers/wallet", () => ({
-  useSelfCustodialWallet: () => ({ sdk: { id: "sdk" } }),
+  useSelfCustodialWallet: () => ({ sdk: mockSdk }),
 }))
 
 jest.mock("@app/self-custodial/hooks/use-spark-network", () => ({
@@ -148,6 +153,7 @@ describe("UnclaimedDepositsScreen — refund fee gating", () => {
     }
     mockFeeTiersError = null
     mockHasFeeRateQuote = true
+    mockSdk = { id: "sdk" }
   })
 
   it("carries the rate into each tier label once the rates are quoted", () => {
@@ -311,6 +317,7 @@ describe("UnclaimedDepositsScreen — broader flows", () => {
     }
     mockFeeTiersError = null
     mockHasFeeRateQuote = true
+    mockSdk = { id: "sdk" }
   })
 
   it("renders empty-state copy when there are no deposits", () => {
@@ -393,5 +400,81 @@ describe("UnclaimedDepositsScreen — broader flows", () => {
     enterRefundMode(utils)
 
     expect(utils.queryByTestId(`claim-${claimableDeposit.id}`)).toBeNull()
+  })
+})
+
+describe("UnclaimedDepositsScreen — refund lifecycle", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockDeposits = [claimableDeposit]
+    mockIsBusy = false
+    mockIsProcessing = () => false
+    mockFeeTiersError = null
+    mockHasFeeRateQuote = true
+    mockSdk = { id: "sdk" }
+  })
+
+  it("asks for fee tiers with the wallet sdk only once refund mode opens", () => {
+    const utils = renderScreen()
+    expect(mockUseRecommendedFeeTiers).toHaveBeenLastCalledWith({ id: "sdk" }, false)
+
+    enterRefundMode(utils)
+
+    expect(mockUseRecommendedFeeTiers).toHaveBeenLastCalledWith({ id: "sdk" }, true)
+  })
+
+  it("passes a null sdk to the fee tiers hook when the wallet has none", () => {
+    mockSdk = undefined
+    renderScreen()
+
+    expect(mockUseRecommendedFeeTiers).toHaveBeenLastCalledWith(null, false)
+  })
+
+  it("leaves refund mode and resets the form after a successful refund", async () => {
+    mockHandleRefund.mockResolvedValue(true)
+    const utils = renderScreen()
+    enterRefundMode(utils)
+    setAddress(utils, "  bc1qaddr  ")
+    fireEvent.press(utils.getByText(/^Slow/))
+
+    fireEvent.press(utils.getByTestId("refund-now-button"))
+    await flushEffects()
+
+    expect(mockHandleRefund).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "deposit-1" }),
+      "bc1qaddr",
+      10,
+    )
+    expect(utils.queryByTestId("refund-now-button")).toBeNull()
+
+    enterRefundMode(utils)
+    expect(utils.getByTestId("refund-address-input").props.value).toBe("")
+    expect(mockUseRecommendedFeeTiers).toHaveBeenLastCalledWith({ id: "sdk" }, true)
+  })
+
+  it("stays in refund mode with the address kept when the refund fails", async () => {
+    mockHandleRefund.mockResolvedValue(false)
+    const utils = renderScreen()
+    enterRefundMode(utils)
+    setAddress(utils, "bc1qaddr")
+
+    fireEvent.press(utils.getByTestId("refund-now-button"))
+    await flushEffects()
+
+    expect(utils.getByTestId("refund-now-button")).toBeTruthy()
+    expect(utils.getByTestId("refund-address-input").props.value).toBe("bc1qaddr")
+  })
+
+  it("does nothing when the deposit vanished from the list before Refund now ran", async () => {
+    const utils = renderScreen()
+    enterRefundMode(utils)
+    setAddress(utils, "bc1qaddr")
+
+    // Empty the same array the screen holds, without a re-render, so the lookup misses
+    mockDeposits.length = 0
+    fireEvent.press(utils.getByTestId("refund-now-button"))
+    await flushEffects()
+
+    expect(mockHandleRefund).not.toHaveBeenCalled()
   })
 })

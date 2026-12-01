@@ -157,5 +157,17 @@ describe("useSendDustWarning", () => {
       renderHook(() => useSendDustWarning(baseParams))
       expect(mockUseNonCustodialConversionLimits).toHaveBeenCalledWith("usd_to_btc")
     })
+
+    it("treats an unknown fee as zero when computing the remainder", () => {
+      const { result } = renderHook(() =>
+        useSendDustWarning({ ...baseParams, feeSats: undefined }),
+      )
+
+      expect(result.current.status).toBe("visible")
+      if (result.current.status !== "visible") return
+      // 1000 USD cents -> 10000 sats balance, 200 cents -> 2000 sats sent, no fee.
+      expect(result.current.remainingSats.amount).toBe(8000)
+      expect(result.current.remaining.amount).toBe(800)
+    })
   })
 })

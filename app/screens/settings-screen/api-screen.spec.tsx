@@ -8,6 +8,13 @@ import { ContextForScreen } from "../../../__tests__/screens/helper"
 
 jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
 
+const mockNavigate = jest.fn()
+
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual("@react-navigation/native"),
+  useNavigation: () => ({ navigate: mockNavigate }),
+}))
+
 describe("ApiScreen", () => {
   let LL: ReturnType<typeof i18nObject>
 
@@ -61,5 +68,16 @@ describe("ApiScreen", () => {
     fireEvent.press(dashboardItem)
 
     expect(Linking.openURL).toHaveBeenCalledWith("https://dashboard.blink.sv")
+  })
+  it("navigates to the create key screen when pressing Create key", () => {
+    render(
+      <ContextForScreen>
+        <ApiScreen />
+      </ContextForScreen>,
+    )
+
+    fireEvent.press(screen.getByText(LL.ApiScreen.createKey()))
+
+    expect(mockNavigate).toHaveBeenCalledWith("apiKeyCreateScreen")
   })
 })

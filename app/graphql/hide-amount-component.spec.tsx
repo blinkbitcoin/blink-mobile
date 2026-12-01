@@ -202,6 +202,22 @@ describe("HideAmountContainer", () => {
       expect(updateState).not.toHaveBeenCalled()
     })
 
+    it("adopts the legacy value only once when effects run twice", () => {
+      mockReadQuery.mockReturnValue({ hideBalance: true })
+
+      // StrictMode re-runs mount effects, which the adoption guard must absorb.
+      render(
+        <React.StrictMode>
+          <Harness initialState={baseState} />
+        </React.StrictMode>,
+      )
+
+      expect(capturedContext?.hideAmount).toBe(true)
+      expect(persistedWrites()).toEqual([
+        expect.objectContaining({ alwaysHideBalance: true }),
+      ])
+    })
+
     it("survives a cache that cannot answer the legacy query", () => {
       mockReadQuery.mockImplementation(() => {
         throw new Error("missing field")

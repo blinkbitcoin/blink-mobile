@@ -1,5 +1,5 @@
 import React from "react"
-import { Text as RNText, TextInput as RNTextInput, View } from "react-native"
+import { StyleSheet, Text as RNText, TextInput as RNTextInput, View } from "react-native"
 import { render, fireEvent } from "@testing-library/react-native"
 
 import { ShippingAddressForm } from "@app/components/card-screen/shipping-address-form"
@@ -18,11 +18,7 @@ jest.mock("@rn-vui/themed", () => ({
       },
     },
   }),
-  makeStyles: () => () => ({
-    container: {},
-    gridRow: {},
-    gridItem: {},
-  }),
+  makeStyles: (factory: () => Record<string, object>) => () => factory(),
 }))
 
 const mockNavigate = jest.fn()
@@ -391,6 +387,199 @@ describe("ShippingAddressForm", () => {
         selectedValue: "US",
         onSelect: expect.any(Function),
       })
+    })
+  })
+
+  describe("grid fields", () => {
+    it("calls onAddressChange when city changes", () => {
+      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />)
+
+      fireEvent.changeText(getByTestId("text-input-City"), "Boston")
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...mockAddress,
+        city: "Boston",
+      })
+    })
+
+    it("calls onAddressChange when the postal code changes", () => {
+      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />)
+
+      fireEvent.changeText(getByTestId("text-input-ZIP code"), "02108")
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...mockAddress,
+        postalCode: "02108",
+      })
+    })
+
+    it("passes the required error to an empty city", () => {
+      const { getByTestId } = render(
+        <ShippingAddressForm {...defaultProps} address={{ ...mockAddress, city: "" }} />,
+      )
+
+      expect(getByTestId("error-City").props.children).toBe("Required")
+    })
+
+    it("passes min-length errors to too-short names", () => {
+      const { getByTestId } = render(
+        <ShippingAddressForm
+          {...defaultProps}
+          address={{ ...mockAddress, firstName: "A", lastName: "B" }}
+        />,
+      )
+
+      expect(getByTestId("error-First name").props.children).toBe("Min 2 chars")
+      expect(getByTestId("error-Last name").props.children).toBe("Min 2 chars")
+    })
+
+    it("shows the country label for the country code", () => {
+      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />)
+
+      expect(getByTestId("input-field-Country").props.accessibilityHint).toBe(
+        "United States",
+      )
+    })
+
+    it("lays the grid rows out side by side with flexible items", () => {
+      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />)
+
+      type TreeNode = { props: { style?: object }; parent: TreeNode | null }
+      const styledAncestor = (node: TreeNode): TreeNode => {
+        let current = node.parent
+        // Composite and host View share one style object, so skip repeats
+        while (
+          current &&
+          (!current.props.style || current.props.style === node.props.style)
+        )
+          current = current.parent
+        if (!current) throw new Error("no styled ancestor")
+        return current
+      }
+
+      const gridItem = styledAncestor(
+        getByTestId("input-field-City") as unknown as TreeNode,
+      )
+      const gridRow = styledAncestor(gridItem)
+      expect(StyleSheet.flatten(gridItem.props.style)).toEqual({ flex: 1 })
+      expect(StyleSheet.flatten(gridRow.props.style)).toEqual({
+        flexDirection: "row",
+        gap: 12,
+      })
+    })
+  })
+
+  describe("country without regions", () => {
+    const japanAddress: ShippingAddress = {
+      ...mockAddress,
+      region: "Tokyo",
+      postalCode: "100-0001",
+      countryCode: "JP",
+    }
+
+    it("renders a free-text region field with the generic label", () => {
+      const { getByTestId, queryByTestId } = render(
+        <ShippingAddressForm {...defaultProps} address={japanAddress} />,
+      )
+
+      expect(getByTestId("text-input-Region").props.value).toBe("Tokyo")
+      expect(queryByTestId("press-Region")).toBeNull()
+      expect(queryByTestId("input-field-Prefecture")).toBeNull()
+      expect(getByTestId("input-field-Postal code")).toBeTruthy()
+    })
+
+    it("calls onAddressChange when the free-text region changes", () => {
+      const { getByTestId } = render(
+        <ShippingAddressForm {...defaultProps} address={japanAddress} />,
+      )
+
+      fireEvent.changeText(getByTestId("text-input-Region"), "Osaka")
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...japanAddress,
+        region: "Osaka",
+      })
+    })
+  })
+
+  describe("selection callbacks", () => {
+    type SelectionParams = { onSelect: (value: string) => void }
+    const lastSelectionParams = () =>
+      mockNavigate.mock.calls[mockNavigate.mock.calls.length - 1][1] as SelectionParams
+
+    it("updates the region and goes back when a state is picked", () => {
+      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />)
+
+      fireEvent(getByTestId("press-State"), "touchEnd")
+      lastSelectionParams().onSelect("CA")
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...mockAddress,
+        region: "CA",
+      })
+      expect(mockGoBack).toHaveBeenCalledTimes(1)
+    })
+
+    it("switches country, picks its first region and clears the postal code", () => {
+      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />)
+
+      fireEvent(getByTestId("press-Country"), "touchEnd")
+      lastSelectionParams().onSelect("CA")
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...mockAddress,
+        countryCode: "CA",
+        region: "ON",
+        postalCode: "",
+      })
+      expect(mockGoBack).toHaveBeenCalledTimes(1)
+    })
+
+    it("clears the region when the new country has no regions", () => {
+      const { getByTestId } = render(<ShippingAddressForm {...defaultProps} />)
+
+      fireEvent(getByTestId("press-Country"), "touchEnd")
+      lastSelectionParams().onSelect("GB")
+
+      expect(defaultProps.onAddressChange).toHaveBeenCalledWith({
+        ...mockAddress,
+        countryCode: "GB",
+        region: "",
+        postalCode: "",
+      })
+    })
+  })
+
+  describe("onValidityChange without full name", () => {
+    it("ignores empty names when showFullName is false", () => {
+      const onValidityChange = jest.fn()
+      render(
+        <ShippingAddressForm
+          {...defaultProps}
+          address={{ ...mockAddress, firstName: "", lastName: "" }}
+          showFullName={false}
+          onValidityChange={onValidityChange}
+        />,
+      )
+
+      expect(onValidityChange).toHaveBeenCalledWith(true)
+    })
+
+    it("reports again when validity flips", () => {
+      const onValidityChange = jest.fn()
+      const { rerender } = render(
+        <ShippingAddressForm {...defaultProps} onValidityChange={onValidityChange} />,
+      )
+
+      rerender(
+        <ShippingAddressForm
+          {...defaultProps}
+          address={{ ...mockAddress, line1: "" }}
+          onValidityChange={onValidityChange}
+        />,
+      )
+
+      expect(onValidityChange.mock.calls).toEqual([[true], [false]])
     })
   })
 })

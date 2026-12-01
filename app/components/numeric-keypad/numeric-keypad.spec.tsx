@@ -4,28 +4,22 @@ import { render, fireEvent } from "@testing-library/react-native"
 
 import { NumericKeypad, NumericKey } from "@app/components/numeric-keypad"
 
-jest.mock("@rn-vui/themed", () => ({
-  Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
-  useTheme: () => ({
-    theme: {
-      colors: {
-        primary: "#F7931A",
-        grey3: "#999999",
-        grey4: "#CCCCCC",
-        black: "#000000",
-      },
-    },
-  }),
-  makeStyles: () => () => ({
-    container: {},
-    keyRow: {},
-    key: {},
-    keyPressed: {},
-    keyDisabled: {},
-    keyText: {},
-    keyTextDisabled: {},
-  }),
-}))
+jest.mock("@rn-vui/themed", () => {
+  const colors = {
+    primary: "#F7931A",
+    grey3: "#999999",
+    grey4: "#CCCCCC",
+    black: "#000000",
+  }
+  return {
+    Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
+    useTheme: () => ({ theme: { colors } }),
+    // Run the real style factory so the styles the keys pick are the module's own
+    makeStyles:
+      (factory: (theme: { colors: typeof colors }) => Record<string, object>) => () =>
+        factory({ colors }),
+  }
+})
 
 jest.mock("@app/components/atomic/galoy-icon", () => ({
   GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
@@ -308,6 +302,66 @@ describe("NumericKeypad", () => {
 
       fireEvent.press(getByTestId("NumericKey-."))
       expect(mockOnKeyPress).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe("key styles", () => {
+    const keyStyle = {
+      flex: 1,
+      minHeight: 54,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: "#CCCCCC",
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 10,
+    }
+
+    // The Pressable's style callback lives on the composite element above the host view
+    type StyleFn = (state: { pressed: boolean }) => unknown
+    type Node = { props: { style?: unknown }; parent: Node | null }
+    const styleCallbackFor = (hostKey: Node): StyleFn => {
+      let node: Node | null = hostKey
+      while (node && typeof node.props.style !== "function") node = node.parent
+      if (!node) throw new Error("No Pressable style callback found")
+      return node.props.style as StyleFn
+    }
+
+    it("uses the plain key style when enabled and not pressed", () => {
+      const { getByTestId } = render(<NumericKeypad {...defaultProps} />)
+
+      const style = styleCallbackFor(getByTestId("NumericKey-1"))
+      expect(style({ pressed: false })).toEqual(keyStyle)
+    })
+
+    it("adds the pressed background while an enabled key is pressed", () => {
+      const { getByTestId } = render(<NumericKeypad {...defaultProps} />)
+
+      const style = styleCallbackFor(getByTestId("NumericKey-1"))
+      expect(style({ pressed: true })).toEqual([keyStyle, { backgroundColor: "#CCCCCC" }])
+    })
+
+    it("uses the dimmed style for a disabled key even while pressed", () => {
+      const { getByTestId } = render(
+        <NumericKeypad {...defaultProps} disabledKeys={[NumericKey[1]]} />,
+      )
+
+      const style = styleCallbackFor(getByTestId("NumericKey-1"))
+      expect(style({ pressed: true })).toEqual([keyStyle, { opacity: 0.5 }])
+    })
+
+    it("greys out the digit text of a disabled key", () => {
+      const { getByText } = render(
+        <NumericKeypad {...defaultProps} disabledKeys={[NumericKey[7]]} />,
+      )
+
+      expect(getByText("7").props.style).toEqual([
+        expect.objectContaining({ fontSize: 28, color: "#000000" }),
+        { color: "#999999" },
+      ])
+      expect(getByText("8").props.style).toEqual(
+        expect.objectContaining({ fontSize: 28, color: "#000000" }),
+      )
     })
   })
 })

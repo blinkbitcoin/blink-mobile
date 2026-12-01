@@ -1,5 +1,6 @@
 import React from "react"
-import { render, waitFor } from "@testing-library/react-native"
+import { Alert } from "react-native"
+import { act, render, waitFor } from "@testing-library/react-native"
 
 import { MapScreen } from "@app/screens/map-screen/map-screen"
 import { getUserRegion } from "@app/screens/map-screen/functions"
@@ -15,7 +16,9 @@ const STORED_REGION = {
   longitudeDelta: 0.05,
 }
 /** Region null is the first-ever visit: the screen falls back to the detected country. */
-let mockLastRegion: { region: typeof STORED_REGION | null } = { region: STORED_REGION }
+let mockLastRegion: { region: typeof STORED_REGION | null } | undefined = {
+  region: STORED_REGION,
+}
 
 /** Mirrors the screen's own default, which it does not export. */
 const EL_ZONTE_COORDS = {
@@ -40,8 +43,12 @@ jest.mock("@app/i18n/i18n-react", () => ({
   }),
 }))
 
+let mockLastRegionError: Error | undefined
 jest.mock("@app/graphql/generated", () => ({
-  useRegionQuery: () => ({ data: mockLastRegion, error: undefined }),
+  useRegionQuery: () => ({
+    data: mockLastRegion,
+    error: mockLastRegionError,
+  }),
 }))
 
 jest.mock("@react-native-community/geolocation", () => ({
@@ -105,6 +112,7 @@ describe("MapScreen", () => {
     mockedCheck.mockResolvedValue(RESULTS.DENIED)
     mockCountryCode = "SV"
     mockLastRegion = { region: STORED_REGION }
+    mockLastRegionError = undefined
   })
 
   it("excludes the bottom safe-area edge the tab bar already reserves", async () => {
@@ -194,5 +202,71 @@ describe("MapScreen", () => {
 
       expect(capturedMapProps?.userLocation).toEqual(EL_ZONTE_COORDS)
     })
+  })
+
+  it("falls back to the last viewed region when a granted fix cannot be read", async () => {
+    mockedCheck.mockResolvedValue(RESULTS.GRANTED)
+    mockedGetUserRegion.mockImplementation((callback) => callback(undefined))
+
+    render(<MapScreen />)
+    await waitForMap()
+
+    expect(mockedGetUserRegion).toHaveBeenCalledTimes(1)
+    expect(capturedMapProps?.userLocation).toEqual(STORED_REGION)
+    expect(capturedMapProps?.userCoords).toBeUndefined()
+    expect(capturedMapProps?.permissionsStatus).toBe(RESULTS.GRANTED)
+  })
+
+  it("does not look up the device position while permission is not granted", async () => {
+    render(<MapScreen />)
+    await waitForMap()
+
+    expect(mockedCheck).toHaveBeenCalledWith("LOCATION")
+    expect(mockedGetUserRegion).not.toHaveBeenCalled()
+  })
+
+  it("centres on El Zonte and alerts when the last region cannot be loaded", async () => {
+    const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => undefined)
+    mockLastRegion = undefined
+    mockLastRegionError = new Error("network down")
+    // Keep the permission check pending so only the error path decides the region.
+    mockedCheck.mockReturnValue(
+      new Promise(() => {
+        // never settles
+      }),
+    )
+
+    render(<MapScreen />)
+    await waitForMap()
+
+    expect(capturedMapProps?.userLocation).toEqual(EL_ZONTE_COORDS)
+    expect(alertSpy).toHaveBeenCalledWith("Error", "Map error")
+    alertSpy.mockRestore()
+  })
+
+  it("hands the map an alert for location errors", async () => {
+    const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => undefined)
+    render(<MapScreen />)
+    await waitForMap()
+
+    act(() => {
+      ;(capturedMapProps?.alertOnLocationError as () => void)()
+    })
+
+    expect(alertSpy).toHaveBeenCalledWith("Error", "Map error")
+    alertSpy.mockRestore()
+  })
+
+  it("lets the map update the permission status it was handed", async () => {
+    render(<MapScreen />)
+    await waitForMap()
+
+    act(() => {
+      ;(capturedMapProps?.setPermissionsStatus as (s: PermissionStatus) => void)(
+        RESULTS.GRANTED,
+      )
+    })
+
+    expect(capturedMapProps?.permissionsStatus).toBe(RESULTS.GRANTED)
   })
 })

@@ -115,4 +115,30 @@ describe("WalletCreationScreen", () => {
     })
     expect(mockCreate).toHaveBeenNthCalledWith(2, AccountMode.Anon)
   })
+
+  it("does not create again when the route mode changes after mount", () => {
+    const { rerender } = render(<WalletCreationScreen />)
+
+    mockRouteParams = { mode: AccountMode.Anon }
+    rerender(<WalletCreationScreen />)
+
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+    expect(mockCreate).toHaveBeenCalledWith(AccountMode.Enhanced)
+  })
+
+  it("shows the creating message while idle and the error copy on failure", () => {
+    const { getByTestId, unmount } = render(<WalletCreationScreen />)
+
+    expect(getByTestId("creating-text").props.children).toBe("Creating your wallet...")
+    unmount()
+
+    mockStatus = "error"
+    const errorView = render(<WalletCreationScreen />)
+
+    expect(errorView.getByTestId("error-title").props.children).toBe(
+      "Wallet creation failed",
+    )
+    expect(errorView.getByText("Something went wrong. Please try again.")).toBeTruthy()
+    expect(errorView.queryByTestId("creating-text")).toBeNull()
+  })
 })

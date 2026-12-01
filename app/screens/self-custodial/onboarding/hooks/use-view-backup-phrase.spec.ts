@@ -30,14 +30,18 @@ jest.mock("@app/i18n/i18n-react", () => ({
   }),
 }))
 
+const PHRASE =
+  "youth indicate void nation bundle execute ritual artwork harvest genuine plunge captain"
+let mockMnemonic = PHRASE
+
 jest.mock("@app/screens/self-custodial/onboarding/hooks/use-wallet-mnemonic", () => ({
-  useWalletMnemonic: () =>
-    "youth indicate void nation bundle execute ritual artwork harvest genuine plunge captain",
+  useWalletMnemonic: () => mockMnemonic,
 }))
 
 describe("useViewBackupPhrase", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockMnemonic = PHRASE
   })
 
   it("exposes all 12 words from the secure storage mnemonic", async () => {
@@ -83,5 +87,43 @@ describe("useViewBackupPhrase", () => {
     )
     const lastCall = mockNavigate.mock.calls[0][1]
     expect(lastCall.challenges).toHaveLength(3)
+  })
+
+  it("exposes no words while the mnemonic is empty", () => {
+    mockMnemonic = ""
+
+    const { result } = renderHook(() => useViewBackupPhrase())
+
+    expect(result.current.words).toEqual([])
+  })
+
+  it("copies an empty phrase and builds no challenges when there are no words", () => {
+    mockMnemonic = ""
+    const { result } = renderHook(() => useViewBackupPhrase())
+
+    act(() => result.current.handleCopy())
+    act(() => result.current.handleTestBackup())
+
+    expect(mockCopyToClipboard).toHaveBeenCalledWith({ content: "", message: "Copied" })
+    expect(mockNavigate).toHaveBeenCalledWith("selfCustodialBackupPhraseConfirm", {
+      challenges: [],
+      successMessage: "Your backup phrase is correct",
+    })
+  })
+
+  it("draws each challenge from the word at its index", async () => {
+    const { result } = renderHook(() => useViewBackupPhrase())
+
+    await waitFor(() => expect(result.current.words).toHaveLength(12))
+    act(() => result.current.handleTestBackup())
+
+    const { challenges } = mockNavigate.mock.calls[0][1]
+    const words = PHRASE.split(" ")
+    challenges.forEach(({ index, word }: { index: number; word: string }) => {
+      expect(word).toBe(words[index])
+    })
+    const indices = challenges.map((c: { index: number }) => c.index)
+    expect(new Set(indices).size).toBe(3)
+    expect([...indices].sort((a, b) => a - b)).toEqual(indices)
   })
 })

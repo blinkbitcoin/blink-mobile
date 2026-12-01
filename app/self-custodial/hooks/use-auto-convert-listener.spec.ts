@@ -85,9 +85,10 @@ jest.mock("@app/utils/toast", () => ({
   },
 }))
 
+const mockCrashRecordError = jest.fn()
 jest.mock("@react-native-firebase/crashlytics", () => ({
   __esModule: true,
-  default: () => ({ recordError: jest.fn(), log: jest.fn() }),
+  default: () => ({ recordError: mockCrashRecordError, log: jest.fn() }),
 }))
 
 jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
@@ -1162,5 +1163,193 @@ describe("useAutoConvertListener — bounded Sets", () => {
     await waitFor(() => {
       expect(mockAddBounded).toHaveBeenCalledWith(expect.any(Set), "lnbc-bounded", 50)
     })
+  })
+})
+
+describe("useAutoConvertListener — guards and error reporting", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  const withReceived = (sdk: ListenerSdk | null, paymentId = "pid-live") =>
+    mockUseSelfCustodialWallet.mockReturnValue({
+      sdk,
+      lastReceivedPaymentId: paymentId,
+      isStableBalanceActive: false,
+      refreshWallets: mockRefreshWallets,
+    })
+
+  const reportedMessages = () =>
+    mockCrashRecordError.mock.calls.map(([err]) => (err as Error).message)
+
+  it("does nothing, live or on replay, until an SDK is connected", async () => {
+    setupDefaults(makeSdk())
+    withReceived(null)
+
+    renderHook(() => useAutoConvertListener())
+    await Promise.resolve()
+
+    expect(mockListPendingAutoConverts).not.toHaveBeenCalled()
+    expect(mockPruneExpiredAutoConverts).not.toHaveBeenCalled()
+    expect(mockFindPendingAutoConvert).not.toHaveBeenCalled()
+  })
+
+  it("does nothing until a price conversion is available", async () => {
+    const sdk = makeSdk()
+    setupDefaults(sdk)
+    withReceived(sdk)
+    mockUsePriceConversion.mockReturnValue({ convertMoneyAmount: undefined })
+
+    renderHook(() => useAutoConvertListener())
+    await Promise.resolve()
+
+    expect(sdk.getPayment).not.toHaveBeenCalled()
+    expect(mockListPendingAutoConverts).not.toHaveBeenCalled()
+  })
+
+  it("reports a getPayment failure and stops the live run", async () => {
+    const sdk = makeSdk({
+      getPayment: jest.fn().mockRejectedValue(new Error("getPayment exploded")),
+    })
+    setupDefaults(sdk)
+    withReceived(sdk)
+
+    renderHook(() => useAutoConvertListener())
+
+    await waitFor(() => {
+      expect(reportedMessages()).toContain("getPayment exploded")
+    })
+    expect(sdk.getPayment).toHaveBeenCalledWith({ paymentId: "pid-live" })
+    expect(mockFindPendingAutoConvert).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ["the SDK returns no payment", undefined],
+    ["the payment has no details", { id: "pid-live", amount: 5000n }],
+    [
+      "the payment is not a Lightning payment",
+      { id: "pid-live", amount: 5000n, details: { tag: "Spark", inner: {} } },
+    ],
+  ])("stops the live run when %s", async (_label, payment) => {
+    const sdk = makeSdk({ getPayment: jest.fn().mockResolvedValue({ payment }) })
+    setupDefaults(sdk)
+    withReceived(sdk)
+
+    renderHook(() => useAutoConvertListener())
+
+    await waitFor(() => {
+      expect(sdk.getPayment).toHaveBeenCalledTimes(1)
+    })
+    await Promise.resolve()
+    expect(mockFindPendingAutoConvert).not.toHaveBeenCalled()
+    expect(mockExecuteAutoConvert).not.toHaveBeenCalled()
+  })
+
+  it("handles a received payment id and the mount replay only once across re-renders that rebuild the processor", async () => {
+    const sdk = makeSdk({
+      getPayment: jest
+        .fn()
+        .mockResolvedValue({ payment: makeLightningPayment("lnbc-once") }),
+    })
+    setupDefaults(sdk)
+    withReceived(sdk, "pid-once")
+
+    const { rerender } = renderHook(() => useAutoConvertListener())
+    await waitFor(() => {
+      expect(mockFindPendingAutoConvert).toHaveBeenCalledWith("lnbc-once")
+    })
+    await waitFor(() => {
+      expect(mockListPendingAutoConverts).toHaveBeenCalledTimes(1)
+    })
+
+    // A new attempt cap rebuilds processWithInFlightLock, re-running both effects.
+    mockUseRemoteConfig.mockReturnValue({
+      ...baseRemoteConfig,
+      autoConvertMaxAttempts: 9,
+    })
+    rerender({})
+    await Promise.resolve()
+
+    expect(sdk.getPayment).toHaveBeenCalledTimes(1)
+    expect(mockListPendingAutoConverts).toHaveBeenCalledTimes(1)
+  })
+
+  it("reports a refreshWallets failure after a successful convert", async () => {
+    const sdk = makeSdk({
+      getPayment: jest
+        .fn()
+        .mockResolvedValue({ payment: makeLightningPayment("lnbc-refresh") }),
+    })
+    setupDefaults(sdk)
+    withReceived(sdk, "pid-lnbc-refresh")
+    mockFindPendingAutoConvert.mockResolvedValue(
+      makeRecord({ paymentRequest: "lnbc-refresh" }),
+    )
+    mockRefreshWallets.mockRejectedValue(new Error("refresh exploded"))
+
+    renderHook(() => useAutoConvertListener())
+
+    await waitFor(() => {
+      expect(reportedMessages()).toContain("refresh exploded")
+    })
+    expect(mockRemovePendingAutoConvert).toHaveBeenCalledWith("lnbc-refresh")
+  })
+
+  it("reports a listPayments failure on replay and counts it as a missed attempt", async () => {
+    const sdk = makeSdk({
+      listPayments: jest.fn().mockRejectedValue(new Error("listPayments exploded")),
+    })
+    setupDefaults(sdk)
+    mockListPendingAutoConverts.mockResolvedValue([
+      makeRecord({ paymentRequest: "lnbc-replay", attempts: 0 }),
+    ])
+
+    renderHook(() => useAutoConvertListener())
+
+    await waitFor(() => {
+      expect(mockRecordAutoConvertAttempt).toHaveBeenCalledWith(
+        "lnbc-replay",
+        expect.any(Number),
+      )
+    })
+    expect(reportedMessages()).toContain("listPayments exploded")
+    expect(sdk.listPayments).toHaveBeenCalledWith({ offset: 0, limit: 50 })
+    expect(mockExecuteAutoConvert).not.toHaveBeenCalled()
+  })
+
+  it("drops a replayed record whose paid receive is already paired to a conversion", async () => {
+    const sdk = makeSdk({
+      listPayments: jest.fn().mockResolvedValue({
+        payments: [makeLightningPayment("lnbc-paired")],
+      }),
+    })
+    setupDefaults(sdk)
+    mockListPendingAutoConverts.mockResolvedValue([
+      makeRecord({ paymentRequest: "lnbc-paired" }),
+    ])
+    mockListAutoConvertPairings.mockResolvedValue([
+      { receivePaymentId: "pid-lnbc-paired", conversionPaymentId: "conv-1" },
+    ])
+
+    renderHook(() => useAutoConvertListener())
+
+    await waitFor(() => {
+      expect(mockRemovePendingAutoConvert).toHaveBeenCalledWith("lnbc-paired")
+    })
+    expect(mockWaitForPaymentCompleted).not.toHaveBeenCalled()
+    expect(mockExecuteAutoConvert).not.toHaveBeenCalled()
+  })
+
+  it("reports a replay that fails outright", async () => {
+    const sdk = makeSdk()
+    setupDefaults(sdk)
+    mockPruneExpiredAutoConverts.mockRejectedValue(new Error("prune exploded"))
+
+    renderHook(() => useAutoConvertListener())
+
+    await waitFor(() => {
+      expect(reportedMessages()).toContain("prune exploded")
+    })
+    expect(mockListPendingAutoConverts).not.toHaveBeenCalled()
   })
 })

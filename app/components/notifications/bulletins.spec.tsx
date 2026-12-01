@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Text as ReactNativeText, TouchableOpacity, View, Linking } from "react-native"
-import { render, fireEvent, waitFor } from "@testing-library/react-native"
+import { act, render, fireEvent, waitFor } from "@testing-library/react-native"
 
 import { flushEffects } from "../../../__tests__/helpers/flush-effects"
 
@@ -13,7 +13,7 @@ jest.mock("@app/components/animations", () => ({
 
 import { BulletinsCard } from "@app/components/notifications/bulletins"
 import { testBulletinsStore } from "@app/components/notifications/test-bulletins-store"
-import { BulletinsQuery, Icon } from "@app/graphql/generated"
+import { BulletinsDocument, BulletinsQuery, Icon } from "@app/graphql/generated"
 
 const mockAck = jest.fn(() => Promise.resolve())
 const mockRefetchQueries = jest.fn()
@@ -36,9 +36,19 @@ jest.mock("@app/graphql/generated", () => {
   }
 })
 
+type MockCardInfo = {
+  title: string
+  text: string
+  icon?: string
+  action?: () => Promise<void>
+  loading?: boolean
+  dismissAction?: () => void
+}
+let mockCardInfo: MockCardInfo | undefined
+
 jest.mock("@app/components/notifications", () => ({
   useNotifications: () => ({
-    cardInfo: undefined,
+    cardInfo: mockCardInfo,
     notifyModal: jest.fn(),
     notifyCard: jest.fn(),
   }),
@@ -123,6 +133,7 @@ const makeBulletinsQuery = (
 beforeEach(() => {
   jest.clearAllMocks()
   testBulletinsStore.clear()
+  mockCardInfo = undefined
 })
 
 describe("BulletinsCard", () => {
@@ -260,6 +271,121 @@ describe("BulletinsCard", () => {
 
   it("returns null when bulletins is undefined and no cardInfo", () => {
     const { toJSON } = render(<BulletinsCard loading={false} bulletins={undefined} />)
+
+    expect(toJSON()).toBeNull()
+  })
+
+  it("refetches bulletins once the dismiss animation has played", async () => {
+    jest.useFakeTimers()
+    try {
+      const bulletins = makeBulletinsQuery([makeBulletin()])
+      const { getByTestId } = render(
+        <BulletinsCard loading={false} bulletins={bulletins} />,
+      )
+
+      fireEvent.press(getByTestId("icon-button-close"))
+      await act(async () => {
+        await Promise.resolve()
+      })
+
+      act(() => {
+        jest.advanceTimersByTime(119)
+      })
+      expect(mockRefetchQueries).not.toHaveBeenCalled()
+
+      act(() => {
+        jest.advanceTimersByTime(1)
+      })
+      expect(mockRefetchQueries).toHaveBeenCalledWith({ include: [BulletinsDocument] })
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it("logs and stops when acknowledging fails, without refetching", async () => {
+    const error = new Error("ack failed")
+    mockAck.mockImplementationOnce(() => Promise.reject(error))
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {})
+    jest.useFakeTimers()
+    try {
+      const bulletins = makeBulletinsQuery([makeBulletin()])
+      const { getByTestId, getByText } = render(
+        <BulletinsCard loading={false} bulletins={bulletins} />,
+      )
+
+      fireEvent.press(getByTestId("icon-button-close"))
+      await act(async () => {
+        await Promise.resolve()
+      })
+      act(() => {
+        jest.runOnlyPendingTimers()
+      })
+
+      expect(consoleError).toHaveBeenCalledWith(
+        "Failed to acknowledge notification",
+        error,
+      )
+      expect(mockRefetchQueries).not.toHaveBeenCalled()
+      expect(getByText("Test Bulletin")).toBeTruthy()
+    } finally {
+      jest.useRealTimers()
+      consoleError.mockRestore()
+    }
+  })
+
+  it("does not open any link when a bulletin without an action is pressed", async () => {
+    const bulletins = makeBulletinsQuery([makeBulletin()])
+    const { getByText } = render(<BulletinsCard loading={false} bulletins={bulletins} />)
+
+    fireEvent.press(getByText("Test Bulletin"))
+
+    await waitFor(() => {
+      expect(mockAck).toHaveBeenCalledWith({
+        variables: { input: { notificationId: "notif-1" } },
+      })
+    })
+    expect(Linking.openURL).not.toHaveBeenCalled()
+  })
+
+  it("falls back to the notification card when there are no bulletins", async () => {
+    const action = jest.fn(() => Promise.resolve())
+    const dismissAction = jest.fn()
+    mockCardInfo = {
+      title: "Card title",
+      text: "Card text",
+      icon: "info",
+      action,
+      dismissAction,
+    }
+    const { getByText, getByTestId } = render(
+      <BulletinsCard loading={false} bulletins={makeBulletinsQuery([])} />,
+    )
+
+    expect(getByText("Card title")).toBeTruthy()
+    expect(getByText("Card text")).toBeTruthy()
+    expect(getByTestId("galoy-icon-info")).toBeTruthy()
+
+    fireEvent.press(getByText("Card title"))
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(1))
+
+    fireEvent.press(getByTestId("icon-button-close"))
+    expect(dismissAction).toHaveBeenCalledTimes(1)
+  })
+
+  it("prefers bulletins over the notification card", () => {
+    mockCardInfo = { title: "Card title", text: "Card text" }
+    const bulletins = makeBulletinsQuery([makeBulletin()])
+    const { getByText, queryByText } = render(
+      <BulletinsCard loading={false} bulletins={bulletins} />,
+    )
+
+    expect(getByText("Test Bulletin")).toBeTruthy()
+    expect(queryByText("Card title")).toBeNull()
+  })
+
+  it("renders nothing while loading even when a notification card exists", () => {
+    mockCardInfo = { title: "Card title", text: "Card text" }
+    const { toJSON } = render(<BulletinsCard loading={true} bulletins={undefined} />)
 
     expect(toJSON()).toBeNull()
   })

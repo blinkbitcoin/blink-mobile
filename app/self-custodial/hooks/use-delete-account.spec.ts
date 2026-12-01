@@ -317,3 +317,80 @@ describe("useDeleteAccount", () => {
     expect(setActiveOrder).toBeLessThan(disconnectOrder)
   })
 })
+
+describe("useDeleteAccount — persistent state, storage and odd errors", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockNetwork = mockSparkNetwork.Regtest
+    mockUseSelfCustodialWallet.mockReturnValue({ sdk: mockSdk })
+    mockUseHasCustodialAccount.mockReturnValue(false)
+    mockUseAccountRegistry.mockReturnValue({
+      accounts: [activeSelfCustodialAccount],
+      activeAccount: activeSelfCustodialAccount,
+      setActiveAccountId: mockSetActiveAccountId,
+      reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
+    })
+    mockDisconnectSdk.mockResolvedValue(undefined)
+    mockDeleteMnemonicForAccount.mockResolvedValue(undefined)
+    mockUnlink.mockResolvedValue(undefined)
+    mockRemoveSelfCustodialAccountId.mockResolvedValue(undefined)
+    mockRemoveBackupStateFor.mockResolvedValue(undefined)
+    mockReloadSelfCustodialAccounts.mockResolvedValue(undefined)
+  })
+
+  const deleteActive = async () => {
+    const { result } = renderHook(() => useDeleteAccount())
+    let outcome: string | undefined
+    await act(async () => {
+      outcome = await result.current.deleteWallet(TEST_SC_ACCOUNT_ID)
+    })
+    return { result, outcome }
+  }
+
+  it("clears activeAccountId and keeps the rest of the persistent state on the logged-out path", async () => {
+    await deleteActive()
+
+    const updater = mockUpdateState.mock.calls[0][0]
+    expect(updater({ schemaVersion: 9, activeAccountId: TEST_SC_ACCOUNT_ID })).toEqual({
+      schemaVersion: 9,
+      activeAccountId: undefined,
+    })
+  })
+
+  it("leaves a missing persistent state untouched on the logged-out path", async () => {
+    await deleteActive()
+
+    const updater = mockUpdateState.mock.calls[0][0]
+    expect(updater(undefined)).toBeUndefined()
+  })
+
+  it("unlinks the account's storage dir and logs, without aborting, when unlink fails", async () => {
+    mockUnlink.mockRejectedValue(new Error("ENOENT"))
+
+    const { result, outcome } = await deleteActive()
+
+    expect(mockUnlink).toHaveBeenCalledWith(`/tmp/${TEST_SC_ACCOUNT_ID}`)
+    expect(mockCrashlyticsLog).toHaveBeenCalledWith(
+      "[self-custodial delete] storage dir unlink failed: Error: ENOENT",
+    )
+    expect(mockRemoveSelfCustodialAccountId).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID)
+    expect(mockReloadSelfCustodialAccounts).toHaveBeenCalledTimes(1)
+    expect(outcome).toBe("logged-out")
+    expect(result.current.state).toBe("idle")
+  })
+
+  it("wraps a non-Error failure into an Error and enters the error state", async () => {
+    mockRemoveBackupStateFor.mockRejectedValue("backup store locked")
+
+    const { result, outcome } = await deleteActive()
+
+    expect(outcome).toBeUndefined()
+    expect(result.current.state).toBe("error")
+    expect(result.current.error).toBeInstanceOf(Error)
+    expect(result.current.error?.message).toBe("backup store locked")
+    expect(mockReportError).toHaveBeenCalledWith(
+      "Self-custodial wallet delete",
+      result.current.error,
+    )
+  })
+})

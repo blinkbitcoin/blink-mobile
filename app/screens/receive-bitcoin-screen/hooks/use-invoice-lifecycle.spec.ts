@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react-hooks"
+import { act, renderHook } from "@testing-library/react-hooks"
 
 import { flushEffects } from "../../../../__tests__/helpers/flush-effects"
 import { useInvoiceLifecycle } from "@app/screens/receive-bitcoin-screen/hooks/use-invoice-lifecycle"
@@ -178,5 +178,199 @@ describe("useInvoiceLifecycle", () => {
     )
 
     expect(result.current.expiresInSeconds).toBe(300)
+  })
+
+  it("moves to Loading while generating and takes the generated request for the same creation data", async () => {
+    const creationData = { id: "shared" }
+    const generatedPR = createMockPR({ state: PaymentRequestState.Created, creationData })
+    const idlePR = createMockPR({
+      creationData,
+      generateRequest: jest.fn().mockResolvedValue(generatedPR),
+    })
+    mockCreatePaymentRequest.mockReturnValue(idlePR)
+
+    const { result } = renderHook(() =>
+      useInvoiceLifecycle(stablePrcd, mockMutations as never),
+    )
+
+    expect(idlePR.setState).toHaveBeenCalledWith(PaymentRequestState.Loading)
+    expect(result.current.pr?.state).toBe(PaymentRequestState.Loading)
+
+    await flushEffects()
+
+    expect(result.current.pr).toBe(generatedPR)
+  })
+
+  it("ignores a generated request whose creation data is no longer current", async () => {
+    const generatedPR = createMockPR({
+      state: PaymentRequestState.Created,
+      creationData: { id: "stale" },
+    })
+    const idlePR = createMockPR({
+      creationData: { id: "current" },
+      generateRequest: jest.fn().mockResolvedValue(generatedPR),
+    })
+    mockCreatePaymentRequest.mockReturnValue(idlePR)
+
+    const { result } = renderHook(() =>
+      useInvoiceLifecycle(stablePrcd, mockMutations as never),
+    )
+
+    await flushEffects()
+
+    expect(result.current.pr).not.toBe(generatedPR)
+    expect(result.current.pr?.state).toBe(PaymentRequestState.Loading)
+  })
+
+  it("regenerateInvoice sets the request back to Idle so it is generated again", async () => {
+    const creationData = { id: "shared" }
+    const regeneratedPR = createMockPR({
+      state: PaymentRequestState.Created,
+      creationData,
+    })
+    const idleAgainPR = createMockPR({
+      creationData,
+      generateRequest: jest.fn().mockResolvedValue(regeneratedPR),
+    })
+    const generatedPR = createMockPR({
+      state: PaymentRequestState.Created,
+      creationData,
+      setState: jest.fn(() => idleAgainPR),
+    })
+    const idlePR = createMockPR({
+      creationData,
+      generateRequest: jest.fn().mockResolvedValue(generatedPR),
+    })
+    mockCreatePaymentRequest.mockReturnValue(idlePR)
+
+    const { result } = renderHook(() =>
+      useInvoiceLifecycle(stablePrcd, mockMutations as never),
+    )
+    await flushEffects()
+    expect(result.current.pr).toBe(generatedPR)
+
+    act(() => {
+      result.current.regenerateInvoice()
+    })
+    await flushEffects()
+
+    expect(generatedPR.setState).toHaveBeenCalledWith(PaymentRequestState.Idle)
+    expect(idleAgainPR.generateRequest).toHaveBeenCalledTimes(1)
+    expect(result.current.pr).toBe(regeneratedPR)
+  })
+
+  it("regenerateInvoice does nothing while there is no request", () => {
+    const { result } = renderHook(() => useInvoiceLifecycle(null, mockMutations as never))
+
+    act(() => {
+      result.current.regenerateInvoice()
+    })
+
+    expect(result.current.pr).toBeNull()
+  })
+
+  it("marks the request Paid when the paid hash matches", () => {
+    const createdPR = createMockPR({
+      state: PaymentRequestState.Created,
+      info: { data: { invoiceType: Invoice.Lightning, paymentHash: "abc123" } },
+    })
+    mockCreatePaymentRequest.mockReturnValue(createdPR)
+    mockUseLnUpdateHashPaid.mockReturnValue("abc123")
+
+    const { result } = renderHook(() =>
+      useInvoiceLifecycle(stablePrcd, mockMutations as never),
+    )
+
+    expect(createdPR.setState).toHaveBeenCalledWith(PaymentRequestState.Paid)
+    expect(result.current.pr?.state).toBe(PaymentRequestState.Paid)
+  })
+
+  it("does not mark a request that is not Created as Paid", () => {
+    const loadingPR = createMockPR({
+      state: PaymentRequestState.Loading,
+      info: { data: { invoiceType: Invoice.Lightning, paymentHash: "abc123" } },
+    })
+    mockCreatePaymentRequest.mockReturnValue(loadingPR)
+    mockUseLnUpdateHashPaid.mockReturnValue("abc123")
+
+    renderHook(() => useInvoiceLifecycle(stablePrcd, mockMutations as never))
+
+    expect(loadingPR.setState).not.toHaveBeenCalled()
+    expect(mockHaptic).not.toHaveBeenCalled()
+  })
+
+  it("does not mark a non lightning request as Paid", () => {
+    const onchainPR = createMockPR({
+      state: PaymentRequestState.Created,
+      info: { data: { invoiceType: Invoice.OnChain, address: "bc1q" } },
+    })
+    mockCreatePaymentRequest.mockReturnValue(onchainPR)
+    mockUseLnUpdateHashPaid.mockReturnValue(undefined)
+
+    renderHook(() => useInvoiceLifecycle(stablePrcd, mockMutations as never))
+
+    expect(onchainPR.setState).not.toHaveBeenCalled()
+    expect(mockHaptic).not.toHaveBeenCalled()
+  })
+
+  it("counts down to the expiry of a lightning invoice", () => {
+    const expiresAt = new Date("2030-01-01T00:00:00Z")
+    mockCreatePaymentRequest.mockReturnValue(
+      createMockPR({
+        state: PaymentRequestState.Created,
+        info: { data: { invoiceType: Invoice.Lightning, paymentHash: "h", expiresAt } },
+      }),
+    )
+
+    renderHook(() => useInvoiceLifecycle(stablePrcd, mockMutations as never))
+
+    expect(mockUseCountdown).toHaveBeenLastCalledWith(expiresAt)
+  })
+
+  it("does not count down for a lightning invoice without expiry", () => {
+    mockCreatePaymentRequest.mockReturnValue(
+      createMockPR({
+        state: PaymentRequestState.Created,
+        info: { data: { invoiceType: Invoice.Lightning, paymentHash: "h" } },
+      }),
+    )
+
+    renderHook(() => useInvoiceLifecycle(stablePrcd, mockMutations as never))
+
+    expect(mockUseCountdown).toHaveBeenLastCalledWith(null)
+  })
+
+  it("does not count down for a paycode", () => {
+    mockCreatePaymentRequest.mockReturnValue(
+      createMockPR({
+        state: PaymentRequestState.Created,
+        info: { data: { invoiceType: Invoice.PayCode, username: "u" } },
+      }),
+    )
+
+    renderHook(() => useInvoiceLifecycle(stablePrcd, mockMutations as never))
+
+    expect(mockUseCountdown).toHaveBeenLastCalledWith(null)
+  })
+
+  it("marks the request Expired when the countdown runs out", () => {
+    const createdPR = createMockPR({ state: PaymentRequestState.Created })
+    mockCreatePaymentRequest.mockReturnValue(createdPR)
+    mockUseCountdown.mockReturnValue({ remainingSeconds: 0, isExpired: true })
+
+    const { result } = renderHook(() =>
+      useInvoiceLifecycle(stablePrcd, mockMutations as never),
+    )
+
+    expect(createdPR.setState).toHaveBeenCalledWith(PaymentRequestState.Expired)
+    expect(result.current.pr?.state).toBe(PaymentRequestState.Expired)
+  })
+
+  it("stays without a request when the countdown reports expired before one exists", () => {
+    mockUseCountdown.mockReturnValue({ remainingSeconds: 0, isExpired: true })
+
+    const { result } = renderHook(() => useInvoiceLifecycle(null, mockMutations as never))
+
+    expect(result.current.pr).toBeNull()
   })
 })

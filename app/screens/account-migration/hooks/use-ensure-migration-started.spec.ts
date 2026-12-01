@@ -251,4 +251,27 @@ describe("useEnsureMigrationStarted", () => {
 
     expect(result.current.hasConnectionIssue).toBe(false)
   })
+  it("still reports an empty payload that arrives after the screen has left, without flagging it", async () => {
+    let settle: (value: unknown) => void = () => undefined
+    mockMigrationStart.mockReturnValue(
+      new Promise((resolve) => {
+        settle = resolve
+      }),
+    )
+
+    const { result, unmount } = renderHook(() =>
+      useEnsureMigrationStarted({ skip: false }),
+    )
+    unmount()
+
+    await act(async () => {
+      settle({ data: { migrationStart: null } })
+    })
+
+    expect(mockReportError).toHaveBeenCalledWith(
+      "Migration start empty payload",
+      expect.objectContaining({ message: "migrationStart returned no payload" }),
+    )
+    expect(result.current.hasConnectionIssue).toBe(false)
+  })
 })

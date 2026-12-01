@@ -1,6 +1,7 @@
 import React from "react"
 import { render, fireEvent } from "@testing-library/react-native"
 
+import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { PasswordInput } from "@app/components/password-input"
 import { ContextForScreen } from "../../../__tests__/screens/helper"
 
@@ -69,5 +70,45 @@ describe("PasswordInput", () => {
 
     fireEvent(getByPlaceholderText("Enter password"), "blur")
     expect(onBlur).toHaveBeenCalledTimes(1)
+  })
+
+  it("hides the password and shows the eye icon by default", () => {
+    const { getByLabelText, UNSAFE_getAllByType: getAllByType } = render(
+      <ContextForScreen>
+        <PasswordInput {...defaultProps} value="secret" />
+      </ContextForScreen>,
+    )
+
+    expect(getByLabelText("Password").props.secureTextEntry).toBe(true)
+    expect(getAllByType(GaloyIcon).map((icon) => icon.props.name)).toEqual(["eye"])
+  })
+
+  it("toggles the password visibility each time the eye button is pressed", () => {
+    const { getByLabelText, UNSAFE_getAllByType: getAllByType } = render(
+      <ContextForScreen>
+        <PasswordInput {...defaultProps} value="secret" />
+      </ContextForScreen>,
+    )
+
+    fireEvent.press(getAllByType(GaloyIcon)[0])
+    expect(getByLabelText("Password").props.secureTextEntry).toBe(false)
+    expect(getAllByType(GaloyIcon)[0].props.name).toBe("eye-slash")
+
+    fireEvent.press(getAllByType(GaloyIcon)[0])
+    expect(getByLabelText("Password").props.secureTextEntry).toBe(true)
+    expect(getAllByType(GaloyIcon)[0].props.name).toBe("eye")
+  })
+
+  it("shows a warning icon next to the error text", () => {
+    const { UNSAFE_getAllByType: getAllByType } = render(
+      <ContextForScreen>
+        <PasswordInput {...defaultProps} error="Too short" />
+      </ContextForScreen>,
+    )
+
+    expect(getAllByType(GaloyIcon).map((icon) => icon.props.name)).toEqual([
+      "eye",
+      "warning-circle",
+    ])
   })
 })

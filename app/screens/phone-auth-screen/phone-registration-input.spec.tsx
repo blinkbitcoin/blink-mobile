@@ -1,11 +1,16 @@
 import React from "react"
-import { StyleProp, StyleSheet, ViewStyle } from "react-native"
+import { ActivityIndicator, StyleProp, StyleSheet, ViewStyle } from "react-native"
 import { Input } from "@rn-vui/themed"
-import { render } from "@testing-library/react-native"
+import { fireEvent, render, screen } from "@testing-library/react-native"
 
+import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
+import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
 import { PhoneCodeChannelType } from "@app/graphql/generated"
+import { i18nObject } from "@app/i18n/i18n-util"
+import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { PhoneRegistrationInitiateScreen } from "@app/screens/phone-auth-screen/phone-registration-input"
 import {
+  ErrorType,
   RequestPhoneCodeStatus,
   type UseRequestPhoneCodeReturn,
 } from "@app/screens/phone-auth-screen/request-phone-code-registration"
@@ -43,6 +48,44 @@ const ThemedInput = Input as unknown as React.ComponentType<{
   containerStyle: StyleProp<ViewStyle>
 }>
 
+loadLocale("en")
+const LL = i18nObject("en")
+
+const baseHookReturn = (): UseRequestPhoneCodeReturn => ({
+  status: RequestPhoneCodeStatus.InputtingPhoneNumber,
+  setStatus: jest.fn(),
+  phoneInputInfo: {
+    countryCode: "SV",
+    countryCallingCode: "503",
+    formattedPhoneNumber: "",
+    rawPhoneNumber: "",
+  },
+  validatedPhoneNumber: undefined,
+  error: undefined,
+  userSubmitPhoneNumber: jest.fn(),
+  phoneCodeChannel: PhoneCodeChannelType.Sms,
+  isWhatsAppSupported: true,
+  isSmsSupported: true,
+  setCountryCode: jest.fn(),
+  setPhoneNumber: jest.fn(),
+  supportedCountries: ["SV", "US"],
+})
+
+const withHook = (overrides: Partial<UseRequestPhoneCodeReturn>) => {
+  const value = { ...baseHookReturn(), ...overrides }
+  mockRequestPhoneCodeRegistration.mockReturnValue(value)
+  return value
+}
+
+const lastPickerProps = () => {
+  const [props] = mockCountryCodePicker.mock.calls.at(-1) ?? []
+  return props as {
+    countryCode: string
+    countryCodes: string[]
+    onSelect: (country: { cca2: string }) => void
+  }
+}
+
 const renderScreen = async () => {
   const screen = render(
     <ContextForScreen>
@@ -63,25 +106,7 @@ const countryButtonStyle = () => {
 describe("PhoneRegistrationInitiateScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockRequestPhoneCodeRegistration.mockReturnValue({
-      status: RequestPhoneCodeStatus.InputtingPhoneNumber,
-      setStatus: jest.fn(),
-      phoneInputInfo: {
-        countryCode: "SV",
-        countryCallingCode: "503",
-        formattedPhoneNumber: "",
-        rawPhoneNumber: "",
-      },
-      validatedPhoneNumber: undefined,
-      error: undefined,
-      userSubmitPhoneNumber: jest.fn(),
-      phoneCodeChannel: PhoneCodeChannelType.Sms,
-      isWhatsAppSupported: true,
-      isSmsSupported: true,
-      setCountryCode: jest.fn(),
-      setPhoneNumber: jest.fn(),
-      supportedCountries: ["SV", "US"],
-    })
+    mockRequestPhoneCodeRegistration.mockReturnValue(baseHookReturn())
   })
 
   it("renders both halves of the phone row", async () => {
@@ -115,5 +140,236 @@ describe("PhoneRegistrationInitiateScreen", () => {
     expect(button.minWidth).toBe(110)
     expect(button.width).toBeUndefined()
     expect(button.flexBasis).toBeUndefined()
+  })
+
+  it("shows only a spinner while the country code is loading", async () => {
+    withHook({ status: RequestPhoneCodeStatus.LoadingCountryCode })
+    const { queryByTestId, queryByText } = await renderScreen()
+
+    expect(screen.UNSAFE_getByType(ActivityIndicator).props.size).toBe("large")
+    expect(queryByTestId("telephoneNumber")).toBeNull()
+    expect(queryByText(LL.PhoneRegistrationInitiateScreen.header())).toBeNull()
+    expect(mockCountryCodePicker).not.toHaveBeenCalled()
+  })
+
+  it("renders the header and no error or info by default", async () => {
+    const { getByText, queryByText } = await renderScreen()
+
+    expect(getByText(LL.PhoneRegistrationInitiateScreen.header())).toBeTruthy()
+    expect(queryByText(LL.PhoneLoginInitiateScreen.infoArgentina())).toBeNull()
+    expect(
+      queryByText(LL.PhoneRegistrationInitiateScreen.errorRequestingCode()),
+    ).toBeNull()
+  })
+
+  it.each([
+    [
+      ErrorType.RequestCodeError,
+      () => LL.PhoneRegistrationInitiateScreen.errorRequestingCode(),
+    ],
+    [ErrorType.TooManyAttemptsError, () => LL.errors.tooManyRequestsPhoneCode()],
+    [
+      ErrorType.InvalidPhoneNumberError,
+      () => LL.PhoneRegistrationInitiateScreen.errorInvalidPhoneNumber(),
+    ],
+    [
+      ErrorType.UnsupportedCountryError,
+      () => LL.PhoneRegistrationInitiateScreen.errorUnsupportedCountry(),
+    ],
+  ])("shows the message for a %s", async (error, message) => {
+    withHook({ error })
+    const { getByText } = await renderScreen()
+
+    expect(getByText(message())).toBeTruthy()
+  })
+
+  it("shows no message for an error type it does not know", async () => {
+    withHook({ error: "SomethingElse" as UseRequestPhoneCodeReturn["error"] })
+    const { queryByText } = await renderScreen()
+
+    for (const message of [
+      LL.PhoneRegistrationInitiateScreen.errorRequestingCode(),
+      LL.errors.tooManyRequestsPhoneCode(),
+      LL.PhoneRegistrationInitiateScreen.errorInvalidPhoneNumber(),
+      LL.PhoneRegistrationInitiateScreen.errorUnsupportedCountry(),
+    ]) {
+      expect(queryByText(message)).toBeNull()
+    }
+  })
+
+  it("reports an unsupported country and offers no button when neither channel is supported", async () => {
+    withHook({
+      isSmsSupported: false,
+      isWhatsAppSupported: false,
+      error: ErrorType.RequestCodeError,
+    })
+    const { getByText, queryByText } = await renderScreen()
+
+    // The unsupported-country message overrides whatever error the hook reported.
+    expect(
+      getByText(LL.PhoneRegistrationInitiateScreen.errorUnsupportedCountry()),
+    ).toBeTruthy()
+    expect(
+      queryByText(LL.PhoneRegistrationInitiateScreen.errorRequestingCode()),
+    ).toBeNull()
+    expect(screen.UNSAFE_queryAllByType(GaloyPrimaryButton)).toHaveLength(0)
+    expect(screen.UNSAFE_queryAllByType(GaloySecondaryButton)).toHaveLength(0)
+  })
+
+  it("offers SMS as primary and WhatsApp as secondary when both are supported", async () => {
+    const hook = withHook({})
+    const { getByText } = await renderScreen()
+
+    fireEvent.press(getByText(LL.PhoneRegistrationInitiateScreen.sms()))
+    expect(hook.userSubmitPhoneNumber).toHaveBeenLastCalledWith(PhoneCodeChannelType.Sms)
+
+    fireEvent.press(getByText(LL.PhoneRegistrationInitiateScreen.whatsapp()))
+    expect(hook.userSubmitPhoneNumber).toHaveBeenLastCalledWith(
+      PhoneCodeChannelType.Whatsapp,
+    )
+    expect(hook.userSubmitPhoneNumber).toHaveBeenCalledTimes(2)
+  })
+
+  it("marks only the SMS button as loading while an SMS code is requested", async () => {
+    withHook({
+      status: RequestPhoneCodeStatus.RequestingCode,
+      phoneCodeChannel: PhoneCodeChannelType.Sms,
+    })
+    await renderScreen()
+
+    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(true)
+    expect(screen.UNSAFE_getByType(GaloySecondaryButton).props.loading).toBe(false)
+  })
+
+  it("marks only the WhatsApp button as loading while a WhatsApp code is requested", async () => {
+    withHook({
+      status: RequestPhoneCodeStatus.RequestingCode,
+      phoneCodeChannel: PhoneCodeChannelType.Whatsapp,
+    })
+    await renderScreen()
+
+    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false)
+    expect(screen.UNSAFE_getByType(GaloySecondaryButton).props.loading).toBe(true)
+  })
+
+  it("does not mark either button as loading while the user is still typing", async () => {
+    await renderScreen()
+
+    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false)
+    expect(screen.UNSAFE_getByType(GaloySecondaryButton).props.loading).toBe(false)
+  })
+
+  it("offers a single SMS button when only SMS is supported", async () => {
+    const hook = withHook({
+      isWhatsAppSupported: false,
+      status: RequestPhoneCodeStatus.RequestingCode,
+      phoneCodeChannel: PhoneCodeChannelType.Sms,
+    })
+    const { queryByText } = await renderScreen()
+
+    const button = screen.UNSAFE_getByType(GaloyPrimaryButton)
+    expect(button.props.title).toBe(LL.PhoneRegistrationInitiateScreen.sms())
+    expect(button.props.loading).toBe(true)
+    expect(screen.UNSAFE_queryAllByType(GaloySecondaryButton)).toHaveLength(0)
+    expect(queryByText(LL.PhoneRegistrationInitiateScreen.whatsapp())).toBeNull()
+
+    button.props.onPress()
+    expect(hook.userSubmitPhoneNumber).toHaveBeenCalledWith(PhoneCodeChannelType.Sms)
+  })
+
+  it("does not mark the lone SMS button as loading for a WhatsApp request", async () => {
+    withHook({
+      isWhatsAppSupported: false,
+      status: RequestPhoneCodeStatus.RequestingCode,
+      phoneCodeChannel: PhoneCodeChannelType.Whatsapp,
+    })
+    await renderScreen()
+
+    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false)
+  })
+
+  it("offers a single WhatsApp button when only WhatsApp is supported", async () => {
+    const hook = withHook({
+      isSmsSupported: false,
+      status: RequestPhoneCodeStatus.RequestingCode,
+      phoneCodeChannel: PhoneCodeChannelType.Whatsapp,
+    })
+    const { queryByText } = await renderScreen()
+
+    const button = screen.UNSAFE_getByType(GaloyPrimaryButton)
+    expect(button.props.title).toBe(LL.PhoneRegistrationInitiateScreen.whatsapp())
+    expect(button.props.loading).toBe(true)
+    expect(screen.UNSAFE_queryAllByType(GaloySecondaryButton)).toHaveLength(0)
+    expect(queryByText(LL.PhoneRegistrationInitiateScreen.sms())).toBeNull()
+    expect(
+      queryByText(LL.PhoneRegistrationInitiateScreen.errorUnsupportedCountry()),
+    ).toBeNull()
+
+    button.props.onPress()
+    expect(hook.userSubmitPhoneNumber).toHaveBeenCalledWith(PhoneCodeChannelType.Whatsapp)
+  })
+
+  it("does not mark the lone WhatsApp button as loading for an SMS request", async () => {
+    withHook({
+      isSmsSupported: false,
+      status: RequestPhoneCodeStatus.RequestingCode,
+      phoneCodeChannel: PhoneCodeChannelType.Sms,
+    })
+    await renderScreen()
+
+    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false)
+  })
+
+  it("shows the Argentina notice for an Argentine number", async () => {
+    withHook({
+      phoneInputInfo: {
+        countryCode: "AR",
+        countryCallingCode: "54",
+        formattedPhoneNumber: "",
+        rawPhoneNumber: "",
+      },
+    })
+    const { getByText } = await renderScreen()
+
+    expect(getByText(LL.PhoneLoginInitiateScreen.infoArgentina())).toBeTruthy()
+    expect(lastPickerProps().countryCode).toBe("AR")
+  })
+
+  it("falls back to El Salvador in the picker when no phone info is known", async () => {
+    withHook({ phoneInputInfo: undefined })
+    const { getByTestId, queryByText } = await renderScreen()
+
+    expect(lastPickerProps().countryCode).toBe("SV")
+    expect(getByTestId("telephoneNumber").props.value).toBeUndefined()
+    expect(queryByText(LL.PhoneLoginInitiateScreen.infoArgentina())).toBeNull()
+  })
+
+  it("passes the supported countries to the picker and forwards a selection", async () => {
+    const hook = withHook({ supportedCountries: ["SV", "US", "AR"] })
+    await renderScreen()
+
+    const picker = lastPickerProps()
+    expect(picker.countryCodes).toEqual(["SV", "US", "AR"])
+    picker.onSelect({ cca2: "US" })
+    expect(hook.setCountryCode).toHaveBeenCalledWith("US")
+  })
+
+  it("shows the raw number in the field and forwards typed text", async () => {
+    const hook = withHook({
+      phoneInputInfo: {
+        countryCode: "SV",
+        countryCallingCode: "503",
+        formattedPhoneNumber: "+503 7012 3456",
+        rawPhoneNumber: "70123456",
+      },
+    })
+    const { getByTestId } = await renderScreen()
+
+    const field = getByTestId("telephoneNumber")
+    expect(field.props.value).toBe("70123456")
+    expect(field.props.placeholder).toBe("123-456-7890")
+
+    fireEvent.changeText(field, "7012")
+    expect(hook.setPhoneNumber).toHaveBeenCalledWith("7012")
   })
 })

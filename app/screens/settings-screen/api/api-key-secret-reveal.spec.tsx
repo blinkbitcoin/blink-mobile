@@ -1,6 +1,9 @@
 import React from "react"
-import { fireEvent, render, screen } from "@testing-library/react-native"
+import { Alert, Share } from "react-native"
+import Clipboard from "@react-native-clipboard/clipboard"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native"
 
+import { toastShow } from "@app/utils/toast"
 import { i18nObject } from "@app/i18n/i18n-util"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { ApiKeySecretReveal } from "@app/screens/settings-screen/api/api-key-secret-reveal"
@@ -31,6 +34,13 @@ jest.mock("@react-navigation/native", () => {
     }),
   }
 })
+
+const mockRecordError = jest.fn()
+
+jest.mock("@react-native-firebase/crashlytics", () => ({
+  __esModule: true,
+  default: () => ({ recordError: mockRecordError, log: jest.fn() }),
+}))
 
 jest.mock("@app/utils/toast", () => ({
   toastShow: jest.fn(),
@@ -92,5 +102,71 @@ describe("ApiKeySecretReveal", () => {
     expect(mockGoBack).toHaveBeenCalled()
     const event = emitBeforeRemove()
     expect(event.preventDefault).not.toHaveBeenCalled()
+  })
+  it("copies the secret with the secret-copied message when the secret is pressed", () => {
+    renderReveal()
+
+    fireEvent.press(screen.getByTestId("api-key-secret"))
+
+    expect(Clipboard.setString).toHaveBeenCalledWith(API_KEY_SECRET)
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "success",
+        message: LL.ApiScreen.secretCopied(),
+      }),
+    )
+  })
+
+  it("clears the copied secret from the clipboard after 60 seconds", async () => {
+    jest.useFakeTimers()
+    try {
+      jest.mocked(Clipboard.getString).mockResolvedValue(API_KEY_SECRET)
+      renderReveal()
+
+      fireEvent.press(screen.getByTestId("api-key-secret"))
+      jest.mocked(Clipboard.setString).mockClear()
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(59_999)
+      })
+      expect(Clipboard.setString).not.toHaveBeenCalled()
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(1)
+      })
+      expect(Clipboard.setString).toHaveBeenCalledWith("")
+    } finally {
+      jest.mocked(Clipboard.getString).mockImplementation(() => Promise.resolve(""))
+      jest.useRealTimers()
+    }
+  })
+
+  it("records and alerts the error when sharing fails", async () => {
+    const error = new Error("share sheet unavailable")
+    jest.spyOn(Share, "share").mockRejectedValueOnce(error)
+    const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {})
+    renderReveal()
+
+    fireEvent.press(screen.getByTestId(LL.common.share()))
+
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith("share sheet unavailable"))
+    expect(mockRecordError).toHaveBeenCalledWith(error)
+  })
+
+  it("ignores a share failure that is not an Error", async () => {
+    const shareSpy = jest.spyOn(Share, "share").mockRejectedValueOnce("dismissed")
+    const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {})
+    renderReveal()
+
+    fireEvent.press(screen.getByTestId(LL.common.share()))
+
+    await waitFor(() =>
+      expect(shareSpy).toHaveBeenCalledWith({ message: API_KEY_SECRET }),
+    )
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0)
+    })
+    expect(alertSpy).not.toHaveBeenCalled()
+    expect(mockRecordError).not.toHaveBeenCalled()
   })
 })

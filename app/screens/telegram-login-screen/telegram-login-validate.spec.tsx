@@ -1,5 +1,5 @@
 import React from "react"
-import { render, screen, waitFor } from "@testing-library/react-native"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native"
 import { RouteProp } from "@react-navigation/native"
 
 import { MockedProvider } from "@apollo/client/testing/react"
@@ -129,5 +129,104 @@ describe("Telegram Login Screen", () => {
         screen.getByText(LL.TelegramValidationScreen.errorOpenAppError()),
       ).toBeTruthy()
     })
+  })
+
+  const renderWithHook = (
+    hookValue: Partial<ReturnType<typeof useTelegramLogin>> | Record<string, unknown>,
+    route = mockRoute,
+  ) => {
+    const handleTelegramLogin = jest.fn()
+    mockUseTelegramLogin.mockReturnValue({
+      loading: false,
+      error: null,
+      isPollingForAuth: false,
+      handleTelegramLogin,
+      ...hookValue,
+    })
+    render(
+      <ContextForScreen>
+        <TelegramLogin mockRoute={route} />
+      </ContextForScreen>,
+    )
+    return handleTelegramLogin
+  }
+
+  it.each([
+    [ErrorType.FetchParamsError, () => LL.TelegramValidationScreen.errorFetchParams()],
+    [ErrorType.FetchLoginError, () => LL.TelegramValidationScreen.errorFetchLogin()],
+    [ErrorType.TimeoutError, () => LL.TelegramValidationScreen.errorAuthTimeout()],
+    [ErrorType.OpenAppError, () => LL.TelegramValidationScreen.errorOpenAppError()],
+  ])("translates the %s error", async (error, expected) => {
+    renderWithHook({ error })
+
+    expect(await screen.findByText(expected())).toBeTruthy()
+  })
+
+  it("shows an unknown error message as it is", async () => {
+    renderWithHook({ error: "Phone already used" })
+
+    expect(await screen.findByText("Phone already used")).toBeTruthy()
+  })
+
+  it("shows no error box when the error is not a string", async () => {
+    renderWithHook({ error: { code: 42 } })
+
+    await waitFor(() => {
+      expect(screen.getByText(LL.TelegramValidationScreen.text())).toBeTruthy()
+    })
+    for (const message of [
+      LL.TelegramValidationScreen.errorFetchParams(),
+      LL.TelegramValidationScreen.errorFetchLogin(),
+      LL.TelegramValidationScreen.errorAuthTimeout(),
+      LL.TelegramValidationScreen.errorOpenAppError(),
+    ]) {
+      expect(screen.queryByText(message)).toBeNull()
+    }
+  })
+
+  it("shows no polling info when not polling", async () => {
+    renderWithHook({})
+
+    await waitFor(() => {
+      expect(screen.getByText(LL.TelegramValidationScreen.text())).toBeTruthy()
+    })
+    expect(
+      screen.queryByText(LL.TelegramValidationScreen.waitingForAuthorization()),
+    ).toBeNull()
+  })
+
+  it("passes the phone and onboarding flag to the hook and starts the login on mount", async () => {
+    const handleTelegramLogin = renderWithHook(
+      {},
+      { ...mockRoute, params: { ...mockRoute.params, onboarding: true } },
+    )
+
+    await waitFor(() => {
+      expect(handleTelegramLogin).toHaveBeenCalled()
+    })
+    expect(mockUseTelegramLogin).toHaveBeenCalledWith("+50378662557", true)
+  })
+
+  it("starts the login again when the button is pressed", async () => {
+    const handleTelegramLogin = renderWithHook({})
+    await waitFor(() => {
+      expect(handleTelegramLogin).toHaveBeenCalledTimes(1)
+    })
+
+    fireEvent.press(screen.getByText(LL.TelegramValidationScreen.loginWithTelegram()))
+
+    expect(handleTelegramLogin).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    ["loading", { loading: true }],
+    ["polling", { isPollingForAuth: true }],
+  ])("shows the button as busy while %s", async (_label, hookValue) => {
+    renderWithHook(hookValue)
+
+    await waitFor(() => {
+      expect(screen.getByText(LL.TelegramValidationScreen.text())).toBeTruthy()
+    })
+    expect(screen.queryByText(LL.TelegramValidationScreen.loginWithTelegram())).toBeNull()
   })
 })

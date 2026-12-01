@@ -4,15 +4,20 @@ import { loadLocale } from "@app/i18n/i18n-util.sync"
 import { useCardPinUpdate } from "@app/screens/card-screen/pin-screens/hooks/use-card-pin-update"
 
 const mockMutate = jest.fn()
+let mockMutationLoading = false
+let mockPublicKeyLoading = false
 jest.mock("@app/graphql/generated", () => ({
-  useCardPinUpdateMutation: () => [mockMutate, { loading: false }],
+  useCardPinUpdateMutation: () => [mockMutate, { loading: mockMutationLoading }],
 }))
 
 let mockCard: { id: string } | undefined = { id: "card-123" }
 const mockFetchPublicKey = jest.fn()
 jest.mock("@app/screens/card-screen/hooks", () => ({
   useCardData: () => ({ card: mockCard }),
-  useCardEncryption: () => ({ fetchPublicKey: mockFetchPublicKey, loading: false }),
+  useCardEncryption: () => ({
+    fetchPublicKey: mockFetchPublicKey,
+    loading: mockPublicKeyLoading,
+  }),
 }))
 
 jest.mock("@app/screens/card-screen/utils/card-encryption", () => ({
@@ -57,6 +62,8 @@ describe("useCardPinUpdate", () => {
     loadLocale("en")
     jest.clearAllMocks()
     mockCard = { id: "card-123" }
+    mockMutationLoading = false
+    mockPublicKeyLoading = false
     mockFetchPublicKey.mockResolvedValue({
       data: {
         cardEncryptionPublicKey:
@@ -186,5 +193,76 @@ describe("useCardPinUpdate", () => {
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Network error" }),
     )
+  })
+
+  it("returns false without a toast when something other than an Error is thrown", async () => {
+    mockMutate.mockRejectedValue("boom")
+
+    const { result } = renderHook(() => useCardPinUpdate())
+
+    let success = true
+    await act(async () => {
+      success = await result.current.updatePin("5829")
+    })
+
+    expect(success).toBe(false)
+    expect(toastShow).not.toHaveBeenCalled()
+  })
+
+  it("returns false and shows toast when fetching the public key returns no data", async () => {
+    mockFetchPublicKey.mockResolvedValue({ data: undefined })
+
+    const { result } = renderHook(() => useCardPinUpdate())
+
+    let success = true
+    await act(async () => {
+      success = await result.current.updatePin("5829")
+    })
+
+    expect(success).toBe(false)
+    expect(mockMutate).not.toHaveBeenCalled()
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Failed to update PIN. Please try again." }),
+    )
+  })
+
+  it("returns false and shows toast when the mutation returns no data", async () => {
+    mockMutate.mockResolvedValue({ data: undefined })
+
+    const { result } = renderHook(() => useCardPinUpdate())
+
+    let success = true
+    await act(async () => {
+      success = await result.current.updatePin("5829")
+    })
+
+    expect(success).toBe(false)
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Failed to update PIN. Please try again." }),
+    )
+  })
+
+  describe("loading", () => {
+    it("is false when neither request is in flight", () => {
+      const { result } = renderHook(() => useCardPinUpdate())
+
+      expect(result.current.loading).toBe(false)
+    })
+
+    it("is true while the mutation is in flight", () => {
+      mockMutationLoading = true
+
+      const { result } = renderHook(() => useCardPinUpdate())
+
+      expect(result.current.loading).toBe(true)
+    })
+
+    it("is true while the public key is being fetched", () => {
+      mockPublicKeyLoading = true
+
+      const { result } = renderHook(() => useCardPinUpdate())
+
+      expect(result.current.loading).toBe(true)
+    })
   })
 })

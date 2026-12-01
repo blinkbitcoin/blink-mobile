@@ -56,6 +56,7 @@ describe("SupportOnboardingScreen", () => {
       </ContextForScreen>,
     )
 
+    expect(getByText(LL.OnboardingScreen.supportScreen.title())).toBeTruthy()
     expect(
       getByText(
         LL.OnboardingScreen.supportScreen.description({ email: FEEDBACK_EMAIL_ADDRESS }),
@@ -90,5 +91,69 @@ describe("SupportOnboardingScreen", () => {
 
     fireEvent.press(getByText(LL.OnboardingScreen.supportScreen.primaryButton()))
     expect(mockReplace).toHaveBeenCalledWith("Primary")
+  })
+  describe("back navigation", () => {
+    type BeforeRemoveHandler = (event: {
+      data: { action: { type: string } }
+      preventDefault: () => void
+    }) => void
+
+    const renderAndCaptureHandler = () => {
+      const unsubscribe = jest.fn()
+      let handler: BeforeRemoveHandler | undefined
+      const addListener = jest.fn((event: string, listener: BeforeRemoveHandler) => {
+        if (event === "beforeRemove") handler = listener
+        return unsubscribe
+      })
+      ;(useNavigation as jest.Mock).mockReturnValue({ navigate: jest.fn(), addListener })
+
+      const utils = render(
+        <ContextForScreen>
+          <SupportOnboardingScreen route={{ ...route, params: { canGoBack: false } }} />
+        </ContextForScreen>,
+      )
+
+      return { ...utils, addListener, unsubscribe, getHandler: () => handler }
+    }
+
+    const fire = (handler: BeforeRemoveHandler | undefined, type: string) => {
+      const preventDefault = jest.fn()
+      handler?.({ data: { action: { type } }, preventDefault })
+      return preventDefault
+    }
+
+    it("blocks POP and GO_BACK but allows other removals when canGoBack is false", () => {
+      const { addListener, getHandler } = renderAndCaptureHandler()
+
+      expect(addListener).toHaveBeenCalledWith("beforeRemove", expect.any(Function))
+      expect(fire(getHandler(), "POP")).toHaveBeenCalledTimes(1)
+      expect(fire(getHandler(), "GO_BACK")).toHaveBeenCalledTimes(1)
+      expect(fire(getHandler(), "NAVIGATE")).not.toHaveBeenCalled()
+    })
+
+    it("removes the back-blocking listener on unmount when canGoBack is false", () => {
+      const { unmount, unsubscribe } = renderAndCaptureHandler()
+
+      expect(unsubscribe).not.toHaveBeenCalled()
+      unmount()
+      expect(unsubscribe).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it.each([
+    ["canGoBack is true", route],
+    ["there are no params", { key: "test-key", name: "supportScreen" as const }],
+    ["canGoBack is missing", { ...route, params: {} }],
+  ])("does not block back navigation when %s", (_label, testRoute) => {
+    const addListener = jest.fn(() => jest.fn())
+    ;(useNavigation as jest.Mock).mockReturnValue({ navigate: jest.fn(), addListener })
+
+    render(
+      <ContextForScreen>
+        <SupportOnboardingScreen route={testRoute} />
+      </ContextForScreen>,
+    )
+
+    expect(addListener).not.toHaveBeenCalled()
   })
 })

@@ -718,5 +718,135 @@ describe("state-migrations schema 10", () => {
         expect(result.error).toBeInstanceOf(Error)
       }
     })
+
+    it("wraps a thrown string into an Error carrying that string as its message", async () => {
+      const state = {
+        schemaVersion: 4,
+        galoyInstance: {
+          get name(): string {
+            // eslint-disable-next-line no-throw-literal
+            throw "primitive failure"
+          },
+        },
+        galoyAuthToken: "token",
+      }
+
+      const result = await migratePersistentState(state)
+
+      expect(result.status).toBe(MigrationStatus.Failed)
+      if (result.status === MigrationStatus.Failed) {
+        expect(result.error).toBeInstanceOf(Error)
+        expect(result.error.message).toBe("primitive failure")
+        expect(result.rawData).toBe(state)
+      }
+    })
+
+    it("names an undefined schemaVersion in the unrecognized-version error", async () => {
+      const result = await migratePersistentState({ galoyAuthToken: "token" })
+
+      expect(result).toEqual({
+        status: MigrationStatus.Failed,
+        error: new Error("Unrecognized persistent state schemaVersion: undefined"),
+        rawData: { galoyAuthToken: "token" },
+      })
+    })
+  })
+})
+
+describe("state-migrations schema 4 galoy instance mapping", () => {
+  const state4With = (galoyInstance: Record<string, unknown>) => ({
+    schemaVersion: 4,
+    hasShownStableSatsWelcome: false,
+    isUsdDisabled: false,
+    galoyInstance,
+    galoyAuthToken: "token-v4",
+    isAnalyticsEnabled: true,
+  })
+
+  it("maps the legacy BBW instance to Main", async () => {
+    const result = await migratePersistentState(
+      state4With({ id: "BBW", name: "BBW", graphqlUri: "https://old" }),
+    )
+
+    expect(result).toEqual({
+      status: MigrationStatus.Ok,
+      state: {
+        schemaVersion: 21,
+        galoyAuthToken: "token-v4",
+        galoyInstance: { id: "Main" },
+      },
+    })
+  })
+
+  it("keeps the whole Custom instance object, re-tagged with id Custom", async () => {
+    const custom = {
+      id: "Whatever",
+      name: "Custom",
+      graphqlUri: "https://custom.example/graphql",
+      lnAddressHostname: "custom.example",
+    }
+
+    const result = await migratePersistentState(state4With(custom))
+
+    expect(result.status).toBe(MigrationStatus.Ok)
+    if (result.status === MigrationStatus.Ok) {
+      expect(result.state.galoyInstance).toEqual({ ...custom, id: "Custom" })
+      expect(result.state.galoyAuthToken).toBe("token-v4")
+    }
+  })
+
+  it("maps a named built-in instance such as Staging to its id", async () => {
+    const result = await migratePersistentState(
+      state4With({ id: "Staging", name: "Staging" }),
+    )
+
+    expect(result.status).toBe(MigrationStatus.Ok)
+    if (result.status === MigrationStatus.Ok) {
+      expect(result.state.galoyInstance).toEqual({ id: "Staging" })
+    }
+  })
+
+  it("drops the legacy v4 flags, keeping only token and instance", async () => {
+    const result = await migratePersistentState(
+      state4With({ id: "Local", name: "Local" }),
+    )
+
+    expect(result.status).toBe(MigrationStatus.Ok)
+    if (result.status === MigrationStatus.Ok) {
+      expect(result.state).toEqual({
+        schemaVersion: 21,
+        galoyAuthToken: "token-v4",
+        galoyInstance: { id: "Local" },
+      })
+    }
+  })
+
+  it("passes an unknown instance name through as its id", async () => {
+    // Looks off: an unknown name is cast to "Staging" | "Local" and stored as an id
+    // no instance resolves, instead of failing or falling back to Main.
+    const result = await migratePersistentState(state4With({ id: "Gone", name: "Gone" }))
+
+    expect(result.status).toBe(MigrationStatus.Ok)
+    if (result.status === MigrationStatus.Ok) {
+      expect(result.state.galoyInstance).toEqual({ id: "Gone" })
+    }
+  })
+
+  it("fails a BBW state when no Blink instance exists to map it onto", async () => {
+    let isolated: typeof import("@app/store/persistent-state/state-migrations")
+    jest.isolateModules(() => {
+      jest.doMock("@app/config", () => ({ GALOY_INSTANCES: [] }))
+      isolated = jest.requireActual("@app/store/persistent-state/state-migrations")
+    })
+
+    const state = state4With({ id: "BBW", name: "BBW" })
+    const result = await isolated!.migratePersistentState(state)
+
+    expect(result).toEqual({
+      status: MigrationStatus.Failed,
+      error: new Error("Galoy instance not found"),
+      rawData: state,
+    })
+    jest.dontMock("@app/config")
   })
 })

@@ -252,4 +252,35 @@ describe("PhoneInput", () => {
       expect.objectContaining({ countryCode: "SV" }),
     )
   })
+
+  it("keeps the detected country while the typed number names none", () => {
+    const onChangeText = jest.fn()
+    const onChangeInfo = jest.fn()
+    const { getByTestId } = renderInput(
+      <PhoneInput value="" onChangeText={onChangeText} onChangeInfo={onChangeInfo} />,
+    )
+
+    fireEvent.changeText(getByTestId("telephoneNumber"), "7")
+
+    expect(onChangeText).toHaveBeenCalledWith("7")
+    expect(onChangeInfo).toHaveBeenLastCalledWith(
+      expect.objectContaining({ countryCode: "SV" }),
+    )
+  })
+
+  it("paints both halves with the caller's background colour", () => {
+    const rendered = renderInput(
+      <PhoneInput value="" bgColor="#123456" onChangeText={jest.fn()} />,
+    )
+
+    const [props] = mockCountryCodePicker.mock.calls.at(-1) ?? []
+    expect(StyleSheet.flatten(props.buttonStyle as StyleProp<ViewStyle>)).toEqual(
+      expect.objectContaining({ backgroundColor: "#123456" }),
+    )
+    expect(
+      StyleSheet.flatten(
+        rendered.UNSAFE_getByType(ThemedInput).props.inputContainerStyle,
+      ),
+    ).toEqual(expect.objectContaining({ backgroundColor: "#123456" }))
+  })
 })

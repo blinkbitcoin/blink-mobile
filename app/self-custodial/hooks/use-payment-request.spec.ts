@@ -9,6 +9,7 @@ import {
   mockSdk,
   usdWallet,
 } from "../../../__tests__/helpers/self-custodial-payment-request"
+import { Invoice } from "@app/screens/receive-bitcoin-screen/payment/index.types"
 import { usePaymentRequest } from "@app/self-custodial/hooks/use-payment-request"
 
 const mockReceiveLightning = jest.fn()
@@ -280,6 +281,22 @@ describe("usePaymentRequest", () => {
 
     const invoice = result.current?.pr?.info?.data?.getCopyableInvoiceFn()
     expect(invoice).toBe("lnbc1test...")
+  })
+
+  it("keeps serving the Lightning invoice when switched to PayCode without a lightning address", async () => {
+    const { result } = renderHook(() => usePaymentRequest())
+    await waitFor(() => {
+      expect(result.current?.state).toBe("Created")
+    })
+
+    act(() => {
+      result.current?.setType(Invoice.PayCode)
+    })
+
+    expect(result.current?.type).toBe(Invoice.PayCode)
+    expect(result.current?.info?.data?.invoiceType).toBe(Invoice.PayCode)
+    expect(result.current?.info?.data?.getCopyableInvoiceFn()).toBe("lnbc1test...")
+    expect(mockReceiveLightning).toHaveBeenCalledTimes(1)
   })
 
   it("setMemo updates memo from memoChangeText", async () => {
@@ -715,5 +732,106 @@ describe("usePaymentRequest", () => {
       })
       expect(mockReceiveLightning).toHaveBeenCalledTimes(1)
     })
+  })
+})
+
+describe("usePaymentRequest — address errors, late limits and no-op setters", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockLoadIssuedOnchainAddress.mockResolvedValue(null)
+    mockSaveIssuedOnchainAddress.mockResolvedValue(undefined)
+    applyPaymentRequestDefaults({
+      receiveLightning: mockReceiveLightning,
+      receiveOnchain: mockReceiveOnchain,
+      selfCustodialWallet: mockSelfCustodialWallet,
+      activeWallet: mockActiveWallet,
+      convertMoneyAmount: mockConvertMoneyAmount,
+      addPendingAutoConvert: mockAddPendingAutoConvert,
+      fetchAutoConvertMinSats: mockFetchAutoConvertMinSats,
+      useReceiveAssetMode: mockUseReceiveAssetMode,
+      lightningAddressGated: mockLightningAddressGated,
+      pendingDeposits: mockPendingDeposits,
+      formatMoneyAmount: mockFormatMoneyAmount,
+    })
+  })
+
+  it("records an empty error list when the on-chain adapter returns neither address nor errors", async () => {
+    mockReceiveOnchain.mockResolvedValue({})
+
+    const { result } = renderHook(() => usePaymentRequest())
+
+    await waitFor(() => {
+      expect(mockRecordError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "Self-custodial onchain address request returned no address: []",
+        }),
+      )
+    })
+    expect(result.current?.onchainAddress).toBeUndefined()
+    expect(mockSaveIssuedOnchainAddress).not.toHaveBeenCalled()
+  })
+
+  it("records the adapter's errors when the on-chain adapter returns no address", async () => {
+    mockReceiveOnchain.mockResolvedValue({ errors: [{ message: "no utxo service" }] })
+
+    renderHook(() => usePaymentRequest())
+
+    await waitFor(() => {
+      expect(mockRecordError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message:
+            'Self-custodial onchain address request returned no address: [{"message":"no utxo service"}]',
+        }),
+      )
+    })
+  })
+
+  it("ignores an auto-convert minimum that resolves after the SDK was replaced", async () => {
+    let resolveFirst: (sats: number) => void = () => {}
+    mockFetchAutoConvertMinSats
+      .mockReturnValueOnce(
+        new Promise<number>((resolve) => {
+          resolveFirst = resolve
+        }),
+      )
+      .mockResolvedValueOnce(2_000)
+    const otherSdk = { id: "other-sdk" }
+
+    const { result, rerender } = renderHook(() => usePaymentRequest())
+    await flushEffects()
+
+    mockSelfCustodialWallet.mockReturnValue({
+      sdk: otherSdk,
+      lastReceivedPaymentId: null,
+      allTransactions: [],
+    })
+    rerender({})
+    await waitFor(() => {
+      expect(result.current?.autoConvertMinSats).toBe(2_000)
+    })
+
+    await act(async () => {
+      resolveFirst(99_999)
+    })
+
+    expect(mockFetchAutoConvertMinSats).toHaveBeenNthCalledWith(1, mockSdk)
+    expect(mockFetchAutoConvertMinSats).toHaveBeenNthCalledWith(2, otherSdk)
+    expect(result.current?.autoConvertMinSats).toBe(2_000)
+  })
+
+  it("exposes setExpirationTime as a no-op since self-custodial invoices have no expiry control", async () => {
+    const { result } = renderHook(() => usePaymentRequest())
+    await waitFor(() => {
+      expect(result.current?.state).toBe("Created")
+    })
+
+    act(() => {
+      expect(result.current?.setExpirationTime(60)).toBeUndefined()
+    })
+
+    expect(result.current?.state).toBe("Created")
+    expect(result.current?.expirationTime).toBe(0)
+    expect(result.current?.expiresInSeconds).toBeNull()
+    expect(mockReceiveLightning).toHaveBeenCalledTimes(1)
   })
 })

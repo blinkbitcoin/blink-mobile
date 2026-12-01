@@ -1,6 +1,9 @@
 import { act, renderHook } from "@testing-library/react-hooks"
 
-import { useReplaceCardFlow } from "@app/screens/card-screen/replace-card-screens/hooks/use-replace-card-flow"
+import {
+  Step,
+  useReplaceCardFlow,
+} from "@app/screens/card-screen/replace-card-screens/hooks/use-replace-card-flow"
 import { ShippingAddress } from "@app/screens/card-screen/types"
 
 const mockAddListener = jest.fn()
@@ -68,6 +71,27 @@ describe("useReplaceCardFlow", () => {
       const { result } = renderPhysicalFlow()
 
       expect(result.current.totalSteps).toBe(3)
+    })
+
+    it("orders ReportIssue, Delivery, Confirm for a physical card", () => {
+      const { result } = renderPhysicalFlow()
+
+      expect(result.current.stepOrder).toEqual([
+        Step.ReportIssue,
+        Step.Delivery,
+        Step.Confirm,
+      ])
+      expect(Step).toEqual({
+        ReportIssue: "ReportIssue",
+        Delivery: "Delivery",
+        Confirm: "Confirm",
+      })
+    })
+
+    it("orders ReportIssue, Confirm for a virtual card", () => {
+      const { result } = renderVirtualFlow()
+
+      expect(result.current.stepOrder).toEqual([Step.ReportIssue, Step.Confirm])
     })
 
     it("has totalSteps 2 for virtual card", () => {
@@ -296,14 +320,28 @@ describe("useReplaceCardFlow", () => {
   })
 
   describe("completeFlow", () => {
-    it("marks flow as complete", () => {
+    it("lets the screen be removed without stepping back once complete", () => {
       const { result } = renderPhysicalFlow()
 
+      act(() => {
+        result.current.goToNextStep()
+        result.current.goToNextStep()
+      })
       act(() => {
         result.current.completeFlow()
       })
 
-      expect(result.current).toBeTruthy()
+      const listener =
+        mockAddListener.mock.calls[mockAddListener.mock.calls.length - 1][1]
+      const event = { preventDefault: jest.fn() }
+
+      act(() => {
+        listener(event)
+      })
+
+      expect(event.preventDefault).not.toHaveBeenCalled()
+      expect(result.current.currentStep).toBe("Confirm")
+      expect(result.current.stepNumber).toBe(3)
     })
   })
 

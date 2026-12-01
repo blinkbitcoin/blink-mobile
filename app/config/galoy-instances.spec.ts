@@ -124,3 +124,89 @@ it("backfills fields persisted as undefined on a Custom instance", () => {
   expect(res.sparkExplorer).toBe(GALOY_INSTANCES[0].sparkExplorer)
   expect(res.fiatUrl).toBe(GALOY_INSTANCES[0].fiatUrl)
 })
+
+describe("Local instance host resolution", () => {
+  type NativeSetup = {
+    turboModule?: { getConstants?: () => { scriptURL?: string } } | null
+    nativeSourceCode?: { scriptURL?: string }
+  }
+
+  const loadLocalInstance = ({ turboModule, nativeSourceCode }: NativeSetup) => {
+    let local: (typeof GALOY_INSTANCES)[number] | undefined
+    jest.isolateModules(() => {
+      jest.doMock("react-native", () => ({
+        TurboModuleRegistry: { getEnforcing: () => turboModule },
+        NativeModules: { SourceCode: nativeSourceCode },
+      }))
+      const mod = jest.requireActual<typeof import("@app/config/galoy-instances")>(
+        "@app/config/galoy-instances",
+      )
+      local = mod.GALOY_INSTANCES[2]
+    })
+    jest.dontMock("react-native")
+    return local!
+  }
+
+  it("uses the host of the turbo module's script URL", () => {
+    const local = loadLocalInstance({
+      turboModule: {
+        getConstants: () => ({ scriptURL: "http://192.168.1.20:8081/index.bundle" }),
+      },
+    })
+
+    expect(local).toEqual({
+      id: "Local",
+      name: "Local",
+      graphqlUri: "http://192.168.1.20:4455/graphql",
+      graphqlWsUri: "ws://192.168.1.20:4455/graphqlws",
+      authUrl: "http://192.168.1.20:4455",
+      posUrl: "http://192.168.1.20:3000",
+      kycUrl: "http://192.168.1.20:3000",
+      lnAddressHostname: "192.168.1.20:3000",
+      blockExplorer: "https://mempool.space/signet/tx/",
+      sparkExplorer: "https://sparkscan.io/tx/",
+      fiatUrl: "http://192.168.1.20:3000",
+    })
+  })
+
+  it("falls back to the legacy native module's script URL", () => {
+    const local = loadLocalInstance({
+      turboModule: null,
+      nativeSourceCode: { scriptURL: "http://10.0.2.2:8081/index.bundle" },
+    })
+
+    expect(local.graphqlUri).toBe("http://10.0.2.2:4455/graphql")
+  })
+
+  it("falls back to the legacy native module when the turbo module has no constants", () => {
+    const local = loadLocalInstance({
+      turboModule: {},
+      nativeSourceCode: { scriptURL: "https://dev.example:8081/index.bundle" },
+    })
+
+    expect(local.authUrl).toBe("http://dev.example:4455")
+  })
+
+  it("uses localhost when no script URL is known", () => {
+    const local = loadLocalInstance({ turboModule: { getConstants: () => ({}) } })
+
+    expect(local.graphqlUri).toBe("http://localhost:4455/graphql")
+  })
+
+  it("uses localhost when the script URL has no scheme", () => {
+    const local = loadLocalInstance({
+      turboModule: { getConstants: () => ({ scriptURL: "index.bundle" }) },
+    })
+
+    expect(local.lnAddressHostname).toBe("localhost:3000")
+  })
+
+  it("keeps a host without a port", () => {
+    const local = loadLocalInstance({
+      turboModule: { getConstants: () => ({ scriptURL: "http://devbox/index.bundle" }) },
+    })
+
+    // the path is not stripped, only the port, so the host keeps the bundle path
+    expect(local.posUrl).toBe("http://devbox/index.bundle:3000")
+  })
+})

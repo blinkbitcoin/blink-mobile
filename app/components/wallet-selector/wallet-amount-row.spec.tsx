@@ -1,6 +1,6 @@
 import React from "react"
 import { Text as ReactNativeText } from "react-native"
-import { render } from "@testing-library/react-native"
+import { fireEvent, render } from "@testing-library/react-native"
 
 import { WalletAmountRow } from "@app/components/wallet-selector/wallet-amount-row"
 import { WalletCurrency } from "@app/graphql/generated"
@@ -17,14 +17,39 @@ jest.mock("@rn-vui/themed", () => ({
         value,
         placeholder,
         testID,
+        onFocus,
+        onChangeText,
+        selection,
+        showSoftInputOnFocus,
+        pointerEvents,
       }: {
         value: string
         onFocus: () => void
+        onChangeText: (text: string) => void
         placeholder: string
         testID?: string
+        selection: { start: number; end: number }
+        showSoftInputOnFocus: boolean
+        pointerEvents: string
       },
       _ref: React.Ref<InputRef>,
-    ) => <ReactNativeText testID={testID}>{value || placeholder}</ReactNativeText>,
+    ) => {
+      const ReactNative = jest.requireActual("react-native")
+      return (
+        <ReactNative.View>
+          <ReactNativeText testID={testID}>{value || placeholder}</ReactNativeText>
+          <ReactNative.TextInput
+            testID="amount-input"
+            value={value}
+            onFocus={onFocus}
+            onChangeText={onChangeText}
+            selection={selection}
+            showSoftInputOnFocus={showSoftInputOnFocus}
+            pointerEvents={pointerEvents}
+          />
+        </ReactNative.View>
+      )
+    },
   ),
   useTheme: () => ({
     theme: {
@@ -33,19 +58,11 @@ jest.mock("@rn-vui/themed", () => ({
       },
     },
   }),
-  makeStyles: () => () => ({
-    row: {},
-    disabledOpacity: {},
-    primaryNumberContainer: {},
-    inputWithOverlay: {},
-    primaryNumberText: {},
-    primaryNumberInputContainer: {},
-    inputOverlay: {},
-    rightColumn: {},
-    currencyBubbleText: {},
-    walletSelectorBalanceContainer: {},
-    convertText: {},
-  }),
+  // Runs the real style factory so the row's styles are part of what is checked
+  makeStyles:
+    (factory: (theme: { colors: Record<string, string> }) => Record<string, unknown>) =>
+    () =>
+      factory({ colors: { black: "black", grey1: "grey1", grey3: "grey3" } }),
 }))
 
 jest.mock("@app/i18n/i18n-react", () => ({
@@ -172,5 +189,65 @@ describe("WalletAmountRow", () => {
     )
 
     expect(getByText("Enter amount")).toBeTruthy()
+  })
+
+  const renderRow = (
+    overrides: Partial<React.ComponentProps<typeof WalletAmountRow>> = {},
+  ) =>
+    render(
+      <WalletAmountRow
+        inputRef={mockInputRef}
+        value="100"
+        placeholder="0"
+        selection={{ start: 1, end: 2 }}
+        isLocked={false}
+        onOverlayPress={mockOnOverlayPress}
+        onFocus={mockOnFocus}
+        currency={WalletCurrency.Btc}
+        balancePrimary="1,000 sats"
+        {...overrides}
+      />,
+    )
+
+  it("keeps the soft keyboard away and ignores typed text", () => {
+    const { getByTestId, getByText } = renderRow()
+    const input = getByTestId("amount-input")
+
+    expect(input.props.showSoftInputOnFocus).toBe(false)
+    expect(input.props.pointerEvents).toBe("none")
+    expect(input.props.selection).toEqual({ start: 1, end: 2 })
+
+    fireEvent.changeText(input, "999")
+    expect(getByText("100")).toBeTruthy()
+  })
+
+  it("forwards focus from the input", () => {
+    const { getByTestId } = renderRow()
+
+    fireEvent(getByTestId("amount-input"), "focus")
+
+    expect(mockOnFocus).toHaveBeenCalledTimes(1)
+  })
+
+  it("calls onOverlayPress when the overlay over the input is pressed", () => {
+    const { root } = renderRow()
+    // The overlay is the row's last child, laid over the input
+    const overlay = root.children.at(-1)
+    if (typeof overlay !== "object" || overlay === undefined)
+      throw new Error("no overlay")
+
+    fireEvent.press(overlay)
+
+    expect(mockOnOverlayPress).toHaveBeenCalledTimes(1)
+  })
+
+  it("dims the row while locked and not otherwise", () => {
+    const locked = renderRow({ isLocked: true, containerStyle: { margin: 3 } })
+    expect(locked.root).toHaveStyle({ opacity: 0.5, margin: 3 })
+    locked.unmount()
+
+    const unlocked = renderRow()
+    expect(unlocked.root).not.toHaveStyle({ opacity: 0.5 })
+    expect(unlocked.root).toHaveStyle({ flexDirection: "row" })
   })
 })

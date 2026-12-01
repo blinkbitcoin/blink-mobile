@@ -117,6 +117,20 @@ describe("self-custodial payment adapters", () => {
       expect(result.errors?.[0].message).toBe("network error")
     })
 
+    it("describes a non-Error rejection in the failure message", async () => {
+      const sdk = createMockSdk()
+      sdk.prepareSendPayment.mockRejectedValue("socket closed")
+
+      const send = createSendPayment(sdk as never)
+      const result = await send({ destination: "lnbc1..." })
+
+      expect(result).toEqual({
+        status: "failed",
+        errors: [{ message: "Send failed: socket closed" }],
+      })
+      expect(sdk.sendPayment).not.toHaveBeenCalled()
+    })
+
     it("sends with tokenIdentifier + USDB-scaled amount when currency is USD", async () => {
       const sdk = createMockSdk()
       sdk.prepareSendPayment.mockResolvedValue({ amount: BigInt(100) })

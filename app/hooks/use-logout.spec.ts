@@ -182,4 +182,33 @@ describe("useLogout", () => {
     expect(mockedStore.removePin).not.toHaveBeenCalled()
     expect(mockedStore.clearPinFailureState).not.toHaveBeenCalled()
   })
+
+  it("keeps the persisted state when asked not to reset it", async () => {
+    await logoutOnce({ stateToDefault: false })
+
+    expect(mockClearToken).toHaveBeenCalledTimes(1)
+    expect(mockResetState).not.toHaveBeenCalled()
+  })
+
+  it("skips the server-side revocation for a token known to be invalid", async () => {
+    mockGetDeviceToken.mockResolvedValue("device-token")
+
+    await logoutOnce({ token: "expired-token", isValidToken: false })
+
+    expect(mockedStore.removeSessionProfileByToken).toHaveBeenCalledWith("expired-token")
+    expect(mockLogoutMutation).not.toHaveBeenCalled()
+    expect(mockResetState).toHaveBeenCalledTimes(1)
+  })
+
+  it("swallows a teardown failure that is not an Error without reporting it", async () => {
+    const consoleDebugSpy = jest.spyOn(console, "debug").mockImplementation(() => {})
+    mockedStore.removePin.mockRejectedValue("keystore locked")
+
+    await logoutOnce()
+
+    expect(mockReportError).not.toHaveBeenCalled()
+    expect(consoleDebugSpy).not.toHaveBeenCalled()
+    expect(mockResetState).toHaveBeenCalledTimes(1)
+    consoleDebugSpy.mockRestore()
+  })
 })

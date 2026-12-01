@@ -2,6 +2,7 @@
 import {
   classifySdkError,
   getSdkErrorReason,
+  isSelfCustodialErrorCode,
   SelfCustodialErrorCode,
 } from "@app/self-custodial/sdk-error"
 
@@ -198,5 +199,33 @@ describe("getSdkErrorReason", () => {
 
   it("returns undefined for non-SdkError throwables", () => {
     expect(getSdkErrorReason(new Error("plain js error"))).toBeUndefined()
+  })
+})
+
+describe("isSelfCustodialErrorCode", () => {
+  it("accepts every self-custodial code", () => {
+    for (const code of Object.values(SelfCustodialErrorCode)) {
+      expect(isSelfCustodialErrorCode(code)).toBe(true)
+    }
+  })
+
+  it("rejects undefined, custodial messages and near-misses", () => {
+    expect(isSelfCustodialErrorCode(undefined)).toBe(false)
+    expect(isSelfCustodialErrorCode("Insufficient balance")).toBe(false)
+    expect(isSelfCustodialErrorCode("sc_unknown")).toBe(false)
+    expect(isSelfCustodialErrorCode("")).toBe(false)
+  })
+})
+
+describe("SdkError without an inner payload", () => {
+  it("falls back to the tag mapping when a refinable error carries no inner field", () => {
+    expect(classifySdkError({ tag: "InsufficientFunds" })).toBe(
+      SelfCustodialErrorCode.InsufficientFunds,
+    )
+    expect(classifySdkError({ tag: "Generic" })).toBe(SelfCustodialErrorCode.Generic)
+  })
+
+  it("has no reason for an LnurlError without an inner field", () => {
+    expect(getSdkErrorReason({ tag: "LnurlError" })).toBeUndefined()
   })
 })

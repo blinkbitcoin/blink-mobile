@@ -142,4 +142,21 @@ describe("getTransactionDescription", () => {
     const tx = createTx({ paymentType: "unknown" as PaymentType })
     expect(getTransactionDescription(tx, mockLL)).toBe("Payment")
   })
+
+  it("passes an unmapped token ticker through unchanged", () => {
+    expect(getTransactionDescription(createTx({ tokenTicker: "EURC" }), mockLL)).toBe(
+      "EURC transfer",
+    )
+    expect(
+      getTransactionDescription(
+        createTx({ isConversion: true, tokenTicker: "EURC" }),
+        mockLL,
+      ),
+    ).toBe("Transfer from EURC Balance")
+  })
+
+  it("falls through a whitespace-only memo to the generated description", () => {
+    const tx = createTx({ memo: "   ", paymentType: PaymentType.Spark })
+    expect(getTransactionDescription(tx, mockLL)).toBe("Spark transfer")
+  })
 })

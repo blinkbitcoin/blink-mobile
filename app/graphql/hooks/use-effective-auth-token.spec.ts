@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react-native"
+import { act, renderHook, waitFor } from "@testing-library/react-native"
 
 import { useEffectiveAuthToken } from "@app/graphql/hooks/use-effective-auth-token"
 import { DefaultAccountId } from "@app/types/wallet"
@@ -173,5 +173,61 @@ describe("useEffectiveAuthToken", () => {
     await waitFor(() => {
       expect(mockListSelfCustodialAccounts).toHaveBeenCalledTimes(2)
     })
+  })
+  it("ignores an index result that arrives after unmount", async () => {
+    mockActiveAccountId = "orphan-uuid"
+    let resolveRead: (value: unknown) => void = () => {}
+    mockListSelfCustodialAccounts.mockReturnValue(
+      new Promise((resolve) => {
+        resolveRead = resolve
+      }),
+    )
+
+    const { result, unmount } = renderHook(() => useEffectiveAuthToken())
+    unmount()
+    await act(async () => {
+      resolveRead({ status: "read-failed", error: new Error("late") })
+    })
+
+    expect(result.current).toBe("")
+    expect(mockReportError).not.toHaveBeenCalled()
+  })
+
+  it("ignores an index rejection that arrives after unmount", async () => {
+    mockActiveAccountId = "self-custodial-uuid-1"
+    let rejectRead: (reason: unknown) => void = () => {}
+    mockListSelfCustodialAccounts.mockReturnValue(
+      new Promise((_resolve, reject) => {
+        rejectRead = reject
+      }),
+    )
+
+    const { unmount } = renderHook(() => useEffectiveAuthToken())
+    unmount()
+    await act(async () => {
+      rejectRead(new Error("late"))
+    })
+
+    expect(mockReportError).not.toHaveBeenCalled()
+  })
+
+  it("stops consulting the index and returns the live token when switching back to custodial", async () => {
+    mockActiveAccountId = "self-custodial-uuid-1"
+    mockListSelfCustodialAccounts.mockResolvedValue({
+      status: "ok",
+      entries: [{ id: "self-custodial-uuid-1", lightningAddress: null }],
+    })
+
+    const { result, rerender } = renderHook(() => useEffectiveAuthToken())
+    await waitFor(() => {
+      expect(mockListSelfCustodialAccounts).toHaveBeenCalledTimes(1)
+    })
+    expect(result.current).toBe("")
+
+    mockActiveAccountId = DefaultAccountId.Custodial
+    rerender({})
+
+    expect(result.current).toBe("live-token")
+    expect(mockListSelfCustodialAccounts).toHaveBeenCalledTimes(1)
   })
 })

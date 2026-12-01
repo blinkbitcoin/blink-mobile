@@ -1,5 +1,6 @@
 import React from "react"
-import { render, act } from "@testing-library/react-native"
+import { Linking } from "react-native"
+import { render, act, fireEvent } from "@testing-library/react-native"
 import { loadLocale } from "@app/i18n/i18n-util.sync"
 
 import { CardTransactionDetailsScreen } from "@app/screens/card-screen/card-transaction-details-screen"
@@ -457,6 +458,47 @@ describe("CardTransactionDetailsScreen", () => {
       await act(async () => {})
 
       expect(getByText("Conversion fee")).toBeTruthy()
+    })
+  })
+
+  describe("transaction help", () => {
+    beforeEach(() => {
+      mockUseRoute.mockReturnValue({
+        params: { transactionId: "txn-001" },
+      })
+      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 })
+    })
+
+    it("splits the help text around a support team link", async () => {
+      const { getByText } = render(
+        <ContextForScreen>
+          <CardTransactionDetailsScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      expect(getByText("Transaction help")).toBeTruthy()
+      expect(getByText("support team")).toBeTruthy()
+    })
+
+    it("opens a mail to the feedback address when support team is pressed", async () => {
+      const openURLSpy = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
+      const { getByText } = render(
+        <ContextForScreen>
+          <CardTransactionDetailsScreen />
+        </ContextForScreen>,
+      )
+
+      await act(async () => {})
+
+      await act(async () => {
+        fireEvent.press(getByText("support team"))
+      })
+
+      expect(openURLSpy).toHaveBeenCalledTimes(1)
+      expect(openURLSpy).toHaveBeenCalledWith("mailto:feedback@blink.sv")
+      openURLSpy.mockRestore()
     })
   })
 })

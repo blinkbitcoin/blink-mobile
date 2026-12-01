@@ -398,6 +398,29 @@ describe("executeAutoConvert", () => {
     expect(mockGetConversionQuote).toHaveBeenCalled()
   })
 
+  it("skips plain payments and pending conversions when looking for a prior conversion", async () => {
+    mockGetConversionQuote.mockResolvedValue(successQuote())
+
+    const outcome = await executeAutoConvert(
+      sdkWith([
+        { id: "plain-receive", timestamp: 2000n },
+        {
+          id: "conv-pending",
+          conversionDetails: {
+            status: "Pending",
+            conversions: [{ from: { amount: 5000n } }],
+          },
+          timestamp: 2000n,
+        },
+      ]),
+      baseParams,
+    )
+
+    expect(outcome).toEqual({ status: "converted" })
+    expect(mockGetConversionQuote).toHaveBeenCalled()
+    expect(mockReportError).not.toHaveBeenCalled()
+  })
+
   it("still detects an unclaimed prior conversion when other ids are claimed", async () => {
     const outcome = await executeAutoConvert(
       sdkWith([

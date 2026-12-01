@@ -20,6 +20,9 @@ const mockGetIsBiometricsEnabled = jest.fn()
 const mockGetIsPinEnabled = jest.fn()
 const mockRemovePin = jest.fn()
 const mockClearPinFailureState = jest.fn()
+const mockSetIsBiometricsEnabled = jest.fn()
+const mockRemoveIsBiometricsEnabled = jest.fn()
+const mockToastShow = jest.fn()
 const mockEmailDelete = jest.fn()
 const mockRegistrationInitiate = jest.fn()
 const mockUpdateState = jest.fn()
@@ -91,7 +94,13 @@ jest.mock("@app/utils/storage/secureStorage", () => ({
     getIsPinEnabled: () => mockGetIsPinEnabled(),
     removePin: () => mockRemovePin(),
     clearPinFailureState: () => mockClearPinFailureState(),
+    setIsBiometricsEnabled: () => mockSetIsBiometricsEnabled(),
+    removeIsBiometricsEnabled: () => mockRemoveIsBiometricsEnabled(),
   },
+}))
+
+jest.mock("@app/utils/toast", () => ({
+  toastShow: (...args: unknown[]) => mockToastShow(...args),
 }))
 
 jest.mock("@react-navigation/native", () => ({
@@ -126,6 +135,8 @@ jest.mock("@app/i18n/i18n-react", () => ({
         hideBalanceTitle: () => "Always hide balance",
         pinTitle: () => "PIN code",
         pinDescription: () => "Set a 4-digit numerical PIN to unlock",
+        biometryNotAvailable: () => "Biometry not available",
+        biometryNotEnrolled: () => "Biometry not enrolled",
         securityScore: {
           title: ({ done, total }: { done: number; total: number }) =>
             `Security score ${done}/${total}`,
@@ -501,5 +512,156 @@ describe("SecurityScreen — turning the PIN off", () => {
     })
 
     expect(mockClearPinFailureState).not.toHaveBeenCalled()
+  })
+})
+
+describe("SecurityScreen — biometrics switch", () => {
+  beforeEach(() => {
+    applyDefaultMocks()
+    const BiometricWrapper = jest.requireMock(
+      "@app/utils/biometricAuthentication",
+    ).default
+    BiometricWrapper.isSensorAvailable.mockResolvedValue(false)
+    mockSetIsBiometricsEnabled.mockResolvedValue(true)
+    mockRemoveIsBiometricsEnabled.mockResolvedValue(true)
+  })
+
+  const biometricWrapper = () =>
+    jest.requireMock("@app/utils/biometricAuthentication").default
+
+  /** The biometric row is the first switch on the screen and carries no testID. */
+  const biometricSwitch = (
+    getAllByRole: ReturnType<typeof renderScreen>["getAllByRole"],
+  ) => getAllByRole("switch")[0]
+
+  const toastMessage = () => {
+    const [{ message }] = mockToastShow.mock.calls[0]
+    return message({
+      SecurityScreen: {
+        biometryNotAvailable: () => "Biometry not available",
+        biometryNotEnrolled: () => "Biometry not enrolled",
+      },
+    })
+  }
+
+  it("authenticates with the set-up prompt and turns biometrics on when the keystore saves it", async () => {
+    biometricWrapper().isSensorAvailable.mockResolvedValue(true)
+    const { getAllByRole } = renderScreen()
+
+    await act(async () => {
+      fireEvent(biometricSwitch(getAllByRole), "pressIn")
+    })
+
+    const [description, onSuccess, onFailure] =
+      biometricWrapper().authenticate.mock.calls[0]
+    expect(description).toBe("Set up authentication")
+
+    await act(async () => {
+      await onSuccess()
+    })
+
+    expect(mockSetIsBiometricsEnabled).toHaveBeenCalledTimes(1)
+    expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(true)
+    expect(onFailure()).toBeUndefined()
+  })
+
+  it("keeps biometrics off when the keystore does not save the setting", async () => {
+    biometricWrapper().isSensorAvailable.mockResolvedValue(true)
+    mockSetIsBiometricsEnabled.mockResolvedValue(false)
+    const { getAllByRole } = renderScreen()
+
+    await act(async () => {
+      fireEvent(biometricSwitch(getAllByRole), "pressIn")
+    })
+    const [, onSuccess] = biometricWrapper().authenticate.mock.calls[0]
+    await act(async () => {
+      await onSuccess()
+    })
+
+    expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(false)
+  })
+
+  it("tells the user biometry is unavailable when the sensor is missing", async () => {
+    const { getAllByRole } = renderScreen()
+
+    await act(async () => {
+      fireEvent(biometricSwitch(getAllByRole), "pressIn")
+    })
+
+    expect(biometricWrapper().authenticate).not.toHaveBeenCalled()
+    expect(mockToastShow).toHaveBeenCalledTimes(1)
+    expect(toastMessage()).toBe("Biometry not available")
+  })
+
+  it("tells the user biometry is not enrolled when the sensor check throws", async () => {
+    biometricWrapper().isSensorAvailable.mockRejectedValue(new Error("not enrolled"))
+    const { getAllByRole } = renderScreen()
+
+    await act(async () => {
+      fireEvent(biometricSwitch(getAllByRole), "pressIn")
+    })
+
+    expect(mockToastShow).toHaveBeenCalledTimes(1)
+    expect(toastMessage()).toBe("Biometry not enrolled")
+  })
+
+  const renderWithBiometricsOn = async () => {
+    mockGetIsBiometricsEnabled.mockResolvedValue(true)
+    const rendered = renderScreen()
+    await act(async () => {
+      focusCallbacks()[0]()
+    })
+    return rendered
+  }
+
+  it("turns biometrics off when the keystore removes the setting", async () => {
+    const { getAllByRole } = await renderWithBiometricsOn()
+    expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(true)
+
+    await act(async () => {
+      fireEvent(biometricSwitch(getAllByRole), "pressIn")
+    })
+
+    expect(mockRemoveIsBiometricsEnabled).toHaveBeenCalledTimes(1)
+    expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(false)
+  })
+
+  it("leaves biometrics on when the keystore cannot remove the setting", async () => {
+    mockRemoveIsBiometricsEnabled.mockResolvedValue(false)
+    const { getAllByRole } = await renderWithBiometricsOn()
+
+    await act(async () => {
+      fireEvent(biometricSwitch(getAllByRole), "pressIn")
+    })
+
+    expect(biometricSwitch(getAllByRole).props.accessibilityState.checked).toBe(true)
+  })
+})
+
+describe("SecurityScreen — turning the PIN on", () => {
+  beforeEach(applyDefaultMocks)
+
+  it("sends the user to set a PIN", async () => {
+    const { getByTestId } = renderScreen()
+
+    await act(async () => {
+      fireEvent(getByTestId("pin-switch"), "pressIn")
+    })
+
+    expect(mockNavigate).toHaveBeenCalledWith("pin", { screenPurpose: "SetPin" })
+    expect(mockRemovePin).not.toHaveBeenCalled()
+  })
+})
+
+describe("SecurityScreen — without an active account", () => {
+  beforeEach(applyDefaultMocks)
+
+  it("hides the security score card when no mode contributes signals", () => {
+    mockActiveAccount.mockReturnValue(undefined)
+
+    const { queryByTestId, getByText } = renderScreen()
+
+    expect(queryByTestId("security-score-card")).toBeNull()
+    expect(getByText("Biometric")).toBeTruthy()
   })
 })

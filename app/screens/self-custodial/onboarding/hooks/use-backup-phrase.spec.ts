@@ -13,9 +13,11 @@ jest.mock("@app/config/feature-flags-context", () => ({
   useRemoteConfig: () => ({ sparkCompatibleWalletsUrl: "https://example.com" }),
 }))
 
+const mockCopyToClipboard = jest.fn()
+const mockCountdown = { remainingSeconds: 0, isExpired: true }
 jest.mock("@app/hooks", () => ({
-  useClipboard: () => ({ copyToClipboard: jest.fn() }),
-  useCountdown: () => ({ remainingSeconds: 0, isExpired: true }),
+  useClipboard: () => ({ copyToClipboard: mockCopyToClipboard }),
+  useCountdown: () => mockCountdown,
 }))
 
 jest.mock("@app/i18n/i18n-react", () => ({
@@ -36,9 +38,11 @@ jest.mock("@app/i18n/i18n-react", () => ({
   }),
 }))
 
+const MNEMONIC =
+  "youth indicate void nation bundle execute ritual artwork harvest genuine plunge captain"
+let mockMnemonic = MNEMONIC
 jest.mock("@app/screens/self-custodial/onboarding/hooks/use-wallet-mnemonic", () => ({
-  useWalletMnemonic: () =>
-    "youth indicate void nation bundle execute ritual artwork harvest genuine plunge captain",
+  useWalletMnemonic: () => mockMnemonic,
 }))
 
 jest.mock("react-native-inappbrowser-reborn", () => ({
@@ -49,6 +53,49 @@ jest.mock("react-native-inappbrowser-reborn", () => ({
 describe("useBackupPhrase", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockCountdown.remainingSeconds = 0
+    mockCountdown.isExpired = true
+    mockMnemonic = MNEMONIC
+  })
+
+  it("returns empty cards while the mnemonic has not loaded", () => {
+    mockMnemonic = ""
+
+    const { result } = renderHook(() => useBackupPhrase(PhraseStep.First))
+
+    expect(result.current.firstCard).toEqual([])
+    expect(result.current.secondCard).toEqual([])
+  })
+
+  it("copies all twelve words with the copied toast message", () => {
+    const { result } = renderHook(() => useBackupPhrase(PhraseStep.Second))
+
+    act(() => result.current.handleCopy())
+
+    expect(mockCopyToClipboard).toHaveBeenCalledWith({
+      content: MNEMONIC,
+      message: "Copied",
+    })
+  })
+
+  it("shows the remaining seconds and disables the button while the step 1 countdown runs", () => {
+    mockCountdown.remainingSeconds = 7
+    mockCountdown.isExpired = false
+
+    const { result } = renderHook(() => useBackupPhrase(PhraseStep.First))
+
+    expect(result.current.buttonTitle).toBe("Save it now 7s")
+    expect(result.current.isButtonDisabled).toBe(true)
+  })
+
+  it("ignores the countdown on step 2", () => {
+    mockCountdown.remainingSeconds = 7
+    mockCountdown.isExpired = false
+
+    const { result } = renderHook(() => useBackupPhrase(PhraseStep.Second))
+
+    expect(result.current.buttonTitle).toBe("I have saved it")
+    expect(result.current.isButtonDisabled).toBe(false)
   })
 
   it("returns first 6 words split into two cards for step 1", async () => {

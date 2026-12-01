@@ -165,4 +165,178 @@ describe("AmountInput", () => {
     expect(capturedButtonProps.value).toBeUndefined()
     expect(capturedButtonProps.secondaryValue).toBeUndefined()
   })
+  describe("amount formatting", () => {
+    const btcAmount = { amount: 2000, currency: WalletCurrency.Btc, currencyCode: "SAT" }
+    const usdAmount = { amount: 150, currency: WalletCurrency.Usd, currencyCode: "USD" }
+    const displayAmount = {
+      amount: 150,
+      currency: "DisplayCurrency" as const,
+      currencyCode: "EUR",
+    }
+
+    beforeEach(() => {
+      mockFormatMoneyAmount.mockImplementation(
+        ({ moneyAmount, isApproximate }) =>
+          `${isApproximate ? "~" : ""}${moneyAmount.amount} ${moneyAmount.currencyCode}`,
+      )
+    })
+
+    it("shows the amount in display currency with the wallet amount underneath", () => {
+      mockConvertMoneyAmount.mockImplementation((amount, currency) =>
+        currency === "DisplayCurrency" ? displayAmount : amount,
+      )
+      mockGetSecondaryAmount.mockReturnValue(btcAmount)
+
+      render(
+        <AmountInput
+          {...defaultProps}
+          walletCurrency={WalletCurrency.Btc}
+          unitOfAccountAmount={btcAmount}
+        />,
+      )
+
+      expect(mockGetSecondaryAmount).toHaveBeenCalledWith({
+        primaryAmount: displayAmount,
+        walletAmount: btcAmount,
+        displayAmount,
+      })
+      expect(capturedButtonProps.value).toBe("150 EUR")
+      expect(capturedButtonProps.secondaryValue).toBe("2000 SAT")
+    })
+
+    it("marks a sat-denominated amount for a USD wallet as approximate in USD", () => {
+      mockConvertMoneyAmount.mockImplementation((amount, currency) => {
+        if (currency === "DisplayCurrency") return displayAmount
+        if (currency === WalletCurrency.Usd) return usdAmount
+        return amount
+      })
+      mockGetSecondaryAmount.mockReturnValue(usdAmount)
+
+      render(
+        <AmountInput
+          {...defaultProps}
+          walletCurrency={WalletCurrency.Usd}
+          unitOfAccountAmount={btcAmount}
+        />,
+      )
+
+      expect(capturedButtonProps.value).toBe("150 EUR")
+      expect(capturedButtonProps.secondaryValue).toBe("~150 USD")
+    })
+
+    it("marks the primary amount approximate when a USD wallet has no secondary amount", () => {
+      mockConvertMoneyAmount.mockImplementation((amount, currency) =>
+        currency === "DisplayCurrency" ? usdAmount : amount,
+      )
+      mockGetSecondaryAmount.mockReturnValue(undefined)
+
+      render(
+        <AmountInput
+          {...defaultProps}
+          walletCurrency={WalletCurrency.Usd}
+          unitOfAccountAmount={btcAmount}
+        />,
+      )
+
+      expect(capturedButtonProps.value).toBe("~150 USD")
+      expect(capturedButtonProps.secondaryValue).toBeUndefined()
+    })
+
+    it("does not mark a non-USD secondary amount as approximate", () => {
+      mockConvertMoneyAmount.mockImplementation((amount, currency) =>
+        currency === "DisplayCurrency" ? displayAmount : amount,
+      )
+      mockGetSecondaryAmount.mockReturnValue(btcAmount)
+
+      render(
+        <AmountInput
+          {...defaultProps}
+          walletCurrency={WalletCurrency.Usd}
+          unitOfAccountAmount={btcAmount}
+        />,
+      )
+
+      expect(capturedButtonProps.secondaryValue).toBe("2000 SAT")
+    })
+
+    it("labels the amount as an approximate max when sending the whole balance", () => {
+      mockConvertMoneyAmount.mockImplementation((amount, currency) =>
+        currency === "DisplayCurrency" ? displayAmount : amount,
+      )
+
+      render(
+        <AmountInput {...defaultProps} unitOfAccountAmount={btcAmount} isSendingMax />,
+      )
+
+      expect(capturedButtonProps.value).toBe("~ 150 EUR (Max)")
+    })
+
+    it("does not add the max label when there is no amount yet", () => {
+      render(<AmountInput {...defaultProps} isSendingMax />)
+
+      expect(capturedButtonProps.value).toBeUndefined()
+    })
+  })
+
+  it("passes its fixed and configured props to the button", () => {
+    render(<AmountInput {...defaultProps} showValuesIfDisabled={false} big={false} />)
+
+    expect(capturedButtonProps).toMatchObject({
+      placeholder: "Tap to set amount",
+      iconName: "pencil",
+      disabled: false,
+      primaryTextTestProps: "Amount Input Button Amount",
+      showValuesIfDisabled: false,
+      big: false,
+      testID: "Amount Input Button",
+    })
+  })
+
+  it("passes the amount and limits to the modal", () => {
+    const unitOfAccountAmount = {
+      amount: 0,
+      currency: "DisplayCurrency" as const,
+      currencyCode: "USD",
+    }
+    const maxAmount = { amount: 500, currency: WalletCurrency.Btc, currencyCode: "SAT" }
+    const minAmount = { amount: 1, currency: WalletCurrency.Btc, currencyCode: "SAT" }
+
+    render(
+      <AmountInput
+        {...defaultProps}
+        unitOfAccountAmount={unitOfAccountAmount}
+        maxAmount={maxAmount}
+        maxAmountIsBalance
+        minAmount={minAmount}
+      />,
+    )
+
+    expect(capturedModalProps).toMatchObject({
+      moneyAmount: unitOfAccountAmount,
+      walletCurrency: WalletCurrency.Btc,
+      convertMoneyAmount: mockConvertMoneyAmount,
+      maxAmount,
+      maxAmountIsBalance: true,
+      minAmount,
+    })
+  })
+
+  it("closes the modal on a set amount even without a setAmount callback", () => {
+    const { getByTestId } = render(
+      <AmountInput
+        walletCurrency={WalletCurrency.Btc}
+        convertMoneyAmount={mockConvertMoneyAmount}
+      />,
+    )
+    fireEvent.press(getByTestId("amount-input-button"))
+    expect(capturedModalProps.isOpen).toBe(true)
+
+    const onSetAmount = capturedModalProps.onSetAmount as (amount: unknown) => void
+    act(() => {
+      onSetAmount({ amount: 1, currency: "BTC", currencyCode: "SAT" })
+    })
+
+    expect(capturedModalProps.isOpen).toBe(false)
+    expect(mockSetAmount).not.toHaveBeenCalled()
+  })
 })

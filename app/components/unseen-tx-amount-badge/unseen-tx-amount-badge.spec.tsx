@@ -79,4 +79,10 @@ describe("UnseenTxAmountBadge", () => {
 
     expect(getByTextIncoming("+BTC 1")).toHaveStyle({ color: "green" })
   })
+
+  it("is visible and incoming when only the amount is given", () => {
+    const { getByText } = render(<UnseenTxAmountBadge amountText={"+USD 7"} />)
+
+    expect(getByText("+USD 7")).toHaveStyle({ color: "green" })
+  })
 })

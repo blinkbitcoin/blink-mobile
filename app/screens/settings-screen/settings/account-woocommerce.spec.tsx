@@ -1,0 +1,89 @@
+import React from "react"
+import { Linking } from "react-native"
+
+import { render } from "@testing-library/react-native"
+import { ThemeProvider } from "@rn-vui/themed"
+
+import theme from "@app/rne-theme/theme"
+import { SettingsRow } from "@app/screens/settings-screen/row"
+import { AccountWoocommerce } from "@app/screens/settings-screen/settings/account-woocommerce"
+
+const mockUsePayLinks = jest.fn()
+
+jest.mock("@app/screens/settings-screen/row", () => ({
+  SettingsRow: jest.fn(() => null),
+}))
+
+jest.mock("@app/screens/settings-screen/settings/use-pay-links", () => ({
+  usePayLinks: () => mockUsePayLinks(),
+}))
+
+jest.mock("@app/i18n/i18n-react", () => ({
+  useI18nContext: () => ({
+    LL: { SettingsScreen: { woocommerce: () => "WooCommerce" } },
+  }),
+}))
+
+const rowMock = SettingsRow as unknown as jest.Mock
+const readRowProps = () => rowMock.mock.calls[0][0]
+
+const renderRow = () =>
+  render(
+    <ThemeProvider theme={theme}>
+      <AccountWoocommerce />
+    </ThemeProvider>,
+  )
+
+describe("AccountWoocommerce", () => {
+  let openUrl: jest.SpyInstance
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    openUrl = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
+    mockUsePayLinks.mockReturnValue({ username: "alice", loading: false })
+  })
+
+  afterEach(() => {
+    openUrl.mockRestore()
+  })
+
+  it("renders nothing while there is no username", () => {
+    mockUsePayLinks.mockReturnValue({ username: null, loading: false })
+
+    renderRow()
+
+    expect(rowMock).not.toHaveBeenCalled()
+  })
+
+  it("renders the WooCommerce row with an external-link icon", () => {
+    renderRow()
+
+    const props = readRowProps()
+    expect(props).toEqual(
+      expect.objectContaining({
+        loading: false,
+        title: "WooCommerce",
+        leftGaloyIcon: "woocommerce",
+      }),
+    )
+    expect(props.rightIcon.props).toEqual(
+      expect.objectContaining({ name: "arrow-square-out", size: 20 }),
+    )
+  })
+
+  it("passes the pay-links loading state through to the row", () => {
+    mockUsePayLinks.mockReturnValue({ username: "alice", loading: true })
+
+    renderRow()
+
+    expect(readRowProps().loading).toBe(true)
+  })
+
+  it("opens the fixed WooCommerce guide, whatever the username", () => {
+    renderRow()
+
+    readRowProps().action()
+
+    expect(openUrl).toHaveBeenCalledWith("https://www.blink.sv/en/woocommerce")
+  })
+})

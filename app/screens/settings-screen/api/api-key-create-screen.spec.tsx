@@ -138,6 +138,24 @@ describe("ApiKeyCreateScreen", () => {
     )
   })
 
+  it("creates a receive-only key with a 30 day expiry", async () => {
+    renderScreen()
+
+    typeName("  POS  ")
+    fireEvent(screen.getByTestId("scope-read-switch"), "pressIn")
+    fireEvent.press(screen.getByTestId(LL.ApiScreen.expiry30Days()))
+
+    pressCreate()
+
+    await waitFor(() =>
+      expect(apiKeyCreateMock).toHaveBeenCalledWith({
+        variables: {
+          input: { name: "POS", scopes: ["RECEIVE"], expireInDays: 30 },
+        },
+      }),
+    )
+  })
+
   it("defaults to both scopes and 90 days expiry", async () => {
     renderScreen()
 

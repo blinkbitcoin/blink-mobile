@@ -1,6 +1,6 @@
 import React from "react"
 import { Text as RNText, View } from "react-native"
-import { render, fireEvent } from "@testing-library/react-native"
+import { render, fireEvent, screen } from "@testing-library/react-native"
 
 import { SteppedCardLayout } from "@app/screens/card-screen/stepped-card-layout"
 
@@ -16,16 +16,9 @@ jest.mock("@rn-vui/themed", () => ({
       },
     },
   }),
-  makeStyles: () => () => ({
-    container: {},
-    progressBarContainer: {},
-    headerSection: {},
-    textContainer: {},
-    title: {},
-    subtitle: {},
-    content: {},
-    buttonContainer: {},
-  }),
+  // Runs the real style factory so the title/subtitle colours come from the theme
+  makeStyles: (factory: (theme: { colors: Record<string, string> }) => object) => () =>
+    factory({ colors: { black: "#000000", grey2: "#666666" } }),
 }))
 
 jest.mock("@app/components/screen", () => ({
@@ -134,10 +127,40 @@ describe("SteppedCardLayout", () => {
       expect(getByText("Step Content")).toBeTruthy()
     })
 
+    it("omits the title element when the title is empty", () => {
+      const withTitle = render(<SteppedCardLayout {...defaultProps} />)
+      const textCountWithTitle = withTitle.UNSAFE_queryAllByType(RNText).length
+      withTitle.unmount()
+
+      const { queryByText, getByText } = render(
+        <SteppedCardLayout {...defaultProps} title="" />,
+      )
+
+      expect(queryByText("Report card Issue")).toBeNull()
+      expect(getByText("Let us know what happened.")).toBeTruthy()
+      expect(screen.UNSAFE_queryAllByType(RNText)).toHaveLength(textCountWithTitle - 1)
+    })
+
     it("displays button label", () => {
       const { getByText } = render(<SteppedCardLayout {...defaultProps} />)
 
       expect(getByText("Continue")).toBeTruthy()
+    })
+  })
+
+  describe("styles", () => {
+    it("colours the title black and the subtitle grey2 from the theme", () => {
+      const { getByText } = render(<SteppedCardLayout {...defaultProps} />)
+
+      expect(getByText("Report card Issue").props.style).toMatchObject({
+        color: "#000000",
+        fontSize: 20,
+        fontWeight: "700",
+      })
+      expect(getByText("Let us know what happened.").props.style).toMatchObject({
+        color: "#666666",
+        fontSize: 12,
+      })
     })
   })
 

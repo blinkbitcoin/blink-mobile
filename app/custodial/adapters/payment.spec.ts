@@ -29,6 +29,29 @@ describe("createCustodialClaimDeposit", () => {
       createCustodialClaimDeposit.claimDeposit({ depositId: "d1" }),
     ).rejects.toThrow(UnsupportedOperationError)
   })
+
+  it("refundDeposit throws UnsupportedOperationError naming the operation", async () => {
+    const refund = createCustodialClaimDeposit.refundDeposit({
+      depositId: "d1",
+      destinationAddress: "bc1qexample",
+      feeRateSatPerVb: 5,
+    })
+
+    await expect(refund).rejects.toThrow(UnsupportedOperationError)
+    await expect(refund).rejects.toThrow(
+      "refundDeposit is not supported for custodial accounts",
+    )
+  })
+})
+
+describe("UnsupportedOperationError", () => {
+  it("names itself and the unsupported operation", () => {
+    const error = new UnsupportedOperationError("getClaimFee")
+
+    expect(error).toBeInstanceOf(Error)
+    expect(error.name).toBe("UnsupportedOperationError")
+    expect(error.message).toBe("getClaimFee is not supported for custodial accounts")
+  })
 })
 
 describe("createCustodialConvert", () => {
@@ -40,6 +63,8 @@ describe("createCustodialConvert", () => {
     })
 
     expect(result.status).toBe(PaymentResultStatus.Failed)
-    expect(result.errors).toHaveLength(1)
+    expect(result.errors).toEqual([
+      { message: "Conversion not yet supported for custodial accounts" },
+    ])
   })
 })

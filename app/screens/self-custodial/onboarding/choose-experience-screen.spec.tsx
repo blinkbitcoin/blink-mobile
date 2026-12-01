@@ -98,8 +98,11 @@ jest.mock("@app/utils/toast", () => ({
 }))
 
 const mockRefreshWallets = jest.fn()
+/** Swapped by a test that needs the provider to hand over a new refresh function, which is
+ *  what restarts the entry refresh effect. */
+let mockCurrentRefreshWallets: jest.Mock = mockRefreshWallets
 jest.mock("@app/self-custodial/providers/wallet", () => ({
-  useSelfCustodialWallet: () => ({ refreshWallets: mockRefreshWallets }),
+  useSelfCustodialWallet: () => ({ refreshWallets: mockCurrentRefreshWallets }),
 }))
 
 const mockArmModeSelectionConversion = jest.fn()
@@ -911,5 +914,67 @@ describe("ChooseExperienceScreen", () => {
       expect(mockCheckBlockReason).not.toHaveBeenCalled()
       expect(mockNavigate).toHaveBeenCalledWith("selfCustodialBackupSuccess")
     })
+  })
+})
+
+describe("ChooseExperienceScreen settings refresh", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockCurrentRefreshWallets = mockRefreshWallets
+    mockAccountMode = null
+    mockStoredModes = {}
+    mockUsdBalance = 0
+    mockHasUsdWallet = true
+    mockWalletReady = true
+    mockWalletStatus = "ready"
+    mockRefreshWallets.mockResolvedValue(undefined)
+    mockCheckBlockReason.mockResolvedValue(null)
+    mockIsChecking.mockReturnValue(false)
+    mockRouteParams = {
+      onContinue: { route: "selfCustodialBackupSuccess", accountId: "sc-account-1" },
+    }
+    capturedBeforeRemove = undefined
+  })
+
+  it("ignores a superseded entry refresh that lands while a newer one is still running", async () => {
+    mockRouteParams = { entry: "settings", initialMode: AccountMode.Anon }
+    mockAccountMode = AccountMode.Enhanced
+    let resolveFirst: () => void = () => undefined
+    mockRefreshWallets.mockReturnValue(
+      new Promise<void>((resolve) => {
+        resolveFirst = resolve
+      }),
+    )
+
+    const { rerender } = await renderScreen()
+
+    let resolveSecond: () => void = () => undefined
+    const nextRefreshWallets = jest.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveSecond = resolve
+        }),
+    )
+    mockCurrentRefreshWallets = nextRefreshWallets
+    rerender(
+      <ContextForScreen>
+        <ChooseExperienceScreen />
+      </ContextForScreen>,
+    )
+    await flushEffects()
+    expect(nextRefreshWallets).toHaveBeenCalledTimes(1)
+
+    // The stale refresh settling must not release Continue: the newer one is still pending.
+    await act(async () => resolveFirst())
+    await flushEffects()
+    expect(mockPrimaryButton).toHaveBeenLastCalledWith(
+      expect.objectContaining({ disabled: true, loading: true }),
+    )
+
+    await act(async () => resolveSecond())
+    await flushEffects()
+    expect(mockPrimaryButton).toHaveBeenLastCalledWith(
+      expect.objectContaining({ disabled: false, loading: false }),
+    )
   })
 })

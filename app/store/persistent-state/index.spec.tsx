@@ -5,6 +5,8 @@ import { render, act, screen, waitFor, fireEvent } from "@testing-library/react-
 import {
   PersistentStateProvider,
   PersistentStateContext,
+  loadPersistentState,
+  usePersistentStateContext,
 } from "@app/store/persistent-state"
 import { defaultPersistentState } from "@app/store/persistent-state/state-migrations"
 
@@ -1200,5 +1202,213 @@ describe("PersistentStateProvider keychain read and removal failures", () => {
     await waitFor(() => {
       expect(order).toEqual(["blob", "keychain"])
     })
+  })
+})
+
+describe("PersistentStateProvider context hook and no-op updates", () => {
+  beforeEach(setupStorageMockDefaults)
+
+  const HookConsumer: React.FC = () => {
+    const { persistentState, updateState } = usePersistentStateContext()
+    return (
+      <>
+        <Text testID="hook-schema">{persistentState.schemaVersion}</Text>
+        <Text testID="hook-hidden">{String(persistentState.balanceHidden)}</Text>
+        <TouchableOpacity
+          testID="noop-update-btn"
+          onPress={() => updateState(() => undefined)}
+        />
+      </>
+    )
+  }
+
+  it("exposes the loaded state through usePersistentStateContext", async () => {
+    setPersistedBlob(scrubbedBlob)
+
+    render(
+      <PersistentStateProvider>
+        <HookConsumer />
+      </PersistentStateProvider>,
+    )
+
+    const schema = await screen.findByTestId("hook-schema")
+    expect(schema.props.children).toBe(defaultPersistentState.schemaVersion)
+  })
+
+  it("keeps the current state and writes nothing when an update returns undefined", async () => {
+    setPersistedBlob(scrubbedBlob)
+
+    render(
+      <PersistentStateProvider>
+        <HookConsumer />
+      </PersistentStateProvider>,
+    )
+    const hiddenBefore = (await screen.findByTestId("hook-hidden")).props.children
+    mockSaveJson.mockClear()
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("noop-update-btn"))
+    })
+
+    expect(screen.getByTestId("hook-hidden").props.children).toBe(hiddenBefore)
+    expect(mockSaveJson).not.toHaveBeenCalled()
+    expect(mockSetActiveToken).not.toHaveBeenCalled()
+  })
+})
+
+describe("PersistentStateProvider quarantine sweep failure shapes", () => {
+  beforeEach(setupStorageMockDefaults)
+
+  const SCRUB_DONE_KEY = "persistentStateQuarantineScrubDone"
+
+  const renderAndSettle = async () => {
+    render(
+      <PersistentStateProvider>
+        <TestConsumer />
+      </PersistentStateProvider>,
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId("token")).toBeTruthy()
+    })
+    await act(async () => {
+      await new Promise<void>((r) => {
+        setTimeout(r, 20)
+      })
+    })
+  }
+
+  it("skips an empty quarantine entry and still marks the sweep done", async () => {
+    setPersistedBlob(scrubbedBlob)
+    mockGetAllKeys.mockResolvedValue(["persistentStateQuarantine.1"])
+    storedStrings.set("persistentStateQuarantine.1", "")
+
+    await renderAndSettle()
+
+    expect(mockLoadString).toHaveBeenCalledWith("persistentStateQuarantine.1")
+    expect(mockSaveString).not.toHaveBeenCalledWith(
+      "persistentStateQuarantine.1",
+      expect.anything(),
+    )
+    expect(mockSaveString).toHaveBeenCalledWith(SCRUB_DONE_KEY, "1")
+    expect(mockRecordError).not.toHaveBeenCalled()
+  })
+
+  it("names the entry when a quarantine read fails with a non-Error", async () => {
+    setPersistedBlob(scrubbedBlob)
+    mockGetAllKeys.mockResolvedValue(["persistentStateQuarantine.2"])
+    mockLoadString.mockImplementation(async (key: string) => {
+      // eslint-disable-next-line no-throw-literal
+      if (key === "persistentStateQuarantine.2") throw "unreadable"
+      return storedStrings.get(key) ?? null
+    })
+
+    await renderAndSettle()
+
+    expect(mockRecordError).toHaveBeenCalledTimes(1)
+    expect(mockRecordError.mock.calls[0][0].message).toBe(
+      "Quarantine entry unreadable: persistentStateQuarantine.2",
+    )
+    expect(mockSaveString).not.toHaveBeenCalledWith(SCRUB_DONE_KEY, expect.anything())
+  })
+
+  it("records the error itself when the key listing throws an Error", async () => {
+    setPersistedBlob(scrubbedBlob)
+    const listingError = new Error("listing crashed")
+    mockGetAllKeys.mockRejectedValue(listingError)
+
+    await renderAndSettle()
+
+    expect(mockRecordError).toHaveBeenCalledWith(listingError)
+    expect(mockSaveString).not.toHaveBeenCalledWith(SCRUB_DONE_KEY, expect.anything())
+  })
+
+  it("records a generic scrub failure when the key listing throws a non-Error", async () => {
+    setPersistedBlob(scrubbedBlob)
+    mockGetAllKeys.mockRejectedValue("listing crashed")
+
+    await renderAndSettle()
+
+    expect(mockRecordError).toHaveBeenCalledTimes(1)
+    expect(mockRecordError.mock.calls[0][0].message).toBe("Quarantine token scrub failed")
+  })
+
+  it("still mounts when reporting a failed sweep itself throws", async () => {
+    setPersistedBlob(scrubbedBlob)
+    mockGetAllKeys.mockRejectedValue(new Error("listing crashed"))
+    mockRecordError.mockImplementationOnce(() => {
+      throw new Error("crashlytics down")
+    })
+
+    await renderAndSettle()
+
+    expect(mockRecordError).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId("schema").props.children).toBe(
+      defaultPersistentState.schemaVersion,
+    )
+  })
+})
+
+describe("PersistentStateProvider non-Error parse failures", () => {
+  beforeEach(setupStorageMockDefaults)
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it("wraps a non-Error thrown while parsing the blob and quarantines its text", async () => {
+    const raw = "{not json"
+    setRawPersistedBlob(raw)
+    mockGetActiveToken.mockResolvedValue("live-session-token")
+    const realParse = JSON.parse
+    jest.spyOn(JSON, "parse").mockImplementation((text, reviver) => {
+      // A JSON.parse that throws a non-Error is not reachable with the real engine;
+      // this stands in for a host that throws a plain value.
+      // eslint-disable-next-line no-throw-literal
+      if (text === raw) throw "bad bytes"
+      return realParse(text, reviver)
+    })
+
+    render(
+      <PersistentStateProvider>
+        <TestConsumer />
+      </PersistentStateProvider>,
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId("token").props.children).toBe("live-session-token")
+    })
+
+    expect(mockRecordError.mock.calls[0][0]).toBeInstanceOf(Error)
+    expect(mockRecordError.mock.calls[0][0].message).toBe("bad bytes")
+    const [, payload] = mockSaveString.mock.calls.find(([k]) =>
+      String(k).startsWith("persistentStateQuarantine."),
+    )
+    expect(realParse(payload)).toEqual({
+      unparseable: true,
+      byteLength: raw.length,
+      parseError: "bad bytes",
+    })
+  })
+})
+
+describe("loadPersistentState", () => {
+  beforeEach(setupStorageMockDefaults)
+
+  it("returns the default state and no persisted token on a fresh install", async () => {
+    const loaded = await loadPersistentState()
+
+    expect(loaded).toEqual({ state: defaultPersistentState, persistedToken: "" })
+    expect(mockClearUninstallSurvivingCredentials).toHaveBeenCalledTimes(1)
+  })
+
+  it("returns the migrated blob with the keychain token as the persisted token", async () => {
+    setPersistedBlob(scrubbedBlob)
+    mockGetActiveToken.mockResolvedValue("keychain-token")
+
+    const loaded = await loadPersistentState()
+
+    expect(loaded.persistedToken).toBe("keychain-token")
+    expect(loaded.state.galoyAuthToken).toBe("keychain-token")
+    expect(loaded.state.schemaVersion).toBe(defaultPersistentState.schemaVersion)
+    expect(mockClearUninstallSurvivingCredentials).not.toHaveBeenCalled()
   })
 })

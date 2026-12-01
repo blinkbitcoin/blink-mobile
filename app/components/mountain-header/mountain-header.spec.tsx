@@ -1,0 +1,49 @@
+import React from "react"
+import { StyleSheet } from "react-native"
+import { render } from "@testing-library/react-native"
+
+import { ThemeProvider } from "@rn-vui/themed"
+import TypesafeI18n from "@app/i18n/i18n-react"
+import { loadLocale } from "@app/i18n/i18n-util.sync"
+import theme from "@app/rne-theme/theme"
+
+import { MountainHeader } from "@app/components/mountain-header/mountain-header"
+
+loadLocale("en")
+
+const renderHeader = (ui: React.ReactElement) =>
+  render(
+    <ThemeProvider theme={theme}>
+      <TypesafeI18n locale="en">{ui}</TypesafeI18n>
+    </ThemeProvider>,
+  )
+
+describe("MountainHeader", () => {
+  it("shows the earned amount in sats when it is available", () => {
+    const { getByText } = renderHeader(
+      <MountainHeader amount="1,000" color="#123456" isAvailable={true} />,
+    )
+
+    expect(getByText("You Earned")).toBeTruthy()
+    expect(getByText("1,000 sats")).toBeTruthy()
+  })
+
+  it("hides the earned amount when it is not available", () => {
+    const { queryByText } = renderHeader(
+      <MountainHeader amount="1,000" color="#123456" isAvailable={false} />,
+    )
+
+    expect(queryByText("You Earned")).toBeNull()
+    expect(queryByText("1,000 sats")).toBeNull()
+  })
+
+  it("paints the outer container with the given colour", () => {
+    const { toJSON } = renderHeader(
+      <MountainHeader amount="0" color="#123456" isAvailable={false} />,
+    )
+
+    const root = toJSON()
+    if (!root || Array.isArray(root)) throw new Error("expected a single root node")
+    expect(StyleSheet.flatten(root.props.style)).toEqual({ backgroundColor: "#123456" })
+  })
+})

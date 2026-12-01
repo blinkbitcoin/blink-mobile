@@ -59,6 +59,27 @@ describe("BiometricWrapper", () => {
   })
 
   describe("isSensorAvailable", () => {
+    it("returns true when the scanner reports a biometry type", async () => {
+      mockIsSensorAvailable.mockResolvedValue("Face ID")
+
+      await expect(BiometricWrapper.isSensorAvailable()).resolves.toBe(true)
+    })
+
+    it("returns false when the scanner reports no biometry type", async () => {
+      mockIsSensorAvailable.mockResolvedValue(null)
+
+      await expect(BiometricWrapper.isSensorAvailable()).resolves.toBe(false)
+    })
+
+    it("returns false without recording when the rejection is not an Error", async () => {
+      mockIsSensorAvailable.mockRejectedValue("unavailable")
+
+      await expect(BiometricWrapper.isSensorAvailable()).resolves.toBe(false)
+
+      expect(mockRecordError).not.toHaveBeenCalled()
+      expect(mockLog).not.toHaveBeenCalled()
+    })
+
     it("does not record expected states like no enrolled biometrics", async () => {
       mockIsSensorAvailable.mockRejectedValue(
         namedError("FingerprintScannerNotEnrolled", "no enrolled fingers"),
@@ -82,6 +103,65 @@ describe("BiometricWrapper", () => {
   })
 
   describe("authenticate", () => {
+    it("releases the scanner, authenticates with fallback and calls handleSuccess", async () => {
+      mockAuthenticate.mockResolvedValue(undefined)
+      const handleSuccess = jest.fn()
+      const handleFailure = jest.fn()
+
+      await BiometricWrapper.authenticate("Unlock wallet", handleSuccess, handleFailure)
+
+      expect(mockAuthenticate).toHaveBeenCalledWith({
+        description: "Unlock wallet",
+        fallbackEnabled: true,
+      })
+      expect(handleSuccess).toHaveBeenCalledTimes(1)
+      expect(handleFailure).not.toHaveBeenCalled()
+      // once before authenticating and once in finally
+      expect(mockRelease).toHaveBeenCalledTimes(2)
+    })
+
+    it("ignores a second call while one is in progress, then accepts calls again", async () => {
+      let finish: () => void = () => {}
+      mockAuthenticate.mockReturnValueOnce(
+        new Promise<void>((resolve) => {
+          finish = resolve
+        }),
+      )
+      const firstSuccess = jest.fn()
+      const secondSuccess = jest.fn()
+
+      const first = BiometricWrapper.authenticate("auth", firstSuccess, jest.fn())
+      await BiometricWrapper.authenticate("auth", secondSuccess, jest.fn())
+
+      expect(mockAuthenticate).toHaveBeenCalledTimes(1)
+      expect(secondSuccess).not.toHaveBeenCalled()
+
+      finish()
+      await first
+      expect(firstSuccess).toHaveBeenCalledTimes(1)
+
+      mockAuthenticate.mockResolvedValue(undefined)
+      const thirdSuccess = jest.fn()
+      await BiometricWrapper.authenticate("auth", thirdSuccess, jest.fn())
+      expect(thirdSuccess).toHaveBeenCalledTimes(1)
+    })
+
+    it("calls handleFailure without recording when the rejection is not an Error", async () => {
+      mockAuthenticate.mockRejectedValue("cancelled")
+      const handleFailure = jest.fn()
+
+      await BiometricWrapper.authenticate("auth", jest.fn(), handleFailure)
+
+      expect(handleFailure).toHaveBeenCalledTimes(1)
+      expect(mockRecordError).not.toHaveBeenCalled()
+      expect(mockLog).not.toHaveBeenCalled()
+      expect(console.debug).toHaveBeenCalledWith(
+        { err: "cancelled" },
+        "error during biometric authentication",
+      )
+      expect(mockRelease).toHaveBeenCalledTimes(2)
+    })
+
     it("does not record user cancellations but still calls handleFailure", async () => {
       mockAuthenticate.mockRejectedValue(namedError("UserCancel", "user cancelled"))
       const handleSuccess = jest.fn()

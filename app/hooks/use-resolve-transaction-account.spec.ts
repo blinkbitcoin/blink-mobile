@@ -2,7 +2,12 @@ import { act, renderHook, waitFor } from "@testing-library/react-native"
 
 import { DefaultAccountId } from "@app/types/wallet"
 
-import { useResolveTransactionAccount } from "@app/hooks/use-resolve-transaction-account"
+import {
+  OWNERSHIP_PROBE_TX_COUNT,
+  ProbeNetworkError,
+  probeAccountForTransaction,
+  useResolveTransactionAccount,
+} from "@app/hooks/use-resolve-transaction-account"
 
 const mockSaveToken = jest.fn()
 const mockSetActiveAccountId = jest.fn()
@@ -597,6 +602,71 @@ describe("useResolveTransactionAccount", () => {
       expect(mockRecordError).not.toHaveBeenCalled()
       expect(mockSetActiveAccountId).not.toHaveBeenCalled()
       expect(mockToastShow).not.toHaveBeenCalled()
+    })
+  })
+})
+
+describe("useResolveTransactionAccount non-Error failures", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockClient = {}
+    mockIsAuthed = true
+    mockActiveToken = "token-active"
+    mockProbeWallet.mockResolvedValue(walletMiss)
+    setOwnershipByToken({})
+  })
+
+  it("does not record a keystore failure that is not an Error, and reports notFound", async () => {
+    mockGetSessionProfiles.mockRejectedValue("keystore said no")
+
+    const { result } = renderResolver()
+
+    await waitFor(() => expect(result.current.status).toBe("notFound"))
+    expect(mockRecordError).not.toHaveBeenCalled()
+  })
+})
+
+describe("probeAccountForTransaction", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  it("asks the ownership probe for the most recent 30 transactions", async () => {
+    const probeOwnership = jest.fn().mockResolvedValue(ownershipResult({ txIds: [TXID] }))
+    const probeWallet = jest.fn().mockResolvedValue(walletMiss)
+
+    const outcome = await probeAccountForTransaction({
+      txid: TXID,
+      token: "token-b",
+      probeOwnership,
+      probeWallet,
+    })
+
+    expect(OWNERSHIP_PROBE_TX_COUNT).toBe(30)
+    expect(outcome).toEqual({ found: true })
+    expect(probeOwnership).toHaveBeenCalledWith({
+      variables: { first: 30 },
+      fetchPolicy: "no-cache",
+      errorPolicy: "all",
+      context: { headers: { authorization: "Bearer token-b" } },
+    })
+    // A foreign list hit is enough; no wallet probe is needed.
+    expect(probeWallet).not.toHaveBeenCalled()
+  })
+
+  it("throws a ProbeNetworkError carrying the ownership error message", async () => {
+    const probeOwnership = jest.fn().mockResolvedValue(networkFailure)
+
+    const failure = probeAccountForTransaction({
+      txid: TXID,
+      probeOwnership,
+      probeWallet: jest.fn(),
+    })
+
+    await expect(failure).rejects.toBeInstanceOf(ProbeNetworkError)
+    await expect(failure).rejects.toMatchObject({
+      name: "ProbeNetworkError",
+      message: "fetch failed",
     })
   })
 })

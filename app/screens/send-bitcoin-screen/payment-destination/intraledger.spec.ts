@@ -103,3 +103,155 @@ describe("create intraledger destination", () => {
     })
   })
 })
+
+describe("resolve intraledger edge cases", () => {
+  const validDestination = {
+    paymentType: "intraledger",
+    handle: "alice",
+    valid: true,
+  } as const
+
+  it("rejects a destination the parser marked as being on the wrong domain without a lookup", async () => {
+    const accountDefaultWalletQuery = jest.fn()
+    const invalidDestination = {
+      paymentType: "intraledger",
+      handle: "alice",
+      valid: false,
+      invalidReason: "WrongDomain",
+    } as const
+
+    const destination = await resolveIntraledgerDestination({
+      parsedIntraledgerDestination: invalidDestination,
+      accountDefaultWalletQuery,
+      myWalletIds: [],
+    })
+
+    expect(destination).toEqual({
+      valid: false,
+      invalidReason: InvalidDestinationReason.WrongDomain,
+      invalidPaymentDestination: invalidDestination,
+    })
+    expect(accountDefaultWalletQuery).not.toHaveBeenCalled()
+  })
+
+  it("asks for the username's default wallet without a currency when there is no flag", async () => {
+    const accountDefaultWalletQuery = jest
+      .fn()
+      .mockResolvedValue({ data: { accountDefaultWallet: { id: "alice-btc" } } })
+
+    await resolveIntraledgerDestination({
+      parsedIntraledgerDestination: validDestination,
+      accountDefaultWalletQuery,
+      myWalletIds: [],
+    })
+
+    expect(accountDefaultWalletQuery).toHaveBeenCalledWith({
+      variables: { username: "alice" },
+    })
+  })
+
+  it.each(["usd", "USD", "Usd"])(
+    "asks for the username's USD wallet when the flag is %s",
+    async (flag) => {
+      const accountDefaultWalletQuery = jest
+        .fn()
+        .mockResolvedValue({ data: { accountDefaultWallet: { id: "alice-usd" } } })
+
+      const destination = await resolveIntraledgerDestination({
+        parsedIntraledgerDestination: validDestination,
+        accountDefaultWalletQuery,
+        myWalletIds: [],
+        flag,
+      })
+
+      expect(accountDefaultWalletQuery).toHaveBeenCalledWith({
+        variables: { username: "alice", walletCurrency: "USD" },
+      })
+      expect(destination).toEqual(
+        expect.objectContaining({
+          valid: true,
+          destinationDirection: "Send",
+          validDestination: { ...validDestination, walletId: "alice-usd", valid: true },
+        }),
+      )
+    },
+  )
+
+  it("ignores a flag other than USD and asks for the default wallet", async () => {
+    const accountDefaultWalletQuery = jest
+      .fn()
+      .mockResolvedValue({ data: { accountDefaultWallet: { id: "alice-btc" } } })
+
+    await resolveIntraledgerDestination({
+      parsedIntraledgerDestination: validDestination,
+      accountDefaultWalletQuery,
+      myWalletIds: [],
+      flag: "btc",
+    })
+
+    expect(accountDefaultWalletQuery).toHaveBeenCalledWith({
+      variables: { username: "alice" },
+    })
+  })
+
+  it("reports the username as missing when the USD lookup returns no data", async () => {
+    const accountDefaultWalletQuery = jest.fn().mockResolvedValue({ data: undefined })
+
+    const destination = await resolveIntraledgerDestination({
+      parsedIntraledgerDestination: validDestination,
+      accountDefaultWalletQuery,
+      myWalletIds: [],
+      flag: "usd",
+    })
+
+    expect(destination).toEqual({
+      valid: false,
+      invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
+      invalidPaymentDestination: validDestination,
+    })
+  })
+
+  it("reports the username as missing when the default lookup returns no data", async () => {
+    const accountDefaultWalletQuery = jest.fn().mockResolvedValue({ data: undefined })
+
+    const destination = await resolveIntraledgerDestination({
+      parsedIntraledgerDestination: validDestination,
+      accountDefaultWalletQuery,
+      myWalletIds: [],
+    })
+
+    expect(destination).toEqual(
+      expect.objectContaining({
+        valid: false,
+        invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
+      }),
+    )
+  })
+
+  it("lets a lookup failure propagate to the caller", async () => {
+    const accountDefaultWalletQuery = jest.fn().mockRejectedValue(new Error("offline"))
+
+    await expect(
+      resolveIntraledgerDestination({
+        parsedIntraledgerDestination: validDestination,
+        accountDefaultWalletQuery,
+        myWalletIds: [],
+      }),
+    ).rejects.toThrow("offline")
+  })
+
+  it("hands back whatever the payment detail factory builds", () => {
+    const builtDetail = {
+      destination: "alice",
+    } as unknown as PaymentDetail<WalletCurrency>
+    mockCreateIntraledgerPaymentDetail.mockReturnValueOnce(builtDetail)
+
+    const destination = createIntraLedgerDestination({
+      parsedIntraledgerDestination: validDestination,
+      walletId: "alice-btc",
+    })
+
+    expect(destination.destinationDirection).toBe("Send")
+    expect(destination.createPaymentDetail(defaultPaymentDetailParams)).toBe(builtDetail)
+  })
+})

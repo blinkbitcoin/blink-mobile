@@ -1,6 +1,7 @@
 import React from "react"
 import { Text as ReactNativeText, View } from "react-native"
-import { render, fireEvent } from "@testing-library/react-native"
+import { act, render, fireEvent } from "@testing-library/react-native"
+import type { ReactTestInstance } from "react-test-renderer"
 
 import { CurrencyKeyboard } from "@app/components/currency-keyboard/currency-keyboard"
 import {
@@ -13,15 +14,9 @@ jest.mock("@rn-vui/themed", () => ({
   Text: (props: React.ComponentProps<typeof ReactNativeText>) => (
     <ReactNativeText {...props} />
   ),
-  makeStyles: () => () => ({
-    keyboard: {},
-    keyRow: {},
-    key: {},
-    keyDisabled: {},
-    keyPressedBg: {},
-    keyText: {},
-    backspaceIcon: { color: "primary" },
-  }),
+  // Runs the real style factory so the styles the component asks for are real.
+  makeStyles: (factory: (theme: { colors: Record<string, string> }) => object) => () =>
+    factory({ colors: { grey4: "grey4", grey5: "grey5", primary: "primary" } }),
 }))
 
 jest.mock("@app/components/atomic/galoy-icon", () => ({
@@ -137,6 +132,100 @@ describe("CurrencyKeyboard", () => {
     fireEvent.press(getByTestId("Key ⌫"))
 
     expect(mockOnPress).not.toHaveBeenCalled()
+  })
+})
+
+describe("CurrencyKeyboard backspace hold", () => {
+  const mockOnPress = jest.fn()
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    mockOnPress.mockClear()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it("repeats backspace every 300ms while held and stops on release", () => {
+    const { getByTestId } = render(<CurrencyKeyboard onPress={mockOnPress} />)
+    const backspace = getByTestId("Key ⌫")
+
+    fireEvent(backspace, "pressIn")
+    act(() => jest.advanceTimersByTime(299))
+    expect(mockOnPress).not.toHaveBeenCalled()
+
+    act(() => jest.advanceTimersByTime(601))
+    expect(mockOnPress).toHaveBeenCalledTimes(3)
+    expect(mockOnPress).toHaveBeenCalledWith(Key.Backspace)
+
+    fireEvent(backspace, "pressOut")
+    act(() => jest.advanceTimersByTime(1000))
+    expect(mockOnPress).toHaveBeenCalledTimes(3)
+  })
+
+  it("does not repeat backspace in safe mode", () => {
+    const { getByTestId } = render(<CurrencyKeyboard onPress={mockOnPress} safeMode />)
+
+    fireEvent(getByTestId("Key ⌫"), "pressIn")
+    act(() => jest.advanceTimersByTime(1000))
+    fireEvent(getByTestId("Key ⌫"), "pressOut")
+
+    expect(mockOnPress).not.toHaveBeenCalled()
+  })
+
+  it("does not repeat a digit key while held", () => {
+    const { getByTestId } = render(<CurrencyKeyboard onPress={mockOnPress} />)
+
+    fireEvent(getByTestId("Key 7"), "pressIn")
+    act(() => jest.advanceTimersByTime(1000))
+    fireEvent(getByTestId("Key 7"), "pressOut")
+
+    expect(mockOnPress).not.toHaveBeenCalled()
+  })
+
+  it("stops repeating when the keyboard unmounts mid-hold", () => {
+    const { getByTestId, unmount } = render(<CurrencyKeyboard onPress={mockOnPress} />)
+
+    fireEvent(getByTestId("Key ⌫"), "pressIn")
+    act(() => jest.advanceTimersByTime(300))
+    expect(mockOnPress).toHaveBeenCalledTimes(1)
+
+    unmount()
+    jest.advanceTimersByTime(1000)
+    expect(mockOnPress).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("CurrencyKeyboard key styles", () => {
+  const styleOf = (node: ReactTestInstance) => {
+    let current: ReactTestInstance | null = node
+    while (current && typeof current.props.style !== "function") current = current.parent
+    return current!.props.style as (state: { pressed: boolean }) => unknown[]
+  }
+
+  it("dims disabled keys and highlights pressed ones", () => {
+    const { getByTestId } = render(
+      <CurrencyKeyboard onPress={jest.fn()} disabledKeys={new Set([Key[1]])} />,
+    )
+    const key = expect.objectContaining({ borderColor: "grey4" })
+
+    expect(styleOf(getByTestId("Key 1"))({ pressed: false })).toEqual([
+      key,
+      { opacity: 0.4 },
+      false,
+    ])
+    expect(styleOf(getByTestId("Key 2"))({ pressed: true })).toEqual([
+      key,
+      false,
+      { backgroundColor: "grey5" },
+    ])
+  })
+
+  it("draws the backspace icon in the primary color", () => {
+    const { getByTestId } = render(<CurrencyKeyboard onPress={jest.fn()} />)
+
+    expect(getByTestId("galoy-icon-back-space").props.color).toBe("primary")
   })
 })
 

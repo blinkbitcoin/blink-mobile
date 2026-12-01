@@ -1,14 +1,18 @@
+import { Platform } from "react-native"
 import ReactNativeHapticFeedback from "react-native-haptic-feedback"
 
 import {
   toMajorUnit,
   toMinorUnit,
+  toNumber,
   ellipsizeMiddle,
   formatCardDisplayNumber,
+  isIos,
   maskDigits,
   maskString,
   normalizeString,
   pickRandomIndices,
+  shuffle,
   triggerHapticFeedback,
 } from "@app/utils/helper"
 
@@ -95,6 +99,12 @@ describe("maskString", () => {
     ).toBe("***d")
   })
 
+  it("keeps a maskPattern that is already global", () => {
+    expect(
+      maskString("ab12", { visibleRight: 1, maskChar: "*", maskPattern: /\d/g }),
+    ).toBe("ab*2")
+  })
+
   it("masks everything when visibleRight is zero", () => {
     expect(maskString("123", { visibleRight: 0, maskChar: "#" })).toBe("###")
   })
@@ -163,6 +173,24 @@ describe("toMajorUnit", () => {
   })
 })
 
+describe("toNumber", () => {
+  it("returns a number unchanged", () => {
+    expect(toNumber(5)).toBe(5)
+  })
+
+  it("converts a numeric string", () => {
+    expect(toNumber("42")).toBe(42)
+  })
+
+  it("converts a bigint", () => {
+    expect(toNumber(BigInt(10))).toBe(10)
+  })
+
+  it("returns 0 for a non-numeric string", () => {
+    expect(toNumber("abc")).toBe(0)
+  })
+})
+
 describe("formatCardDisplayNumber", () => {
   it("masks all but last four when showDetails is false", () => {
     expect(formatCardDisplayNumber("4242", false)).toBe("•••• •••• •••• 4242")
@@ -212,10 +240,41 @@ describe("formatCardDisplayNumber", () => {
     )
   })
 
+  it("returns an empty string when there is nothing to group", () => {
+    expect(formatCardDisplayNumber("", false, { totalDigits: 0 })).toBe("")
+  })
+
   it("handles totalDigits smaller than groupSize without crashing", () => {
     expect(formatCardDisplayNumber("12", true, { totalDigits: 2, groupSize: 4 })).toBe(
       "12",
     )
+  })
+})
+
+describe("shuffle", () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it("shuffles the array in place and returns the same array", () => {
+    // Math.random() of 0 always swaps the current element with the first one
+    jest.spyOn(Math, "random").mockReturnValue(0)
+    const input = [1, 2, 3, 4]
+
+    const result = shuffle(input)
+
+    expect(result).toBe(input)
+    expect(result).toEqual([2, 3, 4, 1])
+  })
+
+  it("returns an empty array unchanged", () => {
+    expect(shuffle([])).toEqual([])
+  })
+})
+
+describe("isIos", () => {
+  it("reflects the platform the tests run on", () => {
+    expect(isIos).toBe(Platform.OS === "ios")
   })
 })
 

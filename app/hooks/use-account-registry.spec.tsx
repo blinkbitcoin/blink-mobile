@@ -291,6 +291,79 @@ describe("useAccountRegistry", () => {
 
     expect(mockUpdateState).toHaveBeenCalledTimes(1)
   })
+
+  it("setActiveAccountId leaves a missing persistent state untouched", async () => {
+    mockUseIsAuthed.mockReturnValue(true)
+
+    const { result } = renderHook(() => useAccountRegistry(), {
+      wrapper: AccountRegistryProvider,
+    })
+    await flushAsyncEffects()
+
+    act(() => {
+      result.current.setActiveAccountId("self-custodial-uuid-1")
+    })
+
+    const updater = mockUpdateState.mock.calls[0][0]
+    expect(updater(undefined)).toBeUndefined()
+  })
+
+  it("drops a session-profile read that resolves after the token changed", async () => {
+    mockUseIsAuthed.mockReturnValue(false)
+    let resolveStale: (value: unknown) => void = () => undefined
+    let resolveFresh: (value: unknown) => void = () => undefined
+    mockGetSessionProfiles
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveStale = resolve
+        }),
+      )
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveFresh = resolve
+        }),
+      )
+
+    const { result, rerender } = renderHook(() => useAccountRegistry(), {
+      wrapper: AccountRegistryProvider,
+    })
+    await flushAsyncEffects()
+    expect(result.current.loading).toBe(true)
+
+    // A new token re-runs the effect, so the first read is now stale
+    mockGaloyAuthToken = "rotated-token"
+    rerender({})
+    await flushAsyncEffects()
+    expect(mockGetSessionProfiles).toHaveBeenCalledTimes(2)
+
+    await act(async () => {
+      resolveFresh([])
+      await Promise.resolve()
+    })
+    expect(result.current.loading).toBe(false)
+    expect(result.current.accounts).toEqual([])
+
+    await act(async () => {
+      resolveStale([
+        { token: "stale", identifier: "esau", lnAddressHostname: "blink.sv" },
+      ])
+      await Promise.resolve()
+    })
+
+    // Applying the stale read would add a custodial descriptor
+    expect(result.current.loading).toBe(false)
+    expect(result.current.accounts).toEqual([])
+  })
+
+  it("throws when used outside an AccountRegistryProvider", () => {
+    const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+
+    expect(() => renderHook(() => useAccountRegistry())).toThrow(
+      "useAccountRegistry must be used within an AccountRegistryProvider",
+    )
+
+    consoleErrorSpy.mockRestore()
+  })
 })
 
 describe("createCustodialDescriptor", () => {

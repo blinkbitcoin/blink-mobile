@@ -1,6 +1,6 @@
 /* eslint-disable camelcase -- geetest native payloads use snake_case keys */
 import { act, renderHook } from "@testing-library/react-native"
-import { DeviceEventEmitter, NativeModules } from "react-native"
+import { DeviceEventEmitter, NativeEventEmitter, NativeModules } from "react-native"
 
 import { useGeetestCaptcha } from "@app/hooks/use-geetest-captcha"
 
@@ -125,6 +125,20 @@ describe("useGeetestCaptcha", () => {
 
       expect(DeviceEventEmitter.listenerCount(DIALOG_RESULT_EVENT)).toBe(0)
       expect(DeviceEventEmitter.listenerCount(FAILED_EVENT)).toBe(0)
+    })
+
+    it("still tears down on unmount when the emitter handed back no subscriptions", () => {
+      const addListenerSpy = jest
+        .spyOn(NativeEventEmitter.prototype, "addListener")
+        .mockReturnValue(undefined as never)
+
+      const { unmount } = renderHook(() => useGeetestCaptcha())
+
+      expect(addListenerSpy).toHaveBeenCalledTimes(2)
+      expect(() => unmount()).not.toThrow()
+      expect(mockTearDown).toHaveBeenCalledTimes(1)
+
+      addListenerSpy.mockRestore()
     })
   })
 

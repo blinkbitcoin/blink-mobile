@@ -588,4 +588,138 @@ describe("ProfileRow", () => {
 
     expect(getByText("stored")).toBeTruthy()
   })
+
+  describe("branches around the active row and the delete flow", () => {
+    const activeSelfCustodial = () =>
+      mockUseAccountRegistry.mockReturnValue({
+        activeAccount: {
+          id: TEST_ENTRY_ID,
+          type: AccountType.SelfCustodial,
+          label: "Spark",
+          selected: true,
+          status: AccountStatus.RequiresRestore,
+        },
+        setActiveAccountId,
+      })
+
+    it("falls back to the persisted address when the active row has no live address yet", () => {
+      activeSelfCustodial()
+
+      const { getByText } = render(
+        <ProfileRow
+          entry={{ id: TEST_ENTRY_ID, lightningAddress: "kept@example.com" }}
+        />,
+      )
+
+      expect(getByText("kept")).toBeTruthy()
+    })
+
+    it("treats missing live wallets on the active row as empty and confirms directly", async () => {
+      activeSelfCustodial()
+      mockUseSelfCustodialWallet.mockReturnValue({
+        lightningAddress: null,
+        wallets: undefined,
+      })
+
+      const { getByTestId, findByTestId } = render(
+        <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+      )
+      fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
+
+      expect(await findByTestId("delete-modal")).toBeTruthy()
+      expect(mockProbeWallets).not.toHaveBeenCalled()
+    })
+
+    it("navigates according to the delete outcome once the wallet is deleted", async () => {
+      mockDeleteWallet.mockResolvedValueOnce("switched-to-self-custodial")
+      const { getByTestId, findByTestId } = render(
+        <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+      )
+      fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
+      await findByTestId("delete-modal")
+
+      await act(async () => {
+        await lastConfirmModalProps.onConfirm?.()
+      })
+
+      expect(mockDeleteWallet).toHaveBeenCalledWith(TEST_ENTRY_ID)
+      expect(mockNavigate).toHaveBeenCalledWith("Primary")
+    })
+
+    it("does not navigate when the delete reports no outcome", async () => {
+      const { getByTestId, findByTestId } = render(
+        <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+      )
+      fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
+      await findByTestId("delete-modal")
+
+      await act(async () => {
+        await lastConfirmModalProps.onConfirm?.()
+      })
+
+      expect(mockNavigate).not.toHaveBeenCalled()
+    })
+
+    it("closes the confirm modal on cancel without deleting", async () => {
+      const { getByTestId, findByTestId, queryByTestId } = render(
+        <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+      )
+      fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
+      await findByTestId("delete-modal")
+
+      act(() => {
+        lastConfirmModalProps.onClose?.()
+      })
+
+      expect(queryByTestId("delete-modal")).toBeNull()
+      expect(mockDeleteWallet).not.toHaveBeenCalled()
+    })
+
+    it("dismisses the has-funds warning and forgets the wallets it showed", async () => {
+      mockProbeWallets.mockResolvedValue({
+        status: "ok",
+        wallets: [
+          {
+            id: "btc-1",
+            walletCurrency: "BTC",
+            balance: { amount: 42, currency: "BTC", currencyCode: "BTC" },
+            transactions: [],
+          },
+        ],
+      })
+      const { getByTestId, findByTestId, queryByTestId } = render(
+        <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
+      )
+      fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`))
+      await findByTestId("warning-modal")
+
+      act(() => {
+        lastWarningModalProps.onClose?.()
+      })
+
+      expect(queryByTestId("warning-modal")).toBeNull()
+      expect(lastWarningModalProps.wallets).toEqual([])
+      expect(queryByTestId("delete-modal")).toBeNull()
+    })
+
+    it("adds the top border style only to the first row", () => {
+      const listStyle = (isFirstItem?: boolean) => {
+        const rendered = render(
+          <ProfileRow
+            entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
+            isFirstItem={isFirstItem}
+          />,
+        )
+        const style = rendered.UNSAFE_getByType(
+          "ListItem" as unknown as React.ComponentType,
+        ).props.containerStyle
+        rendered.unmount()
+        return style
+      }
+
+      expect(listStyle(true)[1]).toEqual({ marginTop: 0, borderTopWidth: 2 })
+      expect(listStyle(false)[1]).toBe(false)
+      expect(listStyle()[1]).toBeUndefined()
+    })
+  })
 })

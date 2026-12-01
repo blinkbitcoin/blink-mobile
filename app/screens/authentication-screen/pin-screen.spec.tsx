@@ -1,5 +1,5 @@
 import React from "react"
-import { BackHandler } from "react-native"
+import { Alert, BackHandler } from "react-native"
 import { act, fireEvent, render, screen } from "@testing-library/react-native"
 
 import { PinScreen } from "@app/screens/authentication-screen/pin-screen"
@@ -414,6 +414,149 @@ describe("PinScreen", () => {
 
       expect(mockedStore.setPin).toHaveBeenCalledWith("1111")
       expect(mockGoBack).toHaveBeenCalled()
+    })
+  })
+
+  describe("editing the entry", () => {
+    it("removes the last digit on backspace so the corrected pin unlocks", async () => {
+      renderScreen(false)
+      await flushEffects()
+
+      await enterPin("125")
+      fireEvent.press(screen.getByTestId("pinPadBackspace"))
+      await enterPin("34")
+
+      expect(mockedStore.getPin).toHaveBeenCalledTimes(1)
+      expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1)
+      expect(mockReset).toHaveBeenCalledWith({ index: 0, routes: [{ name: "Primary" }] })
+    })
+
+    it("clears the unreadable-pin notice as soon as the next digit is pressed", async () => {
+      stored.pin = null
+
+      renderScreen(false)
+      await flushEffects()
+
+      await enterPin(CORRECT_PIN)
+      expect(screen.getByText("Couldn't check your PIN. Please try again.")).toBeTruthy()
+
+      await enterPin("1")
+
+      expect(screen.queryByText("Couldn't check your PIN. Please try again.")).toBeNull()
+    })
+
+    it("ignores a completed entry when the purpose is neither authenticate nor set", async () => {
+      renderScreen(undefined, "Unknown" as PinScreenPurpose)
+      await flushEffects()
+
+      await enterPin(CORRECT_PIN)
+
+      expect(mockedStore.getPin).not.toHaveBeenCalled()
+      expect(mockedStore.setPin).not.toHaveBeenCalled()
+      expect(mockSetAppUnlocked).not.toHaveBeenCalled()
+      expect(screen.getByText("")).toBeTruthy()
+    })
+  })
+
+  describe("setting a pin", () => {
+    it("asks for the pin, then asks to verify it", async () => {
+      renderScreen(undefined, PinScreenPurpose.SetPin)
+      await flushEffects()
+
+      expect(screen.getByText("Set your PIN code")).toBeTruthy()
+
+      await enterPin("1111")
+
+      expect(screen.getByText("Verify your PIN code")).toBeTruthy()
+      expect(mockedStore.setPin).not.toHaveBeenCalled()
+    })
+
+    it("stores the pin, clears the failure state and goes back when both entries match", async () => {
+      renderScreen(undefined, PinScreenPurpose.SetPin)
+      await flushEffects()
+
+      await enterPin("2580")
+      await enterPin("2580")
+
+      expect(mockedStore.setPin).toHaveBeenCalledWith("2580")
+      expect(mockedStore.clearPinFailureState).toHaveBeenCalledTimes(1)
+      expect(mockGoBack).toHaveBeenCalledTimes(1)
+    })
+
+    it("ignores further digits once a full entry is held", async () => {
+      renderScreen(undefined, PinScreenPurpose.SetPin)
+      await flushEffects()
+
+      await enterPin("2580")
+      await enterPin("2580")
+      await enterPin("2580")
+
+      expect(mockedStore.setPin).toHaveBeenCalledTimes(1)
+      expect(mockGoBack).toHaveBeenCalledTimes(1)
+    })
+
+    it("starts over when the second entry does not match the first", async () => {
+      renderScreen(undefined, PinScreenPurpose.SetPin)
+      await flushEffects()
+
+      await enterPin("1111")
+      await enterPin("2222")
+
+      expect(screen.getByText("Pins didn't match - Set your PIN code")).toBeTruthy()
+      expect(mockedStore.setPin).not.toHaveBeenCalled()
+
+      // The first entry was forgotten: the next one is a fresh first entry.
+      await enterPin("3333")
+      expect(screen.getByText("Verify your PIN code")).toBeTruthy()
+    })
+
+    it("refuses digits and backspace while the new pin is being stored", async () => {
+      // The keypad is not disabled here (no lockout in this flow), so only the
+      // in-flight guard stands between a press and a second store.
+      let finishStore: (ok: boolean) => void = () => {}
+      mockedStore.setPin.mockImplementation(
+        () =>
+          new Promise<boolean>((resolve) => {
+            finishStore = resolve
+          }),
+      )
+
+      renderScreen(undefined, PinScreenPurpose.SetPin)
+      await flushEffects()
+
+      await enterPin("1111")
+      await enterPin("1111")
+
+      expect(screen.getByText("1")).not.toBeDisabled()
+      fireEvent.press(screen.getByTestId("pinPadBackspace"))
+      await enterPin("5")
+
+      await act(async () => {
+        finishStore(true)
+      })
+      await flushEffects()
+
+      expect(mockedStore.setPin).toHaveBeenCalledTimes(1)
+      expect(mockGoBack).toHaveBeenCalledTimes(1)
+      expect(screen.queryByText("Pins didn't match - Set your PIN code")).toBeNull()
+    })
+
+    it("alerts and starts over when the pin cannot be stored", async () => {
+      // Looks off: both entries matched, yet the helper text says the pins did not match
+      const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {})
+      mockedStore.setPin.mockResolvedValue(false)
+
+      renderScreen(undefined, PinScreenPurpose.SetPin)
+      await flushEffects()
+
+      await enterPin("1111")
+      await enterPin("1111")
+
+      expect(mockedStore.setPin).toHaveBeenCalledWith("1111")
+      expect(alertSpy).toHaveBeenCalledWith("Unable to store your pin.")
+      expect(screen.getByText("Pins didn't match - Set your PIN code")).toBeTruthy()
+      expect(mockedStore.clearPinFailureState).not.toHaveBeenCalled()
+      expect(mockGoBack).not.toHaveBeenCalled()
     })
   })
 

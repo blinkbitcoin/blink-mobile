@@ -132,4 +132,21 @@ describe("useReplaceCard", () => {
       expect.objectContaining({ message: "Network error" }),
     )
   })
+
+  it("returns null without a toast when the mutation rejects with a non-Error value", async () => {
+    mockMutate.mockRejectedValue("boom")
+
+    const { result } = renderHook(() => useReplaceCard())
+
+    let replaceResult: { lastFour: string; cardType: string } | null = {
+      lastFour: "",
+      cardType: "",
+    }
+    await act(async () => {
+      replaceResult = await result.current.replaceCard("card-123")
+    })
+
+    expect(replaceResult).toBeNull()
+    expect(toastShow).not.toHaveBeenCalled()
+  })
 })

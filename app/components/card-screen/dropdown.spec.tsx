@@ -1,5 +1,5 @@
 import React from "react"
-import { Text as RNText } from "react-native"
+import { StyleSheet, Text as RNText } from "react-native"
 import { render, fireEvent } from "@testing-library/react-native"
 
 import { DropdownComponent } from "@app/components/card-screen/dropdown"
@@ -17,19 +17,18 @@ jest.mock("@rn-vui/themed", () => ({
       },
     },
   }),
-  makeStyles: () => () => ({
-    fieldBackground: {},
-    contentContainer: {},
-    descriptionText: {},
-    placeholderText: {},
-    iconContainer: {},
-    disabled: {},
-    modal: {},
-    optionContainer: {},
-    selectedOption: {},
-    optionContent: {},
-    optionDescription: {},
-  }),
+  makeStyles:
+    (factory: (theme: { colors: Record<string, string> }) => Record<string, object>) =>
+    () =>
+      factory({
+        colors: {
+          primary: "#3B82F6",
+          grey1: "#999999",
+          grey3: "#CCCCCC",
+          grey4: "#E0E0E0",
+          grey5: "#F5F5F5",
+        },
+      }),
 }))
 
 jest.mock("react-native-vector-icons/Ionicons", () => {
@@ -47,23 +46,47 @@ function MockModal({
   children,
   isVisible,
   onModalHide,
+  onBackdropPress,
+  onBackButtonPress,
 }: {
   children: React.ReactNode
   isVisible: boolean
   onModalHide?: () => void
+  onBackdropPress?: () => void
+  onBackButtonPress?: () => void
 }) {
-  const { View: MockView } =
+  const { View: MockView, Pressable: MockPressable } =
     jest.requireActual<typeof import("react-native")>("react-native")
   React.useEffect(() => {
     if (!isVisible && onModalHide) onModalHide()
   }, [isVisible, onModalHide])
-  return isVisible ? <MockView testID="modal">{children}</MockView> : null
+  return isVisible ? (
+    <MockView testID="modal">
+      <MockPressable testID="modal-backdrop" onPress={onBackdropPress} />
+      <MockPressable testID="modal-back-button" onPress={onBackButtonPress} />
+      {children}
+    </MockView>
+  ) : null
 }
 
 jest.mock("react-native-modal", () => ({
   __esModule: true,
   default: MockModal,
 }))
+
+type Node = { props: { style?: unknown }; parent: Node | null }
+
+// Walks up from an option label to the row container (the one with the row radius)
+const optionRowStyle = (label: Node) => {
+  let node: Node | null = label
+  while (node) {
+    const style = StyleSheet.flatten(node.props.style as object) as
+      { borderRadius?: number } | undefined
+    if (style?.borderRadius === 10) return style
+    node = node.parent
+  }
+  return undefined
+}
 
 describe("DropdownComponent", () => {
   const mockOnValueChange = jest.fn()
@@ -188,6 +211,128 @@ describe("DropdownComponent", () => {
       expect(getByText("5-7 business days")).toBeTruthy()
       expect(getByText("Express")).toBeTruthy()
       expect(getByText("2-3 business days")).toBeTruthy()
+    })
+  })
+
+  describe("selected option", () => {
+    it("shows the selected option's description under its label in the field", () => {
+      const { getByText, queryByTestId } = render(
+        <DropdownComponent
+          options={optionsWithDescriptions}
+          selectedValue="express"
+          testID="dropdown"
+        />,
+      )
+
+      expect(getByText("Express")).toBeTruthy()
+      expect(getByText("2-3 business days")).toBeTruthy()
+      expect(queryByTestId("modal")).toBeNull()
+    })
+
+    it("styles the field text as a placeholder only while nothing is selected", () => {
+      const { getByText, rerender } = render(
+        <DropdownComponent {...defaultProps} placeholder="Select a country" />,
+      )
+
+      expect(StyleSheet.flatten(getByText("Select a country").props.style)).toEqual({
+        color: "#CCCCCC",
+      })
+
+      rerender(<DropdownComponent {...defaultProps} selectedValue="mx" />)
+
+      expect(StyleSheet.flatten(getByText("Mexico").props.style)).toEqual({})
+    })
+
+    it("falls back to the placeholder when the selected value matches no option", () => {
+      const { getByText } = render(
+        <DropdownComponent
+          {...defaultProps}
+          selectedValue="zz"
+          placeholder="Select a country"
+        />,
+      )
+
+      expect(getByText("Select a country")).toBeTruthy()
+    })
+
+    it("marks only the selected option with a checkmark and highlight", () => {
+      const { getByTestId, getAllByTestId, getAllByText } = render(
+        <DropdownComponent {...defaultProps} selectedValue="ca" />,
+      )
+
+      fireEvent.press(getByTestId("dropdown"))
+
+      expect(getAllByTestId("icon-checkmark")).toHaveLength(1)
+      // The field and the open list both show "Canada"; the last one is the option row
+      const canadaRows = getAllByText("Canada")
+      expect(optionRowStyle(canadaRows[canadaRows.length - 1])).toMatchObject({
+        backgroundColor: "#E0E0E0",
+      })
+      expect(optionRowStyle(getAllByText("Mexico")[0])).toMatchObject({
+        backgroundColor: "#F5F5F5",
+      })
+    })
+  })
+
+  describe("closing without a choice", () => {
+    it("closes on backdrop press without reporting a value", () => {
+      const { getByTestId, queryByTestId } = render(
+        <DropdownComponent {...defaultProps} onValueChange={mockOnValueChange} />,
+      )
+
+      fireEvent.press(getByTestId("dropdown"))
+      fireEvent.press(getByTestId("modal-backdrop"))
+
+      expect(queryByTestId("modal")).toBeNull()
+      expect(mockOnValueChange).not.toHaveBeenCalled()
+    })
+
+    it("closes on the hardware back button without reporting a value", () => {
+      const { getByTestId, queryByTestId } = render(
+        <DropdownComponent {...defaultProps} onValueChange={mockOnValueChange} />,
+      )
+
+      fireEvent.press(getByTestId("dropdown"))
+      fireEvent.press(getByTestId("modal-back-button"))
+
+      expect(queryByTestId("modal")).toBeNull()
+      expect(mockOnValueChange).not.toHaveBeenCalled()
+    })
+
+    it("closes after a selection even without an onValueChange handler", () => {
+      const { getByTestId, getByText, queryByTestId } = render(
+        <DropdownComponent {...defaultProps} />,
+      )
+
+      fireEvent.press(getByTestId("dropdown"))
+      fireEvent.press(getByText("Mexico"))
+
+      expect(queryByTestId("modal")).toBeNull()
+    })
+
+    it("reports a value only once, after the modal has hidden", () => {
+      const { getByTestId, getByText } = render(
+        <DropdownComponent {...defaultProps} onValueChange={mockOnValueChange} />,
+      )
+
+      fireEvent.press(getByTestId("dropdown"))
+      fireEvent.press(getByText("Mexico"))
+      fireEvent.press(getByTestId("dropdown"))
+      fireEvent.press(getByTestId("modal-backdrop"))
+
+      expect(mockOnValueChange).toHaveBeenCalledTimes(1)
+      expect(mockOnValueChange).toHaveBeenCalledWith("mx")
+    })
+  })
+
+  describe("disabled styling", () => {
+    it("dims the field to half opacity while loading", () => {
+      const { getByTestId } = render(<DropdownComponent {...defaultProps} loading />)
+
+      const field = getByTestId("dropdown").children[0] as unknown as {
+        props: { style: object }
+      }
+      expect(StyleSheet.flatten(field.props.style)).toMatchObject({ opacity: 0.5 })
     })
   })
 })

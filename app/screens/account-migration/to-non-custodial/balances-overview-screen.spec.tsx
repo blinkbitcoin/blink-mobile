@@ -1187,6 +1187,42 @@ describe("MigrationBalancesOverviewScreen lightning-address re-point gating", ()
     expect(mockRefetchOwnerId).toHaveBeenCalledTimes(1)
   })
 
+  it("swallows the owner and checkpoint refetches rejecting on a retry", async () => {
+    mockOwnerId = null
+    mockOwnerIdError = true
+    mockCheckpointAccountId = null
+    mockLnAddressTransfer = unsettledLnTransfer()
+    mockRefetchOwnerId.mockRejectedValue(new Error("Network request failed"))
+    mockRefetchCheckpoint.mockRejectedValue(new Error("storage unavailable"))
+    mockUseMigrationQuery.mockReturnValue({
+      ...migrationQueryResult({
+        balanceSats: 1000,
+        feeSats: 10,
+        feeCoveredByBlink: false,
+        receiveSats: 990,
+      }),
+      refetch: mockRefetchMigration,
+    })
+    mockUseWalletOverviewScreenQuery.mockReturnValue({
+      ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
+      refetch: mockRefetchWallets,
+    })
+    const onUnhandledRejection = jest.fn()
+    process.on("unhandledRejection", onUnhandledRejection)
+
+    renderScreen()
+    await flushEffects()
+    fireEvent.press(screen.getByTestId("migration-balances-overview-retry"))
+    await flushEffects()
+    process.off("unhandledRejection", onUnhandledRejection)
+
+    expect(mockRefetchOwnerId).toHaveBeenCalledTimes(1)
+    expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(1)
+    expect(onUnhandledRejection).not.toHaveBeenCalled()
+    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(screen.getByTestId("migration-balances-overview-retry")).toBeTruthy()
+  })
+
   /**
    * The retry takes Approve's place on this screen, so a source that no longer holds
    * anything back must not claim it: past the re-point the ids are spent, and offering a

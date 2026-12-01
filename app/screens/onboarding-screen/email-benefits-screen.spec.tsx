@@ -129,4 +129,33 @@ describe("EmailBenefitsScreen", () => {
       params: { onboarding: true },
     })
   })
+  it("Treats a missing hasUsername as no username", () => {
+    const mockNavigate = jest.fn()
+    ;(useNavigation as jest.Mock).mockReturnValue({
+      navigate: mockNavigate,
+      addListener: jest.fn(),
+    })
+    const routeWithoutUsername: RouteProp<OnboardingStackParamList, "emailBenefits"> = {
+      ...route,
+      params: { onboarding: false },
+    }
+
+    const { getByText } = render(
+      <ContextForScreen>
+        <EmailBenefitsScreen route={routeWithoutUsername} />
+      </ContextForScreen>,
+    )
+
+    fireEvent.press(getByText(LL.OnboardingScreen.emailBenefits.primaryButton()))
+    fireEvent.press(getByText(LL.common.notNow()))
+
+    expect(mockNavigate).toHaveBeenNthCalledWith(1, "emailRegistrationInitiate", {
+      onboarding: false,
+      hasUsername: false,
+    })
+    expect(mockNavigate).toHaveBeenNthCalledWith(2, "onboarding", {
+      screen: "lightningBenefits",
+      params: { onboarding: false },
+    })
+  })
 })

@@ -5,6 +5,11 @@ import Supercluster from "supercluster"
 
 import { BtcMapPlace } from "@app/btcmap"
 import { usePlaceClusters } from "@app/components/map-component/use-place-clusters"
+import {
+  MAX_ZOOM,
+  longitudeDeltaForZoom,
+  zoomForRegion,
+} from "@app/components/map-component/viewport"
 
 // A tight knot of places around Bishopsgate, closer together than any cluster
 // radius at world zoom and further apart than one at street zoom.
@@ -270,5 +275,31 @@ describe("usePlaceClusters", () => {
     expect(target.latitude).toBeCloseTo(result.current.clusters[0].latitude, 4)
     expect(target.longitudeDelta).toBeLessThan(wide.longitudeDelta)
     expect(target.latitudeDelta / target.longitudeDelta).toBeCloseTo(0.5, 5)
+  })
+
+  it("zooms two levels in on a cluster when there is no index to ask", () => {
+    // A cluster from a previous render can still be tapped after the places
+    // have gone; with nothing indexed the hook steps in by a fixed two levels.
+    const { result } = renderHook(() => usePlaceClusters([], CITY))
+    const cluster = { id: "7", latitude: 51.6, longitude: -0.2, count: 5 }
+
+    const target = result.current.regionForCluster(cluster, CITY)
+    const expectedZoom = zoomForRegion(CITY) + 2
+
+    expect(target).toEqual({
+      latitude: 51.6,
+      longitude: -0.2,
+      longitudeDelta: longitudeDeltaForZoom(expectedZoom),
+      latitudeDelta: longitudeDeltaForZoom(expectedZoom),
+    })
+  })
+
+  it("never zooms past the deepest level the map draws", () => {
+    const { result } = renderHook(() => usePlaceClusters([], STREET))
+    const cluster = { id: "7", latitude: 51.5, longitude: -0.1, count: 3 }
+
+    const target = result.current.regionForCluster(cluster, STREET)
+
+    expect(target.longitudeDelta).toBeCloseTo(longitudeDeltaForZoom(MAX_ZOOM), 10)
   })
 })

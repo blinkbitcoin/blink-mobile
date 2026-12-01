@@ -109,9 +109,10 @@ jest.mock(
 )
 
 const mockDeleteWallet = jest.fn().mockResolvedValue(undefined)
+let mockDeleteState = "idle"
 jest.mock("@app/self-custodial/hooks/use-delete-account", () => ({
   useDeleteAccount: () => ({
-    state: "idle",
+    state: mockDeleteState,
     error: null,
     deleteWallet: mockDeleteWallet,
   }),
@@ -135,17 +136,27 @@ jest.mock("@app/hooks/use-display-currency", () => ({
   useDisplayCurrency: () => ({ formatMoneyAmount: mockFormatMoneyAmount }),
 }))
 
+const selfCustodialAccount = {
+  id: TEST_SC_ACCOUNT_ID,
+  type: AccountType.SelfCustodial,
+  label: "Spark",
+  selected: true,
+  status: AccountStatus.RequiresRestore,
+}
+let mockActiveAccount: { id: string; type: AccountType } | undefined =
+  selfCustodialAccount
 jest.mock("@app/hooks/use-account-registry", () => ({
-  useAccountRegistry: () => ({
-    activeAccount: {
-      id: TEST_SC_ACCOUNT_ID,
-      type: AccountType.SelfCustodial,
-      label: "Spark",
-      selected: true,
-      status: AccountStatus.RequiresRestore,
-    },
-  }),
+  useAccountRegistry: () => ({ activeAccount: mockActiveAccount }),
 }))
+
+const mockNavigateAfterAccountDelete = jest.fn()
+jest.mock(
+  "@app/screens/settings-screen/self-custodial/navigate-after-account-delete",
+  () => ({
+    navigateAfterAccountDelete: (...args: unknown[]) =>
+      mockNavigateAfterAccountDelete(...args),
+  }),
+)
 
 jest.mock("@app/i18n/i18n-react", () => ({
   useI18nContext: () => ({
@@ -182,6 +193,9 @@ describe("DeleteAccount", () => {
     mockNetwork = mockSparkNetwork.Mainnet
     lastWarningProps.isVisible = undefined
     lastConfirmProps.isVisible = undefined
+    mockDeleteState = "idle"
+    mockActiveAccount = selfCustodialAccount
+    mockDeleteWallet.mockResolvedValue(undefined)
   })
 
   it("opens the confirm modal when both wallets are empty", () => {
@@ -268,5 +282,95 @@ describe("DeleteAccount", () => {
     expect(mockDeleteWallet).toHaveBeenCalledTimes(1)
     expect(mockDeleteWallet).toHaveBeenCalledWith(TEST_SC_ACCOUNT_ID)
     expect(queryByTestId("confirm-modal")).toBeNull()
+  })
+
+  it("does not navigate when deleteWallet reports no outcome", async () => {
+    mockUseSelfCustodialWallet.mockReturnValue({
+      wallets: [emptyWallet("btc", "BTC"), emptyWallet("usd", "USD")],
+    })
+
+    const { getByTestId } = render(<DeleteAccount />)
+    fireEvent.press(getByTestId("danger-zone-delete-button"))
+    await act(async () => {
+      await lastConfirmProps.onConfirm?.()
+    })
+
+    expect(mockNavigateAfterAccountDelete).not.toHaveBeenCalled()
+  })
+
+  it("hands the delete outcome to the post-delete navigation", async () => {
+    const outcome = "switched-to-self-custodial"
+    mockDeleteWallet.mockResolvedValue(outcome)
+    mockUseSelfCustodialWallet.mockReturnValue({
+      wallets: [emptyWallet("btc", "BTC"), emptyWallet("usd", "USD")],
+    })
+
+    const { getByTestId } = render(<DeleteAccount />)
+    fireEvent.press(getByTestId("danger-zone-delete-button"))
+    await act(async () => {
+      await lastConfirmProps.onConfirm?.()
+    })
+
+    expect(mockNavigateAfterAccountDelete).toHaveBeenCalledTimes(1)
+    expect(mockNavigateAfterAccountDelete).toHaveBeenCalledWith(
+      expect.objectContaining({ navigate: expect.any(Function) }),
+      outcome,
+    )
+  })
+
+  it("ignores the confirm when the active account is not self-custodial", async () => {
+    mockActiveAccount = { id: "custodial-id", type: AccountType.Custodial }
+    mockUseSelfCustodialWallet.mockReturnValue({
+      wallets: [emptyWallet("btc", "BTC"), emptyWallet("usd", "USD")],
+    })
+
+    const { getByTestId } = render(<DeleteAccount />)
+    fireEvent.press(getByTestId("danger-zone-delete-button"))
+    await act(async () => {
+      await lastConfirmProps.onConfirm?.()
+    })
+
+    expect(mockDeleteWallet).not.toHaveBeenCalled()
+    // The confirm modal stays open because the early return skips closing it.
+    expect(getByTestId("confirm-modal")).toBeTruthy()
+  })
+
+  it("closes the confirm modal on cancel without deleting", () => {
+    mockUseSelfCustodialWallet.mockReturnValue({
+      wallets: [emptyWallet("btc", "BTC"), emptyWallet("usd", "USD")],
+    })
+
+    const { getByTestId, queryByTestId } = render(<DeleteAccount />)
+    fireEvent.press(getByTestId("danger-zone-delete-button"))
+    expect(getByTestId("confirm-modal")).toBeTruthy()
+
+    act(() => {
+      lastConfirmProps.onClose?.()
+    })
+
+    expect(queryByTestId("confirm-modal")).toBeNull()
+    expect(mockDeleteWallet).not.toHaveBeenCalled()
+  })
+
+  it("shows the please-wait overlay only while the account is being deleted", () => {
+    mockUseSelfCustodialWallet.mockReturnValue({ wallets: [] })
+
+    const idle = render(<DeleteAccount />)
+    expect(idle.queryByTestId("deleting-overlay")).toBeNull()
+    idle.unmount()
+
+    mockDeleteState = "deleting"
+    const deleting = render(<DeleteAccount />)
+    expect(deleting.getByTestId("deleting-overlay")).toBeTruthy()
+    expect(deleting.getByText("Please wait")).toBeTruthy()
+  })
+
+  it("renders the danger-zone card with its title and delete button label", () => {
+    mockUseSelfCustodialWallet.mockReturnValue({ wallets: [] })
+
+    const { getByTestId, getByText } = render(<DeleteAccount />)
+
+    expect(getByTestId("info-card").props.children).toBe("Important")
+    expect(getByText("Delete account and data")).toBeTruthy()
   })
 })

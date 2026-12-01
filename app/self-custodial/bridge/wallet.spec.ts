@@ -4,10 +4,12 @@ import {
   checkLightningAddressAvailable,
   deriveWalletIdentityPubkey,
   getUserSettings,
+  getLightningAddress,
   getWalletInfo,
   listAllPayments,
   listPayments,
   registerLightningAddress,
+  syncSelfCustodialWallet,
 } from "@app/self-custodial/bridge/wallet"
 
 const mockReportError = jest.fn()
@@ -233,5 +235,43 @@ describe("registerLightningAddress", () => {
 
     expect(register).toHaveBeenCalledWith(expect.objectContaining({ username: "alice" }))
     expect(result).toEqual({ lightningAddress: "alice@staging.blink.sv" })
+  })
+})
+
+describe("listAllPayments — default page size", () => {
+  it("fetches pages of 100 payments when no page size is given", async () => {
+    const listPaymentsFn = jest.fn().mockResolvedValue({ payments: [{ id: "only" }] })
+
+    const all = await listAllPayments({ listPayments: listPaymentsFn } as never)
+
+    expect(all.map((p) => p.id)).toEqual(["only"])
+    expect(listPaymentsFn).toHaveBeenCalledTimes(1)
+    expect(listPaymentsFn).toHaveBeenCalledWith(
+      expect.objectContaining({ offset: 0, limit: 100 }),
+    )
+  })
+})
+
+describe("syncSelfCustodialWallet", () => {
+  it("asks the SDK to sync with an empty request and returns its result", async () => {
+    const syncWallet = jest.fn().mockResolvedValue({ synced: true })
+
+    const result = await syncSelfCustodialWallet({ syncWallet } as never)
+
+    expect(syncWallet).toHaveBeenCalledWith({})
+    expect(result).toEqual({ synced: true })
+  })
+})
+
+describe("getLightningAddress", () => {
+  it("delegates to sdk.getLightningAddress and returns its result", async () => {
+    const getAddress = jest
+      .fn()
+      .mockResolvedValue({ lightningAddress: "bob@staging.blink.sv" })
+
+    const result = await getLightningAddress({ getLightningAddress: getAddress } as never)
+
+    expect(getAddress).toHaveBeenCalledTimes(1)
+    expect(result).toEqual({ lightningAddress: "bob@staging.blink.sv" })
   })
 })

@@ -3,8 +3,9 @@ jest.mock("react-native-bootsplash", () => ({
   default: { hide: jest.fn() },
 }))
 
+const mockLogScreenView = jest.fn()
 jest.mock("@react-native-firebase/analytics", () => () => ({
-  logScreenView: jest.fn(),
+  logScreenView: mockLogScreenView,
 }))
 
 jest.mock("@react-native-firebase/app-check", () => ({
@@ -27,6 +28,18 @@ let mockRootState:
   { index: number; routes: { name: string; params?: object }[] } | undefined
 let mockOnReady: (() => void) | undefined
 let mockOnStateChange: ((state: unknown) => void) | undefined
+type MockLinking = {
+  prefixes: string[]
+  config: { screens: unknown }
+  getInitialURL: () => Promise<string | null>
+  subscribe: (listener: (url: string) => void) => () => void
+}
+let mockLinking: MockLinking | undefined
+let mockTheme: unknown
+let mockIsAuthed = true
+let mockIsSelfCustodial = false
+let mockThemeMode = "light"
+const mockSetActiveAction = jest.fn()
 
 /** The navigationRef is module-level, so the container ref is stubbed. The stub APPLIES the
  *  reset to the stack it serves, as the real container does, so a second evaluation sees the
@@ -46,13 +59,19 @@ jest.mock("@react-navigation/native", () => ({
     children,
     onReady,
     onStateChange,
+    linking,
+    theme,
   }: {
     children?: React.ReactNode
     onReady?: () => void
     onStateChange?: (state: unknown) => void
+    linking?: MockLinking
+    theme?: unknown
   }) => {
     mockOnReady = onReady
     mockOnStateChange = onStateChange
+    mockLinking = linking
+    mockTheme = theme
     return children ?? null
   },
 }))
@@ -78,27 +97,29 @@ jest.mock("@app/screens/account-migration/hooks/use-migration-blocker", () => ({
 }))
 
 jest.mock("@app/graphql/is-authed-context", () => ({
-  useIsAuthed: () => true,
+  useIsAuthed: () => mockIsAuthed,
 }))
 
 jest.mock("@app/hooks/use-active-wallet", () => ({
-  useActiveWallet: () => ({ isSelfCustodial: false }),
+  useActiveWallet: () => ({ isSelfCustodial: mockIsSelfCustodial }),
 }))
 
 jest.mock("@app/components/actions", () => ({
   ...jest.requireActual("@app/components/actions"),
-  useActionsContext: () => ({ setActiveAction: jest.fn() }),
+  useActionsContext: () => ({ setActiveAction: mockSetActiveAction }),
 }))
 
 jest.mock("@rn-vui/themed", () => ({
   ...jest.requireActual("@rn-vui/themed"),
-  useTheme: () => ({ theme: { mode: "light" } }),
+  useTheme: () => ({ theme: { mode: mockThemeMode } }),
 }))
 
 import * as React from "react"
-import { Text } from "react-native"
+import { Linking, Text } from "react-native"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native"
 import RNBootSplash from "react-native-bootsplash"
+
+import { DarkTheme } from "@react-navigation/native"
 
 import { Action } from "@app/components/actions"
 import {
@@ -108,6 +129,7 @@ import {
   processLinkForAction,
   useAuthenticationContext,
 } from "@app/navigation/navigation-container-wrapper"
+import { DEEP_LINK_SCREENS } from "@app/navigation/deep-link-screens"
 import { MigrationSupportOrigin, MigrationSupportReason } from "@app/types/migration"
 import { AuthenticationScreenPurpose, PinScreenPurpose } from "@app/utils/enum"
 
@@ -873,5 +895,367 @@ describe("NavigationContainerWrapper armed-gate reset", () => {
     )
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledWith(RESET_TO_PRIMARY))
+  })
+})
+
+/** Locks and unlocks through the real AuthenticationContext, as the unlock screens and the
+ *  app-state listener do. */
+const LockProbe: React.FC = () => {
+  const { isAppLocked, setAppUnlocked, setAppLocked } = useAuthenticationContext()
+  return (
+    <>
+      <Text testID="lock-state">{isAppLocked ? "locked" : "unlocked"}</Text>
+      <Text testID="unlock" onPress={setAppUnlocked}>
+        unlock
+      </Text>
+      <Text testID="lock" onPress={setAppLocked}>
+        lock
+      </Text>
+    </>
+  )
+}
+
+const lockState = () => screen.getByTestId("lock-state").props.children
+
+const resetSharedMocks = () => {
+  jest.clearAllMocks()
+  mockBlockerVisible = false
+  mockIsReady = true
+  mockOnReady = undefined
+  mockOnStateChange = undefined
+  mockLinking = undefined
+  mockTheme = undefined
+  mockIsAuthed = true
+  mockIsSelfCustodial = false
+  mockThemeMode = "light"
+  mockRootState = STACK_AT_BLOCKER
+}
+
+describe("NavigationContainerWrapper authentication context", () => {
+  beforeEach(resetSharedMocks)
+
+  it("starts locked, unlocks, and locks again", async () => {
+    renderWrapper(<LockProbe />)
+
+    expect(lockState()).toBe("locked")
+
+    fireEvent.press(screen.getByTestId("unlock"))
+    await waitFor(() => expect(lockState()).toBe("unlocked"))
+
+    fireEvent.press(screen.getByTestId("lock"))
+    await waitFor(() => expect(lockState()).toBe("locked"))
+  })
+})
+
+describe("NavigationContainerWrapper theme", () => {
+  beforeEach(resetSharedMocks)
+
+  it("hands the container the dark theme in dark mode", () => {
+    mockThemeMode = "dark"
+    renderWrapper(<Text>child</Text>)
+
+    expect(mockTheme).toBe(DarkTheme)
+  })
+
+  it("passes no theme in light mode", () => {
+    renderWrapper(<Text>child</Text>)
+
+    expect(mockTheme).toBeUndefined()
+  })
+})
+
+/* eslint-disable camelcase -- analytics takes snake_case event fields */
+describe("NavigationContainerWrapper screen analytics", () => {
+  beforeEach(resetSharedMocks)
+
+  const changeState = (state: unknown) => act(() => mockOnStateChange?.(state))
+
+  it("logs the deepest focused route as a manual screen view", () => {
+    renderWrapper(<Text>child</Text>)
+
+    changeState({
+      index: 0,
+      routes: [
+        {
+          name: "Primary",
+          state: { index: 1, routes: [{ name: "Home" }, { name: "Earn" }] },
+        },
+      ],
+    })
+
+    expect(mockLogScreenView).toHaveBeenCalledTimes(1)
+    expect(mockLogScreenView).toHaveBeenCalledWith({
+      screen_name: "Earn",
+      screen_class: "Earn",
+      is_manual_log: true,
+    })
+  })
+
+  it("does not log the same screen twice in a row", () => {
+    renderWrapper(<Text>child</Text>)
+
+    changeState({ index: 0, routes: [{ name: "Primary" }] })
+    changeState({ index: 0, routes: [{ name: "Primary" }] })
+
+    expect(mockLogScreenView).toHaveBeenCalledTimes(1)
+
+    changeState({ index: 1, routes: [{ name: "Primary" }, { name: "settings" }] })
+
+    expect(mockLogScreenView).toHaveBeenCalledTimes(2)
+    expect(mockLogScreenView).toHaveBeenLastCalledWith(
+      expect.objectContaining({ screen_name: "settings" }),
+    )
+  })
+
+  it("logs Unknown for a missing state or a state without an index", () => {
+    renderWrapper(<Text>child</Text>)
+
+    changeState(undefined)
+    expect(mockLogScreenView).toHaveBeenLastCalledWith(
+      expect.objectContaining({ screen_name: "Unknown" }),
+    )
+
+    /** A nested partial state with no index reads as Unknown too. */
+    changeState({ index: 0, routes: [{ name: "Primary", state: { routes: [] } }] })
+    expect(mockLogScreenView).toHaveBeenCalledTimes(1)
+  })
+
+  it("does not log a route with an empty name", () => {
+    renderWrapper(<Text>child</Text>)
+
+    changeState({ index: 0, routes: [{ name: "" }] })
+
+    expect(mockLogScreenView).not.toHaveBeenCalled()
+  })
+})
+
+/* eslint-enable camelcase */
+
+describe("NavigationContainerWrapper linking", () => {
+  let openURLSpy: jest.SpyInstance
+  let getInitialURLSpy: jest.SpyInstance
+  let addEventListenerSpy: jest.SpyInstance
+  const mockRemove = jest.fn()
+
+  beforeEach(() => {
+    resetSharedMocks()
+    openURLSpy = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
+    getInitialURLSpy = jest.spyOn(Linking, "getInitialURL").mockResolvedValue(null)
+    addEventListenerSpy = jest
+      .spyOn(Linking, "addEventListener")
+      .mockReturnValue({ remove: mockRemove } as unknown as ReturnType<
+        typeof Linking.addEventListener
+      >)
+  })
+
+  afterEach(() => {
+    openURLSpy.mockRestore()
+    getInitialURLSpy.mockRestore()
+    addEventListenerSpy.mockRestore()
+  })
+
+  /** Subscribes through the linking options of the latest render and returns the url
+   *  handler the wrapper registered with Linking. */
+  const subscribe = () => {
+    const listener = jest.fn()
+    const unsubscribe = mockLinking!.subscribe(listener)
+    const calls = addEventListenerSpy.mock.calls
+    const onReceiveURL = calls[calls.length - 1][1] as (event: { url: string }) => void
+    return {
+      listener,
+      unsubscribe,
+      receive: (url: string) => act(() => onReceiveURL({ url })),
+    }
+  }
+
+  const unlockApp = async () => {
+    fireEvent.press(screen.getByTestId("unlock"))
+    await waitFor(() => expect(lockState()).toBe("unlocked"))
+  }
+
+  it("accepts the app prefixes plus the payment schemes, routed by the deep-link screens", () => {
+    renderWrapper(<LockProbe />)
+
+    expect(mockLinking!.prefixes).toEqual(
+      expect.arrayContaining([
+        "bitcoin://",
+        "lightning://",
+        "lapp://",
+        "lnurlw://",
+        "lnurlp://",
+        "lnurl://",
+      ]),
+    )
+    expect(mockLinking!.config.screens).toBe(DEEP_LINK_SCREENS)
+  })
+
+  it("holds the launch url back from the container and opens it once unlocked", async () => {
+    getInitialURLSpy.mockResolvedValue("lightning:lnbc1launch")
+    renderWrapper(<LockProbe />)
+
+    let initial: string | null | undefined
+    await act(async () => {
+      initial = await mockLinking!.getInitialURL()
+    })
+
+    expect(initial).toBeNull()
+    expect(openURLSpy).not.toHaveBeenCalled()
+
+    await unlockApp()
+
+    await waitFor(() => expect(openURLSpy).toHaveBeenCalledWith("lightning:lnbc1launch"))
+    expect(openURLSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it("opens nothing after unlock when the app was not launched from a url", async () => {
+    renderWrapper(<LockProbe />)
+
+    await act(async () => {
+      await mockLinking!.getInitialURL()
+    })
+    await unlockApp()
+
+    expect(openURLSpy).not.toHaveBeenCalled()
+  })
+
+  it("queues a url received while locked and opens it after the unlock", async () => {
+    renderWrapper(<LockProbe />)
+    const { listener, receive } = subscribe()
+
+    receive("https://app.blink.sv/scan")
+
+    expect(listener).not.toHaveBeenCalled()
+
+    await unlockApp()
+
+    await waitFor(() =>
+      expect(openURLSpy).toHaveBeenCalledWith("https://app.blink.sv/scan"),
+    )
+  })
+
+  it("hands a url straight to the container once unlocked, setting any action it carries", async () => {
+    renderWrapper(<LockProbe />)
+    await unlockApp()
+    const { listener, receive } = subscribe()
+
+    receive("https://app.blink.sv/scan?action=set-ln-address")
+
+    expect(listener).toHaveBeenCalledWith(
+      "https://app.blink.sv/scan?action=set-ln-address",
+    )
+    expect(mockSetActiveAction).toHaveBeenCalledWith(Action.SetLnAddress)
+  })
+
+  it("sets no action for a url without one", async () => {
+    renderWrapper(<LockProbe />)
+    await unlockApp()
+    const { listener, receive } = subscribe()
+
+    receive("https://app.blink.sv/scan")
+
+    expect(listener).toHaveBeenCalledWith("https://app.blink.sv/scan")
+    expect(mockSetActiveAction).not.toHaveBeenCalled()
+  })
+
+  it("ignores the telegram login callback entirely", async () => {
+    renderWrapper(<LockProbe />)
+    await unlockApp()
+    const { listener, receive } = subscribe()
+
+    receive("https://app.blink.sv/auth/passport-callback?code=1")
+
+    expect(listener).not.toHaveBeenCalled()
+    expect(openURLSpy).not.toHaveBeenCalled()
+  })
+
+  it("drops any deeplink but the migration entry while the blocker is visible", async () => {
+    mockBlockerVisible = true
+    renderWrapper(<LockProbe />)
+    await unlockApp()
+    const { listener, receive } = subscribe()
+
+    receive("lightning:lnbc1exampleinvoice")
+    expect(listener).not.toHaveBeenCalled()
+
+    receive("blink://account-migration")
+    expect(listener).toHaveBeenCalledWith("blink://account-migration")
+  })
+
+  it("lets a self-custodial wallet handle deeplinks without a custodial session", async () => {
+    mockIsAuthed = false
+    mockIsSelfCustodial = true
+    renderWrapper(<LockProbe />)
+    await unlockApp()
+    const { listener, receive } = subscribe()
+
+    receive("lightning:lnbc1selfcustodial")
+
+    expect(listener).toHaveBeenCalledWith("lightning:lnbc1selfcustodial")
+  })
+
+  it("keeps a url queued, unopened, while there is no wallet to handle it", async () => {
+    mockIsAuthed = false
+    mockIsSelfCustodial = false
+    renderWrapper(<LockProbe />)
+    await unlockApp()
+    const { listener, receive } = subscribe()
+
+    receive("lightning:lnbc1nowallet")
+
+    expect(listener).not.toHaveBeenCalled()
+    expect(openURLSpy).not.toHaveBeenCalled()
+  })
+
+  it("removes the Linking listener when unsubscribed", () => {
+    renderWrapper(<LockProbe />)
+    const { unsubscribe } = subscribe()
+
+    expect(addEventListenerSpy).toHaveBeenCalledWith("url", expect.any(Function))
+    unsubscribe()
+
+    expect(mockRemove).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("NavigationContainerWrapper stale retry", () => {
+  const consoleLogSpy = jest.spyOn(console, "log")
+  beforeAll(() => consoleLogSpy.mockImplementation(() => {}))
+  afterAll(() => consoleLogSpy.mockRestore())
+
+  beforeEach(resetSharedMocks)
+
+  it("drops a deferral when a stale state-change callback retries after the kill-switch", async () => {
+    /** The container may still hold the callback from a render where the blocker showed.
+     *  The retry it fires finds the blocker hidden and spends the deferral without a reset. */
+    mockBlockerVisible = true
+    mockRootState = STACK_AT_RESUME_UNLOCK
+
+    const { rerender } = renderWrapper(<UnlockProbe />)
+    const rerenderWrapper = () =>
+      rerender(
+        <NavigationContainerWrapper>
+          <UnlockProbe />
+        </NavigationContainerWrapper>,
+      )
+    await waitFor(() => expect(screen.getByTestId("lock-state")).toBeTruthy())
+    expect(mockReset).not.toHaveBeenCalled()
+
+    const staleOnStateChange = mockOnStateChange
+    mockBlockerVisible = false
+    rerenderWrapper()
+
+    mockRootState = STACK_WITH_SCREEN_ABOVE
+    act(() => staleOnStateChange?.(STACK_WITH_SCREEN_ABOVE))
+    expect(mockReset).not.toHaveBeenCalled()
+
+    /** Re-arm while the container is not ready, so arming cannot touch the deferral, then
+     *  navigate: a deferral that survived would reset here. */
+    mockIsReady = false
+    mockBlockerVisible = true
+    rerenderWrapper()
+    mockIsReady = true
+    navigateTo(STACK_WITH_SCREEN_ABOVE)
+
+    expect(mockReset).not.toHaveBeenCalled()
   })
 })

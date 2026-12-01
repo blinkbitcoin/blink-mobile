@@ -1,4 +1,5 @@
 import { renderHook } from "@testing-library/react-hooks"
+import { ApplicationStatus, CardType } from "@app/graphql/generated"
 import { useCardData } from "@app/screens/card-screen/hooks/use-card-data"
 
 const mockUseIsAuthed = jest.fn()
@@ -172,5 +173,114 @@ describe("useCardData", () => {
     const { result } = renderHook(() => useCardData())
 
     expect(result.current.card?.id).toBe("card-1")
+  })
+
+  it("queries network-only first and cache-first after, unskipped while authenticated", () => {
+    mockUseCardQuery.mockReturnValue({
+      data: undefined,
+      loading: true,
+      refetch: jest.fn(),
+    })
+
+    renderHook(() => useCardData())
+
+    expect(mockUseCardQuery).toHaveBeenCalledWith({
+      skip: false,
+      fetchPolicy: "network-only",
+      nextFetchPolicy: "cache-first",
+    })
+  })
+
+  it("reports no physical card and no application while data is missing", () => {
+    mockUseCardQuery.mockReturnValue({
+      data: undefined,
+      loading: true,
+      refetch: jest.fn(),
+    })
+
+    const { result } = renderHook(() => useCardData())
+
+    expect(result.current.hasPhysicalCard).toBe(false)
+    expect(result.current.applicationId).toBeNull()
+  })
+
+  it("reports no physical card when every card is virtual", () => {
+    mockUseCardQuery.mockReturnValue({
+      data: mockData,
+      loading: false,
+      refetch: jest.fn(),
+    })
+
+    const { result } = renderHook(() => useCardData())
+
+    expect(result.current.hasPhysicalCard).toBe(false)
+  })
+
+  it("reports a physical card when any card is physical, even if it is not the first", () => {
+    const physicalCard = { ...mockCard, id: "card-2", cardType: CardType.Physical }
+    mockUseCardQuery.mockReturnValue({
+      data: {
+        me: {
+          ...mockData.me,
+          defaultAccount: {
+            ...mockData.me.defaultAccount,
+            cards: [mockCard, physicalCard],
+          },
+        },
+      },
+      loading: false,
+      refetch: jest.fn(),
+    })
+
+    const { result } = renderHook(() => useCardData())
+
+    expect(result.current.card?.id).toBe("card-1")
+    expect(result.current.hasPhysicalCard).toBe(true)
+  })
+
+  it("returns the id of the first approved card application", () => {
+    mockUseCardQuery.mockReturnValue({
+      data: {
+        me: {
+          ...mockData.me,
+          defaultAccount: {
+            ...mockData.me.defaultAccount,
+            cardConsumerApplications: [
+              { id: "app-pending", applicationStatus: ApplicationStatus.Pending },
+              { id: "app-approved", applicationStatus: ApplicationStatus.Approved },
+              { id: "app-approved-2", applicationStatus: ApplicationStatus.Approved },
+            ],
+          },
+        },
+      },
+      loading: false,
+      refetch: jest.fn(),
+    })
+
+    const { result } = renderHook(() => useCardData())
+
+    expect(result.current.applicationId).toBe("app-approved")
+  })
+
+  it("returns a null application id when no application is approved", () => {
+    mockUseCardQuery.mockReturnValue({
+      data: {
+        me: {
+          ...mockData.me,
+          defaultAccount: {
+            ...mockData.me.defaultAccount,
+            cardConsumerApplications: [
+              { id: "app-denied", applicationStatus: ApplicationStatus.Denied },
+            ],
+          },
+        },
+      },
+      loading: false,
+      refetch: jest.fn(),
+    })
+
+    const { result } = renderHook(() => useCardData())
+
+    expect(result.current.applicationId).toBeNull()
   })
 })
