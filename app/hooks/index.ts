@@ -10,6 +10,7 @@ export * from './use-display-currency';
 export * from './use-email-reverification';
 export * from './use-geetest-captcha';
 export * from './use-has-transitioned';
+export * from './use-is-small-device';
 export * from './use-kyc-flow';
 export * from './use-level1-daily-limit';
 export * from './use-notification-permission';

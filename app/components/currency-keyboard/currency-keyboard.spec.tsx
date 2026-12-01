@@ -334,24 +334,24 @@ describe('CurrencyKeyboard backspace hold', () => {
   });
 });
 
-/** The host view only carries the style resolved for the current press state, so the real
- *  Pressable is wrapped to record the style callback each key hands it. The registry instance
+/** The host view only carries the key drawn for the current press state, so the real
+ *  Pressable is wrapped to record the render callback each key hands it. The registry instance
  *  is the one the component reads Pressable from (a namespace import would be an interop copy
  *  the spy cannot reach). */
-type StyleFn = (state: { pressed: boolean }) => unknown[];
-const styleCallbacks = new Map<string, StyleFn>();
+type DrawFn = (state: { pressed: boolean }) => React.ReactElement<{ style: unknown[] }>;
+const drawCallbacks = new Map<string, DrawFn>();
 const reactNative = jest.requireActual<typeof import('react-native')>('react-native');
 const RealPressable = reactNative.Pressable;
 const RecordingPressable = ({ ref, ...props }: React.ComponentProps<typeof RealPressable>) => {
-  if (props.testID && typeof props.style === 'function') {
-    styleCallbacks.set(props.testID, props.style as StyleFn);
+  if (props.testID && typeof props.children === 'function') {
+    drawCallbacks.set(props.testID, props.children as DrawFn);
   }
   return <RealPressable ref={ref} {...props} />;
 };
 
 describe('CurrencyKeyboard key styles', () => {
   beforeEach(() => {
-    styleCallbacks.clear();
+    drawCallbacks.clear();
     jest
       .spyOn(reactNative as unknown as { Pressable: unknown }, 'Pressable', 'get')
       .mockReturnValue(RecordingPressable);
@@ -361,11 +361,11 @@ describe('CurrencyKeyboard key styles', () => {
     jest.restoreAllMocks();
   });
 
-  const styleOf = (node: ReactTestInstance) => {
+  const drawnStyleOf = (node: ReactTestInstance) => {
     const testID = node.props.testID as string;
-    const style = styleCallbacks.get(testID);
-    if (!style) throw new Error(`No pressable style callback recorded for ${testID}`);
-    return style;
+    const draw = drawCallbacks.get(testID);
+    if (!draw) throw new Error(`No pressable render callback recorded for ${testID}`);
+    return (state: { pressed: boolean }) => draw(state).props.style;
   };
 
   it('dims disabled keys and highlights pressed ones', async () => {
@@ -374,13 +374,15 @@ describe('CurrencyKeyboard key styles', () => {
     );
     const key = expect.objectContaining({ borderColor: 'neutral' });
 
-    expect(styleOf(getByTestId('Key 1'))({ pressed: false })).toEqual([
+    expect(drawnStyleOf(getByTestId('Key 1'))({ pressed: false })).toEqual([
       key,
+      false,
       { opacity: 0.4 },
       false,
     ]);
-    expect(styleOf(getByTestId('Key 2'))({ pressed: true })).toEqual([
+    expect(drawnStyleOf(getByTestId('Key 2'))({ pressed: true })).toEqual([
       key,
+      false,
       false,
       { backgroundColor: 'surfaceInteractive' },
     ]);

@@ -1,3 +1,4 @@
+import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
@@ -6,13 +7,17 @@ import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { type Ref, useCallback, useEffect, useRef } from 'react';
-import { type HostInstance, Pressable, View } from 'react-native';
+import { type HostInstance, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 import { Key as KeyType } from '../amount-input-screen/number-pad-reducer';
 import { BlinkIcon } from '../atomic/blink-icon';
 
 const KEY_ROW_PREFIX = 'row-';
 const KEY_TEST_ID_PREFIX = 'Key';
+export const CURRENCY_KEYBOARD_TEST_ID = 'currency-keyboard';
 const BACKSPACE_REPEAT_MS = 300;
+/** Half the 5 gap between keys. Each key is drawn this far inside its tap area, so the tap
+ *  areas meet with no dead strip between keys or rows. */
+const KEY_INSET = 2.5;
 
 type CurrencyKeyboardProps = {
   /** Returns whether the press changed the amount: a refused key stays silent. */
@@ -30,6 +35,7 @@ export const CurrencyKeyboard: React.FC<CurrencyKeyboardProps> = ({
   firstKeyRef,
 }) => {
   const styles = useStyles();
+  const isSmallDevice = useIsSmallDevice();
 
   const keyRows = [
     [KeyType[1], KeyType[2], KeyType[3]],
@@ -39,10 +45,14 @@ export const CurrencyKeyboard: React.FC<CurrencyKeyboardProps> = ({
   ];
 
   return (
-    <View style={styles.keyboard}>
-      {keyRows.map((row) => (
-        <View key={`${KEY_ROW_PREFIX}${row[0]}`} style={styles.keyRow}>
-          {row.map((key) => {
+    <View testID={CURRENCY_KEYBOARD_TEST_ID} style={styles.keyboard}>
+      {keyRows.map((row, rowIndex) => (
+        <View
+          key={`${KEY_ROW_PREFIX}${row[0]}`}
+          testID={`${CURRENCY_KEYBOARD_TEST_ID}-${KEY_ROW_PREFIX}${rowIndex}`}
+          style={styles.keyRow}
+        >
+          {row.map((key, columnIndex) => {
             const isKeyDisabled = disabled || (disabledKeys?.has(key) ?? false);
             return (
               <Key
@@ -50,6 +60,14 @@ export const CurrencyKeyboard: React.FC<CurrencyKeyboardProps> = ({
                 numberPadKey={key}
                 handleKeyPress={onPress}
                 disabled={isKeyDisabled}
+                isCompact={isSmallDevice}
+                cellStyle={[
+                  styles.cell,
+                  rowIndex === 0 && styles.cellFirstRow,
+                  rowIndex === keyRows.length - 1 && styles.cellLastRow,
+                  columnIndex === 0 && styles.cellFirstColumn,
+                  columnIndex === row.length - 1 && styles.cellLastColumn,
+                ]}
                 pressableRef={key === KeyType[1] ? firstKeyRef : undefined}
               />
             );
@@ -64,11 +82,17 @@ const Key = ({
   handleKeyPress,
   numberPadKey,
   disabled,
+  isCompact,
+  cellStyle,
   pressableRef,
 }: {
   numberPadKey: KeyType;
   handleKeyPress: (key: KeyType) => boolean;
   disabled?: boolean;
+  /** A short phone's key: 38 tall rather than 45. */
+  isCompact?: boolean;
+  /** The tap area around the drawn key: the whole cell, inset on the sides facing a key. */
+  cellStyle?: StyleProp<ViewStyle>;
   pressableRef?: Ref<HostInstance>;
 }) => {
   const styles = useStyles();
@@ -170,11 +194,7 @@ const Key = ({
     <Pressable
       ref={pressableRef}
       disabled={disabled}
-      style={({ pressed }) => [
-        styles.key,
-        disabled && styles.keyDisabled,
-        pressed && styles.keyPressedBg,
-      ]}
+      style={cellStyle}
       onPressIn={() => handlePressIn(numberPadKey)}
       onPress={handlePress}
       onPressOut={handlePressOut}
@@ -183,10 +203,21 @@ const Key = ({
       accessibilityLabel={isBackspace ? LL.Accessibility.deleteKey() : numberPadKey}
       accessibilityState={{ disabled }}
     >
-      {isBackspace ? (
-        <BlinkIcon name="back-space" size={28} color={styles.backspaceIcon.color} />
-      ) : (
-        <Text style={styles.keyText}>{numberPadKey}</Text>
+      {({ pressed }) => (
+        <View
+          style={[
+            styles.key,
+            isCompact && styles.keyCompact,
+            disabled && styles.keyDisabled,
+            pressed && styles.keyPressedBg,
+          ]}
+        >
+          {isBackspace ? (
+            <BlinkIcon name="back-space" size={28} color={styles.backspaceIcon.color} />
+          ) : (
+            <Text style={styles.keyText}>{numberPadKey}</Text>
+          )}
+        </View>
       )}
     </Pressable>
   );
@@ -194,7 +225,6 @@ const Key = ({
 
 const useStyles = makeStyles(({ colors }) => ({
   keyboard: {
-    gap: 5,
     maxWidth: 480,
     width: '100%',
     alignSelf: 'center',
@@ -202,16 +232,36 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   keyRow: {
     flexDirection: 'row',
-    gap: 5,
+  },
+  /** `flex: 1` shares the row out after each cell's padding, so an edge key, inset on one
+   *  side only, draws as wide as a middle one. */
+  cell: {
+    flex: 1,
+    padding: KEY_INSET,
+  },
+  /** The keypad's outer edge needs no inset: the keys meet it, as they did before. */
+  cellFirstRow: {
+    paddingTop: 0,
+  },
+  cellLastRow: {
+    paddingBottom: 0,
+  },
+  cellFirstColumn: {
+    paddingLeft: 0,
+  },
+  cellLastColumn: {
+    paddingRight: 0,
   },
   key: {
-    flex: 1,
     minHeight: 45,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.default,
     borderWidth: 1,
     borderColor: colors.neutral,
+  },
+  keyCompact: {
+    minHeight: 38,
   },
   keyDisabled: {
     opacity: 0.4,

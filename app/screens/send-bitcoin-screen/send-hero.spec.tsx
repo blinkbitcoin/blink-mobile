@@ -44,6 +44,11 @@ jest.mock('@app/components/animations', () => ({
   useBounceInAnimation: (args: never) => mockUseBounceInAnimation(args),
 }));
 
+let mockIsSmallDevice = false;
+jest.mock('@app/hooks/use-is-small-device', () => ({
+  useIsSmallDevice: () => mockIsSmallDevice,
+}));
+
 loadLocale('en');
 
 const hero = (props: Partial<React.ComponentProps<typeof SendHero>> = {}) => (
@@ -480,6 +485,35 @@ describe('SendHero', () => {
       expect(style(screen.getByTestId(SEND_HERO_CAPTION_TEST_ID))).toEqual(
         expect.objectContaining({ fontSize: 12, lineHeight: 18 }),
       );
+    });
+  });
+
+  /** A short phone needs the room on amount entry (blink-wip#2351). Review keeps the
+   *  glyph, because the sent badge grows out of it. */
+  describe('small device', () => {
+    afterEach(() => {
+      mockIsSmallDevice = false;
+    });
+
+    it('drops the send icon on amount entry', async () => {
+      mockIsSmallDevice = true;
+      await renderHero({ active: true });
+
+      expect(screen.queryByTestId('icon-send')).toBeNull();
+      expect(screen.getByTestId(SEND_HERO_PRIMARY_TEST_ID)).toBeTruthy();
+    });
+
+    it('keeps the send icon on review', async () => {
+      mockIsSmallDevice = true;
+      await renderHero();
+
+      expect(screen.getByTestId('icon-send')).toBeTruthy();
+    });
+
+    it('keeps the send icon on amount entry on a regular device', async () => {
+      await renderHero({ active: true });
+
+      expect(screen.getByTestId('icon-send')).toBeTruthy();
     });
   });
 });

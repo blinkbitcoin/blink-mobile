@@ -1,5 +1,7 @@
+import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
+
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { haptics } from '@app/utils/haptics';
@@ -11,6 +13,8 @@ import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
 import { CurrencyPill } from '../atomic/currency-pill/currency-pill';
 import { CurrencyKeyboard } from '../currency-keyboard';
 import type { Key } from './number-pad-reducer';
+
+export const AMOUNT_INPUT_KEYPAD_TEST_ID = 'amount-input-keypad';
 
 export type AmountInputScreenUIProps = {
   primaryCurrencySymbol?: string;
@@ -45,7 +49,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
   disabledKeys,
 }) => {
   const { LL } = useI18nContext();
-  const styles = useStyles();
+  const styles = useStyles({ isSmallDevice: useIsSmallDevice() });
   const { theme } = useTheme();
 
   const hasSecondary = Boolean(secondaryCurrencyFormattedAmount);
@@ -133,7 +137,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
             {errorMessage || ' '}
           </Text>
         </View>
-        <View style={styles.keyboardContainer}>
+        <View testID={AMOUNT_INPUT_KEYPAD_TEST_ID} style={styles.keyboardContainer}>
           <CurrencyKeyboard onPress={onKeyPress} disabledKeys={disabledKeys} />
         </View>
       </View>
@@ -149,7 +153,9 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
   );
 };
 
-const useStyles = makeStyles(({ colors }) => ({
+type StyleProps = { isSmallDevice: boolean };
+
+const useStyles = makeStyles(({ colors }, { isSmallDevice }: StyleProps) => ({
   sheet: {
     paddingTop: 6,
     paddingHorizontal: 20,
@@ -231,8 +237,9 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 8,
     paddingVertical: 3,
   },
+  /** Tighter on a short phone, matching the send amount step. */
   keyboardContainer: {
-    paddingTop: 14,
+    paddingTop: isSmallDevice ? 10 : 14,
     paddingBottom: 0,
   },
   ctaSection: {

@@ -16,6 +16,7 @@ import { useAmountSliderHint } from '@app/hooks/use-amount-slider-hint';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { ErrorHaptic } from '@app/hooks/use-error-haptic';
 import { useInitialAccessibilityFocus } from '@app/hooks/use-initial-accessibility-focus';
+import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
 import { useKeyboardVisible } from '@app/hooks/use-keyboard-visible';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -129,7 +130,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const {
     theme: { colors },
   } = useTheme();
-  const styles = useStyles();
+  const styles = useStyles({ isSmallDevice: useIsSmallDevice() });
 
   const navigation = useNavigation<NavigationProp<RootStackParamList, 'sendBitcoinDetails'>>();
 
@@ -786,7 +787,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             />
           )}
         </View>
-        <View style={styles.fields}>
+        <View testID="send-amount-fields" style={styles.fields}>
           {/* The one error slot sits right above the wallet card it is usually about. */}
           <View style={styles.walletWithError}>
             <SendBitcoinDetailsExtraInfo
@@ -832,7 +833,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       </ScrollView>
       <View style={styles.bottom}>
         {paymentDetail.canSetAmount && !isKeyboardVisible && (
-          <View style={styles.pad}>
+          <View testID="send-amount-keypad" style={styles.pad}>
             <CurrencyKeyboard
               onPress={amountPad.onKeyPress}
               disabledKeys={amountPad.disabledKeys}
@@ -858,7 +859,9 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
 export default SendBitcoinDetailsScreen;
 
-const useStyles = makeStyles(() => ({
+type StyleProps = { isSmallDevice: boolean };
+
+const useStyles = makeStyles((_theme, { isSmallDevice }: StyleProps) => ({
   walletListPendingContainer: {
     flex: 1,
     alignItems: 'center',
@@ -879,8 +882,9 @@ const useStyles = makeStyles(() => ({
   amount: {
     rowGap: 14,
   },
+  /** A short phone spaces the fields, keypad and CTA an even 10 apart. */
   fields: {
-    rowGap: 14,
+    rowGap: isSmallDevice ? 10 : 14,
   },
   walletWithError: {
     rowGap: 5,
@@ -898,10 +902,10 @@ const useStyles = makeStyles(() => ({
     paddingBottom: 20,
   },
   pad: {
-    paddingTop: 14,
+    paddingTop: isSmallDevice ? 10 : 14,
   },
-  /** A constant 20 above the CTA, whether the keypad or the note field sits over it. */
+  /** A constant gap above the CTA, whether the keypad or the note field sits over it. */
   next: {
-    marginTop: 20,
+    marginTop: isSmallDevice ? 10 : 20,
   },
 }));

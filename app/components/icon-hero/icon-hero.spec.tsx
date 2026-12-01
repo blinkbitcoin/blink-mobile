@@ -215,4 +215,29 @@ describe('IconHero', () => {
       height: 44,
     });
   });
+
+  describe('hasIcon', () => {
+    it('draws the icon by default', async () => {
+      const { getByTestId } = await render(
+        <ContextForScreen>
+          <IconHero icon="send" iconColor="green" title="Sent" />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+
+      expect(getByTestId('icon-send')).toBeTruthy();
+    });
+
+    it('leaves the icon and its frame out when the caller turns it off', async () => {
+      const { queryByTestId, getByText } = await render(
+        <ContextForScreen>
+          <IconHero icon="send" iconColor="green" title="Sent" hasIcon={false} />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+
+      expect(queryByTestId('icon-send')).toBeNull();
+      expect(getByText('Sent')).toBeTruthy();
+    });
+  });
 });

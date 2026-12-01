@@ -1,5 +1,8 @@
 import theme from '@app/rne-theme/theme';
-import { createNoAmountLightningPaymentDetails } from '@app/screens/send-bitcoin-screen/payment-details';
+import {
+  createAmountLightningPaymentDetails,
+  createNoAmountLightningPaymentDetails,
+} from '@app/screens/send-bitcoin-screen/payment-details';
 import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
 import {
   type MoneyAmount,
@@ -14,8 +17,9 @@ import {
   satsOnlyPriceOfCurrencyInCurrency,
 } from '@app/utils/price-conversion';
 import { ThemeProvider } from '@rn-vui/themed';
-import { act, render } from '@testing-library/react-native';
+import { act, render, screen, within } from '@testing-library/react-native';
 import type React from 'react';
+import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const mockSendWallets = jest.fn();
@@ -167,14 +171,24 @@ const mockUseNumberPad = jest.fn(
 jest.mock('@app/components/amount-input-screen/use-number-pad', () => ({
   useNumberPad: (args: { onAmountChange: (amount: unknown) => void }) => mockUseNumberPad(args),
 }));
-jest.mock('@app/components/currency-keyboard', () => ({ CurrencyKeyboard: () => null }));
+jest.mock('@app/components/currency-keyboard', () => ({
+  CurrencyKeyboard: () => {
+    const { View } = jest.requireActual('react-native');
+    return <View testID="currency-keyboard" />;
+  },
+}));
 jest.mock('@app/screens/send-bitcoin-screen/send-hero', () => ({
   SendHero: () => null,
 }));
 jest.mock('@app/screens/send-bitcoin-screen/amount-entry/send-wallet-summary', () => ({
   SendWalletSummary: () => null,
 }));
-jest.mock('@app/components/note-input', () => ({ NoteInput: () => null }));
+jest.mock('@app/components/note-input', () => ({
+  NoteInput: () => {
+    const { View } = jest.requireActual('react-native');
+    return <View testID="note-input" />;
+  },
+}));
 jest.mock('@app/screens/send-bitcoin-screen/high-fee-sheet', () => ({
   HighFeeSheet: () => null,
 }));
@@ -200,6 +214,11 @@ const I18N = { LL: LL_STUB };
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => I18N,
+}));
+
+let mockIsSmallDevice = false;
+jest.mock('@app/hooks/use-is-small-device', () => ({
+  useIsSmallDevice: () => mockIsSmallDevice,
 }));
 
 const PENDING_TEST_ID = 'send-wallet-list-pending';
@@ -432,5 +451,85 @@ describe('SendBitcoinDetailsScreen when a rate arrives after an amount was typed
 
     expect(amountsSet[amountsSet.length - 1]).toEqual(toBtcMoneyAmount(1000));
     expect(primaryButtonProps().disabled).toBe(false);
+  });
+});
+
+/** A short phone spaces the fields, the keypad and the CTA an even 10 apart. */
+describe('SendBitcoinDetailsScreen spacing', () => {
+  const styleOf = (testID: string) =>
+    StyleSheet.flatten(screen.getByTestId(testID).props.style) ?? {};
+  const aboveCta = () =>
+    StyleSheet.flatten(
+      (mockPrimaryButtonProps.mock.lastCall?.[0] as { containerStyle?: StyleProp<ViewStyle> })
+        ?.containerStyle,
+    )?.marginTop;
+  const gaps = () => ({
+    fields: styleOf('send-amount-fields').rowGap,
+    abovePad: styleOf('send-amount-keypad').paddingTop,
+    aboveCta: aboveCta(),
+  });
+
+  const noAmountInvoice = () =>
+    mockCreatePaymentDetail.mockImplementation(({ convertMoneyAmount, sendingWalletDescriptor }) =>
+      createNoAmountLightningPaymentDetails({
+        paymentRequest: 'lnbc1noamount',
+        unitOfAccountAmount: toBtcMoneyAmount(0),
+        convertMoneyAmount,
+        sendingWalletDescriptor,
+      }),
+    );
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSendWallets.mockReturnValue(RESTRICTED_WALLETS);
+    noAmountInvoice();
+  });
+
+  afterEach(() => {
+    mockIsSmallDevice = false;
+    FEE_TIER_OPTIONS.isOnchain = false;
+  });
+
+  it('keeps 14 between the fields, 14 above the keypad and 20 above the CTA', async () => {
+    await renderScreen();
+
+    expect(gaps()).toEqual({ fields: 14, abovePad: 14, aboveCta: 20 });
+  });
+
+  it('sets every gap to 10 on a small device', async () => {
+    mockIsSmallDevice = true;
+    await renderScreen();
+
+    expect(gaps()).toEqual({ fields: 10, abovePad: 10, aboveCta: 10 });
+  });
+
+  /** On-chain adds the fee tiers between the card and the note: the tallest amount step. */
+  it('spaces the on-chain fee tiers 10 apart with the other fields on a small device', async () => {
+    mockIsSmallDevice = true;
+    FEE_TIER_OPTIONS.isOnchain = true;
+    await renderScreen();
+
+    expect(
+      within(screen.getByTestId('send-amount-fields')).getByTestId('fee-tier-dropdown'),
+    ).toBeTruthy();
+    expect(gaps()).toEqual({ fields: 10, abovePad: 10, aboveCta: 10 });
+  });
+
+  /** A fixed-amount invoice has no keypad; the CTA still sits 10 under the note. */
+  it('keeps the CTA 10 under the fields when a fixed amount leaves no keypad', async () => {
+    mockIsSmallDevice = true;
+    mockCreatePaymentDetail.mockImplementation(({ convertMoneyAmount, sendingWalletDescriptor }) =>
+      createAmountLightningPaymentDetails({
+        paymentRequest: 'lnbc1fixed',
+        paymentRequestAmount: toBtcMoneyAmount(1000),
+        convertMoneyAmount,
+        sendingWalletDescriptor,
+      }),
+    );
+    await renderScreen();
+
+    expect(screen.queryByTestId('send-amount-keypad')).toBeNull();
+    expect(styleOf('send-amount-fields').rowGap).toBe(10);
+    expect(aboveCta()).toBe(10);
   });
 });
