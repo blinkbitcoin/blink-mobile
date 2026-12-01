@@ -318,7 +318,8 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
       }
 
       if (token) {
-        client.onClearStore(persistor.purge)
+        // Bound: passed bare, purge would run without its `this` and throw.
+        client.onClearStore(() => persistor.purge())
       }
 
       registerActiveClient(client)

@@ -83,7 +83,7 @@ describe("apollo3-cache-persist on Apollo Client 4", () => {
     expect(after.readQuery({ query: CURRENCIES })).toBeNull()
   })
 
-  /** The bound form of the registration client.tsx makes on the client's onClearStore. */
+  /** The registration client.tsx makes on the client's onClearStore. */
   it("purges through the client's onClearStore", async () => {
     const cache = createCache()
     cache.writeQuery({ query: CURRENCIES, data })
@@ -97,9 +97,7 @@ describe("apollo3-cache-persist on Apollo Client 4", () => {
     expect(await AsyncStorage.getItem(STORAGE_KEY)).toBeNull()
   })
 
-  /** What client.tsx registers today: the method passed bare, which loses its `this`.
-   *  Nothing in the app calls clearStore, so it never runs (a full logout purges through
-   *  the schema version instead); if something did, it would throw. */
+  /** Why client.tsx binds it: the method passed bare loses its `this` and throws. */
   it("cannot purge through an unbound purge", async () => {
     const cache = createCache()
     const persistor = persistorFor(cache)
