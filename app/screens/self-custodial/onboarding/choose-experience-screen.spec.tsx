@@ -257,21 +257,6 @@ describe('ChooseExperienceScreen', () => {
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupSuccess');
   });
 
-  it('forwards to the migration balances overview during a migration', async () => {
-    mockRouteParams = {
-      onContinue: {
-        route: 'accountMigrationBalancesOverview',
-        accountId: 'sc-account-1',
-      },
-    };
-    const { getByTestId } = await renderScreen();
-
-    await fireEvent.press(getByTestId(continueTestId));
-    await flushEffects();
-
-    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationBalancesOverview');
-  });
-
   it('reads the stored mode of the account the caller passed', async () => {
     mockRouteParams = {
       onContinue: { route: 'selfCustodialBackupSuccess', accountId: 'sc-account-2' },
@@ -289,8 +274,8 @@ describe('ChooseExperienceScreen', () => {
     expect(mockSetAccountMode).toHaveBeenCalledWith('sc-account-2', AccountMode.Anon);
   });
 
-  /** Re-entry is reachable: a back press out of the next screen, or a migration resume
-   *  landing back here. Continuing must not downgrade a deliberate Anon to the default. */
+  /** Re-entry is reachable: a back press out of the next screen lands back here.
+   *  Continuing must not downgrade a deliberate Anon to the default. */
   it('preselects the stored mode so a re-entry does not overwrite a deliberate Anon', async () => {
     const { getByTestId } = await renderScreenWithStoredMode(AccountMode.Anon);
 
@@ -721,7 +706,7 @@ describe('ChooseExperienceScreen', () => {
   });
 
   /**
-   * Restore and migration activate the account before this screen and only the screen ahead
+   * Restore activates the account before this screen and only the screen ahead
    * resets to Primary, so every way backwards has to be refused, not just the header arrow.
    * Hiding that arrow leaves the Android hardware back untouched, which is what this guard
    * is for.
@@ -744,18 +729,6 @@ describe('ChooseExperienceScreen', () => {
       await renderScreen();
 
       expect(dispatchRemoval('POP')).toHaveBeenCalled();
-    });
-
-    it('refuses the hardware back on the migration entry, which arrives past its backup', async () => {
-      mockRouteParams = {
-        onContinue: {
-          route: 'accountMigrationBalancesOverview',
-          accountId: 'sc-account-1',
-        },
-      };
-      await renderScreen();
-
-      expect(dispatchRemoval('GO_BACK')).toHaveBeenCalled();
     });
 
     /** Creation provisioned nothing yet, so the account type screen behind it is a coherent
@@ -932,7 +905,7 @@ describe('ChooseExperienceScreen', () => {
       await fireEvent.press(getByTestId(continueTestId));
       await flushEffects();
 
-      // A restore or a migration creates nothing, so no rule may refuse it.
+      // A restore creates nothing, so no rule may refuse it.
       expect(mockCheckBlockReason).not.toHaveBeenCalled();
       expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupSuccess');
     });

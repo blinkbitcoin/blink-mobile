@@ -1,19 +1,16 @@
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import {
-  ChooseExperienceContinueRoute,
-  type RootStackParamList,
-} from '@app/navigation/stack-param-lists';
-import {
-  MigrationCheckpoint,
-  useMigrationCheckpointState,
-} from '@app/screens/account-migration/hooks';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useMigrationCheckpointState } from '@app/screens/account-migration/hooks';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import { measureFor, ScEvent } from '@app/self-custodial/measurement';
 import {
   type BackupMethod,
   BackupStatus,
   markBackupCompletedFor,
   useBackupState,
 } from '@app/self-custodial/providers/backup-state';
+import { AccountMode } from '@app/types/account';
 import { reportError } from '@app/utils/error-logging';
 import { toastShow } from '@app/utils/toast';
 import { useNavigation } from '@react-navigation/native';
@@ -27,8 +24,9 @@ type CompleteBackupOptions = {
 
 /**
  * Records a finished backup and routes onward, shared by every backup method. A migration
- * continues to the balances overview (the commit point where Approve starts the transfer); a
- * standalone backup marks the active self-custodial account and finishes.
+ * records Enhanced for the new account and continues to the balances overview (the commit
+ * point where Approve starts the transfer); a standalone backup marks the active
+ * self-custodial account and finishes.
  */
 export const useCompleteBackup = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -39,11 +37,9 @@ export const useCompleteBackup = () => {
    *  routed as if the account were custodial. */
   const isSelfCustodialAccount = useIsSelfCustodialAccount();
   const { backupState, setBackupCompleted } = useBackupState();
-  const {
-    checkpoint: migrationCheckpoint,
-    accountId: migrationAccountId,
-    saveCheckpoint,
-  } = useMigrationCheckpointState();
+  const { setAccountMode } = useSelfCustodialAccountMode();
+  const { checkpoint: migrationCheckpoint, accountId: migrationAccountId } =
+    useMigrationCheckpointState();
 
   const isAlreadyBackedUp = backupState.status === BackupStatus.Completed;
   /** Migration only applies on a custodial account; self-custodial backups are standalone. */
@@ -79,27 +75,15 @@ export const useCompleteBackup = () => {
           toastShow({ message: LL.errors.generic(), LL });
           return;
         }
-        /** Recorded so the stored step matches where the user actually stands, but never
-         *  gated on: the mode screen is not a commit point, so a resume routes to the
-         *  explainer whether or not this write lands. Blocking would only strand a user who
-         *  just finished their backup on a screen with nothing left to do. Reported, though:
-         *  a store refusing writes here is the same store the commit point depends on. */
-        const { isSaved: isStepRecorded } = await saveCheckpoint(
-          MigrationCheckpoint.ChooseExperience,
+        /** A migrating user was custodial, so their region is already known: Enhanced
+         *  costs them nothing and keeps their Lightning address, so there is no mode to ask. */
+        setAccountMode(migrationAccountId, AccountMode.Enhanced);
+        measureFor(
+          { accountId: migrationAccountId, mode: AccountMode.Enhanced },
+          ScEvent.AccountModeSelected,
+          { mode: AccountMode.Enhanced },
         );
-        if (!isStepRecorded) {
-          reportError(
-            'Migration choose-experience checkpoint save',
-            new Error('Choose-experience step was not persisted'),
-          );
-        }
-
-        navigation.navigate('selfCustodialChooseExperience', {
-          onContinue: {
-            route: ChooseExperienceContinueRoute.BalancesOverview,
-            accountId: migrationAccountId,
-          },
-        });
+        navigation.navigate('accountMigrationBalancesOverview');
         return;
       }
 
@@ -113,7 +97,7 @@ export const useCompleteBackup = () => {
       navigation,
       isMigrating,
       migrationAccountId,
-      saveCheckpoint,
+      setAccountMode,
       isAlreadyBackedUp,
       setBackupCompleted,
       LL,
