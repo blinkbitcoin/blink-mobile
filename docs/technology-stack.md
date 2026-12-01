@@ -6,12 +6,12 @@
 
 ## Core Technologies
 
-| Category        | Technology   | Version        | Purpose                                                                                                                                      |
-| --------------- | ------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework       | React Native | 0.88.1         | Cross-platform mobile development                                                                                                            |
-| Language        | TypeScript   | 7.1 beta + 6.0 | Type-safe JavaScript. `check:types` runs TypeScript 7 (`@typescript/native`); `typescript` 6.0 is the JavaScript API typescript-eslint loads |
-| Runtime         | Node.js      | 24             | Build tooling and development                                                                                                                |
-| Package Manager | pnpm         | 12             | Dependency management (`packageManager` in package.json; hoisted `node_modules` for React Native)                                            |
+| Category        | Technology   | Version  | Purpose                                                                                                                                                                                                                                                                                                     |
+| --------------- | ------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework       | React Native | 0.88.1   | Cross-platform mobile development                                                                                                                                                                                                                                                                           |
+| Language        | TypeScript   | 7.1 beta | Type-safe JavaScript: `typescript` and its `@typescript/native` alias (which shared-workflows pins) are the same 7.1 package. TypeScript 7 has no compiler API: `react-native.config.mjs` is plain JavaScript, and a pnpm patch makes typesafe-i18n import the base locale's source instead of compiling it |
+| Runtime         | Node.js      | 24       | Build tooling and development                                                                                                                                                                                                                                                                               |
+| Package Manager | pnpm         | 12       | Dependency management (`packageManager` in package.json; hoisted `node_modules` for React Native)                                                                                                                                                                                                           |
 
 ## Frontend Stack
 

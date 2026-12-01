@@ -34,12 +34,11 @@ Last reviewed: 2026-12-01.
 
 ## Dev
 
-| Package                                                         | Held at               | Latest                | Why                                                                                                                                         |
-| --------------------------------------------------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@graphql-codegen/*`                                            | cli 5, plugins 4      | cli 8, plugins 6 to 7 | 8 and its plugins emit duplicate enum declarations here and still mistype Suspense hooks for Apollo Client 4; a migration of its own.       |
-| `@babel/core`, `@babel/runtime`                                 | 7                     | 8                     | Metro needs Babel 7.                                                                                                                        |
-| `typescript`                                                    | 6                     | 7                     | typesafe-i18n's generator loads its JavaScript API, which 7 no longer ships. Type checking already runs on `@typescript/native` (7.1 beta). |
-| `@biomejs/biome`, `oxlint`, `knip`, `lefthook`, `@commitlint/*` | shared-workflows pins | —                     | Move only with the shared-workflows pin; `pnpm exec check-contract` fails otherwise.                                                        |
+| Package                                                         | Held at               | Latest                | Why                                                                                                                                   |
+| --------------------------------------------------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `@graphql-codegen/*`                                            | cli 5, plugins 4      | cli 8, plugins 6 to 7 | 8 and its plugins emit duplicate enum declarations here and still mistype Suspense hooks for Apollo Client 4; a migration of its own. |
+| `@babel/core`, `@babel/runtime`                                 | 7                     | 8                     | Metro needs Babel 7.                                                                                                                  |
+| `@biomejs/biome`, `oxlint`, `knip`, `lefthook`, `@commitlint/*` | shared-workflows pins | —                     | Move only with the shared-workflows pin; `pnpm exec check-contract` fails otherwise.                                                  |
 
 ## Stale tooling
 

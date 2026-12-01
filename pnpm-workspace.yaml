@@ -103,4 +103,8 @@ patchedDependencies:
   'react-native-share@12.3.1': patches/react-native-share@12.3.1.patch
   'react-native-text-size-latest@1.9.0': patches/react-native-text-size-latest@1.9.0.patch
   'rn-qr-generator@1.4.5': patches/rn-qr-generator@1.4.5.patch
+  # TypeScript 7 has no compiler API, so the generator, exporter and importer can no
+  # longer emit the base locale with ts.createProgram; they import the .ts source and
+  # let Node strip its types. Guarded by __tests__/patches/typesafe-i18n-patch.spec.ts.
+  'typesafe-i18n@5.27.1': patches/typesafe-i18n@5.27.1.patch
   'uniffi-bindgen-react-native@0.29.3-1': patches/uniffi-bindgen-react-native@0.29.3-1.patch
