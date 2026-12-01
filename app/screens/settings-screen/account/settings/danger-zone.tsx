@@ -29,9 +29,7 @@ export const DangerZoneSettings: React.FC = () => {
     <View style={styles.verticalSpacing}>
       <TouchableOpacity style={styles.titleStyle} onPress={() => setExpanded(!expanded)}>
         <BlinkIcon name={expanded ? 'caret-down' : 'caret-right'} size={20} />
-        <Text type="p2" bold>
-          {LL.AccountScreen.dangerZone()}
-        </Text>
+        <Text type="p2">{LL.AccountScreen.dangerZone()}</Text>
       </TouchableOpacity>
       {isSelfCustodial
         ? expanded && <DeleteAccount />

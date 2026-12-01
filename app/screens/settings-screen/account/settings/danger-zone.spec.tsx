@@ -1,9 +1,12 @@
 import { AccountLevel } from '@app/graphql/level-context';
 import { dark, light } from '@app/rne-theme/colors';
+import { fonts } from '@app/rne-theme/fonts';
+import appTheme from '@app/rne-theme/theme';
 import { DangerZoneSettings } from '@app/screens/settings-screen/account/settings/danger-zone';
 import { AccountType } from '@app/types/wallet';
 import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 type Level = {
   currentLevel: AccountLevel;
@@ -154,6 +157,19 @@ describe('DangerZoneSettings', () => {
     expect(screen.getByText('Danger zone')).toBeTruthy();
     expect(screen.queryByText('custodial delete')).toBeNull();
     expect(screen.queryByText('log out')).toBeNull();
+  });
+
+  /** The app's theme, whose Text styles carry the font faces this bare one leaves out. */
+  it('draws the Danger zone title in the regular face, as the design does', async () => {
+    await render(
+      <ThemeProvider theme={appTheme}>
+        <DangerZoneSettings />
+      </ThemeProvider>,
+    );
+
+    expect(StyleSheet.flatten(screen.getByText('Danger zone').props.style)).toMatchObject({
+      fontFamily: fonts.regular,
+    });
   });
 
   it('ignores custodial level for a self-custodial account', async () => {

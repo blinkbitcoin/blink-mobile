@@ -4,6 +4,7 @@ import { HideAmountContextProvider } from '@app/graphql/hide-amount-context';
 import { IsAuthedContextProvider } from '@app/graphql/is-authed-context';
 import type { AccountBalance, WalletBalance } from '@app/graphql/wallets-utils';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { fonts } from '@app/rne-theme/fonts';
 import { GateReason } from '@app/types/account';
 import { CARD } from '@app/types/amounts';
 import { fireEvent, render } from '@testing-library/react-native';
@@ -165,6 +166,15 @@ describe('WalletOverview', () => {
     mockIsRestricted.mockReturnValue(false);
     mockDisplayCurrency.mockReturnValue('USD');
     mockFallbackWallets = undefined;
+  });
+
+  it('draws the Balances title in the regular face, as the design does', async () => {
+    const { getByText } = await renderOverview();
+    await flushEffects();
+
+    expect(StyleSheet.flatten(getByText('Balances').props.style)).toMatchObject({
+      fontFamily: fonts.regular,
+    });
   });
 
   describe('Card row', () => {
