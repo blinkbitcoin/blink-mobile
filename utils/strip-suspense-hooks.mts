@@ -15,8 +15,11 @@ import path from 'node:path';
 
 const GENERATED = path.resolve('app/graphql/generated.ts');
 
+// One hook: from 4.4 the plugin writes a `// @ts-ignore` line and two overload signatures
+// (plain options, and options or skipToken) before the implementation; 4.3 wrote the
+// implementation alone.
 const HOOK =
-  /^export function use(\w+)SuspenseQuery\(baseOptions\?: [^\n]*\) \{\n {10}const options = \{\.\.\.defaultOptions, \.\.\.baseOptions\}\n {10}return ApolloReactHooks\.useSuspenseQuery<[^\n]*>\(\w+, options\);\n {8}\}\n/gm;
+  /^(?:\/\/ @ts-ignore\n)?(?:export function use\w+SuspenseQuery\([^\n]*\): [^\n]*;\n)*export function use(\w+)SuspenseQuery\(baseOptions\?: [^\n]*\) \{\n {10}const options = [^\n]*\n {10}return ApolloReactHooks\.useSuspenseQuery<[^\n]*>\(\w+, options\);\n {8}\}\n/gm;
 const RESULT_TYPE =
   /^export type (\w+)SuspenseQueryHookResult = ReturnType<typeof use\w+SuspenseQuery>;\n/gm;
 
