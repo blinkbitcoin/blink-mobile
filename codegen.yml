@@ -4,6 +4,10 @@ schema: "https://api.staging.blink.sv/graphql"
 documents:
   - "app/**/*.ts"
   - "app/**/*.tsx"
+  # Specs sit beside their modules and may define documents of their own, often under the
+  # same operation name as the app's; they are not the app's queries.
+  - "!app/**/*.spec.ts"
+  - "!app/**/*.spec.tsx"
 generates:
   app/graphql/generated.ts:
     schema: "app/graphql/local-schema.gql"
