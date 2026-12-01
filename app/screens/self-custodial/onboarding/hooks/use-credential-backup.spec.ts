@@ -299,12 +299,36 @@ describe('useCredentialBackup', () => {
         readResult = await result.current.read();
       });
 
-      expect(mockGetInternetCredentials).toHaveBeenCalledWith('blink.sv');
+      expect(mockGetInternetCredentials).toHaveBeenCalledWith('blink.sv', { cloudSync: true });
       expect(readResult).toEqual({
         success: true,
         walletIdentifier,
         mnemonic,
       });
+    });
+
+    /** iOS matches kSecAttrSynchronizable exactly: a read that does not ask for the
+     *  synchronizable item the save wrote finds nothing. */
+    it('reads the item with the same iCloud sync setting the save wrote it with', async () => {
+      mockSetInternetCredentials.mockResolvedValue({ service: 'blink.sv', storage: 'keychain' });
+      mockGetInternetCredentials.mockResolvedValue({
+        server: 'blink.sv',
+        username: walletIdentifier,
+        password: mnemonic,
+      });
+
+      const { result } = await renderHook(() => useCredentialBackup());
+      await act(async () => {
+        await result.current.save(walletIdentifier, mnemonic);
+        await result.current.read();
+      });
+
+      const saved = mockSetInternetCredentials.mock.calls[0][3] as { cloudSync?: boolean };
+      const read = mockGetInternetCredentials.mock.calls[0][1] as
+        | { cloudSync?: boolean }
+        | undefined;
+      expect(saved.cloudSync).toBe(true);
+      expect(read?.cloudSync).toBe(saved.cloudSync);
     });
 
     it('returns NoProvider when keychain has no entry', async () => {

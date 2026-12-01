@@ -32,6 +32,14 @@ export type UseCredentialBackupReturn = {
 export const isCredentialBackupAvailable = (existingAccountCount: number): boolean =>
   Platform.OS !== 'ios' || existingAccountCount <= 1;
 
+/**
+ * The wallet credential lives in the iCloud Keychain so a new device can restore it. iOS
+ * matches `kSecAttrSynchronizable` exactly, and react-native-keychain sends `false` when
+ * `cloudSync` is absent, so the read has to ask for the same synchronizable item the save
+ * wrote: without it the read never finds the credential.
+ */
+const ICLOUD_KEYCHAIN = { cloudSync: true } as const;
+
 const classify = (message: string): CredentialError => {
   if (message.includes('CANCEL')) return CredentialError.UserCancelled;
   if (message.includes('NO_CREDENTIAL_AVAILABLE')) return CredentialError.NoProvider;
@@ -60,7 +68,7 @@ const saveIOS = async (
   try {
     const result = await Keychain.setInternetCredentials(BLINK_DOMAIN, walletIdentifier, mnemonic, {
       accessible: Keychain.ACCESSIBLE.AFTER_FIRST_UNLOCK,
-      cloudSync: true,
+      ...ICLOUD_KEYCHAIN,
     });
     if (result === false) return { success: false, error: CredentialError.Unknown };
     return { success: true };
@@ -84,7 +92,7 @@ const readAndroid = async (): Promise<CredentialReadResult> => {
 
 const readIOS = async (): Promise<CredentialReadResult> => {
   try {
-    const credentials = await Keychain.getInternetCredentials(BLINK_DOMAIN);
+    const credentials = await Keychain.getInternetCredentials(BLINK_DOMAIN, ICLOUD_KEYCHAIN);
     if (!credentials) return { success: false, error: CredentialError.NoProvider };
     return {
       success: true,
