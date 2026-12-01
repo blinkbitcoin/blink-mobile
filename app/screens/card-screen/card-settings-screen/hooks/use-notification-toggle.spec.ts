@@ -1,286 +1,291 @@
-import { renderHook, act } from "@testing-library/react-hooks"
-import { NotificationChannel } from "@app/graphql/generated"
+import { NotificationChannel } from '@app/graphql/generated';
 import {
-  useNotificationToggle,
   NotificationCategory,
-} from "@app/screens/card-screen/card-settings-screen/hooks"
+  useNotificationToggle,
+} from '@app/screens/card-screen/card-settings-screen/hooks';
+import { act, renderHook } from '@testing-library/react-hooks';
 
-const mockEnableMutate = jest.fn()
-const mockDisableMutate = jest.fn()
-const mockToastShow = jest.fn()
-const mockUseNotificationSettingsQuery = jest.fn()
-const mockUseEnableMutation = jest.fn()
-const mockUseDisableMutation = jest.fn()
-const mockIsAuthed = jest.fn()
+const mockEnableMutate = jest.fn();
+const mockDisableMutate = jest.fn();
+const mockToastShow = jest.fn();
+const mockUseNotificationSettingsQuery = jest.fn();
+const mockUseEnableMutation = jest.fn();
+const mockUseDisableMutation = jest.fn();
+const mockIsAuthed = jest.fn();
 
 const settingsData = {
   me: {
     defaultAccount: {
-      id: "account-1",
+      id: 'account-1',
       notificationSettings: {
         push: {
           enabled: true,
-          disabledCategories: ["Marketing"],
+          disabledCategories: ['Marketing'],
         },
       },
     },
   },
-}
+};
 
-type OptimisticFn = (vars: { input: { category: string } }) => unknown
+type OptimisticFn = (vars: { input: { category: string } }) => unknown;
 const enableOptions = (): { optimisticResponse?: OptimisticFn } =>
-  mockUseEnableMutation.mock.calls[mockUseEnableMutation.mock.calls.length - 1][0]
+  mockUseEnableMutation.mock.calls[mockUseEnableMutation.mock.calls.length - 1][0];
 const disableOptions = (): { optimisticResponse?: OptimisticFn } =>
-  mockUseDisableMutation.mock.calls[mockUseDisableMutation.mock.calls.length - 1][0]
+  mockUseDisableMutation.mock.calls[mockUseDisableMutation.mock.calls.length - 1][0];
+const optimisticResponseOf = (options: { optimisticResponse?: OptimisticFn }): OptimisticFn => {
+  const { optimisticResponse } = options;
+  if (!optimisticResponse) throw new Error('optimisticResponse was not provided');
+  return optimisticResponse;
+};
 
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
   useNotificationSettingsQuery: (opts: unknown) => mockUseNotificationSettingsQuery(opts),
   useAccountEnableNotificationCategoryMutation: (opts: unknown) => {
-    mockUseEnableMutation(opts)
-    return [mockEnableMutate]
+    mockUseEnableMutation(opts);
+    return [mockEnableMutate];
   },
   useAccountDisableNotificationCategoryMutation: (opts: unknown) => {
-    mockUseDisableMutation(opts)
-    return [mockDisableMutate]
+    mockUseDisableMutation(opts);
+    return [mockDisableMutate];
   },
-}))
+}));
 
-jest.mock("@app/graphql/is-authed-context", () => ({
+jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockIsAuthed(),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       CardFlow: {
         CardSettings: {
-          notificationToggleError: () => "Failed to update notification settings",
+          notificationToggleError: () => 'Failed to update notification settings',
         },
       },
     },
   }),
-}))
+}));
 
-jest.mock("@app/utils/toast", () => ({
+jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: readonly unknown[]) => mockToastShow(...args),
-}))
+}));
 
-describe("useNotificationToggle", () => {
+describe('useNotificationToggle', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockIsAuthed.mockReturnValue(true)
-    mockUseNotificationSettingsQuery.mockReturnValue({ data: settingsData })
-  })
+    jest.clearAllMocks();
+    mockIsAuthed.mockReturnValue(true);
+    mockUseNotificationSettingsQuery.mockReturnValue({ data: settingsData });
+  });
 
-  it("reads notification settings cache-first while authenticated", () => {
-    renderHook(() => useNotificationToggle())
+  it('reads notification settings cache-first while authenticated', () => {
+    renderHook(() => useNotificationToggle());
 
     expect(mockUseNotificationSettingsQuery).toHaveBeenCalledWith({
-      fetchPolicy: "cache-first",
+      fetchPolicy: 'cache-first',
       skip: false,
-    })
-  })
+    });
+  });
 
-  it("skips the settings query when not authenticated", () => {
-    mockIsAuthed.mockReturnValue(false)
+  it('skips the settings query when not authenticated', () => {
+    mockIsAuthed.mockReturnValue(false);
 
-    renderHook(() => useNotificationToggle())
+    renderHook(() => useNotificationToggle());
 
     expect(mockUseNotificationSettingsQuery).toHaveBeenCalledWith({
-      fetchPolicy: "cache-first",
+      fetchPolicy: 'cache-first',
       skip: true,
-    })
-  })
+    });
+  });
 
-  it("reports every category as disabled when settings are not loaded", () => {
-    mockUseNotificationSettingsQuery.mockReturnValue({ data: undefined })
+  it('reports every category as disabled when settings are not loaded', () => {
+    mockUseNotificationSettingsQuery.mockReturnValue({ data: undefined });
 
-    const { result } = renderHook(() => useNotificationToggle())
+    const { result } = renderHook(() => useNotificationToggle());
 
-    expect(result.current.isCategoryEnabled(NotificationCategory.Payments)).toBe(false)
-    expect(result.current.isCategoryEnabled(NotificationCategory.Marketing)).toBe(false)
-  })
+    expect(result.current.isCategoryEnabled(NotificationCategory.Payments)).toBe(false);
+    expect(result.current.isCategoryEnabled(NotificationCategory.Marketing)).toBe(false);
+  });
 
-  it("passes no optimistic response when settings are not loaded", () => {
-    mockUseNotificationSettingsQuery.mockReturnValue({ data: undefined })
+  it('passes no optimistic response when settings are not loaded', () => {
+    mockUseNotificationSettingsQuery.mockReturnValue({ data: undefined });
 
-    renderHook(() => useNotificationToggle())
+    renderHook(() => useNotificationToggle());
 
-    expect(enableOptions()).toEqual({ optimisticResponse: undefined })
-    expect(disableOptions()).toEqual({ optimisticResponse: undefined })
-  })
+    expect(enableOptions()).toEqual({ optimisticResponse: undefined });
+    expect(disableOptions()).toEqual({ optimisticResponse: undefined });
+  });
 
-  it("passes no optimistic response when the account has no notification settings", () => {
+  it('passes no optimistic response when the account has no notification settings', () => {
     mockUseNotificationSettingsQuery.mockReturnValue({
-      data: { me: { defaultAccount: { id: "account-1", notificationSettings: null } } },
-    })
+      data: { me: { defaultAccount: { id: 'account-1', notificationSettings: null } } },
+    });
 
-    renderHook(() => useNotificationToggle())
+    renderHook(() => useNotificationToggle());
 
-    expect(enableOptions().optimisticResponse).toBeUndefined()
-    expect(disableOptions().optimisticResponse).toBeUndefined()
-  })
+    expect(enableOptions().optimisticResponse).toBeUndefined();
+    expect(disableOptions().optimisticResponse).toBeUndefined();
+  });
 
-  it("builds an optimistic enable response that removes the category from disabled", () => {
-    renderHook(() => useNotificationToggle())
+  it('builds an optimistic enable response that removes the category from disabled', () => {
+    renderHook(() => useNotificationToggle());
 
-    const response = enableOptions().optimisticResponse!({
-      input: { category: "Marketing" },
-    })
+    const response = optimisticResponseOf(enableOptions())({
+      input: { category: 'Marketing' },
+    });
 
     expect(response).toEqual({
       accountEnableNotificationCategory: {
         account: {
-          id: "account-1",
+          id: 'account-1',
           notificationSettings: {
             push: {
               enabled: true,
               disabledCategories: [],
-              __typename: "NotificationChannelSettings",
+              __typename: 'NotificationChannelSettings',
             },
-            __typename: "NotificationSettings",
+            __typename: 'NotificationSettings',
           },
-          __typename: "ConsumerAccount",
+          __typename: 'ConsumerAccount',
         },
         errors: [],
-        __typename: "AccountUpdateNotificationSettingsPayload",
+        __typename: 'AccountUpdateNotificationSettingsPayload',
       },
-      __typename: "Mutation",
-    })
-  })
+      __typename: 'Mutation',
+    });
+  });
 
-  it("builds an optimistic disable response that appends the category to disabled", () => {
-    renderHook(() => useNotificationToggle())
+  it('builds an optimistic disable response that appends the category to disabled', () => {
+    renderHook(() => useNotificationToggle());
 
-    const response = disableOptions().optimisticResponse!({
-      input: { category: "Payments" },
-    })
+    const response = optimisticResponseOf(disableOptions())({
+      input: { category: 'Payments' },
+    });
 
     expect(response).toEqual({
       accountDisableNotificationCategory: {
         account: {
-          id: "account-1",
+          id: 'account-1',
           notificationSettings: {
             push: {
               enabled: true,
-              disabledCategories: ["Marketing", "Payments"],
-              __typename: "NotificationChannelSettings",
+              disabledCategories: ['Marketing', 'Payments'],
+              __typename: 'NotificationChannelSettings',
             },
-            __typename: "NotificationSettings",
+            __typename: 'NotificationSettings',
           },
-          __typename: "ConsumerAccount",
+          __typename: 'ConsumerAccount',
         },
         errors: [],
-        __typename: "AccountUpdateNotificationSettingsPayload",
+        __typename: 'AccountUpdateNotificationSettingsPayload',
       },
-      __typename: "Mutation",
-    })
-  })
+      __typename: 'Mutation',
+    });
+  });
 
-  it("does not mutate the cached disabled categories when building a response", () => {
-    renderHook(() => useNotificationToggle())
+  it('does not mutate the cached disabled categories when building a response', () => {
+    renderHook(() => useNotificationToggle());
 
-    disableOptions().optimisticResponse!({ input: { category: "Payments" } })
+    optimisticResponseOf(disableOptions())({ input: { category: 'Payments' } });
 
-    expect(
-      settingsData.me.defaultAccount.notificationSettings.push.disabledCategories,
-    ).toEqual(["Marketing"])
-  })
+    expect(settingsData.me.defaultAccount.notificationSettings.push.disabledCategories).toEqual([
+      'Marketing',
+    ]);
+  });
 
-  it("returns isCategoryEnabled and toggleCategory", () => {
-    const { result } = renderHook(() => useNotificationToggle())
+  it('returns isCategoryEnabled and toggleCategory', () => {
+    const { result } = renderHook(() => useNotificationToggle());
 
-    expect(typeof result.current.isCategoryEnabled).toBe("function")
-    expect(typeof result.current.toggleCategory).toBe("function")
-  })
+    expect(typeof result.current.isCategoryEnabled).toBe('function');
+    expect(typeof result.current.toggleCategory).toBe('function');
+  });
 
-  it("isCategoryEnabled returns true for Payments (not in disabledCategories)", () => {
-    const { result } = renderHook(() => useNotificationToggle())
+  it('isCategoryEnabled returns true for Payments (not in disabledCategories)', () => {
+    const { result } = renderHook(() => useNotificationToggle());
 
-    expect(result.current.isCategoryEnabled(NotificationCategory.Payments)).toBe(true)
-  })
+    expect(result.current.isCategoryEnabled(NotificationCategory.Payments)).toBe(true);
+  });
 
-  it("isCategoryEnabled returns false for Marketing (in disabledCategories)", () => {
-    const { result } = renderHook(() => useNotificationToggle())
+  it('isCategoryEnabled returns false for Marketing (in disabledCategories)', () => {
+    const { result } = renderHook(() => useNotificationToggle());
 
-    expect(result.current.isCategoryEnabled(NotificationCategory.Marketing)).toBe(false)
-  })
+    expect(result.current.isCategoryEnabled(NotificationCategory.Marketing)).toBe(false);
+  });
 
-  it("calls enable mutation when toggling on", async () => {
-    const { result } = renderHook(() => useNotificationToggle())
+  it('calls enable mutation when toggling on', async () => {
+    const { result } = renderHook(() => useNotificationToggle());
 
     await act(async () => {
-      await result.current.toggleCategory(NotificationCategory.Marketing, true)
-    })
+      await result.current.toggleCategory(NotificationCategory.Marketing, true);
+    });
 
     expect(mockEnableMutate).toHaveBeenCalledWith({
       variables: {
-        input: { category: "Marketing", channel: NotificationChannel.Push },
+        input: { category: 'Marketing', channel: NotificationChannel.Push },
       },
-    })
-    expect(mockDisableMutate).not.toHaveBeenCalled()
-  })
+    });
+    expect(mockDisableMutate).not.toHaveBeenCalled();
+  });
 
-  it("calls disable mutation when toggling off", async () => {
-    const { result } = renderHook(() => useNotificationToggle())
+  it('calls disable mutation when toggling off', async () => {
+    const { result } = renderHook(() => useNotificationToggle());
 
     await act(async () => {
-      await result.current.toggleCategory(NotificationCategory.Payments, false)
-    })
+      await result.current.toggleCategory(NotificationCategory.Payments, false);
+    });
 
     expect(mockDisableMutate).toHaveBeenCalledWith({
       variables: {
-        input: { category: "Payments", channel: NotificationChannel.Push },
+        input: { category: 'Payments', channel: NotificationChannel.Push },
       },
-    })
-    expect(mockEnableMutate).not.toHaveBeenCalled()
-  })
+    });
+    expect(mockEnableMutate).not.toHaveBeenCalled();
+  });
 
-  it("shows warning toast on mutation error", async () => {
-    mockEnableMutate.mockRejectedValue(new Error("Network failure"))
+  it('shows warning toast on mutation error', async () => {
+    mockEnableMutate.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useNotificationToggle())
+    const { result } = renderHook(() => useNotificationToggle());
 
     await act(async () => {
-      await result.current.toggleCategory(NotificationCategory.Marketing, true)
-    })
+      await result.current.toggleCategory(NotificationCategory.Marketing, true);
+    });
 
     expect(mockToastShow).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "Failed to update notification settings",
-        type: "warning",
+        message: 'Failed to update notification settings',
+        type: 'warning',
       }),
-    )
-  })
+    );
+  });
 
-  it("shows warning toast when the disable mutation fails", async () => {
-    mockDisableMutate.mockRejectedValue(new Error("Network failure"))
+  it('shows warning toast when the disable mutation fails', async () => {
+    mockDisableMutate.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useNotificationToggle())
+    const { result } = renderHook(() => useNotificationToggle());
 
     await act(async () => {
-      await result.current.toggleCategory(NotificationCategory.Payments, false)
-    })
+      await result.current.toggleCategory(NotificationCategory.Payments, false);
+    });
 
-    expect(mockToastShow).toHaveBeenCalledTimes(1)
+    expect(mockToastShow).toHaveBeenCalledTimes(1);
     expect(mockToastShow).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "Failed to update notification settings",
-        type: "warning",
+        message: 'Failed to update notification settings',
+        type: 'warning',
       }),
-    )
-  })
+    );
+  });
 
-  it("shows no toast when the mutation succeeds", async () => {
-    mockEnableMutate.mockResolvedValue({ data: {} })
+  it('shows no toast when the mutation succeeds', async () => {
+    mockEnableMutate.mockResolvedValue({ data: {} });
 
-    const { result } = renderHook(() => useNotificationToggle())
+    const { result } = renderHook(() => useNotificationToggle());
 
     await act(async () => {
-      await result.current.toggleCategory(NotificationCategory.Marketing, true)
-    })
+      await result.current.toggleCategory(NotificationCategory.Marketing, true);
+    });
 
-    expect(mockToastShow).not.toHaveBeenCalled()
-  })
-})
+    expect(mockToastShow).not.toHaveBeenCalled();
+  });
+});

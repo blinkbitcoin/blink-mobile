@@ -1,61 +1,61 @@
-import React, { useEffect, useMemo, useRef, useState } from "react"
+import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  KeyboardTypeOptions,
+  type KeyboardTypeOptions,
   TextInput,
   TouchableOpacity,
   View,
-} from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-import { useI18nContext } from "@app/i18n/i18n-react"
+} from 'react-native';
 
 export const ValueStyle = {
-  Bold: "bold",
-  Regular: "regular",
-} as const
+  Bold: 'bold',
+  Regular: 'regular',
+} as const;
 
-export type ValueStyleType = (typeof ValueStyle)[keyof typeof ValueStyle]
+export type ValueStyleType = (typeof ValueStyle)[keyof typeof ValueStyle];
 
 const InputSize = {
-  Default: "default",
-  Large: "large",
-} as const
+  Default: 'default',
+  Large: 'large',
+} as const;
 
-type InputSizeType = (typeof InputSize)[keyof typeof InputSize]
+type InputSizeType = (typeof InputSize)[keyof typeof InputSize];
 
 type IconProps = {
-  rightIcon?: IconNamesType
-}
+  rightIcon?: IconNamesType;
+};
 
 type InputFieldProps = {
-  label: string
-  value: string
-  onPress?: () => void
-  onChangeText?: (text: string) => void
-  onBlur?: (value: string) => void
-  editable?: boolean
-  placeholder?: string
-  valueStyle?: ValueStyleType
-  size?: InputSizeType
-  helperText?: string
-  error?: boolean
-  errorMessage?: string
-  required?: boolean
-  minLength?: number
-  validate?: (value: string) => string | undefined
-  loading?: boolean
-  disabled?: boolean
-  keyboardType?: KeyboardTypeOptions
-  formatDisplay?: (value: string) => string
-  testID?: string
-} & IconProps
+  label: string;
+  value: string;
+  onPress?: () => void;
+  onChangeText?: (text: string) => void;
+  onBlur?: (value: string) => void;
+  editable?: boolean;
+  placeholder?: string;
+  valueStyle?: ValueStyleType;
+  size?: InputSizeType;
+  helperText?: string;
+  error?: boolean;
+  errorMessage?: string;
+  required?: boolean;
+  minLength?: number;
+  validate?: (value: string) => string | undefined;
+  loading?: boolean;
+  disabled?: boolean;
+  keyboardType?: KeyboardTypeOptions;
+  formatDisplay?: (value: string) => string;
+  testID?: string;
+} & IconProps;
 
 type StyleProps = {
-  valueStyle: ValueStyleType
-  size: InputSizeType
-}
+  valueStyle: ValueStyleType;
+  size: InputSizeType;
+};
 
 export const InputField: React.FC<InputFieldProps> = ({
   label,
@@ -80,39 +80,42 @@ export const InputField: React.FC<InputFieldProps> = ({
   formatDisplay,
   testID,
 }) => {
-  const styles = useStyles({ valueStyle, size })
+  const styles = useStyles({ valueStyle, size });
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
 
-  const isEditable = editable || onBlur !== undefined || onChangeText !== undefined
+  const isEditable = editable || onBlur !== undefined || onChangeText !== undefined;
 
-  const [internalValue, setInternalValue] = useState(value)
-  const [isFocused, setIsFocused] = useState(false)
-  const [hasBlurred, setHasBlurred] = useState(false)
-  const [hasTyped, setHasTyped] = useState(false)
+  const [internalValue, setInternalValue] = useState(value);
+  const [isFocused, setIsFocused] = useState(false);
+  const [hasBlurred, setHasBlurred] = useState(false);
+  const [hasTyped, setHasTyped] = useState(false);
 
-  const validateRef = useRef(validate)
-  validateRef.current = validate
-
-  useEffect(() => {
+  const [syncedFrom, setSyncedFrom] = useState({ value, isFocused, disabled });
+  if (
+    syncedFrom.value !== value ||
+    syncedFrom.isFocused !== isFocused ||
+    syncedFrom.disabled !== disabled
+  ) {
+    setSyncedFrom({ value, isFocused, disabled });
     if (!isFocused && !disabled) {
-      setInternalValue(value)
+      setInternalValue(value);
     }
-  }, [value, isFocused, disabled])
+  }
 
   const validationError = useMemo(() => {
-    if (!hasBlurred && !hasTyped) return undefined
+    if (!hasBlurred && !hasTyped) return undefined;
 
-    if (errorMessage !== undefined) return errorMessage
+    if (errorMessage !== undefined) return errorMessage;
 
-    const trimmed = (isEditable ? internalValue : value).trim()
-    if (required && trimmed.length === 0) return LL.common.validation.required()
+    const trimmed = (isEditable ? internalValue : value).trim();
+    if (required && trimmed.length === 0) return LL.common.validation.required();
     if (minLength && trimmed.length > 0 && trimmed.length < minLength)
-      return LL.common.validation.minChars({ min: minLength })
-    if (validateRef.current) return validateRef.current(trimmed)
-    return undefined
+      return LL.common.validation.minChars({ min: minLength });
+    if (validate) return validate(trimmed);
+    return undefined;
   }, [
     hasBlurred,
     hasTyped,
@@ -122,19 +125,19 @@ export const InputField: React.FC<InputFieldProps> = ({
     value,
     required,
     minLength,
+    validate,
     LL,
-  ])
+  ]);
 
-  const displayHelperText = validationError ?? helperText
-  const isError = Boolean(validationError) || error
+  const displayHelperText = validationError ?? helperText;
+  const isError = Boolean(validationError) || error;
 
   const rightIconElement = rightIcon ? (
     <GaloyIcon name={rightIcon} size={20} color={colors.primary} />
-  ) : null
+  ) : null;
 
   if (isEditable) {
-    const displayValue =
-      formatDisplay && !isFocused ? formatDisplay(internalValue) : internalValue
+    const displayValue = formatDisplay && !isFocused ? formatDisplay(internalValue) : internalValue;
 
     return (
       <View style={styles.container} testID={testID}>
@@ -144,9 +147,9 @@ export const InputField: React.FC<InputFieldProps> = ({
             style={[styles.value, styles.editableInput]}
             value={displayValue}
             onChangeText={(text) => {
-              setInternalValue(text)
-              setHasTyped(true)
-              onChangeText?.(text)
+              setInternalValue(text);
+              setHasTyped(true);
+              onChangeText?.(text);
             }}
             placeholder={placeholder ?? label}
             placeholderTextColor={colors.grey3}
@@ -156,23 +159,17 @@ export const InputField: React.FC<InputFieldProps> = ({
             editable={!disabled}
             onFocus={() => setIsFocused(true)}
             onBlur={() => {
-              setIsFocused(false)
-              setHasBlurred(true)
-              onBlur?.(internalValue)
+              setIsFocused(false);
+              setHasBlurred(true);
+              onBlur?.(internalValue);
             }}
           />
-          {loading ? (
-            <ActivityIndicator size="small" color={colors.primary} />
-          ) : (
-            rightIconElement
-          )}
+          {loading ? <ActivityIndicator size="small" color={colors.primary} /> : rightIconElement}
         </View>
         <View style={styles.helperTextContainer}>
           {displayHelperText ? (
             <View style={styles.helperTextRow}>
-              {isError && (
-                <GaloyIcon name="warning-circle" size={12} color={colors.error} />
-              )}
+              {isError && <GaloyIcon name="warning-circle" size={12} color={colors.error} />}
               <Text style={[styles.helperText, isError && styles.helperTextError]}>
                 {displayHelperText}
               </Text>
@@ -180,7 +177,7 @@ export const InputField: React.FC<InputFieldProps> = ({
           ) : null}
         </View>
       </View>
-    )
+    );
   }
 
   const content = (
@@ -188,7 +185,7 @@ export const InputField: React.FC<InputFieldProps> = ({
       <Text style={styles.value}>{value}</Text>
       {rightIconElement}
     </View>
-  )
+  );
 
   const pressableContent = onPress ? (
     <TouchableOpacity
@@ -201,24 +198,22 @@ export const InputField: React.FC<InputFieldProps> = ({
     </TouchableOpacity>
   ) : (
     content
-  )
+  );
 
   return (
     <View style={styles.container} testID={testID}>
       <Text style={styles.label}>{label}</Text>
       {pressableContent}
       {helperText ? (
-        <Text style={[styles.helperText, isError && styles.helperTextError]}>
-          {helperText}
-        </Text>
+        <Text style={[styles.helperText, isError && styles.helperTextError]}>{helperText}</Text>
       ) : null}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
-  const isBold = valueStyle === ValueStyle.Bold
-  const isLarge = size === InputSize.Large
+  const isBold = valueStyle === ValueStyle.Bold;
+  const isLarge = size === InputSize.Large;
 
   return {
     container: {
@@ -227,8 +222,8 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
     label: {
       color: colors.black,
       fontSize: 14,
-      fontFamily: "Source Sans Pro",
-      fontWeight: "400",
+      fontFamily: 'Source Sans Pro',
+      fontWeight: '400',
       lineHeight: 20,
     },
     valueContainer: {
@@ -238,9 +233,9 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
       paddingLeft: 14,
       paddingRight: 10,
       paddingVertical: isLarge ? 14 : 5,
-      justifyContent: "center",
-      flexDirection: "row",
-      alignItems: "center",
+      justifyContent: 'center',
+      flexDirection: 'row',
+      alignItems: 'center',
     },
     valueContainerDisabled: {
       opacity: 0.5,
@@ -249,8 +244,8 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
       flex: 1,
       color: isLarge || isBold ? colors.black : colors.grey2,
       fontSize: isLarge ? 18 : isBold ? 14 : 16,
-      fontFamily: "Source Sans Pro",
-      fontWeight: isLarge ? "400" : isBold ? "700" : "400",
+      fontFamily: 'Source Sans Pro',
+      fontWeight: isLarge ? '400' : isBold ? '700' : '400',
       lineHeight: isLarge ? 24 : isBold ? 20 : 22,
     },
     editableInput: {
@@ -260,7 +255,7 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
       color: colors.black,
       fontSize: 10,
       lineHeight: 13,
-      fontWeight: "400",
+      fontWeight: '400',
     },
     helperTextError: {
       color: colors.error,
@@ -269,9 +264,9 @@ const useStyles = makeStyles(({ colors }, { valueStyle, size }: StyleProps) => {
       minHeight: 13,
     },
     helperTextRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
     },
-  }
-})
+  };
+});

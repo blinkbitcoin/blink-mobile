@@ -1,40 +1,39 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-
-import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
-import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
-import { usePriceConversion } from "@app/hooks/use-price-conversion"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { type MoneyAmount, type WalletOrDisplayCurrency } from "@app/types/amounts"
+import { PaymentSendResult, type WalletCurrency } from '@app/graphql/generated';
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
+import { usePriceConversion } from '@app/hooks/use-price-conversion';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 import {
+  type ConvertParams,
   oppositeWalletCurrency,
   PaymentResultStatus,
-  type ConvertParams,
-} from "@app/types/payment"
-import { logConversionAttempt, logConversionResult } from "@app/utils/analytics"
-import { reportError } from "@app/utils/error-logging"
-import { triggerHapticFeedback } from "@app/utils/helper"
+} from '@app/types/payment';
+import { logConversionAttempt, logConversionResult } from '@app/utils/analytics';
+import { reportError } from '@app/utils/error-logging';
+import { triggerHapticFeedback } from '@app/utils/helper';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { buildConvertParams } from "../../build-convert-params"
+import { buildConvertParams } from '../../build-convert-params';
 
-import { useConversionQuote } from "../use-conversion-quote"
+import { useConversionQuote } from '../use-conversion-quote';
 
 type Params = {
-  fromCurrency: WalletCurrency
-  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>
-  enabled: boolean
-  onSuccess: () => void | Promise<void>
-}
+  fromCurrency: WalletCurrency;
+  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>;
+  enabled: boolean;
+  onSuccess: () => void | Promise<void>;
+};
 
 export type SelfCustodialConversionFlow = {
-  isQuoting: boolean
-  hasQuoteError: boolean
-  feeText: string
-  canExecute: boolean
-  execute: () => Promise<void>
-  requote: () => void
-  loading: boolean
-  errorMessage?: string
-}
+  isQuoting: boolean;
+  hasQuoteError: boolean;
+  feeText: string;
+  canExecute: boolean;
+  execute: () => Promise<void>;
+  requote: () => void;
+  loading: boolean;
+  errorMessage?: string;
+};
 
 export const useSelfCustodialConversion = ({
   fromCurrency,
@@ -42,95 +41,113 @@ export const useSelfCustodialConversion = ({
   enabled,
   onSuccess,
 }: Params): SelfCustodialConversionFlow => {
-  const { convertMoneyAmount } = usePriceConversion()
-  const { LL } = useI18nContext()
-  const guard = useInFlightGuard()
-  const [loading, setLoading] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | undefined>()
+  const { convertMoneyAmount } = usePriceConversion();
+  const { LL } = useI18nContext();
+  const guard = useInFlightGuard();
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | undefined>();
 
   const liveQuoteParams = useMemo(() => {
-    if (!enabled || !convertMoneyAmount) return null
-    const fromAmount = convertMoneyAmount(moneyAmount, fromCurrency)
-    return buildConvertParams(fromAmount, fromCurrency, convertMoneyAmount)
-  }, [enabled, convertMoneyAmount, moneyAmount, fromCurrency])
+    if (!enabled || !convertMoneyAmount) return null;
+    const fromAmount = convertMoneyAmount(moneyAmount, fromCurrency);
+    return buildConvertParams(fromAmount, fromCurrency, convertMoneyAmount);
+  }, [enabled, convertMoneyAmount, moneyAmount, fromCurrency]);
 
-  const [snapshotParams, setSnapshotParams] = useState<ConvertParams | null>(null)
+  const [snapshotParams, setSnapshotParams] = useState<ConvertParams | null>(null);
 
+  /** A change to what is being converted unpins the snapshot, adjusted during render by
+   *  comparing against the inputs the snapshot was taken for. */
+  const [snapshotInputs, setSnapshotInputs] = useState({
+    enabled,
+    fromCurrency,
+    amount: moneyAmount.amount,
+    currencyCode: moneyAmount.currencyCode,
+  });
+  /* Object.is matches the dependency comparison of the effect this replaced (NaN, +0/-0). */
+  if (
+    !Object.is(snapshotInputs.enabled, enabled) ||
+    !Object.is(snapshotInputs.fromCurrency, fromCurrency) ||
+    !Object.is(snapshotInputs.amount, moneyAmount.amount) ||
+    !Object.is(snapshotInputs.currencyCode, moneyAmount.currencyCode)
+  ) {
+    setSnapshotInputs({
+      enabled,
+      fromCurrency,
+      amount: moneyAmount.amount,
+      currencyCode: moneyAmount.currencyCode,
+    });
+    setSnapshotParams(null);
+  }
+
+  const quoteParams = snapshotParams ?? liveQuoteParams;
+
+  const { isQuoting, hasQuoteError, quote, feeText } = useConversionQuote(quoteParams);
+
+  /** Once a quote is in, pin the params it was fetched for so later live changes (a price
+   *  tick) do not re-quote underneath the user. */
+  if (quote && !snapshotParams && liveQuoteParams) {
+    setSnapshotParams(liveQuoteParams);
+  }
+
+  const liveQuoteParamsRef = useRef(liveQuoteParams);
   useEffect(() => {
-    setSnapshotParams(null)
-  }, [enabled, fromCurrency, moneyAmount.amount, moneyAmount.currencyCode])
-
-  const quoteParams = snapshotParams ?? liveQuoteParams
-
-  const { isQuoting, hasQuoteError, quote, feeText } = useConversionQuote(quoteParams)
-
-  useEffect(() => {
-    if (quote && !snapshotParams && liveQuoteParams) {
-      setSnapshotParams(liveQuoteParams)
-    }
-  }, [quote, snapshotParams, liveQuoteParams])
-
-  const liveQuoteParamsRef = useRef(liveQuoteParams)
-  useEffect(() => {
-    liveQuoteParamsRef.current = liveQuoteParams
-  }, [liveQuoteParams])
+    liveQuoteParamsRef.current = liveQuoteParams;
+  }, [liveQuoteParams]);
 
   /** Cloning gives the params a fresh identity, which re-runs the quote fetch.
    *  Reads through a ref because `execute` captures this callback at press time:
    *  if the balance changes while the conversion is in flight, the retry must
    *  re-pin the live amount, not the one from the press-time render. */
   const requote = useCallback(() => {
-    const live = liveQuoteParamsRef.current
-    setSnapshotParams(live ? { ...live } : null)
-  }, [])
+    const live = liveQuoteParamsRef.current;
+    setSnapshotParams(live ? { ...live } : null);
+  }, []);
 
   const execute = () =>
     guard.run(async () => {
-      setLoading(true)
-      setErrorMessage(undefined)
+      setLoading(true);
+      setErrorMessage(undefined);
 
       try {
         if (!quote) {
-          setErrorMessage(LL.errors.generic())
-          triggerHapticFeedback("notificationError")
-          return
+          setErrorMessage(LL.errors.generic());
+          triggerHapticFeedback('notificationError');
+          return;
         }
 
         logConversionAttempt({
           sendingWallet: fromCurrency,
           receivingWallet: oppositeWalletCurrency(fromCurrency),
-        })
+        });
 
-        const result = await quote.execute()
-        const isSuccess = result.status === PaymentResultStatus.Success
+        const result = await quote.execute();
+        const isSuccess = result.status === PaymentResultStatus.Success;
 
         logConversionResult({
           sendingWallet: fromCurrency,
           receivingWallet: oppositeWalletCurrency(fromCurrency),
-          paymentStatus: isSuccess
-            ? PaymentSendResult.Success
-            : PaymentSendResult.Failure,
-        })
+          paymentStatus: isSuccess ? PaymentSendResult.Success : PaymentSendResult.Failure,
+        });
 
         if (isSuccess) {
-          triggerHapticFeedback("notificationSuccess")
-          await onSuccess()
-          return
+          triggerHapticFeedback('notificationSuccess');
+          await onSuccess();
+          return;
         }
 
         /** A failed execute invalidates the pinned quote, so the retry re-quotes. */
-        requote()
-        setErrorMessage(result.errors?.[0]?.message ?? LL.errors.generic())
-        triggerHapticFeedback("notificationError")
+        requote();
+        setErrorMessage(result.errors?.[0]?.message ?? LL.errors.generic());
+        triggerHapticFeedback('notificationError');
       } catch (err) {
-        reportError("Self-custodial conversion execute", err)
-        requote()
-        setErrorMessage(err instanceof Error ? err.message : LL.errors.generic())
-        triggerHapticFeedback("notificationError")
+        reportError('Self-custodial conversion execute', err);
+        requote();
+        setErrorMessage(err instanceof Error ? err.message : LL.errors.generic());
+        triggerHapticFeedback('notificationError');
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    })
+    });
 
   return {
     isQuoting,
@@ -141,5 +158,5 @@ export const useSelfCustodialConversion = ({
     requote,
     loading,
     errorMessage,
-  }
-}
+  };
+};

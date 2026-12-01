@@ -1,18 +1,17 @@
-import * as React from "react"
-import { useCallback, useState, useEffect } from "react"
-import { View, Keyboard, Modal } from "react-native"
-import { Text, makeStyles } from "@rn-vui/themed"
-
-import { gql } from "@apollo/client"
-import { CodeInput } from "@app/components/code-input"
-import { useUserEmailRegistrationValidateMutation } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { SuccessIconAnimation } from "@app/components/success-animation"
-import { useSaveSessionProfile } from "@app/hooks/use-save-session-profile"
+import { gql } from '@apollo/client';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { CodeInput } from '@app/components/code-input';
+import { SuccessIconAnimation } from '@app/components/success-animation';
+import { useUserEmailRegistrationValidateMutation } from '@app/graphql/generated';
+import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Keyboard, Modal, View } from 'react-native';
 
 gql`
   mutation userEmailRegistrationValidate($input: UserEmailRegistrationValidateInput!) {
@@ -29,87 +28,88 @@ gql`
       }
     }
   }
-`
+`;
 
 type Props = {
-  route: RouteProp<RootStackParamList, "emailRegistrationValidate">
-}
+  route: RouteProp<RootStackParamList, 'emailRegistrationValidate'>;
+};
 
-const SUCCESS_DELAY = 2000
+const SUCCESS_DELAY = 2000;
 
 export const EmailRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const styles = useStyles()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const styles = useStyles();
 
-  const [errorMessage, setErrorMessage] = React.useState<string>("")
+  const [errorMessage, setErrorMessage] = React.useState<string>('');
 
-  const { LL } = useI18nContext()
-  const { updateCurrentProfile } = useSaveSessionProfile()
+  const { LL } = useI18nContext();
+  const { updateCurrentProfile } = useSaveSessionProfile();
 
-  const [emailVerify] = useUserEmailRegistrationValidateMutation()
+  const [emailVerify] = useUserEmailRegistrationValidateMutation();
 
-  const [loading, setLoading] = useState(false)
-  const [showSuccess, setShowSuccess] = useState(false)
-  const { emailRegistrationId, email, onboarding, hasUsername = false } = route.params
+  const [loading, setLoading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const { emailRegistrationId, email, onboarding, hasUsername = false } = route.params;
 
   const onboardingNavigate = useCallback(() => {
     if (hasUsername) {
-      navigation.replace("onboarding", {
-        screen: "supportScreen",
+      navigation.replace('onboarding', {
+        screen: 'supportScreen',
         params: { canGoBack: false },
-      })
-      return
+      });
+      return;
     }
 
-    navigation.replace("onboarding", {
-      screen: "lightningBenefits",
+    navigation.replace('onboarding', {
+      screen: 'lightningBenefits',
       params: { onboarding, canGoBack: false },
-    })
-  }, [navigation, onboarding, hasUsername])
+    });
+  }, [navigation, onboarding, hasUsername]);
 
   const send = useCallback(
     async (code: string) => {
       try {
-        setLoading(true)
+        setLoading(true);
 
         const res = await emailVerify({
           variables: { input: { code, emailRegistrationId } },
-        })
+        });
 
         if (res.data?.userEmailRegistrationValidate.errors) {
-          const error = res.data.userEmailRegistrationValidate.errors[0]?.message
+          const error = res.data.userEmailRegistrationValidate.errors[0]?.message;
           // TODO: manage translation for errors
-          setErrorMessage(error)
+          setErrorMessage(error);
         }
 
         if (res.data?.userEmailRegistrationValidate.me?.email?.verified) {
-          await updateCurrentProfile()
-          Keyboard.dismiss()
-          setShowSuccess(true)
+          await updateCurrentProfile();
+          Keyboard.dismiss();
+          setShowSuccess(true);
         } else {
-          throw new Error(LL.common.errorAuthToken())
+          throw new Error(LL.common.errorAuthToken());
         }
       } catch (err) {
-        console.error(err)
+        // biome-ignore lint/suspicious/noConsole: deliberate error report for a failed registration validation, pinned by email-registration-validate.spec.tsx
+        console.error(err);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
     },
     [emailVerify, emailRegistrationId, LL.common, updateCurrentProfile],
-  )
+  );
 
   useEffect(() => {
-    if (!showSuccess) return
+    if (!showSuccess) return;
 
     const t = setTimeout(() => {
       if (onboarding) {
-        onboardingNavigate()
-        return
+        onboardingNavigate();
+        return;
       }
-      navigation.popTo("settings")
-    }, SUCCESS_DELAY)
+      navigation.popTo('settings');
+    }, SUCCESS_DELAY);
 
-    return () => clearTimeout(t)
+    return () => clearTimeout(t);
   }, [
     showSuccess,
     onboarding,
@@ -118,9 +118,9 @@ export const EmailRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
     LL.EmailRegistrationValidateScreen,
     email,
     navigation,
-  ])
+  ]);
 
-  const header = LL.EmailRegistrationValidateScreen.header({ email })
+  const header = LL.EmailRegistrationValidateScreen.header({ email });
 
   return (
     <>
@@ -148,19 +148,19 @@ export const EmailRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
         setErrorMessage={setErrorMessage}
       />
     </>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   successText: {
     marginTop: 20,
-    textAlign: "center",
-    alignSelf: "center",
+    textAlign: 'center',
+    alignSelf: 'center',
   },
   successAnimationContainer: {
     flex: 1,
     backgroundColor: colors.white,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-}))
+}));

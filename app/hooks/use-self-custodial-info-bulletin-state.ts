@@ -1,29 +1,26 @@
-import { useCallback, useEffect, useState } from "react"
+import { AccountType } from '@app/types/wallet';
+import { reportError } from '@app/utils/error-logging';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useState } from 'react';
 
-import AsyncStorage from "@react-native-async-storage/async-storage"
+import { useAccountRegistry } from './use-account-registry';
+import { useActiveWallet } from './use-active-wallet';
 
-import { AccountType } from "@app/types/wallet"
-import { reportError } from "@app/utils/error-logging"
+const DISMISSED_KEY_PREFIX = 'selfCustodialInfoBulletinDismissed';
 
-import { useAccountRegistry } from "./use-account-registry"
-import { useActiveWallet } from "./use-active-wallet"
-
-const DISMISSED_KEY_PREFIX = "selfCustodialInfoBulletinDismissed"
-
-const dismissedKeyFor = (accountId: string): string =>
-  `${DISMISSED_KEY_PREFIX}:${accountId}`
+const dismissedKeyFor = (accountId: string): string => `${DISMISSED_KEY_PREFIX}:${accountId}`;
 
 type SelfCustodialInfoBulletinState = {
-  shouldShow: boolean
-  dismiss: () => void
-}
+  shouldShow: boolean;
+  dismiss: () => void;
+};
 
 type DismissalState = {
-  accountId: string | null
-  isDismissed: boolean
-}
+  accountId: string | null;
+  isDismissed: boolean;
+};
 
-const INITIAL_DISMISSAL: DismissalState = { accountId: null, isDismissed: false }
+const INITIAL_DISMISSAL: DismissalState = { accountId: null, isDismissed: false };
 
 /**
  * Controls the one-time "this is a non-custodial account" home bulletin shown to
@@ -33,41 +30,44 @@ const INITIAL_DISMISSAL: DismissalState = { accountId: null, isDismissed: false 
  * the previous one's state.
  */
 export const useSelfCustodialInfoBulletinState = (): SelfCustodialInfoBulletinState => {
-  const { isReady } = useActiveWallet()
-  const { activeAccount } = useAccountRegistry()
-  const [dismissal, setDismissal] = useState<DismissalState>(INITIAL_DISMISSAL)
+  const { isReady } = useActiveWallet();
+  const { activeAccount } = useAccountRegistry();
+  const [dismissal, setDismissal] = useState<DismissalState>(INITIAL_DISMISSAL);
 
   const activeSelfCustodialAccountId =
-    activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null
+    activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null;
+
+  // Leaving self-custodial forgets the read dismissal, so returning to an account waits
+  // for a fresh storage read instead of reusing the stale one.
+  if (!activeSelfCustodialAccountId && dismissal !== INITIAL_DISMISSAL) {
+    setDismissal(INITIAL_DISMISSAL);
+  }
 
   useEffect(() => {
-    if (!activeSelfCustodialAccountId) {
-      setDismissal(INITIAL_DISMISSAL)
-      return
-    }
-    let isMounted = true
-    const accountId = activeSelfCustodialAccountId
+    if (!activeSelfCustodialAccountId) return;
+    let isMounted = true;
+    const accountId = activeSelfCustodialAccountId;
     AsyncStorage.getItem(dismissedKeyFor(accountId)).then((raw) => {
-      if (isMounted) setDismissal({ accountId, isDismissed: raw === "true" })
-    })
+      if (isMounted) setDismissal({ accountId, isDismissed: raw === 'true' });
+    });
     return () => {
-      isMounted = false
-    }
-  }, [activeSelfCustodialAccountId])
+      isMounted = false;
+    };
+  }, [activeSelfCustodialAccountId]);
 
   const dismiss = useCallback(() => {
-    if (!activeSelfCustodialAccountId) return
-    setDismissal({ accountId: activeSelfCustodialAccountId, isDismissed: true })
-    AsyncStorage.setItem(dismissedKeyFor(activeSelfCustodialAccountId), "true").catch(
-      (err) => reportError("Self-custodial info bulletin dismiss write", err),
-    )
-  }, [activeSelfCustodialAccountId])
+    if (!activeSelfCustodialAccountId) return;
+    setDismissal({ accountId: activeSelfCustodialAccountId, isDismissed: true });
+    AsyncStorage.setItem(dismissedKeyFor(activeSelfCustodialAccountId), 'true').catch((err) =>
+      reportError('Self-custodial info bulletin dismiss write', err),
+    );
+  }, [activeSelfCustodialAccountId]);
 
   const shouldShow =
     Boolean(activeSelfCustodialAccountId) &&
     isReady &&
     dismissal.accountId === activeSelfCustodialAccountId &&
-    !dismissal.isDismissed
+    !dismissal.isDismissed;
 
-  return { shouldShow, dismiss }
-}
+  return { shouldShow, dismiss };
+};

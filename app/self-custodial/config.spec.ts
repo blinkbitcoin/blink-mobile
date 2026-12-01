@@ -1,5 +1,3 @@
-import { Network } from "@breeztech/breez-sdk-spark-react-native"
-
 import {
   hasSparkAddressShape,
   isRegtestNetwork,
@@ -9,126 +7,127 @@ import {
   networkForInstance,
   networkLabelFor,
   storageDirFor,
-} from "@app/self-custodial/config"
+} from '@app/self-custodial/config';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
-jest.mock("react-native-config", () => ({}))
+jest.mock('react-native-config', () => ({}));
 
-jest.mock("react-native-fs", () => ({
-  DocumentDirectoryPath: "/test/documents",
-}))
+jest.mock('react-native-fs', () => ({
+  DocumentDirectoryPath: '/test/documents',
+}));
 
-jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
+jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   Network: { Mainnet: 0, Regtest: 1 },
-}))
+}));
 
-const LNURL_INPUT = "lnurl1examplefixtureonly"
+const LNURL_INPUT = 'lnurl1examplefixtureonly';
 
-describe("hasSparkAddressShape", () => {
-  it("accepts a mainnet Spark address (spark1 HRP)", () => {
-    expect(hasSparkAddressShape("spark1qabcdefghijklmn")).toBe(true)
-  })
+describe('hasSparkAddressShape', () => {
+  it('accepts a mainnet Spark address (spark1 HRP)', () => {
+    expect(hasSparkAddressShape('spark1qabcdefghijklmn')).toBe(true);
+  });
 
-  it("accepts a regtest Spark address (sparkrt1 HRP)", () => {
-    expect(hasSparkAddressShape("sparkrt1qabcdefghijklmn")).toBe(true)
-  })
+  it('accepts a regtest Spark address (sparkrt1 HRP)', () => {
+    expect(hasSparkAddressShape('sparkrt1qabcdefghijklmn')).toBe(true);
+  });
 
-  it("is case-insensitive on the HRP", () => {
-    expect(hasSparkAddressShape("SPARK1QABCDEFGHIJKLMN")).toBe(true)
-    expect(hasSparkAddressShape("SPARKRT1QABCDEFGHIJKLMN")).toBe(true)
-    expect(hasSparkAddressShape("Spark1qabcdefghijklmn")).toBe(true)
-    expect(hasSparkAddressShape("SparkRt1qabcdefghijklmn")).toBe(true)
-  })
+  it('is case-insensitive on the HRP', () => {
+    expect(hasSparkAddressShape('SPARK1QABCDEFGHIJKLMN')).toBe(true);
+    expect(hasSparkAddressShape('SPARKRT1QABCDEFGHIJKLMN')).toBe(true);
+    expect(hasSparkAddressShape('Spark1qabcdefghijklmn')).toBe(true);
+    expect(hasSparkAddressShape('SparkRt1qabcdefghijklmn')).toBe(true);
+  });
 
-  it("trims surrounding whitespace before applying the shape check", () => {
-    expect(hasSparkAddressShape("   spark1qabcdefghijklmn  ")).toBe(true)
-    expect(hasSparkAddressShape("\nsparkrt1qabcdefghijklmn\t")).toBe(true)
-  })
+  it('trims surrounding whitespace before applying the shape check', () => {
+    expect(hasSparkAddressShape('   spark1qabcdefghijklmn  ')).toBe(true);
+    expect(hasSparkAddressShape('\nsparkrt1qabcdefghijklmn\t')).toBe(true);
+  });
 
-  it("rejects the legacy sp1/sprt1 HRPs that predate the current address format", () => {
-    expect(hasSparkAddressShape("sp1qabcdefghijklmn")).toBe(false)
-    expect(hasSparkAddressShape("sprt1qabcdefghijklmn")).toBe(false)
-  })
+  it('rejects the legacy sp1/sprt1 HRPs that predate the current address format', () => {
+    expect(hasSparkAddressShape('sp1qabcdefghijklmn')).toBe(false);
+    expect(hasSparkAddressShape('sprt1qabcdefghijklmn')).toBe(false);
+  });
 
-  it("rejects an LNURL bech32 string (the original regression case)", () => {
-    expect(hasSparkAddressShape(LNURL_INPUT)).toBe(false)
-  })
+  it('rejects an LNURL bech32 string (the original regression case)', () => {
+    expect(hasSparkAddressShape(LNURL_INPUT)).toBe(false);
+  });
 
-  it("rejects a Lightning invoice (lnbc...)", () => {
-    expect(hasSparkAddressShape("lnbc100n1pwjlwpzpp5...")).toBe(false)
-  })
+  it('rejects a Lightning invoice (lnbc...)', () => {
+    expect(hasSparkAddressShape('lnbc100n1pwjlwpzpp5...')).toBe(false);
+  });
 
-  it("rejects a Bitcoin bech32 address (bc1q...)", () => {
-    expect(hasSparkAddressShape("bc1qabcdefghijklmn")).toBe(false)
-  })
+  it('rejects a Bitcoin bech32 address (bc1q...)', () => {
+    expect(hasSparkAddressShape('bc1qabcdefghijklmn')).toBe(false);
+  });
 
-  it("rejects a Lightning URI (lightning:...)", () => {
-    expect(hasSparkAddressShape("lightning:lnbc100n1...")).toBe(false)
-  })
+  it('rejects a Lightning URI (lightning:...)', () => {
+    expect(hasSparkAddressShape('lightning:lnbc100n1...')).toBe(false);
+  });
 
-  it("rejects an HTTP URL", () => {
-    expect(hasSparkAddressShape("https://example.com/?q=sp1")).toBe(false)
-  })
+  it('rejects an HTTP URL', () => {
+    expect(hasSparkAddressShape('https://example.com/?q=sp1')).toBe(false);
+  });
 
-  it("rejects an empty string", () => {
-    expect(hasSparkAddressShape("")).toBe(false)
-  })
+  it('rejects an empty string', () => {
+    expect(hasSparkAddressShape('')).toBe(false);
+  });
 
-  it("rejects a whitespace-only string", () => {
-    expect(hasSparkAddressShape("    ")).toBe(false)
-  })
+  it('rejects a whitespace-only string', () => {
+    expect(hasSparkAddressShape('    ')).toBe(false);
+  });
 
-  it("rejects a string that contains a Spark HRP but does not start with one", () => {
-    expect(hasSparkAddressShape("garbage-spark1qabc")).toBe(false)
-  })
-})
+  it('rejects a string that contains a Spark HRP but does not start with one', () => {
+    expect(hasSparkAddressShape('garbage-spark1qabc')).toBe(false);
+  });
+});
 
-describe("networkForInstance", () => {
-  it("maps the Main instance to mainnet", () => {
-    expect(networkForInstance("Main")).toBe(Network.Mainnet)
-  })
+describe('networkForInstance', () => {
+  it('maps the Main instance to mainnet', () => {
+    expect(networkForInstance('Main')).toBe(Network.Mainnet);
+  });
 
-  it("maps the Staging instance to regtest", () => {
-    expect(networkForInstance("Staging")).toBe(Network.Regtest)
-  })
+  it('maps the Staging instance to regtest', () => {
+    expect(networkForInstance('Staging')).toBe(Network.Regtest);
+  });
 
-  it("maps the Local instance to regtest", () => {
-    expect(networkForInstance("Local")).toBe(Network.Regtest)
-  })
+  it('maps the Local instance to regtest', () => {
+    expect(networkForInstance('Local')).toBe(Network.Regtest);
+  });
 
-  it("maps a Custom instance to regtest", () => {
-    expect(networkForInstance("Custom")).toBe(Network.Regtest)
-  })
-})
+  it('maps a Custom instance to regtest', () => {
+    expect(networkForInstance('Custom')).toBe(Network.Regtest);
+  });
+});
 
-describe("networkLabelFor", () => {
-  it("labels mainnet", () => {
-    expect(networkLabelFor(Network.Mainnet)).toBe("mainnet")
-  })
+describe('networkLabelFor', () => {
+  it('labels mainnet', () => {
+    expect(networkLabelFor(Network.Mainnet)).toBe('mainnet');
+  });
 
-  it("labels regtest", () => {
-    expect(networkLabelFor(Network.Regtest)).toBe("regtest")
-  })
-})
+  it('labels regtest', () => {
+    expect(networkLabelFor(Network.Regtest)).toBe('regtest');
+  });
+});
 
-describe("isRegtestNetwork", () => {
-  it("is true for regtest", () => {
-    expect(isRegtestNetwork(Network.Regtest)).toBe(true)
-  })
+describe('isRegtestNetwork', () => {
+  it('is true for regtest', () => {
+    expect(isRegtestNetwork(Network.Regtest)).toBe(true);
+  });
 
-  it("is false for mainnet", () => {
-    expect(isRegtestNetwork(Network.Mainnet)).toBe(false)
-  })
-})
+  it('is false for mainnet', () => {
+    expect(isRegtestNetwork(Network.Mainnet)).toBe(false);
+  });
+});
 
-describe("lnurlDomainFor", () => {
-  it("uses the production Blink LNURL host on mainnet", () => {
-    expect(lnurlDomainFor(Network.Mainnet)).toBe("blink.sv")
-  })
+describe('lnurlDomainFor', () => {
+  it('uses the production Blink LNURL host on mainnet', () => {
+    expect(lnurlDomainFor(Network.Mainnet)).toBe('blink.sv');
+  });
 
-  it("uses the staging Blink LNURL host on regtest", () => {
-    expect(lnurlDomainFor(Network.Regtest)).toBe("staging.blink.sv")
-  })
-})
+  it('uses the staging Blink LNURL host on regtest', () => {
+    expect(lnurlDomainFor(Network.Regtest)).toBe('staging.blink.sv');
+  });
+});
 
 /**
  * The guard on the host the mode requests reach. It has to be the host the account's
@@ -137,103 +136,101 @@ describe("lnurlDomainFor", () => {
  * service (`pay.staging.blink.sv` fronts the payment app) and answers those routes with
  * its own 404, so pointing there would look like a healthy request that never lands.
  */
-describe("lnurlServerUrlFor", () => {
-  it("reaches the production LNURL server on mainnet", () => {
-    expect(lnurlServerUrlFor(Network.Mainnet)).toBe("https://blink.sv")
-  })
+describe('lnurlServerUrlFor', () => {
+  it('reaches the production LNURL server on mainnet', () => {
+    expect(lnurlServerUrlFor(Network.Mainnet)).toBe('https://blink.sv');
+  });
 
-  it("reaches the staging LNURL server on regtest", () => {
-    expect(lnurlServerUrlFor(Network.Regtest)).toBe("https://staging.blink.sv")
-  })
+  it('reaches the staging LNURL server on regtest', () => {
+    expect(lnurlServerUrlFor(Network.Regtest)).toBe('https://staging.blink.sv');
+  });
 
-  it("keeps mainnet and regtest on separate servers", () => {
-    expect(lnurlServerUrlFor(Network.Mainnet)).not.toBe(
-      lnurlServerUrlFor(Network.Regtest),
-    )
-  })
+  it('keeps mainnet and regtest on separate servers', () => {
+    expect(lnurlServerUrlFor(Network.Mainnet)).not.toBe(lnurlServerUrlFor(Network.Regtest));
+  });
 
   /** Both deployments are public and TLS-terminated; a plain-http request would be
    *  sending a signed pubkey in the clear. */
-  it("always speaks https", () => {
-    expect(lnurlServerUrlFor(Network.Mainnet)).toMatch(/^https:\/\//)
-    expect(lnurlServerUrlFor(Network.Regtest)).toMatch(/^https:\/\//)
-  })
+  it('always speaks https', () => {
+    expect(lnurlServerUrlFor(Network.Mainnet)).toMatch(/^https:\/\//);
+    expect(lnurlServerUrlFor(Network.Regtest)).toMatch(/^https:\/\//);
+  });
 
-  it("stays on the exact host the address is spelled with", () => {
+  it('stays on the exact host the address is spelled with', () => {
     for (const network of [Network.Mainnet, Network.Regtest]) {
-      expect(lnurlServerUrlFor(network)).toBe(`https://${lnurlDomainFor(network)}`)
+      expect(lnurlServerUrlFor(network)).toBe(`https://${lnurlDomainFor(network)}`);
     }
-  })
-})
+  });
+});
 
-describe("mismatchedNetworkLabel", () => {
-  it("returns null when there is no stored label", () => {
-    expect(mismatchedNetworkLabel(null, Network.Regtest)).toBeNull()
-  })
+describe('mismatchedNetworkLabel', () => {
+  it('returns null when there is no stored label', () => {
+    expect(mismatchedNetworkLabel(null, Network.Regtest)).toBeNull();
+  });
 
-  it("returns null when the stored label matches the current network", () => {
-    expect(mismatchedNetworkLabel("regtest", Network.Regtest)).toBeNull()
-    expect(mismatchedNetworkLabel("mainnet", Network.Mainnet)).toBeNull()
-  })
+  it('returns null when the stored label matches the current network', () => {
+    expect(mismatchedNetworkLabel('regtest', Network.Regtest)).toBeNull();
+    expect(mismatchedNetworkLabel('mainnet', Network.Mainnet)).toBeNull();
+  });
 
-  it("returns the stored label when it conflicts with the current network", () => {
-    expect(mismatchedNetworkLabel("mainnet", Network.Regtest)).toBe("mainnet")
-    expect(mismatchedNetworkLabel("regtest", Network.Mainnet)).toBe("regtest")
-  })
-})
+  it('returns the stored label when it conflicts with the current network', () => {
+    expect(mismatchedNetworkLabel('mainnet', Network.Regtest)).toBe('mainnet');
+    expect(mismatchedNetworkLabel('regtest', Network.Mainnet)).toBe('regtest');
+  });
+});
 
-describe("storageDirFor", () => {
-  it("scopes the account storage path by network", () => {
-    expect(storageDirFor("acct-1", Network.Mainnet)).toBe(
-      "/test/documents/breez-sdk-spark-mainnet/acct-1",
-    )
-    expect(storageDirFor("acct-1", Network.Regtest)).toBe(
-      "/test/documents/breez-sdk-spark-regtest/acct-1",
-    )
-  })
-})
+describe('storageDirFor', () => {
+  it('scopes the account storage path by network', () => {
+    expect(storageDirFor('acct-1', Network.Mainnet)).toBe(
+      '/test/documents/breez-sdk-spark-mainnet/acct-1',
+    );
+    expect(storageDirFor('acct-1', Network.Regtest)).toBe(
+      '/test/documents/breez-sdk-spark-regtest/acct-1',
+    );
+  });
+});
 
-describe("required build config", () => {
+describe('required build config', () => {
   beforeEach(() => {
-    jest.resetModules()
-  })
+    jest.resetModules();
+  });
 
   const loadConfig = (env: Record<string, string> = {}) => {
-    jest.doMock("react-native-config", () => ({
-      BREEZ_API_KEY: "test-api-key",
-      SPARK_TOKEN_IDENTIFIER: "test-token-id",
+    jest.doMock('react-native-config', () => ({
+      BREEZ_API_KEY: 'test-api-key',
+      SPARK_TOKEN_IDENTIFIER: 'test-token-id',
       ...env,
-    }))
-    return require("@app/self-custodial/config")
-  }
+    }));
+    return jest.requireActual<typeof import('@app/self-custodial/config')>(
+      '@app/self-custodial/config',
+    );
+  };
 
-  it("requireBreezApiKey returns the configured key", () => {
-    const { requireBreezApiKey } = loadConfig({ BREEZ_API_KEY: "my-key" })
+  it('requireBreezApiKey returns the configured key', () => {
+    const { requireBreezApiKey } = loadConfig({ BREEZ_API_KEY: 'my-key' });
 
-    expect(requireBreezApiKey()).toBe("my-key")
-  })
+    expect(requireBreezApiKey()).toBe('my-key');
+  });
 
-  it("requireBreezApiKey throws a clear error when env is missing", () => {
-    const { requireBreezApiKey } = loadConfig({ BREEZ_API_KEY: "" })
+  it('requireBreezApiKey throws a clear error when env is missing', () => {
+    const { requireBreezApiKey } = loadConfig({ BREEZ_API_KEY: '' });
 
-    expect(() => requireBreezApiKey()).toThrow(
-      "BREEZ_API_KEY is not configured for this build",
-    )
-  })
+    expect(() => requireBreezApiKey()).toThrow('BREEZ_API_KEY is not configured for this build');
+  });
 
-  it("requireSparkTokenIdentifier returns the configured identifier", () => {
+  it('requireSparkTokenIdentifier returns the configured identifier', () => {
     const { requireSparkTokenIdentifier } = loadConfig({
-      SPARK_TOKEN_IDENTIFIER: "my-token",
-    })
+      SPARK_TOKEN_IDENTIFIER: 'my-token',
+    });
 
-    expect(requireSparkTokenIdentifier()).toBe("my-token")
-  })
+    expect(requireSparkTokenIdentifier()).toBe('my-token');
+  });
 
-  it("requireSparkTokenIdentifier throws a clear error when env is missing", () => {
-    const { requireSparkTokenIdentifier } = loadConfig({ SPARK_TOKEN_IDENTIFIER: "" })
+  it('requireSparkTokenIdentifier throws a clear error when env is missing', () => {
+    const { requireSparkTokenIdentifier } = loadConfig({ SPARK_TOKEN_IDENTIFIER: '' });
 
     expect(() => requireSparkTokenIdentifier()).toThrow(
-      "SPARK_TOKEN_IDENTIFIER is not configured for this build",
-    )
-  })
-})
+      'SPARK_TOKEN_IDENTIFIER is not configured for this build',
+    );
+  });
+});

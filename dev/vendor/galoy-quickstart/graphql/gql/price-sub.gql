@@ -1,7 +1,5 @@
-subscription {
-  price(
-    input: { amount: 100 amountCurrencyUnit: BTCSAT priceCurrencyUnit: USDCENT }
-  ) {
+subscription price {
+  price(input: { amount: 100, amountCurrencyUnit: BTCSAT, priceCurrencyUnit: USDCENT }) {
     errors {
       message
     }

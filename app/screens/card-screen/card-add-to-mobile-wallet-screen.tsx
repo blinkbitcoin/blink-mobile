@@ -1,39 +1,37 @@
-import React, { useState } from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { RouteProp, useRoute } from "@react-navigation/native"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkCard } from '@app/components/blink-card/blink-card';
+import { AddToWalletButton, InfoCard } from '@app/components/card-screen';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useRoute } from '@react-navigation/native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { View } from 'react-native';
 
-import { Screen } from "@app/components/screen"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { BlinkCard } from "@app/components/blink-card/blink-card"
-import { AddToWalletButton, InfoCard } from "@app/components/card-screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-
-type AddToMobileWalletRouteProp = RouteProp<
-  RootStackParamList,
-  "cardAddToMobileWalletScreen"
->
+type AddToMobileWalletRouteProp = RouteProp<RootStackParamList, 'cardAddToMobileWalletScreen'>;
 
 export const CardAddToMobileWalletScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const route = useRoute<AddToMobileWalletRouteProp>()
-  const { lastFour, holderName } = route.params
-  const [isLoading, setIsLoading] = useState(false)
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const route = useRoute<AddToMobileWalletRouteProp>();
+  const { lastFour, holderName } = route.params;
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleAddToWallet = async () => {
-    setIsLoading(true)
+    setIsLoading(true);
     try {
       // TODO: Implement actual wallet integration
-      console.log("Add to wallet pressed")
+      // biome-ignore lint/suspicious/noConsole: placeholder handler until the feature ships; the spec pins this log as today's behaviour
+      console.log('Add to wallet pressed');
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   return (
     <Screen preset="scroll">
@@ -70,8 +68,8 @@ export const CardAddToMobileWalletScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
@@ -81,7 +79,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   heroSection: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 14,
   },
   iconContainer: {
@@ -89,25 +87,25 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 44,
     borderRadius: 22,
     backgroundColor: colors.grey5,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     color: colors.black,
     fontSize: 20,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '700',
     lineHeight: 24,
-    textAlign: "center",
+    textAlign: 'center',
     maxWidth: 264,
   },
   subtitle: {
     color: colors.grey2,
     fontSize: 12,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 18,
-    textAlign: "center",
+    textAlign: 'center',
     maxWidth: 264,
   },
-}))
+}));

@@ -1,70 +1,60 @@
-import React from "react"
-import { TextStyle, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { SegmentedProgressBar } from "@app/components/segmented-progress-bar"
+import { SegmentedProgressBar } from '@app/components/segmented-progress-bar';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { type TextStyle, View } from 'react-native';
 
 type StepsProgressBarProps = {
-  steps: string[]
-  currentStep: number
-}
+  steps: string[];
+  currentStep: number;
+};
 
 const TextAlign = {
-  Left: "left",
-  Center: "center",
-  Right: "right",
-} as const
+  Left: 'left',
+  Center: 'center',
+  Right: 'right',
+} as const;
 
-export const StepsProgressBar: React.FC<StepsProgressBarProps> = ({
-  steps,
-  currentStep,
-}) => {
-  const styles = useStyles()
+export const StepsProgressBar: React.FC<StepsProgressBarProps> = ({ steps, currentStep }) => {
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const getTextAlign = (index: number): TextStyle["textAlign"] => {
-    if (index === 0) return TextAlign.Left
-    if (index === steps.length - 1) return TextAlign.Right
-    return TextAlign.Center
-  }
+  const getTextAlign = (index: number): TextStyle['textAlign'] => {
+    if (index === 0) return TextAlign.Left;
+    if (index === steps.length - 1) return TextAlign.Right;
+    return TextAlign.Center;
+  };
 
   return (
     <View style={styles.container}>
-      <SegmentedProgressBar
-        total={steps.length}
-        filled={currentStep}
-        fillColor={colors.primary}
-      />
+      <SegmentedProgressBar total={steps.length} filled={currentStep} fillColor={colors.primary} />
       <View style={styles.labelsContainer}>
         {steps.map((label, index) => (
-          <Text
-            key={`label-${index}`}
-            style={[styles.label, { textAlign: getTextAlign(index) }]}
-          >
+          // biome-ignore lint/suspicious/noArrayIndexKey: labels are not guaranteed unique and the position is the step's identity; a new key would change reconciliation
+          <Text key={`label-${index}`} style={[styles.label, { textAlign: getTextAlign(index) }]}>
             {label}
           </Text>
         ))}
       </View>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    width: "100%",
+    width: '100%',
   },
   labelsContainer: {
-    flexDirection: "row",
+    flexDirection: 'row',
     marginTop: 8,
   },
   label: {
     flex: 1,
-    fontFamily: "Source Sans Pro",
+    fontFamily: 'Source Sans Pro',
     fontSize: 10,
     lineHeight: 13,
-    fontWeight: "400",
+    fontWeight: '400',
     color: colors.grey2,
   },
-}))
+}));

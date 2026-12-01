@@ -1,17 +1,16 @@
-import React from "react"
-import { Text as RNText, View } from "react-native"
-import { render } from "@testing-library/react-native"
+import { InfoCard } from '@app/components/card-screen/info-card';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { Text, View } from 'react-native';
 
-import { InfoCard } from "@app/components/card-screen/info-card"
-
-jest.mock("@rn-vui/themed", () => ({
-  Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
+jest.mock('@rn-vui/themed', () => ({
+  Text: (props: React.ComponentProps<typeof Text>) => <Text {...props} />,
   useTheme: () => ({
     theme: {
       colors: {
-        warning: "#FFA726",
-        grey2: "#666666",
-        grey5: "#F5F5F5",
+        warning: '#FFA726',
+        grey2: '#666666',
+        grey5: '#F5F5F5',
       },
     },
   }),
@@ -21,269 +20,255 @@ jest.mock("@rn-vui/themed", () => ({
     title: {},
     description: {},
   }),
-}))
+}));
 
-jest.mock("@app/components/atomic/galoy-icon", () => ({
+jest.mock('@app/components/atomic/galoy-icon', () => ({
   GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
     <View testID={`galoy-icon-${name}`}>
-      <RNText>{name}</RNText>
-      <RNText testID={`galoy-icon-${name}-color`}>{color}</RNText>
+      <Text>{name}</Text>
+      <Text testID={`galoy-icon-${name}-color`}>{color}</Text>
     </View>
   ),
-}))
+}));
 
-describe("InfoCard", () => {
+describe('InfoCard', () => {
   const defaultProps = {
-    title: "Keep your details safe",
+    title: 'Keep your details safe',
     description:
-      "Never share your card details with anyone. Blink will never ask for your card information via email or phone.",
-  }
+      'Never share your card details with anyone. Blink will never ask for your card information via email or phone.',
+  };
 
-  describe("rendering", () => {
-    it("renders without crashing", () => {
-      const { toJSON } = render(<InfoCard {...defaultProps} />)
+  describe('rendering', () => {
+    it('renders without crashing', () => {
+      const { toJSON } = render(<InfoCard {...defaultProps} />);
 
-      expect(toJSON()).toBeTruthy()
-    })
+      expect(toJSON()).toBeTruthy();
+    });
 
-    it("displays the title", () => {
-      const { getByText } = render(<InfoCard {...defaultProps} />)
+    it('displays the title', () => {
+      const { getByText } = render(<InfoCard {...defaultProps} />);
 
-      expect(getByText("Keep your details safe")).toBeTruthy()
-    })
+      expect(getByText('Keep your details safe')).toBeTruthy();
+    });
 
-    it("displays the description", () => {
-      const { getByText } = render(<InfoCard {...defaultProps} />)
+    it('displays the description', () => {
+      const { getByText } = render(<InfoCard {...defaultProps} />);
 
       expect(
         getByText(
-          "Never share your card details with anyone. Blink will never ask for your card information via email or phone.",
+          'Never share your card details with anyone. Blink will never ask for your card information via email or phone.',
         ),
-      ).toBeTruthy()
-    })
+      ).toBeTruthy();
+    });
 
-    it("renders the default warning icon", () => {
-      const { getByTestId } = render(<InfoCard {...defaultProps} />)
+    it('renders the default warning icon', () => {
+      const { getByTestId } = render(<InfoCard {...defaultProps} />);
 
-      expect(getByTestId("galoy-icon-warning")).toBeTruthy()
-    })
-  })
+      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+    });
+  });
 
-  describe("custom icon", () => {
-    it("renders with custom icon", () => {
-      const { getByTestId } = render(<InfoCard {...defaultProps} icon="info" />)
+  describe('custom icon', () => {
+    it('renders with custom icon', () => {
+      const { getByTestId } = render(<InfoCard {...defaultProps} icon="info" />);
 
-      expect(getByTestId("galoy-icon-info")).toBeTruthy()
-    })
+      expect(getByTestId('galoy-icon-info')).toBeTruthy();
+    });
 
-    it("renders with question icon", () => {
-      const { getByTestId } = render(<InfoCard {...defaultProps} icon="question" />)
+    it('renders with question icon', () => {
+      const { getByTestId } = render(<InfoCard {...defaultProps} icon="question" />);
 
-      expect(getByTestId("galoy-icon-question")).toBeTruthy()
-    })
+      expect(getByTestId('galoy-icon-question')).toBeTruthy();
+    });
 
-    it("uses default warning icon when not specified", () => {
-      const { getByTestId, queryByTestId } = render(<InfoCard {...defaultProps} />)
+    it('uses default warning icon when not specified', () => {
+      const { getByTestId, queryByTestId } = render(<InfoCard {...defaultProps} />);
 
-      expect(getByTestId("galoy-icon-warning")).toBeTruthy()
-      expect(queryByTestId("galoy-icon-info")).toBeNull()
-    })
-  })
+      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+      expect(queryByTestId('galoy-icon-info')).toBeNull();
+    });
+  });
 
-  describe("different content", () => {
-    it("renders with transaction help content", () => {
+  describe('different content', () => {
+    it('renders with transaction help content', () => {
       const { getByText } = render(
         <InfoCard
           title="Need help with this transaction?"
           description="If something doesn't look right, please contact our support team for assistance."
         />,
-      )
+      );
 
-      expect(getByText("Need help with this transaction?")).toBeTruthy()
+      expect(getByText('Need help with this transaction?')).toBeTruthy();
       expect(
         getByText(
           "If something doesn't look right, please contact our support team for assistance.",
         ),
-      ).toBeTruthy()
-    })
+      ).toBeTruthy();
+    });
 
-    it("renders with short title", () => {
-      const { getByText } = render(<InfoCard title="Warning" description="Be careful." />)
+    it('renders with short title', () => {
+      const { getByText } = render(<InfoCard title="Warning" description="Be careful." />);
 
-      expect(getByText("Warning")).toBeTruthy()
-    })
+      expect(getByText('Warning')).toBeTruthy();
+    });
 
-    it("renders with long description", () => {
+    it('renders with long description', () => {
       const longDescription =
-        "This is a very long description that contains multiple sentences. It should still render correctly without any issues. The component should handle text of any reasonable length."
+        'This is a very long description that contains multiple sentences. It should still render correctly without any issues. The component should handle text of any reasonable length.';
 
-      const { getByText } = render(
-        <InfoCard title="Notice" description={longDescription} />,
-      )
+      const { getByText } = render(<InfoCard title="Notice" description={longDescription} />);
 
-      expect(getByText(longDescription)).toBeTruthy()
-    })
-  })
+      expect(getByText(longDescription)).toBeTruthy();
+    });
+  });
 
-  describe("icon color", () => {
-    it("renders icon with warning color", () => {
-      const { getByTestId } = render(<InfoCard {...defaultProps} />)
+  describe('icon color', () => {
+    it('renders icon with warning color', () => {
+      const { getByTestId } = render(<InfoCard {...defaultProps} />);
 
-      expect(getByTestId("galoy-icon-warning-color").props.children).toBe("#FFA726")
-    })
-  })
+      expect(getByTestId('galoy-icon-warning-color').props.children).toBe('#FFA726');
+    });
+  });
 
-  describe("content variations", () => {
-    it("renders card details warning", () => {
+  describe('content variations', () => {
+    it('renders card details warning', () => {
       const { getByText } = render(
         <InfoCard
           title="Keep your details safe"
           description="Never share your card details with anyone."
         />,
-      )
+      );
 
-      expect(getByText("Keep your details safe")).toBeTruthy()
-      expect(getByText("Never share your card details with anyone.")).toBeTruthy()
-    })
+      expect(getByText('Keep your details safe')).toBeTruthy();
+      expect(getByText('Never share your card details with anyone.')).toBeTruthy();
+    });
 
-    it("renders transaction help warning", () => {
+    it('renders transaction help warning', () => {
       const { getByText } = render(
         <InfoCard
           title="Need help with this transaction?"
           description="Contact support if something looks wrong."
         />,
-      )
+      );
 
-      expect(getByText("Need help with this transaction?")).toBeTruthy()
-    })
-  })
+      expect(getByText('Need help with this transaction?')).toBeTruthy();
+    });
+  });
 
-  describe("customDescription", () => {
-    it("renders custom description instead of plain text", () => {
+  describe('customDescription', () => {
+    it('renders custom description instead of plain text', () => {
       const { getByText } = render(
         <InfoCard
           title="Transaction help"
           customDescription={
-            <RNText>
-              Contact our <RNText>support team</RNText> immediately.
-            </RNText>
+            <Text>
+              Contact our <Text>support team</Text> immediately.
+            </Text>
           }
         />,
-      )
+      );
 
-      expect(getByText("Transaction help")).toBeTruthy()
-    })
+      expect(getByText('Transaction help')).toBeTruthy();
+    });
 
-    it("does not render description when customDescription is provided", () => {
+    it('does not render description when customDescription is provided', () => {
       const { queryByText } = render(
-        <InfoCard title="Help" customDescription={<RNText>Custom content</RNText>} />,
-      )
+        <InfoCard title="Help" customDescription={<Text>Custom content</Text>} />,
+      );
 
-      expect(queryByText("Custom content")).toBeTruthy()
-    })
-  })
+      expect(queryByText('Custom content')).toBeTruthy();
+    });
+  });
 
-  describe("rerender", () => {
-    it("updates content when props change", () => {
-      const { getByText, rerender } = render(<InfoCard {...defaultProps} />)
+  describe('rerender', () => {
+    it('updates content when props change', () => {
+      const { getByText, rerender } = render(<InfoCard {...defaultProps} />);
 
-      expect(getByText("Keep your details safe")).toBeTruthy()
+      expect(getByText('Keep your details safe')).toBeTruthy();
 
-      rerender(<InfoCard title="New title" description="New description" />)
+      rerender(<InfoCard title="New title" description="New description" />);
 
-      expect(getByText("New title")).toBeTruthy()
-      expect(getByText("New description")).toBeTruthy()
-    })
+      expect(getByText('New title')).toBeTruthy();
+      expect(getByText('New description')).toBeTruthy();
+    });
 
-    it("updates icon when prop changes", () => {
-      const { getByTestId, queryByTestId, rerender } = render(
-        <InfoCard {...defaultProps} />,
-      )
+    it('updates icon when prop changes', () => {
+      const { getByTestId, queryByTestId, rerender } = render(<InfoCard {...defaultProps} />);
 
-      expect(getByTestId("galoy-icon-warning")).toBeTruthy()
+      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
 
-      rerender(<InfoCard {...defaultProps} icon="info" />)
+      rerender(<InfoCard {...defaultProps} icon="info" />);
 
-      expect(getByTestId("galoy-icon-info")).toBeTruthy()
-      expect(queryByTestId("galoy-icon-warning")).toBeNull()
-    })
-  })
+      expect(getByTestId('galoy-icon-info')).toBeTruthy();
+      expect(queryByTestId('galoy-icon-warning')).toBeNull();
+    });
+  });
 
-  describe("bullet items", () => {
-    it("renders without bullet items by default", () => {
-      const { queryByText } = render(<InfoCard {...defaultProps} />)
+  describe('bullet items', () => {
+    it('renders without bullet items by default', () => {
+      const { queryByText } = render(<InfoCard {...defaultProps} />);
 
-      expect(queryByText("•")).toBeNull()
-    })
+      expect(queryByText('•')).toBeNull();
+    });
 
-    it("renders bullet items when provided", () => {
+    it('renders bullet items when provided', () => {
       const bulletItems = [
-        "Cards cannot be delivered to P.O. boxes",
-        "Signature may be required upon delivery",
-      ]
+        'Cards cannot be delivered to P.O. boxes',
+        'Signature may be required upon delivery',
+      ];
 
-      const { getByText } = render(
-        <InfoCard {...defaultProps} bulletItems={bulletItems} />,
-      )
+      const { getByText } = render(<InfoCard {...defaultProps} bulletItems={bulletItems} />);
 
-      expect(getByText("Cards cannot be delivered to P.O. boxes")).toBeTruthy()
-      expect(getByText("Signature may be required upon delivery")).toBeTruthy()
-    })
+      expect(getByText('Cards cannot be delivered to P.O. boxes')).toBeTruthy();
+      expect(getByText('Signature may be required upon delivery')).toBeTruthy();
+    });
 
-    it("renders single bullet item", () => {
-      const bulletItems = ["Single bullet point"]
+    it('renders single bullet item', () => {
+      const bulletItems = ['Single bullet point'];
 
-      const { getByText } = render(
-        <InfoCard {...defaultProps} bulletItems={bulletItems} />,
-      )
+      const { getByText } = render(<InfoCard {...defaultProps} bulletItems={bulletItems} />);
 
-      expect(getByText("Single bullet point")).toBeTruthy()
-    })
+      expect(getByText('Single bullet point')).toBeTruthy();
+    });
 
-    it("renders multiple bullet items", () => {
-      const bulletItems = ["First item", "Second item", "Third item"]
+    it('renders multiple bullet items', () => {
+      const bulletItems = ['First item', 'Second item', 'Third item'];
 
-      const { getByText } = render(
-        <InfoCard {...defaultProps} bulletItems={bulletItems} />,
-      )
+      const { getByText } = render(<InfoCard {...defaultProps} bulletItems={bulletItems} />);
 
-      expect(getByText("First item")).toBeTruthy()
-      expect(getByText("Second item")).toBeTruthy()
-      expect(getByText("Third item")).toBeTruthy()
-    })
+      expect(getByText('First item')).toBeTruthy();
+      expect(getByText('Second item')).toBeTruthy();
+      expect(getByText('Third item')).toBeTruthy();
+    });
 
-    it("renders empty bullet items array without error", () => {
-      const { toJSON } = render(<InfoCard {...defaultProps} bulletItems={[]} />)
+    it('renders empty bullet items array without error', () => {
+      const { toJSON } = render(<InfoCard {...defaultProps} bulletItems={[]} />);
 
-      expect(toJSON()).toBeTruthy()
-    })
+      expect(toJSON()).toBeTruthy();
+    });
 
-    it("renders bullet items with long text", () => {
+    it('renders bullet items with long text', () => {
       const bulletItems = [
-        "This is a very long bullet point that should wrap correctly and still be fully visible to the user",
-      ]
+        'This is a very long bullet point that should wrap correctly and still be fully visible to the user',
+      ];
 
-      const { getByText } = render(
-        <InfoCard {...defaultProps} bulletItems={bulletItems} />,
-      )
+      const { getByText } = render(<InfoCard {...defaultProps} bulletItems={bulletItems} />);
 
       expect(
         getByText(
-          "This is a very long bullet point that should wrap correctly and still be fully visible to the user",
+          'This is a very long bullet point that should wrap correctly and still be fully visible to the user',
         ),
-      ).toBeTruthy()
-    })
+      ).toBeTruthy();
+    });
 
-    it("renders bullet items alongside description", () => {
-      const bulletItems = ["Bullet item one", "Bullet item two"]
+    it('renders bullet items alongside description', () => {
+      const bulletItems = ['Bullet item one', 'Bullet item two'];
 
-      const { getByText } = render(
-        <InfoCard {...defaultProps} bulletItems={bulletItems} />,
-      )
+      const { getByText } = render(<InfoCard {...defaultProps} bulletItems={bulletItems} />);
 
-      expect(getByText(defaultProps.description)).toBeTruthy()
-      expect(getByText("Bullet item one")).toBeTruthy()
-      expect(getByText("Bullet item two")).toBeTruthy()
-    })
-  })
-})
+      expect(getByText(defaultProps.description)).toBeTruthy();
+      expect(getByText('Bullet item one')).toBeTruthy();
+      expect(getByText('Bullet item two')).toBeTruthy();
+    });
+  });
+});

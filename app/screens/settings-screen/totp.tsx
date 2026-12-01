@@ -1,17 +1,17 @@
-import React, { useState } from "react"
-import { Alert } from "react-native"
+import { gql } from '@apollo/client';
+import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { useSettingsScreenQuery, useUserTotpDeleteMutation } from '@app/graphql/generated';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { AccountType } from '@app/types/wallet';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
+import { useState } from 'react';
+import { Alert } from 'react-native';
 
-import { gql } from "@apollo/client"
-import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
-import { useSettingsScreenQuery, useUserTotpDeleteMutation } from "@app/graphql/generated"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { AccountType } from "@app/types/wallet"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-
-import { SettingsRow } from "./row"
+import { SettingsRow } from './row';
 
 gql`
   mutation userTotpDelete {
@@ -30,25 +30,25 @@ gql`
       }
     }
   }
-`
+`;
 
 export const TotpSetting: React.FC = () => {
-  const { LL } = useI18nContext()
-  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { activeAccount } = useAccountRegistry()
+  const { LL } = useI18nContext();
+  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { activeAccount } = useAccountRegistry();
 
-  const [spinner, setSpinner] = useState(false)
+  const [spinner, setSpinner] = useState(false);
 
   const {
     data,
     loading,
     refetch: refetchTotpSettings,
-  } = useSettingsScreenQuery({ fetchPolicy: "cache-only" })
-  const [totpDeleteMutation] = useUserTotpDeleteMutation()
+  } = useSettingsScreenQuery({ fetchPolicy: 'cache-only' });
+  const [totpDeleteMutation] = useUserTotpDeleteMutation();
 
-  if (activeAccount?.type === AccountType.SelfCustodial) return null
+  if (activeAccount?.type === AccountType.SelfCustodial) return null;
 
-  const totpEnabled = Boolean(data?.me?.totpEnabled)
+  const totpEnabled = Boolean(data?.me?.totpEnabled);
 
   const totpDelete = async () => {
     Alert.alert(
@@ -59,30 +59,28 @@ export const TotpSetting: React.FC = () => {
         {
           text: LL.common.ok(),
           onPress: async () => {
-            setSpinner(true)
+            setSpinner(true);
 
             try {
-              const res = await totpDeleteMutation()
-              await refetchTotpSettings()
-              setSpinner(false)
+              const res = await totpDeleteMutation();
+              await refetchTotpSettings();
+              setSpinner(false);
 
               if (res.data?.userTotpDelete?.me?.totpEnabled === false) {
-                Alert.alert(LL.AccountScreen.totpDeactivated())
+                Alert.alert(LL.AccountScreen.totpDeactivated());
               } else {
-                console.log(res.data?.userTotpDelete.errors)
-                Alert.alert(
-                  LL.common.error(),
-                  res.data?.userTotpDelete?.errors[0]?.message,
-                )
+                // biome-ignore lint/suspicious/noConsole: deliberate diagnostic of the server's TOTP-delete errors; the spec pins this log
+                console.log(res.data?.userTotpDelete.errors);
+                Alert.alert(LL.common.error(), res.data?.userTotpDelete?.errors[0]?.message);
               }
             } catch {
-              Alert.alert(LL.common.error())
+              Alert.alert(LL.common.error());
             }
           },
         },
       ],
-    )
-  }
+    );
+  };
 
   return (
     <SettingsRow
@@ -95,7 +93,7 @@ export const TotpSetting: React.FC = () => {
         totpEnabled
           ? null
           : () => {
-              navigate("totpRegistrationInitiate")
+              navigate('totpRegistrationInitiate');
             }
       }
       rightIcon={
@@ -104,5 +102,5 @@ export const TotpSetting: React.FC = () => {
         ) : undefined
       }
     />
-  )
-}
+  );
+};

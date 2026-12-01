@@ -1,59 +1,58 @@
-import { Network as mockSparkNetwork } from "@breeztech/breez-sdk-spark-react-native"
-import { renderHook, act, waitFor } from "@testing-library/react-native"
-import { AppState } from "react-native"
+import { useSdkLifecycle } from '@app/self-custodial/hooks/use-sdk-lifecycle';
+import { ActiveWalletStatus } from '@app/types/wallet';
+import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { AppState } from 'react-native';
 
-import { ActiveWalletStatus } from "@app/types/wallet"
-import { useSdkLifecycle } from "@app/self-custodial/hooks/use-sdk-lifecycle"
-
-jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
+jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   Network: { Mainnet: 0, Regtest: 1 },
   // eslint-disable-next-line camelcase
   SdkEvent_Tags: {
-    Synced: "Synced",
-    PaymentSucceeded: "PaymentSucceeded",
-    PaymentPending: "PaymentPending",
-    ClaimedDeposits: "ClaimedDeposits",
-    UnclaimedDeposits: "UnclaimedDeposits",
-    PaymentFailed: "PaymentFailed",
-    AutoOptimization: "AutoOptimization",
-    LightningAddressChanged: "LightningAddressChanged",
-    NewDeposits: "NewDeposits",
+    Synced: 'Synced',
+    PaymentSucceeded: 'PaymentSucceeded',
+    PaymentPending: 'PaymentPending',
+    ClaimedDeposits: 'ClaimedDeposits',
+    UnclaimedDeposits: 'UnclaimedDeposits',
+    PaymentFailed: 'PaymentFailed',
+    AutoOptimization: 'AutoOptimization',
+    LightningAddressChanged: 'LightningAddressChanged',
+    NewDeposits: 'NewDeposits',
   },
-}))
+}));
 
-jest.mock("@app/self-custodial/hooks/use-spark-network", () => ({
+jest.mock('@app/self-custodial/hooks/use-spark-network', () => ({
   useSparkNetwork: () => mockSparkNetwork.Regtest,
-}))
+}));
 
-const mockGetMnemonicForAccount = jest.fn()
-jest.mock("@app/utils/storage/secureStorage", () => ({
+const mockGetMnemonicForAccount = jest.fn();
+jest.mock('@app/utils/storage/secureStorage', () => ({
   __esModule: true,
   default: {
     getMnemonicForAccount: (id: string) => mockGetMnemonicForAccount(id),
   },
-}))
+}));
 
-const mockInitSdk = jest.fn()
-const mockDisconnectSdk = jest.fn()
-const mockAddSdkEventListener = jest.fn()
-const mockRemoveSdkEventListener = jest.fn()
-const mockGetUserSettings = jest.fn()
+const mockInitSdk = jest.fn();
+const mockDisconnectSdk = jest.fn();
+const mockAddSdkEventListener = jest.fn();
+const mockRemoveSdkEventListener = jest.fn();
+const mockGetUserSettings = jest.fn();
 
-jest.mock("@app/self-custodial/bridge", () => ({
+jest.mock('@app/self-custodial/bridge', () => ({
   initSdk: (...args: unknown[]) => mockInitSdk(...args),
   disconnectSdk: (...args: unknown[]) => mockDisconnectSdk(...args),
   addSdkEventListener: (...args: unknown[]) => mockAddSdkEventListener(...args),
   removeSdkEventListener: (...args: unknown[]) => mockRemoveSdkEventListener(...args),
   getUserSettings: (...args: unknown[]) => mockGetUserSettings(...args),
-}))
+}));
 
-const mockValidateStoredNetwork = jest.fn()
-jest.mock("@app/self-custodial/providers/validate-network", () => ({
+const mockValidateStoredNetwork = jest.fn();
+jest.mock('@app/self-custodial/providers/validate-network', () => ({
   validateStoredNetwork: (...args: unknown[]) => mockValidateStoredNetwork(...args),
-}))
+}));
 
-const mockGetSnapshot = jest.fn()
-jest.mock("@app/self-custodial/providers/wallet-snapshot", () => ({
+const mockGetSnapshot = jest.fn();
+jest.mock('@app/self-custodial/providers/wallet-snapshot', () => ({
   getSelfCustodialWalletSnapshot: (...args: unknown[]) => mockGetSnapshot(...args),
   loadMoreTransactions: jest
     .fn()
@@ -65,1426 +64,1403 @@ jest.mock("@app/self-custodial/providers/wallet-snapshot", () => ({
       ...existing,
       ...incoming,
     ]),
-}))
+}));
 
-jest.mock("@app/self-custodial/providers/is-online", () => ({
-  OnlineState: { Online: "online", Offline: "offline", Unknown: "unknown" },
-  getOnlineState: jest.fn().mockResolvedValue("online"),
+jest.mock('@app/self-custodial/providers/is-online', () => ({
+  OnlineState: { Online: 'online', Offline: 'offline', Unknown: 'unknown' },
+  getOnlineState: jest.fn().mockResolvedValue('online'),
   getServiceStatus: jest.fn().mockResolvedValue(0),
   isDegradedStatus: jest.fn().mockReturnValue(false),
   STATUS_TIMEOUT_MS: 5000,
-}))
+}));
 
-jest.mock("@app/utils/with-timeout", () => ({
+jest.mock('@app/utils/with-timeout', () => ({
   withTimeout: <T>(p: Promise<T>) => p,
-}))
+}));
 
-jest.mock("@app/self-custodial/logging", () => ({
+jest.mock('@app/self-custodial/logging', () => ({
   logSdkEvent: jest.fn(),
-  SdkLogLevel: { Error: "error" },
-}))
+  SdkLogLevel: { Error: 'error' },
+}));
 
-jest.mock("@app/self-custodial/config", () => ({
+jest.mock('@app/self-custodial/config', () => ({
   storageDirFor: (id: string) => `/tmp/${id}`,
-}))
+}));
 
-let mockDepositClaimLeewayVbyte = 7
-jest.mock("@app/config/feature-flags-context", () => ({
+let mockDepositClaimLeewayVbyte = 7;
+jest.mock('@app/config/feature-flags-context', () => ({
   useRemoteConfig: () => ({
     selfCustodialDepositClaimLeewayVbyte: mockDepositClaimLeewayVbyte,
   }),
-}))
+}));
 
-const mockRecordError = jest.fn()
-const mockCrashlyticsLog = jest.fn()
-jest.mock("@react-native-firebase/crashlytics", () => () => ({
+const mockRecordError = jest.fn();
+const mockCrashlyticsLog = jest.fn();
+jest.mock('@react-native-firebase/crashlytics', () => () => ({
   recordError: (...args: unknown[]) => mockRecordError(...args),
   log: (...args: unknown[]) => mockCrashlyticsLog(...args),
-}))
+}));
 
 /** Wraps the real backoff hook so a test can fire a scheduled retry on demand
  *  instead of waiting out the real delay. */
-const mockScheduledRetries: Array<() => void> = []
-jest.mock("@app/self-custodial/hooks/use-backoff-retry", () => {
-  const actual = jest.requireActual("@app/self-custodial/hooks/use-backoff-retry")
-  const ReactActual = jest.requireActual("react")
+const mockScheduledRetries: (() => void)[] = [];
+jest.mock('@app/self-custodial/hooks/use-backoff-retry', () => {
+  const actual = jest.requireActual('@app/self-custodial/hooks/use-backoff-retry');
+  const ReactActual = jest.requireActual('react');
   return {
     useBackoffRetry: (delays: readonly number[]) => {
-      const backoff = actual.useBackoffRetry(delays)
+      const backoff = actual.useBackoffRetry(delays);
       const schedule = ReactActual.useCallback(
         (retry: () => void) => {
-          mockScheduledRetries.push(retry)
-          backoff.schedule(retry)
+          mockScheduledRetries.push(retry);
+          backoff.schedule(retry);
         },
         [backoff.schedule],
-      )
-      return { schedule, reset: backoff.reset }
+      );
+      return { schedule, reset: backoff.reset };
     },
-  }
-})
+  };
+});
 
 /** The jest preset's AppState mock holds plain jest.fn fields (currentState
  *  included), so tests swap them by assignment and put the original back. */
-const overrideAppState = <K extends "addEventListener" | "currentState">(
+const overrideAppState = <K extends 'addEventListener' | 'currentState'>(
   key: K,
   value: (typeof AppState)[K],
 ): (() => void) => {
-  const original = AppState[key]
-  AppState[key] = value
+  const original = AppState[key];
+  AppState[key] = value;
   return () => {
-    AppState[key] = original
-  }
-}
+    AppState[key] = original;
+  };
+};
 
 const setCurrentAppState = (state: typeof AppState.currentState) => {
-  AppState.currentState = state
-}
+  AppState.currentState = state;
+};
 
 const flushAsync = () =>
   act(async () => {
     await new Promise<void>((r) => {
-      setImmediate(r)
-    })
-  })
+      setImmediate(r);
+    });
+  });
 
 const deferred = <T>() => {
-  let resolve: (value: T) => void = () => {}
-  let reject: (reason: unknown) => void = () => {}
+  let resolve: (value: T) => void = () => {};
+  let reject: (reason: unknown) => void = () => {};
   const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return { promise, resolve, reject }
-}
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+};
 
-type SdkEventListener = (event: { tag: string; inner?: unknown }) => Promise<void>
+type SdkEventListener = (event: { tag: string; inner?: unknown }) => Promise<void>;
 
 const captureListener = (): { current: SdkEventListener | null } => {
-  const ref: { current: SdkEventListener | null } = { current: null }
-  mockAddSdkEventListener.mockImplementation(
-    (_sdk: unknown, onEvent: SdkEventListener) => {
-      ref.current = onEvent
-      return Promise.resolve("listener-id")
-    },
-  )
-  return ref
-}
+  const ref: { current: SdkEventListener | null } = { current: null };
+  mockAddSdkEventListener.mockImplementation((_sdk: unknown, onEvent: SdkEventListener) => {
+    ref.current = onEvent;
+    return Promise.resolve('listener-id');
+  });
+  return ref;
+};
 
-const buildSdk = (id: string) => ({ id }) as unknown as object
+const buildSdk = (id: string) => ({ id }) as unknown as object;
 
 const resetMocks = () => {
-  jest.clearAllMocks()
-  mockScheduledRetries.length = 0
-  mockDepositClaimLeewayVbyte = 7
-  mockGetMnemonicForAccount.mockResolvedValue("word1 word2 word3")
-  mockValidateStoredNetwork.mockResolvedValue(true)
+  jest.clearAllMocks();
+  mockScheduledRetries.length = 0;
+  mockDepositClaimLeewayVbyte = 7;
+  mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
+  mockValidateStoredNetwork.mockResolvedValue(true);
   mockGetSnapshot.mockResolvedValue({
     wallets: [],
     allTransactions: [],
     hasMore: false,
     rawTransactionCount: 0,
-  })
-  mockAddSdkEventListener.mockResolvedValue("listener-id")
-  mockRemoveSdkEventListener.mockResolvedValue(undefined)
-  mockGetUserSettings.mockResolvedValue({ stableBalanceActiveLabel: undefined })
-  mockDisconnectSdk.mockResolvedValue(undefined)
-  const isOnline = jest.requireMock("@app/self-custodial/providers/is-online")
-  isOnline.getOnlineState.mockResolvedValue("online")
-  isOnline.getServiceStatus.mockResolvedValue(0)
-  isOnline.isDegradedStatus.mockReturnValue(false)
-}
+  });
+  mockAddSdkEventListener.mockResolvedValue('listener-id');
+  mockRemoveSdkEventListener.mockResolvedValue(undefined);
+  mockGetUserSettings.mockResolvedValue({ stableBalanceActiveLabel: undefined });
+  mockDisconnectSdk.mockResolvedValue(undefined);
+  const isOnline = jest.requireMock('@app/self-custodial/providers/is-online');
+  isOnline.getOnlineState.mockResolvedValue('online');
+  isOnline.getServiceStatus.mockResolvedValue(0);
+  isOnline.isDegradedStatus.mockReturnValue(false);
+};
 
-describe("useSdkLifecycle", () => {
-  beforeEach(resetMocks)
+describe('useSdkLifecycle', () => {
+  beforeEach(resetMocks);
 
-  describe("inactive paths", () => {
-    it("stays Unavailable and never calls initSdk when accountId is null", async () => {
-      const { result } = renderHook(() => useSdkLifecycle(null, 0))
-
-      await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Unavailable)
-      })
-      expect(mockInitSdk).not.toHaveBeenCalled()
-    })
-
-    it("falls to Unavailable when the keystore has no mnemonic for the account", async () => {
-      mockGetMnemonicForAccount.mockResolvedValue(null)
-
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+  describe('inactive paths', () => {
+    it('stays Unavailable and never calls initSdk when accountId is null', async () => {
+      const { result } = renderHook(() => useSdkLifecycle(null, 0));
 
       await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Unavailable)
-      })
-      expect(mockInitSdk).not.toHaveBeenCalled()
-    })
+        expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
+      });
+      expect(mockInitSdk).not.toHaveBeenCalled();
+    });
 
-    it("falls to Error when the stored network does not match the current build", async () => {
-      mockValidateStoredNetwork.mockResolvedValue(false)
+    it('falls to Unavailable when the keystore has no mnemonic for the account', async () => {
+      mockGetMnemonicForAccount.mockResolvedValue(null);
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
-
-      await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Error)
-      })
-      expect(mockInitSdk).not.toHaveBeenCalled()
-    })
-
-    it("falls to Error when initSdk throws", async () => {
-      mockInitSdk.mockRejectedValue(new Error("connect failed"))
-
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Error)
-      })
-    })
-  })
+        expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
+      });
+      expect(mockInitSdk).not.toHaveBeenCalled();
+    });
 
-  describe("remote-config leeway changes", () => {
-    it("does not reconnect the SDK when only the deposit-claim leeway changes", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
+    it('falls to Error when the stored network does not match the current build', async () => {
+      mockValidateStoredNetwork.mockResolvedValue(false);
+
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
+
+      await waitFor(() => {
+        expect(result.current.status).toBe(ActiveWalletStatus.Error);
+      });
+      expect(mockInitSdk).not.toHaveBeenCalled();
+    });
+
+    it('falls to Error when initSdk throws', async () => {
+      mockInitSdk.mockRejectedValue(new Error('connect failed'));
+
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
+
+      await waitFor(() => {
+        expect(result.current.status).toBe(ActiveWalletStatus.Error);
+      });
+    });
+  });
+
+  describe('remote-config leeway changes', () => {
+    it('does not reconnect the SDK when only the deposit-claim leeway changes', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
 
       const { rerender, result } = renderHook(
         ({ accountId }: { accountId: string }) => useSdkLifecycle(accountId, 0),
-        { initialProps: { accountId: "acct-1" } },
-      )
+        { initialProps: { accountId: 'acct-1' } },
+      );
 
       await waitFor(() => {
-        expect(result.current.sdk).not.toBeNull()
-      })
-      expect(mockInitSdk).toHaveBeenCalledTimes(1)
+        expect(result.current.sdk).not.toBeNull();
+      });
+      expect(mockInitSdk).toHaveBeenCalledTimes(1);
 
-      mockDepositClaimLeewayVbyte = 9
-      rerender({ accountId: "acct-1" })
-      await act(async () => {})
+      mockDepositClaimLeewayVbyte = 9;
+      rerender({ accountId: 'acct-1' });
+      await act(async () => {});
 
-      expect(mockInitSdk).toHaveBeenCalledTimes(1)
-      expect(mockDisconnectSdk).not.toHaveBeenCalled()
-    })
-  })
+      expect(mockInitSdk).toHaveBeenCalledTimes(1);
+      expect(mockDisconnectSdk).not.toHaveBeenCalled();
+    });
+  });
 
-  describe("happy path", () => {
-    it("loads the mnemonic, validates the network, initializes the SDK, and reaches Ready after the Synced event", async () => {
-      const sdk = buildSdk("sdk-1")
-      mockInitSdk.mockResolvedValue(sdk)
-      const listener = captureListener()
+  describe('happy path', () => {
+    it('loads the mnemonic, validates the network, initializes the SDK, and reaches Ready after the Synced event', async () => {
+      const sdk = buildSdk('sdk-1');
+      mockInitSdk.mockResolvedValue(sdk);
+      const listener = captureListener();
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(result.current.sdk).toBe(sdk)
-      })
+        expect(result.current.sdk).toBe(sdk);
+      });
 
-      expect(mockGetMnemonicForAccount).toHaveBeenCalledWith("acct-1")
-      expect(mockValidateStoredNetwork).toHaveBeenCalledWith(
-        "acct-1",
-        mockSparkNetwork.Regtest,
-      )
+      expect(mockGetMnemonicForAccount).toHaveBeenCalledWith('acct-1');
+      expect(mockValidateStoredNetwork).toHaveBeenCalledWith('acct-1', mockSparkNetwork.Regtest);
       expect(mockInitSdk).toHaveBeenCalledWith({
-        mnemonic: "word1 word2 word3",
-        storageDir: "/tmp/acct-1",
+        mnemonic: 'word1 word2 word3',
+        storageDir: '/tmp/acct-1',
         network: mockSparkNetwork.Regtest,
         leewaySatPerVbyte: 7,
-      })
-      expect(result.current.connectedAccountId).toBe("acct-1")
+      });
+      expect(result.current.connectedAccountId).toBe('acct-1');
 
       await waitFor(() => {
-        expect(listener.current).not.toBeNull()
-      })
+        expect(listener.current).not.toBeNull();
+      });
       await act(async () => {
-        await listener.current?.({ tag: "Synced" })
-      })
+        await listener.current?.({ tag: 'Synced' });
+      });
 
       await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Ready)
-      })
-    })
+        expect(result.current.status).toBe(ActiveWalletStatus.Ready);
+      });
+    });
 
-    it("transitions to Ready after the first successful snapshot, even when the Synced event never arrives (regression for #3791)", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
+    it('transitions to Ready after the first successful snapshot, even when the Synced event never arrives (regression for #3791)', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
-
-      await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Ready)
-      })
-    })
-
-    it("surfaces the lastReceivedPaymentId when a PaymentSucceeded event fires", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      const listener = captureListener()
-
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(listener.current).not.toBeNull()
-      })
+        expect(result.current.status).toBe(ActiveWalletStatus.Ready);
+      });
+    });
+
+    it('surfaces the lastReceivedPaymentId when a PaymentSucceeded event fires', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      const listener = captureListener();
+
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
+
+      await waitFor(() => {
+        expect(listener.current).not.toBeNull();
+      });
 
       await act(async () => {
         await listener.current?.({
-          tag: "PaymentSucceeded",
-          inner: { payment: { id: "p1" } },
-        })
-      })
+          tag: 'PaymentSucceeded',
+          inner: { payment: { id: 'p1' } },
+        });
+      });
 
-      expect(result.current.lastReceivedPaymentId).toBe("p1")
-    })
-  })
+      expect(result.current.lastReceivedPaymentId).toBe('p1');
+    });
+  });
 
-  describe("account-switch disconnect ordering", () => {
-    it("disconnects the previous SDK when the active account changes", async () => {
-      const sdkA = buildSdk("sdk-A")
-      const sdkB = buildSdk("sdk-B")
-      mockInitSdk.mockResolvedValueOnce(sdkA).mockResolvedValueOnce(sdkB)
-      captureListener()
+  describe('account-switch disconnect ordering', () => {
+    it('disconnects the previous SDK when the active account changes', async () => {
+      const sdkA = buildSdk('sdk-A');
+      const sdkB = buildSdk('sdk-B');
+      mockInitSdk.mockResolvedValueOnce(sdkA).mockResolvedValueOnce(sdkB);
+      captureListener();
 
       const { rerender } = renderHook(
         ({ accountId }: { accountId: string }) => useSdkLifecycle(accountId, 0),
-        { initialProps: { accountId: "acct-A" } },
-      )
+        { initialProps: { accountId: 'acct-A' } },
+      );
 
       await waitFor(() => {
         expect(mockInitSdk).toHaveBeenCalledWith({
-          mnemonic: "word1 word2 word3",
-          storageDir: "/tmp/acct-A",
+          mnemonic: 'word1 word2 word3',
+          storageDir: '/tmp/acct-A',
           network: mockSparkNetwork.Regtest,
           leewaySatPerVbyte: 7,
-        })
-      })
+        });
+      });
 
-      rerender({ accountId: "acct-B" })
+      rerender({ accountId: 'acct-B' });
 
       await waitFor(() => {
-        expect(mockDisconnectSdk).toHaveBeenCalledWith(sdkA)
-      })
+        expect(mockDisconnectSdk).toHaveBeenCalledWith(sdkA);
+      });
       await waitFor(() => {
         expect(mockInitSdk).toHaveBeenCalledWith({
-          mnemonic: "word1 word2 word3",
-          storageDir: "/tmp/acct-B",
+          mnemonic: 'word1 word2 word3',
+          storageDir: '/tmp/acct-B',
           network: mockSparkNetwork.Regtest,
           leewaySatPerVbyte: 7,
-        })
-      })
+        });
+      });
 
       expect(mockDisconnectSdk.mock.invocationCallOrder[0]).toBeLessThan(
         mockInitSdk.mock.invocationCallOrder[1],
-      )
-      expect(mockRemoveSdkEventListener).toHaveBeenCalledWith(sdkA, "listener-id")
-    })
+      );
+      expect(mockRemoveSdkEventListener).toHaveBeenCalledWith(sdkA, 'listener-id');
+    });
 
-    it("disconnects the SDK on unmount", async () => {
-      const sdk = buildSdk("sdk-1")
-      mockInitSdk.mockResolvedValue(sdk)
-      captureListener()
+    it('disconnects the SDK on unmount', async () => {
+      const sdk = buildSdk('sdk-1');
+      mockInitSdk.mockResolvedValue(sdk);
+      captureListener();
 
-      const { unmount } = renderHook(() => useSdkLifecycle("acct-1", 0))
-
-      await waitFor(() => {
-        expect(mockInitSdk).toHaveBeenCalled()
-      })
-
-      unmount()
+      const { unmount } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(mockDisconnectSdk).toHaveBeenCalledWith(sdk)
-      })
-    })
+        expect(mockInitSdk).toHaveBeenCalled();
+      });
 
-    it("flips status to Unavailable when accountId transitions to null after being active", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
+      unmount();
+
+      await waitFor(() => {
+        expect(mockDisconnectSdk).toHaveBeenCalledWith(sdk);
+      });
+    });
+
+    it('flips status to Unavailable when accountId transitions to null after being active', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
 
       const { result, rerender } = renderHook(
         ({ accountId }: { accountId: string | null }) => useSdkLifecycle(accountId, 0),
-        { initialProps: { accountId: "acct-1" as string | null } },
-      )
+        { initialProps: { accountId: 'acct-1' as string | null } },
+      );
 
       await waitFor(() => {
-        expect(result.current.sdk).not.toBeNull()
-      })
+        expect(result.current.sdk).not.toBeNull();
+      });
 
-      rerender({ accountId: null })
-
-      await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Unavailable)
-      })
-      expect(result.current.sdk).toBeNull()
-    })
-  })
-
-  describe("listener event filtering", () => {
-    it("ignores events whose tag is not in REFRESH_EVENTS", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      const listener = captureListener()
-
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      rerender({ accountId: null });
 
       await waitFor(() => {
-        expect(listener.current).not.toBeNull()
-      })
+        expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
+      });
+      expect(result.current.sdk).toBeNull();
+    });
+  });
 
-      const snapshotCallsBefore = mockGetSnapshot.mock.calls.length
+  describe('listener event filtering', () => {
+    it('ignores events whose tag is not in REFRESH_EVENTS', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      const listener = captureListener();
+
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
+
+      await waitFor(() => {
+        expect(listener.current).not.toBeNull();
+      });
+
+      const snapshotCallsBefore = mockGetSnapshot.mock.calls.length;
 
       await act(async () => {
-        await listener.current?.({ tag: "AutoOptimization" })
-      })
+        await listener.current?.({ tag: 'AutoOptimization' });
+      });
 
-      expect(mockGetSnapshot.mock.calls).toHaveLength(snapshotCallsBefore)
-      expect(result.current.lastReceivedPaymentId).toBeNull()
-    })
+      expect(mockGetSnapshot.mock.calls).toHaveLength(snapshotCallsBefore);
+      expect(result.current.lastReceivedPaymentId).toBeNull();
+    });
 
     /** NewDeposits only reached REFRESH_EVENTS in 0.22. If this mock ever drops the tag
      *  again the set holds `undefined`, and this refresh silently stops happening. */
-    it("refreshes on a NewDeposits event", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      const listener = captureListener()
+    it('refreshes on a NewDeposits event', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      const listener = captureListener();
 
-      renderHook(() => useSdkLifecycle("acct-1", 0))
-
-      await waitFor(() => {
-        expect(listener.current).not.toBeNull()
-      })
-
-      const snapshotCallsBefore = mockGetSnapshot.mock.calls.length
-
-      await act(async () => {
-        await listener.current?.({ tag: "NewDeposits" })
-      })
-
-      expect(mockGetSnapshot.mock.calls.length).toBeGreaterThan(snapshotCallsBefore)
-    })
-
-    it("does not update lastReceivedPaymentId when the event lacks inner.payment", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      const listener = captureListener()
-
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(listener.current).not.toBeNull()
-      })
+        expect(listener.current).not.toBeNull();
+      });
+
+      const snapshotCallsBefore = mockGetSnapshot.mock.calls.length;
 
       await act(async () => {
-        await listener.current?.({ tag: "PaymentSucceeded", inner: undefined })
-      })
+        await listener.current?.({ tag: 'NewDeposits' });
+      });
 
-      expect(result.current.lastReceivedPaymentId).toBeNull()
-    })
-  })
+      expect(mockGetSnapshot.mock.calls.length).toBeGreaterThan(snapshotCallsBefore);
+    });
 
-  describe("loadMore", () => {
-    it("appends loaded transactions and advances the raw offset", async () => {
-      const sdk = buildSdk("sdk-1")
-      mockInitSdk.mockResolvedValue(sdk)
-      captureListener()
+    it('does not update lastReceivedPaymentId when the event lacks inner.payment', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      const listener = captureListener();
 
-      const newTransactions = [{ id: "tx-1" }]
-      const existingAllTransactions = [{ id: "tx-existing" }]
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
+
+      await waitFor(() => {
+        expect(listener.current).not.toBeNull();
+      });
+
+      await act(async () => {
+        await listener.current?.({ tag: 'PaymentSucceeded', inner: undefined });
+      });
+
+      expect(result.current.lastReceivedPaymentId).toBeNull();
+    });
+  });
+
+  describe('loadMore', () => {
+    it('appends loaded transactions and advances the raw offset', async () => {
+      const sdk = buildSdk('sdk-1');
+      mockInitSdk.mockResolvedValue(sdk);
+      captureListener();
+
+      const newTransactions = [{ id: 'tx-1' }];
+      const existingAllTransactions = [{ id: 'tx-existing' }];
       const {
         loadMoreTransactions: loadMoreMock,
         appendTransactions: appendMock,
         mergeOrderedTransactions: mergeMock,
-      } = jest.requireMock("@app/self-custodial/providers/wallet-snapshot")
+      } = jest.requireMock('@app/self-custodial/providers/wallet-snapshot');
       loadMoreMock.mockResolvedValue({
         transactions: newTransactions,
         hasMore: true,
         rawCount: 5,
-      })
-      appendMock.mockImplementation((wallets: unknown[]) => [...wallets, "appended"])
+      });
+      appendMock.mockImplementation((wallets: unknown[]) => [...wallets, 'appended']);
 
       mockGetSnapshot.mockResolvedValue({
-        wallets: ["w1"],
+        wallets: ['w1'],
         allTransactions: existingAllTransactions,
         hasMore: true,
         rawTransactionCount: 0,
-      })
+      });
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(result.current.hasMoreTransactions).toBe(true)
-      })
+        expect(result.current.hasMoreTransactions).toBe(true);
+      });
 
       await act(async () => {
-        await result.current.loadMore()
-      })
+        await result.current.loadMore();
+      });
 
-      expect(loadMoreMock).toHaveBeenCalledWith(sdk, 0)
-      expect(appendMock).toHaveBeenCalledWith(["w1"], newTransactions)
-      expect(mergeMock).toHaveBeenCalledWith(existingAllTransactions, newTransactions)
+      expect(loadMoreMock).toHaveBeenCalledWith(sdk, 0);
+      expect(appendMock).toHaveBeenCalledWith(['w1'], newTransactions);
+      expect(mergeMock).toHaveBeenCalledWith(existingAllTransactions, newTransactions);
       expect(result.current.allTransactions).toEqual([
         ...existingAllTransactions,
         ...newTransactions,
-      ])
-      expect(result.current.hasMoreTransactions).toBe(true)
-    })
+      ]);
+      expect(result.current.hasMoreTransactions).toBe(true);
+    });
 
-    it("no-ops when hasMoreTransactions is false", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
+    it('no-ops when hasMoreTransactions is false', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
       const { loadMoreTransactions: loadMoreMock } = jest.requireMock(
-        "@app/self-custodial/providers/wallet-snapshot",
-      )
+        '@app/self-custodial/providers/wallet-snapshot',
+      );
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(result.current.sdk).not.toBeNull()
-      })
+        expect(result.current.sdk).not.toBeNull();
+      });
 
       await act(async () => {
-        await result.current.loadMore()
-      })
+        await result.current.loadMore();
+      });
 
-      expect(loadMoreMock).not.toHaveBeenCalled()
-    })
+      expect(loadMoreMock).not.toHaveBeenCalled();
+    });
 
-    it("no-ops when the SDK is not connected", async () => {
+    it('no-ops when the SDK is not connected', async () => {
       const { loadMoreTransactions: loadMoreMock } = jest.requireMock(
-        "@app/self-custodial/providers/wallet-snapshot",
-      )
+        '@app/self-custodial/providers/wallet-snapshot',
+      );
 
-      const { result } = renderHook(() => useSdkLifecycle(null, 0))
+      const { result } = renderHook(() => useSdkLifecycle(null, 0));
 
       await act(async () => {
-        await result.current.loadMore()
-      })
+        await result.current.loadMore();
+      });
 
-      expect(loadMoreMock).not.toHaveBeenCalled()
-    })
-  })
+      expect(loadMoreMock).not.toHaveBeenCalled();
+    });
+  });
 
-  describe("refreshStableBalanceActive", () => {
-    it("reads user settings and flips sdkStableBalanceActive when a label exists", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
-      mockGetUserSettings.mockResolvedValueOnce({ stableBalanceActiveLabel: undefined })
+  describe('refreshStableBalanceActive', () => {
+    it('reads user settings and flips sdkStableBalanceActive when a label exists', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
+      mockGetUserSettings.mockResolvedValueOnce({ stableBalanceActiveLabel: undefined });
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(result.current.sdkStableBalanceActive).toBe(false)
-      })
+        expect(result.current.sdkStableBalanceActive).toBe(false);
+      });
 
-      mockGetUserSettings.mockResolvedValueOnce({ stableBalanceActiveLabel: "USD" })
-
-      await act(async () => {
-        await result.current.refreshStableBalanceActive()
-      })
-
-      expect(result.current.sdkStableBalanceActive).toBe(true)
-    })
-
-    it("no-ops when the SDK is not connected", async () => {
-      const { result } = renderHook(() => useSdkLifecycle(null, 0))
+      mockGetUserSettings.mockResolvedValueOnce({ stableBalanceActiveLabel: 'USD' });
 
       await act(async () => {
-        await result.current.refreshStableBalanceActive()
-      })
+        await result.current.refreshStableBalanceActive();
+      });
 
-      expect(mockGetUserSettings).not.toHaveBeenCalled()
-    })
-  })
+      expect(result.current.sdkStableBalanceActive).toBe(true);
+    });
 
-  describe("refreshWallets re-entrancy", () => {
-    it("coalesces concurrent refresh calls via pendingRefreshRef so runOnce drains the pending flag", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      const listener = captureListener()
+    it('no-ops when the SDK is not connected', async () => {
+      const { result } = renderHook(() => useSdkLifecycle(null, 0));
+
+      await act(async () => {
+        await result.current.refreshStableBalanceActive();
+      });
+
+      expect(mockGetUserSettings).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('refreshWallets re-entrancy', () => {
+    it('coalesces concurrent refresh calls via pendingRefreshRef so runOnce drains the pending flag', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      const listener = captureListener();
 
       let resolveFirst: (v: {
-        wallets: unknown[]
-        hasMore: boolean
-        rawTransactionCount: number
-      }) => void = () => {}
+        wallets: unknown[];
+        hasMore: boolean;
+        rawTransactionCount: number;
+      }) => void = () => {};
       mockGetSnapshot.mockImplementationOnce(
         () =>
           new Promise((resolve) => {
-            resolveFirst = resolve
+            resolveFirst = resolve;
           }),
-      )
+      );
       mockGetSnapshot.mockResolvedValue({
         wallets: [],
         hasMore: false,
         rawTransactionCount: 0,
-      })
+      });
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(listener.current).not.toBeNull()
-      })
+        expect(listener.current).not.toBeNull();
+      });
 
-      const callsBefore = mockGetSnapshot.mock.calls.length
+      const callsBefore = mockGetSnapshot.mock.calls.length;
 
       act(() => {
-        listener.current?.({ tag: "Synced" })
-        listener.current?.({ tag: "Synced" })
-      })
+        listener.current?.({ tag: 'Synced' });
+        listener.current?.({ tag: 'Synced' });
+      });
 
       await act(async () => {
-        resolveFirst({ wallets: [], hasMore: false, rawTransactionCount: 0 })
+        resolveFirst({ wallets: [], hasMore: false, rawTransactionCount: 0 });
         await new Promise<void>((r) => {
-          setImmediate(r)
-        })
-      })
+          setImmediate(r);
+        });
+      });
 
       await waitFor(() => {
-        expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore + 1)
-      })
-      expect(result.current.status).toBe(ActiveWalletStatus.Ready)
-    })
+        expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore + 1);
+      });
+      expect(result.current.status).toBe(ActiveWalletStatus.Ready);
+    });
 
-    it("resolves each caller after its own iteration even while others keep re-arming the loop", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
+    it('resolves each caller after its own iteration even while others keep re-arming the loop', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
       mockGetSnapshot.mockResolvedValue({
         wallets: [],
         hasMore: false,
         rawTransactionCount: 0,
-      })
+      });
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
       await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Ready)
-      })
+        expect(result.current.status).toBe(ActiveWalletStatus.Ready);
+      });
 
       const emptySnapshot = {
         wallets: [],
         hasMore: false,
         rawTransactionCount: 0,
-      }
-      const pendingSnapshots: ((value: typeof emptySnapshot) => void)[] = []
+      };
+      const pendingSnapshots: ((value: typeof emptySnapshot) => void)[] = [];
       mockGetSnapshot.mockImplementation(
         () =>
           new Promise((resolve) => {
-            pendingSnapshots.push(resolve)
+            pendingSnapshots.push(resolve);
           }),
-      )
+      );
       const finishIteration = async () => {
         await act(async () => {
-          pendingSnapshots.shift()?.(emptySnapshot)
+          pendingSnapshots.shift()?.(emptySnapshot);
           await new Promise<void>((r) => {
-            setImmediate(r)
-          })
-        })
-      }
+            setImmediate(r);
+          });
+        });
+      };
 
-      let pullSettled = false
+      let pullSettled = false;
       act(() => {
         // Iteration 1: the background poll's refresh is in flight.
-        result.current.refreshWallets()
+        result.current.refreshWallets();
         // The user's pull arrives mid-iteration → served by iteration 2.
         result.current.refreshWallets().then(() => {
-          pullSettled = true
-        })
-      })
+          pullSettled = true;
+        });
+      });
 
-      await finishIteration() // iteration 1 completes; iteration 2 starts
-      expect(pullSettled).toBe(false)
+      await finishIteration(); // iteration 1 completes; iteration 2 starts
+      expect(pullSettled).toBe(false);
 
       act(() => {
         // Another poll tick re-arms the loop mid-iteration-2 — offline, this
         // repeats forever; the pull must not inherit that lifetime.
-        result.current.refreshWallets()
-      })
+        result.current.refreshWallets();
+      });
 
-      await finishIteration() // iteration 2 completes → the pull settles
-      expect(pullSettled).toBe(true)
+      await finishIteration(); // iteration 2 completes → the pull settles
+      expect(pullSettled).toBe(true);
       // The loop is still draining the third caller.
-      expect(pendingSnapshots.length + mockGetSnapshot.mock.calls.length).toBeGreaterThan(
-        0,
-      )
+      expect(pendingSnapshots.length + mockGetSnapshot.mock.calls.length).toBeGreaterThan(0);
 
-      await finishIteration() // let iteration 3 finish cleanly
-    })
+      await finishIteration(); // let iteration 3 finish cleanly
+    });
 
-    it("hands overlapping callers the completion of the iteration serving them (pull-to-refresh must not retract early)", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
+    it('hands overlapping callers the completion of the iteration serving them (pull-to-refresh must not retract early)', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
       mockGetSnapshot.mockResolvedValue({
         wallets: [],
         hasMore: false,
         rawTransactionCount: 0,
-      })
+      });
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
       await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Ready)
-      })
+        expect(result.current.status).toBe(ActiveWalletStatus.Ready);
+      });
 
       type Snapshot = {
-        wallets: unknown[]
-        hasMore: boolean
-        rawTransactionCount: number
-      }
+        wallets: unknown[];
+        hasMore: boolean;
+        rawTransactionCount: number;
+      };
       const emptySnapshot: Snapshot = {
         wallets: [],
         hasMore: false,
         rawTransactionCount: 0,
-      }
-      let resolveSnapshot: (value: Snapshot) => void = () => {}
+      };
+      let resolveSnapshot: (value: Snapshot) => void = () => {};
       mockGetSnapshot.mockImplementation(
         () =>
           new Promise((resolve) => {
-            resolveSnapshot = resolve
+            resolveSnapshot = resolve;
           }),
-      )
+      );
 
-      let firstSettled = false
-      let secondSettled = false
-      let first: Promise<void> = Promise.resolve()
-      let second: Promise<void> = Promise.resolve()
+      let firstSettled = false;
+      let secondSettled = false;
+      let first: Promise<void> = Promise.resolve();
+      let second: Promise<void> = Promise.resolve();
       act(() => {
         first = result.current.refreshWallets().then(() => {
-          firstSettled = true
-        })
+          firstSettled = true;
+        });
         second = result.current.refreshWallets().then(() => {
-          secondSettled = true
-        })
-      })
+          secondSettled = true;
+        });
+      });
 
       await act(async () => {
         await new Promise<void>((r) => {
-          setImmediate(r)
-        })
-      })
+          setImmediate(r);
+        });
+      });
       // The overlapping call must not resolve before any snapshot landed.
-      expect(secondSettled).toBe(false)
+      expect(secondSettled).toBe(false);
 
       // The queued rerun issues a second snapshot fetch; drain both.
       await act(async () => {
-        resolveSnapshot(emptySnapshot)
+        resolveSnapshot(emptySnapshot);
         await new Promise<void>((r) => {
-          setImmediate(r)
-        })
-        resolveSnapshot(emptySnapshot)
+          setImmediate(r);
+        });
+        resolveSnapshot(emptySnapshot);
         await new Promise<void>((r) => {
-          setImmediate(r)
-        })
-      })
+          setImmediate(r);
+        });
+      });
 
       await act(async () => {
-        await Promise.all([first, second])
-      })
-      expect(firstSettled).toBe(true)
-      expect(secondSettled).toBe(true)
-    })
-  })
+        await Promise.all([first, second]);
+      });
+      expect(firstSettled).toBe(true);
+      expect(secondSettled).toBe(true);
+    });
+  });
 
-  describe("offline / degraded transitions", () => {
-    it("flips status to Offline when snapshot fails and connectivity is Offline", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      const listener = captureListener()
-      mockGetSnapshot.mockRejectedValue(new Error("snapshot failed"))
+  describe('offline / degraded transitions', () => {
+    it('flips status to Offline when snapshot fails and connectivity is Offline', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      const listener = captureListener();
+      mockGetSnapshot.mockRejectedValue(new Error('snapshot failed'));
 
-      const isOnline = jest.requireMock("@app/self-custodial/providers/is-online")
-      isOnline.getOnlineState.mockResolvedValue("offline")
+      const isOnline = jest.requireMock('@app/self-custodial/providers/is-online');
+      isOnline.getOnlineState.mockResolvedValue('offline');
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(listener.current).not.toBeNull()
-      })
+        expect(listener.current).not.toBeNull();
+      });
 
       await act(async () => {
-        await listener.current?.({ tag: "Synced" })
-      })
+        await listener.current?.({ tag: 'Synced' });
+      });
 
       await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Offline)
-      })
-    })
+        expect(result.current.status).toBe(ActiveWalletStatus.Offline);
+      });
+    });
 
-    it("flips status to Error when snapshot fails from Loading with Online connectivity", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      const listener = captureListener()
+    it('flips status to Error when snapshot fails from Loading with Online connectivity', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      const listener = captureListener();
 
-      const isOnline = jest.requireMock("@app/self-custodial/providers/is-online")
-      isOnline.getOnlineState.mockResolvedValue("online")
+      const isOnline = jest.requireMock('@app/self-custodial/providers/is-online');
+      isOnline.getOnlineState.mockResolvedValue('online');
 
-      mockGetSnapshot.mockRejectedValue(new Error("snapshot failed"))
+      mockGetSnapshot.mockRejectedValue(new Error('snapshot failed'));
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(listener.current).not.toBeNull()
-      })
+        expect(listener.current).not.toBeNull();
+      });
 
       await act(async () => {
-        await listener.current?.({ tag: "Synced" })
-      })
+        await listener.current?.({ tag: 'Synced' });
+      });
 
       await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Error)
-      })
-    })
+        expect(result.current.status).toBe(ActiveWalletStatus.Error);
+      });
+    });
 
-    it("flips to Degraded when service status indicates degradation", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      const listener = captureListener()
+    it('flips to Degraded when service status indicates degradation', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      const listener = captureListener();
 
-      const isOnline = jest.requireMock("@app/self-custodial/providers/is-online")
-      isOnline.isDegradedStatus.mockReturnValue(true)
+      const isOnline = jest.requireMock('@app/self-custodial/providers/is-online');
+      isOnline.isDegradedStatus.mockReturnValue(true);
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(listener.current).not.toBeNull()
-      })
+        expect(listener.current).not.toBeNull();
+      });
 
       await act(async () => {
-        await listener.current?.({ tag: "Synced" })
-      })
+        await listener.current?.({ tag: 'Synced' });
+      });
 
       await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Degraded)
-      })
-    })
-  })
+        expect(result.current.status).toBe(ActiveWalletStatus.Degraded);
+      });
+    });
+  });
 
-  describe("retryCount as effect dependency", () => {
-    it("retries the entire init flow when retryCount changes", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
+  describe('retryCount as effect dependency', () => {
+    it('retries the entire init flow when retryCount changes', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
 
       const { rerender } = renderHook(
-        ({ retry }: { retry: number }) => useSdkLifecycle("acct-1", retry),
+        ({ retry }: { retry: number }) => useSdkLifecycle('acct-1', retry),
         { initialProps: { retry: 0 } },
-      )
+      );
 
       await waitFor(() => {
-        expect(mockInitSdk).toHaveBeenCalledTimes(1)
-      })
+        expect(mockInitSdk).toHaveBeenCalledTimes(1);
+      });
 
-      rerender({ retry: 1 })
+      rerender({ retry: 1 });
 
       await waitFor(() => {
-        expect(mockInitSdk).toHaveBeenCalledTimes(2)
-      })
-    })
-  })
-})
+        expect(mockInitSdk).toHaveBeenCalledTimes(2);
+      });
+    });
+  });
+});
 
-describe("useSdkLifecycle edge paths", () => {
-  beforeEach(resetMocks)
+describe('useSdkLifecycle edge paths', () => {
+  beforeEach(resetMocks);
 
-  describe("work that lands after unmount", () => {
-    it("still connects when the network check resolves after unmount, then tears the SDK down without a listener", async () => {
-      const sdk = buildSdk("sdk-late")
-      mockInitSdk.mockResolvedValue(sdk)
-      const validation = deferred<boolean>()
-      mockValidateStoredNetwork.mockReturnValue(validation.promise)
+  describe('work that lands after unmount', () => {
+    it('still connects when the network check resolves after unmount, then tears the SDK down without a listener', async () => {
+      const sdk = buildSdk('sdk-late');
+      mockInitSdk.mockResolvedValue(sdk);
+      const validation = deferred<boolean>();
+      mockValidateStoredNetwork.mockReturnValue(validation.promise);
 
-      const { unmount } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { unmount } = renderHook(() => useSdkLifecycle('acct-1', 0));
       await waitFor(() => {
-        expect(mockValidateStoredNetwork).toHaveBeenCalled()
-      })
+        expect(mockValidateStoredNetwork).toHaveBeenCalled();
+      });
 
-      unmount()
-      validation.resolve(true)
-      await flushAsync()
+      unmount();
+      validation.resolve(true);
+      await flushAsync();
 
       // Looks off: an unmounted lifecycle still opens an SDK connection only to drop it.
-      expect(mockInitSdk).toHaveBeenCalledTimes(1)
-      expect(mockDisconnectSdk).toHaveBeenCalledWith(sdk)
-      expect(mockRemoveSdkEventListener).not.toHaveBeenCalled()
-      expect(mockAddSdkEventListener).not.toHaveBeenCalled()
-    })
+      expect(mockInitSdk).toHaveBeenCalledTimes(1);
+      expect(mockDisconnectSdk).toHaveBeenCalledWith(sdk);
+      expect(mockRemoveSdkEventListener).not.toHaveBeenCalled();
+      expect(mockAddSdkEventListener).not.toHaveBeenCalled();
+    });
 
-    it("tears down an SDK whose initSdk resolves after unmount, without touching a listener", async () => {
-      const sdk = buildSdk("sdk-late")
-      const init = deferred<object>()
-      mockInitSdk.mockReturnValue(init.promise)
+    it('tears down an SDK whose initSdk resolves after unmount, without touching a listener', async () => {
+      const sdk = buildSdk('sdk-late');
+      const init = deferred<object>();
+      mockInitSdk.mockReturnValue(init.promise);
 
-      const { unmount } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { unmount } = renderHook(() => useSdkLifecycle('acct-1', 0));
       await waitFor(() => {
-        expect(mockInitSdk).toHaveBeenCalled()
-      })
+        expect(mockInitSdk).toHaveBeenCalled();
+      });
 
-      unmount()
-      init.resolve(sdk)
-      await flushAsync()
+      unmount();
+      init.resolve(sdk);
+      await flushAsync();
 
-      expect(mockDisconnectSdk).toHaveBeenCalledTimes(1)
-      expect(mockDisconnectSdk).toHaveBeenCalledWith(sdk)
-      expect(mockRemoveSdkEventListener).not.toHaveBeenCalled()
-      expect(mockAddSdkEventListener).not.toHaveBeenCalled()
-    })
+      expect(mockDisconnectSdk).toHaveBeenCalledTimes(1);
+      expect(mockDisconnectSdk).toHaveBeenCalledWith(sdk);
+      expect(mockRemoveSdkEventListener).not.toHaveBeenCalled();
+      expect(mockAddSdkEventListener).not.toHaveBeenCalled();
+    });
 
-    it("removes a listener that registers after unmount and disconnects again", async () => {
-      const sdk = buildSdk("sdk-1")
-      mockInitSdk.mockResolvedValue(sdk)
-      const registration = deferred<string>()
-      mockAddSdkEventListener.mockReturnValue(registration.promise)
+    it('removes a listener that registers after unmount and disconnects again', async () => {
+      const sdk = buildSdk('sdk-1');
+      mockInitSdk.mockResolvedValue(sdk);
+      const registration = deferred<string>();
+      mockAddSdkEventListener.mockReturnValue(registration.promise);
 
-      const { unmount } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { unmount } = renderHook(() => useSdkLifecycle('acct-1', 0));
       await waitFor(() => {
-        expect(mockAddSdkEventListener).toHaveBeenCalled()
-      })
+        expect(mockAddSdkEventListener).toHaveBeenCalled();
+      });
 
-      unmount()
-      await flushAsync()
+      unmount();
+      await flushAsync();
       // The cleanup already disconnected the SDK it found in the ref (no listener yet).
-      expect(mockDisconnectSdk).toHaveBeenCalledTimes(1)
-      expect(mockRemoveSdkEventListener).not.toHaveBeenCalled()
+      expect(mockDisconnectSdk).toHaveBeenCalledTimes(1);
+      expect(mockRemoveSdkEventListener).not.toHaveBeenCalled();
 
-      registration.resolve("listener-late")
-      await flushAsync()
+      registration.resolve('listener-late');
+      await flushAsync();
 
-      expect(mockRemoveSdkEventListener).toHaveBeenCalledWith(sdk, "listener-late")
+      expect(mockRemoveSdkEventListener).toHaveBeenCalledWith(sdk, 'listener-late');
       // Looks off: the same SDK is disconnected a second time.
-      expect(mockDisconnectSdk).toHaveBeenCalledTimes(2)
-      expect(mockGetSnapshot).not.toHaveBeenCalled()
-      expect(mockGetUserSettings).not.toHaveBeenCalled()
-    })
+      expect(mockDisconnectSdk).toHaveBeenCalledTimes(2);
+      expect(mockGetSnapshot).not.toHaveBeenCalled();
+      expect(mockGetUserSettings).not.toHaveBeenCalled();
+    });
 
-    it("reports a disconnect failure during cleanup", async () => {
-      const sdk = buildSdk("sdk-1")
-      mockInitSdk.mockResolvedValue(sdk)
-      captureListener()
-      const error = new Error("disconnect exploded")
-      mockDisconnectSdk.mockRejectedValue(error)
+    it('reports a disconnect failure during cleanup', async () => {
+      const sdk = buildSdk('sdk-1');
+      mockInitSdk.mockResolvedValue(sdk);
+      captureListener();
+      const error = new Error('disconnect exploded');
+      mockDisconnectSdk.mockRejectedValue(error);
 
-      const { result, unmount } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result, unmount } = renderHook(() => useSdkLifecycle('acct-1', 0));
       await waitFor(() => {
-        expect(result.current.sdk).toBe(sdk)
-      })
+        expect(result.current.sdk).toBe(sdk);
+      });
 
-      unmount()
-      await flushAsync()
+      unmount();
+      await flushAsync();
 
-      expect(mockRemoveSdkEventListener).toHaveBeenCalledWith(sdk, "listener-id")
-      expect(mockRecordError).toHaveBeenCalledWith(error)
-    })
-  })
+      expect(mockRemoveSdkEventListener).toHaveBeenCalledWith(sdk, 'listener-id');
+      expect(mockRecordError).toHaveBeenCalledWith(error);
+    });
+  });
 
-  describe("work for the previous account that lands after switching accounts", () => {
-    const sdkA = buildSdk("sdk-A")
-    const sdkB = buildSdk("sdk-B")
+  describe('work for the previous account that lands after switching accounts', () => {
+    const sdkA = buildSdk('sdk-A');
+    const sdkB = buildSdk('sdk-B');
 
     /** Routes initSdk by the account's storage dir so each account gets its own SDK. */
     const initSdkPerAccount = (forA: () => Promise<object>) => {
       mockInitSdk.mockImplementation((config: { storageDir: string }) =>
-        config.storageDir === "/tmp/acct-A" ? forA() : Promise.resolve(sdkB),
-      )
-    }
+        config.storageDir === '/tmp/acct-A' ? forA() : Promise.resolve(sdkB),
+      );
+    };
 
     const renderAccount = () =>
-      renderHook(
-        ({ accountId }: { accountId: string }) => useSdkLifecycle(accountId, 0),
-        { initialProps: { accountId: "acct-A" } },
-      )
+      renderHook(({ accountId }: { accountId: string }) => useSdkLifecycle(accountId, 0), {
+        initialProps: { accountId: 'acct-A' },
+      });
 
-    const switchToBAndWaitReady = async (
-      hook: ReturnType<typeof renderAccount>,
-    ): Promise<void> => {
-      hook.rerender({ accountId: "acct-B" })
+    const switchToBAndWaitReady = async (hook: ReturnType<typeof renderAccount>): Promise<void> => {
+      hook.rerender({ accountId: 'acct-B' });
       await waitFor(() => {
-        expect(hook.result.current.sdk).toBe(sdkB)
-      })
+        expect(hook.result.current.sdk).toBe(sdkB);
+      });
       await waitFor(() => {
-        expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready)
-      })
-    }
+        expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready);
+      });
+    };
 
     it("keeps the new account Ready when the old account's mnemonic lookup resolves empty", async () => {
-      const lookupA = deferred<string | null>()
+      const lookupA = deferred<string | null>();
       mockGetMnemonicForAccount.mockImplementation((id: string) =>
-        id === "acct-A" ? lookupA.promise : Promise.resolve("word1 word2 word3"),
-      )
-      initSdkPerAccount(() => Promise.resolve(sdkA))
+        id === 'acct-A' ? lookupA.promise : Promise.resolve('word1 word2 word3'),
+      );
+      initSdkPerAccount(() => Promise.resolve(sdkA));
 
-      const hook = renderAccount()
-      await switchToBAndWaitReady(hook)
+      const hook = renderAccount();
+      await switchToBAndWaitReady(hook);
 
-      lookupA.resolve(null)
-      await flushAsync()
+      lookupA.resolve(null);
+      await flushAsync();
 
-      expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready)
-      expect(hook.result.current.sdk).toBe(sdkB)
-      expect(mockValidateStoredNetwork).toHaveBeenCalledTimes(1)
-      expect(mockValidateStoredNetwork).toHaveBeenCalledWith(
-        "acct-B",
-        mockSparkNetwork.Regtest,
-      )
-    })
+      expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready);
+      expect(hook.result.current.sdk).toBe(sdkB);
+      expect(mockValidateStoredNetwork).toHaveBeenCalledTimes(1);
+      expect(mockValidateStoredNetwork).toHaveBeenCalledWith('acct-B', mockSparkNetwork.Regtest);
+    });
 
     it("keeps the new account Ready when the old account's network check fails late", async () => {
-      const validationA = deferred<boolean>()
+      const validationA = deferred<boolean>();
       mockValidateStoredNetwork.mockImplementation((id: string) =>
-        id === "acct-A" ? validationA.promise : Promise.resolve(true),
-      )
-      initSdkPerAccount(() => Promise.resolve(sdkA))
+        id === 'acct-A' ? validationA.promise : Promise.resolve(true),
+      );
+      initSdkPerAccount(() => Promise.resolve(sdkA));
 
-      const hook = renderAccount()
+      const hook = renderAccount();
       await waitFor(() => {
-        expect(mockValidateStoredNetwork).toHaveBeenCalledWith(
-          "acct-A",
-          mockSparkNetwork.Regtest,
-        )
-      })
-      await switchToBAndWaitReady(hook)
+        expect(mockValidateStoredNetwork).toHaveBeenCalledWith('acct-A', mockSparkNetwork.Regtest);
+      });
+      await switchToBAndWaitReady(hook);
 
-      validationA.resolve(false)
-      await flushAsync()
+      validationA.resolve(false);
+      await flushAsync();
 
-      expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready)
-      expect(mockInitSdk).toHaveBeenCalledTimes(1)
+      expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready);
+      expect(mockInitSdk).toHaveBeenCalledTimes(1);
       expect(mockInitSdk).toHaveBeenCalledWith(
-        expect.objectContaining({ storageDir: "/tmp/acct-B" }),
-      )
-    })
+        expect.objectContaining({ storageDir: '/tmp/acct-B' }),
+      );
+    });
 
     it("reports the old account's late init failure but keeps the new account Ready", async () => {
-      const initA = deferred<object>()
-      initSdkPerAccount(() => initA.promise)
-      const { logSdkEvent } = jest.requireMock("@app/self-custodial/logging")
+      const initA = deferred<object>();
+      initSdkPerAccount(() => initA.promise);
+      const { logSdkEvent } = jest.requireMock('@app/self-custodial/logging');
 
-      const hook = renderAccount()
+      const hook = renderAccount();
       await waitFor(() => {
         expect(mockInitSdk).toHaveBeenCalledWith(
-          expect.objectContaining({ storageDir: "/tmp/acct-A" }),
-        )
-      })
-      await switchToBAndWaitReady(hook)
+          expect.objectContaining({ storageDir: '/tmp/acct-A' }),
+        );
+      });
+      await switchToBAndWaitReady(hook);
 
-      const error = new Error("init exploded")
-      initA.reject(error)
-      await flushAsync()
+      const error = new Error('init exploded');
+      initA.reject(error);
+      await flushAsync();
 
-      expect(logSdkEvent).toHaveBeenCalledWith(
-        "error",
-        "SDK init failed: Error: init exploded",
-      )
-      expect(mockRecordError).toHaveBeenCalledWith(error)
-      expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready)
-      expect(hook.result.current.sdk).toBe(sdkB)
-    })
+      expect(logSdkEvent).toHaveBeenCalledWith('error', 'SDK init failed: Error: init exploded');
+      expect(mockRecordError).toHaveBeenCalledWith(error);
+      expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready);
+      expect(hook.result.current.sdk).toBe(sdkB);
+    });
 
     it("ignores the old SDK's events once the new account is connected", async () => {
-      initSdkPerAccount(() => Promise.resolve(sdkA))
-      const listeners = new Map<unknown, SdkEventListener>()
-      mockAddSdkEventListener.mockImplementation(
-        (sdk: unknown, onEvent: SdkEventListener) => {
-          listeners.set(sdk, onEvent)
-          return Promise.resolve(`listener-${(sdk as { id: string }).id}`)
-        },
-      )
+      initSdkPerAccount(() => Promise.resolve(sdkA));
+      const listeners = new Map<unknown, SdkEventListener>();
+      mockAddSdkEventListener.mockImplementation((sdk: unknown, onEvent: SdkEventListener) => {
+        listeners.set(sdk, onEvent);
+        return Promise.resolve(`listener-${(sdk as { id: string }).id}`);
+      });
 
-      const hook = renderAccount()
+      const hook = renderAccount();
       await waitFor(() => {
-        expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready)
-      })
-      await switchToBAndWaitReady(hook)
-      await flushAsync()
-      const snapshotCalls = mockGetSnapshot.mock.calls.length
+        expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready);
+      });
+      await switchToBAndWaitReady(hook);
+      await flushAsync();
+      const snapshotCalls = mockGetSnapshot.mock.calls.length;
 
       await act(async () => {
         await listeners.get(sdkA)?.({
-          tag: "PaymentSucceeded",
-          inner: { payment: { id: "late" } },
-        })
-      })
+          tag: 'PaymentSucceeded',
+          inner: { payment: { id: 'late' } },
+        });
+      });
 
       // Without the guard the old listener would refresh the new SDK held in the ref.
-      expect(mockGetSnapshot.mock.calls).toHaveLength(snapshotCalls)
-      expect(hook.result.current.lastReceivedPaymentId).toBeNull()
-      expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready)
-    })
+      expect(mockGetSnapshot.mock.calls).toHaveLength(snapshotCalls);
+      expect(hook.result.current.lastReceivedPaymentId).toBeNull();
+      expect(hook.result.current.status).toBe(ActiveWalletStatus.Ready);
+    });
 
     it("drops the old SDK's user settings that resolve after the switch", async () => {
-      initSdkPerAccount(() => Promise.resolve(sdkA))
-      captureListener()
-      const settingsA = deferred<{ stableBalanceActiveLabel?: string }>()
+      initSdkPerAccount(() => Promise.resolve(sdkA));
+      captureListener();
+      const settingsA = deferred<{ stableBalanceActiveLabel?: string }>();
       mockGetUserSettings.mockImplementation((sdk: unknown) =>
-        sdk === sdkA
-          ? settingsA.promise
-          : Promise.resolve({ stableBalanceActiveLabel: undefined }),
-      )
+        sdk === sdkA ? settingsA.promise : Promise.resolve({ stableBalanceActiveLabel: undefined }),
+      );
 
-      const hook = renderAccount()
+      const hook = renderAccount();
       await waitFor(() => {
-        expect(mockGetUserSettings).toHaveBeenCalledWith(sdkA)
-      })
-      await switchToBAndWaitReady(hook)
+        expect(mockGetUserSettings).toHaveBeenCalledWith(sdkA);
+      });
+      await switchToBAndWaitReady(hook);
       await waitFor(() => {
-        expect(hook.result.current.sdkStableBalanceActive).toBe(false)
-      })
+        expect(hook.result.current.sdkStableBalanceActive).toBe(false);
+      });
 
-      settingsA.resolve({ stableBalanceActiveLabel: "USD" })
-      await flushAsync()
+      settingsA.resolve({ stableBalanceActiveLabel: 'USD' });
+      await flushAsync();
 
-      expect(hook.result.current.sdkStableBalanceActive).toBe(false)
-    })
-  })
+      expect(hook.result.current.sdkStableBalanceActive).toBe(false);
+    });
+  });
 
-  describe("connect-time user settings", () => {
-    it("logs and leaves the stable-balance flag unset when getUserSettings fails", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
-      mockGetUserSettings.mockRejectedValue(new Error("settings exploded"))
-      const { logSdkEvent } = jest.requireMock("@app/self-custodial/logging")
+  describe('connect-time user settings', () => {
+    it('logs and leaves the stable-balance flag unset when getUserSettings fails', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
+      mockGetUserSettings.mockRejectedValue(new Error('settings exploded'));
+      const { logSdkEvent } = jest.requireMock('@app/self-custodial/logging');
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
         expect(logSdkEvent).toHaveBeenCalledWith(
-          "error",
-          "getUserSettings failed: Error: settings exploded",
-        )
-      })
-      expect(result.current.sdkStableBalanceActive).toBeUndefined()
-    })
-  })
+          'error',
+          'getUserSettings failed: Error: settings exploded',
+        );
+      });
+      expect(result.current.sdkStableBalanceActive).toBeUndefined();
+    });
+  });
 
-  describe("refresh failure status transitions", () => {
+  describe('refresh failure status transitions', () => {
     const readySnapshot = {
       wallets: [],
       allTransactions: [],
       hasMore: false,
       rawTransactionCount: 0,
-    }
+    };
 
     const renderReady = async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
-      const rendered = renderHook(() => useSdkLifecycle("acct-1", 0))
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
+      const rendered = renderHook(() => useSdkLifecycle('acct-1', 0));
       await waitFor(() => {
-        expect(rendered.result.current.status).not.toBe(ActiveWalletStatus.Loading)
-      })
-      return rendered
-    }
+        expect(rendered.result.current.status).not.toBe(ActiveWalletStatus.Loading);
+      });
+      return rendered;
+    };
 
-    it("goes from Loading to Error when the connectivity check is inconclusive, and logs a breadcrumb", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
-      mockGetSnapshot.mockRejectedValue(new Error("snapshot exploded"))
-      const isOnline = jest.requireMock("@app/self-custodial/providers/is-online")
-      isOnline.getOnlineState.mockResolvedValue("unknown")
+    it('goes from Loading to Error when the connectivity check is inconclusive, and logs a breadcrumb', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
+      mockGetSnapshot.mockRejectedValue(new Error('snapshot exploded'));
+      const isOnline = jest.requireMock('@app/self-custodial/providers/is-online');
+      isOnline.getOnlineState.mockResolvedValue('unknown');
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
 
       await waitFor(() => {
-        expect(result.current.status).toBe(ActiveWalletStatus.Error)
-      })
+        expect(result.current.status).toBe(ActiveWalletStatus.Error);
+      });
       expect(mockCrashlyticsLog).toHaveBeenCalledWith(
-        "[SparkSDK] connectivity check failed; preserving previous status",
-      )
-    })
+        '[SparkSDK] connectivity check failed; preserving previous status',
+      );
+    });
 
-    it("keeps Ready when a later refresh fails and connectivity is inconclusive", async () => {
-      const { result } = await renderReady()
-      expect(result.current.status).toBe(ActiveWalletStatus.Ready)
+    it('keeps Ready when a later refresh fails and connectivity is inconclusive', async () => {
+      const { result } = await renderReady();
+      expect(result.current.status).toBe(ActiveWalletStatus.Ready);
 
-      mockGetSnapshot.mockRejectedValue(new Error("snapshot exploded"))
-      const isOnline = jest.requireMock("@app/self-custodial/providers/is-online")
-      isOnline.getOnlineState.mockResolvedValue("unknown")
+      mockGetSnapshot.mockRejectedValue(new Error('snapshot exploded'));
+      const isOnline = jest.requireMock('@app/self-custodial/providers/is-online');
+      isOnline.getOnlineState.mockResolvedValue('unknown');
 
       await act(async () => {
-        await result.current.refreshWallets()
-      })
+        await result.current.refreshWallets();
+      });
 
-      expect(result.current.status).toBe(ActiveWalletStatus.Ready)
+      expect(result.current.status).toBe(ActiveWalletStatus.Ready);
       expect(mockCrashlyticsLog).toHaveBeenCalledWith(
-        "[SparkSDK] connectivity check failed; preserving previous status",
-      )
-    })
+        '[SparkSDK] connectivity check failed; preserving previous status',
+      );
+    });
 
-    it("goes from Ready to Offline when a refresh fails even though connectivity reads online", async () => {
-      const { result } = await renderReady()
-      expect(result.current.status).toBe(ActiveWalletStatus.Ready)
+    it('goes from Ready to Offline when a refresh fails even though connectivity reads online', async () => {
+      const { result } = await renderReady();
+      expect(result.current.status).toBe(ActiveWalletStatus.Ready);
 
-      mockGetSnapshot.mockRejectedValue(new Error("snapshot exploded"))
-
-      await act(async () => {
-        await result.current.refreshWallets()
-      })
-
-      expect(result.current.status).toBe(ActiveWalletStatus.Offline)
-    })
-
-    it("keeps Degraded when a refresh fails while connectivity reads online", async () => {
-      const isOnline = jest.requireMock("@app/self-custodial/providers/is-online")
-      isOnline.isDegradedStatus.mockReturnValue(true)
-      const { result } = await renderReady()
-      expect(result.current.status).toBe(ActiveWalletStatus.Degraded)
-
-      mockGetSnapshot.mockRejectedValue(new Error("snapshot exploded"))
+      mockGetSnapshot.mockRejectedValue(new Error('snapshot exploded'));
 
       await act(async () => {
-        await result.current.refreshWallets()
-      })
+        await result.current.refreshWallets();
+      });
 
-      expect(result.current.status).toBe(ActiveWalletStatus.Degraded)
-    })
+      expect(result.current.status).toBe(ActiveWalletStatus.Offline);
+    });
 
-    it("schedules a backoff retry that refreshes again while the SDK is still connected", async () => {
-      const { result } = await renderReady()
-      mockGetSnapshot.mockRejectedValue(new Error("snapshot exploded"))
+    it('keeps Degraded when a refresh fails while connectivity reads online', async () => {
+      const isOnline = jest.requireMock('@app/self-custodial/providers/is-online');
+      isOnline.isDegradedStatus.mockReturnValue(true);
+      const { result } = await renderReady();
+      expect(result.current.status).toBe(ActiveWalletStatus.Degraded);
+
+      mockGetSnapshot.mockRejectedValue(new Error('snapshot exploded'));
 
       await act(async () => {
-        await result.current.refreshWallets()
-      })
-      expect(mockScheduledRetries).toHaveLength(1)
+        await result.current.refreshWallets();
+      });
 
-      mockGetSnapshot.mockResolvedValue(readySnapshot)
-      const callsBefore = mockGetSnapshot.mock.calls.length
+      expect(result.current.status).toBe(ActiveWalletStatus.Degraded);
+    });
+
+    it('schedules a backoff retry that refreshes again while the SDK is still connected', async () => {
+      const { result } = await renderReady();
+      mockGetSnapshot.mockRejectedValue(new Error('snapshot exploded'));
+
       await act(async () => {
-        mockScheduledRetries[0]()
+        await result.current.refreshWallets();
+      });
+      expect(mockScheduledRetries).toHaveLength(1);
+
+      mockGetSnapshot.mockResolvedValue(readySnapshot);
+      const callsBefore = mockGetSnapshot.mock.calls.length;
+      await act(async () => {
+        mockScheduledRetries[0]();
         await new Promise<void>((r) => {
-          setImmediate(r)
-        })
-      })
+          setImmediate(r);
+        });
+      });
 
-      expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore + 1)
-      expect(result.current.status).toBe(ActiveWalletStatus.Ready)
-    })
+      expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore + 1);
+      expect(result.current.status).toBe(ActiveWalletStatus.Ready);
+    });
 
-    it("makes the scheduled backoff retry a no-op once the SDK is gone", async () => {
-      const { result, unmount } = await renderReady()
-      mockGetSnapshot.mockRejectedValue(new Error("snapshot exploded"))
+    it('makes the scheduled backoff retry a no-op once the SDK is gone', async () => {
+      const { result, unmount } = await renderReady();
+      mockGetSnapshot.mockRejectedValue(new Error('snapshot exploded'));
 
       await act(async () => {
-        await result.current.refreshWallets()
-      })
-      expect(mockScheduledRetries).toHaveLength(1)
+        await result.current.refreshWallets();
+      });
+      expect(mockScheduledRetries).toHaveLength(1);
 
-      unmount()
-      const callsBefore = mockGetSnapshot.mock.calls.length
+      unmount();
+      const callsBefore = mockGetSnapshot.mock.calls.length;
       await act(async () => {
-        mockScheduledRetries[0]()
-      })
+        mockScheduledRetries[0]();
+      });
 
-      expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore)
-    })
-  })
+      expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore);
+    });
+  });
 
-  describe("refreshes that outlive their SDK", () => {
-    it("discards a snapshot that resolves after the account went away", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
-      const snapshot = deferred<object>()
-      mockGetSnapshot.mockReturnValue(snapshot.promise)
-      const isOnline = jest.requireMock("@app/self-custodial/providers/is-online")
+  describe('refreshes that outlive their SDK', () => {
+    it('discards a snapshot that resolves after the account went away', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
+      const snapshot = deferred<object>();
+      mockGetSnapshot.mockReturnValue(snapshot.promise);
+      const isOnline = jest.requireMock('@app/self-custodial/providers/is-online');
 
       const { result, rerender } = renderHook(
         ({ accountId }: { accountId: string | null }) => useSdkLifecycle(accountId, 0),
-        { initialProps: { accountId: "acct-1" as string | null } },
-      )
+        { initialProps: { accountId: 'acct-1' as string | null } },
+      );
       await waitFor(() => {
-        expect(mockGetSnapshot).toHaveBeenCalled()
-      })
+        expect(mockGetSnapshot).toHaveBeenCalled();
+      });
 
-      rerender({ accountId: null })
+      rerender({ accountId: null });
       await act(async () => {
         snapshot.resolve({
-          wallets: [{ id: "stale" }],
-          allTransactions: [{ id: "stale-tx" }],
+          wallets: [{ id: 'stale' }],
+          allTransactions: [{ id: 'stale-tx' }],
           hasMore: true,
           rawTransactionCount: 3,
-        })
+        });
         await new Promise<void>((r) => {
-          setImmediate(r)
-        })
-      })
+          setImmediate(r);
+        });
+      });
 
-      expect(result.current.status).toBe(ActiveWalletStatus.Unavailable)
-      expect(result.current.wallets).toEqual([])
-      expect(result.current.allTransactions).toEqual([])
-      expect(result.current.hasMoreTransactions).toBe(false)
-      expect(isOnline.getServiceStatus).not.toHaveBeenCalled()
-    })
+      expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
+      expect(result.current.wallets).toEqual([]);
+      expect(result.current.allTransactions).toEqual([]);
+      expect(result.current.hasMoreTransactions).toBe(false);
+      expect(isOnline.getServiceStatus).not.toHaveBeenCalled();
+    });
 
-    it("discards a snapshot failure that lands after the account went away", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
-      const snapshot = deferred<object>()
-      mockGetSnapshot.mockReturnValue(snapshot.promise)
-      const isOnline = jest.requireMock("@app/self-custodial/providers/is-online")
-      isOnline.getOnlineState.mockResolvedValue("offline")
+    it('discards a snapshot failure that lands after the account went away', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
+      const snapshot = deferred<object>();
+      mockGetSnapshot.mockReturnValue(snapshot.promise);
+      const isOnline = jest.requireMock('@app/self-custodial/providers/is-online');
+      isOnline.getOnlineState.mockResolvedValue('offline');
 
       const { result, rerender } = renderHook(
         ({ accountId }: { accountId: string | null }) => useSdkLifecycle(accountId, 0),
-        { initialProps: { accountId: "acct-1" as string | null } },
-      )
+        { initialProps: { accountId: 'acct-1' as string | null } },
+      );
       await waitFor(() => {
-        expect(mockGetSnapshot).toHaveBeenCalled()
-      })
+        expect(mockGetSnapshot).toHaveBeenCalled();
+      });
 
-      rerender({ accountId: null })
+      rerender({ accountId: null });
       await act(async () => {
-        snapshot.reject(new Error("snapshot exploded"))
+        snapshot.reject(new Error('snapshot exploded'));
         await new Promise<void>((r) => {
-          setImmediate(r)
-        })
-      })
+          setImmediate(r);
+        });
+      });
 
-      expect(isOnline.getOnlineState).toHaveBeenCalled()
-      expect(result.current.status).toBe(ActiveWalletStatus.Unavailable)
-      expect(mockScheduledRetries).toHaveLength(0)
-    })
+      expect(isOnline.getOnlineState).toHaveBeenCalled();
+      expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
+      expect(mockScheduledRetries).toHaveLength(0);
+    });
 
-    it("resolves refreshWallets immediately without an SDK", async () => {
-      const { result } = renderHook(() => useSdkLifecycle(null, 0))
+    it('resolves refreshWallets immediately without an SDK', async () => {
+      const { result } = renderHook(() => useSdkLifecycle(null, 0));
 
       await act(async () => {
-        await result.current.refreshWallets()
-      })
+        await result.current.refreshWallets();
+      });
 
-      expect(mockGetSnapshot).not.toHaveBeenCalled()
-    })
-  })
+      expect(mockGetSnapshot).not.toHaveBeenCalled();
+    });
+  });
 
-  describe("foreground and polling refreshes", () => {
-    it("refreshes when the app returns to the foreground, not when it backgrounds", async () => {
-      const handlers: Array<(state: string) => void> = []
-      const remove = jest.fn()
+  describe('foreground and polling refreshes', () => {
+    it('refreshes when the app returns to the foreground, not when it backgrounds', async () => {
+      const handlers: ((state: string) => void)[] = [];
+      const remove = jest.fn();
       const addEventListenerSpy = jest.fn((...args: unknown[]) => {
-        handlers.push(args[1] as (state: string) => void)
-        return { remove } as ReturnType<typeof AppState.addEventListener>
-      })
+        handlers.push(args[1] as (state: string) => void);
+        return { remove } as ReturnType<typeof AppState.addEventListener>;
+      });
       const restoreAddEventListener = overrideAppState(
-        "addEventListener",
+        'addEventListener',
         addEventListenerSpy as typeof AppState.addEventListener,
-      )
+      );
 
       try {
-        mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-        captureListener()
-        const { result, unmount } = renderHook(() => useSdkLifecycle("acct-1", 0))
+        mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+        captureListener();
+        const { result, unmount } = renderHook(() => useSdkLifecycle('acct-1', 0));
         await waitFor(() => {
-          expect(result.current.status).toBe(ActiveWalletStatus.Ready)
-        })
-        expect(addEventListenerSpy).toHaveBeenCalledWith("change", expect.any(Function))
-        const callsBefore = mockGetSnapshot.mock.calls.length
+          expect(result.current.status).toBe(ActiveWalletStatus.Ready);
+        });
+        expect(addEventListenerSpy).toHaveBeenCalledWith('change', expect.any(Function));
+        const callsBefore = mockGetSnapshot.mock.calls.length;
 
         await act(async () => {
-          handlers.forEach((handler) => handler("background"))
-        })
-        expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore)
+          for (const handler of handlers) handler('background');
+        });
+        expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore);
 
         await act(async () => {
-          handlers.forEach((handler) => handler("active"))
+          for (const handler of handlers) handler('active');
           await new Promise<void>((r) => {
-            setImmediate(r)
-          })
-        })
-        expect(mockGetSnapshot.mock.calls.length).toBeGreaterThan(callsBefore)
+            setImmediate(r);
+          });
+        });
+        expect(mockGetSnapshot.mock.calls.length).toBeGreaterThan(callsBefore);
 
-        unmount()
-        expect(remove).toHaveBeenCalled()
+        unmount();
+        expect(remove).toHaveBeenCalled();
       } finally {
-        restoreAddEventListener()
+        restoreAddEventListener();
       }
-    })
+    });
 
-    it("polls every 10s only while an SDK is connected and the app is active", async () => {
-      const setIntervalSpy = jest.spyOn(global, "setInterval")
-      const restoreCurrentState = overrideAppState("currentState", "active")
+    it('polls every 10s only while an SDK is connected and the app is active', async () => {
+      const setIntervalSpy = jest.spyOn(global, 'setInterval');
+      const restoreCurrentState = overrideAppState('currentState', 'active');
 
       try {
-        mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-        captureListener()
+        mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+        captureListener();
         const { result, rerender } = renderHook(
           ({ accountId }: { accountId: string | null }) => useSdkLifecycle(accountId, 0),
           { initialProps: { accountId: null as string | null } },
-        )
+        );
 
-        const pollCall = setIntervalSpy.mock.calls.find(([, delay]) => delay === 10000)
-        expect(pollCall).toBeDefined()
-        const poll = pollCall?.[0] as () => void
+        const pollCall = setIntervalSpy.mock.calls.find(([, delay]) => delay === 10000);
+        expect(pollCall).toBeDefined();
+        const poll = pollCall?.[0] as () => void;
 
         // No SDK yet: the tick does nothing.
         await act(async () => {
-          poll()
-        })
-        expect(mockGetSnapshot).not.toHaveBeenCalled()
+          poll();
+        });
+        expect(mockGetSnapshot).not.toHaveBeenCalled();
 
-        rerender({ accountId: "acct-1" })
+        rerender({ accountId: 'acct-1' });
         await waitFor(() => {
-          expect(result.current.status).toBe(ActiveWalletStatus.Ready)
-        })
-        const callsBefore = mockGetSnapshot.mock.calls.length
+          expect(result.current.status).toBe(ActiveWalletStatus.Ready);
+        });
+        const callsBefore = mockGetSnapshot.mock.calls.length;
 
-        setCurrentAppState("background")
+        setCurrentAppState('background');
         await act(async () => {
-          poll()
-        })
-        expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore)
+          poll();
+        });
+        expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore);
 
-        setCurrentAppState("active")
+        setCurrentAppState('active');
         await act(async () => {
-          poll()
+          poll();
           await new Promise<void>((r) => {
-            setImmediate(r)
-          })
-        })
-        expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore + 1)
+            setImmediate(r);
+          });
+        });
+        expect(mockGetSnapshot.mock.calls).toHaveLength(callsBefore + 1);
       } finally {
-        restoreCurrentState()
-        setIntervalSpy.mockRestore()
+        restoreCurrentState();
+        setIntervalSpy.mockRestore();
       }
-    })
-  })
+    });
+  });
 
-  describe("failure logging", () => {
-    it("logs a loadMore failure and clears loadingMore", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
+  describe('failure logging', () => {
+    it('logs a loadMore failure and clears loadingMore', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
       const { loadMoreTransactions: loadMoreMock } = jest.requireMock(
-        "@app/self-custodial/providers/wallet-snapshot",
-      )
-      loadMoreMock.mockRejectedValueOnce(new Error("page exploded"))
+        '@app/self-custodial/providers/wallet-snapshot',
+      );
+      loadMoreMock.mockRejectedValueOnce(new Error('page exploded'));
       mockGetSnapshot.mockResolvedValue({
-        wallets: ["w1"],
+        wallets: ['w1'],
         allTransactions: [],
         hasMore: true,
         rawTransactionCount: 2,
-      })
-      const { logSdkEvent } = jest.requireMock("@app/self-custodial/logging")
+      });
+      const { logSdkEvent } = jest.requireMock('@app/self-custodial/logging');
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
       await waitFor(() => {
-        expect(result.current.hasMoreTransactions).toBe(true)
-      })
+        expect(result.current.hasMoreTransactions).toBe(true);
+      });
 
       await act(async () => {
-        await result.current.loadMore()
-      })
+        await result.current.loadMore();
+      });
 
       expect(logSdkEvent).toHaveBeenCalledWith(
-        "error",
-        "Failed to load more transactions: Error: page exploded",
-      )
-      expect(result.current.loadingMore).toBe(false)
-      expect(result.current.hasMoreTransactions).toBe(true)
-      expect(result.current.wallets).toEqual(["w1"])
-    })
+        'error',
+        'Failed to load more transactions: Error: page exploded',
+      );
+      expect(result.current.loadingMore).toBe(false);
+      expect(result.current.hasMoreTransactions).toBe(true);
+      expect(result.current.wallets).toEqual(['w1']);
+    });
 
-    it("logs and reports a refreshStableBalanceActive failure, keeping the last flag", async () => {
-      mockInitSdk.mockResolvedValue(buildSdk("sdk-1"))
-      captureListener()
-      const { logSdkEvent } = jest.requireMock("@app/self-custodial/logging")
+    it('logs and reports a refreshStableBalanceActive failure, keeping the last flag', async () => {
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      captureListener();
+      const { logSdkEvent } = jest.requireMock('@app/self-custodial/logging');
 
-      const { result } = renderHook(() => useSdkLifecycle("acct-1", 0))
+      const { result } = renderHook(() => useSdkLifecycle('acct-1', 0));
       await waitFor(() => {
-        expect(result.current.sdkStableBalanceActive).toBe(false)
-      })
+        expect(result.current.sdkStableBalanceActive).toBe(false);
+      });
 
-      const error = new Error("settings exploded")
-      mockGetUserSettings.mockRejectedValueOnce(error)
+      const error = new Error('settings exploded');
+      mockGetUserSettings.mockRejectedValueOnce(error);
       await act(async () => {
-        await result.current.refreshStableBalanceActive()
-      })
+        await result.current.refreshStableBalanceActive();
+      });
 
       expect(logSdkEvent).toHaveBeenCalledWith(
-        "error",
-        "Failed to refresh user settings: Error: settings exploded",
-      )
-      expect(mockRecordError).toHaveBeenCalledWith(error)
-      expect(result.current.sdkStableBalanceActive).toBe(false)
-    })
-  })
-})
+        'error',
+        'Failed to refresh user settings: Error: settings exploded',
+      );
+      expect(mockRecordError).toHaveBeenCalledWith(error);
+      expect(result.current.sdkStableBalanceActive).toBe(false);
+    });
+  });
+});

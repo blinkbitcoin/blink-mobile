@@ -1,46 +1,40 @@
-import React from "react"
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { ThemeProvider, useTheme } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { InAppBrowser } from 'react-native-inappbrowser-reborn';
 
-import { fireEvent, render } from "@testing-library/react-native"
-import { InAppBrowser } from "react-native-inappbrowser-reborn"
-import { ThemeProvider, useTheme } from "@rn-vui/themed"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-
-const mockGaloyIcon = jest.fn()
-jest.mock("@app/components/atomic/galoy-icon", () => ({
+const mockGaloyIcon = jest.fn();
+jest.mock('@app/components/atomic/galoy-icon', () => ({
   GaloyIcon: (props: { name: string; color?: string }) => {
-    mockGaloyIcon(props)
-    return null
+    mockGaloyIcon(props);
+    return null;
   },
-}))
+}));
 
-jest.mock("react-native-modal", () => {
-  const ReactNs = jest.requireActual<typeof import("react")>("react")
-  const RN = jest.requireActual<typeof import("react-native")>("react-native")
-  const MockModal = ({
-    children,
-    isVisible,
-  }: {
-    children: React.ReactNode
-    isVisible: boolean
-  }) => (isVisible ? ReactNs.createElement(RN.View, null, children) : null)
-  return { __esModule: true, default: MockModal }
-})
+jest.mock('react-native-modal', () => {
+  const ReactNs = jest.requireActual<typeof import('react')>('react');
+  const RN = jest.requireActual<typeof import('react-native')>('react-native');
+  const MockModal = ({ children, isVisible }: { children: React.ReactNode; isVisible: boolean }) =>
+    isVisible ? ReactNs.createElement(RN.View, null, children) : null;
+  return { __esModule: true, default: MockModal };
+});
 
-import { BLOCKED_COUNTRIES_FAQ_LINK } from "@app/config"
-import { RestrictedRegionModal } from "@app/self-custodial/components/restricted-region-modal"
+import { BLOCKED_COUNTRIES_FAQ_LINK } from '@app/config';
+import { RestrictedRegionModal } from '@app/self-custodial/components/restricted-region-modal';
 
-loadLocale("en")
-const LL = i18nObject("en")
+loadLocale('en');
+const LL = i18nObject('en');
 
 /** Reads the palette from inside the same provider the modal renders under, so the
  *  colour assertion follows the theme instead of hardcoding a hex. */
-let themeColors: { primary: string } | undefined
+const mockThemeColors = jest.fn<void, [{ primary: string }]>();
 const ThemeProbe: React.FC = () => {
-  themeColors = useTheme().theme.colors
-  return null
-}
+  mockThemeColors(useTheme().theme.colors);
+  return null;
+};
 
 const renderModal = (onDismiss: () => void, isVisible = true) =>
   render(
@@ -50,55 +44,58 @@ const renderModal = (onDismiss: () => void, isVisible = true) =>
         <RestrictedRegionModal isVisible={isVisible} onDismiss={onDismiss} />
       </TypesafeI18n>
     </ThemeProvider>,
-  )
+  );
 
-describe("RestrictedRegionModal", () => {
+describe('RestrictedRegionModal', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it("shows the fixed copy", () => {
-    const { getByText } = renderModal(jest.fn())
+  it('shows the fixed copy', () => {
+    const { getByText } = renderModal(jest.fn());
 
-    expect(getByText(LL.RestrictedRegion.title())).toBeTruthy()
+    expect(getByText(LL.RestrictedRegion.title())).toBeTruthy();
     expect(
       getByText(`${LL.RestrictedRegion.body()}\n\n${LL.RestrictedRegion.bodyReturn()}`),
-    ).toBeTruthy()
-  })
+    ).toBeTruthy();
+  });
 
-  it("stays mounted but hidden after a dismiss", () => {
-    const { queryByText } = renderModal(jest.fn(), false)
+  it('stays mounted but hidden after a dismiss', () => {
+    const { queryByText } = renderModal(jest.fn(), false);
 
-    expect(queryByText(LL.RestrictedRegion.title())).toBeNull()
-  })
+    expect(queryByText(LL.RestrictedRegion.title())).toBeNull();
+  });
 
-  it("dismisses on Close", () => {
-    const onDismiss = jest.fn()
-    const { getByText } = renderModal(onDismiss)
+  it('dismisses on Close', () => {
+    const onDismiss = jest.fn();
+    const { getByText } = renderModal(onDismiss);
 
-    fireEvent.press(getByText(LL.common.close()))
+    fireEvent.press(getByText(LL.common.close()));
 
-    expect(onDismiss).toHaveBeenCalledTimes(1)
-  })
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
 
   /** The brand primary, matching the custodial full-screen block, so the two sanctions
    *  surfaces read as one feature. It must not fall back to the warning colour. */
-  it("tints the icon with the theme primary", () => {
-    renderModal(jest.fn())
+  it('tints the icon with the theme primary', () => {
+    renderModal(jest.fn());
 
     expect(mockGaloyIcon).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "warning", color: themeColors?.primary }),
-    )
-  })
+      expect.objectContaining({
+        name: 'warning',
+        color: mockThemeColors.mock.lastCall?.[0]?.primary,
+      }),
+    );
+  });
 
   /** In-app browser, unlike the full-screen custodial block: this modal is a JS
    *  overlay, so a browser can present above it and the user keeps the session. */
-  it("opens the explanation link in the in-app browser on Learn more", () => {
-    const openSpy = jest.spyOn(InAppBrowser, "open").mockResolvedValue(undefined as never)
-    const { getByText } = renderModal(jest.fn())
+  it('opens the explanation link in the in-app browser on Learn more', () => {
+    const openSpy = jest.spyOn(InAppBrowser, 'open').mockResolvedValue(undefined as never);
+    const { getByText } = renderModal(jest.fn());
 
-    fireEvent.press(getByText(LL.RestrictedRegion.learnMore()))
+    fireEvent.press(getByText(LL.RestrictedRegion.learnMore()));
 
-    expect(openSpy).toHaveBeenCalledWith(BLOCKED_COUNTRIES_FAQ_LINK)
-  })
-})
+    expect(openSpy).toHaveBeenCalledWith(BLOCKED_COUNTRIES_FAQ_LINK);
+  });
+});

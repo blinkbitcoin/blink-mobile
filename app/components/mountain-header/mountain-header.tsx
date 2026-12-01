@@ -1,14 +1,12 @@
-import * as React from "react"
-import { View, Text } from "react-native"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles } from '@rn-vui/themed';
+import { Text, View } from 'react-native';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { makeStyles } from "@rn-vui/themed"
-
-import Montain from "./mointains-cloud-01.svg"
+import Montain from './mointains-cloud-01.svg';
 
 const useStyles = makeStyles(({ colors }) => ({
   amountContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     paddingBottom: 16,
   },
 
@@ -19,31 +17,31 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   mountainView: {
-    alignItems: "center",
+    alignItems: 'center',
   },
 
   titleSection: {
     color: colors._white,
     fontSize: 24,
-    fontWeight: "bold",
+    fontWeight: 'bold',
     paddingTop: 6,
   },
 
   topView: {
     marginTop: 80,
   },
-}))
+}));
 
 type Props = {
-  amount: string
-  color: string
-  isAvailable: boolean
-}
+  amount: string;
+  color: string;
+  isAvailable: boolean;
+};
 
 export const MountainHeader = ({ amount, color, isAvailable }: Props) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   return (
     <View style={{ backgroundColor: color }}>
       <View style={styles.topView}>
@@ -52,13 +50,11 @@ export const MountainHeader = ({ amount, color, isAvailable }: Props) => {
             <Text style={styles.headerSection}>{LL.EarnScreen.youEarned()}</Text>
             <Text style={styles.titleSection}>{amount} sats</Text>
           </View>
-        ) : (
-          <></>
-        )}
+        ) : null}
       </View>
       <View style={styles.mountainView}>
         <Montain />
       </View>
     </View>
-  )
-}
+  );
+};

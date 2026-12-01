@@ -1,22 +1,21 @@
-import * as React from "react"
-import { Platform, View } from "react-native"
-import ReactNativeModal from "react-native-modal"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-
-import { timing } from "@app/rne-theme/timing"
-import { ListItem, makeStyles, useTheme, Text } from "@rn-vui/themed"
-import { GaloyIcon } from "../atomic/galoy-icon"
-import { GaloyIconButton } from "../atomic/galoy-icon-button"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import type { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { timing } from '@app/rne-theme/timing';
+import { ListItem, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { Platform, View } from 'react-native';
+import Modal from 'react-native-modal';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GaloyIcon } from '../atomic/galoy-icon';
+import { GaloyIconButton } from '../atomic/galoy-icon-button';
 
 export type ExpirationTimeModalProps = {
-  value?: string | number
-  walletCurrency: WalletCurrency
-  onSetExpirationTime?: (expirationTime: number) => void
-  isOpen: boolean
-  close: () => void
-}
+  value?: string | number;
+  walletCurrency: WalletCurrency;
+  onSetExpirationTime?: (expirationTime: number) => void;
+  isOpen: boolean;
+  close: () => void;
+};
 
 export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
   value,
@@ -27,10 +26,10 @@ export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
-  const insets = useSafeAreaInsets()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
+  const { LL } = useI18nContext();
 
   const btcExpirationList = [
     {
@@ -49,18 +48,18 @@ export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
       name: `1 ${LL.common.hour()}`,
       minutes: 60,
     },
-  ]
+  ];
 
   const usdExpirationList = [
     {
       name: `5 ${LL.common.minutes()}`,
       minutes: 5,
     },
-  ]
-  const expirationList = walletCurrency === "USD" ? usdExpirationList : btcExpirationList
+  ];
+  const expirationList = walletCurrency === 'USD' ? usdExpirationList : btcExpirationList;
 
   return (
-    <ReactNativeModal
+    <Modal
       isVisible={isOpen}
       coverScreen={true}
       style={styles.modal}
@@ -69,16 +68,16 @@ export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
       <View
         style={[
           styles.amountInputScreenContainer,
-          Platform.OS === "ios" && { paddingTop: insets.top },
+          Platform.OS === 'ios' && { paddingTop: insets.top },
         ]}
       >
         <View style={styles.headerContainer}>
-          <Text type={"h1"}>{LL.common.expirationTime()}</Text>
-          <GaloyIconButton iconOnly={true} size={"medium"} name="close" onPress={close} />
+          <Text type={'h1'}>{LL.common.expirationTime()}</Text>
+          <GaloyIconButton iconOnly={true} size={'medium'} name="close" onPress={close} />
         </View>
-        {expirationList.map(({ name, minutes }, index) => (
+        {expirationList.map(({ name, minutes }) => (
           <ListItem
-            key={index}
+            key={minutes}
             onPress={() => (onSetExpirationTime ? onSetExpirationTime(minutes) : null)}
             bottomDivider
           >
@@ -93,9 +92,9 @@ export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
           </ListItem>
         ))}
       </View>
-    </ReactNativeModal>
-  )
-}
+    </Modal>
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   amountInputScreenContainer: {
@@ -106,9 +105,9 @@ const useStyles = makeStyles(({ colors }) => ({
     margin: 0,
   },
   headerContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     padding: 16,
     borderBottomColor: colors.primary4,
     borderBottomWidth: 1,
@@ -116,4 +115,4 @@ const useStyles = makeStyles(({ colors }) => ({
   emptySpacer: {
     width: 18,
   },
-}))
+}));

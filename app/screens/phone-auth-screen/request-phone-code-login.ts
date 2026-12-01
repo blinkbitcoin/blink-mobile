@@ -1,76 +1,76 @@
-import axios, { isAxiosError } from "axios"
-import parsePhoneNumber, {
-  AsYouType,
-  CountryCode,
-  getCountryCallingCode,
-} from "libphonenumber-js/mobile"
-import { useEffect, useMemo, useState } from "react"
-
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 import {
   PhoneCodeChannelType,
   useCaptchaRequestAuthCodeMutation,
   useSupportedCountriesQuery,
-} from "@app/graphql/generated"
-import { useAppConfig, useGeetestCaptcha } from "@app/hooks"
-import useDeviceLocation from "@app/hooks/use-device-location"
-import { logRequestAuthCode } from "@app/utils/analytics"
-import { isIos } from "@app/utils/helper"
+} from '@app/graphql/generated';
+import { useAppConfig, useGeetestCaptcha } from '@app/hooks';
+import useDeviceLocation from '@app/hooks/use-device-location';
+import { logRequestAuthCode } from '@app/utils/analytics';
+import { isIos } from '@app/utils/helper';
+import axios, { isAxiosError } from 'axios';
+import {
+  AsYouType,
+  type CountryCode,
+  getCountryCallingCode,
+  parsePhoneNumberFromString,
+} from 'libphonenumber-js/mobile';
+import { useEffect, useMemo, useState } from 'react';
 
-import useAppCheckToken from "../get-started-screen/use-device-token"
+import useAppCheckToken from '../get-started-screen/use-device-token';
 
 export const RequestPhoneCodeStatus = {
-  LoadingCountryCode: "LoadingCountryCode",
-  InputtingPhoneNumber: "InputtingPhoneNumber",
-  CompletingCaptchaOrAppcheck: "CompletingCaptchaOrAppcheck",
-  RequestingCode: "RequestingCode",
-  SuccessRequestingCode: "SuccessRequestingCode",
-  Error: "Error",
-} as const
+  LoadingCountryCode: 'LoadingCountryCode',
+  InputtingPhoneNumber: 'InputtingPhoneNumber',
+  CompletingCaptchaOrAppcheck: 'CompletingCaptchaOrAppcheck',
+  RequestingCode: 'RequestingCode',
+  SuccessRequestingCode: 'SuccessRequestingCode',
+  Error: 'Error',
+} as const;
 
 export const ErrorType = {
-  InvalidPhoneNumberError: "InvalidPhoneNumberError",
-  FailedCaptchaError: "FailedCaptchaError",
-  TooManyAttemptsError: "TooManyAttemptsError",
-  RequestCodeError: "RequestCodeError",
-  UnsupportedCountryError: "UnsupportedCountryError",
-} as const
+  InvalidPhoneNumberError: 'InvalidPhoneNumberError',
+  FailedCaptchaError: 'FailedCaptchaError',
+  TooManyAttemptsError: 'TooManyAttemptsError',
+  RequestCodeError: 'RequestCodeError',
+  UnsupportedCountryError: 'UnsupportedCountryError',
+} as const;
 
-type ErrorType = (typeof ErrorType)[keyof typeof ErrorType]
+type ErrorType = (typeof ErrorType)[keyof typeof ErrorType];
 
 export type RequestPhoneCodeStatus =
-  (typeof RequestPhoneCodeStatus)[keyof typeof RequestPhoneCodeStatus]
+  (typeof RequestPhoneCodeStatus)[keyof typeof RequestPhoneCodeStatus];
 
 type PhoneInputInfo = {
-  countryCode: CountryCode
-  countryCallingCode: string
-  formattedPhoneNumber: string
-  rawPhoneNumber: string
-}
+  countryCode: CountryCode;
+  countryCallingCode: string;
+  formattedPhoneNumber: string;
+  rawPhoneNumber: string;
+};
 
 export type UseRequestPhoneCodeReturn = {
-  userSubmitPhoneNumber: (phoneCodeChannel: PhoneCodeChannelType) => void
-  setStatus: (status: RequestPhoneCodeStatus) => void
-  status: RequestPhoneCodeStatus
-  phoneInputInfo?: PhoneInputInfo
-  validatedPhoneNumber?: string
-  isWhatsAppSupported: boolean
-  isSmsSupported: boolean
-  isTelegramSupported: boolean
-  phoneCodeChannel: PhoneCodeChannelType
-  error?: ErrorType
-  captchaLoading: boolean
-  setCountryCode: (countryCode: CountryCode) => void
-  setPhoneNumber: (number: string) => void
-  supportedCountries: CountryCode[]
-  loadingSupportedCountries: boolean
-}
+  userSubmitPhoneNumber: (phoneCodeChannel: PhoneCodeChannelType) => void;
+  setStatus: (status: RequestPhoneCodeStatus) => void;
+  status: RequestPhoneCodeStatus;
+  phoneInputInfo?: PhoneInputInfo;
+  validatedPhoneNumber?: string;
+  isWhatsAppSupported: boolean;
+  isSmsSupported: boolean;
+  isTelegramSupported: boolean;
+  phoneCodeChannel: PhoneCodeChannelType;
+  error?: ErrorType;
+  captchaLoading: boolean;
+  setCountryCode: (countryCode: CountryCode) => void;
+  setPhoneNumber: (number: string) => void;
+  supportedCountries: CountryCode[];
+  loadingSupportedCountries: boolean;
+};
 
 export const PhoneCodeChannelToFriendlyName = {
-  [PhoneCodeChannelType.Sms]: "SMS",
-  [PhoneCodeChannelType.Whatsapp]: "WhatsApp",
-  [PhoneCodeChannelType.Telegram]: "Telegram",
-}
+  [PhoneCodeChannelType.Sms]: 'SMS',
+  [PhoneCodeChannelType.Whatsapp]: 'WhatsApp',
+  [PhoneCodeChannelType.Telegram]: 'Telegram',
+};
 
 gql`
   mutation captchaRequestAuthCode($input: CaptchaRequestAuthCodeInput!) {
@@ -91,35 +91,35 @@ gql`
       }
     }
   }
-`
+`;
 
 export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
   const [status, setStatus] = useState<RequestPhoneCodeStatus>(
     RequestPhoneCodeStatus.LoadingCountryCode,
-  )
-  const [countryCode, setCountryCode] = useState<CountryCode | undefined>()
-  const [rawPhoneNumber, setRawPhoneNumber] = useState<string>("")
-  const [validatedPhoneNumber, setValidatedPhoneNumber] = useState<string | undefined>()
+  );
+  const [countryCode, setCountryCode] = useState<CountryCode | undefined>();
+  const [rawPhoneNumber, setRawPhoneNumber] = useState<string>('');
+  const [validatedPhoneNumber, setValidatedPhoneNumber] = useState<string | undefined>();
   const [phoneCodeChannel, setPhoneCodeChannel] = useState<PhoneCodeChannelType>(
     PhoneCodeChannelType.Sms,
-  )
+  );
 
   const {
     appConfig: {
       galoyInstance: { authUrl },
     },
-  } = useAppConfig()
+  } = useAppConfig();
 
-  const { appConfig } = useAppConfig()
+  const { appConfig } = useAppConfig();
 
-  const [error, setError] = useState<ErrorType | undefined>()
-  const [captchaRequestAuthCode] = useCaptchaRequestAuthCodeMutation()
+  const [error, setError] = useState<ErrorType | undefined>();
+  const [captchaRequestAuthCode] = useCaptchaRequestAuthCodeMutation();
 
-  const { data, loading: loadingSupportedCountries } = useSupportedCountriesQuery()
+  const { data, loading: loadingSupportedCountries } = useSupportedCountriesQuery();
   const { countryCode: detectedCountryCode, loading: loadingDetectedCountryCode } =
-    useDeviceLocation({ isCustodialFlow: true })
+    useDeviceLocation({ isCustodialFlow: true });
 
-  const appCheckToken = useAppCheckToken({})
+  const appCheckToken = useAppCheckToken({});
 
   const {
     geetestError,
@@ -128,109 +128,103 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     registerCaptcha,
     resetError,
     resetValidationData,
-  } = useGeetestCaptcha()
+  } = useGeetestCaptcha();
 
-  const {
-    isTelegramSupported,
-    isWhatsAppSupported,
-    isSmsSupported,
-    allSupportedCountries,
-  } = useMemo(() => {
-    const currentCountry = data?.globals?.supportedCountries.find(
-      (country) => country.id === countryCode,
-    )
+  const { isTelegramSupported, isWhatsAppSupported, isSmsSupported, allSupportedCountries } =
+    useMemo(() => {
+      const currentCountry = data?.globals?.supportedCountries.find(
+        (country) => country.id === countryCode,
+      );
 
-    const allSupportedCountries = (data?.globals?.supportedCountries.map(
-      (country) => country.id,
-    ) || []) as CountryCode[]
+      const allSupportedCountries = (data?.globals?.supportedCountries.map(
+        (country) => country.id,
+      ) || []) as CountryCode[];
 
-    const isTelegramSupported =
-      !isIos &&
-      (currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Telegram) ||
-        false)
-    const isWhatsAppSupported =
-      currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Whatsapp) ||
-      false
-    const isSmsSupported =
-      currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Sms) || false
+      const isTelegramSupported =
+        !isIos &&
+        (currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Telegram) || false);
+      const isWhatsAppSupported =
+        currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Whatsapp) || false;
+      const isSmsSupported =
+        currentCountry?.supportedAuthChannels.includes(PhoneCodeChannelType.Sms) || false;
 
-    return {
-      isTelegramSupported,
-      isWhatsAppSupported,
-      isSmsSupported,
-      allSupportedCountries,
-    }
-  }, [data?.globals, countryCode])
+      return {
+        isTelegramSupported,
+        isWhatsAppSupported,
+        isSmsSupported,
+        allSupportedCountries,
+      };
+    }, [data?.globals, countryCode]);
 
   /** One-shot advance once detection settles, so a late re-settle cannot yank an
-   *  in-progress captcha or request back to the input step. */
-  useEffect(() => {
-    if (status !== RequestPhoneCodeStatus.LoadingCountryCode) return
-    if (loadingDetectedCountryCode) return
-    if (detectedCountryCode) setCountryCode(detectedCountryCode)
-    setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber)
-  }, [status, detectedCountryCode, loadingDetectedCountryCode])
+   *  in-progress captcha or request back to the input step. Adjusted during
+   *  render: the status guard makes it fire once per LoadingCountryCode phase. */
+  if (status === RequestPhoneCodeStatus.LoadingCountryCode && !loadingDetectedCountryCode) {
+    if (detectedCountryCode) setCountryCode(detectedCountryCode);
+    setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber);
+  }
 
   // when phone number is submitted and either captcha is requested, or appcheck is used
   useEffect(() => {
     if (status !== RequestPhoneCodeStatus.CompletingCaptchaOrAppcheck) {
-      return
+      return;
     }
 
     const captchaPath = async () => {
       if (geetestError) {
-        setStatus(RequestPhoneCodeStatus.Error)
-        setError(ErrorType.FailedCaptchaError)
-        resetError()
-        return
+        setStatus(RequestPhoneCodeStatus.Error);
+        setError(ErrorType.FailedCaptchaError);
+        resetError();
+        return;
       }
 
       if (geetestValidationData && validatedPhoneNumber) {
-        setStatus(RequestPhoneCodeStatus.RequestingCode)
+        setStatus(RequestPhoneCodeStatus.RequestingCode);
         const input = {
           phone: validatedPhoneNumber,
           challengeCode: geetestValidationData.geetestChallenge,
           validationCode: geetestValidationData.geetestValidate,
           secCode: geetestValidationData.geetestSecCode,
           channel: phoneCodeChannel,
-        } as const
-        resetValidationData()
+        } as const;
+        resetValidationData();
         logRequestAuthCode({
           instance: appConfig.galoyInstance.id,
           channel: phoneCodeChannel,
-        })
+        });
 
         try {
-          const { data } = await captchaRequestAuthCode({ variables: { input } })
+          const { data } = await captchaRequestAuthCode({ variables: { input } });
 
           if (data?.captchaRequestAuthCode.success) {
-            setStatus(RequestPhoneCodeStatus.SuccessRequestingCode)
-            return
+            setStatus(RequestPhoneCodeStatus.SuccessRequestingCode);
+            return;
           }
 
-          setStatus(RequestPhoneCodeStatus.Error)
-          const errors = data?.captchaRequestAuthCode.errors
+          setStatus(RequestPhoneCodeStatus.Error);
+          const errors = data?.captchaRequestAuthCode.errors;
 
-          if (errors && errors.some((error) => error.code === "TOO_MANY_REQUEST")) {
-            console.log("Too many attempts")
-            setError(ErrorType.TooManyAttemptsError)
+          if (errors?.some((error) => error.code === 'TOO_MANY_REQUEST')) {
+            // biome-ignore lint/suspicious/noConsole: deliberate diagnostic for rate-limited requests, pinned by the spec
+            console.log('Too many attempts');
+            setError(ErrorType.TooManyAttemptsError);
           } else {
-            setError(ErrorType.RequestCodeError)
+            setError(ErrorType.RequestCodeError);
           }
         } catch {
-          setStatus(RequestPhoneCodeStatus.Error)
-          setError(ErrorType.RequestCodeError)
+          setStatus(RequestPhoneCodeStatus.Error);
+          setError(ErrorType.RequestCodeError);
         }
       } else {
         // we first register captcha, which will set geetestValidationData
-        registerCaptcha()
+        registerCaptcha();
       }
-    }
+    };
 
     const appCheckPath = async () => {
       try {
         await axios.post(
-          authUrl + "/auth/phone/code-appcheck",
+          `${authUrl}/auth/phone/code-appcheck`,
           {
             phone: validatedPhoneNumber,
             channel: phoneCodeChannel,
@@ -240,32 +234,32 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
               Appcheck: appCheckToken,
             },
           },
-        )
+        );
 
-        setStatus(RequestPhoneCodeStatus.SuccessRequestingCode)
+        setStatus(RequestPhoneCodeStatus.SuccessRequestingCode);
       } catch (err) {
-        setStatus(RequestPhoneCodeStatus.Error)
+        setStatus(RequestPhoneCodeStatus.Error);
         if (
           isAxiosError(err) &&
-          err.response?.data.error === "UserCodeAttemptIdentifierRateLimiterExceededError"
+          err.response?.data.error === 'UserCodeAttemptIdentifierRateLimiterExceededError'
         ) {
-          setError(ErrorType.TooManyAttemptsError)
+          setError(ErrorType.TooManyAttemptsError);
         } else {
-          setError(ErrorType.RequestCodeError)
+          setError(ErrorType.RequestCodeError);
         }
       }
-    }
+    };
 
     const skipRequestPhoneCode =
-      appConfig.galoyInstance.name === "Local" ||
-      appConfig.galoyInstance.name === "Staging"
+      appConfig.galoyInstance.name === 'Local' || appConfig.galoyInstance.name === 'Staging';
 
     if (skipRequestPhoneCode) {
-      setStatus(RequestPhoneCodeStatus.SuccessRequestingCode)
+      // oxlint-disable-next-line react/set-state-in-effect -- this effect drives the request state machine off the captcha SDK's results and the publicly settable status (setStatus(CompletingCaptchaOrAppcheck) must still resolve here); moving it into the submit handler would change that contract
+      setStatus(RequestPhoneCodeStatus.SuccessRequestingCode);
     } else if (appCheckToken) {
-      appCheckPath()
+      appCheckPath();
     } else {
-      captchaPath()
+      captchaPath();
     }
   }, [
     status,
@@ -280,33 +274,33 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     registerCaptcha,
     appCheckToken,
     authUrl,
-  ])
+  ]);
 
   const setPhoneNumber = (number: string) => {
     if (status === RequestPhoneCodeStatus.RequestingCode) {
-      return
+      return;
     }
 
-    const parsedPhoneNumber = parsePhoneNumber(number, countryCode)
+    const parsedPhoneNumber = parsePhoneNumberFromString(number, countryCode);
     if (parsedPhoneNumber?.country) {
-      setCountryCode(parsedPhoneNumber.country)
+      setCountryCode(parsedPhoneNumber.country);
     }
 
-    setRawPhoneNumber(number)
-    setError(undefined)
-    setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber)
-  }
+    setRawPhoneNumber(number);
+    setError(undefined);
+    setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber);
+  };
 
   const userSubmitPhoneNumber = (phoneCodeChannel: PhoneCodeChannelType) => {
     if (
       status === RequestPhoneCodeStatus.LoadingCountryCode ||
       status === RequestPhoneCodeStatus.RequestingCode
     ) {
-      return
+      return;
     }
 
-    const parsedPhoneNumber = parsePhoneNumber(rawPhoneNumber, countryCode)
-    phoneCodeChannel && setPhoneCodeChannel(phoneCodeChannel)
+    const parsedPhoneNumber = parsePhoneNumberFromString(rawPhoneNumber, countryCode);
+    phoneCodeChannel && setPhoneCodeChannel(phoneCodeChannel);
     if (parsedPhoneNumber?.isValid()) {
       if (
         !parsedPhoneNumber.country ||
@@ -314,34 +308,34 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
         (phoneCodeChannel === PhoneCodeChannelType.Whatsapp && !isWhatsAppSupported) ||
         (phoneCodeChannel === PhoneCodeChannelType.Telegram && !isTelegramSupported)
       ) {
-        setStatus(RequestPhoneCodeStatus.Error)
-        setError(ErrorType.UnsupportedCountryError)
-        return
+        setStatus(RequestPhoneCodeStatus.Error);
+        setError(ErrorType.UnsupportedCountryError);
+        return;
       }
 
-      setValidatedPhoneNumber(parsedPhoneNumber.number)
+      setValidatedPhoneNumber(parsedPhoneNumber.number);
 
       // To Telegram it is not required to request an OTP code.
       if (phoneCodeChannel === PhoneCodeChannelType.Telegram) {
-        setStatus(RequestPhoneCodeStatus.SuccessRequestingCode)
-        return
+        setStatus(RequestPhoneCodeStatus.SuccessRequestingCode);
+        return;
       }
 
-      setStatus(RequestPhoneCodeStatus.CompletingCaptchaOrAppcheck)
+      setStatus(RequestPhoneCodeStatus.CompletingCaptchaOrAppcheck);
     } else {
-      setStatus(RequestPhoneCodeStatus.Error)
-      setError(ErrorType.InvalidPhoneNumberError)
+      setStatus(RequestPhoneCodeStatus.Error);
+      setError(ErrorType.InvalidPhoneNumberError);
     }
-  }
+  };
 
-  let phoneInputInfo: PhoneInputInfo | undefined = undefined
+  let phoneInputInfo: PhoneInputInfo | undefined;
   if (countryCode) {
     phoneInputInfo = {
       countryCode,
       formattedPhoneNumber: new AsYouType(countryCode).input(rawPhoneNumber),
       countryCallingCode: getCountryCallingCode(countryCode),
       rawPhoneNumber,
-    }
+    };
   }
 
   return {
@@ -360,5 +354,5 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     setPhoneNumber,
     supportedCountries: allSupportedCountries,
     loadingSupportedCountries: loadingSupportedCountries || loadingDetectedCountryCode,
-  }
-}
+  };
+};

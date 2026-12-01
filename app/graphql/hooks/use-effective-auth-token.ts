@@ -1,22 +1,21 @@
-import { useEffect, useState } from "react"
-
-import { useAppConfig } from "@app/hooks"
+import { useAppConfig } from '@app/hooks';
 import {
   listSelfCustodialAccounts,
   StorageReadStatus,
-} from "@app/self-custodial/storage/account-index"
-import { usePersistentStateContext } from "@app/store/persistent-state"
-import { DefaultAccountId } from "@app/types/wallet"
-import { reportError } from "@app/utils/error-logging"
+} from '@app/self-custodial/storage/account-index';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { DefaultAccountId } from '@app/types/wallet';
+import { reportError } from '@app/utils/error-logging';
+import { useEffect, useState } from 'react';
 
 const resolveActiveIsCustodial = (
   activeAccountId: string | undefined,
   knownSelfCustodialIds: ReadonlySet<string> | null,
 ): boolean => {
-  if (!activeAccountId || activeAccountId === DefaultAccountId.Custodial) return true
-  if (knownSelfCustodialIds === null) return false
-  return !knownSelfCustodialIds.has(activeAccountId)
-}
+  if (!activeAccountId || activeAccountId === DefaultAccountId.Custodial) return true;
+  if (knownSelfCustodialIds === null) return false;
+  return !knownSelfCustodialIds.has(activeAccountId);
+};
 
 /**
  * Returns the token that should be attached to Apollo requests. Self-custodial
@@ -29,43 +28,48 @@ const resolveActiveIsCustodial = (
  * the user's own custodial data.
  */
 export const useEffectiveAuthToken = (): string => {
-  const { appConfig } = useAppConfig()
-  const { persistentState } = usePersistentStateContext()
-  const { activeAccountId } = persistentState
+  const { appConfig } = useAppConfig();
+  const { persistentState } = usePersistentStateContext();
+  const { activeAccountId } = persistentState;
 
-  const [knownSelfCustodialIds, setKnownSelfCustodialIds] =
-    useState<ReadonlySet<string> | null>(null)
+  const [knownSelfCustodialIds, setKnownSelfCustodialIds] = useState<ReadonlySet<string> | null>(
+    null,
+  );
+  const [previousAccountId, setPreviousAccountId] = useState(activeAccountId);
+
+  const isCustodialAccount = !activeAccountId || activeAccountId === DefaultAccountId.Custodial;
+
+  // Switching to the custodial account forgets the self-custodial index, so a later switch back
+  // waits for a fresh read instead of trusting a stale one.
+  if (previousAccountId !== activeAccountId) {
+    setPreviousAccountId(activeAccountId);
+    if (isCustodialAccount) setKnownSelfCustodialIds(null);
+  }
 
   useEffect(() => {
-    if (!activeAccountId || activeAccountId === DefaultAccountId.Custodial) {
-      setKnownSelfCustodialIds(null)
-      return
-    }
-    let mounted = true
+    if (!activeAccountId || activeAccountId === DefaultAccountId.Custodial) return;
+    let mounted = true;
     listSelfCustodialAccounts()
       .then((result) => {
-        if (!mounted) return
+        if (!mounted) return;
         if (result.status === StorageReadStatus.Ok) {
-          setKnownSelfCustodialIds(new Set(result.entries.map((e) => e.id)))
-          return
+          setKnownSelfCustodialIds(new Set(result.entries.map((e) => e.id)));
+          return;
         }
-        reportError("auth-token account-index read", result.error)
-        setKnownSelfCustodialIds(new Set())
+        reportError('auth-token account-index read', result.error);
+        setKnownSelfCustodialIds(new Set());
       })
       .catch((err) => {
-        if (!mounted) return
-        reportError("auth-token account-index read rejected", err)
-        setKnownSelfCustodialIds(new Set())
-      })
+        if (!mounted) return;
+        reportError('auth-token account-index read rejected', err);
+        setKnownSelfCustodialIds(new Set());
+      });
     return () => {
-      mounted = false
-    }
-  }, [activeAccountId])
+      mounted = false;
+    };
+  }, [activeAccountId]);
 
-  const activeIsCustodial = resolveActiveIsCustodial(
-    activeAccountId,
-    knownSelfCustodialIds,
-  )
+  const activeIsCustodial = resolveActiveIsCustodial(activeAccountId, knownSelfCustodialIds);
 
-  return activeIsCustodial ? appConfig.token : ""
-}
+  return activeIsCustodial ? appConfig.token : '';
+};

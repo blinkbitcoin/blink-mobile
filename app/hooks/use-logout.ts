@@ -1,20 +1,19 @@
-import { useCallback } from "react"
+import { gql } from '@apollo/client';
+import { SCHEMA_VERSION_KEY } from '@app/config';
+import { useUserLogoutMutation } from '@app/graphql/generated';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { logLogout } from '@app/utils/analytics';
+import { reportError } from '@app/utils/error-logging';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import messaging from '@react-native-firebase/messaging';
+import { useCallback } from 'react';
 
-import { gql } from "@apollo/client"
-import { SCHEMA_VERSION_KEY } from "@app/config"
-import { useUserLogoutMutation } from "@app/graphql/generated"
-import { usePersistentStateContext } from "@app/store/persistent-state"
-import { logLogout } from "@app/utils/analytics"
-import { reportError } from "@app/utils/error-logging"
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import messaging from "@react-native-firebase/messaging"
-
-import KeyStoreWrapper from "../utils/storage/secureStorage"
+import KeyStoreWrapper from '../utils/storage/secureStorage';
 
 type LogoutOptions = {
-  stateToDefault?: boolean
-  token?: string
-  isValidToken?: boolean
+  stateToDefault?: boolean;
+  token?: string;
+  isValidToken?: boolean;
   /**
    * Signs out of the active session and leaves everything the device has
    * stored alone: the saved profiles, the PIN, the biometrics flag and the
@@ -30,8 +29,8 @@ type LogoutOptions = {
    * Only the untokened path reads this; a call that passes a token is already
    * scoped to that one session and destroys nothing else.
    */
-  preserveStoredCredentials?: boolean
-}
+  preserveStoredCredentials?: boolean;
+};
 
 gql`
   mutation userLogout($input: UserLogoutInput!) {
@@ -39,13 +38,13 @@ gql`
       success
     }
   }
-`
+`;
 
 const useLogout = () => {
-  const { resetState, clearToken } = usePersistentStateContext()
+  const { resetState, clearToken } = usePersistentStateContext();
   const [userLogoutMutation] = useUserLogoutMutation({
-    fetchPolicy: "no-cache",
-  })
+    fetchPolicy: 'no-cache',
+  });
 
   const logout = useCallback(
     async ({
@@ -58,39 +57,39 @@ const useLogout = () => {
         // Isolated: a failed push-token fetch must never skip the local
         // key-store cleanup below. The server-side revocation is best-effort
         // and simply skipped without a device token.
-        let deviceToken: string | undefined
+        let deviceToken: string | undefined;
         try {
-          deviceToken = await messaging().getToken()
+          deviceToken = await messaging().getToken();
         } catch (err) {
-          reportError("logout device token fetch", err)
+          reportError('logout device token fetch', err);
         }
 
-        let context: { headers: { authorization: string } } | undefined
+        let context: { headers: { authorization: string } } | undefined;
         if (token) {
-          await KeyStoreWrapper.removeSessionProfileByToken(token)
+          await KeyStoreWrapper.removeSessionProfileByToken(token);
           // Removing the profile that backs the active session must also drop
           // the keychain token: a crash before the caller saves the next
           // token would otherwise resurrect a session whose profile is gone.
           // Via the provider, so its dirty-check ref learns the slot is empty —
           // a direct keystore removal would leave the ref stale and make every
           // later save skip the write it thinks already happened.
-          const activeToken = await KeyStoreWrapper.getActiveToken()
+          const activeToken = await KeyStoreWrapper.getActiveToken();
           if (activeToken === token) {
-            await clearToken()
+            await clearToken();
           }
-          context = { headers: { authorization: `Bearer ${token}` } }
+          context = { headers: { authorization: `Bearer ${token}` } };
         } else {
           if (!preserveStoredCredentials) {
-            await AsyncStorage.multiRemove([SCHEMA_VERSION_KEY])
-            await KeyStoreWrapper.removeIsBiometricsEnabled()
-            await KeyStoreWrapper.removePin()
-            await KeyStoreWrapper.clearPinFailureState()
-            await KeyStoreWrapper.removeSessionProfiles()
+            await AsyncStorage.multiRemove([SCHEMA_VERSION_KEY]);
+            await KeyStoreWrapper.removeIsBiometricsEnabled();
+            await KeyStoreWrapper.removePin();
+            await KeyStoreWrapper.clearPinFailureState();
+            await KeyStoreWrapper.removeSessionProfiles();
           }
-          await clearToken()
+          await clearToken();
         }
 
-        logLogout()
+        logLogout();
 
         if (token && isValidToken && deviceToken) {
           await Promise.race([
@@ -102,28 +101,29 @@ const useLogout = () => {
             // this is handy for the case where the server is down, or in dev mode
             new Promise((_, reject) => {
               setTimeout(() => {
-                reject(new Error("Logout mutation timeout"))
-              }, 2000)
+                reject(new Error('Logout mutation timeout'));
+              }, 2000);
             }),
-          ])
+          ]);
         }
       } catch (err: unknown) {
         if (err instanceof Error) {
-          reportError("logout", err)
-          console.debug({ err }, `error logout`)
+          reportError('logout', err);
+          // biome-ignore lint/suspicious/noConsole: deliberate diagnostic log alongside reportError
+          console.debug({ err }, `error logout`);
         }
       } finally {
         if (stateToDefault) {
-          resetState()
+          resetState();
         }
       }
     },
     [resetState, clearToken, userLogoutMutation],
-  )
+  );
 
   return {
     logout,
-  }
-}
+  };
+};
 
-export default useLogout
+export default useLogout;

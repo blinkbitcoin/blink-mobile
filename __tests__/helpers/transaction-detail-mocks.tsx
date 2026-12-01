@@ -1,4 +1,4 @@
-import * as React from "react"
+import * as React from 'react';
 
 /**
  * Shared mocks for the transaction-detail-screen specs.
@@ -20,18 +20,23 @@ import * as React from "react"
  * a thunk rather than a spy.
  */
 
+const RN = jest.requireActual<typeof import('react-native')>('react-native');
+
 export const TEST_GALOY_INSTANCE = {
-  name: "Blink",
-  blockExplorer: "https://mempool.space/tx/",
-  sparkExplorer: "https://sparkscan.io/tx/",
-}
+  name: 'Blink',
+  blockExplorer: 'https://mempool.space/tx/',
+  sparkExplorer: 'https://sparkscan.io/tx/',
+};
 
 const colors: Record<string, string> = {
-  grey5: "#f5f5f5",
-  primary: "#fc5805",
-  black: "#000",
-  white: "#fff",
-}
+  grey5: '#f5f5f5',
+  primary: '#fc5805',
+  black: '#000',
+  white: '#fff',
+};
+
+const MockThemedText = ({ children, ...props }: { children: React.ReactNode }) =>
+  React.createElement('Text', props, children);
 
 /**
  * `@rn-vui/themed` reduced to the pieces the screen uses. Text renders as a
@@ -48,50 +53,49 @@ export const mockThemedText = () => ({
     ) =>
     (params: Record<string, unknown> = {}) =>
       fn({ colors }, params),
-  Text: ({ children, ...props }: { children: React.ReactNode }) =>
-    React.createElement("Text", props, children),
-  useTheme: () => ({ theme: { colors, mode: "light" } }),
-})
+  Text: MockThemedText,
+  useTheme: () => ({ theme: { colors, mode: 'light' } }),
+});
 
 export const mockSafeAreaInsets = () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-})
+});
+
+const MockScreen = ({ children }: { children: React.ReactNode }) =>
+  React.createElement('View', { testID: 'screen' }, children);
 
 export const mockScreen = () => ({
-  Screen: ({ children }: { children: React.ReactNode }) =>
-    React.createElement("View", { testID: "screen" }, children),
-})
+  Screen: MockScreen,
+});
 
 /**
  * IconAction renders a GaloyIconButton; reduce it to a plain Pressable so the
  * explorer / copy icons can be pressed by testID without the themed internals.
  */
-export const mockGaloyIconButton = () => {
-  const { Pressable } = jest.requireActual("react-native")
-  return {
-    GaloyIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
-      React.createElement(Pressable, { testID: name, onPress }),
-  }
-}
+const MockGaloyIconButton = ({ name, onPress }: { name: string; onPress: () => void }) =>
+  React.createElement(RN.Pressable, { testID: name, onPress });
 
-export const mockGaloyPrimaryButton = () => {
-  const { Pressable, Text } = jest.requireActual("react-native")
-  return {
-    GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
-      React.createElement(
-        Pressable,
-        { testID: "primary-button", onPress },
-        React.createElement(Text, null, title),
-      ),
-  }
-}
+export const mockGaloyIconButton = () => ({
+  GaloyIconButton: MockGaloyIconButton,
+});
+
+const MockGaloyPrimaryButton = ({ title, onPress }: { title: string; onPress: () => void }) =>
+  React.createElement(
+    RN.Pressable,
+    { testID: 'primary-button', onPress },
+    React.createElement(RN.Text, null, title),
+  );
+
+export const mockGaloyPrimaryButton = () => ({
+  GaloyPrimaryButton: MockGaloyPrimaryButton,
+});
 
 export const mockGeneratedGraphql = () => ({
   TransactionFragmentDoc: {},
-  WalletCurrency: { Btc: "BTC", Usd: "USD" },
+  WalletCurrency: { Btc: 'BTC', Usd: 'USD' },
   useTransactionListForDefaultAccountLazyQuery: () => [jest.fn()],
   useHomeAuthedQuery: () => ({ data: undefined }),
-})
+});
 
 /**
  * `getCopyToClipboard` is a thunk, not the spy itself: the factory runs while
@@ -101,8 +105,10 @@ export const mockGeneratedGraphql = () => ({
  */
 export const mockAppHooks = ({
   getCopyToClipboard,
-}: { getCopyToClipboard?: () => jest.Mock } = {}) => {
-  const unobservedCopy = jest.fn()
+}: {
+  getCopyToClipboard?: () => jest.Mock;
+} = {}) => {
+  const unobservedCopy = jest.fn();
   return {
     useAppConfig: () => ({ appConfig: { galoyInstance: TEST_GALOY_INSTANCE } }),
     useClipboard: () => ({
@@ -113,16 +119,16 @@ export const mockAppHooks = ({
       latestUsdTxId: undefined,
       markTxSeen: jest.fn(),
     }),
-  }
-}
+  };
+};
 
 export const mockDisplayCurrency = () => ({
   useDisplayCurrency: () => ({
-    formatMoneyAmount: () => "1,000 sats",
-    formatCurrency: () => "$1.00",
+    formatMoneyAmount: () => '1,000 sats',
+    formatCurrency: () => '$1.00',
   }),
-})
+});
 
 export const mockNavigation = () => ({
   useNavigation: () => ({ goBack: jest.fn() }),
-})
+});

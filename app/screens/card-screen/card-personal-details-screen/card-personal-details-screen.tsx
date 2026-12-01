@@ -1,29 +1,28 @@
-import React from "react"
-import { ActivityIndicator, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
 import {
   AvatarInitial,
   ContactSupportRow,
   InfoCard,
   InputField,
   SettingItemRow,
-} from "@app/components/card-screen"
-import { IconTextButton } from "@app/components/icon-text-button"
-import { Screen } from "@app/components/screen"
-import { SettingsGroup } from "@app/screens/settings-screen/group"
-import { OnboardingStatus } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { getKycBannerConfig } from "./get-kyc-banner-config"
-import { usePersonalDetailsData } from "./hooks"
+} from '@app/components/card-screen';
+import { IconTextButton } from '@app/components/icon-text-button';
+import { Screen } from '@app/components/screen';
+import { OnboardingStatus } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { getKycBannerConfig } from './get-kyc-banner-config';
+import { usePersonalDetailsData } from './hooks';
 
 export const CardPersonalDetailsScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const LLPersonalDetails = LL.CardFlow.PersonalDetails
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const LLPersonalDetails = LL.CardFlow.PersonalDetails;
 
   const {
     firstName,
@@ -35,7 +34,7 @@ export const CardPersonalDetailsScreen: React.FC = () => {
     // TODO: uncomment when shipping address section is enabled
     // shippingAddress,
     loading,
-  } = usePersonalDetailsData()
+  } = usePersonalDetailsData();
 
   const kycBanner = getKycBannerConfig({
     status: onboardingStatus,
@@ -46,12 +45,13 @@ export const CardPersonalDetailsScreen: React.FC = () => {
       error: colors.error,
       info: colors.primary,
     },
-  })
+  });
 
   const handleChangeKycInformation = () => {
     // TODO: replace with real KYC action when is available
-    console.log("Change KYC information pressed")
-  }
+    // biome-ignore lint/suspicious/noConsole: placeholder handler until the feature ships; the spec pins this log as today's behaviour
+    console.log('Change KYC information pressed');
+  };
 
   /*
    * TODO: uncomment when shipping address section is enabled
@@ -67,7 +67,7 @@ export const CardPersonalDetailsScreen: React.FC = () => {
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       </Screen>
-    )
+    );
   }
 
   return (
@@ -77,9 +77,7 @@ export const CardPersonalDetailsScreen: React.FC = () => {
           <AvatarInitial name={fullName} />
           <View style={styles.nameContainer}>
             <Text style={styles.fullName}>{fullName}</Text>
-            <Text style={styles.cardholderLabel}>
-              {LLPersonalDetails.blinkVisaCardholder()}
-            </Text>
+            <Text style={styles.cardholderLabel}>{LLPersonalDetails.blinkVisaCardholder()}</Text>
           </View>
         </View>
 
@@ -153,14 +151,14 @@ export const CardPersonalDetailsScreen: React.FC = () => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   loadingContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   content: {
     paddingHorizontal: 24,
@@ -169,24 +167,24 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   headerSection: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 8,
   },
   nameContainer: {
-    alignItems: "center",
+    alignItems: 'center',
   },
   fullName: {
     color: colors.black,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '700',
     lineHeight: 20,
   },
   cardholderLabel: {
     color: colors.grey2,
     fontSize: 12,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 18,
   },
   section: {
@@ -195,11 +193,11 @@ const useStyles = makeStyles(({ colors }) => ({
   sectionTitle: {
     color: colors.black,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 20,
   },
   dividerStyle: {
     marginHorizontal: 18,
   },
-}))
+}));

@@ -1,88 +1,86 @@
-import { act, renderHook } from "@testing-library/react-hooks"
-import { Animated, Easing } from "react-native"
-
-import { useDropInOutAnimation } from "@app/components/animations/drop-in-out-animation"
+import { useDropInOutAnimation } from '@app/components/animations/drop-in-out-animation';
+import { act, renderHook } from '@testing-library/react-hooks';
+import { Animated, Easing } from 'react-native';
 
 type Composite = {
-  kind: string
-  children?: unknown[]
-  start: jest.Mock
-  stop: jest.Mock
-}
+  kind: string;
+  children?: unknown[];
+  start: jest.Mock;
+  stop: jest.Mock;
+};
 
-type Value = Animated.Value & { _value: number }
+type Value = Animated.Value & { _value: number };
 
-const valueOf = (value: Animated.Value) => (value as Value)._value
+const readValue = (value: Animated.Value) => (value as Value)._value;
 
-describe("useDropInOutAnimation", () => {
-  let parallels: Composite[]
+describe('useDropInOutAnimation', () => {
+  let parallels: Composite[];
 
   beforeEach(() => {
-    parallels = []
+    parallels = [];
     jest
-      .spyOn(Animated, "timing")
+      .spyOn(Animated, 'timing')
       .mockImplementation(
         (value, config) =>
-          ({ kind: "timing", value, config }) as unknown as Animated.CompositeAnimation,
-      )
+          ({ kind: 'timing', value, config }) as unknown as Animated.CompositeAnimation,
+      );
     jest
-      .spyOn(Animated, "spring")
+      .spyOn(Animated, 'spring')
       .mockImplementation(
         (value, config) =>
-          ({ kind: "spring", value, config }) as unknown as Animated.CompositeAnimation,
-      )
+          ({ kind: 'spring', value, config }) as unknown as Animated.CompositeAnimation,
+      );
     jest
-      .spyOn(Animated, "sequence")
+      .spyOn(Animated, 'sequence')
       .mockImplementation(
-        (children) =>
-          ({ kind: "sequence", children }) as unknown as Animated.CompositeAnimation,
-      )
-    jest.spyOn(Animated, "parallel").mockImplementation((children) => {
+        (children) => ({ kind: 'sequence', children }) as unknown as Animated.CompositeAnimation,
+      );
+    jest.spyOn(Animated, 'parallel').mockImplementation((children) => {
       const composite: Composite = {
-        kind: "parallel",
+        kind: 'parallel',
         children,
         start: jest.fn(),
         stop: jest.fn(),
-      }
-      parallels.push(composite)
-      return composite as unknown as Animated.CompositeAnimation
-    })
-  })
+      };
+      parallels.push(composite);
+      return composite as unknown as Animated.CompositeAnimation;
+    });
+  });
 
   afterEach(() => {
-    jest.restoreAllMocks()
-  })
+    jest.restoreAllMocks();
+  });
 
   const finishEntry = (composite: Composite) => {
-    const onDone = composite.start.mock.calls[0][0] as () => void
-    act(() => onDone())
-  }
+    const onDone = composite.start.mock.calls[0][0] as () => void;
+    act(() => onDone());
+  };
 
-  it("uses the default options when called without arguments", () => {
-    const { result } = renderHook(() => useDropInOutAnimation())
+  it('uses the default options when called without arguments', () => {
+    const { result } = renderHook(() => useDropInOutAnimation());
 
-    expect(valueOf(result.current.opacity)).toBe(0)
-    expect(valueOf(result.current.translateY)).toBe(-56)
-    expect(parallels).toHaveLength(1)
+    expect(readValue(result.current.opacity)).toBe(0);
+    expect(readValue(result.current.translateY)).toBe(-56);
+    expect(parallels).toHaveLength(1);
 
     const [fade, drop] = parallels[0].children as [
       { config: Animated.TimingAnimationConfig },
       { children: [{ config: Animated.TimingAnimationConfig }, { config: object }] },
-    ]
+    ];
     expect(fade.config).toEqual({
       toValue: 1,
       duration: 144,
       delay: 0,
       easing: expect.any(Function),
       useNativeDriver: true,
-    })
+    });
     expect(drop.children[0].config).toEqual({
       toValue: 5,
       duration: 180,
       delay: 0,
       easing: expect.any(Function),
       useNativeDriver: true,
-    })
+    });
     expect(drop.children[1].config).toEqual({
       toValue: 0,
       stiffness: 200,
@@ -90,11 +88,11 @@ describe("useDropInOutAnimation", () => {
       mass: 0.6,
       velocity: 0.4,
       useNativeDriver: true,
-    })
-    expect(parallels[0].start).toHaveBeenCalledTimes(1)
-  })
+    });
+    expect(parallels[0].start).toHaveBeenCalledTimes(1);
+  });
 
-  it("passes custom options through to the entry animation", () => {
+  it('passes custom options through to the entry animation', () => {
     renderHook(() =>
       useDropInOutAnimation({
         delay: 40,
@@ -105,109 +103,107 @@ describe("useDropInOutAnimation", () => {
         springDamping: 7,
         springVelocity: 1,
       }),
-    )
+    );
 
     const [fade, drop] = parallels[0].children as [
       { config: Animated.TimingAnimationConfig },
       { children: [{ config: Animated.TimingAnimationConfig }, { config: object }] },
-    ]
-    expect(fade.config).toMatchObject({ toValue: 1, duration: 80, delay: 40 })
+    ];
+    expect(fade.config).toMatchObject({ toValue: 1, duration: 80, delay: 40 });
     expect(drop.children[0].config).toMatchObject({
       toValue: 3,
       duration: 100,
       delay: 40,
-    })
+    });
     expect(drop.children[1].config).toMatchObject({
       stiffness: 50,
       damping: 7,
       velocity: 1,
-    })
-  })
+    });
+  });
 
-  it("snaps to the hidden position without animating when it was never shown", () => {
-    const { result } = renderHook(() =>
-      useDropInOutAnimation({ visible: false, distance: 30 }),
-    )
+  it('snaps to the hidden position without animating when it was never shown', () => {
+    const { result } = renderHook(() => useDropInOutAnimation({ visible: false, distance: 30 }));
 
-    expect(parallels).toHaveLength(0)
-    expect(valueOf(result.current.opacity)).toBe(0)
-    expect(valueOf(result.current.translateY)).toBe(-30)
-  })
+    expect(parallels).toHaveLength(0);
+    expect(readValue(result.current.opacity)).toBe(0);
+    expect(readValue(result.current.translateY)).toBe(-30);
+  });
 
-  it("plays the exit animation when hidden after the entry finished", () => {
+  it('plays the exit animation when hidden after the entry finished', () => {
     const { rerender } = renderHook(
       ({ visible }: { visible: boolean }) =>
         useDropInOutAnimation({ visible, distance: 40, durationOut: 90 }),
       { initialProps: { visible: true } },
-    )
-    finishEntry(parallels[0])
+    );
+    finishEntry(parallels[0]);
 
-    rerender({ visible: false })
+    rerender({ visible: false });
 
-    expect(parallels).toHaveLength(2)
-    const exit = parallels[1]
+    expect(parallels).toHaveLength(2);
+    const exit = parallels[1];
     const [fadeOut, rise] = exit.children as [
       { config: Animated.TimingAnimationConfig },
       { config: Animated.TimingAnimationConfig },
-    ]
+    ];
     expect(fadeOut.config).toEqual({
       toValue: 0,
       duration: 90,
       easing: expect.any(Function),
       useNativeDriver: true,
-    })
+    });
     expect(rise.config).toEqual({
       toValue: -40,
       duration: 90,
       easing: expect.any(Function),
       useNativeDriver: true,
-    })
-    expect(exit.start).toHaveBeenCalledTimes(1)
+    });
+    expect(exit.start).toHaveBeenCalledTimes(1);
     // Changing visibility tears down the previous entry animation.
-    expect(parallels[0].stop).toHaveBeenCalledTimes(1)
-  })
+    expect(parallels[0].stop).toHaveBeenCalledTimes(1);
+  });
 
-  it("snaps instead of animating out when hidden before the entry finished", () => {
+  it('snaps instead of animating out when hidden before the entry finished', () => {
     const { result, rerender } = renderHook(
       ({ visible }: { visible: boolean }) => useDropInOutAnimation({ visible }),
       { initialProps: { visible: true } },
-    )
+    );
 
-    rerender({ visible: false })
+    rerender({ visible: false });
 
-    expect(parallels).toHaveLength(1)
-    expect(valueOf(result.current.translateY)).toBe(-56)
-  })
+    expect(parallels).toHaveLength(1);
+    expect(readValue(result.current.translateY)).toBe(-56);
+  });
 
-  it("does not animate out twice in a row", () => {
+  it('does not animate out twice in a row', () => {
     const { rerender } = renderHook(
       ({ visible, delay }: { visible: boolean; delay: number }) =>
         useDropInOutAnimation({ visible, delay }),
       { initialProps: { visible: true, delay: 0 } },
-    )
-    finishEntry(parallels[0])
+    );
+    finishEntry(parallels[0]);
 
-    rerender({ visible: false, delay: 0 })
-    rerender({ visible: false, delay: 10 })
+    rerender({ visible: false, delay: 0 });
+    rerender({ visible: false, delay: 10 });
 
-    expect(parallels).toHaveLength(2)
-  })
+    expect(parallels).toHaveLength(2);
+  });
 
-  it("uses cubic and quad easings for the entry", () => {
-    const outSpy = jest.spyOn(Easing, "out")
-    const inSpy = jest.spyOn(Easing, "in")
+  it('uses cubic and quad easings for the entry', () => {
+    const outSpy = jest.spyOn(Easing, 'out');
+    const inSpy = jest.spyOn(Easing, 'in');
 
-    renderHook(() => useDropInOutAnimation())
+    renderHook(() => useDropInOutAnimation());
 
-    expect(outSpy).toHaveBeenCalledWith(Easing.cubic)
-    expect(inSpy).toHaveBeenCalledWith(Easing.quad)
-  })
+    expect(outSpy).toHaveBeenCalledWith(Easing.cubic);
+    expect(inSpy).toHaveBeenCalledWith(Easing.quad);
+  });
 
-  it("stops the entry animation on unmount", () => {
-    const { unmount } = renderHook(() => useDropInOutAnimation())
+  it('stops the entry animation on unmount', () => {
+    const { unmount } = renderHook(() => useDropInOutAnimation());
 
-    unmount()
+    unmount();
 
-    expect(parallels[0].stop).toHaveBeenCalledTimes(1)
-  })
-})
+    expect(parallels[0].stop).toHaveBeenCalledTimes(1);
+  });
+});

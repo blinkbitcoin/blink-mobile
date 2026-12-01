@@ -1,70 +1,54 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react"
+import { useFeatureFlags } from '@app/config/feature-flags-context';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import type { NormalizedTransaction } from '@app/types/transaction';
+import { AccountType, type ActiveWalletState, ActiveWalletStatus } from '@app/types/wallet';
+import { recordAppError } from '@app/utils/error-reporting';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
+import type React from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-import { type BreezSdkInterface } from "@breeztech/breez-sdk-spark-react-native"
-
-import { recordAppError } from "@app/utils/error-reporting"
-
-import { useFeatureFlags } from "@app/config/feature-flags-context"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { type NormalizedTransaction } from "@app/types/transaction"
-import {
-  AccountType,
-  ActiveWalletStatus,
-  type ActiveWalletState,
-} from "@app/types/wallet"
-
-import { getLightningAddress } from "../bridge"
-import { useSdkLifecycle } from "../hooks/use-sdk-lifecycle"
-import { classifySdkError, SelfCustodialErrorCode } from "../sdk-error"
-import { setSelfCustodialLightningAddress } from "../storage/account-index"
+import { getLightningAddress } from '../bridge';
+import { useSdkLifecycle } from '../hooks/use-sdk-lifecycle';
+import { classifySdkError, SelfCustodialErrorCode } from '../sdk-error';
+import { setSelfCustodialLightningAddress } from '../storage/account-index';
 
 const LightningAddressOperation = {
-  Resolve: "resolve",
-  Persist: "persist",
-  Refresh: "refresh",
-} as const
+  Resolve: 'resolve',
+  Persist: 'persist',
+  Refresh: 'refresh',
+} as const;
 
 type LightningAddressOperation =
-  (typeof LightningAddressOperation)[keyof typeof LightningAddressOperation]
+  (typeof LightningAddressOperation)[keyof typeof LightningAddressOperation];
 
-const reportLightningAddressError = (
-  operation: LightningAddressOperation,
-  err: unknown,
-): void => {
-  const message = err instanceof Error ? err.message : String(err)
+const reportLightningAddressError = (operation: LightningAddressOperation, err: unknown): void => {
+  const message = err instanceof Error ? err.message : String(err);
   recordAppError(new Error(`Lightning address ${operation} failed: ${message}`), {
     expected: classifySdkError(err) === SelfCustodialErrorCode.NetworkError,
-  })
-}
+  });
+};
 
 type SelfCustodialWalletContextValue = ActiveWalletState & {
-  allTransactions: NormalizedTransaction[]
-  retry: () => void
-  sdk: BreezSdkInterface | null
+  allTransactions: NormalizedTransaction[];
+  retry: () => void;
+  sdk: BreezSdkInterface | null;
   /** The account the connected `sdk` belongs to, which is not always the active one: the
    *  provider's teardown runs after its descendants' effects, so on the commit where the
    *  user switches accounts a consumer sees the new active id beside the old connection.
    *  Anything that signs with the SDK and records the result elsewhere has to compare. */
-  connectedAccountId: string | null
-  lightningAddress: string | null
-  isStableBalanceActive?: boolean
-  lastReceivedPaymentId: string | null
-  hasMoreTransactions: boolean
-  loadingMore: boolean
-  loadMore: () => Promise<void>
-  refreshWallets: () => Promise<void>
-  refreshStableBalanceActive: () => Promise<void>
-  updateCurrentSelfCustodialAccount: () => Promise<void>
-}
+  connectedAccountId: string | null;
+  lightningAddress: string | null;
+  isStableBalanceActive?: boolean;
+  lastReceivedPaymentId: string | null;
+  hasMoreTransactions: boolean;
+  loadingMore: boolean;
+  loadMore: () => Promise<void>;
+  refreshWallets: () => Promise<void>;
+  refreshStableBalanceActive: () => Promise<void>;
+  updateCurrentSelfCustodialAccount: () => Promise<void>;
+};
 
-const noop = async () => {}
+const noop = async () => {};
 
 const defaultState: SelfCustodialWalletContextValue = {
   wallets: [],
@@ -82,20 +66,17 @@ const defaultState: SelfCustodialWalletContextValue = {
   refreshWallets: noop,
   refreshStableBalanceActive: noop,
   updateCurrentSelfCustodialAccount: noop,
-}
+};
 
-const SelfCustodialWalletContext =
-  createContext<SelfCustodialWalletContextValue>(defaultState)
+const SelfCustodialWalletContext = createContext<SelfCustodialWalletContextValue>(defaultState);
 
-export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
-  children,
-}) => {
-  const { activeAccount, reloadSelfCustodialAccounts } = useAccountRegistry()
+export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const { activeAccount, reloadSelfCustodialAccounts } = useAccountRegistry();
   const activeSelfCustodialAccountId =
-    activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null
+    activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null;
 
-  const [retryCount, setRetryCount] = useState(0)
-  const { stableBalanceEnabled } = useFeatureFlags()
+  const [retryCount, setRetryCount] = useState(0);
+  const { stableBalanceEnabled } = useFeatureFlags();
   const {
     wallets,
     allTransactions,
@@ -109,60 +90,65 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
     loadMore,
     refreshWallets,
     refreshStableBalanceActive,
-  } = useSdkLifecycle(activeSelfCustodialAccountId, retryCount)
+  } = useSdkLifecycle(activeSelfCustodialAccountId, retryCount);
 
-  const isStableBalanceActive = stableBalanceEnabled && sdkStableBalanceActive
+  const isStableBalanceActive = stableBalanceEnabled && sdkStableBalanceActive;
 
   const retry = useCallback(() => {
-    setRetryCount((prev) => prev + 1)
-  }, [])
+    setRetryCount((prev) => prev + 1);
+  }, []);
 
-  const [lightningAddress, setLightningAddress] = useState<string | null>(null)
+  const [lightningAddress, setLightningAddress] = useState<string | null>(null);
+  const [lightningAddressAccountId, setLightningAddressAccountId] = useState(
+    activeSelfCustodialAccountId,
+  );
+
+  // Switching accounts clears the previous account's address.
+  if (lightningAddressAccountId !== activeSelfCustodialAccountId) {
+    setLightningAddressAccountId(activeSelfCustodialAccountId);
+    setLightningAddress(null);
+  }
 
   useEffect(() => {
-    setLightningAddress(null)
-  }, [activeSelfCustodialAccountId])
-
-  useEffect(() => {
-    if (!sdk || !connectedAccountId) return undefined
-    let mounted = true
-    const accountId = connectedAccountId
+    if (!sdk || !connectedAccountId) return undefined;
+    let mounted = true;
+    const accountId = connectedAccountId;
 
     const resolveAndPersist = async () => {
       try {
-        const info = await getLightningAddress(sdk)
-        if (!mounted) return
-        const resolved = info?.lightningAddress ?? null
-        setLightningAddress(resolved)
-        if (!resolved) return
+        const info = await getLightningAddress(sdk);
+        if (!mounted) return;
+        const resolved = info?.lightningAddress ?? null;
+        setLightningAddress(resolved);
+        if (!resolved) return;
         await setSelfCustodialLightningAddress(accountId, resolved).catch((err) => {
-          reportLightningAddressError(LightningAddressOperation.Persist, err)
-        })
-        if (mounted) await reloadSelfCustodialAccounts()
+          reportLightningAddressError(LightningAddressOperation.Persist, err);
+        });
+        if (mounted) await reloadSelfCustodialAccounts();
       } catch (err) {
-        reportLightningAddressError(LightningAddressOperation.Resolve, err)
+        reportLightningAddressError(LightningAddressOperation.Resolve, err);
       }
-    }
+    };
 
-    resolveAndPersist()
+    resolveAndPersist();
 
     return () => {
-      mounted = false
-    }
-  }, [sdk, connectedAccountId, reloadSelfCustodialAccounts])
+      mounted = false;
+    };
+  }, [sdk, connectedAccountId, reloadSelfCustodialAccounts]);
 
   const updateCurrentSelfCustodialAccount = useCallback(async () => {
-    if (!sdk || !connectedAccountId) return
+    if (!sdk || !connectedAccountId) return;
     try {
-      const info = await getLightningAddress(sdk)
-      const resolved = info?.lightningAddress ?? null
-      setLightningAddress(resolved)
-      await setSelfCustodialLightningAddress(connectedAccountId, resolved)
-      await reloadSelfCustodialAccounts()
+      const info = await getLightningAddress(sdk);
+      const resolved = info?.lightningAddress ?? null;
+      setLightningAddress(resolved);
+      await setSelfCustodialLightningAddress(connectedAccountId, resolved);
+      await reloadSelfCustodialAccounts();
     } catch (err) {
-      reportLightningAddressError(LightningAddressOperation.Refresh, err)
+      reportLightningAddressError(LightningAddressOperation.Refresh, err);
     }
-  }, [sdk, connectedAccountId, reloadSelfCustodialAccounts])
+  }, [sdk, connectedAccountId, reloadSelfCustodialAccounts]);
 
   const value = useMemo(
     (): SelfCustodialWalletContextValue => ({
@@ -200,14 +186,14 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
       refreshStableBalanceActive,
       updateCurrentSelfCustodialAccount,
     ],
-  )
+  );
 
   return (
     <SelfCustodialWalletContext.Provider value={value}>
       {children}
     </SelfCustodialWalletContext.Provider>
-  )
-}
+  );
+};
 
 export const useSelfCustodialWallet = (): SelfCustodialWalletContextValue =>
-  useContext(SelfCustodialWalletContext)
+  useContext(SelfCustodialWalletContext);

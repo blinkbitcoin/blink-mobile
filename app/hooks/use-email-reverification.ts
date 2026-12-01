@@ -1,15 +1,14 @@
-import { useCallback } from "react"
-import { Alert } from "react-native"
-
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 import {
   useUserEmailDeleteMutation,
   useUserEmailRegistrationInitiateMutation,
-} from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+} from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback } from 'react';
+import { Alert } from 'react-native';
 
 gql`
   mutation userEmailDelete {
@@ -44,7 +43,7 @@ gql`
       }
     }
   }
-`
+`;
 
 /**
  * Re-verification for an address the account already holds. The registration
@@ -54,12 +53,11 @@ gql`
  * land on this state and must behave the same way.
  */
 export const useEmailReverification = () => {
-  const { LL } = useI18nContext()
-  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [emailDeleteMutation, { loading: deleting }] = useUserEmailDeleteMutation()
-  const [setEmailMutation, { loading: registering }] =
-    useUserEmailRegistrationInitiateMutation()
+  const [emailDeleteMutation, { loading: deleting }] = useUserEmailDeleteMutation();
+  const [setEmailMutation, { loading: registering }] = useUserEmailRegistrationInitiateMutation();
 
   const confirmEmailAgain = useCallback(
     async (email: string) => {
@@ -67,52 +65,49 @@ export const useEmailReverification = () => {
         await emailDeleteMutation({
           // to avoid flacky behavior
           // this could lead to inconsistent state if delete works but set fails
-          fetchPolicy: "no-cache",
-        })
+          fetchPolicy: 'no-cache',
+        });
 
         const { data } = await setEmailMutation({
           variables: { input: { email } },
-        })
+        });
 
-        const errors = data?.userEmailRegistrationInitiate.errors
+        const errors = data?.userEmailRegistrationInitiate.errors;
         if (errors && errors.length > 0) {
-          Alert.alert(errors[0].message)
+          Alert.alert(errors[0].message);
         }
 
-        const emailRegistrationId =
-          data?.userEmailRegistrationInitiate.emailRegistrationId
+        const emailRegistrationId = data?.userEmailRegistrationInitiate.emailRegistrationId;
 
         if (emailRegistrationId) {
-          navigate("emailRegistrationValidate", {
+          navigate('emailRegistrationValidate', {
             emailRegistrationId,
             email,
-          })
+          });
         } else {
-          console.warn("no flow returned")
+          // biome-ignore lint/suspicious/noConsole: deliberate diagnostic when the registration flow returns no id
+          console.warn('no flow returned');
         }
       } catch (err) {
-        console.error(err, "error in setEmailMutation")
+        // biome-ignore lint/suspicious/noConsole: intentional error reporting for a failed email mutation
+        console.error(err, 'error in setEmailMutation');
       }
     },
     [emailDeleteMutation, setEmailMutation, navigate],
-  )
+  );
 
   const promptReverification = useCallback(
     (email: string) => {
-      Alert.alert(
-        LL.AccountScreen.emailUnverified(),
-        LL.AccountScreen.emailUnverifiedContent(),
-        [
-          { text: LL.common.cancel(), onPress: () => {} },
-          {
-            text: LL.common.ok(),
-            onPress: () => confirmEmailAgain(email),
-          },
-        ],
-      )
+      Alert.alert(LL.AccountScreen.emailUnverified(), LL.AccountScreen.emailUnverifiedContent(), [
+        { text: LL.common.cancel(), onPress: () => {} },
+        {
+          text: LL.common.ok(),
+          onPress: () => confirmEmailAgain(email),
+        },
+      ]);
     },
     [LL, confirmEmailAgain],
-  )
+  );
 
-  return { promptReverification, spinner: deleting || registering }
-}
+  return { promptReverification, spinner: deleting || registering };
+};

@@ -1,43 +1,40 @@
-import * as React from "react"
-import { Alert, View } from "react-native"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { recordAppError } from "@app/utils/error-reporting"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, useTheme } from "@rn-vui/themed"
-
-import { useUnlockScreen } from "./unlock-screen"
-
-import AppLogoDarkMode from "../../assets/logo/app-logo-dark.svg"
-import AppLogoLightMode from "../../assets/logo/blink-logo-light.svg"
-import { Screen } from "../../components/screen"
-import useLogout from "../../hooks/use-logout"
-import type { RootStackParamList } from "../../navigation/stack-param-lists"
-import BiometricWrapper from "../../utils/biometricAuthentication"
-import { AuthenticationScreenPurpose, PinScreenPurpose } from "../../utils/enum"
-import KeyStoreWrapper from "../../utils/storage/secureStorage"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { recordAppError } from '@app/utils/error-reporting';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { Alert, View } from 'react-native';
+import AppLogoDarkMode from '../../assets/logo/app-logo-dark.svg';
+import AppLogoLightMode from '../../assets/logo/blink-logo-light.svg';
+import { Screen } from '../../components/screen';
+import useLogout from '../../hooks/use-logout';
+import type { RootStackParamList } from '../../navigation/stack-param-lists';
+import BiometricWrapper from '../../utils/biometricAuthentication';
+import { AuthenticationScreenPurpose, PinScreenPurpose } from '../../utils/enum';
+import KeyStoreWrapper from '../../utils/storage/secureStorage';
+import { useUnlockScreen } from './unlock-screen';
 
 type Props = {
-  route: RouteProp<RootStackParamList, "authentication">
-}
+  route: RouteProp<RootStackParamList, 'authentication'>;
+};
 
 export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
   const {
     theme: { mode },
-  } = useTheme()
-  const AppLogo = mode === "dark" ? AppLogoDarkMode : AppLogoLightMode
+  } = useTheme();
+  const AppLogo = mode === 'dark' ? AppLogoDarkMode : AppLogoLightMode;
 
   const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList, "authentication">>()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'authentication'>>();
 
-  const styles = useStyles()
-  const { logout } = useLogout()
-  const { screenPurpose, isPinEnabled, isResume = false } = route.params
-  const { completeUnlock } = useUnlockScreen({ isResume })
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { logout } = useLogout();
+  const { screenPurpose, isPinEnabled, isResume = false } = route.params;
+  const { completeUnlock } = useUnlockScreen({ isResume });
+  const { LL } = useI18nContext();
 
   const handleAuthenticationSuccess = React.useCallback(async () => {
     if (screenPurpose === AuthenticationScreenPurpose.Authenticate) {
@@ -46,36 +43,36 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
       // never refused over it — but a clear that could not land leaves a spent
       // attempt budget readable, so it is reported rather than dropped.
       if (!(await KeyStoreWrapper.clearPinFailureState())) {
-        recordAppError(new Error("PIN lockout state could not be cleared"), {
+        recordAppError(new Error('PIN lockout state could not be cleared'), {
           alwaysRecord: true,
-          dedupKey: "pin-lockout-clear",
-        })
+          dedupKey: 'pin-lockout-clear',
+        });
       }
     } else if (screenPurpose === AuthenticationScreenPurpose.TurnOnAuthentication) {
-      KeyStoreWrapper.setIsBiometricsEnabled()
+      KeyStoreWrapper.setIsBiometricsEnabled();
     }
-    completeUnlock(() => navigation.replace("Primary"))
-  }, [navigation, screenPurpose, completeUnlock])
+    completeUnlock(() => navigation.replace('Primary'));
+  }, [navigation, screenPurpose, completeUnlock]);
 
   const attemptAuthentication = React.useCallback(() => {
-    let description = "attemptAuthentication. should not be displayed?"
+    let description = 'attemptAuthentication. should not be displayed?';
     if (screenPurpose === AuthenticationScreenPurpose.Authenticate) {
-      description = LL.AuthenticationScreen.authenticationDescription()
+      description = LL.AuthenticationScreen.authenticationDescription();
     } else if (screenPurpose === AuthenticationScreenPurpose.TurnOnAuthentication) {
-      description = LL.AuthenticationScreen.setUpAuthenticationDescription()
+      description = LL.AuthenticationScreen.setUpAuthenticationDescription();
     }
     // Presents the OS specific authentication prompt
-    BiometricWrapper.authenticate(description, handleAuthenticationSuccess, () => {})
-  }, [screenPurpose, handleAuthenticationSuccess, LL.AuthenticationScreen])
+    BiometricWrapper.authenticate(description, handleAuthenticationSuccess, () => {});
+  }, [screenPurpose, handleAuthenticationSuccess, LL.AuthenticationScreen]);
 
   React.useEffect(() => {
-    attemptAuthentication()
+    attemptAuthentication();
     // only run this on first visit to screen
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, []);
 
   const logoutAndNavigateToLanding = async () => {
-    await logout()
+    await logout();
     Alert.alert(LL.common.logout(), LL.common.loggedOut(), [
       {
         text: LL.common.ok(),
@@ -83,11 +80,11 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
           /** Reset, not replace: a resume relock pushes this screen on top of the live
            *  stack, and anything left beneath would still be reachable — and advertised,
            *  now that the splash header follows `canGoBack()`. */
-          navigation.reset({ index: 0, routes: [{ name: "getStarted" }] })
+          navigation.reset({ index: 0, routes: [{ name: 'getStarted' }] });
         },
       },
-    ])
-  }
+    ]);
+  };
 
   const confirmLogout = () => {
     Alert.alert(LL.common.confirm(), LL.AuthenticationScreen.confirmLogout(), [
@@ -98,27 +95,27 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
         text: LL.common.confirm(),
         onPress: logoutAndNavigateToLanding,
       },
-    ])
-  }
+    ]);
+  };
 
-  let PinButtonContent
-  let AlternateContent
+  let PinButtonContent: React.ReactNode;
+  let AlternateContent: React.ReactNode;
 
   if (isPinEnabled) {
     PinButtonContent = (
       <GaloySecondaryButton
         title={LL.AuthenticationScreen.usePin()}
         onPress={() =>
-          navigation.navigate("pin", {
+          navigation.navigate('pin', {
             screenPurpose: PinScreenPurpose.AuthenticatePin,
             isResume,
           })
         }
         containerStyle={styles.buttonContainer}
       />
-    )
+    );
   } else {
-    PinButtonContent = null
+    PinButtonContent = null;
   }
 
   if (screenPurpose === AuthenticationScreenPurpose.Authenticate) {
@@ -131,24 +128,24 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
           containerStyle={styles.buttonContainer}
         />
       </>
-    )
+    );
   } else if (screenPurpose === AuthenticationScreenPurpose.TurnOnAuthentication) {
     AlternateContent = (
       <GaloySecondaryButton
         title={LL.AuthenticationScreen.skip()}
-        onPress={() => navigation.replace("Primary")}
+        onPress={() => navigation.replace('Primary')}
         containerStyle={styles.buttonContainer}
       />
-    )
+    );
   } else {
-    AlternateContent = null
+    AlternateContent = null;
   }
 
-  let buttonTitle = ""
+  let buttonTitle = '';
   if (screenPurpose === AuthenticationScreenPurpose.Authenticate) {
-    buttonTitle = LL.AuthenticationScreen.unlock()
+    buttonTitle = LL.AuthenticationScreen.unlock();
   } else if (screenPurpose === AuthenticationScreenPurpose.TurnOnAuthentication) {
-    buttonTitle = LL.AuthenticationScreen.setUp()
+    buttonTitle = LL.AuthenticationScreen.setUp();
   }
 
   return (
@@ -156,7 +153,7 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
       <View style={styles.container}>
         <View style={styles.logoWrapper}>
           <View style={styles.logoContainer}>
-            <AppLogo width={"100%"} height={"100%"} />
+            <AppLogo width={'100%'} height={'100%'} />
           </View>
         </View>
         <View style={styles.bottom}>
@@ -169,28 +166,28 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
     flex: 1,
   },
   bottom: {
-    alignItems: "center",
+    alignItems: 'center',
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 36,
-    width: "100%",
+    width: '100%',
   },
   buttonContainer: {
     marginVertical: 12,
   },
   logoWrapper: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    position: "absolute",
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
@@ -200,4 +197,4 @@ const useStyles = makeStyles(() => ({
     width: 288,
     height: 288,
   },
-}))
+}));

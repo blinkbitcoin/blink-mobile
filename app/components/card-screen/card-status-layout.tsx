@@ -1,28 +1,27 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkCard } from '@app/components/blink-card/blink-card';
+import { Screen } from '@app/components/screen';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { BlinkCard } from "@app/components/blink-card/blink-card"
-import { Screen } from "@app/components/screen"
-
-import { AddToWalletButton } from "./add-to-wallet-button"
+import { AddToWalletButton } from './add-to-wallet-button';
 
 type CardStatusLayoutProps = {
-  title: string
-  subtitle: string
-  buttonLabel: string
-  onPrimaryButtonPress: () => void
-  iconName: IconNamesType
-  iconColor?: string
-  showCard?: boolean
-  cardNumber?: string
-  holderName?: string
-  validThruDate?: string | Date
-  isFrozen?: boolean
-  showAddToWallet?: boolean
-}
+  title: string;
+  subtitle: string;
+  buttonLabel: string;
+  onPrimaryButtonPress: () => void;
+  iconName: IconNamesType;
+  iconColor?: string;
+  showCard?: boolean;
+  cardNumber?: string;
+  holderName?: string;
+  validThruDate?: string | Date;
+  isFrozen?: boolean;
+  showAddToWallet?: boolean;
+};
 
 export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
   title,
@@ -32,23 +31,24 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
   iconName,
   iconColor,
   showCard = true,
-  cardNumber = "",
-  holderName = "",
-  validThruDate = "",
+  cardNumber = '',
+  holderName = '',
+  validThruDate = '',
   isFrozen = false,
   showAddToWallet = true,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const resolvedIconColor = iconColor ?? colors._green
+  const resolvedIconColor = iconColor ?? colors._green;
 
   const handleAddToWallet = () => {
     // TODO: Phase 3 - Implement MeaWallet SDK integration
-    console.log("Add to wallet pressed")
-  }
+    // biome-ignore lint/suspicious/noConsole: placeholder until the MeaWallet integration lands; the spec pins this log as the press behaviour
+    console.log('Add to wallet pressed');
+  };
 
   return (
     <Screen style={styles.screen}>
@@ -81,8 +81,8 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
         <GaloyPrimaryButton title={buttonLabel} onPress={onPrimaryButtonPress} />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: {
@@ -90,17 +90,17 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   content: {
     flex: 1,
-    alignItems: "center",
+    alignItems: 'center',
   },
   heroSection: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 14,
     paddingVertical: 20,
     paddingHorizontal: 24,
   },
   cardSection: {
-    width: "100%",
-    alignItems: "center",
+    width: '100%',
+    alignItems: 'center',
     paddingVertical: 20,
     paddingHorizontal: 24,
     gap: 20,
@@ -110,33 +110,33 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 44,
     borderRadius: 22,
     backgroundColor: colors.grey5,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   textContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 8,
   },
   title: {
     color: colors.black,
     fontSize: 20,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '700',
     lineHeight: 24,
-    textAlign: "center",
+    textAlign: 'center',
     maxWidth: 264,
   },
   subtitle: {
     color: colors.grey2,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 20,
-    textAlign: "center",
+    textAlign: 'center',
     maxWidth: 264,
   },
   bottomSection: {
     paddingHorizontal: 24,
     paddingBottom: 20,
   },
-}))
+}));

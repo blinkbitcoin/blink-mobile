@@ -1,843 +1,835 @@
-import { renderHook, act, waitFor } from "@testing-library/react-native"
+import { MigrationCheckpoint, useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import type { EffectCallback } from 'react';
 
-import {
-  useMigrationCheckpoint,
-  MigrationCheckpoint,
-} from "@app/screens/account-migration/hooks"
+const mockNavigate = jest.fn();
+const mockReplace = jest.fn();
+const mockLoadCheckpoint = jest.fn();
+const mockSaveCheckpointToStorage = jest.fn();
+const mockClearCheckpointFromStorage = jest.fn();
+const mockReportError = jest.fn();
+const mockRefetchOwnerId = jest.fn();
+let mockActiveAccount: { id: string; type: string } | undefined;
+let mockOwnerId: string | null = 'custodial-1';
+let mockFocusCallback: EffectCallback | null = null;
 
-const mockNavigate = jest.fn()
-const mockReplace = jest.fn()
-const mockLoadCheckpoint = jest.fn()
-const mockSaveCheckpointToStorage = jest.fn()
-const mockClearCheckpointFromStorage = jest.fn()
-const mockReportError = jest.fn()
-const mockRefetchOwnerId = jest.fn()
-let mockActiveAccount: { id: string; type: string } | undefined
-let mockOwnerId: string | null = "custodial-1"
-let mockFocusCallback: (() => void | (() => void)) | null = null
-
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate, replace: mockReplace }),
-  useFocusEffect: (callback: () => void | (() => void)) => {
-    const { useEffect } = jest.requireActual("react")
+  useFocusEffect: (callback: EffectCallback) => {
+    const { useEffect } = jest.requireActual('react');
     useEffect(() => {
-      mockFocusCallback = callback
-      return callback()
-    }, [callback])
+      mockFocusCallback = callback;
+      return callback();
+    }, [callback]);
   },
-}))
+}));
 
-jest.mock("@app/screens/account-migration/utils/migration-checkpoint-storage", () => ({
-  ...jest.requireActual(
-    "@app/screens/account-migration/utils/migration-checkpoint-storage",
-  ),
+jest.mock('@app/screens/account-migration/utils/migration-checkpoint-storage', () => ({
+  ...jest.requireActual('@app/screens/account-migration/utils/migration-checkpoint-storage'),
   loadCheckpoint: (...args: readonly unknown[]) => mockLoadCheckpoint(...args),
-  saveCheckpointToStorage: (...args: readonly unknown[]) =>
-    mockSaveCheckpointToStorage(...args),
+  saveCheckpointToStorage: (...args: readonly unknown[]) => mockSaveCheckpointToStorage(...args),
   clearCheckpointFromStorage: (...args: readonly unknown[]) =>
     mockClearCheckpointFromStorage(...args),
-}))
+}));
 
-jest.mock("@app/utils/error-logging", () => ({
+jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: readonly unknown[]) => mockReportError(...args),
-}))
+}));
 
-jest.mock("@app/hooks/use-account-registry", () => ({
+jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({ activeAccount: mockActiveAccount }),
-}))
+}));
 
-jest.mock("@app/screens/account-migration/hooks/use-custodial-owner-id", () => ({
+jest.mock('@app/screens/account-migration/hooks/use-custodial-owner-id', () => ({
   useCustodialOwnerId: () => ({
     ownerId: mockOwnerId,
     loading: false,
     refetch: mockRefetchOwnerId,
   }),
-}))
+}));
 
-jest.mock("@app/hooks/use-app-config", () => ({
+jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: "Main" } },
+    appConfig: { galoyInstance: { name: 'Main' } },
   }),
-}))
+}));
 
 const resetCheckpointMocks = () => {
-  jest.clearAllMocks()
-  mockActiveAccount = { id: "custodial-1", type: "custodial" }
-  mockOwnerId = "custodial-1"
-  mockRefetchOwnerId.mockResolvedValue(undefined)
-  mockFocusCallback = null
-  mockLoadCheckpoint.mockResolvedValue(null)
-  mockSaveCheckpointToStorage.mockResolvedValue(undefined)
-  mockClearCheckpointFromStorage.mockResolvedValue(undefined)
-}
+  jest.clearAllMocks();
+  mockActiveAccount = { id: 'custodial-1', type: 'custodial' };
+  mockOwnerId = 'custodial-1';
+  mockRefetchOwnerId.mockResolvedValue(undefined);
+  mockFocusCallback = null;
+  mockLoadCheckpoint.mockResolvedValue(null);
+  mockSaveCheckpointToStorage.mockResolvedValue(undefined);
+  mockClearCheckpointFromStorage.mockResolvedValue(undefined);
+};
 
-describe("useMigrationCheckpoint", () => {
-  beforeEach(resetCheckpointMocks)
+describe('useMigrationCheckpoint', () => {
+  beforeEach(resetCheckpointMocks);
 
-  it("starts with null checkpoint and loading true", async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint())
+  it('starts with null checkpoint and loading true', async () => {
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    expect(result.current.loading).toBe(true)
-    expect(result.current.checkpoint).toBeNull()
+    expect(result.current.loading).toBe(true);
+    expect(result.current.checkpoint).toBeNull();
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
-  })
+    await waitFor(() => expect(result.current.loading).toBe(false));
+  });
 
-  it("loads existing checkpoint from storage", async () => {
+  it('loads existing checkpoint from storage', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupAlerts,
       savedAt: Date.now(),
-    })
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
-
-    await waitFor(() => {
-      expect(result.current.loading).toBe(false)
-    })
-    expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupAlerts)
-  })
-
-  it("sets loading false when no checkpoint found", async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => {
-      expect(result.current.loading).toBe(false)
-    })
-    expect(result.current.checkpoint).toBeNull()
-  })
+      expect(result.current.loading).toBe(false);
+    });
+    expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupAlerts);
+  });
 
-  it("saves checkpoint to storage", async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint())
+  it('sets loading false when no checkpoint found', async () => {
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+    expect(result.current.checkpoint).toBeNull();
+  });
+
+  it('saves checkpoint to storage', async () => {
+    const { result } = renderHook(() => useMigrationCheckpoint());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
-      result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod)
-    })
+      result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod);
+    });
 
-    expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupMethod)
-    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith("migrationCheckpoint_main", {
+    expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupMethod);
+    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith('migrationCheckpoint_main', {
       step: MigrationCheckpoint.BackupMethod,
       accountId: undefined,
-      custodialAccountId: "custodial-1",
-    })
-  })
+      custodialAccountId: 'custodial-1',
+    });
+  });
 
-  it("persists and exposes the provisioned account id", async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint())
+  it('persists and exposes the provisioned account id', async () => {
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
       result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod, {
-        provisionedAccountId: "sc-account-1",
-      })
-    })
+        provisionedAccountId: 'sc-account-1',
+      });
+    });
 
-    expect(result.current.accountId).toBe("sc-account-1")
-    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith("migrationCheckpoint_main", {
+    expect(result.current.accountId).toBe('sc-account-1');
+    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith('migrationCheckpoint_main', {
       step: MigrationCheckpoint.BackupMethod,
-      accountId: "sc-account-1",
-      custodialAccountId: "custodial-1",
-    })
-  })
+      accountId: 'sc-account-1',
+      custodialAccountId: 'custodial-1',
+    });
+  });
 
-  it("loads the provisioned account id from storage", async () => {
+  it('loads the provisioned account id from storage', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupAlerts,
       savedAt: Date.now(),
-      accountId: "sc-account-2",
-    })
+      accountId: 'sc-account-2',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.accountId).toBe("sc-account-2")
-  })
+    expect(result.current.accountId).toBe('sc-account-2');
+  });
 
-  it("persists and exposes the expected receive figure", async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint())
+  it('persists and exposes the expected receive figure', async () => {
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
       result.current.saveCheckpoint(MigrationCheckpoint.BalancesOverview, {
-        provisionedAccountId: "sc-1",
+        provisionedAccountId: 'sc-1',
         expectedReceiveSats: 21000,
-      })
-    })
+      });
+    });
 
-    expect(result.current.expectedReceiveSats).toBe(21000)
-    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith("migrationCheckpoint_main", {
+    expect(result.current.expectedReceiveSats).toBe(21000);
+    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith('migrationCheckpoint_main', {
       step: MigrationCheckpoint.BalancesOverview,
-      accountId: "sc-1",
-      custodialAccountId: "custodial-1",
+      accountId: 'sc-1',
+      custodialAccountId: 'custodial-1',
       expectedReceiveSats: 21000,
-    })
-  })
+    });
+  });
 
-  it("loads the expected receive figure from storage", async () => {
+  it('loads the expected receive figure from storage', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BalancesOverview,
       savedAt: Date.now(),
-      accountId: "sc-account-2",
+      accountId: 'sc-account-2',
       expectedReceiveSats: 500,
-    })
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.expectedReceiveSats).toBe(500)
-  })
+    expect(result.current.expectedReceiveSats).toBe(500);
+  });
 
   /** A zero must survive the save: the receive gate reads absent as "unknown" and would
    *  wait on a receive that a zero-figure migration will never get. */
-  it("re-sends a known zero expected figure on step saves", async () => {
+  it('re-sends a known zero expected figure on step saves', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BalancesOverview,
       savedAt: Date.now(),
-      accountId: "sc-account-2",
-      custodialAccountId: "custodial-1",
+      accountId: 'sc-account-2',
+      custodialAccountId: 'custodial-1',
       expectedReceiveSats: 0,
-    })
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
-      result.current.saveCheckpoint(MigrationCheckpoint.BalancesOverview)
-    })
+      result.current.saveCheckpoint(MigrationCheckpoint.BalancesOverview);
+    });
 
-    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith("migrationCheckpoint_main", {
+    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith('migrationCheckpoint_main', {
       step: MigrationCheckpoint.BalancesOverview,
-      accountId: "sc-account-2",
-      custodialAccountId: "custodial-1",
+      accountId: 'sc-account-2',
+      custodialAccountId: 'custodial-1',
       expectedReceiveSats: 0,
-    })
-  })
+    });
+  });
 
-  it("reports the error and finishes loading when loadCheckpoint rejects", async () => {
-    mockLoadCheckpoint.mockRejectedValue(new Error("corrupt"))
+  it('reports the error and finishes loading when loadCheckpoint rejects', async () => {
+    mockLoadCheckpoint.mockRejectedValue(new Error('corrupt'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(mockReportError).toHaveBeenCalledWith("Checkpoint load", expect.any(Error))
-    expect(result.current.checkpoint).toBeNull()
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(mockReportError).toHaveBeenCalledWith('Checkpoint load', expect.any(Error));
+    expect(result.current.checkpoint).toBeNull();
     /** Surfaced, not swallowed: an unreadable store must stay distinguishable from an
      *  empty one, or the gate reads a transient failure as a wiped device. */
-    expect(result.current.hasError).toBe(true)
-  })
+    expect(result.current.hasError).toBe(true);
+  });
 
-  it("recovers through refetch after a failed load", async () => {
-    mockLoadCheckpoint.mockRejectedValueOnce(new Error("corrupt"))
+  it('recovers through refetch after a failed load', async () => {
+    mockLoadCheckpoint.mockRejectedValueOnce(new Error('corrupt'));
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupAlerts,
       savedAt: Date.now(),
-      accountId: "sc-account-2",
-    })
+      accountId: 'sc-account-2',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
-    await waitFor(() => expect(result.current.hasError).toBe(true))
+    const { result } = renderHook(() => useMigrationCheckpoint());
+    await waitFor(() => expect(result.current.hasError).toBe(true));
 
     await act(async () => {
-      await result.current.refetch()
-    })
+      await result.current.refetch();
+    });
 
-    expect(result.current.hasError).toBe(false)
-    expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupAlerts)
-    expect(result.current.hasResumableCheckpoint).toBe(true)
-  })
+    expect(result.current.hasError).toBe(false);
+    expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupAlerts);
+    expect(result.current.hasResumableCheckpoint).toBe(true);
+  });
 
   /** The error may only clear once the retry has SUCCEEDED: clearing it when the retry
    *  starts would present the still-empty state as settled data for the length of the
    *  read, and the gate would hand the user to support on it. */
-  it("keeps hasError raised while a refetch is still in flight", async () => {
-    mockLoadCheckpoint.mockRejectedValueOnce(new Error("corrupt"))
+  it('keeps hasError raised while a refetch is still in flight', async () => {
+    mockLoadCheckpoint.mockRejectedValueOnce(new Error('corrupt'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
-    await waitFor(() => expect(result.current.hasError).toBe(true))
+    const { result } = renderHook(() => useMigrationCheckpoint());
+    await waitFor(() => expect(result.current.hasError).toBe(true));
 
-    let resolveReload: (stored: unknown) => void = () => {}
+    let resolveReload: (stored: unknown) => void = () => {};
     mockLoadCheckpoint.mockImplementation(
       () =>
         new Promise((resolve) => {
-          resolveReload = resolve
+          resolveReload = resolve;
         }),
-    )
+    );
 
-    let refetchDone: Promise<void> | undefined
+    let refetchDone: Promise<void> | undefined;
     act(() => {
-      refetchDone = result.current.refetch()
-    })
-    expect(result.current.hasError).toBe(true)
+      refetchDone = result.current.refetch();
+    });
+    expect(result.current.hasError).toBe(true);
 
     await act(async () => {
-      resolveReload(null)
-      await refetchDone
-    })
-    expect(result.current.hasError).toBe(false)
-  })
+      resolveReload(null);
+      await refetchDone;
+    });
+    expect(result.current.hasError).toBe(false);
+  });
 
-  it("resolves instead of rejecting when the refetched load fails again", async () => {
-    mockLoadCheckpoint.mockRejectedValue(new Error("corrupt"))
+  it('resolves instead of rejecting when the refetched load fails again', async () => {
+    mockLoadCheckpoint.mockRejectedValue(new Error('corrupt'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
-    await waitFor(() => expect(result.current.hasError).toBe(true))
+    const { result } = renderHook(() => useMigrationCheckpoint());
+    await waitFor(() => expect(result.current.hasError).toBe(true));
 
     /** The gate's retry runs Promise.all over every refetch; a rejection there would double-report
      *  a failure that already traveled through reportError and hasError. */
     await act(async () => {
-      await expect(result.current.refetch()).resolves.toBeUndefined()
-    })
-    expect(result.current.hasError).toBe(true)
-  })
+      await expect(result.current.refetch()).resolves.toBeUndefined();
+    });
+    expect(result.current.hasError).toBe(true);
+  });
 
-  it("resolves true when the storage write succeeds", async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint())
-    await waitFor(() => expect(result.current.loading).toBe(false))
+  it('resolves true when the storage write succeeds', async () => {
+    const { result } = renderHook(() => useMigrationCheckpoint());
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    let saved: boolean | undefined
+    let saved: boolean | undefined;
     await act(async () => {
-      saved = await result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod)
-    })
+      saved = await result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod);
+    });
 
-    expect(saved).toBe(true)
-  })
+    expect(saved).toBe(true);
+  });
 
-  it("reports the error and resolves false when saveCheckpointToStorage rejects", async () => {
-    mockSaveCheckpointToStorage.mockRejectedValue(new Error("disk full"))
+  it('reports the error and resolves false when saveCheckpointToStorage rejects', async () => {
+    mockSaveCheckpointToStorage.mockRejectedValue(new Error('disk full'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    const { result } = renderHook(() => useMigrationCheckpoint());
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    let saved: boolean | undefined
+    let saved: boolean | undefined;
     await act(async () => {
-      saved = await result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod)
-    })
+      saved = await result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod);
+    });
 
-    expect(saved).toBe(false)
-    expect(mockReportError).toHaveBeenCalledWith("Checkpoint save", expect.any(Error))
-  })
+    expect(saved).toBe(false);
+    expect(mockReportError).toHaveBeenCalledWith('Checkpoint save', expect.any(Error));
+  });
 
-  it("refuses to save (resolves false) when the owner id has not resolved", async () => {
-    mockOwnerId = null
+  it('refuses to save (resolves false) when the owner id has not resolved', async () => {
+    mockOwnerId = null;
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    const { result } = renderHook(() => useMigrationCheckpoint());
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    let saved: boolean | undefined
+    let saved: boolean | undefined;
     await act(async () => {
-      saved = await result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod)
-    })
+      saved = await result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod);
+    });
 
     /** A null-owner save would erase the stored owner + account id via mergeCheckpoint,
      *  wiping real progress; it must refuse instead of writing. */
-    expect(saved).toBe(false)
-    expect(mockSaveCheckpointToStorage).not.toHaveBeenCalled()
-  })
+    expect(saved).toBe(false);
+    expect(mockSaveCheckpointToStorage).not.toHaveBeenCalled();
+  });
 
-  it("re-sends the known account id on step saves so a failed write can heal", async () => {
+  it('re-sends the known account id on step saves so a failed write can heal', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-      custodialAccountId: "custodial-1",
-    })
+      accountId: 'sc-account-1',
+      custodialAccountId: 'custodial-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    const { result } = renderHook(() => useMigrationCheckpoint());
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
-      await result.current.saveCheckpoint(MigrationCheckpoint.BackupAlerts)
-    })
+      await result.current.saveCheckpoint(MigrationCheckpoint.BackupAlerts);
+    });
 
-    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith("migrationCheckpoint_main", {
+    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith('migrationCheckpoint_main', {
       step: MigrationCheckpoint.BackupAlerts,
-      accountId: "sc-account-1",
-      custodialAccountId: "custodial-1",
-    })
-  })
+      accountId: 'sc-account-1',
+      custodialAccountId: 'custodial-1',
+    });
+  });
 
-  it("clears checkpoint from storage", async () => {
+  it('clears checkpoint from storage', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-    })
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
-      result.current.clearCheckpoint()
-    })
+      result.current.clearCheckpoint();
+    });
 
-    expect(result.current.checkpoint).toBeNull()
-    expect(mockClearCheckpointFromStorage).toHaveBeenCalledWith(
-      "migrationCheckpoint_main",
-    )
-  })
+    expect(result.current.checkpoint).toBeNull();
+    expect(mockClearCheckpointFromStorage).toHaveBeenCalledWith('migrationCheckpoint_main');
+  });
 
-  it("clears the local state and reports when the storage removal fails", async () => {
+  it('clears the local state and reports when the storage removal fails', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-    })
-    mockClearCheckpointFromStorage.mockRejectedValue(new Error("remove failed"))
+    });
+    mockClearCheckpointFromStorage.mockRejectedValue(new Error('remove failed'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
-      await result.current.clearCheckpoint()
-    })
+      await result.current.clearCheckpoint();
+    });
 
-    expect(result.current.checkpoint).toBeNull()
-    expect(mockReportError).toHaveBeenCalledWith("Checkpoint clear", expect.any(Error))
-  })
+    expect(result.current.checkpoint).toBeNull();
+    expect(mockReportError).toHaveBeenCalledWith('Checkpoint clear', expect.any(Error));
+  });
 
-  it("navigates to the explainer when no checkpoint exists", async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint())
+  it('navigates to the explainer when no checkpoint exists', async () => {
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
-      result.current.navigateToCheckpoint()
-    })
+      result.current.navigateToCheckpoint();
+    });
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationExplainer")
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationExplainer');
+  });
 
-  it("restarts at the explainer for a provisioned checkpoint before the commit point", async () => {
+  it('restarts at the explainer for a provisioned checkpoint before the commit point', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-    })
+      accountId: 'sc-account-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
-      result.current.navigateToCheckpoint()
-    })
+      result.current.navigateToCheckpoint();
+    });
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationExplainer")
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationExplainer');
+  });
 
-  it("resumes at the balances overview after reaching the commit point", async () => {
+  it('resumes at the balances overview after reaching the commit point', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BalancesOverview,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-    })
+      accountId: 'sc-account-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
-      result.current.navigateToCheckpoint()
-    })
+      result.current.navigateToCheckpoint();
+    });
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationBalancesOverview")
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationBalancesOverview');
+  });
 
-  it("replaces the current screen when resuming through replaceToCheckpoint", async () => {
+  it('replaces the current screen when resuming through replaceToCheckpoint', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BalancesOverview,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-    })
+      accountId: 'sc-account-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
-
-    act(() => {
-      result.current.replaceToCheckpoint()
-    })
-
-    expect(mockReplace).toHaveBeenCalledWith("accountMigrationBalancesOverview")
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
-
-  it("replaces to the explainer when the checkpoint is before the commit point", async () => {
-    mockLoadCheckpoint.mockResolvedValue({
-      step: MigrationCheckpoint.BackupMethod,
-      savedAt: Date.now(),
-      accountId: "sc-account-1",
-    })
-
-    const { result } = renderHook(() => useMigrationCheckpoint())
-
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
-      result.current.replaceToCheckpoint()
-    })
+      result.current.replaceToCheckpoint();
+    });
 
-    expect(mockReplace).toHaveBeenCalledWith("accountMigrationExplainer")
-  })
+    expect(mockReplace).toHaveBeenCalledWith('accountMigrationBalancesOverview');
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
-  it("resumes from the explainer when the checkpoint has no provisioned account", async () => {
+  it('replaces to the explainer when the checkpoint is before the commit point', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-    })
+      accountId: 'sc-account-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
-      result.current.navigateToCheckpoint()
-    })
+      result.current.replaceToCheckpoint();
+    });
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationExplainer")
-  })
+    expect(mockReplace).toHaveBeenCalledWith('accountMigrationExplainer');
+  });
 
-  it("reports a resumable checkpoint only when a provisioned account exists", async () => {
+  it('resumes from the explainer when the checkpoint has no provisioned account', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-    })
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.hasResumableCheckpoint).toBe(true)
-  })
+    act(() => {
+      result.current.navigateToCheckpoint();
+    });
 
-  it("has no resumable checkpoint when none is stored", async () => {
-    mockLoadCheckpoint.mockResolvedValue(null)
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationExplainer');
+  });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
-
-    await waitFor(() => expect(result.current.loading).toBe(false))
-
-    expect(result.current.hasResumableCheckpoint).toBe(false)
-  })
-
-  it("has no resumable checkpoint when the stored checkpoint has no account", async () => {
+  it('reports a resumable checkpoint only when a provisioned account exists', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-    })
+      accountId: 'sc-account-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.hasResumableCheckpoint).toBe(false)
-  })
+    expect(result.current.hasResumableCheckpoint).toBe(true);
+  });
 
-  it("reports the commit point once the balances overview is stored", async () => {
+  it('has no resumable checkpoint when none is stored', async () => {
+    mockLoadCheckpoint.mockResolvedValue(null);
+
+    const { result } = renderHook(() => useMigrationCheckpoint());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.hasResumableCheckpoint).toBe(false);
+  });
+
+  it('has no resumable checkpoint when the stored checkpoint has no account', async () => {
+    mockLoadCheckpoint.mockResolvedValue({
+      step: MigrationCheckpoint.BackupMethod,
+      savedAt: Date.now(),
+    });
+
+    const { result } = renderHook(() => useMigrationCheckpoint());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.hasResumableCheckpoint).toBe(false);
+  });
+
+  it('reports the commit point once the balances overview is stored', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BalancesOverview,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-    })
+      accountId: 'sc-account-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.isAtCommitPoint).toBe(true)
-  })
+    expect(result.current.isAtCommitPoint).toBe(true);
+  });
 
   /** The distinction the restart rests on: a resumable checkpoint is not a committed one,
    *  so an abandoned backup step reopens the flow from scratch (#4109). */
-  it("is not at the commit point for a resumable checkpoint before it", async () => {
+  it('is not at the commit point for a resumable checkpoint before it', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupAlerts,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-    })
+      accountId: 'sc-account-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.hasResumableCheckpoint).toBe(true)
-    expect(result.current.isAtCommitPoint).toBe(false)
-  })
+    expect(result.current.hasResumableCheckpoint).toBe(true);
+    expect(result.current.isAtCommitPoint).toBe(false);
+  });
 
-  it("is not at the commit point when the balances step has no provisioned account", async () => {
+  it('is not at the commit point when the balances step has no provisioned account', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BalancesOverview,
       savedAt: Date.now(),
-    })
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.isAtCommitPoint).toBe(false)
-  })
+    expect(result.current.isAtCommitPoint).toBe(false);
+  });
 
-  it("hides a checkpoint owned by a different custodial account", async () => {
+  it('hides a checkpoint owned by a different custodial account', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-      custodialAccountId: "custodial-2",
-    })
+      accountId: 'sc-account-1',
+      custodialAccountId: 'custodial-2',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.checkpoint).toBeNull()
-    expect(result.current.accountId).toBeNull()
-    expect(result.current.hasResumableCheckpoint).toBe(false)
+    expect(result.current.checkpoint).toBeNull();
+    expect(result.current.accountId).toBeNull();
+    expect(result.current.hasResumableCheckpoint).toBe(false);
 
     act(() => {
-      result.current.navigateToCheckpoint()
-    })
+      result.current.navigateToCheckpoint();
+    });
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationExplainer")
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationExplainer');
+  });
 
-  it("keeps resuming a checkpoint owned by the active custodial account", async () => {
+  it('keeps resuming a checkpoint owned by the active custodial account', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-      custodialAccountId: "custodial-1",
-    })
+      accountId: 'sc-account-1',
+      custodialAccountId: 'custodial-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.hasResumableCheckpoint).toBe(true)
-  })
+    expect(result.current.hasResumableCheckpoint).toBe(true);
+  });
 
   /** The ownership flag above hides another profile's checkpoint, but claims an owner-less
    *  one for whoever is active. Consumers that spend something irreversible read the stored
    *  owner itself, so it has to be surfaced unfiltered. */
-  it("surfaces the owner the checkpoint was actually saved under", async () => {
+  it('surfaces the owner the checkpoint was actually saved under', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-      custodialAccountId: "custodial-2",
-    })
+      accountId: 'sc-account-1',
+      custodialAccountId: 'custodial-2',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.checkpointOwnerId).toBe("custodial-2")
-  })
+    expect(result.current.checkpointOwnerId).toBe('custodial-2');
+  });
 
-  it("reports no owner for a checkpoint saved before owners existed", async () => {
+  it('reports no owner for a checkpoint saved before owners existed', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-    })
+      accountId: 'sc-account-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.accountId).toBe("sc-account-1")
-    expect(result.current.checkpointOwnerId).toBeNull()
-  })
+    expect(result.current.accountId).toBe('sc-account-1');
+    expect(result.current.checkpointOwnerId).toBeNull();
+  });
 
-  it("keeps resuming a checkpoint saved before owners existed", async () => {
+  it('keeps resuming a checkpoint saved before owners existed', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-    })
+      accountId: 'sc-account-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.hasResumableCheckpoint).toBe(true)
-  })
+    expect(result.current.hasResumableCheckpoint).toBe(true);
+  });
 
-  it("picks up a checkpoint saved elsewhere when the screen regains focus", async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint())
+  it('picks up a checkpoint saved elsewhere when the screen regains focus', async () => {
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(result.current.hasResumableCheckpoint).toBe(false)
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.hasResumableCheckpoint).toBe(false);
 
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-      custodialAccountId: "custodial-1",
-    })
+      accountId: 'sc-account-1',
+      custodialAccountId: 'custodial-1',
+    });
 
     await act(async () => {
-      mockFocusCallback?.()
-    })
+      mockFocusCallback?.();
+    });
 
-    await waitFor(() => expect(result.current.hasResumableCheckpoint).toBe(true))
-    expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupMethod)
-  })
+    await waitFor(() => expect(result.current.hasResumableCheckpoint).toBe(true));
+    expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupMethod);
+  });
 
-  it("drops a checkpoint cleared elsewhere when the screen regains focus", async () => {
+  it('drops a checkpoint cleared elsewhere when the screen regains focus', async () => {
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupMethod,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-      custodialAccountId: "custodial-1",
-    })
+      accountId: 'sc-account-1',
+      custodialAccountId: 'custodial-1',
+    });
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
+    const { result } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.hasResumableCheckpoint).toBe(true))
+    await waitFor(() => expect(result.current.hasResumableCheckpoint).toBe(true));
 
-    mockLoadCheckpoint.mockResolvedValue(null)
+    mockLoadCheckpoint.mockResolvedValue(null);
 
     await act(async () => {
-      mockFocusCallback?.()
-    })
+      mockFocusCallback?.();
+    });
 
-    await waitFor(() => expect(result.current.hasResumableCheckpoint).toBe(false))
-    expect(result.current.checkpoint).toBeNull()
-  })
+    await waitFor(() => expect(result.current.hasResumableCheckpoint).toBe(false));
+    expect(result.current.checkpoint).toBeNull();
+  });
 
-  it("resumes from checkpoint after unmount and remount", async () => {
-    mockLoadCheckpoint.mockResolvedValue(null)
+  it('resumes from checkpoint after unmount and remount', async () => {
+    mockLoadCheckpoint.mockResolvedValue(null);
 
-    const { result, unmount } = renderHook(() => useMigrationCheckpoint())
+    const { result, unmount } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     act(() => {
-      result.current.saveCheckpoint(MigrationCheckpoint.BackupAlerts)
-    })
+      result.current.saveCheckpoint(MigrationCheckpoint.BackupAlerts);
+    });
 
-    expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupAlerts)
-    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith("migrationCheckpoint_main", {
+    expect(result.current.checkpoint).toBe(MigrationCheckpoint.BackupAlerts);
+    expect(mockSaveCheckpointToStorage).toHaveBeenCalledWith('migrationCheckpoint_main', {
       step: MigrationCheckpoint.BackupAlerts,
       accountId: undefined,
-      custodialAccountId: "custodial-1",
-    })
+      custodialAccountId: 'custodial-1',
+    });
 
-    unmount()
+    unmount();
 
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupAlerts,
       savedAt: Date.now(),
-      accountId: "sc-account-1",
-    })
+      accountId: 'sc-account-1',
+    });
 
-    const { result: result2 } = renderHook(() => useMigrationCheckpoint())
+    const { result: result2 } = renderHook(() => useMigrationCheckpoint());
 
-    await waitFor(() => expect(result2.current.loading).toBe(false))
+    await waitFor(() => expect(result2.current.loading).toBe(false));
 
-    expect(result2.current.checkpoint).toBe(MigrationCheckpoint.BackupAlerts)
+    expect(result2.current.checkpoint).toBe(MigrationCheckpoint.BackupAlerts);
 
     act(() => {
-      result2.current.navigateToCheckpoint()
-    })
+      result2.current.navigateToCheckpoint();
+    });
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationExplainer")
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationExplainer');
+  });
 
-  it("does not update state when the load fails after unmount", async () => {
-    let rejectLoad: (reason: Error) => void = () => {}
+  it('does not update state when the load fails after unmount', async () => {
+    let rejectLoad: (reason: Error) => void = () => {};
     mockLoadCheckpoint.mockReturnValue(
       new Promise((_resolve, reject) => {
-        rejectLoad = reject
+        rejectLoad = reject;
       }),
-    )
+    );
 
-    const { unmount } = renderHook(() => useMigrationCheckpoint())
-    unmount()
+    const { unmount } = renderHook(() => useMigrationCheckpoint());
+    unmount();
 
     await act(async () => {
-      rejectLoad(new Error("load failed"))
-    })
+      rejectLoad(new Error('load failed'));
+    });
 
-    expect(mockReportError).toHaveBeenCalled()
-  })
+    expect(mockReportError).toHaveBeenCalled();
+  });
 
-  it("does not update state after unmount", async () => {
-    let resolveLoad: (value: null) => void
+  it('does not update state after unmount', async () => {
+    let resolveLoad: (value: null) => void = () => {};
     mockLoadCheckpoint.mockReturnValue(
       new Promise((resolve) => {
-        resolveLoad = resolve
+        resolveLoad = resolve;
       }),
-    )
+    );
 
-    const { result, unmount } = renderHook(() => useMigrationCheckpoint())
+    const { result, unmount } = renderHook(() => useMigrationCheckpoint());
 
-    expect(result.current.loading).toBe(true)
-    unmount()
+    expect(result.current.loading).toBe(true);
+    unmount();
 
     await act(async () => {
-      resolveLoad!(null)
-    })
-  })
-})
+      resolveLoad(null);
+    });
+  });
+});
 
-describe("useMigrationCheckpoint owner recovery", () => {
-  beforeEach(resetCheckpointMocks)
+describe('useMigrationCheckpoint owner recovery', () => {
+  beforeEach(resetCheckpointMocks);
 
   /** The ids are keyed by an owner this hook resolves on its OWN uncached query, which can
    *  fail while a caller's separate instance is healthy. A retry that only reloaded storage
    *  would leave that lookup failed and the ids null for good, since nothing else re-runs
    *  it short of remounting the screen. */
-  it("reruns the owner query on refetch, not only the storage read", async () => {
-    mockOwnerId = null
+  it('reruns the owner query on refetch, not only the storage read', async () => {
+    mockOwnerId = null;
     /** A fresh object per read, the way parsing storage gives one: the same reference back
      *  would let React skip the render that picks the recovered owner up. */
     mockLoadCheckpoint.mockImplementation(() =>
       Promise.resolve({
         step: MigrationCheckpoint.BackupAlerts,
         savedAt: Date.now(),
-        accountId: "sc-account-2",
-        custodialAccountId: "custodial-1",
+        accountId: 'sc-account-2',
+        custodialAccountId: 'custodial-1',
       }),
-    )
+    );
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
-    await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(result.current.accountId).toBeNull()
+    const { result } = renderHook(() => useMigrationCheckpoint());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.accountId).toBeNull();
 
     mockRefetchOwnerId.mockImplementation(() => {
-      mockOwnerId = "custodial-1"
-      return Promise.resolve()
-    })
+      mockOwnerId = 'custodial-1';
+      return Promise.resolve();
+    });
 
     await act(async () => {
-      await result.current.refetch()
-    })
+      await result.current.refetch();
+    });
 
-    expect(mockRefetchOwnerId).toHaveBeenCalled()
-    expect(result.current.accountId).toBe("sc-account-2")
-  })
+    expect(mockRefetchOwnerId).toHaveBeenCalled();
+    expect(result.current.accountId).toBe('sc-account-2');
+  });
 
   /** The retry stays one promise that resolves whatever failed: the gate passes it to Promise.all,
    *  and an owner query rejecting there would double-report a failure hasError already
    *  carries. */
-  it("resolves instead of rejecting when the refetched owner query fails again", async () => {
-    mockOwnerId = null
-    mockRefetchOwnerId.mockRejectedValue(new Error("offline"))
+  it('resolves instead of rejecting when the refetched owner query fails again', async () => {
+    mockOwnerId = null;
+    mockRefetchOwnerId.mockRejectedValue(new Error('offline'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint())
-    await waitFor(() => expect(result.current.loading).toBe(false))
+    const { result } = renderHook(() => useMigrationCheckpoint());
+    await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
-      await expect(result.current.refetch()).resolves.toBeUndefined()
-    })
-  })
-})
+      await expect(result.current.refetch()).resolves.toBeUndefined();
+    });
+  });
+});

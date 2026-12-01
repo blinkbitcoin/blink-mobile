@@ -1,15 +1,15 @@
-import React from "react"
-import { Animated, Easing, Pressable } from "react-native"
+import React from 'react';
+import { Animated, Easing, Pressable } from 'react-native';
 
 type PressableCardProps = {
-  onPress: () => void
-}
+  onPress: () => void;
+};
 
 export const PressableCard: React.FC<React.PropsWithChildren<PressableCardProps>> = ({
   children,
   onPress,
 }) => {
-  const scaleAnim = React.useRef(new Animated.Value(1)).current
+  const [scaleAnim] = React.useState(() => new Animated.Value(1));
 
   const breatheIn = () => {
     Animated.timing(scaleAnim, {
@@ -17,24 +17,22 @@ export const PressableCard: React.FC<React.PropsWithChildren<PressableCardProps>
       duration: 200,
       useNativeDriver: true,
       easing: Easing.inOut(Easing.quad),
-    }).start()
-  }
+    }).start();
+  };
 
   const breatheOut = () => {
-    onPress()
+    onPress();
     Animated.timing(scaleAnim, {
       toValue: 1,
       duration: 100,
       useNativeDriver: true,
       easing: Easing.inOut(Easing.quad),
-    }).start()
-  }
+    }).start();
+  };
 
   return (
     <Pressable onPressIn={breatheIn} onPressOut={breatheOut}>
-      <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-        {children}
-      </Animated.View>
+      <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>{children}</Animated.View>
     </Pressable>
-  )
-}
+  );
+};

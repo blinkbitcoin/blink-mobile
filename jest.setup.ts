@@ -5,19 +5,20 @@
 // - "SafeAreaView has been deprecated": react-native-country-picker-modal
 // Locally the warnings are left intact so developers still see the deprecations.
 // See https://github.com/blinkbitcoin/blink-mobile/issues/3813
-const isCI = Boolean(process.env.CI) && process.env.CI !== "false"
+const isCI = Boolean(process.env.CI) && process.env.CI !== 'false';
 
 if (isCI) {
   const SUPPRESSED_WARNINGS = [
     /InteractionManager has been deprecated/,
     /SafeAreaView has been deprecated/,
-  ]
-  const originalWarn = console.warn.bind(console)
+  ];
+  // biome-ignore lint/suspicious/noConsole: test setup wraps console.warn to filter known deprecation noise and forwards the rest
+  const originalWarn = console.warn.bind(console);
   console.warn = (...args) => {
-    const message = typeof args[0] === "string" ? args[0] : ""
-    if (SUPPRESSED_WARNINGS.some((re) => re.test(message))) return
-    originalWarn(...args)
-  }
+    const message = typeof args[0] === 'string' ? args[0] : '';
+    if (SUPPRESSED_WARNINGS.some((re) => re.test(message))) return;
+    originalWarn(...args);
+  };
 }
 
 // gesture-handler 3's Jest setup mocks only its legacy Pressable
@@ -25,19 +26,19 @@ if (isCI) {
 // v3/components/Pressable, built on a native button that fireEvent.press cannot
 // reach, so it gets the same treatment: React Native's Pressable, same props.
 // Remove once gesture-handler's own jest-setup mocks this path.
-jest.mock("react-native-gesture-handler/src/v3/components/Pressable", () => ({
+jest.mock('react-native-gesture-handler/src/v3/components/Pressable', () => ({
   __esModule: true,
-  default: jest.requireActual("react-native").Pressable,
-}))
-jest.mock("react-native-gesture-handler/lib/module/v3/components/Pressable", () => ({
+  default: jest.requireActual('react-native').Pressable,
+}));
+jest.mock('react-native-gesture-handler/lib/module/v3/components/Pressable', () => ({
   __esModule: true,
-  default: jest.requireActual("react-native").Pressable,
-}))
+  default: jest.requireActual('react-native').Pressable,
+}));
 
 // Apollo Client 4's MockLink answers each mocked operation after a random 20-50ms by
 // default (realisticDelay), where Apollo Client 3 answered at once. Specs that read
 // rendered data without waiting would race it, and differently on every run, so mocked
 // responses arrive immediately unless a mock sets its own `delay`.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { MockLink } = require("@apollo/client/testing")
-MockLink.defaultOptions = { delay: 0 }
+const { MockLink } = require('@apollo/client/testing');
+MockLink.defaultOptions = { delay: 0 };

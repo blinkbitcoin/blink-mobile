@@ -1,39 +1,38 @@
-import * as React from "react"
-import { useCallback, useEffect, useState } from "react"
-import { ActivityIndicator, View } from "react-native"
-
-import { gql } from "@apollo/client"
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyInfo } from "@app/components/atomic/galoy-info"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
+import { gql } from '@apollo/client';
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
 import {
   PhoneCodeChannelType,
   useUserLoginMutation,
   useUserLoginUpgradeMutation,
-} from "@app/graphql/generated"
-import { AccountLevel, useLevel } from "@app/graphql/level-context"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
+} from '@app/graphql/generated';
+import { AccountLevel, useLevel } from '@app/graphql/level-context';
+import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import {
   logUpgradeLoginAttempt,
   logUpgradeLoginSuccess,
   logValidateAuthCodeFailure,
-} from "@app/utils/analytics"
-import { reportError } from "@app/utils/error-logging"
-import { testProps } from "@app/utils/testProps"
-import { useAppConfig, useSaveSessionProfile } from "@app/hooks"
-import analytics from "@react-native-firebase/analytics"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Text, makeStyles, useTheme, Input } from "@rn-vui/themed"
+} from '@app/utils/analytics';
+import { reportError } from '@app/utils/error-logging';
+import { testProps } from '@app/utils/testProps';
+import analytics from '@react-native-firebase/analytics';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { Screen } from "../../components/screen"
+import { Screen } from '../../components/screen';
 import type {
   PhoneValidationStackParamList,
   RootStackParamList,
-} from "../../navigation/stack-param-lists"
-import { parseTimer } from "../../utils/timer"
-import { PhoneCodeChannelToFriendlyName } from "./request-phone-code-login"
+} from '../../navigation/stack-param-lists';
+import { parseTimer } from '../../utils/timer';
+import { PhoneCodeChannelToFriendlyName } from './request-phone-code-login';
 
 gql`
   mutation userLogin($input: UserLoginInput!) {
@@ -57,241 +56,240 @@ gql`
       authToken
     }
   }
-`
+`;
 
 type PhoneLoginValidationScreenProps = {
-  route: RouteProp<PhoneValidationStackParamList, "phoneLoginValidate">
-}
+  route: RouteProp<PhoneValidationStackParamList, 'phoneLoginValidate'>;
+};
 
 const ValidatePhoneCodeStatus = {
-  WaitingForCode: "WaitingForCode",
-  LoadingAuthResult: "LoadingAuthResult",
-  ReadyToRegenerate: "ReadyToRegenerate",
-}
+  WaitingForCode: 'WaitingForCode',
+  LoadingAuthResult: 'LoadingAuthResult',
+  ReadyToRegenerate: 'ReadyToRegenerate',
+};
 
 type ValidatePhoneCodeStatusType =
-  (typeof ValidatePhoneCodeStatus)[keyof typeof ValidatePhoneCodeStatus]
+  (typeof ValidatePhoneCodeStatus)[keyof typeof ValidatePhoneCodeStatus];
 
 const ValidatePhoneCodeErrors = {
-  InvalidCode: "InvalidCode",
-  TooManyAttempts: "TooManyAttempts",
-  CannotUpgradeToExistingAccount: "CannotUpgradeToExistingAccount",
-  IpNotAllowed: "IpNotAllowed",
-  PhoneNotAllowed: "PhoneNotAllowed",
-  UnknownError: "UnknownError",
-} as const
+  InvalidCode: 'InvalidCode',
+  TooManyAttempts: 'TooManyAttempts',
+  CannotUpgradeToExistingAccount: 'CannotUpgradeToExistingAccount',
+  IpNotAllowed: 'IpNotAllowed',
+  PhoneNotAllowed: 'PhoneNotAllowed',
+  UnknownError: 'UnknownError',
+} as const;
 
 const mapGqlErrorsToValidatePhoneCodeErrors = (
   errors: readonly {
-    code?: string | null | undefined
-    message: string
+    code?: string | null | undefined;
+    message: string;
   }[],
 ):
   | {
-      type: ValidatePhoneCodeErrorsType
-      msg?: string
+      type: ValidatePhoneCodeErrorsType;
+      msg?: string;
     }
   | undefined => {
-  if (errors.some((error) => error.code === "PHONE_CODE_ERROR")) {
+  if (errors.some((error) => error.code === 'PHONE_CODE_ERROR')) {
     return {
       type: ValidatePhoneCodeErrors.InvalidCode,
-    }
+    };
   }
 
-  if (errors.some((error) => error.code === "TOO_MANY_REQUEST")) {
+  if (errors.some((error) => error.code === 'TOO_MANY_REQUEST')) {
     return {
       type: ValidatePhoneCodeErrors.TooManyAttempts,
-    }
+    };
   }
 
-  if (errors.some((error) => error.code === "PHONE_NOT_ALLOWED_TO_ONBOARD_ERROR")) {
+  if (errors.some((error) => error.code === 'PHONE_NOT_ALLOWED_TO_ONBOARD_ERROR')) {
     return {
       type: ValidatePhoneCodeErrors.PhoneNotAllowed,
-    }
+    };
   }
 
-  if (errors.some((error) => error.code === "IP_NOT_ALLOWED_TO_ONBOARD_ERROR")) {
+  if (errors.some((error) => error.code === 'IP_NOT_ALLOWED_TO_ONBOARD_ERROR')) {
     return {
       type: ValidatePhoneCodeErrors.IpNotAllowed,
-    }
+    };
   }
 
   if (
     errors.some(
       (error) =>
-        error.code === "PHONE_ACCOUNT_ALREADY_EXISTS_ERROR" ||
-        error.code === "PHONE_ACCOUNT_ALREADY_EXISTS_NEED_TO_SWEEP_FUNDS_ERROR",
+        error.code === 'PHONE_ACCOUNT_ALREADY_EXISTS_ERROR' ||
+        error.code === 'PHONE_ACCOUNT_ALREADY_EXISTS_NEED_TO_SWEEP_FUNDS_ERROR',
     )
   ) {
     return {
       type: ValidatePhoneCodeErrors.CannotUpgradeToExistingAccount,
-    }
+    };
   }
 
   if (errors.length > 0) {
     return {
       type: ValidatePhoneCodeErrors.UnknownError,
       msg: errors[0].message,
-    }
+    };
   }
 
-  return undefined
-}
+  return undefined;
+};
 
 const mapValidatePhoneCodeErrorsToMessage = (
   error: {
-    type: ValidatePhoneCodeErrorsType
-    msg?: string
+    type: ValidatePhoneCodeErrorsType;
+    msg?: string;
   },
   LL: TranslationFunctions,
 ): string => {
   switch (error.type) {
     case ValidatePhoneCodeErrors.InvalidCode:
-      return LL.PhoneLoginValidationScreen.errorLoggingIn()
+      return LL.PhoneLoginValidationScreen.errorLoggingIn();
     case ValidatePhoneCodeErrors.TooManyAttempts:
-      return LL.PhoneLoginValidationScreen.errorTooManyAttempts()
+      return LL.PhoneLoginValidationScreen.errorTooManyAttempts();
     case ValidatePhoneCodeErrors.CannotUpgradeToExistingAccount:
-      return LL.PhoneLoginValidationScreen.errorCannotUpgradeToExistingAccount()
+      return LL.PhoneLoginValidationScreen.errorCannotUpgradeToExistingAccount();
     case ValidatePhoneCodeErrors.IpNotAllowed:
-      return LL.PhoneLoginValidationScreen.errorIpNotAllowed()
+      return LL.PhoneLoginValidationScreen.errorIpNotAllowed();
     case ValidatePhoneCodeErrors.PhoneNotAllowed:
-      return LL.PhoneLoginValidationScreen.errorPhoneNotAllowed()
-    case ValidatePhoneCodeErrors.UnknownError:
+      return LL.PhoneLoginValidationScreen.errorPhoneNotAllowed();
     default:
-      return LL.errors.generic() + (error.msg ? ` Error Message: ${error.msg}` : "")
+      return LL.errors.generic() + (error.msg ? ` Error Message: ${error.msg}` : '');
   }
-}
+};
 
 export type ValidatePhoneCodeErrorsType =
-  (typeof ValidatePhoneCodeErrors)[keyof typeof ValidatePhoneCodeErrors]
+  (typeof ValidatePhoneCodeErrors)[keyof typeof ValidatePhoneCodeErrors];
 
 export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProps> = ({
   route,
 }) => {
-  const styles = useStyles()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const styles = useStyles();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [status, setStatus] = useState<ValidatePhoneCodeStatusType>(
     ValidatePhoneCodeStatus.WaitingForCode,
-  )
+  );
   const [error, setError] = useState<
     | {
-        type: ValidatePhoneCodeErrorsType
-        msg?: string
+        type: ValidatePhoneCodeErrorsType;
+        msg?: string;
       }
     | undefined
-  >()
+  >();
 
-  const { appConfig } = useAppConfig()
-  const { saveProfile } = useSaveSessionProfile()
+  const { appConfig } = useAppConfig();
+  const { saveProfile } = useSaveSessionProfile();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   const [userLoginMutation] = useUserLoginMutation({
-    fetchPolicy: "no-cache",
-  })
+    fetchPolicy: 'no-cache',
+  });
 
   const [userLoginUpgradeMutation] = useUserLoginUpgradeMutation({
-    fetchPolicy: "no-cache",
-  })
+    fetchPolicy: 'no-cache',
+  });
 
-  const { currentLevel } = useLevel()
+  const { currentLevel } = useLevel();
 
-  const isUpgradeFlow = currentLevel === AccountLevel.Zero
+  const isUpgradeFlow = currentLevel === AccountLevel.Zero;
 
-  const [code, _setCode] = useState("")
+  const [code, _setCode] = useState('');
   // Wait 2.5 minutes before allowing another code request
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(150)
-  const { phone, channel, onboarding } = route.params
+  const [secondsRemaining, setSecondsRemaining] = useState<number>(150);
+  const { phone, channel, onboarding } = route.params;
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   const send = useCallback(
     async (code: string) => {
       if (status === ValidatePhoneCodeStatus.LoadingAuthResult) {
-        return
+        return;
       }
 
       try {
-        let errors:
-          readonly { code?: string | null | undefined; message: string }[] | undefined
+        let errors: readonly { code?: string | null | undefined; message: string }[] | undefined;
 
-        setStatus(ValidatePhoneCodeStatus.LoadingAuthResult)
+        setStatus(ValidatePhoneCodeStatus.LoadingAuthResult);
         if (isUpgradeFlow) {
-          logUpgradeLoginAttempt()
+          logUpgradeLoginAttempt();
           const { data } = await userLoginUpgradeMutation({
             variables: { input: { phone, code } },
-          })
+          });
 
-          const success = data?.userLoginUpgrade?.success
-          const authToken = data?.userLoginUpgrade?.authToken
+          const success = data?.userLoginUpgrade?.success;
+          const authToken = data?.userLoginUpgrade?.authToken;
           if (success) {
-            logUpgradeLoginSuccess()
+            logUpgradeLoginSuccess();
 
             if (authToken) {
-              saveProfile(authToken)
+              saveProfile(authToken);
             }
 
             // Redirect to onboarding flow if applicable
             if (onboarding) {
-              navigation.replace("onboarding", {
-                screen: "welcomeLevel1",
+              navigation.replace('onboarding', {
+                screen: 'welcomeLevel1',
                 params: { onboarding },
-              })
-              return
+              });
+              return;
             }
 
-            navigation.replace("Primary")
-            return
+            navigation.replace('Primary');
+            return;
           }
 
-          errors = data?.userLoginUpgrade?.errors
+          errors = data?.userLoginUpgrade?.errors;
         } else {
           const { data } = await userLoginMutation({
             variables: { input: { phone, code } },
-          })
+          });
 
-          const authToken = data?.userLogin?.authToken
-          const totpRequired = data?.userLogin?.totpRequired
+          const authToken = data?.userLogin?.authToken;
+          const totpRequired = data?.userLogin?.totpRequired;
 
           if (authToken) {
             if (totpRequired) {
-              navigation.navigate("totpLoginValidate", {
+              navigation.navigate('totpLoginValidate', {
                 authToken,
-              })
-              return
+              });
+              return;
             }
-            analytics().logLogin({ method: "phone" })
-            saveProfile(authToken)
-            navigation.replace("Primary")
-            return
+            analytics().logLogin({ method: 'phone' });
+            saveProfile(authToken);
+            navigation.replace('Primary');
+            return;
           }
 
-          errors = data?.userLogin?.errors
+          errors = data?.userLogin?.errors;
         }
 
         const error = mapGqlErrorsToValidatePhoneCodeErrors(errors || []) || {
           type: ValidatePhoneCodeErrors.UnknownError,
-        }
+        };
 
         logValidateAuthCodeFailure({
           error: error.type,
-        })
+        });
 
-        setError(error)
-        _setCode("")
-        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate)
+        setError(error);
+        _setCode('');
+        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate);
       } catch (err) {
         if (err instanceof Error) {
-          reportError("phone-login-validation", err)
-          console.debug({ err })
+          reportError('phone-login-validation', err);
+          // biome-ignore lint/suspicious/noConsole: deliberate diagnostic of the thrown error alongside reportError; the spec pins this call
+          console.debug({ err });
         }
         setError({
           type: ValidatePhoneCodeErrors.UnknownError,
-        })
-        _setCode("")
-        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate)
+        });
+        _setCode('');
+        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate);
       }
     },
     [
@@ -305,44 +303,45 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
       isUpgradeFlow,
       onboarding,
     ],
-  )
+  );
 
   const setCode = useCallback(
     (code: string) => {
       if (code.length > 6) {
-        return
+        return;
       }
 
-      setError(undefined)
-      _setCode(code)
+      setError(undefined);
+      _setCode(code);
       if (code.length === 6) {
-        send(code)
+        send(code);
       }
     },
     [send],
-  )
+  );
 
   useEffect(() => {
     const timerId = setTimeout(() => {
       if (secondsRemaining > 0) {
-        setSecondsRemaining(secondsRemaining - 1)
+        setSecondsRemaining(secondsRemaining - 1);
       } else if (status === ValidatePhoneCodeStatus.WaitingForCode) {
-        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate)
+        setStatus(ValidatePhoneCodeStatus.ReadyToRegenerate);
       }
-    }, 1000)
-    return () => clearTimeout(timerId)
-  }, [secondsRemaining, status])
+    }, 1000);
+    return () => clearTimeout(timerId);
+  }, [secondsRemaining, status]);
 
   useEffect(() => {
     if (!appConfig) {
-      return
+      return;
     }
 
-    appConfig.galoyInstance.id === "Local" && setCode("000000")
-  }, [appConfig, setCode])
+    // oxlint-disable-next-line react/set-state-in-effect -- dev-only autofill for the Local instance: setCode also fires the login mutation, and it re-runs whenever setCode's identity changes with status; moving it into render or a handler would change when (and how often) that network call happens
+    appConfig.galoyInstance.id === 'Local' && setCode('000000');
+  }, [appConfig, setCode]);
 
-  const errorMessage = error && mapValidatePhoneCodeErrorsToMessage(error, LL)
-  let extraInfoContent = undefined
+  const errorMessage = error && mapValidatePhoneCodeErrorsToMessage(error, LL);
+  let extraInfoContent: React.ReactNode;
   switch (status) {
     case ValidatePhoneCodeStatus.ReadyToRegenerate:
       extraInfoContent = (
@@ -352,8 +351,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
               <GaloyErrorBox errorMessage={errorMessage} />
             </View>
           )}
-          {error?.type ===
-          ValidatePhoneCodeErrors.CannotUpgradeToExistingAccount ? null : (
+          {error?.type === ValidatePhoneCodeErrors.CannotUpgradeToExistingAccount ? null : (
             <View style={styles.marginBottom}>
               <GaloyInfo>
                 {LL.PhoneLoginValidationScreen.sendViaOtherChannel({
@@ -373,17 +371,13 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
             onPress={() => navigation.goBack()}
           />
         </>
-      )
-      break
+      );
+      break;
     case ValidatePhoneCodeStatus.LoadingAuthResult:
       extraInfoContent = (
-        <ActivityIndicator
-          style={styles.activityIndicator}
-          size="large"
-          color={colors.primary}
-        />
-      )
-      break
+        <ActivityIndicator style={styles.activityIndicator} size="large" color={colors.primary} />
+      );
+      break;
     case ValidatePhoneCodeStatus.WaitingForCode:
       extraInfoContent = (
         <View style={styles.timerRow}>
@@ -391,8 +385,8 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
             {LL.PhoneLoginValidationScreen.sendAgain()} {parseTimer(secondsRemaining)}
           </Text>
         </View>
-      )
-      break
+      );
+      break;
   }
 
   return (
@@ -421,16 +415,16 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
           onChangeText={setCode}
           renderErrorMessage={false}
           autoFocus={true}
-          textContentType={"oneTimeCode"}
+          textContentType={'oneTimeCode'}
           keyboardType="numeric"
-          {...testProps("oneTimeCode")}
+          {...testProps('oneTimeCode')}
         />
 
         <View style={styles.extraInfoContainer}>{extraInfoContent}</View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -447,28 +441,28 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
   },
   sendAgainButtonRow: {
-    flexDirection: "row",
-    justifyContent: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
     paddingHorizontal: 25,
-    textAlign: "center",
+    textAlign: 'center',
   },
   textContainer: {
     marginBottom: 20,
   },
   timerRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    textAlign: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
+    textAlign: 'center',
   },
   marginBottom: {
     marginBottom: 10,
   },
   inputComponentContainerStyle: {
-    flexDirection: "row",
+    flexDirection: 'row',
     marginBottom: 20,
     paddingLeft: 0,
     paddingRight: 0,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   inputContainerStyle: {
     minWidth: 160,
@@ -482,6 +476,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   inputStyle: {
     fontSize: 24,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

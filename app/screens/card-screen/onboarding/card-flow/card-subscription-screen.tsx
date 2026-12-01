@@ -1,44 +1,43 @@
-import * as React from "react"
-import { View } from "react-native"
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text } from "@rn-vui/themed"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { CheckboxRow } from '@app/components/card-screen/checkbox-row';
+import { Screen } from '@app/components/screen';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { KycFlowType, WalletCurrency } from '@app/graphql/generated';
+import { useKycFlow } from '@app/hooks';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { formatDateFromNow } from '@app/utils/date';
+import { openExternalUrl } from '@app/utils/external';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { View } from 'react-native';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { CheckboxRow } from "@app/components/card-screen/checkbox-row"
-import { Screen } from "@app/components/screen"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { useKycFlow } from "@app/hooks"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { KycFlowType, WalletCurrency } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { formatDateFromNow } from "@app/utils/date"
-import { openExternalUrl } from "@app/utils/external"
-
-const SUBSCRIBE_ROUTE: keyof RootStackParamList = "cardOnboardingSubscribeScreen"
-const SUBSCRIPTION_RENEWAL_MONTHS = 12
+const SUBSCRIBE_ROUTE: keyof RootStackParamList = 'cardOnboardingSubscribeScreen';
+const SUBSCRIPTION_RENEWAL_MONTHS = 12;
 
 export const CardSubscriptionScreen: React.FC = () => {
-  const styles = useStyles()
-  const { LL, locale } = useI18nContext()
-  const route = useRoute<RouteProp<RootStackParamList>>()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const styles = useStyles();
+  const { LL, locale } = useI18nContext();
+  const route = useRoute<RouteProp<RootStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const isSubscribeVariant = route.name === SUBSCRIBE_ROUTE
+  const isSubscribeVariant = route.name === SUBSCRIBE_ROUTE;
 
   const {
     cardTermsAndConditionsUrl,
     cardPrivacyPolicyUrl,
     cardCardholderAgreementUrl,
     cardSubscriptionPriceUsd,
-  } = useRemoteConfig()
-  const { formatCurrency } = useDisplayCurrency()
+  } = useRemoteConfig();
+  const { formatCurrency } = useDisplayCurrency();
 
   const { startKyc } = useKycFlow({
     type: KycFlowType.Card,
     headerTitle: LL.CardFlow.Onboarding.kycHeaderTitle(),
-  })
+  });
 
   const price = React.useMemo(
     () =>
@@ -47,32 +46,32 @@ export const CardSubscriptionScreen: React.FC = () => {
         currency: WalletCurrency.Usd,
       }),
     [formatCurrency, cardSubscriptionPriceUsd],
-  )
+  );
 
   const renewalDate = React.useMemo(
     () => formatDateFromNow({ months: SUBSCRIPTION_RENEWAL_MONTHS, locale }),
     [locale],
-  )
+  );
 
-  const [isAgreed, setIsAgreed] = React.useState(false)
-  const [isRenew, setIsRenew] = React.useState(false)
-  const [isFeeScheduleAgreed, setIsFeeScheduleAgreed] = React.useState(false)
+  const [isAgreed, setIsAgreed] = React.useState(false);
+  const [isRenew, setIsRenew] = React.useState(false);
+  const [isFeeScheduleAgreed, setIsFeeScheduleAgreed] = React.useState(false);
 
-  const isSubscribeReady = isRenew && isFeeScheduleAgreed && isAgreed
-  const isAcceptDisabled = isSubscribeVariant ? !isSubscribeReady : !isAgreed
+  const isSubscribeReady = isRenew && isFeeScheduleAgreed && isAgreed;
+  const isAcceptDisabled = isSubscribeVariant ? !isSubscribeReady : !isAgreed;
 
   const statusLabel = isSubscribeVariant
     ? LL.CardFlow.Onboarding.CardSubscription.status.specialOfferLabel()
-    : LL.CardFlow.Onboarding.CardSubscription.status.label()
+    : LL.CardFlow.Onboarding.CardSubscription.status.label();
 
   const handleAccept = () => {
     if (isSubscribeVariant) {
-      startKyc()
-      return
+      startKyc();
+      return;
     }
 
-    console.log("TODO: payment flow")
-  }
+    // TODO: payment flow
+  };
 
   return (
     <Screen>
@@ -131,11 +130,11 @@ export const CardSubscriptionScreen: React.FC = () => {
                 onPress={() => setIsFeeScheduleAgreed(!isFeeScheduleAgreed)}
               >
                 <Text type="p3" style={styles.agreementText}>
-                  {LL.CardFlow.Onboarding.CardSubscription.feeSchedule.text()}{" "}
+                  {LL.CardFlow.Onboarding.CardSubscription.feeSchedule.text()}{' '}
                   <Text
                     type="p3"
                     style={styles.feeScheduleLink}
-                    onPress={() => navigation.navigate("cardFeeScheduleScreen")}
+                    onPress={() => navigation.navigate('cardFeeScheduleScreen')}
                   >
                     {LL.CardFlow.Onboarding.CardSubscription.feeSchedule.linkText()}
                   </Text>
@@ -146,25 +145,16 @@ export const CardSubscriptionScreen: React.FC = () => {
 
           <CheckboxRow checked={isAgreed} onPress={() => setIsAgreed(!isAgreed)}>
             <Text type="p3" style={styles.agreementText}>
-              {LL.CardFlow.Onboarding.CardSubscription.agreement.text()}{" "}
-              <Text
-                style={styles.link}
-                onPress={() => openExternalUrl(cardTermsAndConditionsUrl)}
-              >
+              {LL.CardFlow.Onboarding.CardSubscription.agreement.text()}{' '}
+              <Text style={styles.link} onPress={() => openExternalUrl(cardTermsAndConditionsUrl)}>
                 {LL.CardFlow.Onboarding.CardSubscription.agreement.termsOfService()}
               </Text>
-              ,{" "}
-              <Text
-                style={styles.link}
-                onPress={() => openExternalUrl(cardPrivacyPolicyUrl)}
-              >
+              ,{' '}
+              <Text style={styles.link} onPress={() => openExternalUrl(cardPrivacyPolicyUrl)}>
                 {LL.CardFlow.Onboarding.CardSubscription.agreement.privacyPolicy()}
               </Text>
-              , {LL.CardFlow.Onboarding.CardSubscription.agreement.and()}{" "}
-              <Text
-                style={styles.link}
-                onPress={() => openExternalUrl(cardCardholderAgreementUrl)}
-              >
+              , {LL.CardFlow.Onboarding.CardSubscription.agreement.and()}{' '}
+              <Text style={styles.link} onPress={() => openExternalUrl(cardCardholderAgreementUrl)}>
                 {LL.CardFlow.Onboarding.CardSubscription.agreement.cardholderAgreement()}
               </Text>
             </Text>
@@ -184,8 +174,8 @@ export const CardSubscriptionScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   contentContainer: {
@@ -201,28 +191,28 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   cardTitle: {
     color: colors.black,
-    textAlign: "center",
+    textAlign: 'center',
     marginBottom: 5,
-    fontWeight: "700",
+    fontWeight: '700',
     lineHeight: 22,
   },
   price: {
     color: colors.primary,
-    textAlign: "center",
+    textAlign: 'center',
     marginBottom: 5,
-    fontWeight: "700",
+    fontWeight: '700',
     lineHeight: 32,
   },
   perYear: {
     color: colors.grey2,
-    textAlign: "center",
+    textAlign: 'center',
     marginBottom: 15,
     lineHeight: 16,
   },
   infoRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 16,
   },
   label: {
@@ -231,17 +221,17 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   statusPending: {
     color: colors.primary,
-    fontWeight: "700",
+    fontWeight: '700',
     lineHeight: 20,
   },
   statusSubscribe: {
     color: colors._green,
-    fontWeight: "700",
+    fontWeight: '700',
     lineHeight: 20,
   },
   value: {
     color: colors.black,
-    fontWeight: "700",
+    fontWeight: '700',
     lineHeight: 20,
   },
   checkboxesContainer: {
@@ -254,17 +244,17 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   link: {
     color: colors.primary,
-    fontWeight: "500",
+    fontWeight: '500',
   },
   feeScheduleLink: {
     color: colors.primary,
-    fontWeight: "700",
+    fontWeight: '700',
     lineHeight: 16,
   },
   buttonsContainer: {
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-}))
+}));

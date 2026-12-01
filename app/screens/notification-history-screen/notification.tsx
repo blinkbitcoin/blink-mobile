@@ -1,18 +1,19 @@
-import React, { useEffect, useState } from "react"
-import { StatefulNotification } from "@app/graphql/generated"
-import { Icon, Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { View, Linking } from "react-native"
-import { timeAgo, toGaloyIconName } from "./utils"
-import { Pressable } from "react-native-gesture-handler"
-import { BLINK_DEEP_LINK_PREFIX } from "@app/config"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BLINK_DEEP_LINK_PREFIX } from '@app/config';
+import type { StatefulNotification } from '@app/graphql/generated';
+import { Icon, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Linking, View } from 'react-native';
+import { Pressable } from 'react-native-gesture-handler';
+import { timeAgo, toGaloyIconName } from './utils';
 
 /** Only the fields this row renders, so a field the schema adds (and the query
  * does not select) never makes the query's nodes unassignable to it. */
 export type NotificationProps = Pick<
   StatefulNotification,
-  "title" | "body" | "createdAt" | "acknowledgedAt" | "icon" | "action"
->
+  'title' | 'body' | 'createdAt' | 'acknowledgedAt' | 'icon' | 'action'
+>;
 
 export const Notification: React.FC<NotificationProps> = ({
   title,
@@ -22,28 +23,26 @@ export const Notification: React.FC<NotificationProps> = ({
   icon,
   action,
 }) => {
-  const [isAcknowledged, setIsAcknowledged] = useState(Boolean(acknowledgedAt))
-  const styles = useStyles({ isAcknowledged })
+  const [isAcknowledged, setIsAcknowledged] = useState(Boolean(acknowledgedAt));
+  const styles = useStyles({ isAcknowledged });
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  useEffect(() => {
-    if (acknowledgedAt && !isAcknowledged) {
-      setIsAcknowledged(true)
-    }
-  }, [acknowledgedAt, isAcknowledged])
+  /** Once acknowledged, the row stays acknowledged even if the prop is later cleared. */
+  if (acknowledgedAt && !isAcknowledged) {
+    setIsAcknowledged(true);
+  }
 
-  const iconName = toGaloyIconName(icon)
-  const iconColor = isAcknowledged ? colors.grey2 : colors.black
+  const iconName = toGaloyIconName(icon);
+  const iconColor = isAcknowledged ? colors.grey2 : colors.black;
 
   return (
     <Pressable
       onPress={() => {
-        if (action?.__typename === "OpenDeepLinkAction")
-          Linking.openURL(BLINK_DEEP_LINK_PREFIX + action.deepLink)
-        else if (action?.__typename === "OpenExternalLinkAction")
-          Linking.openURL(action.url)
+        if (action?.__typename === 'OpenDeepLinkAction')
+          Linking.openURL(BLINK_DEEP_LINK_PREFIX + action.deepLink);
+        else if (action?.__typename === 'OpenExternalLinkAction') Linking.openURL(action.url);
       }}
     >
       <View style={styles.container}>
@@ -71,29 +70,27 @@ export const Notification: React.FC<NotificationProps> = ({
         </View>
       </View>
     </Pressable>
-  )
-}
+  );
+};
 
-const useStyles = makeStyles(
-  ({ colors }, { isAcknowledged }: { isAcknowledged: boolean }) => ({
-    container: {
-      padding: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.grey5,
-      display: "flex",
-      flexDirection: "row",
-      columnGap: 12,
-      alignItems: "center",
-    },
-    /**
-     * Without flex: 1 the text column sizes to its content inside the row,
-     * pushing long titles and bodies past the screen edge instead of wrapping.
-     */
-    content: {
-      flex: 1,
-    },
-    text: {
-      color: isAcknowledged ? colors.grey2 : colors.black,
-    },
-  }),
-)
+const useStyles = makeStyles(({ colors }, { isAcknowledged }: { isAcknowledged: boolean }) => ({
+  container: {
+    padding: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.grey5,
+    display: 'flex',
+    flexDirection: 'row',
+    columnGap: 12,
+    alignItems: 'center',
+  },
+  /**
+   * Without flex: 1 the text column sizes to its content inside the row,
+   * pushing long titles and bodies past the screen edge instead of wrapping.
+   */
+  content: {
+    flex: 1,
+  },
+  text: {
+    color: isAcknowledged ? colors.grey2 : colors.black,
+  },
+}));

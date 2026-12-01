@@ -1,69 +1,66 @@
-import React from "react"
-import { View } from "react-native"
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  type SharedValue,
-} from "react-native-reanimated"
-import { useIsFocused } from "@react-navigation/native"
-import { Text, makeStyles, ListItem } from "@rn-vui/themed"
-import { useFragment } from "@apollo/client/react"
-
+import { useFragment } from '@apollo/client/react';
+import { useBounceInAnimation } from '@app/components/animations';
+import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
 import {
-  TransactionFragment,
+  type TransactionFragment,
   TransactionFragmentDoc,
-  WalletCurrency,
-} from "@app/graphql/generated"
-import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
-import { useHideAmount } from "@app/graphql/hide-amount-context"
-import { useAppConfig } from "@app/hooks"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { useBounceInAnimation } from "@app/components/animations"
-import { toWalletAmount } from "@app/types/amounts"
-import { testProps } from "@app/utils/testProps"
+  type WalletCurrency,
+} from '@app/graphql/generated';
+import { useHideAmount } from '@app/graphql/hide-amount-context';
+import { useAppConfig } from '@app/hooks';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { toWalletAmount } from '@app/types/amounts';
+import { testProps } from '@app/utils/testProps';
+import { useIsFocused } from '@react-navigation/native';
+import { ListItem, makeStyles, Text } from '@rn-vui/themed';
+import React from 'react';
+import { View } from 'react-native';
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 
-import { IconTransaction } from "../icon-transactions"
-import { TransactionDate } from "../transaction-date"
-import { DeepPartialObject } from "./index.types"
+import { IconTransaction } from '../icon-transactions';
+import { TransactionDate } from '../transaction-date';
+import type { DeepPartialObject } from './index.types';
 
 // This should extend the Transaction directly from the cache
 export const useDescriptionDisplay = ({
   tx,
   bankName,
 }: {
-  tx: TransactionFragment | DeepPartialObject<TransactionFragment>
-  bankName: string
+  tx: TransactionFragment | DeepPartialObject<TransactionFragment>;
+  bankName: string;
 }) => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   if (!tx) {
-    return ""
+    return '';
   }
 
-  const { memo, direction, settlementVia } = tx
+  const { memo, direction, settlementVia } = tx;
   if (memo) {
-    return memo
+    return memo;
   }
 
-  const isReceive = direction === "RECEIVE"
+  const isReceive = direction === 'RECEIVE';
 
   switch (settlementVia?.__typename) {
-    case "SettlementViaOnChain":
-      return "OnChain Payment"
-    case "SettlementViaLn":
-      return "Invoice"
-    case "SettlementViaIntraLedger":
+    case 'SettlementViaOnChain':
+      return 'OnChain Payment';
+    case 'SettlementViaLn':
+      return 'Invoice';
+    case 'SettlementViaIntraLedger':
       return isReceive
-        ? `${LL.common.from()} ${
-            settlementVia.counterPartyUsername || bankName + " User"
-          }`
-        : `${LL.common.to()} ${settlementVia.counterPartyUsername || bankName + " User"}`
+        ? `${LL.common.from()} ${settlementVia.counterPartyUsername || `${bankName} User`}`
+        : `${LL.common.to()} ${settlementVia.counterPartyUsername || `${bankName} User`}`;
   }
-}
+};
 
-const BOUNCE_DELAY_MS = 300
-const BOUNCE_DURATION_MS = 120
+const BOUNCE_DELAY_MS = 300;
+const BOUNCE_DURATION_MS = 120;
 
 /**
  * Window size for the lists that render these rows.
@@ -73,7 +70,7 @@ const BOUNCE_DURATION_MS = 120
  * If a fast fling ever shows blank cells, raise this to 9 rather than reverting.
  * Shared so the two transaction lists cannot drift apart.
  */
-export const TRANSACTION_LIST_WINDOW_SIZE = 7
+export const TRANSACTION_LIST_WINDOW_SIZE = 7;
 
 /**
  * Owns the navigation focus subscription that drives a row's bounce-in.
@@ -84,10 +81,10 @@ export const TRANSACTION_LIST_WINDOW_SIZE = 7
  * what stops opening a transaction from re-rendering the whole mounted list.
  */
 const BounceOnFocus: React.FC<{
-  visible: boolean
-  scale: SharedValue<number>
+  visible: boolean;
+  scale: SharedValue<number>;
 }> = ({ visible, scale }) => {
-  const isFocused = useIsFocused()
+  const isFocused = useIsFocused();
 
   useBounceInAnimation({
     isFocused,
@@ -95,21 +92,21 @@ const BounceOnFocus: React.FC<{
     scale,
     delay: BOUNCE_DELAY_MS,
     duration: BOUNCE_DURATION_MS,
-  })
+  });
 
-  return null
-}
+  return null;
+};
 
 type Props = {
-  txid: string
-  subtitle?: boolean
-  isFirst?: boolean
-  isLast?: boolean
-  isOnHomeScreen?: boolean
-  testId?: string
-  highlight?: boolean
-  onPress?: (txid: string) => void
-}
+  txid: string;
+  subtitle?: boolean;
+  isFirst?: boolean;
+  isLast?: boolean;
+  isOnHomeScreen?: boolean;
+  testId?: string;
+  highlight?: boolean;
+  onPress?: (txid: string) => void;
+};
 
 const TransactionItem: React.FC<Props> = ({
   txid,
@@ -117,7 +114,7 @@ const TransactionItem: React.FC<Props> = ({
   isFirst = false,
   isLast = false,
   isOnHomeScreen = false,
-  testId = "transaction-item",
+  testId = 'transaction-item',
   highlight = false,
   onPress,
 }) => {
@@ -126,14 +123,11 @@ const TransactionItem: React.FC<Props> = ({
   const styleProps = React.useMemo(
     () => ({ isFirst, isLast, isOnHomeScreen, highlight }),
     [isFirst, isLast, isOnHomeScreen, highlight],
-  )
-  const styles = useStyles(styleProps)
+  );
+  const styles = useStyles(styleProps);
 
-  const scale = useSharedValue(1)
-  const animatedStyle = useAnimatedStyle(
-    () => ({ transform: [{ scale: scale.value }] }),
-    [scale],
-  )
+  const scale = useSharedValue(1);
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }), [scale]);
 
   // Once a row has been highlighted, keep the subscriber mounted for the life of
   // the row rather than dropping it when the highlight clears. useBounceInAnimation
@@ -141,34 +135,34 @@ const TransactionItem: React.FC<Props> = ({
   // highlight clearing mid-bounce would otherwise leave the row frozen at
   // whatever scale the animation had reached. Rows that are never highlighted
   // never mount it, so they never subscribe to navigation focus.
-  const everHighlighted = React.useRef(highlight)
-  if (highlight) everHighlighted.current = true
+  const [everHighlighted, setEverHighlighted] = React.useState(highlight);
+  if (highlight && !everHighlighted) setEverHighlighted(true);
 
   const { data: tx } = useFragment<TransactionFragment>({
     fragment: TransactionFragmentDoc,
-    fragmentName: "Transaction",
+    fragmentName: 'Transaction',
     from: {
-      __typename: "Transaction",
+      __typename: 'Transaction',
       id: txid,
     },
-  })
+  });
 
   const {
     appConfig: { galoyInstance },
-  } = useAppConfig()
-  const { formatMoneyAmount, formatCurrency } = useDisplayCurrency()
+  } = useAppConfig();
+  const { formatMoneyAmount, formatCurrency } = useDisplayCurrency();
 
-  const { hideAmount } = useHideAmount()
+  const { hideAmount } = useHideAmount();
 
   const description = useDescriptionDisplay({
     tx,
     bankName: galoyInstance.name,
-  })
+  });
 
-  const handlePress = React.useCallback(() => onPress?.(txid), [onPress, txid])
+  const handlePress = React.useCallback(() => onPress?.(txid), [onPress, txid]);
 
   if (!tx || Object.keys(tx).length === 0) {
-    return null
+    return null;
   }
 
   if (
@@ -179,36 +173,30 @@ const TransactionItem: React.FC<Props> = ({
     !tx.createdAt ||
     !tx.status
   ) {
-    return null
+    return null;
   }
 
-  const isReceive = tx.direction === "RECEIVE"
-  const isPending = tx.status === "PENDING"
+  const isReceive = tx.direction === 'RECEIVE';
+  const isPending = tx.status === 'PENDING';
 
-  const amountStyle = isPending
-    ? styles.pending
-    : isReceive
-      ? styles.receive
-      : styles.send
+  const amountStyle = isPending ? styles.pending : isReceive ? styles.receive : styles.send;
 
-  const walletCurrency = tx.settlementCurrency as WalletCurrency
+  const walletCurrency = tx.settlementCurrency as WalletCurrency;
 
   const formattedSettlementAmount = formatMoneyAmount({
     moneyAmount: toWalletAmount({
       amount: tx.settlementAmount,
       currency: tx.settlementCurrency,
     }),
-  })
+  });
 
   const formattedDisplayAmount = formatCurrency({
     amountInMajorUnits: tx.settlementDisplayAmount,
     currency: tx.settlementDisplayCurrency,
-  })
+  });
 
   const formattedSecondaryAmount =
-    tx.settlementDisplayCurrency === tx.settlementCurrency
-      ? undefined
-      : formattedSettlementAmount
+    tx.settlementDisplayCurrency === tx.settlementCurrency ? undefined : formattedSettlementAmount;
 
   return (
     // Always wrapped, so the element type at this position never depends on
@@ -218,9 +206,7 @@ const TransactionItem: React.FC<Props> = ({
     // below is conditional, and it sits in its own child slot so toggling it
     // leaves the row beside it untouched.
     <Animated.View style={animatedStyle}>
-      {everHighlighted.current ? (
-        <BounceOnFocus visible={highlight} scale={scale} />
-      ) : null}
+      {everHighlighted ? <BounceOnFocus visible={highlight} scale={scale} /> : null}
       <ListItem
         {...testProps(testId)}
         containerStyle={styles.container}
@@ -230,27 +216,23 @@ const TransactionItem: React.FC<Props> = ({
         onPress={onPress ? handlePress : undefined}
       >
         <IconTransaction
-          onChain={tx.settlementVia?.__typename === "SettlementViaOnChain"}
+          onChain={tx.settlementVia?.__typename === 'SettlementViaOnChain'}
           isReceive={isReceive}
           pending={isPending}
           walletCurrency={walletCurrency}
         />
-        <ListItem.Content {...testProps("list-item-content")}>
+        <ListItem.Content {...testProps('list-item-content')}>
           <ListItem.Title
             numberOfLines={1}
             ellipsizeMode="tail"
             style={styles.title}
-            {...testProps("tx-description")}
+            {...testProps('tx-description')}
           >
             {description}
           </ListItem.Title>
           <ListItem.Subtitle style={styles.subtitle}>
             {subtitle ? (
-              <TransactionDate
-                createdAt={tx.createdAt}
-                status={tx.status}
-                includeTime={false}
-              />
+              <TransactionDate createdAt={tx.createdAt} status={tx.status} includeTime={false} />
             ) : undefined}
           </ListItem.Subtitle>
         </ListItem.Content>
@@ -269,23 +251,23 @@ const TransactionItem: React.FC<Props> = ({
         </View>
       </ListItem>
     </Animated.View>
-  )
-}
+  );
+};
 
-export const MemoizedTransactionItem = React.memo(TransactionItem)
+export const MemoizedTransactionItem = React.memo(TransactionItem);
 
 type UseStyleProps = {
-  isFirst?: boolean
-  isLast?: boolean
-  isOnHomeScreen?: boolean
-  highlight?: boolean
-}
+  isFirst?: boolean;
+  isLast?: boolean;
+  isOnHomeScreen?: boolean;
+  highlight?: boolean;
+};
 
 const useStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
   container: {
     paddingVertical: 9,
     borderColor: colors.grey4,
-    overflow: "hidden",
+    overflow: 'hidden',
     backgroundColor: props.highlight ? colors.grey4 : colors.grey5,
     borderTopWidth: (props.isFirst && props.isOnHomeScreen) || !props.isFirst ? 1 : 0,
     borderBottomLeftRadius: props.isLast && props.isOnHomeScreen ? 12 : 0,
@@ -297,33 +279,33 @@ const useStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
   },
   pending: {
     color: colors.grey1,
-    textAlign: "right",
-    flexWrap: "wrap",
+    textAlign: 'right',
+    flexWrap: 'wrap',
   },
   receive: {
     color: colors._green,
-    textAlign: "right",
-    flexWrap: "wrap",
+    textAlign: 'right',
+    flexWrap: 'wrap',
   },
   send: {
     color: colors.grey0,
-    textAlign: "right",
-    flexWrap: "wrap",
+    textAlign: 'right',
+    flexWrap: 'wrap',
   },
   title: {
     fontSize: 16,
     lineHeight: 22,
-    fontWeight: "400",
+    fontWeight: '400',
   },
   subtitle: {
     color: colors.grey2,
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: "400",
+    fontWeight: '400',
   },
   amountWrapper: {
-    alignItems: "flex-end",
-    justifyContent: "center",
+    alignItems: 'flex-end',
+    justifyContent: 'center',
     minHeight: 40,
   },
-}))
+}));

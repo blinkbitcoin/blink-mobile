@@ -1,147 +1,146 @@
-import { act, renderHook } from "@testing-library/react-native"
-
 import {
   SwitchProfileOutcome,
   useSwitchToNextProfile,
-} from "@app/hooks/use-switch-to-next-profile"
+} from '@app/hooks/use-switch-to-next-profile';
+import { act, renderHook } from '@testing-library/react-native';
 
-const mockLogout = jest.fn()
-const mockSaveToken = jest.fn()
-const mockNavigate = jest.fn()
-const mockToastShow = jest.fn()
-const mockReportError = jest.fn()
-const mockReadSessionProfiles = jest.fn()
+const mockLogout = jest.fn();
+const mockSaveToken = jest.fn();
+const mockNavigate = jest.fn();
+const mockToastShow = jest.fn();
+const mockReportError = jest.fn();
+const mockReadSessionProfiles = jest.fn();
 
-jest.mock("@app/hooks/use-logout", () => ({
+jest.mock('@app/hooks/use-logout', () => ({
   __esModule: true,
   default: () => ({ logout: mockLogout }),
-}))
+}));
 
-jest.mock("@app/hooks", () => ({
+jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({ saveToken: mockSaveToken }),
-}))
+}));
 
-jest.mock("@react-navigation/native", () => ({
+jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
-    LL: { ProfileScreen: { switchAccount: () => "Switched" } },
+    LL: { ProfileScreen: { switchAccount: () => 'Switched' } },
   }),
-}))
+}));
 
-jest.mock("@app/utils/toast", () => ({
+jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: unknown[]) => mockToastShow(...args),
-}))
+}));
 
-jest.mock("@app/utils/error-logging", () => ({
+jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: unknown[]) => mockReportError(...args),
-}))
+}));
 
-jest.mock("@app/utils/storage/secureStorage", () => ({
+jest.mock('@app/utils/storage/secureStorage', () => ({
   __esModule: true,
   default: {
     readSessionProfiles: (...args: unknown[]) => mockReadSessionProfiles(...args),
   },
-}))
+}));
 
 const storeProfiles = (profiles: unknown[]) => {
-  mockReadSessionProfiles.mockResolvedValue({ status: "found", profiles })
-}
+  mockReadSessionProfiles.mockResolvedValue({ status: 'found', profiles });
+};
 
-const profileA = { token: "tok-a", username: "alice", accountId: "acct-a" }
-const profileB = { token: "tok-b", username: "bob", accountId: "acct-b" }
+const profileA = { token: 'tok-a', username: 'alice', accountId: 'acct-a' };
+const profileB = { token: 'tok-b', username: 'bob', accountId: 'acct-b' };
 
-describe("useSwitchToNextProfile", () => {
+describe('useSwitchToNextProfile', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockLogout.mockResolvedValue(undefined)
-    mockSaveToken.mockResolvedValue(undefined)
-  })
+    jest.clearAllMocks();
+    mockLogout.mockResolvedValue(undefined);
+    mockSaveToken.mockResolvedValue(undefined);
+  });
 
   it("deactivates the old token before saving the next profile's token", async () => {
-    storeProfiles([profileA, profileB])
+    storeProfiles([profileA, profileB]);
 
-    const { result } = renderHook(() => useSwitchToNextProfile())
-    let switchResult
+    const { result } = renderHook(() => useSwitchToNextProfile());
+    let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
-      switchResult = await result.current.switchToNextProfile("tok-a")
-    })
+      switchResult = await result.current.switchToNextProfile('tok-a');
+    });
 
-    expect(switchResult).toBe(SwitchProfileOutcome.Switched)
+    expect(switchResult).toBe(SwitchProfileOutcome.Switched);
     // No server revocation for a session the caller has already invalidated.
     expect(mockLogout).toHaveBeenCalledWith({
       stateToDefault: false,
-      token: "tok-a",
+      token: 'tok-a',
       isValidToken: false,
-    })
-    expect(mockSaveToken).toHaveBeenCalledWith("tok-b")
+    });
+    expect(mockSaveToken).toHaveBeenCalledWith('tok-b');
     // Ordering is the invariant: the old active token must be cleared before
     // (or as) the new one is saved — never the other way round.
     expect(mockLogout.mock.invocationCallOrder[0]).toBeLessThan(
       mockSaveToken.mock.invocationCallOrder[0],
-    )
-    expect(mockNavigate).toHaveBeenCalledWith("Primary")
-    expect(mockToastShow).toHaveBeenCalled()
-  })
+    );
+    expect(mockNavigate).toHaveBeenCalledWith('Primary');
+    expect(mockToastShow).toHaveBeenCalled();
+  });
 
-  it("still deactivates the old session when there is no next profile, but saves nothing", async () => {
-    storeProfiles([profileA])
+  it('still deactivates the old session when there is no next profile, but saves nothing', async () => {
+    storeProfiles([profileA]);
 
-    const { result } = renderHook(() => useSwitchToNextProfile())
-    let switchResult
+    const { result } = renderHook(() => useSwitchToNextProfile());
+    let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
-      switchResult = await result.current.switchToNextProfile("tok-a")
-    })
+      switchResult = await result.current.switchToNextProfile('tok-a');
+    });
 
-    expect(switchResult).toBe(SwitchProfileOutcome.NoOtherProfile)
+    expect(switchResult).toBe(SwitchProfileOutcome.NoOtherProfile);
     expect(mockLogout).toHaveBeenCalledWith({
       stateToDefault: false,
-      token: "tok-a",
+      token: 'tok-a',
       isValidToken: false,
-    })
-    expect(mockSaveToken).not.toHaveBeenCalled()
-    expect(mockNavigate).not.toHaveBeenCalled()
-    expect(mockToastShow).not.toHaveBeenCalled()
-  })
+    });
+    expect(mockSaveToken).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockToastShow).not.toHaveBeenCalled();
+  });
 
   // An unreadable store must never reach the caller as "no other profile":
   // callers answer that with a full logout, which erases every saved session.
-  it("reports the store as unreadable instead of claiming there is no next profile", async () => {
+  it('reports the store as unreadable instead of claiming there is no next profile', async () => {
     mockReadSessionProfiles.mockResolvedValue({
-      status: "failed",
-      err: new Error("keystore locked"),
-    })
+      status: 'failed',
+      err: new Error('keystore locked'),
+    });
 
-    const { result } = renderHook(() => useSwitchToNextProfile())
-    let switchResult
+    const { result } = renderHook(() => useSwitchToNextProfile());
+    let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
-      switchResult = await result.current.switchToNextProfile("tok-a")
-    })
+      switchResult = await result.current.switchToNextProfile('tok-a');
+    });
 
-    expect(switchResult).toBe(SwitchProfileOutcome.ProfilesUnreadable)
-    expect(mockReportError).toHaveBeenCalledTimes(1)
+    expect(switchResult).toBe(SwitchProfileOutcome.ProfilesUnreadable);
+    expect(mockReportError).toHaveBeenCalledTimes(1);
     // The dead session still goes, scoped to its own token.
     expect(mockLogout).toHaveBeenCalledWith({
       stateToDefault: false,
-      token: "tok-a",
+      token: 'tok-a',
       isValidToken: false,
-    })
-    expect(mockSaveToken).not.toHaveBeenCalled()
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    });
+    expect(mockSaveToken).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
-  it("treats an empty store as no next profile", async () => {
-    mockReadSessionProfiles.mockResolvedValue({ status: "absent" })
+  it('treats an empty store as no next profile', async () => {
+    mockReadSessionProfiles.mockResolvedValue({ status: 'absent' });
 
-    const { result } = renderHook(() => useSwitchToNextProfile())
-    let switchResult
+    const { result } = renderHook(() => useSwitchToNextProfile());
+    let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
-      switchResult = await result.current.switchToNextProfile("tok-a")
-    })
+      switchResult = await result.current.switchToNextProfile('tok-a');
+    });
 
-    expect(switchResult).toBe(SwitchProfileOutcome.NoOtherProfile)
-    expect(mockSaveToken).not.toHaveBeenCalled()
-  })
-})
+    expect(switchResult).toBe(SwitchProfileOutcome.NoOtherProfile);
+    expect(mockSaveToken).not.toHaveBeenCalled();
+  });
+});

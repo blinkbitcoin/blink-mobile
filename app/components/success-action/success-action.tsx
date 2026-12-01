@@ -1,20 +1,20 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles } from "@rn-vui/themed"
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { FieldWithEvent } from "./field-with-icon"
+import { FieldWithEvent } from './field-with-icon';
 
 type SuccessActionComponentProps = {
-  visible?: boolean
-  title: string
-  text?: string | null
-  subValue?: string
-}
+  visible?: boolean;
+  title: string;
+  text?: string | null;
+  subValue?: string;
+};
 
 export enum SuccessActionTag {
-  AES = "aes",
-  MESSAGE = "message",
-  URL = "url",
+  AES = 'aes',
+  MESSAGE = 'message',
+  URL = 'url',
 }
 
 export const SuccessActionComponent: React.FC<SuccessActionComponentProps> = ({
@@ -23,19 +23,19 @@ export const SuccessActionComponent: React.FC<SuccessActionComponentProps> = ({
   text,
   subValue,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   if (!visible || !text) {
-    return <></>
+    return null;
   }
   return (
     <View style={styles.fieldContainer}>
       <FieldWithEvent title={title} value={text} subValue={subValue} />
     </View>
-  )
-}
+  );
+};
 const useStyles = makeStyles(() => ({
   fieldContainer: {
-    minWidth: "100%",
+    minWidth: '100%',
   },
-}))
+}));

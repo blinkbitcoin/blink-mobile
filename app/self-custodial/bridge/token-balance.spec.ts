@@ -1,179 +1,179 @@
-import {
-  findUsdbToken,
-  fetchUsdbDecimals,
-} from "@app/self-custodial/bridge/token-balance"
+import { fetchUsdbDecimals, findUsdbToken } from '@app/self-custodial/bridge/token-balance';
 
-const mockRecordError = jest.fn()
-const mockLog = jest.fn()
+const mockRecordError = jest.fn();
+const mockLog = jest.fn();
 
-jest.mock("@react-native-firebase/crashlytics", () => ({
+jest.mock('@react-native-firebase/crashlytics', () => ({
   __esModule: true,
   default: () => ({ recordError: mockRecordError, log: mockLog }),
-}))
+}));
 
-jest.mock("@app/self-custodial/config", () => ({
+jest.mock('@app/self-custodial/config', () => ({
   SparkConfig: {},
-  requireSparkTokenIdentifier: () => "test-token-id",
-  SparkToken: { DefaultDecimals: 6, Label: "USDB", Ticker: "USDB" },
-}))
+  requireSparkTokenIdentifier: () => 'test-token-id',
+  SparkToken: { DefaultDecimals: 6, Label: 'USDB', Ticker: 'USDB' },
+}));
 
 const loadFreshModule = () => {
-  let mod: typeof import("@app/self-custodial/bridge/token-balance") | undefined
+  let mod: typeof import('@app/self-custodial/bridge/token-balance') | undefined;
   jest.isolateModules(() => {
-    mod = require("@app/self-custodial/bridge/token-balance")
-  })
-  return mod!
-}
+    mod = jest.requireActual<typeof import('@app/self-custodial/bridge/token-balance')>(
+      '@app/self-custodial/bridge/token-balance',
+    );
+  });
+  if (!mod) throw new Error('token-balance did not load');
+  return mod;
+};
 
 const usdbToken = {
   balance: BigInt(500_000),
   tokenMetadata: {
-    identifier: "test-token-id",
+    identifier: 'test-token-id',
     decimals: 6,
-    ticker: "USDB",
+    ticker: 'USDB',
   },
-}
+};
 
 const otherToken = {
   balance: BigInt(100),
   tokenMetadata: {
-    identifier: "other-token",
+    identifier: 'other-token',
     decimals: 8,
-    ticker: "OTHER",
+    ticker: 'OTHER',
   },
-}
+};
 
-describe("findUsdbToken", () => {
-  it("returns the USDB token when tokenBalances is an object keyed by identifier", () => {
+describe('findUsdbToken', () => {
+  it('returns the USDB token when tokenBalances is an object keyed by identifier', () => {
     const info = {
       tokenBalances: {
-        "test-token-id": usdbToken,
-        "other-token": otherToken,
+        'test-token-id': usdbToken,
+        'other-token': otherToken,
       },
-    } as never
+    } as never;
 
-    expect(findUsdbToken(info)).toBe(usdbToken)
-  })
+    expect(findUsdbToken(info)).toBe(usdbToken);
+  });
 
-  it("returns the USDB token when tokenBalances is a Map", () => {
+  it('returns the USDB token when tokenBalances is a Map', () => {
     const info = {
       tokenBalances: new Map([
-        ["test-token-id", usdbToken],
-        ["other-token", otherToken],
+        ['test-token-id', usdbToken],
+        ['other-token', otherToken],
       ]),
-    } as never
+    } as never;
 
-    expect(findUsdbToken(info)).toBe(usdbToken)
-  })
+    expect(findUsdbToken(info)).toBe(usdbToken);
+  });
 
-  it("returns undefined when the SDK has no token balances", () => {
-    const info = { tokenBalances: {} } as never
+  it('returns undefined when the SDK has no token balances', () => {
+    const info = { tokenBalances: {} } as never;
 
-    expect(findUsdbToken(info)).toBeUndefined()
-  })
+    expect(findUsdbToken(info)).toBeUndefined();
+  });
 
-  it("returns undefined when tokenBalances is missing", () => {
-    const info = {} as never
+  it('returns undefined when tokenBalances is missing', () => {
+    const info = {} as never;
 
-    expect(findUsdbToken(info)).toBeUndefined()
-  })
+    expect(findUsdbToken(info)).toBeUndefined();
+  });
 
-  it("returns undefined when only unrelated tokens are present", () => {
-    const info = { tokenBalances: { "other-token": otherToken } } as never
+  it('returns undefined when only unrelated tokens are present', () => {
+    const info = { tokenBalances: { 'other-token': otherToken } } as never;
 
-    expect(findUsdbToken(info)).toBeUndefined()
-  })
-})
+    expect(findUsdbToken(info)).toBeUndefined();
+  });
+});
 
-describe("fetchUsdbDecimals", () => {
+describe('fetchUsdbDecimals', () => {
   it("returns the USDB token's decimals when present", async () => {
     const sdk = {
       getInfo: jest.fn().mockResolvedValue({
-        tokenBalances: { "test-token-id": usdbToken },
+        tokenBalances: { 'test-token-id': usdbToken },
       }),
-    } as never
+    } as never;
 
-    await expect(fetchUsdbDecimals(sdk)).resolves.toBe(6)
-  })
+    await expect(fetchUsdbDecimals(sdk)).resolves.toBe(6);
+  });
 
-  it("falls back to SparkToken.DefaultDecimals when the USDB token is missing", async () => {
+  it('falls back to SparkToken.DefaultDecimals when the USDB token is missing', async () => {
     const sdk = {
       getInfo: jest.fn().mockResolvedValue({ tokenBalances: {} }),
-    } as never
+    } as never;
 
-    await expect(fetchUsdbDecimals(sdk)).resolves.toBe(6)
-  })
+    await expect(fetchUsdbDecimals(sdk)).resolves.toBe(6);
+  });
 
-  it("falls back when tokenMetadata is missing on the found token", async () => {
+  it('falls back when tokenMetadata is missing on the found token', async () => {
     const sdk = {
       getInfo: jest.fn().mockResolvedValue({
         tokenBalances: {
-          "test-token-id": {
+          'test-token-id': {
             balance: BigInt(0),
-            tokenMetadata: { identifier: "test-token-id" },
+            tokenMetadata: { identifier: 'test-token-id' },
           },
         },
       }),
-    } as never
+    } as never;
 
-    await expect(fetchUsdbDecimals(sdk)).resolves.toBe(6)
-  })
+    await expect(fetchUsdbDecimals(sdk)).resolves.toBe(6);
+  });
 
-  it("calls sdk.getInfo with ensureSynced: false to avoid blocking on sync", async () => {
-    const getInfo = jest.fn().mockResolvedValue({ tokenBalances: {} })
-    const sdk = { getInfo } as never
+  it('calls sdk.getInfo with ensureSynced: false to avoid blocking on sync', async () => {
+    const getInfo = jest.fn().mockResolvedValue({ tokenBalances: {} });
+    const sdk = { getInfo } as never;
 
-    await fetchUsdbDecimals(sdk)
+    await fetchUsdbDecimals(sdk);
 
-    expect(getInfo).toHaveBeenCalledWith({ ensureSynced: false })
-  })
-})
+    expect(getInfo).toHaveBeenCalledWith({ ensureSynced: false });
+  });
+});
 
-describe("token-balance crashlytics reporting", () => {
+describe('token-balance crashlytics reporting', () => {
   beforeEach(() => {
-    mockRecordError.mockClear()
-    mockLog.mockClear()
-  })
+    mockRecordError.mockClear();
+    mockLog.mockClear();
+  });
 
-  it("leaves an expected breadcrumb when the token is missing (fresh wallet), never a non-fatal", () => {
-    const fresh = loadFreshModule()
-    const info = { tokenBalances: { "other-token": otherToken } } as never
+  it('leaves an expected breadcrumb when the token is missing (fresh wallet), never a non-fatal', () => {
+    const fresh = loadFreshModule();
+    const info = { tokenBalances: { 'other-token': otherToken } } as never;
 
-    fresh.findUsdbToken(info)
-    fresh.findUsdbToken(info)
+    fresh.findUsdbToken(info);
+    fresh.findUsdbToken(info);
 
-    expect(mockRecordError).not.toHaveBeenCalled()
-    expect(mockLog).toHaveBeenCalledWith(expect.stringContaining("[expected]"))
-    expect(mockLog.mock.calls[0][0]).toContain("test-token-id")
-  })
+    expect(mockRecordError).not.toHaveBeenCalled();
+    expect(mockLog).toHaveBeenCalledWith(expect.stringContaining('[expected]'));
+    expect(mockLog.mock.calls[0][0]).toContain('test-token-id');
+  });
 
-  it("does not report decimals-missing when the token itself is absent", async () => {
-    const fresh = loadFreshModule()
+  it('does not report decimals-missing when the token itself is absent', async () => {
+    const fresh = loadFreshModule();
     const sdk = {
       getInfo: jest.fn().mockResolvedValue({ tokenBalances: {} }),
-    } as never
+    } as never;
 
-    await expect(fresh.fetchUsdbDecimals(sdk)).resolves.toBe(6)
+    await expect(fresh.fetchUsdbDecimals(sdk)).resolves.toBe(6);
 
-    expect(mockRecordError).not.toHaveBeenCalled()
-  })
+    expect(mockRecordError).not.toHaveBeenCalled();
+  });
 
-  it("records to crashlytics once when the token is present but lacks decimals metadata", async () => {
-    const fresh = loadFreshModule()
+  it('records to crashlytics once when the token is present but lacks decimals metadata', async () => {
+    const fresh = loadFreshModule();
     const tokenWithoutDecimals = {
       balance: BigInt(0),
-      tokenMetadata: { identifier: "test-token-id" },
-    }
+      tokenMetadata: { identifier: 'test-token-id' },
+    };
     const sdk = {
       getInfo: jest.fn().mockResolvedValue({
-        tokenBalances: { "test-token-id": tokenWithoutDecimals },
+        tokenBalances: { 'test-token-id': tokenWithoutDecimals },
       }),
-    } as never
+    } as never;
 
-    await fresh.fetchUsdbDecimals(sdk)
-    await fresh.fetchUsdbDecimals(sdk)
+    await fresh.fetchUsdbDecimals(sdk);
+    await fresh.fetchUsdbDecimals(sdk);
 
-    expect(mockRecordError).toHaveBeenCalledTimes(1)
-    expect(mockRecordError.mock.calls[0][0].message).toContain("decimals")
-  })
-})
+    expect(mockRecordError).toHaveBeenCalledTimes(1);
+    expect(mockRecordError.mock.calls[0][0].message).toContain('decimals');
+  });
+});

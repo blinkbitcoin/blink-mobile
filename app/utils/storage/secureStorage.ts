@@ -1,42 +1,40 @@
-import { ACCESSIBLE } from "react-native-keychain"
-import RNSecureKeyStore, {
-  ACCESSIBLE as LEGACY_ACCESSIBLE,
-} from "react-native-secure-key-store"
+import { ACCESSIBLE } from 'react-native-keychain';
+import RNSecureKeyStore, { ACCESSIBLE as LEGACY_ACCESSIBLE } from 'react-native-secure-key-store';
 
-import { type SecureExists } from "./secure-store"
+import type { SecureExists } from './secure-store';
 import {
-  type ReadThroughArgs,
   existsThrough,
+  type ReadThroughArgs,
   readThrough,
   removeThrough,
   writeThrough,
-} from "./secure-store-migration"
+} from './secure-store-migration';
 
 // The keychain slot and the legacy persisted-blob field share this name.
 // Pinned forever: existing installs already store entries under it.
-export const GALOY_AUTH_TOKEN_KEY = "galoyAuthToken"
+export const GALOY_AUTH_TOKEN_KEY = 'galoyAuthToken';
 // Type-level handle so other modules can pin their own copy of the literal to
 // this one at compile time without a runtime import (specs mock this module
 // wholesale, which would erase a runtime named export).
-export type GaloyAuthTokenKey = typeof GALOY_AUTH_TOKEN_KEY
+export type GaloyAuthTokenKey = typeof GALOY_AUTH_TOKEN_KEY;
 
 /**
  * The outcome of a keychain read, with "nothing stored" kept distinct from
  * "the read failed" — see readActiveToken.
  */
 export type ActiveTokenRead =
-  | { status: "found"; token: string }
-  | { status: "absent" }
-  | { status: "failed"; err: unknown }
+  | { status: 'found'; token: string }
+  | { status: 'absent' }
+  | { status: 'failed'; err: unknown };
 
 /**
  * The outcome of a session-profiles read, with "nothing stored" kept distinct
  * from "the read failed" — see readSessionProfiles.
  */
 export type SessionProfilesRead =
-  | { status: "found"; profiles: ProfileProps[] }
-  | { status: "absent" }
-  | { status: "failed"; err: unknown }
+  | { status: 'found'; profiles: ProfileProps[] }
+  | { status: 'absent' }
+  | { status: 'failed'; err: unknown };
 
 // Both native modules reject a missing key with code "404" (ios/RNSecureKeyStore.m
 // `get`, android RNSecureKeyStoreModule#get). Every other code means the read
@@ -48,13 +46,13 @@ export type SessionProfilesRead =
 // indistinguishable from a missing key there. Every caller that branches on this
 // therefore degrades to "absent" on iOS; the distinction becomes real when the
 // slots move to react-native-keychain (blink-wip#1161).
-const KEY_NOT_FOUND_CODE = "404"
+const KEY_NOT_FOUND_CODE = '404';
 
 const isKeyNotFound = (err: unknown): boolean =>
-  typeof err === "object" &&
+  typeof err === 'object' &&
   err !== null &&
-  "code" in err &&
-  String((err as { code: unknown }).code) === KEY_NOT_FOUND_CODE
+  'code' in err &&
+  String((err as { code: unknown }).code) === KEY_NOT_FOUND_CODE;
 
 /**
  * The failed-PIN state, stored as one value under one key — see the note above
@@ -62,34 +60,35 @@ const isKeyNotFound = (err: unknown): boolean =>
  */
 export type PinFailureState = {
   /** Consecutive wrong-PIN entries. */
-  readonly attempts: number
+  readonly attempts: number;
   /** Epoch ms the lock lifts at; 0 when no lock is in force. */
-  readonly lockedUntil: number
-}
+  readonly lockedUntil: number;
+};
 
 export type PinFailureStateRead =
-  | { readonly status: "found"; readonly state: PinFailureState }
-  | { readonly status: "absent" }
-  | { readonly status: "failed"; readonly err: unknown }
+  | { readonly status: 'found'; readonly state: PinFailureState }
+  | { readonly status: 'absent' }
+  | { readonly status: 'failed'; readonly err: unknown };
 
 type SecureStoreRead =
-  | { readonly status: "found"; readonly value: string }
-  | { readonly status: "absent" }
-  | { readonly status: "failed"; readonly err: unknown }
+  | { readonly status: 'found'; readonly value: string }
+  | { readonly status: 'absent' }
+  | { readonly status: 'failed'; readonly err: unknown };
 
-const CLEARED_PIN_FAILURE_STATE: PinFailureState = { attempts: 0, lockedUntil: 0 }
+const CLEARED_PIN_FAILURE_STATE: PinFailureState = { attempts: 0, lockedUntil: 0 };
 
+// biome-ignore lint/complexity/noStaticOnlyClass: the default export's own-property surface (class internals included) is pinned by __tests__/utils/key-store-api-stability.spec.ts and mocked as an object by ~26 specs; a module of functions would change that surface
 export default class KeyStoreWrapper {
-  private static readonly IS_BIOMETRICS_ENABLED = "isBiometricsEnabled"
-  private static readonly PIN = "PIN"
-  private static readonly PIN_FAILURE_STATE = "pinFailureState"
+  private static readonly IS_BIOMETRICS_ENABLED = 'isBiometricsEnabled';
+  private static readonly PIN = 'PIN';
+  private static readonly PIN_FAILURE_STATE = 'pinFailureState';
   /** Pre-lockout releases stored the bare attempt count here. Read once, then
    *  erased — see getPinFailureState. */
-  private static readonly LEGACY_PIN_ATTEMPTS = "pinAttempts"
-  private static readonly SESSION_PROFILES = "sessionProfiles"
-  private static readonly ACTIVE_TOKEN = GALOY_AUTH_TOKEN_KEY
-  private static readonly MNEMONIC = "mnemonic"
-  private static readonly MNEMONIC_NETWORK = "mnemonic_network"
+  private static readonly LEGACY_PIN_ATTEMPTS = 'pinAttempts';
+  private static readonly SESSION_PROFILES = 'sessionProfiles';
+  private static readonly ACTIVE_TOKEN = GALOY_AUTH_TOKEN_KEY;
+  private static readonly MNEMONIC = 'mnemonic';
+  private static readonly MNEMONIC_NETWORK = 'mnemonic_network';
 
   /**
    * The slots that have moved to the Keychain-backed store
@@ -116,8 +115,7 @@ export default class KeyStoreWrapper {
    *
    * On Android this is all a no-op: both libraries ignore `accessible` there.
    */
-  private static readonly MIGRATED_ACCESSIBLE =
-    ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY
+  private static readonly MIGRATED_ACCESSIBLE = ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY;
 
   private static slotFor(key: string): ReadThroughArgs {
     return {
@@ -125,7 +123,7 @@ export default class KeyStoreWrapper {
       legacyKey: key,
       accessible: KeyStoreWrapper.MIGRATED_ACCESSIBLE,
       deleteLegacyOnMigrate: true,
-    }
+    };
   }
 
   // ── migrated-slot primitives ──────────────────────────────────────────────
@@ -138,21 +136,21 @@ export default class KeyStoreWrapper {
       slot: key,
       value,
       accessible: KeyStoreWrapper.MIGRATED_ACCESSIBLE,
-    })
+    });
   }
 
   private static async migratedErase(key: string): Promise<boolean> {
-    return removeThrough({ slot: key, legacyKey: key })
+    return removeThrough({ slot: key, legacyKey: key });
   }
 
   private static async migratedReadWithStatus(key: string): Promise<SecureStoreRead> {
-    return readThrough(KeyStoreWrapper.slotFor(key))
+    return readThrough(KeyStoreWrapper.slotFor(key));
   }
 
   /** Collapses absent and failed for callers where either means do nothing. */
   private static async migratedRead(key: string): Promise<string | null> {
-    const read = await KeyStoreWrapper.migratedReadWithStatus(key)
-    return read.status === "found" ? read.value : null
+    const read = await KeyStoreWrapper.migratedReadWithStatus(key);
+    return read.status === 'found' ? read.value : null;
   }
 
   // ── legacy-only primitives ────────────────────────────────────────────────
@@ -167,34 +165,34 @@ export default class KeyStoreWrapper {
     accessible: LEGACY_ACCESSIBLE,
   ): Promise<boolean> {
     try {
-      await RNSecureKeyStore.set(key, value, { accessible })
-      return true
+      await RNSecureKeyStore.set(key, value, { accessible });
+      return true;
     } catch {
-      return false
+      return false;
     }
   }
 
   private static async erase(key: string): Promise<boolean> {
     try {
-      await RNSecureKeyStore.remove(key)
-      return true
+      await RNSecureKeyStore.remove(key);
+      return true;
     } catch {
-      return false
+      return false;
     }
   }
 
   private static async readWithStatus(key: string): Promise<SecureStoreRead> {
     try {
-      return { status: "found", value: await RNSecureKeyStore.get(key) }
+      return { status: 'found', value: await RNSecureKeyStore.get(key) };
     } catch (err) {
-      return isKeyNotFound(err) ? { status: "absent" } : { status: "failed", err }
+      return isKeyNotFound(err) ? { status: 'absent' } : { status: 'failed', err };
     }
   }
 
   /** Collapses absent and failed for callers where either means do nothing. */
   private static async read(key: string): Promise<string | null> {
-    const read = await KeyStoreWrapper.readWithStatus(key)
-    return read.status === "found" ? read.value : null
+    const read = await KeyStoreWrapper.readWithStatus(key);
+    return read.status === 'found' ? read.value : null;
   }
 
   // ── biometrics ────────────────────────────────────────────────────────────
@@ -207,7 +205,7 @@ export default class KeyStoreWrapper {
    * class introduces.
    */
   public static async readIsBiometricsEnabled(): Promise<SecureExists> {
-    return existsThrough(KeyStoreWrapper.slotFor(KeyStoreWrapper.IS_BIOMETRICS_ENABLED))
+    return existsThrough(KeyStoreWrapper.slotFor(KeyStoreWrapper.IS_BIOMETRICS_ENABLED));
   }
 
   /**
@@ -216,16 +214,16 @@ export default class KeyStoreWrapper {
    * readIsBiometricsEnabled anywhere it decides whether the app is locked.
    */
   public static async getIsBiometricsEnabled(): Promise<boolean> {
-    const read = await KeyStoreWrapper.readIsBiometricsEnabled()
-    return read.status === "yes"
+    const read = await KeyStoreWrapper.readIsBiometricsEnabled();
+    return read.status === 'yes';
   }
 
   public static async setIsBiometricsEnabled(): Promise<boolean> {
-    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.IS_BIOMETRICS_ENABLED, "1")
+    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.IS_BIOMETRICS_ENABLED, '1');
   }
 
   public static async removeIsBiometricsEnabled(): Promise<boolean> {
-    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.IS_BIOMETRICS_ENABLED)
+    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.IS_BIOMETRICS_ENABLED);
   }
 
   // ── the PIN itself ────────────────────────────────────────────────────────
@@ -236,13 +234,13 @@ export default class KeyStoreWrapper {
    * as enabled: a false there skips the lock screen outright.
    */
   public static async readIsPinEnabled(): Promise<SecureExists> {
-    return existsThrough(KeyStoreWrapper.slotFor(KeyStoreWrapper.PIN))
+    return existsThrough(KeyStoreWrapper.slotFor(KeyStoreWrapper.PIN));
   }
 
   /** Collapses failed to false — see readIsPinEnabled before using it on a gate. */
   public static async getIsPinEnabled(): Promise<boolean> {
-    const read = await KeyStoreWrapper.readIsPinEnabled()
-    return read.status === "yes"
+    const read = await KeyStoreWrapper.readIsPinEnabled();
+    return read.status === 'yes';
   }
 
   /**
@@ -252,15 +250,15 @@ export default class KeyStoreWrapper {
    * spend the attempt budget of a user who typed nothing wrong.
    */
   public static async getPin(): Promise<string | null> {
-    return KeyStoreWrapper.migratedRead(KeyStoreWrapper.PIN)
+    return KeyStoreWrapper.migratedRead(KeyStoreWrapper.PIN);
   }
 
   public static async setPin(pin: string): Promise<boolean> {
-    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.PIN, pin)
+    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.PIN, pin);
   }
 
   public static async removePin(): Promise<boolean> {
-    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.PIN)
+    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.PIN);
   }
 
   // ── PIN lockout ───────────────────────────────────────────────────────────
@@ -270,50 +268,48 @@ export default class KeyStoreWrapper {
   // a free attempt cycle back the moment the lock expired.
 
   public static async getPinFailureState(): Promise<PinFailureStateRead> {
-    const current = await KeyStoreWrapper.migratedReadWithStatus(
-      KeyStoreWrapper.PIN_FAILURE_STATE,
-    )
+    const current = await KeyStoreWrapper.migratedReadWithStatus(KeyStoreWrapper.PIN_FAILURE_STATE);
 
-    if (current.status === "found") {
+    if (current.status === 'found') {
       return {
-        status: "found",
+        status: 'found',
         state: KeyStoreWrapper.parsePinFailureState(current.value),
-      }
+      };
     }
-    if (current.status === "failed") return current
+    if (current.status === 'failed') return current;
 
     // Upgrade path: an install that failed a PIN before this release has an
     // attempt count and no lock. Reading it keeps that budget spent; the next
     // write moves it to the new key and erases this one.
     const legacy = await KeyStoreWrapper.migratedReadWithStatus(
       KeyStoreWrapper.LEGACY_PIN_ATTEMPTS,
-    )
-    if (legacy.status === "failed") return legacy
-    if (legacy.status === "absent") return { status: "absent" }
+    );
+    if (legacy.status === 'failed') return legacy;
+    if (legacy.status === 'absent') return { status: 'absent' };
 
-    const attempts = Number(legacy.value)
+    const attempts = Number(legacy.value);
     return {
-      status: "found",
+      status: 'found',
       state: {
         attempts: Number.isFinite(attempts) ? attempts : 0,
         lockedUntil: 0,
       },
-    }
+    };
   }
 
   /** Missing, corrupt and non-finite all collapse to a clean slate, so no NaN
    *  can escape into a comparison downstream. */
   private static parsePinFailureState(raw: string): PinFailureState {
     try {
-      const parsed = JSON.parse(raw)
-      const attempts = Number(parsed?.attempts)
-      const lockedUntil = Number(parsed?.lockedUntil)
+      const parsed = JSON.parse(raw);
+      const attempts = Number(parsed?.attempts);
+      const lockedUntil = Number(parsed?.lockedUntil);
       if (!Number.isFinite(attempts) || !Number.isFinite(lockedUntil)) {
-        return CLEARED_PIN_FAILURE_STATE
+        return CLEARED_PIN_FAILURE_STATE;
       }
-      return { attempts, lockedUntil }
+      return { attempts, lockedUntil };
     } catch {
-      return CLEARED_PIN_FAILURE_STATE
+      return CLEARED_PIN_FAILURE_STATE;
     }
   }
 
@@ -323,13 +319,13 @@ export default class KeyStoreWrapper {
     const written = await KeyStoreWrapper.migratedWrite(
       KeyStoreWrapper.PIN_FAILURE_STATE,
       JSON.stringify({ attempts: state.attempts, lockedUntil: state.lockedUntil }),
-    )
+    );
 
     // The new key shadows the legacy one on read, so a failed erase here costs
     // nothing but a stale entry.
-    if (written) await KeyStoreWrapper.migratedErase(KeyStoreWrapper.LEGACY_PIN_ATTEMPTS)
+    if (written) await KeyStoreWrapper.migratedErase(KeyStoreWrapper.LEGACY_PIN_ATTEMPTS);
 
-    return written
+    return written;
   }
 
   /**
@@ -344,27 +340,27 @@ export default class KeyStoreWrapper {
     const [erased, legacyErased] = await Promise.all([
       KeyStoreWrapper.migratedErase(KeyStoreWrapper.PIN_FAILURE_STATE),
       KeyStoreWrapper.migratedErase(KeyStoreWrapper.LEGACY_PIN_ATTEMPTS),
-    ])
+    ]);
 
-    if (erased && legacyErased) return true
+    if (erased && legacyErased) return true;
 
     // An erase reports failure for a key that was never there too, so ask what
     // is actually still readable rather than writing on every clear.
-    const remaining = await KeyStoreWrapper.getPinFailureState()
-    if (remaining.status === "absent") return true
+    const remaining = await KeyStoreWrapper.getPinFailureState();
+    if (remaining.status === 'absent') return true;
     if (
-      remaining.status === "found" &&
+      remaining.status === 'found' &&
       remaining.state.attempts === 0 &&
       remaining.state.lockedUntil === 0
     ) {
-      return true
+      return true;
     }
 
     // Writing the cleared value also shadows a legacy key that would not erase.
     return KeyStoreWrapper.migratedWrite(
       KeyStoreWrapper.PIN_FAILURE_STATE,
       JSON.stringify(CLEARED_PIN_FAILURE_STATE),
-    )
+    );
   }
 
   // ── session profiles ──────────────────────────────────────────────────────
@@ -374,10 +370,10 @@ export default class KeyStoreWrapper {
       return await KeyStoreWrapper.migratedWrite(
         KeyStoreWrapper.SESSION_PROFILES,
         JSON.stringify(profiles),
-      )
+      );
     } catch {
       // JSON.stringify can throw on a circular value.
-      return false
+      return false;
     }
   }
 
@@ -399,20 +395,16 @@ export default class KeyStoreWrapper {
    * Reporting it absent lets the next login heal the slot.
    */
   public static async readSessionProfiles(): Promise<SessionProfilesRead> {
-    const read = await KeyStoreWrapper.migratedReadWithStatus(
-      KeyStoreWrapper.SESSION_PROFILES,
-    )
+    const read = await KeyStoreWrapper.migratedReadWithStatus(KeyStoreWrapper.SESSION_PROFILES);
     // An empty payload never reaches here: both stores report one as absent,
     // so a `found` always carries something to parse.
-    if (read.status !== "found") return read
+    if (read.status !== 'found') return read;
 
     try {
-      const parsed = JSON.parse(read.value)
-      return Array.isArray(parsed)
-        ? { status: "found", profiles: parsed }
-        : { status: "absent" }
+      const parsed = JSON.parse(read.value);
+      return Array.isArray(parsed) ? { status: 'found', profiles: parsed } : { status: 'absent' };
     } catch {
-      return { status: "absent" }
+      return { status: 'absent' };
     }
   }
 
@@ -422,12 +414,12 @@ export default class KeyStoreWrapper {
    * to a write.
    */
   public static async getSessionProfiles(): Promise<ProfileProps[]> {
-    const read = await KeyStoreWrapper.readSessionProfiles()
-    return read.status === "found" ? read.profiles : []
+    const read = await KeyStoreWrapper.readSessionProfiles();
+    return read.status === 'found' ? read.profiles : [];
   }
 
   public static async removeSessionProfiles(): Promise<boolean> {
-    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.SESSION_PROFILES)
+    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.SESSION_PROFILES);
   }
 
   /**
@@ -441,11 +433,9 @@ export default class KeyStoreWrapper {
    * branch its callers take is unreachable there.
    */
   public static async readActiveToken(): Promise<ActiveTokenRead> {
-    const read = await KeyStoreWrapper.migratedReadWithStatus(
-      KeyStoreWrapper.ACTIVE_TOKEN,
-    )
-    if (read.status === "found") return { status: "found", token: read.value }
-    return read
+    const read = await KeyStoreWrapper.migratedReadWithStatus(KeyStoreWrapper.ACTIVE_TOKEN);
+    if (read.status === 'found') return { status: 'found', token: read.value };
+    return read;
   }
 
   /**
@@ -453,16 +443,16 @@ export default class KeyStoreWrapper {
    * result leads to doing nothing. Use readActiveToken where it leads to a write.
    */
   public static async getActiveToken(): Promise<string> {
-    const read = await KeyStoreWrapper.readActiveToken()
-    return read.status === "found" ? read.token : ""
+    const read = await KeyStoreWrapper.readActiveToken();
+    return read.status === 'found' ? read.token : '';
   }
 
   public static async setActiveToken(token: string): Promise<boolean> {
-    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.ACTIVE_TOKEN, token)
+    return KeyStoreWrapper.migratedWrite(KeyStoreWrapper.ACTIVE_TOKEN, token);
   }
 
   public static async removeActiveToken(): Promise<boolean> {
-    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.ACTIVE_TOKEN)
+    return KeyStoreWrapper.migratedErase(KeyStoreWrapper.ACTIVE_TOKEN);
   }
 
   /**
@@ -504,72 +494,67 @@ export default class KeyStoreWrapper {
       // One immediate retry, no backoff: the failures worth a second attempt
       // here are one-shot keystore hiccups, and boot cannot wait out anything
       // longer-lived — the NoData branch re-runs this on the next launch.
-      const ok = (await remove()) || (await remove())
+      const ok = (await remove()) || (await remove());
       if (!ok) {
-        onFailure(what)
+        onFailure(what);
       }
-    }
-    await removeWithRetry(KeyStoreWrapper.removeActiveToken, "active token")
-    await removeWithRetry(KeyStoreWrapper.removeSessionProfiles, "session profiles")
+    };
+    await removeWithRetry(KeyStoreWrapper.removeActiveToken, 'active token');
+    await removeWithRetry(KeyStoreWrapper.removeSessionProfiles, 'session profiles');
     // The migrated slots are Keychain internet credentials, which outlive an
     // uninstall exactly as the legacy items did — and the app lock is the one
     // that strands its new owner, since a reinstall would boot into a PIN
     // nobody on this device ever chose.
-    await removeWithRetry(KeyStoreWrapper.removePin, "pin")
-    await removeWithRetry(KeyStoreWrapper.clearPinFailureState, "pin lockout state")
-    await removeWithRetry(KeyStoreWrapper.removeIsBiometricsEnabled, "biometrics flag")
+    await removeWithRetry(KeyStoreWrapper.removePin, 'pin');
+    await removeWithRetry(KeyStoreWrapper.clearPinFailureState, 'pin lockout state');
+    await removeWithRetry(KeyStoreWrapper.removeIsBiometricsEnabled, 'biometrics flag');
   }
 
   public static async removeSessionProfileByToken(token: string): Promise<boolean> {
-    const read = await KeyStoreWrapper.readSessionProfiles()
+    const read = await KeyStoreWrapper.readSessionProfiles();
     // Rewriting the list from a failed read would sign every other saved
     // account out; leaving this one entry behind is the lesser harm. The
     // logout caller ignores the result either way, so false is a report, not
     // a branch.
-    if (read.status === "failed") return false
+    if (read.status === 'failed') return false;
     // Nothing stored means nothing to remove — and no reason to write "[]".
-    if (read.status === "absent") return true
+    if (read.status === 'absent') return true;
 
-    const remaining = read.profiles.filter((profile) => profile.token !== token)
-    return KeyStoreWrapper.saveSessionProfiles(remaining)
+    const remaining = read.profiles.filter((profile) => profile.token !== token);
+    return KeyStoreWrapper.saveSessionProfiles(remaining);
   }
 
   // ── per-account mnemonic ──────────────────────────────────────────────────
 
   private static mnemonicKeyFor(accountId: string): string {
-    return `${KeyStoreWrapper.MNEMONIC}:${accountId}`
+    return `${KeyStoreWrapper.MNEMONIC}:${accountId}`;
   }
 
   private static mnemonicNetworkKeyFor(accountId: string): string {
-    return `${KeyStoreWrapper.MNEMONIC_NETWORK}:${accountId}`
+    return `${KeyStoreWrapper.MNEMONIC_NETWORK}:${accountId}`;
   }
 
   public static async getMnemonicForAccount(accountId: string): Promise<string | null> {
-    return KeyStoreWrapper.read(KeyStoreWrapper.mnemonicKeyFor(accountId))
+    return KeyStoreWrapper.read(KeyStoreWrapper.mnemonicKeyFor(accountId));
   }
 
-  public static async setMnemonicForAccount(
-    accountId: string,
-    mnemonic: string,
-  ): Promise<boolean> {
+  public static async setMnemonicForAccount(accountId: string, mnemonic: string): Promise<boolean> {
     return KeyStoreWrapper.write(
       KeyStoreWrapper.mnemonicKeyFor(accountId),
       mnemonic,
       LEGACY_ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-    )
+    );
   }
 
   public static async deleteMnemonicForAccount(accountId: string): Promise<boolean> {
-    const removed = await KeyStoreWrapper.erase(KeyStoreWrapper.mnemonicKeyFor(accountId))
+    const removed = await KeyStoreWrapper.erase(KeyStoreWrapper.mnemonicKeyFor(accountId));
     // The network marker is derived data; failing to drop it is tolerated.
-    await KeyStoreWrapper.erase(KeyStoreWrapper.mnemonicNetworkKeyFor(accountId))
-    return removed
+    await KeyStoreWrapper.erase(KeyStoreWrapper.mnemonicNetworkKeyFor(accountId));
+    return removed;
   }
 
-  public static async getMnemonicNetworkForAccount(
-    accountId: string,
-  ): Promise<string | null> {
-    return KeyStoreWrapper.read(KeyStoreWrapper.mnemonicNetworkKeyFor(accountId))
+  public static async getMnemonicNetworkForAccount(accountId: string): Promise<string | null> {
+    return KeyStoreWrapper.read(KeyStoreWrapper.mnemonicNetworkKeyFor(accountId));
   }
 
   public static async setMnemonicNetworkForAccount(
@@ -580,6 +565,6 @@ export default class KeyStoreWrapper {
       KeyStoreWrapper.mnemonicNetworkKeyFor(accountId),
       network,
       LEGACY_ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-    )
+    );
   }
 }

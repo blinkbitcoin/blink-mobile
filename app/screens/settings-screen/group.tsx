@@ -1,20 +1,19 @@
-import React from "react"
-import { View, StyleProp, ViewStyle, TextStyle } from "react-native"
+import { DisabledFeature } from '@app/components/disabled-feature';
+import { testProps } from '@app/utils/testProps';
 
-import { makeStyles, useTheme, Text, Divider } from "@rn-vui/themed"
-
-import { DisabledFeature } from "@app/components/disabled-feature"
-import { testProps } from "@app/utils/testProps"
+import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { type StyleProp, type TextStyle, View, type ViewStyle } from 'react-native';
 
 type SettingsGroupProps = {
-  name?: string
-  items: React.FC[]
-  containerStyle?: StyleProp<ViewStyle>
-  dividerStyle?: StyleProp<ViewStyle>
-  titleStyle?: StyleProp<TextStyle>
-  disabled?: boolean
-  onDisabledPress?: () => void
-}
+  name?: string;
+  items: React.FC[];
+  containerStyle?: StyleProp<ViewStyle>;
+  dividerStyle?: StyleProp<ViewStyle>;
+  titleStyle?: StyleProp<TextStyle>;
+  disabled?: boolean;
+  onDisabledPress?: () => void;
+};
 
 export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   name,
@@ -25,19 +24,19 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   disabled = false,
   onDisabledPress,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const filteredItems = items.filter((x) => x({}) !== null)
+  const filteredItems = items.filter((x) => x({}) !== null);
 
-  if (filteredItems.length === 0) return null
+  if (filteredItems.length === 0) return null;
 
   return (
     <View>
       {name && (
-        <Text {...testProps(name + "-group")} type="p2" style={titleStyle}>
+        <Text {...testProps(`${name}-group`)} type="p2" style={titleStyle}>
           {name}
         </Text>
       )}
@@ -48,30 +47,31 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
           accessibilityLabel={name}
         >
           {filteredItems.map((Element, index) => {
-            const hasDividerBelow = index < filteredItems.length - 1
+            const hasDividerBelow = index < filteredItems.length - 1;
             return (
+              // biome-ignore lint/suspicious/noArrayIndexKey: items are zero-prop components with no stable id; a new key would change how React reconciles the rows
               <View key={index}>
                 <Element />
                 {hasDividerBelow && (
                   <Divider color={colors.grey4} style={[styles.divider, dividerStyle]} />
                 )}
               </View>
-            )
+            );
           })}
         </DisabledFeature>
       </View>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   groupCard: {
     marginTop: 5,
     backgroundColor: colors.grey5,
     borderRadius: 12,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   divider: {
     marginHorizontal: 14,
   },
-}))
+}));

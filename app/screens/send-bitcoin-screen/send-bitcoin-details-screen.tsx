@@ -1,67 +1,56 @@
-import {
-  requestInvoiceWithServiceParams,
-  utils,
-  Satoshis,
-  LnUrlPayServiceResponse,
-} from "lnurl-pay"
-import React, { useEffect, useState } from "react"
-import {
-  ActivityIndicator,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native"
-import ReactNativeModal from "react-native-modal"
-import { gql } from "@apollo/client"
-import { AmountInput } from "@app/components/amount-input/amount-input"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { CurrencyPill, useEqualPillWidth } from "@app/components/atomic/currency-pill"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
-import { NoteInput } from "@app/components/note-input"
-import { PaymentDestinationDisplay } from "@app/components/payment-destination-display"
-import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
-import { Screen } from "@app/components/screen"
+import { gql } from '@apollo/client';
+import { AmountInput } from '@app/components/amount-input/amount-input';
+import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency-pill';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import { NoteInput } from '@app/components/note-input';
+import { PaymentDestinationDisplay } from '@app/components/payment-destination-display';
+import { Screen } from '@app/components/screen';
 import {
   useSendBitcoinInternalLimitsQuery,
   useSendBitcoinWithdrawalLimitsQuery,
-  Wallet,
+  type Wallet,
   WalletCurrency,
-} from "@app/graphql/generated"
-import { useHideAmount } from "@app/graphql/hide-amount-context"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useLevel } from "@app/graphql/level-context"
-
-import {
-  decodeInvoiceString,
-  Network as NetworkLibGaloy,
-} from "@blinkbitcoin/blink-client"
-import { NavigationProp, RouteProp, useNavigation } from "@react-navigation/native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { useClipboard, usePriceConversion } from "@app/hooks"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+} from '@app/graphql/generated';
+import { useHideAmount } from '@app/graphql/hide-amount-context';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useLevel } from '@app/graphql/level-context';
+import { useClipboard, usePriceConversion } from '@app/hooks';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   DisplayCurrency,
-  MoneyAmount,
+  type MoneyAmount,
   toBtcMoneyAmount,
   toUsdMoneyAmount,
-  WalletOrDisplayCurrency,
-} from "@app/types/amounts"
-import { reportError } from "@app/utils/error-logging"
-
-import { FeeTierSelector } from "./fee-tier-selector"
-import { shouldWarnAboutHighFee } from "./hooks/onchain-fee-alert"
-import { useOnchainFeeTierOptions } from "./hooks/use-onchain-fee-tier-options"
-import { useSendWallets } from "./hooks/use-send-wallets"
-
-import { testProps } from "../../utils/testProps"
-import { ConfirmFeesModal } from "./confirm-fees-modal"
-import { isValidAmount } from "./payment-details"
-import { PaymentDetail } from "./payment-details/index.types"
-import { SendBitcoinDetailsExtraInfo } from "./send-bitcoin-details-extra-info"
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
+import { reportError } from '@app/utils/error-logging';
+import { decodeInvoiceString, type Network as NetworkLibGaloy } from '@blinkbitcoin/blink-client';
+import { type NavigationProp, type RouteProp, useNavigation } from '@react-navigation/native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import {
+  type LnUrlPayServiceResponse,
+  requestInvoiceWithServiceParams,
+  type Satoshis,
+  utils,
+} from 'lnurl-pay';
+import type React from 'react';
+import { useState } from 'react';
+import { ActivityIndicator, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import Modal from 'react-native-modal';
+import { testProps } from '../../utils/testProps';
+import { ConfirmFeesModal } from './confirm-fees-modal';
+import { FeeTierSelector } from './fee-tier-selector';
+import { shouldWarnAboutHighFee } from './hooks/onchain-fee-alert';
+import { useOnchainFeeTierOptions } from './hooks/use-onchain-fee-tier-options';
+import { useSendWallets } from './hooks/use-send-wallets';
+import { isValidAmount } from './payment-details';
+import type { PaymentDetail } from './payment-details/index.types';
+import { SendBitcoinDetailsExtraInfo } from './send-bitcoin-details-extra-info';
 
 gql`
   query sendBitcoinDetailsScreen {
@@ -113,24 +102,23 @@ gql`
       }
     }
   }
-`
+`;
 
 type Props = {
-  route: RouteProp<RootStackParamList, "sendBitcoinDetails">
-}
+  route: RouteProp<RootStackParamList, 'sendBitcoinDetails'>;
+};
 
 const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
-  const navigation =
-    useNavigation<NavigationProp<RootStackParamList, "sendBitcoinDetails">>()
+  const navigation = useNavigation<NavigationProp<RootStackParamList, 'sendBitcoinDetails'>>();
 
-  const { currentLevel } = useLevel()
+  const { currentLevel } = useLevel();
 
-  const { hideAmount } = useHideAmount()
+  const { hideAmount } = useHideAmount();
 
   const {
     wallets,
@@ -140,20 +128,19 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     network,
     isSelfCustodial,
     loading: isWalletListPending,
-  } = useSendWallets()
+  } = useSendWallets();
 
-  const { formatMoneyAmount } = useDisplayCurrency()
-  const { LL } = useI18nContext()
-  const { copyToClipboard } = useClipboard()
-  const [isLoadingLnurl, setIsLoadingLnurl] = useState(false)
-  const [modalHighFeesVisible, setModalHighFeesVisible] = useState(false)
+  const { formatMoneyAmount } = useDisplayCurrency();
+  const { LL } = useI18nContext();
+  const { copyToClipboard } = useClipboard();
+  const [isLoadingLnurl, setIsLoadingLnurl] = useState(false);
+  const [modalHighFeesVisible, setModalHighFeesVisible] = useState(false);
 
-  const { convertMoneyAmount: _convertMoneyAmount } = usePriceConversion()
-  const { zeroDisplayAmount } = useDisplayCurrency()
-  const { paymentDestination } = route.params
+  const { convertMoneyAmount: _convertMoneyAmount } = usePriceConversion();
+  const { zeroDisplayAmount } = useDisplayCurrency();
+  const { paymentDestination } = route.params;
 
-  const [paymentDetail, setPaymentDetail] =
-    useState<PaymentDetail<WalletCurrency> | null>(null)
+  const [paymentDetail, setPaymentDetail] = useState<PaymentDetail<WalletCurrency> | null>(null);
   const {
     feeTier,
     setFeeTier,
@@ -169,91 +156,74 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     isSelfCustodial,
     paymentDestination,
     convertMoneyAmount: _convertMoneyAmount,
-  })
+  });
 
   const handleFeeTierChange = (tier: typeof feeTier) => {
-    const rebuilt = setFeeTier(tier, paymentDetail)
-    if (rebuilt) setPaymentDetail(rebuilt)
-  }
+    const rebuilt = setFeeTier(tier, paymentDetail);
+    if (rebuilt) setPaymentDetail(rebuilt);
+  };
 
   const { data: withdrawalLimitsData } = useSendBitcoinWithdrawalLimitsQuery({
-    fetchPolicy: "no-cache",
+    fetchPolicy: 'no-cache',
     skip:
-      !useIsAuthed() ||
-      !paymentDetail?.paymentType ||
-      paymentDetail.paymentType === "intraledger",
-  })
+      !useIsAuthed() || !paymentDetail?.paymentType || paymentDetail.paymentType === 'intraledger',
+  });
 
   const { data: intraledgerLimitsData } = useSendBitcoinInternalLimitsQuery({
-    fetchPolicy: "no-cache",
+    fetchPolicy: 'no-cache',
     skip:
-      !useIsAuthed() ||
-      !paymentDetail?.paymentType ||
-      paymentDetail.paymentType !== "intraledger",
-  })
+      !useIsAuthed() || !paymentDetail?.paymentType || paymentDetail.paymentType !== 'intraledger',
+  });
 
-  const [isModalVisible, setIsModalVisible] = useState(false)
-  const [asyncErrorMessage, setAsyncErrorMessage] = useState("")
-  const { widthStyle: pillWidthStyle, onPillLayout } = useEqualPillWidth()
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [asyncErrorMessage, setAsyncErrorMessage] = useState('');
+  const { widthStyle: pillWidthStyle, onPillLayout } = useEqualPillWidth();
 
   // we are caching the _convertMoneyAmount when the screen loads.
   // this is because the _convertMoneyAmount can change while the user is on this screen
   // and we don't want to update the payment detail with a new convertMoneyAmount
-  useEffect(() => {
-    if (!_convertMoneyAmount) {
-      return
+  const [prevConvertMoneyAmount, setPrevConvertMoneyAmount] = useState(() => _convertMoneyAmount);
+  if (prevConvertMoneyAmount !== _convertMoneyAmount) {
+    // Wrapped: a function passed to a state setter is treated as an updater.
+    setPrevConvertMoneyAmount(() => _convertMoneyAmount);
+    if (_convertMoneyAmount) {
+      setPaymentDetail((paymentDetail) =>
+        paymentDetail ? paymentDetail.setConvertMoneyAmount(_convertMoneyAmount) : paymentDetail,
+      );
     }
-
-    setPaymentDetail(
-      (paymentDetail) =>
-        paymentDetail && paymentDetail.setConvertMoneyAmount(_convertMoneyAmount),
-    )
-  }, [_convertMoneyAmount, setPaymentDetail])
+  }
 
   // we set the default values when the screen loads
-  // this only run once (doesn't re-run after paymentDetail is set)
-  useEffect(() => {
-    /**
-     * The wallet list is not final until the region resolves: a restricted verdict drops the
-     * dollar wallet from it. Seeding before that picks a `defaultWallet` the verdict is about
-     * to withdraw, and this effect never runs again once `paymentDetail` is set, so the
-     * screen would go on sending from a wallet it no longer offers.
-     */
-    if (paymentDetail || !defaultWallet || !_convertMoneyAmount || isWalletListPending) {
-      return
-    }
-
+  // this only runs once (doesn't re-run after paymentDetail is set)
+  /**
+   * The wallet list is not final until the region resolves: a restricted verdict drops the
+   * dollar wallet from it. Seeding before that picks a `defaultWallet` the verdict is about
+   * to withdraw, and this never runs again once `paymentDetail` is set, so the
+   * screen would go on sending from a wallet it no longer offers.
+   */
+  if (!paymentDetail && defaultWallet && _convertMoneyAmount && !isWalletListPending) {
     let initialPaymentDetail = paymentDestination.createPaymentDetail({
       convertMoneyAmount: _convertMoneyAmount,
       sendingWalletDescriptor: {
         id: defaultWallet.id,
         currency: defaultWallet.walletCurrency,
       },
-    })
+    });
 
     // Start with usd as the unit of account
     if (initialPaymentDetail.canSetAmount) {
-      initialPaymentDetail = initialPaymentDetail.setAmount(zeroDisplayAmount)
+      initialPaymentDetail = initialPaymentDetail.setAmount(zeroDisplayAmount);
     }
 
-    setPaymentDetail(initialPaymentDetail)
-  }, [
-    setPaymentDetail,
-    paymentDestination,
-    _convertMoneyAmount,
-    paymentDetail,
-    defaultWallet,
-    btcWallet,
-    zeroDisplayAmount,
-    isWalletListPending,
-  ])
+    setPaymentDetail(initialPaymentDetail);
+  }
 
   const alertHighFees = shouldWarnAboutHighFee({
     paymentDetail,
     isSelfCustodial,
     selectedTierFee,
     hasFeeQuote,
-  })
+  });
 
   /** Held rather than blanked: the seeding above waits for the region, so without this the
    *  user sits on an empty screen for as long as the country takes to resolve. */
@@ -264,41 +234,41 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
           <ActivityIndicator
             size="large"
             color={colors.primary}
-            {...testProps("send-wallet-list-pending")}
+            {...testProps('send-wallet-list-pending')}
           />
         </View>
       </Screen>
-    )
+    );
   }
 
   if (!paymentDetail) {
-    return <></>
+    return null;
   }
 
-  const { sendingWalletDescriptor, convertMoneyAmount } = paymentDetail
+  const { sendingWalletDescriptor, convertMoneyAmount } = paymentDetail;
   const lnurlParams =
-    paymentDetail?.paymentType === "lnurl" ? paymentDetail?.lnurlParams : undefined
+    paymentDetail?.paymentType === 'lnurl' ? paymentDetail?.lnurlParams : undefined;
 
-  const btcBalanceMoneyAmount = toBtcMoneyAmount(btcWallet?.balance)
+  const btcBalanceMoneyAmount = toBtcMoneyAmount(btcWallet?.balance);
 
-  const usdBalanceMoneyAmount = toUsdMoneyAmount(usdWallet?.balance)
+  const usdBalanceMoneyAmount = toUsdMoneyAmount(usdWallet?.balance);
 
   const sendingWalletBalance =
     sendingWalletDescriptor.currency === WalletCurrency.Btc
       ? btcBalanceMoneyAmount
-      : usdBalanceMoneyAmount
+      : usdBalanceMoneyAmount;
 
-  const btcPrimaryText = formatMoneyAmount({ moneyAmount: btcBalanceMoneyAmount })
+  const btcPrimaryText = formatMoneyAmount({ moneyAmount: btcBalanceMoneyAmount });
   const btcSecondaryText = formatMoneyAmount({
     moneyAmount: convertMoneyAmount(btcBalanceMoneyAmount, DisplayCurrency),
     isApproximate: true,
-  })
+  });
 
-  const usdPrimaryText = formatMoneyAmount({ moneyAmount: usdBalanceMoneyAmount })
+  const usdPrimaryText = formatMoneyAmount({ moneyAmount: usdBalanceMoneyAmount });
   const usdSecondaryText = formatMoneyAmount({
     moneyAmount: convertMoneyAmount(usdBalanceMoneyAmount, WalletCurrency.Btc),
     isApproximate: true,
-  })
+  });
 
   const amountStatus = isValidAmount({
     paymentDetail,
@@ -306,48 +276,48 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     btcWalletAmount: btcBalanceMoneyAmount,
     intraledgerLimits: intraledgerLimitsData?.me?.defaultAccount?.limits?.internalSend,
     withdrawalLimits: withdrawalLimitsData?.me?.defaultAccount?.limits?.withdrawal,
-  })
+  });
 
   const toggleModal = () => {
-    setIsModalVisible(!isModalVisible)
-  }
+    setIsModalVisible(!isModalVisible);
+  };
 
   const handleCopyToClipboard = () => {
     copyToClipboard({
       content: paymentDetail.destination,
       message: LL.SendBitcoinScreen.copiedDestination(),
-    })
-  }
+    });
+  };
 
-  const chooseWallet = (wallet: Pick<Wallet, "id" | "walletCurrency">) => {
+  const chooseWallet = (wallet: Pick<Wallet, 'id' | 'walletCurrency'>) => {
     let updatedPaymentDetail = paymentDetail.setSendingWalletDescriptor({
       id: wallet.id,
       currency: wallet.walletCurrency,
-    })
+    });
 
     // switch back to the display currency
     if (updatedPaymentDetail.canSetAmount) {
       const displayAmount = updatedPaymentDetail.convertMoneyAmount(
         paymentDetail.unitOfAccountAmount,
         DisplayCurrency,
-      )
-      updatedPaymentDetail = updatedPaymentDetail.setAmount(displayAmount)
+      );
+      updatedPaymentDetail = updatedPaymentDetail.setAmount(displayAmount);
     }
 
-    setPaymentDetail(updatedPaymentDetail)
-    toggleModal()
-  }
+    setPaymentDetail(updatedPaymentDetail);
+    toggleModal();
+  };
 
   const transactionType = () => {
-    if (paymentDetail?.paymentType === "intraledger") return LL.common.intraledger()
-    if (paymentDetail?.paymentType === "onchain") return LL.common.onchain()
-    if (paymentDetail?.paymentType === "lightning") return LL.common.lightning()
-    if (paymentDetail?.paymentType === "lnurl") return LL.common.lightning()
-    if (paymentDetail?.paymentType === "spark") return LL.common.spark()
-  }
+    if (paymentDetail?.paymentType === 'intraledger') return LL.common.intraledger();
+    if (paymentDetail?.paymentType === 'onchain') return LL.common.onchain();
+    if (paymentDetail?.paymentType === 'lightning') return LL.common.lightning();
+    if (paymentDetail?.paymentType === 'lnurl') return LL.common.lightning();
+    if (paymentDetail?.paymentType === 'spark') return LL.common.spark();
+  };
 
   const ChooseWalletModal = wallets && (
-    <ReactNativeModal
+    <Modal
       style={styles.modal}
       animationIn="fadeInDown"
       animationOut="fadeOutUp"
@@ -362,7 +332,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               key={wallet.id}
               {...testProps(wallet.walletCurrency)}
               onPress={() => {
-                chooseWallet(wallet)
+                chooseWallet(wallet);
               }}
             >
               <View style={styles.walletContainer}>
@@ -393,26 +363,26 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
                 </View>
               </View>
             </TouchableWithoutFeedback>
-          )
+          );
         })}
       </View>
-    </ReactNativeModal>
-  )
+    </Modal>
+  );
 
   const goToNextScreen =
     (paymentDetail.sendPaymentMutation ||
-      (paymentDetail.paymentType === "lnurl" && paymentDetail.unitOfAccountAmount)) &&
+      (paymentDetail.paymentType === 'lnurl' && paymentDetail.unitOfAccountAmount)) &&
     (async () => {
-      let paymentDetailForConfirmation: PaymentDetail<WalletCurrency> = paymentDetail
+      let paymentDetailForConfirmation: PaymentDetail<WalletCurrency> = paymentDetail;
 
-      if (paymentDetail.paymentType === "lnurl" && !paymentDetail.sendPaymentMutation) {
+      if (paymentDetail.paymentType === 'lnurl' && !paymentDetail.sendPaymentMutation) {
         try {
-          setIsLoadingLnurl(true)
+          setIsLoadingLnurl(true);
 
           const btcAmount = paymentDetail.convertMoneyAmount(
             paymentDetail.unitOfAccountAmount,
-            "BTC",
-          )
+            'BTC',
+          );
 
           // Pay with the service params resolveLnurlDestination already vetted.
           // requestInvoice(lnUrlOrAddress) would resolve the destination a second
@@ -420,37 +390,35 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
           // does not require to be https — so the callback the app checked would
           // not be the callback it pays.
           if (!lnurlParams) {
-            setIsLoadingLnurl(false)
-            setAsyncErrorMessage(LL.SendBitcoinScreen.failedToFetchLnurlInvoice())
-            return
+            setIsLoadingLnurl(false);
+            setAsyncErrorMessage(LL.SendBitcoinScreen.failedToFetchLnurlInvoice());
+            return;
           }
 
           const requestInvoiceParams: {
-            params: LnUrlPayServiceResponse
-            tokens: Satoshis
-            comment?: string
+            params: LnUrlPayServiceResponse;
+            tokens: Satoshis;
+            comment?: string;
           } = {
             params: lnurlParams,
             tokens: utils.toSats(btcAmount.amount),
-          }
+          };
 
           if (lnurlParams?.commentAllowed) {
-            requestInvoiceParams.comment = paymentDetail.memo
+            requestInvoiceParams.comment = paymentDetail.memo;
           }
 
-          const result = await requestInvoiceWithServiceParams(requestInvoiceParams)
+          const result = await requestInvoiceWithServiceParams(requestInvoiceParams);
 
-          setPaymentDetail(paymentDetail.setSuccessAction(result.successAction))
+          setPaymentDetail(paymentDetail.setSuccessAction(result.successAction));
 
-          setIsLoadingLnurl(false)
-          const invoice = result.invoice
-          const decodedInvoice = decodeInvoiceString(invoice, network as NetworkLibGaloy)
+          setIsLoadingLnurl(false);
+          const invoice = result.invoice;
+          const decodedInvoice = decodeInvoiceString(invoice, network as NetworkLibGaloy);
 
-          if (
-            Math.round(Number(decodedInvoice.millisatoshis) / 1000) !== btcAmount.amount
-          ) {
-            setAsyncErrorMessage(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount())
-            return
+          if (Math.round(Number(decodedInvoice.millisatoshis) / 1000) !== btcAmount.amount) {
+            setAsyncErrorMessage(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount());
+            return;
           }
 
           paymentDetailForConfirmation = {
@@ -459,25 +427,25 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               paymentRequestAmount: btcAmount,
             }),
             successAction: result.successAction,
-          }
+          };
         } catch (error) {
-          setIsLoadingLnurl(false)
-          reportError("send-bitcoin-details", error)
-          setAsyncErrorMessage(LL.SendBitcoinScreen.failedToFetchLnurlInvoice())
-          return
+          setIsLoadingLnurl(false);
+          reportError('send-bitcoin-details', error);
+          setAsyncErrorMessage(LL.SendBitcoinScreen.failedToFetchLnurlInvoice());
+          return;
         }
       }
 
       if (paymentDetailForConfirmation.sendPaymentMutation) {
         if (alertHighFees) {
-          setModalHighFeesVisible(true)
+          setModalHighFeesVisible(true);
         } else {
-          navigation.navigate("sendBitcoinConfirmation", {
+          navigation.navigate('sendBitcoinConfirmation', {
             paymentDetail: paymentDetailForConfirmation,
-          })
+          });
         }
       }
-    })
+    });
 
   /**
    * Held while the quote is out, because the high-fee warning is judged by the fee the
@@ -485,49 +453,44 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
    * screen probed on mount used to stand in for it, which the picked tier's own fee replaced.
    */
   const isNextDisabled =
-    !goToNextScreen ||
-    !amountStatus.validAmount ||
-    isFeeTierErrorBlocking ||
-    isQuotingFees
+    !goToNextScreen || !amountStatus.validAmount || isFeeTierErrorBlocking || isQuotingFees;
 
   /**
    * The extra-info box shows one message, and an invalid amount is the one the sender can
    * act on. A fee error only takes the box once the amount is valid, or when it blocks the
    * send outright, since then there is nothing to continue to whatever the amount reads.
    */
-  const shouldShowFeeTierError = amountStatus.validAmount || isFeeTierErrorBlocking
+  const shouldShowFeeTierError = amountStatus.validAmount || isFeeTierErrorBlocking;
   const extraInfoErrorMessage =
-    asyncErrorMessage || (shouldShowFeeTierError ? feeTierErrorMessage : undefined)
+    asyncErrorMessage || (shouldShowFeeTierError ? feeTierErrorMessage : undefined);
 
   const setAmount = (moneyAmount: MoneyAmount<WalletOrDisplayCurrency>) => {
     setPaymentDetail((paymentDetail) =>
       paymentDetail?.setAmount ? paymentDetail.setAmount(moneyAmount) : paymentDetail,
-    )
-  }
+    );
+  };
 
   const sendAll = () => {
-    let moneyAmount: MoneyAmount<WalletCurrency>
+    let moneyAmount: MoneyAmount<WalletCurrency>;
 
     if (paymentDetail.sendingWalletDescriptor.currency === WalletCurrency.Btc) {
       moneyAmount = {
         amount: btcWallet?.balance ?? 0,
         currency: WalletCurrency.Btc,
-        currencyCode: "BTC",
-      }
+        currencyCode: 'BTC',
+      };
     } else {
       moneyAmount = {
         amount: usdWallet?.balance ?? 0,
         currency: WalletCurrency.Usd,
-        currencyCode: "USD",
-      }
+        currencyCode: 'USD',
+      };
     }
 
     setPaymentDetail((paymentDetail) =>
-      paymentDetail?.setAmount
-        ? paymentDetail.setAmount(moneyAmount, true)
-        : paymentDetail,
-    )
-  }
+      paymentDetail?.setAmount ? paymentDetail.setAmount(moneyAmount, true) : paymentDetail,
+    );
+  };
 
   return (
     <Screen
@@ -538,8 +501,8 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     >
       <ConfirmFeesModal
         action={() => {
-          setModalHighFeesVisible(false)
-          navigation.navigate("sendBitcoinConfirmation", { paymentDetail })
+          setModalHighFeesVisible(false);
+          navigation.navigate('sendBitcoinConfirmation', { paymentDetail });
         }}
         isVisible={modalHighFeesVisible}
         cancel={() => setModalHighFeesVisible(false)}
@@ -561,14 +524,14 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               onPress={handleCopyToClipboard}
               hitSlop={30}
             >
-              <GaloyIcon name={"copy-paste"} size={18} color={colors.primary} />
+              <GaloyIcon name={'copy-paste'} size={18} color={colors.primary} />
             </TouchableOpacity>
           </View>
         </View>
         <View style={styles.fieldContainer}>
           <Text style={styles.fieldTitleText}>{LL.common.from()}</Text>
           <TouchableWithoutFeedback
-            {...testProps("choose-wallet-to-send-from")}
+            {...testProps('choose-wallet-to-send-from')}
             onPress={toggleModal}
             accessible={false}
           >
@@ -600,11 +563,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
                       )}
                     </View>
                     <View style={styles.walletSelectorBalanceContainer}>
-                      <Text
-                        {...testProps(
-                          `${sendingWalletDescriptor.currency} Wallet Balance`,
-                        )}
-                      >
+                      <Text {...testProps(`${sendingWalletDescriptor.currency} Wallet Balance`)}>
                         {sendingWalletDescriptor.currency === WalletCurrency.Btc
                           ? btcSecondaryText
                           : usdSecondaryText}
@@ -615,7 +574,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               </View>
 
               <View style={styles.pickWalletIcon}>
-                <GaloyIcon name={"caret-down"} size={24} color={colors.primary} />
+                <GaloyIcon name={'caret-down'} size={24} color={colors.primary} />
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -643,9 +602,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               canSetAmount={paymentDetail.canSetAmount}
               isSendingMax={paymentDetail.isSendingMax}
               maxAmount={
-                lnurlParams?.max
-                  ? toBtcMoneyAmount(lnurlParams.max)
-                  : sendingWalletBalance
+                lnurlParams?.max ? toBtcMoneyAmount(lnurlParams.max) : sendingWalletBalance
               }
               maxAmountIsBalance={!lnurlParams?.max}
               minAmount={lnurlParams?.min ? toBtcMoneyAmount(lnurlParams.min) : undefined}
@@ -669,7 +626,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             onChangeText={(text) =>
               paymentDetail.setMemo && setPaymentDetail(paymentDetail.setMemo(text))
             }
-            value={paymentDetail.memo || ""}
+            value={paymentDetail.memo || ''}
             editable={paymentDetail.canSetMemo}
           />
         </View>
@@ -688,123 +645,123 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
-export default SendBitcoinDetailsScreen
+export default SendBitcoinDetailsScreen;
 
 const useStyles = makeStyles(({ colors }) => ({
   walletListPendingContainer: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sendBitcoinAmountContainer: {
     flex: 1,
   },
   fieldBackground: {
-    flexDirection: "row",
-    borderStyle: "solid",
-    overflow: "hidden",
+    flexDirection: 'row',
+    borderStyle: 'solid',
+    overflow: 'hidden',
     backgroundColor: colors.grey5,
     borderRadius: 10,
-    alignItems: "center",
+    alignItems: 'center',
     padding: 14,
     minHeight: 60,
   },
   destinationFieldContainer: {
-    flexDirection: "row",
-    borderStyle: "solid",
-    overflow: "hidden",
+    flexDirection: 'row',
+    borderStyle: 'solid',
+    overflow: 'hidden',
     backgroundColor: colors.grey5,
     borderRadius: 10,
-    alignItems: "center",
+    alignItems: 'center',
     padding: 14,
     minHeight: 60,
   },
   disabledFieldBackground: {
     flex: 1,
     opacity: 0.5,
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   walletContainer: {
-    flexDirection: "row",
-    borderStyle: "solid",
-    overflow: "hidden",
+    flexDirection: 'row',
+    borderStyle: 'solid',
+    overflow: 'hidden',
     backgroundColor: colors.grey5,
     paddingHorizontal: 14,
     borderRadius: 10,
-    alignItems: "center",
+    alignItems: 'center',
     marginBottom: 10,
     minHeight: 60,
   },
   walletSelectorTypeContainer: {
-    justifyContent: "center",
-    alignItems: "flex-start",
+    justifyContent: 'center',
+    alignItems: 'flex-start',
     marginRight: 28,
   },
   walletSelectorInfoContainer: {
     flex: 1,
-    flexDirection: "column",
+    flexDirection: 'column',
   },
   walletSelectorInfoContainerHidden: {
     flex: 1,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   walletCurrencyText: {
-    fontWeight: "bold",
+    fontWeight: 'bold',
     fontSize: 18,
   },
   walletSelectorTypeTextContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
   },
   walletSelectorBalanceContainer: {
     flex: 1,
-    flexDirection: "row",
+    flexDirection: 'row',
   },
   fieldTitleText: {
-    fontWeight: "bold",
+    fontWeight: 'bold',
     marginBottom: 4,
   },
   fieldContainer: {
     marginBottom: 12,
   },
   currencyInputContainer: {
-    flexDirection: "column",
+    flexDirection: 'column',
   },
   switchCurrencyIconContainer: {
     width: 50,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   buttonContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
   },
   modal: {
-    marginBottom: "90%",
+    marginBottom: '90%',
   },
   pickWalletIcon: {
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   screenStyle: {
     padding: 20,
     flexGrow: 1,
   },
   amountText: {
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
   amountRightMaxField: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   iconContainer: {
-    justifyContent: "center",
-    alignItems: "flex-start",
+    justifyContent: 'center',
+    alignItems: 'flex-start',
     paddingLeft: 20,
   },
-}))
+}));

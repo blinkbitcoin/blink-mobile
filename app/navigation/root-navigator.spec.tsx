@@ -1,492 +1,477 @@
-import * as React from "react"
-import { View } from "react-native"
-import { fireEvent, render, screen } from "@testing-library/react-native"
-
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import type * as React from 'react';
+import { View } from 'react-native';
 
 type ScreenRegistration = {
-  name: string
-  component: React.ComponentType<Record<string, unknown>>
-  options?: unknown
-}
+  name: string;
+  component: React.ComponentType<Record<string, unknown>>;
+  options?: unknown;
+};
 type RecordedNavigator = {
-  props: Record<string, unknown>
-  screens: ScreenRegistration[]
-}
+  props: Record<string, unknown>;
+  screens: ScreenRegistration[];
+};
 
 /** The real navigators need a container and native screens; these stand-ins only record
  *  what each navigator was handed, which is everything this module decides. */
-let mockLastNavigator: RecordedNavigator | undefined
-const mockScreenProps: Record<string, Record<string, unknown>> = {}
+let mockLastNavigator: RecordedNavigator | undefined;
+const mockScreenProps: Record<string, Record<string, unknown>> = {};
+
+/** Function declarations, not consts: jest.mock factories run while the imports above
+ *  are still being required, before any module-level const is initialised. */
+function MockRecordingNavigator({
+  children,
+  ...props
+}: {
+  children?: React.ReactNode;
+  [key: string]: unknown;
+}) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const ReactModule = require('react');
+  mockLastNavigator = {
+    props,
+    screens: ReactModule.Children.toArray(children).map(
+      (child: React.ReactElement<ScreenRegistration>) => child.props,
+    ),
+  };
+  return null;
+}
+
+function MockNullScreen() {
+  return null;
+}
 
 function mockNavigatorFactory() {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const ReactModule = require("react")
-  const Navigator = ({
-    children,
-    ...props
-  }: {
-    children?: React.ReactNode
-    [key: string]: unknown
-  }) => {
-    mockLastNavigator = {
-      props,
-      screens: ReactModule.Children.toArray(children).map(
-        (child: React.ReactElement<ScreenRegistration>) => child.props,
-      ),
-    }
-    return null
-  }
-  const Screen = () => null
-  return () => ({ Navigator, Screen })
+  return () => ({ Navigator: MockRecordingNavigator, Screen: MockNullScreen });
 }
 
 function mockStub(name: string) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { Text: RNText } = require("react-native")
+  const { Text: RNText } = require('react-native');
+  // biome-ignore lint/correctness/noComponentHookFactories: each mocked screen export must be its own component that records its props under its own name, so the stub has to close over that name; the jest.mock factory builds it once per module
   const Stub = (props: Record<string, unknown>) => {
-    mockScreenProps[name] = props
-    return <RNText>{name}</RNText>
-  }
-  return Stub
+    // oxlint-disable-next-line react/immutability -- the stub exists to record the props each screen was rendered with into a store the jest.mock factory can reach; recording from an effect instead would miss renders that never commit
+    mockScreenProps[name] = props;
+    return <RNText>{name}</RNText>;
+  };
+  return Stub;
 }
 
 function mockStubModule(names: string[], withDefault?: string) {
-  const mod: Record<string, unknown> = { __esModule: true }
+  const mod: Record<string, unknown> = { __esModule: true };
   names.forEach((name) => {
-    mod[name] = mockStub(name)
-  })
-  if (withDefault) mod.default = mockStub(withDefault)
-  return mod
+    mod[name] = mockStub(name);
+  });
+  if (withDefault) mod.default = mockStub(withDefault);
+  return mod;
 }
 
-jest.mock("@react-navigation/native-stack", () => ({
+jest.mock('@react-navigation/native-stack', () => ({
   createNativeStackNavigator: mockNavigatorFactory(),
-}))
-jest.mock("@react-navigation/bottom-tabs", () => ({
+}));
+jest.mock('@react-navigation/bottom-tabs', () => ({
   createBottomTabNavigator: mockNavigatorFactory(),
-}))
+}));
 
-const mockSetParams = jest.fn()
-jest.mock("@react-navigation/native", () => ({
+const mockSetParams = jest.fn();
+jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ setParams: mockSetParams }),
-}))
+}));
 
 const mockColors = {
-  black: "#000001",
-  white: "#fffffe",
-  primary: "#ff0001",
-  grey2: "#222222",
-  grey4: "#444444",
-  _blue: "#0000ff",
-  _white: "#ffffff",
-}
-jest.mock("@rn-vui/themed", () => ({
+  black: '#000001',
+  white: '#fffffe',
+  primary: '#ff0001',
+  grey2: '#222222',
+  grey4: '#444444',
+  _blue: '#0000ff',
+  _white: '#ffffff',
+};
+jest.mock('@rn-vui/themed', () => ({
   makeStyles: (factory: (theme: { colors: typeof mockColors }) => unknown) => () =>
     factory({ colors: mockColors }),
   useTheme: () => ({ theme: { colors: mockColors } }),
-}))
+}));
 
-jest.mock("react-native-safe-area-context", () => ({
+jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, left: 0, right: 0, bottom: 34 }),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => {
+jest.mock('@app/i18n/i18n-react', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { loadLocale: load } = require("@app/i18n/i18n-util.sync")
+  const { loadLocale: load } = require('@app/i18n/i18n-util.sync');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { i18nObject: make } = require("@app/i18n/i18n-util")
-  load("en")
-  const LL = make("en")
-  return { useI18nContext: () => ({ LL }) }
-})
+  const { i18nObject: make } = require('@app/i18n/i18n-util');
+  load('en');
+  const LL = make('en');
+  return { useI18nContext: () => ({ LL }) };
+});
 
-let mockIsAuthed = false
-jest.mock("@app/graphql/is-authed-context", () => ({
+let mockIsAuthed = false;
+jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockIsAuthed,
-}))
+}));
 
-let mockActiveAccountId: string | undefined
-jest.mock("@app/store/persistent-state", () => ({
+let mockActiveAccountId: string | undefined;
+jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: { activeAccountId: mockActiveAccountId },
   }),
-}))
+}));
 
-let mockUnavailable = false
-jest.mock("@app/self-custodial/hooks/use-unavailable", () => ({
+let mockUnavailable = false;
+jest.mock('@app/self-custodial/hooks/use-unavailable', () => ({
   useSelfCustodialUnavailable: () => mockUnavailable,
-}))
+}));
 
-let mockBlockerVisible = false
-jest.mock("@app/screens/account-migration/hooks/use-migration-blocker", () => ({
+let mockBlockerVisible = false;
+jest.mock('@app/screens/account-migration/hooks/use-migration-blocker', () => ({
   useMigrationBlocker: () => ({ isVisible: mockBlockerVisible }),
-}))
+}));
 
-const mockResumeCompletedMigration = jest.fn()
-jest.mock("@app/screens/account-migration/hooks/use-resume-completed-migration", () => ({
+const mockResumeCompletedMigration = jest.fn();
+jest.mock('@app/screens/account-migration/hooks/use-resume-completed-migration', () => ({
   useResumeCompletedMigration: () => mockResumeCompletedMigration(),
-}))
+}));
 
-jest.mock("@app/self-custodial/components", () => {
+jest.mock('@app/self-custodial/components', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { View: RNView } = require("react-native")
+  const { View: RNView } = require('react-native');
   return {
     OfflineGate: ({ children }: { children: React.ReactNode }) => (
       <RNView testID="offline-gate">{children}</RNView>
     ),
-  }
-})
+  };
+});
 
-jest.mock("@app/screens/account-migration/wind-down-receive-gate", () => {
+jest.mock('@app/screens/account-migration/wind-down-receive-gate', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { View: RNView } = require("react-native")
+  const { View: RNView } = require('react-native');
   return {
     WindDownReceiveGate: ({ children }: { children: React.ReactNode }) => (
       <RNView testID="wind-down-receive-gate">{children}</RNView>
     ),
-  }
-})
+  };
+});
 
 /** Each factory returns a tagged function so a test can tell which one a header received. */
-jest.mock("@app/components/header-back-control/header-back-control", () => ({
+jest.mock('@app/components/header-back-control/header-back-control', () => ({
   headerBackControl: jest.fn((config?: { canGoBack?: boolean }) => {
-    const headerLeft = () => null
-    headerLeft.config = config
-    return headerLeft
+    const headerLeft = () => null;
+    headerLeft.config = config;
+    return headerLeft;
   }),
-}))
-jest.mock("@app/components/header-close-control", () => ({
-  headerCloseControlOptions: () => ({ headerRight: "close-control" }),
-}))
-jest.mock("@app/components/header-no-glass", () => ({
+}));
+jest.mock('@app/components/header-close-control', () => ({
+  headerCloseControlOptions: () => ({ headerRight: 'close-control' }),
+}));
+jest.mock('@app/components/header-no-glass', () => ({
   headerRightNoGlass: (renderRight: () => React.ReactNode) => ({
     headerRight: renderRight,
-    noGlassMarker: "no-glass",
+    noGlassMarker: 'no-glass',
   }),
-}))
+}));
 
-jest.mock("@app/assets/icons/home.svg", () => {
+jest.mock('@app/assets/icons/home.svg', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { View: RNView } = require("react-native")
+  const { View: RNView } = require('react-native');
   return {
     __esModule: true,
     default: (props: object) => <RNView testID="home-icon" {...props} />,
-  }
-})
-jest.mock("@app/assets/icons/learn.svg", () => {
+  };
+});
+jest.mock('@app/assets/icons/learn.svg', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { View: RNView } = require("react-native")
+  const { View: RNView } = require('react-native');
   return {
     __esModule: true,
     default: (props: object) => <RNView testID="learn-icon" {...props} />,
-  }
-})
-jest.mock("@app/assets/icons/map.svg", () => {
+  };
+});
+jest.mock('@app/assets/icons/map.svg', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { View: RNView } = require("react-native")
+  const { View: RNView } = require('react-native');
   return {
     __esModule: true,
     default: (props: object) => <RNView testID="map-icon" {...props} />,
-  }
-})
-jest.mock("@app/assets/icons/scan.svg", () => {
+  };
+});
+jest.mock('@app/assets/icons/scan.svg', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { View: RNView } = require("react-native")
+  const { View: RNView } = require('react-native');
   return {
     __esModule: true,
     default: (props: object) => <RNView testID="scan-icon" {...props} />,
-  }
-})
+  };
+});
 
-jest.mock("@app/screens/authentication-screen/unlock-screen", () => ({
-  unlockScreenOptions: "unlock-screen-options",
-}))
+jest.mock('@app/screens/authentication-screen/unlock-screen', () => ({
+  unlockScreenOptions: 'unlock-screen-options',
+}));
 
-jest.mock("@app/screens/conversion-flow", () =>
+jest.mock('@app/screens/conversion-flow', () =>
   mockStubModule([
-    "ConversionConfirmationScreen",
-    "ConversionDetailsScreen",
-    "ConversionSuccessScreen",
+    'ConversionConfirmationScreen',
+    'ConversionDetailsScreen',
+    'ConversionSuccessScreen',
   ]),
-)
-jest.mock("@app/screens/email-login-screen", () =>
-  mockStubModule(["EmailLoginInitiateScreen", "EmailLoginValidateScreen"]),
-)
-jest.mock("@app/screens/email-registration-screen", () =>
-  mockStubModule(["EmailRegistrationInitiateScreen", "EmailRegistrationValidateScreen"]),
-)
-jest.mock("@app/screens/full-onboarding-flow", () =>
-  mockStubModule(["FullOnboardingFlowScreen"]),
-)
-jest.mock("@app/screens/galoy-address-screen", () =>
-  mockStubModule(["GaloyAddressScreen"]),
-)
-jest.mock("@app/screens/people-screen/circles/circles-dashboard-screen", () =>
-  mockStubModule(["CirclesDashboardScreen"]),
-)
-jest.mock("@app/screens/people-screen/contacts/all-contacts", () =>
-  mockStubModule(["AllContactsScreen"]),
-)
-jest.mock("@app/screens/people-screen/tab-icon", () => mockStubModule(["PeopleTabIcon"]))
-jest.mock("@app/screens/phone-auth-screen", () => ({
-  ...mockStubModule(["PhoneLoginInitiateScreen", "PhoneLoginValidationScreen"]),
-  ...jest.requireActual("@app/screens/phone-auth-screen/phone-login-initiate-type"),
-}))
-jest.mock("@app/screens/telegram-login-screen/telegram-login-validate", () =>
-  mockStubModule(["TelegramLoginScreen"]),
-)
-jest.mock("@app/screens/phone-auth-screen/phone-registration-input", () =>
-  mockStubModule(["PhoneRegistrationInitiateScreen"]),
-)
-jest.mock("@app/screens/phone-auth-screen/phone-registration-validation", () =>
-  mockStubModule(["PhoneRegistrationValidateScreen"]),
-)
-jest.mock("@app/screens/receive-bitcoin-screen/receive-screen", () =>
-  mockStubModule([], "ReceiveScreen"),
-)
-jest.mock(
-  "@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-detail-screen",
-  () => mockStubModule([], "RedeemBitcoinDetailScreen"),
-)
-jest.mock(
-  "@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-result-screen",
-  () => mockStubModule([], "RedeemBitcoinResultScreen"),
-)
-jest.mock("@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen", () =>
-  mockStubModule([], "SendBitcoinCompletedScreen"),
-)
-jest.mock("@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen", () =>
-  mockStubModule([], "SendBitcoinConfirmationScreen"),
-)
-jest.mock("@app/screens/send-bitcoin-screen/send-bitcoin-destination-screen", () =>
-  mockStubModule([], "SendBitcoinDestinationScreen"),
-)
-jest.mock("@app/screens/send-bitcoin-screen/send-bitcoin-details-screen", () =>
-  mockStubModule([], "SendBitcoinDetailsScreen"),
-)
-jest.mock("@app/screens/send-bitcoin-screen/merchant-selection-screen", () =>
-  mockStubModule([], "MerchantSelectionScreen"),
-)
-jest.mock("@app/screens/lightning-address-screen/set-lightning-address-screen", () =>
-  mockStubModule(["SetLightningAddressScreen"]),
-)
-jest.mock("@app/screens/settings-screen/account", () =>
-  mockStubModule(["AccountScreen", "SwitchAccount"]),
-)
-jest.mock("@app/screens/settings-screen/default-wallet", () =>
-  mockStubModule(["DefaultWalletScreen"]),
-)
-jest.mock("@app/screens/settings-screen/display-currency-screen", () =>
-  mockStubModule(["DisplayCurrencyScreen"]),
-)
-jest.mock("@app/screens/settings-screen/notifications-screen", () =>
-  mockStubModule(["NotificationSettingsScreen"]),
-)
-jest.mock("@app/screens/settings-screen/theme-screen", () =>
-  mockStubModule(["ThemeScreen"]),
-)
-jest.mock("@app/screens/settings-screen/fee-rates-screen", () =>
-  mockStubModule(["FeeRatesScreen"]),
-)
-jest.mock("@app/screens/settings-screen/transaction-limits-screen", () =>
-  mockStubModule(["TransactionLimitsScreen"]),
-)
-jest.mock("@app/screens/totp-screen", () =>
+);
+jest.mock('@app/screens/email-login-screen', () =>
+  mockStubModule(['EmailLoginInitiateScreen', 'EmailLoginValidateScreen']),
+);
+jest.mock('@app/screens/email-registration-screen', () =>
+  mockStubModule(['EmailRegistrationInitiateScreen', 'EmailRegistrationValidateScreen']),
+);
+jest.mock('@app/screens/full-onboarding-flow', () => mockStubModule(['FullOnboardingFlowScreen']));
+jest.mock('@app/screens/galoy-address-screen', () => mockStubModule(['GaloyAddressScreen']));
+jest.mock('@app/screens/people-screen/circles/circles-dashboard-screen', () =>
+  mockStubModule(['CirclesDashboardScreen']),
+);
+jest.mock('@app/screens/people-screen/contacts/all-contacts', () =>
+  mockStubModule(['AllContactsScreen']),
+);
+jest.mock('@app/screens/people-screen/tab-icon', () => mockStubModule(['PeopleTabIcon']));
+jest.mock('@app/screens/phone-auth-screen', () => ({
+  ...mockStubModule(['PhoneLoginInitiateScreen', 'PhoneLoginValidationScreen']),
+  ...jest.requireActual('@app/screens/phone-auth-screen/phone-login-initiate-type'),
+}));
+jest.mock('@app/screens/telegram-login-screen/telegram-login-validate', () =>
+  mockStubModule(['TelegramLoginScreen']),
+);
+jest.mock('@app/screens/phone-auth-screen/phone-registration-input', () =>
+  mockStubModule(['PhoneRegistrationInitiateScreen']),
+);
+jest.mock('@app/screens/phone-auth-screen/phone-registration-validation', () =>
+  mockStubModule(['PhoneRegistrationValidateScreen']),
+);
+jest.mock('@app/screens/receive-bitcoin-screen/receive-screen', () =>
+  mockStubModule([], 'ReceiveScreen'),
+);
+jest.mock('@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-detail-screen', () =>
+  mockStubModule([], 'RedeemBitcoinDetailScreen'),
+);
+jest.mock('@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-result-screen', () =>
+  mockStubModule([], 'RedeemBitcoinResultScreen'),
+);
+jest.mock('@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen', () =>
+  mockStubModule([], 'SendBitcoinCompletedScreen'),
+);
+jest.mock('@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen', () =>
+  mockStubModule([], 'SendBitcoinConfirmationScreen'),
+);
+jest.mock('@app/screens/send-bitcoin-screen/send-bitcoin-destination-screen', () =>
+  mockStubModule([], 'SendBitcoinDestinationScreen'),
+);
+jest.mock('@app/screens/send-bitcoin-screen/send-bitcoin-details-screen', () =>
+  mockStubModule([], 'SendBitcoinDetailsScreen'),
+);
+jest.mock('@app/screens/send-bitcoin-screen/merchant-selection-screen', () =>
+  mockStubModule(['MerchantSelectionScreen']),
+);
+jest.mock('@app/screens/lightning-address-screen/set-lightning-address-screen', () =>
+  mockStubModule(['SetLightningAddressScreen']),
+);
+jest.mock('@app/screens/settings-screen/account', () =>
+  mockStubModule(['AccountScreen', 'SwitchAccount']),
+);
+jest.mock('@app/screens/settings-screen/default-wallet', () =>
+  mockStubModule(['DefaultWalletScreen']),
+);
+jest.mock('@app/screens/settings-screen/display-currency-screen', () =>
+  mockStubModule(['DisplayCurrencyScreen']),
+);
+jest.mock('@app/screens/settings-screen/notifications-screen', () =>
+  mockStubModule(['NotificationSettingsScreen']),
+);
+jest.mock('@app/screens/settings-screen/theme-screen', () => mockStubModule(['ThemeScreen']));
+jest.mock('@app/screens/settings-screen/fee-rates-screen', () =>
+  mockStubModule(['FeeRatesScreen']),
+);
+jest.mock('@app/screens/settings-screen/transaction-limits-screen', () =>
+  mockStubModule(['TransactionLimitsScreen']),
+);
+jest.mock('@app/screens/totp-screen', () =>
   mockStubModule([
-    "TotpLoginValidateScreen",
-    "TotpRegistrationInitiateScreen",
-    "TotpRegistrationValidateScreen",
+    'TotpLoginValidateScreen',
+    'TotpRegistrationInitiateScreen',
+    'TotpRegistrationValidateScreen',
   ]),
-)
-jest.mock("@app/screens/webview/webview", () => mockStubModule(["WebViewScreen"]))
-jest.mock("@app/screens/authentication-screen", () =>
-  mockStubModule([
-    "AuthenticationCheckScreen",
-    "AuthenticationScreen",
-    "LoginMethodScreen",
-  ]),
-)
-jest.mock("@app/screens/authentication-screen/pin-screen", () =>
-  mockStubModule(["PinScreen"]),
-)
-jest.mock("@app/screens/earns-map-screen", () => mockStubModule(["EarnMapScreen"]))
-jest.mock("@app/screens/earns-screen", () => mockStubModule(["EarnQuiz", "EarnSection"]))
-jest.mock("@app/screens/earns-screen/section-completed", () =>
-  mockStubModule(["SectionCompleted"]),
-)
-jest.mock("@app/screens/account-type-selection", () =>
-  mockStubModule(["AccountTypeSelectionScreen"]),
-)
-jest.mock("@app/screens/get-started-screen", () => mockStubModule(["GetStartedScreen"]))
-jest.mock("@app/screens/unsupported-region-screen", () =>
-  mockStubModule(["UnsupportedRegionScreen"]),
-)
-jest.mock("@app/screens/home-screen", () => mockStubModule(["HomeScreen"]))
-jest.mock("@app/screens/map-screen/map-screen", () => mockStubModule(["MapScreen"]))
-jest.mock("@app/screens/people-screen", () =>
-  mockStubModule(["ContactsDetailScreen", "PeopleScreen"]),
-)
-jest.mock("@app/screens/price/price-history-screen", () =>
-  mockStubModule(["PriceHistoryScreen"]),
-)
+);
+jest.mock('@app/screens/webview/webview', () => mockStubModule(['WebViewScreen']));
+jest.mock('@app/screens/authentication-screen', () =>
+  mockStubModule(['AuthenticationCheckScreen', 'AuthenticationScreen', 'LoginMethodScreen']),
+);
+jest.mock('@app/screens/authentication-screen/pin-screen', () => mockStubModule(['PinScreen']));
+jest.mock('@app/screens/earns-map-screen', () => mockStubModule(['EarnMapScreen']));
+jest.mock('@app/screens/earns-screen', () => mockStubModule(['EarnQuiz', 'EarnSection']));
+jest.mock('@app/screens/earns-screen/section-completed', () =>
+  mockStubModule(['SectionCompleted']),
+);
+jest.mock('@app/screens/account-type-selection', () =>
+  mockStubModule(['AccountTypeSelectionScreen']),
+);
+jest.mock('@app/screens/get-started-screen', () => mockStubModule(['GetStartedScreen']));
+jest.mock('@app/screens/unsupported-region-screen', () =>
+  mockStubModule(['UnsupportedRegionScreen']),
+);
+jest.mock('@app/screens/home-screen', () => mockStubModule(['HomeScreen']));
+jest.mock('@app/screens/map-screen/map-screen', () => mockStubModule(['MapScreen']));
+jest.mock('@app/screens/people-screen', () =>
+  mockStubModule(['ContactsDetailScreen', 'PeopleScreen']),
+);
+jest.mock('@app/screens/price/price-history-screen', () => mockStubModule(['PriceHistoryScreen']));
 /** Carries a displayName, so the gate's displayName prefers it over the function name. */
-jest.mock("@app/screens/send-bitcoin-screen", () => {
-  const mod = mockStubModule(["ScanningQRCodeScreen"]) as {
-    ScanningQRCodeScreen: React.FC & { displayName?: string }
-  }
-  mod.ScanningQRCodeScreen.displayName = "ScanQR"
-  return mod
-})
-jest.mock("@app/screens/settings-screen", () => mockStubModule(["SettingsScreen"]))
-jest.mock("@app/screens/settings-screen/language-screen", () =>
-  mockStubModule(["LanguageScreen"]),
-)
-jest.mock("@app/screens/settings-screen/selection-screen", () =>
-  mockStubModule(["SelectionScreen"]),
-)
-jest.mock("@app/screens/settings-screen/security-screen", () =>
-  mockStubModule(["SecurityScreen"]),
-)
-jest.mock("@app/screens/transaction-detail-screen", () =>
-  mockStubModule(["TransactionDetailScreen"]),
-)
-jest.mock("@app/screens/feature-unavailable/temporarily-unavailable-screen", () =>
-  mockStubModule(["TemporarilyUnavailableScreen"]),
-)
-jest.mock("@app/screens/stable-balance-settings-screen", () =>
-  mockStubModule(["StableBalanceSettingsScreen"]),
-)
-jest.mock("@app/screens/transaction-history/transaction-history-screen", () =>
-  mockStubModule(["TransactionHistoryScreen"]),
-)
+jest.mock('@app/screens/send-bitcoin-screen', () => {
+  const mod = mockStubModule(['ScanningQRCodeScreen']) as {
+    ScanningQRCodeScreen: React.FC & { displayName?: string };
+  };
+  mod.ScanningQRCodeScreen.displayName = 'ScanQR';
+  return mod;
+});
+jest.mock('@app/screens/settings-screen', () => mockStubModule(['SettingsScreen']));
+jest.mock('@app/screens/settings-screen/language-screen', () => mockStubModule(['LanguageScreen']));
+jest.mock('@app/screens/settings-screen/selection-screen', () =>
+  mockStubModule(['SelectionScreen']),
+);
+jest.mock('@app/screens/settings-screen/security-screen', () => mockStubModule(['SecurityScreen']));
+jest.mock('@app/screens/transaction-detail-screen', () =>
+  mockStubModule(['TransactionDetailScreen']),
+);
+jest.mock('@app/screens/feature-unavailable/temporarily-unavailable-screen', () =>
+  mockStubModule(['TemporarilyUnavailableScreen']),
+);
+jest.mock('@app/screens/stable-balance-settings-screen', () =>
+  mockStubModule(['StableBalanceSettingsScreen']),
+);
+jest.mock('@app/screens/transaction-history/transaction-history-screen', () =>
+  mockStubModule(['TransactionHistoryScreen']),
+);
 /** Has neither a displayName nor a function name, so the gate falls back to "Screen". */
-jest.mock("@app/screens/unclaimed-deposits/unclaimed-deposits-screen", () => {
-  const mod = mockStubModule(["UnclaimedDepositsScreen"]) as {
-    UnclaimedDepositsScreen: React.FC
-  }
-  Object.defineProperty(mod.UnclaimedDepositsScreen, "name", { value: undefined })
-  return mod
-})
-jest.mock("@app/screens/card-screen/card-dashboard-screen", () =>
-  mockStubModule(["CardDashboardScreen"]),
-)
-jest.mock("@app/screens/card-screen/card-fee-schedule-screen", () =>
-  mockStubModule(["CardFeeScheduleScreen"]),
-)
-jest.mock("@app/screens/notification-history-screen/notification-history-screen", () =>
-  mockStubModule(["NotificationHistoryScreen"]),
-)
-jest.mock("@app/screens/card-screen", () =>
+jest.mock('@app/screens/unclaimed-deposits/unclaimed-deposits-screen', () => {
+  const mod = mockStubModule(['UnclaimedDepositsScreen']) as {
+    UnclaimedDepositsScreen: React.FC;
+  };
+  Object.defineProperty(mod.UnclaimedDepositsScreen, 'name', { value: undefined });
+  return mod;
+});
+jest.mock('@app/screens/card-screen/card-dashboard-screen', () =>
+  mockStubModule(['CardDashboardScreen']),
+);
+jest.mock('@app/screens/card-screen/card-fee-schedule-screen', () =>
+  mockStubModule(['CardFeeScheduleScreen']),
+);
+jest.mock('@app/screens/notification-history-screen/notification-history-screen', () =>
+  mockStubModule(['NotificationHistoryScreen']),
+);
+jest.mock('@app/screens/card-screen', () =>
   mockStubModule([
-    "CardAddToMobileWalletScreen",
-    "CardChangePinScreen",
-    "CardCreatePinScreen",
-    "OrderCardScreen",
-    "ReplaceCardScreen",
-    "CardDetailsScreen",
-    "CardLimitsScreen",
-    "CardPersonalDetailsScreen",
-    "CardSettingsScreen",
-    "CardShippingAddressScreen",
-    "CardStatementsScreen",
-    "CardStatusScreen",
-    "CardTransactionDetailsScreen",
+    'CardAddToMobileWalletScreen',
+    'CardChangePinScreen',
+    'CardCreatePinScreen',
+    'OrderCardScreen',
+    'ReplaceCardScreen',
+    'CardDetailsScreen',
+    'CardLimitsScreen',
+    'CardPersonalDetailsScreen',
+    'CardSettingsScreen',
+    'CardShippingAddressScreen',
+    'CardStatementsScreen',
+    'CardStatusScreen',
+    'CardTransactionDetailsScreen',
   ]),
-)
-jest.mock("@app/screens/card-screen/onboarding", () =>
+);
+jest.mock('@app/screens/card-screen/onboarding', () =>
   mockStubModule([
-    "CardIntroducingScreen",
-    "CardDetailsScreen",
-    "WelcomeOnboardScreen",
-    "CardSubscriptionScreen",
-    "LoadingCardScreen",
-    "CardPersonalInformationScreen",
-    "CardAcknowledgementScreen",
-    "CardPreapprovedScreen",
-    "CardProcessingScreen",
-    "CardApprovedScreen",
+    'CardIntroducingScreen',
+    'CardDetailsScreen',
+    'WelcomeOnboardScreen',
+    'CardSubscriptionScreen',
+    'LoadingCardScreen',
+    'CardPersonalInformationScreen',
+    'CardAcknowledgementScreen',
+    'CardPreapprovedScreen',
+    'CardProcessingScreen',
+    'CardApprovedScreen',
   ]),
-)
-jest.mock("@app/screens/onboarding-screen", () =>
+);
+jest.mock('@app/screens/onboarding-screen', () =>
   mockStubModule([
-    "WelcomeLevel1Screen",
-    "EmailBenefitsScreen",
-    "LightningBenefitsScreen",
-    "SupportOnboardingScreen",
+    'WelcomeLevel1Screen',
+    'EmailBenefitsScreen',
+    'LightningBenefitsScreen',
+    'SupportOnboardingScreen',
   ]),
-)
-jest.mock("@app/screens/self-custodial/onboarding", () =>
+);
+jest.mock('@app/screens/self-custodial/onboarding', () =>
   mockStubModule([
-    "BackupMethodScreen",
-    "CloudBackupScreen",
-    "BackupSecurityChecksScreen",
-    "BackupPhraseScreen",
-    "ViewBackupSecurityChecksScreen",
-    "ViewBackupPhraseScreen",
-    "BackupPhraseConfirmScreen",
-    "BackupSuccessScreen",
-    "ChooseExperienceScreen",
-    "WalletCreationScreen",
+    'BackupMethodScreen',
+    'CloudBackupScreen',
+    'BackupSecurityChecksScreen',
+    'BackupPhraseScreen',
+    'ViewBackupSecurityChecksScreen',
+    'ViewBackupPhraseScreen',
+    'BackupPhraseConfirmScreen',
+    'BackupSuccessScreen',
+    'ChooseExperienceScreen',
+    'WalletCreationScreen',
   ]),
-)
-jest.mock("@app/screens/self-custodial/mode-switch-success-screen", () =>
-  mockStubModule(["ModeSwitchSuccessScreen"]),
-)
-jest.mock("@app/screens/self-custodial/onboarding/restore", () =>
-  mockStubModule(["RestoreMethodScreen", "RestorePhraseScreen", "CloudRestoreScreen"]),
-)
-jest.mock("@app/screens/account-migration", () =>
+);
+jest.mock('@app/screens/self-custodial/mode-switch-success-screen', () =>
+  mockStubModule(['ModeSwitchSuccessScreen']),
+);
+jest.mock('@app/screens/self-custodial/onboarding/restore', () =>
+  mockStubModule(['RestoreMethodScreen', 'RestorePhraseScreen', 'CloudRestoreScreen']),
+);
+jest.mock('@app/screens/account-migration', () =>
   mockStubModule([
-    "MigrationBalancesOverviewScreen",
-    "MigrationContactSupportScreen",
-    "MigrationDownloadHistoryScreen",
-    "MigrationEntryScreen",
-    "MigrationExplainerScreen",
-    "MigrationGate",
-    "MigrationKeepReceivingScreen",
-    "MigrationMerchantToolsScreen",
-    "MigrationTransferringFundsScreen",
+    'MigrationBalancesOverviewScreen',
+    'MigrationContactSupportScreen',
+    'MigrationDownloadHistoryScreen',
+    'MigrationEntryScreen',
+    'MigrationExplainerScreen',
+    'MigrationGate',
+    'MigrationKeepReceivingScreen',
+    'MigrationMerchantToolsScreen',
+    'MigrationTransferringFundsScreen',
   ]),
-)
-jest.mock("@app/screens/accept-t-and-c", () =>
-  mockStubModule(["AcceptTermsAndConditionsScreen"]),
-)
-jest.mock("@app/screens/settings-screen/api-screen", () => mockStubModule(["ApiScreen"]))
-jest.mock("@app/screens/settings-screen/api/api-key-create-screen", () =>
-  mockStubModule(["ApiKeyCreateScreen"]),
-)
-jest.mock("@app/screens/developer-screen", () => mockStubModule(["DeveloperScreen"]))
+);
+jest.mock('@app/screens/accept-t-and-c', () => mockStubModule(['AcceptTermsAndConditionsScreen']));
+jest.mock('@app/screens/settings-screen/api-screen', () => mockStubModule(['ApiScreen']));
+jest.mock('@app/screens/settings-screen/api/api-key-create-screen', () =>
+  mockStubModule(['ApiKeyCreateScreen']),
+);
+jest.mock('@app/screens/developer-screen', () => mockStubModule(['DeveloperScreen']));
 
-import { headerBackControl } from "@app/components/header-back-control/header-back-control"
+import { headerBackControl } from '@app/components/header-back-control/header-back-control';
 import {
   ContactNavigator,
   OnboardingNavigator,
   PhoneLoginNavigator,
   PrimaryNavigator,
   RootStack,
-} from "@app/navigation/root-navigator"
-import { ChooseExperienceContinueRoute } from "@app/navigation/stack-param-lists"
+} from '@app/navigation/root-navigator';
+import { ChooseExperienceContinueRoute } from '@app/navigation/stack-param-lists';
 
-loadLocale("en")
-const LL = i18nObject("en")
+loadLocale('en');
+const LL = i18nObject('en');
 
-type HeaderLeft = (() => null) & { config?: { canGoBack?: boolean } }
-type Options = Record<string, unknown> & { headerLeft?: HeaderLeft }
+type HeaderLeft = (() => null) & { config?: { canGoBack?: boolean } };
+type Options = Record<string, unknown> & { headerLeft?: HeaderLeft };
 
 const navigatorFor = (element: React.ReactElement): RecordedNavigator => {
-  mockLastNavigator = undefined
-  render(element)
-  if (!mockLastNavigator) throw new Error("no navigator rendered")
-  return mockLastNavigator
-}
+  mockLastNavigator = undefined;
+  render(element);
+  if (!mockLastNavigator) throw new Error('no navigator rendered');
+  return mockLastNavigator;
+};
 
 const registration = (nav: RecordedNavigator, name: string): ScreenRegistration => {
-  const found = nav.screens.find((s) => s.name === name)
-  if (!found) throw new Error(`no screen named ${name}`)
-  return found
-}
+  const found = nav.screens.find((s) => s.name === name);
+  if (!found) throw new Error(`no screen named ${name}`);
+  return found;
+};
 
 /** Resolves a registration's options the way the navigator would, calling them with the
  *  route when they are a function. */
@@ -495,12 +480,12 @@ const optionsFor = (
   name: string,
   params?: Record<string, unknown>,
 ): Options => {
-  const { options } = registration(nav, name)
-  if (typeof options === "function") {
-    return options({ route: { key: name, name, params }, navigation: {} }) as Options
+  const { options } = registration(nav, name);
+  if (typeof options === 'function') {
+    return options({ route: { key: name, name, params }, navigation: {} }) as Options;
   }
-  return options as Options
-}
+  return options as Options;
+};
 
 const sharedHeaderOptions = {
   gestureEnabled: true,
@@ -509,114 +494,114 @@ const sharedHeaderOptions = {
   headerTitleStyle: { color: mockColors.black },
   headerTintColor: mockColors.black,
   headerShadowVisible: false,
-}
+};
 
 beforeEach(() => {
-  mockIsAuthed = false
-  mockActiveAccountId = undefined
-  mockUnavailable = false
-  mockBlockerVisible = false
-  mockSetParams.mockClear()
-  mockResumeCompletedMigration.mockClear()
-})
+  mockIsAuthed = false;
+  mockActiveAccountId = undefined;
+  mockUnavailable = false;
+  mockBlockerVisible = false;
+  mockSetParams.mockClear();
+  mockResumeCompletedMigration.mockClear();
+});
 
-describe("module-level header controls", () => {
-  it("builds one default back control and one suppressed back control up front", () => {
-    const calls = (headerBackControl as jest.Mock).mock.calls
-    expect(calls[0]).toEqual([])
-    expect(calls[1]).toEqual([{ canGoBack: false }])
-  })
-})
+describe('module-level header controls', () => {
+  it('builds one default back control and one suppressed back control up front', () => {
+    const calls = (headerBackControl as jest.Mock).mock.calls;
+    expect(calls[0]).toEqual([]);
+    expect(calls[1]).toEqual([{ canGoBack: false }]);
+  });
+});
 
-describe("RootStack", () => {
-  it("renders the temporarily unavailable screen instead of any navigator when self-custodial is unavailable", () => {
-    mockUnavailable = true
-    mockLastNavigator = undefined
+describe('RootStack', () => {
+  it('renders the temporarily unavailable screen instead of any navigator when self-custodial is unavailable', () => {
+    mockUnavailable = true;
+    mockLastNavigator = undefined;
 
-    render(<RootStack />)
+    render(<RootStack />);
 
-    expect(screen.getByText("TemporarilyUnavailableScreen")).toBeTruthy()
-    expect(mockLastNavigator).toBeUndefined()
-  })
+    expect(screen.getByText('TemporarilyUnavailableScreen')).toBeTruthy();
+    expect(mockLastNavigator).toBeUndefined();
+  });
 
-  it("starts at get started when there is neither a session nor a stored account", () => {
-    const nav = navigatorFor(<RootStack />)
+  it('starts at get started when there is neither a session nor a stored account', () => {
+    const nav = navigatorFor(<RootStack />);
 
-    expect(nav.props.initialRouteName).toBe("getStarted")
-  })
+    expect(nav.props.initialRouteName).toBe('getStarted');
+  });
 
-  it("starts at the authentication check when signed in", () => {
-    mockIsAuthed = true
+  it('starts at the authentication check when signed in', () => {
+    mockIsAuthed = true;
 
-    const nav = navigatorFor(<RootStack />)
+    const nav = navigatorFor(<RootStack />);
 
-    expect(nav.props.initialRouteName).toBe("authenticationCheck")
-  })
+    expect(nav.props.initialRouteName).toBe('authenticationCheck');
+  });
 
-  it("starts at the authentication check when only a stored account id exists", () => {
-    mockActiveAccountId = "account-1"
+  it('starts at the authentication check when only a stored account id exists', () => {
+    mockActiveAccountId = 'account-1';
 
-    const nav = navigatorFor(<RootStack />)
+    const nav = navigatorFor(<RootStack />);
 
-    expect(nav.props.initialRouteName).toBe("authenticationCheck")
-  })
+    expect(nav.props.initialRouteName).toBe('authenticationCheck');
+  });
 
-  it("hands every screen the shared header options with the default back control", () => {
-    const nav = navigatorFor(<RootStack />)
-    const screenOptions = nav.props.screenOptions as Options
+  it('hands every screen the shared header options with the default back control', () => {
+    const nav = navigatorFor(<RootStack />);
+    const screenOptions = nav.props.screenOptions as Options;
 
-    expect(screenOptions).toMatchObject(sharedHeaderOptions)
-    expect(screenOptions.headerLeft?.config).toBeUndefined()
-  })
+    expect(screenOptions).toMatchObject(sharedHeaderOptions);
+    expect(screenOptions.headerLeft?.config).toBeUndefined();
+  });
 
-  it("registers the developer screen while __DEV__ is on", () => {
-    const nav = navigatorFor(<RootStack />)
+  it('registers the developer screen while __DEV__ is on', () => {
+    const nav = navigatorFor(<RootStack />);
 
-    expect(optionsFor(nav, "developerScreen")).toEqual({ gestureEnabled: false })
-    expect(registration(nav, "developerScreen").component).toBe(
-      jest.requireMock("@app/screens/developer-screen").DeveloperScreen,
-    )
-  })
+    expect(optionsFor(nav, 'developerScreen')).toEqual({ gestureEnabled: false });
+    expect(registration(nav, 'developerScreen').component).toBe(
+      jest.requireMock('@app/screens/developer-screen').DeveloperScreen,
+    );
+  });
 
-  it("leaves the developer screen out when the module loads without __DEV__", () => {
-    const g = global as unknown as { __DEV__: boolean }
-    const previous = g.__DEV__
-    g.__DEV__ = false
+  it('leaves the developer screen out when the module loads without __DEV__', () => {
+    const g = global as unknown as { __DEV__: boolean };
+    const previous = g.__DEV__;
+    g.__DEV__ = false;
     try {
-      let IsolatedRootStack: React.FC | undefined
+      let IsolatedRootStack: React.FC | undefined;
       jest.isolateModules(() => {
         IsolatedRootStack = jest.requireActual<{ RootStack: React.FC }>(
-          "@app/navigation/root-navigator",
-        ).RootStack
-      })
-      if (!IsolatedRootStack) throw new Error("module did not load")
+          '@app/navigation/root-navigator',
+        ).RootStack;
+      });
+      if (!IsolatedRootStack) throw new Error('module did not load');
 
-      const nav = navigatorFor(<IsolatedRootStack />)
+      const nav = navigatorFor(<IsolatedRootStack />);
 
-      expect(nav.screens.map((s) => s.name)).not.toContain("developerScreen")
-      expect(nav.screens.map((s) => s.name)).toContain("security")
+      expect(nav.screens.map((s) => s.name)).not.toContain('developerScreen');
+      expect(nav.screens.map((s) => s.name)).toContain('security');
     } finally {
-      g.__DEV__ = previous
+      g.__DEV__ = previous;
     }
-  })
+  });
 
-  it("registers the routes in order, starting with get started and ending with cloud restore", () => {
-    const nav = navigatorFor(<RootStack />)
-    const names = nav.screens.map((s) => s.name)
+  it('registers the routes in order, starting with get started and ending with cloud restore', () => {
+    const nav = navigatorFor(<RootStack />);
+    const names = nav.screens.map((s) => s.name);
 
-    expect(names[0]).toBe("getStarted")
-    expect(names[names.length - 1]).toBe("selfCustodialCloudRestore")
-    expect(names).toHaveLength(new Set(names).size)
-    expect(names).toHaveLength(109)
-  })
+    expect(names[0]).toBe('getStarted');
+    expect(names[names.length - 1]).toBe('selfCustodialCloudRestore');
+    expect(names).toHaveLength(new Set(names).size);
+    expect(names).toHaveLength(109);
+  });
 
-  it("titles static screens from the English copy", () => {
-    const nav = navigatorFor(<RootStack />)
+  it('titles static screens from the English copy', () => {
+    const nav = navigatorFor(<RootStack />);
 
     const expectations: Record<string, Options> = {
-      getStarted: { headerShown: false, title: "" },
-      accountTypeSelection: { title: "" },
-      unsupportedRegion: { title: "" },
+      getStarted: { headerShown: false, title: '' },
+      accountTypeSelection: { title: '' },
+      unsupportedRegion: { title: '' },
       Primary: { headerShown: false, title: LL.PrimaryScreen.title() },
       scanningQRCode: { title: LL.ScanningQRCodeScreen.title(), headerShown: false },
       sendBitcoinDetails: { title: LL.SendBitcoinScreen.title() },
@@ -636,17 +621,17 @@ describe("RootStack", () => {
       earnsSection: {
         headerStyle: { backgroundColor: mockColors._blue },
         headerTintColor: mockColors._white,
-        headerTitleStyle: { fontWeight: "bold", fontSize: 18 },
+        headerTitleStyle: { fontWeight: 'bold', fontSize: 18 },
       },
-      earnsQuiz: { headerShown: false, animation: "slide_from_bottom" },
+      earnsQuiz: { headerShown: false, animation: 'slide_from_bottom' },
       settings: { title: LL.SettingsScreen.title() },
-      addressScreen: { title: "" },
+      addressScreen: { title: '' },
       defaultWallet: { title: LL.DefaultWalletScreen.title() },
       theme: { title: LL.ThemeScreen.title() },
       language: { title: LL.common.languagePreference() },
       currency: { title: LL.SettingsScreen.displayCurrency() },
       security: { title: LL.SecurityScreen.title() },
-      sectionCompleted: { headerShown: false, animation: "slide_from_bottom" },
+      sectionCompleted: { headerShown: false, animation: 'slide_from_bottom' },
       phoneFlow: { headerShown: false },
       phoneRegistrationInitiate: { title: LL.common.phoneNumber() },
       phoneRegistrationValidate: { title: LL.common.codeConfirmation() },
@@ -654,8 +639,8 @@ describe("RootStack", () => {
       unclaimedDepositsScreen: { title: LL.UnclaimedDeposit.screenTitle() },
       transactionHistory: {
         title: LL.TransactionScreen.transactionHistoryTitle(),
-        presentation: "modal",
-        animation: "slide_from_bottom",
+        presentation: 'modal',
+        animation: 'slide_from_bottom',
         gestureEnabled: false,
       },
       priceHistory: { title: LL.common.bitcoinPrice() },
@@ -673,7 +658,7 @@ describe("RootStack", () => {
       totpRegistrationInitiate: { title: LL.TotpRegistrationInitiateScreen.title() },
       totpRegistrationValidate: { title: LL.TotpRegistrationValidateScreen.title() },
       totpLoginValidate: { title: LL.TotpLoginValidateScreen.title() },
-      webView: { title: "WebView" },
+      webView: { title: 'WebView' },
       fullOnboardingFlow: { title: LL.FullOnboarding.title() },
       notificationHistory: { title: LL.NotificationHistory.title() },
       cardDashboardScreen: { title: LL.CardFlow.CardDashboard.title() },
@@ -692,17 +677,17 @@ describe("RootStack", () => {
       orderCardScreen: { title: LL.CardFlow.OrderPhysicalCard.title() },
       replaceCardScreen: { title: LL.CardFlow.ReplaceCard.title() },
       onboarding: { headerShown: false },
-      cardOnboardingWelcomeScreen: { title: "" },
+      cardOnboardingWelcomeScreen: { title: '' },
       cardOnboardingPaymentScreen: {
         title: LL.CardFlow.Onboarding.CardSubscription.paymentTitle(),
       },
-      selfCustodialBackupMethod: { title: "" },
-      selfCustodialCloudBackup: { title: "" },
-      selfCustodialBackupSecurityChecks: { title: "" },
+      selfCustodialBackupMethod: { title: '' },
+      selfCustodialCloudBackup: { title: '' },
+      selfCustodialBackupSecurityChecks: { title: '' },
       selfCustodialBackupPhrase: {
         title: LL.BackupScreen.ManualBackup.Phrase.headerTitle(),
       },
-      selfCustodialViewBackupSecurityChecks: { title: "" },
+      selfCustodialViewBackupSecurityChecks: { title: '' },
       selfCustodialViewBackupPhrase: {
         title: LL.BackupScreen.ManualBackup.Phrase.headerTitle(),
       },
@@ -711,425 +696,420 @@ describe("RootStack", () => {
       },
       selfCustodialBackupSuccess: { headerShown: false },
       selfCustodialModeSwitchSuccess: { headerShown: false },
-      selfCustodialWalletCreation: { title: "" },
+      selfCustodialWalletCreation: { title: '' },
       stableBalanceSettings: { title: LL.StableBalance.settingsTitle() },
       accountMigrationStart: { headerShown: false },
       accountMigrationEntry: { headerShown: false },
-      accountMigrationExplainer: { title: "" },
-      accountMigrationKeepReceiving: { title: "" },
-      accountMigrationMerchantTools: { title: "" },
-      accountMigrationDownloadHistory: { title: "" },
+      accountMigrationExplainer: { title: '' },
+      accountMigrationKeepReceiving: { title: '' },
+      accountMigrationMerchantTools: { title: '' },
+      accountMigrationDownloadHistory: { title: '' },
       accountMigrationBalancesOverview: { headerShown: false, gestureEnabled: false },
       accountMigrationTransferringFunds: { headerShown: false, gestureEnabled: false },
-      accountMigrationContactSupport: { title: "", gestureEnabled: false },
-      selfCustodialRestoreMethod: { title: "" },
-      selfCustodialCloudRestore: { title: "" },
-    }
+      accountMigrationContactSupport: { title: '', gestureEnabled: false },
+      selfCustodialRestoreMethod: { title: '' },
+      selfCustodialCloudRestore: { title: '' },
+    };
 
     Object.entries(expectations).forEach(([name, expected]) => {
       expect({ name, options: optionsFor(nav, name) }).toEqual({
         name,
         options: expected,
-      })
-    })
-  })
+      });
+    });
+  });
 
-  it("uses the unlock screen options for the unlock routes", () => {
-    const nav = navigatorFor(<RootStack />)
+  it('uses the unlock screen options for the unlock routes', () => {
+    const nav = navigatorFor(<RootStack />);
 
-    ;["authenticationCheck", "authentication", "pin"].forEach((name) => {
-      expect(registration(nav, name).options).toBe("unlock-screen-options")
-    })
-  })
+    ['authenticationCheck', 'authentication', 'pin'].forEach((name) => {
+      expect(registration(nav, name).options).toBe('unlock-screen-options');
+    });
+  });
 
-  it("adds the close control to the card onboarding steps that offer one", () => {
-    const nav = navigatorFor(<RootStack />)
+  it('adds the close control to the card onboarding steps that offer one', () => {
+    const nav = navigatorFor(<RootStack />);
 
-    expect(optionsFor(nav, "cardOnboardingIntroducingScreen")).toEqual({
+    expect(optionsFor(nav, 'cardOnboardingIntroducingScreen')).toEqual({
       title: LL.CardFlow.Onboarding.CardIntroducing.title(),
-      headerRight: "close-control",
-    })
-    expect(optionsFor(nav, "cardOnboardingDetailsScreen")).toEqual({
+      headerRight: 'close-control',
+    });
+    expect(optionsFor(nav, 'cardOnboardingDetailsScreen')).toEqual({
       title: LL.CardFlow.Onboarding.CardDetails.title(),
-      headerRight: "close-control",
-    })
-    expect(optionsFor(nav, "cardOnboardingSubscribeScreen")).toEqual({
+      headerRight: 'close-control',
+    });
+    expect(optionsFor(nav, 'cardOnboardingSubscribeScreen')).toEqual({
       title: LL.CardFlow.Onboarding.CardSubscription.subscribeTitle(),
-      headerRight: "close-control",
-    })
-    expect(optionsFor(nav, "cardOnboardingLoadingScreen")).toEqual({
-      title: "",
-      headerRight: "close-control",
-    })
-    expect(optionsFor(nav, "cardOnboardingPersonalInfoScreen")).toEqual({
+      headerRight: 'close-control',
+    });
+    expect(optionsFor(nav, 'cardOnboardingLoadingScreen')).toEqual({
+      title: '',
+      headerRight: 'close-control',
+    });
+    expect(optionsFor(nav, 'cardOnboardingPersonalInfoScreen')).toEqual({
       title: LL.CardFlow.Onboarding.PersonalInformation.title(),
       headerBackVisible: false,
-      headerRight: "close-control",
-    })
-    expect(optionsFor(nav, "cardOnboardingAcknowledgementScreen")).toEqual({
-      title: "",
-      headerRight: "close-control",
-    })
-    expect(optionsFor(nav, "cardOnboardingProcessingScreen")).toEqual({
-      title: "",
+      headerRight: 'close-control',
+    });
+    expect(optionsFor(nav, 'cardOnboardingAcknowledgementScreen')).toEqual({
+      title: '',
+      headerRight: 'close-control',
+    });
+    expect(optionsFor(nav, 'cardOnboardingProcessingScreen')).toEqual({
+      title: '',
       headerBackVisible: false,
-      headerRight: "close-control",
-    })
-    expect(optionsFor(nav, "cardOnboardingPreapprovedScreen")).toEqual({
-      title: "",
+      headerRight: 'close-control',
+    });
+    expect(optionsFor(nav, 'cardOnboardingPreapprovedScreen')).toEqual({
+      title: '',
       headerBackVisible: false,
-      headerRight: "close-control",
-    })
-    expect(optionsFor(nav, "cardOnboardingApprovedScreen")).toEqual({
+      headerRight: 'close-control',
+    });
+    expect(optionsFor(nav, 'cardOnboardingApprovedScreen')).toEqual({
       title: LL.CardFlow.CardStatus.title(),
-      headerRight: "close-control",
-    })
-  })
+      headerRight: 'close-control',
+    });
+  });
 
-  it("reuses the subscription screen for both subscribe and payment steps", () => {
-    const nav = navigatorFor(<RootStack />)
+  it('reuses the subscription screen for both subscribe and payment steps', () => {
+    const nav = navigatorFor(<RootStack />);
 
-    expect(registration(nav, "cardOnboardingSubscribeScreen").component).toBe(
-      registration(nav, "cardOnboardingPaymentScreen").component,
-    )
-  })
+    expect(registration(nav, 'cardOnboardingSubscribeScreen').component).toBe(
+      registration(nav, 'cardOnboardingPaymentScreen').component,
+    );
+  });
 
-  it("hides the header right control on the restore phrase screen", () => {
-    const nav = navigatorFor(<RootStack />)
-    const options = optionsFor(nav, "selfCustodialRestorePhrase")
+  it('hides the header right control on the restore phrase screen', () => {
+    const nav = navigatorFor(<RootStack />);
+    const options = optionsFor(nav, 'selfCustodialRestorePhrase');
 
-    expect(options.title).toBe(LL.RestoreScreen.phraseTitle())
-    expect((options.headerRight as () => unknown)()).toBeNull()
-  })
+    expect(options.title).toBe(LL.RestoreScreen.phraseTitle());
+    expect((options.headerRight as () => unknown)()).toBeNull();
+  });
 
-  describe("login title", () => {
-    it("prefers the title passed in params", () => {
-      const nav = navigatorFor(<RootStack />)
+  describe('login title', () => {
+    it('prefers the title passed in params', () => {
+      const nav = navigatorFor(<RootStack />);
 
-      expect(optionsFor(nav, "login", { title: "Custom", type: "Login" })).toEqual({
-        title: "Custom",
-      })
-    })
+      expect(optionsFor(nav, 'login', { title: 'Custom', type: 'Login' })).toEqual({
+        title: 'Custom',
+      });
+    });
 
-    it("falls back to the login copy for a login", () => {
-      const nav = navigatorFor(<RootStack />)
+    it('falls back to the login copy for a login', () => {
+      const nav = navigatorFor(<RootStack />);
 
-      expect(optionsFor(nav, "login", { type: "Login" })).toEqual({
+      expect(optionsFor(nav, 'login', { type: 'Login' })).toEqual({
         title: LL.GetStartedScreen.login(),
-      })
-    })
+      });
+    });
 
-    it("falls back to the create account copy for anything else", () => {
-      const nav = navigatorFor(<RootStack />)
+    it('falls back to the create account copy for anything else', () => {
+      const nav = navigatorFor(<RootStack />);
 
-      expect(optionsFor(nav, "login", { type: "CreateAccount" })).toEqual({
+      expect(optionsFor(nav, 'login', { type: 'CreateAccount' })).toEqual({
         title: LL.GetStartedScreen.createAccount(),
-      })
-    })
-  })
+      });
+    });
+  });
 
-  describe("email registration title", () => {
-    it("uses the onboarding button copy when reached from onboarding", () => {
-      const nav = navigatorFor(<RootStack />)
+  describe('email registration title', () => {
+    it('uses the onboarding button copy when reached from onboarding', () => {
+      const nav = navigatorFor(<RootStack />);
 
-      expect(optionsFor(nav, "emailRegistrationInitiate", { onboarding: true })).toEqual({
+      expect(optionsFor(nav, 'emailRegistrationInitiate', { onboarding: true })).toEqual({
         title: LL.OnboardingScreen.emailBenefits.primaryButton(),
-      })
-    })
+      });
+    });
 
     it("uses the screen's own title otherwise, including without params", () => {
-      const nav = navigatorFor(<RootStack />)
+      const nav = navigatorFor(<RootStack />);
 
-      expect(optionsFor(nav, "emailRegistrationInitiate", { onboarding: false })).toEqual(
-        { title: LL.EmailRegistrationInitiateScreen.title() },
-      )
-      expect(optionsFor(nav, "emailRegistrationInitiate")).toEqual({
+      expect(optionsFor(nav, 'emailRegistrationInitiate', { onboarding: false })).toEqual({
         title: LL.EmailRegistrationInitiateScreen.title(),
-      })
-    })
-  })
+      });
+      expect(optionsFor(nav, 'emailRegistrationInitiate')).toEqual({
+        title: LL.EmailRegistrationInitiateScreen.title(),
+      });
+    });
+  });
 
-  it("titles the selection screen from its params", () => {
-    const nav = navigatorFor(<RootStack />)
+  it('titles the selection screen from its params', () => {
+    const nav = navigatorFor(<RootStack />);
 
-    expect(optionsFor(nav, "selectionScreen", { title: "Pick one" })).toEqual({
-      title: "Pick one",
-    })
-  })
+    expect(optionsFor(nav, 'selectionScreen', { title: 'Pick one' })).toEqual({
+      title: 'Pick one',
+    });
+  });
 
-  describe("choose experience header", () => {
-    it("keeps the default back control for the settings entry, which carries no onward step", () => {
-      const nav = navigatorFor(<RootStack />)
-      const screenOptions = nav.props.screenOptions as Options
+  describe('choose experience header', () => {
+    it('keeps the default back control for the settings entry, which carries no onward step', () => {
+      const nav = navigatorFor(<RootStack />);
+      const screenOptions = nav.props.screenOptions as Options;
 
-      const options = optionsFor(nav, "selfCustodialChooseExperience", {
-        entry: "settings",
-      })
+      const options = optionsFor(nav, 'selfCustodialChooseExperience', {
+        entry: 'settings',
+      });
 
-      expect(options).toMatchObject({ title: "", gestureEnabled: false })
-      expect(options.headerLeft).toBe(screenOptions.headerLeft)
-    })
+      expect(options).toMatchObject({ title: '', gestureEnabled: false });
+      expect(options.headerLeft).toBe(screenOptions.headerLeft);
+    });
 
-    it("keeps the default back control when continuing to the terms", () => {
-      const nav = navigatorFor(<RootStack />)
+    it('keeps the default back control when continuing to the terms', () => {
+      const nav = navigatorFor(<RootStack />);
 
-      const options = optionsFor(nav, "selfCustodialChooseExperience", {
+      const options = optionsFor(nav, 'selfCustodialChooseExperience', {
         onContinue: { route: ChooseExperienceContinueRoute.AcceptTerms },
-      })
+      });
 
-      expect(options.headerLeft?.config).toBeUndefined()
-      expect(options.gestureEnabled).toBe(false)
-    })
+      expect(options.headerLeft?.config).toBeUndefined();
+      expect(options.gestureEnabled).toBe(false);
+    });
 
-    it("suppresses the back control when continuing anywhere else", () => {
-      const nav = navigatorFor(<RootStack />)
+    it('suppresses the back control when continuing anywhere else', () => {
+      const nav = navigatorFor(<RootStack />);
 
-      const options = optionsFor(nav, "selfCustodialChooseExperience", {
+      const options = optionsFor(nav, 'selfCustodialChooseExperience', {
         onContinue: {
           route: ChooseExperienceContinueRoute.BackupSuccess,
-          accountId: "a",
+          accountId: 'a',
         },
-      })
+      });
 
-      expect(options.headerLeft?.config).toEqual({ canGoBack: false })
-      expect(options).toMatchObject({ title: "", gestureEnabled: false })
-    })
-  })
+      expect(options.headerLeft?.config).toEqual({ canGoBack: false });
+      expect(options).toMatchObject({ title: '', gestureEnabled: false });
+    });
+  });
 
-  describe("send destination scan button", () => {
+  describe('send destination scan button', () => {
     it("renders a scan icon in the header's no-glass right slot", () => {
-      const nav = navigatorFor(<RootStack />)
-      const options = optionsFor(nav, "sendBitcoinDestination")
+      const nav = navigatorFor(<RootStack />);
+      const options = optionsFor(nav, 'sendBitcoinDestination');
 
-      expect(options.title).toBe(LL.SendBitcoinScreen.destinationScreenTitle())
-      expect(options.noGlassMarker).toBe("no-glass")
+      expect(options.title).toBe(LL.SendBitcoinScreen.destinationScreenTitle());
+      expect(options.noGlassMarker).toBe('no-glass');
 
-      render(<>{(options.headerRight as () => React.ReactElement)()}</>)
+      render((options.headerRight as () => React.ReactElement)());
 
-      expect(screen.getByTestId("scan-icon").props.fill).toBe(mockColors.black)
-    })
+      expect(screen.getByTestId('scan-icon').props.fill).toBe(mockColors.black);
+    });
 
-    it("asks the destination screen to scan by stamping the current time into its params", () => {
-      const nowSpy = jest.spyOn(Date, "now").mockReturnValue(1234)
-      const nav = navigatorFor(<RootStack />)
-      const options = optionsFor(nav, "sendBitcoinDestination")
-      render(<>{(options.headerRight as () => React.ReactElement)()}</>)
+    it('asks the destination screen to scan by stamping the current time into its params', () => {
+      const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1234);
+      const nav = navigatorFor(<RootStack />);
+      const options = optionsFor(nav, 'sendBitcoinDestination');
+      render((options.headerRight as () => React.ReactElement)());
 
-      fireEvent.press(screen.getByTestId("scan-icon"))
+      fireEvent.press(screen.getByTestId('scan-icon'));
 
-      expect(mockSetParams).toHaveBeenCalledWith({ scanPressed: 1234 })
-      nowSpy.mockRestore()
-    })
-  })
+      expect(mockSetParams).toHaveBeenCalledWith({ scanPressed: 1234 });
+      nowSpy.mockRestore();
+    });
+  });
 
-  describe("offline-gated screens", () => {
+  describe('offline-gated screens', () => {
     const gated: [string, string][] = [
-      ["scanningQRCode", "ScanningQRCodeScreen"],
-      ["sendBitcoinDestination", "SendBitcoinDestinationScreen"],
-      ["sendBitcoinDetails", "SendBitcoinDetailsScreen"],
-      ["sendBitcoinConfirmation", "SendBitcoinConfirmationScreen"],
-      ["merchantSelection", "MerchantSelectionScreen"],
-      ["conversionDetails", "ConversionDetailsScreen"],
-      ["conversionConfirmation", "ConversionConfirmationScreen"],
-      ["unclaimedDepositsScreen", "UnclaimedDepositsScreen"],
-    ]
+      ['scanningQRCode', 'ScanningQRCodeScreen'],
+      ['sendBitcoinDestination', 'SendBitcoinDestinationScreen'],
+      ['sendBitcoinDetails', 'SendBitcoinDetailsScreen'],
+      ['sendBitcoinConfirmation', 'SendBitcoinConfirmationScreen'],
+      ['merchantSelection', 'MerchantSelectionScreen'],
+      ['conversionDetails', 'ConversionDetailsScreen'],
+      ['conversionConfirmation', 'ConversionConfirmationScreen'],
+      ['unclaimedDepositsScreen', 'UnclaimedDepositsScreen'],
+    ];
 
-    it.each(gated)(
-      "wraps %s in the offline gate and forwards its props",
-      (route, inner) => {
-        const nav = navigatorFor(<RootStack />)
-        const Component = registration(nav, route).component
+    it.each(gated)('wraps %s in the offline gate and forwards its props', (route, inner) => {
+      const nav = navigatorFor(<RootStack />);
+      const Component = registration(nav, route).component;
 
-        render(<Component marker={route} />)
+      render(<Component marker={route} />);
 
-        expect(screen.getByTestId("offline-gate")).toHaveTextContent(inner)
-        expect(screen.queryByTestId("wind-down-receive-gate")).toBeNull()
-        expect(mockScreenProps[inner]).toEqual({ marker: route })
-      },
-    )
+      expect(screen.getByTestId('offline-gate')).toHaveTextContent(inner);
+      expect(screen.queryByTestId('wind-down-receive-gate')).toBeNull();
+      expect(mockScreenProps[inner]).toEqual({ marker: route });
+    });
 
     it("names each gate after the screen's displayName, else its function name, else Screen", () => {
-      const nav = navigatorFor(<RootStack />)
+      const nav = navigatorFor(<RootStack />);
       const displayNameOf = (route: string) =>
-        (registration(nav, route).component as { displayName?: string }).displayName
+        (registration(nav, route).component as { displayName?: string }).displayName;
 
-      expect(displayNameOf("scanningQRCode")).toBe("OfflineGated(ScanQR)")
-      expect(displayNameOf("sendBitcoinDetails")).toBe("OfflineGated(Stub)")
-      expect(displayNameOf("unclaimedDepositsScreen")).toBe("OfflineGated(Screen)")
-    })
+      expect(displayNameOf('scanningQRCode')).toBe('OfflineGated(ScanQR)');
+      expect(displayNameOf('sendBitcoinDetails')).toBe('OfflineGated(Stub)');
+      expect(displayNameOf('unclaimedDepositsScreen')).toBe('OfflineGated(Screen)');
+    });
 
-    it("puts receive behind both the wind-down gate and the offline gate", () => {
-      const nav = navigatorFor(<RootStack />)
-      const Component = registration(nav, "receiveBitcoin").component
+    it('puts receive behind both the wind-down gate and the offline gate', () => {
+      const nav = navigatorFor(<RootStack />);
+      const Component = registration(nav, 'receiveBitcoin').component;
 
-      render(<Component />)
+      render(<Component />);
 
-      const windDown = screen.getByTestId("wind-down-receive-gate")
-      expect(windDown).toHaveTextContent("ReceiveScreen")
-      expect(screen.getByTestId("offline-gate")).toHaveTextContent("ReceiveScreen")
-      expect(mockScreenProps.ReceiveScreen).toEqual({})
-    })
+      const windDown = screen.getByTestId('wind-down-receive-gate');
+      expect(windDown).toHaveTextContent('ReceiveScreen');
+      expect(screen.getByTestId('offline-gate')).toHaveTextContent('ReceiveScreen');
+      expect(mockScreenProps.ReceiveScreen).toEqual({});
+    });
 
-    it("puts redeem detail behind both gates and forwards its props", () => {
-      const nav = navigatorFor(<RootStack />)
-      const Component = registration(nav, "redeemBitcoinDetail").component
+    it('puts redeem detail behind both gates and forwards its props', () => {
+      const nav = navigatorFor(<RootStack />);
+      const Component = registration(nav, 'redeemBitcoinDetail').component;
 
-      render(<Component marker="redeem" />)
+      render(<Component marker="redeem" />);
 
-      expect(screen.getByTestId("wind-down-receive-gate")).toHaveTextContent(
-        "RedeemBitcoinDetailScreen",
-      )
-      expect(screen.getByTestId("offline-gate")).toHaveTextContent(
-        "RedeemBitcoinDetailScreen",
-      )
-      expect(mockScreenProps.RedeemBitcoinDetailScreen).toEqual({ marker: "redeem" })
-    })
-  })
+      expect(screen.getByTestId('wind-down-receive-gate')).toHaveTextContent(
+        'RedeemBitcoinDetailScreen',
+      );
+      expect(screen.getByTestId('offline-gate')).toHaveTextContent('RedeemBitcoinDetailScreen');
+      expect(mockScreenProps.RedeemBitcoinDetailScreen).toEqual({ marker: 'redeem' });
+    });
+  });
 
-  it("mounts the nested navigators as screens", () => {
-    const nav = navigatorFor(<RootStack />)
+  it('mounts the nested navigators as screens', () => {
+    const nav = navigatorFor(<RootStack />);
 
-    expect(registration(nav, "Primary").component).toBe(PrimaryNavigator)
-    expect(registration(nav, "phoneFlow").component).toBe(PhoneLoginNavigator)
-    expect(registration(nav, "onboarding").component).toBe(OnboardingNavigator)
-  })
-})
+    expect(registration(nav, 'Primary').component).toBe(PrimaryNavigator);
+    expect(registration(nav, 'phoneFlow').component).toBe(PhoneLoginNavigator);
+    expect(registration(nav, 'onboarding').component).toBe(OnboardingNavigator);
+  });
+});
 
-describe("OnboardingNavigator", () => {
-  it("uses the shared header options without a navigator-wide back control", () => {
-    const nav = navigatorFor(<OnboardingNavigator />)
+describe('OnboardingNavigator', () => {
+  it('uses the shared header options without a navigator-wide back control', () => {
+    const nav = navigatorFor(<OnboardingNavigator />);
 
-    expect(nav.props.screenOptions).toEqual(sharedHeaderOptions)
+    expect(nav.props.screenOptions).toEqual(sharedHeaderOptions);
     expect(nav.screens.map((s) => s.name)).toEqual([
-      "welcomeLevel1",
-      "emailBenefits",
-      "lightningBenefits",
-      "supportScreen",
-    ])
-  })
+      'welcomeLevel1',
+      'emailBenefits',
+      'lightningBenefits',
+      'supportScreen',
+    ]);
+  });
 
-  it("never lets the first welcome screen go back", () => {
-    const nav = navigatorFor(<OnboardingNavigator />)
-    const options = optionsFor(nav, "welcomeLevel1")
+  it('never lets the first welcome screen go back', () => {
+    const nav = navigatorFor(<OnboardingNavigator />);
+    const options = optionsFor(nav, 'welcomeLevel1');
 
-    expect(options.title).toBe(LL.OnboardingScreen.welcomeLevel1.mainTitle())
-    expect(options.headerLeft?.config).toEqual({ canGoBack: false })
-  })
+    expect(options.title).toBe(LL.OnboardingScreen.welcomeLevel1.mainTitle());
+    expect(options.headerLeft?.config).toEqual({ canGoBack: false });
+  });
 
-  it("titles the email benefits screen", () => {
-    const nav = navigatorFor(<OnboardingNavigator />)
+  it('titles the email benefits screen', () => {
+    const nav = navigatorFor(<OnboardingNavigator />);
 
-    expect(optionsFor(nav, "emailBenefits")).toEqual({
+    expect(optionsFor(nav, 'emailBenefits')).toEqual({
       title: LL.OnboardingScreen.emailBenefits.mainTitle(),
-    })
-  })
+    });
+  });
 
   it.each([
-    ["lightningBenefits", LL.OnboardingScreen.lightningBenefits.mainTitle()],
-    ["supportScreen", LL.OnboardingScreen.supportScreen.mainTitle()],
-  ])("lets %s go back only as its params say", (route, title) => {
-    const nav = navigatorFor(<OnboardingNavigator />)
+    ['lightningBenefits', LL.OnboardingScreen.lightningBenefits.mainTitle()],
+    ['supportScreen', LL.OnboardingScreen.supportScreen.mainTitle()],
+  ])('lets %s go back only as its params say', (route, title) => {
+    const nav = navigatorFor(<OnboardingNavigator />);
 
-    const allowed = optionsFor(nav, route, { canGoBack: true })
-    const refused = optionsFor(nav, route, { canGoBack: false })
-    const unspecified = optionsFor(nav, route)
+    const allowed = optionsFor(nav, route, { canGoBack: true });
+    const refused = optionsFor(nav, route, { canGoBack: false });
+    const unspecified = optionsFor(nav, route);
 
-    expect(allowed.title).toBe(title)
-    expect(allowed.headerLeft?.config).toEqual({ canGoBack: true })
-    expect(refused.headerLeft?.config).toEqual({ canGoBack: false })
-    expect(unspecified.headerLeft?.config).toEqual({ canGoBack: undefined })
-  })
-})
+    expect(allowed.title).toBe(title);
+    expect(allowed.headerLeft?.config).toEqual({ canGoBack: true });
+    expect(refused.headerLeft?.config).toEqual({ canGoBack: false });
+    expect(unspecified.headerLeft?.config).toEqual({ canGoBack: undefined });
+  });
+});
 
-describe("ContactNavigator", () => {
-  it("starts at people home with the shared header options", () => {
-    const nav = navigatorFor(<ContactNavigator />)
-    const screenOptions = nav.props.screenOptions as Options
+describe('ContactNavigator', () => {
+  it('starts at people home with the shared header options', () => {
+    const nav = navigatorFor(<ContactNavigator />);
+    const screenOptions = nav.props.screenOptions as Options;
 
-    expect(nav.props.initialRouteName).toBe("peopleHome")
-    expect(screenOptions).toMatchObject(sharedHeaderOptions)
-    expect(screenOptions.headerLeft?.config).toBeUndefined()
-  })
+    expect(nav.props.initialRouteName).toBe('peopleHome');
+    expect(screenOptions).toMatchObject(sharedHeaderOptions);
+    expect(screenOptions.headerLeft?.config).toBeUndefined();
+  });
 
-  it("titles the people screens", () => {
-    const nav = navigatorFor(<ContactNavigator />)
+  it('titles the people screens', () => {
+    const nav = navigatorFor(<ContactNavigator />);
 
-    expect(optionsFor(nav, "peopleHome")).toEqual({
+    expect(optionsFor(nav, 'peopleHome')).toEqual({
       title: LL.PeopleScreen.title(),
       headerShown: false,
-    })
-    expect(optionsFor(nav, "contactDetail")).toEqual({ title: "" })
-    expect(optionsFor(nav, "allContacts")).toEqual({
+    });
+    expect(optionsFor(nav, 'contactDetail')).toEqual({ title: '' });
+    expect(optionsFor(nav, 'allContacts')).toEqual({
       title: LL.PeopleScreen.allContacts(),
-    })
-    expect(optionsFor(nav, "circlesDashboard")).toEqual({ title: LL.Circles.title() })
-  })
-})
+    });
+    expect(optionsFor(nav, 'circlesDashboard')).toEqual({ title: LL.Circles.title() });
+  });
+});
 
-describe("PhoneLoginNavigator", () => {
-  it("uses the shared header options with the default back control", () => {
-    const nav = navigatorFor(<PhoneLoginNavigator />)
-    const screenOptions = nav.props.screenOptions as Options
+describe('PhoneLoginNavigator', () => {
+  it('uses the shared header options with the default back control', () => {
+    const nav = navigatorFor(<PhoneLoginNavigator />);
+    const screenOptions = nav.props.screenOptions as Options;
 
-    expect(screenOptions).toMatchObject(sharedHeaderOptions)
-    expect(screenOptions.headerLeft?.config).toBeUndefined()
+    expect(screenOptions).toMatchObject(sharedHeaderOptions);
+    expect(screenOptions.headerLeft?.config).toBeUndefined();
     expect(nav.screens.map((s) => s.name)).toEqual([
-      "phoneLoginInitiate",
-      "phoneLoginValidate",
-      "telegramLoginValidate",
-    ])
-  })
+      'phoneLoginInitiate',
+      'phoneLoginValidate',
+      'telegramLoginValidate',
+    ]);
+  });
 
-  it("titles the initiate screen from its params", () => {
-    const nav = navigatorFor(<PhoneLoginNavigator />)
+  it('titles the initiate screen from its params', () => {
+    const nav = navigatorFor(<PhoneLoginNavigator />);
 
-    expect(optionsFor(nav, "phoneLoginInitiate", { title: "Log in" })).toEqual({
-      title: "Log in",
-    })
-  })
+    expect(optionsFor(nav, 'phoneLoginInitiate', { title: 'Log in' })).toEqual({
+      title: 'Log in',
+    });
+  });
 
-  it("titles the validation screen by login type", () => {
-    const nav = navigatorFor(<PhoneLoginNavigator />)
+  it('titles the validation screen by login type', () => {
+    const nav = navigatorFor(<PhoneLoginNavigator />);
 
-    expect(optionsFor(nav, "phoneLoginValidate", { type: "CreateAccount" })).toEqual({
+    expect(optionsFor(nav, 'phoneLoginValidate', { type: 'CreateAccount' })).toEqual({
       title: LL.PhoneLoginInitiateScreen.title(),
-    })
-    expect(optionsFor(nav, "phoneLoginValidate", { type: "Login" })).toEqual({
+    });
+    expect(optionsFor(nav, 'phoneLoginValidate', { type: 'Login' })).toEqual({
       title: LL.common.phoneNumber(),
-    })
-  })
+    });
+  });
 
-  it("titles the telegram screen", () => {
-    const nav = navigatorFor(<PhoneLoginNavigator />)
+  it('titles the telegram screen', () => {
+    const nav = navigatorFor(<PhoneLoginNavigator />);
 
-    expect(optionsFor(nav, "telegramLoginValidate")).toEqual({
+    expect(optionsFor(nav, 'telegramLoginValidate')).toEqual({
       title: LL.PhoneLoginInitiateScreen.telegram(),
-    })
-  })
-})
+    });
+  });
+});
 
-describe("PrimaryNavigator", () => {
-  it("resumes a completed migration on every render", () => {
-    navigatorFor(<PrimaryNavigator />)
+describe('PrimaryNavigator', () => {
+  it('resumes a completed migration on every render', () => {
+    navigatorFor(<PrimaryNavigator />);
 
-    expect(mockResumeCompletedMigration).toHaveBeenCalled()
-  })
+    expect(mockResumeCompletedMigration).toHaveBeenCalled();
+  });
 
-  it("shows the migration gate instead of the tabs while the blocker is up", () => {
-    mockBlockerVisible = true
-    mockLastNavigator = undefined
+  it('shows the migration gate instead of the tabs while the blocker is up', () => {
+    mockBlockerVisible = true;
+    mockLastNavigator = undefined;
 
-    render(<PrimaryNavigator />)
+    render(<PrimaryNavigator />);
 
-    expect(screen.getByText("MigrationGate")).toBeTruthy()
-    expect(mockLastNavigator).toBeUndefined()
-    expect(mockResumeCompletedMigration).toHaveBeenCalled()
-  })
+    expect(screen.getByText('MigrationGate')).toBeTruthy();
+    expect(mockLastNavigator).toBeUndefined();
+    expect(mockResumeCompletedMigration).toHaveBeenCalled();
+  });
 
-  it("starts on Home with a tab bar padded for the bottom inset", () => {
-    const nav = navigatorFor(<PrimaryNavigator />)
+  it('starts on Home with a tab bar padded for the bottom inset', () => {
+    const nav = navigatorFor(<PrimaryNavigator />);
 
-    expect(nav.props.initialRouteName).toBe("Home")
+    expect(nav.props.initialRouteName).toBe('Home');
     expect(nav.props.screenOptions).toEqual({
       tabBarActiveTintColor: mockColors.primary,
       tabBarInactiveTintColor: mockColors.grey2,
@@ -1144,566 +1124,451 @@ describe("PrimaryNavigator", () => {
       tabBarLabelStyle: {
         paddingBottom: 6,
         fontSize: 12,
-        fontWeight: "bold",
-        width: "100%",
+        fontWeight: 'bold',
+        width: '100%',
       },
       tabBarHideOnKeyboard: true,
-    })
-    expect(nav.screens.map((s) => s.name)).toEqual(["Home", "People", "Map", "Earn"])
-    expect(registration(nav, "People").component).toBe(ContactNavigator)
-  })
+    });
+    expect(nav.screens.map((s) => s.name)).toEqual(['Home', 'People', 'Map', 'Earn']);
+    expect(registration(nav, 'People').component).toBe(ContactNavigator);
+  });
 
   it.each([
-    ["Home", LL.HomeScreen.title()],
-    ["People", LL.PeopleScreen.title()],
-    ["Map", LL.MapScreen.title()],
-    ["Earn", LL.EarnScreen.title()],
-  ])("labels the %s tab for accessibility and tests", (route, title) => {
-    const nav = navigatorFor(<PrimaryNavigator />)
+    ['Home', LL.HomeScreen.title()],
+    ['People', LL.PeopleScreen.title()],
+    ['Map', LL.MapScreen.title()],
+    ['Earn', LL.EarnScreen.title()],
+  ])('labels the %s tab for accessibility and tests', (route, title) => {
+    const nav = navigatorFor(<PrimaryNavigator />);
 
     expect(optionsFor(nav, route)).toMatchObject({
       title,
       headerShown: false,
       tabBarAccessibilityLabel: title,
       tabBarButtonTestID: title,
-    })
-  })
+    });
+  });
 
-  it("draws the Home icon in the tab colour", () => {
-    const nav = navigatorFor(<PrimaryNavigator />)
-    const icon = optionsFor(nav, "Home").tabBarIcon as (p: object) => React.ReactElement
+  it('draws the Home icon in the tab colour', () => {
+    const nav = navigatorFor(<PrimaryNavigator />);
+    const icon = optionsFor(nav, 'Home').tabBarIcon as (p: object) => React.ReactElement;
 
-    render(icon({ color: "#123456", focused: true }))
+    render(icon({ color: '#123456', focused: true }));
 
-    const home = screen.getByTestId("Home")
-    expect(home.props.fill).toBe("#123456")
-    expect(home.props.color).toBe("#123456")
-    expect(home.props.accessibilityLabel).toBe("Home")
-  })
+    const home = screen.getByTestId('Home');
+    expect(home.props.fill).toBe('#123456');
+    expect(home.props.color).toBe('#123456');
+    expect(home.props.accessibilityLabel).toBe('Home');
+  });
 
-  it("hands the People icon both the colour and the focus state", () => {
-    const nav = navigatorFor(<PrimaryNavigator />)
-    const icon = optionsFor(nav, "People").tabBarIcon as (p: object) => React.ReactElement
+  it('hands the People icon both the colour and the focus state', () => {
+    const nav = navigatorFor(<PrimaryNavigator />);
+    const icon = optionsFor(nav, 'People').tabBarIcon as (p: object) => React.ReactElement;
 
-    render(icon({ color: "#abcdef", focused: true }))
+    render(icon({ color: '#abcdef', focused: true }));
 
-    expect(screen.getByText("PeopleTabIcon")).toBeTruthy()
-    expect(mockScreenProps.PeopleTabIcon).toEqual({ color: "#abcdef", focused: true })
-  })
+    expect(screen.getByText('PeopleTabIcon')).toBeTruthy();
+    expect(mockScreenProps.PeopleTabIcon).toEqual({ color: '#abcdef', focused: true });
+  });
 
-  it("draws the Map and Earn icons in the tab colour", () => {
-    const nav = navigatorFor(<PrimaryNavigator />)
-    const mapIcon = optionsFor(nav, "Map").tabBarIcon as (p: object) => React.ReactElement
-    const earnIcon = optionsFor(nav, "Earn").tabBarIcon as (
-      p: object,
-    ) => React.ReactElement
+  it('draws the Map and Earn icons in the tab colour', () => {
+    const nav = navigatorFor(<PrimaryNavigator />);
+    const mapIcon = optionsFor(nav, 'Map').tabBarIcon as (p: object) => React.ReactElement;
+    const earnIcon = optionsFor(nav, 'Earn').tabBarIcon as (p: object) => React.ReactElement;
 
     render(
       <View>
-        {mapIcon({ color: "#111111" })}
-        {earnIcon({ color: "#222222" })}
+        {mapIcon({ color: '#111111' })}
+        {earnIcon({ color: '#222222' })}
       </View>,
-    )
+    );
 
-    expect(screen.getByTestId("map-icon").props.color).toBe("#111111")
-    const earn = screen.getByTestId("Earn")
-    expect(earn.props.color).toBe("#222222")
-    expect(earn.props.accessibilityLabel).toBe("Earn")
-  })
-})
+    expect(screen.getByTestId('map-icon').props.color).toBe('#111111');
+    const earn = screen.getByTestId('Earn');
+    expect(earn.props.color).toBe('#222222');
+    expect(earn.props.accessibilityLabel).toBe('Earn');
+  });
+});
 
 /** Route name, the module the screen comes from, and the export the route must mount. */
-type Wiring = [route: string, modulePath: string, exportName: string]
+type Wiring = [route: string, modulePath: string, exportName: string];
 
 /** Every route this module registers, so a swapped `component=` on any of them fails. */
-describe("route wiring", () => {
+describe('route wiring', () => {
   const rootWiring: Wiring[] = [
-    ["getStarted", "@app/screens/get-started-screen", "GetStartedScreen"],
+    ['getStarted', '@app/screens/get-started-screen', 'GetStartedScreen'],
+    ['accountTypeSelection', '@app/screens/account-type-selection', 'AccountTypeSelectionScreen'],
+    ['unsupportedRegion', '@app/screens/unsupported-region-screen', 'UnsupportedRegionScreen'],
+    ['authenticationCheck', '@app/screens/authentication-screen', 'AuthenticationCheckScreen'],
+    ['authentication', '@app/screens/authentication-screen', 'AuthenticationScreen'],
+    ['login', '@app/screens/authentication-screen', 'LoginMethodScreen'],
+    ['pin', '@app/screens/authentication-screen/pin-screen', 'PinScreen'],
     [
-      "accountTypeSelection",
-      "@app/screens/account-type-selection",
-      "AccountTypeSelectionScreen",
+      'sendBitcoinCompleted',
+      '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen',
+      'default',
     ],
     [
-      "unsupportedRegion",
-      "@app/screens/unsupported-region-screen",
-      "UnsupportedRegionScreen",
+      'setLightningAddress',
+      '@app/screens/lightning-address-screen/set-lightning-address-screen',
+      'SetLightningAddressScreen',
     ],
     [
-      "authenticationCheck",
-      "@app/screens/authentication-screen",
-      "AuthenticationCheckScreen",
+      'redeemBitcoinResult',
+      '@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-result-screen',
+      'default',
     ],
-    ["authentication", "@app/screens/authentication-screen", "AuthenticationScreen"],
-    ["login", "@app/screens/authentication-screen", "LoginMethodScreen"],
-    ["pin", "@app/screens/authentication-screen/pin-screen", "PinScreen"],
+    ['conversionSuccess', '@app/screens/conversion-flow', 'ConversionSuccessScreen'],
+    ['earnsSection', '@app/screens/earns-screen', 'EarnSection'],
+    ['earnsQuiz', '@app/screens/earns-screen', 'EarnQuiz'],
+    ['settings', '@app/screens/settings-screen', 'SettingsScreen'],
+    ['addressScreen', '@app/screens/galoy-address-screen', 'GaloyAddressScreen'],
+    ['defaultWallet', '@app/screens/settings-screen/default-wallet', 'DefaultWalletScreen'],
+    ['theme', '@app/screens/settings-screen/theme-screen', 'ThemeScreen'],
+    ['language', '@app/screens/settings-screen/language-screen', 'LanguageScreen'],
+    ['currency', '@app/screens/settings-screen/display-currency-screen', 'DisplayCurrencyScreen'],
+    ['security', '@app/screens/settings-screen/security-screen', 'SecurityScreen'],
+    ['sectionCompleted', '@app/screens/earns-screen/section-completed', 'SectionCompleted'],
     [
-      "sendBitcoinCompleted",
-      "@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen",
-      "default",
-    ],
-    [
-      "setLightningAddress",
-      "@app/screens/lightning-address-screen/set-lightning-address-screen",
-      "SetLightningAddressScreen",
-    ],
-    [
-      "redeemBitcoinResult",
-      "@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-result-screen",
-      "default",
-    ],
-    ["conversionSuccess", "@app/screens/conversion-flow", "ConversionSuccessScreen"],
-    ["earnsSection", "@app/screens/earns-screen", "EarnSection"],
-    ["earnsQuiz", "@app/screens/earns-screen", "EarnQuiz"],
-    ["settings", "@app/screens/settings-screen", "SettingsScreen"],
-    ["addressScreen", "@app/screens/galoy-address-screen", "GaloyAddressScreen"],
-    [
-      "defaultWallet",
-      "@app/screens/settings-screen/default-wallet",
-      "DefaultWalletScreen",
-    ],
-    ["theme", "@app/screens/settings-screen/theme-screen", "ThemeScreen"],
-    ["language", "@app/screens/settings-screen/language-screen", "LanguageScreen"],
-    [
-      "currency",
-      "@app/screens/settings-screen/display-currency-screen",
-      "DisplayCurrencyScreen",
-    ],
-    ["security", "@app/screens/settings-screen/security-screen", "SecurityScreen"],
-    [
-      "sectionCompleted",
-      "@app/screens/earns-screen/section-completed",
-      "SectionCompleted",
+      'phoneRegistrationInitiate',
+      '@app/screens/phone-auth-screen/phone-registration-input',
+      'PhoneRegistrationInitiateScreen',
     ],
     [
-      "phoneRegistrationInitiate",
-      "@app/screens/phone-auth-screen/phone-registration-input",
-      "PhoneRegistrationInitiateScreen",
+      'phoneRegistrationValidate',
+      '@app/screens/phone-auth-screen/phone-registration-validation',
+      'PhoneRegistrationValidateScreen',
+    ],
+    ['transactionDetail', '@app/screens/transaction-detail-screen', 'TransactionDetailScreen'],
+    [
+      'transactionHistory',
+      '@app/screens/transaction-history/transaction-history-screen',
+      'TransactionHistoryScreen',
+    ],
+    ['priceHistory', '@app/screens/price/price-history-screen', 'PriceHistoryScreen'],
+    ['accountScreen', '@app/screens/settings-screen/account', 'AccountScreen'],
+    ['profileScreen', '@app/screens/settings-screen/account', 'SwitchAccount'],
+    [
+      'notificationSettingsScreen',
+      '@app/screens/settings-screen/notifications-screen',
+      'NotificationSettingsScreen',
+    ],
+    ['apiScreen', '@app/screens/settings-screen/api-screen', 'ApiScreen'],
+    [
+      'apiKeyCreateScreen',
+      '@app/screens/settings-screen/api/api-key-create-screen',
+      'ApiKeyCreateScreen',
     ],
     [
-      "phoneRegistrationValidate",
-      "@app/screens/phone-auth-screen/phone-registration-validation",
-      "PhoneRegistrationValidateScreen",
+      'transactionLimitsScreen',
+      '@app/screens/settings-screen/transaction-limits-screen',
+      'TransactionLimitsScreen',
+    ],
+    ['feeRatesScreen', '@app/screens/settings-screen/fee-rates-screen', 'FeeRatesScreen'],
+    ['acceptTermsAndConditions', '@app/screens/accept-t-and-c', 'AcceptTermsAndConditionsScreen'],
+    [
+      'emailRegistrationInitiate',
+      '@app/screens/email-registration-screen',
+      'EmailRegistrationInitiateScreen',
     ],
     [
-      "transactionDetail",
-      "@app/screens/transaction-detail-screen",
-      "TransactionDetailScreen",
+      'emailRegistrationValidate',
+      '@app/screens/email-registration-screen',
+      'EmailRegistrationValidateScreen',
+    ],
+    ['emailLoginInitiate', '@app/screens/email-login-screen', 'EmailLoginInitiateScreen'],
+    ['emailLoginValidate', '@app/screens/email-login-screen', 'EmailLoginValidateScreen'],
+    ['totpRegistrationInitiate', '@app/screens/totp-screen', 'TotpRegistrationInitiateScreen'],
+    ['totpRegistrationValidate', '@app/screens/totp-screen', 'TotpRegistrationValidateScreen'],
+    ['totpLoginValidate', '@app/screens/totp-screen', 'TotpLoginValidateScreen'],
+    ['webView', '@app/screens/webview/webview', 'WebViewScreen'],
+    ['fullOnboardingFlow', '@app/screens/full-onboarding-flow', 'FullOnboardingFlowScreen'],
+    [
+      'notificationHistory',
+      '@app/screens/notification-history-screen/notification-history-screen',
+      'NotificationHistoryScreen',
     ],
     [
-      "transactionHistory",
-      "@app/screens/transaction-history/transaction-history-screen",
-      "TransactionHistoryScreen",
-    ],
-    ["priceHistory", "@app/screens/price/price-history-screen", "PriceHistoryScreen"],
-    ["accountScreen", "@app/screens/settings-screen/account", "AccountScreen"],
-    ["profileScreen", "@app/screens/settings-screen/account", "SwitchAccount"],
-    [
-      "notificationSettingsScreen",
-      "@app/screens/settings-screen/notifications-screen",
-      "NotificationSettingsScreen",
-    ],
-    ["apiScreen", "@app/screens/settings-screen/api-screen", "ApiScreen"],
-    [
-      "apiKeyCreateScreen",
-      "@app/screens/settings-screen/api/api-key-create-screen",
-      "ApiKeyCreateScreen",
+      'cardDashboardScreen',
+      '@app/screens/card-screen/card-dashboard-screen',
+      'CardDashboardScreen',
     ],
     [
-      "transactionLimitsScreen",
-      "@app/screens/settings-screen/transaction-limits-screen",
-      "TransactionLimitsScreen",
+      'cardFeeScheduleScreen',
+      '@app/screens/card-screen/card-fee-schedule-screen',
+      'CardFeeScheduleScreen',
     ],
-    ["feeRatesScreen", "@app/screens/settings-screen/fee-rates-screen", "FeeRatesScreen"],
+    ['cardDetailsScreen', '@app/screens/card-screen', 'CardDetailsScreen'],
+    ['cardLimitsScreen', '@app/screens/card-screen', 'CardLimitsScreen'],
+    ['cardAddToMobileWalletScreen', '@app/screens/card-screen', 'CardAddToMobileWalletScreen'],
+    ['cardPersonalDetailsScreen', '@app/screens/card-screen', 'CardPersonalDetailsScreen'],
+    ['cardSettingsScreen', '@app/screens/card-screen', 'CardSettingsScreen'],
+    ['cardStatementsScreen', '@app/screens/card-screen', 'CardStatementsScreen'],
+    ['cardTransactionDetailsScreen', '@app/screens/card-screen', 'CardTransactionDetailsScreen'],
+    ['cardStatusScreen', '@app/screens/card-screen', 'CardStatusScreen'],
+    ['cardShippingAddressScreen', '@app/screens/card-screen', 'CardShippingAddressScreen'],
+    ['cardCreatePinScreen', '@app/screens/card-screen', 'CardCreatePinScreen'],
+    ['cardChangePinScreen', '@app/screens/card-screen', 'CardChangePinScreen'],
+    ['orderCardScreen', '@app/screens/card-screen', 'OrderCardScreen'],
+    ['replaceCardScreen', '@app/screens/card-screen', 'ReplaceCardScreen'],
+    ['selectionScreen', '@app/screens/settings-screen/selection-screen', 'SelectionScreen'],
     [
-      "acceptTermsAndConditions",
-      "@app/screens/accept-t-and-c",
-      "AcceptTermsAndConditionsScreen",
+      'cardOnboardingIntroducingScreen',
+      '@app/screens/card-screen/onboarding',
+      'CardIntroducingScreen',
     ],
+    ['cardOnboardingDetailsScreen', '@app/screens/card-screen/onboarding', 'CardDetailsScreen'],
+    ['cardOnboardingWelcomeScreen', '@app/screens/card-screen/onboarding', 'WelcomeOnboardScreen'],
     [
-      "emailRegistrationInitiate",
-      "@app/screens/email-registration-screen",
-      "EmailRegistrationInitiateScreen",
-    ],
-    [
-      "emailRegistrationValidate",
-      "@app/screens/email-registration-screen",
-      "EmailRegistrationValidateScreen",
-    ],
-    ["emailLoginInitiate", "@app/screens/email-login-screen", "EmailLoginInitiateScreen"],
-    ["emailLoginValidate", "@app/screens/email-login-screen", "EmailLoginValidateScreen"],
-    [
-      "totpRegistrationInitiate",
-      "@app/screens/totp-screen",
-      "TotpRegistrationInitiateScreen",
-    ],
-    [
-      "totpRegistrationValidate",
-      "@app/screens/totp-screen",
-      "TotpRegistrationValidateScreen",
-    ],
-    ["totpLoginValidate", "@app/screens/totp-screen", "TotpLoginValidateScreen"],
-    ["webView", "@app/screens/webview/webview", "WebViewScreen"],
-    [
-      "fullOnboardingFlow",
-      "@app/screens/full-onboarding-flow",
-      "FullOnboardingFlowScreen",
+      'cardOnboardingSubscribeScreen',
+      '@app/screens/card-screen/onboarding',
+      'CardSubscriptionScreen',
     ],
     [
-      "notificationHistory",
-      "@app/screens/notification-history-screen/notification-history-screen",
-      "NotificationHistoryScreen",
+      'cardOnboardingPaymentScreen',
+      '@app/screens/card-screen/onboarding',
+      'CardSubscriptionScreen',
+    ],
+    ['cardOnboardingLoadingScreen', '@app/screens/card-screen/onboarding', 'LoadingCardScreen'],
+    [
+      'cardOnboardingPersonalInfoScreen',
+      '@app/screens/card-screen/onboarding',
+      'CardPersonalInformationScreen',
     ],
     [
-      "cardDashboardScreen",
-      "@app/screens/card-screen/card-dashboard-screen",
-      "CardDashboardScreen",
+      'cardOnboardingAcknowledgementScreen',
+      '@app/screens/card-screen/onboarding',
+      'CardAcknowledgementScreen',
     ],
     [
-      "cardFeeScheduleScreen",
-      "@app/screens/card-screen/card-fee-schedule-screen",
-      "CardFeeScheduleScreen",
-    ],
-    ["cardDetailsScreen", "@app/screens/card-screen", "CardDetailsScreen"],
-    ["cardLimitsScreen", "@app/screens/card-screen", "CardLimitsScreen"],
-    [
-      "cardAddToMobileWalletScreen",
-      "@app/screens/card-screen",
-      "CardAddToMobileWalletScreen",
+      'cardOnboardingProcessingScreen',
+      '@app/screens/card-screen/onboarding',
+      'CardProcessingScreen',
     ],
     [
-      "cardPersonalDetailsScreen",
-      "@app/screens/card-screen",
-      "CardPersonalDetailsScreen",
+      'cardOnboardingPreapprovedScreen',
+      '@app/screens/card-screen/onboarding',
+      'CardPreapprovedScreen',
     ],
-    ["cardSettingsScreen", "@app/screens/card-screen", "CardSettingsScreen"],
-    ["cardStatementsScreen", "@app/screens/card-screen", "CardStatementsScreen"],
+    ['cardOnboardingApprovedScreen', '@app/screens/card-screen/onboarding', 'CardApprovedScreen'],
+    ['selfCustodialBackupMethod', '@app/screens/self-custodial/onboarding', 'BackupMethodScreen'],
+    ['selfCustodialCloudBackup', '@app/screens/self-custodial/onboarding', 'CloudBackupScreen'],
     [
-      "cardTransactionDetailsScreen",
-      "@app/screens/card-screen",
-      "CardTransactionDetailsScreen",
+      'selfCustodialBackupSecurityChecks',
+      '@app/screens/self-custodial/onboarding',
+      'BackupSecurityChecksScreen',
     ],
-    ["cardStatusScreen", "@app/screens/card-screen", "CardStatusScreen"],
+    ['selfCustodialBackupPhrase', '@app/screens/self-custodial/onboarding', 'BackupPhraseScreen'],
     [
-      "cardShippingAddressScreen",
-      "@app/screens/card-screen",
-      "CardShippingAddressScreen",
-    ],
-    ["cardCreatePinScreen", "@app/screens/card-screen", "CardCreatePinScreen"],
-    ["cardChangePinScreen", "@app/screens/card-screen", "CardChangePinScreen"],
-    ["orderCardScreen", "@app/screens/card-screen", "OrderCardScreen"],
-    ["replaceCardScreen", "@app/screens/card-screen", "ReplaceCardScreen"],
-    [
-      "selectionScreen",
-      "@app/screens/settings-screen/selection-screen",
-      "SelectionScreen",
+      'selfCustodialViewBackupSecurityChecks',
+      '@app/screens/self-custodial/onboarding',
+      'ViewBackupSecurityChecksScreen',
     ],
     [
-      "cardOnboardingIntroducingScreen",
-      "@app/screens/card-screen/onboarding",
-      "CardIntroducingScreen",
+      'selfCustodialViewBackupPhrase',
+      '@app/screens/self-custodial/onboarding',
+      'ViewBackupPhraseScreen',
     ],
     [
-      "cardOnboardingDetailsScreen",
-      "@app/screens/card-screen/onboarding",
-      "CardDetailsScreen",
+      'selfCustodialBackupPhraseConfirm',
+      '@app/screens/self-custodial/onboarding',
+      'BackupPhraseConfirmScreen',
+    ],
+    ['selfCustodialBackupSuccess', '@app/screens/self-custodial/onboarding', 'BackupSuccessScreen'],
+    [
+      'selfCustodialChooseExperience',
+      '@app/screens/self-custodial/onboarding',
+      'ChooseExperienceScreen',
     ],
     [
-      "cardOnboardingWelcomeScreen",
-      "@app/screens/card-screen/onboarding",
-      "WelcomeOnboardScreen",
+      'selfCustodialModeSwitchSuccess',
+      '@app/screens/self-custodial/mode-switch-success-screen',
+      'ModeSwitchSuccessScreen',
     ],
     [
-      "cardOnboardingSubscribeScreen",
-      "@app/screens/card-screen/onboarding",
-      "CardSubscriptionScreen",
+      'selfCustodialWalletCreation',
+      '@app/screens/self-custodial/onboarding',
+      'WalletCreationScreen',
     ],
     [
-      "cardOnboardingPaymentScreen",
-      "@app/screens/card-screen/onboarding",
-      "CardSubscriptionScreen",
+      'stableBalanceSettings',
+      '@app/screens/stable-balance-settings-screen',
+      'StableBalanceSettingsScreen',
+    ],
+    ['accountMigrationStart', '@app/screens/account-migration', 'MigrationGate'],
+    ['accountMigrationEntry', '@app/screens/account-migration', 'MigrationEntryScreen'],
+    ['accountMigrationExplainer', '@app/screens/account-migration', 'MigrationExplainerScreen'],
+    [
+      'accountMigrationKeepReceiving',
+      '@app/screens/account-migration',
+      'MigrationKeepReceivingScreen',
     ],
     [
-      "cardOnboardingLoadingScreen",
-      "@app/screens/card-screen/onboarding",
-      "LoadingCardScreen",
+      'accountMigrationMerchantTools',
+      '@app/screens/account-migration',
+      'MigrationMerchantToolsScreen',
     ],
     [
-      "cardOnboardingPersonalInfoScreen",
-      "@app/screens/card-screen/onboarding",
-      "CardPersonalInformationScreen",
+      'accountMigrationDownloadHistory',
+      '@app/screens/account-migration',
+      'MigrationDownloadHistoryScreen',
     ],
     [
-      "cardOnboardingAcknowledgementScreen",
-      "@app/screens/card-screen/onboarding",
-      "CardAcknowledgementScreen",
+      'accountMigrationBalancesOverview',
+      '@app/screens/account-migration',
+      'MigrationBalancesOverviewScreen',
     ],
     [
-      "cardOnboardingProcessingScreen",
-      "@app/screens/card-screen/onboarding",
-      "CardProcessingScreen",
+      'accountMigrationTransferringFunds',
+      '@app/screens/account-migration',
+      'MigrationTransferringFundsScreen',
     ],
     [
-      "cardOnboardingPreapprovedScreen",
-      "@app/screens/card-screen/onboarding",
-      "CardPreapprovedScreen",
+      'accountMigrationContactSupport',
+      '@app/screens/account-migration',
+      'MigrationContactSupportScreen',
     ],
     [
-      "cardOnboardingApprovedScreen",
-      "@app/screens/card-screen/onboarding",
-      "CardApprovedScreen",
+      'selfCustodialRestoreMethod',
+      '@app/screens/self-custodial/onboarding/restore',
+      'RestoreMethodScreen',
     ],
     [
-      "selfCustodialBackupMethod",
-      "@app/screens/self-custodial/onboarding",
-      "BackupMethodScreen",
+      'selfCustodialRestorePhrase',
+      '@app/screens/self-custodial/onboarding/restore',
+      'RestorePhraseScreen',
     ],
     [
-      "selfCustodialCloudBackup",
-      "@app/screens/self-custodial/onboarding",
-      "CloudBackupScreen",
+      'selfCustodialCloudRestore',
+      '@app/screens/self-custodial/onboarding/restore',
+      'CloudRestoreScreen',
     ],
-    [
-      "selfCustodialBackupSecurityChecks",
-      "@app/screens/self-custodial/onboarding",
-      "BackupSecurityChecksScreen",
-    ],
-    [
-      "selfCustodialBackupPhrase",
-      "@app/screens/self-custodial/onboarding",
-      "BackupPhraseScreen",
-    ],
-    [
-      "selfCustodialViewBackupSecurityChecks",
-      "@app/screens/self-custodial/onboarding",
-      "ViewBackupSecurityChecksScreen",
-    ],
-    [
-      "selfCustodialViewBackupPhrase",
-      "@app/screens/self-custodial/onboarding",
-      "ViewBackupPhraseScreen",
-    ],
-    [
-      "selfCustodialBackupPhraseConfirm",
-      "@app/screens/self-custodial/onboarding",
-      "BackupPhraseConfirmScreen",
-    ],
-    [
-      "selfCustodialBackupSuccess",
-      "@app/screens/self-custodial/onboarding",
-      "BackupSuccessScreen",
-    ],
-    [
-      "selfCustodialChooseExperience",
-      "@app/screens/self-custodial/onboarding",
-      "ChooseExperienceScreen",
-    ],
-    [
-      "selfCustodialModeSwitchSuccess",
-      "@app/screens/self-custodial/mode-switch-success-screen",
-      "ModeSwitchSuccessScreen",
-    ],
-    [
-      "selfCustodialWalletCreation",
-      "@app/screens/self-custodial/onboarding",
-      "WalletCreationScreen",
-    ],
-    [
-      "stableBalanceSettings",
-      "@app/screens/stable-balance-settings-screen",
-      "StableBalanceSettingsScreen",
-    ],
-    ["accountMigrationStart", "@app/screens/account-migration", "MigrationGate"],
-    ["accountMigrationEntry", "@app/screens/account-migration", "MigrationEntryScreen"],
-    [
-      "accountMigrationExplainer",
-      "@app/screens/account-migration",
-      "MigrationExplainerScreen",
-    ],
-    [
-      "accountMigrationKeepReceiving",
-      "@app/screens/account-migration",
-      "MigrationKeepReceivingScreen",
-    ],
-    [
-      "accountMigrationMerchantTools",
-      "@app/screens/account-migration",
-      "MigrationMerchantToolsScreen",
-    ],
-    [
-      "accountMigrationDownloadHistory",
-      "@app/screens/account-migration",
-      "MigrationDownloadHistoryScreen",
-    ],
-    [
-      "accountMigrationBalancesOverview",
-      "@app/screens/account-migration",
-      "MigrationBalancesOverviewScreen",
-    ],
-    [
-      "accountMigrationTransferringFunds",
-      "@app/screens/account-migration",
-      "MigrationTransferringFundsScreen",
-    ],
-    [
-      "accountMigrationContactSupport",
-      "@app/screens/account-migration",
-      "MigrationContactSupportScreen",
-    ],
-    [
-      "selfCustodialRestoreMethod",
-      "@app/screens/self-custodial/onboarding/restore",
-      "RestoreMethodScreen",
-    ],
-    [
-      "selfCustodialRestorePhrase",
-      "@app/screens/self-custodial/onboarding/restore",
-      "RestorePhraseScreen",
-    ],
-    [
-      "selfCustodialCloudRestore",
-      "@app/screens/self-custodial/onboarding/restore",
-      "CloudRestoreScreen",
-    ],
-  ]
+  ];
   /** Routes whose component is a wrapper or nested navigator, checked in their own tests. */
   const rootWrapped = [
-    "Primary",
-    "phoneFlow",
-    "onboarding",
-    "developerScreen",
-    "scanningQRCode",
-    "sendBitcoinDestination",
-    "sendBitcoinDetails",
-    "merchantSelection",
-    "sendBitcoinConfirmation",
-    "receiveBitcoin",
-    "redeemBitcoinDetail",
-    "conversionDetails",
-    "conversionConfirmation",
-    "unclaimedDepositsScreen",
-  ]
+    'Primary',
+    'phoneFlow',
+    'onboarding',
+    'developerScreen',
+    'scanningQRCode',
+    'sendBitcoinDestination',
+    'sendBitcoinDetails',
+    'merchantSelection',
+    'sendBitcoinConfirmation',
+    'receiveBitcoin',
+    'redeemBitcoinDetail',
+    'conversionDetails',
+    'conversionConfirmation',
+    'unclaimedDepositsScreen',
+  ];
   const onboardingWiring: Wiring[] = [
-    ["welcomeLevel1", "@app/screens/onboarding-screen", "WelcomeLevel1Screen"],
-    ["emailBenefits", "@app/screens/onboarding-screen", "EmailBenefitsScreen"],
-    ["lightningBenefits", "@app/screens/onboarding-screen", "LightningBenefitsScreen"],
-    ["supportScreen", "@app/screens/onboarding-screen", "SupportOnboardingScreen"],
-  ]
+    ['welcomeLevel1', '@app/screens/onboarding-screen', 'WelcomeLevel1Screen'],
+    ['emailBenefits', '@app/screens/onboarding-screen', 'EmailBenefitsScreen'],
+    ['lightningBenefits', '@app/screens/onboarding-screen', 'LightningBenefitsScreen'],
+    ['supportScreen', '@app/screens/onboarding-screen', 'SupportOnboardingScreen'],
+  ];
   const contactWiring: Wiring[] = [
-    ["peopleHome", "@app/screens/people-screen", "PeopleScreen"],
-    ["contactDetail", "@app/screens/people-screen", "ContactsDetailScreen"],
+    ['peopleHome', '@app/screens/people-screen', 'PeopleScreen'],
+    ['contactDetail', '@app/screens/people-screen', 'ContactsDetailScreen'],
+    ['allContacts', '@app/screens/people-screen/contacts/all-contacts', 'AllContactsScreen'],
     [
-      "allContacts",
-      "@app/screens/people-screen/contacts/all-contacts",
-      "AllContactsScreen",
+      'circlesDashboard',
+      '@app/screens/people-screen/circles/circles-dashboard-screen',
+      'CirclesDashboardScreen',
     ],
-    [
-      "circlesDashboard",
-      "@app/screens/people-screen/circles/circles-dashboard-screen",
-      "CirclesDashboardScreen",
-    ],
-  ]
+  ];
   const phoneLoginWiring: Wiring[] = [
-    ["phoneLoginInitiate", "@app/screens/phone-auth-screen", "PhoneLoginInitiateScreen"],
+    ['phoneLoginInitiate', '@app/screens/phone-auth-screen', 'PhoneLoginInitiateScreen'],
+    ['phoneLoginValidate', '@app/screens/phone-auth-screen', 'PhoneLoginValidationScreen'],
     [
-      "phoneLoginValidate",
-      "@app/screens/phone-auth-screen",
-      "PhoneLoginValidationScreen",
+      'telegramLoginValidate',
+      '@app/screens/telegram-login-screen/telegram-login-validate',
+      'TelegramLoginScreen',
     ],
-    [
-      "telegramLoginValidate",
-      "@app/screens/telegram-login-screen/telegram-login-validate",
-      "TelegramLoginScreen",
-    ],
-  ]
+  ];
   const primaryWiring: Wiring[] = [
-    ["Home", "@app/screens/home-screen", "HomeScreen"],
-    ["Map", "@app/screens/map-screen/map-screen", "MapScreen"],
-    ["Earn", "@app/screens/earns-map-screen", "EarnMapScreen"],
-  ]
+    ['Home', '@app/screens/home-screen', 'HomeScreen'],
+    ['Map', '@app/screens/map-screen/map-screen', 'MapScreen'],
+    ['Earn', '@app/screens/earns-map-screen', 'EarnMapScreen'],
+  ];
 
-  const expectWired = (
-    nav: RecordedNavigator,
-    [route, modulePath, exportName]: Wiring,
-  ) => {
-    const expected = jest.requireMock<Record<string, unknown>>(modulePath)[exportName]
-    expect(expected).toBeDefined()
-    expect(registration(nav, route).component).toBe(expected)
-  }
+  const expectWired = (nav: RecordedNavigator, [route, modulePath, exportName]: Wiring) => {
+    const expected = jest.requireMock<Record<string, unknown>>(modulePath)[exportName];
+    expect(expected).toBeDefined();
+    expect(registration(nav, route).component).toBe(expected);
+  };
 
-  describe("RootStack", () => {
-    it.each(rootWiring)("mounts %s from %s (%s)", (...wiring) => {
-      expectWired(navigatorFor(<RootStack />), wiring)
-    })
+  describe('RootStack', () => {
+    it.each(rootWiring)('mounts %s from %s (%s)', (...wiring) => {
+      expectWired(navigatorFor(<RootStack />), wiring);
+    });
 
-    it("leaves no RootStack route out of the wiring checks", () => {
-      const nav = navigatorFor(<RootStack />)
-      const covered = [...rootWiring.map(([route]) => route), ...rootWrapped]
+    it('leaves no RootStack route out of the wiring checks', () => {
+      const nav = navigatorFor(<RootStack />);
+      const covered = [...rootWiring.map(([route]) => route), ...rootWrapped];
 
-      expect([...nav.screens.map((s) => s.name)].sort()).toEqual([...covered].sort())
-    })
+      expect([...nav.screens.map((s) => s.name)].sort()).toEqual([...covered].sort());
+    });
 
-    it("mounts the card-screen details on cardDetailsScreen and the onboarding details on cardOnboardingDetailsScreen", () => {
-      const nav = navigatorFor(<RootStack />)
-      const cardScreen = jest.requireMock("@app/screens/card-screen").CardDetailsScreen
-      const onboarding = jest.requireMock(
-        "@app/screens/card-screen/onboarding",
-      ).CardDetailsScreen
+    it('mounts the card-screen details on cardDetailsScreen and the onboarding details on cardOnboardingDetailsScreen', () => {
+      const nav = navigatorFor(<RootStack />);
+      const cardScreen = jest.requireMock('@app/screens/card-screen').CardDetailsScreen;
+      const onboarding = jest.requireMock('@app/screens/card-screen/onboarding').CardDetailsScreen;
 
-      expect(cardScreen).not.toBe(onboarding)
-      expect(registration(nav, "cardDetailsScreen").component).toBe(cardScreen)
-      expect(registration(nav, "cardOnboardingDetailsScreen").component).toBe(onboarding)
-    })
-  })
+      expect(cardScreen).not.toBe(onboarding);
+      expect(registration(nav, 'cardDetailsScreen').component).toBe(cardScreen);
+      expect(registration(nav, 'cardOnboardingDetailsScreen').component).toBe(onboarding);
+    });
+  });
 
-  describe("OnboardingNavigator", () => {
-    it.each(onboardingWiring)("mounts %s from %s (%s)", (...wiring) => {
-      expectWired(navigatorFor(<OnboardingNavigator />), wiring)
-    })
+  describe('OnboardingNavigator', () => {
+    it.each(onboardingWiring)('mounts %s from %s (%s)', (...wiring) => {
+      expectWired(navigatorFor(<OnboardingNavigator />), wiring);
+    });
 
-    it("leaves no onboarding route out of the wiring checks", () => {
-      const nav = navigatorFor(<OnboardingNavigator />)
+    it('leaves no onboarding route out of the wiring checks', () => {
+      const nav = navigatorFor(<OnboardingNavigator />);
 
-      expect(nav.screens.map((s) => s.name)).toEqual(onboardingWiring.map(([r]) => r))
-    })
-  })
+      expect(nav.screens.map((s) => s.name)).toEqual(onboardingWiring.map(([r]) => r));
+    });
+  });
 
-  describe("ContactNavigator", () => {
-    it.each(contactWiring)("mounts %s from %s (%s)", (...wiring) => {
-      expectWired(navigatorFor(<ContactNavigator />), wiring)
-    })
+  describe('ContactNavigator', () => {
+    it.each(contactWiring)('mounts %s from %s (%s)', (...wiring) => {
+      expectWired(navigatorFor(<ContactNavigator />), wiring);
+    });
 
-    it("leaves no contact route out of the wiring checks", () => {
-      const nav = navigatorFor(<ContactNavigator />)
+    it('leaves no contact route out of the wiring checks', () => {
+      const nav = navigatorFor(<ContactNavigator />);
 
-      expect(nav.screens.map((s) => s.name)).toEqual(contactWiring.map(([r]) => r))
-    })
-  })
+      expect(nav.screens.map((s) => s.name)).toEqual(contactWiring.map(([r]) => r));
+    });
+  });
 
-  describe("PhoneLoginNavigator", () => {
-    it.each(phoneLoginWiring)("mounts %s from %s (%s)", (...wiring) => {
-      expectWired(navigatorFor(<PhoneLoginNavigator />), wiring)
-    })
+  describe('PhoneLoginNavigator', () => {
+    it.each(phoneLoginWiring)('mounts %s from %s (%s)', (...wiring) => {
+      expectWired(navigatorFor(<PhoneLoginNavigator />), wiring);
+    });
 
-    it("leaves no phone login route out of the wiring checks", () => {
-      const nav = navigatorFor(<PhoneLoginNavigator />)
+    it('leaves no phone login route out of the wiring checks', () => {
+      const nav = navigatorFor(<PhoneLoginNavigator />);
 
-      expect(nav.screens.map((s) => s.name)).toEqual(phoneLoginWiring.map(([r]) => r))
-    })
-  })
+      expect(nav.screens.map((s) => s.name)).toEqual(phoneLoginWiring.map(([r]) => r));
+    });
+  });
 
-  describe("PrimaryNavigator", () => {
-    it.each(primaryWiring)("mounts the %s tab from %s (%s)", (...wiring) => {
-      expectWired(navigatorFor(<PrimaryNavigator />), wiring)
-    })
+  describe('PrimaryNavigator', () => {
+    it.each(primaryWiring)('mounts the %s tab from %s (%s)', (...wiring) => {
+      expectWired(navigatorFor(<PrimaryNavigator />), wiring);
+    });
 
-    it("renders the mounted Home screen stub", () => {
-      const nav = navigatorFor(<PrimaryNavigator />)
-      const Home = registration(nav, "Home").component
+    it('renders the mounted Home screen stub', () => {
+      const nav = navigatorFor(<PrimaryNavigator />);
+      const Home = registration(nav, 'Home').component;
 
-      render(<Home />)
+      render(<Home />);
 
-      expect(screen.getByText("HomeScreen")).toBeTruthy()
-    })
-  })
-})
+      expect(screen.getByText('HomeScreen')).toBeTruthy();
+    });
+  });
+});

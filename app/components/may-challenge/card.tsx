@@ -1,57 +1,56 @@
-import { useEffect, useState } from "react"
-import { View } from "react-native"
-
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { useI18nContext } from '@app/i18n/i18n-react';
 import {
-  MAY_1_2024_12_AM_UTC_MINUS_6,
-  JUNE_1_2024_12_AM_UTC_MINUS_6,
   getTimeLeft,
-} from "@app/utils/date"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+  JUNE_1_2024_12_AM_UTC_MINUS_6,
+  MAY_1_2024_12_AM_UTC_MINUS_6,
+} from '@app/utils/date';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 
-import { GaloyIcon } from "../atomic/galoy-icon"
-import { PressableCard } from "../pressable-card"
-import { MayChallengeModal } from "./modal"
+import { GaloyIcon } from '../atomic/galoy-icon';
+import { PressableCard } from '../pressable-card';
+import { MayChallengeModal } from './modal';
 
 export const MayChallengeCard: React.FC = () => {
-  const [modalIsOpen, setModalIsOpen] = useState(false)
-  const openModal = () => setModalIsOpen(true)
+  const [modalIsOpen, setModalIsOpen] = useState(false);
+  const openModal = () => setModalIsOpen(true);
 
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
   const [countDown, setCountDown] = useState(
     getTimeLeft({
       after: MAY_1_2024_12_AM_UTC_MINUS_6,
       until: JUNE_1_2024_12_AM_UTC_MINUS_6,
     }),
-  )
+  );
+
+  // The time the visibility window is checked against, read at mount and on every tick
+  const [currentTime, setCurrentTime] = useState(Date.now);
 
   useEffect(() => {
-    const dateNow = Date.now()
-    if (dateNow > JUNE_1_2024_12_AM_UTC_MINUS_6) return
+    const dateNow = Date.now();
+    if (dateNow > JUNE_1_2024_12_AM_UTC_MINUS_6) return;
 
     const t = setInterval(() => {
+      setCurrentTime(Date.now());
       setCountDown(
         getTimeLeft({
           after: MAY_1_2024_12_AM_UTC_MINUS_6,
           until: JUNE_1_2024_12_AM_UTC_MINUS_6,
         }),
-      )
-    }, 1000)
+      );
+    }, 1000);
 
-    return () => clearInterval(t)
-  }, [setCountDown])
+    return () => clearInterval(t);
+  }, [setCountDown]);
 
-  const currentTime = Date.now()
-  if (
-    currentTime > JUNE_1_2024_12_AM_UTC_MINUS_6 ||
-    currentTime < MAY_1_2024_12_AM_UTC_MINUS_6
-  )
-    return <></>
+  if (currentTime > JUNE_1_2024_12_AM_UTC_MINUS_6 || currentTime < MAY_1_2024_12_AM_UTC_MINUS_6)
+    return null;
 
   return (
     <PressableCard onPress={openModal}>
@@ -71,29 +70,29 @@ export const MayChallengeCard: React.FC = () => {
         </View>
       </View>
     </PressableCard>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     padding: 16,
     borderRadius: 10,
     backgroundColor: colors.grey5,
   },
   textContainer: {
     flex: 1,
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
     rowGap: 6,
   },
   beside: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 10,
   },
-}))
+}));

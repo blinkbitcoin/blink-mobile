@@ -1,59 +1,47 @@
-import React from "react"
-import { render } from "@testing-library/react-native"
+import { AccountLevel, LevelContextProvider, useLevel } from '@app/graphql/level-context';
+import { renderHook } from '@testing-library/react-native';
+import type React from 'react';
 
-import { AccountLevel, LevelContextProvider, useLevel } from "@app/graphql/level-context"
-
-let captured: ReturnType<typeof useLevel> | null = null
-
-const Consumer: React.FC = () => {
-  captured = useLevel()
-  return null
-}
-
-beforeEach(() => {
-  captured = null
-})
-
-describe("AccountLevel", () => {
-  it("maps each level to the value the server uses", () => {
+describe('AccountLevel', () => {
+  it('maps each level to the value the server uses', () => {
     expect(AccountLevel).toEqual({
-      NonAuth: "NonAuth",
-      Zero: "ZERO",
-      One: "ONE",
-      Two: "TWO",
-      Three: "THREE",
-    })
-  })
-})
+      NonAuth: 'NonAuth',
+      Zero: 'ZERO',
+      One: 'ONE',
+      Two: 'TWO',
+      Three: 'THREE',
+    });
+  });
+});
 
-describe("useLevel", () => {
-  it("defaults to an unauthenticated user with no levels outside a provider", () => {
-    render(<Consumer />)
+describe('useLevel', () => {
+  it('defaults to an unauthenticated user with no levels outside a provider', () => {
+    const { result } = renderHook(() => useLevel());
 
-    expect(captured).toEqual({
+    expect(result.current).toEqual({
       isAtLeastLevelZero: false,
       isAtLeastLevelOne: false,
       isAtLeastLevelTwo: false,
       isAtLeastLevelThree: false,
-      currentLevel: "NonAuth",
-    })
-  })
+      currentLevel: 'NonAuth',
+    });
+  });
 
-  it("returns the value given by the provider", () => {
+  it('returns the value given by the provider', () => {
     const value = {
       isAtLeastLevelZero: true,
       isAtLeastLevelOne: true,
       isAtLeastLevelTwo: false,
       isAtLeastLevelThree: false,
       currentLevel: AccountLevel.One,
-    }
+    };
 
-    render(
-      <LevelContextProvider value={value}>
-        <Consumer />
-      </LevelContextProvider>,
-    )
+    const { result } = renderHook(() => useLevel(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <LevelContextProvider value={value}>{children}</LevelContextProvider>
+      ),
+    });
 
-    expect(captured).toBe(value)
-  })
-})
+    expect(result.current).toBe(value);
+  });
+});

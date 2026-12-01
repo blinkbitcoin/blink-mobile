@@ -1,44 +1,43 @@
-import React, { useEffect, useMemo, useRef } from "react"
-import { Animated, View } from "react-native"
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, View } from 'react-native';
 
-import { makeStyles } from "@rn-vui/themed"
-
-const ANIMATION_DURATION = 120
+const ANIMATION_DURATION = 120;
 
 type SegmentProps = {
-  isFilled: boolean
-  fillColor: string
-}
+  isFilled: boolean;
+  fillColor: string;
+};
 
 const Segment: React.FC<SegmentProps> = ({ isFilled, fillColor }) => {
-  const styles = useStyles()
-  const fillTarget = isFilled ? 1 : 0
-  const fillAnimationRef = useRef<Animated.Value | null>(null)
-  if (!fillAnimationRef.current) fillAnimationRef.current = new Animated.Value(fillTarget)
-  const fillAnimation = fillAnimationRef.current
-  const drivenTo = useRef(fillTarget)
+  const styles = useStyles();
+  const fillTarget = isFilled ? 1 : 0;
+  /** Created once, at the width the segment mounts with; later targets animate it. */
+  const [fillAnimation] = useState(() => new Animated.Value(fillTarget));
+  const drivenTo = useRef(fillTarget);
 
   const fillWidth = useMemo(
     () =>
       fillAnimation.interpolate({
         inputRange: [0, 1],
-        outputRange: ["0%", "100%"],
+        outputRange: ['0%', '100%'],
       }),
     [fillAnimation],
-  )
+  );
 
   useEffect(() => {
     /** The segment mounts already at its final width, and re-renders that leave
      *  the target alone have nothing to move towards either. */
-    if (drivenTo.current === fillTarget) return
+    if (drivenTo.current === fillTarget) return;
 
-    drivenTo.current = fillTarget
+    drivenTo.current = fillTarget;
     Animated.timing(fillAnimation, {
       toValue: fillTarget,
       duration: ANIMATION_DURATION,
       useNativeDriver: false,
-    }).start()
-  }, [fillTarget, fillAnimation])
+    }).start();
+  }, [fillTarget, fillAnimation]);
 
   return (
     <View style={styles.segment}>
@@ -46,14 +45,14 @@ const Segment: React.FC<SegmentProps> = ({ isFilled, fillColor }) => {
         style={[styles.segmentFill, { backgroundColor: fillColor, width: fillWidth }]}
       />
     </View>
-  )
-}
+  );
+};
 
 type SegmentedProgressBarProps = {
-  total: number
-  filled: number
-  fillColor: string
-}
+  total: number;
+  filled: number;
+  fillColor: string;
+};
 
 /**
  * Progress as one equal-width segment per unit. The segments sit flush against
@@ -67,41 +66,38 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   filled,
   fillColor,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   /** There are only ever `total` segments to paint, so progress past either end
    *  of that range is what the bar shows. */
-  const unitsFilled = Math.min(Math.max(filled, 0), total)
+  const unitsFilled = Math.min(Math.max(filled, 0), total);
 
   return (
     <View style={styles.container}>
       {Array.from({ length: total }, (_, index) => {
-        const isSegmentFilled = index < unitsFilled
+        const isSegmentFilled = index < unitsFilled;
 
         return (
-          <Segment
-            key={`segment-${index}`}
-            isFilled={isSegmentFilled}
-            fillColor={fillColor}
-          />
-        )
+          // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional units with no identity of their own; a different key would change reconciliation and restart segment animations
+          <Segment key={`segment-${index}`} isFilled={isSegmentFilled} fillColor={fillColor} />
+        );
       })}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    width: "100%",
+    flexDirection: 'row',
+    width: '100%',
   },
   segment: {
     flex: 1,
     height: 2,
-    overflow: "hidden",
+    overflow: 'hidden',
     backgroundColor: colors.grey4,
   },
   segmentFill: {
-    height: "100%",
+    height: '100%',
   },
-}))
+}));

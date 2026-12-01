@@ -1,30 +1,33 @@
-import React from "react"
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { ThemeProvider, useTheme } from '@rn-vui/themed';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { useEffect } from 'react';
 
-import { render } from "@testing-library/react-native"
-import { ThemeProvider, useTheme } from "@rn-vui/themed"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+jest.mock('@app/utils/ip-country-lookup');
 
-jest.mock("@app/utils/ip-country-lookup")
+import { RestrictedRegionBanner } from '@app/components/restricted-region';
 
-import { RestrictedRegionBanner } from "@app/components/restricted-region"
-
-loadLocale("en")
-const LL = i18nObject("en")
+loadLocale('en');
+const LL = i18nObject('en');
 
 /** Reads the palette from inside the same provider the banner renders under, so the
  *  colour assertions follow the theme instead of hardcoding hexes. */
-let themeColors: { primary: string; grey5: string } | undefined
+const probedTheme: { colors?: { primary: string; grey5: string } } = {};
 const ThemeProbe: React.FC = () => {
-  themeColors = useTheme().theme.colors
-  return null
-}
+  const { colors } = useTheme().theme;
+  useEffect(() => {
+    probedTheme.colors = colors;
+  }, [colors]);
+  return null;
+};
 
 const palette = () => {
-  if (!themeColors) throw new Error("theme probe did not render")
-  return themeColors
-}
+  if (!probedTheme.colors) throw new Error('theme probe did not render');
+  return probedTheme.colors;
+};
 
 const renderBanner = () =>
   render(
@@ -34,30 +37,30 @@ const renderBanner = () =>
         <RestrictedRegionBanner />
       </TypesafeI18n>
     </ThemeProvider>,
-  )
+  );
 
-describe("RestrictedRegionBanner", () => {
-  it("shows the fixed copy", () => {
-    const { getByText, getByTestId } = renderBanner()
+describe('RestrictedRegionBanner', () => {
+  it('shows the fixed copy', () => {
+    const { getByText, getByTestId } = renderBanner();
 
-    expect(getByTestId("restricted-region-banner")).toBeTruthy()
-    expect(getByText(LL.RestrictedRegion.title())).toBeTruthy()
+    expect(getByTestId('restricted-region-banner')).toBeTruthy();
+    expect(getByText(LL.RestrictedRegion.title())).toBeTruthy();
     expect(
       getByText(`${LL.RestrictedRegion.body()}\n\n${LL.RestrictedRegion.bodyReturn()}`),
-    ).toBeTruthy()
-  })
+    ).toBeTruthy();
+  });
 
   /** Sits directly above the backup nudge in Settings, which renders through
    *  SettingsCard with primary border and title over grey5. Two warning banners stacked
    *  in one list must not disagree on their colours. */
-  it("wears the same primary border and grey5 fill as the backup nudge", () => {
-    const { getByTestId, getByText } = renderBanner()
-    const { primary, grey5 } = palette()
+  it('wears the same primary border and grey5 fill as the backup nudge', () => {
+    const { getByTestId, getByText } = renderBanner();
+    const { primary, grey5 } = palette();
 
-    expect(getByTestId("restricted-region-banner")).toHaveStyle({
+    expect(getByTestId('restricted-region-banner')).toHaveStyle({
       borderColor: primary,
       backgroundColor: grey5,
-    })
-    expect(getByText(LL.RestrictedRegion.title())).toHaveStyle({ color: primary })
-  })
-})
+    });
+    expect(getByText(LL.RestrictedRegion.title())).toHaveStyle({ color: primary });
+  });
+});

@@ -1,109 +1,112 @@
-import React from "react"
-import { fireEvent, render } from "@testing-library/react-native"
+import { PriceHistory } from '@app/components/price-history/price-history';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
 
-import { PriceHistory } from "@app/components/price-history/price-history"
+const mockUseBtcPriceListQuery = jest.fn();
+const mockFormatMoneyAmount = jest.fn();
 
-const mockUseBtcPriceListQuery = jest.fn()
-const mockFormatMoneyAmount = jest.fn()
-
-jest.mock("@app/graphql/generated", () => {
-  const actual = jest.requireActual("@app/graphql/generated")
+jest.mock('@app/graphql/generated', () => {
+  const actual = jest.requireActual('@app/graphql/generated');
   return {
     ...actual,
     useBtcPriceListQuery: (args: unknown) => mockUseBtcPriceListQuery(args),
-  }
-})
+  };
+});
 
-jest.mock("@app/hooks/use-display-currency", () => ({
+jest.mock('@app/hooks/use-display-currency', () => ({
   useDisplayCurrency: () => ({
     formatMoneyAmount: (args: unknown) => mockFormatMoneyAmount(args),
   }),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       PriceHistoryScreen: {
-        satPrice: () => "sat-price",
-        last24Hours: () => "Last 24 hours",
-        lastWeek: () => "Last week",
-        lastMonth: () => "Last month",
-        lastYear: () => "Last year",
-        lastFiveYears: () => "Last 5 years",
-        oneDay: () => "1D",
-        oneWeek: () => "1W",
-        oneMonth: () => "1M",
-        oneYear: () => "1Y",
-        fiveYears: () => "5Y",
+        satPrice: () => 'sat-price',
+        last24Hours: () => 'Last 24 hours',
+        lastWeek: () => 'Last week',
+        lastMonth: () => 'Last month',
+        lastYear: () => 'Last year',
+        lastFiveYears: () => 'Last 5 years',
+        oneDay: () => '1D',
+        oneWeek: () => '1W',
+        oneMonth: () => '1M',
+        oneYear: () => '1Y',
+        fiveYears: () => '5Y',
       },
     },
   }),
-}))
+}));
 
-jest.mock("@app/utils/testProps", () => ({
+jest.mock('@app/utils/testProps', () => ({
   testProps: (id: string) => ({ testID: id }),
-}))
+}));
 
-jest.mock("victory-native", () => {
-  const ReactActual = jest.requireActual("react")
-  const { View } = jest.requireActual("react-native")
+jest.mock('victory-native', () => {
+  const ReactActual = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
   type CartesianChartProps = {
-    children: (args: { points: { y: unknown[] } }) => React.ReactNode
-  }
+    children: (args: { points: { y: unknown[] } }) => React.ReactNode;
+  };
   return {
     CartesianChart: ({ children }: CartesianChartProps) =>
       ReactActual.createElement(
         View,
-        { testID: "cartesian-chart" },
+        { testID: 'cartesian-chart' },
         children({ points: { y: [] } }),
       ),
     Line: () => null,
     useChartPressState: () => ({
       state: {
-        x: { position: "x-position" },
-        y: { y: { value: { value: mockChartPress.y }, position: "y-position" } },
+        x: { position: 'x-position' },
+        y: { y: { value: { value: mockChartPress.y }, position: 'y-position' } },
       },
       isActive: mockChartPress.isActive,
     }),
-  }
-})
+  };
+});
 
 /** What the chart's press gesture reports: whether a finger is down, and the price under it. */
-const mockChartPress = { isActive: false, y: 0 }
+const mockChartPress = { isActive: false, y: 0 };
 
-const mockCircle = jest.fn()
-jest.mock("@shopify/react-native-skia", () => ({
+const mockCircle = jest.fn();
+jest.mock('@shopify/react-native-skia', () => ({
   Circle: (props: Record<string, unknown>) => {
-    mockCircle(props)
-    return null
+    mockCircle(props);
+    return null;
   },
-}))
+}));
 
-jest.mock("@app/components/atomic/galoy-error-box", () => {
-  const ReactActual = jest.requireActual("react")
-  const { Text: RNText } = jest.requireActual("react-native")
+jest.mock('@app/components/atomic/galoy-error-box', () => {
+  const ReactActual = jest.requireActual('react');
+  const { Text: RNText } = jest.requireActual('react-native');
   return {
     GaloyErrorBox: ({ errorMessage }: { errorMessage: string }) =>
-      ReactActual.createElement(RNText, { testID: "error-box" }, errorMessage),
-  }
-})
+      ReactActual.createElement(RNText, { testID: 'error-box' }, errorMessage),
+  };
+});
 
-jest.mock("react-native-reanimated", () => {
-  const ReactActual = jest.requireActual("react")
-  const { TextInput } = jest.requireActual("react-native")
+jest.mock('react-native-reanimated', () => {
+  const ReactActual = jest.requireActual('react');
+  const { TextInput } = jest.requireActual('react-native');
 
-  type Factory<T> = () => T
-  const useDerivedValue = <T,>(factory: Factory<T>) => ({ value: factory() })
-  const useAnimatedProps = <T,>(factory: Factory<T>) => factory()
+  type Factory<T> = () => T;
+  const useDerivedValue = <T,>(factory: Factory<T>) => ({ value: factory() });
+  const useAnimatedProps = <T,>(factory: Factory<T>) => factory();
 
   type AnimatedComponentProps = {
-    value?: string
-    style?: unknown
-    testID?: string
-  }
+    value?: string;
+    style?: unknown;
+    testID?: string;
+  };
 
-  const createAnimatedComponent = () => (props: AnimatedComponentProps) =>
-    ReactActual.createElement(TextInput, { ...props, editable: false })
+  const createAnimatedComponent = () => {
+    const AnimatedComponent = (props: AnimatedComponentProps) =>
+      ReactActual.createElement(TextInput, { ...props, editable: false });
+    AnimatedComponent.displayName = 'MockAnimatedComponent';
+    return AnimatedComponent;
+  };
 
   return {
     __esModule: true,
@@ -115,34 +118,33 @@ jest.mock("react-native-reanimated", () => {
     useDerivedValue,
     useAnimatedProps,
     addWhitelistedNativeProps: jest.fn(),
-  }
-})
+  };
+});
 
-jest.mock("@rn-vui/themed", () => {
-  const ReactActual = jest.requireActual("react")
-  const { Text: RNText } = jest.requireActual("react-native")
+jest.mock('@rn-vui/themed', () => {
+  const ReactActual = jest.requireActual('react');
+  const { Text: RNText } = jest.requireActual('react-native');
   return {
-    makeStyles:
-      (fn: (theme: { colors: Record<string, string> }) => Record<string, object>) => () =>
-        fn({
-          colors: {
-            primary: "#fc5805",
-            black: "#000",
-            red: "#f00",
-            _green: "#0f0",
-            grey3: "#999",
-            transparent: "transparent",
-          },
-        }),
+    makeStyles: (fn: (theme: { colors: Record<string, string> }) => Record<string, object>) => () =>
+      fn({
+        colors: {
+          primary: '#fc5805',
+          black: '#000',
+          red: '#f00',
+          _green: '#0f0',
+          grey3: '#999',
+          transparent: 'transparent',
+        },
+      }),
     useTheme: () => ({
       theme: {
         colors: {
-          primary: "#fc5805",
-          black: "#000",
-          red: "#f00",
-          _green: "#0f0",
-          grey3: "#999",
-          transparent: "transparent",
+          primary: '#fc5805',
+          black: '#000',
+          red: '#f00',
+          _green: '#0f0',
+          grey3: '#999',
+          transparent: 'transparent',
         },
       },
     }),
@@ -151,16 +153,16 @@ jest.mock("@rn-vui/themed", () => {
       style,
       testID,
     }: {
-      children: React.ReactNode
-      style?: unknown
-      testID?: string
+      children: React.ReactNode;
+      style?: unknown;
+      testID?: string;
     }) => ReactActual.createElement(RNText, { style, testID }, children),
-  }
-})
+  };
+});
 
-jest.mock("@rn-vui/base", () => {
-  const ReactActual = jest.requireActual("react")
-  const { TouchableOpacity, Text } = jest.requireActual("react-native")
+jest.mock('@rn-vui/base', () => {
+  const ReactActual = jest.requireActual('react');
+  const { TouchableOpacity, Text } = jest.requireActual('react-native');
   return {
     Button: ({
       title,
@@ -168,37 +170,36 @@ jest.mock("@rn-vui/base", () => {
       buttonStyle,
       titleStyle,
     }: {
-      title: string
-      onPress: () => void
-      buttonStyle: unknown
-      titleStyle: unknown
+      title: string;
+      onPress: () => void;
+      buttonStyle: unknown;
+      titleStyle: unknown;
     }) =>
       ReactActual.createElement(
         TouchableOpacity,
         { onPress, testID: `range-${title}`, style: buttonStyle },
         ReactActual.createElement(Text, { style: titleStyle }, title),
       ),
-  }
-})
+  };
+});
 
 const makePricePoint = (timestamp: number, base: number) => ({
-  __typename: "PricePoint" as const,
+  __typename: 'PricePoint' as const,
   timestamp,
-  price: { base, offset: 4, currencyUnit: "USDCENT" },
-})
+  price: { base, offset: 4, currencyUnit: 'USDCENT' },
+});
 
-describe("PriceHistory", () => {
+describe('PriceHistory', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockChartPress.isActive = false
-    mockChartPress.y = 0
+    jest.clearAllMocks();
+    mockChartPress.isActive = false;
+    mockChartPress.y = 0;
     mockFormatMoneyAmount.mockImplementation(
-      ({ moneyAmount }: { moneyAmount: { amount: number } }) =>
-        `$${moneyAmount.amount.toFixed(2)}`,
-    )
-  })
+      ({ moneyAmount }: { moneyAmount: { amount: number } }) => `$${moneyAmount.amount.toFixed(2)}`,
+    );
+  });
 
-  it("renders the latest price as the visible price text", () => {
+  it('renders the latest price as the visible price text', () => {
     mockUseBtcPriceListQuery.mockReturnValue({
       loading: false,
       data: {
@@ -207,26 +208,26 @@ describe("PriceHistory", () => {
           makePricePoint(1700100000, 1_000_000_000),
         ],
       },
-    })
+    });
 
-    const { getByTestId, getAllByDisplayValue } = render(<PriceHistory />)
+    const { getByTestId, getAllByDisplayValue } = render(<PriceHistory />);
 
     // The wrapping View carries the satPrice testID; the AnimatedText sits inside.
-    expect(getByTestId("sat-price")).toBeTruthy()
+    expect(getByTestId('sat-price')).toBeTruthy();
 
     // The latest price (base=1_000_000_000, offset=4 -> 100000) must reach the TextInput.
-    expect(getAllByDisplayValue("$100000.00").length).toBeGreaterThan(0)
-  })
+    expect(getAllByDisplayValue('$100000.00').length).toBeGreaterThan(0);
+  });
 
-  it("renders an empty price string while loading", () => {
-    mockUseBtcPriceListQuery.mockReturnValue({ loading: true, data: undefined })
+  it('renders an empty price string while loading', () => {
+    mockUseBtcPriceListQuery.mockReturnValue({ loading: true, data: undefined });
 
-    const { getAllByDisplayValue } = render(<PriceHistory />)
+    const { getAllByDisplayValue } = render(<PriceHistory />);
 
-    expect(getAllByDisplayValue("").length).toBeGreaterThan(0)
-  })
+    expect(getAllByDisplayValue('').length).toBeGreaterThan(0);
+  });
 
-  it("still surfaces the latest price even when intermediate prices are null", () => {
+  it('still surfaces the latest price even when intermediate prices are null', () => {
     mockUseBtcPriceListQuery.mockReturnValue({
       loading: false,
       data: {
@@ -236,181 +237,181 @@ describe("PriceHistory", () => {
           makePricePoint(1700100000, 1_200_000_000),
         ],
       },
-    })
+    });
 
-    const { getAllByDisplayValue } = render(<PriceHistory />)
+    const { getAllByDisplayValue } = render(<PriceHistory />);
 
     // 1_200_000_000 / 10^4 = 120000
-    expect(getAllByDisplayValue("$120000.00").length).toBeGreaterThan(0)
-  })
+    expect(getAllByDisplayValue('$120000.00').length).toBeGreaterThan(0);
+  });
 
   const twoPoints = (start: number, end: number) => ({
     loading: false,
     data: {
       btcPriceList: [makePricePoint(1700000000, start), makePricePoint(1700100000, end)],
     },
-  })
+  });
 
   it("asks for the last day's prices, uncached, by default", () => {
-    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-    const { getByTestId } = render(<PriceHistory />)
+    const { getByTestId } = render(<PriceHistory />);
 
     expect(mockUseBtcPriceListQuery).toHaveBeenCalledWith({
-      fetchPolicy: "no-cache",
-      variables: { range: "ONE_DAY" },
-    })
-    expect(getByTestId("range")).toHaveTextContent("25.00% Last 24 hours")
-  })
+      fetchPolicy: 'no-cache',
+      variables: { range: 'ONE_DAY' },
+    });
+    expect(getByTestId('range')).toHaveTextContent('25.00% Last 24 hours');
+  });
 
-  it("shows a rise over the range as a green percentage", () => {
-    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+  it('shows a rise over the range as a green percentage', () => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-    const { getByText } = render(<PriceHistory />)
+    const { getByText } = render(<PriceHistory />);
 
-    expect(getByText(/^25\.00%/)).toHaveStyle({ color: "#0f0", fontWeight: "bold" })
-  })
+    expect(getByText(/^25\.00%/)).toHaveStyle({ color: '#0f0', fontWeight: 'bold' });
+  });
 
-  it("shows a fall over the range as a red percentage", () => {
-    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(1_000_000_000, 800_000_000))
+  it('shows a fall over the range as a red percentage', () => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(1_000_000_000, 800_000_000));
 
-    const { getByText } = render(<PriceHistory />)
+    const { getByText } = render(<PriceHistory />);
 
-    expect(getByText(/^-20\.00%/)).toHaveStyle({ color: "#f00" })
-  })
+    expect(getByText(/^-20\.00%/)).toHaveStyle({ color: '#f00' });
+  });
 
-  it("shows a flat 0.00% in red when there are no prices to compare", () => {
+  it('shows a flat 0.00% in red when there are no prices to compare', () => {
     mockUseBtcPriceListQuery.mockReturnValue({
       loading: false,
       data: { btcPriceList: [] },
-    })
+    });
 
-    const { getByText } = render(<PriceHistory />)
+    const { getByText } = render(<PriceHistory />);
 
     // A flat price reads as red: only a strict rise is coloured green.
-    expect(getByText(/^0\.00%/)).toHaveStyle({ color: "#f00" })
-  })
+    expect(getByText(/^0\.00%/)).toHaveStyle({ color: '#f00' });
+  });
 
-  it("shows a spinner instead of the chart while loading", () => {
-    mockUseBtcPriceListQuery.mockReturnValue({ loading: true, data: undefined })
+  it('shows a spinner instead of the chart while loading', () => {
+    mockUseBtcPriceListQuery.mockReturnValue({ loading: true, data: undefined });
 
-    const { queryByTestId } = render(<PriceHistory />)
+    const { queryByTestId } = render(<PriceHistory />);
 
-    expect(queryByTestId("cartesian-chart")).toBeNull()
-    expect(queryByTestId("range")).toBeNull()
-  })
+    expect(queryByTestId('cartesian-chart')).toBeNull();
+    expect(queryByTestId('range')).toBeNull();
+  });
 
-  it("keeps the spinner while a refetch is loading over old data", () => {
+  it('keeps the spinner while a refetch is loading over old data', () => {
     mockUseBtcPriceListQuery.mockReturnValue({
       ...twoPoints(800_000_000, 1_000_000_000),
       loading: true,
-    })
+    });
 
-    const { queryByTestId } = render(<PriceHistory />)
+    const { queryByTestId } = render(<PriceHistory />);
 
-    expect(queryByTestId("cartesian-chart")).toBeNull()
-  })
+    expect(queryByTestId('cartesian-chart')).toBeNull();
+  });
 
-  it("draws the chart once prices have loaded, with no tooltip while idle", () => {
-    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+  it('draws the chart once prices have loaded, with no tooltip while idle', () => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-    const { getByTestId } = render(<PriceHistory />)
+    const { getByTestId } = render(<PriceHistory />);
 
-    expect(getByTestId("cartesian-chart")).toBeTruthy()
-    expect(mockCircle).not.toHaveBeenCalled()
-  })
+    expect(getByTestId('cartesian-chart')).toBeTruthy();
+    expect(mockCircle).not.toHaveBeenCalled();
+  });
 
   it("shows the query's error message", () => {
     mockUseBtcPriceListQuery.mockReturnValue({
       loading: false,
       data: undefined,
-      error: new Error("price service down"),
-    })
+      error: new Error('price service down'),
+    });
 
-    const { getByTestId } = render(<PriceHistory />)
+    const { getByTestId } = render(<PriceHistory />);
 
-    expect(getByTestId("error-box")).toHaveTextContent("price service down")
-  })
+    expect(getByTestId('error-box')).toHaveTextContent('price service down');
+  });
 
   it.each([
-    ["1W", "ONE_WEEK", "Last week"],
-    ["1M", "ONE_MONTH", "Last month"],
-    ["1Y", "ONE_YEAR", "Last year"],
-    ["5Y", "FIVE_YEARS", "Last 5 years"],
-    ["1D", "ONE_DAY", "Last 24 hours"],
-  ])("switches to the %s range and labels it", (button, range, label) => {
-    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
-    const { getByTestId } = render(<PriceHistory />)
+    ['1W', 'ONE_WEEK', 'Last week'],
+    ['1M', 'ONE_MONTH', 'Last month'],
+    ['1Y', 'ONE_YEAR', 'Last year'],
+    ['5Y', 'FIVE_YEARS', 'Last 5 years'],
+    ['1D', 'ONE_DAY', 'Last 24 hours'],
+  ])('switches to the %s range and labels it', (button, range, label) => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
+    const { getByTestId } = render(<PriceHistory />);
 
     // Start from another range so pressing 1D is a real change too.
-    fireEvent.press(getByTestId(button === "1D" ? "range-1W" : "range-1D"))
-    fireEvent.press(getByTestId(`range-${button}`))
+    fireEvent.press(getByTestId(button === '1D' ? 'range-1W' : 'range-1D'));
+    fireEvent.press(getByTestId(`range-${button}`));
 
     expect(mockUseBtcPriceListQuery).toHaveBeenLastCalledWith({
-      fetchPolicy: "no-cache",
+      fetchPolicy: 'no-cache',
       variables: { range },
-    })
-    expect(getByTestId("range")).toHaveTextContent(`25.00% ${label}`)
-  })
+    });
+    expect(getByTestId('range')).toHaveTextContent(`25.00% ${label}`);
+  });
 
-  it("highlights only the selected range button", () => {
-    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
-    const { getByTestId, getByText } = render(<PriceHistory />)
+  it('highlights only the selected range button', () => {
+    mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
+    const { getByTestId, getByText } = render(<PriceHistory />);
 
-    fireEvent.press(getByTestId("range-1M"))
+    fireEvent.press(getByTestId('range-1M'));
 
-    expect(getByTestId("range-1M")).toHaveStyle({ backgroundColor: "#fc5805" })
-    expect(getByTestId("range-1D")).toHaveStyle({ backgroundColor: "transparent" })
-    expect(getByText("1D")).toHaveStyle({ color: "#999" })
-    expect(getByText("1M")).not.toHaveStyle({ color: "#999" })
-  })
+    expect(getByTestId('range-1M')).toHaveStyle({ backgroundColor: '#fc5805' });
+    expect(getByTestId('range-1D')).toHaveStyle({ backgroundColor: 'transparent' });
+    expect(getByText('1D')).toHaveStyle({ color: '#999' });
+    expect(getByText('1M')).not.toHaveStyle({ color: '#999' });
+  });
 
-  describe("while the chart is pressed", () => {
+  describe('while the chart is pressed', () => {
     beforeEach(() => {
-      mockChartPress.isActive = true
-    })
+      mockChartPress.isActive = true;
+    });
 
-    it("shows the price and time under the finger instead of the range summary", () => {
-      mockChartPress.y = 80_000
-      mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+    it('shows the price and time under the finger instead of the range summary', () => {
+      mockChartPress.y = 80_000;
+      mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-      const { getAllByDisplayValue, queryByTestId } = render(<PriceHistory />)
+      const { getAllByDisplayValue, queryByTestId } = render(<PriceHistory />);
 
       const expectedTime = new Date(1700000000 * 1000).toLocaleString(undefined, {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-      expect(getAllByDisplayValue("$80000.00").length).toBeGreaterThan(0)
-      expect(getAllByDisplayValue(expectedTime).length).toBeGreaterThan(0)
-      expect(queryByTestId("range")).toBeNull()
-    })
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      expect(getAllByDisplayValue('$80000.00').length).toBeGreaterThan(0);
+      expect(getAllByDisplayValue(expectedTime).length).toBeGreaterThan(0);
+      expect(queryByTestId('range')).toBeNull();
+    });
 
-    it("marks the pressed point with a primary-coloured dot", () => {
-      mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+    it('marks the pressed point with a primary-coloured dot', () => {
+      mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-      render(<PriceHistory />)
+      render(<PriceHistory />);
 
       expect(mockCircle).toHaveBeenCalledWith(
         expect.objectContaining({
-          cx: "x-position",
-          cy: "y-position",
+          cx: 'x-position',
+          cy: 'y-position',
           r: 8,
-          color: "#fc5805",
+          color: '#fc5805',
         }),
-      )
-    })
+      );
+    });
 
-    it("shows blank price and time when no point matches the finger", () => {
-      mockChartPress.y = 12345
-      mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000))
+    it('shows blank price and time when no point matches the finger', () => {
+      mockChartPress.y = 12345;
+      mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-      const { getAllByDisplayValue, queryByDisplayValue } = render(<PriceHistory />)
+      const { getAllByDisplayValue, queryByDisplayValue } = render(<PriceHistory />);
 
-      expect(getAllByDisplayValue("")).toHaveLength(2)
-      expect(queryByDisplayValue("$100000.00")).toBeNull()
-    })
-  })
-})
+      expect(getAllByDisplayValue('')).toHaveLength(2);
+      expect(queryByDisplayValue('$100000.00')).toBeNull();
+    });
+  });
+});

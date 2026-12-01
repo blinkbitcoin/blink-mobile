@@ -1,28 +1,24 @@
-import React, { useState } from "react"
-import {
-  View,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  ScrollView,
-} from "react-native"
-import { makeStyles, useTheme, Text } from "@rn-vui/themed"
-import Icon from "react-native-vector-icons/Ionicons"
-import ReactNativeModal from "react-native-modal"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { ScrollView, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import Modal from 'react-native-modal';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 export interface DropdownOption {
-  value: string
-  label: string
-  description?: string
+  value: string;
+  label: string;
+  description?: string;
 }
 
 interface DropdownProps {
-  options: DropdownOption[]
-  selectedValue?: string
-  onValueChange?: (value: string) => void
-  placeholder?: string
-  loading?: boolean
-  disabled?: boolean
-  testID?: string
+  options: DropdownOption[];
+  selectedValue?: string;
+  onValueChange?: (value: string) => void;
+  placeholder?: string;
+  loading?: boolean;
+  disabled?: boolean;
+  testID?: string;
 }
 
 export const DropdownComponent: React.FC<DropdownProps> = ({
@@ -34,39 +30,36 @@ export const DropdownComponent: React.FC<DropdownProps> = ({
   disabled = false,
   testID,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const [isModalVisible, setModalVisible] = useState(false)
-  const [pendingSelection, setPendingSelection] = useState<string | null>(null)
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [pendingSelection, setPendingSelection] = useState<string | null>(null);
 
-  const toggleModal = () => setModalVisible((visible) => !visible)
+  const toggleModal = () => setModalVisible((visible) => !visible);
 
   const handleSelect = (value: string) => {
-    toggleModal()
-    setPendingSelection(value)
-  }
+    toggleModal();
+    setPendingSelection(value);
+  };
 
   const handleModalHide = () => {
     if (pendingSelection !== null) {
-      onValueChange?.(pendingSelection)
-      setPendingSelection(null)
+      onValueChange?.(pendingSelection);
+      setPendingSelection(null);
     }
-  }
+  };
 
-  const currentOption = options.find((opt) => opt.value === selectedValue)
-  const displayText = currentOption?.label || placeholder
+  const currentOption = options.find((opt) => opt.value === selectedValue);
+  const displayText = currentOption?.label || placeholder;
 
-  const isDisabled = loading || disabled
+  const isDisabled = loading || disabled;
 
   return (
     <>
-      <TouchableWithoutFeedback
-        onPress={isDisabled ? undefined : toggleModal}
-        testID={testID}
-      >
+      <TouchableWithoutFeedback onPress={isDisabled ? undefined : toggleModal} testID={testID}>
         <View>
           <View style={[styles.fieldBackground, isDisabled && styles.disabled]}>
             <View style={styles.contentContainer}>
@@ -87,7 +80,7 @@ export const DropdownComponent: React.FC<DropdownProps> = ({
         </View>
       </TouchableWithoutFeedback>
 
-      <ReactNativeModal
+      <Modal
         style={styles.modal}
         animationInTiming={200}
         animationOutTiming={200}
@@ -100,10 +93,7 @@ export const DropdownComponent: React.FC<DropdownProps> = ({
       >
         <ScrollView style={styles.optionsScroll}>
           {options.map((option) => (
-            <TouchableOpacity
-              key={option.value}
-              onPress={() => handleSelect(option.value)}
-            >
+            <TouchableOpacity key={option.value} onPress={() => handleSelect(option.value)}>
               <View
                 style={[
                   styles.optionContainer,
@@ -125,16 +115,16 @@ export const DropdownComponent: React.FC<DropdownProps> = ({
             </TouchableOpacity>
           ))}
         </ScrollView>
-      </ReactNativeModal>
+      </Modal>
     </>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   fieldBackground: {
-    flexDirection: "row",
+    flexDirection: 'row',
     backgroundColor: colors.grey5,
-    alignItems: "center",
+    alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 14,
     minHeight: 60,
@@ -142,7 +132,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   contentContainer: {
     flex: 1,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   descriptionText: {
     color: colors.grey1,
@@ -158,18 +148,18 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: 0.5,
   },
   modal: {
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   optionsScroll: {
-    maxHeight: "80%",
+    maxHeight: '80%',
   },
   optionContainer: {
-    flexDirection: "row",
+    flexDirection: 'row',
     backgroundColor: colors.grey5,
     paddingHorizontal: 14,
     paddingVertical: 16,
     borderRadius: 10,
-    alignItems: "center",
+    alignItems: 'center',
     marginBottom: 10,
     minHeight: 60,
   },
@@ -183,4 +173,4 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.grey1,
     marginTop: 2,
   },
-}))
+}));

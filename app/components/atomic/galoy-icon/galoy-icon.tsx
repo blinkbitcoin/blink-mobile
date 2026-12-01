@@ -1,13 +1,45 @@
-import React from "react"
-import { StyleProp, View, ViewStyle } from "react-native"
-
+import ApplePay from '@app/assets/icons/apple-pay.svg';
+import Chain from '@app/assets/icons/chain.svg';
+import GooglePay from '@app/assets/icons/google-pay.svg';
+import Telegram from '@app/assets/icons/telegram.svg';
+import Bitcoin from '@app/assets/icons-redesign/bitcoin.svg';
+import BlinkIcon from '@app/assets/icons-redesign/blink-icon.svg';
+import BtcBook from '@app/assets/icons-redesign/btc-book.svg';
+import BtcHand from '@app/assets/icons-redesign/btc-hand.svg';
+import Btcpay from '@app/assets/icons-redesign/btcpay.svg';
+import CaretUpCircle from '@app/assets/icons-redesign/caret-up-circle.svg';
+import CheckBadge from '@app/assets/icons-redesign/check-badge.svg';
+import CloseCrossWithBackground from '@app/assets/icons-redesign/close-cross-with-background.svg';
+import CloudArrowUp from '@app/assets/icons-redesign/cloud-arrow-up.svg';
+import DonationButton from '@app/assets/icons-redesign/donation-button.svg';
+import HeartOutline from '@app/assets/icons-redesign/heart-outline.svg';
+import LightningAddress from '@app/assets/icons-redesign/lightning-address.svg';
+import Limits from '@app/assets/icons-redesign/limits.svg';
+import MagicWand from '@app/assets/icons-redesign/magic-wand.svg';
+import PaymentError from '@app/assets/icons-redesign/payment-error.svg';
+import PaymentPending from '@app/assets/icons-redesign/payment-pending.svg';
+import PaymentSuccess from '@app/assets/icons-redesign/payment-success.svg';
+import PhysicalCard from '@app/assets/icons-redesign/physical-card.svg';
+import PrivacyPolicy from '@app/assets/icons-redesign/privacy-policy.svg';
+import QrCode from '@app/assets/icons-redesign/qr-code.svg';
+import Receive from '@app/assets/icons-redesign/receive.svg';
+import Send from '@app/assets/icons-redesign/send.svg';
+import Spinner from '@app/assets/icons-redesign/spinner.svg';
+import Sunglasses from '@app/assets/icons-redesign/sunglasses.svg';
+import TelegramSimple from '@app/assets/icons-redesign/telegram-simple.svg';
+import Upgrade from '@app/assets/icons-redesign/upgrade.svg';
+import VisaPlatinum from '@app/assets/icons-redesign/visa-platinum.svg';
+import WarningWithBackground from '@app/assets/icons-redesign/warning-with-background.svg';
+import Welcome from '@app/assets/icons-redesign/welcome.svg';
+import Woocommerce from '@app/assets/icons-redesign/woocommerce.svg';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 import {
   ArrowDownIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
-  ArrowsDownUpIcon,
-  ArrowsClockwiseIcon,
   ArrowSquareOutIcon,
+  ArrowsClockwiseIcon,
+  ArrowsDownUpIcon,
   BackspaceIcon,
   BankIcon,
   BellIcon,
@@ -15,16 +47,16 @@ import {
   BookOpenIcon,
   CalculatorIcon,
   CalendarIcon,
-  ClockIcon,
   CaretDownIcon,
   CaretLeftIcon,
   CaretRightIcon,
   CaretUpIcon,
   ChartLineIcon,
   ChatCircleDotsIcon,
-  CheckIcon,
   CheckCircleIcon,
+  CheckIcon,
   ClipboardIcon,
+  ClockIcon,
   CloudIcon,
   CoinsIcon,
   CopyIcon,
@@ -35,8 +67,8 @@ import {
   EyeIcon,
   EyeSlashIcon,
   FileIcon,
-  FlagIcon,
   FingerprintSimpleIcon,
+  FlagIcon,
   FunnelIcon,
   GaugeIcon,
   GearSixIcon,
@@ -68,8 +100,8 @@ import {
   SnowflakeIcon,
   SpinnerGapIcon,
   StorefrontIcon,
-  TrashIcon,
   TranslateIcon,
+  TrashIcon,
   TrophyIcon,
   UserIcon,
   UsersIcon,
@@ -77,187 +109,151 @@ import {
   WalletIcon,
   WarningCircleIcon,
   WarningIcon,
-  XIcon,
   XCircleIcon,
-} from "phosphor-react-native"
-
-import ApplePay from "@app/assets/icons/apple-pay.svg"
-import Bitcoin from "@app/assets/icons-redesign/bitcoin.svg"
-import BlinkIcon from "@app/assets/icons-redesign/blink-icon.svg"
-import BtcBook from "@app/assets/icons-redesign/btc-book.svg"
-import Btcpay from "@app/assets/icons-redesign/btcpay.svg"
-import CloseCrossWithBackground from "@app/assets/icons-redesign/close-cross-with-background.svg"
-import GooglePay from "@app/assets/icons/google-pay.svg"
-import LightningAddress from "@app/assets/icons-redesign/lightning-address.svg"
-import PaymentError from "@app/assets/icons-redesign/payment-error.svg"
-import PaymentPending from "@app/assets/icons-redesign/payment-pending.svg"
-import PaymentSuccess from "@app/assets/icons-redesign/payment-success.svg"
-import PhysicalCard from "@app/assets/icons-redesign/physical-card.svg"
-import PrivacyPolicy from "@app/assets/icons-redesign/privacy-policy.svg"
-import Telegram from "@app/assets/icons/telegram.svg"
-import TelegramSimple from "@app/assets/icons-redesign/telegram-simple.svg"
-import VisaPlatinum from "@app/assets/icons-redesign/visa-platinum.svg"
-import WarningWithBackground from "@app/assets/icons-redesign/warning-with-background.svg"
-import Welcome from "@app/assets/icons-redesign/welcome.svg"
-import Receive from "@app/assets/icons-redesign/receive.svg"
-import Send from "@app/assets/icons-redesign/send.svg"
-import Upgrade from "@app/assets/icons-redesign/upgrade.svg"
-import QrCode from "@app/assets/icons-redesign/qr-code.svg"
-import BtcHand from "@app/assets/icons-redesign/btc-hand.svg"
-import CheckBadge from "@app/assets/icons-redesign/check-badge.svg"
-import CloudArrowUp from "@app/assets/icons-redesign/cloud-arrow-up.svg"
-import HeartOutline from "@app/assets/icons-redesign/heart-outline.svg"
-import DonationButton from "@app/assets/icons-redesign/donation-button.svg"
-import Woocommerce from "@app/assets/icons-redesign/woocommerce.svg"
-import CaretUpCircle from "@app/assets/icons-redesign/caret-up-circle.svg"
-import Limits from "@app/assets/icons-redesign/limits.svg"
-import Chain from "@app/assets/icons/chain.svg"
-import Spinner from "@app/assets/icons-redesign/spinner.svg"
-import MagicWand from "@app/assets/icons-redesign/magic-wand.svg"
-import Sunglasses from "@app/assets/icons-redesign/sunglasses.svg"
-
-import { makeStyles, useTheme } from "@rn-vui/themed"
+  XIcon,
+} from 'phosphor-react-native';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 // ── Size presets ────────────────────────────────────────────────────────────
 
-export type IconSizeVariant = "sm" | "md" | "lg" | "xl"
+export type IconSizeVariant = 'sm' | 'md' | 'lg' | 'xl';
 
 export const ICON_SIZES = {
   sm: 16,
   md: 24,
   lg: 32,
   xl: 48,
-} as const
+} as const;
 
 // ── Weight presets ──────────────────────────────────────────────────────────
 
-export type IconWeight = "thin" | "regular" | "bold"
+export type IconWeight = 'thin' | 'regular' | 'bold';
 
 // ── Icon maps ───────────────────────────────────────────────────────────────
 
 const phosphorIconMap = {
-  "arrow-down": ArrowDownIcon,
-  "arrow-left": ArrowLeftIcon,
-  "arrow-right": ArrowRightIcon,
-  "arrow-square-out": ArrowSquareOutIcon,
-  "back-space": BackspaceIcon,
-  "bank": BankIcon,
-  "bell": BellIcon,
-  "book": BookIcon,
-  "clock": ClockIcon,
-  "brush": PaintBrushIcon,
-  "book-open": BookOpenIcon,
-  "calculator": CalculatorIcon,
-  "calendar": CalendarIcon,
-  "caret-down": CaretDownIcon,
-  "caret-left": CaretLeftIcon,
-  "caret-right": CaretRightIcon,
-  "caret-up": CaretUpIcon,
-  "chat": ChatCircleDotsIcon,
-  "check": CheckIcon,
-  "clipboard": ClipboardIcon,
-  "check-circle": CheckCircleIcon,
-  "cloud": CloudIcon,
-  "coins": CoinsIcon,
-  "document-outline": FileIcon,
-  "dollar": CurrencyDollarIcon,
-  "download": DownloadSimpleIcon,
-  "ellipsis": DotsThreeVerticalIcon,
-  "email-add": EnvelopeIcon,
-  "error": XCircleIcon,
-  "eye": EyeIcon,
-  "eye-slash": EyeSlashIcon,
-  "fingerprint": FingerprintSimpleIcon,
-  "filter": FunnelIcon,
-  "globe": GlobeIcon,
-  "graph": ChartLineIcon,
-  "headset": HeadsetIcon,
-  "house-outline": HouseIcon,
-  "image": ImageIcon,
-  "info": InfoIcon,
-  "key-outline": KeyIcon,
-  "lightbulb": LightbulbIcon,
-  "lightning": LightningIcon,
-  "link": LinkIcon,
-  "loading": SpinnerGapIcon,
-  "lock-closed": LockIcon,
-  "magnifying-glass": MagnifyingGlassIcon,
-  "map": MapTrifoldIcon,
-  "map-pin": MapPinIcon,
-  "menu": ListIcon,
-  "minus": MinusIcon,
-  "note": NoteIcon,
-  "pencil": PencilSimpleLineIcon,
-  "people": UsersIcon,
-  "phone": PhoneIcon,
-  "plus": PlusIcon,
-  "question": QuestionIcon,
-  "rank": TrophyIcon,
-  "refresh": ArrowsClockwiseIcon,
-  "report-flag": FlagIcon,
-  "scan": ScanIcon,
-  "settings": GearSixIcon,
-  "share": ShareNetworkIcon,
-  "shield": ShieldIcon,
-  "snowflake": SnowflakeIcon,
-  "speedometer": GaugeIcon,
-  "storefront": StorefrontIcon,
-  "support": HeadsetIcon,
-  "transfer": ArrowsDownUpIcon,
-  "translate": TranslateIcon,
-  "trash": TrashIcon,
-  "user": UserIcon,
-  "video": VideoIcon,
-  "wallet": WalletIcon,
-  "warning": WarningIcon,
-  "warning-circle": WarningCircleIcon,
-  "close": XIcon,
-  "copy-paste": CopyIcon,
-  "delivery": PackageIcon,
-  "approved": CheckCircleIcon,
-} as const
+  'arrow-down': ArrowDownIcon,
+  'arrow-left': ArrowLeftIcon,
+  'arrow-right': ArrowRightIcon,
+  'arrow-square-out': ArrowSquareOutIcon,
+  'back-space': BackspaceIcon,
+  bank: BankIcon,
+  bell: BellIcon,
+  book: BookIcon,
+  clock: ClockIcon,
+  brush: PaintBrushIcon,
+  'book-open': BookOpenIcon,
+  calculator: CalculatorIcon,
+  calendar: CalendarIcon,
+  'caret-down': CaretDownIcon,
+  'caret-left': CaretLeftIcon,
+  'caret-right': CaretRightIcon,
+  'caret-up': CaretUpIcon,
+  chat: ChatCircleDotsIcon,
+  check: CheckIcon,
+  clipboard: ClipboardIcon,
+  'check-circle': CheckCircleIcon,
+  cloud: CloudIcon,
+  coins: CoinsIcon,
+  'document-outline': FileIcon,
+  dollar: CurrencyDollarIcon,
+  download: DownloadSimpleIcon,
+  ellipsis: DotsThreeVerticalIcon,
+  'email-add': EnvelopeIcon,
+  error: XCircleIcon,
+  eye: EyeIcon,
+  'eye-slash': EyeSlashIcon,
+  fingerprint: FingerprintSimpleIcon,
+  filter: FunnelIcon,
+  globe: GlobeIcon,
+  graph: ChartLineIcon,
+  headset: HeadsetIcon,
+  'house-outline': HouseIcon,
+  image: ImageIcon,
+  info: InfoIcon,
+  'key-outline': KeyIcon,
+  lightbulb: LightbulbIcon,
+  lightning: LightningIcon,
+  link: LinkIcon,
+  loading: SpinnerGapIcon,
+  'lock-closed': LockIcon,
+  'magnifying-glass': MagnifyingGlassIcon,
+  map: MapTrifoldIcon,
+  'map-pin': MapPinIcon,
+  menu: ListIcon,
+  minus: MinusIcon,
+  note: NoteIcon,
+  pencil: PencilSimpleLineIcon,
+  people: UsersIcon,
+  phone: PhoneIcon,
+  plus: PlusIcon,
+  question: QuestionIcon,
+  rank: TrophyIcon,
+  refresh: ArrowsClockwiseIcon,
+  'report-flag': FlagIcon,
+  scan: ScanIcon,
+  settings: GearSixIcon,
+  share: ShareNetworkIcon,
+  shield: ShieldIcon,
+  snowflake: SnowflakeIcon,
+  speedometer: GaugeIcon,
+  storefront: StorefrontIcon,
+  support: HeadsetIcon,
+  transfer: ArrowsDownUpIcon,
+  translate: TranslateIcon,
+  trash: TrashIcon,
+  user: UserIcon,
+  video: VideoIcon,
+  wallet: WalletIcon,
+  warning: WarningIcon,
+  'warning-circle': WarningCircleIcon,
+  close: XIcon,
+  'copy-paste': CopyIcon,
+  delivery: PackageIcon,
+  approved: CheckCircleIcon,
+} as const;
 
 const customSvgMap = {
-  "apple-pay": ApplePay,
-  "bitcoin": Bitcoin,
-  "blink-icon": BlinkIcon,
-  "btc-book": BtcBook,
-  "close-cross-with-background": CloseCrossWithBackground,
-  "google-pay": GooglePay,
-  "lightning-address": LightningAddress,
-  "payment-error": PaymentError,
-  "payment-pending": PaymentPending,
-  "payment-success": PaymentSuccess,
-  "physical-card": PhysicalCard,
-  "privacy-policy": PrivacyPolicy,
-  "telegram": Telegram,
-  "telegram-simple": TelegramSimple,
-  "receive": Receive,
-  "send": Send,
-  "upgrade": Upgrade,
-  "visa-platinum": VisaPlatinum,
-  "warning-with-background": WarningWithBackground,
-  "welcome": Welcome,
-  "qr-code": QrCode,
-  "btc-hand": BtcHand,
-  "check-badge": CheckBadge,
-  "cloud-arrow-up": CloudArrowUp,
-  "heart-outline": HeartOutline,
-  "btcpay": Btcpay,
-  "donation-button": DonationButton,
-  "woocommerce": Woocommerce,
-  "caret-up-circle": CaretUpCircle,
-  "limits": Limits,
-  "chain": Chain,
-  "spinner": Spinner,
-  "magic-wand": MagicWand,
-  "sunglasses": Sunglasses,
-} as const
+  'apple-pay': ApplePay,
+  bitcoin: Bitcoin,
+  'blink-icon': BlinkIcon,
+  'btc-book': BtcBook,
+  'close-cross-with-background': CloseCrossWithBackground,
+  'google-pay': GooglePay,
+  'lightning-address': LightningAddress,
+  'payment-error': PaymentError,
+  'payment-pending': PaymentPending,
+  'payment-success': PaymentSuccess,
+  'physical-card': PhysicalCard,
+  'privacy-policy': PrivacyPolicy,
+  telegram: Telegram,
+  'telegram-simple': TelegramSimple,
+  receive: Receive,
+  send: Send,
+  upgrade: Upgrade,
+  'visa-platinum': VisaPlatinum,
+  'warning-with-background': WarningWithBackground,
+  welcome: Welcome,
+  'qr-code': QrCode,
+  'btc-hand': BtcHand,
+  'check-badge': CheckBadge,
+  'cloud-arrow-up': CloudArrowUp,
+  'heart-outline': HeartOutline,
+  btcpay: Btcpay,
+  'donation-button': DonationButton,
+  woocommerce: Woocommerce,
+  'caret-up-circle': CaretUpCircle,
+  limits: Limits,
+  chain: Chain,
+  spinner: Spinner,
+  'magic-wand': MagicWand,
+  sunglasses: Sunglasses,
+} as const;
 
-export const icons = { ...phosphorIconMap, ...customSvgMap } as const
+export const icons = { ...phosphorIconMap, ...customSvgMap } as const;
 
-export type IconNamesType = keyof typeof icons
-export const IconNames = Object.keys(icons)
+export type IconNamesType = keyof typeof icons;
+export const IconNames = Object.keys(icons);
 
 // ── Props ───────────────────────────────────────────────────────────────────
 
@@ -265,24 +261,25 @@ export const IconNames = Object.keys(icons)
 type IconSizeProps =
   | { size: number; sizeVariant?: never; width?: never; height?: never }
   | { size?: never; sizeVariant: IconSizeVariant; width?: never; height?: never }
-  | { size?: never; sizeVariant?: never; width: number; height: number }
+  | { size?: never; sizeVariant?: never; width: number; height: number };
 
 type GaloyIconProps = {
-  name: IconNamesType
-  color?: string
-  style?: StyleProp<ViewStyle>
-  backgroundColor?: string
-  opacity?: number
-  containerSize?: number
-  weight?: IconWeight
-} & IconSizeProps
+  name: IconNamesType;
+  color?: string;
+  style?: StyleProp<ViewStyle>;
+  backgroundColor?: string;
+  opacity?: number;
+  containerSize?: number;
+  weight?: IconWeight;
+} & IconSizeProps;
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 export const circleDiameterThatContainsSquare = (squareSize: number) => {
-  const SQRT2 = 1.414
-  return Math.round(squareSize * SQRT2)
-}
+  // biome-ignore lint/suspicious/noApproximativeNumericConstant: Math.SQRT2 rounds some sizes differently (64 gives 91, not 90), changing rendered icon containers
+  const SQRT2 = 1.414;
+  return Math.round(squareSize * SQRT2);
+};
 
 // ── Component ───────────────────────────────────────────────────────────────
 
@@ -309,27 +306,27 @@ export const GaloyIcon = ({
   backgroundColor,
   opacity,
   containerSize,
-  weight = "regular",
+  weight = 'regular',
 }: GaloyIconProps) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   const resolvedSize =
     size ??
     (sizeVariant ? ICON_SIZES[sizeVariant] : undefined) ??
-    Math.max(width ?? 0, height ?? 0)
-  const resolvedColor = color || colors.black
+    Math.max(width ?? 0, height ?? 0);
+  const resolvedColor = color || colors.black;
 
   const styles = useStyles({
     backgroundColor,
     opacity,
     size: resolvedSize,
     containerSize,
-  })
+  });
 
   if (name in phosphorIconMap) {
-    const PhosphorIcon = phosphorIconMap[name as keyof typeof phosphorIconMap]
+    const PhosphorIcon = phosphorIconMap[name as keyof typeof phosphorIconMap];
     if (backgroundColor) {
       return (
         <View style={[style, styles.iconContainerStyle]}>
@@ -340,7 +337,7 @@ export const GaloyIcon = ({
             testID={`icon-${name}`}
           />
         </View>
-      )
+      );
     }
     return (
       <PhosphorIcon
@@ -350,7 +347,7 @@ export const GaloyIcon = ({
         style={[style, { opacity: opacity || 1 }]}
         testID={`icon-${name}`}
       />
-    )
+    );
   }
 
   /**
@@ -360,10 +357,10 @@ export const GaloyIcon = ({
    * which would otherwise crash the whole subtree with "Element type is invalid".
    */
   if (!(name in customSvgMap)) {
-    return null
+    return null;
   }
 
-  const SvgIcon = customSvgMap[name as keyof typeof customSvgMap]
+  const SvgIcon = customSvgMap[name as keyof typeof customSvgMap];
   if (backgroundColor) {
     return (
       <View style={[style, styles.iconContainerStyle]}>
@@ -374,7 +371,7 @@ export const GaloyIcon = ({
           testID={`icon-${name}`}
         />
       </View>
-    )
+    );
   }
   return (
     <SvgIcon
@@ -385,21 +382,21 @@ export const GaloyIcon = ({
       style={style}
       testID={`icon-${name}`}
     />
-  )
-}
+  );
+};
 
 // ── Styles ──────────────────────────────────────────────────────────────────
 
 type UseStylesProps = {
-  backgroundColor?: string
-  opacity?: number
-  size: number
-  containerSize?: number
-}
+  backgroundColor?: string;
+  opacity?: number;
+  size: number;
+  containerSize?: number;
+};
 
 const useStyles = makeStyles(
   (_, { backgroundColor, opacity, size, containerSize }: UseStylesProps) => {
-    const resolvedContainerSize = containerSize ?? circleDiameterThatContainsSquare(size)
+    const resolvedContainerSize = containerSize ?? circleDiameterThatContainsSquare(size);
     return {
       iconContainerStyle: {
         opacity: opacity || 1,
@@ -407,9 +404,9 @@ const useStyles = makeStyles(
         borderRadius: resolvedContainerSize,
         width: resolvedContainerSize,
         height: resolvedContainerSize,
-        alignItems: "center",
-        justifyContent: "center",
+        alignItems: 'center',
+        justifyContent: 'center',
       },
-    }
+    };
   },
-)
+);

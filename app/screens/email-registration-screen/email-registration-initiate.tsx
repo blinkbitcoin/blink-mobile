@@ -1,20 +1,18 @@
-import * as React from "react"
-import { Alert, View } from "react-native"
-import validator from "validator"
-
-import { gql } from "@apollo/client"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Input, Text, makeStyles } from "@rn-vui/themed"
-
-import { testProps } from "@app/utils/testProps"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { Screen } from "@app/components/screen"
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { useUserEmailRegistrationInitiateMutation } from "@app/graphql/generated"
+import { gql } from '@apollo/client';
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { Screen } from '@app/components/screen';
+import { useUserEmailRegistrationInitiateMutation } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Input, makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { Alert, View } from 'react-native';
+import validator from 'validator';
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -23,7 +21,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   buttonsContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 10,
   },
   secondaryButtonContainer: {
@@ -32,8 +30,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   inputContainer: {
     marginBottom: 20,
-    flexDirection: "row",
-    alignItems: "stretch",
+    flexDirection: 'row',
+    alignItems: 'stretch',
     minHeight: 48,
   },
   textContainer: {
@@ -52,7 +50,7 @@ const useStyles = makeStyles(({ colors }) => ({
   errorContainer: {
     marginBottom: 20,
   },
-}))
+}));
 
 gql`
   mutation userEmailRegistrationInitiate($input: UserEmailRegistrationInitiateInput!) {
@@ -70,85 +68,85 @@ gql`
       }
     }
   }
-`
+`;
 
 type EmailRegistrationInitiateScreenProps = {
-  route: RouteProp<RootStackParamList, "emailRegistrationInitiate">
-}
+  route: RouteProp<RootStackParamList, 'emailRegistrationInitiate'>;
+};
 
-export const EmailRegistrationInitiateScreen: React.FC<
-  EmailRegistrationInitiateScreenProps
-> = ({ route }) => {
-  const styles = useStyles()
+export const EmailRegistrationInitiateScreen: React.FC<EmailRegistrationInitiateScreenProps> = ({
+  route,
+}) => {
+  const styles = useStyles();
 
   const navigation =
-    useNavigation<
-      NativeStackNavigationProp<RootStackParamList, "emailRegistrationInitiate">
-    >()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'emailRegistrationInitiate'>>();
 
-  const [emailInput, setEmailInput] = React.useState<string>("")
-  const [errorMessage, setErrorMessage] = React.useState<string>("")
-  const [loading, setLoading] = React.useState<boolean>(false)
-  const { onboarding = false, hasUsername = false } = route.params ?? {}
+  const [emailInput, setEmailInput] = React.useState<string>('');
+  const [errorMessage, setErrorMessage] = React.useState<string>('');
+  const [loading, setLoading] = React.useState<boolean>(false);
+  const { onboarding = false, hasUsername = false } = route.params ?? {};
 
-  const { LL } = useI18nContext()
-  const [setEmailMutation] = useUserEmailRegistrationInitiateMutation()
+  const { LL } = useI18nContext();
+  const [setEmailMutation] = useUserEmailRegistrationInitiateMutation();
 
   const submit = async () => {
     if (!validator.isEmail(emailInput)) {
-      setErrorMessage(LL.EmailRegistrationInitiateScreen.invalidEmail())
-      return
+      setErrorMessage(LL.EmailRegistrationInitiateScreen.invalidEmail());
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
 
     try {
       const { data } = await setEmailMutation({
         variables: { input: { email: emailInput } },
-      })
+      });
 
-      const errors = data?.userEmailRegistrationInitiate.errors
+      const errors = data?.userEmailRegistrationInitiate.errors;
       if (errors && errors.length > 0) {
-        console.log(errors, "errors")
-        setErrorMessage(errors[0].message)
-        return
+        // biome-ignore lint/suspicious/noConsole: deliberate diagnostic of the mutation's errors, pinned by email-registration-initiate.spec.tsx
+        console.log(errors, 'errors');
+        setErrorMessage(errors[0].message);
+        return;
       }
 
-      const emailRegistrationId = data?.userEmailRegistrationInitiate.emailRegistrationId
+      const emailRegistrationId = data?.userEmailRegistrationInitiate.emailRegistrationId;
 
       if (emailRegistrationId) {
-        navigation.navigate("emailRegistrationValidate", {
+        navigation.navigate('emailRegistrationValidate', {
           emailRegistrationId,
           email: emailInput,
           onboarding,
           hasUsername,
-        })
+        });
       } else {
-        setErrorMessage(LL.EmailRegistrationInitiateScreen.missingEmailRegistrationId())
+        setErrorMessage(LL.EmailRegistrationInitiateScreen.missingEmailRegistrationId());
       }
     } catch (err) {
       if (err instanceof Error) {
-        Alert.alert(LL.common.error(), err.message)
+        Alert.alert(LL.common.error(), err.message);
       }
-      console.error(err, "error in setEmailMutation")
+      // biome-ignore lint/suspicious/noConsole: deliberate error report for a failed registration request, pinned by the spec
+      console.error(err, 'error in setEmailMutation');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const onboardingNavigate = () => {
     if (hasUsername) {
-      navigation.navigate("onboarding", {
-        screen: "supportScreen",
-      })
-      return
+      navigation.navigate('onboarding', {
+        screen: 'supportScreen',
+      });
+      return;
     }
 
-    navigation.navigate("onboarding", {
-      screen: "lightningBenefits",
+    navigation.navigate('onboarding', {
+      screen: 'lightningBenefits',
       params: { onboarding },
-    })
-  }
+    });
+  };
 
   return (
     <Screen
@@ -159,7 +157,7 @@ export const EmailRegistrationInitiateScreen: React.FC<
     >
       <View style={styles.viewWrapper}>
         <View style={styles.textContainer}>
-          <Text type={"h2"}>{LL.EmailRegistrationInitiateScreen.header()}</Text>
+          <Text type={'h2'}>{LL.EmailRegistrationInitiateScreen.header()}</Text>
         </View>
 
         <View style={styles.inputContainer}>
@@ -199,5 +197,5 @@ export const EmailRegistrationInitiateScreen: React.FC<
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};

@@ -1,31 +1,29 @@
-import React, { useState } from "react"
-import { Alert, TextInput, View } from "react-native"
-import Modal from "react-native-modal"
-
-import { gql } from "@apollo/client"
-import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { CONTACT_EMAIL_ADDRESS } from "@app/config"
-import { useAccountDeleteMutation, useSettingsScreenQuery } from "@app/graphql/generated"
-import { getBtcWallet, getUsdWallet } from "@app/graphql/wallets-utils"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useAppConfig } from "@app/hooks"
-import useLogout from "@app/hooks/use-logout"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { useTheme, Text, makeStyles } from "@rn-vui/themed"
-
+import { gql } from '@apollo/client';
+import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { CONTACT_EMAIL_ADDRESS } from '@app/config';
+import { useAccountDeleteMutation, useSettingsScreenQuery } from '@app/graphql/generated';
+import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
+import { useAppConfig } from '@app/hooks';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import useLogout from '@app/hooks/use-logout';
 import {
   SwitchProfileOutcome,
   useSwitchToNextProfile,
-} from "@app/hooks/use-switch-to-next-profile"
+} from '@app/hooks/use-switch-to-next-profile';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { useState } from 'react';
+import { Alert, TextInput, View } from 'react-native';
+import Modal from 'react-native-modal';
 
-import { SettingsButton } from "../../button"
-import { useAccountDeleteContext } from "../account-delete-context"
+import { SettingsButton } from '../../button';
+import { useAccountDeleteContext } from '../account-delete-context';
 
 /** The migration flow closes the emptied custodial account with this same mutation, and
  *  codegen allows one document per operation name, so this one is shared: `code` is what
@@ -40,66 +38,64 @@ gql`
       success
     }
   }
-`
+`;
 
 export const Delete = () => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { logout } = useLogout()
-  const { appConfig } = useAppConfig()
-  const { switchToNextProfile } = useSwitchToNextProfile()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { logout } = useLogout();
+  const { appConfig } = useAppConfig();
+  const { switchToNextProfile } = useSwitchToNextProfile();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
-  const [text, setText] = useState("")
-  const [modalVisible, setModalVisible] = useState(false)
+  const [text, setText] = useState('');
+  const [modalVisible, setModalVisible] = useState(false);
   const closeModal = () => {
-    setModalVisible(false)
-    setText("")
-  }
+    setModalVisible(false);
+    setText('');
+  };
 
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { setAccountIsBeingDeleted } = useAccountDeleteContext()
+  const { setAccountIsBeingDeleted } = useAccountDeleteContext();
 
-  const [deleteAccount] = useAccountDeleteMutation({ fetchPolicy: "no-cache" })
+  const [deleteAccount] = useAccountDeleteMutation({ fetchPolicy: 'no-cache' });
 
-  const { data, loading } = useSettingsScreenQuery()
-  const { formatMoneyAmount } = useDisplayCurrency()
+  const { data, loading } = useSettingsScreenQuery();
+  const { formatMoneyAmount } = useDisplayCurrency();
 
-  const btcWallet = getBtcWallet(data?.me?.defaultAccount?.wallets)
-  const usdWallet = getUsdWallet(data?.me?.defaultAccount?.wallets)
+  const btcWallet = getBtcWallet(data?.me?.defaultAccount?.wallets);
+  const usdWallet = getUsdWallet(data?.me?.defaultAccount?.wallets);
 
-  const usdWalletBalance = toUsdMoneyAmount(usdWallet?.balance)
-  const btcWalletBalance = toBtcMoneyAmount(btcWallet?.balance)
+  const usdWalletBalance = toUsdMoneyAmount(usdWallet?.balance);
+  const btcWalletBalance = toBtcMoneyAmount(btcWallet?.balance);
 
-  let usdBalanceWarning = ""
-  let btcBalanceWarning = ""
-  let balancePositive = false
+  let usdBalanceWarning = '';
+  let btcBalanceWarning = '';
+  let balancePositive = false;
   if (usdWalletBalance.amount > 0) {
-    const balance =
-      formatMoneyAmount && formatMoneyAmount({ moneyAmount: usdWalletBalance })
-    usdBalanceWarning = LL.AccountScreen.usdBalanceWarning({ balance })
-    balancePositive = true
+    const balance = formatMoneyAmount?.({ moneyAmount: usdWalletBalance });
+    usdBalanceWarning = LL.AccountScreen.usdBalanceWarning({ balance });
+    balancePositive = true;
   }
 
   if (btcWalletBalance.amount > 0) {
-    const balance =
-      formatMoneyAmount && formatMoneyAmount({ moneyAmount: btcWalletBalance })
-    btcBalanceWarning = LL.AccountScreen.btcBalanceWarning({ balance })
-    balancePositive = true
+    const balance = formatMoneyAmount?.({ moneyAmount: btcWalletBalance });
+    btcBalanceWarning = LL.AccountScreen.btcBalanceWarning({ balance });
+    balancePositive = true;
   }
 
   const fullMessage = (
     usdBalanceWarning +
-    "\n" +
+    '\n' +
     btcBalanceWarning +
-    "\n" +
+    '\n' +
     LL.support.deleteAccountBalanceWarning()
-  ).trim()
+  ).trim();
 
   const deleteAccountAction = async () => {
     if (balancePositive) {
@@ -109,36 +105,36 @@ export const Delete = () => {
           text: LL.common.yes(),
           onPress: async () => setModalVisible(true),
         },
-      ])
+      ]);
     } else {
-      setModalVisible(true)
+      setModalVisible(true);
     }
-  }
+  };
 
   /** The deletion hides every way off this screen while it runs; a deletion that did not
    *  happen has to give them back, or the user is left on a dead screen with no exit. */
   const releaseDeletionLock = () => {
-    navigation.setOptions({ headerLeft: undefined, gestureEnabled: true })
-    setAccountIsBeingDeleted(false)
-  }
+    navigation.setOptions({ headerLeft: undefined, gestureEnabled: true });
+    setAccountIsBeingDeleted(false);
+  };
 
   const deleteUserAccount = async () => {
     try {
-      const accountToDeleteToken = appConfig.token
+      const accountToDeleteToken = appConfig.token;
 
       navigation.setOptions({
         headerLeft: () => null, // Hides the default back button
         gestureEnabled: false, // Disables swipe to go back gesture
-      })
-      setAccountIsBeingDeleted(true)
+      });
+      setAccountIsBeingDeleted(true);
 
-      const res = await deleteAccount()
+      const res = await deleteAccount();
 
       if (res.data?.accountDelete?.success) {
-        setAccountIsBeingDeleted(false)
+        setAccountIsBeingDeleted(false);
 
-        const outcome = await switchToNextProfile(accountToDeleteToken)
-        const hasSwitched = outcome === SwitchProfileOutcome.Switched
+        const outcome = await switchToNextProfile(accountToDeleteToken);
+        const hasSwitched = outcome === SwitchProfileOutcome.Switched;
         if (!hasSwitched) {
           // The logout erases every saved session, which is only correct once
           // we know there is none left. An unreadable store is ignorance, not
@@ -146,11 +142,11 @@ export const Delete = () => {
           // Known cost: the same failed read left the deleted account in that
           // list, so it can still be offered and will 401 once. Cheaper than
           // erasing sessions that were only invisible.
-          const isStoreUnreadable = outcome === SwitchProfileOutcome.ProfilesUnreadable
+          const isStoreUnreadable = outcome === SwitchProfileOutcome.ProfilesUnreadable;
           await logout({
             stateToDefault: true,
             preserveStoredCredentials: isStoreUnreadable,
-          })
+          });
         }
 
         Alert.alert(LL.support.bye(), LL.support.deleteAccountConfirmation(), [
@@ -160,41 +156,40 @@ export const Delete = () => {
               if (!hasSwitched) {
                 navigation.reset({
                   index: 0,
-                  routes: [{ name: "getStarted" }],
-                })
+                  routes: [{ name: 'getStarted' }],
+                });
               }
             },
           },
-        ])
+        ]);
       } else {
         /** The server can answer with neither a success nor a rejection, which reading the
          *  first error unguarded turns into a TypeError: the generic alert then replaces the
          *  reason and the hidden back button never comes back. */
-        const rejectionMessage = res.data?.accountDelete?.errors?.[0]?.message
+        const rejectionMessage = res.data?.accountDelete?.errors?.[0]?.message;
         const deleteErrorMessage = LL.support.deleteAccountError({
           email: CONTACT_EMAIL_ADDRESS,
-        })
+        });
 
-        releaseDeletionLock()
+        releaseDeletionLock();
         Alert.alert(
           LL.common.error(),
-          rejectionMessage
-            ? `${deleteErrorMessage}\n\n${rejectionMessage}`
-            : deleteErrorMessage,
-        )
+          rejectionMessage ? `${deleteErrorMessage}\n\n${rejectionMessage}` : deleteErrorMessage,
+        );
       }
     } catch (err) {
-      console.error(err)
-      releaseDeletionLock()
+      // biome-ignore lint/suspicious/noConsole: intentional error report for a failed account deletion
+      console.error(err);
+      releaseDeletionLock();
       Alert.alert(
         LL.common.error(),
         LL.support.deleteAccountError({ email: CONTACT_EMAIL_ADDRESS }),
-      )
+      );
     }
-  }
+  };
 
   const userWroteDelete =
-    text.toLowerCase().trim() === LL.support.delete().toLocaleLowerCase().trim()
+    text.toLowerCase().trim() === LL.support.delete().toLocaleLowerCase().trim();
 
   const AccountDeletionModal = (
     <Modal
@@ -209,7 +204,7 @@ export const Delete = () => {
           <Text type="h1" bold>
             {LL.support.deleteAccount()}
           </Text>
-          <GaloyIconButton name="close" onPress={closeModal} size={"medium"} />
+          <GaloyIconButton name="close" onPress={closeModal} size={'medium'} />
         </View>
         <Text type="p1">{LL.support.typeDelete({ delete: LL.support.delete() })}</Text>
         <TextInput
@@ -225,7 +220,7 @@ export const Delete = () => {
             title="Confirm"
             disabled={!userWroteDelete}
             onPress={() => {
-              closeModal()
+              closeModal();
               Alert.alert(
                 LL.support.finalConfirmationAccountDeletionTitle(),
                 LL.support.finalConfirmationAccountDeletionMessage(),
@@ -233,14 +228,14 @@ export const Delete = () => {
                   { text: LL.common.cancel(), onPress: () => {} },
                   { text: LL.common.ok(), onPress: () => deleteUserAccount() },
                 ],
-              )
+              );
             }}
           />
           <GaloySecondaryButton title="Cancel" onPress={closeModal} />
         </View>
       </View>
     </Modal>
-  )
+  );
 
   return (
     <>
@@ -255,8 +250,8 @@ export const Delete = () => {
       </Text>
       {AccountDeletionModal}
     </>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   view: {
@@ -264,8 +259,8 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.grey5,
     padding: 20,
     borderRadius: 20,
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     rowGap: 20,
   },
   textInput: {
@@ -276,12 +271,12 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: 8,
   },
   actionButtons: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   warningText: {
     color: colors.primary,
   },
-}))
+}));

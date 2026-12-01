@@ -1,134 +1,134 @@
-import React from "react"
-import { act, fireEvent, render, screen } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
+import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type React from 'react';
 
-import theme from "@app/rne-theme/theme"
+import { MenuSelect } from './menu-select';
+import { MenuSelectItem } from './menu-select-item';
 
-import { MenuSelect } from "./menu-select"
-import { MenuSelectItem } from "./menu-select-item"
+const mockGaloyIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
 
-const mockGaloyIcon = jest.fn<null, [Record<string, unknown>]>(() => null)
-
-jest.mock("@app/components/atomic/galoy-icon", () => ({
+jest.mock('@app/components/atomic/galoy-icon', () => ({
   GaloyIcon: (props: Record<string, unknown>) => {
-    mockGaloyIcon(props)
-    return null
+    mockGaloyIcon(props);
+    return null;
   },
-}))
+}));
+
+// Option labels arrive as expressions, as in the settings screens that use MenuSelect
+const label = { english: 'English', spanish: 'Spanish', german: 'German' };
 
 const renderWithTheme = (ui: React.ReactElement) =>
-  render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
+  render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 
-describe("MenuSelect", () => {
+describe('MenuSelect', () => {
   beforeEach(() => {
-    mockGaloyIcon.mockClear()
-  })
+    mockGaloyIcon.mockClear();
+  });
 
-  it("renders each option and marks only the one matching value as selected", () => {
+  it('renders each option and marks only the one matching value as selected', () => {
     renderWithTheme(
       <MenuSelect value="es" onChange={jest.fn()}>
         <MenuSelectItem value="en" testPropId="lang-en">
-          English
+          {label.english}
         </MenuSelectItem>
         <MenuSelectItem value="es" testPropId="lang-es">
-          Spanish
+          {label.spanish}
         </MenuSelectItem>
-        <MenuSelectItem value="de">German</MenuSelectItem>
+        <MenuSelectItem value="de">{label.german}</MenuSelectItem>
       </MenuSelect>,
-    )
+    );
 
-    expect(screen.getByText("English")).toBeTruthy()
-    expect(screen.getByText("Spanish")).toBeTruthy()
-    expect(screen.getByText("German")).toBeTruthy()
-    expect(screen.getByTestId("lang-en")).toBeTruthy()
-    expect(screen.getByTestId("lang-es")).toBeTruthy()
+    expect(screen.getByText('English')).toBeTruthy();
+    expect(screen.getByText('Spanish')).toBeTruthy();
+    expect(screen.getByText('German')).toBeTruthy();
+    expect(screen.getByTestId('lang-en')).toBeTruthy();
+    expect(screen.getByTestId('lang-es')).toBeTruthy();
     // One check mark, for the selected option only
-    expect(mockGaloyIcon).toHaveBeenCalledTimes(1)
-    expect(mockGaloyIcon).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "check-circle" }),
-    )
-  })
+    expect(mockGaloyIcon).toHaveBeenCalledTimes(1);
+    expect(mockGaloyIcon).toHaveBeenCalledWith(expect.objectContaining({ name: 'check-circle' }));
+  });
 
-  it("accepts a single child", () => {
+  it('accepts a single child', () => {
     renderWithTheme(
       <MenuSelect value="en" onChange={jest.fn()}>
-        <MenuSelectItem value="en">English</MenuSelectItem>
+        <MenuSelectItem value="en">{label.english}</MenuSelectItem>
       </MenuSelect>,
-    )
+    );
 
-    expect(screen.getByText("English")).toBeTruthy()
-    expect(mockGaloyIcon).toHaveBeenCalledTimes(1)
-  })
+    expect(screen.getByText('English')).toBeTruthy();
+    expect(mockGaloyIcon).toHaveBeenCalledTimes(1);
+  });
 
   it("calls onChange with the pressed option's value", async () => {
-    const onChange = jest.fn(() => Promise.resolve())
+    const onChange = jest.fn(() => Promise.resolve());
     renderWithTheme(
       <MenuSelect value="en" onChange={onChange}>
-        <MenuSelectItem value="en">English</MenuSelectItem>
-        <MenuSelectItem value="es">Spanish</MenuSelectItem>
+        <MenuSelectItem value="en">{label.english}</MenuSelectItem>
+        <MenuSelectItem value="es">{label.spanish}</MenuSelectItem>
       </MenuSelect>,
-    )
+    );
 
     await act(async () => {
-      await fireEvent.press(screen.getByText("Spanish"))
-    })
+      await fireEvent.press(screen.getByText('Spanish'));
+    });
 
-    expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith("es")
-  })
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('es');
+  });
 
-  it("ignores presses on the selected option", async () => {
-    const onChange = jest.fn(() => Promise.resolve())
+  it('ignores presses on the selected option', async () => {
+    const onChange = jest.fn(() => Promise.resolve());
     renderWithTheme(
       <MenuSelect value="en" onChange={onChange}>
-        <MenuSelectItem value="en">English</MenuSelectItem>
-        <MenuSelectItem value="es">Spanish</MenuSelectItem>
+        <MenuSelectItem value="en">{label.english}</MenuSelectItem>
+        <MenuSelectItem value="es">{label.spanish}</MenuSelectItem>
       </MenuSelect>,
-    )
+    );
 
     await act(async () => {
-      await fireEvent.press(screen.getByText("English"))
-    })
+      await fireEvent.press(screen.getByText('English'));
+    });
 
-    expect(onChange).not.toHaveBeenCalled()
-  })
+    expect(onChange).not.toHaveBeenCalled();
+  });
 
-  it("blocks other options while one change is in flight, then unblocks", async () => {
-    let finish!: () => void
+  it('blocks other options while one change is in flight, then unblocks', async () => {
+    let finish!: () => void;
     const firstChange = new Promise<void>((resolve) => {
-      finish = resolve
-    })
+      finish = resolve;
+    });
     const onChange = jest
       .fn<Promise<void>, [string]>()
       .mockReturnValueOnce(firstChange)
-      .mockResolvedValue(undefined)
+      .mockResolvedValue(undefined);
     renderWithTheme(
       <MenuSelect value="en" onChange={onChange}>
-        <MenuSelectItem value="en">English</MenuSelectItem>
-        <MenuSelectItem value="es">Spanish</MenuSelectItem>
-        <MenuSelectItem value="de">German</MenuSelectItem>
+        <MenuSelectItem value="en">{label.english}</MenuSelectItem>
+        <MenuSelectItem value="es">{label.spanish}</MenuSelectItem>
+        <MenuSelectItem value="de">{label.german}</MenuSelectItem>
       </MenuSelect>,
-    )
+    );
 
     act(() => {
-      fireEvent.press(screen.getByText("Spanish"))
-    })
+      fireEvent.press(screen.getByText('Spanish'));
+    });
     await act(async () => {
-      await fireEvent.press(screen.getByText("German"))
-    })
+      await fireEvent.press(screen.getByText('German'));
+    });
 
-    expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith("es")
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('es');
 
     await act(async () => {
-      finish()
-      await firstChange
-    })
+      finish();
+      await firstChange;
+    });
     await act(async () => {
-      await fireEvent.press(screen.getByText("German"))
-    })
+      await fireEvent.press(screen.getByText('German'));
+    });
 
-    expect(onChange).toHaveBeenCalledTimes(2)
-    expect(onChange).toHaveBeenLastCalledWith("de")
-  })
-})
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(onChange).toHaveBeenLastCalledWith('de');
+  });
+});

@@ -1,19 +1,19 @@
-import React from "react"
-import { Platform, View } from "react-native"
-import { HeaderBackButton } from "@react-navigation/elements"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackHeaderBackProps } from "@react-navigation/native-stack"
-import { makeStyles, useTheme } from "@rn-vui/themed"
+import { HeaderBackButton } from '@react-navigation/elements';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackHeaderBackProps } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Platform, View } from 'react-native';
 
 // native-stack wraps headerLeft in react-native-screens' ScreenStackHeaderLeftView,
 // which applies its own standard leading inset (~16dp on Android). The elements
 // HeaderBackButton was tuned for the old JS stack (no such inset), so it now sits
 // ~10px too far right. Pull it back on Android to restore the previous position.
 // (Migration to native-stack: PR #3840 / commit 4b6bff263.)
-const ANDROID_BACK_BUTTON_INSET_CORRECTION = -10
+const ANDROID_BACK_BUTTON_INSET_CORRECTION = -10;
 
 export const InvisibleBackButton = (): React.ReactNode => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <View
       pointerEvents="none"
@@ -23,21 +23,21 @@ export const InvisibleBackButton = (): React.ReactNode => {
     >
       <HeaderBackButton style={styles.backButton} />
     </View>
-  )
-}
+  );
+};
 
 type HeaderBackControlParams = {
-  canGoBack?: boolean
-}
+  canGoBack?: boolean;
+};
 
 const HeaderBackButtonWithTheme = (
   props: React.ComponentProps<typeof HeaderBackButton>,
 ): React.ReactNode => {
-  const navigation = useNavigation()
-  const styles = useStyles()
+  const navigation = useNavigation();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
   return (
     <HeaderBackButton
       {...props}
@@ -46,8 +46,8 @@ const HeaderBackButtonWithTheme = (
       pressOpacity={1}
       style={styles.backButton}
     />
-  )
-}
+  );
+};
 
 /**
  * The render function handed to `headerLeft` must never call hooks itself, which is why
@@ -61,18 +61,18 @@ const HeaderBackButtonWithTheme = (
  * boundary (#4176).
  */
 export const headerBackControl = ({ canGoBack = true }: HeaderBackControlParams = {}) => {
-  const HeaderBack = (props: NativeStackHeaderBackProps): React.ReactNode =>
-    canGoBack ? <HeaderBackButtonWithTheme {...props} /> : <InvisibleBackButton />
+  const renderHeaderBack = (props: NativeStackHeaderBackProps): React.ReactNode =>
+    canGoBack ? <HeaderBackButtonWithTheme {...props} /> : <InvisibleBackButton />;
 
-  return HeaderBack
-}
+  return renderHeaderBack;
+};
 
 /** The platform check sits inside the factory rather than in a module constant so the
  *  spec can vary `Platform.OS` per case without re-importing the module. makeStyles
  *  memoizes per hook instance, so a fresh render always re-reads it. */
 const useStyles = makeStyles(() => {
-  const isAndroid = Platform.OS === "android"
-  const backButtonInsetCorrection = isAndroid ? ANDROID_BACK_BUTTON_INSET_CORRECTION : 0
+  const isAndroid = Platform.OS === 'android';
+  const backButtonInsetCorrection = isAndroid ? ANDROID_BACK_BUTTON_INSET_CORRECTION : 0;
 
   return {
     container: {
@@ -81,5 +81,5 @@ const useStyles = makeStyles(() => {
     backButton: {
       marginLeft: backButtonInsetCorrection,
     },
-  }
-})
+  };
+});

@@ -1,18 +1,19 @@
-import React from "react"
-import { StyleSheet } from "react-native"
-import { render, screen } from "@testing-library/react-native"
-import { Text, ThemeProvider } from "@rn-vui/themed"
-
-import { dark, light } from "@app/rne-theme/colors"
-import theme from "@app/rne-theme/theme"
+import { dark, light } from '@app/rne-theme/colors';
+import theme from '@app/rne-theme/theme';
+import { Text, ThemeProvider } from '@rn-vui/themed';
+import { render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 type TextStyleFn = (
   props: { color?: string; type?: string; bold?: boolean },
   themeArg: { colors: Record<string, string> },
-) => { style: Record<string, unknown> }
+) => { style: Record<string, unknown> };
 
-const textStyle = (props: { color?: string; type?: string; bold?: boolean }) =>
-  (theme.components?.Text as unknown as TextStyleFn)(props, { colors: light }).style
+const textStyle = (props: { color?: string; type?: string; bold?: boolean }) => {
+  const textStyleFn = theme.components?.Text as unknown as TextStyleFn | undefined;
+  if (!textStyleFn) throw new Error('theme defines no Text component styles');
+  return textStyleFn(props, { colors: light }).style;
+};
 
 const sizes = {
   h1: { fontSize: 24, lineHeight: 32 },
@@ -21,68 +22,68 @@ const sizes = {
   p2: { fontSize: 16, lineHeight: 24 },
   p3: { fontSize: 14, lineHeight: 18 },
   p4: { fontSize: 12, lineHeight: 18 },
-} as const
+} as const;
 
-describe("theme", () => {
-  it("starts in light mode with the app palettes", () => {
-    expect(theme.mode).toBe("light")
-    expect(theme.lightColors).toMatchObject(light)
-    expect(theme.darkColors).toMatchObject(dark)
-  })
+describe('theme', () => {
+  it('starts in light mode with the app palettes', () => {
+    expect(theme.mode).toBe('light');
+    expect(theme.lightColors).toMatchObject(light);
+    expect(theme.darkColors).toMatchObject(dark);
+  });
 
-  it("rounds buttons into pills with fixed padding", () => {
+  it('rounds buttons into pills with fixed padding', () => {
     expect(theme.components?.Button).toEqual({
       containerStyle: { borderRadius: 50 },
       buttonStyle: { paddingHorizontal: 32, paddingVertical: 8, borderRadius: 50 },
-    })
-  })
+    });
+  });
 
-  describe("Text", () => {
-    it("defaults to the palette black in the regular font with no size", () => {
+  describe('Text', () => {
+    it('defaults to the palette black in the regular font with no size', () => {
       expect(textStyle({})).toEqual({
         color: light.black,
-        fontFamily: "SourceSansPro-Regular",
-      })
-    })
+        fontFamily: 'SourceSansPro-Regular',
+      });
+    });
 
-    it("uses the colour passed on the element over the palette black", () => {
-      expect(textStyle({ color: "#123456" }).color).toBe("#123456")
-    })
+    it('uses the colour passed on the element over the palette black', () => {
+      expect(textStyle({ color: '#123456' }).color).toBe('#123456');
+    });
 
     it.each(Object.entries(sizes))(
-      "sizes %s text and keeps it regular weight unless bold",
+      'sizes %s text and keeps it regular weight unless bold',
       (type, size) => {
         expect(textStyle({ type })).toEqual({
           color: light.black,
-          fontFamily: "SourceSansPro-Regular",
+          fontFamily: 'SourceSansPro-Regular',
           ...size,
-          fontWeight: "400",
-        })
+          fontWeight: '400',
+        });
         expect(textStyle({ type, bold: true })).toEqual({
           color: light.black,
-          fontFamily: "SourceSansPro-Regular",
+          fontFamily: 'SourceSansPro-Regular',
           ...size,
-          fontWeight: "600",
-        })
+          fontWeight: '600',
+        });
       },
-    )
+    );
 
-    it("styles a rendered Text through the provider", () => {
+    it('styles a rendered Text through the provider', () => {
       render(
         <ThemeProvider theme={theme}>
           <Text type="h1" bold>
             Hello
           </Text>
         </ThemeProvider>,
-      )
+      );
 
-      expect(StyleSheet.flatten(screen.getByText("Hello").props.style)).toMatchObject({
+      expect(StyleSheet.flatten(screen.getByText('Hello').props.style)).toMatchObject({
         color: light.black,
-        fontFamily: "SourceSansPro-Regular",
+        fontFamily: 'SourceSansPro-Regular',
         fontSize: 24,
         lineHeight: 32,
-        fontWeight: "600",
-      })
-    })
-  })
-})
+        fontWeight: '600',
+      });
+    });
+  });
+});

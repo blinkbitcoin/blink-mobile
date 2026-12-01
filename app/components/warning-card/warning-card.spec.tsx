@@ -1,157 +1,156 @@
-import React from "react"
-import { Animated, Text as RNText, View } from "react-native"
-import { render, fireEvent } from "@testing-library/react-native"
+// biome-ignore-all lint/correctness/noReactNativeRawText: WarningCard wraps its string children in its own Text (as its callers rely on); wrapping them here would nest a second Text and test a different tree, e.g. numberOfLines would no longer sit on the matched node
+import { WarningCard } from '@app/components/warning-card';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { Animated, Text as RNText, View } from 'react-native';
 
-import { WarningCard } from "@app/components/warning-card"
-
-jest.mock("@rn-vui/themed", () => {
+jest.mock('@rn-vui/themed', () => {
   const colors = {
-    warning: "#E18E02",
-    grey5: "#EAEAEA",
-    grey7: "#F9F9F9",
-  }
+    warning: '#E18E02',
+    grey5: '#EAEAEA',
+    grey7: '#F9F9F9',
+  };
   return {
     Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
     useTheme: () => ({ theme: { colors } }),
-    makeStyles:
-      (styles: (theme: { colors: typeof colors }) => Record<string, object>) => () =>
-        styles({ colors }),
-  }
-})
+    makeStyles: (styles: (theme: { colors: typeof colors }) => Record<string, object>) => () =>
+      styles({ colors }),
+  };
+});
 
-jest.mock("@app/components/atomic/galoy-icon", () => ({
+jest.mock('@app/components/atomic/galoy-icon', () => ({
   GaloyIcon: ({ name }: { name: string; size: number; color: string }) => (
     <View testID={`galoy-icon-${name}`}>
       <RNText>{name}</RNText>
     </View>
   ),
-}))
+}));
 
-const extraStyle = { marginTop: 4 }
+const extraStyle = { marginTop: 4 };
 
-describe("WarningCard", () => {
-  describe("rendering", () => {
-    it("renders the title", () => {
-      const { getByText } = render(<WarningCard title="Do not share this" />)
+describe('WarningCard', () => {
+  describe('rendering', () => {
+    it('renders the title', () => {
+      const { getByText } = render(<WarningCard title="Do not share this" />);
 
-      expect(getByText("Do not share this")).toBeTruthy()
-    })
+      expect(getByText('Do not share this')).toBeTruthy();
+    });
 
-    it("renders body children", () => {
-      const { getByText } = render(<WarningCard>Some helpful body text</WarningCard>)
+    it('renders body children', () => {
+      const { getByText } = render(<WarningCard>Some helpful body text</WarningCard>);
 
-      expect(getByText("Some helpful body text")).toBeTruthy()
-    })
+      expect(getByText('Some helpful body text')).toBeTruthy();
+    });
 
-    it("renders both title and body", () => {
-      const { getByText } = render(<WarningCard title="Heading">Body</WarningCard>)
+    it('renders both title and body', () => {
+      const { getByText } = render(<WarningCard title="Heading">Body</WarningCard>);
 
-      expect(getByText("Heading")).toBeTruthy()
-      expect(getByText("Body")).toBeTruthy()
-    })
-  })
+      expect(getByText('Heading')).toBeTruthy();
+      expect(getByText('Body')).toBeTruthy();
+    });
+  });
 
-  describe("warning affordance", () => {
-    it("shows the warning icon next to the title", () => {
-      const { getByTestId } = render(<WarningCard title="Warning title" />)
+  describe('warning affordance', () => {
+    it('shows the warning icon next to the title', () => {
+      const { getByTestId } = render(<WarningCard title="Warning title" />);
 
-      expect(getByTestId("galoy-icon-warning")).toBeTruthy()
-    })
+      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+    });
 
-    it("shows the warning icon next to the body when there is no title", () => {
-      const { getByTestId } = render(<WarningCard>Body only</WarningCard>)
+    it('shows the warning icon next to the body when there is no title', () => {
+      const { getByTestId } = render(<WarningCard>Body only</WarningCard>);
 
-      expect(getByTestId("galoy-icon-warning")).toBeTruthy()
-    })
+      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+    });
 
-    it("shows a single warning icon when both title and body are present", () => {
-      const { getAllByTestId } = render(<WarningCard title="Heading">Body</WarningCard>)
+    it('shows a single warning icon when both title and body are present', () => {
+      const { getAllByTestId } = render(<WarningCard title="Heading">Body</WarningCard>);
 
-      expect(getAllByTestId("galoy-icon-warning")).toHaveLength(1)
-    })
-  })
+      expect(getAllByTestId('galoy-icon-warning')).toHaveLength(1);
+    });
+  });
 
-  describe("press behavior", () => {
-    it("calls onPress when pressed", () => {
-      const onPress = jest.fn()
-      const { getByText } = render(<WarningCard onPress={onPress}>Tap me</WarningCard>)
+  describe('press behavior', () => {
+    it('calls onPress when pressed', () => {
+      const onPress = jest.fn();
+      const { getByText } = render(<WarningCard onPress={onPress}>Tap me</WarningCard>);
 
-      fireEvent.press(getByText("Tap me"))
+      fireEvent.press(getByText('Tap me'));
 
-      expect(onPress).toHaveBeenCalledTimes(1)
-    })
+      expect(onPress).toHaveBeenCalledTimes(1);
+    });
 
-    it("does not crash when rendered without onPress", () => {
-      const { toJSON } = render(<WarningCard title="Static card" />)
+    it('does not crash when rendered without onPress', () => {
+      const { toJSON } = render(<WarningCard title="Static card" />);
 
-      expect(toJSON()).toBeTruthy()
-    })
+      expect(toJSON()).toBeTruthy();
+    });
 
-    it("shrinks the card while pressed and restores it on release", () => {
-      const start = jest.fn()
+    it('shrinks the card while pressed and restores it on release', () => {
+      const start = jest.fn();
       const timingSpy = jest
-        .spyOn(Animated, "timing")
-        .mockReturnValue({ start } as unknown as Animated.CompositeAnimation)
-      const { getByText } = render(<WarningCard onPress={jest.fn()}>Tap me</WarningCard>)
+        .spyOn(Animated, 'timing')
+        .mockReturnValue({ start } as unknown as Animated.CompositeAnimation);
+      const { getByText } = render(<WarningCard onPress={jest.fn()}>Tap me</WarningCard>);
 
-      fireEvent(getByText("Tap me"), "pressIn")
+      fireEvent(getByText('Tap me'), 'pressIn');
 
       expect(timingSpy).toHaveBeenLastCalledWith(
         expect.any(Animated.Value),
         expect.objectContaining({ toValue: 0.95, duration: 200, useNativeDriver: true }),
-      )
-      expect(start).toHaveBeenCalledTimes(1)
+      );
+      expect(start).toHaveBeenCalledTimes(1);
 
-      fireEvent(getByText("Tap me"), "pressOut")
+      fireEvent(getByText('Tap me'), 'pressOut');
 
       expect(timingSpy).toHaveBeenLastCalledWith(
         expect.any(Animated.Value),
         expect.objectContaining({ toValue: 1, duration: 100, useNativeDriver: true }),
-      )
-      expect(start).toHaveBeenCalledTimes(2)
-      timingSpy.mockRestore()
-    })
-  })
+      );
+      expect(start).toHaveBeenCalledTimes(2);
+      timingSpy.mockRestore();
+    });
+  });
 
-  describe("card surface", () => {
-    it("uses the static background and a warning border when not pressable", () => {
-      const { toJSON } = render(<WarningCard style={extraStyle}>Body</WarningCard>)
-      const root = toJSON() as unknown as { props: { style: object } }
+  describe('card surface', () => {
+    it('uses the static background and a warning border when not pressable', () => {
+      const { toJSON } = render(<WarningCard style={extraStyle}>Body</WarningCard>);
+      const root = toJSON() as unknown as { props: { style: object } };
 
       expect(root.props.style).toEqual([
-        { borderRadius: 8, padding: 14, borderWidth: 1, borderColor: "#E18E02" },
-        { backgroundColor: "#F9F9F9" },
+        { borderRadius: 8, padding: 14, borderWidth: 1, borderColor: '#E18E02' },
+        { backgroundColor: '#F9F9F9' },
         { marginTop: 4 },
-      ])
-    })
+      ]);
+    });
 
-    it("uses the active background when pressable", () => {
+    it('uses the active background when pressable', () => {
       const { getByText, toJSON } = render(
         <WarningCard onPress={jest.fn()} style={extraStyle}>
           Tap me
         </WarningCard>,
-      )
+      );
 
-      expect(getByText("Tap me")).toBeTruthy()
-      expect(JSON.stringify(toJSON())).toContain('"backgroundColor":"#EAEAEA"')
-      expect(JSON.stringify(toJSON())).not.toContain('"backgroundColor":"#F9F9F9"')
-    })
-  })
+      expect(getByText('Tap me')).toBeTruthy();
+      expect(JSON.stringify(toJSON())).toContain('"backgroundColor":"#EAEAEA"');
+      expect(JSON.stringify(toJSON())).not.toContain('"backgroundColor":"#F9F9F9"');
+    });
+  });
 
-  describe("empty content", () => {
-    it("renders neither title nor body when both are missing", () => {
-      const { queryByTestId } = render(<WarningCard />)
+  describe('empty content', () => {
+    it('renders neither title nor body when both are missing', () => {
+      const { queryByTestId } = render(<WarningCard />);
 
-      expect(queryByTestId("galoy-icon-warning")).toBeNull()
-    })
-  })
+      expect(queryByTestId('galoy-icon-warning')).toBeNull();
+    });
+  });
 
-  describe("body text", () => {
-    it("passes numberOfLines to the body and ellipsizes at the tail", () => {
-      const { getByText } = render(<WarningCard numberOfLines={3}>Long body</WarningCard>)
+  describe('body text', () => {
+    it('passes numberOfLines to the body and ellipsizes at the tail', () => {
+      const { getByText } = render(<WarningCard numberOfLines={3}>Long body</WarningCard>);
 
-      expect(getByText("Long body").props.numberOfLines).toBe(3)
-      expect(getByText("Long body").props.ellipsizeMode).toBe("tail")
-    })
-  })
-})
+      expect(getByText('Long body').props.numberOfLines).toBe(3);
+      expect(getByText('Long body').props.ellipsizeMode).toBe('tail');
+    });
+  });
+});

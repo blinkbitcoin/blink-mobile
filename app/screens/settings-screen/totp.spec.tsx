@@ -1,47 +1,45 @@
-import React from "react"
-import { ActivityIndicator, Alert, AlertButton } from "react-native"
-import { act, fireEvent, render } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import theme from '@app/rne-theme/theme';
+import { TotpSetting } from '@app/screens/settings-screen/totp';
+import { AccountType } from '@app/types/wallet';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { ActivityIndicator, Alert, type AlertButton } from 'react-native';
 
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import theme from "@app/rne-theme/theme"
-import { TotpSetting } from "@app/screens/settings-screen/totp"
-import { AccountType } from "@app/types/wallet"
+const mockNavigate = jest.fn();
+const mockActiveAccount = jest.fn();
+const mockSettingsQuery = jest.fn();
+const mockRefetch = jest.fn();
+const mockTotpDelete = jest.fn();
 
-const mockNavigate = jest.fn()
-const mockActiveAccount = jest.fn()
-const mockSettingsQuery = jest.fn()
-const mockRefetch = jest.fn()
-const mockTotpDelete = jest.fn()
-
-jest.mock("@app/graphql/generated", () => ({
+jest.mock('@app/graphql/generated', () => ({
   useSettingsScreenQuery: (options: unknown) => mockSettingsQuery(options),
   useUserTotpDeleteMutation: () => [mockTotpDelete],
-}))
+}));
 
-jest.mock("@app/hooks/use-account-registry", () => ({
+jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({ activeAccount: mockActiveAccount() }),
-}))
+}));
 
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate }),
-}))
+}));
 
 /** Stands in for the icon button so the delete control can be found by testID. */
-jest.mock("@app/components/atomic/galoy-icon-button", () => {
-  const { Pressable } = jest.requireActual<typeof import("react-native")>("react-native")
-  const ReactActual = jest.requireActual<typeof import("react")>("react")
+jest.mock('@app/components/atomic/galoy-icon-button', () => {
+  const { Pressable } = jest.requireActual<typeof import('react-native')>('react-native');
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
   return {
     GaloyIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
       ReactActual.createElement(Pressable, { testID: `icon-button-${name}`, onPress }),
-  }
-})
+  };
+});
 
-loadLocale("en")
-const LL = i18nObject("en")
+loadLocale('en');
+const LL = i18nObject('en');
 
 const renderTotp = () =>
   render(
@@ -50,238 +48,237 @@ const renderTotp = () =>
         <TotpSetting />
       </TypesafeI18n>
     </ThemeProvider>,
-  )
+  );
 
 const setQuery = ({
   totpEnabled,
   loading = false,
 }: {
-  totpEnabled?: boolean | null
-  loading?: boolean
+  totpEnabled?: boolean | null;
+  loading?: boolean;
 }) =>
   mockSettingsQuery.mockReturnValue({
     data: totpEnabled === undefined ? undefined : { me: { totpEnabled } },
     loading,
     refetch: mockRefetch,
-  })
+  });
 
 const alertButtons = (callIndex = 0): AlertButton[] =>
-  jest.mocked(Alert.alert).mock.calls[callIndex][2] as AlertButton[]
+  jest.mocked(Alert.alert).mock.calls[callIndex][2] as AlertButton[];
 
 const pressAlertButton = async (label: string) => {
-  const button = alertButtons().find(({ text }) => text === label)
+  const button = alertButtons().find(({ text }) => text === label);
   await act(async () => {
-    await button?.onPress?.()
-  })
-}
+    await button?.onPress?.();
+  });
+};
 
-describe("TotpSetting", () => {
+describe('TotpSetting', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    jest.spyOn(Alert, "alert").mockImplementation(() => {})
-    jest.spyOn(console, "log").mockImplementation(() => {})
-    mockActiveAccount.mockReturnValue({ type: AccountType.Custodial })
-    mockRefetch.mockResolvedValue({})
-    setQuery({ totpEnabled: false })
-  })
+    jest.clearAllMocks();
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
+    mockRefetch.mockResolvedValue({});
+    setQuery({ totpEnabled: false });
+  });
 
-  it("reads the settings query from the cache only", () => {
-    renderTotp()
+  it('reads the settings query from the cache only', () => {
+    renderTotp();
 
-    expect(mockSettingsQuery).toHaveBeenCalledWith({ fetchPolicy: "cache-only" })
-  })
+    expect(mockSettingsQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-only' });
+  });
 
-  it("renders nothing for a self-custodial account", () => {
-    mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial })
+  it('renders nothing for a self-custodial account', () => {
+    mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
 
-    const { toJSON } = renderTotp()
+    const { toJSON } = renderTotp();
 
-    expect(toJSON()).toBeNull()
-  })
+    expect(toJSON()).toBeNull();
+  });
 
-  it("renders the row when there is no active account", () => {
-    mockActiveAccount.mockReturnValue(undefined)
+  it('renders the row when there is no active account', () => {
+    mockActiveAccount.mockReturnValue(undefined);
 
-    const { getByText } = renderTotp()
+    const { getByText } = renderTotp();
 
-    expect(getByText(LL.AccountScreen.totp())).toBeTruthy()
-  })
+    expect(getByText(LL.AccountScreen.totp())).toBeTruthy();
+  });
 
-  it("shows a skeleton instead of the row while the query loads", () => {
-    setQuery({ totpEnabled: false, loading: true })
+  it('shows a skeleton instead of the row while the query loads', () => {
+    setQuery({ totpEnabled: false, loading: true });
 
-    const { queryByText } = renderTotp()
+    const { queryByText } = renderTotp();
 
-    expect(queryByText(LL.AccountScreen.totp())).toBeNull()
-  })
+    expect(queryByText(LL.AccountScreen.totp())).toBeNull();
+  });
 
-  describe("when two-factor authentication is disabled", () => {
-    it("shows the title without an enabled subtitle or delete button", () => {
-      const { getByText, queryByText, queryByTestId } = renderTotp()
+  describe('when two-factor authentication is disabled', () => {
+    it('shows the title without an enabled subtitle or delete button', () => {
+      const { getByText, queryByText, queryByTestId } = renderTotp();
 
-      expect(getByText(LL.AccountScreen.totp())).toBeTruthy()
-      expect(queryByText(LL.common.enabled())).toBeNull()
-      expect(queryByTestId("icon-button-close")).toBeNull()
-    })
+      expect(getByText(LL.AccountScreen.totp())).toBeTruthy();
+      expect(queryByText(LL.common.enabled())).toBeNull();
+      expect(queryByTestId('icon-button-close')).toBeNull();
+    });
 
-    it("treats missing data as disabled", () => {
-      setQuery({ totpEnabled: undefined })
+    it('treats missing data as disabled', () => {
+      setQuery({ totpEnabled: undefined });
 
-      const { queryByText } = renderTotp()
+      const { queryByText } = renderTotp();
 
-      expect(queryByText(LL.common.enabled())).toBeNull()
-    })
+      expect(queryByText(LL.common.enabled())).toBeNull();
+    });
 
-    it("navigates to the registration flow when the row is pressed", () => {
-      const { getByTestId } = renderTotp()
+    it('navigates to the registration flow when the row is pressed', () => {
+      const { getByTestId } = renderTotp();
 
-      fireEvent.press(getByTestId(LL.AccountScreen.totp()))
+      fireEvent.press(getByTestId(LL.AccountScreen.totp()));
 
-      expect(mockNavigate).toHaveBeenCalledWith("totpRegistrationInitiate")
-    })
-  })
+      expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationInitiate');
+    });
+  });
 
-  describe("when two-factor authentication is enabled", () => {
-    beforeEach(() => setQuery({ totpEnabled: true }))
+  describe('when two-factor authentication is enabled', () => {
+    beforeEach(() => setQuery({ totpEnabled: true }));
 
-    it("shows the enabled subtitle and a delete button", () => {
-      const { getByText, getByTestId } = renderTotp()
+    it('shows the enabled subtitle and a delete button', () => {
+      const { getByText, getByTestId } = renderTotp();
 
-      expect(getByText(LL.common.enabled())).toBeTruthy()
-      expect(getByTestId("icon-button-close")).toBeTruthy()
-    })
+      expect(getByText(LL.common.enabled())).toBeTruthy();
+      expect(getByTestId('icon-button-close')).toBeTruthy();
+    });
 
-    it("does not navigate when the row is pressed", () => {
-      const { getByTestId } = renderTotp()
+    it('does not navigate when the row is pressed', () => {
+      const { getByTestId } = renderTotp();
 
-      fireEvent.press(getByTestId(LL.AccountScreen.totp()))
+      fireEvent.press(getByTestId(LL.AccountScreen.totp()));
 
-      expect(mockNavigate).not.toHaveBeenCalled()
-    })
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
 
-    it("asks for confirmation before deleting", () => {
-      const { getByTestId } = renderTotp()
+    it('asks for confirmation before deleting', () => {
+      const { getByTestId } = renderTotp();
 
-      fireEvent.press(getByTestId("icon-button-close"))
+      fireEvent.press(getByTestId('icon-button-close'));
 
       expect(Alert.alert).toHaveBeenCalledWith(
         LL.AccountScreen.totpDeleteAlertTitle(),
         LL.AccountScreen.totpDeleteAlertContent(),
         expect.any(Array),
-      )
-      expect(alertButtons().map(({ text }) => text)).toEqual([
-        LL.common.cancel(),
-        LL.common.ok(),
-      ])
-    })
+      );
+      expect(alertButtons().map(({ text }) => text)).toEqual([LL.common.cancel(), LL.common.ok()]);
+    });
 
-    it("does nothing when the confirmation is cancelled", async () => {
-      const { getByTestId } = renderTotp()
-      fireEvent.press(getByTestId("icon-button-close"))
+    it('does nothing when the confirmation is cancelled', async () => {
+      const { getByTestId } = renderTotp();
+      fireEvent.press(getByTestId('icon-button-close'));
 
-      await pressAlertButton(LL.common.cancel())
+      await pressAlertButton(LL.common.cancel());
 
-      expect(mockTotpDelete).not.toHaveBeenCalled()
-      expect(Alert.alert).toHaveBeenCalledTimes(1)
-    })
+      expect(mockTotpDelete).not.toHaveBeenCalled();
+      expect(Alert.alert).toHaveBeenCalledTimes(1);
+    });
 
-    it("deletes, refetches and reports deactivation on success", async () => {
+    it('deletes, refetches and reports deactivation on success', async () => {
       mockTotpDelete.mockResolvedValue({
         data: { userTotpDelete: { errors: [], me: { totpEnabled: false } } },
-      })
-      const { getByTestId } = renderTotp()
-      fireEvent.press(getByTestId("icon-button-close"))
+      });
+      const { getByTestId } = renderTotp();
+      fireEvent.press(getByTestId('icon-button-close'));
 
-      await pressAlertButton(LL.common.ok())
+      await pressAlertButton(LL.common.ok());
 
-      expect(mockTotpDelete).toHaveBeenCalledTimes(1)
-      expect(mockRefetch).toHaveBeenCalledTimes(1)
-      expect(Alert.alert).toHaveBeenLastCalledWith(LL.AccountScreen.totpDeactivated())
-    })
+      expect(mockTotpDelete).toHaveBeenCalledTimes(1);
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+      expect(Alert.alert).toHaveBeenLastCalledWith(LL.AccountScreen.totpDeactivated());
+    });
 
-    it("shows a spinner while the delete is in flight", async () => {
-      let resolveDelete: (value: unknown) => void = () => {}
+    it('shows a spinner while the delete is in flight', async () => {
+      let resolveDelete: (value: unknown) => void = () => {};
       mockTotpDelete.mockReturnValue(
         new Promise((resolve) => {
-          resolveDelete = resolve
+          resolveDelete = resolve;
         }),
-      )
-      const view = renderTotp()
-      const { getByTestId, queryByText } = view
-      fireEvent.press(getByTestId("icon-button-close"))
-      const okButton = alertButtons().find(({ text }) => text === LL.common.ok())
+      );
+      const view = renderTotp();
+      const { getByTestId, queryByText } = view;
+      fireEvent.press(getByTestId('icon-button-close'));
+      const okButton = alertButtons().find(({ text }) => text === LL.common.ok());
 
-      let pending: Promise<void> | void = undefined
+      let pending: Promise<void> | void;
       act(() => {
-        pending = okButton?.onPress?.()
-      })
+        pending = okButton?.onPress?.();
+      });
 
-      expect(view.UNSAFE_queryByType(ActivityIndicator)).not.toBeNull()
-      expect(queryByText(LL.AccountScreen.totp())).toBeNull()
+      expect(view.UNSAFE_queryByType(ActivityIndicator)).not.toBeNull();
+      expect(queryByText(LL.AccountScreen.totp())).toBeNull();
 
       await act(async () => {
         resolveDelete({
           data: { userTotpDelete: { errors: [], me: { totpEnabled: false } } },
-        })
-        await pending
-      })
+        });
+        await pending;
+      });
 
-      expect(view.UNSAFE_queryByType(ActivityIndicator)).toBeNull()
-      expect(queryByText(LL.AccountScreen.totp())).not.toBeNull()
-    })
+      expect(view.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+      expect(queryByText(LL.AccountScreen.totp())).not.toBeNull();
+    });
 
-    it("shows the first server error when totp is still enabled", async () => {
-      const errors = [{ message: "Cannot delete" }, { message: "Second" }]
+    it('shows the first server error when totp is still enabled', async () => {
+      const errors = [{ message: 'Cannot delete' }, { message: 'Second' }];
       mockTotpDelete.mockResolvedValue({
         data: { userTotpDelete: { errors, me: { totpEnabled: true } } },
-      })
-      const { getByTestId } = renderTotp()
-      fireEvent.press(getByTestId("icon-button-close"))
+      });
+      const { getByTestId } = renderTotp();
+      fireEvent.press(getByTestId('icon-button-close'));
 
-      await pressAlertButton(LL.common.ok())
+      await pressAlertButton(LL.common.ok());
 
-      expect(mockRefetch).toHaveBeenCalledTimes(1)
-      expect(console.log).toHaveBeenCalledWith(errors)
-      expect(Alert.alert).toHaveBeenLastCalledWith(LL.common.error(), "Cannot delete")
-    })
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+      // biome-ignore lint/suspicious/noConsole: asserts the screen's deliberate diagnostic log
+      expect(console.log).toHaveBeenCalledWith(errors);
+      expect(Alert.alert).toHaveBeenLastCalledWith(LL.common.error(), 'Cannot delete');
+    });
 
-    it("shows an error without a message when there is no data and no errors", async () => {
+    it('shows an error without a message when there is no data and no errors', async () => {
       mockTotpDelete.mockResolvedValue({
         data: { userTotpDelete: { errors: [], me: null } },
-      })
-      const { getByTestId } = renderTotp()
-      fireEvent.press(getByTestId("icon-button-close"))
+      });
+      const { getByTestId } = renderTotp();
+      fireEvent.press(getByTestId('icon-button-close'));
 
-      await pressAlertButton(LL.common.ok())
+      await pressAlertButton(LL.common.ok());
 
-      expect(Alert.alert).toHaveBeenLastCalledWith(LL.common.error(), undefined)
-    })
+      expect(Alert.alert).toHaveBeenLastCalledWith(LL.common.error(), undefined);
+    });
 
-    it("shows an error without a message when the response has no data", async () => {
-      mockTotpDelete.mockResolvedValue({ data: undefined })
-      const { getByTestId } = renderTotp()
-      fireEvent.press(getByTestId("icon-button-close"))
+    it('shows an error without a message when the response has no data', async () => {
+      mockTotpDelete.mockResolvedValue({ data: undefined });
+      const { getByTestId } = renderTotp();
+      fireEvent.press(getByTestId('icon-button-close'));
 
-      await pressAlertButton(LL.common.ok())
+      await pressAlertButton(LL.common.ok());
 
-      expect(console.log).toHaveBeenCalledWith(undefined)
-      expect(Alert.alert).toHaveBeenLastCalledWith(LL.common.error(), undefined)
-    })
+      // biome-ignore lint/suspicious/noConsole: asserts the screen's deliberate diagnostic log
+      expect(console.log).toHaveBeenCalledWith(undefined);
+      expect(Alert.alert).toHaveBeenLastCalledWith(LL.common.error(), undefined);
+    });
 
     // Looks off: the spinner is never cleared when the mutation throws, so the
     // row stays a spinner until the component remounts.
-    it("shows a generic error and keeps the spinner when the mutation throws", async () => {
-      mockTotpDelete.mockRejectedValue(new Error("network"))
-      const view = renderTotp()
-      const { getByTestId, queryByText } = view
-      fireEvent.press(getByTestId("icon-button-close"))
+    it('shows a generic error and keeps the spinner when the mutation throws', async () => {
+      mockTotpDelete.mockRejectedValue(new Error('network'));
+      const view = renderTotp();
+      const { getByTestId, queryByText } = view;
+      fireEvent.press(getByTestId('icon-button-close'));
 
-      await pressAlertButton(LL.common.ok())
+      await pressAlertButton(LL.common.ok());
 
-      expect(mockRefetch).not.toHaveBeenCalled()
-      expect(Alert.alert).toHaveBeenLastCalledWith(LL.common.error())
-      expect(view.UNSAFE_queryByType(ActivityIndicator)).not.toBeNull()
-      expect(queryByText(LL.AccountScreen.totp())).toBeNull()
-    })
-  })
-})
+      expect(mockRefetch).not.toHaveBeenCalled();
+      expect(Alert.alert).toHaveBeenLastCalledWith(LL.common.error());
+      expect(view.UNSAFE_queryByType(ActivityIndicator)).not.toBeNull();
+      expect(queryByText(LL.AccountScreen.totp())).toBeNull();
+    });
+  });
+});

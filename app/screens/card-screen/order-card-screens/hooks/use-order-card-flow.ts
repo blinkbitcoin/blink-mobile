@@ -1,117 +1,112 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import useDeviceLocation from '@app/hooks/use-device-location';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { Delivery, type DeliveryType, type ShippingAddress } from '@app/screens/card-screen/types';
+import { getRegionsByCountry } from '@app/utils/address-metadata';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import useDeviceLocation from "@app/hooks/use-device-location"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { getRegionsByCountry } from "@app/utils/address-metadata"
-import { Delivery, DeliveryType, ShippingAddress } from "@app/screens/card-screen/types"
-
-const FALLBACK_COUNTRY = "US"
+const FALLBACK_COUNTRY = 'US';
 
 const buildDefaultAddress = (countryCode: string): ShippingAddress => ({
-  firstName: "",
-  lastName: "",
-  line1: "",
-  line2: "",
-  city: "",
-  region: getRegionsByCountry(countryCode)[0]?.value ?? "",
-  postalCode: "",
+  firstName: '',
+  lastName: '',
+  line1: '',
+  line2: '',
+  city: '',
+  region: getRegionsByCountry(countryCode)[0]?.value ?? '',
+  postalCode: '',
   countryCode,
-})
+});
 
 export const Step = {
   Shipping: 1,
   Confirm: 2,
-} as const
+} as const;
 
-export type StepType = (typeof Step)[keyof typeof Step]
+export type StepType = (typeof Step)[keyof typeof Step];
 
 type FlowState = {
-  selectedDelivery: DeliveryType
-  useRegisteredAddress: boolean
-  customAddress: ShippingAddress
-}
+  selectedDelivery: DeliveryType;
+  useRegisteredAddress: boolean;
+  customAddress: ShippingAddress;
+};
 
 type UseOrderCardFlowParams = {
-  initialAddress: ShippingAddress | null
-}
+  initialAddress: ShippingAddress | null;
+};
 
 type UseOrderCardFlowReturn = {
-  step: StepType
-  state: FlowState
-  toggleUseRegisteredAddress: () => void
-  setCustomAddress: (address: ShippingAddress) => void
-  goToNextStep: () => void
-  completeFlow: () => void
-}
+  step: StepType;
+  state: FlowState;
+  toggleUseRegisteredAddress: () => void;
+  setCustomAddress: (address: ShippingAddress) => void;
+  goToNextStep: () => void;
+  completeFlow: () => void;
+};
 
-const FIRST_STEP = Step.Shipping
-const LAST_STEP = Step.Confirm
+const FIRST_STEP = Step.Shipping;
+const LAST_STEP = Step.Confirm;
 
 export const useOrderCardFlow = ({
   initialAddress,
 }: UseOrderCardFlowParams): UseOrderCardFlowReturn => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { countryCode: detectedCountry } = useDeviceLocation()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { countryCode: detectedCountry } = useDeviceLocation();
 
-  const [step, setStep] = useState<StepType>(FIRST_STEP)
-  const [selectedDelivery] = useState<DeliveryType>(Delivery.Standard)
-  const [useRegisteredAddress, setUseRegisteredAddress] = useState(
-    initialAddress !== null,
-  )
+  const [step, setStep] = useState<StepType>(FIRST_STEP);
+  const [selectedDelivery] = useState<DeliveryType>(Delivery.Standard);
+  const [useRegisteredAddress, setUseRegisteredAddress] = useState(initialAddress !== null);
   const [customAddress, setCustomAddress] = useState<ShippingAddress>(
     initialAddress ?? buildDefaultAddress(FALLBACK_COUNTRY),
-  )
-  const isCompleteRef = useRef(false)
-  const hasInitializedRef = useRef(initialAddress !== null)
-  const hasAppliedLocationRef = useRef(false)
+  );
+  const isCompleteRef = useRef(false);
+  const [hasInitialized, setHasInitialized] = useState(initialAddress !== null);
+  const [hasAppliedLocation, setHasAppliedLocation] = useState(false);
 
-  useEffect(() => {
-    if (hasInitializedRef.current) return
-    if (!initialAddress) return
-
-    hasInitializedRef.current = true
-    setUseRegisteredAddress(true)
-    setCustomAddress(initialAddress)
-  }, [initialAddress])
-
-  useEffect(() => {
-    if (hasInitializedRef.current) return
-    if (hasAppliedLocationRef.current) return
-    if (!detectedCountry || detectedCountry === FALLBACK_COUNTRY) return
-
-    hasAppliedLocationRef.current = true
-    setCustomAddress(buildDefaultAddress(detectedCountry))
-  }, [detectedCountry])
+  // Adjust state during render (instead of in effects) once the registered
+  // address arrives, or else once a non-fallback device country is detected.
+  if (!hasInitialized && initialAddress) {
+    setHasInitialized(true);
+    setUseRegisteredAddress(true);
+    setCustomAddress(initialAddress);
+  } else if (
+    !hasInitialized &&
+    !hasAppliedLocation &&
+    detectedCountry &&
+    detectedCountry !== FALLBACK_COUNTRY
+  ) {
+    setHasAppliedLocation(true);
+    setCustomAddress(buildDefaultAddress(detectedCountry));
+  }
 
   const goToNextStep = useCallback(() => {
-    setStep((prev) => (prev >= LAST_STEP ? prev : ((prev + 1) as StepType)))
-  }, [])
+    setStep((prev) => (prev >= LAST_STEP ? prev : ((prev + 1) as StepType)));
+  }, []);
 
   const goToPreviousStep = useCallback(() => {
-    if (step === FIRST_STEP) return false
-    setStep((prev) => (prev - 1) as StepType)
-    return true
-  }, [step])
+    if (step === FIRST_STEP) return false;
+    setStep((prev) => (prev - 1) as StepType);
+    return true;
+  }, [step]);
 
   const toggleUseRegisteredAddress = useCallback(() => {
-    setUseRegisteredAddress((prev) => !prev)
-  }, [])
+    setUseRegisteredAddress((prev) => !prev);
+  }, []);
 
   const completeFlow = useCallback(() => {
-    isCompleteRef.current = true
-  }, [])
+    isCompleteRef.current = true;
+  }, []);
 
   useEffect(() => {
-    return navigation.addListener("beforeRemove", (e) => {
-      if (isCompleteRef.current) return
+    return navigation.addListener('beforeRemove', (e) => {
+      if (isCompleteRef.current) return;
 
       if (goToPreviousStep()) {
-        e.preventDefault()
+        e.preventDefault();
       }
-    })
-  }, [navigation, goToPreviousStep])
+    });
+  }, [navigation, goToPreviousStep]);
 
   return {
     step,
@@ -124,5 +119,5 @@ export const useOrderCardFlow = ({
     setCustomAddress,
     goToNextStep,
     completeFlow,
-  }
-}
+  };
+};

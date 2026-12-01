@@ -1,19 +1,18 @@
-import axios, { isAxiosError } from "axios"
-import * as React from "react"
-import { View } from "react-native"
-import validator from "validator"
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { useAppConfig } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Input, makeStyles, Text } from '@rn-vui/themed';
+import axios, { isAxiosError } from 'axios';
+import * as React from 'react';
+import { View } from 'react-native';
+import validator from 'validator';
 
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { useAppConfig } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { testProps } from "@app/utils/testProps"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Input, Text, makeStyles } from "@rn-vui/themed"
-
-import { Screen } from "../../components/screen"
+import { Screen } from '../../components/screen';
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -22,13 +21,13 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   buttonsContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 10,
   },
   inputContainer: {
     marginBottom: 20,
-    flexDirection: "row",
-    alignItems: "stretch",
+    flexDirection: 'row',
+    alignItems: 'stretch',
     minHeight: 48,
   },
   textContainer: {
@@ -47,76 +46,81 @@ const useStyles = makeStyles(({ colors }) => ({
   errorContainer: {
     marginBottom: 20,
   },
-}))
+}));
 
 export const EmailLoginInitiateScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     appConfig: {
       galoyInstance: { authUrl },
     },
-  } = useAppConfig()
+  } = useAppConfig();
 
   const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList, "emailLoginInitiate">>()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'emailLoginInitiate'>>();
 
-  const [emailInput, setEmailInput] = React.useState<string>("")
-  const [errorMessage, setErrorMessage] = React.useState<string>("")
-  const [loading, setLoading] = React.useState<boolean>(false)
+  const [emailInput, setEmailInput] = React.useState<string>('');
+  const [errorMessage, setErrorMessage] = React.useState<string>('');
+  const [loading, setLoading] = React.useState<boolean>(false);
 
   const updateInput = (text: string) => {
-    setEmailInput(text)
-    setErrorMessage("")
-  }
+    setEmailInput(text);
+    setErrorMessage('');
+  };
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   const submit = async () => {
     if (!validator.isEmail(emailInput)) {
-      setErrorMessage(LL.EmailLoginInitiateScreen.invalidEmail())
-      return
+      setErrorMessage(LL.EmailLoginInitiateScreen.invalidEmail());
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
 
-    const url = `${authUrl}/auth/email/code`
+    const url = `${authUrl}/auth/email/code`;
 
     try {
       const res = await axios({
         url,
-        method: "POST",
+        method: 'POST',
         data: {
           email: emailInput,
         },
-      })
+      });
       // TODO: manage error on ip rate limit
       // TODO: manage error when trying the same email too often
-      const emailLoginId = res.data.result
+      const emailLoginId = res.data.result;
 
       if (emailLoginId) {
-        console.log({ emailLoginId })
-        navigation.navigate("emailLoginValidate", { emailLoginId, email: emailInput })
+        // biome-ignore lint/suspicious/noConsole: deliberate diagnostic log of the login flow id, pinned by email-login-initiate.spec.tsx
+        console.log({ emailLoginId });
+        navigation.navigate('emailLoginValidate', { emailLoginId, email: emailInput });
       } else {
-        console.warn("no flow returned")
+        // biome-ignore lint/suspicious/noConsole: deliberate warning when the server returns no flow, pinned by the spec
+        console.warn('no flow returned');
       }
     } catch (err) {
-      console.error(err, "error in setEmailMutation")
+      // biome-ignore lint/suspicious/noConsole: deliberate error report for a failed login request, pinned by the spec
+      console.error(err, 'error in setEmailMutation');
       if (isAxiosError(err)) {
-        console.log(err.message) // Gives you the basic error message
-        console.log(err.response?.data) // Gives you the response payload from the server
-        console.log(err.response?.status) // Gives you the HTTP status code
-        console.log(err.response?.headers) // Gives you the response headers
+        // biome-ignore-start lint/suspicious/noConsole: deliberate diagnostics of the failed axios request (status and payload are pinned by the spec)
+        console.log(err.message); // Gives you the basic error message
+        console.log(err.response?.data); // Gives you the response payload from the server
+        console.log(err.response?.status); // Gives you the HTTP status code
+        console.log(err.response?.headers); // Gives you the response headers
 
         // If the request was made but no response was received
         if (!err.response) {
-          console.log(err.request)
+          console.log(err.request);
         }
-        setErrorMessage(err.message)
+        // biome-ignore-end lint/suspicious/noConsole: end of the axios diagnostics
+        setErrorMessage(err.message);
       }
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <Screen
@@ -127,7 +131,7 @@ export const EmailLoginInitiateScreen: React.FC = () => {
     >
       <View style={styles.viewWrapper}>
         <View style={styles.textContainer}>
-          <Text type={"h2"}>{LL.EmailLoginInitiateScreen.header()}</Text>
+          <Text type={'h2'}>{LL.EmailLoginInitiateScreen.header()}</Text>
         </View>
 
         <View style={styles.inputContainer}>
@@ -160,5 +164,5 @@ export const EmailLoginInitiateScreen: React.FC = () => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};

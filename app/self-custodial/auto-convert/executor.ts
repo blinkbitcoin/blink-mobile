@@ -1,52 +1,53 @@
-import {
-  ConversionStatus,
-  GetPaymentRequest,
-  ListPaymentsRequest,
-  PaymentStatus,
-  type BreezSdkInterface,
-  type Payment,
-} from "@breeztech/breez-sdk-spark-react-native"
-import { WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from '@app/graphql/generated';
 import {
   ConvertDirection,
   ConvertErrorCode,
-  PaymentResultStatus,
   type ConvertParams,
-} from "@app/types/payment"
-import { reportError } from "@app/utils/error-logging"
-import { toNumber } from "@app/utils/helper"
+  type ConvertQuote,
+  PaymentResultStatus,
+} from '@app/types/payment';
+import { reportError } from '@app/utils/error-logging';
+import { toNumber } from '@app/utils/helper';
+import {
+  type BreezSdkInterface,
+  ConversionStatus,
+  GetPaymentRequest,
+  ListPaymentsRequest,
+  type Payment,
+  PaymentStatus,
+} from '@breeztech/breez-sdk-spark-react-native';
 
-import { createGetConversionQuote } from "../bridge/convert"
-import { fetchConversionLimits } from "../bridge/limits"
-import { fetchUsdbDecimals } from "../bridge/token-balance"
+import { createGetConversionQuote } from '../bridge/convert';
+import { fetchConversionLimits } from '../bridge/limits';
+import { fetchUsdbDecimals } from '../bridge/token-balance';
 
-import { AutoConvertStatus, type AutoConvertOutcome } from "./types"
+import { type AutoConvertOutcome, AutoConvertStatus } from './types';
 
 export type ExecuteAutoConvertParams = {
-  satsAmount: number
-  usdCentsAmount: number
+  satsAmount: number;
+  usdCentsAmount: number;
   /** Skip when Breez's global sweep owns the conversion. */
-  isStableBalanceActive: boolean
+  isStableBalanceActive: boolean;
   /** Lower bound for matching conversions in the payment history. */
-  recordCreatedAtMs: number
+  recordCreatedAtMs: number;
   /**
    * Basis points of drift allowed when matching a prior conversion by
    * amount. Defaults to {@link DEFAULT_AMOUNT_MATCH_TOLERANCE_BPS}.
    */
-  amountMatchToleranceBps?: number
+  amountMatchToleranceBps?: number;
   /** Conversion paymentIds already paired with another receive; excluded from amount-tolerance dedup. */
-  claimedConversionIds?: ReadonlySet<string>
-}
+  claimedConversionIds?: ReadonlySet<string>;
+};
 
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => {
-    setTimeout(resolve, ms)
-  })
+    setTimeout(resolve, ms);
+  });
 
 export type WaitForPaymentOptions = {
-  maxAttempts: number
-  intervalMs: number
-}
+  maxAttempts: number;
+  intervalMs: number;
+};
 
 /**
  * Polls until the payment reports `Completed`. The convert must wait
@@ -60,39 +61,35 @@ export const waitForPaymentCompleted = async (
 ): Promise<boolean> => {
   for (let attempt = 0; attempt < options.maxAttempts; attempt += 1) {
     try {
-      const response = await sdk.getPayment(GetPaymentRequest.create({ paymentId }))
-      if (response.payment.status === PaymentStatus.Completed) return true
+      const response = await sdk.getPayment(GetPaymentRequest.create({ paymentId }));
+      if (response.payment.status === PaymentStatus.Completed) return true;
     } catch {
       // getPayment may transiently fail while the SDK catches up to the operator.
     }
     if (attempt < options.maxAttempts - 1) {
-      await sleep(options.intervalMs)
+      await sleep(options.intervalMs);
     }
   }
-  return false
-}
+  return false;
+};
 
 export const fetchAutoConvertMinSats = async (
   sdk: BreezSdkInterface,
 ): Promise<number | undefined> => {
   try {
-    const tokenDecimals = await fetchUsdbDecimals(sdk)
-    const limits = await fetchConversionLimits(
-      sdk,
-      ConvertDirection.BtcToUsd,
-      tokenDecimals,
-    )
-    return limits.minFromAmount ?? undefined
+    const tokenDecimals = await fetchUsdbDecimals(sdk);
+    const limits = await fetchConversionLimits(sdk, ConvertDirection.BtcToUsd, tokenDecimals);
+    return limits.minFromAmount ?? undefined;
   } catch (err) {
-    reportError("fetchAutoConvertMinSats", err)
-    return undefined
+    reportError('fetchAutoConvertMinSats', err);
+    return undefined;
   }
-}
+};
 
-export const DEFAULT_AMOUNT_MATCH_TOLERANCE_BPS = 500 // 5%
+export const DEFAULT_AMOUNT_MATCH_TOLERANCE_BPS = 500; // 5%
 
 /** Absolute floor on the tolerance window so tiny amounts still match. */
-const AMOUNT_MATCH_TOLERANCE_FLOOR = 50
+const AMOUNT_MATCH_TOLERANCE_FLOOR = 50;
 
 const matchesConversionAmount = (
   payment: Payment,
@@ -104,15 +101,15 @@ const matchesConversionAmount = (
    *  multi-hop route would need to pick its entry leg here deliberately. The array is
    *  optional-chained because 0.22 rebuilds the legs on retrieval and can return none;
    *  callers that skip the length guard would otherwise throw on the whole scan. */
-  const from = payment.conversionDetails?.conversions?.[0]?.from
-  if (!from) return false
-  const fromAmount = toNumber(from.amount)
+  const from = payment.conversionDetails?.conversions?.[0]?.from;
+  if (!from) return false;
+  const fromAmount = toNumber(from.amount);
   const tolerance = Math.max(
     AMOUNT_MATCH_TOLERANCE_FLOOR,
     Math.floor((satsAmount * toleranceBps) / 10_000),
-  )
-  return Math.abs(fromAmount - satsAmount) <= tolerance
-}
+  );
+  return Math.abs(fromAmount - satsAmount) <= tolerance;
+};
 
 /**
  * True when the payment history has a completed conversion matching
@@ -120,28 +117,26 @@ const matchesConversionAmount = (
  * Transfers, and previous attempts that settled without bubbling up.
  */
 type PriorConversionMatch = {
-  satsAmount: number
-  recordCreatedAtMs: number
-  toleranceBps: number
-  claimedConversionIds: ReadonlySet<string>
-}
+  satsAmount: number;
+  recordCreatedAtMs: number;
+  toleranceBps: number;
+  claimedConversionIds: ReadonlySet<string>;
+};
 
 const hasAlreadyConverted = async (
   sdk: BreezSdkInterface,
   match: PriorConversionMatch,
 ): Promise<boolean> => {
   try {
-    const response = await sdk.listPayments(
-      ListPaymentsRequest.create({ offset: 0, limit: 50 }),
-    )
+    const response = await sdk.listPayments(ListPaymentsRequest.create({ offset: 0, limit: 50 }));
     return response.payments.some((payment) => {
-      const details = payment.conversionDetails
-      if (!details || details.status !== ConversionStatus.Completed) return false
+      const details = payment.conversionDetails;
+      if (!details || details.status !== ConversionStatus.Completed) return false;
 
-      if (match.claimedConversionIds.has(payment.id)) return false
+      if (match.claimedConversionIds.has(payment.id)) return false;
 
-      const paymentMs = Number(payment.timestamp) * 1000
-      if (paymentMs < match.recordCreatedAtMs) return false
+      const paymentMs = Number(payment.timestamp) * 1000;
+      if (paymentMs < match.recordCreatedAtMs) return false;
 
       /** 0.22 persists the status but rebuilds the legs on retrieval, so a settled
        *  conversion can surface with none while its child payment is still syncing.
@@ -149,71 +144,68 @@ const hasAlreadyConverted = async (
        *  converts the user's sats a second time. */
       if (!details.conversions?.length) {
         reportError(
-          "hasAlreadyConverted",
+          'hasAlreadyConverted',
           `completed conversion ${payment.id} has no legs; treating as already converted`,
           /** The comment above declares this an expected SDK state, so it belongs in the
            *  breadcrumb trail rather than the non-fatal list, where the payment id in the
            *  message would open a separate issue on every occurrence. */
           { expected: true },
-        )
-        return true
+        );
+        return true;
       }
 
-      return matchesConversionAmount(payment, match.satsAmount, match.toleranceBps)
-    })
+      return matchesConversionAmount(payment, match.satsAmount, match.toleranceBps);
+    });
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 /** Picks the most recent unclaimed completed conversion within tolerance, for pairing. */
 export const findRecentConversionId = async (
   sdk: BreezSdkInterface,
   match: {
-    satsAmount: number
-    toleranceBps: number
-    claimedConversionIds: ReadonlySet<string>
+    satsAmount: number;
+    toleranceBps: number;
+    claimedConversionIds: ReadonlySet<string>;
   },
 ): Promise<string | undefined> => {
   try {
-    const response = await sdk.listPayments(
-      ListPaymentsRequest.create({ offset: 0, limit: 50 }),
-    )
+    const response = await sdk.listPayments(ListPaymentsRequest.create({ offset: 0, limit: 50 }));
     const candidate = response.payments.find((payment) => {
-      const details = payment.conversionDetails
-      if (!details || details.status !== ConversionStatus.Completed) return false
-      if (match.claimedConversionIds.has(payment.id)) return false
-      return matchesConversionAmount(payment, match.satsAmount, match.toleranceBps)
-    })
-    return candidate?.id
+      const details = payment.conversionDetails;
+      if (!details || details.status !== ConversionStatus.Completed) return false;
+      if (match.claimedConversionIds.has(payment.id)) return false;
+      return matchesConversionAmount(payment, match.satsAmount, match.toleranceBps);
+    });
+    return candidate?.id;
   } catch {
-    return undefined
+    return undefined;
   }
-}
+};
 
 const isBelowMinimumError = (err: unknown): boolean =>
-  typeof err === "object" &&
+  typeof err === 'object' &&
   err !== null &&
-  (err as { code?: string }).code === ConvertErrorCode.BelowMinimum
+  (err as { code?: string }).code === ConvertErrorCode.BelowMinimum;
 
 export const executeAutoConvert = async (
   sdk: BreezSdkInterface,
   params: ExecuteAutoConvertParams,
 ): Promise<AutoConvertOutcome> => {
   if (params.isStableBalanceActive) {
-    return { status: AutoConvertStatus.SkippedStableBalanceActive }
+    return { status: AutoConvertStatus.SkippedStableBalanceActive };
   }
 
-  const toleranceBps =
-    params.amountMatchToleranceBps ?? DEFAULT_AMOUNT_MATCH_TOLERANCE_BPS
+  const toleranceBps = params.amountMatchToleranceBps ?? DEFAULT_AMOUNT_MATCH_TOLERANCE_BPS;
   const alreadyConverted = await hasAlreadyConverted(sdk, {
     satsAmount: params.satsAmount,
     recordCreatedAtMs: params.recordCreatedAtMs,
     toleranceBps,
     claimedConversionIds: params.claimedConversionIds ?? new Set(),
-  })
+  });
   if (alreadyConverted) {
-    return { status: AutoConvertStatus.AlreadyConverted }
+    return { status: AutoConvertStatus.AlreadyConverted };
   }
 
   const convertParams: ConvertParams = {
@@ -228,22 +220,22 @@ export const executeAutoConvert = async (
       currencyCode: WalletCurrency.Usd,
     },
     direction: ConvertDirection.BtcToUsd,
-  }
+  };
 
-  let quote
+  let quote: ConvertQuote | null;
   try {
-    quote = await createGetConversionQuote(sdk)(convertParams)
+    quote = await createGetConversionQuote(sdk)(convertParams);
   } catch (err) {
     if (isBelowMinimumError(err)) {
-      return { status: AutoConvertStatus.SkippedBelowMin }
+      return { status: AutoConvertStatus.SkippedBelowMin };
     }
-    return { status: AutoConvertStatus.Failed }
+    return { status: AutoConvertStatus.Failed };
   }
-  if (!quote) return { status: AutoConvertStatus.Failed }
+  if (!quote) return { status: AutoConvertStatus.Failed };
 
-  const result = await quote.execute()
+  const result = await quote.execute();
   if (result.status === PaymentResultStatus.Success) {
-    return { status: AutoConvertStatus.Converted }
+    return { status: AutoConvertStatus.Converted };
   }
-  return { status: AutoConvertStatus.Failed }
-}
+  return { status: AutoConvertStatus.Failed };
+};

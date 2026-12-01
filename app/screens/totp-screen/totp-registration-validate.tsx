@@ -1,17 +1,17 @@
-import React, { useCallback, useState } from "react"
-import { Alert } from "react-native"
-
-import { gql } from "@apollo/client"
-import { CodeInput } from "@app/components/code-input"
+import { gql } from '@apollo/client';
+import { CodeInput } from '@app/components/code-input';
 import {
   SettingsScreenDocument,
   useUserTotpRegistrationValidateMutation,
-} from "@app/graphql/generated"
-import { useAppConfig } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+} from '@app/graphql/generated';
+import { useAppConfig } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { Alert } from 'react-native';
 
 gql`
   mutation userTotpRegistrationValidate($input: UserTotpRegistrationValidateInput!) {
@@ -30,44 +30,42 @@ gql`
       }
     }
   }
-`
+`;
 
 type Props = {
-  route: RouteProp<RootStackParamList, "totpRegistrationValidate">
-}
+  route: RouteProp<RootStackParamList, 'totpRegistrationValidate'>;
+};
 
 export const TotpRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
   const navigation =
-    useNavigation<
-      NativeStackNavigationProp<RootStackParamList, "totpRegistrationValidate">
-    >()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'totpRegistrationValidate'>>();
 
-  const [totpRegistrationValidate] = useUserTotpRegistrationValidateMutation()
+  const [totpRegistrationValidate] = useUserTotpRegistrationValidateMutation();
 
-  const [errorMessage, setErrorMessage] = useState<string>("")
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
-  const [loading, setLoading] = useState(false)
-  const totpRegistrationId = route.params.totpRegistrationId
+  const [loading, setLoading] = useState(false);
+  const totpRegistrationId = route.params.totpRegistrationId;
 
-  const { appConfig } = useAppConfig()
-  const authToken = appConfig.token
+  const { appConfig } = useAppConfig();
+  const authToken = appConfig.token;
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   const send = useCallback(
     async (code: string) => {
       try {
-        setLoading(true)
+        setLoading(true);
 
         const res = await totpRegistrationValidate({
           variables: { input: { totpCode: code, totpRegistrationId, authToken } },
           refetchQueries: [SettingsScreenDocument],
-        })
+        });
 
         if (res.data?.userTotpRegistrationValidate.errors) {
-          const error = res.data.userTotpRegistrationValidate.errors[0]?.message
+          const error = res.data.userTotpRegistrationValidate.errors[0]?.message;
           // TODO: manage translation for errors
-          setErrorMessage(error)
+          setErrorMessage(error);
         }
 
         if (res.data?.userTotpRegistrationValidate.me?.totpEnabled) {
@@ -78,26 +76,27 @@ export const TotpRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
                 navigation.reset({
                   routes: [
                     {
-                      name: "Primary",
+                      name: 'Primary',
                     },
-                    { name: "accountScreen" },
+                    { name: 'accountScreen' },
                   ],
-                })
+                });
               },
             },
-          ])
+          ]);
         }
       } catch (err) {
-        console.error(err)
-        Alert.alert(LL.common.error())
+        // biome-ignore lint/suspicious/noConsole: intentional error diagnostic for a failed 2FA registration; the spec pins it
+        console.error(err);
+        Alert.alert(LL.common.error());
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
     },
     [navigation, LL, totpRegistrationId, authToken, totpRegistrationValidate],
-  )
+  );
 
-  const header = LL.TotpRegistrationValidateScreen.enter6digitCode()
+  const header = LL.TotpRegistrationValidateScreen.enter6digitCode();
 
   return (
     <CodeInput
@@ -107,5 +106,5 @@ export const TotpRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
       errorMessage={errorMessage}
       setErrorMessage={setErrorMessage}
     />
-  )
-}
+  );
+};

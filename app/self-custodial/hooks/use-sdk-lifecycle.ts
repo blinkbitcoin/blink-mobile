@@ -1,15 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { AppState } from "react-native"
-
-import { type BreezSdkInterface } from "@breeztech/breez-sdk-spark-react-native"
-import crashlytics from "@react-native-firebase/crashlytics"
-
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { type NormalizedTransaction } from "@app/types/transaction"
-import { ActiveWalletStatus, type WalletState } from "@app/types/wallet"
-import { reportError } from "@app/utils/error-logging"
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
-import { withTimeout } from "@app/utils/with-timeout"
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import type { NormalizedTransaction } from '@app/types/transaction';
+import { ActiveWalletStatus, type WalletState } from '@app/types/wallet';
+import { reportError } from '@app/utils/error-logging';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { withTimeout } from '@app/utils/with-timeout';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
+import crashlytics from '@react-native-firebase/crashlytics';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import {
   addSdkEventListener,
@@ -17,95 +15,90 @@ import {
   getUserSettings,
   initSdk,
   removeSdkEventListener,
-} from "../bridge"
-import { storageDirFor } from "../config"
-import { logSdkEvent, SdkLogLevel } from "../logging"
-import {
-  extractPaymentId,
-  PAYMENT_RECEIVED_EVENTS,
-  REFRESH_EVENTS,
-} from "../providers/sdk-events"
-import { validateStoredNetwork } from "../providers/validate-network"
+} from '../bridge';
+import { storageDirFor } from '../config';
+import { logSdkEvent, SdkLogLevel } from '../logging';
 import {
   getOnlineState,
   getServiceStatus,
   isDegradedStatus,
   OnlineState,
-} from "../providers/is-online"
+} from '../providers/is-online';
+import { extractPaymentId, PAYMENT_RECEIVED_EVENTS, REFRESH_EVENTS } from '../providers/sdk-events';
+import { validateStoredNetwork } from '../providers/validate-network';
 import {
   appendTransactions,
   getSelfCustodialWalletSnapshot,
   loadMoreTransactions,
   mergeOrderedTransactions,
-} from "../providers/wallet-snapshot"
+} from '../providers/wallet-snapshot';
 
-import { useBackoffRetry } from "./use-backoff-retry"
-import { useSparkNetwork } from "./use-spark-network"
+import { useBackoffRetry } from './use-backoff-retry';
+import { useSparkNetwork } from './use-spark-network';
 
 type SdkLifecycleState = {
-  wallets: WalletState[]
-  allTransactions: NormalizedTransaction[]
-  status: ActiveWalletStatus
-  sdk: BreezSdkInterface | null
-  connectedAccountId: string | null
-  sdkStableBalanceActive?: boolean
-  lastReceivedPaymentId: string | null
-  hasMoreTransactions: boolean
-  loadingMore: boolean
-  loadMore: () => Promise<void>
-  refreshWallets: () => Promise<void>
-  refreshStableBalanceActive: () => Promise<void>
-}
+  wallets: WalletState[];
+  allTransactions: NormalizedTransaction[];
+  status: ActiveWalletStatus;
+  sdk: BreezSdkInterface | null;
+  connectedAccountId: string | null;
+  sdkStableBalanceActive?: boolean;
+  lastReceivedPaymentId: string | null;
+  hasMoreTransactions: boolean;
+  loadingMore: boolean;
+  loadMore: () => Promise<void>;
+  refreshWallets: () => Promise<void>;
+  refreshStableBalanceActive: () => Promise<void>;
+};
 
 const OFFLINE_EXEMPT_STATUSES: readonly ActiveWalletStatus[] = [
   ActiveWalletStatus.Error,
   ActiveWalletStatus.Unavailable,
-]
+];
 
-const RECONNECT_BACKOFF_MS: readonly number[] = [1000, 3000, 9000]
-export const WALLET_SNAPSHOT_TIMEOUT_MS = 10000
+const RECONNECT_BACKOFF_MS: readonly number[] = [1000, 3000, 9000];
+export const WALLET_SNAPSHOT_TIMEOUT_MS = 10000;
 
-const teardownSdk = async (
-  sdk: BreezSdkInterface,
-  listenerId: string | null,
-): Promise<void> => {
-  if (listenerId) await removeSdkEventListener(sdk, listenerId)
-  await disconnectSdk(sdk)
-}
+const teardownSdk = async (sdk: BreezSdkInterface, listenerId: string | null): Promise<void> => {
+  if (listenerId) await removeSdkEventListener(sdk, listenerId);
+  await disconnectSdk(sdk);
+};
 
 export const useSdkLifecycle = (
   activeSelfCustodialAccountId: string | null,
   retryCount: number,
 ): SdkLifecycleState => {
-  const network = useSparkNetwork()
-  const { selfCustodialDepositClaimLeewayVbyte } = useRemoteConfig()
-  const [wallets, setWallets] = useState<WalletState[]>([])
-  const [allTransactions, setAllTransactions] = useState<NormalizedTransaction[]>([])
-  const [status, setStatus] = useState<ActiveWalletStatus>(ActiveWalletStatus.Unavailable)
-  const [sdkStableBalanceActive, setSdkStableBalanceActive] = useState<boolean>()
-  const [lastReceivedPaymentId, setLastReceivedPaymentId] = useState<string | null>(null)
-  const [hasMoreTransactions, setHasMoreTransactions] = useState(false)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [sdk, setSdk] = useState<BreezSdkInterface | null>(null)
-  const [connectedAccountId, setConnectedAccountId] = useState<string | null>(null)
-  const sdkRef = useRef<BreezSdkInterface | null>(null)
-  const listenerIdRef = useRef<string | null>(null)
-  const abortRef = useRef(false)
-  const refreshingRef = useRef(false)
-  const pendingRefreshRef = useRef(false)
+  const network = useSparkNetwork();
+  const { selfCustodialDepositClaimLeewayVbyte } = useRemoteConfig();
+  const [wallets, setWallets] = useState<WalletState[]>([]);
+  const [allTransactions, setAllTransactions] = useState<NormalizedTransaction[]>([]);
+  const [status, setStatus] = useState<ActiveWalletStatus>(ActiveWalletStatus.Unavailable);
+  const [sdkStableBalanceActive, setSdkStableBalanceActive] = useState<boolean>();
+  const [lastReceivedPaymentId, setLastReceivedPaymentId] = useState<string | null>(null);
+  const [hasMoreTransactions, setHasMoreTransactions] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [sdk, setSdk] = useState<BreezSdkInterface | null>(null);
+  const [connectedAccountId, setConnectedAccountId] = useState<string | null>(null);
+  const sdkRef = useRef<BreezSdkInterface | null>(null);
+  const listenerIdRef = useRef<string | null>(null);
+  const abortRef = useRef(false);
+  const refreshingRef = useRef(false);
+  const pendingRefreshRef = useRef(false);
   /** Callers waiting for the first refresh iteration that starts at or after
    *  their call, resolved iteration by iteration — no caller adopts the whole
    *  drain loop's lifetime (offline, the 10s poll can re-arm it indefinitely). */
-  const refreshWaitersRef = useRef<(() => void)[]>([])
-  const rawTxOffsetRef = useRef(0)
+  const refreshWaitersRef = useRef<(() => void)[]>([]);
+  const rawTxOffsetRef = useRef(0);
   /**
    * The leeway only feeds the SDK config at connect time, so hold it in a ref:
    * a remote-config change must not tear down and reconnect the live wallet.
    */
-  const depositClaimLeewayRef = useRef(selfCustodialDepositClaimLeewayVbyte)
-  depositClaimLeewayRef.current = selfCustodialDepositClaimLeewayVbyte
+  const depositClaimLeewayRef = useRef(selfCustodialDepositClaimLeewayVbyte);
+  useEffect(() => {
+    depositClaimLeewayRef.current = selfCustodialDepositClaimLeewayVbyte;
+  }, [selfCustodialDepositClaimLeewayVbyte]);
   const { schedule: scheduleBackoffRetry, reset: resetBackoff } =
-    useBackoffRetry(RECONNECT_BACKOFF_MS)
+    useBackoffRetry(RECONNECT_BACKOFF_MS);
 
   // `refreshingRef` linearizes concurrent refreshes (10s poll, AppState change,
   // SDK events): only one runOnce executes at a time, and any overlapping call
@@ -114,110 +107,114 @@ export const useSdkLifecycle = (
   // fresh data before pull-to-refresh retracts, without waiting on the whole
   // drain loop. The require-atomic-updates disables below (post-await ref
   // writes) are safe under that invariant.
-  const refreshWallets = useCallback(async () => {
-    const sdk = sdkRef.current
-    if (!sdk) return
-    const settled = new Promise<void>((resolve) => {
-      refreshWaitersRef.current.push(resolve)
-    })
-    if (refreshingRef.current) {
-      // The in-flight do/while below reruns while pendingRefreshRef is set;
-      // this caller's waiter resolves when the rerun serving it completes —
-      // not before any data landed (the spinner would retract on stale
-      // values), and not after the loop's open-ended lifetime either.
-      pendingRefreshRef.current = true
-      await settled
-      return
-    }
-    refreshingRef.current = true
-
-    const isStale = () => sdkRef.current !== sdk
-
-    const runOnce = async () => {
-      try {
-        const snapshot = await withTimeout(
-          getSelfCustodialWalletSnapshot(sdk, rawTxOffsetRef.current),
-          WALLET_SNAPSHOT_TIMEOUT_MS,
-          "wallet snapshot",
-        )
-        if (isStale()) return
-        setWallets(snapshot.wallets)
-        setAllTransactions(snapshot.allTransactions)
-        setHasMoreTransactions(snapshot.hasMore)
-        rawTxOffsetRef.current = snapshot.rawTransactionCount // eslint-disable-line require-atomic-updates
-
-        const serviceStatus = await getServiceStatus()
-        const nextStatus = isDegradedStatus(serviceStatus)
-          ? ActiveWalletStatus.Degraded
-          : ActiveWalletStatus.Ready
-        setStatus(nextStatus)
-        resetBackoff()
-      } catch (err) {
-        logSdkEvent(SdkLogLevel.Error, `Failed to refresh wallets: ${err}`)
-        reportError("Refresh", err)
-        const onlineState = await getOnlineState()
-        if (isStale()) return
-        setStatus((prev) => {
-          if (OFFLINE_EXEMPT_STATUSES.includes(prev)) return prev
-          if (onlineState === OnlineState.Offline) return ActiveWalletStatus.Offline
-          if (onlineState === OnlineState.Unknown) {
-            crashlytics().log(
-              `[SparkSDK] connectivity check failed; preserving previous status`,
-            )
-            if (prev === ActiveWalletStatus.Loading) return ActiveWalletStatus.Error
-            return prev
-          }
-          if (prev === ActiveWalletStatus.Ready || prev === ActiveWalletStatus.Offline) {
-            return ActiveWalletStatus.Offline
-          }
-          return prev === ActiveWalletStatus.Loading ? ActiveWalletStatus.Error : prev
-        })
-        scheduleBackoffRetry(() => {
-          if (sdkRef.current) refreshWallets()
-        })
+  // Named function expression: the backoff retry below re-invokes this same
+  // callback without capturing the binding while it is being initialised.
+  const refreshWallets = useCallback(
+    async function refreshWallets() {
+      const sdk = sdkRef.current;
+      if (!sdk) return;
+      const settled = new Promise<void>((resolve) => {
+        refreshWaitersRef.current.push(resolve);
+      });
+      if (refreshingRef.current) {
+        // The in-flight do/while below reruns while pendingRefreshRef is set;
+        // this caller's waiter resolves when the rerun serving it completes —
+        // not before any data landed (the spinner would retract on stale
+        // values), and not after the loop's open-ended lifetime either.
+        pendingRefreshRef.current = true;
+        await settled;
+        return;
       }
-    }
+      refreshingRef.current = true;
 
-    // The drain loop runs detached (runOnce never rejects — its catch handles
-    // everything); each iteration serves the waiters registered before it
-    // started, and anyone arriving mid-iteration re-arms pendingRefreshRef to
-    // be served by the next.
-    ;(async () => {
-      try {
-        do {
-          const waiters = refreshWaitersRef.current
-          refreshWaitersRef.current = []
-          pendingRefreshRef.current = false
-          await runOnce()
-          for (const resolve of waiters) resolve()
-        } while (pendingRefreshRef.current)
-      } finally {
-        refreshingRef.current = false // eslint-disable-line require-atomic-updates
-        // Belt and braces: a waiter can only be left behind if the loop exits
-        // abnormally; never strand its caller.
-        const leftover = refreshWaitersRef.current
-        refreshWaitersRef.current = [] // eslint-disable-line require-atomic-updates
-        for (const resolve of leftover) resolve()
-      }
-    })()
-    await settled
-  }, [resetBackoff, scheduleBackoffRetry])
+      const isStale = () => sdkRef.current !== sdk;
+
+      const runOnce = async () => {
+        try {
+          const snapshot = await withTimeout(
+            getSelfCustodialWalletSnapshot(sdk, rawTxOffsetRef.current),
+            WALLET_SNAPSHOT_TIMEOUT_MS,
+            'wallet snapshot',
+          );
+          if (isStale()) return;
+          setWallets(snapshot.wallets);
+          setAllTransactions(snapshot.allTransactions);
+          setHasMoreTransactions(snapshot.hasMore);
+          rawTxOffsetRef.current = snapshot.rawTransactionCount; // eslint-disable-line require-atomic-updates
+
+          const serviceStatus = await getServiceStatus();
+          const nextStatus = isDegradedStatus(serviceStatus)
+            ? ActiveWalletStatus.Degraded
+            : ActiveWalletStatus.Ready;
+          setStatus(nextStatus);
+          resetBackoff();
+        } catch (err) {
+          logSdkEvent(SdkLogLevel.Error, `Failed to refresh wallets: ${err}`);
+          reportError('Refresh', err);
+          const onlineState = await getOnlineState();
+          if (isStale()) return;
+          setStatus((prev) => {
+            if (OFFLINE_EXEMPT_STATUSES.includes(prev)) return prev;
+            if (onlineState === OnlineState.Offline) return ActiveWalletStatus.Offline;
+            if (onlineState === OnlineState.Unknown) {
+              crashlytics().log(`[SparkSDK] connectivity check failed; preserving previous status`);
+              if (prev === ActiveWalletStatus.Loading) return ActiveWalletStatus.Error;
+              return prev;
+            }
+            if (prev === ActiveWalletStatus.Ready || prev === ActiveWalletStatus.Offline) {
+              return ActiveWalletStatus.Offline;
+            }
+            return prev === ActiveWalletStatus.Loading ? ActiveWalletStatus.Error : prev;
+          });
+          scheduleBackoffRetry(() => {
+            if (sdkRef.current) refreshWallets();
+          });
+        }
+      };
+
+      // The drain loop runs detached (runOnce never rejects — its catch handles
+      // everything); each iteration serves the waiters registered before it
+      // started, and anyone arriving mid-iteration re-arms pendingRefreshRef to
+      // be served by the next.
+      (async () => {
+        try {
+          do {
+            const waiters = refreshWaitersRef.current;
+            refreshWaitersRef.current = [];
+            pendingRefreshRef.current = false;
+            await runOnce();
+            for (const resolve of waiters) resolve();
+          } while (pendingRefreshRef.current);
+        } finally {
+          refreshingRef.current = false; // eslint-disable-line require-atomic-updates
+          // Belt and braces: a waiter can only be left behind if the loop exits
+          // abnormally; never strand its caller.
+          const leftover = refreshWaitersRef.current;
+          refreshWaitersRef.current = []; // eslint-disable-line require-atomic-updates
+          for (const resolve of leftover) resolve();
+        }
+      })();
+      await settled;
+    },
+    [resetBackoff, scheduleBackoffRetry],
+  );
 
   useEffect(() => {
     if (!activeSelfCustodialAccountId) {
-      setStatus(ActiveWalletStatus.Unavailable)
-      setWallets([])
-      setAllTransactions([])
-      return
+      // oxlint-disable-next-line react/set-state-in-effect -- the reset is part of the SDK connection lifecycle and must commit together with the teardown/connect below; resetting during render would change the first committed status (Unavailable before Loading) and the frames consumers observe on an account switch
+      setStatus(ActiveWalletStatus.Unavailable);
+      setWallets([]);
+      setAllTransactions([]);
+      return;
     }
 
-    setStatus(ActiveWalletStatus.Loading)
-    setWallets([])
-    setAllTransactions([])
+    setStatus(ActiveWalletStatus.Loading);
+    setWallets([]);
+    setAllTransactions([]);
 
-    let mounted = true
-    abortRef.current = false
-    const accountId = activeSelfCustodialAccountId
+    let mounted = true;
+    abortRef.current = false;
+    const accountId = activeSelfCustodialAccountId;
 
     const connectAndListen = async (mnemonic: string) => {
       const connectedSdk = await initSdk({
@@ -225,135 +222,135 @@ export const useSdkLifecycle = (
         storageDir: storageDirFor(accountId, network),
         network,
         leewaySatPerVbyte: depositClaimLeewayRef.current,
-      })
+      });
       if (abortRef.current || !mounted) {
-        await teardownSdk(connectedSdk, null)
-        return
+        await teardownSdk(connectedSdk, null);
+        return;
       }
 
-      sdkRef.current = connectedSdk
-      setSdk(connectedSdk)
-      setConnectedAccountId(accountId)
+      sdkRef.current = connectedSdk;
+      setSdk(connectedSdk);
+      setConnectedAccountId(accountId);
 
       const listenerId = await addSdkEventListener(connectedSdk, async (event) => {
-        if (!mounted) return
-        if (!REFRESH_EVENTS.has(event.tag)) return
+        if (!mounted) return;
+        if (!REFRESH_EVENTS.has(event.tag)) return;
 
         if (PAYMENT_RECEIVED_EVENTS.has(event.tag)) {
-          const paymentId = extractPaymentId(event)
-          if (paymentId) setLastReceivedPaymentId(paymentId)
+          const paymentId = extractPaymentId(event);
+          if (paymentId) setLastReceivedPaymentId(paymentId);
         }
-        await refreshWallets()
-      })
+        await refreshWallets();
+      });
       if (abortRef.current || !mounted) {
-        await teardownSdk(connectedSdk, listenerId)
-        return
+        await teardownSdk(connectedSdk, listenerId);
+        return;
       }
-      listenerIdRef.current = listenerId
+      listenerIdRef.current = listenerId;
 
-      refreshWallets()
+      refreshWallets();
 
       getUserSettings(connectedSdk)
         .then((settings) => {
           if (mounted) {
-            setSdkStableBalanceActive(settings.stableBalanceActiveLabel !== undefined)
+            setSdkStableBalanceActive(settings.stableBalanceActiveLabel !== undefined);
           }
         })
         .catch((err) => {
-          logSdkEvent(SdkLogLevel.Error, `getUserSettings failed: ${err}`)
-        })
-    }
+          logSdkEvent(SdkLogLevel.Error, `getUserSettings failed: ${err}`);
+        });
+    };
 
     const initialize = async () => {
-      const mnemonic = await KeyStoreWrapper.getMnemonicForAccount(accountId)
+      const mnemonic = await KeyStoreWrapper.getMnemonicForAccount(accountId);
       if (!mnemonic) {
-        if (mounted) setStatus(ActiveWalletStatus.Unavailable)
-        return
+        if (mounted) setStatus(ActiveWalletStatus.Unavailable);
+        return;
       }
 
-      const networkValid = await validateStoredNetwork(accountId, network)
+      const networkValid = await validateStoredNetwork(accountId, network);
       if (!networkValid) {
-        if (mounted) setStatus(ActiveWalletStatus.Error)
-        return
+        if (mounted) setStatus(ActiveWalletStatus.Error);
+        return;
       }
 
-      if (mounted) setStatus(ActiveWalletStatus.Loading)
-      await connectAndListen(mnemonic)
-    }
+      if (mounted) setStatus(ActiveWalletStatus.Loading);
+      await connectAndListen(mnemonic);
+    };
 
     initialize().catch((err) => {
-      logSdkEvent(SdkLogLevel.Error, `SDK init failed: ${err}`)
-      reportError("SDK init", err)
-      if (mounted) setStatus(ActiveWalletStatus.Error)
-    })
+      logSdkEvent(SdkLogLevel.Error, `SDK init failed: ${err}`);
+      reportError('SDK init', err);
+      if (mounted) setStatus(ActiveWalletStatus.Error);
+    });
 
     return () => {
-      mounted = false
-      abortRef.current = true
-      resetBackoff()
+      mounted = false;
+      abortRef.current = true;
+      resetBackoff();
 
-      const sdk = sdkRef.current
-      const listenerId = listenerIdRef.current
-      sdkRef.current = null
-      listenerIdRef.current = null
-      setSdk(null)
-      setConnectedAccountId(null)
+      const sdk = sdkRef.current;
+      const listenerId = listenerIdRef.current;
+      sdkRef.current = null;
+      listenerIdRef.current = null;
+      setSdk(null);
+      setConnectedAccountId(null);
 
-      if (!sdk) return
+      if (!sdk) return;
       teardownSdk(sdk, listenerId).catch((err) => {
-        reportError("SDK cleanup", err)
-      })
-    }
-  }, [retryCount, refreshWallets, activeSelfCustodialAccountId, resetBackoff, network])
+        reportError('SDK cleanup', err);
+      });
+    };
+  }, [retryCount, refreshWallets, activeSelfCustodialAccountId, resetBackoff, network]);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state !== "active") return
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
       refreshWallets().catch((err) => {
-        reportError("AppState refresh", err)
-      })
-    })
-    return () => subscription.remove()
-  }, [refreshWallets])
+        reportError('AppState refresh', err);
+      });
+    });
+    return () => subscription.remove();
+  }, [refreshWallets]);
 
   useEffect(() => {
-    const CONNECTIVITY_POLL_MS = 10000
+    const CONNECTIVITY_POLL_MS = 10000;
     const interval = setInterval(() => {
-      if (!sdkRef.current) return
-      if (AppState.currentState !== "active") return
+      if (!sdkRef.current) return;
+      if (AppState.currentState !== 'active') return;
       refreshWallets().catch((err) => {
-        reportError("Polling refresh", err)
-      })
-    }, CONNECTIVITY_POLL_MS)
-    return () => clearInterval(interval)
-  }, [refreshWallets])
+        reportError('Polling refresh', err);
+      });
+    }, CONNECTIVITY_POLL_MS);
+    return () => clearInterval(interval);
+  }, [refreshWallets]);
 
   const loadMore = useCallback(async () => {
-    if (!sdkRef.current || loadingMore || !hasMoreTransactions) return
-    setLoadingMore(true)
+    if (!sdkRef.current || loadingMore || !hasMoreTransactions) return;
+    setLoadingMore(true);
     try {
-      const result = await loadMoreTransactions(sdkRef.current, rawTxOffsetRef.current)
-      rawTxOffsetRef.current += result.rawCount
-      setHasMoreTransactions(result.hasMore)
-      setWallets((prev) => appendTransactions(prev, result.transactions))
-      setAllTransactions((prev) => mergeOrderedTransactions(prev, result.transactions))
+      const result = await loadMoreTransactions(sdkRef.current, rawTxOffsetRef.current);
+      rawTxOffsetRef.current += result.rawCount;
+      setHasMoreTransactions(result.hasMore);
+      setWallets((prev) => appendTransactions(prev, result.transactions));
+      setAllTransactions((prev) => mergeOrderedTransactions(prev, result.transactions));
     } catch (err) {
-      logSdkEvent(SdkLogLevel.Error, `Failed to load more transactions: ${err}`)
+      logSdkEvent(SdkLogLevel.Error, `Failed to load more transactions: ${err}`);
     } finally {
-      setLoadingMore(false)
+      setLoadingMore(false);
     }
-  }, [loadingMore, hasMoreTransactions])
+  }, [loadingMore, hasMoreTransactions]);
 
   const refreshStableBalanceActive = useCallback(async () => {
-    if (!sdkRef.current) return
+    if (!sdkRef.current) return;
     try {
-      const settings = await getUserSettings(sdkRef.current)
-      setSdkStableBalanceActive(settings.stableBalanceActiveLabel !== undefined)
+      const settings = await getUserSettings(sdkRef.current);
+      setSdkStableBalanceActive(settings.stableBalanceActiveLabel !== undefined);
     } catch (err) {
-      logSdkEvent(SdkLogLevel.Error, `Failed to refresh user settings: ${err}`)
-      reportError("Refresh user settings", err)
+      logSdkEvent(SdkLogLevel.Error, `Failed to refresh user settings: ${err}`);
+      reportError('Refresh user settings', err);
     }
-  }, [])
+  }, []);
 
   return {
     wallets,
@@ -368,5 +365,5 @@ export const useSdkLifecycle = (
     loadMore,
     refreshWallets,
     refreshStableBalanceActive,
-  }
-}
+  };
+};

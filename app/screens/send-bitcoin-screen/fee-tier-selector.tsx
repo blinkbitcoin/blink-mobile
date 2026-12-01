@@ -1,31 +1,25 @@
-import React, { useState } from "react"
-import {
-  ActivityIndicator,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View,
-} from "react-native"
-import ReactNativeModal from "react-native-modal"
-
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { testProps } from "@app/utils/testProps"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { ActivityIndicator, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import Modal from 'react-native-modal';
 
 type OptionItem<T extends string> = {
-  id: T
-  label: string
-  detail: string
-}
+  id: T;
+  label: string;
+  detail: string;
+};
 
 type FeeTierSelectorProps<T extends string> = {
-  title: string
-  options: OptionItem<T>[]
-  selected: T
-  onSelect: (id: T) => void
+  title: string;
+  options: OptionItem<T>[];
+  selected: T;
+  onSelect: (id: T) => void;
   /** Shows a spinner in place of the caret while the fees are being quoted. */
-  loading?: boolean
-}
+  loading?: boolean;
+};
 
 export const FeeTierSelector = <T extends string>({
   title,
@@ -34,20 +28,20 @@ export const FeeTierSelector = <T extends string>({
   onSelect,
   loading = false,
 }: FeeTierSelectorProps<T>): React.ReactElement => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const [isModalVisible, setModalVisible] = useState(false)
+  } = useTheme();
+  const [isModalVisible, setModalVisible] = useState(false);
 
-  const selectedOption = options.find((o) => o.id === selected)
+  const selectedOption = options.find((o) => o.id === selected);
 
   return (
     <>
       <Text style={styles.title}>{title}</Text>
       <TouchableWithoutFeedback
         onPress={() => setModalVisible(true)}
-        {...testProps("fee-tier-dropdown")}
+        {...testProps('fee-tier-dropdown')}
       >
         <View style={styles.fieldBackground}>
           <View style={styles.content}>
@@ -61,7 +55,7 @@ export const FeeTierSelector = <T extends string>({
               <ActivityIndicator
                 size="small"
                 color={colors.primary}
-                {...testProps("fee-tier-spinner")}
+                {...testProps('fee-tier-spinner')}
               />
             ) : (
               <GaloyIcon name="caret-down" size={24} color={colors.primary} />
@@ -70,7 +64,7 @@ export const FeeTierSelector = <T extends string>({
         </View>
       </TouchableWithoutFeedback>
 
-      <ReactNativeModal
+      <Modal
         style={styles.modal}
         animationInTiming={200}
         animationOutTiming={200}
@@ -82,14 +76,14 @@ export const FeeTierSelector = <T extends string>({
       >
         <View>
           {options.map((option) => {
-            const isSelected = option.id === selected
+            const isSelected = option.id === selected;
 
             return (
               <TouchableOpacity
                 key={option.id}
                 onPress={() => {
-                  onSelect(option.id)
-                  setModalVisible(false)
+                  onSelect(option.id);
+                  setModalVisible(false);
                 }}
                 {...testProps(`fee-tier-${option.id}`)}
               >
@@ -100,31 +94,29 @@ export const FeeTierSelector = <T extends string>({
                       <Text style={styles.optionDetail}>{option.detail}</Text>
                     )}
                   </View>
-                  {isSelected && (
-                    <GaloyIcon name="check" size={16} color={colors.primary} />
-                  )}
+                  {isSelected && <GaloyIcon name="check" size={16} color={colors.primary} />}
                 </View>
               </TouchableOpacity>
-            )
+            );
           })}
         </View>
-      </ReactNativeModal>
+      </Modal>
     </>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   title: {
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.black,
     marginBottom: 6,
   },
   fieldBackground: {
-    flexDirection: "row",
+    flexDirection: 'row',
     backgroundColor: colors.grey5,
     borderRadius: 10,
-    alignItems: "center",
+    alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
@@ -133,7 +125,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   selectedLabel: {
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.black,
   },
   selectedDetail: {
@@ -142,17 +134,17 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 2,
   },
   iconContainer: {
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   modal: {
-    marginBottom: "70%",
+    marginBottom: '70%',
   },
   optionRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     backgroundColor: colors.grey5,
     borderRadius: 10,
-    alignItems: "center",
+    alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginBottom: 8,
@@ -165,7 +157,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   optionLabel: {
     fontSize: 15,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.black,
   },
   optionDetail: {
@@ -173,4 +165,4 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.grey2,
     marginTop: 2,
   },
-}))
+}));

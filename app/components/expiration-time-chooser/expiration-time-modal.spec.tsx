@@ -1,46 +1,40 @@
-import React from "react"
-import { Platform, StyleSheet } from "react-native"
+import { ExpirationTimeModal } from '@app/components/expiration-time-chooser/expiration-time-modal';
+import { WalletCurrency } from '@app/graphql/generated';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
+import { Platform, StyleSheet } from 'react-native';
 
-import { fireEvent, render } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
+jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
 
-import { ExpirationTimeModal } from "@app/components/expiration-time-chooser/expiration-time-modal"
-import { WalletCurrency } from "@app/graphql/generated"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-
-jest.mock("react-native-modal", () =>
-  jest.requireActual("@mocks/react-native-modal-mock"),
-)
-
-jest.mock("react-native-safe-area-context", () => ({
+jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 0, left: 0, right: 0 }),
-}))
+}));
 
-jest.mock("@app/components/atomic/galoy-icon", () => ({
+jest.mock('@app/components/atomic/galoy-icon', () => ({
   GaloyIcon: ({ name }: { name: string }) =>
-    React.createElement("View", { testID: `icon-${name}` }),
-}))
+    React.createElement('View', { testID: `icon-${name}` }),
+}));
 
-jest.mock("@app/components/atomic/galoy-icon-button", () => ({
+jest.mock('@app/components/atomic/galoy-icon-button', () => ({
   GaloyIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
-    React.createElement("Pressable", { onPress, testID: `icon-button-${name}` }),
-}))
+    React.createElement('Pressable', { onPress, testID: `icon-button-${name}` }),
+}));
 
-loadLocale("en")
-const LL = i18nObject("en")
+loadLocale('en');
+const LL = i18nObject('en');
 
 const btcLabels = [
   `24 ${LL.common.hours()}`,
   `12 ${LL.common.hours()}`,
   `4 ${LL.common.hours()}`,
   `1 ${LL.common.hour()}`,
-]
+];
 
-const renderModal = (
-  props: Partial<React.ComponentProps<typeof ExpirationTimeModal>> = {},
-) =>
+const renderModal = (props: Partial<React.ComponentProps<typeof ExpirationTimeModal>> = {}) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -52,114 +46,114 @@ const renderModal = (
         />
       </TypesafeI18n>
     </ThemeProvider>,
-  )
+  );
 
-describe("ExpirationTimeModal", () => {
-  const originalOS = Platform.OS
+describe('ExpirationTimeModal', () => {
+  const originalOS = Platform.OS;
 
   afterEach(() => {
-    Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS })
-  })
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: originalOS });
+  });
 
-  it("renders nothing when closed", () => {
-    const { queryByTestId, queryByText } = renderModal({ isOpen: false })
+  it('renders nothing when closed', () => {
+    const { queryByTestId, queryByText } = renderModal({ isOpen: false });
 
-    expect(queryByTestId("modal")).toBeNull()
-    expect(queryByText(LL.common.expirationTime())).toBeNull()
-  })
+    expect(queryByTestId('modal')).toBeNull();
+    expect(queryByText(LL.common.expirationTime())).toBeNull();
+  });
 
-  it("lists the four bitcoin expiration options, longest first", () => {
-    const { getByText, queryByText } = renderModal()
+  it('lists the four bitcoin expiration options, longest first', () => {
+    const { getByText, queryByText } = renderModal();
 
-    expect(getByText(LL.common.expirationTime())).toBeTruthy()
-    btcLabels.forEach((label) => expect(getByText(label)).toBeTruthy())
-    expect(queryByText(`5 ${LL.common.minutes()}`)).toBeNull()
-  })
+    expect(getByText(LL.common.expirationTime())).toBeTruthy();
+    for (const label of btcLabels) expect(getByText(label)).toBeTruthy();
+    expect(queryByText(`5 ${LL.common.minutes()}`)).toBeNull();
+  });
 
-  it("offers only five minutes for a dollar wallet", () => {
+  it('offers only five minutes for a dollar wallet', () => {
     const { getByText, queryByText } = renderModal({
       walletCurrency: WalletCurrency.Usd,
-    })
+    });
 
-    expect(getByText(`5 ${LL.common.minutes()}`)).toBeTruthy()
-    btcLabels.forEach((label) => expect(queryByText(label)).toBeNull())
-  })
+    expect(getByText(`5 ${LL.common.minutes()}`)).toBeTruthy();
+    for (const label of btcLabels) expect(queryByText(label)).toBeNull();
+  });
 
-  it("reports the chosen option in minutes", () => {
-    const onSetExpirationTime = jest.fn()
-    const { getByText } = renderModal({ onSetExpirationTime })
+  it('reports the chosen option in minutes', () => {
+    const onSetExpirationTime = jest.fn();
+    const { getByText } = renderModal({ onSetExpirationTime });
 
-    fireEvent.press(getByText(`24 ${LL.common.hours()}`))
-    fireEvent.press(getByText(`12 ${LL.common.hours()}`))
-    fireEvent.press(getByText(`4 ${LL.common.hours()}`))
-    fireEvent.press(getByText(`1 ${LL.common.hour()}`))
+    fireEvent.press(getByText(`24 ${LL.common.hours()}`));
+    fireEvent.press(getByText(`12 ${LL.common.hours()}`));
+    fireEvent.press(getByText(`4 ${LL.common.hours()}`));
+    fireEvent.press(getByText(`1 ${LL.common.hour()}`));
 
-    expect(onSetExpirationTime.mock.calls).toEqual([[1440], [720], [240], [60]])
-  })
+    expect(onSetExpirationTime.mock.calls).toEqual([[1440], [720], [240], [60]]);
+  });
 
-  it("reports five minutes for the dollar option", () => {
-    const onSetExpirationTime = jest.fn()
+  it('reports five minutes for the dollar option', () => {
+    const onSetExpirationTime = jest.fn();
     const { getByText } = renderModal({
       walletCurrency: WalletCurrency.Usd,
       onSetExpirationTime,
-    })
+    });
 
-    fireEvent.press(getByText(`5 ${LL.common.minutes()}`))
+    fireEvent.press(getByText(`5 ${LL.common.minutes()}`));
 
-    expect(onSetExpirationTime).toHaveBeenCalledWith(5)
-  })
+    expect(onSetExpirationTime).toHaveBeenCalledWith(5);
+  });
 
-  it("ignores a press when no handler is given", () => {
-    const { getByText } = renderModal()
+  it('ignores a press when no handler is given', () => {
+    const { getByText } = renderModal();
 
-    expect(() => fireEvent.press(getByText(`1 ${LL.common.hour()}`))).not.toThrow()
-  })
+    expect(() => fireEvent.press(getByText(`1 ${LL.common.hour()}`))).not.toThrow();
+  });
 
-  it("marks only the option matching the current value", () => {
-    const { getAllByTestId } = renderModal({ value: 240 })
+  it('marks only the option matching the current value', () => {
+    const { getAllByTestId } = renderModal({ value: 240 });
 
-    expect(getAllByTestId("icon-check-circle")).toHaveLength(1)
-  })
+    expect(getAllByTestId('icon-check-circle')).toHaveLength(1);
+  });
 
-  it("marks nothing when the value matches no option", () => {
-    const { queryByTestId } = renderModal({ value: 30 })
+  it('marks nothing when the value matches no option', () => {
+    const { queryByTestId } = renderModal({ value: 30 });
 
-    expect(queryByTestId("icon-check-circle")).toBeNull()
-  })
+    expect(queryByTestId('icon-check-circle')).toBeNull();
+  });
 
-  it("compares the value strictly, so a numeric string marks nothing", () => {
-    const { queryByTestId } = renderModal({ value: "60" })
+  it('compares the value strictly, so a numeric string marks nothing', () => {
+    const { queryByTestId } = renderModal({ value: '60' });
 
-    expect(queryByTestId("icon-check-circle")).toBeNull()
-  })
+    expect(queryByTestId('icon-check-circle')).toBeNull();
+  });
 
-  it("closes from the header close button", () => {
-    const close = jest.fn()
-    const { getByTestId } = renderModal({ close })
+  it('closes from the header close button', () => {
+    const close = jest.fn();
+    const { getByTestId } = renderModal({ close });
 
-    fireEvent.press(getByTestId("icon-button-close"))
+    fireEvent.press(getByTestId('icon-button-close'));
 
-    expect(close).toHaveBeenCalledTimes(1)
-  })
+    expect(close).toHaveBeenCalledTimes(1);
+  });
 
   // The screen container is the nearest ancestor of the title styled with flex: 1.
-  const containerStyleOf = (getByText: ReturnType<typeof renderModal>["getByText"]) => {
-    let node = getByText(LL.common.expirationTime()).parent
-    while (node && StyleSheet.flatten(node.props.style)?.flex !== 1) node = node.parent
-    return StyleSheet.flatten(node?.props.style)
-  }
+  const containerStyleOf = (getByText: ReturnType<typeof renderModal>['getByText']) => {
+    let node = getByText(LL.common.expirationTime()).parent;
+    while (node && StyleSheet.flatten(node.props.style)?.flex !== 1) node = node.parent;
+    return StyleSheet.flatten(node?.props.style);
+  };
 
-  it("pads the top by the safe-area inset on iOS", () => {
-    Object.defineProperty(Platform, "OS", { configurable: true, value: "ios" })
-    const { getByText } = renderModal()
+  it('pads the top by the safe-area inset on iOS', () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
+    const { getByText } = renderModal();
 
-    expect(containerStyleOf(getByText)).toEqual({ flex: 1, paddingTop: 44 })
-  })
+    expect(containerStyleOf(getByText)).toEqual({ flex: 1, paddingTop: 44 });
+  });
 
-  it("does not pad the top on Android", () => {
-    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" })
-    const { getByText } = renderModal()
+  it('does not pad the top on Android', () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    const { getByText } = renderModal();
 
-    expect(containerStyleOf(getByText)).toEqual({ flex: 1 })
-  })
-})
+    expect(containerStyleOf(getByText)).toEqual({ flex: 1 });
+  });
+});

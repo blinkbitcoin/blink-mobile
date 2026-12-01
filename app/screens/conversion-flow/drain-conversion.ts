@@ -8,58 +8,55 @@
  * so a restricted user could forge an origin param and slip past the restriction outside
  * the flow.
  */
-import { useEffect, useRef } from "react"
+import { useEffect, useState } from 'react';
 
 /** Who armed the drain decides where the flow returns once the conversion settles. */
 export const DrainConversionReturn = {
-  Migration: "migration",
-  ModeSelection: "modeSelection",
-} as const
+  Migration: 'migration',
+  ModeSelection: 'modeSelection',
+} as const;
 
 export type DrainConversionReturn =
-  (typeof DrainConversionReturn)[keyof typeof DrainConversionReturn]
+  (typeof DrainConversionReturn)[keyof typeof DrainConversionReturn];
 
-let drainConversionArmed: DrainConversionReturn | null = null
+let drainConversionArmed: DrainConversionReturn | null = null;
 
 export const armMigrationConversion = (): void => {
-  drainConversionArmed = DrainConversionReturn.Migration
-}
+  drainConversionArmed = DrainConversionReturn.Migration;
+};
 
 /** Same waiver, armed by the Anon-mode switch: its dollar balance must drain first. */
 export const armModeSelectionConversion = (): void => {
-  drainConversionArmed = DrainConversionReturn.ModeSelection
-}
+  drainConversionArmed = DrainConversionReturn.ModeSelection;
+};
 
 const consumeDrainConversionArmed = (): DrainConversionReturn | null => {
-  const armed = drainConversionArmed
-  drainConversionArmed = null
-  return armed
-}
+  const armed = drainConversionArmed;
+  drainConversionArmed = null;
+  return armed;
+};
 
 /** Clears the flag. Used for test isolation and, on the convert screen's teardown, to drop an
  *  arm that instance never consumed (it was navigated back to rather than freshly mounted), so
  *  a later plain conversion cannot inherit a stale arm. */
 export const resetDrainConversionArmed = (): void => {
-  drainConversionArmed = null
-}
+  drainConversionArmed = null;
+};
 
 /**
- * Reads and clears the armed flag once on first render, returning it on later renders. A ref
- * guard, not a `useState` initializer: StrictMode double-invokes initializers and would consume
- * the flag twice, but the ref persists across that double render so the read happens once.
+ * Reads and clears the armed flag once on mount, returning that value on later renders. A
+ * `useState` initializer runs on mount only; StrictMode invokes it a second time but keeps the
+ * first result, and that second call finds the flag already cleared, so the read happens once.
  *
  * On teardown it clears the module flag: the freshly mounted consumer has already captured the
- * value into its ref by then, so the only thing this drops is an arm left un-consumed because
+ * value into its state by then, so the only thing this drops is an arm left un-consumed because
  * the screen was reused instead of remounted, which would otherwise promote the next plain
  * conversion into a migration one.
  */
 export const useConsumeDrainConversionArmed = (): DrainConversionReturn | null => {
-  const consumedRef = useRef<{ value: DrainConversionReturn | null } | null>(null)
-  if (consumedRef.current === null) {
-    consumedRef.current = { value: consumeDrainConversionArmed() }
-  }
+  const [consumed] = useState(consumeDrainConversionArmed);
 
-  useEffect(() => resetDrainConversionArmed, [])
+  useEffect(() => resetDrainConversionArmed, []);
 
-  return consumedRef.current.value
-}
+  return consumed;
+};

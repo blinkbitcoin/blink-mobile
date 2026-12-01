@@ -1,120 +1,122 @@
-import React from "react"
-import { Text as ReactNativeText, View } from "react-native"
-import { act, fireEvent, render } from "@testing-library/react-native"
+import { ContactSupportButton } from '@app/components/contact-support-button/contact-support-button';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { Text, View } from 'react-native';
 
-import { ContactSupportButton } from "@app/components/contact-support-button/contact-support-button"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+let mockIsIos = false;
 
-let mockIsIos = false
-
-jest.mock("@app/utils/helper", () => ({
-  ...jest.requireActual("@app/utils/helper"),
+jest.mock('@app/utils/helper', () => ({
+  ...jest.requireActual('@app/utils/helper'),
   get isIos() {
-    return mockIsIos
+    return mockIsIos;
   },
-}))
+}));
 
-jest.mock("@app/hooks", () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { name: "TestBank" } } }),
-}))
+jest.mock('@app/hooks', () => ({
+  useAppConfig: () => ({ appConfig: { galoyInstance: { name: 'TestBank' } } }),
+}));
 
 type MockModalProps = {
-  messageBody: string
-  messageSubject: string
-  isVisible: boolean
-  toggleModal: () => void
-  supportChannels: string[]
-}
+  messageBody: string;
+  messageSubject: string;
+  isVisible: boolean;
+  toggleModal: () => void;
+  supportChannels: string[];
+};
 
-const mockModalProps = jest.fn<void, [MockModalProps]>()
+const mockModalProps = jest.fn<void, [MockModalProps]>();
 
-jest.mock("@app/components/contact-modal/contact-modal", () => ({
-  ...jest.requireActual("@app/components/contact-modal/contact-modal"),
+jest.mock('@app/components/contact-modal/contact-modal', () => ({
+  ...jest.requireActual('@app/components/contact-modal/contact-modal'),
   __esModule: true,
   default: (props: MockModalProps) => {
-    mockModalProps(props)
+    mockModalProps(props);
     return props.isVisible ? (
-      <ReactNativeText testID="contact-modal" onPress={props.toggleModal}>
+      <Text testID="contact-modal" onPress={props.toggleModal}>
         modal
-      </ReactNativeText>
-    ) : null
+      </Text>
+    ) : null;
   },
-}))
+}));
 
-jest.mock("@app/components/atomic/galoy-tertiary-button", () => ({
+jest.mock('@app/components/atomic/galoy-tertiary-button', () => ({
   GaloyTertiaryButton: ({
     title,
     onPress,
     containerStyle,
   }: {
-    title: string
-    onPress: () => void
-    containerStyle?: object
+    title: string;
+    onPress: () => void;
+    containerStyle?: object;
   }) => (
     <View testID="contact-button" style={containerStyle}>
-      <ReactNativeText onPress={onPress}>{title}</ReactNativeText>
+      <Text onPress={onPress}>{title}</Text>
     </View>
   ),
-}))
+}));
 
-const lastModalProps = () => mockModalProps.mock.calls.at(-1)![0]
+const lastModalProps = () => {
+  const lastCall = mockModalProps.mock.calls.at(-1);
+  if (!lastCall) throw new Error('ContactModal was never rendered');
+  return lastCall[0];
+};
 
 const renderButton = (containerStyle?: object) =>
   render(
     <TypesafeI18n locale="en">
       <ContactSupportButton containerStyle={containerStyle} />
     </TypesafeI18n>,
-  )
+  );
 
-describe("ContactSupportButton", () => {
-  beforeAll(() => loadLocale("en"))
+describe('ContactSupportButton', () => {
+  beforeAll(() => loadLocale('en'));
 
   beforeEach(() => {
-    mockIsIos = false
-    mockModalProps.mockClear()
-  })
+    mockIsIos = false;
+    mockModalProps.mockClear();
+  });
 
   it("renders a 'Need help? Contact us.' button with the given container style", () => {
-    const { getByText, getByTestId } = renderButton({ marginTop: 7 })
+    const { getByText, getByTestId } = renderButton({ marginTop: 7 });
 
-    expect(getByText("Need help? Contact us.")).toBeTruthy()
-    expect(getByTestId("contact-button")).toHaveStyle({ marginTop: 7 })
-  })
+    expect(getByText('Need help? Contact us.')).toBeTruthy();
+    expect(getByTestId('contact-button')).toHaveStyle({ marginTop: 7 });
+  });
 
-  it("prepares a hidden modal with an Android support message and the bank subject", () => {
-    const { queryByTestId } = renderButton()
+  it('prepares a hidden modal with an Android support message and the bank subject', () => {
+    const { queryByTestId } = renderButton();
 
-    expect(queryByTestId("contact-modal")).toBeNull()
+    expect(queryByTestId('contact-modal')).toBeNull();
     expect(lastModalProps()).toEqual(
       expect.objectContaining({
         isVisible: false,
-        messageSubject: "TestBank - Support",
+        messageSubject: 'TestBank - Support',
         messageBody:
           "Hey there! I need some help with TestBank, I'm using the version 1.0.0 on Android.",
-        supportChannels: ["faq", "statusPage", "email"],
+        supportChannels: ['faq', 'statusPage', 'email'],
       }),
-    )
-  })
+    );
+  });
 
-  it("names iOS in the support message on iOS", () => {
-    mockIsIos = true
-    renderButton()
+  it('names iOS in the support message on iOS', () => {
+    mockIsIos = true;
+    renderButton();
 
     expect(lastModalProps().messageBody).toBe(
       "Hey there! I need some help with TestBank, I'm using the version 1.0.0 on iOS.",
-    )
-  })
+    );
+  });
 
-  it("opens the modal on press and toggles it closed again", () => {
-    const { getByText, getByTestId, queryByTestId } = renderButton()
+  it('opens the modal on press and toggles it closed again', () => {
+    const { getByText, getByTestId, queryByTestId } = renderButton();
 
-    fireEvent.press(getByText("Need help? Contact us."))
-    expect(getByTestId("contact-modal")).toBeTruthy()
-    expect(lastModalProps().isVisible).toBe(true)
+    fireEvent.press(getByText('Need help? Contact us.'));
+    expect(getByTestId('contact-modal')).toBeTruthy();
+    expect(lastModalProps().isVisible).toBe(true);
 
-    act(() => lastModalProps().toggleModal())
-    expect(queryByTestId("contact-modal")).toBeNull()
-    expect(lastModalProps().isVisible).toBe(false)
-  })
-})
+    act(() => lastModalProps().toggleModal());
+    expect(queryByTestId('contact-modal')).toBeNull();
+    expect(lastModalProps().isVisible).toBe(false);
+  });
+});

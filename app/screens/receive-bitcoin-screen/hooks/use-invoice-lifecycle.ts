@@ -1,73 +1,82 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import ReactNativeHapticFeedback from "react-native-haptic-feedback"
-
-import { WalletCurrency } from "@app/graphql/generated"
-import { useLnUpdateHashPaid } from "@app/graphql/ln-update-context"
-import { useCountdown } from "@app/hooks"
+import type { WalletCurrency } from '@app/graphql/generated';
+import { useLnUpdateHashPaid } from '@app/graphql/ln-update-context';
+import { useCountdown } from '@app/hooks';
+import { useCallback, useEffect, useState } from 'react';
+import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
 
 import {
-  GeneratePaymentRequestMutations,
+  type GeneratePaymentRequestMutations,
   Invoice,
-  PaymentRequest,
+  type PaymentRequest,
+  type PaymentRequestCreationData,
   PaymentRequestState,
-  PaymentRequestCreationData,
-} from "../payment/index.types"
-import { createPaymentRequest } from "../payment/payment-request"
+} from '../payment/index.types';
+import { createPaymentRequest } from '../payment/payment-request';
 
 export const useInvoiceLifecycle = (
   prcd: PaymentRequestCreationData<WalletCurrency> | null,
   mutations: GeneratePaymentRequestMutations,
 ) => {
-  const [pr, setPR] = useState<PaymentRequest | null>(null)
+  const [pr, setPR] = useState<PaymentRequest | null>(() =>
+    prcd ? createPaymentRequest({ mutations, creationData: prcd }) : null,
+  );
 
-  useLayoutEffect(() => {
-    if (prcd) {
-      setPR(createPaymentRequest({ mutations, creationData: prcd }))
-    }
-  }, [prcd, mutations])
+  // A new request is created whenever the creation data or the mutations
+  // change. A null prcd keeps the current request, and mutation changes only
+  // count while there is creation data to build from.
+  const [synced, setSynced] = useState({ prcd, mutations });
+  if (prcd === null) {
+    if (synced.prcd !== null) setSynced({ prcd, mutations: synced.mutations });
+  } else if (prcd !== synced.prcd || mutations !== synced.mutations) {
+    setSynced({ prcd, mutations });
+    setPR(createPaymentRequest({ mutations, creationData: prcd }));
+  }
 
   useEffect(() => {
     if (pr && pr.state === PaymentRequestState.Idle) {
-      setPR((current) => current && current.setState(PaymentRequestState.Loading))
+      // oxlint-disable-next-line react/set-state-in-effect -- the Loading state marks the generateRequest network call this effect starts; moving it out would change when the request is made
+      setPR((current) => current?.setState(PaymentRequestState.Loading) ?? null);
       pr.generateRequest().then((newPR) =>
         setPR((currentPR) => {
-          if (currentPR?.creationData === newPR.creationData) return newPR
-          return currentPR
+          if (currentPR?.creationData === newPR.creationData) return newPR;
+          return currentPR;
         }),
-      )
+      );
     }
-  }, [pr])
+  }, [pr]);
 
   const regenerateInvoice = useCallback(() => {
-    setPR((current) => current && current.setState(PaymentRequestState.Idle))
-  }, [])
+    setPR((current) => current?.setState(PaymentRequestState.Idle) ?? null);
+  }, []);
 
-  const lastHash = useLnUpdateHashPaid()
+  const lastHash = useLnUpdateHashPaid();
   useEffect(() => {
     if (
       pr?.state === PaymentRequestState.Created &&
       pr.info?.data?.invoiceType === Invoice.Lightning &&
       lastHash === pr.info.data.paymentHash
     ) {
-      setPR((current) => current && current.setState(PaymentRequestState.Paid))
-      ReactNativeHapticFeedback.trigger("notificationSuccess", {
+      // oxlint-disable-next-line react/set-state-in-effect -- reacts to the paid hash pushed by the ln-update subscription; deriving Paid during render would revert it when a later hash arrives
+      setPR((current) => current?.setState(PaymentRequestState.Paid) ?? null);
+      triggerHapticFeedback('notificationSuccess', {
         ignoreAndroidSystemSettings: true,
-      })
+      });
     }
-  }, [lastHash, pr])
+  }, [lastHash, pr]);
 
   const expiresAt =
     pr?.info?.data?.invoiceType === Invoice.Lightning && pr.info?.data?.expiresAt
       ? pr.info.data.expiresAt
-      : null
+      : null;
 
-  const { remainingSeconds: expiresInSeconds, isExpired } = useCountdown(expiresAt)
+  const { remainingSeconds: expiresInSeconds, isExpired } = useCountdown(expiresAt);
 
   useEffect(() => {
     if (isExpired) {
-      setPR((current) => current && current.setState(PaymentRequestState.Expired))
+      // oxlint-disable-next-line react/set-state-in-effect -- reacts to the countdown timer expiring; Expired must persist on the request (regenerate and later transitions start from it), so it cannot be derived
+      setPR((current) => current?.setState(PaymentRequestState.Expired) ?? null);
     }
-  }, [isExpired])
+  }, [isExpired]);
 
-  return { pr, regenerateInvoice, expiresInSeconds }
-}
+  return { pr, regenerateInvoice, expiresInSeconds };
+};

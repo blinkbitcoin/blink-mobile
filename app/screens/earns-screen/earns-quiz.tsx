@@ -1,45 +1,39 @@
 /* eslint-disable react-native/no-inline-styles */
-import * as React from "react"
-import { useEffect, useState } from "react"
-import {
-  Text,
-  TouchableOpacity,
-  View,
-  TouchableWithoutFeedback,
-  Pressable,
-} from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
-import Modal from "react-native-modal"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { FetchResult, gql } from "@apollo/client"
-import { QuizClaimMutation, useQuizClaimMutation } from "@app/graphql/generated"
-import { getErrorMessages } from "@app/graphql/utils"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { toastShow } from "@app/utils/toast"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Button } from "@rn-vui/base"
-import { makeStyles, useTheme } from "@rn-vui/themed"
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useIsSelfCustodialAccount } from "@app/hooks/use-is-self-custodial-account"
-import { useQuizCompletions } from "@app/hooks/use-quiz-completions"
-import { CloseCross } from "../../components/close-cross"
-import { Screen } from "../../components/screen"
-import type { RootStackParamList } from "../../navigation/stack-param-lists"
-import { shuffle } from "../../utils/helper"
-import { sleep } from "../../utils/sleep"
-import { useQuizServer } from "../earns-map-screen/use-quiz-server"
-import { SVGs } from "./earn-svg-factory"
+import { type FetchResult, gql } from '@apollo/client';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { type QuizClaimMutation, useQuizClaimMutation } from '@app/graphql/generated';
+import { getErrorMessages } from '@app/graphql/utils';
+import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
+import { useQuizCompletions } from '@app/hooks/use-quiz-completions';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { toastShow } from '@app/utils/toast';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Button } from '@rn-vui/base';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { useEffect, useState } from 'react';
+import { Pressable, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { CloseCross } from '../../components/close-cross';
+import { Screen } from '../../components/screen';
+import type { RootStackParamList } from '../../navigation/stack-param-lists';
+import { shuffle } from '../../utils/helper';
+import { sleep } from '../../utils/sleep';
+import { useQuizServer } from '../earns-map-screen/use-quiz-server';
+import { SVGs } from './earn-svg-factory';
 import {
   augmentCardWithGqlData,
   errorCodeAlertAlreadyShown,
   getQuizQuestionsContent,
   markErrorCodeAlertAsShown,
   skipRewardErrorCodes,
-} from "./helpers"
-import CustomModal from "@app/components/custom-modal/custom-modal"
-import { ValidateQuizCodeErrorsType } from "./sections"
+} from './helpers';
+import type { ValidateQuizCodeErrorsType } from './sections';
 
 const useStyles = makeStyles(({ colors }) => ({
   answersViewInner: {
@@ -49,11 +43,11 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 20,
   },
   scrollViewStyle: {
-    width: "100%",
+    width: '100%',
   },
 
   bottomContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     backgroundColor: colors._white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
@@ -72,7 +66,7 @@ const useStyles = makeStyles(({ colors }) => ({
   completedTitleStyle: {
     color: colors._lightBlue,
     fontSize: 18,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
 
   correctAnswerText: {
@@ -88,19 +82,19 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   keepDiggingContainerStyle: {
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 24,
     marginTop: 18,
     minHeight: 18,
   },
 
   modalBackground: {
-    alignItems: "center",
+    alignItems: 'center',
     backgroundColor: colors._white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     height: 630,
   },
 
@@ -110,9 +104,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   buttonRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     columnGap: 20,
-    alignItems: "center",
+    alignItems: 'center',
   },
 
   quizButtonStyle: {
@@ -120,13 +114,13 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 50,
     width: 50,
     borderRadius: 50,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   quizButtonTitleStyle: {
     color: colors._white,
-    fontWeight: "bold",
+    fontWeight: 'bold',
     fontSize: 16,
   },
 
@@ -135,8 +129,8 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 50,
     width: 50,
     borderRadius: 50,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   quizWrongButtonStyle: {
@@ -144,12 +138,12 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 50,
     width: 50,
     borderRadius: 50,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   svgContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     paddingVertical: 16,
   },
 
@@ -172,12 +166,12 @@ const useStyles = makeStyles(({ colors }) => ({
   textEarn: {
     color: colors._darkGrey,
     fontSize: 16,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
 
   title: {
     fontSize: 32,
-    fontWeight: "bold",
+    fontWeight: 'bold',
     paddingBottom: 12,
     color: colors._black,
   },
@@ -185,7 +179,7 @@ const useStyles = makeStyles(({ colors }) => ({
   titleStyle: {
     color: colors._white,
     fontSize: 18,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
 
   buttonRowWithFeedback: {
@@ -196,20 +190,20 @@ const useStyles = makeStyles(({ colors }) => ({
   modalBodyText: {
     fontSize: 17,
     color: colors.black,
-    textAlign: "left",
+    textAlign: 'left',
   },
 
   modalBody: {
-    textAlign: "center",
+    textAlign: 'center',
     marginTop: 20,
   },
-}))
+}));
 
-const mappingLetter = { 0: "A", 1: "B", 2: "C" }
+const mappingLetter = { 0: 'A', 1: 'B', 2: 'C' };
 
 type Props = {
-  route: RouteProp<RootStackParamList, "earnsQuiz">
-}
+  route: RouteProp<RootStackParamList, 'earnsQuiz'>;
+};
 
 gql`
   mutation quizClaim($input: QuizClaimInput!) {
@@ -226,176 +220,172 @@ gql`
       }
     }
   }
-`
+`;
 
 export const EarnQuiz = ({ route }: Props) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
-  const { LL } = useI18nContext()
-  const quizQuestionsContent = getQuizQuestionsContent({ LL })
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList, "earnsQuiz">>()
+  const { LL } = useI18nContext();
+  const quizQuestionsContent = getQuizQuestionsContent({ LL });
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'earnsQuiz'>>();
 
-  const [permutation] = useState<ZeroTo2[]>(shuffle([0, 1, 2]))
+  const [permutation] = useState<ZeroTo2[]>(shuffle([0, 1, 2]));
 
-  const isSelfCustodial = useIsSelfCustodialAccount()
-  const { markQuizCompleted } = useQuizCompletions()
-  const { quizServerData } = useQuizServer()
+  const isSelfCustodial = useIsSelfCustodialAccount();
+  const { markQuizCompleted } = useQuizCompletions();
+  const { quizServerData } = useQuizServer();
 
-  const { id, isAvailable } = route.params
+  const { id, isAvailable } = route.params;
 
   const allCards = React.useMemo(
-    () => quizQuestionsContent.map((item) => item.content).flatMap((item) => item),
+    () => quizQuestionsContent.flatMap((item) => item.content),
     [quizQuestionsContent],
-  )
+  );
 
   const cardNoMetadata = React.useMemo(
     () => allCards.find((item) => item.id === id),
     [allCards, id],
-  )
+  );
 
   if (!cardNoMetadata) {
     // should never happen
-    throw new Error("card not found")
+    throw new Error('card not found');
   }
 
-  const card = augmentCardWithGqlData({ card: cardNoMetadata, quizServerData })
-  const { title, text, amount, answers, feedback, question, completed } = card
+  const card = augmentCardWithGqlData({ card: cardNoMetadata, quizServerData });
+  const { title, text, amount, answers, feedback, question, completed } = card;
 
-  const [quizClaim, { loading: quizClaimLoading }] = useQuizClaimMutation()
-  const [quizVisible, setQuizVisible] = useState(false)
-  const [recordedAnswer, setRecordedAnswer] = useState<number[]>([])
-  const [hasTriedClaim, setHasTriedClaim] = useState(false)
-  const [showModal, setShowModal] = useState(false)
-  const [quizErrorMessage, setQuizErrorMessage] = useState<string>()
-  const [quizErrorCode, setQuizErrorCode] = useState<
-    string | null | ValidateQuizCodeErrorsType
-  >()
+  const [quizClaim, { loading: quizClaimLoading }] = useQuizClaimMutation();
+  const [quizVisible, setQuizVisible] = useState(false);
+  const [recordedAnswer, setRecordedAnswer] = useState<number[]>([]);
+  const [hasTriedClaim, setHasTriedClaim] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [quizErrorMessage, setQuizErrorMessage] = useState<string>();
+  const [quizErrorCode, setQuizErrorCode] = useState<string | null | ValidateQuizCodeErrorsType>();
 
   const addRecordedAnswer = (value: number) => {
-    setRecordedAnswer([...recordedAnswer, value])
-  }
+    setRecordedAnswer([...recordedAnswer, value]);
+  };
 
   const claimQuizWrapper = React.useCallback(
     async (params?: {
-      skipRewards?: boolean
-      errorCodeToMark?: ValidateQuizCodeErrorsType
+      skipRewards?: boolean;
+      errorCodeToMark?: ValidateQuizCodeErrorsType;
     }): Promise<FetchResult<QuizClaimMutation>> => {
-      const { skipRewards, errorCodeToMark } = params || {}
+      const { skipRewards, errorCodeToMark } = params || {};
       if (skipRewards) {
-        markErrorCodeAlertAsShown(errorCodeToMark)
+        markErrorCodeAlertAsShown(errorCodeToMark);
       }
       const result = await quizClaim({
         variables: { input: { id, skipRewards } },
-      })
-      const errorCode = result.data?.quizClaim?.errors[0]
-        ?.code as ValidateQuizCodeErrorsType
+      });
+      const errorCode = result.data?.quizClaim?.errors[0]?.code as ValidateQuizCodeErrorsType;
 
       if (!skipRewardErrorCodes(errorCode) && result.data?.quizClaim?.errors?.length) {
-        navigation.goBack()
+        navigation.goBack();
         toastShow({
           message: getErrorMessages(result.data.quizClaim.errors),
           LL,
-        })
+        });
       }
-      return result
+      return result;
     },
     [quizClaim, id, LL, navigation],
-  )
+  );
 
   const getModalErrorMessages = React.useCallback(
     (
       quizErrorCode: ValidateQuizCodeErrorsType,
     ): {
-      title: string
-      message: string
+      title: string;
+      message: string;
     } => {
       switch (quizErrorCode) {
-        case "INVALID_PHONE_FOR_QUIZ":
+        case 'INVALID_PHONE_FOR_QUIZ':
           return {
             title: LL.EarnScreen.customMessages.invalidPhoneForQuiz.title(),
             message: LL.EarnScreen.customMessages.invalidPhoneForQuiz.message(),
-          }
-        case "INVALID_IP_METADATA":
+          };
+        case 'INVALID_IP_METADATA':
           return {
             title: LL.EarnScreen.customMessages.invalidIpMetadata.title(),
             message: LL.EarnScreen.customMessages.invalidIpMetadata.message(),
-          }
-        case "QUIZ_CLAIMED_TOO_EARLY":
+          };
+        case 'QUIZ_CLAIMED_TOO_EARLY':
           return {
             title: LL.EarnScreen.customMessages.claimedTooEarly.title(),
             message: LL.EarnScreen.customMessages.claimedTooEarly.message(),
-          }
-        case "NOT_ENOUGH_BALANCE_FOR_QUIZ":
+          };
+        case 'NOT_ENOUGH_BALANCE_FOR_QUIZ':
           return {
             title: LL.EarnScreen.customMessages.notEnoughBalanceForQuiz.title(),
             message: LL.EarnScreen.customMessages.notEnoughBalanceForQuiz.message(),
-          }
-        case "INVALID_QUIZ_QUESTION_ID":
+          };
+        case 'INVALID_QUIZ_QUESTION_ID':
           return {
             title: LL.EarnScreen.customMessages.invalidQuizQuestionId.title(),
             message: LL.EarnScreen.customMessages.invalidQuizQuestionId.message(),
-          }
+          };
         default:
           return {
             title: LL.EarnScreen.somethingNotRight(),
             message: quizErrorMessage ?? LL.EarnScreen.customErrorMessage(),
-          }
+          };
       }
     },
     [LL, quizErrorMessage],
-  )
+  );
 
   const handleClaimWithoutRewards = React.useCallback(async () => {
     await claimQuizWrapper({
       skipRewards: true,
       errorCodeToMark: quizErrorCode as ValidateQuizCodeErrorsType,
-    })
-    setShowModal(false)
-  }, [claimQuizWrapper, quizErrorCode])
+    });
+    setShowModal(false);
+  }, [claimQuizWrapper, quizErrorCode]);
 
-  const answersShuffled: Array<React.ReactNode> = []
+  const answersShuffled: React.ReactNode[] = [];
 
   useEffect(() => {
-    ;(async () => {
-      if (hasTriedClaim) return
+    (async () => {
+      if (hasTriedClaim) return;
       if (recordedAnswer.indexOf(0) !== -1 && !completed && !quizClaimLoading) {
-        setHasTriedClaim(true)
+        setHasTriedClaim(true);
 
         // No backend quiz record to claim against — progress lives on the device.
         if (isSelfCustodial) {
-          markQuizCompleted(id)
-          return
+          markQuizCompleted(id);
+          return;
         }
 
-        const { data } = await claimQuizWrapper({ skipRewards: !isAvailable })
+        const { data } = await claimQuizWrapper({ skipRewards: !isAvailable });
 
         if (data?.quizClaim?.errors?.length) {
-          const errorCode = data.quizClaim.errors[0]?.code as ValidateQuizCodeErrorsType
+          const errorCode = data.quizClaim.errors[0]?.code as ValidateQuizCodeErrorsType;
           const defaultErrorMessage = LL.EarnScreen.defaultErrorMessage({
             errorMessage: getErrorMessages(data.quizClaim.errors),
-          })
+          });
 
-          if (!isAvailable) return
+          if (!isAvailable) return;
 
           if (skipRewardErrorCodes(errorCode)) {
             if (errorCodeAlertAlreadyShown(errorCode)) {
               await claimQuizWrapper({
                 skipRewards: true,
                 errorCodeToMark: errorCode,
-              })
-              return
+              });
+              return;
             }
-            setQuizErrorMessage(defaultErrorMessage)
-            setQuizErrorCode(errorCode)
-            setShowModal(true)
+            setQuizErrorMessage(defaultErrorMessage);
+            setQuizErrorCode(errorCode);
+            setShowModal(true);
           }
         }
       }
-    })()
+    })();
   }, [
     recordedAnswer,
     claimQuizWrapper,
@@ -407,32 +397,32 @@ export const EarnQuiz = ({ route }: Props) => {
     isSelfCustodial,
     markQuizCompleted,
     id,
-  ])
+  ]);
 
   const closeModal = () => {
-    setShowModal(false)
-    navigation.popTo("Primary")
-  }
+    setShowModal(false);
+    navigation.popTo('Primary');
+  };
 
   const close = async () => {
     if (quizVisible) {
-      setQuizVisible(false)
-      await sleep(100)
+      setQuizVisible(false);
+      await sleep(100);
     }
-    navigation.goBack()
-  }
+    navigation.goBack();
+  };
 
-  type ZeroTo2 = 0 | 1 | 2
+  type ZeroTo2 = 0 | 1 | 2;
 
   const buttonStyleHelper = (i: ZeroTo2) => {
     return recordedAnswer.indexOf(i) === -1
       ? styles.quizButtonStyle
       : i === 0
         ? styles.quizCorrectButtonStyle
-        : styles.quizWrongButtonStyle
-  }
+        : styles.quizWrongButtonStyle;
+  };
 
-  let j: ZeroTo2 = 0
+  let j: ZeroTo2 = 0;
   permutation.forEach((i) => {
     answersShuffled.push(
       <View key={i} style={styles.buttonRowWithFeedback}>
@@ -444,23 +434,22 @@ export const EarnQuiz = ({ route }: Props) => {
             <Text style={styles.answerChoiceText}>{answers[i]}</Text>
           </View>
         </TouchableOpacity>
-        {recordedAnswer.length > 0 &&
-        recordedAnswer.indexOf(i) === recordedAnswer.length - 1 ? (
+        {recordedAnswer.length > 0 && recordedAnswer.indexOf(i) === recordedAnswer.length - 1 ? (
           <Text style={i === 0 ? styles.correctAnswerText : styles.incorrectAnswerText}>
             {feedback[i]}
           </Text>
         ) : null}
       </View>,
-    )
-    j = (j + 1) as ZeroTo2
-  })
+    );
+    j = (j + 1) as ZeroTo2;
+  });
 
   return (
     <Screen backgroundColor={colors._lighterGrey} unsafe>
       <Modal
         style={{ marginHorizontal: 0, marginBottom: 0, flexGrow: 1 }}
         isVisible={quizVisible}
-        swipeDirection={quizVisible ? ["down"] : ["up"]}
+        swipeDirection={quizVisible ? ['down'] : ['up']}
         onSwipeComplete={() => setQuizVisible(false)}
         swipeThreshold={50}
         propagateSwipe
@@ -468,7 +457,7 @@ export const EarnQuiz = ({ route }: Props) => {
         {/* TODO: expand automatically */}
         <View style={{ flexShrink: 1 }}>
           <TouchableWithoutFeedback onPress={() => setQuizVisible(false)}>
-            <View style={{ height: "100%", width: "100%" }} />
+            <View style={{ height: '100%', width: '100%' }} />
           </TouchableWithoutFeedback>
         </View>
         <View style={styles.modalBackground}>
@@ -480,10 +469,7 @@ export const EarnQuiz = ({ route }: Props) => {
               style={{ height: 40, top: -30 }}
             />
           </View>
-          <ScrollView
-            style={styles.scrollViewStyle}
-            contentContainerStyle={styles.answersView}
-          >
+          <ScrollView style={styles.scrollViewStyle} contentContainerStyle={styles.answersView}>
             <Pressable style={styles.answersViewInner}>
               <Text style={styles.title}>{question ?? title}</Text>
               {answersShuffled}
@@ -505,7 +491,7 @@ export const EarnQuiz = ({ route }: Props) => {
       </Modal>
       <SafeAreaView style={{ flex: 1, paddingBottom: 0 }}>
         <ScrollView persistentScrollbar showsVerticalScrollIndicator bounces>
-          <View style={styles.svgContainer}>{SVGs({ name: id, theme: "dark" })}</View>
+          <View style={styles.svgContainer}>{SVGs({ name: id, theme: 'dark' })}</View>
           <View style={styles.textContainer}>
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.text}>{text}</Text>
@@ -563,5 +549,5 @@ export const EarnQuiz = ({ route }: Props) => {
         secondaryButtonOnPress={closeModal}
       />
     </Screen>
-  )
-}
+  );
+};

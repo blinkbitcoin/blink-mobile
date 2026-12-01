@@ -1,43 +1,42 @@
-import { useMemo, useState } from "react"
-import Crypto from "react-native-quick-crypto"
-
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 import {
   HomeAuthedDocument,
   PaymentSendResult,
+  type Transaction,
   useIntraLedgerPaymentSendMutation,
   useIntraLedgerUsdPaymentSendMutation,
   useLnInvoicePaymentSendMutation,
   useLnNoAmountInvoicePaymentSendMutation,
   useLnNoAmountUsdInvoicePaymentSendMutation,
-  useOnChainPaymentSendMutation,
   useOnChainPaymentSendAllMutation,
+  useOnChainPaymentSendMutation,
   useOnChainUsdPaymentSendAsBtcDenominatedMutation,
   useOnChainUsdPaymentSendMutation,
-  Transaction,
-} from "@app/graphql/generated"
-import { getErrorMessages } from "@app/graphql/utils"
-import { reportError } from "@app/utils/error-logging"
+} from '@app/graphql/generated';
+import { getErrorMessages } from '@app/graphql/utils';
+import { reportError } from '@app/utils/error-logging';
+import { useMemo, useState } from 'react';
+import Crypto from 'react-native-quick-crypto';
 
-import {
+import type {
   IdempotencyKeyRef,
   PaymentSendExtraInfo,
   SendPaymentMutation,
-} from "./payment-details/index.types"
+} from './payment-details/index.types';
 
-export type PaymentSendCompletedStatus = "SUCCESS" | "PENDING"
+export type PaymentSendCompletedStatus = 'SUCCESS' | 'PENDING';
 
 type UseSendPaymentResult = {
-  loading: boolean
+  loading: boolean;
   sendPayment:
     | (() => Promise<{
-        status: PaymentSendResult | null | undefined
-        transaction?: Partial<Transaction> | null
-        errorsMessage?: string
-        extraInfo?: PaymentSendExtraInfo
+        status: PaymentSendResult | null | undefined;
+        transaction?: Partial<Transaction> | null;
+        errorsMessage?: string;
+        extraInfo?: PaymentSendExtraInfo;
       }>)
     | undefined
-    | null
+    | null;
   /**
    * A send attempt reached the network, so money may already have moved. Sticky for the
    * life of the mount: it stays true even after a failure, because the caller uses it to
@@ -45,15 +44,15 @@ type UseSendPaymentResult = {
    * mean "the send is spent" — whether another attempt is allowed is expressed by
    * sendPayment being defined.
    */
-  hasAttemptedSend: boolean
-}
+  hasAttemptedSend: boolean;
+};
 
 /**
  * Thrown when the platform CSPRNG cannot mint an idempotency key. Nothing is sent: there
  * is deliberately no fallback, because a predictable or absent key is exactly the
  * weakness this header exists to close.
  */
-export const IDEMPOTENCY_KEY_UNAVAILABLE = "idempotency-key-unavailable"
+export const IDEMPOTENCY_KEY_UNAVAILABLE = 'idempotency-key-unavailable';
 
 gql`
   mutation intraLedgerPaymentSend($input: IntraLedgerPaymentSendInput!) {
@@ -178,7 +177,7 @@ gql`
       }
     }
   }
-`
+`;
 
 /**
  * Stamps the payment's idempotency key on a mutation. Applied to every mutate function at
@@ -193,13 +192,13 @@ const withIdempotencyKey = <TMutate extends (options: never) => unknown>(
 ): TMutate => {
   // Generic over the mutate function itself: Apollo Client 4 types its options as required
   // whenever the mutation has required variables, so the wrapper keeps that signature.
-  const call = mutate as unknown as (options: object) => ReturnType<TMutate>
+  const call = mutate as unknown as (options: object) => ReturnType<TMutate>;
   return ((options?: object) =>
     call({
       ...(options ?? {}),
-      context: { headers: { "X-Idempotency-Key": idempotencyKey } },
-    })) as unknown as TMutate
-}
+      context: { headers: { 'X-Idempotency-Key': idempotencyKey } },
+    })) as unknown as TMutate;
+};
 
 export const useSendPayment = (
   sendPaymentMutation?: SendPaymentMutation | null,
@@ -207,51 +206,49 @@ export const useSendPayment = (
 ): UseSendPaymentResult => {
   const options = {
     refetchQueries: [HomeAuthedDocument],
-  }
+  };
 
   const [intraLedgerPaymentSend, { loading: intraLedgerPaymentSendLoading }] =
-    useIntraLedgerPaymentSendMutation(options)
+    useIntraLedgerPaymentSendMutation(options);
 
   const [intraLedgerUsdPaymentSend, { loading: intraLedgerUsdPaymentSendLoading }] =
-    useIntraLedgerUsdPaymentSendMutation(options)
+    useIntraLedgerUsdPaymentSendMutation(options);
 
   const [lnInvoicePaymentSend, { loading: lnInvoicePaymentSendLoading }] =
-    useLnInvoicePaymentSendMutation(options)
+    useLnInvoicePaymentSendMutation(options);
 
   const [lnNoAmountInvoicePaymentSend, { loading: lnNoAmountInvoicePaymentSendLoading }] =
-    useLnNoAmountInvoicePaymentSendMutation(options)
+    useLnNoAmountInvoicePaymentSendMutation(options);
 
-  const [
-    lnNoAmountUsdInvoicePaymentSend,
-    { loading: lnNoAmountUsdInvoicePaymentSendLoading },
-  ] = useLnNoAmountUsdInvoicePaymentSendMutation(options)
+  const [lnNoAmountUsdInvoicePaymentSend, { loading: lnNoAmountUsdInvoicePaymentSendLoading }] =
+    useLnNoAmountUsdInvoicePaymentSendMutation(options);
 
   const [onChainPaymentSend, { loading: onChainPaymentSendLoading }] =
-    useOnChainPaymentSendMutation(options)
+    useOnChainPaymentSendMutation(options);
 
   const [onChainPaymentSendAll, { loading: onChainPaymentSendAllLoading }] =
-    useOnChainPaymentSendAllMutation(options)
+    useOnChainPaymentSendAllMutation(options);
 
   const [onChainUsdPaymentSend, { loading: onChainUsdPaymentSendLoading }] =
-    useOnChainUsdPaymentSendMutation(options)
+    useOnChainUsdPaymentSendMutation(options);
 
   const [
     onChainUsdPaymentSendAsBtcDenominated,
     { loading: onChainUsdPaymentSendAsBtcDenominatedLoading },
-  ] = useOnChainUsdPaymentSendAsBtcDenominatedMutation(options)
+  ] = useOnChainUsdPaymentSendAsBtcDenominatedMutation(options);
 
   // Sticky: money may have moved, so the caller must stop trusting its balance snapshot.
-  const [hasAttemptedSend, setHasAttemptedSend] = useState(false)
+  const [hasAttemptedSend, setHasAttemptedSend] = useState(false);
   /**
    * Whether a further attempt is barred. Kept apart from hasAttemptedSend because the two
    * answer different questions: a send that failed or threw must be retryable (same key,
    * so the backend refuses a true duplicate), while the balance check must stay off for
    * the rest of the mount regardless.
    */
-  const [sendLocked, setSendLocked] = useState(false)
+  const [sendLocked, setSendLocked] = useState(false);
   // Tracks loading for mutations that bypass Apollo (e.g. self-custodial SDK calls)
   // so the UI still gets a loading signal while the mutation is in-flight.
-  const [localLoading, setLocalLoading] = useState(false)
+  const [localLoading, setLocalLoading] = useState(false);
 
   const loading =
     localLoading ||
@@ -263,13 +260,13 @@ export const useSendPayment = (
     onChainPaymentSendLoading ||
     onChainPaymentSendAllLoading ||
     onChainUsdPaymentSendLoading ||
-    onChainUsdPaymentSendAsBtcDenominatedLoading
+    onChainUsdPaymentSendAsBtcDenominatedLoading;
 
   const sendPayment = useMemo(() => {
     return sendPaymentMutation && !sendLocked
       ? async () => {
-          setSendLocked(true)
-          setLocalLoading(true)
+          setSendLocked(true);
+          setLocalLoading(true);
 
           /**
            * Minted here rather than during render for two reasons. It is the first
@@ -280,38 +277,32 @@ export const useSendPayment = (
            * detail, so backing out of the confirmation screen and re-entering retries
            * under the original key and the backend can refuse the duplicate.
            */
-          let idempotencyKey: string
+          let idempotencyKey: string;
           try {
-            idempotencyKey = idempotencyKeyRef?.current ?? Crypto.randomUUID()
+            idempotencyKey = idempotencyKeyRef?.current ?? Crypto.randomUUID();
           } catch (err) {
-            reportError("use-send-payment:idempotency-key", err)
-            setSendLocked(false)
-            setLocalLoading(false)
-            throw new Error(IDEMPOTENCY_KEY_UNAVAILABLE)
+            reportError('use-send-payment:idempotency-key', err);
+            setSendLocked(false);
+            setLocalLoading(false);
+            throw new Error(IDEMPOTENCY_KEY_UNAVAILABLE);
           }
           if (idempotencyKeyRef) {
-            idempotencyKeyRef.current = idempotencyKey
+            idempotencyKeyRef.current = idempotencyKey;
           }
 
           // Set only once the key exists and the mutation is about to fire: before this
           // point nothing has reached the network, so a CSPRNG failure must not suppress
           // the balance check for the rest of the mount.
-          setHasAttemptedSend(true)
+          setHasAttemptedSend(true);
 
           try {
             const { status, errors, extraInfo, transaction } = await sendPaymentMutation({
-              intraLedgerPaymentSend: withIdempotencyKey(
-                intraLedgerPaymentSend,
-                idempotencyKey,
-              ),
+              intraLedgerPaymentSend: withIdempotencyKey(intraLedgerPaymentSend, idempotencyKey),
               intraLedgerUsdPaymentSend: withIdempotencyKey(
                 intraLedgerUsdPaymentSend,
                 idempotencyKey,
               ),
-              lnInvoicePaymentSend: withIdempotencyKey(
-                lnInvoicePaymentSend,
-                idempotencyKey,
-              ),
+              lnInvoicePaymentSend: withIdempotencyKey(lnInvoicePaymentSend, idempotencyKey),
               lnNoAmountInvoicePaymentSend: withIdempotencyKey(
                 lnNoAmountInvoicePaymentSend,
                 idempotencyKey,
@@ -321,38 +312,32 @@ export const useSendPayment = (
                 idempotencyKey,
               ),
               onChainPaymentSend: withIdempotencyKey(onChainPaymentSend, idempotencyKey),
-              onChainPaymentSendAll: withIdempotencyKey(
-                onChainPaymentSendAll,
-                idempotencyKey,
-              ),
-              onChainUsdPaymentSend: withIdempotencyKey(
-                onChainUsdPaymentSend,
-                idempotencyKey,
-              ),
+              onChainPaymentSendAll: withIdempotencyKey(onChainPaymentSendAll, idempotencyKey),
+              onChainUsdPaymentSend: withIdempotencyKey(onChainUsdPaymentSend, idempotencyKey),
               onChainUsdPaymentSendAsBtcDenominated: withIdempotencyKey(
                 onChainUsdPaymentSendAsBtcDenominated,
                 idempotencyKey,
               ),
-            })
-            let errorsMessage = undefined
+            });
+            let errorsMessage: string | undefined;
             if (errors) {
-              errorsMessage = getErrorMessages(errors)
+              errorsMessage = getErrorMessages(errors);
             }
             if (status === PaymentSendResult.Failure) {
-              setSendLocked(false)
+              setSendLocked(false);
             }
-            return { status, errorsMessage, extraInfo, transaction }
+            return { status, errorsMessage, extraInfo, transaction };
           } catch (err) {
             // A throw is precisely the ambiguous case — the request may have landed. Let
             // the user attempt again under the same key, so a true duplicate comes back
             // as a 409 the screen can resolve, instead of dead-ending on a live payment.
-            setSendLocked(false)
-            throw err
+            setSendLocked(false);
+            throw err;
           } finally {
-            setLocalLoading(false)
+            setLocalLoading(false);
           }
         }
-      : undefined
+      : undefined;
   }, [
     sendLocked,
     idempotencyKeyRef,
@@ -366,11 +351,11 @@ export const useSendPayment = (
     onChainPaymentSendAll,
     onChainUsdPaymentSend,
     onChainUsdPaymentSendAsBtcDenominated,
-  ])
+  ]);
 
   return {
     hasAttemptedSend,
     loading,
     sendPayment,
-  }
-}
+  };
+};

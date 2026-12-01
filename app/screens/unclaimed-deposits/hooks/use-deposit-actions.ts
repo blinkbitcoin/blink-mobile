@@ -1,29 +1,28 @@
-import { useCallback, useEffect, useState } from "react"
-
-import { usePayments } from "@app/hooks/use-payments"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { usePayments } from '@app/hooks/use-payments';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   DepositErrorReason,
   DepositStatus,
   PaymentResultStatus,
   type PendingDeposit,
-} from "@app/types/payment"
-import { toastShow } from "@app/utils/toast"
+} from '@app/types/payment';
+import { toastShow } from '@app/utils/toast';
+import { useCallback, useEffect, useState } from 'react';
 
 const DepositActionType = {
-  Claim: "claim",
-  Refund: "refund",
-} as const
+  Claim: 'claim',
+  Refund: 'refund',
+} as const;
 
-type DepositActionType = (typeof DepositActionType)[keyof typeof DepositActionType]
+type DepositActionType = (typeof DepositActionType)[keyof typeof DepositActionType];
 
 type ActiveAction = {
-  depositId: string
-  type: DepositActionType
-}
+  depositId: string;
+  type: DepositActionType;
+};
 
-type PaymentError = { message: string }
-type LL = ReturnType<typeof useI18nContext>["LL"]
+type PaymentError = { message: string };
+type LL = ReturnType<typeof useI18nContext>['LL'];
 
 const resolveClaimErrorMessage = (
   deposit: PendingDeposit,
@@ -31,21 +30,21 @@ const resolveClaimErrorMessage = (
   LL: LL,
 ): string => {
   if (deposit.errorReason === DepositErrorReason.BelowDust) {
-    return LL.UnclaimedDeposit.belowDustLimit()
+    return LL.UnclaimedDeposit.belowDustLimit();
   }
   if (deposit.errorReason === DepositErrorReason.FeeExceeded) {
     return LL.UnclaimedDeposit.feeExceeded({
       requiredFee: deposit.requiredFeeSats ?? 0,
-    })
+    });
   }
   if (deposit.errorReason === DepositErrorReason.MissingUtxo) {
-    return LL.UnclaimedDeposit.missingUtxo()
+    return LL.UnclaimedDeposit.missingUtxo();
   }
   if (errors?.length) {
-    return LL.UnclaimedDeposit.claimFailed({ error: errors[0].message })
+    return LL.UnclaimedDeposit.claimFailed({ error: errors[0].message });
   }
-  return LL.UnclaimedDeposit.error()
-}
+  return LL.UnclaimedDeposit.error();
+};
 
 const resolveRefundErrorMessage = (
   deposit: PendingDeposit,
@@ -53,47 +52,57 @@ const resolveRefundErrorMessage = (
   LL: LL,
 ): string => {
   if (deposit.errorReason === DepositErrorReason.BelowDust) {
-    return LL.UnclaimedDeposit.belowDustLimit()
+    return LL.UnclaimedDeposit.belowDustLimit();
   }
   if (deposit.errorReason === DepositErrorReason.FeeExceeded) {
     return LL.UnclaimedDeposit.feeExceeded({
       requiredFee: deposit.requiredFeeSats ?? 0,
-    })
+    });
   }
   if (errors?.length) {
-    return LL.UnclaimedDeposit.refundFailed({ error: errors[0].message })
+    return LL.UnclaimedDeposit.refundFailed({ error: errors[0].message });
   }
-  return LL.UnclaimedDeposit.error()
-}
+  return LL.UnclaimedDeposit.error();
+};
+
+const visibleDeposits = (deposits: PendingDeposit[]): PendingDeposit[] =>
+  deposits.filter(({ status }) => status !== DepositStatus.Refunded);
 
 export const useDepositActions = () => {
-  const { LL } = useI18nContext()
-  const { listPendingDeposits, claimDeposit } = usePayments()
-  const [deposits, setDeposits] = useState<PendingDeposit[]>([])
-  const [activeAction, setActiveAction] = useState<ActiveAction | null>(null)
+  const { LL } = useI18nContext();
+  const { listPendingDeposits, claimDeposit } = usePayments();
+  const [deposits, setDeposits] = useState<PendingDeposit[]>([]);
+  const [activeAction, setActiveAction] = useState<ActiveAction | null>(null);
 
-  const isBusy = activeAction !== null
+  const isBusy = activeAction !== null;
 
   const isProcessing = (depositId: string, type: DepositActionType) =>
-    activeAction?.depositId === depositId && activeAction.type === type
+    activeAction?.depositId === depositId && activeAction.type === type;
 
   const refresh = useCallback(async () => {
-    if (!listPendingDeposits) return
-    const result = await listPendingDeposits()
-    setDeposits(result.deposits.filter(({ status }) => status !== DepositStatus.Refunded))
-  }, [listPendingDeposits])
+    if (!listPendingDeposits) return;
+    const result = await listPendingDeposits();
+    setDeposits(visibleDeposits(result.deposits));
+  }, [listPendingDeposits]);
 
+  // Same load as refresh(), inlined so the state update visibly runs only after the
+  // fetch resolves; refresh changes identity only with listPendingDeposits.
   useEffect(() => {
-    refresh()
-  }, [refresh])
+    if (!listPendingDeposits) return;
+    const load = async () => {
+      const result = await listPendingDeposits();
+      setDeposits(visibleDeposits(result.deposits));
+    };
+    load();
+  }, [listPendingDeposits]);
 
   const handleClaim = useCallback(
     async (deposit: PendingDeposit) => {
       if (!claimDeposit) {
-        toastShow({ message: LL.UnclaimedDeposit.error(), LL })
-        return
+        toastShow({ message: LL.UnclaimedDeposit.error(), LL });
+        return;
       }
-      setActiveAction({ depositId: deposit.id, type: DepositActionType.Claim })
+      setActiveAction({ depositId: deposit.id, type: DepositActionType.Claim });
       try {
         /**
          * Override the auto-claim cap with the fee the SDK reported as required, so
@@ -102,61 +111,57 @@ export const useDepositActions = () => {
         const result = await claimDeposit.claimDeposit({
           depositId: deposit.id,
           maxFeeSats: deposit.requiredFeeSats,
-        })
+        });
         if (result.status === PaymentResultStatus.Failed) {
-          const message = resolveClaimErrorMessage(deposit, result.errors, LL)
-          toastShow({ message, LL })
-          return
+          const message = resolveClaimErrorMessage(deposit, result.errors, LL);
+          toastShow({ message, LL });
+          return;
         }
         toastShow({
           message: LL.UnclaimedDeposit.claimSuccess(),
-          type: "success",
+          type: 'success',
           LL,
-        })
-        await refresh()
+        });
+        await refresh();
       } finally {
-        setActiveAction(null)
+        setActiveAction(null);
       }
     },
     [claimDeposit, refresh, LL],
-  )
+  );
 
   const handleRefund = useCallback(
-    async (
-      deposit: PendingDeposit,
-      destinationAddress: string,
-      feeRateSatPerVb: number,
-    ) => {
-      if (!claimDeposit || !destinationAddress.trim()) return
+    async (deposit: PendingDeposit, destinationAddress: string, feeRateSatPerVb: number) => {
+      if (!claimDeposit || !destinationAddress.trim()) return;
       if (feeRateSatPerVb <= 0) {
-        toastShow({ message: LL.UnclaimedDeposit.feeRateUnavailable(), LL })
-        return false
+        toastShow({ message: LL.UnclaimedDeposit.feeRateUnavailable(), LL });
+        return false;
       }
-      setActiveAction({ depositId: deposit.id, type: DepositActionType.Refund })
+      setActiveAction({ depositId: deposit.id, type: DepositActionType.Refund });
       try {
         const result = await claimDeposit.refundDeposit({
           depositId: deposit.id,
           destinationAddress: destinationAddress.trim(),
           feeRateSatPerVb,
-        })
+        });
         if (result.status === PaymentResultStatus.Failed) {
-          const message = resolveRefundErrorMessage(deposit, result.errors, LL)
-          toastShow({ message, LL })
-          return false
+          const message = resolveRefundErrorMessage(deposit, result.errors, LL);
+          toastShow({ message, LL });
+          return false;
         }
         toastShow({
           message: LL.UnclaimedDeposit.refundSuccess(),
-          type: "success",
+          type: 'success',
           LL,
-        })
-        await refresh()
-        return true
+        });
+        await refresh();
+        return true;
       } finally {
-        setActiveAction(null)
+        setActiveAction(null);
       }
     },
     [claimDeposit, refresh, LL],
-  )
+  );
 
   return {
     deposits,
@@ -165,5 +170,5 @@ export const useDepositActions = () => {
     handleClaim,
     handleRefund,
     DepositActionType,
-  }
-}
+  };
+};

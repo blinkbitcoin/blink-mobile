@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage"
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
  * Loads a string from storage.
@@ -7,12 +7,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
  */
 export const loadString = async (key: string): Promise<string | null> => {
   try {
-    return await AsyncStorage.getItem(key)
+    return await AsyncStorage.getItem(key);
   } catch {
     // not sure why this would fail... even reading the RN docs I'm unclear
-    return null
+    return null;
   }
-}
+};
 
 /**
  * Saves a string to storage.
@@ -22,12 +22,12 @@ export const loadString = async (key: string): Promise<string | null> => {
  */
 export const saveString = async (key: string, value: string): Promise<boolean> => {
   try {
-    await AsyncStorage.setItem(key, value)
-    return true
+    await AsyncStorage.setItem(key, value);
+    return true;
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 /**
  * Lists every key currently in storage, or null if the listing failed.
@@ -37,11 +37,11 @@ export const saveString = async (key: string, value: string): Promise<boolean> =
  */
 export const getAllKeys = async (): Promise<readonly string[] | null> => {
   try {
-    return await AsyncStorage.getAllKeys()
+    return await AsyncStorage.getAllKeys();
   } catch {
-    return null
+    return null;
   }
-}
+};
 
 /**
  * Saves an object to storage, propagating the underlying write error instead of
@@ -49,8 +49,8 @@ export const getAllKeys = async (): Promise<readonly string[] | null> => {
  * Best-effort callers should catch and ignore.
  */
 export const saveJson = async (key: string, value: unknown): Promise<void> => {
-  await AsyncStorage.setItem(key, JSON.stringify(value))
-}
+  await AsyncStorage.setItem(key, JSON.stringify(value));
+};
 
 /**
  * Loads something from storage and runs it thru JSON.parse.
@@ -59,12 +59,12 @@ export const saveJson = async (key: string, value: unknown): Promise<void> => {
  */
 export const loadJson = async (key: string) => {
   try {
-    const data = await AsyncStorage.getItem(key)
-    return data ? JSON.parse(data) : null
+    const data = await AsyncStorage.getItem(key);
+    return data ? JSON.parse(data) : null;
   } catch {
-    return null
+    return null;
   }
-}
+};
 
 /**
  * Saves an object to storage.
@@ -74,12 +74,12 @@ export const loadJson = async (key: string) => {
  */
 export const save = async (key: string, value: unknown): Promise<boolean> => {
   try {
-    await AsyncStorage.setItem(key, JSON.stringify(value))
-    return true
+    await AsyncStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 /**
  * Removes something from storage.
@@ -88,19 +88,21 @@ export const save = async (key: string, value: unknown): Promise<boolean> => {
  */
 export const remove = async (key: string): Promise<void> => {
   try {
-    await AsyncStorage.removeItem(key)
+    await AsyncStorage.removeItem(key);
   } catch (err) {
-    console.error(err)
+    // biome-ignore lint/suspicious/noConsole: intentional error report for a failed AsyncStorage remove/clear; storage.spec asserts it
+    console.error(err);
   }
-}
+};
 
 /**
  * Burn it all to the ground.
  */
 export const clear = async (): Promise<void> => {
   try {
-    await AsyncStorage.clear()
+    await AsyncStorage.clear();
   } catch (err) {
-    console.error(err)
+    // biome-ignore lint/suspicious/noConsole: intentional error report for a failed AsyncStorage remove/clear; storage.spec asserts it
+    console.error(err);
   }
-}
+};

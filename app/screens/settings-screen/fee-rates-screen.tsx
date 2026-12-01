@@ -1,16 +1,16 @@
-import React, { useCallback, useMemo } from "react"
-import { ActivityIndicator, Button, View } from "react-native"
+import { gql } from '@apollo/client';
+import { Screen } from '@app/components/screen';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useFeeRatesQuery } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { formatDepositFeeTiers } from '@app/utils/deposit-fees';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useMemo } from 'react';
+import { ActivityIndicator, Button, View } from 'react-native';
 
-import { gql } from "@apollo/client"
-import { Screen } from "@app/components/screen"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { useFeeRatesQuery } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { formatDepositFeeTiers } from "@app/utils/deposit-fees"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { SettingsGroup } from "./group"
+import { SettingsGroup } from './group';
 
 gql`
   query feeRates {
@@ -27,10 +27,10 @@ gql`
       }
     }
   }
-`
+`;
 
 const formatBps = (bps: number): string =>
-  `${(bps / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`
+  `${(bps / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}%`;
 
 // A tier is bounded below by the previous tier's ceiling and above by its own;
 // the first tier has no lower bound and the last has no upper one.
@@ -40,33 +40,33 @@ const depositTierLabel = (
   maxAmount: string | null,
 ): string => {
   if (maxAmount === null) {
-    return LL.FeeRatesScreen.onchainAboveThreshold({ threshold: minAmount ?? "0" })
+    return LL.FeeRatesScreen.onchainAboveThreshold({ threshold: minAmount ?? '0' });
   }
   if (minAmount === null) {
-    return LL.FeeRatesScreen.onchainBelowThreshold({ threshold: maxAmount })
+    return LL.FeeRatesScreen.onchainBelowThreshold({ threshold: maxAmount });
   }
   return LL.FeeRatesScreen.onchainBetweenThresholds({
     lower: minAmount,
     upper: maxAmount,
-  })
-}
+  });
+};
 
 // Remote-config contract: a negative rate hides its row (and the section when
 // no rows remain), 0 renders as "no fee", positive values render the rate.
-const isRowVisible = (bps: number): boolean => bps >= 0
+const isRowVisible = (bps: number): boolean => bps >= 0;
 
 // Lightning sends under this amount are not charged. Fixed server-side rather
 // than priced through feeRatesConfig, so it is a constant here; move it onto
 // the remote config if it ever needs to change without an app release.
-const LIGHTNING_FREE_BELOW_SATS = 100
+const LIGHTNING_FREE_BELOW_SATS = 100;
 
 type FeeRateRowProps = {
-  label: string
-  value: string
-}
+  label: string;
+  value: string;
+};
 
 const FeeRateRow: React.FC<FeeRateRowProps> = ({ label, value }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <View style={styles.feeRow}>
       <Text type="p2" style={styles.feeLabel}>
@@ -76,31 +76,31 @@ const FeeRateRow: React.FC<FeeRateRowProps> = ({ label, value }) => {
         {value}
       </Text>
     </View>
-  )
-}
+  );
+};
 
 const LoadingRow: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
   return (
     <View style={styles.feeRow}>
       <ActivityIndicator testID="fee-rates-loading" animating color={colors.primary} />
     </View>
-  )
-}
+  );
+};
 
 type ErrorRowProps = {
-  onRetry: () => void
-}
+  onRetry: () => void;
+};
 
 const ErrorRow: React.FC<ErrorRowProps> = ({ onRetry }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
   return (
     <View style={styles.feeRow}>
       <Text type="p2" style={[styles.feeLabel, styles.errorText]}>
@@ -108,38 +108,38 @@ const ErrorRow: React.FC<ErrorRowProps> = ({ onRetry }) => {
       </Text>
       <Button title={LL.common.tryAgain()} color={colors.error} onPress={onRetry} />
     </View>
-  )
-}
+  );
+};
 
 export const FeeRatesScreen: React.FC = () => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
-  const { feeRatesConfig } = useRemoteConfig()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+  const { feeRatesConfig } = useRemoteConfig();
 
   const { data, loading, error, refetch } = useFeeRatesQuery({
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: 'cache-and-network',
     notifyOnNetworkStatusChange: true,
-  })
+  });
 
-  const deposit = data?.globals?.feesInformation.deposit
+  const deposit = data?.globals?.feesInformation.deposit;
 
   // The hook's error state already surfaces a failed retry; the catch only
   // prevents an unhandled promise rejection.
   const retry = useCallback(() => {
-    refetch().catch(() => {})
-  }, [refetch])
+    refetch().catch(() => {});
+  }, [refetch]);
 
+  // SettingsGroup takes zero-prop render functions; each one closes over the
+  // memoised data, so its identity only changes when that data does.
   const sendItems = useMemo(() => {
     const tierValue = (bps: number) =>
-      bps === 0
-        ? LL.FeeRatesScreen.noFee()
-        : LL.FeeRatesScreen.fromApprox({ fee: formatBps(bps) })
+      bps === 0 ? LL.FeeRatesScreen.noFee() : LL.FeeRatesScreen.fromApprox({ fee: formatBps(bps) });
 
-    const items: React.FC[] = []
+    const items: React.FC[] = [];
     if (isRowVisible(feeRatesConfig.lightningSendBps)) {
-      items.push(function LightningSendRow() {
+      items.push(() => {
         const isFree =
-          feeRatesConfig.lightningSendBps === 0 && feeRatesConfig.lightningRoutingBps <= 0
+          feeRatesConfig.lightningSendBps === 0 && feeRatesConfig.lightningRoutingBps <= 0;
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.lightning()}
@@ -148,108 +148,101 @@ export const FeeRatesScreen: React.FC = () => {
                 ? LL.FeeRatesScreen.noFee()
                 : LL.FeeRatesScreen.lightningSendFee({
                     fee: formatBps(feeRatesConfig.lightningSendBps),
-                    routingFee: formatBps(
-                      Math.max(feeRatesConfig.lightningRoutingBps, 0),
-                    ),
+                    routingFee: formatBps(Math.max(feeRatesConfig.lightningRoutingBps, 0)),
                   })
             }
           />
-        )
-      })
+        );
+      });
       // Qualifies the row above, so it is gated on the same flag: hiding
       // lightning sends must not leave its exemption stranded on its own.
-      items.push(function LightningBelowThresholdRow() {
+      items.push(() => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.lightningBelowThreshold({
-              threshold: LIGHTNING_FREE_BELOW_SATS.toLocaleString("en-US"),
+              threshold: LIGHTNING_FREE_BELOW_SATS.toLocaleString('en-US'),
             })}
             value={LL.FeeRatesScreen.noFee()}
           />
-        )
-      })
+        );
+      });
     }
-    items.push(function IntraledgerRow() {
+    items.push(() => {
       return (
-        <FeeRateRow
-          label={LL.FeeRatesScreen.intraledger()}
-          value={LL.FeeRatesScreen.noFee()}
-        />
-      )
-    })
+        <FeeRateRow label={LL.FeeRatesScreen.intraledger()} value={LL.FeeRatesScreen.noFee()} />
+      );
+    });
     if (isRowVisible(feeRatesConfig.onchainPriorityBps)) {
-      items.push(function OnchainPriorityRow() {
+      items.push(() => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.onchainPriority()}
             value={tierValue(feeRatesConfig.onchainPriorityBps)}
           />
-        )
-      })
+        );
+      });
     }
     if (isRowVisible(feeRatesConfig.onchainStandardBps)) {
-      items.push(function OnchainStandardRow() {
+      items.push(() => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.onchainStandard()}
             value={tierValue(feeRatesConfig.onchainStandardBps)}
           />
-        )
-      })
+        );
+      });
     }
     if (isRowVisible(feeRatesConfig.onchainEconomyBps)) {
-      items.push(function OnchainEconomyRow() {
+      items.push(() => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.onchainEconomy()}
             value={tierValue(feeRatesConfig.onchainEconomyBps)}
           />
-        )
-      })
+        );
+      });
     }
-    return items
-  }, [LL, feeRatesConfig])
+    return items;
+  }, [LL, feeRatesConfig]);
 
   const receiveItems = useMemo(() => {
     const items: React.FC[] = [
-      function LightningReceiveRow() {
+      () => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.lightningTransactions()}
             value={LL.FeeRatesScreen.noFee()}
           />
-        )
+        );
       },
-    ]
+    ];
     if (deposit) {
       // One row per tier, so a tier added server-side shows up on its own
       // instead of being folded into a neighbour's range.
       formatDepositFeeTiers(deposit).forEach(({ amount, minAmount, maxAmount }) => {
-        const label = depositTierLabel(LL, minAmount, maxAmount)
-        items.push(function OnchainTierRow() {
-          return (
-            <FeeRateRow label={label} value={LL.FeeRatesScreen.satAmount({ amount })} />
-          )
-        })
-      })
+        const label = depositTierLabel(LL, minAmount, maxAmount);
+        items.push(() => {
+          return <FeeRateRow label={label} value={LL.FeeRatesScreen.satAmount({ amount })} />;
+        });
+      });
     } else if (loading) {
       // Wrapped so SettingsGroup's `x({})` filter call creates the element
       // without executing LoadingRow's hooks in the group's render.
-      items.push(function OnchainLoadingRow() {
-        return <LoadingRow />
-      })
+      items.push(() => {
+        return <LoadingRow />;
+      });
     } else if (error) {
-      items.push(function OnchainErrorRow() {
-        return <ErrorRow onRetry={retry} />
-      })
+      items.push(() => {
+        return <ErrorRow onRetry={retry} />;
+      });
     }
-    return items
-  }, [LL, deposit, loading, error, retry])
+    return items;
+  }, [LL, deposit, loading, error, retry]);
 
   const transferItems = useMemo(() => {
-    if (!isRowVisible(feeRatesConfig.transferBps)) return []
+    if (!isRowVisible(feeRatesConfig.transferBps)) return [];
     return [
-      function TransferFeeRow() {
+      () => {
         return (
           <FeeRateRow
             label={LL.FeeRatesScreen.transferFee()}
@@ -259,10 +252,10 @@ export const FeeRatesScreen: React.FC = () => {
                 : formatBps(feeRatesConfig.transferBps)
             }
           />
-        )
+        );
       },
-    ]
-  }, [LL, feeRatesConfig])
+    ];
+  }, [LL, feeRatesConfig]);
 
   return (
     <Screen preset="scroll">
@@ -295,8 +288,8 @@ export const FeeRatesScreen: React.FC = () => {
         )}
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
@@ -311,19 +304,19 @@ const useStyles = makeStyles(({ colors }) => ({
   sectionTitle: {
     color: colors.black,
     fontSize: 16,
-    fontWeight: "400",
+    fontWeight: '400',
     lineHeight: 24,
   },
   groupCard: {
     paddingVertical: 5,
   },
   hiddenDivider: {
-    display: "none",
+    display: 'none',
   },
   feeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     columnGap: 16,
     minHeight: 34,
     paddingHorizontal: 12,
@@ -335,10 +328,10 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   feeValue: {
     color: colors.black,
-    textAlign: "right",
+    textAlign: 'right',
     flexShrink: 0,
   },
   errorText: {
     color: colors.error,
   },
-}))
+}));
