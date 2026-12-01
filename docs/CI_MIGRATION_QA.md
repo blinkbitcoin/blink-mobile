@@ -24,6 +24,11 @@ Logged-in flows could not be driven automatically; these need a device and a tes
 - [ ] **Conversion:** quote, details and confirmation in both directions.
 - [ ] **Onboarding and settings:** choose experience, backup nudge, display currency, language, developer screen.
 - [ ] **Android release build:** cold start of a minified release APK (AGP 9 strict keep rules were turned off so WorkManager's Room database keeps its constructor).
+- [ ] **Android release config (react-native-config 1.7):** in a minified release APK, `BREEZ_API_KEY` and the other `.env` values are still present (see docs/android-env-config-r8.md).
+- [ ] **Sharing on Android (react-native-share 12, with blink's FileProvider patch):** CSV export (custodial and self-custodial), the payment-completed screenshot share, the circles card share.
+- [ ] **Google sign-in (google-signin 17):** the Android Google Drive backup sign-in, and that the iOS build still starts with the new GoogleSignIn 10.1 pods.
+- [ ] **Permissions (react-native-permissions 5):** camera for QR scanning, location for the map, notifications; deny once and allow from Settings.
+- [ ] **Keychain upgrade (react-native-keychain 11):** checked on a simulator and an emulator (items written by 10 read back under 11); on a real device, update over an install that is logged in with a PIN set, and stay logged in.
 
 ## Behaviour changes from the lint refactor (kept on purpose)
 
