@@ -179,8 +179,8 @@ with no emulator, by reading the key list from the exact file the build consumed
 
 ## Unit coverage
 
-`__tests__/self-custodial/config.spec.ts` covers `requireBreezApiKey()`
-(returns the key / throws when missing). `__tests__/self-custodial/bridge/lifecycle.spec.ts`
+`app/self-custodial/config.spec.ts` covers `requireBreezApiKey()`
+(returns the key / throws when missing). `app/self-custodial/bridge/lifecycle.spec.ts`
 asserts the key flows into `config.apiKey` at `initSdk`. Note these mock
 `react-native-config`, so they verify the JS contract only — they cannot catch
 R8 stripping. The release-APK inspection above is the test for that.

@@ -205,7 +205,7 @@
     {
       // CommonJS (config files, the utils/ scripts) and tests that re-require a
       // module after jest.resetModules() load modules with require() on purpose.
-      "files": ["*.js", "utils/**", "__tests__/**"],
+      "files": ["*.js", "utils/**", "__tests__/**", "**/*.spec.ts", "**/*.spec.tsx", "**/*.test.ts", "**/*.test.tsx"],
       "rules": {
         "@typescript-eslint/no-require-imports": "off"
       }

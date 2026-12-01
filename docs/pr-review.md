@@ -114,7 +114,9 @@ nearly every substantive review.
 - **Mocks must not neutralize the assumption being fixed.** If every spec mocks the parser
   the fix depends on, the fix has no coverage — add one integration test using the real
   parser with only the HTTP boundary mocked (#3849, #3873). Test file conventions:
-  `*.spec.ts(x)` and `*.integration.spec.ts` under `__tests__/`.
+  a module's test sits beside it, `app/x.ts` tested by `app/x.spec.ts` (more than one:
+  `app/x.<aspect>.spec.ts`, and `*.integration.spec.ts`); `__tests__/` holds the shared
+  helpers and the few tests of no single module (locale parity, patches, navigation).
 - **Enumerate all enum states**, not just the happy ones — a card row shown for
   `CANCELED`/`FAILED` statuses when tests only covered `ACTIVE`/`LOCKED` is a finding
   (#3899).
@@ -328,7 +330,7 @@ Deep reviews label structural findings by principle, and authors answer per-prin
       Apollo Client 4's own behaviour imports the hook from `@apollo/client/react`.
       To retire the layer: move the awaited lazy-query call sites to try/catch and the
       pull-to-refresh screens to their own refreshing state, then point codegen back at
-      `@apollo/client/react`; `__tests__/graphql/apollo-react-hooks.spec.tsx` lists the
+      `@apollo/client/react`; `app/graphql/apollo-react-hooks.spec.tsx` lists the
       behaviours each step must keep.
 - [ ] Test mocks agree on one `me` (user and account ids): mocks that disagree make Apollo
       Client 4 refetch the other queries back and forth until the test times out.

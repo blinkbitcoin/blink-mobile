@@ -96,12 +96,12 @@ blink-mobile/
 │   ├── GaloyApp.xcodeproj/       # Xcode project
 │   ├── GaloyApp.xcworkspace/     # Xcode workspace
 │   └── Pods/                     # CocoaPods dependencies
-├── __tests__/                    # Unit tests (48 files)
-│   ├── components/               # Component tests
-│   ├── hooks/                    # Hook tests
-│   ├── screens/                  # Screen tests
-│   ├── utils/                    # Utility tests
-│   └── ...                       # Domain-specific tests
+├── __tests__/                    # What tests share, and tests of no single module
+│   ├── helpers/                  # Render and timing helpers
+│   ├── support/                  # Shared GraphQL mocks
+│   ├── i18n/                     # Locale parity and copy checks
+│   ├── patches/                  # Tests of the pnpm patches
+│   └── ...                       # Navigation, config and perf checks
 ├── __mocks__/                    # Jest mocks
 ├── .github/                      # GitHub config
 │   └── ISSUE_TEMPLATE/           # Issue templates
@@ -162,7 +162,8 @@ The GraphQL directory contains the entire data layer:
 
 | Directory | Type | Framework |
 |-----------|------|-----------|
-| `__tests__/` | Unit tests | Jest + Testing Library |
+| `app/**/*.spec.ts(x)` | Unit tests, beside the module each tests | Jest + Testing Library |
+| `__tests__/` | Shared test helpers and fixtures, and the tests of no single module | Jest + Testing Library |
 
 ## `app/btcmap/` — merchant data for the map
 

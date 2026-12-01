@@ -43,7 +43,9 @@ const config: Config = {
     "\\.js$": "babel-jest",
     "^.+\\.svg$": "jest-transform-stub",
   },
-  testRegex: "(/__tests__/.*\\.(test|spec))\\.(ts|tsx|js)$",
+  // A test sits beside the module it tests (app/x.spec.ts for app/x.ts); __tests__/ keeps
+  // the shared helpers and the few tests of no single module.
+  testRegex: "/(app|__tests__)/.*\\.(test|spec)\\.(ts|tsx|js)$",
   // Other checkouts inside this one: shared-workflows, which CI checks out
   // into .workflows/, and local git worktrees under .claude/worktrees/.
   // Without this Jest collects their tests too.
