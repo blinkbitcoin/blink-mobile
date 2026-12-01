@@ -1,0 +1,16 @@
+# Git hooks. Installed by `pnpm install` (prepare script). The shared hooks
+# come from @blinkbitcoin/app-tooling/expo; this file adds this app's own.
+extends:
+  - node_modules/@blinkbitcoin/app-tooling/presets/lefthook.yml
+
+# Both hooks pass git's own arguments straight through: the script works out
+# which two revisions to compare (lefthook's `{1}` templating expanded inside
+# `HEAD@{1}`, which made git reject `HEAD@0` on every merge).
+post-merge:
+  commands:
+    install:
+      run: bash node_modules/@blinkbitcoin/app-tooling/hooks/install-if-lockfile-changed.sh post-merge {1}
+post-checkout:
+  commands:
+    install:
+      run: bash node_modules/@blinkbitcoin/app-tooling/hooks/install-if-lockfile-changed.sh post-checkout {1} {2} {3}

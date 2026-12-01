@@ -1,0 +1,44 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
+  "extends": [
+    "@blinkbitcoin/app-tooling/presets/biome"
+  ],
+  "files": {
+    "includes": [
+      "!app/graphql/generated.*",
+      "!app/i18n/i18n-*.ts",
+      "!app/i18n/raw-i18n",
+      "!app/graphql/local-schema.gql",
+      "!supergraph.graphql"
+    ]
+  },
+  "linter": {
+    "rules": {
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "react-native-secure-key-store": "Import the legacy key store only from app/utils/storage/legacy-key-store.ts, which re-arms the uninstall guard before every call. See blinkbitcoin/blink-wip#1160."
+            }
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "app/utils/storage/legacy-key-store.ts",
+        "app/utils/storage/secureStorage.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    }
+  ]
+}

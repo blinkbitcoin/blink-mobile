@@ -59,6 +59,8 @@ allowBuilds:
   secp256k1: true
   # libvips for react-native-bootsplash's splash generation
   sharp: true
+  # its postinstall installs the git hooks; the prepare script does that instead
+  lefthook: false
   core-js: false
   react-native-inappbrowser-reborn: false
   react-native-screenguard: false
