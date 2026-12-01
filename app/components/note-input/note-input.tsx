@@ -1,5 +1,12 @@
 import React, { useRef } from "react"
-import { View, TextInput, StyleProp, ViewStyle, TouchableOpacity } from "react-native"
+import {
+  View,
+  TextInput,
+  StyleProp,
+  ViewStyle,
+  TouchableOpacity,
+  type TextInputInstance,
+} from "react-native"
 
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { testProps } from "@app/utils/testProps"
@@ -33,7 +40,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
   const {
     theme: { colors },
   } = useTheme()
-  const textInputRef = useRef<TextInput>(null)
+  const textInputRef = useRef<TextInputInstance>(null)
 
   const focusTextInput = () => {
     if (textInputRef.current) {

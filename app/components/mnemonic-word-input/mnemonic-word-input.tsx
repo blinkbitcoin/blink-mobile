@@ -1,5 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useRef } from "react"
-import { TextInput, View } from "react-native"
+import { TextInput, View, type TextInputInstance } from "react-native"
 
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 
@@ -30,7 +30,7 @@ export const MnemonicWordInput = forwardRef<
   const {
     theme: { colors },
   } = useTheme()
-  const inputRef = useRef<TextInput | null>(null)
+  const inputRef = useRef<TextInputInstance | null>(null)
 
   useImperativeHandle(ref, () => ({
     focus: () => inputRef.current?.focus(),

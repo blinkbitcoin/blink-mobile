@@ -29,11 +29,11 @@ The app currently only builds for x86_64 simulators. Simulators prior to IOS 13.
 
 ## E2E testing:
 
-see [readme](docs/e2e-testing.md).
+The legacy suites have been removed; see [docs/e2e-testing.md](docs/e2e-testing.md) for the status.
 
 ## Local development with libraries
 
-The mobile app uses the [galoy-client](https://github.com/GaloyMoney/galoy-client) for generic functions, such as parsing bitcoin transactions, lightning invoice, or managing translations across the different frontend of the Galoy stack. If you want to make changes to the galoy-client locally to test changes in the app e.g. you want to add a key to the translations file this is the steps you should take. Since the metro bundler [does not support](https://github.com/facebook/metro/issues/68) `yarn link`, we have to use [yalc](https://www.npmjs.com/package/yalc).
+The mobile app uses the [galoy-client](https://github.com/GaloyMoney/galoy-client) for generic functions, such as parsing bitcoin transactions, lightning invoice, or managing translations across the different frontend of the Galoy stack. If you want to make changes to the galoy-client locally to test changes in the app e.g. you want to add a key to the translations file this is the steps you should take. Since the metro bundler [does not support](https://github.com/facebook/metro/issues/68) `pnpm link`, we have to use [yalc](https://www.npmjs.com/package/yalc).
 
 **Before you run these commands the client will need to be published using `yalc`. Instructions for this are included in the readme for the client.**
 
@@ -48,14 +48,14 @@ When you are finished developing locally and are ready to push to github you wil
 **These instructions are correct as of react-native 0.69. If you are using a different version, you may need to adjust the instructions.**
 
 1. Add the new fonts to the `app/assets/fonts` directory.
-2. Run `yarn fonts` to link the font files to the native projects.
+2. Run `pnpm fonts` to link the font files to the native projects.
 3. You should see the new font in the `ios/GaloyApp/Info.plist` file and the `android/app/src/main/assets/fonts` directory.
 
 ## Adding translation keys
 
-To add a new string to be used in the application navigate to [en/index.ts](app/i18n/en/index.ts) and add the phrase you need in english. Proceed to run the command `yarn update-translations`. This command will update the translation types as well as the raw english translation file. The new phrase can now be used throughout the application, with all languages falling back to the english translation.
+To add a new string to be used in the application navigate to [en/index.ts](app/i18n/en/index.ts) and add the phrase you need in english. Proceed to run the command `pnpm update-translations`. This command will update the translation types as well as the raw english translation file. The new phrase can now be used throughout the application, with all languages falling back to the english translation.
 
-**Warning**: Do not update files in the [raw translations folder](/app/i18n/raw-i18n/). These files are managed programtically.
+**Warning**: Do not edit [raw-i18n/source/en.json](/app/i18n/raw-i18n/source/en.json): `pnpm update-translations` generates it from `en/index.ts`. Translations for the other languages live in [raw-i18n/translations/](/app/i18n/raw-i18n/translations/)`<lang>.json` and are edited directly, in the same PR as the English change.
 
 ## Icons
 

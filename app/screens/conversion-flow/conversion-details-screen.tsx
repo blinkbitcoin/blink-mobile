@@ -239,7 +239,7 @@ const ConversionDetailsScreenContent = ({
   const { limits: selfCustodialConversionLimits, error: selfCustodialLimitsError } =
     useNonCustodialConversionLimits(convertDirection)
   const selfCustodialMinFromAmount = isSelfCustodial
-    ? selfCustodialConversionLimits?.minFromAmount ?? null
+    ? (selfCustodialConversionLimits?.minFromAmount ?? null)
     : null
   const selfCustodialLimitsUnavailable =
     isSelfCustodial && selfCustodialLimitsError !== null
@@ -378,8 +378,8 @@ const ConversionDetailsScreenContent = ({
 
     const baseTarget =
       initialId === ConvertInputType.CURRENCY
-        ? inputFormattedValues?.currencyInput ?? { ...inputValues.currencyInput }
-        : inputFormattedValues?.fromInput ?? { ...inputValues.fromInput }
+        ? (inputFormattedValues?.currencyInput ?? { ...inputValues.currencyInput })
+        : (inputFormattedValues?.fromInput ?? { ...inputValues.fromInput })
 
     setFocusedInputValues({
       ...baseTarget,

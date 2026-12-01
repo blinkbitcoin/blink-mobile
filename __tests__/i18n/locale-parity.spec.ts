@@ -70,8 +70,6 @@ const KNOWN_PLACEHOLDER_DRIFT = new Set([
   "hr.json:SendBitcoinDestinationScreen.destinationOptions",
   "hr.json:TransactionDetailScreen.txNotBroadcast",
   "hy.json:TransactionDetailScreen.txNotBroadcast",
-  "id.json:ContactDetailsScreen.title",
-  "id.json:EarnScreen.earnSats",
   "it.json:ReceiveScreen.invoiceValidity.expiresIn",
   "ja.json:TransactionDetailScreen.txNotBroadcast",
   "lg.json:support.defaultSupportMessage",
@@ -98,13 +96,6 @@ const KNOWN_PLACEHOLDER_DRIFT = new Set([
   "tr.json:RedeemBitcoinScreen.redeemAmountFrom",
   "vi.json:SendBitcoinDestinationScreen.destinationOptions",
   "vi.json:TransactionDetailScreen.txNotBroadcast",
-  "xh.json:EarnScreen.earnSats",
-  "xh.json:ScanningQRCodeScreen.expiredContent",
-  "xh.json:ScanningQRCodeScreen.invalidContent",
-  "xh.json:ScanningQRCodeScreen.invalidContentLnurl",
-  "xh.json:SendBitcoinDestinationScreen.newBankAddressUsername",
-  "xh.json:SendBitcoinDestinationScreen.usernameNowAddress",
-  "xh.json:SettingsScreen.rateUs",
   "xh.json:TransactionDetailScreen.txNotBroadcast",
 ])
 

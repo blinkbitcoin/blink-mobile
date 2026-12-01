@@ -38,6 +38,12 @@ gql`
   }
 `
 
+// The events GeetestModule emits, each with its single payload.
+type GeetestEvents = {
+  "GT3-->onDialogResult-->": [{ result: string }]
+  "GT3-->onFailed-->": [{ error: string }]
+}
+
 export const useGeetestCaptcha = (): GeetestCaptchaReturn => {
   const [geetestValidationData, setGeetesValidationData] =
     useState<GeetestValidationData | null>(null)
@@ -100,7 +106,9 @@ export const useGeetestCaptcha = (): GeetestCaptchaReturn => {
   useEffect(() => {
     GeetestModule.setUp()
 
-    const eventEmitter = new NativeEventEmitter(NativeModules.GeetestModule)
+    const eventEmitter = new NativeEventEmitter<GeetestEvents>(
+      NativeModules.GeetestModule,
+    )
 
     onGeeTestDialogResultListener.current = eventEmitter.addListener(
       "GT3-->onDialogResult-->",

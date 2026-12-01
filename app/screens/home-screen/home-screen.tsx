@@ -6,7 +6,7 @@ import Modal from "react-native-modal"
 import { useNavigation, useIsFocused, useFocusEffect } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { ScrollView, TouchableWithoutFeedback } from "react-native-gesture-handler"
+import { ScrollView } from "react-native-gesture-handler"
 
 import { AppUpdate } from "@app/components/app-update/app-update"
 import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
@@ -307,7 +307,7 @@ export const HomeScreen: React.FC = () => {
     selfCustodialLightningAddress,
   )
   const usernameTitle = isSelfCustodial
-    ? selfCustodialUsername ?? selfCustodialFallbackTitle
+    ? (selfCustodialUsername ?? selfCustodialFallbackTitle)
     : username || phone || LL.common.blinkUser()
   const canSwitchAccount = isSelfCustodial ? hasMultipleAccounts : isAtLeastLevelOne
 
@@ -479,7 +479,7 @@ export const HomeScreen: React.FC = () => {
   /** A fetched limits response without a minimum means "none": mirror the bridge
    *  (`checkConversionMinimum`), which lets any positive amount through. */
   const stableTokenConversionMinimum = stableTokenConversionLimits
-    ? stableTokenConversionLimits.minFromAmount ?? ANY_POSITIVE_CENT_MINIMUM
+    ? (stableTokenConversionLimits.minFromAmount ?? ANY_POSITIVE_CENT_MINIMUM)
     : null
   const minimumConvertibleBalance = isCustodialAccount
     ? ANY_POSITIVE_CENT_MINIMUM
@@ -686,10 +686,7 @@ export const HomeScreen: React.FC = () => {
   )
 
   type Target =
-    | "scanningQRCode"
-    | "sendBitcoinDestination"
-    | "receiveBitcoin"
-    | "conversionDetails"
+    "scanningQRCode" | "sendBitcoinDestination" | "receiveBitcoin" | "conversionDetails"
   type IconNamesType = keyof typeof icons
 
   type HomeButton = {
@@ -768,9 +765,11 @@ export const HomeScreen: React.FC = () => {
       swipeThreshold={50}
     >
       <View style={styles.flex}>
-        <TouchableWithoutFeedback onPress={() => setModalVisible(false)}>
+        {/* React Native's Pressable: a modal is its own window on Android, outside
+            the gesture-handler root app.tsx sets up. */}
+        <Pressable onPress={() => setModalVisible(false)}>
           <View style={styles.cover} />
-        </TouchableWithoutFeedback>
+        </Pressable>
       </View>
       <View style={styles.viewModal}>
         <GaloyIcon name="minus" size={64} color={colors.grey3} style={styles.icon} />
@@ -845,7 +844,7 @@ export const HomeScreen: React.FC = () => {
           />
           <View>
             {!loading && usernameTitle && (
-              <Pressable onPress={canSwitchAccount ? handleSwitchPress : null}>
+              <Pressable onPress={canSwitchAccount ? handleSwitchPress : undefined}>
                 <View style={styles.profileContainer}>
                   <Text
                     {...testProps("home-username")}

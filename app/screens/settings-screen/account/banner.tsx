@@ -6,7 +6,7 @@
  */
 import React from "react"
 import { TouchableOpacity, View } from "react-native"
-import { TouchableWithoutFeedback } from "react-native-gesture-handler"
+import { Pressable } from "react-native-gesture-handler"
 
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 import { useEnhancedModePrompt } from "@app/components/enhanced-mode-prompt"
@@ -64,7 +64,7 @@ const CustodialAccountBanner: React.FC = () => {
   if (loading) return <Skeleton style={styles.outer} animation="pulse" />
 
   return (
-    <TouchableWithoutFeedback
+    <Pressable
       onPress={() =>
         !isUserLoggedIn &&
         navigation.reset({
@@ -81,7 +81,7 @@ const CustodialAccountBanner: React.FC = () => {
           {isUserLoggedIn ? usernameTitle : LL.SettingsScreen.logInOrCreateAccount()}
         </Text>
       </View>
-    </TouchableWithoutFeedback>
+    </Pressable>
   )
 }
 

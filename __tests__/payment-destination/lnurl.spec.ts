@@ -406,7 +406,7 @@ describe("create lnurl destination", () => {
 
     lnurlPayDestination.createPaymentDetail(defaultPaymentDetailParams)
 
-    expect(mockCreateLnurlPaymentDetail).toBeCalledWith({
+    expect(mockCreateLnurlPaymentDetail).toHaveBeenCalledWith({
       lnurl: lnurlPaymentDestinationParams.lnurl,
       lnurlParams: lnurlPaymentDestinationParams.lnurlParams,
       unitOfAccountAmount: ZeroBtcMoneyAmount,

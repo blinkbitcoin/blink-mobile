@@ -19,7 +19,7 @@ jest.mock("@app/utils/helper", () => ({
   isIos: true,
 }))
 
-jest.mock("@app/graphql/mocks", () => ({
+jest.mock("../support/graphql-mocks", () => ({
   __esModule: true,
   get default() {
     return currentMocks

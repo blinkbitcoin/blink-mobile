@@ -1,18 +1,30 @@
 import * as React from "react"
-import { ActivityIndicator, SectionList, StyleSheet, Text, View } from "react-native"
+import {
+  ActivityIndicator,
+  SectionList,
+  type SectionListRenderItemInfo,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native"
 
 import { gql } from "@apollo/client"
 import {
   MemoizedTransactionItem,
   TRANSACTION_LIST_WINDOW_SIZE,
 } from "@app/components/transaction-item"
-import { UserContact, useTransactionListForContactQuery } from "@app/graphql/generated"
+import {
+  TransactionFragment,
+  UserContact,
+  useTransactionListForContactQuery,
+} from "@app/graphql/generated"
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { groupTransactionsByDate } from "@app/graphql/transactions"
 import { useAccountRegistry } from "@app/hooks/use-account-registry"
 import { useContactTransactions } from "@app/hooks/use-contact-transactions"
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
+import type { SectionTransactions } from "@app/screens/transaction-history/index.types"
 import { AccountType } from "@app/types/wallet"
 import { makeStyles, useTheme } from "@rn-vui/themed"
 
@@ -65,11 +77,7 @@ const renderItem = ({
   item,
   index,
   section,
-}: {
-  item: { id: string }
-  index: number
-  section: { data: readonly { id: string }[] }
-}) => {
+}: SectionListRenderItemInfo<TransactionFragment, SectionTransactions>) => {
   const isFirst = index === 0
   const isLast = index === section.data.length - 1
 

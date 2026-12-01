@@ -1,4 +1,3 @@
-import { TextStyle, ViewStyle } from "node_modules/@types/react-native/index"
 import * as React from "react"
 import {
   ActivityIndicator,
@@ -6,6 +5,8 @@ import {
   View,
   TextInput,
   type TextInputProps,
+  type TextStyle,
+  type ViewStyle,
 } from "react-native"
 import { CartesianChart, Line, useChartPressState } from "victory-native"
 import Reanimated, {

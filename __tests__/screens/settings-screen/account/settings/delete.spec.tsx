@@ -128,7 +128,11 @@ const walletsWith = (btcBalance: number, usdBalance: number) => ({
 
 /** Every path to the deletion runs through Alert buttons, so the spy has to hand them back
  *  rather than just record that an alert happened. */
-const alertCalls: Array<{ title: string; body?: string; buttons?: AlertButton[] }> = []
+const alertCalls: Array<{
+  title?: string | null
+  body?: string | null
+  buttons?: AlertButton[]
+}> = []
 
 const pressAlertButton = async (call: number, label: string) => {
   const button = alertCalls[call]?.buttons?.find((candidate) => candidate.text === label)

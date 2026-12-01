@@ -86,6 +86,10 @@ const CardDashboardScreenContent: React.FC = () => {
     if (isFocused) refetch()
   }, [isFocused, refetch])
 
+  const handleRefresh = useCallback(async () => {
+    await refetch()
+  }, [refetch])
+
   const handleScrollEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent
@@ -130,7 +134,7 @@ const CardDashboardScreenContent: React.FC = () => {
         refreshControl={
           <RefreshControl
             refreshing={txLoading && isFocused}
-            onRefresh={refetch}
+            onRefresh={handleRefresh}
             colors={[colors.primary]}
             tintColor={colors.primary}
           />

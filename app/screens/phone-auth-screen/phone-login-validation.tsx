@@ -215,8 +215,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
 
       try {
         let errors:
-          | readonly { code?: string | null | undefined; message: string }[]
-          | undefined
+          readonly { code?: string | null | undefined; message: string }[] | undefined
 
         setStatus(ValidatePhoneCodeStatus.LoadingAuthResult)
         if (isUpgradeFlow) {

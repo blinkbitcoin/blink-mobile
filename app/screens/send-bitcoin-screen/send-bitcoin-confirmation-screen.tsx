@@ -1,6 +1,6 @@
 import React, { useState } from "react"
 import { ActivityIndicator, TouchableOpacity, View } from "react-native"
-import { PanGestureHandler } from "react-native-gesture-handler"
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
 import ReactNativeHapticFeedback from "react-native-haptic-feedback"
 
 import { gql } from "@apollo/client"
@@ -69,6 +69,10 @@ gql`
 type Props = { route: RouteProp<RootStackParamList, "sendBitcoinConfirmation"> }
 
 const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
+  // Catches horizontal drags around the slide-to-confirm button, so the screen's
+  // swipe-back cannot fire mid-slide (#3240). It needs no callbacks.
+  const sliderAreaPan = usePanGesture()
+
   const {
     theme: { colors },
   } = useTheme()
@@ -617,8 +621,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
           </View>
         ) : null}
         <View style={styles.buttonContainer}>
-          {/* disable slide gestures in area around the slider button */}
-          <PanGestureHandler>
+          <GestureDetector gesture={sliderAreaPan}>
             <View style={styles.sliderContainer}>
               <GaloySliderButton
                 isLoading={sendPaymentLoading || isVerifying}
@@ -630,7 +633,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
                 }
               />
             </View>
-          </PanGestureHandler>
+          </GestureDetector>
         </View>
       </View>
     </Screen>

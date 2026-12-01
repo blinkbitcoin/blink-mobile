@@ -1,7 +1,7 @@
 import React from "react"
 import { Linking, Share, StyleSheet } from "react-native"
 import type { ReactTestInstance } from "react-test-renderer"
-import { getAnimatedStyle } from "react-native-reanimated"
+import { getAnimatedStyle as getAnimatedStyleUntyped } from "react-native-reanimated"
 import { act, render, fireEvent, waitFor, within } from "@testing-library/react-native"
 
 import { BtcMapPlace, BtcMapPlaceDetails } from "@app/btcmap"
@@ -65,6 +65,12 @@ const setDetails = (value: BtcMapPlaceDetails | null, extra = {}) => {
 const BOTTOM_OVERHANG = 1
 
 /** The height the sheet's offsets are expressed in, not the one it is drawn at. */
+/** Reanimated 4.7 types getAnimatedStyle from its web no-op (no argument). Under
+ * Jest its resolver serves the native implementation, which takes the component. */
+const getAnimatedStyle = getAnimatedStyleUntyped as unknown as (
+  component: ReactTestInstance,
+) => Record<string, unknown>
+
 const animatedHeightOf = (sheet: ReactTestInstance) =>
   (StyleSheet.flatten(sheet.props.style).height as number) - BOTTOM_OVERHANG
 
@@ -79,9 +85,11 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockBottomInset = 0
   loadLocale("en")
-  jest.spyOn(Linking, "openURL").mockResolvedValue(true)
+  jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
   mockedOpenExternal.mockResolvedValue(undefined)
-  jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" })
+  jest
+    .spyOn(Share, "share")
+    .mockResolvedValue({ action: "sharedAction", activityType: undefined })
   setDetails(details())
 })
 

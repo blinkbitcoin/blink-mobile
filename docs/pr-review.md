@@ -16,8 +16,8 @@ Companion docs: [AGENTS.md](../AGENTS.md) (critical always-apply rules),
 
 ### PR titles and commits
 
-- **Conventional commits are enforced by CI** (`Conventional commits` check,
-  `.github/workflows/conventional.yaml`). Format: `type(scope): description`.
+- **Conventional commits are enforced by CI** (`Checks / Commits` and `ci-pr-title.yml`,
+  commitlint with `commitlint.config.mjs`). Format: `type(scope): description`.
 - Scopes map to **feature domains, not directories**: `self-custodial`, `custodial`,
   `bulletins`, `send`, `conversion`, `stablesats`, `restrictions`, `i18n`, `codegen`,
   `android`, `ios`, `navigation`, `deps`. Infra PRs use bare `ci:`.
@@ -57,7 +57,7 @@ missing pieces as findings:
   SHA reviewed. Scattered drive-by inline comments are rare here; the numbered body is the
   norm because authors respond point-by-point. Two conventions worth copying:
   **open with "Real strengths first"** — catalogue what's done well, with `file:line`,
-  before the criticals (#3758, #3765) — and when there are several criticals, give a
+  before the critical findings (#3758, #3765) — and when there are several critical ones, give a
   **prioritized landing order** ("Land Critical #1 first — it's a one-line move …
   prevents silent fund-stranding", #3764).
 - **Author response format**: one comment mirroring the reviewer's finding IDs, each item
@@ -77,14 +77,22 @@ missing pieces as findings:
 
 ### CI gates (what must be green)
 
+CI is [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows), called from
+`.github/workflows/ci.yml`. `make ci` runs the same gates locally.
+
 | Check | What it runs | Hard gate? |
 |-------|--------------|-----------|
-| **Check Code** | `yarn check-code` = `tsc:check` + `eslint:check` + `check:translations` + `check:codegen` + `graphql-check` | Yes |
-| **Tests** | Jest (`yarn test`) | Yes — the gate reviewers cite |
-| **Audit** | dependency advisories (`make audit`) | Yes |
-| **Conventional commits** | PR title/commit format | Yes |
-| **CodeQL / spelling / qlty** | static analysis, typos | Yes |
-| **Android / iOS (E2E)** | Detox on self-hosted runners | Flaky; routinely fails/times out even on merged PRs. Investigate, but don't treat a red E2E alone as blocking — do treat a *relevant* E2E failure as one |
+| **Checks / Contract** | everything the shared workflows need from this repo (`make check-contract`) | Yes |
+| **Checks / Code** | `check:types`, `check:lint` (ESLint + Prettier), `check:spell` (typos) | Yes |
+| **Checks / Generated** | `check:generated`: i18n and GraphQL output match their sources, `graphql-check` | Yes. Also goes red when the staging schema changes: regenerate with `pnpm gen:graphql` |
+| **Checks / Dependencies** | `check:audit` (critical advisories), `check:licenses` | Audit is advisory on PRs, blocking on `main` |
+| **Checks / CI** | `check:ci`: actionlint, zizmor, shellcheck | Yes |
+| **Checks / Secrets** | `check:secrets`: gitleaks over the whole history (`.gitleaks.toml`, `.gitleaksignore`) | Yes |
+| **Checks / Commits** | Conventional Commits on the PR title | Yes |
+| **Unit / Tests** | Jest with coverage (`pnpm test:coverage`) | Yes: the gate reviewers cite |
+| **CI / CodeQL** | static analysis | Informational |
+
+E2E is not in CI until the Maestro suite lands (see [e2e-testing.md](./e2e-testing.md)).
 
 Most common Tests failure: **stale copy assertions after an i18n/copy change** (#3862,
 #3882). If a PR changes user-facing strings, check that test assertions were updated in the
@@ -160,8 +168,9 @@ APIs, and users deliberately trying to bypass regional restrictions.
   (#3804).
 - **No premature success.** Timing out and reporting success is worse than reporting the
   timeout (#3824).
-- **Builds must fail loudly when assumptions break**: `patch-package --error-on-fail` +
-  exact version pins, so a dependency bump can't silently drop a patch and re-ship a
+- **Builds must fail loudly when assumptions break**: patches are pnpm
+  `patchedDependencies` keyed to an exact version, so `pnpm install` fails when a
+  dependency bump leaves a patch behind instead of silently dropping it and re-shipping a
   production crash under a green pipeline (#3825).
 
 ### 2.4 Reuse existing utilities and patterns
@@ -284,7 +293,7 @@ Deep reviews label structural findings by principle, and authors answer per-prin
   `return_to=https://evil-phishing-site.com`; fix with a scheme allowlist (#3775).
 - **Secrets must not linger in navigation params or React context** — NWC connection
   secrets were stripped from provider state after review (#3775).
-- Dependency advisories: fix via yarn `resolutions` pinning (#3833); patched native deps
+- Dependency advisories: fix via pnpm `overrides` in `pnpm-workspace.yaml` (#3833); patched native deps
   get exact pins, `--error-on-fail` (so a dep bump can't silently drop the patch, #3825),
   and **upstream-first**: file the upstream issue/PR *now* and link it inside the patch
   comment block — "that's the exit criterion for deleting the patch" (#3825).
@@ -295,7 +304,7 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 ### 2.9 Platform-specific review
 
 - Android: New Architecture/Fabric jank, R8/proguard survival of config values, native
-  crashes handled via patch-package (#3840, #3825, #3877).
+  crashes handled via pnpm patches in `patches/` (#3840, #3825, #3877).
 - iOS: OS-version UI changes (e.g. iOS 26 Liquid Glass headers, #3853), CocoaPods churn.
 - If a diff touches shared UI or navigation, ask whether it was tested on **both**
   platforms; the test plan should say so.
@@ -307,7 +316,7 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 ### GraphQL
 
 - [ ] `app/graphql/generated.ts` (and `generated.gql`) never hand-edited — regenerate with
-      `yarn dev:codegen`; CI's `check:codegen` catches drift (#3859).
+      `pnpm dev:codegen`; CI's `Checks / Generated` (`check:generated`) catches drift (#3859).
 - [ ] New data needs: extend an existing query (e.g. `homeAuthed`) before adding a new
       one; scrutinize any new query mounted on hot paths like the home screen (#3899).
 - [ ] No retry logic on payment mutations.
@@ -316,9 +325,10 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 
 ### i18n
 
-- [ ] Only `app/i18n/en/index.ts` is hand-edited; `i18n-types.ts`, `raw-i18n/`, and all
-      locale folders are generated via `yarn update-translations`.
-- [ ] A copy change regenerates **all ~28 locales in the same PR** (expect a wide but
+- [ ] `app/i18n/en/index.ts` and `raw-i18n/translations/<lang>.json` are hand-edited;
+      `i18n-types.ts`, `raw-i18n/source/en.json` and the locale folders are generated via
+      `pnpm update-translations`.
+- [ ] A copy change regenerates **all ~30 locales in the same PR** (expect a wide but
       mechanical diff, ~30 files for two strings — #3884).
 - [ ] No stale English fallbacks left in individual locales (#3862 ar/th).
 - [ ] Copy is user-facing language — no internal rationale leaking into strings ("Due to
@@ -375,12 +385,23 @@ Deep reviews label structural findings by principle, and authors answer per-prin
       Fabric jank with non-native-stack navigators (#3840).
 - [ ] All states of an enum-driven UI rendered deliberately (loading / error / each status
       value) (#3899, #3824).
+- [ ] Gestures use gesture-handler 3's hooks (`usePanGesture`, `useTapGesture`, ...) and its
+      `Pressable`, not the deprecated `Gesture.*()` builders or its `Touchable*` components.
+      A `Modal` is its own window on Android: gestures inside one need their own
+      `GestureHandlerRootView` (see `place-sheet.tsx`).
+- [ ] Refs are typed with React Native's instance types (`TextInputInstance`,
+      `ScrollViewInstance`, `ViewInstance`; `InputRef` for `@rn-vui` inputs), not the
+      component: under RN 0.88's strict types `useRef<TextInput>` has no `focus()`.
 
 ### Native / dependencies
 
-- [ ] patch-package changes: exact version pin, `--error-on-fail`, upstream issue filed
-      and linked in the patch (#3825).
-- [ ] Audit fixes via `resolutions` (#3833); run `yarn deps:check` for RN ecosystem
+- [ ] Patch changes: exact version pin in the dependency and in `patchedDependencies`,
+      upstream issue filed and linked in the patch (#3825). Make or update a patch with
+      `pnpm patch <pkg>@<version>`, edit the printed directory, then
+      `pnpm patch-commit <that directory>`; it writes `patches/<pkg>@<version>.patch`
+      and the `pnpm-workspace.yaml` entry. A version bump means re-running both steps,
+      since the old key no longer matches and `pnpm install` fails.
+- [ ] Audit fixes via `overrides` in `pnpm-workspace.yaml` (#3833); run `pnpm deps:check` for RN ecosystem
       alignment.
 - [ ] New env vars: consider R8 embedding/extractability before adding secrets (#3877).
 
@@ -395,13 +416,13 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 
 | File / dir | Regenerate with |
 |------------|-----------------|
-| `app/graphql/generated.ts`, `app/graphql/generated.gql` | `yarn dev:codegen` |
-| `app/i18n/i18n-types.ts`, `app/i18n/<locale>/` (all non-en), `app/i18n/raw-i18n/` | `yarn update-translations` |
+| `app/graphql/generated.ts`, `app/graphql/generated.gql` | `pnpm dev:codegen` |
+| `app/i18n/i18n-types.ts`, `app/i18n/<locale>/` (all non-en), `app/i18n/raw-i18n/source/en.json` | `pnpm update-translations` |
 | `supergraph.graphql` | `supergraph.sh` |
-| `.github/workflows/vendor/`, `ci/vendor/`, `dev/vendor/` | vendir / shared-CI sync |
+| `dev/vendor/` | vendir (`dev/vendir.yml`) |
 
-A hand edit to any of these is an automatic finding; CI drift checks
-(`check:codegen`, `check:translations`) back this up.
+A hand edit to any of these is an automatic finding; the drift checks
+(`check:generated`, the `Checks / Generated` job) back this up.
 
 ---
 

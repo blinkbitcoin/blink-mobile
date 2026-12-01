@@ -94,7 +94,7 @@ export const usePendingMigrationAccounts = () => {
     () => new Set(Object.values(pendingByOwner)),
     [pendingByOwner],
   )
-  const pendingForActiveAccount = ownerId ? pendingByOwner[ownerId] ?? null : null
+  const pendingForActiveAccount = ownerId ? (pendingByOwner[ownerId] ?? null) : null
 
   /** Run as provision's beforeCreate, so it MUST throw on failure: a swallowed error (or a
    *  missing owner) would let the wallet be created with no record behind it, the orphan

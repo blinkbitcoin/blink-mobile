@@ -47,7 +47,7 @@ export const usePriceConversion = () => {
 
   const candidatePrice = isSelfCustodial
     ? unauthedData?.realtimePrice
-    : authedPrice ?? unauthedData?.realtimePrice
+    : (authedPrice ?? unauthedData?.realtimePrice)
 
   // Discard cached price when its denominator disagrees with the active preference.
   const realtimePrice =

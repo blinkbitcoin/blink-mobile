@@ -78,7 +78,7 @@ export const useSendWallets = (): SendWallets => {
       ({ walletCurrency }) => walletCurrency === WalletCurrency.Usd,
     )
     const preferred = getSelfCustodialDefaultCurrency(persistentState)
-    const defaultWallet = preferred === WalletCurrency.Usd ? usd ?? btc : btc
+    const defaultWallet = preferred === WalletCurrency.Usd ? (usd ?? btc) : btc
     const isSelfCustodialWalletLoading = !activeWallet.isReady || isRegionPending
     const result: SendWallets = {
       wallets: selfCustodialWallets,

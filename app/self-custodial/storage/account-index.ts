@@ -29,8 +29,7 @@ export type ReadIndexResult =
   | StorageReadFailed
 
 export type FindMnemonicResult =
-  | { status: typeof StorageReadStatus.Ok; id: string | null }
-  | StorageReadFailed
+  { status: typeof StorageReadStatus.Ok; id: string | null } | StorageReadFailed
 
 const isEntry = (value: unknown): value is SelfCustodialAccountEntry => {
   if (!value || typeof value !== "object") return false

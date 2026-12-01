@@ -311,24 +311,24 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
         ...focusStates.fromInput,
         formattedAmount:
           focusedIdRef.current === ConvertInputType.FROM
-            ? stripApproximatePrefix(baseValues.fromInput.formattedAmount) ?? ""
-            : ensureApproximatePrefix(baseValues.fromInput.formattedAmount) ?? "",
+            ? (stripApproximatePrefix(baseValues.fromInput.formattedAmount) ?? "")
+            : (ensureApproximatePrefix(baseValues.fromInput.formattedAmount) ?? ""),
       },
       toInput: {
         ...baseValues.toInput,
         ...focusStates.toInput,
         formattedAmount:
           focusedIdRef.current === ConvertInputType.TO
-            ? stripApproximatePrefix(baseValues.toInput.formattedAmount) ?? ""
-            : ensureApproximatePrefix(baseValues.toInput.formattedAmount) ?? "",
+            ? (stripApproximatePrefix(baseValues.toInput.formattedAmount) ?? "")
+            : (ensureApproximatePrefix(baseValues.toInput.formattedAmount) ?? ""),
       },
       currencyInput: {
         ...baseValues.currencyInput,
         ...focusStates.currencyInput,
         formattedAmount:
           focusedIdRef.current === ConvertInputType.CURRENCY
-            ? stripApproximatePrefix(baseValues.currencyInput.formattedAmount) ?? ""
-            : ensureApproximatePrefix(baseValues.currencyInput.formattedAmount) ?? "",
+            ? (stripApproximatePrefix(baseValues.currencyInput.formattedAmount) ?? "")
+            : (ensureApproximatePrefix(baseValues.currencyInput.formattedAmount) ?? ""),
       },
     }
 
@@ -433,8 +433,8 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
       ) => formatMoneyAmount({ moneyAmount: amount, isApproximate })
 
       const formattedForParent = freezeFormatRef.current
-        ? lastValuesRef.current?.formattedAmount ??
-          formatNumberPadNumber({ ...numberPadState, currencyInfo, noSuffix: true })
+        ? (lastValuesRef.current?.formattedAmount ??
+          formatNumberPadNumber({ ...numberPadState, currencyInfo, noSuffix: true }))
         : formattedFromPrimary
 
       const getFormattedAmount = (

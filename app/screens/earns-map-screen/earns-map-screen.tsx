@@ -1,6 +1,12 @@
 import * as React from "react"
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native"
-import { ScrollView, TouchableOpacity } from "react-native-gesture-handler"
+import {
+  ActivityIndicator,
+  type ScrollViewInstance,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native"
+import { Pressable, ScrollView } from "react-native-gesture-handler"
 import { SvgProps } from "react-native-svg"
 
 import { useI18nContext } from "@app/i18n/i18n-react"
@@ -238,14 +244,19 @@ const EarnMapScreenContent: React.FC = () => {
 
         <View style={boxStyle.container}>
           <View>
-            <TouchableOpacity disabled={disabled} onPress={onPress}>
+            <Pressable
+              disabled={disabled}
+              onPress={onPress}
+              // TouchableOpacity's default press feedback
+              style={({ pressed }) => pressed && styles.pressedSection}
+            >
               <TextBlock />
               <View style={styles.fullView}>
                 <ProgressBar progress={progressSection} />
                 <Icon style={styles.icon} width={50} height={50} />
                 <Text style={styles.textStyleBox}>{text}</Text>
               </View>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -266,7 +277,7 @@ const EarnMapScreenContent: React.FC = () => {
     ))
     .reverse()
 
-  const scrollViewRef: React.MutableRefObject<ScrollView | null> = React.useRef(null)
+  const scrollViewRef = React.useRef<ScrollViewInstance | null>(null)
 
   React.useEffect(() => {
     if (scrollViewRef.current) {
@@ -357,6 +368,9 @@ const EarnMapScreenContent: React.FC = () => {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  pressedSection: {
+    opacity: 0.2,
+  },
   contentContainer: {
     backgroundColor: colors._lightBlue,
     flexGrow: 1,

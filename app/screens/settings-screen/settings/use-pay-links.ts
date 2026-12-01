@@ -33,7 +33,7 @@ export const usePayLinks = (): PayLinks => {
   return {
     username: isSelfCustodial
       ? extractLightningAddressUsername(selfCustodialAddress)
-      : data?.me?.username ?? null,
+      : (data?.me?.username ?? null),
     // The self-custodial address resolves synchronously; only the custodial
     // username arrives over the network, so only it can show a skeleton.
     loading: !isSelfCustodial && loading,

@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from "react"
-import { InteractionManager } from "react-native"
 
 import { useApolloClient } from "@apollo/client"
 
@@ -14,6 +13,7 @@ import { useI18nContext } from "@app/i18n/i18n-react"
 import { toTransactionFragments } from "@app/self-custodial/mappers/to-transaction-fragment"
 import { getTransactionDescription } from "@app/self-custodial/mappers/transaction-description"
 import { NormalizedTransaction } from "@app/types/transaction"
+import { runWhenIdle } from "@app/utils/run-when-idle"
 
 /**
  * Turns self-custodial transactions into the shared `TransactionFragment` shape and
@@ -53,7 +53,7 @@ export const useSelfCustodialTransactionFragments = (
     if (fragments.length === 0) return
 
     /** Deferred so a long transaction list never writes to the cache mid-interaction. */
-    const task = InteractionManager.runAfterInteractions(() => {
+    const task = runWhenIdle(() => {
       client.cache.batch({
         update: (cache) => {
           fragments.forEach((tx) => {

@@ -17,7 +17,7 @@ import {
 } from "@app/graphql/generated"
 import { HideAmountContextProvider } from "@app/graphql/hide-amount-context"
 import { IsAuthedContextProvider } from "@app/graphql/is-authed-context"
-import { mockCurrencyList } from "@app/graphql/mocks"
+import { mockCurrencyList } from "../support/graphql-mocks"
 import { ConvertDirection } from "@app/types/payment"
 import {
   NormalizedTransaction,
@@ -427,8 +427,8 @@ jest.mock("@app/hooks", () => {
   }
 })
 
-jest.mock("@app/graphql/mocks", () => {
-  const actual = jest.requireActual("@app/graphql/mocks")
+jest.mock("../support/graphql-mocks", () => {
+  const actual = jest.requireActual("../support/graphql-mocks")
   return {
     __esModule: true,
     mockCurrencyList: actual.mockCurrencyList,

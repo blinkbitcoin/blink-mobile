@@ -18,7 +18,7 @@ export type OpenSettingsElement = { toggleVisibility: () => void }
 export const OpenSettingsModal = React.forwardRef<
   OpenSettingsElement,
   Record<never, never>
->(function ConfirmDialog(_, ref): JSX.Element {
+>(function ConfirmDialog(_, ref): React.JSX.Element {
   const styles = useStyles()
   const {
     theme: { colors },

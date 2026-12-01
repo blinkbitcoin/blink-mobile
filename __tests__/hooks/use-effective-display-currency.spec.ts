@@ -19,8 +19,7 @@ let mockPersistentState = {
   galoyAuthToken: "",
   activeAccountId: undefined as string | undefined,
   selfCustodialDisplayCurrencyByAccountId: undefined as
-    | Record<string, string>
-    | undefined,
+    Record<string, string> | undefined,
 }
 
 jest.mock("@app/graphql/generated", () => ({

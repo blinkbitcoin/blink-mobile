@@ -44,8 +44,7 @@ const fakeConvert = (moneyAmount: { amount: number }, target: WalletCurrency) =>
 
 const baseParams = {
   amountAdjustment: ConvertAmountAdjustment.IncreasedToAvoidDust as
-    | ConvertAmountAdjustment
-    | undefined,
+    ConvertAmountAdjustment | undefined,
   fromCurrency: WalletCurrency.Usd as WalletCurrency | undefined,
   fromWalletBalance: 1000,
   unitOfAccountAmount: usdAmount(200),

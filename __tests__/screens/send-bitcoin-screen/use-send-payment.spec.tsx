@@ -3,7 +3,10 @@ import Crypto from "react-native-quick-crypto"
 
 import { HomeAuthedDocument, PaymentSendResult } from "@app/graphql/generated"
 import { hasIdempotencyKey } from "@app/graphql/retry-policy"
-import { IdempotencyKeyRef } from "@app/screens/send-bitcoin-screen/payment-details/index.types"
+import {
+  IdempotencyKeyRef,
+  type SendPaymentMutationParams,
+} from "@app/screens/send-bitcoin-screen/payment-details/index.types"
 import {
   IDEMPOTENCY_KEY_UNAVAILABLE,
   useSendPayment,
@@ -73,9 +76,14 @@ const KEY_C = "33333333-3333-4333-8333-333333333333"
 /** Drives every one of the nine mutations, the way a real payment detail drives one. */
 const sendAllMutations =
   (status: PaymentSendResult = PaymentSendResult.Success) =>
-  async (fns: Record<string, (options: MutationOptions) => Promise<unknown>>) => {
+  async (fns: SendPaymentMutationParams) => {
     for (const name of MUTATION_NAMES) {
-      await fns[name]({ variables: { input: {} } } as MutationOptions)
+      // One placeholder input drives all nine mutate functions, whatever each one's
+      // variables are typed as.
+      const send = fns[name as keyof SendPaymentMutationParams] as unknown as (
+        options: object,
+      ) => Promise<unknown>
+      await send({ variables: { input: {} } })
     }
     return { status }
   }

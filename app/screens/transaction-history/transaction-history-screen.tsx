@@ -1,5 +1,5 @@
 import * as React from "react"
-import { InteractionManager, SectionList, Text, View } from "react-native"
+import { SectionList, type SectionListRenderItemInfo, Text, View } from "react-native"
 import { makeStyles } from "@rn-vui/themed"
 import { gql } from "@apollo/client"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
@@ -35,6 +35,7 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { useHasTransitioned, useTransactionSeenState } from "@app/hooks"
 import { useRemoteConfig } from "@app/config/feature-flags-context"
 import { reportError } from "@app/utils/error-logging"
+import { runWhenIdle } from "@app/utils/run-when-idle"
 
 import {
   MemoizedTransactionItem,
@@ -42,6 +43,7 @@ import {
 } from "@app/components/transaction-item"
 import { toastShow } from "../../utils/toast"
 
+import type { SectionTransactions } from "./index.types"
 import TransactionHistorySkeleton from "./transaction-history-skeleton"
 
 gql`
@@ -99,7 +101,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   const [deferQueries, setDeferQueries] = React.useState(true)
 
   React.useEffect(() => {
-    const task = InteractionManager.runAfterInteractions(() => {
+    const task = runWhenIdle(() => {
       setDeferQueries(false)
     })
     return () => task.cancel()
@@ -363,7 +365,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   const handleItemPress = React.useCallback(
     (txid: string) => {
       navigation.navigate("transactionDetail", { txid })
-      InteractionManager.runAfterInteractions(() => {
+      runWhenIdle(() => {
         setSeenTxIds((prev) => new Set(prev).add(txid))
       })
     },
@@ -375,11 +377,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
       item,
       index,
       section,
-    }: {
-      item: TransactionFragment
-      index: number
-      section: { data: readonly TransactionFragment[] }
-    }) => (
+    }: SectionListRenderItemInfo<TransactionFragment, SectionTransactions>) => (
       <MemoizedTransactionItem
         key={`txn-${item.id}`}
         isFirst={index === 0}

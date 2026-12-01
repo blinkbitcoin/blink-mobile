@@ -2208,22 +2208,6 @@ query walletOverviewScreen {
   }
 }
 
-query wallets {
-  me {
-    id
-    defaultAccount {
-      id
-      wallets {
-        walletCurrency
-        id
-        __typename
-      }
-      __typename
-    }
-    __typename
-  }
-}
-
 query warningSecureAccount {
   me {
     id

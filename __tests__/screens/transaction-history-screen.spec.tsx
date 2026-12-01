@@ -1,11 +1,10 @@
 import React from "react"
-import { InteractionManager } from "react-native"
 import { MockedResponse } from "@apollo/client/testing"
 import { RouteProp } from "@react-navigation/native"
 import { act, fireEvent, render, waitFor, cleanup } from "@testing-library/react-native"
 
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { TransactionHistoryScreen } from "@app/screens/transaction-history"
+import { TransactionHistoryScreen } from "@app/screens/transaction-history/transaction-history-screen"
 import {
   TransactionListForDefaultAccountDocument,
   TxLastSeenDocument,
@@ -20,15 +19,13 @@ let currentMocks: MockedResponse[] = []
 const DEFAULT_ACCOUNT_ID = "account-id"
 let currentTxLastSeen = { btcId: "", usdId: "" }
 
-jest.spyOn(InteractionManager, "runAfterInteractions").mockImplementation((callback) => {
-  if (typeof callback === "function") {
-    callback()
-  }
-
-  return {
-    cancel: () => {},
-  } as ReturnType<typeof InteractionManager.runAfterInteractions>
-})
+// Run deferred work immediately so the screen's queries start on first render.
+jest.mock("@app/utils/run-when-idle", () => ({
+  runWhenIdle: (task: () => void) => {
+    task()
+    return { cancel: () => {} }
+  },
+}))
 
 jest.mock("../../app/graphql/cache", () => {
   const actual = jest.requireActual("../../app/graphql/cache")
@@ -58,8 +55,8 @@ jest.mock("../../app/graphql/cache", () => {
   }
 })
 
-jest.mock("@app/graphql/mocks", () => {
-  const actual = jest.requireActual("@app/graphql/mocks")
+jest.mock("../support/graphql-mocks", () => {
+  const actual = jest.requireActual("../support/graphql-mocks")
   return {
     __esModule: true,
     get default() {

@@ -76,7 +76,7 @@ export const StableTokenConvertToBtcModal: React.FC<Props> = ({
       })
     : undefined
   const quoteFailedMessage = hasQuoteError
-    ? belowMinimumMessage ?? LL.errors.generic()
+    ? (belowMinimumMessage ?? LL.errors.generic())
     : undefined
   const displayedErrorMessage = errorMessage ?? quoteFailedMessage
   const isAwaitingQuote = !canExecute && !hasQuoteError

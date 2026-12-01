@@ -185,7 +185,7 @@ import { ApiKeyCreateScreen } from "@app/screens/settings-screen/api/api-key-cre
 // is never evaluated in release bundles: with __DEV__ inlined to false the
 // require is dead code and the module body never runs.
 const DeveloperScreen: React.ComponentType | null = __DEV__
-  ? // eslint-disable-next-line @typescript-eslint/no-var-requires
+  ? // eslint-disable-next-line @typescript-eslint/no-require-imports
     require("../screens/developer-screen").DeveloperScreen
   : null
 

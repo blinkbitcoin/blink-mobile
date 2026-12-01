@@ -171,7 +171,7 @@ const ReceiveScreenContent: React.FC<ReceiveScreenContentProps> = ({
   }
   const activeInvoiceType = carousel.isOnChainPage
     ? Invoice.OnChain
-    : requestState.type ?? Invoice.Lightning
+    : (requestState.type ?? Invoice.Lightning)
   const dynamicTitle = titleByInvoiceType[activeInvoiceType]
 
   useEffect(() => {

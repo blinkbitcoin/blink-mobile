@@ -49,10 +49,12 @@ Two contributing factors made it silent:
    `"BREEZ_API_KEY is not configured for this build"` at SDK init instead of
    silently using `""`.
 
-3. **CI gate** — `ci/tasks/build.sh` asserts, after the Android release build,
-   that every key from the consumed `.env.ci` survived into the release
-   `BuildConfig` (see below). It derives the key list from `.env.ci` itself, so
-   any key added there is covered automatically.
+3. **CI gate** — **TODO: re-add in blinkbitcoin/shared-workflows.** The legacy
+   Concourse `ci/tasks/build.sh` asserted, after the Android release build, that
+   every key from the consumed `.env.ci` survived into the release `BuildConfig`
+   (see below). It was removed together with the legacy pipeline; the snippet
+   below is the reference implementation to port. It derives the key list from
+   `.env.ci` itself, so any key added there is covered automatically.
 
 ## Verifying locally (reproduce the bug + confirm the fix)
 
@@ -133,6 +135,18 @@ then step 3. The keys — and the whole `BuildConfig` class — are gone:
 
 Restore the keep rule afterwards.
 
+### 3b. Launch it
+
+A `BuildConfig` check does not catch a release build that crashes at startup. With
+AGP 9, R8's keep rules became strict: `-keep class X` no longer keeps X's default
+constructor, so Room 2.5's library rule stopped keeping `WorkDatabase_Impl()` and
+every release build died in `androidx.startup.InitializationProvider` before any
+JavaScript ran. `android.r8.strictFullModeForKeepRules=false` in
+`android/gradle.properties` restores AGP 8's reading. After an AGP, R8 or dependency
+upgrade, install the release APK on an emulator and confirm it reaches the get-started
+screen (`adb logcat | grep 'FATAL EXCEPTION'` stays empty; an App Check "Play Store
+needs to be updated" line is expected on an emulator).
+
 ### 4. Clean up
 
 ```bash
@@ -142,8 +156,12 @@ git checkout -- ios/Podfile.lock   # if a dependency install touched it
 
 ## CI assertion (no device)
 
-`ci/tasks/build.sh` runs this immediately after `fastlane android build`, before
-the `EXIT` trap deletes `.env.ci`:
+> **TODO: re-add in blinkbitcoin/shared-workflows.** This gate lived in the
+> legacy Concourse `ci/tasks/build.sh` and was removed with it. Port it to run
+> right after the Android release build, while the consumed env file still exists.
+
+The legacy task ran this immediately after the Android release build, before
+the `EXIT` trap deleted `.env.ci`:
 
 ```bash
 APK=$(ls android/app/build/outputs/apk/release/app-*-release.apk | head -1)

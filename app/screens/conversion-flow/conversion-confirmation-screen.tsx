@@ -1,7 +1,7 @@
 import React, { useMemo } from "react"
 import { TouchableOpacity, View } from "react-native"
 import { makeStyles, useTheme, Text } from "@rn-vui/themed"
-import { PanGestureHandler, ScrollView } from "react-native-gesture-handler"
+import { GestureDetector, ScrollView, usePanGesture } from "react-native-gesture-handler"
 import {
   CommonActions,
   NavigationProp,
@@ -34,6 +34,10 @@ type Props = {
 }
 
 export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
+  // Catches horizontal drags around the slide-to-confirm button, so the screen's
+  // swipe-back cannot fire mid-slide (#3240). It needs no callbacks.
+  const sliderAreaPan = usePanGesture()
+
   const {
     theme: { colors },
   } = useTheme()
@@ -264,7 +268,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
           </View>
         )}
       </ScrollView>
-      <PanGestureHandler>
+      <GestureDetector gesture={sliderAreaPan}>
         <View style={styles.sliderContainer}>
           <GaloySliderButton
             isLoading={isLoading}
@@ -277,7 +281,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
             disabled={isSliderDisabled}
           />
         </View>
-      </PanGestureHandler>
+      </GestureDetector>
     </Screen>
   )
 }

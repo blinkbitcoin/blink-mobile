@@ -74,7 +74,9 @@ const renderScreen = async () => {
 
 const countryButtonStyle = () => {
   const [props] = mockCountryCodePicker.mock.calls.at(-1) ?? []
-  return StyleSheet.flatten(props.buttonStyle as StyleProp<ViewStyle>)
+  const style = StyleSheet.flatten(props.buttonStyle as StyleProp<ViewStyle>)
+  if (!style) throw new Error("CountryCodePicker received no buttonStyle")
+  return style
 }
 
 describe("PhoneLoginInitiateScreen", () => {

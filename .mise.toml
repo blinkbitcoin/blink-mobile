@@ -1,0 +1,14 @@
+# Tool versions CI installs: the blinkbitcoin/shared-workflows jobs install the
+# toolchain from this file (jdx/mise-action, and ruby/setup-ruby reads the Ruby
+# version from it). Local development uses the Nix flake (flake.nix), which must
+# provide the same versions: Node 26, pnpm 12 (the version the packageManager
+# field in package.json pins), Java 17 and Ruby 3.3.
+[tools]
+node = "26"
+pnpm = "12"
+java = "temurin-17"
+ruby = "3.3"
+# Same pins as shared-workflows (packages/app-tooling/versions.json), so a
+# laptop and CI agree about what counts as a typo or a leaked secret.
+typos = "1.50.1"
+gitleaks = "8.30.1"

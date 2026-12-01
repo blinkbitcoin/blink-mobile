@@ -13,7 +13,9 @@ const mockCreateIntraledgerPaymentDetail = jest.fn<
 
 jest.mock("@app/screens/send-bitcoin-screen/payment-details", () => {
   return {
-    createIntraledgerPaymentDetails: mockCreateIntraledgerPaymentDetail,
+    get createIntraledgerPaymentDetails() {
+      return mockCreateIntraledgerPaymentDetail
+    },
   }
 })
 import {
@@ -92,7 +94,7 @@ describe("create intraledger destination", () => {
     )
     intraLedgerDestination.createPaymentDetail(defaultPaymentDetailParams)
 
-    expect(mockCreateIntraledgerPaymentDetail).toBeCalledWith({
+    expect(mockCreateIntraledgerPaymentDetail).toHaveBeenCalledWith({
       handle: createIntraLedgerDestinationParams.parsedIntraledgerDestination.handle,
       recipientWalletId: createIntraLedgerDestinationParams.walletId,
       sendingWalletDescriptor: defaultPaymentDetailParams.sendingWalletDescriptor,

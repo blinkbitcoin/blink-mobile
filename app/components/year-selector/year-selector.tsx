@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from "react"
-import { ScrollView, TouchableOpacity, View } from "react-native"
+import { ScrollView, TouchableOpacity, View, type ScrollViewInstance } from "react-native"
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 import ReactNativeModal from "react-native-modal"
 
@@ -95,7 +95,7 @@ export const YearSelector: React.FC<YearSelectorProps> = ({
   } = useTheme()
 
   const [isModalVisible, setModalVisible] = useState(false)
-  const scrollViewRef = useRef<ScrollView>(null)
+  const scrollViewRef = useRef<ScrollViewInstance>(null)
 
   const openModal = useCallback(() => setModalVisible(true), [])
   const closeModal = useCallback(() => setModalVisible(false), [])

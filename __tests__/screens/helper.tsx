@@ -2,7 +2,7 @@ import React, { PropsWithChildren } from "react"
 import type { ReactTestInstance } from "react-test-renderer"
 
 import { MockedProvider } from "@apollo/client/testing"
-import mocks from "@app/graphql/mocks"
+import mocks from "../support/graphql-mocks"
 import TypesafeI18n from "@app/i18n/i18n-react"
 import theme from "@app/rne-theme/theme"
 import { light, dark } from "@app/rne-theme/colors"

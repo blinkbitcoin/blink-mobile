@@ -228,6 +228,11 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
         // instead of the scroll view swallowing it. The cast is a types-only
         // gap: gesture-handler declares a ref to a component *type* here, and
         // reads the instance the animated ref actually holds.
+        // NOTE: gesture-handler resolves this ref through `handlerTag`, which
+        // React Native's own ScrollView does not have, so the relation has never
+        // applied. This stays on the deprecated Gesture builder until a device
+        // check decides between keeping today's behaviour and gesture-handler 3's
+        // real relation (useNativeGesture on the list + simultaneousWith).
         .simultaneousWithExternalGesture(
           scrollRef as unknown as React.RefObject<React.ComponentType>,
         )

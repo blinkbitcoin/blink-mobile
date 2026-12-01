@@ -7,7 +7,7 @@ import { addDeviceToken, hasNotificationPermission } from "@app/utils/notificati
 import messaging, { FirebaseMessagingTypes } from "@react-native-firebase/messaging"
 import { Linking } from "react-native"
 
-export const PushNotificationComponent = (): JSX.Element => {
+export const PushNotificationComponent = (): React.JSX.Element => {
   const client = useApolloClient()
   const isAuthed = useIsAuthed()
 

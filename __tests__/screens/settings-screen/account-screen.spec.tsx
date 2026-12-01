@@ -71,8 +71,7 @@ jest.mock("react-native-gesture-handler", () => {
       captureRefreshControl.refreshing = refreshing
       return null
     },
-    TouchableOpacity: RNs.TouchableOpacity,
-    TouchableWithoutFeedback: RNs.TouchableOpacity,
+    Pressable: RNs.Pressable,
   }
 })
 

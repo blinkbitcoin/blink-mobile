@@ -18,7 +18,7 @@ export const LanguageSetting: React.FC = () => {
   const languageValue =
     !language || language === "DEFAULT"
       ? LL.SettingsScreen.setByOs()
-      : LocaleToTranslateLanguageSelector[language] ?? language
+      : (LocaleToTranslateLanguageSelector[language] ?? language)
 
   return (
     <SettingsRow

@@ -93,7 +93,7 @@ export const useTelegramLogin = (phone: string, onboarding: boolean = false) => 
         publicKey: encodeURIComponent(formatPublicKey(data.public_key)),
         nonce: data.nonce,
       }
-    } catch (err) {
+    } catch {
       throw new Error(ErrorType.FetchParamsError)
     }
   }, [authUrl, phone])
@@ -104,7 +104,7 @@ export const useTelegramLogin = (phone: string, onboarding: boolean = false) => 
         const url = `${authUrl}/auth/telegram-passport/login`
         const { data } = await axios.post(url, { phone, nonce })
         return data
-      } catch (err) {
+      } catch {
         throw new Error(ErrorType.FetchLoginError)
       }
     },

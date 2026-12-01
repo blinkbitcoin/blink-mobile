@@ -6,7 +6,7 @@ import { i18nObject } from "@app/i18n/i18n-util"
 import { ApiScreen } from "@app/screens/settings-screen/api-screen"
 import { ContextForScreen } from "../helper"
 
-jest.spyOn(Linking, "openURL").mockImplementation(() => Promise.resolve(true))
+jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
 
 describe("ApiScreen", () => {
   let LL: ReturnType<typeof i18nObject>

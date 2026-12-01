@@ -104,7 +104,9 @@ jest.mock("@app/components/card-screen", () => ({
   InfoCard: ({ title, bulletItems }: { title: string; bulletItems?: string[] }) => (
     <View testID="info-card">
       <RNText>{title}</RNText>
-      {bulletItems?.map((item: string) => <RNText key={item}>{item}</RNText>)}
+      {bulletItems?.map((item: string) => (
+        <RNText key={item}>{item}</RNText>
+      ))}
     </View>
   ),
   MultiLineField: ({ lines }: { lines: string[] }) => (

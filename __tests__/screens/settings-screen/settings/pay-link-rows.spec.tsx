@@ -7,7 +7,9 @@ import { AccountType } from "@app/types/wallet"
 
 const mockSettingsRow = jest.fn((_props: Record<string, unknown>) => null)
 jest.mock("@app/screens/settings-screen/row", () => ({
-  SettingsRow: mockSettingsRow,
+  get SettingsRow() {
+    return mockSettingsRow
+  },
 }))
 
 jest.mock("@app/components/atomic/galoy-icon", () => ({
@@ -97,7 +99,7 @@ const asSelfCustodial = () => {
 describe("ways to get paid rows", () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    jest.spyOn(Linking, "openURL").mockResolvedValue(true)
+    jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
     mockSettingsScreenQuery.mockReturnValue({ data: undefined, loading: false })
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null })
     mockUseEffectiveDisplayCurrency.mockReturnValue({
@@ -235,7 +237,7 @@ describe("ways to get paid rows", () => {
       expect(Linking.openURL).toHaveBeenCalledWith(url)
 
       jest.clearAllMocks()
-      jest.spyOn(Linking, "openURL").mockResolvedValue(true)
+      jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
 
       asSelfCustodial()
       render(make())

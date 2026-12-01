@@ -5,7 +5,9 @@ import { AccountType } from "@app/types/wallet"
 
 const mockSettingsRow = jest.fn((_props: Record<string, unknown>) => null)
 jest.mock("@app/screens/settings-screen/row", () => ({
-  SettingsRow: mockSettingsRow,
+  get SettingsRow() {
+    return mockSettingsRow
+  },
 }))
 
 const mockUseAccountRegistry = jest.fn()

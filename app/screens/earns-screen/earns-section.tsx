@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useState } from "react"
 import { Text, useWindowDimensions, View, Alert } from "react-native"
-import { TouchableOpacity } from "react-native-gesture-handler"
+import { Pressable } from "react-native-gesture-handler"
 import { useSharedValue } from "react-native-reanimated"
 import Carousel from "react-native-reanimated-carousel"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
@@ -52,6 +52,9 @@ export type QuizSectionContent = {
 }
 
 const useStyles = makeStyles(({ colors }, { screenWidth }: { screenWidth: number }) => ({
+  pressedItem: {
+    opacity: 0.9,
+  },
   container: {
     alignItems: "center",
     flex: 1,
@@ -236,15 +239,15 @@ export const EarnSection = ({ route }: Props) => {
     return (
       <>
         <View style={styles.item}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => open(item.id)}
-            activeOpacity={0.9}
+            style={({ pressed }) => pressed && styles.pressedItem}
             disabled={!item.enabled}
           >
             <View style={styles.svgContainer}>
               {SVGs({ name: item.id, width: screenWidth })}
             </View>
-          </TouchableOpacity>
+          </Pressable>
           <View>
             <Text style={styles.itemTitle} numberOfLines={3}>
               {item.title}

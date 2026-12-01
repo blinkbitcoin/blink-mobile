@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react"
+import React, { useCallback, useEffect, useMemo, useRef } from "react"
 import { gql, useApolloClient } from "@apollo/client"
 import { Screen } from "@app/components/screen"
 import {
@@ -77,6 +77,10 @@ export const NotificationHistoryScreen = () => {
   })
   const [acknowledgeNotification] = useStatefulNotificationAcknowledgeMutation()
   const notifications = data?.me?.statefulNotificationsWithoutBulletinEnabled
+
+  const handleRefresh = useCallback(async () => {
+    await refetch()
+  }, [refetch])
 
   const unackIdsKey = useMemo(() => {
     const nodes = notifications?.nodes
@@ -163,7 +167,7 @@ export const NotificationHistoryScreen = () => {
         refreshControl={
           <RefreshControl
             refreshing={loading && isFocused}
-            onRefresh={refetch}
+            onRefresh={handleRefresh}
             colors={[colors.primary]} // Android refresh indicator colors
             tintColor={colors.primary} // iOS refresh indicator color
           />

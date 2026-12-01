@@ -5,7 +5,7 @@
  * PaymentRequest - Generated quotation which contains the finalized invoice data
  * Invoice - (not specific to LN) The quoted invoice that contains invoice type specific data
  */
-import { GraphQLError } from "graphql"
+import type { GraphQLFormattedError } from "graphql"
 
 import {
   GraphQlApplicationError,
@@ -39,9 +39,7 @@ export type InvoiceType = (typeof Invoice)[keyof typeof Invoice]
 
 /* Invoice Data */
 export type InvoiceData = (
-  | LightningInvoiceData
-  | OnChainInvoiceData
-  | PayCodeInvoiceData
+  LightningInvoiceData | OnChainInvoiceData | PayCodeInvoiceData
 ) & {
   getFullUriFn: GetFullUriFn
   getCopyableInvoiceFn: GetCopyableInvoiceFn
@@ -193,7 +191,7 @@ export type PaymentRequest = {
 export type PaymentRequestInformation = {
   data: InvoiceData | undefined
   applicationErrors: readonly GraphQlApplicationError[] | undefined
-  gqlErrors: readonly GraphQLError[] | undefined
+  gqlErrors: readonly GraphQLFormattedError[] | undefined
 }
 
 export type CreatePaymentRequestParams = {

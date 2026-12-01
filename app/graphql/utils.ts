@@ -5,9 +5,7 @@ import { ApolloError } from "@apollo/client"
 import { GraphQlApplicationError } from "./generated"
 
 type ErrorInput =
-  | readonly GraphQLError[]
-  | readonly GraphQlApplicationError[]
-  | ApolloError
+  readonly GraphQLError[] | readonly GraphQlApplicationError[] | ApolloError
 
 export const getErrorMessages = (error: ErrorInput): string => {
   if (Array.isArray(error)) {

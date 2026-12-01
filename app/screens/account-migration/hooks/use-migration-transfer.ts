@@ -108,7 +108,7 @@ export const useMigrationTransfer = ({
   /** Seeded from the remembered outcome so a screen re-entered after a settled failure
    *  shows it at once, rather than blocking the re-commit and spinning with nothing shown. */
   const [failureReason, setFailureReason] = useState<MigrationSupportReason | null>(() =>
-    custodialAccountId ? settledCommitFailures.get(custodialAccountId) ?? null : null,
+    custodialAccountId ? (settledCommitFailures.get(custodialAccountId) ?? null) : null,
   )
   const [isClockOutOfSync, setIsClockOutOfSync] = useState(false)
   const [hasConnectionIssue, setHasConnectionIssue] = useState(false)
@@ -318,7 +318,9 @@ export const useMigrationTransfer = ({
 
   /** A recoverable issue and support are mutually exclusive: while the user has a retry, a
    *  server failure on the same render must not also route to support. */
-  const activeFailureReason = hasRecoverableIssue ? null : failureReason ?? serverFailure
+  const activeFailureReason = hasRecoverableIssue
+    ? null
+    : (failureReason ?? serverFailure)
 
   return {
     isTransferred,

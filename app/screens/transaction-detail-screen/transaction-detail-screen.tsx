@@ -59,9 +59,9 @@ const Row = ({
   icons = [],
 }: {
   entry: string
-  value?: string | null | undefined | JSX.Element
-  content?: JSX.Element
-  icons?: JSX.Element[]
+  value?: string | null | undefined | React.JSX.Element
+  content?: React.JSX.Element
+  icons?: React.JSX.Element[]
 }) => {
   const styles = useStyles()
 
@@ -132,7 +132,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: "cache-only" })
 
-  const viewInExplorer = (hash: string): Promise<Linking> => {
+  const viewInExplorer = (hash: string): Promise<void> => {
     if (hash.includes("-")) {
       // if the "hash" contains a dash then it's actually a UUID from spark
       return Linking.openURL(galoyInstance.sparkExplorer + hash)
@@ -141,7 +141,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     return Linking.openURL(galoyInstance.blockExplorer + hash)
   }
 
-  const viewInLightningDecoder = (invoice: string): Promise<Linking> =>
+  const viewInLightningDecoder = (invoice: string): Promise<void> =>
     Linking.openURL("https://dev.blink.sv/decode?invoice=" + invoice)
 
   const { data: tx } = useFragment<TransactionFragment>({

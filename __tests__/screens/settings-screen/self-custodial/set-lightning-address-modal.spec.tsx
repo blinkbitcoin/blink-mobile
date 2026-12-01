@@ -7,7 +7,9 @@ jest.mock("react-native-fs", () => ({ DocumentDirectoryPath: "/test" }))
 
 const mockUI = jest.fn((_props: Record<string, unknown>) => null)
 jest.mock("@app/components/set-lightning-address-modal", () => ({
-  SetLightningAddressModalUI: mockUI,
+  get SetLightningAddressModalUI() {
+    return mockUI
+  },
 }))
 
 const mockRegister = jest.fn()
@@ -20,8 +22,12 @@ jest.mock("@app/self-custodial/hooks/use-register-lightning-address", () => ({
       lnAddress: "alice",
       error: undefined,
       loading: false,
-      setLnAddress: mockSetLnAddress,
-      register: mockRegister,
+      get setLnAddress() {
+        return mockSetLnAddress
+      },
+      get register() {
+        return mockRegister
+      },
     }
   },
 }))

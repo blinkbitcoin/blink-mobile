@@ -290,7 +290,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({
     },
     getInitialURL: async () => {
       const url = await Linking.getInitialURL()
-      setUrlAfterUnlockAndAuth(url)
+      setUrlAfterUnlockAndAuth(url ?? null)
       return null
     },
     subscribe: (listener) => {

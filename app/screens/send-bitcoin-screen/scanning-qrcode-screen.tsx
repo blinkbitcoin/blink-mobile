@@ -157,7 +157,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
 
     try {
       url = new URL(input)
-    } catch (_) {
+    } catch {
       return false
     }
 

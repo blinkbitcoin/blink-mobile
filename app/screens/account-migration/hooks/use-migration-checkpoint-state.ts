@@ -100,10 +100,10 @@ export const useMigrationCheckpointState = () => {
    *  same device starts its own flow instead of resuming, and inheriting, this one. */
   const isOwnedByActiveAccount =
     !stored?.custodialAccountId || stored.custodialAccountId === ownerId
-  const checkpoint = isOwnedByActiveAccount ? stored?.step ?? null : null
-  const accountId = isOwnedByActiveAccount ? stored?.accountId ?? null : null
+  const checkpoint = isOwnedByActiveAccount ? (stored?.step ?? null) : null
+  const accountId = isOwnedByActiveAccount ? (stored?.accountId ?? null) : null
   const expectedReceiveSats = isOwnedByActiveAccount
-    ? stored?.expectedReceiveSats ?? null
+    ? (stored?.expectedReceiveSats ?? null)
     : null
 
   /** Resolves false when the write fails, so callers can stop the flow instead of

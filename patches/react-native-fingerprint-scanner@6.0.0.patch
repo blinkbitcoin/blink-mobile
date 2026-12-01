@@ -1,0 +1,13 @@
+diff --git a/react-native.config.js b/react-native.config.js
+index 5f794ab..c36ba55 100644
+--- a/react-native.config.js
++++ b/react-native.config.js
+@@ -4,8 +4,5 @@ module.exports = {
+       ios: {},
+       android: {},
+     },
+-    assets: [],
+-    // hooks are considered anti-pattern, please avoid them
+-    hooks: {},
+   },
+ };

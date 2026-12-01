@@ -22,9 +22,7 @@ import {
 import { ConvertMoneyAmount, PaymentDetail } from "../payment-details"
 
 export type ParseDestinationResult =
-  | Destination
-  | MerchantChoiceDestination
-  | InvalidDestination
+  Destination | MerchantChoiceDestination | InvalidDestination
 
 export const MerchantPaymentType = PaymentType.Merchant
 

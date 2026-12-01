@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from "react"
-import { TextInput, View } from "react-native"
+import { TextInput, View, type TextInputInstance } from "react-native"
 
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native"
@@ -83,7 +83,7 @@ export const BackupPhraseConfirmScreen: React.FC = () => {
   const anyWrong = challenges.some((_, i) => isWordWrong(i))
   const isConfirmDisabled = !allCorrect || checkpointLoading
 
-  const inputRefs = useRef<Array<TextInput | null>>([])
+  const inputRefs = useRef<Array<TextInputInstance | null>>([])
 
   useEffect(() => {
     if (focusRequest === null) return

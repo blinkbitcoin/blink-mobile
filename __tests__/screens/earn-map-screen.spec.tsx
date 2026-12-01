@@ -11,6 +11,12 @@ import { useQuizServer } from "@app/screens/earns-map-screen/use-quiz-server"
 import { ContextForScreen } from "./helper"
 
 const mockNavigate = jest.fn()
+// The modal's close runs a real 300 ms animation, which a loaded parallel run can
+// stretch past the waitFor timeout; this spec tests the screen, not the animation.
+jest.mock("react-native-modal", () =>
+  jest.requireActual("@mocks/react-native-modal-mock"),
+)
+
 jest.mock("@react-navigation/native", () => {
   const actual = jest.requireActual("@react-navigation/native")
   return {

@@ -174,7 +174,7 @@ export const toTransactionFragment = (
     id: tx.id,
     status: mapStatus(tx.status),
     direction,
-    memo: resolveDescription ? resolveDescription(tx) : tx.memo ?? null,
+    memo: resolveDescription ? resolveDescription(tx) : (tx.memo ?? null),
     createdAt: tx.timestamp,
     settlementAmount: signedAmount,
     settlementFee,

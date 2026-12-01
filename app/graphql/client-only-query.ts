@@ -254,8 +254,8 @@ export const markTxLastSeenId = ({
         txLastSeen: {
           __typename: "TxLastSeen",
           accountId,
-          btcId: currency === WalletCurrency.Btc ? id : prev?.txLastSeen?.btcId ?? "",
-          usdId: currency === WalletCurrency.Usd ? id : prev?.txLastSeen?.usdId ?? "",
+          btcId: currency === WalletCurrency.Btc ? id : (prev?.txLastSeen?.btcId ?? ""),
+          usdId: currency === WalletCurrency.Usd ? id : (prev?.txLastSeen?.usdId ?? ""),
         },
       },
     })

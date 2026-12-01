@@ -5,7 +5,9 @@ import { AccountType } from "@app/types/wallet"
 
 const mockSettingsRow = jest.fn((_props: Record<string, unknown>) => null)
 jest.mock("@app/screens/settings-screen/row", () => ({
-  SettingsRow: mockSettingsRow,
+  get SettingsRow() {
+    return mockSettingsRow
+  },
 }))
 
 const mockUseAccountRegistry = jest.fn()
@@ -16,7 +18,9 @@ jest.mock("@app/hooks/use-account-registry", () => ({
 const mockCustodialExportCsv = jest.fn()
 jest.mock("@app/custodial/hooks/use-export-transactions-csv", () => ({
   useExportTransactionsCsv: () => ({
-    exportCsv: mockCustodialExportCsv,
+    get exportCsv() {
+      return mockCustodialExportCsv
+    },
     loading: false,
   }),
 }))
@@ -24,7 +28,9 @@ jest.mock("@app/custodial/hooks/use-export-transactions-csv", () => ({
 const mockSelfCustodialExportCsv = jest.fn()
 jest.mock("@app/self-custodial/hooks/use-export-transactions-csv", () => ({
   useExportSelfCustodialTransactionsCsv: () => ({
-    exportCsv: mockSelfCustodialExportCsv,
+    get exportCsv() {
+      return mockSelfCustodialExportCsv
+    },
     loading: false,
   }),
 }))

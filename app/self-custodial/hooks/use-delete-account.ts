@@ -19,10 +19,7 @@ import KeyStoreWrapper from "@app/utils/storage/secureStorage"
 type DeleteState = "idle" | "deleting" | "error"
 
 export type DeleteAccountOutcome =
-  | "remained"
-  | "switched-to-self-custodial"
-  | "switched-to-custodial"
-  | "logged-out"
+  "remained" | "switched-to-self-custodial" | "switched-to-custodial" | "logged-out"
 
 type DeleteAccountResult = {
   state: DeleteState

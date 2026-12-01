@@ -46,7 +46,7 @@ export const useReceiveFlow = (
   } = request
 
   const activeCopyableContent = isOnChainPage
-    ? onchainAddress ?? undefined
+    ? (onchainAddress ?? undefined)
     : pr?.info?.data?.getCopyableInvoiceFn()
 
   const activeInvoiceType = isOnChainPage ? Invoice.OnChain : requestType

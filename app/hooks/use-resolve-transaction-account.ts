@@ -173,12 +173,7 @@ const displayIdentifier = (profile: ProfileProps): string =>
     : profile.identifier
 
 export type ResolveTransactionAccountStatus =
-  | "idle"
-  | "resolving"
-  | "switching"
-  | "resolved"
-  | "notFound"
-  | "probeFailed"
+  "idle" | "resolving" | "switching" | "resolved" | "notFound" | "probeFailed"
 
 /**
  * Resolves which account on this device owns `txid` when the transaction is

@@ -289,7 +289,7 @@ describe("useMigrationCheckpoint", () => {
     const { result } = renderHook(() => useMigrationCheckpoint())
     await waitFor(() => expect(result.current.hasError).toBe(true))
 
-    /** The gate's retry Promise.alls every refetch; a rejection there would double-report
+    /** The gate's retry runs Promise.all over every refetch; a rejection there would double-report
      *  a failure that already traveled through reportError and hasError. */
     await act(async () => {
       await expect(result.current.refetch()).resolves.toBeUndefined()
@@ -826,7 +826,7 @@ describe("useMigrationCheckpoint owner recovery", () => {
     expect(result.current.accountId).toBe("sc-account-2")
   })
 
-  /** The retry stays one promise that resolves whatever failed: the gate Promise.alls it,
+  /** The retry stays one promise that resolves whatever failed: the gate passes it to Promise.all,
    *  and an owner query rejecting there would double-report a failure hasError already
    *  carries. */
   it("resolves instead of rejecting when the refetched owner query fails again", async () => {

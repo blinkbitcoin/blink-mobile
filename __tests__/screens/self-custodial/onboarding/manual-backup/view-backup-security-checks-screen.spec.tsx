@@ -54,9 +54,7 @@ describe("ViewBackupSecurityChecksScreen (Settings flow)", () => {
   it("does not depend on the migration-checkpoint hook, a responsibility of the onboarding screen alone", () => {
     /** Static guarantee: the screen source must not pull in `@app/screens/account-migration/hooks`. */
     const source = readFileSync(
-      require.resolve(
-        "@app/screens/self-custodial/onboarding/manual-backup/view-backup-security-checks-screen",
-      ),
+      require.resolve("@app/screens/self-custodial/onboarding/manual-backup/view-backup-security-checks-screen"),
       "utf8",
     )
     expect(source).not.toContain("account-migration")

@@ -35,7 +35,7 @@ export const VersionComponent = () => {
    * detected instead. Incognito resolves nothing, so it detects unknown.
    */
   const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial
-  const detectedRegion = isAnonMode ? unknown : ipCountry ?? unknown
+  const detectedRegion = isAnonMode ? unknown : (ipCountry ?? unknown)
   const countryLine = isSelfCustodial
     ? `${LL.common.detected()}: ${detectedRegion}`
     : `${LL.common.registered()}: ${phoneCountry ?? unknown} · ${LL.common.detected()}: ${ipCountry ?? unknown}`

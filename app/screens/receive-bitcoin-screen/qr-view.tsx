@@ -11,7 +11,7 @@ import {
   ViewStyle,
   Animated,
 } from "react-native"
-import { Gesture, GestureDetector } from "react-native-gesture-handler"
+import { GestureDetector, useTapGesture } from "react-native-gesture-handler"
 import { runOnJS } from "react-native-reanimated"
 import QRCode from "react-native-qrcode-svg"
 
@@ -105,20 +105,19 @@ const QRViewBase: React.FC<Props> = ({
 
   const { scaleValue, pressIn, pressOut } = usePressScale()
 
-  const tapGesture = useMemo(
-    () =>
-      Gesture.Tap()
-        .onBegin(() => {
-          runOnJS(pressIn)()
-        })
-        .onEnd(() => {
-          if (copyToClipboard) runOnJS(copyToClipboard)()
-        })
-        .onFinalize(() => {
-          runOnJS(pressOut)()
-        }),
-    [pressIn, pressOut, copyToClipboard],
-  )
+  const tapGesture = useTapGesture({
+    // Only the QR itself copies; the success and loading states are not tappable.
+    enabled: displayingQR,
+    onBegin: () => {
+      runOnJS(pressIn)()
+    },
+    onDeactivate: () => {
+      if (copyToClipboard) runOnJS(copyToClipboard)()
+    },
+    onFinalize: () => {
+      runOnJS(pressOut)()
+    },
+  })
 
   const animatedStyle = useMemo(
     () => ({ transform: [{ scale: scaleValue }] }) as const,
@@ -221,7 +220,7 @@ const QRViewBase: React.FC<Props> = ({
 
   return (
     <View style={styles.qr}>
-      <GestureDetector gesture={displayingQR ? tapGesture : Gesture.Manual()}>
+      <GestureDetector gesture={tapGesture}>
         <Animated.View style={animatedStyle}>{renderContent()}</Animated.View>
       </GestureDetector>
     </View>

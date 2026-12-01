@@ -1,10 +1,8 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle } from "react"
 import {
   Animated,
-  NativeSyntheticEvent,
   StyleProp,
-  TargetedEvent,
-  TextInputFocusEventData,
+  TextInputFocusEvent,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -22,8 +20,7 @@ type CurrencyInputProps = {
   value?: string
   inputRef?: React.RefObject<InputRef | null>
   onChangeText: (text: string) => void
-  onFocus?: ((e: NativeSyntheticEvent<TextInputFocusEventData>) => void) &
-    ((event: NativeSyntheticEvent<TargetedEvent>) => void)
+  onFocus?: (e: TextInputFocusEvent) => void
   isFocused?: boolean
   testId?: string
   AnimatedViewStyle?: AnimatedViewStyle

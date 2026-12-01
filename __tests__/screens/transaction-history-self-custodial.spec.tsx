@@ -1,11 +1,11 @@
-/* eslint-disable @typescript-eslint/no-var-requires, camelcase */
+/* eslint-disable camelcase */
 import React from "react"
 
 import { act, render, waitFor } from "@testing-library/react-native"
-import { InteractionManager, SectionList } from "react-native"
+import { SectionList } from "react-native"
 
 import { markTxLastSeenId } from "@app/graphql/client-only-query"
-import { TransactionHistoryScreen } from "@app/screens/transaction-history"
+import { TransactionHistoryScreen } from "@app/screens/transaction-history/transaction-history-screen"
 import {
   defaultPersistentState,
   type PersistentState,
@@ -14,6 +14,15 @@ import { getTxLastSeenIds } from "@app/store/persistent-state/tx-last-seen"
 import { ActiveWalletStatus, AccountType } from "@app/types/wallet"
 
 import { flushEffects } from "../helpers/flush-effects"
+
+// Idle work runs straight away, as in the other transaction-history specs. A module
+// mock rather than jest.spyOn: an ES module's exports cannot be redefined.
+jest.mock("@app/utils/run-when-idle", () => ({
+  runWhenIdle: (task: () => void) => {
+    task()
+    return { cancel: () => {} }
+  },
+}))
 
 jest.mock("@rn-vui/themed", () => {
   const colors: Record<string, string> = {
@@ -231,8 +240,6 @@ const setActiveWallet = (isSelfCustodial: boolean) => {
 }
 
 describe("TransactionHistoryScreen — self-custodial behavior", () => {
-  let interactionsSpy: jest.SpyInstance
-
   beforeEach(() => {
     jest.clearAllMocks()
     mockTransitionState.hasTransitioned = true
@@ -250,16 +257,6 @@ describe("TransactionHistoryScreen — self-custodial behavior", () => {
       readQuery: jest.fn(),
       writeFragment: jest.fn(),
     })
-    interactionsSpy = jest
-      .spyOn(InteractionManager, "runAfterInteractions")
-      .mockImplementation(((cb: unknown) => {
-        if (typeof cb === "function") cb()
-        return { cancel: () => {} }
-      }) as never)
-  })
-
-  afterEach(() => {
-    interactionsSpy.mockRestore()
   })
 
   it("custodial pull-to-refresh calls Apollo refetch and not self-custodial refresh", async () => {

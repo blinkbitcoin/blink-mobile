@@ -62,7 +62,7 @@ jest.mock("@app/i18n/i18n-react", () => ({
 describe("SelfCustodialInfoBulletin", () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    jest.spyOn(Linking, "openURL").mockResolvedValue(true)
+    jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
   })
 
   it("renders title and body", () => {

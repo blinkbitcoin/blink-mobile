@@ -6,6 +6,7 @@ import {
   Pressable,
   TextInput,
   View,
+  type TextInputInstance,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -75,7 +76,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
   const styles = useStyles({ topInset: insets.top, bottomInset: insets.bottom })
 
   const [query, setQuery] = React.useState("")
-  const inputRef = React.useRef<TextInput>(null)
+  const inputRef = React.useRef<TextInputInstance>(null)
 
   const { places, isLoading, hasError, retry } = useBtcMapPlaceSearch({
     center,

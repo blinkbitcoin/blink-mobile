@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { View, Pressable, ActivityIndicator } from "react-native"
-import { Gesture, GestureDetector } from "react-native-gesture-handler"
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
 import Animated, {
   Extrapolation,
   interpolate,
@@ -44,13 +44,13 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
     }
   }, [isLoading])
 
-  const gesture = Gesture.Pan()
-    .enabled(!disabled && !isLoading)
-    .onStart(() => {
+  const gesture = usePanGesture({
+    enabled: !disabled && !isLoading,
+    onActivate: () => {
       runOnJS(setIsLoading)(false)
       isActive.value = withTiming(1, { duration: 100 })
-    })
-    .onUpdate((event) => {
+    },
+    onUpdate: (event) => {
       if (event.translationY >= 0) {
         dragDistance.value = 0
         return
@@ -58,8 +58,8 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
 
       const distance = Math.abs(event.translationY)
       dragDistance.value = Math.min(distance, MAX_SWIPE_DISTANCE)
-    })
-    .onEnd((event) => {
+    },
+    onDeactivate: (event) => {
       const isSwipingUp = event.translationY < 0
       const isFullSwipe =
         isSwipingUp &&
@@ -72,7 +72,8 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
 
       dragDistance.value = withSpring(0)
       isActive.value = withTiming(0, { duration: 120 })
-    })
+    },
+  })
 
   const containerAnimatedStyle = useAnimatedStyle(() => ({
     opacity: isActive.value,

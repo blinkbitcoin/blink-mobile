@@ -36,8 +36,13 @@ Once Nix and direnv are set up, follow these steps to set up the blink-mobile pr
 1. **Install Node and Cocoapods(macOS) Dependencies**
 
    ```bash
-   yarn install
+   pnpm install
    ```
+
+   The Nix shell provides the toolchain CI uses: Node 24, pnpm 12 (through corepack, at the
+   version `packageManager` in `package.json` pins), Ruby 3.3 and Java 17. CI installs the same
+   versions from `.mise.toml`. Without Nix, use mise (`mise install`), or rbenv with the Ruby in
+   `.ruby-version`: `pnpm install` runs `pod install`, which needs that Ruby.
 
 ### Android Development
 
@@ -45,21 +50,21 @@ To run the application on Android:
 
 1. **Start the Metro Development Server**:
 
-   - Run `yarn start` in one terminal window. If `yarn start` fails on the first run, restart the command as it's a known issue.
+   - Run `pnpm start` in one terminal window. If `pnpm start` fails on the first run, restart the command as it's a known issue.
 
 1. **Start the Emulator**:
    - Run `make emulator` in one terminal. This starts the Android emulator. You can also BYOE (bring your own emulator) and run it from your Android Studio.
 
 1. **Run the Application**:
-   - In another terminal, run `yarn android`. If you encounter "error Failed to launch emulator," it's expected and won't exit the android build. Our emulator device will still be available to the Android Debug Bridge (adb).
+   - In another terminal, run `pnpm android`. If you encounter "error Failed to launch emulator," it's expected and won't exit the android build. Our emulator device will still be available to the Android Debug Bridge (adb).
 
-If while running the app on the emulator, `yarn start` crashes, then just restart it and rerun the application.
+If while running the app on the emulator, `pnpm start` crashes, then just restart it and rerun the application.
 
 <details>
 <summary>TMUX One Liner</summary>
 
 ```bash
-tmux new-session -d -s mySession 'yarn start' \; split-window -h 'sleep 3 && yarn android' \; select-pane -t 0 \; split-window -v 'make emulator' \; attach-session -d -t mySession
+tmux new-session -d -s mySession 'pnpm start' \; split-window -h 'sleep 3 && pnpm android' \; select-pane -t 0 \; split-window -v 'make emulator' \; attach-session -d -t mySession
 ```
 
 </details>
@@ -74,16 +79,16 @@ To run the application on iOS:
 
 1. **Start the Metro Development Server**:
 
-   - Run `yarn start` in one terminal window.
+   - Run `pnpm start` in one terminal window.
 
 1. **Run the Application**:
-   - Run `yarn ios` to start the application on iOS.
+   - Run `pnpm ios` to start the application on iOS.
 
 <details>
 <summary>TMUX One Liner</summary>
 
 ```bash
-tmux new-session -d -s mySession 'yarn start' \; split-window -h 'yarn ios' \; attach-session -d -t mySession
+tmux new-session -d -s mySession 'pnpm start' \; split-window -h 'pnpm ios' \; attach-session -d -t mySession
 ```
 
 </details>
@@ -94,12 +99,19 @@ tmux new-session -d -s mySession 'yarn start' \; split-window -h 'yarn ios' \; a
 
 ##### XCode and Simulator Setup using xcodes
 
-You can download XCode and Simulator blazingly fast and let the CLI do all of the set up for you hassle free.
-Here are the commands that do it:
+The project builds with **Xcode 27.2 (27B52)**, pinned in `flake.nix`. The Nix shell finds that
+Xcode in `/Applications` by build number and uses it for the session (`DEVELOPER_DIR`); it does not
+change your system-wide Xcode, and prints the install command if it is missing.
+
+Install it with `xcodes` **2.x from Homebrew**. The `xcodes` in nixpkgs (1.6.x) can no longer sign
+in to Apple:
 
 ```bash
-xcodes install 26.5 # Or whatever version direnv tells you about
-xcodes runtimes install "iOS 26.5" # Or the latest iOS out there
+brew install xcodes
+xcodes install 27.2 --experimental-unxip
+xcodes runtimes install "iOS 18.6"   # a simulator runtime; add "iOS 17.5" to test the oldest supported iOS
 ```
+
+Xcode 27.2 asks for macOS 26.6, but command-line builds also work on macOS 26.4.
 
 Xcodes install for the first time prompts you for Apple ID and Password. This is because Apple's license for XCode prohibits distribution of XCode from other servers than their own. And downloads from it can only work if you are authenticated. Hence, to use XCode, you need an Apple ID.

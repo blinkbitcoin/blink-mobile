@@ -8,7 +8,7 @@ export type GaloyTertiaryButtonProps = {
   clear?: boolean
   containerStyle?: StyleProp<ViewStyle>
   title: string
-  icon?: JSX.Element
+  icon?: React.JSX.Element
 } & PressableProps
 
 export const GaloyTertiaryButton = (props: GaloyTertiaryButtonProps) => {

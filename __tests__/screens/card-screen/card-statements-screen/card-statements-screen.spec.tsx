@@ -8,7 +8,11 @@ import { ContextForScreen } from "../../helper"
 
 jest.mock("react-native-reanimated", () => ({
   __esModule: true,
+  // The official mock first, so whatever gesture-handler 3 calls into
+  // Reanimated is there; this spec's own entries below still win.
+  ...jest.requireActual("react-native-reanimated/mock"),
   default: {
+    ...jest.requireActual("react-native-reanimated/mock").default,
     View,
     createAnimatedComponent: (component: React.ComponentType) => component,
   },

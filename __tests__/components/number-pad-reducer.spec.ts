@@ -1,7 +1,3 @@
-/**
- * The @wdio/mocha-framework types in tsconfig.jest.json shadow jest's, and
- * mocha's `describe` has no `.each`; same import the screen specs use.
- */
 import { describe } from "@jest/globals"
 
 import { WalletCurrency } from "@app/graphql/generated"

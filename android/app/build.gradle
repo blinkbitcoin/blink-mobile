@@ -48,6 +48,7 @@ react {
     // bundleAssetName = "MyApplication.android.bundle"
     //
     //   The entry file for bundle generation. Default is 'index.android.js' or 'index.js'
+    entryFile = file("../../index.tsx")
     // entryFile = file("../js/MyApplication.android.js")
     //
     //   A list of extra flags to pass to the 'bundle' commands.
@@ -95,8 +96,6 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 785
         versionName "2.2.328"
-        testBuildType System.getProperty('testBuildType', 'debug')
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
     // https://github.com/react-native-community/discussions-and-proposals/issues/602
@@ -126,10 +125,9 @@ android {
             // see https://reactnative.dev/docs/signed-apk-android.
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-            proguardFile "${rootProject.projectDir}/../node_modules/detox/android/detox/proguard-rules-app.pro"
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             // Real Android devices are ARM-only; x86/x86_64 exist solely for emulators
-            // (used by debug e2e). Strip them from release to shrink the AAB + APKs.
+            // (used by debug builds). Strip them from release to shrink the AAB + APKs.
             ndk {
                 abiFilters "armeabi-v7a", "arm64-v8a"
             }
@@ -167,7 +165,6 @@ dependencies {
     implementation 'com.facebook.fresco:animated-webp:3.6.0'
     implementation 'com.facebook.fresco:webpsupport:3.6.0'
 
-    androidTestImplementation('com.wix:detox:+')
     implementation 'androidx.appcompat:appcompat:1.1.0'
 
     // BoM version read from the same source @react-native-firebase's own gradle

@@ -37,11 +37,13 @@ jest.mock("react-native-qrcode-svg", () => "QRCode")
 
 jest.mock("@app/assets/logo/blink-logo-icon.png", () => "mocked-logo")
 
+const mockPressIn = jest.fn()
+const mockPressOut = jest.fn()
 jest.mock("@app/components/animations", () => ({
   usePressScale: () => ({
     scaleValue: { value: 1 },
-    pressIn: jest.fn(),
-    pressOut: jest.fn(),
+    pressIn: mockPressIn,
+    pressOut: mockPressOut,
   }),
 }))
 
@@ -75,14 +77,19 @@ jest.mock("../../../app/utils/testProps", () => ({
   testProps: (id: string) => ({ testID: id }),
 }))
 
+/** The config the QR's tap gesture was last built with, so a test can run its callbacks
+ *  in the order gesture-handler would for a tap: begin, deactivate, finalize. */
+type TapConfig = {
+  enabled?: boolean
+  onBegin?: () => void
+  onDeactivate?: () => void
+  onFinalize?: () => void
+}
+let mockTapConfig: TapConfig | undefined
 jest.mock("react-native-gesture-handler", () => ({
-  Gesture: {
-    Tap: () => ({
-      onBegin: jest.fn().mockReturnThis(),
-      onEnd: jest.fn().mockReturnThis(),
-      onFinalize: jest.fn().mockReturnThis(),
-    }),
-    Manual: () => ({}),
+  useTapGesture: (config: TapConfig) => {
+    mockTapConfig = config
+    return {}
   },
   GestureDetector: ({ children }: { children: React.ReactNode }) => children,
 }))
@@ -108,6 +115,7 @@ const defaultProps = {
 describe("QRView", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockTapConfig = undefined
     mockWindow.width = 360
     mockWindow.height = 800
     mockWindow.scale = 2
@@ -156,6 +164,29 @@ describe("QRView", () => {
       mockWindow.height = 360
 
       expect(renderedQrSize()).toBeLessThanOrEqual(360)
+    })
+  })
+
+  describe("tap to copy", () => {
+    it("copies the payment request when the QR is tapped, with press feedback", () => {
+      render(<QRView {...defaultProps} />)
+
+      expect(mockTapConfig?.enabled).toBe(true)
+      mockTapConfig?.onBegin?.()
+      mockTapConfig?.onDeactivate?.()
+      mockTapConfig?.onFinalize?.()
+
+      expect(mockPressIn).toHaveBeenCalledTimes(1)
+      expect(defaultProps.copyToClipboard).toHaveBeenCalledTimes(1)
+      expect(mockPressOut).toHaveBeenCalledTimes(1)
+    })
+
+    it("cannot be tapped while there is no QR to copy", () => {
+      render(<QRView {...defaultProps} loading={true} getFullUri={undefined} />)
+      expect(mockTapConfig?.enabled).toBe(false)
+
+      render(<QRView {...defaultProps} completed={true} />)
+      expect(mockTapConfig?.enabled).toBe(false)
     })
   })
 

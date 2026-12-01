@@ -10,7 +10,11 @@ jest.mock("react-native-reanimated", () => {
   const RNView = jest.requireActual<typeof import("react-native")>("react-native").View
   return {
     __esModule: true,
+    // The official mock first, so whatever gesture-handler 3 calls into
+    // Reanimated is there; this spec's own entries below still win.
+    ...jest.requireActual("react-native-reanimated/mock"),
     default: {
+      ...jest.requireActual("react-native-reanimated/mock").default,
       View: RNView,
       createAnimatedComponent: (component: React.ComponentType) => component,
     },

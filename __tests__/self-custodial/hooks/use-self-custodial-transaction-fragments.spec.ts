@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react-native"
+import { act, renderHook } from "@testing-library/react-native"
 
 import { flushEffects } from "../../helpers/flush-effects"
 
@@ -18,6 +18,23 @@ const mockBatch = jest.fn(({ update }: { update: (cache: unknown) => void }) =>
     writeFragment: mockWriteFragment,
   }),
 )
+
+/** The hook defers its cache write with runWhenIdle. Under Jest that falls back to
+ *  setTimeout(0), whose order against flushEffects' setImmediate Node leaves open, so the
+ *  tasks are queued here and run on purpose; cancel() drops one, as the real handle does. */
+const mockIdleTasks = new Set<() => void>()
+jest.mock("@app/utils/run-when-idle", () => ({
+  runWhenIdle: (task: () => void) => {
+    mockIdleTasks.add(task)
+    return { cancel: () => mockIdleTasks.delete(task) }
+  },
+}))
+
+const runIdleTasks = () =>
+  act(() => {
+    mockIdleTasks.forEach((task) => task())
+    mockIdleTasks.clear()
+  })
 
 jest.mock("@apollo/client", () => ({
   ...jest.requireActual("@apollo/client"),
@@ -60,29 +77,9 @@ const makeTransaction = (
 })
 
 describe("useSelfCustodialTransactionFragments", () => {
-  const originalWarn = console.warn
-
-  beforeAll(() => {
-    /** React Native warns once that InteractionManager is deprecated. The hook keeps it
-     *  for parity with the screens this logic was extracted from, so that one message is
-     *  dropped here while every other warning still surfaces. */
-    jest.spyOn(console, "warn").mockImplementation((...args: unknown[]) => {
-      const [first] = args
-      if (
-        typeof first === "string" &&
-        first.includes("InteractionManager has been deprecated")
-      )
-        return
-      originalWarn(...args)
-    })
-  })
-
-  afterAll(() => {
-    jest.mocked(console.warn).mockRestore()
-  })
-
   beforeEach(() => {
     jest.clearAllMocks()
+    mockIdleTasks.clear()
     mockConvertMoneyAmount.mockReturnValue(undefined)
   })
 
@@ -113,6 +110,7 @@ describe("useSelfCustodialTransactionFragments", () => {
   it("primes the cache so the shared transaction item can read each fragment", async () => {
     renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]))
     await flushEffects()
+    runIdleTasks()
 
     expect(mockBatch).toHaveBeenCalledTimes(1)
     expect(mockWriteFragment).toHaveBeenCalledWith(
@@ -123,6 +121,7 @@ describe("useSelfCustodialTransactionFragments", () => {
   it("skips the cache write when there is nothing to prime", async () => {
     renderHook(() => useSelfCustodialTransactionFragments([]))
     await flushEffects()
+    runIdleTasks()
 
     expect(mockBatch).not.toHaveBeenCalled()
   })
@@ -158,6 +157,7 @@ describe("useSelfCustodialTransactionFragments", () => {
     )
     unmount()
     await flushEffects()
+    runIdleTasks()
 
     expect(mockBatch).not.toHaveBeenCalled()
   })

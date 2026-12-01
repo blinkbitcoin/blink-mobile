@@ -7,7 +7,7 @@
 import React from "react"
 import { View } from "react-native"
 
-import { TouchableWithoutFeedback } from "react-native-gesture-handler"
+import { Pressable } from "react-native-gesture-handler"
 import { useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { Text, makeStyles, Skeleton, Avatar } from "@rn-vui/themed"
@@ -82,7 +82,7 @@ export const AccountBannerVertical: React.FC = () => {
   const usernameTitle = hasUsername ? custodialLnAddress : LL.common.blinkUser()
 
   return (
-    <TouchableWithoutFeedback
+    <Pressable
       onPress={() =>
         !isUserLoggedIn &&
         navigation.reset({
@@ -110,7 +110,7 @@ export const AccountBannerVertical: React.FC = () => {
           <Text type="p2">{LL.AccountScreen.level({ level: currentLevel })}</Text>
         </View>
       </View>
-    </TouchableWithoutFeedback>
+    </Pressable>
   )
 }
 

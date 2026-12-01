@@ -1,7 +1,7 @@
 import * as React from "react"
-import { TextInput } from "react-native"
-
 import { Input, InputProps, makeStyles } from "@rn-vui/themed"
+
+import type { InputRef } from "@app/types/themed-input"
 
 const useStyles = makeStyles(({ colors }) => ({
   inputContainerFocused: {
@@ -15,7 +15,7 @@ type GaloyInputProps = {
 
 const GaloyInputFunction = (
   props: InputProps & GaloyInputProps,
-  ref: React.Ref<TextInput & React.PropsWithChildren<InputProps>>,
+  ref: React.Ref<InputRef>,
 ) => {
   const styles = useStyles()
 

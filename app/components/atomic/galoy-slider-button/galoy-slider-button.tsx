@@ -1,6 +1,6 @@
 import React, { useEffect } from "react"
 import { ActivityIndicator, I18nManager, useWindowDimensions, View } from "react-native"
-import { Gesture, GestureDetector } from "react-native-gesture-handler"
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
 import Animated, {
   Extrapolate,
   Extrapolation,
@@ -57,22 +57,23 @@ const GaloySliderButton = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading])
 
-  const panGesture = Gesture.Pan()
-    .enabled(!isLoading && !disabled)
-    .onUpdate((e) => {
+  const panGesture = usePanGesture({
+    enabled: !isLoading && !disabled,
+    onUpdate: (e) => {
       const newValue = Math.abs(e.translationX)
 
       if (newValue >= 0 && newValue <= swipeRange) {
         X.value = newValue
       }
-    })
-    .onEnd(() => {
+    },
+    onDeactivate: () => {
       if (X.value < swipeRange * 0.6) {
         X.value = withSpring(0)
       } else {
         runOnJS(onSwipe)()
       }
-    })
+    },
+  })
 
   const AnimatedStyles = {
     swipeButton: useAnimatedStyle(() => {

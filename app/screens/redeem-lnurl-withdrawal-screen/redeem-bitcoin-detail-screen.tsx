@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { View } from "react-native"
-import { TouchableWithoutFeedback } from "react-native-gesture-handler"
+import { Pressable } from "react-native-gesture-handler"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, Text } from "@rn-vui/themed"
@@ -122,20 +122,16 @@ const RedeemBitcoinDetailScreen: React.FC<Prop> = ({ route }) => {
     <Screen preset="scroll" style={styles.contentContainer}>
       {usdWalletId && (
         <View style={styles.tabRow}>
-          <TouchableWithoutFeedback
-            onPress={() => setReceiveCurrency(WalletCurrency.Btc)}
-          >
+          <Pressable onPress={() => setReceiveCurrency(WalletCurrency.Btc)}>
             <View>
               <Text>BTC</Text>
             </View>
-          </TouchableWithoutFeedback>
-          <TouchableWithoutFeedback
-            onPress={() => setReceiveCurrency(WalletCurrency.Usd)}
-          >
+          </Pressable>
+          <Pressable onPress={() => setReceiveCurrency(WalletCurrency.Usd)}>
             <View>
               <Text>USD</Text>
             </View>
-          </TouchableWithoutFeedback>
+          </Pressable>
         </View>
       )}
       <View style={[styles.inputForm, styles.container]}>

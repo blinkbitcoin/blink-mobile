@@ -1,4 +1,4 @@
-// Shared per-test setup/teardown (registered via setupFilesAfterEnv in jest.config.js).
+// Shared per-test setup/teardown (registered via setupFilesAfterEnv in jest.config.ts).
 //
 // In CI, retry flaky tests at test granularity instead of re-running the whole
 // job (issue #3815). Every failed attempt is still logged, so flakes stay

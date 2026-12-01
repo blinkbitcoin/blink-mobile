@@ -6,6 +6,7 @@ import {
   StyleProp,
   View,
   ViewStyle,
+  type ScrollViewInstance,
 } from "react-native"
 
 import { makeStyles } from "@rn-vui/themed"
@@ -45,7 +46,7 @@ export const MigrationStepLayout: React.FC<MigrationStepLayoutProps> = ({
 }) => {
   const styles = useStyles()
 
-  const scrollRef = useRef<ScrollView>(null)
+  const scrollRef = useRef<ScrollViewInstance>(null)
   const contentHeightRef = useRef(0)
   const isAtBottomRef = useRef(true)
 

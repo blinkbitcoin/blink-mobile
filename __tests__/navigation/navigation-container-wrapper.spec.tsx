@@ -24,8 +24,7 @@ const mockReset = jest.fn()
 let mockBlockerVisible = false
 let mockIsReady = true
 let mockRootState:
-  | { index: number; routes: { name: string; params?: object }[] }
-  | undefined
+  { index: number; routes: { name: string; params?: object }[] } | undefined
 let mockOnReady: (() => void) | undefined
 let mockOnStateChange: ((state: unknown) => void) | undefined
 

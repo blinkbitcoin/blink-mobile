@@ -19,7 +19,9 @@ export const useLoadWalletMnemonic = (): (() => Promise<string>) => {
   const { accountId: migrationAccountId } = useMigrationCheckpointState()
 
   /** Mid-migration the active account is still custodial, so read the provisioned account. */
-  const targetAccountId = isSelfCustodial ? activeAccount?.id ?? null : migrationAccountId
+  const targetAccountId = isSelfCustodial
+    ? (activeAccount?.id ?? null)
+    : migrationAccountId
 
   return useCallback(async () => {
     if (!targetAccountId) return ""

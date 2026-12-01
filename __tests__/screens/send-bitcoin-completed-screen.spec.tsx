@@ -14,7 +14,7 @@ import { RouteProp } from "@react-navigation/native"
 
 import { createCache } from "@app/graphql/cache"
 import { IsAuthedContextProvider } from "@app/graphql/is-authed-context"
-import mocks from "@app/graphql/mocks"
+import mocks from "../support/graphql-mocks"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import SendBitcoinCompletedScreen from "@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen"
 

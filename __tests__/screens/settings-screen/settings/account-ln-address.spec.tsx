@@ -5,25 +5,33 @@ import { AccountType } from "@app/types/wallet"
 
 const mockSettingsRow = jest.fn((_props: Record<string, unknown>) => null)
 jest.mock("@app/screens/settings-screen/row", () => ({
-  SettingsRow: mockSettingsRow,
+  get SettingsRow() {
+    return mockSettingsRow
+  },
 }))
 
 const mockScModal = jest.fn((_props: Record<string, unknown>) => null)
 jest.mock(
   "@app/screens/settings-screen/self-custodial/set-lightning-address-modal",
   () => ({
-    SetSelfCustodialLightningAddressModal: mockScModal,
+    get SetSelfCustodialLightningAddressModal() {
+      return mockScModal
+    },
   }),
 )
 
 const mockCustodialModal = jest.fn((_props: Record<string, unknown>) => null)
 jest.mock("@app/components/set-lightning-address-modal", () => ({
-  SetLightningAddressModal: mockCustodialModal,
+  get SetLightningAddressModal() {
+    return mockCustodialModal
+  },
 }))
 
 const mockBackupRequiredModal = jest.fn((_props: Record<string, unknown>) => null)
 jest.mock("@app/components/backup-required-modal", () => ({
-  BackupRequiredModal: mockBackupRequiredModal,
+  get BackupRequiredModal() {
+    return mockBackupRequiredModal
+  },
 }))
 
 let mockBackupStatus = "completed"

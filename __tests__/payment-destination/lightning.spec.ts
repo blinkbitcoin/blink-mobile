@@ -18,8 +18,12 @@ const mockCreateNoAmountLightningPaymentDetail = jest.fn<
 
 jest.mock("@app/screens/send-bitcoin-screen/payment-details", () => {
   return {
-    createAmountLightningPaymentDetails: mockCreateAmountLightningPaymentDetail,
-    createNoAmountLightningPaymentDetails: mockCreateNoAmountLightningPaymentDetail,
+    get createAmountLightningPaymentDetails() {
+      return mockCreateAmountLightningPaymentDetail
+    },
+    get createNoAmountLightningPaymentDetails() {
+      return mockCreateNoAmountLightningPaymentDetail
+    },
   }
 })
 import { createLightningDestination } from "@app/screens/send-bitcoin-screen/payment-destination"
@@ -46,7 +50,7 @@ describe("create lightning destination", () => {
 
       amountLightningDestination.createPaymentDetail(defaultPaymentDetailParams)
 
-      expect(mockCreateAmountLightningPaymentDetail).toBeCalledWith({
+      expect(mockCreateAmountLightningPaymentDetail).toHaveBeenCalledWith({
         paymentRequest: parsedLightningDestinationWithAmount.paymentRequest,
         paymentRequestAmount: toBtcMoneyAmount(
           parsedLightningDestinationWithAmount.amount,
@@ -67,7 +71,7 @@ describe("create lightning destination", () => {
         parsedLightningDestinationWithoutAmount,
       )
       noAmountLightningDestination.createPaymentDetail(defaultPaymentDetailParams)
-      expect(mockCreateNoAmountLightningPaymentDetail).toBeCalledWith({
+      expect(mockCreateNoAmountLightningPaymentDetail).toHaveBeenCalledWith({
         paymentRequest: parsedLightningDestinationWithoutAmount.paymentRequest,
         unitOfAccountAmount: ZeroBtcMoneyAmount,
         convertMoneyAmount: defaultPaymentDetailParams.convertMoneyAmount,

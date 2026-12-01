@@ -4,7 +4,6 @@ schema: "https://api.staging.blink.sv/graphql"
 documents:
   - "app/**/*.ts"
   - "app/**/*.tsx"
-  - "e2e/**/*.ts"
 generates:
   app/graphql/generated.ts:
     schema: "app/graphql/local-schema.gql"

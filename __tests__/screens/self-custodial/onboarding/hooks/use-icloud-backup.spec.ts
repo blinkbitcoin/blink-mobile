@@ -76,8 +76,7 @@ describe("useICloudBackup", () => {
       const { result } = renderHook(() => useICloudBackup())
 
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })

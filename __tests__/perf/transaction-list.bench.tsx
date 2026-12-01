@@ -13,7 +13,7 @@
  * Run against origin/main for "before" and this branch for "after".
  *
  * This is a manual A/B harness, not a test: it lives under __tests__/ but
- * testRegex in jest.config.js only matches .(test|spec).(ts|tsx|js), so
+ * testRegex in jest.config.ts only matches .(test|spec).(ts|tsx|js), so
  * .bench.tsx never runs in CI. Nothing will tell you when it rots — re-run it
  * by name whenever the row or the list changes.
  */
@@ -25,7 +25,7 @@ import { NavigationContainer, useNavigation } from "@react-navigation/native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { ThemeProvider } from "@rn-vui/themed"
 
-import mocks from "@app/graphql/mocks"
+import mocks from "../support/graphql-mocks"
 import theme from "@app/rne-theme/theme"
 import TypesafeI18n from "@app/i18n/i18n-react"
 import { detectDefaultLocale } from "@app/utils/locale-detector"

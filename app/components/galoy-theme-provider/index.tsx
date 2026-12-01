@@ -13,7 +13,7 @@ export const GaloyThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   let mode: ThemeMode = "light"
   if (themePreference === "system") {
     const systemScheme = Appearance.getColorScheme()
-    if (systemScheme && systemScheme !== "unspecified") {
+    if (systemScheme === "light" || systemScheme === "dark") {
       mode = systemScheme
     }
   } else {

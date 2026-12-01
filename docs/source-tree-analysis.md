@@ -84,20 +84,18 @@ blink-mobile/
 │   └── utils/                    # Utility functions
 │       ├── locale-detector.ts    # Language detection
 │       ├── storage.ts            # AsyncStorage wrapper
-│       ├── testProps.ts          # E2E test helpers
+│       ├── testProps.ts          # testID helpers (for E2E tooling)
 │       └── ...                   # Additional utilities
 ├── android/                      # Android native code
 │   ├── app/                      # Android app module
 │   │   ├── src/main/             # Main source
 │   │   └── build.gradle          # App build config
-│   ├── fastlane/                 # Fastlane deployment
 │   └── gradle/                   # Gradle wrapper
 ├── ios/                          # iOS native code
 │   ├── GaloyApp/                 # iOS app target
 │   ├── GaloyApp.xcodeproj/       # Xcode project
 │   ├── GaloyApp.xcworkspace/     # Xcode workspace
-│   ├── Pods/                     # CocoaPods dependencies
-│   └── fastlane/                 # Fastlane deployment
+│   └── Pods/                     # CocoaPods dependencies
 ├── __tests__/                    # Unit tests (48 files)
 │   ├── components/               # Component tests
 │   ├── hooks/                    # Hook tests
@@ -105,20 +103,12 @@ blink-mobile/
 │   ├── utils/                    # Utility tests
 │   └── ...                       # Domain-specific tests
 ├── __mocks__/                    # Jest mocks
-├── e2e/                          # End-to-end tests
-│   ├── config/                   # WebDriverIO/Detox config
-│   ├── detox/                    # Detox test specs
-│   └── utils/                    # E2E utilities
 ├── .github/                      # GitHub config
-│   ├── workflows/                # 8 CI/CD workflows
 │   └── ISSUE_TEMPLATE/           # Issue templates
-├── ci/                           # CI configuration
-│   ├── config/                   # CI config files
-│   └── tasks/                    # CI task definitions
 ├── dev/                          # Development tools
 │   └── vendor/                   # Development dependencies
 ├── docs/                         # Documentation (this folder)
-├── patches/                      # Patch-package patches
+├── patches/                      # pnpm patches (patchedDependencies)
 └── utils/                        # Build utilities
 ```
 
@@ -126,7 +116,7 @@ blink-mobile/
 
 | File | Purpose |
 |------|---------|
-| `index.js` | React Native entry point, registers `App` component |
+| `index.tsx` | React Native entry point, registers `App` component |
 | `app/app.tsx` | Root React component with provider tree |
 | `app/navigation/root-navigator.tsx` | Main navigation structure |
 
@@ -163,20 +153,16 @@ The GraphQL directory contains the entire data layer:
 ### iOS (`/ios/`)
 - Native module: `GaloyApp`
 - Build system: CocoaPods + Xcode
-- Deployment: Fastlane with Match for code signing
 
 ### Android (`/android/`)
 - Native module: `com.galoyapp`
 - Build system: Gradle
-- Deployment: Fastlane
 
 ## Test Structure
 
 | Directory | Type | Framework |
 |-----------|------|-----------|
 | `__tests__/` | Unit tests | Jest + Testing Library |
-| `e2e/detox/` | E2E tests | Detox |
-| `e2e/` (root) | E2E tests | WebDriverIO + Appium |
 
 ## `app/btcmap/` — merchant data for the map
 

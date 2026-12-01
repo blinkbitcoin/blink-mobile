@@ -30,7 +30,9 @@ import { renderHook } from "@testing-library/react-hooks"
 jest.mock("@app/graphql/generated", () => {
   return {
     ...jest.requireActual("@app/graphql/generated"),
-    useRealtimePriceQuery: mockUseRealtimePriceQuery,
+    get useRealtimePriceQuery() {
+      return mockUseRealtimePriceQuery
+    },
     useRealtimePriceUnauthedQuery: (...args: unknown[]) =>
       mockUseRealtimePriceUnauthedQuery(...args),
   }

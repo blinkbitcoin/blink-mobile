@@ -205,7 +205,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   }, [isSelfCustodial, activeWallet.wallets, data?.me?.defaultAccount.wallets])
   const selfCustodialContacts = useSelfCustodialContactList(isSelfCustodial)
   const contacts = useMemo(
-    () => (isSelfCustodial ? selfCustodialContacts : data?.me?.contacts ?? []),
+    () => (isSelfCustodial ? selfCustodialContacts : (data?.me?.contacts ?? [])),
     [isSelfCustodial, selfCustodialContacts, data?.me?.contacts],
   )
   const contactHandleSet = useMemo(

@@ -8,10 +8,10 @@
 
 | Category | Technology | Version | Purpose |
 |----------|-----------|---------|---------|
-| Framework | React Native | 0.76.9 | Cross-platform mobile development |
-| Language | TypeScript | 5.4.5 | Type-safe JavaScript |
-| Runtime | Node.js | >=20 | Build tooling and development |
-| Package Manager | Yarn | - | Dependency management |
+| Framework | React Native | 0.88.1 | Cross-platform mobile development |
+| Language | TypeScript | 7.1 beta + 6.0 | Type-safe JavaScript. `check:types` runs TypeScript 7 (`@typescript/native`); `typescript` 6.0 is the JavaScript API typescript-eslint loads |
+| Runtime | Node.js | 24 | Build tooling and development |
+| Package Manager | pnpm | 12 | Dependency management (`packageManager` in package.json; hoisted `node_modules` for React Native) |
 
 ## Frontend Stack
 
@@ -20,7 +20,7 @@
 |---------|---------|---------|
 | @rn-vui/themed | - | Component library (RN Elements fork) |
 | react-native-reanimated | - | Performant animations |
-| react-native-gesture-handler | - | Touch gestures |
+| react-native-gesture-handler | - | Touch gestures (3.x): hooks (`usePanGesture`, `useTapGesture`) and `Pressable`; the `Gesture.*()` builders and its Touchable* components are deprecated |
 | react-native-svg | - | Vector graphics |
 | react-native-safe-area-context | - | Safe area handling |
 | victory-native | - | Charts and data visualization |
@@ -63,7 +63,7 @@
 | Package | Version | Purpose |
 |---------|---------|---------|
 | @blinkbitcoin/blink-client | 1.1.0 | Blink payment destination parser and API client |
-| bitcoinjs-lib | ^6.1.5 | Bitcoin primitives |
+| bitcoinjs-lib | ^7.0.5 | Bitcoin primitives (the peer @blinkbitcoin/blink-client uses; bolt11 keeps its own 6.x) |
 | bolt11 | ~1.4.1 | Lightning invoice parsing |
 | js-lnurl | 0.6.0 | LNURL protocol |
 | lnurl-pay | ^5.0.2 | LNURL payment requests |
@@ -124,18 +124,15 @@
 | @formatjs/intl-relativetimeformat | Date formatting |
 | intl-pluralrules | Pluralization rules |
 
-**Supported Languages (28):**
-af, ar, ca, cs, da, de, el, en, es, fr, hr, hu, hy, it, ja, ko, ms, nl, no, pl, pt, ro, ru, sv, th, tr, uk, zh
+**Supported Languages (29):**
+af, ar, ca, cs, da, de, el, en, es, fr, hr, hu, hy, id, it, ja, lg, ms, nl, pt, qu, ro, sk, sr, sw, th, tr, vi, xh
 
 ## Testing
 
 | Package | Purpose |
 |---------|---------|
-| jest | Test runner |
+| jest 30 | Test runner (TypeScript compiled by swc via `@swc/jest`, no type checking; React Native's Jest preset kept on Jest 30 by `overrides` in `pnpm-workspace.yaml`) |
 | @testing-library/react-native | Component testing |
-| detox | E2E testing |
-| @wdio/cli | WebDriverIO |
-| appium | Mobile automation |
 
 ## Build & Development
 
@@ -147,10 +144,10 @@ af, ar, ca, cs, da, de, el, en, es, fr, hr, hu, hy, it, ja, ko, ms, nl, no, pl, 
 | Metro | JavaScript bundler |
 
 ### CI/CD
+CI/CD is pending migration to [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows); the legacy Concourse pipeline, GitHub Actions workflows and fastlane lanes have been removed.
+
 | Tool | Purpose |
 |------|---------|
-| GitHub Actions | CI/CD workflows |
-| Fastlane | iOS/Android deployment |
 | Tilt | Local development orchestration |
 
 ### Build Tools
@@ -166,23 +163,21 @@ af, ar, ca, cs, da, de, el, en, es, fr, hr, hu, hy, it, ja, ko, ms, nl, no, pl, 
 
 ```bash
 # Start development
-yarn start          # Metro bundler
-yarn android        # Run on Android
-yarn ios            # Run on iOS
+pnpm start          # Metro bundler
+pnpm android        # Run on Android
+pnpm ios            # Run on iOS
 
 # Testing
-yarn test           # Unit tests
-yarn e2e:build      # Build for E2E
-yarn e2e:test       # Run E2E tests
+pnpm test           # Unit tests
 
 # Code quality
-yarn check-code     # Lint + type check
-yarn lint           # ESLint
-yarn tsc            # TypeScript check
+pnpm check-code     # Lint + type check
+pnpm check:lint         # ESLint
+pnpm check:types          # TypeScript check
 
 # Code generation
-yarn dev:codegen    # Generate GraphQL types
-yarn update-translations  # Update i18n
+pnpm dev:codegen    # Generate GraphQL types
+pnpm update-translations  # Update i18n
 
 ```
 
@@ -194,17 +189,3 @@ yarn update-translations  # Update i18n
 | Main | api.blink.sv | Production |
 | Staging | api.staging.blink.sv | Testing |
 | Local | localhost:4455 | Development |
-
-### Required Environment Variables
-```bash
-# For E2E testing
-GALOY_TEST_TOKENS=...
-GALOY_TOKEN_2=...
-MAILSLURP_API_KEY=...
-E2E_DEVICE=ios|android
-
-# For Browserstack (optional)
-BROWSERSTACK_USER=...
-BROWSERSTACK_ACCESS_KEY=...
-BROWSERSTACK_APP_ID=...
-```

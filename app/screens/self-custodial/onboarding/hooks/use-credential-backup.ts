@@ -16,8 +16,7 @@ export const CredentialError = {
 export type CredentialError = (typeof CredentialError)[keyof typeof CredentialError]
 
 export type CredentialSaveResult =
-  | { success: true }
-  | { success: false; error: CredentialError }
+  { success: true } | { success: false; error: CredentialError }
 
 export type CredentialReadResult =
   | { success: true; walletIdentifier: string; mnemonic: string }

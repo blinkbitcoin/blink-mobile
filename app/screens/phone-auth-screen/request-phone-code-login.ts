@@ -217,7 +217,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
           } else {
             setError(ErrorType.RequestCodeError)
           }
-        } catch (err) {
+        } catch {
           setStatus(RequestPhoneCodeStatus.Error)
           setError(ErrorType.RequestCodeError)
         }

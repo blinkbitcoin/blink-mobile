@@ -51,8 +51,8 @@ export const useConversionOverlayFocus = ({
       const pos = findBtcSuffixIndex(value)
       const inputToFocus =
         id === ConvertInputType.FROM
-          ? inputFormattedValues?.fromInput ?? inputValues.fromInput
-          : inputFormattedValues?.toInput ?? inputValues.toInput
+          ? (inputFormattedValues?.fromInput ?? inputValues.fromInput)
+          : (inputFormattedValues?.toInput ?? inputValues.toInput)
 
       setFocusedInputValues({ ...inputToFocus })
       ref.current?.focus()

@@ -26,10 +26,10 @@ function ScreenWithoutScrolling(props: ScreenProps) {
 
   const edges: Edge[] | undefined = props.unsafe
     ? undefined
-    : props.edges ??
+    : (props.edges ??
       (props.headerShown === false
         ? ["top", "left", "right", "bottom"]
-        : ["left", "right", "bottom"])
+        : ["left", "right", "bottom"]))
 
   return (
     <KeyboardAvoidingView
@@ -37,10 +37,7 @@ function ScreenWithoutScrolling(props: ScreenProps) {
       behavior={isIos ? "padding" : undefined}
       keyboardVerticalOffset={offsets[props.keyboardOffset || "none"]}
     >
-      <StatusBar
-        barStyle={props.statusBar || statusBarContent}
-        backgroundColor={colors.white}
-      />
+      <StatusBar barStyle={props.statusBar || statusBarContent} />
       <Wrapper style={[preset.inner, style]} edges={edges}>
         {props.children}
       </Wrapper>
@@ -64,10 +61,10 @@ function ScreenWithScrolling(props: ScreenProps) {
 
   const edges: Edge[] | undefined = props.unsafe
     ? undefined
-    : props.edges ??
+    : (props.edges ??
       (props.headerShown === false
         ? ["top", "left", "right", "bottom"]
-        : ["left", "right", "bottom"])
+        : ["left", "right", "bottom"]))
 
   return (
     <KeyboardAvoidingView
@@ -75,10 +72,7 @@ function ScreenWithScrolling(props: ScreenProps) {
       behavior={isIos ? "padding" : undefined}
       keyboardVerticalOffset={offsets[props.keyboardOffset || "none"]}
     >
-      <StatusBar
-        barStyle={props.statusBar || statusBarContent}
-        backgroundColor={colors.white}
-      />
+      <StatusBar barStyle={props.statusBar || statusBarContent} />
       <Wrapper style={[preset.outer, backgroundStyle]} edges={edges}>
         <ScrollView
           {...props}

@@ -2,12 +2,12 @@
 import org.apache.tools.ant.taskdefs.condition.Os
 buildscript {
     ext {
-        buildToolsVersion = "36.0.0"
+        buildToolsVersion = "37.0.0"
         minSdkVersion = 26
-        compileSdkVersion = 36
+        compileSdkVersion = 37
         targetSdkVersion = 36
         ndkVersion = "27.3.13750724"
-        kotlinVersion = "2.0.21"
+        kotlinVersion = "2.2.0"
 
         androidXAnnotation = "1.8.2"
         androidXBrowser = "1.8.0"
@@ -43,9 +43,6 @@ buildscript {
      repositories {
          google()
          mavenCentral()
-         maven {
-             url "$rootDir/../node_modules/detox/Detox-android"
-         }
     }
 }
 

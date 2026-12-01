@@ -64,7 +64,7 @@ export const ChooseExperienceScreen: React.FC = () => {
   const isSettingsEntry = onContinue === null
   /** Carried back by the drain conversion, so the interrupted switch resumes selected. */
   const settingsInitialMode =
-    "entry" in route.params ? route.params.initialMode ?? null : null
+    "entry" in route.params ? (route.params.initialMode ?? null) : null
 
   /** Settings preselects the active account's mode; a restore that already knows its
    *  account honors that account's stored mode. Re-entry (a back press out of the next
@@ -73,8 +73,8 @@ export const ChooseExperienceScreen: React.FC = () => {
   const storedOnboardingMode =
     onContinue && "accountId" in onContinue ? getModeFor(onContinue.accountId) : null
   const initialMode = onContinue
-    ? storedOnboardingMode ?? AccountMode.Enhanced
-    : settingsInitialMode ?? accountMode ?? AccountMode.Enhanced
+    ? (storedOnboardingMode ?? AccountMode.Enhanced)
+    : (settingsInitialMode ?? accountMode ?? AccountMode.Enhanced)
   const [selected, setSelected] = useState<AccountMode>(initialMode)
 
   /** Tracked, not fired and forgotten: the drain conversion resets back here with

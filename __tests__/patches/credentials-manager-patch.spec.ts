@@ -17,10 +17,10 @@ const installedVersion = (): string =>
 
 const patchVersion = (): string => {
   const file = readdirSync(join(REPO_ROOT, "patches")).find(
-    (name) => name.startsWith(`${PKG}+`) && name.endsWith(".patch"),
+    (name) => name.startsWith(`${PKG}@`) && name.endsWith(".patch"),
   )
   if (!file) throw new Error(`No patch file found for ${PKG}`)
-  return file.slice(`${PKG}+`.length, -".patch".length)
+  return file.slice(`${PKG}@`.length, -".patch".length)
 }
 
 const newarchModule = (): string =>

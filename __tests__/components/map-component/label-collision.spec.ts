@@ -123,7 +123,7 @@ describe("estimateLabelWidth", () => {
   })
 
   it("stops at the width the view is allowed to reach", () => {
-    // Past this the label ellipsises rather than running on, so the estimate
+    // Past this the label is truncated with an ellipsis rather than running on, so the estimate
     // becomes the exact rendered width.
     expect(estimateLabelWidth("m".repeat(200))).toBe(LABEL_MAX_WIDTH)
   })

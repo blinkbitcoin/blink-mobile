@@ -162,7 +162,7 @@ import { useAppConfig } from "@app/hooks"
 import { useDisplayCurrency } from "@app/hooks/use-display-currency"
 import { useBounceInAnimation } from "@app/components/animations"
 
-const mockUseFragment = useFragment as jest.Mock
+const mockUseFragment = useFragment as unknown as jest.Mock
 const mockUseBounceInAnimation = useBounceInAnimation as jest.Mock
 const mockUseIsFocused = useIsFocused as jest.Mock
 const mockUseHideAmount = useHideAmount as jest.Mock

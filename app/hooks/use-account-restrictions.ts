@@ -102,7 +102,7 @@ const useRestrictionRegion = (isSelfCustodialPrediction: boolean): RestrictionRe
   )
 
   const countryCode = isSelfCustodialPrediction
-    ? ipCountryCode ?? deviceCountryCode
+    ? (ipCountryCode ?? deviceCountryCode)
     : deviceCountryCode
 
   const isDeviceRegionPending = isDeviceLocationLoading && !countryCode

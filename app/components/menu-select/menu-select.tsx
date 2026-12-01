@@ -8,8 +8,7 @@ export type MenuSelectProps = {
   value: string
   onChange: (optionKey: string) => Promise<void>
   children:
-    | React.ReactElement<MenuSelectItemProps>
-    | React.ReactElement<MenuSelectItemProps>[]
+    React.ReactElement<MenuSelectItemProps> | React.ReactElement<MenuSelectItemProps>[]
 }
 
 export const MenuSelect: React.FC<MenuSelectProps> = ({ value, onChange, children }) => {

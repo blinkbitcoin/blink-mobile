@@ -1,0 +1,12 @@
+diff --git a/dist/helpers/makeStyles.d.ts b/dist/helpers/makeStyles.d.ts
+index 0a6d9b5c9291d8e5b18f9f86394b5c6472e386c0..dafab6104f4c6612e0a67cb1981e1d77eda269cb 100644
+--- a/dist/helpers/makeStyles.d.ts
++++ b/dist/helpers/makeStyles.d.ts
+@@ -1,2 +1,5 @@
+-import { StyleSheet } from 'react-native';
+-export declare const makeStyles: <P, T extends StyleSheet.NamedStyles<T> | StyleSheet.NamedStyles<any>>(styles: T | ((props: P) => T)) => (props?: P) => T;
++import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
++// React Native 0.88's strict types export StyleSheet as a value only, so
++// StyleSheet.NamedStyles no longer exists; this is the same shape.
++type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
++export declare const makeStyles: <P, T extends NamedStyles<T> | NamedStyles<any>>(styles: T | ((props: P) => T)) => (props?: P) => T;

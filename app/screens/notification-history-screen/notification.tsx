@@ -3,11 +3,18 @@ import { StatefulNotification } from "@app/graphql/generated"
 import { Icon, Text, makeStyles, useTheme } from "@rn-vui/themed"
 import { View, Linking } from "react-native"
 import { timeAgo, toGaloyIconName } from "./utils"
-import { TouchableWithoutFeedback } from "react-native-gesture-handler"
+import { Pressable } from "react-native-gesture-handler"
 import { BLINK_DEEP_LINK_PREFIX } from "@app/config"
 import { GaloyIcon } from "@app/components/atomic/galoy-icon"
 
-export const Notification: React.FC<StatefulNotification> = ({
+/** Only the fields this row renders, so a field the schema adds (and the query
+ * does not select) never makes the query's nodes unassignable to it. */
+export type NotificationProps = Pick<
+  StatefulNotification,
+  "title" | "body" | "createdAt" | "acknowledgedAt" | "icon" | "action"
+>
+
+export const Notification: React.FC<NotificationProps> = ({
   title,
   body,
   createdAt,
@@ -31,7 +38,7 @@ export const Notification: React.FC<StatefulNotification> = ({
   const iconColor = isAcknowledged ? colors.grey2 : colors.black
 
   return (
-    <TouchableWithoutFeedback
+    <Pressable
       onPress={() => {
         if (action?.__typename === "OpenDeepLinkAction")
           Linking.openURL(BLINK_DEEP_LINK_PREFIX + action.deepLink)
@@ -63,7 +70,7 @@ export const Notification: React.FC<StatefulNotification> = ({
           </Text>
         </View>
       </View>
-    </TouchableWithoutFeedback>
+    </Pressable>
   )
 }
 

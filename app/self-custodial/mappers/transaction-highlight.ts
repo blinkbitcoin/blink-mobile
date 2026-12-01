@@ -16,7 +16,7 @@ export const resolveHighlightBaseline = ({
 }): HighlightBaseline => {
   const createdAtById = new Map(fragments.map((tx) => [tx.id, tx.createdAt]))
   const resolve = (id: string | undefined): number | null =>
-    id ? createdAtById.get(id) ?? null : null
+    id ? (createdAtById.get(id) ?? null) : null
 
   return { btc: resolve(baselineBtcId), usd: resolve(baselineUsdId) }
 }

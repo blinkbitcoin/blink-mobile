@@ -4,13 +4,23 @@
     "react-native/react-native": true,
     "jest/globals": true
   },
-  "ignorePatterns": ["./patches", "**/GT3Captcha.bundle/resource.js"],
-  "parser": "@typescript-eslint/parser",
+  "ignorePatterns": [
+    "./patches",
+    "**/GT3Captcha.bundle/resource.js",
+    ".workflows/",
+    ".claude/",
+    "android/app/build/",
+    "ios/build/",
+    "coverage/"
+  ],
+  // JavaScript files parse with ESLint's own parser: no TypeScript involved.
+  "parser": "espree",
   "parserOptions": {
     "ecmaFeatures": {
       "jsx": true
     },
-    "ecmaVersion": 12
+    "ecmaVersion": "latest",
+    "sourceType": "module"
   },
   "plugins": ["react", "react-hooks", "react-native", "@typescript-eslint", "import", "prettier", "jest"],
   "extends": [
@@ -23,7 +33,12 @@
     "plugin:prettier/recommended"
   ],
   "rules": {
-    "@typescript-eslint/no-extra-semi": "off", // Prettier work
+    // Bare gql`` documents are how GraphQL codegen finds queries, and `cb && cb()`
+    // is the house style for optional calls; anything else unused is still caught.
+    "@typescript-eslint/no-unused-expressions": [
+      "error",
+      { "allowTaggedTemplates": true, "allowShortCircuit": true, "allowTernary": true }
+    ],
     "@typescript-eslint/no-unused-vars": [
       "error",
       {
@@ -176,6 +191,25 @@
 
   },
   "overrides": [
+    {
+      // TypeScript parses with TypeScript 7.1 (@typescript/native), through
+      // typescript-eslint's tsgo backend. Requested explicitly, so a missing or
+      // unsupported TypeScript 7 fails lint instead of falling back to TypeScript 6.
+      // The backend needs every file in a tsconfig project (tsconfig.json's include).
+      "files": ["*.ts", "*.tsx", "*.mts"],
+      "parser": "@typescript-eslint/parser",
+      "parserOptions": {
+        "projectService": { "EXPERIMENTAL_backend": "tsgo" }
+      }
+    },
+    {
+      // CommonJS (config files, the utils/ scripts) and tests that re-require a
+      // module after jest.resetModules() load modules with require() on purpose.
+      "files": ["*.js", "utils/**", "__tests__/**"],
+      "rules": {
+        "@typescript-eslint/no-require-imports": "off"
+      }
+    },
     {
       "files": [
         "app/utils/storage/legacy-key-store.ts",

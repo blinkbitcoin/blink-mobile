@@ -228,7 +228,7 @@ describe("usePendingMigrationAccounts", () => {
     const { result } = renderHook(() => usePendingMigrationAccounts())
     await waitFor(() => expect(result.current.hasError).toBe(true))
 
-    /** The gate's retry Promise.alls every refetch; a rejection there would double-report
+    /** The gate's retry runs Promise.all over every refetch; a rejection there would double-report
      *  a failure that already traveled through reportError and hasError. */
     await act(async () => {
       await expect(result.current.refetch()).resolves.toBeUndefined()

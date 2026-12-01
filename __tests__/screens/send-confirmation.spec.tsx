@@ -1,7 +1,7 @@
 import React from "react"
 import { TouchableOpacity, Text } from "react-native"
 import { Satoshis } from "lnurl-pay"
-import { act, fireEvent, render, screen } from "@testing-library/react-native"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native"
 
 import { DisplayCurrency, toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
 import { ConvertAmountAdjustment } from "@app/types/payment"
@@ -790,7 +790,9 @@ describe("SendBitcoinConfirmationScreen — USD remainder sweep warning", () => 
 
     await flushEffects()
 
-    expect(screen.getByText(usdRemainderSweepMatcher)).toBeTruthy()
+    // findBy waits for the warning: on a loaded runner it can render after the
+    // first flush, which made a synchronous getBy flaky.
+    expect(await screen.findByText(usdRemainderSweepMatcher)).toBeTruthy()
   })
 
   it("does NOT render the warning when there is no amountAdjustment in the fee quote", async () => {
@@ -1334,8 +1336,12 @@ describe("hide balance", () => {
     renderWithHideAmount(true)
     await flushEffects()
 
-    const { children } = await screen.findByLabelText("Successful Fee")
-    expect(children).toEqual(["₦0 ($0.00)"])
+    // Wait for the settled text, not just the element: until the display
+    // currency's info has loaded the fee renders the "Currency issue" fallback,
+    // and under a loaded runner that first render is what findBy would return.
+    await waitFor(() =>
+      expect(screen.getByLabelText("Successful Fee").children).toEqual(["₦0 ($0.00)"]),
+    )
   })
 
   it("shows the From balance when balances are visible", async () => {

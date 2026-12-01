@@ -70,7 +70,7 @@ export const useCustodialOwnerId = (): UseCustodialOwnerId => {
   )
 
   return {
-    ownerId: isCustodial ? data?.me?.defaultAccount?.id ?? null : null,
+    ownerId: isCustodial ? (data?.me?.defaultAccount?.id ?? null) : null,
     loading: isCustodial && loading,
     isSkipped,
     hasError: Boolean(error),

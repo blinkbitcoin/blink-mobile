@@ -41,7 +41,6 @@ target 'GaloyApp' do
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
-  pod 'glog', :podspec => '../node_modules/react-native/third-party-podspecs/glog.podspec', :modular_headers => false
 
 
   post_install do |installer|
@@ -60,6 +59,19 @@ target 'GaloyApp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Xcode 27 rejects iOS deployment targets below 15.0 (Xcode 26 only warned).
+    # Some pods still declare older minimums (9.0-13.4); they only ship inside this
+    # app, so raise them to the minimum the app itself supports.
+    min_ios = Gem::Version.new(min_ios_version_supported)
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current && Gem::Version.new(current) < min_ios
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
+    end
 
     # Keep fmt on C++17 to avoid Xcode 26.5 consteval failures.
     installer.pods_project.targets.each do |target|

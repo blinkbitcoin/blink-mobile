@@ -38,12 +38,24 @@ const mockCreateIntraledgerPaymentDetail = jest.fn<
 
 jest.mock("@app/screens/send-bitcoin-screen/payment-details", () => {
   return {
-    createAmountLightningPaymentDetails: mockCreateAmountLightningPaymentDetail,
-    createNoAmountLightningPaymentDetails: mockCreateNoAmountLightningPaymentDetail,
-    createLnurlPaymentDetails: mockCreateLnurlPaymentDetail,
-    createNoAmountOnchainPaymentDetails: mockCreateNoAmountOnchainPaymentDetail,
-    createAmountOnchainPaymentDetails: mockCreateAmountOnchainPaymentDetail,
-    createIntraledgerPaymentDetails: mockCreateIntraledgerPaymentDetail,
+    get createAmountLightningPaymentDetails() {
+      return mockCreateAmountLightningPaymentDetail
+    },
+    get createNoAmountLightningPaymentDetails() {
+      return mockCreateNoAmountLightningPaymentDetail
+    },
+    get createLnurlPaymentDetails() {
+      return mockCreateLnurlPaymentDetail
+    },
+    get createNoAmountOnchainPaymentDetails() {
+      return mockCreateNoAmountOnchainPaymentDetail
+    },
+    get createAmountOnchainPaymentDetails() {
+      return mockCreateAmountOnchainPaymentDetail
+    },
+    get createIntraledgerPaymentDetails() {
+      return mockCreateIntraledgerPaymentDetail
+    },
   }
 })
 
@@ -71,7 +83,7 @@ describe("create onchain destination", () => {
 
       amountOnchainDestination.createPaymentDetail(defaultPaymentDetailParams)
 
-      expect(mockCreateAmountOnchainPaymentDetail).toBeCalledWith({
+      expect(mockCreateAmountOnchainPaymentDetail).toHaveBeenCalledWith({
         address: parsedOnchainDestinationWithAmount.address,
         destinationSpecifiedAmount: toBtcMoneyAmount(
           parsedOnchainDestinationWithAmount.amount,
@@ -92,7 +104,7 @@ describe("create onchain destination", () => {
         parsedOnchainDestinationWithoutAmount,
       )
       noAmountOnchainDestination.createPaymentDetail(defaultPaymentDetailParams)
-      expect(mockCreateNoAmountOnchainPaymentDetail).toBeCalledWith({
+      expect(mockCreateNoAmountOnchainPaymentDetail).toHaveBeenCalledWith({
         address: parsedOnchainDestinationWithoutAmount.address,
         unitOfAccountAmount: ZeroBtcMoneyAmount,
         convertMoneyAmount: defaultPaymentDetailParams.convertMoneyAmount,

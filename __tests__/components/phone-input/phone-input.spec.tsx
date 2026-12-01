@@ -87,6 +87,7 @@ describe("PhoneInput", () => {
      *  fix: exactly one of the two may grow, and here it is the field. */
     const [props] = mockCountryCodePicker.mock.calls.at(-1) ?? []
     const button = StyleSheet.flatten(props.buttonStyle as StyleProp<ViewStyle>)
+    if (!button) throw new Error("CountryCodePicker received no buttonStyle")
     expect(button.flex).toBeUndefined()
     expect(button.flexGrow).toBeUndefined()
     expect(button.width).toBeUndefined()

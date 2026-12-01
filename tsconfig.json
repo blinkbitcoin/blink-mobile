@@ -2,21 +2,36 @@
   "extends": "@react-native/typescript-config/tsconfig.json",
   "compilerOptions": {
     "module": "esnext",
+    "customConditions": ["react-native"],
     "allowJs": false,
     "sourceMap": true,
-    "baseUrl": "./",
+    // No baseUrl: TypeScript 6 deprecates it and 7 removes it. Paths resolve
+    // relative to this file instead.
     "paths": {
-      "@app/*": ["app/*"],
-      "@mocks/*": ["__mocks__/*"]
+      "@app/*": ["./app/*"],
+      "@mocks/*": ["./__mocks__/*"]
     },
     "types": [
       "node",
       "react-native",
-      "@wdio/globals/types",
-      "@wdio/mocha-framework",
-      "@wdio/devtools-service",
       "@types/jest"
     ]
   },
-  "include": ["app", "e2e", "__tests__", "__mocks__"]
+  "include": [
+    "app",
+    "__tests__",
+    "__mocks__",
+    "index.tsx",
+    "babel.config.ts",
+    "metro.config.ts",
+    "react-native.config.ts",
+    "prettier.config.ts",
+    "jest.config.ts",
+    "jest.setup.ts",
+    "jest.setup-after-env.ts",
+    "jest.timezone-environment.ts",
+    "scripts",
+    "utils"
+  ],
+  "exclude": ["node_modules", ".workflows", ".claude"]
 }

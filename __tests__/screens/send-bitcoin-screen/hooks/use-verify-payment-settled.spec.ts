@@ -16,7 +16,7 @@ jest.mock("@app/graphql/generated", () => ({
   useHomeUnauthedQuery: () => mockUnauthedQuery(),
 }))
 
-/** The mainnet invoice used across the app's mocks (app/graphql/mocks.ts). */
+/** The mainnet invoice used across the app's mocks (__tests__/support/graphql-mocks.ts). */
 const MAINNET_INVOICE =
   "lnbc1p3lwh3npp5z5wkmy86gcww9u2h8tuekqmfz4pwlpkk4rfst8cm7jwzm8fklldsdqqcqzpuxqyz5" +
   "vqsp52fv968tprd3dqkuqsq78nw8s0xr9zn7rx686ukq2rfnsdf27pwtq9qyyssqhc7m7d3gfvdsywx9" +

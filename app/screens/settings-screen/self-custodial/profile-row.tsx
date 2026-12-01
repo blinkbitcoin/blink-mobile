@@ -62,7 +62,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
     activeAccount?.type === AccountType.SelfCustodial && activeAccount.id === accountId
 
   const lightningAddress = isActive
-    ? liveLightningAddress ?? persistedLightningAddress
+    ? (liveLightningAddress ?? persistedLightningAddress)
     : persistedLightningAddress
   const rowTitle =
     extractLightningAddressUsername(lightningAddress) ?? LL.common.anonymousUser()

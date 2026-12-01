@@ -1,5 +1,5 @@
 import { forwardRef, useMemo, useRef } from "react"
-import { View, Share as NativeShare } from "react-native"
+import { View, Share as NativeShare, type ViewInstance } from "react-native"
 import { LinearGradient } from "react-native-linear-gradient"
 import Share from "react-native-share"
 import { captureRef } from "react-native-view-shot"
@@ -16,7 +16,7 @@ import crashlytics from "@react-native-firebase/crashlytics"
 import { makeStyles, Text, ThemeProvider, useTheme } from "@rn-vui/themed"
 
 export const useCirclesCard = () => {
-  const shareImgRef = useRef<View | null>(null)
+  const shareImgRef = useRef<ViewInstance | null>(null)
   const { LL } = useI18nContext()
 
   const { data } = useCirclesQuery()
@@ -53,7 +53,7 @@ export const useCirclesCard = () => {
 
       if (!shareImgRef.current) return
 
-      const uri = await captureRef(shareImgRef.current, {
+      const uri = await captureRef(shareImgRef, {
         format: "jpg",
         quality: 1.0,
       })
@@ -71,7 +71,7 @@ export const useCirclesCard = () => {
       }
 
       await Share.open(shareOptions)
-    } catch (error) {
+    } catch {
       crashlytics().log("User didn't share")
     }
   }
@@ -83,7 +83,7 @@ type ShareImageProps = {
   username: string
   welcomeProfile: WelcomeProfile
 }
-const ShareImageComponent: React.FC<ShareImageProps & React.RefAttributes<View>> =
+const ShareImageComponent: React.FC<ShareImageProps & React.RefAttributes<ViewInstance>> =
   // eslint-disable-next-line react/display-name
   forwardRef(({ username, welcomeProfile }, ref) => {
     const styles = useStyles()

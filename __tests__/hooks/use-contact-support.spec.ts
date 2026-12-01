@@ -19,7 +19,7 @@ jest.mock("@app/hooks/use-clipboard", () => ({
 describe("useContactSupport", () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    jest.spyOn(Linking, "openURL").mockResolvedValue(true)
+    jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
   })
 
   it("exposes the configured support email address", () => {

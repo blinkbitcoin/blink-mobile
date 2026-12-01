@@ -103,7 +103,7 @@ export const MapScreen: React.FC = () => {
         setInitialLocation(region)
         // User is using maps for the first time, so we center on the center of their IP's country
       } else {
-        // JSON 'hashmap' with every countrys' code listed with their lat and lng
+        // JSON 'hashmap' with every country's code listed with their lat and lng
         const countryCodesToCoords: {
           data: Record<CountryCode, { lat: number; lng: number }>
         } = JSON.parse(JSON.stringify(countryCodes))

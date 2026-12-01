@@ -21,8 +21,8 @@ const mockConfigure = jest.fn()
 const mockHasPlayServices = jest.fn(() => Promise.resolve(true))
 const mockSignOut = jest.fn(() => Promise.resolve())
 const mockSignIn = jest.fn((): Promise<unknown> => Promise.resolve(signInSuccess()))
-const mockAddScopes = jest.fn(
-  (..._args: readonly unknown[]): Promise<unknown> => Promise.resolve(signInSuccess()),
+const mockAddScopes = jest.fn((..._args: readonly unknown[]): Promise<unknown> =>
+  Promise.resolve(signInSuccess()),
 )
 const mockGetTokens = jest.fn(() =>
   Promise.resolve({ accessToken: "test-access-token", idToken: "token" }),
@@ -110,8 +110,7 @@ describe("useGoogleDriveBackup", () => {
       const { result } = renderHook(() => useGoogleDriveBackup())
 
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })
@@ -130,8 +129,7 @@ describe("useGoogleDriveBackup", () => {
       const { result } = renderHook(() => useGoogleDriveBackup())
 
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })
@@ -148,8 +146,7 @@ describe("useGoogleDriveBackup", () => {
       const { result } = renderHook(() => useGoogleDriveBackup())
 
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })
@@ -171,8 +168,7 @@ describe("useGoogleDriveBackup", () => {
       const { result } = renderHook(() => useGoogleDriveBackup())
 
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })
@@ -211,8 +207,7 @@ describe("useGoogleDriveBackup", () => {
 
       const { result } = renderHook(() => useGoogleDriveBackup())
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })
@@ -227,8 +222,7 @@ describe("useGoogleDriveBackup", () => {
     const startSession = async () => {
       const { result } = renderHook(() => useGoogleDriveBackup())
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })
@@ -352,8 +346,7 @@ describe("useGoogleDriveBackup", () => {
     const startSession = async () => {
       const { result } = renderHook(() => useGoogleDriveBackup())
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })
@@ -398,8 +391,7 @@ describe("useGoogleDriveBackup", () => {
 
       const { result } = renderHook(() => useGoogleDriveBackup())
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })
@@ -433,8 +425,7 @@ describe("useGoogleDriveBackup", () => {
 
       const { result } = renderHook(() => useGoogleDriveBackup())
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })
@@ -465,8 +456,7 @@ describe("useGoogleDriveBackup", () => {
 
       const { result } = renderHook(() => useGoogleDriveBackup())
       let sessionResult:
-        | Awaited<ReturnType<typeof result.current.startSession>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.startSession>> | undefined
       await act(async () => {
         sessionResult = await result.current.startSession("backup.json")
       })
@@ -510,8 +500,7 @@ describe("useGoogleDriveBackup", () => {
 
       const { result } = renderHook(() => useGoogleDriveBackup())
       let downloadResult:
-        | Awaited<ReturnType<typeof result.current.downloadById>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.downloadById>> | undefined
       await act(async () => {
         downloadResult = await result.current.downloadById("file-1", "token-abc")
       })
@@ -752,8 +741,7 @@ describe("useGoogleDriveBackup", () => {
       const { result } = renderHook(() => useGoogleDriveBackup())
 
       let downloadResult:
-        | Awaited<ReturnType<typeof result.current.downloadById>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.downloadById>> | undefined
       await act(async () => {
         downloadResult = await result.current.downloadById("file-1", "token-abc")
       })
@@ -774,8 +762,7 @@ describe("useGoogleDriveBackup", () => {
       const { result } = renderHook(() => useGoogleDriveBackup())
 
       let downloadResult:
-        | Awaited<ReturnType<typeof result.current.downloadById>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.downloadById>> | undefined
       await act(async () => {
         downloadResult = await result.current.downloadById("file-1", "token-abc")
       })
@@ -797,8 +784,7 @@ describe("useGoogleDriveBackup", () => {
       const { result } = renderHook(() => useGoogleDriveBackup())
 
       let downloadResult:
-        | Awaited<ReturnType<typeof result.current.downloadById>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.downloadById>> | undefined
       await act(async () => {
         downloadResult = await result.current.downloadById("file-1", "token-abc")
       })
@@ -817,8 +803,7 @@ describe("useGoogleDriveBackup", () => {
       const { result } = renderHook(() => useGoogleDriveBackup())
 
       let downloadResult:
-        | Awaited<ReturnType<typeof result.current.downloadById>>
-        | undefined
+        Awaited<ReturnType<typeof result.current.downloadById>> | undefined
       await act(async () => {
         downloadResult = await result.current.downloadById("file-1", "token-abc")
       })
