@@ -8,7 +8,9 @@
       "!app/i18n/raw-i18n",
       "!app/graphql/local-schema.gql",
       "!supergraph.graphql",
-      "!dev/vendor"
+      "!dev/vendor",
+      "!dev/vendir.yml",
+      "!dev/vendir.lock.yml"
     ]
   },
   "linter": {

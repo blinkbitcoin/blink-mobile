@@ -3,6 +3,6 @@ app:
     network: regtest
     electrum_url: fulcrum:50001
 tracing:
-  host: 'otel-agent'
+  host: "otel-agent"
   port: 4318
-  service_name: 'bria-dev'
+  service_name: "bria-dev"

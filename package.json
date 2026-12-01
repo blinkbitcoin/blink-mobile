@@ -23,7 +23,7 @@
     "gen:graphql": "pnpm dev:codegen",
     "check:generated": "I18N_PATHS='app/i18n' GRAPHQL_PATHS='app/graphql/generated.ts app/graphql/generated.gql' bash node_modules/@blinkbitcoin/app-tooling/checks/generated.sh && pnpm graphql-check",
     "test": "LOGLEVEL=warn jest --forceExit",
-    "graphql-check": "graphql-inspector validate app/graphql/generated.gql $(grep 'schema:' codegen.yml | cut -d' ' -f2 | tr -d '\"') --apollo --noStrictFragments --method=GET --header=apollo-require-preflight",
+    "graphql-check": "graphql-inspector validate app/graphql/generated.gql $(sed -n -E \"s/^schema: *['\\\"]?([^'\\\"]+)['\\\"]?.*/\\1/p\" codegen.yml | head -1) --apollo --noStrictFragments --method=GET --header=apollo-require-preflight",
     "test:coverage": "LOGLEVEL=warn jest --forceExit --coverage && check-test-siblings",
     "dev:codegen": "graphql-codegen --config codegen.yml && node utils/strip-suspense-hooks.mts app/graphql/generated.ts && pnpm dev:gengql",
     "dev:gengql": "node utils/create-gql.ts",

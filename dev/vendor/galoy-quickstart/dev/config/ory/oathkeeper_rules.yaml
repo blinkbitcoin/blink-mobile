@@ -1,9 +1,9 @@
 - id: anonymous-rest-auth
   upstream:
-    url: 'http://bats-tests:4012'
+    url: "http://bats-tests:4012"
   match:
-    url: '<(http|https)>://<[a-zA-Z0-9-.:]+>/auth/<.*>'
-    methods: ['GET', 'POST', 'OPTIONS']
+    url: "<(http|https)>://<[a-zA-Z0-9-.:]+>/auth/<.*>"
+    methods: ["GET", "POST", "OPTIONS"]
   authenticators:
     - handler: jwt
       config:
@@ -23,15 +23,15 @@
     - handler: header
       config:
         headers:
-          X-Appcheck-Jti: '{{ print .Extra.jti }}'
+          X-Appcheck-Jti: "{{ print .Extra.jti }}"
 
 - id: galoy-ws
   upstream:
-    url: 'http://bats-tests:4000/graphql'
+    url: "http://bats-tests:4000/graphql"
     strip_path: /graphqlws # ONLY FOR DEV, in prod should resolve to /graphql, like ws.blink.sv/graphql
   match:
-    url: '<(http|https)>://<[a-zA-Z0-9-.:]+>/graphqlws' # ONLY FOR DEV, in prod should resolve to /graphql
-    methods: ['POST', 'GET']
+    url: "<(http|https)>://<[a-zA-Z0-9-.:]+>/graphqlws" # ONLY FOR DEV, in prod should resolve to /graphql
+    methods: ["POST", "GET"]
   authenticators:
     - handler: noop
   authorizer:
@@ -41,10 +41,10 @@
 
 - id: galoy-backend
   upstream:
-    url: 'http://apollo-router:4004'
+    url: "http://apollo-router:4004"
   match:
-    url: '<(http|https)>://<[a-zA-Z0-9-.:]+>/graphql'
-    methods: ['POST', 'GET', 'OPTIONS']
+    url: "<(http|https)>://<[a-zA-Z0-9-.:]+>/graphql"
+    methods: ["POST", "GET", "OPTIONS"]
   authenticators:
     - handler: oauth2_introspection
       config:
@@ -57,20 +57,20 @@
         token_from:
           header: X-API-KEY
         forward_http_headers:
-          - 'X-API-KEY'
-        check_session_url: 'http://bats-tests:5397/auth/check'
+          - "X-API-KEY"
+        check_session_url: "http://bats-tests:5397/auth/check"
         force_method: GET
         preserve_path: true
         preserve_query: true
         subject_from: sub
-        extra_from: '@this'
+        extra_from: "@this"
     - handler: bearer_token
       config:
         check_session_url: http://kratos:4433/sessions/whoami
         preserve_path: true
         preserve_query: true
         subject_from: identity.id
-        extra_from: '@this'
+        extra_from: "@this"
 
     - handler: anonymous
   authorizer:
@@ -82,11 +82,11 @@
 
 - id: admin-backend
   upstream:
-    url: 'http://bats-tests:4001'
+    url: "http://bats-tests:4001"
     strip_path: /admin
   match:
-    url: '<(http|https)>://<.*><[0-9]+>/admin<.*>'
-    methods: ['GET', 'POST', 'OPTIONS']
+    url: "<(http|https)>://<.*><[0-9]+>/admin<.*>"
+    methods: ["GET", "POST", "OPTIONS"]
   authenticators:
     - handler: cookie_session
       config:
@@ -94,8 +94,8 @@
         preserve_path: true
         preserve_query: true
         subject_from: user.email
-        extra_from: '@this'
-        force_method: 'GET'
+        extra_from: "@this"
+        force_method: "GET"
     - handler: oauth2_introspection
       config:
         introspection_url: http://hydra:4445/admin/oauth2/introspect

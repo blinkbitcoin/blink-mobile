@@ -30,7 +30,7 @@ authenticators:
       preserve_path: true
       preserve_query: true
       subject_from: identity.id
-      extra_from: '@this'
+      extra_from: "@this"
 
   oauth2_introspection:
     enabled: true
@@ -68,7 +68,7 @@ mutators:
     enabled: true
     config:
       jwks_url: file:///home/ory/jwks.json
-      issuer_url: 'galoy.io'
+      issuer_url: "galoy.io"
       claims: '{"sub": "{{ print .Subject }}" }'
 
   noop:
@@ -78,7 +78,7 @@ mutators:
     enabled: true
     config:
       headers:
-        X-Appcheck-Jti: '{{ print .Extra.jti }}'
+        X-Appcheck-Jti: "{{ print .Extra.jti }}"
 
 errors:
   fallback:
