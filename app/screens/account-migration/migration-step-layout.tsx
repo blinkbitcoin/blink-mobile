@@ -1,28 +1,27 @@
-import React, { useCallback, useRef } from "react"
+import { Screen } from '@app/components/screen';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useRef } from 'react';
 import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   ScrollView,
-  StyleProp,
-  View,
-  ViewStyle,
   type ScrollViewInstance,
-} from "react-native"
-
-import { makeStyles } from "@rn-vui/themed"
-
-import { Screen } from "@app/components/screen"
+  type StyleProp,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 /** Rounding and bounce leave the offset a hair short of the exact bottom. */
-const AT_BOTTOM_SLACK = 8
+const AT_BOTTOM_SLACK = 8;
 
 type MigrationStepLayoutProps = {
-  children: React.ReactNode
-  footer: React.ReactNode
-  header?: React.ReactNode
-  headerShown?: boolean
-  contentStyle?: StyleProp<ViewStyle>
-}
+  children: React.ReactNode;
+  footer: React.ReactNode;
+  header?: React.ReactNode;
+  headerShown?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
+};
 
 /**
  * The migration flow's shared step scaffold: an optional header row, the step content,
@@ -44,30 +43,30 @@ export const MigrationStepLayout: React.FC<MigrationStepLayoutProps> = ({
   headerShown,
   contentStyle,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const scrollRef = useRef<ScrollViewInstance>(null)
-  const contentHeightRef = useRef(0)
-  const isAtBottomRef = useRef(true)
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const contentHeightRef = useRef(0);
+  const isAtBottomRef = useRef(true);
 
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent
+    const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
     isAtBottomRef.current =
-      contentOffset.y + layoutMeasurement.height >= contentSize.height - AT_BOTTOM_SLACK
-  }, [])
+      contentOffset.y + layoutMeasurement.height >= contentSize.height - AT_BOTTOM_SLACK;
+  }, []);
 
   const handleContentSizeChange = useCallback((_width: number, height: number) => {
-    const previousHeight = contentHeightRef.current
-    contentHeightRef.current = height
+    const previousHeight = contentHeightRef.current;
+    contentHeightRef.current = height;
 
     // The first measurement is the initial layout, not growth — following it
     // would drop the user at the bottom of a screen they have not read yet.
-    if (previousHeight === 0) return
+    if (previousHeight === 0) return;
 
     if (height > previousHeight && isAtBottomRef.current) {
-      scrollRef.current?.scrollToEnd({ animated: true })
+      scrollRef.current?.scrollToEnd({ animated: true });
     }
-  }, [])
+  }, []);
 
   return (
     <Screen preset="fixed" headerShown={headerShown}>
@@ -86,13 +85,13 @@ export const MigrationStepLayout: React.FC<MigrationStepLayoutProps> = ({
         <View style={styles.buttonsContainer}>{footer}</View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
   },
   scroll: {
     flex: 1,
@@ -113,4 +112,4 @@ const useStyles = makeStyles(({ colors }) => ({
     // visible behind the band would be visible through the button.
     backgroundColor: colors.white,
   },
-}))
+}));

@@ -1,88 +1,38 @@
-import * as React from "react"
-import { useMemo } from "react"
-import { RefreshControl, View, Alert, Pressable } from "react-native"
-import { gql } from "@apollo/client"
-import Modal from "react-native-modal"
-import { useNavigation, useIsFocused, useFocusEffect } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { ScrollView } from "react-native-gesture-handler"
-
-import { AppUpdate } from "@app/components/app-update/app-update"
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyIcon, icons } from "@app/components/atomic/galoy-icon"
-import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { DisabledFeature } from "@app/components/disabled-feature"
-import { BulletinsCard } from "@app/components/notifications/bulletins"
-import { SetDefaultAccountModal } from "@app/components/set-default-account-modal"
-import { StableSatsModal } from "@app/components/stablesats-modal"
-import { DollarBalanceRestrictionModal } from "@app/components/dollar-balance-restriction-modal"
-import { UsdConvertToBtcModal } from "@app/components/usd-convert-to-btc-modal"
-import WalletOverview from "@app/components/wallet-overview/wallet-overview"
+import { gql } from '@apollo/client';
+import { useBadgeSlotContent } from '@app/components/amount-badge';
+import { AppUpdate } from '@app/components/app-update/app-update';
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyIcon, type icons } from '@app/components/atomic/galoy-icon';
+import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BackupNudgeBanner } from '@app/components/backup-nudge-banner';
+import { BackupNudgeModal } from '@app/components/backup-nudge-modal';
 import {
   BalanceHeader,
   usePendingReceiveAmount,
   useTotalBalance,
-} from "@app/components/balance-header"
-import { BalanceMode, useBalanceMode } from "@app/hooks/use-balance-mode"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
-import { StableTokenConvertToBtcModal } from "@app/screens/conversion-flow/stable-token-convert-to-btc-modal"
-import { TrialAccountLimitsModal } from "@app/components/upgrade-account-modal"
-import SlideUpHandle from "@app/components/slide-up-handle"
-import { Screen } from "@app/components/screen"
-import {
-  UnseenTxAmountBadge,
-  useUnseenTxBadgeState,
-} from "@app/components/unseen-tx-amount-badge"
-import { useBadgeSlotContent } from "@app/components/amount-badge"
-import { PendingAmountBadge } from "@app/components/pending-amount-badge"
-
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useFeatureFlags, useRemoteConfig } from "@app/config/feature-flags-context"
-import { BackupNudgeBanner } from "@app/components/backup-nudge-banner"
-import { SelfCustodialInfoBulletin } from "@app/components/self-custodial-info-bulletin"
-import { BackupNudgeModal } from "@app/components/backup-nudge-modal"
-import { NetworkStatusBanner } from "@app/components/network-status-banner"
-import { useHideAmount } from "@app/graphql/hide-amount-context"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useActiveWallet } from "@app/hooks/use-active-wallet"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { useDefaultAccountModalShown } from "@app/hooks/use-default-account-modal-shown"
-import {
-  useDollarBalanceGate,
-  useDollarBalanceRestricted,
-} from "@app/hooks/use-dollar-balance-restricted"
-import { useDollarBalanceForcedConversion } from "@app/hooks/use-dollar-balance-forced-conversion"
-import { useEnhancedModePrompt } from "@app/components/enhanced-mode-prompt"
-import { useRestrictedRegion } from "@app/components/restricted-region"
-import { useSelfCustodialAccountMode } from "@app/self-custodial/hooks/use-self-custodial-account-mode"
-import { MigrateNowModal } from "@app/components/migrate-now-modal"
-import { MigrationReminderBulletin } from "@app/components/migration-reminder-bulletin"
-import { OffboardOnlyBulletin } from "@app/components/offboard-only-bulletin"
-/** Deep import on purpose: keeps the migration hooks barrel out of the home graph. */
-import { useWindDownHomeNudges } from "@app/screens/account-migration/hooks/use-wind-down-home-nudges"
-import { useTransferGate } from "@app/hooks/use-transfer-blocked"
-import { useSelfCustodialNetworkMismatchToast } from "@app/self-custodial/hooks/use-network-mismatch-toast"
-import {
-  useNonCustodialConversionLimits,
-  usePendingDeposits,
-} from "@app/self-custodial/hooks"
-import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
-import { ConvertDirection, DepositStatus } from "@app/types/payment"
-import { useBackupNudgeState } from "@app/self-custodial/hooks/use-backup-nudge-state"
-import { useSelfCustodialInfoBulletinState } from "@app/hooks/use-self-custodial-info-bulletin-state"
-import { getErrorMessages } from "@app/graphql/utils"
-import { getBtcWallet, getUsdWallet } from "@app/graphql/wallets-utils"
-import { useCardData } from "@app/screens/card-screen/hooks/use-card-data"
-import { isCardUsable } from "@app/screens/card-screen/utils/card-display"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { UnclaimedDepositBanner } from "@app/components/unclaimed-deposit-banner"
-import { testProps } from "@app/utils/testProps"
-import { isIos } from "@app/utils/helper"
-import { extractLightningAddressUsername } from "@app/utils/pay-links"
-import { useAppConfig, useAutoShowUpgradeModal } from "@app/hooks"
+} from '@app/components/balance-header';
+import { DisabledFeature } from '@app/components/disabled-feature';
+import { DollarBalanceRestrictionModal } from '@app/components/dollar-balance-restriction-modal';
+import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
+import { MigrateNowModal } from '@app/components/migrate-now-modal';
+import { MigrationReminderBulletin } from '@app/components/migration-reminder-bulletin';
+import { NetworkStatusBanner } from '@app/components/network-status-banner';
+import { BulletinsCard } from '@app/components/notifications/bulletins';
+import { OffboardOnlyBulletin } from '@app/components/offboard-only-bulletin';
+import { PendingAmountBadge } from '@app/components/pending-amount-badge';
+import { useRestrictedRegion } from '@app/components/restricted-region';
+import { Screen } from '@app/components/screen';
+import { SelfCustodialInfoBulletin } from '@app/components/self-custodial-info-bulletin';
+import { SetDefaultAccountModal } from '@app/components/set-default-account-modal';
+import SlideUpHandle from '@app/components/slide-up-handle';
+import { StableSatsModal } from '@app/components/stablesats-modal';
+import { UnclaimedDepositBanner } from '@app/components/unclaimed-deposit-banner';
+import { UnseenTxAmountBadge, useUnseenTxBadgeState } from '@app/components/unseen-tx-amount-badge';
+import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
+import { UsdConvertToBtcModal } from '@app/components/usd-convert-to-btc-modal';
+import WalletOverview from '@app/components/wallet-overview/wallet-overview';
+import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
 import {
   AccountLevel,
   useBulletinsQuery,
@@ -91,22 +41,64 @@ import {
   useRealtimePriceQuery,
   useSettingsScreenQuery,
   WalletCurrency,
-} from "@app/graphql/generated"
-import { AccountType } from "@app/types/wallet"
-import { useLevel } from "@app/graphql/level-context"
+} from '@app/graphql/generated';
+import { useHideAmount } from '@app/graphql/hide-amount-context';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useLevel } from '@app/graphql/level-context';
+import { getErrorMessages } from '@app/graphql/utils';
+import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
+import { useAppConfig, useAutoShowUpgradeModal } from '@app/hooks';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { BalanceMode, useBalanceMode } from '@app/hooks/use-balance-mode';
+import { useDefaultAccountModalShown } from '@app/hooks/use-default-account-modal-shown';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useDollarBalanceForcedConversion } from '@app/hooks/use-dollar-balance-forced-conversion';
+import {
+  useDollarBalanceGate,
+  useDollarBalanceRestricted,
+} from '@app/hooks/use-dollar-balance-restricted';
+import { useSelfCustodialInfoBulletinState } from '@app/hooks/use-self-custodial-info-bulletin-state';
+import { useTransferGate } from '@app/hooks/use-transfer-blocked';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+/** Deep import on purpose: keeps the migration hooks barrel out of the home graph. */
+import { useWindDownHomeNudges } from '@app/screens/account-migration/hooks/use-wind-down-home-nudges';
+import { useCardData } from '@app/screens/card-screen/hooks/use-card-data';
+import { isCardUsable } from '@app/screens/card-screen/utils/card-display';
+import { StableTokenConvertToBtcModal } from '@app/screens/conversion-flow/stable-token-convert-to-btc-modal';
+import { useNonCustodialConversionLimits, usePendingDeposits } from '@app/self-custodial/hooks';
+import { useBackupNudgeState } from '@app/self-custodial/hooks/use-backup-nudge-state';
+import { useSelfCustodialNetworkMismatchToast } from '@app/self-custodial/hooks/use-network-mismatch-toast';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { ConvertDirection, DepositStatus } from '@app/types/payment';
+import { AccountType } from '@app/types/wallet';
+import { isIos } from '@app/utils/helper';
+import { extractLightningAddressUsername } from '@app/utils/pay-links';
+import { testProps } from '@app/utils/testProps';
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { useMemo } from 'react';
+import { Alert, Pressable, RefreshControl, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
 
-const TransactionCountToTriggerSetDefaultAccountModal = 1
-const UPGRADE_MODAL_INITIAL_DELAY_MS = 1500
+const TransactionCountToTriggerSetDefaultAccountModal = 1;
+const UPGRADE_MODAL_INITIAL_DELAY_MS = 1500;
 /** Floor for conversions without a pool minimum (custodial intraledger always,
  *  self-custodial when the SDK reports none): any positive cent converts. */
-const ANY_POSITIVE_CENT_MINIMUM = 1
+const ANY_POSITIVE_CENT_MINIMUM = 1;
 /** The SlideUpHandle floats over the bottom 97pt of the scroll view (82pt touch
  *  area anchored 15pt up); content needs at least that much bottom padding for
  *  the last bulletin to be readable at max scroll. */
-const SCROLL_BOTTOM_CLEARANCE = 100
+const SCROLL_BOTTOM_CLEARANCE = 100;
 /** Header chrome (username row, balance) sits between fixed-size icon buttons;
  *  uncapped Dynamic Type pushes the settings menu out of reach. */
-const MAX_HEADER_FONT_SIZE_MULTIPLIER = 1.4
+const MAX_HEADER_FONT_SIZE_MULTIPLIER = 1.4;
 
 gql`
   query homeAuthed {
@@ -191,55 +183,52 @@ gql`
       }
     }
   }
-`
+`;
 
 // eslint-disable-next-line max-statements, max-lines-per-function -- HomeScreen orchestrates the entire home; splitting solely to meet the statement and line caps would fragment cohesive setup without improving readability
 export const HomeScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { balanceLimitToTriggerUpgradeModal, upgradeModalCooldownDays } =
-    useRemoteConfig()
+  } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { balanceLimitToTriggerUpgradeModal, upgradeModalCooldownDays } = useRemoteConfig();
 
-  const { defaultAccountModalShown } = useDefaultAccountModalShown()
-  const [setDefaultAccountModalVisible, setSetDefaultAccountModalVisible] =
-    React.useState(false)
-  const reopenUpgradeModal = React.useRef(false)
+  const { defaultAccountModalShown } = useDefaultAccountModalShown();
+  const [setDefaultAccountModalVisible, setSetDefaultAccountModalVisible] = React.useState(false);
+  const reopenUpgradeModal = React.useRef(false);
   const toggleSetDefaultAccountModal = () =>
-    setSetDefaultAccountModalVisible(!setDefaultAccountModalVisible)
+    setSetDefaultAccountModalVisible(!setDefaultAccountModalVisible);
 
-  const { isAtLeastLevelOne } = useLevel()
+  const { isAtLeastLevelOne } = useLevel();
 
-  const isAuthed = useIsAuthed()
-  const activeWallet = useActiveWallet()
-  const { isSelfCustodial } = activeWallet
-  useSelfCustodialNetworkMismatchToast()
+  const isAuthed = useIsAuthed();
+  const activeWallet = useActiveWallet();
+  const { isSelfCustodial } = activeWallet;
+  useSelfCustodialNetworkMismatchToast();
   const {
     refreshWallets: refreshSelfCustodialWallets,
     isStableBalanceActive,
     lightningAddress: selfCustodialLightningAddress,
     allTransactions: selfCustodialAllTransactions,
-  } = useSelfCustodialWallet()
-  const { accounts, activeAccount } = useAccountRegistry()
-  const hasMultipleAccounts = accounts.length > 1
-  const { stableBalanceEnabled } = useFeatureFlags()
-  const { mode: balanceMode, toggleMode: toggleBalanceMode } = useBalanceMode()
-  const { shouldShowBanner, shouldShowModal, dismissBanner, dismissModal } =
-    useBackupNudgeState()
+  } = useSelfCustodialWallet();
+  const { accounts, activeAccount } = useAccountRegistry();
+  const hasMultipleAccounts = accounts.length > 1;
+  const { stableBalanceEnabled } = useFeatureFlags();
+  const { mode: balanceMode, toggleMode: toggleBalanceMode } = useBalanceMode();
+  const { shouldShowBanner, shouldShowModal, dismissBanner, dismissModal } = useBackupNudgeState();
   const {
     shouldShow: shouldShowSelfCustodialInfoBulletin,
     dismiss: dismissSelfCustodialInfoBulletin,
-  } = useSelfCustodialInfoBulletinState()
-  const { LL } = useI18nContext()
+  } = useSelfCustodialInfoBulletinState();
+  const { LL } = useI18nContext();
   const {
     appConfig: {
       galoyInstance: { id: galoyInstanceId },
     },
-  } = useAppConfig()
+  } = useAppConfig();
 
-  const isFocused = useIsFocused()
+  const isFocused = useIsFocused();
 
   const {
     data: dataAuthed,
@@ -248,20 +237,20 @@ export const HomeScreen: React.FC = () => {
     refetch: refetchAuthed,
   } = useHomeAuthedQuery({
     skip: !isAuthed || isSelfCustodial,
-    fetchPolicy: "network-only",
-    errorPolicy: "all",
+    fetchPolicy: 'network-only',
+    errorPolicy: 'all',
 
     // this enables offline mode use-case
-    nextFetchPolicy: "cache-and-network",
-  })
+    nextFetchPolicy: 'cache-and-network',
+  });
 
   const { loading: loadingPrice, refetch: refetchRealtimePrice } = useRealtimePriceQuery({
     skip: !isAuthed || isSelfCustodial,
-    fetchPolicy: "network-only",
+    fetchPolicy: 'network-only',
 
     // this enables offline mode use-case
-    nextFetchPolicy: "cache-and-network",
-  })
+    nextFetchPolicy: 'cache-and-network',
+  });
 
   const {
     refetch: refetchUnauthed,
@@ -269,19 +258,19 @@ export const HomeScreen: React.FC = () => {
     data: dataUnauthed,
   } = useHomeUnauthedQuery({
     skip: !isAuthed,
-    fetchPolicy: "network-only",
+    fetchPolicy: 'network-only',
 
     // this enables offline mode use-case
-    nextFetchPolicy: "cache-and-network",
-  })
+    nextFetchPolicy: 'cache-and-network',
+  });
 
   // keep settings info cached and ignore network call if it's already cached
   const { data: currentUser, loading: loadingSettings } = useSettingsScreenQuery({
     skip: !isAuthed,
-    fetchPolicy: "cache-first",
+    fetchPolicy: 'cache-first',
     // this enables offline mode use-case
-    nextFetchPolicy: "cache-and-network",
-  })
+    nextFetchPolicy: 'cache-and-network',
+  });
 
   // load bulletins on home screen
   const {
@@ -290,26 +279,24 @@ export const HomeScreen: React.FC = () => {
     refetch: refetchBulletins,
   } = useBulletinsQuery({
     skip: !isAuthed,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: 'cache-and-network',
     variables: { first: 1 },
-  })
+  });
 
   // not loaded yet: no wallets while not ready (a loaded account keeps its balance
   // when a refresh goes offline, and a ready empty account shows zero, not a skeleton)
   const queryLoading = isSelfCustodial
     ? !activeWallet.isReady && activeWallet.wallets.length === 0
-    : loadingAuthed || loadingPrice || loadingUnauthed || loadingSettings
+    : loadingAuthed || loadingPrice || loadingUnauthed || loadingSettings;
 
-  const { username, phone } = currentUser?.me ?? {}
-  const selfCustodialFallbackTitle = hasMultipleAccounts ? LL.common.anonymousUser() : ""
+  const { username, phone } = currentUser?.me ?? {};
+  const selfCustodialFallbackTitle = hasMultipleAccounts ? LL.common.anonymousUser() : '';
 
-  const selfCustodialUsername = extractLightningAddressUsername(
-    selfCustodialLightningAddress,
-  )
+  const selfCustodialUsername = extractLightningAddressUsername(selfCustodialLightningAddress);
   const usernameTitle = isSelfCustodial
     ? (selfCustodialUsername ?? selfCustodialFallbackTitle)
-    : username || phone || LL.common.blinkUser()
-  const canSwitchAccount = isSelfCustodial ? hasMultipleAccounts : isAtLeastLevelOne
+    : username || phone || LL.common.blinkUser();
+  const canSwitchAccount = isSelfCustodial ? hasMultipleAccounts : isAtLeastLevelOne;
 
   const wallets = isSelfCustodial
     ? activeWallet.wallets.map((w) => ({
@@ -317,7 +304,7 @@ export const HomeScreen: React.FC = () => {
         balance: w.balance.amount,
         walletCurrency: w.walletCurrency,
       }))
-    : dataAuthed?.me?.defaultAccount?.wallets
+    : dataAuthed?.me?.defaultAccount?.wallets;
 
   /**
    * TODO(card): `cards` on ConsumerAccount only exists on the staging backend
@@ -325,38 +312,36 @@ export const HomeScreen: React.FC = () => {
    * every instance; then drop `isCardBackendAvailable` and query unconditionally.
    * Ref PR #3899.
    */
-  const isCardBackendAvailable = galoyInstanceId === "Staging"
-  const { card: homeCard } = useCardData({ skip: !isCardBackendAvailable })
-  const hasCard = homeCard !== undefined && isCardUsable(homeCard.status)
-  const cardLastFour = homeCard?.lastFour
+  const isCardBackendAvailable = galoyInstanceId === 'Staging';
+  const { card: homeCard } = useCardData({ skip: !isCardBackendAvailable });
+  const hasCard = homeCard !== undefined && isCardUsable(homeCard.status);
+  const cardLastFour = homeCard?.lastFour;
 
   const {
     formattedBalance: defaultFormattedBalance,
     satsBalance,
     isLoading: balanceConversionLoading,
-  } = useTotalBalance(wallets)
+  } = useTotalBalance(wallets);
 
-  const loading = queryLoading || balanceConversionLoading
+  const loading = queryLoading || balanceConversionLoading;
 
-  const showStableBalanceToggle =
-    stableBalanceEnabled && isSelfCustodial && isStableBalanceActive
+  const showStableBalanceToggle = stableBalanceEnabled && isSelfCustodial && isStableBalanceActive;
 
-  const { formatMoneyAmount } = useDisplayCurrency()
+  const { formatMoneyAmount } = useDisplayCurrency();
 
   const formattedBalance =
     showStableBalanceToggle && balanceMode === BalanceMode.Btc
       ? formatMoneyAmount({ moneyAmount: toBtcMoneyAmount(satsBalance) })
-      : defaultFormattedBalance
+      : defaultFormattedBalance;
 
-  const accountId = dataAuthed?.me?.defaultAccount?.id
-  const levelAccount = dataAuthed?.me?.defaultAccount?.level
-  const pendingIncomingTransactions =
-    dataAuthed?.me?.defaultAccount?.pendingIncomingTransactions
-  const transactionsEdges = dataAuthed?.me?.defaultAccount?.transactions?.edges
+  const accountId = dataAuthed?.me?.defaultAccount?.id;
+  const levelAccount = dataAuthed?.me?.defaultAccount?.level;
+  const pendingIncomingTransactions = dataAuthed?.me?.defaultAccount?.pendingIncomingTransactions;
+  const transactionsEdges = dataAuthed?.me?.defaultAccount?.transactions?.edges;
 
   /** Fetched once here and shared with the UnclaimedDepositBanner below, so the
    *  pending row and that banner can never disagree about the same deposits. */
-  const { deposits, refetch: refetchPendingDeposits } = usePendingDeposits()
+  const { deposits, refetch: refetchPendingDeposits } = usePendingDeposits();
 
   /** Pending deposits stay visible under the balance until confirmed —
    *  unlike the unseen-tx badge sharing that slot, which auto-dismisses
@@ -364,26 +349,22 @@ export const HomeScreen: React.FC = () => {
   const { pendingReceiveAmountText } = usePendingReceiveAmount({
     pendingIncomingTransactions,
     deposits,
-  })
+  });
   /** The banner below only counts actionable deposits, so the pending row
    *  carries the immature deposits' inspection path (txid / mempool link) to
    *  the unclaimed-deposits screen. Custodial pending receives have no such
    *  screen — their row stays inert. */
-  const hasImmatureDeposits = deposits.some(
-    ({ status }) => status === DepositStatus.Immature,
-  )
+  const hasImmatureDeposits = deposits.some(({ status }) => status === DepositStatus.Immature);
   const openUnclaimedDeposits = React.useCallback(
-    () => navigation.navigate("unclaimedDepositsScreen"),
+    () => navigation.navigate('unclaimedDepositsScreen'),
     [navigation],
-  )
-  const openUnclaimedDepositsOnPress = hasImmatureDeposits
-    ? openUnclaimedDeposits
-    : undefined
+  );
+  const openUnclaimedDepositsOnPress = hasImmatureDeposits ? openUnclaimedDeposits : undefined;
 
   const { canShowUpgradeModal, markShownUpgradeModal } = useAutoShowUpgradeModal({
     cooldownDays: upgradeModalCooldownDays,
     enabled: isAuthed && levelAccount === AccountLevel.Zero,
-  })
+  });
 
   const {
     hasUnseenBtcTx,
@@ -402,65 +383,61 @@ export const HomeScreen: React.FC = () => {
     selfCustodialTransactions: selfCustodialAllTransactions,
     pendingIncomingTransactions,
     transactionEdges: transactionsEdges,
-  })
+  });
 
   /** Both amount badges live in the same slot under the balance: the unseen-tx
    *  one takes it while it is on screen, the pending row holds it otherwise. */
   const showUnseenBadge = isOutgoing
     ? showOutgoingBadge
-    : showIncomingBadge && Boolean(unseenAmountText)
+    : showIncomingBadge && Boolean(unseenAmountText);
 
   /** Hidden amounts hide this one too: the slot sits directly under the balance the
    *  placeholder replaced, so showing the deposit here would spell out the very figure
    *  the user just covered. */
-  const { hideAmount } = useHideAmount()
-  const hasPendingAmount = Boolean(pendingReceiveAmountText) && !loading && !hideAmount
+  const { hideAmount } = useHideAmount();
+  const hasPendingAmount = Boolean(pendingReceiveAmountText) && !loading && !hideAmount;
 
   const badgeSlotContent = useBadgeSlotContent({
     showUnseenBadge,
     unseenKey: latestUnseenTxId,
     hasPendingAmount,
-  })
+  });
 
-  const [modalVisible, setModalVisible] = React.useState(false)
-  const [isStablesatModalVisible, setIsStablesatModalVisible] = React.useState(false)
-  const [isUpgradeModalVisible, setIsUpgradeModalVisible] = React.useState(false)
-  const [isRestrictionModalVisible, setIsRestrictionModalVisible] = React.useState(false)
+  const [modalVisible, setModalVisible] = React.useState(false);
+  const [isStablesatModalVisible, setIsStablesatModalVisible] = React.useState(false);
+  const [isUpgradeModalVisible, setIsUpgradeModalVisible] = React.useState(false);
+  const [isRestrictionModalVisible, setIsRestrictionModalVisible] = React.useState(false);
   /** Region-only: the forced-conversion escape must not fire in Anon Mode. */
-  const isDollarBalanceRestricted = useDollarBalanceRestricted()
-  const { isGated: isDollarBalanceGated, isRegionPending } = useDollarBalanceGate()
-  const { isAnonMode } = useSelfCustodialAccountMode()
-  const { promptEnhancedMode, isEnhancedModePromptVisible } = useEnhancedModePrompt()
-  const {
-    isRestrictedRegion,
-    isRestrictedRegionEvaluationPending,
-    presentRestrictedRegionModal,
-  } = useRestrictedRegion()
+  const isDollarBalanceRestricted = useDollarBalanceRestricted();
+  const { isGated: isDollarBalanceGated, isRegionPending } = useDollarBalanceGate();
+  const { isAnonMode } = useSelfCustodialAccountMode();
+  const { promptEnhancedMode, isEnhancedModePromptVisible } = useEnhancedModePrompt();
+  const { isRestrictedRegion, isRestrictedRegionEvaluationPending, presentRestrictedRegionModal } =
+    useRestrictedRegion();
 
-  const { isGated: isTransferGated, isRegionPending: isTransferRegionPending } =
-    useTransferGate()
+  const { isGated: isTransferGated, isRegionPending: isTransferRegionPending } = useTransferGate();
 
-  const restrictedUsdWallet = getUsdWallet(dataAuthed?.me?.defaultAccount?.wallets)
-  const restrictedBtcWallet = getBtcWallet(dataAuthed?.me?.defaultAccount?.wallets)
+  const restrictedUsdWallet = getUsdWallet(dataAuthed?.me?.defaultAccount?.wallets);
+  const restrictedBtcWallet = getBtcWallet(dataAuthed?.me?.defaultAccount?.wallets);
   /** Balance and restriction policy must resolve for the SAME account type: right
    *  after switching to self-custodial the SDK is still connecting (so
    *  `isSelfCustodial` is false) while the restriction already applies the
    *  self-custodial policy; reading the cached custodial balance in that window
    *  would trigger the previous account's modal. */
-  const isCustodialAccount = activeWallet.accountType === AccountType.Custodial
+  const isCustodialAccount = activeWallet.accountType === AccountType.Custodial;
   const selfCustodialUsdWallet = activeWallet.wallets.find(
     (w) => w.walletCurrency === WalletCurrency.Usd,
-  )
-  const custodialUsdWalletBalance = restrictedUsdWallet?.balance ?? 0
-  const selfCustodialUsdWalletBalance = selfCustodialUsdWallet?.balance.amount ?? 0
+  );
+  const custodialUsdWalletBalance = restrictedUsdWallet?.balance ?? 0;
+  const selfCustodialUsdWalletBalance = selfCustodialUsdWallet?.balance.amount ?? 0;
   const restrictedUsdWalletBalance = isCustodialAccount
     ? custodialUsdWalletBalance
-    : selfCustodialUsdWalletBalance
+    : selfCustodialUsdWalletBalance;
   /** Memoized so the self-custodial quote does not refire on unrelated re-renders. */
   const restrictedUsdMoneyAmount = useMemo(
     () => toUsdMoneyAmount(restrictedUsdWalletBalance),
     [restrictedUsdWalletBalance],
-  )
+  );
 
   /** The limits fetch only runs when a forced conversion is actually on the
    *  table (the hook skips entirely on an undefined direction), and gating on
@@ -469,53 +446,50 @@ export const HomeScreen: React.FC = () => {
    *  stays closed: the bridge rejects below-minimum conversions, so the modal
    *  would nag with a retry that can never succeed. */
   const shouldCheckConversionMinimum =
-    !isCustodialAccount &&
-    isDollarBalanceRestricted &&
-    restrictedUsdWalletBalance > 0 &&
-    isFocused
+    !isCustodialAccount && isDollarBalanceRestricted && restrictedUsdWalletBalance > 0 && isFocused;
   const { limits: stableTokenConversionLimits } = useNonCustodialConversionLimits(
     shouldCheckConversionMinimum ? ConvertDirection.UsdToBtc : undefined,
-  )
+  );
   /** A fetched limits response without a minimum means "none": mirror the bridge
    *  (`checkConversionMinimum`), which lets any positive amount through. */
   const stableTokenConversionMinimum = stableTokenConversionLimits
     ? (stableTokenConversionLimits.minFromAmount ?? ANY_POSITIVE_CENT_MINIMUM)
-    : null
+    : null;
   const minimumConvertibleBalance = isCustodialAccount
     ? ANY_POSITIVE_CENT_MINIMUM
-    : stableTokenConversionMinimum
+    : stableTokenConversionMinimum;
 
   /** The sanctions block outranks the forced conversion: a sanctioned session must not
    *  auto-present the convert modal over the restriction surfaces. */
-  const isForcedConversionEligible = isDollarBalanceRestricted && !isRestrictedRegion
+  const isForcedConversionEligible = isDollarBalanceRestricted && !isRestrictedRegion;
   const { isConvertModalVisible, closeConvertModal } = useDollarBalanceForcedConversion({
     accountId: activeAccount?.id,
     isRestricted: isForcedConversionEligible,
     usdWalletBalance: restrictedUsdWalletBalance,
     minimumBalance: minimumConvertibleBalance,
     isFocused,
-  })
+  });
 
   /** Each account type renders its own convert modal; the guards keep them exclusive
    *  locally instead of relying on the skipped custodial query staying empty. */
   const custodialConvertWallets =
     isCustodialAccount && restrictedUsdWallet && restrictedBtcWallet
       ? { usdWalletId: restrictedUsdWallet.id, btcWalletId: restrictedBtcWallet.id }
-      : null
-  const shouldShowStableTokenConvertModal = isSelfCustodial && isConvertModalVisible
+      : null;
+  const shouldShowStableTokenConvertModal = isSelfCustodial && isConvertModalVisible;
 
   const { migrateNowPrompt, offboardBulletin, reminderBulletin, receiveBlocked } =
-    useWindDownHomeNudges()
+    useWindDownHomeNudges();
   const {
     canReopen: canReopenMigrateNowPrompt,
     dismissForSession: dismissMigrateNowPrompt,
     reopen: reopenMigrateNowPrompt,
-  } = migrateNowPrompt
+  } = migrateNowPrompt;
   /** Dismissing first keeps the modal from floating over the pushed migration flow. */
   const goToMigration = React.useCallback(() => {
-    dismissMigrateNowPrompt()
-    navigation.navigate("accountMigrationEntry")
-  }, [dismissMigrateNowPrompt, navigation])
+    dismissMigrateNowPrompt();
+    navigation.navigate('accountMigrationEntry');
+  }, [dismissMigrateNowPrompt, navigation]);
   /** The migrate-now push is the lowest-priority nudge: two native modals cannot
    *  present at once on iOS, so it waits while any other home modal is up — or may
    *  still arrive, which is what the pending region evaluation signals. */
@@ -527,12 +501,11 @@ export const HomeScreen: React.FC = () => {
     isEnhancedModePromptVisible ||
     isRestrictedRegion ||
     isRestrictedRegionEvaluationPending ||
-    modalVisible
-  const shouldShowMigrateNowPrompt =
-    migrateNowPrompt.isVisible && !isAnotherHomeModalVisible
+    modalVisible;
+  const shouldShowMigrateNowPrompt = migrateNowPrompt.isVisible && !isAnotherHomeModalVisible;
 
-  const closeUpgradeModal = () => setIsUpgradeModalVisible(false)
-  const closeRestrictionModal = () => setIsRestrictionModalVisible(false)
+  const closeUpgradeModal = () => setIsUpgradeModalVisible(false);
+  const closeRestrictionModal = () => setIsRestrictionModalVisible(false);
   /** Anon outranks the region explanation (its remedy is switching modes), and the
    *  sanctions block outranks the compliance one (it is the stricter layer). The wind-down
    *  nudge outranks the compliance modal in turn: that modal is a dead end (a title and a
@@ -542,34 +515,34 @@ export const HomeScreen: React.FC = () => {
    *  one whose self-custodial stack is off, still gets the compliance explanation. */
   const onGatedDollarTap = () => {
     if (isAnonMode) {
-      promptEnhancedMode()
-      return
+      promptEnhancedMode();
+      return;
     }
     if (isRestrictedRegion) {
-      presentRestrictedRegionModal()
-      return
+      presentRestrictedRegionModal();
+      return;
     }
     if (canReopenMigrateNowPrompt) {
-      reopenMigrateNowPrompt()
-      return
+      reopenMigrateNowPrompt();
+      return;
     }
-    setIsRestrictionModalVisible(true)
-  }
+    setIsRestrictionModalVisible(true);
+  };
   const openUpgradeModal = React.useCallback(() => {
-    setIsUpgradeModalVisible(true)
-  }, [])
+    setIsUpgradeModalVisible(true);
+  }, []);
 
   /** Also waits on the pending verdict: a late restricted result would otherwise
    *  mount the full-screen block over an already-presented modal. Posponing costs
    *  nothing, since this callback is a dependency of the focus effect below and
    *  the effect re-arms its timer once the evaluation settles. */
   const triggerUpgradeModal = React.useCallback(() => {
-    if (isRestrictedRegion || isRestrictedRegionEvaluationPending) return
-    if (!accountId || levelAccount !== AccountLevel.Zero) return
-    if (!canShowUpgradeModal || satsBalance <= balanceLimitToTriggerUpgradeModal) return
+    if (isRestrictedRegion || isRestrictedRegionEvaluationPending) return;
+    if (!accountId || levelAccount !== AccountLevel.Zero) return;
+    if (!canShowUpgradeModal || satsBalance <= balanceLimitToTriggerUpgradeModal) return;
 
-    openUpgradeModal()
-    markShownUpgradeModal()
+    openUpgradeModal();
+    markShownUpgradeModal();
   }, [
     isRestrictedRegion,
     isRestrictedRegionEvaluationPending,
@@ -580,27 +553,27 @@ export const HomeScreen: React.FC = () => {
     balanceLimitToTriggerUpgradeModal,
     markShownUpgradeModal,
     openUpgradeModal,
-  ])
+  ]);
 
   const refetch = React.useCallback(async () => {
     if (isSelfCustodial) {
       // Both must land before the pull-to-refresh spinner retracts: the wallet
       // snapshot feeds the balance, the deposit listing feeds the pending pill
       // and the unclaimed-deposit banner.
-      await Promise.all([refreshSelfCustodialWallets(), refetchPendingDeposits()])
-      return
+      await Promise.all([refreshSelfCustodialWallets(), refetchPendingDeposits()]);
+      return;
     }
 
-    if (!isAuthed) return
+    if (!isAuthed) return;
 
     await Promise.all([
       refetchRealtimePrice(),
       refetchAuthed(),
       refetchUnauthed(),
       refetchBulletins(),
-    ])
+    ]);
     // Triggers the upgrade trial account modal after refetch
-    triggerUpgradeModal()
+    triggerUpgradeModal();
   }, [
     isAuthed,
     isSelfCustodial,
@@ -611,125 +584,128 @@ export const HomeScreen: React.FC = () => {
     refetchRealtimePrice,
     refetchUnauthed,
     triggerUpgradeModal,
-  ])
+  ]);
 
   /** The refresh control reflects only user-initiated pulls: iOS renders a
    *  programmatically-pinned UIRefreshControl as a frozen spinner, so binding
    *  it to background query loading pinned a dead spinner on every mount (and
    *  indefinitely while a self-custodial wallet connects). */
-  const [isPullRefreshing, setIsPullRefreshing] = React.useState(false)
+  const [isPullRefreshing, setIsPullRefreshing] = React.useState(false);
   const handlePullToRefresh = React.useCallback(async () => {
-    setIsPullRefreshing(true)
+    setIsPullRefreshing(true);
     try {
-      await refetch()
+      await refetch();
     } catch {
       // A failed pull (e.g. offline) already surfaces through each query's
       // error state; RefreshControl ignores the promise, so don't let the
       // rejection escape as unhandled.
     } finally {
-      setIsPullRefreshing(false)
+      setIsPullRefreshing(false);
     }
-  }, [refetch])
+  }, [refetch]);
 
-  const numberOfTxs = transactionCount
+  const numberOfTxs = transactionCount;
 
   const onMenuClick = (target: Target) => {
     if (!isSelfCustodial && !isAuthed) {
-      setModalVisible(true)
-      return
+      setModalVisible(true);
+      return;
     }
 
     if (
       !isSelfCustodial &&
       !isDollarBalanceRestricted &&
-      target === "receiveBitcoin" &&
+      target === 'receiveBitcoin' &&
       !defaultAccountModalShown &&
       numberOfTxs >= TransactionCountToTriggerSetDefaultAccountModal &&
-      galoyInstanceId === "Main"
+      galoyInstanceId === 'Main'
     ) {
-      toggleSetDefaultAccountModal()
-      return
+      toggleSetDefaultAccountModal();
+      return;
     }
 
-    navigation.navigate(target)
-  }
+    navigation.navigate(target);
+  };
 
   const activateWallet = () => {
-    setModalVisible(false)
-    navigation.navigate("acceptTermsAndConditions", { flow: "phone" })
-  }
+    setModalVisible(false);
+    navigation.navigate('acceptTermsAndConditions', { flow: 'phone' });
+  };
 
   // debug code. verify that we have 2 wallets. mobile doesn't work well with only one wallet
   // TODO: add this code in a better place
   React.useEffect(() => {
-    if (isSelfCustodial) return
+    if (isSelfCustodial) return;
     if (wallets?.length !== undefined && wallets?.length !== 2) {
-      Alert.alert(LL.HomeScreen.walletCountNotTwo())
+      Alert.alert(LL.HomeScreen.walletCountNotTwo());
     }
-  }, [wallets, LL, isSelfCustodial])
+  }, [wallets, LL, isSelfCustodial]);
 
   // Trigger the upgrade trial account modal
   useFocusEffect(
     React.useCallback(() => {
       if (reopenUpgradeModal.current) {
-        openUpgradeModal()
-        reopenUpgradeModal.current = false
-        return
+        openUpgradeModal();
+        reopenUpgradeModal.current = false;
+        return;
       }
 
       const id = setTimeout(() => {
-        triggerUpgradeModal()
-      }, UPGRADE_MODAL_INITIAL_DELAY_MS)
+        triggerUpgradeModal();
+      }, UPGRADE_MODAL_INITIAL_DELAY_MS);
 
-      return () => clearTimeout(id)
+      return () => clearTimeout(id);
     }, [openUpgradeModal, triggerUpgradeModal]),
-  )
+  );
 
   type Target =
-    "scanningQRCode" | "sendBitcoinDestination" | "receiveBitcoin" | "conversionDetails"
-  type IconNamesType = keyof typeof icons
+    | 'scanningQRCode'
+    | 'sendBitcoinDestination'
+    | 'receiveBitcoin'
+    | 'conversionDetails';
+  type IconNamesType = keyof typeof icons;
 
   type HomeButton = {
-    title: string
-    target: Target
-    icon: IconNamesType
-    disabled?: boolean
-    onDisabledPress?: () => void
-  }
+    title: string;
+    target: Target;
+    icon: IconNamesType;
+    disabled?: boolean;
+    onDisabledPress?: () => void;
+  };
 
   const buttons: HomeButton[] = [
     {
       title: LL.HomeScreen.receive(),
-      target: "receiveBitcoin",
-      icon: "receive",
+      target: 'receiveBitcoin',
+      icon: 'receive',
       disabled: receiveBlocked.isBlocked,
       onDisabledPress: receiveBlocked.onDisabledPress,
     },
     {
       title: LL.HomeScreen.send(),
-      target: "sendBitcoinDestination",
-      icon: "send",
+      target: 'sendBitcoinDestination',
+      icon: 'send',
     },
     {
       title: LL.HomeScreen.scan(),
-      target: "scanningQRCode",
-      icon: "qr-code",
+      target: 'scanningQRCode',
+      icon: 'qr-code',
     },
-  ]
+  ];
 
   const passesIosGate =
     isSelfCustodial ||
     !isIos ||
-    dataUnauthed?.globals?.network !== "mainnet" ||
+    dataUnauthed?.globals?.network !== 'mainnet' ||
     levelAccount === AccountLevel.Two ||
     levelAccount === AccountLevel.Three ||
-    (isIos && satsBalance > 0)
+    (isIos && satsBalance > 0);
 
   /** Disabled while the region resolves so a fast tap cannot reach the gated flow before
    *  the verdict lands; the explanation waits, since it would be wrong for a user who
    *  turns out to be ungated. A sanctioned region disables it outright. */
-  const isTransferDisabled = isDollarBalanceGated || isRestrictedRegion || isRegionPending
-  const onTransferDisabledPress = isRegionPending ? undefined : onGatedDollarTap
+  const isTransferDisabled = isDollarBalanceGated || isRestrictedRegion || isRegionPending;
+  const onTransferDisabledPress = isRegionPending ? undefined : onGatedDollarTap;
 
   /** A gated transfer must not hide the button while something else already disables it:
    *  the disabled button is the user's entry point to the explanation (WalletOverview
@@ -743,23 +719,23 @@ export const HomeScreen: React.FC = () => {
    *  frame: the settings query behind the country is cache-first and the phone parse is
    *  synchronous. */
   const shouldShowTransferButton =
-    passesIosGate && !isTransferRegionPending && (!isTransferGated || isTransferDisabled)
+    passesIosGate && !isTransferRegionPending && (!isTransferGated || isTransferDisabled);
 
   if (shouldShowTransferButton) {
     buttons.unshift({
       title: LL.ConversionDetailsScreen.transfer(),
-      target: "conversionDetails",
-      icon: "transfer",
+      target: 'conversionDetails',
+      icon: 'transfer',
       disabled: isTransferDisabled,
       onDisabledPress: onTransferDisabledPress,
-    })
+    });
   }
 
   const AccountCreationNeededModal = (
     <Modal
       style={styles.modal}
       isVisible={modalVisible}
-      swipeDirection={modalVisible ? ["down"] : ["up"]}
+      swipeDirection={modalVisible ? ['down'] : ['up']}
       onSwipeComplete={() => setModalVisible(false)}
       animationOutTiming={1}
       swipeThreshold={50}
@@ -783,25 +759,25 @@ export const HomeScreen: React.FC = () => {
         <View style={styles.flex} />
       </View>
     </Modal>
-  )
+  );
 
   const handleSwitchPress = () => {
-    navigation.navigate("profileScreen")
-  }
+    navigation.navigate('profileScreen');
+  };
 
   return (
-    <Screen headerShown={false} edges={["top", "left", "right"]}>
+    <Screen headerShown={false} edges={['top', 'left', 'right']}>
       {AccountCreationNeededModal}
       <StableSatsModal
         isVisible={isStablesatModalVisible}
         setIsVisible={setIsStablesatModalVisible}
-        variant={isSelfCustodial ? "selfCustodial" : "custodial"}
+        variant={isSelfCustodial ? 'selfCustodial' : 'custodial'}
       />
       <TrialAccountLimitsModal
         isVisible={isUpgradeModalVisible}
         closeModal={closeUpgradeModal}
         beforeSubmit={() => {
-          reopenUpgradeModal.current = true
+          reopenUpgradeModal.current = true;
         }}
       />
       <DollarBalanceRestrictionModal
@@ -833,11 +809,11 @@ export const HomeScreen: React.FC = () => {
         deadlineTimestamp={migrateNowPrompt.deadlineTimestamp}
         timezone={migrateNowPrompt.timezone}
       />
-      <View {...testProps("home-header")} style={styles.balanceContainer}>
-        <View {...testProps("home-header-row")} style={styles.header}>
+      <View {...testProps('home-header')} style={styles.balanceContainer}>
+        <View {...testProps('home-header-row')} style={styles.header}>
           <GaloyIconButton
-            onPress={() => navigation.navigate("priceHistory")}
-            size={"medium"}
+            onPress={() => navigation.navigate('priceHistory')}
+            size={'medium'}
             name="graph"
             iconOnly={true}
             weight="bold"
@@ -847,21 +823,21 @@ export const HomeScreen: React.FC = () => {
               <Pressable onPress={canSwitchAccount ? handleSwitchPress : undefined}>
                 <View style={styles.profileContainer}>
                   <Text
-                    {...testProps("home-username")}
+                    {...testProps('home-username')}
                     type="p2"
                     maxFontSizeMultiplier={MAX_HEADER_FONT_SIZE_MULTIPLIER}
                   >
                     {usernameTitle}
                   </Text>
-                  {canSwitchAccount && <GaloyIcon name={"caret-down"} size={18} />}
+                  {canSwitchAccount && <GaloyIcon name={'caret-down'} size={18} />}
                 </View>
               </Pressable>
             )}
           </View>
           <GaloyIconButton
-            {...testProps("home-settings-button")}
-            onPress={() => navigation.navigate("settings")}
-            size={"medium"}
+            {...testProps('home-settings-button')}
+            onPress={() => navigation.navigate('settings')}
+            size={'medium'}
             name="menu"
             iconOnly={true}
             weight="bold"
@@ -876,15 +852,15 @@ export const HomeScreen: React.FC = () => {
         onModeChange={toggleBalanceMode}
       />
       <View style={styles.badgeSlot}>
-        {badgeSlotContent === "unseen" ? (
+        {badgeSlotContent === 'unseen' ? (
           <UnseenTxAmountBadge
             key={latestUnseenTxId}
-            amountText={unseenAmountText ?? ""}
+            amountText={unseenAmountText ?? ''}
             visible={showUnseenBadge}
             onPress={handleUnseenBadgePress}
             isOutgoing={isOutgoing}
           />
-        ) : badgeSlotContent === "pending" && pendingReceiveAmountText ? (
+        ) : badgeSlotContent === 'pending' && pendingReceiveAmountText ? (
           <PendingAmountBadge
             amountText={`+${pendingReceiveAmountText}`}
             onPress={openUnclaimedDepositsOnPress}
@@ -895,7 +871,7 @@ export const HomeScreen: React.FC = () => {
         ) : null}
       </View>
       <ScrollView
-        {...testProps("home-screen")}
+        {...testProps('home-screen')}
         contentContainerStyle={styles.scrollViewContainer}
         refreshControl={
           <RefreshControl
@@ -920,7 +896,7 @@ export const HomeScreen: React.FC = () => {
         <View style={styles.listItemsContainer}>
           {buttons.map((item) => (
             <React.Fragment key={item.icon}>
-              {item.icon === "qr-code" && <View style={styles.actionsSeparator} />}
+              {item.icon === 'qr-code' && <View style={styles.actionsSeparator} />}
               <View style={styles.button}>
                 <DisabledFeature
                   disabled={Boolean(item.disabled)}
@@ -960,19 +936,16 @@ export const HomeScreen: React.FC = () => {
         <SetDefaultAccountModal
           isVisible={setDefaultAccountModalVisible}
           toggleModal={() => {
-            toggleSetDefaultAccountModal()
-            navigation.navigate("receiveBitcoin")
+            toggleSetDefaultAccountModal();
+            navigation.navigate('receiveBitcoin');
           }}
         />
       </ScrollView>
-      <SlideUpHandle
-        bottomOffset={15}
-        onAction={() => navigation.navigate("transactionHistory")}
-      />
+      <SlideUpHandle bottomOffset={15} onAction={() => navigation.navigate('transactionHistory')} />
       <BackupNudgeModal isVisible={shouldShowModal && isFocused} onClose={dismissModal} />
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   scrollViewContainer: {
@@ -985,14 +958,14 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: 15,
     borderRadius: 12,
     backgroundColor: colors.grey5,
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     columnGap: 12,
   },
   noTransaction: {
-    alignItems: "center",
+    alignItems: 'center',
   },
   icon: {
     height: 34,
@@ -1006,25 +979,25 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
   },
   cover: {
-    height: "100%",
-    width: "100%",
+    height: '100%',
+    width: '100%',
   },
   viewModal: {
-    alignItems: "center",
+    alignItems: 'center',
     backgroundColor: colors.white,
-    height: "30%",
-    justifyContent: "flex-end",
+    height: '30%',
+    justifyContent: 'flex-end',
     paddingHorizontal: 20,
   },
   openWalletContainer: {
-    alignSelf: "stretch",
+    alignSelf: 'stretch',
     marginTop: 20,
   },
   recentTransaction: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
     columnGap: 10,
     backgroundColor: colors.grey5,
     borderTopLeftRadius: 12,
@@ -1034,34 +1007,34 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: 14,
   },
   button: {
-    maxWidth: "25%",
+    maxWidth: '25%',
     flexGrow: 1,
-    alignItems: "center",
+    alignItems: 'center',
   },
   balanceContainer: {
     marginTop: 7,
-    flexDirection: "column",
+    flexDirection: 'column',
     minHeight: 40,
   },
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginHorizontal: 20,
     marginTop: 6,
   },
   error: {
-    alignSelf: "center",
+    alignSelf: 'center',
     color: colors.error,
   },
   profileContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
   actionsSeparator: {
     width: 1,
-    alignSelf: "stretch",
+    alignSelf: 'stretch',
     backgroundColor: colors.grey4,
   },
   badgeSlot: {
@@ -1069,7 +1042,7 @@ const useStyles = makeStyles(({ colors }) => ({
     // overruns 35pt, and a fixed height clips it (#4120).
     minHeight: 35,
     marginVertical: 3,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-}))
+}));

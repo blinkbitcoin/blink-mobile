@@ -1,26 +1,25 @@
-import * as React from "react"
-import { ScrollView, View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Icon, makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Icon, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { ScrollView, View } from 'react-native';
 
 export const CardProcessingScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const handleNext = () => {
-    navigation.navigate("Primary")
-  }
+    navigation.navigate('Primary');
+  };
 
   return (
     <Screen>
@@ -28,12 +27,7 @@ export const CardProcessingScreen: React.FC = () => {
         <View style={styles.contentContainer}>
           <View style={styles.iconContainer}>
             <View style={styles.iconCircle}>
-              <Icon
-                name={"time-outline"}
-                color={colors._green}
-                size={40}
-                type="ionicon"
-              />
+              <Icon name={'time-outline'} color={colors._green} size={40} type="ionicon" />
             </View>
           </View>
 
@@ -52,8 +46,8 @@ export const CardProcessingScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   scrollView: {
@@ -65,7 +59,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingTop: 40,
   },
   contentContainer: {
-    alignItems: "center",
+    alignItems: 'center',
   },
   iconContainer: {
     marginBottom: 15,
@@ -75,18 +69,18 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 60,
     borderRadius: 30,
     backgroundColor: colors.grey5,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   title: {
     marginBottom: 10,
-    textAlign: "center",
-    fontWeight: "bold",
+    textAlign: 'center',
+    fontWeight: 'bold',
   },
   buttonsContainer: {
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-}))
+}));

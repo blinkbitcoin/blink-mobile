@@ -1,18 +1,17 @@
-import React from "react"
-import { TouchableOpacity, View } from "react-native"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { CardTransactionUiStatus } from "./types"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { CardTransactionUiStatus } from './types';
 
 type CardTransactionItemProps = {
-  merchantName: string
-  timeAgo: string
-  amount: string
-  status: CardTransactionUiStatus
-  onPress?: () => void
-}
+  merchantName: string;
+  timeAgo: string;
+  amount: string;
+  status: CardTransactionUiStatus;
+  onPress?: () => void;
+};
 
 export const CardTransactionItem: React.FC<CardTransactionItemProps> = ({
   merchantName,
@@ -21,11 +20,11 @@ export const CardTransactionItem: React.FC<CardTransactionItemProps> = ({
   status,
   onPress,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
 
   const statusConfig = {
     [CardTransactionUiStatus.Pending]: {
@@ -44,8 +43,8 @@ export const CardTransactionItem: React.FC<CardTransactionItemProps> = ({
       color: colors._orange,
       text: LL.CardFlow.TransactionStatus.reversed(),
     },
-  }
-  const { color: statusColor, text: statusText } = statusConfig[status]
+  };
+  const { color: statusColor, text: statusText } = statusConfig[status];
 
   const content = (
     <>
@@ -69,7 +68,7 @@ export const CardTransactionItem: React.FC<CardTransactionItemProps> = ({
         </Text>
       </View>
     </>
-  )
+  );
 
   if (onPress) {
     return (
@@ -82,16 +81,16 @@ export const CardTransactionItem: React.FC<CardTransactionItemProps> = ({
       >
         {content}
       </TouchableOpacity>
-    )
+    );
   }
 
-  return <View style={styles.container}>{content}</View>
-}
+  return <View style={styles.container}>{content}</View>;
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     minHeight: 55,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -100,13 +99,13 @@ const useStyles = makeStyles(({ colors }) => ({
   iconContainer: {
     width: 36,
     height: 36,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginRight: 12,
   },
   detailsColumn: {
     flex: 1,
-    justifyContent: "center",
+    justifyContent: 'center',
     marginRight: 12,
   },
   merchantName: {
@@ -117,7 +116,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 0,
   },
   amountColumn: {
-    alignItems: "flex-end",
+    alignItems: 'flex-end',
   },
   amount: {
     color: colors.black,
@@ -125,4 +124,4 @@ const useStyles = makeStyles(({ colors }) => ({
   status: {
     marginTop: 0,
   },
-}))
+}));

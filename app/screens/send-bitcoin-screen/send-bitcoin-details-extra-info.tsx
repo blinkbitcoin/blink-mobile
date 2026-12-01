@@ -1,55 +1,54 @@
-import React, { useRef, useCallback, useState } from "react"
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
+import type { AccountLevel } from '@app/graphql/level-context';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import { useCallback, useRef, useState } from 'react';
 
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { TrialAccountLimitsModal } from "@app/components/upgrade-account-modal"
-import { AccountLevel } from "@app/graphql/level-context"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useNavigation, useFocusEffect } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Text, makeStyles } from "@rn-vui/themed"
-
-import { AmountInvalidReason, AmountStatus } from "./payment-details"
+import { AmountInvalidReason, type AmountStatus } from './payment-details';
 
 export type SendBitcoinDetailsExtraInfoProps = {
-  errorMessage?: string
-  amountStatus: AmountStatus
-  currentLevel: AccountLevel
-}
+  errorMessage?: string;
+  amountStatus: AmountStatus;
+  currentLevel: AccountLevel;
+};
 
 export const SendBitcoinDetailsExtraInfo = ({
   errorMessage,
   amountStatus,
   currentLevel,
 }: SendBitcoinDetailsExtraInfoProps) => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [isUpgradeAccountModalVisible, setIsUpgradeAccountModalVisible] = useState(false)
-  const closeModal = () => setIsUpgradeAccountModalVisible(false)
-  const openModal = () => setIsUpgradeAccountModalVisible(true)
+  const [isUpgradeAccountModalVisible, setIsUpgradeAccountModalVisible] = useState(false);
+  const closeModal = () => setIsUpgradeAccountModalVisible(false);
+  const openModal = () => setIsUpgradeAccountModalVisible(true);
 
-  const reopenUpgradeModal = useRef(false)
+  const reopenUpgradeModal = useRef(false);
   useFocusEffect(
     useCallback(() => {
       if (reopenUpgradeModal.current) {
-        openModal()
-        reopenUpgradeModal.current = false
+        openModal();
+        reopenUpgradeModal.current = false;
       }
     }, []),
-  )
+  );
 
-  const { LL } = useI18nContext()
-  const { formatMoneyAmount } = useDisplayCurrency()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const { formatMoneyAmount } = useDisplayCurrency();
+  const styles = useStyles();
 
   if (errorMessage) {
-    return <GaloyErrorBox errorMessage={errorMessage} />
+    return <GaloyErrorBox errorMessage={errorMessage} />;
   }
 
   if (amountStatus.validAmount) {
-    return null
+    return null;
   }
 
   switch (amountStatus.invalidReason) {
@@ -67,22 +66,22 @@ export const SendBitcoinDetailsExtraInfo = ({
             closeModal={closeModal}
             isVisible={isUpgradeAccountModalVisible}
             beforeSubmit={() => {
-              reopenUpgradeModal.current = true
+              reopenUpgradeModal.current = true;
             }}
           />
-          {currentLevel === "ZERO" ? (
+          {currentLevel === 'ZERO' ? (
             <Text type="p2" style={styles.upgradeAccountText} onPress={openModal}>
               {LL.SendBitcoinScreen.upgradeAccountToIncreaseLimit()}
             </Text>
           ) : null}
-          {currentLevel === "ONE" ? (
+          {currentLevel === 'ONE' ? (
             <GaloyPrimaryButton
               title={LL.TransactionLimitsScreen.increaseLimits()}
-              onPress={() => navigation.navigate("fullOnboardingFlow")}
+              onPress={() => navigation.navigate('fullOnboardingFlow')}
             />
           ) : null}
         </>
-      )
+      );
     case AmountInvalidReason.InsufficientBalance:
       return (
         <GaloyErrorBox
@@ -90,17 +89,17 @@ export const SendBitcoinDetailsExtraInfo = ({
             balance: formatMoneyAmount({ moneyAmount: amountStatus.balance }),
           })}
         />
-      )
+      );
     default:
-      return null
+      return null;
   }
-}
+};
 
 const useStyles = makeStyles(() => {
   return {
     upgradeAccountText: {
       marginTop: 5,
-      textDecorationLine: "underline",
+      textDecorationLine: 'underline',
     },
-  }
-})
+  };
+});

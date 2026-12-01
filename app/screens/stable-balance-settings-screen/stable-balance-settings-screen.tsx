@@ -1,43 +1,36 @@
-import React, { useState } from "react"
-import { ActivityIndicator, View } from "react-native"
-
-import { makeStyles, Text } from "@rn-vui/themed"
-
-import { Screen } from "@app/components/screen"
-import { Switch } from "@app/components/atomic/switch"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { usePriceConversion } from "@app/hooks/use-price-conversion"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
-import { WalletCurrency } from "@app/graphql/generated"
-import { formatUsdInDisplay } from "@app/utils/amounts"
-import { testProps } from "@app/utils/testProps"
-
-import { StableBalanceConfirmModal } from "./stable-balance-confirm-modal"
-import { useStableBalanceToggle, useStableBalanceToggleQuote } from "./hooks"
+import { Switch } from '@app/components/atomic/switch';
+import { Screen } from '@app/components/screen';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { usePriceConversion } from '@app/hooks/use-price-conversion';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { formatUsdInDisplay } from '@app/utils/amounts';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { useStableBalanceToggle, useStableBalanceToggleQuote } from './hooks';
+import { StableBalanceConfirmModal } from './stable-balance-confirm-modal';
 
 const ToggleDirection = {
-  Activate: "activate",
-  Deactivate: "deactivate",
-} as const
-type ToggleDirection = (typeof ToggleDirection)[keyof typeof ToggleDirection]
+  Activate: 'activate',
+  Deactivate: 'deactivate',
+} as const;
+type ToggleDirection = (typeof ToggleDirection)[keyof typeof ToggleDirection];
 
-const SCREEN_TEST_ID = "stable-balance-settings-screen"
-const SWITCH_TEST_ID = "stable-balance-switch"
+const SCREEN_TEST_ID = 'stable-balance-settings-screen';
+const SWITCH_TEST_ID = 'stable-balance-switch';
 
 export const StableBalanceSettingsScreen: React.FC = () => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
-  const { formatMoneyAmount } = useDisplayCurrency()
-  const { convertMoneyAmount } = usePriceConversion()
-  const {
-    sdk,
-    isStableBalanceActive,
-    wallets,
-    refreshWallets,
-    refreshStableBalanceActive,
-  } = useSelfCustodialWallet()
-  const [pendingDirection, setPendingDirection] = useState<ToggleDirection | null>(null)
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+  const { formatMoneyAmount } = useDisplayCurrency();
+  const { convertMoneyAmount } = usePriceConversion();
+  const { sdk, isStableBalanceActive, wallets, refreshWallets, refreshStableBalanceActive } =
+    useSelfCustodialWallet();
+  const [pendingDirection, setPendingDirection] = useState<ToggleDirection | null>(null);
 
   const { busy, isRegionPending, displayValue, switchKey, apply, resyncSwitch } =
     useStableBalanceToggle({
@@ -46,54 +39,54 @@ export const StableBalanceSettingsScreen: React.FC = () => {
       refreshWallets,
       refreshStableBalanceActive,
       LL,
-    })
+    });
 
   /** An activation is refused until the region resolves, so the control waits with a
    *  spinner rather than accepting a tap it is about to undo. */
-  const isToggleWaiting = busy || isRegionPending
-  const isToggleDisabled = isToggleWaiting || !sdk
+  const isToggleWaiting = busy || isRegionPending;
+  const isToggleDisabled = isToggleWaiting || !sdk;
 
   const btcBalanceAmount =
-    wallets.find((w) => w.walletCurrency === WalletCurrency.Btc)?.balance.amount ?? 0
+    wallets.find((w) => w.walletCurrency === WalletCurrency.Btc)?.balance.amount ?? 0;
   const usdBalanceAmount =
-    wallets.find((w) => w.walletCurrency === WalletCurrency.Usd)?.balance.amount ?? 0
-  const hasUsdBalance = usdBalanceAmount > 0
-  const hasBtcBalance = btcBalanceAmount > 0
+    wallets.find((w) => w.walletCurrency === WalletCurrency.Usd)?.balance.amount ?? 0;
+  const hasUsdBalance = usdBalanceAmount > 0;
+  const hasBtcBalance = btcBalanceAmount > 0;
 
-  const isActivating = pendingDirection === ToggleDirection.Activate
-  const sourceBalance = isActivating ? btcBalanceAmount : usdBalanceAmount
-  const fromCurrency = isActivating ? WalletCurrency.Btc : WalletCurrency.Usd
+  const isActivating = pendingDirection === ToggleDirection.Activate;
+  const sourceBalance = isActivating ? btcBalanceAmount : usdBalanceAmount;
+  const fromCurrency = isActivating ? WalletCurrency.Btc : WalletCurrency.Usd;
 
   const toggleQuote = useStableBalanceToggleQuote({
     fromCurrency,
     sourceBalance,
     enabled: pendingDirection !== null,
-  })
+  });
 
   const handleToggle = (next: boolean) => {
     if (next && !hasBtcBalance) {
-      apply(true)
-      return
+      apply(true);
+      return;
     }
     if (!next && !hasUsdBalance) {
-      apply(false)
-      return
+      apply(false);
+      return;
     }
-    setPendingDirection(next ? ToggleDirection.Activate : ToggleDirection.Deactivate)
-  }
+    setPendingDirection(next ? ToggleDirection.Activate : ToggleDirection.Deactivate);
+  };
 
   const closeModal = () => {
-    setPendingDirection(null)
-    resyncSwitch()
-  }
+    setPendingDirection(null);
+    resyncSwitch();
+  };
 
   const handleConfirmModal = async () => {
-    const activate = pendingDirection === ToggleDirection.Activate
-    setPendingDirection(null)
-    await apply(activate)
-  }
+    const activate = pendingDirection === ToggleDirection.Activate;
+    setPendingDirection(null);
+    await apply(activate);
+  };
 
-  const showFeeRow = sourceBalance > 0
+  const showFeeRow = sourceBalance > 0;
 
   return (
     <Screen>
@@ -148,8 +141,8 @@ export const StableBalanceSettingsScreen: React.FC = () => {
         onCancel={closeModal}
       />
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -159,14 +152,14 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 16,
   },
   title: {
-    fontWeight: "600",
+    fontWeight: '600',
   },
   description: {
     color: colors.grey2,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
     paddingVertical: 12,
     borderTopWidth: 1,
@@ -178,7 +171,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 2,
   },
   rowTitle: {
-    fontWeight: "600",
+    fontWeight: '600',
   },
   rowHint: {
     color: colors.grey2,
@@ -186,4 +179,4 @@ const useStyles = makeStyles(({ colors }) => ({
   spinner: {
     marginRight: 4,
   },
-}))
+}));

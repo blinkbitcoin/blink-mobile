@@ -1,23 +1,22 @@
-import { Linking, Pressable, Share, View } from "react-native"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useClipboard } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useClipboard } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { Linking, Pressable, Share, View } from 'react-native';
 
 const addressTypes = {
-  lightning: "lightning",
-  pos: "pos",
-  paycode: "paycode",
-} as const
+  lightning: 'lightning',
+  pos: 'pos',
+  paycode: 'paycode',
+} as const;
 
 type AddressComponentprops = {
-  address: string
-  addressType: (typeof addressTypes)[keyof typeof addressTypes]
-  title: string
-  useGlobeIcon?: boolean
-  onToggleDescription?: () => void
-}
+  address: string;
+  addressType: (typeof addressTypes)[keyof typeof addressTypes];
+  title: string;
+  useGlobeIcon?: boolean;
+  onToggleDescription?: () => void;
+};
 
 const AddressComponent: React.FC<AddressComponentprops> = ({
   address,
@@ -26,34 +25,34 @@ const AddressComponent: React.FC<AddressComponentprops> = ({
   onToggleDescription,
   useGlobeIcon,
 }) => {
-  const { LL } = useI18nContext()
-  const { copyToClipboard } = useClipboard()
+  const { LL } = useI18nContext();
+  const { copyToClipboard } = useClipboard();
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
   const trimmedUrl =
-    address.includes("https://") || address.includes("http://")
-      ? address.replace("https://", "")
-      : address
+    address.includes('https://') || address.includes('http://')
+      ? address.replace('https://', '')
+      : address;
 
   const getClipboardMessage = () => {
     switch (addressType) {
       case addressTypes.lightning:
-        return LL.GaloyAddressScreen.copiedLightningAddressToClipboard()
+        return LL.GaloyAddressScreen.copiedLightningAddressToClipboard();
       case addressTypes.pos:
-        return LL.GaloyAddressScreen.copiedCashRegisterLinkToClipboard()
+        return LL.GaloyAddressScreen.copiedCashRegisterLinkToClipboard();
       case addressTypes.paycode:
-        return LL.GaloyAddressScreen.copiedPaycodeToClipboard()
+        return LL.GaloyAddressScreen.copiedPaycodeToClipboard();
     }
-  }
+  };
 
   const handleCopyToClipboard = () => {
     copyToClipboard({
       content: address,
       message: getClipboardMessage(),
-    })
-  }
+    });
+  };
 
   return (
     <View style={styles.container}>
@@ -84,7 +83,7 @@ const AddressComponent: React.FC<AddressComponentprops> = ({
               Share.share({
                 url: address,
                 message: address,
-              })
+              });
             }}
           >
             <GaloyIcon name="share" size={20} color={colors.black} />
@@ -92,24 +91,24 @@ const AddressComponent: React.FC<AddressComponentprops> = ({
         </View>
       </View>
     </View>
-  )
-}
+  );
+};
 
-export default AddressComponent
+export default AddressComponent;
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     rowGap: 20,
-    width: "100%",
+    width: '100%',
   },
   titleContainer: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    width: "100%",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
   },
   addressTitle: {
     fontSize: 16,
@@ -117,11 +116,11 @@ const useStyles = makeStyles(({ colors }) => ({
     flexShrink: 1,
   },
   infoContainer: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    width: "100%",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
     backgroundColor: colors.grey5,
     paddingVertical: 16,
     paddingHorizontal: 8,
@@ -134,24 +133,24 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 24,
   },
   descriptionContainer: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     columnGap: 5,
   },
   descriptionText: {
     color: colors.primary,
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
     fontSize: 14,
     lineHeight: 18,
-    fontWeight: "600",
+    fontWeight: '600',
   },
   iconsContainer: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     columnGap: 20,
   },
-}))
+}));

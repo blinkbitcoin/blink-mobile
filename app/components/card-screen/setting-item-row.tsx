@@ -1,30 +1,30 @@
-import React, { useState } from "react"
-import { Pressable, StyleProp, TextStyle, View, ViewStyle } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, type StyleProp, type TextStyle, View, type ViewStyle } from 'react-native';
 
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-
-const ICON_SIZE = 16
+const ICON_SIZE = 16;
 
 type StyleProps = {
-  hovering: boolean
-  hasSubtitle: boolean
-}
+  hovering: boolean;
+  hasSubtitle: boolean;
+};
 
 type SettingItemRowProps = {
-  title: string
-  subtitle?: string
-  leftIcon?: IconNamesType
-  leftIconColor?: string
-  leftIconSize?: number
+  title: string;
+  subtitle?: string;
+  leftIcon?: IconNamesType;
+  leftIconColor?: string;
+  leftIconSize?: number;
   /** Drops the standalone-card surface when the row sits inside a grouped list. */
-  containerStyle?: StyleProp<ViewStyle>
-  titleStyle?: StyleProp<TextStyle>
-  subtitleStyle?: StyleProp<TextStyle>
-  rightIcon?: IconNamesType | null
-  rightIconColor?: string
-  onPress?: () => void
-}
+  containerStyle?: StyleProp<ViewStyle>;
+  titleStyle?: StyleProp<TextStyle>;
+  subtitleStyle?: StyleProp<TextStyle>;
+  rightIcon?: IconNamesType | null;
+  rightIconColor?: string;
+  onPress?: () => void;
+};
 
 export const SettingItemRow: React.FC<SettingItemRowProps> = ({
   title,
@@ -35,25 +35,25 @@ export const SettingItemRow: React.FC<SettingItemRowProps> = ({
   containerStyle,
   titleStyle,
   subtitleStyle,
-  rightIcon = "caret-right",
+  rightIcon = 'caret-right',
   rightIconColor,
   onPress,
 }) => {
-  const [hovering, setHovering] = useState(false)
-  const hasSubtitle = Boolean(subtitle)
-  const styles = useStyles({ hovering, hasSubtitle })
+  const [hovering, setHovering] = useState(false);
+  const hasSubtitle = Boolean(subtitle);
+  const styles = useStyles({ hovering, hasSubtitle });
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const iconColor = leftIconColor ?? colors.black
+  const iconColor = leftIconColor ?? colors.black;
 
   const renderLeftIcon = () => {
     if (leftIcon) {
-      return <GaloyIcon name={leftIcon} size={leftIconSize} color={iconColor} />
+      return <GaloyIcon name={leftIcon} size={leftIconSize} color={iconColor} />;
     }
-    return null
-  }
+    return null;
+  };
 
   const content = (
     <>
@@ -63,14 +63,10 @@ export const SettingItemRow: React.FC<SettingItemRowProps> = ({
         {subtitle && <Text style={[styles.subtitle, subtitleStyle]}>{subtitle}</Text>}
       </View>
       {rightIcon && (
-        <GaloyIcon
-          name={rightIcon}
-          size={ICON_SIZE}
-          color={rightIconColor ?? colors.primary}
-        />
+        <GaloyIcon name={rightIcon} size={ICON_SIZE} color={rightIconColor ?? colors.primary} />
       )}
     </>
-  )
+  );
 
   if (onPress) {
     return (
@@ -84,19 +80,19 @@ export const SettingItemRow: React.FC<SettingItemRowProps> = ({
       >
         {content}
       </Pressable>
-    )
+    );
   }
 
-  return <View style={[styles.container, containerStyle]}>{content}</View>
-}
+  return <View style={[styles.container, containerStyle]}>{content}</View>;
+};
 
 const useStyles = makeStyles(({ colors }, { hovering, hasSubtitle }: StyleProps) => {
-  const baseBackground = hasSubtitle ? colors.grey5 : colors.transparent
+  const baseBackground = hasSubtitle ? colors.grey5 : colors.transparent;
 
   return {
     container: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       backgroundColor: hovering ? colors.grey4 : baseBackground,
       borderRadius: hasSubtitle ? 8 : 0,
       paddingVertical: 14,
@@ -109,17 +105,17 @@ const useStyles = makeStyles(({ colors }, { hovering, hasSubtitle }: StyleProps)
     },
     title: {
       color: colors.black,
-      fontFamily: "Source Sans Pro",
+      fontFamily: 'Source Sans Pro',
       fontSize: 14,
-      fontWeight: "400",
+      fontWeight: '400',
       lineHeight: 20,
     },
     subtitle: {
       color: colors.grey2,
-      fontFamily: "Source Sans Pro",
+      fontFamily: 'Source Sans Pro',
       fontSize: 14,
-      fontWeight: "400",
+      fontWeight: '400',
       lineHeight: 20,
     },
-  }
-})
+  };
+});

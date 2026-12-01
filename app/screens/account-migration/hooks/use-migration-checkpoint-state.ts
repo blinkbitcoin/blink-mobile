@@ -1,29 +1,27 @@
-import { useCallback, useRef, useState } from "react"
-
-import { useFocusEffect } from "@react-navigation/native"
-
-import { useAppConfig } from "@app/hooks/use-app-config"
-import { reportError } from "@app/utils/error-logging"
+import { useAppConfig } from '@app/hooks/use-app-config';
+import { reportError } from '@app/utils/error-logging';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useRef, useState } from 'react';
 
 import {
-  MigrationCheckpoint,
-  type StoredCheckpoint,
   clearCheckpointFromStorage,
   getStorageKey,
   isCommitPointCheckpoint,
   loadCheckpoint,
+  type MigrationCheckpoint,
   mergeCheckpoint,
+  type StoredCheckpoint,
   saveCheckpointToStorage,
-} from "../utils/migration-checkpoint-storage"
+} from '../utils/migration-checkpoint-storage';
 
-import { useCustodialOwnerId } from "./use-custodial-owner-id"
+import { useCustodialOwnerId } from './use-custodial-owner-id';
 
 /** Named rather than positional so a caller setting only one field does not pass a
  *  placeholder for the other. */
 type SaveCheckpointOptions = {
-  provisionedAccountId?: string
-  expectedReceiveSats?: number
-}
+  provisionedAccountId?: string;
+  expectedReceiveSats?: number;
+};
 
 /**
  * The persisted migration checkpoint's state and writes, free of any navigation
@@ -31,23 +29,19 @@ type SaveCheckpointOptions = {
  * resume state without instantiating a navigator-bound hook.
  */
 export const useMigrationCheckpointState = () => {
-  const {
-    ownerId,
-    loading: ownerLoading,
-    refetch: refetchOwnerId,
-  } = useCustodialOwnerId()
-  const [stored, setStored] = useState<StoredCheckpoint | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [hasError, setHasError] = useState(false)
-  const isFocusedRef = useRef(true)
+  const { ownerId, loading: ownerLoading, refetch: refetchOwnerId } = useCustodialOwnerId();
+  const [stored, setStored] = useState<StoredCheckpoint | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const isFocusedRef = useRef(true);
 
   const {
     appConfig: {
       galoyInstance: { name: environment },
     },
-  } = useAppConfig()
+  } = useAppConfig();
 
-  const storageKey = getStorageKey(environment)
+  const storageKey = getStorageKey(environment);
 
   /** The error only clears on a read that succeeds, never at the start of one: a retry
    *  that cleared it up front would hand consumers the still-empty state as settled data
@@ -58,19 +52,19 @@ export const useMigrationCheckpointState = () => {
     (): Promise<void> =>
       loadCheckpoint(storageKey)
         .then((storedCheckpoint) => {
-          if (!isFocusedRef.current) return
-          setStored(storedCheckpoint ?? null)
-          setHasError(false)
-          setLoading(false)
+          if (!isFocusedRef.current) return;
+          setStored(storedCheckpoint ?? null);
+          setHasError(false);
+          setLoading(false);
         })
         .catch((err) => {
-          reportError("Checkpoint load", err)
-          if (!isFocusedRef.current) return
-          setHasError(true)
-          setLoading(false)
+          reportError('Checkpoint load', err);
+          if (!isFocusedRef.current) return;
+          setHasError(true);
+          setLoading(false);
         }),
     [storageKey],
-  )
+  );
 
   /** The owner query joins the reload because the ids below are keyed by it, and this hook
    *  resolves it on its OWN uncached instance: it can fail while a caller's separate
@@ -78,33 +72,31 @@ export const useMigrationCheckpointState = () => {
    *  retry. Reloading storage alone would replay that same null forever. Swallowed like the
    *  load, so the caller keeps one promise that resolves whatever failed. */
   const reload = useCallback(async (): Promise<void> => {
-    await Promise.all([load(), refetchOwnerId().catch(() => undefined)])
-  }, [load, refetchOwnerId])
+    await Promise.all([load(), refetchOwnerId().catch(() => undefined)]);
+  }, [load, refetchOwnerId]);
 
   const reloadCheckpoint = useCallback(() => {
-    isFocusedRef.current = true
+    isFocusedRef.current = true;
 
-    load()
+    load();
 
     return () => {
-      isFocusedRef.current = false
-    }
-  }, [load])
+      isFocusedRef.current = false;
+    };
+  }, [load]);
 
   /** Reloads on every focus: the root blocker and the settings entry stay mounted below
    *  the flow while it advances, so a mount-only read would keep offering a restart
    *  after the user already has a resumable step. */
-  useFocusEffect(reloadCheckpoint)
+  useFocusEffect(reloadCheckpoint);
 
   /** A checkpoint belongs to the custodial account that saved it; another profile on the
    *  same device starts its own flow instead of resuming, and inheriting, this one. */
   const isOwnedByActiveAccount =
-    !stored?.custodialAccountId || stored.custodialAccountId === ownerId
-  const checkpoint = isOwnedByActiveAccount ? (stored?.step ?? null) : null
-  const accountId = isOwnedByActiveAccount ? (stored?.accountId ?? null) : null
-  const expectedReceiveSats = isOwnedByActiveAccount
-    ? (stored?.expectedReceiveSats ?? null)
-    : null
+    !stored?.custodialAccountId || stored.custodialAccountId === ownerId;
+  const checkpoint = isOwnedByActiveAccount ? (stored?.step ?? null) : null;
+  const accountId = isOwnedByActiveAccount ? (stored?.accountId ?? null) : null;
+  const expectedReceiveSats = isOwnedByActiveAccount ? (stored?.expectedReceiveSats ?? null) : null;
 
   /** Resolves false when the write fails, so callers can stop the flow instead of
    *  advancing on a checkpoint that only exists in memory. Re-sending what this hook
@@ -121,40 +113,39 @@ export const useMigrationCheckpointState = () => {
       /** Without a resolved owner the checkpoint cannot be keyed, and saving would erase the
        *  stored owner + account id via mergeCheckpoint; refuse so a null-owner window (an
        *  offline owner query) never wipes real progress. Callers gate on the false. */
-      if (!ownerId) return false
+      if (!ownerId) return false;
       const update = {
         step,
         accountId: provisionedAccountId ?? accountId ?? undefined,
         custodialAccountId: ownerId,
-        expectedReceiveSats:
-          expectedReceiveSatsUpdate ?? expectedReceiveSats ?? undefined,
-      }
-      setStored((existing) => mergeCheckpoint(existing, update))
+        expectedReceiveSats: expectedReceiveSatsUpdate ?? expectedReceiveSats ?? undefined,
+      };
+      setStored((existing) => mergeCheckpoint(existing, update));
       try {
-        await saveCheckpointToStorage(storageKey, update)
-        return true
+        await saveCheckpointToStorage(storageKey, update);
+        return true;
       } catch (err) {
-        reportError("Checkpoint save", err)
-        return false
+        reportError('Checkpoint save', err);
+        return false;
       }
     },
     [storageKey, ownerId, accountId, expectedReceiveSats],
-  )
+  );
 
   const clearCheckpoint = useCallback(() => {
-    setStored(null)
+    setStored(null);
     return clearCheckpointFromStorage(storageKey).catch((err) => {
-      reportError("Checkpoint clear", err)
-    })
-  }, [storageKey])
+      reportError('Checkpoint clear', err);
+    });
+  }, [storageKey]);
 
   /** A provisioned account is only stored alongside a checkpoint, so it gates resumability. */
-  const hasResumableCheckpoint = Boolean(accountId)
+  const hasResumableCheckpoint = Boolean(accountId);
 
   /** Reads the same predicate the route resolver does, so the decision to resume and the
    *  screen resumed to stay one rule. Without a provisioned account there is nothing to
    *  jump forward to, whatever the stored step says. */
-  const isAtCommitPoint = hasResumableCheckpoint && isCommitPointCheckpoint(checkpoint)
+  const isAtCommitPoint = hasResumableCheckpoint && isCommitPointCheckpoint(checkpoint);
 
   return {
     checkpoint,
@@ -176,5 +167,5 @@ export const useMigrationCheckpointState = () => {
     clearCheckpoint,
     hasResumableCheckpoint,
     isAtCommitPoint,
-  }
-}
+  };
+};

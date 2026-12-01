@@ -1,32 +1,31 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
 import {
   InfoCard,
   MultiLineField,
   OptionRow,
   ShippingAddressForm,
-} from "@app/components/card-screen"
-import { CheckboxRow } from "@app/components/checkbox-row"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Delivery, ShippingAddress } from "@app/screens/card-screen/types"
-import { addressToLines } from "@app/screens/card-screen/utils"
+} from '@app/components/card-screen';
+import { CheckboxRow } from '@app/components/checkbox-row';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { Delivery, type ShippingAddress } from '@app/screens/card-screen/types';
+import { addressToLines } from '@app/screens/card-screen/utils';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { useSharedStepStyles } from "./shared-styles"
+import { useSharedStepStyles } from './shared-styles';
 
 type ShippingStepProps = {
-  hasRegisteredAddress: boolean
-  registeredAddress: ShippingAddress
-  useRegisteredAddress: boolean
-  onToggleUseRegisteredAddress: () => void
-  customAddress: ShippingAddress
-  onCustomAddressChange: (address: ShippingAddress) => void
-  onFormValidityChange?: (isValid: boolean) => void
-}
+  hasRegisteredAddress: boolean;
+  registeredAddress: ShippingAddress;
+  useRegisteredAddress: boolean;
+  onToggleUseRegisteredAddress: () => void;
+  customAddress: ShippingAddress;
+  onCustomAddressChange: (address: ShippingAddress) => void;
+  onFormValidityChange?: (isValid: boolean) => void;
+};
 
 export const ShippingStep: React.FC<ShippingStepProps> = ({
   hasRegisteredAddress,
@@ -37,23 +36,23 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
   onCustomAddressChange,
   onFormValidityChange,
 }) => {
-  const sharedStyles = useSharedStepStyles()
-  const localStyles = useLocalStyles()
+  const sharedStyles = useSharedStepStyles();
+  const localStyles = useLocalStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const { replaceCardDeliveryConfig } = useRemoteConfig()
-  const { formatCurrency } = useDisplayCurrency()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const { replaceCardDeliveryConfig } = useRemoteConfig();
+  const { formatCurrency } = useDisplayCurrency();
 
-  const { Shipping: shippingLL } = LL.CardFlow.OrderPhysicalCard
+  const { Shipping: shippingLL } = LL.CardFlow.OrderPhysicalCard;
 
-  const standardConfig = replaceCardDeliveryConfig[Delivery.Standard]
+  const standardConfig = replaceCardDeliveryConfig[Delivery.Standard];
 
   const standardDays = shippingLL.businessDays({
     day1: standardConfig.minDays.toString(),
     day2: standardConfig.maxDays.toString(),
-  })
+  });
 
   const standardPrice =
     standardConfig.priceUsd === 0
@@ -61,17 +60,14 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
       : formatCurrency({
           amountInMajorUnits: standardConfig.priceUsd,
           currency: WalletCurrency.Usd,
-        })
+        });
 
   return (
     <>
       {hasRegisteredAddress && useRegisteredAddress && (
         <View style={sharedStyles.section}>
           <Text style={sharedStyles.sectionTitle}>{shippingLL.registeredAddress()}</Text>
-          <MultiLineField
-            lines={addressToLines(registeredAddress, false)}
-            leftIcon="map-pin"
-          />
+          <MultiLineField lines={addressToLines(registeredAddress, false)} leftIcon="map-pin" />
         </View>
       )}
 
@@ -143,8 +139,8 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
         size="lg"
       />
     </>
-  )
-}
+  );
+};
 
 const useLocalStyles = makeStyles(() => ({
   checkboxFormGroup: {
@@ -152,6 +148,6 @@ const useLocalStyles = makeStyles(() => ({
   },
   deliveryCard: {
     borderRadius: 8,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
-}))
+}));

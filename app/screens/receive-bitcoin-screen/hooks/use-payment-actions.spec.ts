@@ -1,190 +1,189 @@
-import { renderHook, act } from "@testing-library/react-hooks"
-import { Share, Alert } from "react-native"
-
-import { usePaymentActions } from "@app/screens/receive-bitcoin-screen/hooks/use-payment-actions"
-import { Invoice } from "@app/screens/receive-bitcoin-screen/payment/index.types"
+import { usePaymentActions } from '@app/screens/receive-bitcoin-screen/hooks/use-payment-actions';
+import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import { act, renderHook } from '@testing-library/react-hooks';
+import { Alert, Share } from 'react-native';
 
 const mockLL = {
   ReceiveScreen: {
-    copyClipboard: jest.fn(() => "Copied lightning invoice"),
-    copyClipboardBitcoin: jest.fn(() => "Copied bitcoin address"),
-    copyClipboardPaycode: jest.fn(() => "Copied paycode"),
+    copyClipboard: jest.fn(() => 'Copied lightning invoice'),
+    copyClipboardBitcoin: jest.fn(() => 'Copied bitcoin address'),
+    copyClipboardPaycode: jest.fn(() => 'Copied paycode'),
   },
-}
+};
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({ LL: mockLL }),
-}))
+}));
 
-const mockToastShow = jest.fn()
-jest.mock("@app/utils/toast", () => ({
-  toastShow: (...args: ReadonlyArray<Record<string, unknown>>) => mockToastShow(...args),
-}))
+const mockToastShow = jest.fn();
+jest.mock('@app/utils/toast', () => ({
+  toastShow: (...args: readonly Record<string, unknown>[]) => mockToastShow(...args),
+}));
 
-const mockSetString = jest.fn()
-jest.mock("@react-native-clipboard/clipboard", () => ({
-  setString: (...args: ReadonlyArray<string>) => mockSetString(...args),
-}))
+const mockSetString = jest.fn();
+jest.mock('@react-native-clipboard/clipboard', () => ({
+  setString: (...args: readonly string[]) => mockSetString(...args),
+}));
 
-const mockRecordError = jest.fn()
-jest.mock("@react-native-firebase/crashlytics", () => () => ({
-  recordError: (...args: ReadonlyArray<Error>) => mockRecordError(...args),
+const mockRecordError = jest.fn();
+jest.mock('@react-native-firebase/crashlytics', () => () => ({
+  recordError: (...args: readonly Error[]) => mockRecordError(...args),
   log: jest.fn(),
-}))
+}));
 
 // toastShow receives the message as a function of LL; resolve it the way toastShow would
 const toastMessage = (): string => {
   const { message } = mockToastShow.mock.calls[0][0] as {
-    message: (ll: typeof mockLL) => string
-  }
-  return message(mockLL)
-}
+    message: (ll: typeof mockLL) => string;
+  };
+  return message(mockLL);
+};
 
-describe("usePaymentActions", () => {
+describe('usePaymentActions', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  describe("copyToClipboard", () => {
-    it("does nothing when copyableContent is undefined", () => {
+  describe('copyToClipboard', () => {
+    it('does nothing when copyableContent is undefined', () => {
       const { result } = renderHook(() =>
         usePaymentActions({ copyableContent: undefined, invoiceType: Invoice.Lightning }),
-      )
+      );
 
       act(() => {
-        result.current.copyToClipboard()
-      })
+        result.current.copyToClipboard();
+      });
 
-      expect(mockSetString).not.toHaveBeenCalled()
-      expect(mockToastShow).not.toHaveBeenCalled()
-    })
+      expect(mockSetString).not.toHaveBeenCalled();
+      expect(mockToastShow).not.toHaveBeenCalled();
+    });
 
-    it("copies content and shows lightning toast", () => {
+    it('copies content and shows lightning toast', () => {
       const { result } = renderHook(() =>
         usePaymentActions({
-          copyableContent: "lnbc1invoice",
+          copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
         }),
-      )
+      );
 
       act(() => {
-        result.current.copyToClipboard()
-      })
+        result.current.copyToClipboard();
+      });
 
-      expect(mockSetString).toHaveBeenCalledWith("lnbc1invoice")
+      expect(mockSetString).toHaveBeenCalledWith('lnbc1invoice');
       expect(mockToastShow).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: "success",
+          type: 'success',
           LL: mockLL,
         }),
-      )
-      expect(toastMessage()).toBe("Copied lightning invoice")
-    })
+      );
+      expect(toastMessage()).toBe('Copied lightning invoice');
+    });
 
-    it("copies content and shows onchain toast", () => {
+    it('copies content and shows onchain toast', () => {
       const { result } = renderHook(() =>
         usePaymentActions({
-          copyableContent: "bc1qtest",
+          copyableContent: 'bc1qtest',
           invoiceType: Invoice.OnChain,
         }),
-      )
+      );
 
       act(() => {
-        result.current.copyToClipboard()
-      })
+        result.current.copyToClipboard();
+      });
 
-      expect(mockSetString).toHaveBeenCalledWith("bc1qtest")
-      expect(mockToastShow).toHaveBeenCalledTimes(1)
-      expect(toastMessage()).toBe("Copied bitcoin address")
-    })
+      expect(mockSetString).toHaveBeenCalledWith('bc1qtest');
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
+      expect(toastMessage()).toBe('Copied bitcoin address');
+    });
 
-    it("copies content and shows paycode toast", () => {
+    it('copies content and shows paycode toast', () => {
       const { result } = renderHook(() =>
         usePaymentActions({
-          copyableContent: "user@blink.sv",
+          copyableContent: 'user@blink.sv',
           invoiceType: Invoice.PayCode,
         }),
-      )
+      );
 
       act(() => {
-        result.current.copyToClipboard()
-      })
+        result.current.copyToClipboard();
+      });
 
-      expect(mockSetString).toHaveBeenCalledWith("user@blink.sv")
-      expect(mockToastShow).toHaveBeenCalledTimes(1)
-      expect(toastMessage()).toBe("Copied paycode")
-    })
-  })
+      expect(mockSetString).toHaveBeenCalledWith('user@blink.sv');
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
+      expect(toastMessage()).toBe('Copied paycode');
+    });
+  });
 
-  describe("share", () => {
-    it("does nothing when copyableContent is undefined", async () => {
-      const shareSpy = jest.spyOn(Share, "share")
+  describe('share', () => {
+    it('does nothing when copyableContent is undefined', async () => {
+      const shareSpy = jest.spyOn(Share, 'share');
       const { result } = renderHook(() =>
         usePaymentActions({ copyableContent: undefined, invoiceType: Invoice.Lightning }),
-      )
+      );
 
       await act(async () => {
-        await result.current.share()
-      })
+        await result.current.share();
+      });
 
-      expect(shareSpy).not.toHaveBeenCalled()
-    })
+      expect(shareSpy).not.toHaveBeenCalled();
+    });
 
-    it("shares content via Share API", async () => {
-      const shareSpy = jest.spyOn(Share, "share").mockResolvedValue({
+    it('shares content via Share API', async () => {
+      const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({
         action: Share.sharedAction,
         activityType: undefined,
-      })
+      });
 
       const { result } = renderHook(() =>
         usePaymentActions({
-          copyableContent: "lnbc1invoice",
+          copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
         }),
-      )
+      );
 
       await act(async () => {
-        await result.current.share()
-      })
+        await result.current.share();
+      });
 
-      expect(shareSpy).toHaveBeenCalledWith({ message: "lnbc1invoice" })
-    })
+      expect(shareSpy).toHaveBeenCalledWith({ message: 'lnbc1invoice' });
+    });
 
-    it("records error on share failure", async () => {
-      const error = new Error("Share failed")
-      jest.spyOn(Share, "share").mockRejectedValue(error)
-      const alertSpy = jest.spyOn(Alert, "alert")
+    it('records error on share failure', async () => {
+      const error = new Error('Share failed');
+      jest.spyOn(Share, 'share').mockRejectedValue(error);
+      const alertSpy = jest.spyOn(Alert, 'alert');
 
       const { result } = renderHook(() =>
         usePaymentActions({
-          copyableContent: "lnbc1invoice",
+          copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
         }),
-      )
+      );
 
       await act(async () => {
-        await result.current.share()
-      })
+        await result.current.share();
+      });
 
-      expect(mockRecordError).toHaveBeenCalledWith(error)
-      expect(alertSpy).toHaveBeenCalledWith("Share failed")
-    })
+      expect(mockRecordError).toHaveBeenCalledWith(error);
+      expect(alertSpy).toHaveBeenCalledWith('Share failed');
+    });
 
-    it("ignores non-Error rejection", async () => {
-      jest.spyOn(Share, "share").mockRejectedValue("string error")
+    it('ignores non-Error rejection', async () => {
+      jest.spyOn(Share, 'share').mockRejectedValue('string error');
 
       const { result } = renderHook(() =>
         usePaymentActions({
-          copyableContent: "lnbc1invoice",
+          copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
         }),
-      )
+      );
 
       await act(async () => {
-        await result.current.share()
-      })
+        await result.current.share();
+      });
 
-      expect(mockRecordError).not.toHaveBeenCalled()
-    })
-  })
-})
+      expect(mockRecordError).not.toHaveBeenCalled();
+    });
+  });
+});

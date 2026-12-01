@@ -1,49 +1,47 @@
-import {
-  type BreezSdkInterface,
-  type GetInfoResponse,
-  type TokenBalance,
-} from "@breeztech/breez-sdk-spark-react-native"
+import type {
+  BreezSdkInterface,
+  GetInfoResponse,
+  TokenBalance,
+} from '@breeztech/breez-sdk-spark-react-native';
 
-import { requireSparkTokenIdentifier, SparkToken } from "../config"
-import { recordErrorOnce } from "../logging"
+import { requireSparkTokenIdentifier, SparkToken } from '../config';
+import { recordErrorOnce } from '../logging';
 
 const listTokenBalances = (info: GetInfoResponse): TokenBalance[] =>
   info.tokenBalances instanceof Map
     ? [...info.tokenBalances.values()]
-    : Object.values(info.tokenBalances ?? {})
+    : Object.values(info.tokenBalances ?? {});
 
 export const findUsdbToken = (info: GetInfoResponse): TokenBalance | undefined => {
-  const expectedIdentifier = requireSparkTokenIdentifier()
+  const expectedIdentifier = requireSparkTokenIdentifier();
   const match = listTokenBalances(info).find(
     (token) => token.tokenMetadata?.identifier === expectedIdentifier,
-  )
+  );
   if (!match) {
     // A wallet that never held USDB legitimately has no entry; see the
     // USD-history guard in wallet-snapshot.ts for the defect sub-case.
     recordErrorOnce(
       `spark-token-not-found:${expectedIdentifier}`,
-      new Error(
-        `Spark token ${expectedIdentifier} not present in tokenBalances response`,
-      ),
+      new Error(`Spark token ${expectedIdentifier} not present in tokenBalances response`),
       { expected: true },
-    )
+    );
   }
-  return match
-}
+  return match;
+};
 
 export const fetchUsdbDecimals = async (sdk: BreezSdkInterface): Promise<number> => {
-  const info = await sdk.getInfo({ ensureSynced: false })
-  const token = findUsdbToken(info)
-  if (!token) return SparkToken.DefaultDecimals
-  const decimals = token.tokenMetadata?.decimals
+  const info = await sdk.getInfo({ ensureSynced: false });
+  const token = findUsdbToken(info);
+  if (!token) return SparkToken.DefaultDecimals;
+  const decimals = token.tokenMetadata?.decimals;
   if (decimals === undefined) {
     recordErrorOnce(
-      "spark-token-decimals-missing",
+      'spark-token-decimals-missing',
       new Error(
         `Spark token decimals missing from metadata; falling back to ${SparkToken.DefaultDecimals}`,
       ),
-    )
-    return SparkToken.DefaultDecimals
+    );
+    return SparkToken.DefaultDecimals;
   }
-  return decimals
-}
+  return decimals;
+};

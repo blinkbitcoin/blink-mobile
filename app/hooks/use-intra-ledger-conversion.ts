@@ -1,124 +1,118 @@
-import { useState } from "react"
-import { recordAppError } from "@app/utils/error-reporting"
-
 import {
   HomeAuthedDocument,
   PaymentSendResult,
   useIntraLedgerPaymentSendMutation,
   useIntraLedgerUsdPaymentSendMutation,
   WalletCurrency,
-} from "@app/graphql/generated"
-import { getErrorMessages } from "@app/graphql/utils"
-import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { WalletDescriptor } from "@app/types/wallets.types"
-import { logConversionAttempt, logConversionResult } from "@app/utils/analytics"
-import { triggerHapticFeedback } from "@app/utils/helper"
+} from '@app/graphql/generated';
+import { getErrorMessages } from '@app/graphql/utils';
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { WalletDescriptor } from '@app/types/wallets.types';
+import { logConversionAttempt, logConversionResult } from '@app/utils/analytics';
+import { recordAppError } from '@app/utils/error-reporting';
+import { triggerHapticFeedback } from '@app/utils/helper';
+import { useState } from 'react';
 
 type ConversionRequest = {
-  fromWallet: WalletDescriptor<WalletCurrency>
-  toWallet: WalletDescriptor<WalletCurrency>
-  fromAmount: number
-}
+  fromWallet: WalletDescriptor<WalletCurrency>;
+  toWallet: WalletDescriptor<WalletCurrency>;
+  fromAmount: number;
+};
 
 export type IntraLedgerConversion = {
-  execute: (request: ConversionRequest) => Promise<void>
-  loading: boolean
-  errorMessage?: string
-}
+  execute: (request: ConversionRequest) => Promise<void>;
+  loading: boolean;
+  errorMessage?: string;
+};
 
 /** Shared intraledger conversion between the user's own wallets (convert modal + confirmation screen). */
 export const useIntraLedgerConversion = ({
   onSuccess,
 }: {
-  onSuccess: () => void
+  onSuccess: () => void;
 }): IntraLedgerConversion => {
-  const { LL } = useI18nContext()
-  const guard = useInFlightGuard()
-  const [intraLedgerPaymentSend, { loading: btcLoading }] =
-    useIntraLedgerPaymentSendMutation()
+  const { LL } = useI18nContext();
+  const guard = useInFlightGuard();
+  const [intraLedgerPaymentSend, { loading: btcLoading }] = useIntraLedgerPaymentSendMutation();
   const [intraLedgerUsdPaymentSend, { loading: usdLoading }] =
-    useIntraLedgerUsdPaymentSendMutation()
-  const [errorMessage, setErrorMessage] = useState<string | undefined>()
+    useIntraLedgerUsdPaymentSendMutation();
+  const [errorMessage, setErrorMessage] = useState<string | undefined>();
 
-  const sendIntraLedger = async ({
-    fromWallet,
-    toWallet,
-    fromAmount,
-  }: ConversionRequest) => {
+  const sendIntraLedger = async ({ fromWallet, toWallet, fromAmount }: ConversionRequest) => {
     const input = {
       walletId: fromWallet.id,
       recipientWalletId: toWallet.id,
       amount: fromAmount,
-    }
+    };
 
     if (fromWallet.currency === WalletCurrency.Btc) {
       const { data, error } = await intraLedgerPaymentSend({
         variables: { input },
         refetchQueries: [HomeAuthedDocument],
-      })
-      const payload = data?.intraLedgerPaymentSend
+      });
+      const payload = data?.intraLedgerPaymentSend;
       return {
         status: payload?.status,
         failure: error ? getErrorMessages(error) : payload?.errors[0]?.message,
-      }
+      };
     }
 
     const { data, error } = await intraLedgerUsdPaymentSend({
       variables: { input },
       refetchQueries: [HomeAuthedDocument],
-    })
-    const payload = data?.intraLedgerUsdPaymentSend
+    });
+    const payload = data?.intraLedgerUsdPaymentSend;
     return {
       status: payload?.status,
       failure: error ? getErrorMessages(error) : payload?.errors[0]?.message,
-    }
-  }
+    };
+  };
 
   const execute = async (request: ConversionRequest) => {
     await guard.run(async () => {
-      setErrorMessage(undefined)
+      setErrorMessage(undefined);
 
-      const { fromWallet, toWallet } = request
+      const { fromWallet, toWallet } = request;
 
       try {
         logConversionAttempt({
           sendingWallet: fromWallet.currency,
           receivingWallet: toWallet.currency,
-        })
+        });
 
-        const { status, failure } = await sendIntraLedger(request)
+        const { status, failure } = await sendIntraLedger(request);
 
         if (!status) {
-          recordAppError(new Error("Conversion failed"))
-          setErrorMessage(LL.common.error())
-          triggerHapticFeedback("notificationError")
-          return
+          recordAppError(new Error('Conversion failed'));
+          setErrorMessage(LL.common.error());
+          triggerHapticFeedback('notificationError');
+          return;
         }
 
         logConversionResult({
           sendingWallet: fromWallet.currency,
           receivingWallet: toWallet.currency,
           paymentStatus: status,
-        })
+        });
 
         if (status === PaymentSendResult.Success) {
-          triggerHapticFeedback("notificationSuccess")
-          onSuccess()
-          return
+          triggerHapticFeedback('notificationSuccess');
+          onSuccess();
+          return;
         }
 
-        setErrorMessage(failure ?? LL.common.error())
-        triggerHapticFeedback("notificationError")
+        setErrorMessage(failure ?? LL.common.error());
+        triggerHapticFeedback('notificationError');
       } catch (err) {
         if (err instanceof Error) {
-          recordAppError(err)
-          setErrorMessage(err.message)
-          triggerHapticFeedback("notificationError")
+          recordAppError(err);
+          setErrorMessage(err.message);
+          triggerHapticFeedback('notificationError');
         }
       }
-    })
-  }
+    });
+  };
 
-  return { execute, loading: btcLoading || usdLoading, errorMessage }
-}
+  return { execute, loading: btcLoading || usdLoading, errorMessage };
+};

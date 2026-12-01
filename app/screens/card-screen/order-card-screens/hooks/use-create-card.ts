@@ -1,14 +1,9 @@
-import { useCallback } from "react"
-import { gql } from "@apollo/client"
-
-import {
-  CardType,
-  ShippingAddressInput,
-  useCardCreateMutation,
-} from "@app/graphql/generated"
-import { getErrorMessages } from "@app/graphql/utils"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { toastShow } from "@app/utils/toast"
+import { gql } from '@apollo/client';
+import { CardType, type ShippingAddressInput, useCardCreateMutation } from '@app/graphql/generated';
+import { getErrorMessages } from '@app/graphql/utils';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { toastShow } from '@app/utils/toast';
+import { useCallback } from 'react';
 
 gql`
   mutation cardCreate($input: CardCreateInput!) {
@@ -19,27 +14,24 @@ gql`
       status
     }
   }
-`
+`;
 
 type CreateResult = {
-  lastFour: string
-  cardType: CardType
-}
+  lastFour: string;
+  cardType: CardType;
+};
 
 type CreateCardParams = {
-  applicationId: string
-  shippingAddress: ShippingAddressInput
-}
+  applicationId: string;
+  shippingAddress: ShippingAddressInput;
+};
 
 export const useCreateCard = () => {
-  const [cardCreateMutation, { loading }] = useCardCreateMutation()
-  const { LL } = useI18nContext()
+  const [cardCreateMutation, { loading }] = useCardCreateMutation();
+  const { LL } = useI18nContext();
 
   const createCard = useCallback(
-    async ({
-      applicationId,
-      shippingAddress,
-    }: CreateCardParams): Promise<CreateResult | null> => {
+    async ({ applicationId, shippingAddress }: CreateCardParams): Promise<CreateResult | null> => {
       try {
         const { data, error } = await cardCreateMutation({
           variables: {
@@ -49,36 +41,34 @@ export const useCreateCard = () => {
               shippingAddress,
             },
           },
-        })
+        });
 
         if (error) {
-          toastShow({ message: getErrorMessages(error), LL })
-          return null
+          toastShow({ message: getErrorMessages(error), LL });
+          return null;
         }
 
         if (!data?.cardCreate) {
           toastShow({
             message: LL.CardFlow.OrderPhysicalCard.errors.createFailed(),
             LL,
-          })
-          return null
+          });
+          return null;
         }
 
         return {
           lastFour: data.cardCreate.lastFour,
           cardType: data.cardCreate.cardType,
-        }
+        };
       } catch (err) {
         const message =
-          err instanceof Error
-            ? err.message
-            : LL.CardFlow.OrderPhysicalCard.errors.createFailed()
-        toastShow({ message, LL })
-        return null
+          err instanceof Error ? err.message : LL.CardFlow.OrderPhysicalCard.errors.createFailed();
+        toastShow({ message, LL });
+        return null;
       }
     },
     [cardCreateMutation, LL],
-  )
+  );
 
-  return { createCard, loading }
-}
+  return { createCard, loading };
+};

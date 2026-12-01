@@ -1,232 +1,232 @@
-import { Network } from "@breeztech/breez-sdk-spark-react-native"
+import { WalletCurrency } from '@app/graphql/generated';
 
 import {
-  probeSelfCustodialAccountWallets,
   ProbeAccountWalletsStatus,
-} from "@app/self-custodial/probe-account-wallets"
-import { WalletCurrency } from "@app/graphql/generated"
-import { toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
-import { toWalletId } from "@app/types/wallet"
+  probeSelfCustodialAccountWallets,
+} from '@app/self-custodial/probe-account-wallets';
+import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { toWalletId } from '@app/types/wallet';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
-const mockGetMnemonic = jest.fn()
-jest.mock("@app/utils/storage/secureStorage", () => ({
+const mockGetMnemonic = jest.fn();
+jest.mock('@app/utils/storage/secureStorage', () => ({
   __esModule: true,
   default: {
     getMnemonicForAccount: (...args: unknown[]) => mockGetMnemonic(...args),
   },
-}))
+}));
 
-const mockInitSdk = jest.fn()
-const mockDisconnectSdk = jest.fn().mockResolvedValue(undefined)
-jest.mock("@app/self-custodial/bridge", () => ({
+const mockInitSdk = jest.fn();
+const mockDisconnectSdk = jest.fn().mockResolvedValue(undefined);
+jest.mock('@app/self-custodial/bridge', () => ({
   initSdk: (...args: unknown[]) => mockInitSdk(...args),
   disconnectSdk: (...args: unknown[]) => mockDisconnectSdk(...args),
-}))
+}));
 
-const mockStorageDirFor = jest.fn((accountId: string) => `/storage/spark/${accountId}`)
-jest.mock("@app/self-custodial/config", () => ({
+const mockStorageDirFor = jest.fn((accountId: string) => `/storage/spark/${accountId}`);
+jest.mock('@app/self-custodial/config', () => ({
   storageDirFor: (accountId: string) => mockStorageDirFor(accountId),
-}))
+}));
 
-const mockGetSnapshot = jest.fn()
-jest.mock("@app/self-custodial/providers/wallet-snapshot", () => ({
+const mockGetSnapshot = jest.fn();
+jest.mock('@app/self-custodial/providers/wallet-snapshot', () => ({
   getSelfCustodialWalletSnapshot: (...args: unknown[]) => mockGetSnapshot(...args),
-}))
+}));
 
-const mockRecordError = jest.fn()
-jest.mock("@react-native-firebase/crashlytics", () => () => ({
+const mockRecordError = jest.fn();
+jest.mock('@react-native-firebase/crashlytics', () => () => ({
   recordError: (...args: unknown[]) => mockRecordError(...args),
   log: jest.fn(),
-}))
+}));
 
-const TEST_ACCOUNT_ID = "account-123"
-const TEST_MNEMONIC = "abandon abandon abandon abandon abandon abandon"
-const FAKE_SDK = { id: "sdk-instance" }
-const TEST_LEEWAY = 4
+const TEST_ACCOUNT_ID = 'account-123';
+const TEST_MNEMONIC = 'abandon abandon abandon abandon abandon abandon';
+const FAKE_SDK = { id: 'sdk-instance' };
+const TEST_LEEWAY = 4;
 
 const sampleWallets = [
   {
-    id: toWalletId("pubkey-btc"),
+    id: toWalletId('pubkey-btc'),
     walletCurrency: WalletCurrency.Btc,
     balance: toBtcMoneyAmount(522),
     transactions: [],
   },
   {
-    id: toWalletId("pubkey-usd"),
+    id: toWalletId('pubkey-usd'),
     walletCurrency: WalletCurrency.Usd,
     balance: toUsdMoneyAmount(987),
     transactions: [],
   },
-]
+];
 
-describe("probeSelfCustodialAccountWallets", () => {
+describe('probeSelfCustodialAccountWallets', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it("returns no-mnemonic without initializing the SDK when no mnemonic is stored", async () => {
-    mockGetMnemonic.mockResolvedValue(null)
+  it('returns no-mnemonic without initializing the SDK when no mnemonic is stored', async () => {
+    mockGetMnemonic.mockResolvedValue(null);
 
     const result = await probeSelfCustodialAccountWallets(
       TEST_ACCOUNT_ID,
       Network.Regtest,
       TEST_LEEWAY,
-    )
+    );
 
-    expect(result).toEqual({ status: ProbeAccountWalletsStatus.NoMnemonic })
-    expect(mockInitSdk).not.toHaveBeenCalled()
-    expect(mockDisconnectSdk).not.toHaveBeenCalled()
-  })
+    expect(result).toEqual({ status: ProbeAccountWalletsStatus.NoMnemonic });
+    expect(mockInitSdk).not.toHaveBeenCalled();
+    expect(mockDisconnectSdk).not.toHaveBeenCalled();
+  });
 
   it("connects with the account's mnemonic and storage dir, returns ok with snapshot wallets", async () => {
-    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC)
-    mockInitSdk.mockResolvedValue(FAKE_SDK)
+    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC);
+    mockInitSdk.mockResolvedValue(FAKE_SDK);
     mockGetSnapshot.mockResolvedValue({
       wallets: sampleWallets,
       hasMore: false,
       rawTransactionCount: 0,
-    })
+    });
 
     const result = await probeSelfCustodialAccountWallets(
       TEST_ACCOUNT_ID,
       Network.Regtest,
       TEST_LEEWAY,
-    )
+    );
 
     expect(mockInitSdk).toHaveBeenCalledWith({
       mnemonic: TEST_MNEMONIC,
       storageDir: `/storage/spark/${TEST_ACCOUNT_ID}`,
       network: Network.Regtest,
       leewaySatPerVbyte: TEST_LEEWAY,
-    })
-    expect(mockGetSnapshot).toHaveBeenCalledWith(FAKE_SDK)
+    });
+    expect(mockGetSnapshot).toHaveBeenCalledWith(FAKE_SDK);
     expect(result).toEqual({
       status: ProbeAccountWalletsStatus.Ok,
       wallets: sampleWallets,
-    })
-  })
+    });
+  });
 
-  it("disconnects the SDK after a successful snapshot read", async () => {
-    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC)
-    mockInitSdk.mockResolvedValue(FAKE_SDK)
+  it('disconnects the SDK after a successful snapshot read', async () => {
+    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC);
+    mockInitSdk.mockResolvedValue(FAKE_SDK);
     mockGetSnapshot.mockResolvedValue({
       wallets: sampleWallets,
       hasMore: false,
       rawTransactionCount: 0,
-    })
+    });
 
-    await probeSelfCustodialAccountWallets(TEST_ACCOUNT_ID, Network.Regtest, TEST_LEEWAY)
+    await probeSelfCustodialAccountWallets(TEST_ACCOUNT_ID, Network.Regtest, TEST_LEEWAY);
 
-    expect(mockDisconnectSdk).toHaveBeenCalledWith(FAKE_SDK)
-  })
+    expect(mockDisconnectSdk).toHaveBeenCalledWith(FAKE_SDK);
+  });
 
-  it("returns probe-failed (not ok) when the snapshot fetch throws, but still disconnects the SDK", async () => {
-    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC)
-    mockInitSdk.mockResolvedValue(FAKE_SDK)
-    mockGetSnapshot.mockRejectedValue(new Error("getInfo failed"))
-
-    const result = await probeSelfCustodialAccountWallets(
-      TEST_ACCOUNT_ID,
-      Network.Regtest,
-      TEST_LEEWAY,
-    )
-
-    expect(result.status).toBe(ProbeAccountWalletsStatus.ProbeFailed)
-    if (result.status === ProbeAccountWalletsStatus.ProbeFailed) {
-      expect(result.error.message).toBe("getInfo failed")
-    }
-    expect(mockDisconnectSdk).toHaveBeenCalledWith(FAKE_SDK)
-  })
-
-  it("returns probe-failed (not ok) when the connect step fails, and never attempts to disconnect", async () => {
-    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC)
-    mockInitSdk.mockRejectedValue(new Error("connect failed"))
+  it('returns probe-failed (not ok) when the snapshot fetch throws, but still disconnects the SDK', async () => {
+    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC);
+    mockInitSdk.mockResolvedValue(FAKE_SDK);
+    mockGetSnapshot.mockRejectedValue(new Error('getInfo failed'));
 
     const result = await probeSelfCustodialAccountWallets(
       TEST_ACCOUNT_ID,
       Network.Regtest,
       TEST_LEEWAY,
-    )
+    );
 
-    expect(result.status).toBe(ProbeAccountWalletsStatus.ProbeFailed)
+    expect(result.status).toBe(ProbeAccountWalletsStatus.ProbeFailed);
     if (result.status === ProbeAccountWalletsStatus.ProbeFailed) {
-      expect(result.error.message).toBe("connect failed")
+      expect(result.error.message).toBe('getInfo failed');
     }
-    expect(mockDisconnectSdk).not.toHaveBeenCalled()
-  })
+    expect(mockDisconnectSdk).toHaveBeenCalledWith(FAKE_SDK);
+  });
 
-  it("wraps a non-Error rejection from the snapshot fetch into an Error", async () => {
-    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC)
-    mockInitSdk.mockResolvedValue(FAKE_SDK)
-    mockGetSnapshot.mockRejectedValue("opaque string failure")
+  it('returns probe-failed (not ok) when the connect step fails, and never attempts to disconnect', async () => {
+    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC);
+    mockInitSdk.mockRejectedValue(new Error('connect failed'));
 
     const result = await probeSelfCustodialAccountWallets(
       TEST_ACCOUNT_ID,
       Network.Regtest,
       TEST_LEEWAY,
-    )
+    );
 
-    expect(result.status).toBe(ProbeAccountWalletsStatus.ProbeFailed)
+    expect(result.status).toBe(ProbeAccountWalletsStatus.ProbeFailed);
     if (result.status === ProbeAccountWalletsStatus.ProbeFailed) {
-      expect(result.error).toBeInstanceOf(Error)
-      expect(result.error.message).toContain("opaque string failure")
+      expect(result.error.message).toBe('connect failed');
     }
-  })
+    expect(mockDisconnectSdk).not.toHaveBeenCalled();
+  });
 
-  it("swallows disconnect errors so the snapshot read still resolves to ok", async () => {
-    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC)
-    mockInitSdk.mockResolvedValue(FAKE_SDK)
+  it('wraps a non-Error rejection from the snapshot fetch into an Error', async () => {
+    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC);
+    mockInitSdk.mockResolvedValue(FAKE_SDK);
+    mockGetSnapshot.mockRejectedValue('opaque string failure');
+
+    const result = await probeSelfCustodialAccountWallets(
+      TEST_ACCOUNT_ID,
+      Network.Regtest,
+      TEST_LEEWAY,
+    );
+
+    expect(result.status).toBe(ProbeAccountWalletsStatus.ProbeFailed);
+    if (result.status === ProbeAccountWalletsStatus.ProbeFailed) {
+      expect(result.error).toBeInstanceOf(Error);
+      expect(result.error.message).toContain('opaque string failure');
+    }
+  });
+
+  it('swallows disconnect errors so the snapshot read still resolves to ok', async () => {
+    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC);
+    mockInitSdk.mockResolvedValue(FAKE_SDK);
     mockGetSnapshot.mockResolvedValue({
       wallets: sampleWallets,
       hasMore: false,
       rawTransactionCount: 0,
-    })
-    mockDisconnectSdk.mockRejectedValueOnce(new Error("disconnect failed"))
+    });
+    mockDisconnectSdk.mockRejectedValueOnce(new Error('disconnect failed'));
 
     const result = await probeSelfCustodialAccountWallets(
       TEST_ACCOUNT_ID,
       Network.Regtest,
       TEST_LEEWAY,
-    )
+    );
 
     expect(result).toEqual({
       status: ProbeAccountWalletsStatus.Ok,
       wallets: sampleWallets,
-    })
-  })
+    });
+  });
 
-  it("records the disconnect failure to crashlytics so leaking SDK instances are observable", async () => {
-    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC)
-    mockInitSdk.mockResolvedValue(FAKE_SDK)
+  it('records the disconnect failure to crashlytics so leaking SDK instances are observable', async () => {
+    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC);
+    mockInitSdk.mockResolvedValue(FAKE_SDK);
     mockGetSnapshot.mockResolvedValue({
       wallets: sampleWallets,
       hasMore: false,
       rawTransactionCount: 0,
-    })
-    const disconnectError = new Error("SQLite handle locked")
-    mockDisconnectSdk.mockRejectedValueOnce(disconnectError)
+    });
+    const disconnectError = new Error('SQLite handle locked');
+    mockDisconnectSdk.mockRejectedValueOnce(disconnectError);
 
-    await probeSelfCustodialAccountWallets(TEST_ACCOUNT_ID, Network.Regtest, TEST_LEEWAY)
+    await probeSelfCustodialAccountWallets(TEST_ACCOUNT_ID, Network.Regtest, TEST_LEEWAY);
 
-    expect(mockRecordError).toHaveBeenCalledWith(disconnectError)
-  })
+    expect(mockRecordError).toHaveBeenCalledWith(disconnectError);
+  });
 
-  it("wraps a non-Error disconnect rejection into an Error before recording it", async () => {
-    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC)
-    mockInitSdk.mockResolvedValue(FAKE_SDK)
+  it('wraps a non-Error disconnect rejection into an Error before recording it', async () => {
+    mockGetMnemonic.mockResolvedValue(TEST_MNEMONIC);
+    mockInitSdk.mockResolvedValue(FAKE_SDK);
     mockGetSnapshot.mockResolvedValue({
       wallets: sampleWallets,
       hasMore: false,
       rawTransactionCount: 0,
-    })
-    mockDisconnectSdk.mockRejectedValueOnce("native handle invalid")
+    });
+    mockDisconnectSdk.mockRejectedValueOnce('native handle invalid');
 
-    await probeSelfCustodialAccountWallets(TEST_ACCOUNT_ID, Network.Regtest, TEST_LEEWAY)
+    await probeSelfCustodialAccountWallets(TEST_ACCOUNT_ID, Network.Regtest, TEST_LEEWAY);
 
     expect(mockRecordError).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: expect.stringContaining("Probe SDK disconnect failed"),
+        message: expect.stringContaining('Probe SDK disconnect failed'),
       }),
-    )
-  })
-})
+    );
+  });
+});

@@ -1,133 +1,132 @@
-import { renderHook } from "@testing-library/react-hooks"
+import { OnboardingStatus } from '@app/graphql/generated';
+import { usePersonalDetailsData } from '@app/screens/card-screen/card-personal-details-screen/hooks/use-personal-details-data';
+import { renderHook } from '@testing-library/react-hooks';
 
-import { OnboardingStatus } from "@app/graphql/generated"
-import { usePersonalDetailsData } from "@app/screens/card-screen/card-personal-details-screen/hooks/use-personal-details-data"
+const mockUseQuery = jest.fn();
+const mockIsAuthed = jest.fn();
+const mockToastShow = jest.fn();
+const mockLL = { tag: 'LL' };
 
-const mockUseQuery = jest.fn()
-const mockIsAuthed = jest.fn()
-const mockToastShow = jest.fn()
-const mockLL = { tag: "LL" }
-
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
   usePersonalDetailsQuery: (options: unknown) => mockUseQuery(options),
-}))
+}));
 
-jest.mock("@app/graphql/is-authed-context", () => ({
+jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockIsAuthed(),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({ LL: mockLL }),
-}))
+}));
 
-jest.mock("@app/utils/toast", () => ({
+jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: readonly unknown[]) => mockToastShow(...args),
-}))
+}));
 
 const shippingAddress = {
-  firstName: "Satoshi",
-  lastName: "Nakamoto",
-  line1: "1 Main St",
+  firstName: 'Satoshi',
+  lastName: 'Nakamoto',
+  line1: '1 Main St',
   line2: null,
-  city: "San Salvador",
-  region: "SS",
-  postalCode: "1101",
-  country: "El Salvador",
-  countryCode: "SV",
-}
+  city: 'San Salvador',
+  region: 'SS',
+  postalCode: '1101',
+  country: 'El Salvador',
+  countryCode: 'SV',
+};
 
 const fullData = {
   me: {
-    id: "user-1",
-    phone: "+50370000000",
-    email: { address: "satoshi@example.com" },
+    id: 'user-1',
+    phone: '+50370000000',
+    email: { address: 'satoshi@example.com' },
     defaultAccount: {
-      id: "account-1",
-      firstName: "Satoshi",
-      lastName: "Nakamoto",
+      id: 'account-1',
+      firstName: 'Satoshi',
+      lastName: 'Nakamoto',
       onboardingStatus: OnboardingStatus.Approved,
-      cards: [{ id: "card-1", shippingAddress }],
+      cards: [{ id: 'card-1', shippingAddress }],
     },
   },
-}
+};
 
 const queryResult = (overrides: Record<string, unknown> = {}) => ({
   data: undefined,
   loading: false,
   error: undefined,
   ...overrides,
-})
+});
 
-describe("usePersonalDetailsData", () => {
+describe('usePersonalDetailsData', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockIsAuthed.mockReturnValue(true)
-    mockUseQuery.mockReturnValue(queryResult({ data: fullData }))
-  })
+    jest.clearAllMocks();
+    mockIsAuthed.mockReturnValue(true);
+    mockUseQuery.mockReturnValue(queryResult({ data: fullData }));
+  });
 
-  it("queries from the network first, then the cache, when authed", () => {
-    renderHook(() => usePersonalDetailsData())
+  it('queries from the network first, then the cache, when authed', () => {
+    renderHook(() => usePersonalDetailsData());
 
     expect(mockUseQuery).toHaveBeenCalledWith({
       skip: false,
-      fetchPolicy: "network-only",
-      nextFetchPolicy: "cache-first",
-    })
-  })
+      fetchPolicy: 'network-only',
+      nextFetchPolicy: 'cache-first',
+    });
+  });
 
-  it("skips the query when not authed", () => {
-    mockIsAuthed.mockReturnValue(false)
+  it('skips the query when not authed', () => {
+    mockIsAuthed.mockReturnValue(false);
 
-    renderHook(() => usePersonalDetailsData())
+    renderHook(() => usePersonalDetailsData());
 
-    expect(mockUseQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }))
-  })
+    expect(mockUseQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
+  });
 
   it("maps the account, contact details and first card's shipping address", () => {
-    const { result } = renderHook(() => usePersonalDetailsData())
+    const { result } = renderHook(() => usePersonalDetailsData());
 
     expect(result.current).toEqual({
-      firstName: "Satoshi",
-      lastName: "Nakamoto",
-      fullName: "Satoshi Nakamoto",
+      firstName: 'Satoshi',
+      lastName: 'Nakamoto',
+      fullName: 'Satoshi Nakamoto',
       onboardingStatus: OnboardingStatus.Approved,
-      email: "satoshi@example.com",
-      phone: "+50370000000",
+      email: 'satoshi@example.com',
+      phone: '+50370000000',
       shippingAddress,
       loading: false,
       error: undefined,
-    })
-  })
+    });
+  });
 
-  it("returns empty defaults while there is no data yet", () => {
-    mockUseQuery.mockReturnValue(queryResult({ loading: true }))
+  it('returns empty defaults while there is no data yet', () => {
+    mockUseQuery.mockReturnValue(queryResult({ loading: true }));
 
-    const { result } = renderHook(() => usePersonalDetailsData())
+    const { result } = renderHook(() => usePersonalDetailsData());
 
     expect(result.current).toEqual({
-      firstName: "",
-      lastName: "",
-      fullName: "",
+      firstName: '',
+      lastName: '',
+      fullName: '',
       onboardingStatus: null,
-      email: "",
-      phone: "",
+      email: '',
+      phone: '',
       shippingAddress: null,
       loading: true,
       error: undefined,
-    })
-  })
+    });
+  });
 
-  it("returns empty defaults when the account and contact fields are missing", () => {
+  it('returns empty defaults when the account and contact fields are missing', () => {
     mockUseQuery.mockReturnValue(
       queryResult({
         data: {
           me: {
-            id: "user-1",
+            id: 'user-1',
             phone: null,
             email: null,
             defaultAccount: {
-              id: "account-1",
+              id: 'account-1',
               firstName: null,
               lastName: null,
               onboardingStatus: null,
@@ -136,22 +135,22 @@ describe("usePersonalDetailsData", () => {
           },
         },
       }),
-    )
+    );
 
-    const { result } = renderHook(() => usePersonalDetailsData())
+    const { result } = renderHook(() => usePersonalDetailsData());
 
     expect(result.current).toMatchObject({
-      firstName: "",
-      lastName: "",
-      fullName: "",
+      firstName: '',
+      lastName: '',
+      fullName: '',
       onboardingStatus: null,
-      email: "",
-      phone: "",
+      email: '',
+      phone: '',
       shippingAddress: null,
-    })
-  })
+    });
+  });
 
-  it("has no shipping address when the account has no cards list", () => {
+  it('has no shipping address when the account has no cards list', () => {
     mockUseQuery.mockReturnValue(
       queryResult({
         data: {
@@ -161,14 +160,14 @@ describe("usePersonalDetailsData", () => {
           },
         },
       }),
-    )
+    );
 
-    const { result } = renderHook(() => usePersonalDetailsData())
+    const { result } = renderHook(() => usePersonalDetailsData());
 
-    expect(result.current.shippingAddress).toBeNull()
-  })
+    expect(result.current.shippingAddress).toBeNull();
+  });
 
-  it("has no shipping address when the first card carries none", () => {
+  it('has no shipping address when the first card carries none', () => {
     mockUseQuery.mockReturnValue(
       queryResult({
         data: {
@@ -176,19 +175,19 @@ describe("usePersonalDetailsData", () => {
             ...fullData.me,
             defaultAccount: {
               ...fullData.me.defaultAccount,
-              cards: [{ id: "card-1", shippingAddress: null }],
+              cards: [{ id: 'card-1', shippingAddress: null }],
             },
           },
         },
       }),
-    )
+    );
 
-    const { result } = renderHook(() => usePersonalDetailsData())
+    const { result } = renderHook(() => usePersonalDetailsData());
 
-    expect(result.current.shippingAddress).toBeNull()
-  })
+    expect(result.current.shippingAddress).toBeNull();
+  });
 
-  it("builds the full name from whichever name parts exist", () => {
+  it('builds the full name from whichever name parts exist', () => {
     mockUseQuery.mockReturnValue(
       queryResult({
         data: {
@@ -198,41 +197,41 @@ describe("usePersonalDetailsData", () => {
           },
         },
       }),
-    )
+    );
 
-    const { result } = renderHook(() => usePersonalDetailsData())
+    const { result } = renderHook(() => usePersonalDetailsData());
 
-    expect(result.current.fullName).toBe("Nakamoto")
-  })
+    expect(result.current.fullName).toBe('Nakamoto');
+  });
 
-  it("shows a warning toast with the error message when the query fails", () => {
-    const error = new Error("Network down")
-    mockUseQuery.mockReturnValue(queryResult({ error }))
+  it('shows a warning toast with the error message when the query fails', () => {
+    const error = new Error('Network down');
+    mockUseQuery.mockReturnValue(queryResult({ error }));
 
-    const { result } = renderHook(() => usePersonalDetailsData())
+    const { result } = renderHook(() => usePersonalDetailsData());
 
-    expect(mockToastShow).toHaveBeenCalledTimes(1)
+    expect(mockToastShow).toHaveBeenCalledTimes(1);
     expect(mockToastShow).toHaveBeenCalledWith({
-      message: "Network down",
-      type: "warning",
+      message: 'Network down',
+      type: 'warning',
       LL: mockLL,
-    })
-    expect(result.current.error).toBe(error)
-  })
+    });
+    expect(result.current.error).toBe(error);
+  });
 
-  it("shows no toast when the query succeeds", () => {
-    renderHook(() => usePersonalDetailsData())
+  it('shows no toast when the query succeeds', () => {
+    renderHook(() => usePersonalDetailsData());
 
-    expect(mockToastShow).not.toHaveBeenCalled()
-  })
+    expect(mockToastShow).not.toHaveBeenCalled();
+  });
 
-  it("does not toast the same error again on a re-render", () => {
-    const error = new Error("Network down")
-    mockUseQuery.mockReturnValue(queryResult({ error }))
+  it('does not toast the same error again on a re-render', () => {
+    const error = new Error('Network down');
+    mockUseQuery.mockReturnValue(queryResult({ error }));
 
-    const { rerender } = renderHook(() => usePersonalDetailsData())
-    rerender()
+    const { rerender } = renderHook(() => usePersonalDetailsData());
+    rerender();
 
-    expect(mockToastShow).toHaveBeenCalledTimes(1)
-  })
-})
+    expect(mockToastShow).toHaveBeenCalledTimes(1);
+  });
+});

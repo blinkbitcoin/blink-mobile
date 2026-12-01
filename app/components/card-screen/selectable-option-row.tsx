@@ -1,21 +1,20 @@
-import React from "react"
-import { Pressable } from "react-native"
-import { useTheme } from "@rn-vui/themed"
+import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable } from 'react-native';
 
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-
-import { OptionRow } from "./option-row"
+import { OptionRow } from './option-row';
 
 type SelectableOptionRowProps = {
-  icon: IconNamesType
-  iconColor: string
-  title: string
-  subtitle: string
-  value?: string
-  valueColor?: string
-  isSelected: boolean
-  onPress: () => void
-}
+  icon: IconNamesType;
+  iconColor: string;
+  title: string;
+  subtitle: string;
+  value?: string;
+  valueColor?: string;
+  isSelected: boolean;
+  onPress: () => void;
+};
 
 export const SelectableOptionRow: React.FC<SelectableOptionRowProps> = ({
   icon,
@@ -29,7 +28,7 @@ export const SelectableOptionRow: React.FC<SelectableOptionRowProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <Pressable
@@ -49,5 +48,5 @@ export const SelectableOptionRow: React.FC<SelectableOptionRowProps> = ({
         <GaloyIcon name="caret-right" size={16} color={colors.primary} />
       </OptionRow>
     </Pressable>
-  )
-}
+  );
+};

@@ -1,125 +1,121 @@
-import React from "react"
-import { fireEvent, render, within } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
+import { BalanceHeader } from '@app/components/balance-header/balance-header';
+import { BalanceMode } from '@app/hooks/use-balance-mode';
+import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, within } from '@testing-library/react-native';
+import type React from 'react';
 
-import theme from "@app/rne-theme/theme"
-import { BalanceMode } from "@app/hooks/use-balance-mode"
+const mockToggleHideAmount = jest.fn();
+let mockHideAmount = false;
 
-import { BalanceHeader } from "@app/components/balance-header/balance-header"
-
-const mockToggleHideAmount = jest.fn()
-let mockHideAmount = false
-
-jest.mock("@app/graphql/hide-amount-context", () => ({
+jest.mock('@app/graphql/hide-amount-context', () => ({
   useHideAmount: () => ({
     hideAmount: mockHideAmount,
     toggleHideAmount: mockToggleHideAmount,
   }),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       StableBalance: {
-        balanceLabelBtc: () => "Balance · SATS",
-        balanceLabelUsd: () => "Balance · USD",
+        balanceLabelBtc: () => 'Balance · SATS',
+        balanceLabelUsd: () => 'Balance · USD',
       },
     },
   }),
-}))
+}));
 
 const renderHeader = (props: Partial<React.ComponentProps<typeof BalanceHeader>> = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <BalanceHeader loading={false} formattedBalance="$10" {...props} />
     </ThemeProvider>,
-  )
+  );
 
-describe("BalanceHeader", () => {
+describe('BalanceHeader', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockHideAmount = false
-  })
+    jest.clearAllMocks();
+    mockHideAmount = false;
+  });
 
-  it("renders the formatted balance", () => {
-    const { getByText } = renderHeader({ formattedBalance: "$42.00" })
+  it('renders the formatted balance', () => {
+    const { getByText } = renderHeader({ formattedBalance: '$42.00' });
 
-    expect(getByText("$42.00")).toBeTruthy()
-  })
+    expect(getByText('$42.00')).toBeTruthy();
+  });
 
-  it("does not render the Stable Balance toggle when showStableBalanceToggle is false", () => {
-    const { queryByTestId } = renderHeader({ showStableBalanceToggle: false })
+  it('does not render the Stable Balance toggle when showStableBalanceToggle is false', () => {
+    const { queryByTestId } = renderHeader({ showStableBalanceToggle: false });
 
-    expect(queryByTestId("balance-mode-toggle")).toBeNull()
-  })
+    expect(queryByTestId('balance-mode-toggle')).toBeNull();
+  });
 
-  it("renders the SATS label when mode is Btc and toggle is enabled", () => {
-    const onModeChange = jest.fn()
+  it('renders the SATS label when mode is Btc and toggle is enabled', () => {
+    const onModeChange = jest.fn();
     const { getByText } = renderHeader({
       showStableBalanceToggle: true,
       mode: BalanceMode.Btc,
       onModeChange,
-    })
+    });
 
-    expect(getByText("Balance · SATS")).toBeTruthy()
-  })
+    expect(getByText('Balance · SATS')).toBeTruthy();
+  });
 
-  it("renders the USD label when mode is Usd and toggle is enabled", () => {
+  it('renders the USD label when mode is Usd and toggle is enabled', () => {
     const { getByText } = renderHeader({
       showStableBalanceToggle: true,
       mode: BalanceMode.Usd,
       onModeChange: jest.fn(),
-    })
+    });
 
-    expect(getByText("Balance · USD")).toBeTruthy()
-  })
+    expect(getByText('Balance · USD')).toBeTruthy();
+  });
 
-  it("calls onModeChange when the toggle is pressed", () => {
-    const onModeChange = jest.fn()
+  it('calls onModeChange when the toggle is pressed', () => {
+    const onModeChange = jest.fn();
     const { getByTestId } = renderHeader({
       showStableBalanceToggle: true,
       mode: BalanceMode.Btc,
       onModeChange,
-    })
+    });
 
-    fireEvent.press(getByTestId("balance-mode-toggle"))
+    fireEvent.press(getByTestId('balance-mode-toggle'));
 
-    expect(onModeChange).toHaveBeenCalledTimes(1)
-  })
+    expect(onModeChange).toHaveBeenCalledTimes(1);
+  });
 
-  it("hides the toggle when onModeChange is not provided even if the flag is true", () => {
+  it('hides the toggle when onModeChange is not provided even if the flag is true', () => {
     const { queryByTestId } = renderHeader({
       showStableBalanceToggle: true,
       mode: BalanceMode.Btc,
       onModeChange: undefined,
-    })
+    });
 
-    expect(queryByTestId("balance-mode-toggle")).toBeNull()
-  })
+    expect(queryByTestId('balance-mode-toggle')).toBeNull();
+  });
 
-  it("caps font scaling on the balance so it cannot overrun the header (blink-wip#931)", () => {
-    const { getByTestId } = renderHeader({ formattedBalance: "$42.00" })
+  it('caps font scaling on the balance so it cannot overrun the header (blink-wip#931)', () => {
+    const { getByTestId } = renderHeader({ formattedBalance: '$42.00' });
 
-    expect(getByTestId("balance-value").props.maxFontSizeMultiplier).toBeLessThanOrEqual(
-      1.5,
-    )
-  })
+    expect(getByTestId('balance-value').props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.5);
+  });
 
-  it("renders the hidden placeholder instead of the balance when the amount is hidden", () => {
-    mockHideAmount = true
+  it('renders the hidden placeholder instead of the balance when the amount is hidden', () => {
+    mockHideAmount = true;
 
-    const { getByTestId, queryByTestId } = renderHeader({ formattedBalance: "$42.00" })
+    const { getByTestId, queryByTestId } = renderHeader({ formattedBalance: '$42.00' });
 
-    expect(getByTestId("hidden-balance-placeholder")).toBeTruthy()
-    expect(queryByTestId("balance-value")).toBeNull()
-  })
+    expect(getByTestId('hidden-balance-placeholder')).toBeTruthy();
+    expect(queryByTestId('balance-value')).toBeNull();
+  });
 
-  it("renders no scalable text in the hidden placeholder (blink-wip#931)", () => {
-    mockHideAmount = true
+  it('renders no scalable text in the hidden placeholder (blink-wip#931)', () => {
+    mockHideAmount = true;
 
-    const { getByTestId } = renderHeader()
+    const { getByTestId } = renderHeader();
 
-    const placeholder = getByTestId("hidden-balance-placeholder")
-    expect(within(placeholder).queryByText(/./)).toBeNull()
-  })
-})
+    const placeholder = getByTestId('hidden-balance-placeholder');
+    expect(within(placeholder).queryByText(/./)).toBeNull();
+  });
+});

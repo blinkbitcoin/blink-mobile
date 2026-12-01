@@ -1,7 +1,7 @@
-import { timing } from "@app/rne-theme/timing"
+import { timing } from '@app/rne-theme/timing';
 
-describe("timing", () => {
-  it("sets quick animations to 300 ms", () => {
-    expect(timing).toEqual({ quick: 300 })
-  })
-})
+describe('timing', () => {
+  it('sets quick animations to 300 ms', () => {
+    expect(timing).toEqual({ quick: 300 });
+  });
+});

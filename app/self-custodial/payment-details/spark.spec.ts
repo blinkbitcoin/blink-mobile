@@ -1,29 +1,28 @@
-import { WalletCurrency } from "@app/graphql/generated"
-import { PaymentType as SelfCustodialPaymentType } from "@app/types/transaction"
+import { WalletCurrency } from '@app/graphql/generated';
+import { createSelfCustodialSparkPaymentDetails } from '@app/self-custodial/payment-details/spark';
+import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
 
-import { createSelfCustodialSparkPaymentDetails } from "@app/self-custodial/payment-details/spark"
+const mockCreateGetFee = jest.fn().mockReturnValue(jest.fn());
+const mockCreateSendMutation = jest.fn().mockReturnValue(jest.fn());
 
-const mockCreateGetFee = jest.fn().mockReturnValue(jest.fn())
-const mockCreateSendMutation = jest.fn().mockReturnValue(jest.fn())
-
-jest.mock("@app/self-custodial/payment-details/send-helpers", () => {
-  const actual = jest.requireActual("@app/self-custodial/payment-details/send-helpers")
+jest.mock('@app/self-custodial/payment-details/send-helpers', () => {
+  const actual = jest.requireActual('@app/self-custodial/payment-details/send-helpers');
   return {
     ...actual,
     createGetFee: (...args: unknown[]) => mockCreateGetFee(...args),
     createSendMutation: (...args: unknown[]) => mockCreateSendMutation(...args),
-  }
-})
+  };
+});
 
-jest.mock("@app/self-custodial/config", () => ({
+jest.mock('@app/self-custodial/config', () => ({
   SparkConfig: {},
-  requireSparkTokenIdentifier: () => "usdb-token-id",
-  SparkToken: { Label: "USDB", Ticker: "USDB", DefaultDecimals: 6 },
-}))
+  requireSparkTokenIdentifier: () => 'usdb-token-id',
+  SparkToken: { Label: 'USDB', Ticker: 'USDB', DefaultDecimals: 6 },
+}));
 
 const createParams = (overrides = {}) => ({
   sdk: {} as never,
-  address: "sp1abc",
+  address: 'sp1abc',
   unitOfAccountAmount: {
     amount: 1000,
     currency: WalletCurrency.Btc,
@@ -34,36 +33,36 @@ const createParams = (overrides = {}) => ({
     currency: WalletCurrency.Btc,
     currencyCode: WalletCurrency.Btc,
   }),
-  sendingWalletDescriptor: { id: "w-btc", currency: WalletCurrency.Btc },
+  sendingWalletDescriptor: { id: 'w-btc', currency: WalletCurrency.Btc },
   ...overrides,
-})
+});
 
-describe("createSelfCustodialSparkPaymentDetails", () => {
+describe('createSelfCustodialSparkPaymentDetails', () => {
   beforeEach(() => {
-    mockCreateGetFee.mockClear()
-    mockCreateSendMutation.mockClear()
-  })
+    mockCreateGetFee.mockClear();
+    mockCreateSendMutation.mockClear();
+  });
 
-  it("returns Spark payment type", () => {
-    const detail = createSelfCustodialSparkPaymentDetails(createParams())
+  it('returns Spark payment type', () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams());
 
-    expect(detail.paymentType).toBe(SelfCustodialPaymentType.Spark)
-  })
+    expect(detail.paymentType).toBe(SelfCustodialPaymentType.Spark);
+  });
 
-  it("sets destination to the Spark address", () => {
-    const detail = createSelfCustodialSparkPaymentDetails(createParams())
+  it('sets destination to the Spark address', () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams());
 
-    expect(detail.destination).toBe("sp1abc")
-  })
+    expect(detail.destination).toBe('sp1abc');
+  });
 
-  it("exposes send + fee when amount > 0", () => {
-    const detail = createSelfCustodialSparkPaymentDetails(createParams())
+  it('exposes send + fee when amount > 0', () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams());
 
-    expect(detail.canSendPayment).toBe(true)
-    expect(detail.canGetFee).toBe(true)
-  })
+    expect(detail.canSendPayment).toBe(true);
+    expect(detail.canGetFee).toBe(true);
+  });
 
-  it("disables send + fee when amount is 0", () => {
+  it('disables send + fee when amount is 0', () => {
     const detail = createSelfCustodialSparkPaymentDetails(
       createParams({
         convertMoneyAmount: jest.fn().mockReturnValue({
@@ -72,62 +71,62 @@ describe("createSelfCustodialSparkPaymentDetails", () => {
           currencyCode: WalletCurrency.Btc,
         }),
       }),
-    )
+    );
 
-    expect(detail.canSendPayment).toBe(false)
-    expect(detail.canGetFee).toBe(false)
-  })
+    expect(detail.canSendPayment).toBe(false);
+    expect(detail.canGetFee).toBe(false);
+  });
 
-  it("passes USDB tokenIdentifier when sending wallet is USD", () => {
+  it('passes USDB tokenIdentifier when sending wallet is USD', () => {
     createSelfCustodialSparkPaymentDetails(
       createParams({
-        sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+        sendingWalletDescriptor: { id: 'w-usd', currency: WalletCurrency.Usd },
         convertMoneyAmount: jest.fn().mockReturnValue({
           amount: 500,
           currency: WalletCurrency.Usd,
           currencyCode: WalletCurrency.Usd,
         }),
       }),
-    )
+    );
 
     expect(mockCreateSendMutation).toHaveBeenCalledWith(
-      expect.objectContaining({ tokenIdentifier: "usdb-token-id" }),
-    )
+      expect.objectContaining({ tokenIdentifier: 'usdb-token-id' }),
+    );
     expect(mockCreateGetFee).toHaveBeenCalledWith(
-      expect.objectContaining({ tokenIdentifier: "usdb-token-id" }),
-    )
-  })
+      expect.objectContaining({ tokenIdentifier: 'usdb-token-id' }),
+    );
+  });
 
-  it("passes tokenIdentifier=undefined when sending wallet is BTC", () => {
-    createSelfCustodialSparkPaymentDetails(createParams())
+  it('passes tokenIdentifier=undefined when sending wallet is BTC', () => {
+    createSelfCustodialSparkPaymentDetails(createParams());
 
     expect(mockCreateSendMutation).toHaveBeenCalledWith(
       expect.objectContaining({ tokenIdentifier: undefined }),
-    )
+    );
     expect(mockCreateGetFee).toHaveBeenCalledWith(
       expect.objectContaining({ tokenIdentifier: undefined }),
-    )
-  })
+    );
+  });
 
-  it("scales USD settlement cents into USDB base units", () => {
+  it('scales USD settlement cents into USDB base units', () => {
     createSelfCustodialSparkPaymentDetails(
       createParams({
-        sendingWalletDescriptor: { id: "w-usd", currency: WalletCurrency.Usd },
+        sendingWalletDescriptor: { id: 'w-usd', currency: WalletCurrency.Usd },
         convertMoneyAmount: jest.fn().mockReturnValue({
           amount: 70,
           currency: WalletCurrency.Usd,
           currencyCode: WalletCurrency.Usd,
         }),
       }),
-    )
+    );
 
     // 70 cents ($0.70) × 10^4 = 700_000 USDB base units
     expect(mockCreateSendMutation).toHaveBeenCalledWith(
       expect.objectContaining({ amount: BigInt(700000) }),
-    )
-  })
+    );
+  });
 
-  it("keeps BTC settlement amount in sats", () => {
+  it('keeps BTC settlement amount in sats', () => {
     createSelfCustodialSparkPaymentDetails(
       createParams({
         convertMoneyAmount: jest.fn().mockReturnValue({
@@ -136,79 +135,79 @@ describe("createSelfCustodialSparkPaymentDetails", () => {
           currencyCode: WalletCurrency.Btc,
         }),
       }),
-    )
+    );
 
     expect(mockCreateSendMutation).toHaveBeenCalledWith(
       expect.objectContaining({ amount: BigInt(12345) }),
-    )
-  })
+    );
+  });
 
-  it("setAmount returns a new detail with the updated amount", () => {
-    const detail = createSelfCustodialSparkPaymentDetails(createParams())
+  it('setAmount returns a new detail with the updated amount', () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams());
     const newAmount = {
       amount: 2000,
       currency: WalletCurrency.Btc,
       currencyCode: WalletCurrency.Btc,
-    }
+    };
 
-    if (!detail.canSetAmount || !detail.setAmount) throw new Error("setAmount missing")
-    const updated = detail.setAmount(newAmount)
+    if (!detail.canSetAmount || !detail.setAmount) throw new Error('setAmount missing');
+    const updated = detail.setAmount(newAmount);
 
-    expect(updated.unitOfAccountAmount).toEqual(newAmount)
-  })
+    expect(updated.unitOfAccountAmount).toEqual(newAmount);
+  });
 
-  it("setSendingWalletDescriptor returns a new detail with the updated descriptor", () => {
-    const detail = createSelfCustodialSparkPaymentDetails(createParams())
-    const newDescriptor = { id: "w-btc-2", currency: WalletCurrency.Btc }
+  it('setSendingWalletDescriptor returns a new detail with the updated descriptor', () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams());
+    const newDescriptor = { id: 'w-btc-2', currency: WalletCurrency.Btc };
 
-    const updated = detail.setSendingWalletDescriptor(newDescriptor)
+    const updated = detail.setSendingWalletDescriptor(newDescriptor);
 
-    expect(updated.sendingWalletDescriptor).toEqual(newDescriptor)
-  })
+    expect(updated.sendingWalletDescriptor).toEqual(newDescriptor);
+  });
 
-  it("disables memo editing when the destination specifies a memo", () => {
+  it('disables memo editing when the destination specifies a memo', () => {
     const detail = createSelfCustodialSparkPaymentDetails(
       createParams({
-        destinationSpecifiedMemo: "from destination",
-        senderSpecifiedMemo: "mine",
+        destinationSpecifiedMemo: 'from destination',
+        senderSpecifiedMemo: 'mine',
       }),
-    )
+    );
 
-    expect(detail.memo).toBe("from destination")
-    expect(detail.canSetMemo).toBe(false)
-    expect(detail.setMemo).toBeUndefined()
-  })
+    expect(detail.memo).toBe('from destination');
+    expect(detail.canSetMemo).toBe(false);
+    expect(detail.setMemo).toBeUndefined();
+  });
 
-  it("setMemo returns a new detail carrying the sender memo", () => {
-    const detail = createSelfCustodialSparkPaymentDetails(createParams())
-    expect(detail.memo).toBeUndefined()
-    if (!detail.canSetMemo) throw new Error("expected canSetMemo")
+  it('setMemo returns a new detail carrying the sender memo', () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams());
+    expect(detail.memo).toBeUndefined();
+    if (!detail.canSetMemo) throw new Error('expected canSetMemo');
 
-    const updated = detail.setMemo("lunch")
+    const updated = detail.setMemo('lunch');
 
-    expect(updated.memo).toBe("lunch")
-    expect(updated.canSetMemo).toBe(true)
-  })
+    expect(updated.memo).toBe('lunch');
+    expect(updated.canSetMemo).toBe(true);
+  });
 
-  it("setConvertMoneyAmount rebuilds the detail with the new converter", () => {
-    const detail = createSelfCustodialSparkPaymentDetails(createParams())
+  it('setConvertMoneyAmount rebuilds the detail with the new converter', () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams());
     const converter = jest.fn().mockReturnValue({
       amount: 4321,
       currency: WalletCurrency.Btc,
       currencyCode: WalletCurrency.Btc,
-    })
+    });
 
-    const updated = detail.setConvertMoneyAmount(converter)
+    const updated = detail.setConvertMoneyAmount(converter);
 
-    expect(updated.convertMoneyAmount).toBe(converter)
-    expect(updated.settlementAmount.amount).toBe(4321)
+    expect(updated.convertMoneyAmount).toBe(converter);
+    expect(updated.settlementAmount.amount).toBe(4321);
     expect(converter).toHaveBeenCalledWith(
       expect.objectContaining({ amount: 1000 }),
       WalletCurrency.Btc,
-    )
-  })
+    );
+  });
 
-  it("builds no fee or send helpers when the settlement amount is 0", () => {
+  it('builds no fee or send helpers when the settlement amount is 0', () => {
     createSelfCustodialSparkPaymentDetails(
       createParams({
         convertMoneyAmount: jest.fn().mockReturnValue({
@@ -217,9 +216,9 @@ describe("createSelfCustodialSparkPaymentDetails", () => {
           currencyCode: WalletCurrency.Btc,
         }),
       }),
-    )
+    );
 
-    expect(mockCreateGetFee).not.toHaveBeenCalled()
-    expect(mockCreateSendMutation).not.toHaveBeenCalled()
-  })
-})
+    expect(mockCreateGetFee).not.toHaveBeenCalled();
+    expect(mockCreateSendMutation).not.toHaveBeenCalled();
+  });
+});

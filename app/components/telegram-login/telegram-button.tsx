@@ -1,26 +1,19 @@
-import React, { FC, PropsWithChildren } from "react"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { testProps } from "@app/utils/testProps"
-import { TouchableHighlight } from "@app/utils/touchable-wrapper"
-
-import { Button, ButtonProps, makeStyles } from "@rn-vui/themed"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { testProps } from '@app/utils/testProps';
+import { TouchableHighlight } from '@app/utils/touchable-wrapper';
+import { Button, type ButtonProps, makeStyles } from '@rn-vui/themed';
+import type { FC, PropsWithChildren } from 'react';
 
 export const TelegramLoginButton: FC<PropsWithChildren<ButtonProps>> = (props) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   const icon = (
-    <GaloyIcon
-      name="telegram"
-      size={26}
-      color={styles.titleStyle.color}
-      style={styles.iconStyle}
-    />
-  )
+    <GaloyIcon name="telegram" size={26} color={styles.titleStyle.color} style={styles.iconStyle} />
+  );
 
   return (
     <Button
-      {...(typeof props.title === "string" ? testProps(props.title) : {})}
+      {...(typeof props.title === 'string' ? testProps(props.title) : {})}
       activeOpacity={0.85}
       TouchableComponent={TouchableHighlight}
       icon={icon}
@@ -32,20 +25,20 @@ export const TelegramLoginButton: FC<PropsWithChildren<ButtonProps>> = (props) =
       disabledTitleStyle={styles.disabledTitleStyle}
       {...props}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   buttonStyle: {
     minHeight: 50,
-    backgroundColor: "#229ED9",
+    backgroundColor: '#229ED9',
     borderRadius: 8,
     paddingHorizontal: 16,
   },
   titleStyle: {
     fontSize: 20,
     lineHeight: 24,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.white,
   },
   disabledTitleStyle: {
@@ -53,9 +46,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   disabledStyle: {
     opacity: 1,
-    backgroundColor: "#A1CFE6",
+    backgroundColor: '#A1CFE6',
   },
   iconStyle: {
     marginRight: 10,
   },
-}))
+}));

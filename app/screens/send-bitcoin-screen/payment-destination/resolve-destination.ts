@@ -1,24 +1,20 @@
-import {
-  type BreezSdkInterface,
-  type Network,
-} from "@breeztech/breez-sdk-spark-react-native"
+import { parseSparkAddress } from '@app/self-custodial/bridge';
+import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
+import type { BreezSdkInterface, Network } from '@breeztech/breez-sdk-spark-react-native';
 
-import { parseSparkAddress } from "@app/self-custodial/bridge"
-import { wrapDestination } from "@app/self-custodial/payment-details/wrap-destination"
-
-import { parseDestination } from "./index"
+import { parseDestination } from './index';
 import {
   isUnresolvedUsername,
   type ParseDestinationParams,
   type ParseDestinationResult,
-} from "./index.types"
-import { resolveSparkDestination } from "./spark"
-import { resolveUsername } from "./resolve-username"
+} from './index.types';
+import { resolveUsername } from './resolve-username';
+import { resolveSparkDestination } from './spark';
 
 export type SparkSession = {
-  sdk: BreezSdkInterface | null
-  network: Network
-}
+  sdk: BreezSdkInterface | null;
+  network: Network;
+};
 
 /**
  * parseDestination with account-aware resolution: a custodial sender re-tries a Blink
@@ -31,19 +27,19 @@ export const resolveDestination = async (
   session: SparkSession,
   lnAddressHostname: string,
 ): Promise<ParseDestinationResult> => {
-  const params = { ...rawParams, rawInput: rawParams.rawInput.trim() }
-  const { sdk, network } = session
+  const params = { ...rawParams, rawInput: rawParams.rawInput.trim() };
+  const { sdk, network } = session;
   if (!sdk) {
-    const parsed = await parseDestination(params)
+    const parsed = await parseDestination(params);
     if (isUnresolvedUsername(parsed)) {
-      return parseDestination({ ...params, preferLnurlForInternalHandles: true })
+      return parseDestination({ ...params, preferLnurlForInternalHandles: true });
     }
-    return parsed
+    return parsed;
   }
 
-  const sparkParsed = await parseSparkAddress(sdk, params.rawInput, network)
+  const sparkParsed = await parseSparkAddress(sdk, params.rawInput, network);
   if (sparkParsed) {
-    return wrapDestination(resolveSparkDestination(sparkParsed), sdk)
+    return wrapDestination(resolveSparkDestination(sparkParsed), sdk);
   }
 
   /**
@@ -57,10 +53,10 @@ export const resolveDestination = async (
     ...params,
     preferLnurlForInternalHandles: true,
     canPayIntraledger: false,
-  }
-  const parsed = await parseDestination(selfCustodialParams)
+  };
+  const parsed = await parseDestination(selfCustodialParams);
   const destination = await resolveUsername(parsed, lnAddressHostname, (rawInput) =>
     parseDestination({ ...selfCustodialParams, rawInput }),
-  )
-  return wrapDestination(destination, sdk)
-}
+  );
+  return wrapDestination(destination, sdk);
+};

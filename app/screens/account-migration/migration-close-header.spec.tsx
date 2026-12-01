@@ -1,77 +1,76 @@
-import React from "react"
-import { Pressable } from "react-native"
-import { fireEvent, render, screen } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
+import { light } from '@app/rne-theme/colors';
+import theme from '@app/rne-theme/theme';
+import { MigrationCloseHeader } from '@app/screens/account-migration/migration-close-header';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import type React from 'react';
+import { Pressable } from 'react-native';
 
-import { MigrationCloseHeader } from "@app/screens/account-migration/migration-close-header"
-import theme from "@app/rne-theme/theme"
-import { light } from "@app/rne-theme/colors"
+const mockIconButtonProps = jest.fn();
 
-const mockIconButtonProps = jest.fn()
-
-jest.mock("@app/components/atomic/galoy-icon-button", () => ({
+jest.mock('@app/components/atomic/galoy-icon-button', () => ({
   GaloyIconButton: (props: Record<string, unknown> & { onPress: () => void }) => {
-    mockIconButtonProps(props)
+    mockIconButtonProps(props);
     return (
       <Pressable
         testID={props.testID as string}
         accessibilityLabel={props.accessibilityLabel as string}
         onPress={props.onPress}
       />
-    )
+    );
   },
-}))
+}));
 
 const renderHeader = (props: React.ComponentProps<typeof MigrationCloseHeader>) =>
   render(
     <ThemeProvider theme={theme}>
       <MigrationCloseHeader {...props} />
     </ThemeProvider>,
-  )
+  );
 
-describe("MigrationCloseHeader", () => {
+describe('MigrationCloseHeader', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it("renders a medium close button in the grey5 colour that calls onClose", () => {
-    const onClose = jest.fn()
-    renderHeader({ onClose, testID: "migration-close" })
+  it('renders a medium close button in the grey5 colour that calls onClose', () => {
+    const onClose = jest.fn();
+    renderHeader({ onClose, testID: 'migration-close' });
 
     expect(mockIconButtonProps).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        name: "close",
-        size: "medium",
+        name: 'close',
+        size: 'medium',
         backgroundColor: light.grey5,
-        testID: "migration-close",
+        testID: 'migration-close',
         accessible: true,
-        accessibilityLabel: "migration-close",
+        accessibilityLabel: 'migration-close',
       }),
-    )
+    );
 
-    fireEvent.press(screen.getByTestId("migration-close"))
+    fireEvent.press(screen.getByTestId('migration-close'));
 
-    expect(onClose).toHaveBeenCalledTimes(1)
-  })
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 
-  it("keeps the fixed-height row but shows no button without onClose", () => {
-    const { toJSON } = renderHeader({ testID: "migration-close" })
+  it('keeps the fixed-height row but shows no button without onClose', () => {
+    const { toJSON } = renderHeader({ testID: 'migration-close' });
 
-    expect(mockIconButtonProps).not.toHaveBeenCalled()
-    expect(screen.queryByTestId("migration-close")).toBeNull()
+    expect(mockIconButtonProps).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('migration-close')).toBeNull();
     expect(toJSON()).toMatchObject({
-      type: "View",
+      type: 'View',
       props: {
         style: {
           minHeight: 44,
-          flexDirection: "row",
-          justifyContent: "flex-end",
-          alignItems: "center",
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          alignItems: 'center',
           paddingHorizontal: 20,
           paddingTop: 10,
         },
       },
       children: null,
-    })
-  })
-})
+    });
+  });
+});

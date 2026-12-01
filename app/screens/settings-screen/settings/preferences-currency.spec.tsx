@@ -1,59 +1,57 @@
-import React from "react"
-import { fireEvent, render } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
+import theme from '@app/rne-theme/theme';
+import { CurrencySetting } from '@app/screens/settings-screen/settings/preferences-currency';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
 
-import theme from "@app/rne-theme/theme"
-import { CurrencySetting } from "@app/screens/settings-screen/settings/preferences-currency"
+const mockNavigate = jest.fn();
+const mockUseDisplayCurrency = jest.fn();
 
-const mockNavigate = jest.fn()
-const mockUseDisplayCurrency = jest.fn()
-
-jest.mock("@react-navigation/native", () => ({
+jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
-}))
+}));
 
-jest.mock("@app/hooks/use-display-currency", () => ({
+jest.mock('@app/hooks/use-display-currency', () => ({
   useDisplayCurrency: () => mockUseDisplayCurrency(),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
-    LL: { SettingsScreen: { displayCurrency: () => "Display currency" } },
+    LL: { SettingsScreen: { displayCurrency: () => 'Display currency' } },
   }),
-}))
+}));
 
 const renderRow = () =>
   render(
     <ThemeProvider theme={theme}>
       <CurrencySetting />
     </ThemeProvider>,
-  )
+  );
 
-describe("CurrencySetting", () => {
+describe('CurrencySetting', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockUseDisplayCurrency.mockReturnValue({ displayCurrency: "EUR" })
-  })
+    jest.clearAllMocks();
+    mockUseDisplayCurrency.mockReturnValue({ displayCurrency: 'EUR' });
+  });
 
-  it("shows the current display currency in the title", () => {
-    const { getByText } = renderRow()
+  it('shows the current display currency in the title', () => {
+    const { getByText } = renderRow();
 
-    expect(getByText("Display currency: EUR")).toBeTruthy()
-  })
+    expect(getByText('Display currency: EUR')).toBeTruthy();
+  });
 
-  it("reflects a different display currency", () => {
-    mockUseDisplayCurrency.mockReturnValue({ displayCurrency: "USD" })
+  it('reflects a different display currency', () => {
+    mockUseDisplayCurrency.mockReturnValue({ displayCurrency: 'USD' });
 
-    const { getByText } = renderRow()
+    const { getByText } = renderRow();
 
-    expect(getByText("Display currency: USD")).toBeTruthy()
-  })
+    expect(getByText('Display currency: USD')).toBeTruthy();
+  });
 
-  it("navigates to the currency screen when tapped", () => {
-    const { getByText } = renderRow()
+  it('navigates to the currency screen when tapped', () => {
+    const { getByText } = renderRow();
 
-    fireEvent.press(getByText("Display currency: EUR"))
+    fireEvent.press(getByText('Display currency: EUR'));
 
-    expect(mockNavigate).toHaveBeenCalledWith("currency")
-  })
-})
+    expect(mockNavigate).toHaveBeenCalledWith('currency');
+  });
+});

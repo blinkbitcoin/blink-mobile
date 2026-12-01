@@ -1,21 +1,19 @@
-import React from "react"
-import { ActivityIndicator, View } from "react-native"
-
-import { makeStyles, Text } from "@rn-vui/themed"
-
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 type Props = {
-  feeText: string
-  isLoading: boolean
-  hasError: boolean
-}
+  feeText: string;
+  isLoading: boolean;
+  hasError: boolean;
+};
 
 export const ConversionFeeRow: React.FC<Props> = ({ feeText, isLoading, hasError }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
-  const valueText = hasError ? LL.ConversionConfirmationScreen.feeError() : feeText
+  const valueText = hasError ? LL.ConversionConfirmationScreen.feeError() : feeText;
 
   return (
     <View style={styles.card}>
@@ -28,8 +26,8 @@ export const ConversionFeeRow: React.FC<Props> = ({ feeText, isLoading, hasError
         </View>
       )}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
@@ -40,21 +38,21 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 20,
   },
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   label: {
     color: colors.grey2,
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: '600',
   },
   value: {
     color: colors.grey1,
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: '700',
   },
   errorValue: {
     color: colors.error,
   },
-}))
+}));

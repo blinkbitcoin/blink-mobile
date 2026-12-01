@@ -114,21 +114,23 @@ blink-mobile/
 
 ## Entry Points
 
-| File | Purpose |
-|------|---------|
-| `index.tsx` | React Native entry point, registers `App` component |
-| `app/app.tsx` | Root React component with provider tree |
-| `app/navigation/root-navigator.tsx` | Main navigation structure |
+| File                                | Purpose                                             |
+| ----------------------------------- | --------------------------------------------------- |
+| `index.tsx`                         | React Native entry point, registers `App` component |
+| `app/app.tsx`                       | Root React component with provider tree             |
+| `app/navigation/root-navigator.tsx` | Main navigation structure                           |
 
 ## Critical Directories
 
 ### `/app/graphql/` - API Layer
+
 The GraphQL directory contains the entire data layer:
 - `client.tsx`: Apollo Client setup with WebSocket, caching, auth
 - `generated.ts`: 10,469 lines of auto-generated types and hooks
 - 192 queries, 50 mutations, 1 subscription
 
 ### `/app/screens/` - User Interface
+
 30 screen directories organized by feature:
 - Authentication flow (login, registration, PIN)
 - Bitcoin operations (send, receive, convert)
@@ -136,6 +138,7 @@ The GraphQL directory contains the entire data layer:
 - Settings and configuration
 
 ### `/app/components/` - Reusable UI
+
 55 component directories with shared UI elements:
 - Input components (amount, currency, code)
 - Display components (balance, transactions)
@@ -143,6 +146,7 @@ The GraphQL directory contains the entire data layer:
 - Navigation components (headers, tabs)
 
 ### `/app/i18n/` - Internationalization
+
 28 supported languages with type-safe translations:
 - English as base language
 - Complete translations for major languages
@@ -151,19 +155,21 @@ The GraphQL directory contains the entire data layer:
 ## Platform-Specific Code
 
 ### iOS (`/ios/`)
+
 - Native module: `GaloyApp`
 - Build system: CocoaPods + Xcode
 
 ### Android (`/android/`)
+
 - Native module: `com.galoyapp`
 - Build system: Gradle
 
 ## Test Structure
 
-| Directory | Type | Framework |
-|-----------|------|-----------|
-| `app/**/*.spec.ts(x)` | Unit tests, beside the module each tests | Jest + Testing Library |
-| `__tests__/` | Shared test helpers and fixtures, and the tests of no single module | Jest + Testing Library |
+| Directory             | Type                                                                | Framework              |
+| --------------------- | ------------------------------------------------------------------- | ---------------------- |
+| `app/**/*.spec.ts(x)` | Unit tests, beside the module each tests                            | Jest + Testing Library |
+| `__tests__/`          | Shared test helpers and fixtures, and the tests of no single module | Jest + Testing Library |
 
 ## `app/btcmap/` — merchant data for the map
 
@@ -171,20 +177,20 @@ The map screen's merchants come from [BTC Map](https://btcmap.org), the
 community-maintained OpenStreetMap overlay of places that accept bitcoin. This
 module is a **read-only** consumer of it; nothing in the app writes back.
 
-| File | Role |
-|------|------|
-| `config.ts` | Endpoints, page size, sync interval, cursor safety margins |
-| `api.ts` | CDN snapshot, incremental `updated_since` sync, per-place details |
-| `storage.ts` | The offline snapshot, chunked across AsyncStorage rows |
-| `use-places.ts` | Cache-first place list, gated on the `btcMapPlacesEnabled` kill switch |
-| `use-place-details.ts` | Per-place detail fetch, on tap |
-| `use-place-names.ts` | Names for the labels drawn under the pins, per settled viewport |
-| `use-place-search.ts` | Named places around the current view, for the search list |
-| `search.ts` | Accent-folded name matching and nearest-first ranking |
-| `categories.ts` | Icon → filter category buckets, and the filter itself |
-| `opening-hours.ts` | Partial OSM `opening_hours` reader → open / closed / unknown |
-| `verification.ts` | Survey freshness and boost state |
-| `icons.ts`, `urls.ts`, `geo.ts` | Marker glyph resolution, link shaping, distance |
+| File                            | Role                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| `config.ts`                     | Endpoints, page size, sync interval, cursor safety margins             |
+| `api.ts`                        | CDN snapshot, incremental `updated_since` sync, per-place details      |
+| `storage.ts`                    | The offline snapshot, chunked across AsyncStorage rows                 |
+| `use-places.ts`                 | Cache-first place list, gated on the `btcMapPlacesEnabled` kill switch |
+| `use-place-details.ts`          | Per-place detail fetch, on tap                                         |
+| `use-place-names.ts`            | Names for the labels drawn under the pins, per settled viewport        |
+| `use-place-search.ts`           | Named places around the current view, for the search list              |
+| `search.ts`                     | Accent-folded name matching and nearest-first ranking                  |
+| `categories.ts`                 | Icon → filter category buckets, and the filter itself                  |
+| `opening-hours.ts`              | Partial OSM `opening_hours` reader → open / closed / unknown           |
+| `verification.ts`               | Survey freshness and boost state                                       |
+| `icons.ts`, `urls.ts`, `geo.ts` | Marker glyph resolution, link shaping, distance                        |
 
 The place list (~29k rows, ~2.4 MB serialised) is seeded from the CDN snapshot
 on a cold start and refreshed by an incremental API sync at most hourly. It is

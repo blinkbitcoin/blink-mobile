@@ -1,58 +1,57 @@
-import { Platform } from "react-native"
-import { renderHook } from "@testing-library/react-native"
+import { usePlatformCloudBackup } from '@app/screens/self-custodial/onboarding/hooks/use-platform-cloud-backup';
+import { renderHook } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
-import { usePlatformCloudBackup } from "@app/screens/self-custodial/onboarding/hooks/use-platform-cloud-backup"
+const mockDriveBackup = { provider: 'google-drive' };
+const mockICloudBackup = { provider: 'icloud' };
+const mockUseGoogleDriveBackup = jest.fn(() => mockDriveBackup);
+const mockUseICloudBackup = jest.fn(() => mockICloudBackup);
 
-const mockDriveBackup = { provider: "google-drive" }
-const mockICloudBackup = { provider: "icloud" }
-const mockUseGoogleDriveBackup = jest.fn(() => mockDriveBackup)
-const mockUseICloudBackup = jest.fn(() => mockICloudBackup)
-
-jest.mock("@app/screens/self-custodial/onboarding/hooks/use-google-drive-backup", () => ({
+jest.mock('@app/screens/self-custodial/onboarding/hooks/use-google-drive-backup', () => ({
   useGoogleDriveBackup: () => mockUseGoogleDriveBackup(),
-}))
+}));
 
-jest.mock("@app/screens/self-custodial/onboarding/hooks/use-icloud-backup", () => ({
+jest.mock('@app/screens/self-custodial/onboarding/hooks/use-icloud-backup', () => ({
   useICloudBackup: () => mockUseICloudBackup(),
-}))
+}));
 
-describe("usePlatformCloudBackup", () => {
-  const originalPlatform = Platform.OS
+describe('usePlatformCloudBackup', () => {
+  const originalPlatform = Platform.OS;
 
   const setPlatform = (os: string) =>
-    Object.defineProperty(Platform, "OS", { configurable: true, value: os })
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
 
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
   afterAll(() => {
-    setPlatform(originalPlatform)
-  })
+    setPlatform(originalPlatform);
+  });
 
-  it("uses the iCloud backup on iOS", () => {
-    setPlatform("ios")
+  it('uses the iCloud backup on iOS', () => {
+    setPlatform('ios');
 
-    const { result } = renderHook(() => usePlatformCloudBackup())
+    const { result } = renderHook(() => usePlatformCloudBackup());
 
-    expect(result.current).toBe(mockICloudBackup)
-  })
+    expect(result.current).toBe(mockICloudBackup);
+  });
 
-  it("uses the Google Drive backup on Android", () => {
-    setPlatform("android")
+  it('uses the Google Drive backup on Android', () => {
+    setPlatform('android');
 
-    const { result } = renderHook(() => usePlatformCloudBackup())
+    const { result } = renderHook(() => usePlatformCloudBackup());
 
-    expect(result.current).toBe(mockDriveBackup)
-  })
+    expect(result.current).toBe(mockDriveBackup);
+  });
 
   /** Both hooks run on every platform so the hook order stays fixed. */
-  it("calls both platform hooks regardless of the platform", () => {
-    setPlatform("android")
+  it('calls both platform hooks regardless of the platform', () => {
+    setPlatform('android');
 
-    renderHook(() => usePlatformCloudBackup())
+    renderHook(() => usePlatformCloudBackup());
 
-    expect(mockUseGoogleDriveBackup).toHaveBeenCalledTimes(1)
-    expect(mockUseICloudBackup).toHaveBeenCalledTimes(1)
-  })
-})
+    expect(mockUseGoogleDriveBackup).toHaveBeenCalledTimes(1);
+    expect(mockUseICloudBackup).toHaveBeenCalledTimes(1);
+  });
+});

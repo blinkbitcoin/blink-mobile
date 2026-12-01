@@ -1,4 +1,4 @@
-import { AccountDescriptor } from "@app/types/wallet"
+import type { AccountDescriptor } from '@app/types/wallet';
 
 /**
  * THE reuse rule for a wallet provisioned by an earlier abandoned migration run: the
@@ -9,9 +9,8 @@ import { AccountDescriptor } from "@app/types/wallet"
  */
 export const resolveReusablePendingAccount = (
   pendingForActiveAccount: string | null,
-  accounts: readonly Pick<AccountDescriptor, "id">[],
+  accounts: readonly Pick<AccountDescriptor, 'id'>[],
 ): string | null =>
-  pendingForActiveAccount &&
-  accounts.some((account) => account.id === pendingForActiveAccount)
+  pendingForActiveAccount && accounts.some((account) => account.id === pendingForActiveAccount)
     ? pendingForActiveAccount
-    : null
+    : null;

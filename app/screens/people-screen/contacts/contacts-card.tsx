@@ -1,32 +1,28 @@
-import React, { useMemo } from "react"
-import { ActivityIndicator, View } from "react-native"
-
-import { gql } from "@apollo/client"
-import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
+import { gql } from '@apollo/client';
+import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
 import {
-  ContactsCardQuery,
-  UserContact,
+  type ContactsCardQuery,
+  type UserContact,
   useContactsCardQuery,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import {
-  PeopleStackParamList,
-  RootStackParamList,
-} from "@app/navigation/stack-param-lists"
-import { listContacts as bridgeListContacts } from "@app/self-custodial/bridge"
-import { sdkContactToUserContact } from "@app/self-custodial/mappers/contact"
-import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
-import { AccountType } from "@app/types/wallet"
-import { toastShow } from "@app/utils/toast"
-import { useAppConfig } from "@app/hooks"
-import { useFocusEffect, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text } from "@rn-vui/themed"
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useAppConfig } from '@app/hooks';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { PeopleStackParamList, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { listContacts as bridgeListContacts } from '@app/self-custodial/bridge';
+import { sdkContactToUserContact } from '@app/self-custodial/mappers/contact';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { AccountType } from '@app/types/wallet';
+import { toastShow } from '@app/utils/toast';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import React, { useMemo } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-const RECENT_CONTACTS_LIMIT = 3
+const RECENT_CONTACTS_LIMIT = 3;
 
 gql`
   query ContactsCard {
@@ -41,37 +37,34 @@ gql`
       }
     }
   }
-`
+`;
 
 const Contact = ({
   contact,
   isSelfCustodial,
 }: {
-  contact: UserContact
-  isSelfCustodial: boolean
+  contact: UserContact;
+  isSelfCustodial: boolean;
 }) => {
-  const styles = useStyles()
-  const navigation = useNavigation<NativeStackNavigationProp<PeopleStackParamList>>()
-  const rootNavigation =
-    navigation.getParent<NativeStackNavigationProp<RootStackParamList>>()
+  const styles = useStyles();
+  const navigation = useNavigation<NativeStackNavigationProp<PeopleStackParamList>>();
+  const rootNavigation = navigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
   const {
     appConfig: {
       galoyInstance: { lnAddressHostname },
     },
-  } = useAppConfig()
+  } = useAppConfig();
 
-  const handle = contact?.handle?.trim() ?? ""
+  const handle = contact?.handle?.trim() ?? '';
   const displayHandle =
-    isSelfCustodial || !handle || handle.includes("@")
-      ? handle
-      : `${handle}@${lnAddressHostname}`
+    isSelfCustodial || !handle || handle.includes('@') ? handle : `${handle}@${lnAddressHostname}`;
 
   return (
     <View style={styles.contactContainer}>
       <Text type="p1">{displayHandle}</Text>
       <GaloyIconButton
         onPress={() =>
-          rootNavigation.navigate("sendBitcoinDestination", {
+          rootNavigation.navigate('sendBitcoinDestination', {
             username: contact.handle,
           })
         }
@@ -80,43 +73,41 @@ const Contact = ({
         iconOnly
       />
     </View>
-  )
-}
+  );
+};
 
 export const ContactsCard = () => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
-  const isAuthed = useIsAuthed()
-  const { activeAccount } = useAccountRegistry()
-  const { sdk } = useSelfCustodialWallet()
-  const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial
-  const navigation = useNavigation<NativeStackNavigationProp<PeopleStackParamList>>()
+  const isAuthed = useIsAuthed();
+  const { activeAccount } = useAccountRegistry();
+  const { sdk } = useSelfCustodialWallet();
+  const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial;
+  const navigation = useNavigation<NativeStackNavigationProp<PeopleStackParamList>>();
 
-  const [selfCustodialContacts, setSelfCustodialContacts] = React.useState<UserContact[]>(
-    [],
-  )
-  const [selfCustodialLoading, setSelfCustodialLoading] = React.useState(false)
+  const [selfCustodialContacts, setSelfCustodialContacts] = React.useState<UserContact[]>([]);
+  const [selfCustodialLoading, setSelfCustodialLoading] = React.useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
-      if (!isSelfCustodial || !sdk) return undefined
-      let cancelled = false
-      setSelfCustodialLoading(true)
+      if (!isSelfCustodial || !sdk) return undefined;
+      let cancelled = false;
+      setSelfCustodialLoading(true);
       bridgeListContacts(sdk, { limit: RECENT_CONTACTS_LIMIT })
         .then((sdkContacts) => {
-          if (cancelled) return
-          setSelfCustodialContacts(sdkContacts.map(sdkContactToUserContact))
+          if (cancelled) return;
+          setSelfCustodialContacts(sdkContacts.map(sdkContactToUserContact));
         })
         .finally(() => {
-          if (!cancelled) setSelfCustodialLoading(false)
-        })
+          if (!cancelled) setSelfCustodialLoading(false);
+        });
       return () => {
-        cancelled = true
-      }
+        cancelled = true;
+      };
     }, [isSelfCustodial, sdk]),
-  )
+  );
 
   const {
     loading: gqlLoading,
@@ -124,29 +115,27 @@ export const ContactsCard = () => {
     error,
   } = useContactsCardQuery({
     skip: !isAuthed || isSelfCustodial,
-    fetchPolicy: "cache-and-network",
-  })
+    fetchPolicy: 'cache-and-network',
+  });
 
   if (error && !isSelfCustodial) {
-    toastShow({ message: error.message, LL })
+    toastShow({ message: error.message, LL });
   }
 
-  const loading = isSelfCustodial ? selfCustodialLoading : gqlLoading
+  const loading = isSelfCustodial ? selfCustodialLoading : gqlLoading;
 
   const contacts = useMemo(() => {
-    if (isSelfCustodial) return selfCustodialContacts
+    if (isSelfCustodial) return selfCustodialContacts;
 
-    return data ? getFrequentContacts(data) : []
-  }, [isSelfCustodial, selfCustodialContacts, data])
+    return data ? getFrequentContacts(data) : [];
+  }, [isSelfCustodial, selfCustodialContacts, data]);
 
   return (
     <View style={styles.container}>
       <View>
         <View style={styles.contacts}>
           <Text type="h2">
-            {isSelfCustodial
-              ? LL.PeopleScreen.allContacts()
-              : LL.PeopleScreen.frequentContacts()}
+            {isSelfCustodial ? LL.PeopleScreen.allContacts() : LL.PeopleScreen.frequentContacts()}
           </Text>
         </View>
         <View style={[styles.separator, styles.spaceTop]}></View>
@@ -168,30 +157,30 @@ export const ContactsCard = () => {
           </View>
           <GaloySecondaryButton
             title={LL.PeopleScreen.viewAllContacts()}
-            onPress={() => navigation.navigate("allContacts")}
+            onPress={() => navigation.navigate('allContacts')}
           />
         </>
       )}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     backgroundColor: colors.grey5,
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     marginBottom: 20,
     borderRadius: 12,
     padding: 12,
-    justifyContent: "center",
+    justifyContent: 'center',
     rowGap: 14,
   },
   contacts: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   separator: {
     height: 1,
@@ -201,33 +190,33 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 8,
   },
   textCenter: {
-    textAlign: "center",
+    textAlign: 'center',
   },
   contactsOuterContainer: {
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     rowGap: 10,
   },
   contactContainer: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingTop: 3,
   },
-}))
+}));
 
 // ---- HELPERS ----
 const getFrequentContacts = (data: ContactsCardQuery) => {
   // Extract the contacts
-  const _contacts = data?.me?.contacts || []
-  const contacts = [..._contacts] // Convert from readyonlyarray to regular array
+  const _contacts = data?.me?.contacts || [];
+  const contacts = [..._contacts]; // Convert from readyonlyarray to regular array
 
   // Sort contacts by the `transactionsCount` in descending order
   contacts.sort((a, b) => {
-    return b.transactionsCount - a.transactionsCount
-  })
+    return b.transactionsCount - a.transactionsCount;
+  });
 
   // return top 3
-  return contacts.slice(0, 3)
-}
+  return contacts.slice(0, 3);
+};

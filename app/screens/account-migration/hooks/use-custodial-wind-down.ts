@@ -1,9 +1,9 @@
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { AccountType } from "@app/types/wallet"
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { AccountType } from '@app/types/wallet';
 
-import type { WindDown } from "@app/types/wind-down"
+import type { WindDown } from '@app/types/wind-down';
 
-import { useWindDownStatus } from "./use-wind-down-status"
+import { useWindDownStatus } from './use-wind-down-status';
 
 /**
  * The wind-down as it applies to the ACTIVE account: null when the account is not
@@ -13,9 +13,9 @@ import { useWindDownStatus } from "./use-wind-down-status"
  * placeholder defaults to Custodial and would arm the gate on a device with no account.
  */
 export const useCustodialWindDown = (): WindDown | null => {
-  const { activeAccount } = useAccountRegistry()
-  const windDown = useWindDownStatus()
+  const { activeAccount } = useAccountRegistry();
+  const windDown = useWindDownStatus();
 
-  if (activeAccount?.type !== AccountType.Custodial) return null
-  return windDown
-}
+  if (activeAccount?.type !== AccountType.Custodial) return null;
+  return windDown;
+};

@@ -1,30 +1,28 @@
-import React from "react"
-
-import { useTheme } from "@rn-vui/themed"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { IconHero } from "@app/components/icon-hero"
-import { useContactSupport } from "@app/hooks/use-contact-support"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { MigrationCloseHeader } from "@app/screens/account-migration/migration-close-header"
-import { MigrationStepLayout } from "@app/screens/account-migration/migration-step-layout"
-import { testProps } from "@app/utils/testProps"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { IconHero } from '@app/components/icon-hero';
+import { useContactSupport } from '@app/hooks/use-contact-support';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { MigrationCloseHeader } from '@app/screens/account-migration/migration-close-header';
+import { MigrationStepLayout } from '@app/screens/account-migration/migration-step-layout';
+import { testProps } from '@app/utils/testProps';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
 
 type MigrationApiServiceScreenProps = {
-  onContinue: () => void
-  onClose?: () => void
-}
+  onContinue: () => void;
+  onClose?: () => void;
+};
 
 export const MigrationApiServiceScreen: React.FC<MigrationApiServiceScreenProps> = ({
   onContinue,
   onClose,
 }) => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
-  } = useTheme()
-  const { openSupport } = useContactSupport()
+  } = useTheme();
+  const { openSupport } = useContactSupport();
 
   return (
     <MigrationStepLayout
@@ -35,12 +33,12 @@ export const MigrationApiServiceScreen: React.FC<MigrationApiServiceScreenProps>
           <GaloyPrimaryButton
             title={LL.AccountMigration.apiServiceContinueCta()}
             onPress={onContinue}
-            {...testProps("migration-api-continue-cta")}
+            {...testProps('migration-api-continue-cta')}
           />
           <GaloySecondaryButton
             title={LL.AccountMigration.apiServiceContactCta()}
             onPress={openSupport}
-            {...testProps("migration-api-contact-cta")}
+            {...testProps('migration-api-contact-cta')}
           />
         </>
       }
@@ -52,5 +50,5 @@ export const MigrationApiServiceScreen: React.FC<MigrationApiServiceScreenProps>
         subtitle={LL.AccountMigration.apiServiceBody()}
       />
     </MigrationStepLayout>
-  )
-}
+  );
+};

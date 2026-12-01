@@ -1,121 +1,121 @@
-import React from "react"
-import { Alert, Linking } from "react-native"
-import { render, fireEvent, act } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { CardSettingsScreen } from '@app/screens/card-screen/card-settings-screen';
+import { CloseCardModal } from '@app/screens/card-screen/card-settings-screen/close-card-modal';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { Alert, Linking } from 'react-native';
+import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-import { CardSettingsScreen } from "@app/screens/card-screen/card-settings-screen"
-import { CloseCardModal } from "@app/screens/card-screen/card-settings-screen/close-card-modal"
-import { ContextForScreen } from "../../../../__tests__/screens/helper"
-import { flushEffects } from "../../../../__tests__/helpers/flush-effects"
-
-jest.mock("react-native-reanimated", () => {
-  const RNView = jest.requireActual<typeof import("react-native")>("react-native").View
+jest.mock('react-native-reanimated', () => {
+  const RNView = jest.requireActual<typeof import('react-native')>('react-native').View;
   return {
     __esModule: true,
     // The official mock first, so whatever gesture-handler 3 calls into
     // Reanimated is there; this spec's own entries below still win.
-    ...jest.requireActual("react-native-reanimated/mock"),
+    ...jest.requireActual('react-native-reanimated/mock'),
     default: {
-      ...jest.requireActual("react-native-reanimated/mock").default,
+      ...jest.requireActual('react-native-reanimated/mock').default,
       View: RNView,
       createAnimatedComponent: (component: React.ComponentType) => component,
     },
     useSharedValue: (initial: number) => ({ value: initial }),
     useAnimatedStyle: () => ({}),
     withTiming: (value: number) => value,
-    interpolateColor: () => "transparent",
-  }
-})
+    interpolateColor: () => 'transparent',
+  };
+});
 
-jest.mock("@app/config/feature-flags-context", () => ({
+jest.mock('@app/config/feature-flags-context', () => ({
   useRemoteConfig: () => ({
-    feedbackEmailAddress: "support@blink.sv",
-    cardTermsAndConditionsUrl: "https://www.blink.sv/en/terms-conditions",
-    cardPrivacyPolicyUrl: "https://www.blink.sv/en/privacy-policy",
+    feedbackEmailAddress: 'support@blink.sv',
+    cardTermsAndConditionsUrl: 'https://www.blink.sv/en/terms-conditions',
+    cardPrivacyPolicyUrl: 'https://www.blink.sv/en/privacy-policy',
   }),
-}))
+}));
 
-let mockIsIos = false
-jest.mock("@app/utils/helper", () => ({
+let mockIsIos = false;
+jest.mock('@app/utils/helper', () => ({
   get isIos() {
-    return mockIsIos
+    return mockIsIos;
   },
-}))
+}));
 
-jest.mock("react-native/Libraries/Linking/Linking", () => ({
+jest.mock('react-native/Libraries/Linking/Linking', () => ({
   __esModule: true,
   default: {
     openURL: jest.fn(),
     addEventListener: jest.fn(() => ({ remove: jest.fn() })),
     getInitialURL: jest.fn(() => Promise.resolve(null)),
   },
-}))
+}));
 
-const mockInAppBrowserOpen = jest.fn()
-jest.mock("react-native-inappbrowser-reborn", () => ({
+const mockInAppBrowserOpen = jest.fn();
+jest.mock('react-native-inappbrowser-reborn', () => ({
   __esModule: true,
   default: { open: (...args: readonly unknown[]) => mockInAppBrowserOpen(...args) },
-}))
+}));
 
-const mockToggleCategory = jest.fn()
-const mockIsCategoryEnabled = jest.fn((category: string) => category === "Payments")
-const mockCloseCard = jest.fn()
+const mockToggleCategory = jest.fn();
+const mockIsCategoryEnabled = jest.fn((category: string) => category === 'Payments');
+const mockCloseCard = jest.fn();
 let mockCloseCardAccountReturn = {
   closeCard: mockCloseCard,
   loading: false,
   hasPendingTransactions: false,
   hasPositiveBalance: false,
-  balanceDisplay: "",
-}
+  balanceDisplay: '',
+};
 const defaultCardData = {
-  card: { id: "card-123", lastFour: "1234", cardType: "PHYSICAL" } as
-    { id: string; lastFour: string; cardType: string } | undefined,
+  card: { id: 'card-123', lastFour: '1234', cardType: 'PHYSICAL' } as
+    | { id: string; lastFour: string; cardType: string }
+    | undefined,
   hasPhysicalCard: false,
   loading: false,
-}
-let mockCardData = defaultCardData
-jest.mock("@app/screens/card-screen/hooks/use-card-data", () => ({
+};
+let mockCardData = defaultCardData;
+jest.mock('@app/screens/card-screen/hooks/use-card-data', () => ({
   useCardData: () => mockCardData,
-}))
+}));
 
-jest.mock("@app/screens/card-screen/card-settings-screen/hooks", () => ({
+jest.mock('@app/screens/card-screen/card-settings-screen/hooks', () => ({
   NotificationCategory: {
-    Payments: "Payments",
-    Marketing: "Marketing",
+    Payments: 'Payments',
+    Marketing: 'Marketing',
   },
   useNotificationToggle: () => ({
     isCategoryEnabled: mockIsCategoryEnabled,
     toggleCategory: mockToggleCategory,
   }),
   useCloseCardAccount: () => mockCloseCardAccountReturn,
-}))
+}));
 
-const mockNavigate = jest.fn()
-jest.mock("@react-navigation/native", () => {
-  const actualNav = jest.requireActual("@react-navigation/native")
+const mockNavigate = jest.fn();
+jest.mock('@react-navigation/native', () => {
+  const actualNav = jest.requireActual('@react-navigation/native');
   return {
     ...actualNav,
     useNavigation: () => ({
       navigate: mockNavigate,
     }),
-  }
-})
+  };
+});
 
-describe("CardSettingsScreen", () => {
+describe('CardSettingsScreen', () => {
   beforeEach(() => {
-    loadLocale("en")
-    jest.clearAllMocks()
-    mockNavigate.mockClear()
-    mockIsIos = false
-    mockCardData = defaultCardData
+    loadLocale('en');
+    jest.clearAllMocks();
+    mockNavigate.mockClear();
+    mockIsIos = false;
+    mockCardData = defaultCardData;
     mockCloseCardAccountReturn = {
       closeCard: mockCloseCard,
       loading: false,
       hasPendingTransactions: false,
       hasPositiveBalance: false,
-      balanceDisplay: "",
-    }
-  })
+      balanceDisplay: '',
+    };
+  });
 
   // The Switch and the ~300ms close-account modal animations run on real
   // timers; their Animated updates land after the synchronous test body
@@ -124,679 +124,672 @@ describe("CardSettingsScreen", () => {
   afterEach(async () => {
     await act(async () => {
       await new Promise<void>((resolve) => {
-        setTimeout(resolve, 400)
-      })
-    })
-    await flushEffects()
-    await flushEffects()
-  })
+        setTimeout(resolve, 400);
+      });
+    });
+    await flushEffects();
+    await flushEffects();
+  });
 
-  describe("rendering", () => {
-    it("renders without crashing", async () => {
+  describe('rendering', () => {
+    it('renders without crashing', async () => {
       const { toJSON } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(toJSON()).toBeTruthy()
-    })
+      expect(toJSON()).toBeTruthy();
+    });
 
-    it("displays account information section title", async () => {
+    it('displays account information section title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Account Information")).toBeTruthy()
-    })
+      expect(getByText('Account Information')).toBeTruthy();
+    });
 
-    it("displays personal details row", async () => {
+    it('displays personal details row', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Personal Details")).toBeTruthy()
-    })
+      expect(getByText('Personal Details')).toBeTruthy();
+    });
 
-    it("displays change pin row", async () => {
+    it('displays change pin row', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Change PIN")).toBeTruthy()
-    })
-  })
+      expect(getByText('Change PIN')).toBeTruthy();
+    });
+  });
 
-  describe("notifications section", () => {
-    it("displays notifications section title", async () => {
+  describe('notifications section', () => {
+    it('displays notifications section title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Notifications")).toBeTruthy()
-    })
+      expect(getByText('Notifications')).toBeTruthy();
+    });
 
-    it("displays transaction alerts switch", async () => {
+    it('displays transaction alerts switch', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Transaction alerts")).toBeTruthy()
-      expect(getByText("Get notified for all transactions")).toBeTruthy()
-    })
+      expect(getByText('Transaction alerts')).toBeTruthy();
+      expect(getByText('Get notified for all transactions')).toBeTruthy();
+    });
 
-    it("displays marketing updates switch", async () => {
+    it('displays marketing updates switch', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Marketing updates")).toBeTruthy()
-      expect(getByText("Product updates and offers")).toBeTruthy()
-    })
-  })
+      expect(getByText('Marketing updates')).toBeTruthy();
+      expect(getByText('Product updates and offers')).toBeTruthy();
+    });
+  });
 
-  describe("card management section", () => {
-    it("displays card management section title", async () => {
+  describe('card management section', () => {
+    it('displays card management section title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Card management")).toBeTruthy()
-    })
+      expect(getByText('Card management')).toBeTruthy();
+    });
 
-    it("displays order physical card row", async () => {
+    it('displays order physical card row', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Order physical card")).toBeTruthy()
-    })
+      expect(getByText('Order physical card')).toBeTruthy();
+    });
 
-    it("displays add to google pay row", async () => {
+    it('displays add to google pay row', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Add to Google Pay")).toBeTruthy()
-    })
+      expect(getByText('Add to Google Pay')).toBeTruthy();
+    });
 
-    it("displays replace card row", async () => {
+    it('displays replace card row', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Replace card")).toBeTruthy()
-    })
-  })
+      expect(getByText('Replace card')).toBeTruthy();
+    });
+  });
 
-  describe("support section", () => {
-    it("displays support section title", async () => {
+  describe('support section', () => {
+    it('displays support section title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Support")).toBeTruthy()
-    })
+      expect(getByText('Support')).toBeTruthy();
+    });
 
-    it("displays contact support row with email", async () => {
+    it('displays contact support row with email', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Contact Support")).toBeTruthy()
-      expect(getByText("support@blink.sv")).toBeTruthy()
-    })
-  })
+      expect(getByText('Contact Support')).toBeTruthy();
+      expect(getByText('support@blink.sv')).toBeTruthy();
+    });
+  });
 
-  describe("account section", () => {
-    it("displays account section title", async () => {
+  describe('account section', () => {
+    it('displays account section title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Account")).toBeTruthy()
-    })
+      expect(getByText('Account')).toBeTruthy();
+    });
 
-    it("displays terms and conditions row", async () => {
+    it('displays terms and conditions row', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Card Terms & Conditions")).toBeTruthy()
-    })
+      expect(getByText('Card Terms & Conditions')).toBeTruthy();
+    });
 
-    it("displays privacy policy row", async () => {
+    it('displays privacy policy row', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Card Privacy Policy")).toBeTruthy()
-    })
-  })
+      expect(getByText('Card Privacy Policy')).toBeTruthy();
+    });
+  });
 
-  describe("danger zone section", () => {
-    it("displays danger zone section title", async () => {
+  describe('danger zone section', () => {
+    it('displays danger zone section title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Danger zone")).toBeTruthy()
-    })
+      expect(getByText('Danger zone')).toBeTruthy();
+    });
 
-    it("displays close card account row", async () => {
+    it('displays close card account row', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Close card account")).toBeTruthy()
-      expect(getByText("Permanently close your Visa card")).toBeTruthy()
-    })
-  })
+      expect(getByText('Close card account')).toBeTruthy();
+      expect(getByText('Permanently close your Visa card')).toBeTruthy();
+    });
+  });
 
-  describe("interactions", () => {
-    it("allows pressing personal details row and navigates", async () => {
+  describe('interactions', () => {
+    it('allows pressing personal details row and navigates', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const row = getByText("Personal Details")
+      const row = getByText('Personal Details');
       await act(async () => {
-        fireEvent.press(row)
-      })
+        fireEvent.press(row);
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("cardPersonalDetailsScreen")
-    })
+      expect(mockNavigate).toHaveBeenCalledWith('cardPersonalDetailsScreen');
+    });
 
-    it("allows pressing change pin row and navigates", async () => {
+    it('allows pressing change pin row and navigates', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const row = getByText("Change PIN")
+      const row = getByText('Change PIN');
       await act(async () => {
-        fireEvent.press(row)
-      })
+        fireEvent.press(row);
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("cardChangePinScreen")
-    })
+      expect(mockNavigate).toHaveBeenCalledWith('cardChangePinScreen');
+    });
 
-    it("allows pressing order physical card row", async () => {
+    it('allows pressing order physical card row', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const row = getByText("Order physical card")
+      const row = getByText('Order physical card');
       await act(async () => {
-        fireEvent.press(row)
-      })
+        fireEvent.press(row);
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("orderCardScreen")
-    })
+      expect(mockNavigate).toHaveBeenCalledWith('orderCardScreen');
+    });
 
-    it("allows pressing add to mobile wallet row and navigates", async () => {
+    it('allows pressing add to mobile wallet row and navigates', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const row = getByText("Add to Google Pay")
+      const row = getByText('Add to Google Pay');
       await act(async () => {
-        fireEvent.press(row)
-      })
+        fireEvent.press(row);
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("cardAddToMobileWalletScreen", {
-        lastFour: "1234",
-        holderName: "",
-      })
-    })
+      expect(mockNavigate).toHaveBeenCalledWith('cardAddToMobileWalletScreen', {
+        lastFour: '1234',
+        holderName: '',
+      });
+    });
 
-    it("allows pressing replace card row", async () => {
+    it('allows pressing replace card row', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const row = getByText("Replace card")
+      const row = getByText('Replace card');
       await act(async () => {
-        fireEvent.press(row)
-      })
+        fireEvent.press(row);
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("replaceCardScreen", {
-        cardId: "card-123",
-      })
-    })
+      expect(mockNavigate).toHaveBeenCalledWith('replaceCardScreen', {
+        cardId: 'card-123',
+      });
+    });
 
-    it("allows pressing contact support row and opens mailto", async () => {
+    it('allows pressing contact support row and opens mailto', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const row = getByText("Contact Support")
+      const row = getByText('Contact Support');
       await act(async () => {
-        fireEvent.press(row)
-      })
+        fireEvent.press(row);
+      });
 
-      expect(Linking.openURL).toHaveBeenCalledWith("mailto:support@blink.sv")
-    })
+      expect(Linking.openURL).toHaveBeenCalledWith('mailto:support@blink.sv');
+    });
 
-    it("opens terms and conditions URL in InAppBrowser", async () => {
+    it('opens terms and conditions URL in InAppBrowser', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const row = getByText("Card Terms & Conditions")
+      const row = getByText('Card Terms & Conditions');
       await act(async () => {
-        fireEvent.press(row)
-      })
+        fireEvent.press(row);
+      });
 
-      expect(mockInAppBrowserOpen).toHaveBeenCalledWith(
-        "https://www.blink.sv/en/terms-conditions",
-      )
-    })
+      expect(mockInAppBrowserOpen).toHaveBeenCalledWith('https://www.blink.sv/en/terms-conditions');
+    });
 
-    it("opens privacy policy URL in InAppBrowser", async () => {
+    it('opens privacy policy URL in InAppBrowser', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const row = getByText("Card Privacy Policy")
+      const row = getByText('Card Privacy Policy');
       await act(async () => {
-        fireEvent.press(row)
-      })
+        fireEvent.press(row);
+      });
 
-      expect(mockInAppBrowserOpen).toHaveBeenCalledWith(
-        "https://www.blink.sv/en/privacy-policy",
-      )
-    })
+      expect(mockInAppBrowserOpen).toHaveBeenCalledWith('https://www.blink.sv/en/privacy-policy');
+    });
 
-    it("opens close modal directly when no blockers", async () => {
-      const alertSpy = jest.spyOn(Alert, "alert")
+    it('opens close modal directly when no blockers', async () => {
+      const alertSpy = jest.spyOn(Alert, 'alert');
 
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Close card account"))
-      })
+        fireEvent.press(getByText('Close card account'));
+      });
 
-      expect(alertSpy).not.toHaveBeenCalled()
+      expect(alertSpy).not.toHaveBeenCalled();
       expect(
         getByText(
-          "This action is permanent. Your Visa card will be canceled and cannot be reactivated.",
+          'This action is permanent. Your Visa card will be canceled and cannot be reactivated.',
         ),
-      ).toBeTruthy()
+      ).toBeTruthy();
 
-      alertSpy.mockRestore()
-    })
+      alertSpy.mockRestore();
+    });
 
-    it("shows alert when there are pending transactions", async () => {
+    it('shows alert when there are pending transactions', async () => {
       mockCloseCardAccountReturn = {
         ...mockCloseCardAccountReturn,
         hasPendingTransactions: true,
-      }
-      const alertSpy = jest.spyOn(Alert, "alert")
+      };
+      const alertSpy = jest.spyOn(Alert, 'alert');
 
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Close card account"))
-      })
+        fireEvent.press(getByText('Close card account'));
+      });
 
       expect(alertSpy).toHaveBeenCalledWith(
-        "Warning",
-        "You have pending transactions. Please wait until they are settled before closing your card.",
-      )
+        'Warning',
+        'You have pending transactions. Please wait until they are settled before closing your card.',
+      );
 
-      alertSpy.mockRestore()
-    })
+      alertSpy.mockRestore();
+    });
 
-    it("shows balance warning alert when has positive balance", async () => {
+    it('shows balance warning alert when has positive balance', async () => {
       mockCloseCardAccountReturn = {
         ...mockCloseCardAccountReturn,
         hasPositiveBalance: true,
-        balanceDisplay: "~$15.00",
-      }
-      const alertSpy = jest.spyOn(Alert, "alert")
+        balanceDisplay: '~$15.00',
+      };
+      const alertSpy = jest.spyOn(Alert, 'alert');
 
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Close card account"))
-      })
+        fireEvent.press(getByText('Close card account'));
+      });
 
       expect(alertSpy).toHaveBeenCalledWith(
-        "Warning",
-        expect.stringContaining("~$15.00"),
+        'Warning',
+        expect.stringContaining('~$15.00'),
         expect.any(Array),
-      )
+      );
 
-      alertSpy.mockRestore()
-    })
-  })
+      alertSpy.mockRestore();
+    });
+  });
 
-  describe("close card flow", () => {
-    it("opens the close modal only once the balance warning is confirmed", async () => {
+  describe('close card flow', () => {
+    it('opens the close modal only once the balance warning is confirmed', async () => {
       mockCloseCardAccountReturn = {
         ...mockCloseCardAccountReturn,
         hasPositiveBalance: true,
-        balanceDisplay: "~$15.00",
-      }
-      const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {})
+        balanceDisplay: '~$15.00',
+      };
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
       const view = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(view.getByText("Close card account"))
-      })
-
-      expect(view.UNSAFE_getByType(CloseCardModal).props.isVisible).toBe(false)
-      const [title, , buttons] = alertSpy.mock.calls[0]
-      expect(title).toBe("Warning")
-      expect(buttons).toEqual([
-        { text: "Cancel" },
-        { text: "Yes", onPress: expect.any(Function) },
-      ])
+      await flushEffects();
 
       await act(async () => {
-        buttons?.[1].onPress?.()
-      })
+        fireEvent.press(view.getByText('Close card account'));
+      });
 
-      expect(view.UNSAFE_getByType(CloseCardModal).props.isVisible).toBe(true)
+      expect(view.UNSAFE_getByType(CloseCardModal).props.isVisible).toBe(false);
+      const [title, , buttons] = alertSpy.mock.calls[0];
+      expect(title).toBe('Warning');
+      expect(buttons).toEqual([{ text: 'Cancel' }, { text: 'Yes', onPress: expect.any(Function) }]);
 
-      alertSpy.mockRestore()
-    })
+      await act(async () => {
+        buttons?.[1].onPress?.();
+      });
 
-    it("hands the modal the close action and loading state, and hides it on cancel", async () => {
-      mockCloseCardAccountReturn = { ...mockCloseCardAccountReturn, loading: true }
+      expect(view.UNSAFE_getByType(CloseCardModal).props.isVisible).toBe(true);
+
+      alertSpy.mockRestore();
+    });
+
+    it('hands the modal the close action and loading state, and hides it on cancel', async () => {
+      mockCloseCardAccountReturn = { ...mockCloseCardAccountReturn, loading: true };
 
       const view = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(view.getByText("Close card account"))
-      })
-
-      const modal = view.UNSAFE_getByType(CloseCardModal)
-      expect(modal.props.isVisible).toBe(true)
-      expect(modal.props.onCloseCard).toBe(mockCloseCard)
-      expect(modal.props.loading).toBe(true)
+      await flushEffects();
 
       await act(async () => {
-        modal.props.onClose()
-      })
+        fireEvent.press(view.getByText('Close card account'));
+      });
 
-      expect(view.UNSAFE_getByType(CloseCardModal).props.isVisible).toBe(false)
-      expect(mockCloseCard).not.toHaveBeenCalled()
-    })
-  })
+      const modal = view.UNSAFE_getByType(CloseCardModal);
+      expect(modal.props.isVisible).toBe(true);
+      expect(modal.props.onCloseCard).toBe(mockCloseCard);
+      expect(modal.props.loading).toBe(true);
 
-  describe("card variations", () => {
-    it("offers Apple Wallet on iOS", async () => {
-      mockIsIos = true
+      await act(async () => {
+        modal.props.onClose();
+      });
+
+      expect(view.UNSAFE_getByType(CloseCardModal).props.isVisible).toBe(false);
+      expect(mockCloseCard).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('card variations', () => {
+    it('offers Apple Wallet on iOS', async () => {
+      mockIsIos = true;
 
       const { getByText, queryByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Add to Apple Wallet")).toBeTruthy()
-      expect(queryByText("Add to Google Pay")).toBeNull()
-    })
+      expect(getByText('Add to Apple Wallet')).toBeTruthy();
+      expect(queryByText('Add to Google Pay')).toBeNull();
+    });
 
-    it("hides the order physical card row once a physical card exists", async () => {
-      mockCardData = { ...defaultCardData, hasPhysicalCard: true }
+    it('hides the order physical card row once a physical card exists', async () => {
+      mockCardData = { ...defaultCardData, hasPhysicalCard: true };
 
       const { getByText, queryByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(queryByText("Order physical card")).toBeNull()
-      expect(getByText("Replace card")).toBeTruthy()
-    })
+      expect(queryByText('Order physical card')).toBeNull();
+      expect(getByText('Replace card')).toBeTruthy();
+    });
 
-    it("passes an empty last four to the wallet screen and ignores replace without a card", async () => {
-      mockCardData = { ...defaultCardData, card: undefined }
+    it('passes an empty last four to the wallet screen and ignores replace without a card', async () => {
+      mockCardData = { ...defaultCardData, card: undefined };
 
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Replace card"))
-      })
-      expect(mockNavigate).not.toHaveBeenCalled()
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Add to Google Pay"))
-      })
-      expect(mockNavigate).toHaveBeenCalledWith("cardAddToMobileWalletScreen", {
-        lastFour: "",
-        holderName: "",
-      })
-    })
-  })
+        fireEvent.press(getByText('Replace card'));
+      });
+      expect(mockNavigate).not.toHaveBeenCalled();
 
-  describe("switch interactions", () => {
-    it("calls toggleCategory with Payments when transaction alerts switch is pressed", async () => {
+      await act(async () => {
+        fireEvent.press(getByText('Add to Google Pay'));
+      });
+      expect(mockNavigate).toHaveBeenCalledWith('cardAddToMobileWalletScreen', {
+        lastFour: '',
+        holderName: '',
+      });
+    });
+  });
+
+  describe('switch interactions', () => {
+    it('calls toggleCategory with Payments when transaction alerts switch is pressed', async () => {
       const { getAllByRole } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const switches = getAllByRole("switch")
-      expect(switches[0].props.accessibilityState.checked).toBe(true)
+      const switches = getAllByRole('switch');
+      expect(switches[0].props.accessibilityState.checked).toBe(true);
 
       await act(async () => {
-        fireEvent(switches[0], "pressIn")
-      })
+        fireEvent(switches[0], 'pressIn');
+      });
 
-      expect(mockToggleCategory).toHaveBeenCalledWith("Payments", false)
-    })
+      expect(mockToggleCategory).toHaveBeenCalledWith('Payments', false);
+    });
 
-    it("calls toggleCategory with Marketing when marketing updates switch is pressed", async () => {
+    it('calls toggleCategory with Marketing when marketing updates switch is pressed', async () => {
       const { getAllByRole } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const switches = getAllByRole("switch")
-      expect(switches[1].props.accessibilityState.checked).toBe(false)
+      const switches = getAllByRole('switch');
+      expect(switches[1].props.accessibilityState.checked).toBe(false);
 
       await act(async () => {
-        fireEvent(switches[1], "pressIn")
-      })
+        fireEvent(switches[1], 'pressIn');
+      });
 
-      expect(mockToggleCategory).toHaveBeenCalledWith("Marketing", true)
-    })
-  })
+      expect(mockToggleCategory).toHaveBeenCalledWith('Marketing', true);
+    });
+  });
 
-  describe("complete user flow", () => {
-    it("displays all screen sections", async () => {
+  describe('complete user flow', () => {
+    it('displays all screen sections', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Account Information")).toBeTruthy()
-      expect(getByText("Notifications")).toBeTruthy()
-      expect(getByText("Card management")).toBeTruthy()
-      expect(getByText("Support")).toBeTruthy()
-      expect(getByText("Account")).toBeTruthy()
-      expect(getByText("Danger zone")).toBeTruthy()
-    })
+      expect(getByText('Account Information')).toBeTruthy();
+      expect(getByText('Notifications')).toBeTruthy();
+      expect(getByText('Card management')).toBeTruthy();
+      expect(getByText('Support')).toBeTruthy();
+      expect(getByText('Account')).toBeTruthy();
+      expect(getByText('Danger zone')).toBeTruthy();
+    });
 
-    it("user can navigate through all settings", async () => {
+    it('user can navigate through all settings', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Personal Details"))
-      })
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Order physical card"))
-      })
+        fireEvent.press(getByText('Personal Details'));
+      });
 
       await act(async () => {
-        fireEvent.press(getByText("Contact Support"))
-      })
+        fireEvent.press(getByText('Order physical card'));
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("cardPersonalDetailsScreen")
-      expect(mockNavigate).toHaveBeenCalledWith("orderCardScreen")
-      expect(Linking.openURL).toHaveBeenCalledWith("mailto:support@blink.sv")
-    })
-  })
-})
+      await act(async () => {
+        fireEvent.press(getByText('Contact Support'));
+      });
+
+      expect(mockNavigate).toHaveBeenCalledWith('cardPersonalDetailsScreen');
+      expect(mockNavigate).toHaveBeenCalledWith('orderCardScreen');
+      expect(Linking.openURL).toHaveBeenCalledWith('mailto:support@blink.sv');
+    });
+  });
+});

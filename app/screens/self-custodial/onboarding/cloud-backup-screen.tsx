@@ -1,33 +1,31 @@
-import React from "react"
-import { View } from "react-native"
-
-import { makeStyles, useTheme } from "@rn-vui/themed"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { CheckboxRow } from "@app/components/checkbox-row"
-import { IconHero } from "@app/components/icon-hero"
-import { InfoBanner } from "@app/components/info-banner"
-import { PasswordInput } from "@app/components/password-input"
-import { RichText } from "@app/components/rich-text"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { CheckboxRow } from '@app/components/checkbox-row';
+import { IconHero } from '@app/components/icon-hero';
+import { InfoBanner } from '@app/components/info-banner';
+import { PasswordInput } from '@app/components/password-input';
+import { RichText } from '@app/components/rich-text';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   MigrationCheckpoint,
   useMigrationBackupCheckpoint,
-} from "@app/screens/account-migration/hooks"
-import { testProps } from "@app/utils/testProps"
+} from '@app/screens/account-migration/hooks';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { useCloudBackup, useCloudBackupForm } from "./hooks"
-import { getCloudProviderName } from "./utils"
+import { useCloudBackup, useCloudBackupForm } from './hooks';
+import { getCloudProviderName } from './utils';
 
 export const CloudBackupScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const cloudProvider = getCloudProviderName(LL)
+  const cloudProvider = getCloudProviderName(LL);
 
   const {
     isEncrypted,
@@ -41,11 +39,11 @@ export const CloudBackupScreen: React.FC = () => {
     passwordError,
     confirmPasswordError,
     isValid,
-  } = useCloudBackupForm()
+  } = useCloudBackupForm();
 
-  const { handleBackup, loading } = useCloudBackup({ isEncrypted, password })
+  const { handleBackup, loading } = useCloudBackup({ isEncrypted, password });
 
-  useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup)
+  useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup);
 
   return (
     <Screen preset="fixed">
@@ -68,7 +66,7 @@ export const CloudBackupScreen: React.FC = () => {
               isChecked={isEncrypted}
               onPress={toggleEncryption}
               centered
-              {...testProps("encrypt-checkbox")}
+              {...testProps('encrypt-checkbox')}
             />
 
             {isEncrypted && (
@@ -80,7 +78,7 @@ export const CloudBackupScreen: React.FC = () => {
                   onBlur={markPasswordTouched}
                   placeholder={LL.BackupScreen.CloudBackup.passwordPlaceholder()}
                   error={passwordError}
-                  {...testProps("cloud-password-input")}
+                  {...testProps('cloud-password-input')}
                 />
                 <PasswordInput
                   label={LL.BackupScreen.CloudBackup.confirmPassword()}
@@ -89,7 +87,7 @@ export const CloudBackupScreen: React.FC = () => {
                   onBlur={markConfirmPasswordTouched}
                   placeholder={LL.BackupScreen.CloudBackup.confirmPasswordPlaceholder()}
                   error={confirmPasswordError}
-                  {...testProps("cloud-confirm-password-input")}
+                  {...testProps('cloud-confirm-password-input')}
                 />
 
                 <InfoBanner
@@ -114,18 +112,18 @@ export const CloudBackupScreen: React.FC = () => {
             disabled={!isValid}
             loading={loading}
             onPress={handleBackup}
-            {...testProps("cloud-backup-continue")}
+            {...testProps('cloud-backup-continue')}
           />
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
     flex: 1,
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
   },
   heroContainer: {
     paddingBottom: 20,
@@ -134,11 +132,11 @@ const useStyles = makeStyles(() => ({
     paddingHorizontal: 20,
     paddingTop: 20,
     gap: 14,
-    alignItems: "center",
+    alignItems: 'center',
   },
   encryptionFields: {
     gap: 0,
-    alignSelf: "stretch",
+    alignSelf: 'stretch',
   },
   buttonsContainer: {
     gap: 10,
@@ -146,4 +144,4 @@ const useStyles = makeStyles(() => ({
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

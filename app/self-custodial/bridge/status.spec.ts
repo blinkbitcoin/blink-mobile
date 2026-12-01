@@ -1,10 +1,9 @@
-import { ServiceStatus } from "@breeztech/breez-sdk-spark-react-native"
+import { getSparkStatus } from '@app/self-custodial/bridge/status';
+import { ServiceStatus } from '@breeztech/breez-sdk-spark-react-native';
 
-import { getSparkStatus } from "@app/self-custodial/bridge/status"
+const mockBreezGetSparkStatus = jest.fn();
 
-const mockBreezGetSparkStatus = jest.fn()
-
-jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
+jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   ServiceStatus: {
     Operational: 0,
     Degraded: 1,
@@ -13,51 +12,51 @@ jest.mock("@breeztech/breez-sdk-spark-react-native", () => ({
     Major: 4,
   },
   getSparkStatus: (...args: unknown[]) => mockBreezGetSparkStatus(...args),
-}))
+}));
 
-describe("getSparkStatus (bridge)", () => {
+describe('getSparkStatus (bridge)', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it("delegates to the Breez SDK getSparkStatus", async () => {
+  it('delegates to the Breez SDK getSparkStatus', async () => {
     mockBreezGetSparkStatus.mockResolvedValue({
       status: ServiceStatus.Operational,
       lastUpdated: BigInt(1700000000),
-    })
+    });
 
-    const result = await getSparkStatus()
+    const result = await getSparkStatus();
 
-    expect(mockBreezGetSparkStatus).toHaveBeenCalledTimes(1)
-    expect(result.status).toBe(ServiceStatus.Operational)
-  })
+    expect(mockBreezGetSparkStatus).toHaveBeenCalledTimes(1);
+    expect(result.status).toBe(ServiceStatus.Operational);
+  });
 
-  it("propagates errors from the SDK (network unreachable, etc.)", async () => {
-    mockBreezGetSparkStatus.mockRejectedValue(new Error("network"))
+  it('propagates errors from the SDK (network unreachable, etc.)', async () => {
+    mockBreezGetSparkStatus.mockRejectedValue(new Error('network'));
 
-    await expect(getSparkStatus()).rejects.toThrow("network")
-  })
+    await expect(getSparkStatus()).rejects.toThrow('network');
+  });
 
-  it("forwards an AbortSignal to the SDK when provided", async () => {
+  it('forwards an AbortSignal to the SDK when provided', async () => {
     mockBreezGetSparkStatus.mockResolvedValue({
       status: ServiceStatus.Operational,
       lastUpdated: BigInt(0),
-    })
-    const controller = new AbortController()
+    });
+    const controller = new AbortController();
 
-    await getSparkStatus(controller.signal)
+    await getSparkStatus(controller.signal);
 
-    expect(mockBreezGetSparkStatus).toHaveBeenCalledWith({ signal: controller.signal })
-  })
+    expect(mockBreezGetSparkStatus).toHaveBeenCalledWith({ signal: controller.signal });
+  });
 
-  it("calls the SDK without arguments when no signal is provided", async () => {
+  it('calls the SDK without arguments when no signal is provided', async () => {
     mockBreezGetSparkStatus.mockResolvedValue({
       status: ServiceStatus.Operational,
       lastUpdated: BigInt(0),
-    })
+    });
 
-    await getSparkStatus()
+    await getSparkStatus();
 
-    expect(mockBreezGetSparkStatus).toHaveBeenCalledWith()
-  })
-})
+    expect(mockBreezGetSparkStatus).toHaveBeenCalledWith();
+  });
+});

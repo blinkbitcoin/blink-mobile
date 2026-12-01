@@ -1,38 +1,37 @@
-import * as React from "react"
-import { Linking, View } from "react-native"
-import Modal from "react-native-modal"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useCirclesCard } from '@app/screens/people-screen/circles/use-circles-card';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { Linking, View } from 'react-native';
+import Modal from 'react-native-modal';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { useCirclesCard } from "@app/screens/people-screen/circles/use-circles-card"
-import { makeStyles, useTheme, Text } from "@rn-vui/themed"
+import { GaloyIcon } from '../atomic/galoy-icon';
+import { GaloyIconButton } from '../atomic/galoy-icon-button';
+import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
+import { GaloyToast } from '../galoy-toast';
 
-import { GaloyIcon } from "../atomic/galoy-icon"
-import { GaloyIconButton } from "../atomic/galoy-icon-button"
-import { GaloyPrimaryButton } from "../atomic/galoy-primary-button"
-import { GaloyToast } from "../galoy-toast"
-
-const CHALLENGE_PAGE = "blink.sv/circles"
-const CHALLENGE_PAGE_URL = "https://www.blink.sv/circles"
-const SOCIAL_LINK_TREE = "https://linktr.ee/blinkbtc"
+const CHALLENGE_PAGE = 'blink.sv/circles';
+const CHALLENGE_PAGE_URL = 'https://www.blink.sv/circles';
+const SOCIAL_LINK_TREE = 'https://linktr.ee/blinkbtc';
 
 type Props = {
-  isVisible: boolean
-  setIsVisible: (isVisible: boolean) => void
-}
+  isVisible: boolean;
+  setIsVisible: (isVisible: boolean) => void;
+};
 
 export const MayChallengeModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
   const acknowledgeModal = () => {
-    setIsVisible(false)
-  }
+    setIsVisible(false);
+  };
 
-  const { ShareImg, share } = useCirclesCard()
+  const { ShareImg, share } = useCirclesCard();
 
   return (
     <Modal
@@ -83,20 +82,20 @@ export const MayChallengeModal: React.FC<Props> = ({ isVisible, setIsVisible }) 
       </View>
       <GaloyToast />
     </Modal>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     paddingHorizontal: 12,
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     rowGap: 20,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   cross: {
-    position: "absolute",
+    position: 'absolute',
     right: 20,
     top: -10,
   },
@@ -104,28 +103,28 @@ const useStyles = makeStyles(({ colors }) => ({
   modalCard: {
     backgroundColor: colors.grey5,
     borderRadius: 16,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingVertical: 30,
   },
   details: {
-    textAlign: "center",
+    textAlign: 'center',
     paddingHorizontal: 20,
   },
   reminder: {
-    textAlign: "center",
+    textAlign: 'center',
     paddingHorizontal: 20,
     color: colors.grey2,
   },
   underline: {
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
   },
   containerData: {
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     rowGap: 2,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-}))
+}));

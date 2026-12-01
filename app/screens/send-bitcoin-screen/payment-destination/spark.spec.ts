@@ -1,68 +1,68 @@
-import { resolveSparkDestination } from "@app/screens/send-bitcoin-screen/payment-destination/spark"
+import { resolveSparkDestination } from '@app/screens/send-bitcoin-screen/payment-destination/spark';
 
-describe("resolveSparkDestination", () => {
-  it("returns valid destination when network matches", () => {
+describe('resolveSparkDestination', () => {
+  it('returns valid destination when network matches', () => {
     const result = resolveSparkDestination({
-      address: "spark1abc...",
-      identityPublicKey: "pubkey123",
+      address: 'spark1abc...',
+      identityPublicKey: 'pubkey123',
       networkMatch: true,
-    })
+    });
 
-    expect(result.valid).toBe(true)
-    if (!result.valid) return
+    expect(result.valid).toBe(true);
+    if (!result.valid) return;
     expect(result.validDestination).toEqual(
       expect.objectContaining({
-        paymentType: "spark",
-        address: "spark1abc...",
-        identityPublicKey: "pubkey123",
+        paymentType: 'spark',
+        address: 'spark1abc...',
+        identityPublicKey: 'pubkey123',
       }),
-    )
-    expect(result.destinationDirection).toBe("Send")
-  })
+    );
+    expect(result.destinationDirection).toBe('Send');
+  });
 
-  it("returns invalid with WrongNetwork when network does not match", () => {
+  it('returns invalid with WrongNetwork when network does not match', () => {
     const result = resolveSparkDestination({
-      address: "spark1abc...",
-      identityPublicKey: "pubkey123",
+      address: 'spark1abc...',
+      identityPublicKey: 'pubkey123',
       networkMatch: false,
-    })
+    });
 
-    expect(result.valid).toBe(false)
-    if (result.valid) return
-    expect(result.invalidReason).toBe("WrongNetwork")
-  })
-})
+    expect(result.valid).toBe(false);
+    if (result.valid) return;
+    expect(result.invalidReason).toBe('WrongNetwork');
+  });
+});
 
-describe("spark destination payment detail", () => {
-  it("refuses to build a payment detail until the destination is wrapped", () => {
+describe('spark destination payment detail', () => {
+  it('refuses to build a payment detail until the destination is wrapped', () => {
     const result = resolveSparkDestination({
-      address: "spark1abc...",
-      identityPublicKey: "pubkey123",
+      address: 'spark1abc...',
+      identityPublicKey: 'pubkey123',
       networkMatch: true,
-    })
-    if (!result.valid || !("createPaymentDetail" in result)) {
-      throw new Error("expected a send destination")
+    });
+    if (!result.valid || !('createPaymentDetail' in result)) {
+      throw new Error('expected a send destination');
     }
 
     expect(() =>
       result.createPaymentDetail({
         convertMoneyAmount: jest.fn(),
-        sendingWalletDescriptor: { id: "w", currency: "BTC" as never },
+        sendingWalletDescriptor: { id: 'w', currency: 'BTC' as never },
       }),
-    ).toThrow("Spark destinations must be wrapped via wrapDestination")
-  })
+    ).toThrow('Spark destinations must be wrapped via wrapDestination');
+  });
 
-  it("reports a network mismatch with an unknown placeholder destination", () => {
+  it('reports a network mismatch with an unknown placeholder destination', () => {
     const result = resolveSparkDestination({
-      address: "spark1abc...",
-      identityPublicKey: "pubkey123",
+      address: 'spark1abc...',
+      identityPublicKey: 'pubkey123',
       networkMatch: false,
-    })
+    });
 
     expect(result).toEqual({
       valid: false,
-      invalidReason: "WrongNetwork",
-      invalidPaymentDestination: { paymentType: "unknown" },
-    })
-  })
-})
+      invalidReason: 'WrongNetwork',
+      invalidPaymentDestination: { paymentType: 'unknown' },
+    });
+  });
+});

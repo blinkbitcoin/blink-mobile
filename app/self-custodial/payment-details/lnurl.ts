@@ -1,19 +1,5 @@
-import {
-  AesSuccessActionDataResult_Tags as AesResultTag,
-  FeePolicy,
-  PaymentDetails,
-  SuccessActionProcessed_Tags as SuccessActionTag,
-  type BreezSdkInterface,
-  type LnurlPayRequestDetails,
-  type LnurlPayResponse,
-  type SuccessActionProcessed,
-} from "@breeztech/breez-sdk-spark-react-native"
-import { PaymentType } from "@blinkbitcoin/blink-client"
-import { LnUrlPayServiceResponse, LNURLPaySuccessAction } from "lnurl-pay"
-import Crypto from "react-native-quick-crypto"
-
-import { PaymentSendResult, WalletCurrency } from "@app/graphql/generated"
-import {
+import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
+import type {
   BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
   PaymentDetail,
@@ -23,14 +9,27 @@ import {
   SetInvoice,
   SetSendingWalletDescriptor,
   SetSuccessAction,
-} from "@app/screens/send-bitcoin-screen/payment-details/index.types"
+} from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import {
-  toBtcMoneyAmount,
   type MoneyAmount,
+  toBtcMoneyAmount,
   type WalletAmount,
   type WalletOrDisplayCurrency,
-} from "@app/types/amounts"
-import { ConvertDirection } from "@app/types/payment"
+} from '@app/types/amounts';
+import { ConvertDirection } from '@app/types/payment';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import {
+  AesSuccessActionDataResult_Tags as AesResultTag,
+  type BreezSdkInterface,
+  FeePolicy,
+  type LnurlPayRequestDetails,
+  type LnurlPayResponse,
+  PaymentDetails,
+  type SuccessActionProcessed,
+  SuccessActionProcessed_Tags as SuccessActionTag,
+} from '@breeztech/breez-sdk-spark-react-native';
+import type { LNURLPaySuccessAction, LnUrlPayServiceResponse } from 'lnurl-pay';
+import Crypto from 'react-native-quick-crypto';
 
 import {
   buildConversionType,
@@ -39,18 +38,18 @@ import {
   prepareLnurl,
   resolveSendTokenIdentifier,
   toSdkSendAmount,
-} from "../bridge"
-import { classifySdkError } from "../sdk-error"
+} from '../bridge';
+import { classifySdkError } from '../sdk-error';
 
-import { feeFailure } from "./send-helpers"
+import { feeFailure } from './send-helpers';
 
-const SAT_TO_MILLISAT = BigInt(1000)
+const SAT_TO_MILLISAT = BigInt(1000);
 
 const extractMetadataStr = (lnurlParams: LnUrlPayServiceResponse): string => {
-  const raw = lnurlParams.rawData?.metadata
-  if (typeof raw === "string") return raw
-  return JSON.stringify(lnurlParams.metadata)
-}
+  const raw = lnurlParams.rawData?.metadata;
+  if (typeof raw === 'string') return raw;
+  return JSON.stringify(lnurlParams.metadata);
+};
 
 const lnurlParamsToPayRequest = (
   lnurlParams: LnUrlPayServiceResponse,
@@ -61,86 +60,85 @@ const lnurlParamsToPayRequest = (
   maxSendable: BigInt(lnurlParams.max) * SAT_TO_MILLISAT,
   metadataStr: extractMetadataStr(lnurlParams),
   commentAllowed: lnurlParams.commentAllowed,
-  domain: lnurlParams.domain ?? "",
+  domain: lnurlParams.domain ?? '',
   url: lnurl,
   address: lnurlParams.identifier || undefined,
   allowsNostr: undefined,
   nostrPubkey: undefined,
-})
+});
 
 const extractPreimage = (response: LnurlPayResponse): string | undefined => {
-  const details = response.payment.details
-  if (!details || !PaymentDetails.Lightning.instanceOf(details)) return undefined
-  return details.inner.htlcDetails.preimage
-}
+  const details = response.payment.details;
+  if (!details || !PaymentDetails.Lightning.instanceOf(details)) return undefined;
+  return details.inner.htlcDetails.preimage;
+};
 
 const sdkSuccessActionToLib = (
   sa: SuccessActionProcessed | undefined,
 ): LNURLPaySuccessAction | undefined => {
-  if (!sa) return undefined
+  if (!sa) return undefined;
 
   if (sa.tag === SuccessActionTag.Message) {
     return {
-      tag: "message",
+      tag: 'message',
       message: sa.inner.data.message,
       description: null,
       url: null,
       ciphertext: null,
       iv: null,
       decipher: () => null,
-    }
+    };
   }
 
   if (sa.tag === SuccessActionTag.Url) {
     return {
-      tag: "url",
+      tag: 'url',
       message: null,
       description: sa.inner.data.description,
       url: sa.inner.data.url,
       ciphertext: null,
       iv: null,
       decipher: () => null,
-    }
+    };
   }
 
-  const result = sa.inner.result
+  const result = sa.inner.result;
   if (result.tag === AesResultTag.Decrypted) {
-    const decrypted = result.inner.data
+    const decrypted = result.inner.data;
     return {
-      tag: "aes",
+      tag: 'aes',
       message: decrypted.plaintext,
       description: decrypted.description,
       url: null,
       ciphertext: null,
       iv: null,
       decipher: () => null,
-    }
+    };
   }
 
   return {
-    tag: "aes",
+    tag: 'aes',
     message: null,
     description: result.inner.reason,
     url: null,
     ciphertext: null,
     iv: null,
     decipher: () => null,
-  }
-}
+  };
+};
 
-const asBtcSettlementAmount = <T extends WalletCurrency>(
-  feeSats: number,
-): WalletAmount<T> => toBtcMoneyAmount(feeSats) as unknown as WalletAmount<T>
+const asBtcSettlementAmount = <T extends WalletCurrency>(feeSats: number): WalletAmount<T> =>
+  toBtcMoneyAmount(feeSats) as unknown as WalletAmount<T>;
 
 type CreateSCLnurlParams<T extends WalletCurrency> = {
-  sdk: BreezSdkInterface
-  lnurl: string
-  lnurlParams: LnUrlPayServiceResponse
-  unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>
-  successAction?: LNURLPaySuccessAction
-  isMerchant: boolean
-  idempotencyKey?: string
-} & BaseCreatePaymentDetailsParams<T>
+  sdk: BreezSdkInterface;
+  lnurl: string;
+  lnurlParams: LnUrlPayServiceResponse;
+  unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>;
+  successAction?: LNURLPaySuccessAction;
+  isMerchant: boolean;
+  idempotencyKey?: string;
+} & BaseCreatePaymentDetailsParams<T>;
 
 export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>(
   params: CreateSCLnurlParams<T>,
@@ -156,29 +154,27 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
     senderSpecifiedMemo,
     successAction,
     isMerchant,
-  } = params
+  } = params;
 
-  const idempotencyKey = params.idempotencyKey ?? Crypto.randomUUID()
-  const paramsWithKey: CreateSCLnurlParams<T> = { ...params, idempotencyKey }
+  const idempotencyKey = params.idempotencyKey ?? Crypto.randomUUID();
+  const paramsWithKey: CreateSCLnurlParams<T> = { ...params, idempotencyKey };
 
   const destinationSpecifiedAmount =
-    lnurlParams.max === lnurlParams.min ? toBtcMoneyAmount(lnurlParams.max) : undefined
+    lnurlParams.max === lnurlParams.min ? toBtcMoneyAmount(lnurlParams.max) : undefined;
 
-  const memo = destinationSpecifiedMemo || senderSpecifiedMemo
+  const memo = destinationSpecifiedMemo || senderSpecifiedMemo;
   const settlementAmount = convertMoneyAmount(
     unitOfAccountAmount,
     sendingWalletDescriptor.currency,
-  )
-  const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd
-  const payRequest = lnurlParamsToPayRequest(lnurlParams, lnurl)
+  );
+  const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd;
+  const payRequest = lnurlParamsToPayRequest(lnurlParams, lnurl);
 
   // `commentAllowed` is a maximum length, not a flag. The note field accepts more
   // characters than a destination typically allows, and since the note is now what fills
   // the comment an over-long one would have the pay request rejected outright.
   const comment =
-    lnurlParams.commentAllowed && memo
-      ? memo.slice(0, lnurlParams.commentAllowed)
-      : undefined
+    lnurlParams.commentAllowed && memo ? memo.slice(0, lnurlParams.commentAllowed) : undefined;
 
   const prepareOptions = {
     amount: toSdkSendAmount(settlementAmount.amount, sendingWalletDescriptor.currency),
@@ -193,7 +189,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         }
       : undefined,
     feePolicy: isUsdSend ? FeePolicy.FeesIncluded : undefined,
-  }
+  };
 
   const sendPaymentAndGetFee: PaymentDetailSendPaymentGetFee<T> = settlementAmount.amount
     ? {
@@ -201,17 +197,17 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         canGetFee: true,
         getFee: async () => {
           try {
-            const prepared = await prepareLnurl(sdk, prepareOptions)
-            const feeSats = extractLnurlFee(prepared)
-            return { amount: asBtcSettlementAmount<T>(feeSats) }
+            const prepared = await prepareLnurl(sdk, prepareOptions);
+            const feeSats = extractLnurlFee(prepared);
+            return { amount: asBtcSettlementAmount<T>(feeSats) };
           } catch (err) {
-            return feeFailure<T>("Self-custodial LNURL fee", err)
+            return feeFailure<T>('Self-custodial LNURL fee', err);
           }
         },
         sendPaymentMutation: async () => {
           try {
-            const prepared = await prepareLnurl(sdk, prepareOptions)
-            const result = await executeLnurl(sdk, prepared, idempotencyKey)
+            const prepared = await prepareLnurl(sdk, prepareOptions);
+            const result = await executeLnurl(sdk, prepared, idempotencyKey);
             return {
               status: PaymentSendResult.Success,
               transaction: { createdAt: Number(result.payment.timestamp) },
@@ -219,21 +215,21 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
                 preimage: extractPreimage(result),
                 successAction: sdkSuccessActionToLib(result.successAction),
               },
-            }
+            };
           } catch (err) {
             return {
               status: PaymentSendResult.Failure,
               errors: [
                 {
-                  __typename: "GraphQLApplicationError" as const,
+                  __typename: 'GraphQLApplicationError' as const,
                   message: classifySdkError(err),
                 },
               ],
-            }
+            };
           }
         },
       }
-    : { canSendPayment: false, canGetFee: false }
+    : { canSendPayment: false, canGetFee: false };
 
   // Both memos are overwritten because the LNURL description supplied by the destination
   // otherwise keeps winning the `memo` resolution above, leaving the note field frozen on
@@ -250,31 +246,31 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
         senderSpecifiedMemo: newMemo,
         destinationSpecifiedMemo: newMemo,
       }),
-  }
+  };
 
   const setAmount: SetAmount<T> = (newAmount) =>
     createSelfCustodialLnurlPaymentDetails({
       ...paramsWithKey,
       unitOfAccountAmount: newAmount,
-    })
+    });
 
   const setSendingWalletDescriptor: SetSendingWalletDescriptor<T> = (desc) =>
     createSelfCustodialLnurlPaymentDetails({
       ...paramsWithKey,
       sendingWalletDescriptor: desc,
-    })
+    });
 
   const setConvertMoneyAmount = (fn: ConvertMoneyAmount) =>
-    createSelfCustodialLnurlPaymentDetails({ ...paramsWithKey, convertMoneyAmount: fn })
+    createSelfCustodialLnurlPaymentDetails({ ...paramsWithKey, convertMoneyAmount: fn });
 
   const setInvoice: SetInvoice<T> = () =>
-    createSelfCustodialLnurlPaymentDetails({ ...paramsWithKey })
+    createSelfCustodialLnurlPaymentDetails({ ...paramsWithKey });
 
   const setSuccessAction: SetSuccessAction<T> = (newSuccessAction) =>
     createSelfCustodialLnurlPaymentDetails({
       ...paramsWithKey,
       successAction: newSuccessAction,
-    })
+    });
 
   return {
     destination: lnurlParams.identifier || lnurl,
@@ -297,5 +293,5 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
       : { canSetAmount: true as const, setAmount }),
     ...setMemo,
     ...sendPaymentAndGetFee,
-  } as PaymentDetail<T>
-}
+  } as PaymentDetail<T>;
+};

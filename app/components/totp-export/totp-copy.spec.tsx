@@ -1,18 +1,16 @@
-import React from "react"
-import { fireEvent, render } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
+import { CopySecretComponent } from '@app/components/totp-export/totp-copy';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
 
-import { CopySecretComponent } from "@app/components/totp-export/totp-copy"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import theme from "@app/rne-theme/theme"
-
-const mockCopyToClipboard = jest.fn()
-jest.mock("@app/hooks", () => ({
+const mockCopyToClipboard = jest.fn();
+jest.mock('@app/hooks', () => ({
   useClipboard: () => ({ copyToClipboard: mockCopyToClipboard }),
-}))
+}));
 
-const SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 
 const renderCopy = () =>
   render(
@@ -21,44 +19,44 @@ const renderCopy = () =>
         <CopySecretComponent secret={SECRET} />
       </TypesafeI18n>
     </ThemeProvider>,
-  )
+  );
 
-describe("CopySecretComponent", () => {
-  beforeAll(() => loadLocale("en"))
+describe('CopySecretComponent', () => {
+  beforeAll(() => loadLocale('en'));
 
-  beforeEach(() => mockCopyToClipboard.mockClear())
+  beforeEach(() => mockCopyToClipboard.mockClear());
 
-  it("labels the secret and shows it on a single line, truncated in the middle", () => {
-    const { getByText } = renderCopy()
+  it('labels the secret and shows it on a single line, truncated in the middle', () => {
+    const { getByText } = renderCopy();
 
-    expect(getByText("Secret/backup")).toBeTruthy()
-    const secret = getByText(SECRET)
-    expect(secret.props.numberOfLines).toBe(1)
-    expect(secret.props.ellipsizeMode).toBe("middle")
-    expect(secret).toHaveStyle({ fontFamily: "monospace", letterSpacing: 0.5 })
-  })
+    expect(getByText('Secret/backup')).toBeTruthy();
+    const secret = getByText(SECRET);
+    expect(secret.props.numberOfLines).toBe(1);
+    expect(secret.props.ellipsizeMode).toBe('middle');
+    expect(secret).toHaveStyle({ fontFamily: 'monospace', letterSpacing: 0.5 });
+  });
 
-  it("shows a copy icon beside the secret", () => {
-    const { getByTestId } = renderCopy()
+  it('shows a copy icon beside the secret', () => {
+    const { getByTestId } = renderCopy();
 
-    expect(getByTestId("icon-copy-paste")).toBeTruthy()
-  })
+    expect(getByTestId('icon-copy-paste')).toBeTruthy();
+  });
 
-  it("does not copy anything until pressed", () => {
-    renderCopy()
+  it('does not copy anything until pressed', () => {
+    renderCopy();
 
-    expect(mockCopyToClipboard).not.toHaveBeenCalled()
-  })
+    expect(mockCopyToClipboard).not.toHaveBeenCalled();
+  });
 
-  it("copies the secret with a confirmation toast when pressed", () => {
-    const { getByText } = renderCopy()
+  it('copies the secret with a confirmation toast when pressed', () => {
+    const { getByText } = renderCopy();
 
-    fireEvent.press(getByText(SECRET))
+    fireEvent.press(getByText(SECRET));
 
-    expect(mockCopyToClipboard).toHaveBeenCalledTimes(1)
+    expect(mockCopyToClipboard).toHaveBeenCalledTimes(1);
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: SECRET,
-      message: "Secret copied to clipboard!",
-    })
-  })
-})
+      message: 'Secret copied to clipboard!',
+    });
+  });
+});

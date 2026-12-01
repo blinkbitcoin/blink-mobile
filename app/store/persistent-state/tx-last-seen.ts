@@ -1,15 +1,15 @@
-import { WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from '@app/graphql/generated';
 
-import { resolveAccountKey } from "./account-key"
-import { PersistentState } from "./state-migrations"
+import { resolveAccountKey } from './account-key';
+import type { PersistentState } from './state-migrations';
 
 export type TxLastSeenIds = {
-  btcId: string
-  usdId: string
-}
+  btcId: string;
+  usdId: string;
+};
 
 /** Module-level fallback so consumers can memoize on the object identity. */
-const NO_TX_LAST_SEEN: TxLastSeenIds = { btcId: "", usdId: "" }
+const NO_TX_LAST_SEEN: TxLastSeenIds = { btcId: '', usdId: '' };
 
 /**
  * The newest transaction the user has already been shown, per currency, kept on
@@ -19,20 +19,20 @@ const NO_TX_LAST_SEEN: TxLastSeenIds = { btcId: "", usdId: "" }
  * unseen on every launch.
  */
 export const getTxLastSeenIds = (state: PersistentState): TxLastSeenIds =>
-  state.txLastSeenByAccountId?.[resolveAccountKey(state)] ?? NO_TX_LAST_SEEN
+  state.txLastSeenByAccountId?.[resolveAccountKey(state)] ?? NO_TX_LAST_SEEN;
 
 export const withTxLastSeenId = (
   state: PersistentState,
   currency: WalletCurrency,
   id: string,
 ): PersistentState => {
-  if (!id) return state
+  if (!id) return state;
 
-  const key = resolveAccountKey(state)
-  const lastSeen = state.txLastSeenByAccountId?.[key] ?? NO_TX_LAST_SEEN
-  const isBtc = currency === WalletCurrency.Btc
-  const alreadySeen = isBtc ? lastSeen.btcId === id : lastSeen.usdId === id
-  if (alreadySeen) return state
+  const key = resolveAccountKey(state);
+  const lastSeen = state.txLastSeenByAccountId?.[key] ?? NO_TX_LAST_SEEN;
+  const isBtc = currency === WalletCurrency.Btc;
+  const alreadySeen = isBtc ? lastSeen.btcId === id : lastSeen.usdId === id;
+  if (alreadySeen) return state;
 
   return {
     ...state,
@@ -43,5 +43,5 @@ export const withTxLastSeenId = (
         usdId: isBtc ? lastSeen.usdId : id,
       },
     },
-  }
-}
+  };
+};

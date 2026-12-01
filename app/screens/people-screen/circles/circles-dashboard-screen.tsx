@@ -1,24 +1,22 @@
-import { useRef, useState } from "react"
-import { RefreshControl, View } from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
-
-import { gql } from "@apollo/client"
-import LogoDarkMode from "@app/assets/logo/app-logo-dark.svg"
-import LogoLightMode from "@app/assets/logo/blink-logo-light.svg"
-import { Circle, CircleRef } from "@app/components/circle"
-import { IntroducingCirclesModal } from "@app/components/introducing-circles-modal"
-import { MayChallengeCard } from "@app/components/may-challenge"
-import { useCirclesQuery } from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-
-import { BackendFeatureGate } from "@app/components/backend-feature-gate"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { Screen } from "../../../components/screen"
-import { InviteFriendsCard } from "./invite-friends-card"
-import { ShareCircles } from "./share-circles-card"
-import { JuneChallengeCard } from "@app/components/june-challenge"
+import { gql } from '@apollo/client';
+import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
+import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BackendFeatureGate } from '@app/components/backend-feature-gate';
+import { Circle, type CircleRef } from '@app/components/circle';
+import { IntroducingCirclesModal } from '@app/components/introducing-circles-modal';
+import { JuneChallengeCard } from '@app/components/june-challenge';
+import { MayChallengeCard } from '@app/components/may-challenge';
+import { useCirclesQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { useRef, useState } from 'react';
+import { RefreshControl, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { Screen } from '../../../components/screen';
+import { InviteFriendsCard } from './invite-friends-card';
+import { ShareCircles } from './share-circles-card';
 
 gql`
   query Circles {
@@ -42,40 +40,39 @@ gql`
       }
     }
   }
-`
+`;
 
 const CirclesDashboardScreenContent: React.FC = () => {
   const {
     theme: { mode, colors },
-  } = useTheme()
-  const styles = useStyles()
-  const { LL } = useI18nContext()
-  const isAuthed = useIsAuthed()
-  const [isIntroducingCirclesModalVisible, setIsIntroducingCirclesModalVisible] =
-    useState(false)
+  } = useTheme();
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+  const isAuthed = useIsAuthed();
+  const [isIntroducingCirclesModalVisible, setIsIntroducingCirclesModalVisible] = useState(false);
 
-  const innerCircleRef = useRef<CircleRef | null>(null)
-  const outerCircleRef = useRef<CircleRef | null>(null)
+  const innerCircleRef = useRef<CircleRef | null>(null);
+  const outerCircleRef = useRef<CircleRef | null>(null);
 
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
 
   const { data, refetch: refetchCirclesData } = useCirclesQuery({
     skip: !isAuthed,
-    fetchPolicy: "cache-first",
-  })
+    fetchPolicy: 'cache-first',
+  });
 
   const refetch = async () => {
-    setLoading(true)
-    await refetchCirclesData()
-    setLoading(false)
-    innerCircleRef.current?.reset()
-    outerCircleRef.current?.reset()
-  }
+    setLoading(true);
+    await refetchCirclesData();
+    setLoading(false);
+    innerCircleRef.current?.reset();
+    outerCircleRef.current?.reset();
+  };
 
-  const welcomeProfile = data?.me?.defaultAccount.welcomeProfile
-  const isLonely = !welcomeProfile || welcomeProfile.innerCircleAllTimeCount === 0
+  const welcomeProfile = data?.me?.defaultAccount.welcomeProfile;
+  const isLonely = !welcomeProfile || welcomeProfile.innerCircleAllTimeCount === 0;
 
-  const Logo = mode === "dark" ? LogoDarkMode : LogoLightMode
+  const Logo = mode === 'dark' ? LogoDarkMode : LogoLightMode;
 
   return (
     <Screen>
@@ -94,7 +91,7 @@ const CirclesDashboardScreenContent: React.FC = () => {
           isVisible={isIntroducingCirclesModalVisible}
           setIsVisible={setIsIntroducingCirclesModalVisible}
         />
-        <Text type={isLonely ? "p1" : "p2"}>
+        <Text type={isLonely ? 'p1' : 'p2'}>
           {isLonely ? LL.Circles.innerCircleGrow() : LL.Circles.innerCircleExplainer()}
         </Text>
         {!isLonely && (
@@ -123,7 +120,7 @@ const CirclesDashboardScreenContent: React.FC = () => {
                   ? `+ ${
                       welcomeProfile.innerCircleThisMonthCount
                     } ${LL.Circles.thisMonth()}; rank: #${welcomeProfile.thisMonthRank}`
-                  : ""
+                  : ''
               }
               subtitleGreen
               bubble
@@ -138,10 +135,8 @@ const CirclesDashboardScreenContent: React.FC = () => {
               description={LL.Circles.peopleWelcomedByYourCircle()}
               subtitle={
                 welcomeProfile.outerCircleThisMonthCount > 0
-                  ? `+ ${
-                      welcomeProfile.outerCircleThisMonthCount
-                    } ${LL.Circles.thisMonth()}`
-                  : ""
+                  ? `+ ${welcomeProfile.outerCircleThisMonthCount} ${LL.Circles.thisMonth()}`
+                  : ''
               }
               subtitleGreen
               bubble
@@ -160,41 +155,41 @@ const CirclesDashboardScreenContent: React.FC = () => {
         {isLonely ? <InviteFriendsCard /> : <ShareCircles />}
       </ScrollView>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => {
   return {
     scrollView: {
       padding: 20,
-      display: "flex",
-      flexDirection: "column",
+      display: 'flex',
+      flexDirection: 'column',
       rowGap: 25,
     },
     textCenter: {
-      textAlign: "center",
+      textAlign: 'center',
     },
     activityIndicator: {
-      height: "100%",
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "center",
-      alignItems: "center",
+      height: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
+      alignItems: 'center',
       rowGap: 10,
     },
     groupContainer: {
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-      marginTop: "40%",
-      marginBottom: "10%",
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: '40%',
+      marginBottom: '10%',
     },
     groupEffort: {
-      textAlign: "center",
+      textAlign: 'center',
       color: colors.grey3,
     },
     circle: {
-      position: "absolute",
+      position: 'absolute',
       height: 150,
       width: 150,
       borderRadius: 75,
@@ -206,16 +201,16 @@ const useStyles = makeStyles(({ colors }) => {
     },
     logoContainer: {
       top: 90,
-      left: "60%",
-      width: "50%",
-      height: "100%",
-      position: "absolute",
+      left: '60%',
+      width: '50%',
+      height: '100%',
+      position: 'absolute',
     },
-  }
-})
+  };
+});
 
 export const CirclesDashboardScreen: React.FC = () => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureCircles()}
@@ -223,5 +218,5 @@ export const CirclesDashboardScreen: React.FC = () => {
     >
       <CirclesDashboardScreenContent />
     </BackendFeatureGate>
-  )
-}
+  );
+};

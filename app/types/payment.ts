@@ -1,197 +1,187 @@
-import { WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from '@app/graphql/generated';
 
-import { MoneyAmount, UsdMoneyAmount } from "./amounts"
+import type { MoneyAmount, UsdMoneyAmount } from './amounts';
 
 export type PaymentError = {
-  message: string
-  code?: string
-  reason?: string
-}
+  message: string;
+  code?: string;
+  reason?: string;
+};
 
 export const PaymentResultStatus = {
-  Success: "success",
-  Failed: "failed",
-  Pending: "pending",
-} as const
+  Success: 'success',
+  Failed: 'failed',
+  Pending: 'pending',
+} as const;
 
-export type PaymentResultStatus =
-  (typeof PaymentResultStatus)[keyof typeof PaymentResultStatus]
+export type PaymentResultStatus = (typeof PaymentResultStatus)[keyof typeof PaymentResultStatus];
 
 export type PaymentAdapterResult = {
-  status: PaymentResultStatus
-  errors?: PaymentError[]
+  status: PaymentResultStatus;
+  errors?: PaymentError[];
   extraInfo?: {
-    arrivalAtMempoolEstimate?: number
-    preimage?: string | null
-  }
-}
+    arrivalAtMempoolEstimate?: number;
+    preimage?: string | null;
+  };
+};
 
 export const FeeTier = {
-  Slow: "slow",
-  Medium: "medium",
-  Fast: "fast",
-} as const
+  Slow: 'slow',
+  Medium: 'medium',
+  Fast: 'fast',
+} as const;
 
-export type FeeTier = (typeof FeeTier)[keyof typeof FeeTier]
+export type FeeTier = (typeof FeeTier)[keyof typeof FeeTier];
 
 export const FEE_TIER_ETA_MINUTES = {
   fast: 10,
   medium: 30,
   slow: 60,
-} as const
+} as const;
 
 export type SendPaymentParams = {
-  destination: string
-  amount?: MoneyAmount<WalletCurrency>
-  memo?: string
-  feeTier?: FeeTier
-}
+  destination: string;
+  amount?: MoneyAmount<WalletCurrency>;
+  memo?: string;
+  feeTier?: FeeTier;
+};
 
 export type ReceiveLightningParams = {
-  amount?: MoneyAmount<WalletCurrency>
-  memo?: string
+  amount?: MoneyAmount<WalletCurrency>;
+  memo?: string;
   /** Invoice lifetime in seconds. Omitted, the SDK applies its own default. */
-  expirySecs?: number
-}
+  expirySecs?: number;
+};
 
 export const FeeQuoteType = {
-  Lightning: "lightning",
-  Onchain: "onchain",
-  Claim: "claim",
-} as const
+  Lightning: 'lightning',
+  Onchain: 'onchain',
+  Claim: 'claim',
+} as const;
 
-export type FeeQuoteType = (typeof FeeQuoteType)[keyof typeof FeeQuoteType]
+export type FeeQuoteType = (typeof FeeQuoteType)[keyof typeof FeeQuoteType];
 
 export const FeeMode = {
-  PaySeparately: "pay_separately",
-} as const
+  PaySeparately: 'pay_separately',
+} as const;
 
-export type FeeMode = (typeof FeeMode)[keyof typeof FeeMode]
+export type FeeMode = (typeof FeeMode)[keyof typeof FeeMode];
 
 export type FeeQuote =
   | {
-      paymentType: typeof FeeQuoteType.Lightning
-      feeAmount: MoneyAmount<WalletCurrency>
-      errors?: PaymentError[]
+      paymentType: typeof FeeQuoteType.Lightning;
+      feeAmount: MoneyAmount<WalletCurrency>;
+      errors?: PaymentError[];
     }
   | {
-      paymentType: typeof FeeQuoteType.Onchain
-      feeAmount: MoneyAmount<WalletCurrency>
-      feeTier: FeeTier
-      feeMode: FeeMode
-      recipientAmount: MoneyAmount<WalletCurrency>
-      totalDebited: MoneyAmount<WalletCurrency>
-      confirmationEtaMinutes?: number
-      errors?: PaymentError[]
+      paymentType: typeof FeeQuoteType.Onchain;
+      feeAmount: MoneyAmount<WalletCurrency>;
+      feeTier: FeeTier;
+      feeMode: FeeMode;
+      recipientAmount: MoneyAmount<WalletCurrency>;
+      totalDebited: MoneyAmount<WalletCurrency>;
+      confirmationEtaMinutes?: number;
+      errors?: PaymentError[];
     }
   | {
-      paymentType: typeof FeeQuoteType.Claim
-      feeAmount: MoneyAmount<WalletCurrency>
-      errors?: PaymentError[]
-    }
+      paymentType: typeof FeeQuoteType.Claim;
+      feeAmount: MoneyAmount<WalletCurrency>;
+      errors?: PaymentError[];
+    };
 
 export const DepositStatus = {
-  Immature: "immature",
-  Claimable: "claimable",
-  FeeExceeded: "fee_exceeded",
-  Error: "error",
-  Refunded: "refunded",
-} as const
+  Immature: 'immature',
+  Claimable: 'claimable',
+  FeeExceeded: 'fee_exceeded',
+  Error: 'error',
+  Refunded: 'refunded',
+} as const;
 
-export type DepositStatus = (typeof DepositStatus)[keyof typeof DepositStatus]
+export type DepositStatus = (typeof DepositStatus)[keyof typeof DepositStatus];
 
 export const DepositErrorReason = {
-  FeeExceeded: "fee_exceeded",
-  MissingUtxo: "missing_utxo",
-  BelowDust: "below_dust",
-  Generic: "generic",
-} as const
+  FeeExceeded: 'fee_exceeded',
+  MissingUtxo: 'missing_utxo',
+  BelowDust: 'below_dust',
+  Generic: 'generic',
+} as const;
 
-export type DepositErrorReason =
-  (typeof DepositErrorReason)[keyof typeof DepositErrorReason]
+export type DepositErrorReason = (typeof DepositErrorReason)[keyof typeof DepositErrorReason];
 
 export type PendingDeposit = {
-  id: string
-  txid: string
-  vout: number
-  amount: MoneyAmount<WalletCurrency>
-  status: DepositStatus
-  errorReason: DepositErrorReason | null
-  requiredFeeSats?: number
-  errorMessage?: string
-}
+  id: string;
+  txid: string;
+  vout: number;
+  amount: MoneyAmount<WalletCurrency>;
+  status: DepositStatus;
+  errorReason: DepositErrorReason | null;
+  requiredFeeSats?: number;
+  errorMessage?: string;
+};
 
 export type ClaimDepositParams = {
-  depositId: string
-  maxFeeSats?: number
-}
+  depositId: string;
+  maxFeeSats?: number;
+};
 
 export type RefundDepositParams = {
-  depositId: string
-  destinationAddress: string
-  feeRateSatPerVb: number
-}
+  depositId: string;
+  destinationAddress: string;
+  feeRateSatPerVb: number;
+};
 
 export const ConvertDirection = {
-  BtcToUsd: "btc_to_usd",
-  UsdToBtc: "usd_to_btc",
-} as const
+  BtcToUsd: 'btc_to_usd',
+  UsdToBtc: 'usd_to_btc',
+} as const;
 
-export type ConvertDirection = (typeof ConvertDirection)[keyof typeof ConvertDirection]
+export type ConvertDirection = (typeof ConvertDirection)[keyof typeof ConvertDirection];
 
-export const convertDirectionFromCurrency = (
-  fromCurrency: WalletCurrency,
-): ConvertDirection =>
-  fromCurrency === WalletCurrency.Btc
-    ? ConvertDirection.BtcToUsd
-    : ConvertDirection.UsdToBtc
+export const convertDirectionFromCurrency = (fromCurrency: WalletCurrency): ConvertDirection =>
+  fromCurrency === WalletCurrency.Btc ? ConvertDirection.BtcToUsd : ConvertDirection.UsdToBtc;
 
 export const oppositeWalletCurrency = (currency: WalletCurrency): WalletCurrency =>
-  currency === WalletCurrency.Btc ? WalletCurrency.Usd : WalletCurrency.Btc
+  currency === WalletCurrency.Btc ? WalletCurrency.Usd : WalletCurrency.Btc;
 
 export type ConvertParams = {
-  fromAmount: MoneyAmount<WalletCurrency>
-  toAmount: MoneyAmount<WalletCurrency>
-  direction: ConvertDirection
-}
+  fromAmount: MoneyAmount<WalletCurrency>;
+  toAmount: MoneyAmount<WalletCurrency>;
+  direction: ConvertDirection;
+};
 
 export type ConversionLimits = {
-  minFromAmount: number | null
-  minToAmount: number | null
-}
+  minFromAmount: number | null;
+  minToAmount: number | null;
+};
 
 export const ConvertErrorCode = {
-  BelowMinimum: "below_minimum",
-  LimitsUnavailable: "limits_unavailable",
-} as const
+  BelowMinimum: 'below_minimum',
+  LimitsUnavailable: 'limits_unavailable',
+} as const;
 
-export type ConvertErrorCode = (typeof ConvertErrorCode)[keyof typeof ConvertErrorCode]
+export type ConvertErrorCode = (typeof ConvertErrorCode)[keyof typeof ConvertErrorCode];
 
-export type SendPaymentAdapter = (
-  params: SendPaymentParams,
-) => Promise<PaymentAdapterResult>
+export type SendPaymentAdapter = (params: SendPaymentParams) => Promise<PaymentAdapterResult>;
 
-export type GetFeeAdapter = (params: SendPaymentParams) => Promise<FeeQuote | null>
+export type GetFeeAdapter = (params: SendPaymentParams) => Promise<FeeQuote | null>;
 
 export type ReceiveLightningAdapter = (params: ReceiveLightningParams) => Promise<{
-  invoice?: string
-  errors?: PaymentError[]
-}>
+  invoice?: string;
+  errors?: PaymentError[];
+}>;
 
 export type LnurlWithdrawParams = {
-  amountSats: number
-  callback: string
-  k1: string
-  defaultDescription: string
-  minWithdrawableMsats: number
-  maxWithdrawableMsats: number
-  completionTimeoutSecs?: number
-  signal?: AbortSignal
-}
+  amountSats: number;
+  callback: string;
+  k1: string;
+  defaultDescription: string;
+  minWithdrawableMsats: number;
+  maxWithdrawableMsats: number;
+  completionTimeoutSecs?: number;
+  signal?: AbortSignal;
+};
 
-export type LnurlWithdrawAdapter = (
-  params: LnurlWithdrawParams,
-) => Promise<PaymentAdapterResult>
+export type LnurlWithdrawAdapter = (params: LnurlWithdrawParams) => Promise<PaymentAdapterResult>;
 
 export type ReceiveOnchainParams = {
   /**
@@ -202,34 +192,34 @@ export type ReceiveOnchainParams = {
    * remain monitored" —
    * https://sdk-doc-spark.breez.technology/guide/receive_payment.html
    */
-  newAddress?: boolean
-}
+  newAddress?: boolean;
+};
 
 export type ReceiveOnchainAdapter = (params?: ReceiveOnchainParams) => Promise<{
-  address?: string
-  errors?: PaymentError[]
-}>
+  address?: string;
+  errors?: PaymentError[];
+}>;
 
 export type ListPendingDepositsAdapter = () => Promise<{
-  deposits: PendingDeposit[]
-  errors?: PaymentError[]
-}>
+  deposits: PendingDeposit[];
+  errors?: PaymentError[];
+}>;
 
 export type ClaimDepositAdapter = {
-  getClaimFee: (params: ClaimDepositParams) => Promise<FeeQuote | null>
-  claimDeposit: (params: ClaimDepositParams) => Promise<PaymentAdapterResult>
-  refundDeposit: (params: RefundDepositParams) => Promise<PaymentAdapterResult>
-}
+  getClaimFee: (params: ClaimDepositParams) => Promise<FeeQuote | null>;
+  claimDeposit: (params: ClaimDepositParams) => Promise<PaymentAdapterResult>;
+  refundDeposit: (params: RefundDepositParams) => Promise<PaymentAdapterResult>;
+};
 
-export type ConvertAdapter = (params: ConvertParams) => Promise<PaymentAdapterResult>
+export type ConvertAdapter = (params: ConvertParams) => Promise<PaymentAdapterResult>;
 
 export const ConvertAmountAdjustment = {
-  FlooredToMin: "floored_to_min",
-  IncreasedToAvoidDust: "increased_to_avoid_dust",
-} as const
+  FlooredToMin: 'floored_to_min',
+  IncreasedToAvoidDust: 'increased_to_avoid_dust',
+} as const;
 
 export type ConvertAmountAdjustment =
-  (typeof ConvertAmountAdjustment)[keyof typeof ConvertAmountAdjustment]
+  (typeof ConvertAmountAdjustment)[keyof typeof ConvertAmountAdjustment];
 
 /** Only IncreasedToAvoidDust blocks: FlooredToMin is a benign SDK floor, and a full-balance send leaves no remainder to sweep. Shared by Convert and Send. */
 export const resolveDustAdjustment = (
@@ -237,17 +227,15 @@ export const resolveDustAdjustment = (
   amountInSourceCurrency: number,
   fromWalletBalance: number | undefined,
 ): ConvertAmountAdjustment | null => {
-  if (amountAdjustment !== ConvertAmountAdjustment.IncreasedToAvoidDust) return null
-  if (fromWalletBalance === undefined) return amountAdjustment
-  return amountInSourceCurrency >= fromWalletBalance ? null : amountAdjustment
-}
+  if (amountAdjustment !== ConvertAmountAdjustment.IncreasedToAvoidDust) return null;
+  if (fromWalletBalance === undefined) return amountAdjustment;
+  return amountInSourceCurrency >= fromWalletBalance ? null : amountAdjustment;
+};
 
 export type ConvertQuote = {
-  feeAmount: UsdMoneyAmount
-  amountAdjustment?: ConvertAmountAdjustment
-  execute: () => Promise<PaymentAdapterResult>
-}
+  feeAmount: UsdMoneyAmount;
+  amountAdjustment?: ConvertAmountAdjustment;
+  execute: () => Promise<PaymentAdapterResult>;
+};
 
-export type GetConversionQuoteAdapter = (
-  params: ConvertParams,
-) => Promise<ConvertQuote | null>
+export type GetConversionQuoteAdapter = (params: ConvertParams) => Promise<ConvertQuote | null>;

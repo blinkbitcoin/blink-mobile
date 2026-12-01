@@ -1,134 +1,133 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from "react"
-import remoteConfigInstance from "@react-native-firebase/remote-config"
-
-import { useLevel } from "@app/graphql/level-context"
-import { useAppConfig } from "@app/hooks/use-app-config"
-import { useHasCustodialAccount } from "@app/hooks/use-has-custodial-account"
-import { logSelfCustodialRolloutExposed } from "@app/self-custodial/analytics"
-import { logError } from "@app/utils/log-error"
+import { useLevel } from '@app/graphql/level-context';
+import { useAppConfig } from '@app/hooks/use-app-config';
+import { useHasCustodialAccount } from '@app/hooks/use-has-custodial-account';
+import { logSelfCustodialRolloutExposed } from '@app/self-custodial/analytics';
+import { logError } from '@app/utils/log-error';
 import {
   getRemoteConfigNumericObject,
   getRemoteConfigObject,
   getRemoteConfigPositiveNumber,
   getRemoteConfigStringList,
   serializeRemoteConfigDefault,
-} from "@app/utils/remote-config"
+} from '@app/utils/remote-config';
+import remoteConfigInstance from '@react-native-firebase/remote-config';
+import type React from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
-const DeviceAccountEnabledKey = "deviceAccountEnabledRestAuth"
-const BalanceLimitToTriggerUpgradeModalKey = "balanceLimitToTriggerUpgradeModal"
-const FeedbackEmailKey = "feedbackEmailAddress"
-const SupportEmailKey = "supportEmailAddress"
-const UpgradeModalCooldownDaysKey = "upgradeModalCooldownDays"
-const UpgradeModalShowAtSessionNumberKey = "upgradeModalShowAtSessionNumber"
-const FeeReimbursementMemoKey = "feeReimbursementMemo"
-const SuccessIconDurationKey = "successIconDuration"
-const AppLockGracePeriodSecondsKey = "appLockGracePeriodSeconds"
-const CardTermsAndConditionsUrlKey = "cardTermsAndConditionsUrl"
-const CardPrivacyPolicyUrlKey = "cardPrivacyPolicyUrl"
-const CardCardholderAgreementUrlKey = "cardCardholderAgreementUrl"
-const CardESignConsentUrlKey = "cardESignConsentUrl"
-const CardIssuerPrivacyPolicyUrlKey = "cardIssuerPrivacyPolicyUrl"
-const CardSubscriptionPriceUsdKey = "cardSubscriptionPriceUsd"
-const CardReplacementFeeUsdKey = "cardReplacementFeeUsd"
-const CardUsdTransactionFeePercentKey = "cardUsdTransactionFeePercent"
-const CardForeignTransactionFeePercentKey = "cardForeignTransactionFeePercent"
-const CardMaxOverdraftUsdKey = "cardMaxOverdraftUsd"
-const CardLateRepaymentFeeUsdKey = "cardLateRepaymentFeeUsd"
-const ReplaceCardDeliveryConfigKey = "replaceCardDeliveryConfig"
-const SparkCompatibleWalletsUrlKey = "sparkCompatibleWalletsUrl"
-const BackupNudgeBannerThresholdKey = "backupNudgeBannerThreshold"
-const BackupNudgeModalThresholdKey = "backupNudgeModalThreshold"
-const BackupNudgeModalCooldownMsKey = "backupNudgeModalCooldownMs"
-const NonCustodialEnabledKey = "nonCustodialEnabled"
-const StableBalanceEnabledKey = "stableBalanceEnabled"
-const BtcMapPlacesEnabledKey = "btcMapPlacesEnabled"
-const AutoConvertMaxAttemptsKey = "autoConvertMaxAttempts"
-const AutoConvertPollMaxAttemptsKey = "autoConvertPollMaxAttempts"
-const AutoConvertPollIntervalMsKey = "autoConvertPollIntervalMs"
-const AutoConvertAmountMatchToleranceBpsKey = "autoConvertAmountMatchToleranceBps"
-const CustodialFirstSignupBlockedCountriesKey = "custodialFirstSignupBlockedCountries"
-const SelfCustodialDollarBalanceBlockedCountriesKey =
-  "selfCustodialDollarBalanceBlockedCountries"
-const SelfCustodialTransferBlockedCountriesKey = "selfCustodialTransferBlockedCountries"
-const SelfCustodialCreationBlockedCountriesKey = "selfCustodialCreationBlockedCountries"
-const OffboardOnlyCountriesKey = "offboardOnlyCountries"
-const SelfCustodialDepositClaimLeewayVbyteKey = "selfCustodialDepositClaimLeewayVbyte"
-const MigrationReceiveDelayedNoticeMsKey = "migrationReceiveDelayedNoticeMs"
-const MigrationDelayedRedirectEnabledKey = "migrationDelayedRedirectEnabled"
-const FeeRatesConfigKey = "feeRatesConfig"
+const DeviceAccountEnabledKey = 'deviceAccountEnabledRestAuth';
+const BalanceLimitToTriggerUpgradeModalKey = 'balanceLimitToTriggerUpgradeModal';
+const FeedbackEmailKey = 'feedbackEmailAddress';
+const SupportEmailKey = 'supportEmailAddress';
+const UpgradeModalCooldownDaysKey = 'upgradeModalCooldownDays';
+const UpgradeModalShowAtSessionNumberKey = 'upgradeModalShowAtSessionNumber';
+const FeeReimbursementMemoKey = 'feeReimbursementMemo';
+const SuccessIconDurationKey = 'successIconDuration';
+const AppLockGracePeriodSecondsKey = 'appLockGracePeriodSeconds';
+const CardTermsAndConditionsUrlKey = 'cardTermsAndConditionsUrl';
+const CardPrivacyPolicyUrlKey = 'cardPrivacyPolicyUrl';
+const CardCardholderAgreementUrlKey = 'cardCardholderAgreementUrl';
+const CardESignConsentUrlKey = 'cardESignConsentUrl';
+const CardIssuerPrivacyPolicyUrlKey = 'cardIssuerPrivacyPolicyUrl';
+const CardSubscriptionPriceUsdKey = 'cardSubscriptionPriceUsd';
+const CardReplacementFeeUsdKey = 'cardReplacementFeeUsd';
+const CardUsdTransactionFeePercentKey = 'cardUsdTransactionFeePercent';
+const CardForeignTransactionFeePercentKey = 'cardForeignTransactionFeePercent';
+const CardMaxOverdraftUsdKey = 'cardMaxOverdraftUsd';
+const CardLateRepaymentFeeUsdKey = 'cardLateRepaymentFeeUsd';
+const ReplaceCardDeliveryConfigKey = 'replaceCardDeliveryConfig';
+const SparkCompatibleWalletsUrlKey = 'sparkCompatibleWalletsUrl';
+const BackupNudgeBannerThresholdKey = 'backupNudgeBannerThreshold';
+const BackupNudgeModalThresholdKey = 'backupNudgeModalThreshold';
+const BackupNudgeModalCooldownMsKey = 'backupNudgeModalCooldownMs';
+const NonCustodialEnabledKey = 'nonCustodialEnabled';
+const StableBalanceEnabledKey = 'stableBalanceEnabled';
+const BtcMapPlacesEnabledKey = 'btcMapPlacesEnabled';
+const AutoConvertMaxAttemptsKey = 'autoConvertMaxAttempts';
+const AutoConvertPollMaxAttemptsKey = 'autoConvertPollMaxAttempts';
+const AutoConvertPollIntervalMsKey = 'autoConvertPollIntervalMs';
+const AutoConvertAmountMatchToleranceBpsKey = 'autoConvertAmountMatchToleranceBps';
+const CustodialFirstSignupBlockedCountriesKey = 'custodialFirstSignupBlockedCountries';
+const SelfCustodialDollarBalanceBlockedCountriesKey = 'selfCustodialDollarBalanceBlockedCountries';
+const SelfCustodialTransferBlockedCountriesKey = 'selfCustodialTransferBlockedCountries';
+const SelfCustodialCreationBlockedCountriesKey = 'selfCustodialCreationBlockedCountries';
+const OffboardOnlyCountriesKey = 'offboardOnlyCountries';
+const SelfCustodialDepositClaimLeewayVbyteKey = 'selfCustodialDepositClaimLeewayVbyte';
+const MigrationReceiveDelayedNoticeMsKey = 'migrationReceiveDelayedNoticeMs';
+const MigrationDelayedRedirectEnabledKey = 'migrationDelayedRedirectEnabled';
+const FeeRatesConfigKey = 'feeRatesConfig';
 
 type DeliveryOptionConfig = {
-  minDays: number
-  maxDays: number
-  priceUsd: number
-}
+  minDays: number;
+  maxDays: number;
+  priceUsd: number;
+};
 
-type ReplaceCardDeliveryConfig = Record<string, DeliveryOptionConfig>
+type ReplaceCardDeliveryConfig = Record<string, DeliveryOptionConfig>;
 
 export type FeeRatesConfig = {
-  lightningSendBps: number
-  lightningRoutingBps: number
-  onchainPriorityBps: number
-  onchainStandardBps: number
-  onchainEconomyBps: number
-  transferBps: number
-}
+  lightningSendBps: number;
+  lightningRoutingBps: number;
+  onchainPriorityBps: number;
+  onchainStandardBps: number;
+  onchainEconomyBps: number;
+  transferBps: number;
+};
 
 type FeatureFlags = {
-  deviceAccountEnabled: boolean
-  nonCustodialEnabled: boolean
-  stableBalanceEnabled: boolean
-  remoteConfigReady: boolean
-}
+  deviceAccountEnabled: boolean;
+  nonCustodialEnabled: boolean;
+  stableBalanceEnabled: boolean;
+  remoteConfigReady: boolean;
+};
 
 type RemoteConfig = {
-  [DeviceAccountEnabledKey]: boolean
-  [BalanceLimitToTriggerUpgradeModalKey]: number
-  [FeedbackEmailKey]: string
-  [SupportEmailKey]: string
-  [UpgradeModalCooldownDaysKey]: number
-  [UpgradeModalShowAtSessionNumberKey]: number
-  [FeeReimbursementMemoKey]: string
-  [SuccessIconDurationKey]: number
-  [AppLockGracePeriodSecondsKey]: number
-  [CardTermsAndConditionsUrlKey]: string
-  [CardPrivacyPolicyUrlKey]: string
-  [CardCardholderAgreementUrlKey]: string
-  [CardESignConsentUrlKey]: string
-  [CardIssuerPrivacyPolicyUrlKey]: string
-  [CardSubscriptionPriceUsdKey]: number
-  [CardReplacementFeeUsdKey]: number
-  [CardUsdTransactionFeePercentKey]: number
-  [CardForeignTransactionFeePercentKey]: number
-  [CardMaxOverdraftUsdKey]: number
-  [CardLateRepaymentFeeUsdKey]: number
-  [ReplaceCardDeliveryConfigKey]: ReplaceCardDeliveryConfig
-  [SparkCompatibleWalletsUrlKey]: string
-  [BackupNudgeBannerThresholdKey]: number
-  [BackupNudgeModalThresholdKey]: number
-  [BackupNudgeModalCooldownMsKey]: number
-  [NonCustodialEnabledKey]: boolean
-  [StableBalanceEnabledKey]: boolean
-  [BtcMapPlacesEnabledKey]: boolean
-  [AutoConvertMaxAttemptsKey]: number
-  [AutoConvertPollMaxAttemptsKey]: number
-  [AutoConvertPollIntervalMsKey]: number
-  [AutoConvertAmountMatchToleranceBpsKey]: number
-  [CustodialFirstSignupBlockedCountriesKey]: string[]
-  [SelfCustodialDollarBalanceBlockedCountriesKey]: string[]
-  [SelfCustodialTransferBlockedCountriesKey]: string[]
-  [SelfCustodialCreationBlockedCountriesKey]: string[]
-  [OffboardOnlyCountriesKey]: string[]
-  [SelfCustodialDepositClaimLeewayVbyteKey]: number
-  [MigrationReceiveDelayedNoticeMsKey]: number
-  [MigrationDelayedRedirectEnabledKey]: boolean
-  [FeeRatesConfigKey]: FeeRatesConfig
-}
+  [DeviceAccountEnabledKey]: boolean;
+  [BalanceLimitToTriggerUpgradeModalKey]: number;
+  [FeedbackEmailKey]: string;
+  [SupportEmailKey]: string;
+  [UpgradeModalCooldownDaysKey]: number;
+  [UpgradeModalShowAtSessionNumberKey]: number;
+  [FeeReimbursementMemoKey]: string;
+  [SuccessIconDurationKey]: number;
+  [AppLockGracePeriodSecondsKey]: number;
+  [CardTermsAndConditionsUrlKey]: string;
+  [CardPrivacyPolicyUrlKey]: string;
+  [CardCardholderAgreementUrlKey]: string;
+  [CardESignConsentUrlKey]: string;
+  [CardIssuerPrivacyPolicyUrlKey]: string;
+  [CardSubscriptionPriceUsdKey]: number;
+  [CardReplacementFeeUsdKey]: number;
+  [CardUsdTransactionFeePercentKey]: number;
+  [CardForeignTransactionFeePercentKey]: number;
+  [CardMaxOverdraftUsdKey]: number;
+  [CardLateRepaymentFeeUsdKey]: number;
+  [ReplaceCardDeliveryConfigKey]: ReplaceCardDeliveryConfig;
+  [SparkCompatibleWalletsUrlKey]: string;
+  [BackupNudgeBannerThresholdKey]: number;
+  [BackupNudgeModalThresholdKey]: number;
+  [BackupNudgeModalCooldownMsKey]: number;
+  [NonCustodialEnabledKey]: boolean;
+  [StableBalanceEnabledKey]: boolean;
+  [BtcMapPlacesEnabledKey]: boolean;
+  [AutoConvertMaxAttemptsKey]: number;
+  [AutoConvertPollMaxAttemptsKey]: number;
+  [AutoConvertPollIntervalMsKey]: number;
+  [AutoConvertAmountMatchToleranceBpsKey]: number;
+  [CustodialFirstSignupBlockedCountriesKey]: string[];
+  [SelfCustodialDollarBalanceBlockedCountriesKey]: string[];
+  [SelfCustodialTransferBlockedCountriesKey]: string[];
+  [SelfCustodialCreationBlockedCountriesKey]: string[];
+  [OffboardOnlyCountriesKey]: string[];
+  [SelfCustodialDepositClaimLeewayVbyteKey]: number;
+  [MigrationReceiveDelayedNoticeMsKey]: number;
+  [MigrationDelayedRedirectEnabledKey]: boolean;
+  [FeeRatesConfigKey]: FeeRatesConfig;
+};
 
 const defaultReplaceCardDeliveryConfig = {
   standard: { minDays: 7, maxDays: 10, priceUsd: 0 },
   express: { minDays: 1, maxDays: 2, priceUsd: 15 },
-}
+};
 
 // Fee rates page contract: a negative rate hides its row (and the section when
 // no rows remain), 0 renders as "no fee", positive values render the rate — so
@@ -140,15 +139,39 @@ export const defaultFeeRatesConfig: FeeRatesConfig = {
   onchainStandardBps: -1,
   onchainEconomyBps: -1,
   transferBps: 50,
-}
+};
 
 /** Default transfer/swap block, read by both account types. */
 // prettier-ignore
 const transferBlockedDefault = [
-  "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR",
-  "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO",
-  "SE", "SI", "SK",
-]
+  'AT',
+  'BE',
+  'BG',
+  'CY',
+  'CZ',
+  'DE',
+  'DK',
+  'EE',
+  'ES',
+  'FI',
+  'FR',
+  'GR',
+  'HR',
+  'HU',
+  'IE',
+  'IT',
+  'LT',
+  'LU',
+  'LV',
+  'MT',
+  'NL',
+  'PL',
+  'PT',
+  'RO',
+  'SE',
+  'SI',
+  'SK',
+];
 
 /**
  * Default first-custodial-signup block (ISO-3166-1 alpha-2, uppercased). Sources:
@@ -159,20 +182,54 @@ const transferBlockedDefault = [
 // prettier-ignore
 const custodialFirstSignupBlockedDefault = [
   // OFAC sanctions
-  "CU", "IR", "KP",
+  'CU',
+  'IR',
+  'KP',
   // Google Play 16329703
-  "AE", "BH", "CA", "CH", "GB", "ID", "IL", "JP", "KR", "PH", "ZA",
+  'AE',
+  'BH',
+  'CA',
+  'CH',
+  'GB',
+  'ID',
+  'IL',
+  'JP',
+  'KR',
+  'PH',
+  'ZA',
   // Google Play 16329703 (EU-27, MiCA)
-  "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR",
-  "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO",
-  "SE", "SI", "SK",
-]
+  'AT',
+  'BE',
+  'BG',
+  'CY',
+  'CZ',
+  'DE',
+  'DK',
+  'EE',
+  'ES',
+  'FI',
+  'FR',
+  'GR',
+  'HR',
+  'HU',
+  'IE',
+  'IT',
+  'LT',
+  'LU',
+  'LV',
+  'MT',
+  'NL',
+  'PL',
+  'PT',
+  'RO',
+  'SE',
+  'SI',
+  'SK',
+];
 
 /** Default countries where account creation is blocked, redirecting to the Unsupported region screen (both account types). */
 // prettier-ignore
-const creationBlockedDefault = [
-  "CU", "IR", "KP", "SY", "RU", "BY",
-]
+const creationBlockedDefault = ['CU', 'IR', 'KP', 'SY', 'RU', 'BY'];
 
 /**
  * Offboard-only regions of the custodial sunset: accounts registered there cannot be
@@ -180,24 +237,23 @@ const creationBlockedDefault = [
  * migration nudges. Ops empties the remote list after the withdrawal deadline, which is
  * what retires the bulletin — the client never compares dates.
  */
-const offboardOnlyDefault = ["AE", "NP", "DZ", "CN", "MM"]
+const offboardOnlyDefault = ['AE', 'NP', 'DZ', 'CN', 'MM'];
 
 export const defaultRemoteConfig: RemoteConfig = {
   deviceAccountEnabledRestAuth: false,
   balanceLimitToTriggerUpgradeModal: 2100,
-  feedbackEmailAddress: "feedback@blink.sv",
-  supportEmailAddress: "support@blink.sv",
+  feedbackEmailAddress: 'feedback@blink.sv',
+  supportEmailAddress: 'support@blink.sv',
   upgradeModalCooldownDays: 7,
   upgradeModalShowAtSessionNumber: 1,
-  feeReimbursementMemo: "fee reimbursement",
+  feeReimbursementMemo: 'fee reimbursement',
   successIconDuration: 2300,
   appLockGracePeriodSeconds: 60,
-  cardTermsAndConditionsUrl: "https://www.blink.sv/en/terms-conditions",
-  cardPrivacyPolicyUrl: "https://www.blink.sv/en/privacy-policy",
-  cardCardholderAgreementUrl: "https://www.blink.sv/en/blink-card-cardholder-agreement",
-  cardESignConsentUrl:
-    "https://legal.raincards.xyz/legal/electronic-communications-notice",
-  cardIssuerPrivacyPolicyUrl: "https://www.third-national.com/privacypolicy",
+  cardTermsAndConditionsUrl: 'https://www.blink.sv/en/terms-conditions',
+  cardPrivacyPolicyUrl: 'https://www.blink.sv/en/privacy-policy',
+  cardCardholderAgreementUrl: 'https://www.blink.sv/en/blink-card-cardholder-agreement',
+  cardESignConsentUrl: 'https://legal.raincards.xyz/legal/electronic-communications-notice',
+  cardIssuerPrivacyPolicyUrl: 'https://www.third-national.com/privacypolicy',
   cardSubscriptionPriceUsd: 1000,
   cardReplacementFeeUsd: 10,
   cardUsdTransactionFeePercent: 1.21,
@@ -205,7 +261,7 @@ export const defaultRemoteConfig: RemoteConfig = {
   cardMaxOverdraftUsd: 200,
   cardLateRepaymentFeeUsd: 25,
   replaceCardDeliveryConfig: defaultReplaceCardDeliveryConfig,
-  sparkCompatibleWalletsUrl: "https://docs.spark.money/wallets/overview",
+  sparkCompatibleWalletsUrl: 'https://docs.spark.money/wallets/overview',
   backupNudgeBannerThreshold: 2100,
   backupNudgeModalThreshold: 21000,
   /** How long the self-custodial backup modal stays dismissed after the user closes it.
@@ -223,7 +279,7 @@ export const defaultRemoteConfig: RemoteConfig = {
   autoConvertPollIntervalMs: 500,
   autoConvertAmountMatchToleranceBps: 500,
   custodialFirstSignupBlockedCountries: custodialFirstSignupBlockedDefault,
-  selfCustodialDollarBalanceBlockedCountries: ["HK"],
+  selfCustodialDollarBalanceBlockedCountries: ['HK'],
   selfCustodialTransferBlockedCountries: transferBlockedDefault,
   selfCustodialCreationBlockedCountries: creationBlockedDefault,
   offboardOnlyCountries: offboardOnlyDefault,
@@ -237,20 +293,18 @@ export const defaultRemoteConfig: RemoteConfig = {
    *  until the receive confirms. Off by default — waiting is the product decision. */
   migrationDelayedRedirectEnabled: false,
   feeRatesConfig: defaultFeeRatesConfig,
-}
+};
 
 const defaultFeatureFlags: FeatureFlags = {
   deviceAccountEnabled: false,
   nonCustodialEnabled: false,
   stableBalanceEnabled: false,
   remoteConfigReady: false,
-}
+};
 
 remoteConfigInstance().setDefaults({
   ...defaultRemoteConfig,
-  replaceCardDeliveryConfig: serializeRemoteConfigDefault(
-    defaultReplaceCardDeliveryConfig,
-  ),
+  replaceCardDeliveryConfig: serializeRemoteConfigDefault(defaultReplaceCardDeliveryConfig),
   custodialFirstSignupBlockedCountries: serializeRemoteConfigDefault(
     custodialFirstSignupBlockedDefault,
   ),
@@ -263,219 +317,211 @@ remoteConfigInstance().setDefaults({
   selfCustodialCreationBlockedCountries: serializeRemoteConfigDefault(
     defaultRemoteConfig.selfCustodialCreationBlockedCountries,
   ),
-  offboardOnlyCountries: serializeRemoteConfigDefault(
-    defaultRemoteConfig.offboardOnlyCountries,
-  ),
+  offboardOnlyCountries: serializeRemoteConfigDefault(defaultRemoteConfig.offboardOnlyCountries),
   feeRatesConfig: serializeRemoteConfigDefault(defaultFeeRatesConfig),
-})
+});
 
 remoteConfigInstance().setConfigSettings({
   minimumFetchIntervalMillis: 0,
-})
+});
 
-export const FeatureFlagContext = createContext<FeatureFlags>(defaultFeatureFlags)
-export const RemoteConfigContext = createContext<RemoteConfig>(defaultRemoteConfig)
+export const FeatureFlagContext = createContext<FeatureFlags>(defaultFeatureFlags);
+export const RemoteConfigContext = createContext<RemoteConfig>(defaultRemoteConfig);
 
-export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({
-  children,
-}) => {
-  const [remoteConfig, setRemoteConfig] = useState<RemoteConfig>(defaultRemoteConfig)
+export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const [remoteConfig, setRemoteConfig] = useState<RemoteConfig>(defaultRemoteConfig);
 
-  const { currentLevel } = useLevel()
-  const [remoteConfigReady, setRemoteConfigReady] = useState(false)
-  const rolloutLoggedRef = useRef(false)
+  const { currentLevel } = useLevel();
+  const [remoteConfigReady, setRemoteConfigReady] = useState(false);
+  const rolloutLoggedRef = useRef(false);
 
   const {
     appConfig: { galoyInstance },
-  } = useAppConfig()
-  const hasCustodialAccount = useHasCustodialAccount()
+  } = useAppConfig();
+  const hasCustodialAccount = useHasCustodialAccount();
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       try {
-        await remoteConfigInstance().fetchAndActivate()
+        await remoteConfigInstance().fetchAndActivate();
 
         const deviceAccountEnabledRestAuth = remoteConfigInstance()
           .getValue(DeviceAccountEnabledKey)
-          .asBoolean()
+          .asBoolean();
 
         const balanceLimitToTriggerUpgradeModal = remoteConfigInstance()
           .getValue(BalanceLimitToTriggerUpgradeModalKey)
-          .asNumber()
+          .asNumber();
 
-        const feedbackEmailAddress = remoteConfigInstance()
-          .getValue(FeedbackEmailKey)
-          .asString()
+        const feedbackEmailAddress = remoteConfigInstance().getValue(FeedbackEmailKey).asString();
 
-        const supportEmailAddress = remoteConfigInstance()
-          .getValue(SupportEmailKey)
-          .asString()
+        const supportEmailAddress = remoteConfigInstance().getValue(SupportEmailKey).asString();
 
         const upgradeModalCooldownDays = remoteConfigInstance()
           .getValue(UpgradeModalCooldownDaysKey)
-          .asNumber()
+          .asNumber();
 
         const upgradeModalShowAtSessionNumber = remoteConfigInstance()
           .getValue(UpgradeModalShowAtSessionNumberKey)
-          .asNumber()
+          .asNumber();
 
         const feeReimbursementMemo = remoteConfigInstance()
           .getValue(FeeReimbursementMemoKey)
-          .asString()
+          .asString();
         const successIconDuration = remoteConfigInstance()
           .getValue(SuccessIconDurationKey)
-          .asNumber()
+          .asNumber();
 
         const appLockGracePeriodSeconds = remoteConfigInstance()
           .getValue(AppLockGracePeriodSecondsKey)
-          .asNumber()
+          .asNumber();
 
         const cardTermsAndConditionsUrl = remoteConfigInstance()
           .getValue(CardTermsAndConditionsUrlKey)
-          .asString()
+          .asString();
 
         const cardPrivacyPolicyUrl = remoteConfigInstance()
           .getValue(CardPrivacyPolicyUrlKey)
-          .asString()
+          .asString();
 
         const cardCardholderAgreementUrl = remoteConfigInstance()
           .getValue(CardCardholderAgreementUrlKey)
-          .asString()
+          .asString();
 
         const cardESignConsentUrl = remoteConfigInstance()
           .getValue(CardESignConsentUrlKey)
-          .asString()
+          .asString();
 
         const cardIssuerPrivacyPolicyUrl = remoteConfigInstance()
           .getValue(CardIssuerPrivacyPolicyUrlKey)
-          .asString()
+          .asString();
 
         const cardSubscriptionPriceUsd = remoteConfigInstance()
           .getValue(CardSubscriptionPriceUsdKey)
-          .asNumber()
+          .asNumber();
 
         const cardReplacementFeeUsd = remoteConfigInstance()
           .getValue(CardReplacementFeeUsdKey)
-          .asNumber()
+          .asNumber();
 
         const cardUsdTransactionFeePercent = remoteConfigInstance()
           .getValue(CardUsdTransactionFeePercentKey)
-          .asNumber()
+          .asNumber();
 
         const cardForeignTransactionFeePercent = remoteConfigInstance()
           .getValue(CardForeignTransactionFeePercentKey)
-          .asNumber()
+          .asNumber();
 
         const cardMaxOverdraftUsd = remoteConfigInstance()
           .getValue(CardMaxOverdraftUsdKey)
-          .asNumber()
+          .asNumber();
 
         const cardLateRepaymentFeeUsd = remoteConfigInstance()
           .getValue(CardLateRepaymentFeeUsdKey)
-          .asNumber()
+          .asNumber();
 
         const sparkCompatibleWalletsUrl = remoteConfigInstance()
           .getValue(SparkCompatibleWalletsUrlKey)
-          .asString()
+          .asString();
 
         const backupNudgeBannerThreshold = remoteConfigInstance()
           .getValue(BackupNudgeBannerThresholdKey)
-          .asNumber()
+          .asNumber();
 
         const backupNudgeModalThreshold = remoteConfigInstance()
           .getValue(BackupNudgeModalThresholdKey)
-          .asNumber()
+          .asNumber();
 
         // asNumber() yields 0 for a malformed remote value, and a zero cooldown would
         // make the modal undismissable again — fall back to the shipped default.
         const remoteBackupNudgeModalCooldownMs = remoteConfigInstance()
           .getValue(BackupNudgeModalCooldownMsKey)
-          .asNumber()
+          .asNumber();
         const backupNudgeModalCooldownMs =
           remoteBackupNudgeModalCooldownMs > 0
             ? remoteBackupNudgeModalCooldownMs
-            : defaultRemoteConfig.backupNudgeModalCooldownMs
+            : defaultRemoteConfig.backupNudgeModalCooldownMs;
 
         const nonCustodialEnabled = remoteConfigInstance()
           .getValue(NonCustodialEnabledKey)
-          .asBoolean()
+          .asBoolean();
 
         const stableBalanceEnabled = remoteConfigInstance()
           .getValue(StableBalanceEnabledKey)
-          .asBoolean()
+          .asBoolean();
 
         const btcMapPlacesEnabled = remoteConfigInstance()
           .getValue(BtcMapPlacesEnabledKey)
-          .asBoolean()
+          .asBoolean();
 
         const autoConvertMaxAttempts = remoteConfigInstance()
           .getValue(AutoConvertMaxAttemptsKey)
-          .asNumber()
+          .asNumber();
 
         const autoConvertPollMaxAttempts = remoteConfigInstance()
           .getValue(AutoConvertPollMaxAttemptsKey)
-          .asNumber()
+          .asNumber();
 
         const autoConvertPollIntervalMs = remoteConfigInstance()
           .getValue(AutoConvertPollIntervalMsKey)
-          .asNumber()
+          .asNumber();
 
         const autoConvertAmountMatchToleranceBps = remoteConfigInstance()
           .getValue(AutoConvertAmountMatchToleranceBpsKey)
-          .asNumber()
+          .asNumber();
 
         const parsedDeliveryConfig = getRemoteConfigObject<ReplaceCardDeliveryConfig>(
           ReplaceCardDeliveryConfigKey,
           {},
-        )
+        );
 
         const replaceCardDeliveryConfig: ReplaceCardDeliveryConfig = {
           ...defaultReplaceCardDeliveryConfig,
           ...parsedDeliveryConfig,
-        }
+        };
 
         const custodialFirstSignupBlockedCountries = getRemoteConfigStringList(
           CustodialFirstSignupBlockedCountriesKey,
           custodialFirstSignupBlockedDefault,
-        )
+        );
 
         const selfCustodialDollarBalanceBlockedCountries = getRemoteConfigStringList(
           SelfCustodialDollarBalanceBlockedCountriesKey,
           defaultRemoteConfig.selfCustodialDollarBalanceBlockedCountries,
-        )
+        );
 
         const selfCustodialTransferBlockedCountries = getRemoteConfigStringList(
           SelfCustodialTransferBlockedCountriesKey,
           defaultRemoteConfig.selfCustodialTransferBlockedCountries,
-        )
+        );
 
         const selfCustodialCreationBlockedCountries = getRemoteConfigStringList(
           SelfCustodialCreationBlockedCountriesKey,
           defaultRemoteConfig.selfCustodialCreationBlockedCountries,
-        )
+        );
 
         const offboardOnlyCountries = getRemoteConfigStringList(
           OffboardOnlyCountriesKey,
           defaultRemoteConfig.offboardOnlyCountries,
-        )
+        );
 
         const selfCustodialDepositClaimLeewayVbyte = remoteConfigInstance()
           .getValue(SelfCustodialDepositClaimLeewayVbyteKey)
-          .asNumber()
+          .asNumber();
 
         const migrationReceiveDelayedNoticeMs = getRemoteConfigPositiveNumber(
           MigrationReceiveDelayedNoticeMsKey,
           defaultRemoteConfig.migrationReceiveDelayedNoticeMs,
-        )
+        );
 
         const migrationDelayedRedirectEnabled = remoteConfigInstance()
           .getValue(MigrationDelayedRedirectEnabledKey)
-          .asBoolean()
+          .asBoolean();
 
         const feeRatesConfig = getRemoteConfigNumericObject(
           FeeRatesConfigKey,
           defaultFeeRatesConfig,
-        )
+        );
 
         setRemoteConfig({
           deviceAccountEnabledRestAuth,
@@ -519,57 +565,53 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({
           migrationReceiveDelayedNoticeMs,
           migrationDelayedRedirectEnabled,
           feeRatesConfig,
-        })
+        });
       } catch (err) {
         logError({
-          scope: "remote-config",
+          scope: 'remote-config',
           error: err,
-          context: { stage: "fetchAndActivate" },
-          dedupKey: "remote-config-fetch",
-        })
+          context: { stage: 'fetchAndActivate' },
+          dedupKey: 'remote-config-fetch',
+        });
       } finally {
-        setRemoteConfigReady(true)
+        setRemoteConfigReady(true);
       }
-    })()
-  }, [])
+    })();
+  }, []);
 
   const featureFlags: FeatureFlags = {
-    deviceAccountEnabled:
-      remoteConfig.deviceAccountEnabledRestAuth || galoyInstance.id === "Local",
+    deviceAccountEnabled: remoteConfig.deviceAccountEnabledRestAuth || galoyInstance.id === 'Local',
     nonCustodialEnabled: remoteConfig.nonCustodialEnabled,
-    stableBalanceEnabled:
-      remoteConfig.nonCustodialEnabled && remoteConfig.stableBalanceEnabled,
+    stableBalanceEnabled: remoteConfig.nonCustodialEnabled && remoteConfig.stableBalanceEnabled,
     remoteConfigReady,
-  }
+  };
 
   useEffect(() => {
-    if (!remoteConfigReady) return
-    if (rolloutLoggedRef.current) return
-    rolloutLoggedRef.current = true
+    if (!remoteConfigReady) return;
+    if (rolloutLoggedRef.current) return;
+    rolloutLoggedRef.current = true;
     logSelfCustodialRolloutExposed({
       nonCustodialEnabled: featureFlags.nonCustodialEnabled,
       stableBalanceEnabled: featureFlags.stableBalanceEnabled,
       hasCustodialAccount,
-    })
+    });
   }, [
     remoteConfigReady,
     featureFlags.nonCustodialEnabled,
     featureFlags.stableBalanceEnabled,
     hasCustodialAccount,
-  ])
+  ]);
 
-  if (!remoteConfigReady && currentLevel === "NonAuth") {
-    return null
+  if (!remoteConfigReady && currentLevel === 'NonAuth') {
+    return null;
   }
 
   return (
     <FeatureFlagContext.Provider value={featureFlags}>
-      <RemoteConfigContext.Provider value={remoteConfig}>
-        {children}
-      </RemoteConfigContext.Provider>
+      <RemoteConfigContext.Provider value={remoteConfig}>{children}</RemoteConfigContext.Provider>
     </FeatureFlagContext.Provider>
-  )
-}
+  );
+};
 
-export const useFeatureFlags = () => useContext(FeatureFlagContext)
-export const useRemoteConfig = () => useContext(RemoteConfigContext)
+export const useFeatureFlags = () => useContext(FeatureFlagContext);
+export const useRemoteConfig = () => useContext(RemoteConfigContext);

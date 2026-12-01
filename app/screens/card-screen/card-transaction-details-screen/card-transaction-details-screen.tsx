@@ -1,85 +1,85 @@
-import React, { useEffect, useMemo, useRef } from "react"
-import { Linking, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { InfoCard, InfoSection, StatusBadge } from '@app/components/card-screen';
+import { Screen } from '@app/components/screen';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import type { CardTransactionDetailsFragment } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { toastShow } from '@app/utils/toast';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { Linking, View } from 'react-native';
 
-import { InfoSection, StatusBadge, InfoCard } from "@app/components/card-screen"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { Screen } from "@app/components/screen"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { CardTransactionDetailsFragment } from "@app/graphql/generated"
-import { toastShow } from "@app/utils/toast"
-
-import { useCardTransaction } from "./hooks/use-card-transaction"
+import { useCardTransaction } from './hooks/use-card-transaction';
 
 // Temporary constant used as a placeholder for fields not yet available in Phase 2/3.
 // TODO: remove once Phase 3 is complete.
-const UNAVAILABLE = "---"
+const UNAVAILABLE = '---';
 
 type CardTransactionDetailsScreenRouteProp = RouteProp<
   RootStackParamList,
-  "cardTransactionDetailsScreen"
->
+  'cardTransactionDetailsScreen'
+>;
 
 export const CardTransactionDetailsScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL, locale } = useI18nContext()
-  const { feedbackEmailAddress } = useRemoteConfig()
-  const { formatCurrency } = useDisplayCurrency()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const route = useRoute<CardTransactionDetailsScreenRouteProp>()
+  } = useTheme();
+  const { LL, locale } = useI18nContext();
+  const { feedbackEmailAddress } = useRemoteConfig();
+  const { formatCurrency } = useDisplayCurrency();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const route = useRoute<CardTransactionDetailsScreenRouteProp>();
 
-  const { transactionId } = route.params
+  const { transactionId } = route.params;
 
-  const { transaction } = useCardTransaction(transactionId)
-  const hasNavigatedBack = useRef(false)
+  const { transaction } = useCardTransaction(transactionId);
+  const hasNavigatedBack = useRef(false);
 
   const timeFormatter = useMemo(
     () =>
       new Intl.DateTimeFormat(locale, {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
         hour12: true,
       }),
     [locale],
-  )
+  );
 
   useEffect(() => {
     if (!transaction && !hasNavigatedBack.current) {
-      hasNavigatedBack.current = true
+      hasNavigatedBack.current = true;
       toastShow({
         message: LL.CardFlow.TransactionDetails.transactionNotFound(),
         LL,
-      })
-      navigation.goBack()
+      });
+      navigation.goBack();
     }
-  }, [transaction, navigation, LL])
+  }, [transaction, navigation, LL]);
 
   if (!transaction) {
-    return null
+    return null;
   }
 
   const formattedAmount = formatCurrency({
     amountInMajorUnits: transaction.amount,
     currency: transaction.currency,
-  })
+  });
 
-  const formattedTime = timeFormatter.format(new Date(transaction.createdAt))
+  const formattedTime = timeFormatter.format(new Date(transaction.createdAt));
 
-  const supportTeam = LL.CardFlow.TransactionDetails.supportTeam()
+  const supportTeam = LL.CardFlow.TransactionDetails.supportTeam();
   const helpText = LL.CardFlow.TransactionDetails.transactionHelpDescription({
     supportTeam,
-  })
-  const [helpBefore, helpAfter] = helpText.split(supportTeam)
+  });
+  const [helpBefore, helpAfter] = helpText.split(supportTeam);
 
   return (
     <Screen preset="scroll">
@@ -181,22 +181,19 @@ export const CardTransactionDetailsScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 type TransactionHeroProps = {
-  transaction: CardTransactionDetailsFragment
-  formattedAmount: string
-}
+  transaction: CardTransactionDetailsFragment;
+  formattedAmount: string;
+};
 
-const TransactionHero: React.FC<TransactionHeroProps> = ({
-  transaction,
-  formattedAmount,
-}) => {
-  const styles = useStyles()
+const TransactionHero: React.FC<TransactionHeroProps> = ({ transaction, formattedAmount }) => {
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <View style={styles.heroContainer}>
@@ -209,8 +206,8 @@ const TransactionHero: React.FC<TransactionHeroProps> = ({
       </View>
       <StatusBadge status={transaction.status} />
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
@@ -220,7 +217,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   heroContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 14,
   },
   iconContainer: {
@@ -228,28 +225,28 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 44,
     borderRadius: 22,
     backgroundColor: colors.grey5,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   textContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 8,
   },
   amount: {
     color: colors.black,
     fontSize: 20,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '700',
     lineHeight: 24,
-    textAlign: "center",
+    textAlign: 'center',
   },
   merchantName: {
     color: colors.grey2,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 20,
-    textAlign: "center",
+    textAlign: 'center',
   },
   // TODO: action buttons hidden — see comment above
   // actionsContainer: {
@@ -258,12 +255,12 @@ const useStyles = makeStyles(({ colors }) => ({
   helpDescription: {
     color: colors.grey2,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 16,
   },
   helpLink: {
     color: colors.grey2,
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
   },
-}))
+}));

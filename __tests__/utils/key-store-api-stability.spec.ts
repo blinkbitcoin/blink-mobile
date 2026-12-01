@@ -1,4 +1,4 @@
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 
 /**
  * 23 files under `app/` call `KeyStoreWrapper`, and ~26 specs mock it as a
@@ -13,86 +13,86 @@ import KeyStoreWrapper from "@app/utils/storage/secureStorage"
  * the list below is the deliberate act that records it.
  */
 const PINNED_SURFACE = [
-  "ACTIVE_TOKEN",
-  "IS_BIOMETRICS_ENABLED",
-  "LEGACY_PIN_ATTEMPTS",
-  "MIGRATED_ACCESSIBLE",
-  "MNEMONIC",
-  "MNEMONIC_NETWORK",
-  "PIN",
-  "PIN_FAILURE_STATE",
-  "SESSION_PROFILES",
-  "clearPinFailureState",
-  "clearUninstallSurvivingCredentials",
-  "deleteMnemonicForAccount",
-  "erase",
-  "getActiveToken",
-  "getIsBiometricsEnabled",
-  "getIsPinEnabled",
-  "getMnemonicForAccount",
-  "getMnemonicNetworkForAccount",
-  "getPin",
-  "getPinFailureState",
-  "getSessionProfiles",
-  "length",
-  "migratedErase",
-  "migratedRead",
-  "migratedReadWithStatus",
-  "migratedWrite",
-  "mnemonicKeyFor",
-  "mnemonicNetworkKeyFor",
-  "name",
-  "parsePinFailureState",
-  "prototype",
-  "read",
-  "readActiveToken",
-  "readIsBiometricsEnabled",
-  "readIsPinEnabled",
-  "readSessionProfiles",
-  "readWithStatus",
-  "removeActiveToken",
-  "removeIsBiometricsEnabled",
-  "removePin",
-  "removeSessionProfileByToken",
-  "removeSessionProfiles",
-  "saveSessionProfiles",
-  "setActiveToken",
-  "setIsBiometricsEnabled",
-  "setMnemonicForAccount",
-  "setMnemonicNetworkForAccount",
-  "setPin",
-  "setPinFailureState",
-  "slotFor",
-  "write",
-]
+  'ACTIVE_TOKEN',
+  'IS_BIOMETRICS_ENABLED',
+  'LEGACY_PIN_ATTEMPTS',
+  'MIGRATED_ACCESSIBLE',
+  'MNEMONIC',
+  'MNEMONIC_NETWORK',
+  'PIN',
+  'PIN_FAILURE_STATE',
+  'SESSION_PROFILES',
+  'clearPinFailureState',
+  'clearUninstallSurvivingCredentials',
+  'deleteMnemonicForAccount',
+  'erase',
+  'getActiveToken',
+  'getIsBiometricsEnabled',
+  'getIsPinEnabled',
+  'getMnemonicForAccount',
+  'getMnemonicNetworkForAccount',
+  'getPin',
+  'getPinFailureState',
+  'getSessionProfiles',
+  'length',
+  'migratedErase',
+  'migratedRead',
+  'migratedReadWithStatus',
+  'migratedWrite',
+  'mnemonicKeyFor',
+  'mnemonicNetworkKeyFor',
+  'name',
+  'parsePinFailureState',
+  'prototype',
+  'read',
+  'readActiveToken',
+  'readIsBiometricsEnabled',
+  'readIsPinEnabled',
+  'readSessionProfiles',
+  'readWithStatus',
+  'removeActiveToken',
+  'removeIsBiometricsEnabled',
+  'removePin',
+  'removeSessionProfileByToken',
+  'removeSessionProfiles',
+  'saveSessionProfiles',
+  'setActiveToken',
+  'setIsBiometricsEnabled',
+  'setMnemonicForAccount',
+  'setMnemonicNetworkForAccount',
+  'setPin',
+  'setPinFailureState',
+  'slotFor',
+  'write',
+];
 
 /** Everything on the class that is a method rather than a constant. */
 const CALLABLE_MEMBERS = PINNED_SURFACE.filter((member) => {
-  const isClassInternal = ["length", "name", "prototype"].includes(member)
-  const isSlotNameConstant = member === member.toUpperCase()
-  return !isClassInternal && !isSlotNameConstant
-})
+  const isClassInternal = ['length', 'name', 'prototype'].includes(member);
+  const isSlotNameConstant = member === member.toUpperCase();
+  return !isClassInternal && !isSlotNameConstant;
+});
 
 /** Private statics are part of the surface but absent from the public type. */
 const surfaceOf = (target: typeof KeyStoreWrapper): Record<string, unknown> =>
-  target as unknown as Record<string, unknown>
+  target as unknown as Record<string, unknown>;
 
-describe("KeyStoreWrapper API stability", () => {
-  it("still exposes every pinned member, so no consumer mock has gone stale", () => {
-    const surface = Object.getOwnPropertyNames(KeyStoreWrapper)
+describe('KeyStoreWrapper API stability', () => {
+  it('still exposes every pinned member, so no consumer mock has gone stale', () => {
+    const surface = Object.getOwnPropertyNames(KeyStoreWrapper);
 
-    expect(surface).toEqual(expect.arrayContaining(PINNED_SURFACE))
-  })
+    expect(surface).toEqual(expect.arrayContaining(PINNED_SURFACE));
+  });
 
-  it("exposes exactly the pinned surface, so a new member is a deliberate act", () => {
-    expect(Object.getOwnPropertyNames(KeyStoreWrapper).sort()).toEqual(PINNED_SURFACE)
-  })
+  it('exposes exactly the pinned surface, so a new member is a deliberate act', () => {
+    expect(Object.getOwnPropertyNames(KeyStoreWrapper).sort()).toEqual(PINNED_SURFACE);
+  });
 
-  it("keeps every pinned method callable, not merely present", () => {
-    const surface = surfaceOf(KeyStoreWrapper)
+  it('keeps every pinned method callable, not merely present', () => {
+    const surface = surfaceOf(KeyStoreWrapper);
 
     CALLABLE_MEMBERS.forEach((method) => {
-      expect(typeof surface[method]).toBe("function")
-    })
-  })
-})
+      expect(typeof surface[method]).toBe('function');
+    });
+  });
+});

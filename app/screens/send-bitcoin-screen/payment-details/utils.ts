@@ -1,20 +1,20 @@
-import { WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from '@app/graphql/generated';
 import {
-  BtcMoneyAmount,
-  UsdMoneyAmount,
+  type BtcMoneyAmount,
   greaterThan,
   isNonZeroMoneyAmount,
   moneyAmountIsCurrencyType,
   toUsdMoneyAmount,
-} from "@app/types/amounts"
-import { PaymentType } from "@blinkbitcoin/blink-client"
+  type UsdMoneyAmount,
+} from '@app/types/amounts';
+import { PaymentType } from '@blinkbitcoin/blink-client';
 
 import {
   AmountInvalidReason,
-  AmountStatus,
+  type AmountStatus,
   LimitType,
-  PaymentDetail,
-} from "./index.types"
+  type PaymentDetail,
+} from './index.types';
 
 export const isValidAmount = ({
   paymentDetail,
@@ -23,30 +23,30 @@ export const isValidAmount = ({
   withdrawalLimits,
   intraledgerLimits,
 }: {
-  paymentDetail?: PaymentDetail<WalletCurrency>
-  usdWalletAmount: UsdMoneyAmount
-  btcWalletAmount: BtcMoneyAmount
+  paymentDetail?: PaymentDetail<WalletCurrency>;
+  usdWalletAmount: UsdMoneyAmount;
+  btcWalletAmount: BtcMoneyAmount;
   withdrawalLimits?: readonly {
-    readonly __typename: "OneDayAccountLimit"
-    readonly totalLimit: number
-    readonly remainingLimit?: number | null
-    readonly interval?: number | null
-  }[]
+    readonly __typename: 'OneDayAccountLimit';
+    readonly totalLimit: number;
+    readonly remainingLimit?: number | null;
+    readonly interval?: number | null;
+  }[];
   intraledgerLimits?: readonly {
-    readonly __typename: "OneDayAccountLimit"
-    readonly totalLimit: number
-    readonly remainingLimit?: number | null
-    readonly interval?: number | null
-  }[]
+    readonly __typename: 'OneDayAccountLimit';
+    readonly totalLimit: number;
+    readonly remainingLimit?: number | null;
+    readonly interval?: number | null;
+  }[];
 }): AmountStatus => {
   if (!paymentDetail || !isNonZeroMoneyAmount(paymentDetail.settlementAmount)) {
     return {
       validAmount: false,
       invalidReason: AmountInvalidReason.NoAmount,
-    } as const
+    } as const;
   }
 
-  const settlementAmount = paymentDetail.settlementAmount
+  const settlementAmount = paymentDetail.settlementAmount;
   if (
     moneyAmountIsCurrencyType(settlementAmount, WalletCurrency.Btc) &&
     greaterThan({
@@ -58,7 +58,7 @@ export const isValidAmount = ({
       validAmount: false,
       invalidReason: AmountInvalidReason.InsufficientBalance,
       balance: btcWalletAmount,
-    }
+    };
   }
 
   if (
@@ -72,19 +72,19 @@ export const isValidAmount = ({
       validAmount: false,
       invalidReason: AmountInvalidReason.InsufficientBalance,
       balance: usdWalletAmount,
-    }
+    };
   }
 
   const usdAmount = paymentDetail.convertMoneyAmount(
     paymentDetail.unitOfAccountAmount,
     WalletCurrency.Usd,
-  )
+  );
 
   if (paymentDetail.paymentType === PaymentType.Intraledger) {
     for (const intraledgerLimit of intraledgerLimits || []) {
       const remainingIntraledgerLimit = intraledgerLimit.remainingLimit
         ? toUsdMoneyAmount(intraledgerLimit.remainingLimit)
-        : undefined
+        : undefined;
       if (
         remainingIntraledgerLimit &&
         greaterThan({
@@ -97,14 +97,14 @@ export const isValidAmount = ({
           invalidReason: AmountInvalidReason.InsufficientLimit,
           remainingLimit: remainingIntraledgerLimit,
           limitType: LimitType.Intraledger,
-        }
+        };
       }
     }
   } else {
     for (const withdrawalLimit of withdrawalLimits || []) {
       const remainingWithdrawalLimit = withdrawalLimit.remainingLimit
         ? toUsdMoneyAmount(withdrawalLimit.remainingLimit)
-        : undefined
+        : undefined;
       if (
         remainingWithdrawalLimit &&
         greaterThan({
@@ -117,12 +117,12 @@ export const isValidAmount = ({
           invalidReason: AmountInvalidReason.InsufficientLimit,
           remainingLimit: remainingWithdrawalLimit,
           limitType: LimitType.Withdrawal,
-        }
+        };
       }
     }
   }
 
   return {
     validAmount: true,
-  }
-}
+  };
+};

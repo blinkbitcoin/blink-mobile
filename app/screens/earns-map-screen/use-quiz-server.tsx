@@ -1,11 +1,10 @@
-import { useMemo } from "react"
-
-import { gql, WatchQueryFetchPolicy } from "@apollo/client"
-import { Quiz, useMyQuizQuestionsQuery } from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useIsSelfCustodialAccount } from "@app/hooks/use-is-self-custodial-account"
-import { useQuizCompletions } from "@app/hooks/use-quiz-completions"
-import { earnSections } from "@app/screens/earns-screen/sections"
+import { gql, type WatchQueryFetchPolicy } from '@apollo/client';
+import { type Quiz, useMyQuizQuestionsQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
+import { useQuizCompletions } from '@app/hooks/use-quiz-completions';
+import { earnSections } from '@app/screens/earns-screen/sections';
+import { useMemo } from 'react';
 
 gql`
   query myQuizQuestions {
@@ -24,9 +23,9 @@ gql`
       }
     }
   }
-`
+`;
 
-const allQuizIds = Object.values(earnSections).flatMap((section) => section.questions)
+const allQuizIds = Object.values(earnSections).flatMap((section) => section.questions);
 
 /**
  * Quiz progress for the learn/earn screens. Custodial accounts get it from the
@@ -36,78 +35,78 @@ const allQuizIds = Object.values(earnSections).flatMap((section) => section.ques
  */
 export const useQuizServer = (
   { fetchPolicy }: { fetchPolicy: WatchQueryFetchPolicy } = {
-    fetchPolicy: "cache-first",
+    fetchPolicy: 'cache-first',
   },
 ) => {
-  const isAuthed = useIsAuthed()
-  const isSelfCustodial = useIsSelfCustodialAccount()
-  const { completedQuizIds } = useQuizCompletions()
+  const isAuthed = useIsAuthed();
+  const isSelfCustodial = useIsSelfCustodialAccount();
+  const { completedQuizIds } = useQuizCompletions();
 
   const { data, loading } = useMyQuizQuestionsQuery({
     fetchPolicy,
     skip: !isAuthed || isSelfCustodial,
-  })
+  });
 
   const selfCustodialQuizData = useMemo<Quiz[]>(() => {
-    const completedIds = new Set(completedQuizIds)
+    const completedIds = new Set(completedQuizIds);
     return allQuizIds.map((id) => ({
-      __typename: "Quiz",
+      __typename: 'Quiz',
       id,
       amount: 0,
       completed: completedIds.has(id),
       notBefore: undefined,
-    }))
-  }, [completedQuizIds])
+    }));
+  }, [completedQuizIds]);
 
-  let quizServerData: Quiz[]
+  let quizServerData: Quiz[];
 
   if (isSelfCustodial) {
-    quizServerData = selfCustodialQuizData
+    quizServerData = selfCustodialQuizData;
   } else if (isAuthed) {
-    quizServerData = data?.me?.defaultAccount.quiz.slice() ?? []
+    quizServerData = data?.me?.defaultAccount.quiz.slice() ?? [];
   } else {
     quizServerData = [
       {
-        __typename: "Quiz",
-        id: "whatIsBitcoin",
+        __typename: 'Quiz',
+        id: 'whatIsBitcoin',
         amount: 1,
         completed: false,
         notBefore: undefined,
       },
       {
-        __typename: "Quiz",
-        id: "sat",
+        __typename: 'Quiz',
+        id: 'sat',
         amount: 1,
         completed: false,
         notBefore: undefined,
       },
       {
-        __typename: "Quiz",
-        id: "whereBitcoinExist",
+        __typename: 'Quiz',
+        id: 'whereBitcoinExist',
         amount: 1,
         completed: false,
         notBefore: undefined,
       },
       {
-        __typename: "Quiz",
-        id: "whoControlsBitcoin",
+        __typename: 'Quiz',
+        id: 'whoControlsBitcoin',
         amount: 1,
         completed: false,
         notBefore: undefined,
       },
       {
-        __typename: "Quiz",
-        id: "copyBitcoin",
+        __typename: 'Quiz',
+        id: 'copyBitcoin',
         amount: 1,
         completed: false,
         notBefore: undefined,
       },
-    ]
+    ];
   }
 
   const earnedSats = quizServerData
     .filter((quiz) => quiz.completed)
-    .reduce((acc, { amount }) => acc + amount, 0)
+    .reduce((acc, { amount }) => acc + amount, 0);
 
-  return { loading, quizServerData, earnedSats }
-}
+  return { loading, quizServerData, earnedSats };
+};

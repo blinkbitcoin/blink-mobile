@@ -1,4 +1,4 @@
-import { ApolloClient, ApolloLink, InMemoryCache } from "@apollo/client"
+import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client';
 
 /**
  * The context Apollo Client 4 requires to run a link outside a client: the client the
@@ -6,4 +6,4 @@ import { ApolloClient, ApolloLink, InMemoryCache } from "@apollo/client"
  */
 export const linkContext: ApolloLink.ExecuteContext = {
   client: new ApolloClient({ cache: new InMemoryCache(), link: ApolloLink.empty() }),
-}
+};

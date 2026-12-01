@@ -1,73 +1,72 @@
-import * as React from "react"
-import { Pressable, View } from "react-native"
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { GaloyInput } from '@app/components/atomic/galoy-input';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { Switch } from '@app/components/atomic/switch';
+import { Screen } from '@app/components/screen';
+import { ApiKeysDocument, Scope, useApiKeyCreateMutation } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { Pressable, View } from 'react-native';
 
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { GaloyInput } from "@app/components/atomic/galoy-input"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { Switch } from "@app/components/atomic/switch"
-import { Screen } from "@app/components/screen"
-import { ApiKeysDocument, Scope, useApiKeyCreateMutation } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { ApiKeySecretReveal } from './api-key-secret-reveal';
 
-import { ApiKeySecretReveal } from "./api-key-secret-reveal"
+const MAX_KEY_NAME_LENGTH = 64;
 
-const MAX_KEY_NAME_LENGTH = 64
-
-type ExpiryPreset = 30 | 90 | null
+type ExpiryPreset = 30 | 90 | null;
 
 export const ApiKeyCreateScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const [name, setName] = React.useState("")
-  const [readEnabled, setReadEnabled] = React.useState(true)
-  const [receiveEnabled, setReceiveEnabled] = React.useState(true)
-  const [expireInDays, setExpireInDays] = React.useState<ExpiryPreset>(90)
-  const [secret, setSecret] = React.useState<string | null>(null)
-  const [hasError, setHasError] = React.useState(false)
+  const [name, setName] = React.useState('');
+  const [readEnabled, setReadEnabled] = React.useState(true);
+  const [receiveEnabled, setReceiveEnabled] = React.useState(true);
+  const [expireInDays, setExpireInDays] = React.useState<ExpiryPreset>(90);
+  const [secret, setSecret] = React.useState<string | null>(null);
+  const [hasError, setHasError] = React.useState(false);
 
   const [apiKeyCreate, { loading }] = useApiKeyCreateMutation({
     refetchQueries: [{ query: ApiKeysDocument }],
-  })
+  });
 
   const expiryOptions: { label: string; value: ExpiryPreset }[] = [
     { label: LL.ApiScreen.expiry30Days(), value: 30 },
     { label: LL.ApiScreen.expiry90Days(), value: 90 },
     { label: LL.ApiScreen.expiryNever(), value: null },
-  ]
+  ];
 
-  const hasName = name.trim().length > 0
-  const hasScope = readEnabled || receiveEnabled
-  const canSubmit = hasName && hasScope && !loading
+  const hasName = name.trim().length > 0;
+  const hasScope = readEnabled || receiveEnabled;
+  const canSubmit = hasName && hasScope && !loading;
 
   const createApiKey = async () => {
-    setHasError(false)
+    setHasError(false);
     const scopes: Scope[] = [
       ...(readEnabled ? [Scope.Read] : []),
       ...(receiveEnabled ? [Scope.Receive] : []),
-    ]
+    ];
     try {
       const { data } = await apiKeyCreate({
         variables: { input: { name: name.trim(), scopes, expireInDays } },
-      })
-      const apiKeySecret = data?.apiKeyCreate.apiKeySecret
+      });
+      const apiKeySecret = data?.apiKeyCreate.apiKeySecret;
       if (apiKeySecret) {
-        setSecret(apiKeySecret)
+        setSecret(apiKeySecret);
       } else {
-        setHasError(true)
+        setHasError(true);
       }
     } catch {
-      setHasError(true)
+      setHasError(true);
     }
-  }
+  };
 
   if (secret) {
-    return <ApiKeySecretReveal secret={secret} name={name.trim()} />
+    return <ApiKeySecretReveal secret={secret} name={name.trim()} />;
   }
 
   return (
@@ -90,11 +89,7 @@ export const ApiKeyCreateScreen: React.FC = () => {
               {LL.ApiScreen.scopeReadDescription()}
             </Text>
           </View>
-          <Switch
-            testID="scope-read-switch"
-            value={readEnabled}
-            onValueChange={setReadEnabled}
-          />
+          <Switch testID="scope-read-switch" value={readEnabled} onValueChange={setReadEnabled} />
         </View>
         <View style={styles.scopeRow}>
           <View style={styles.scopeText}>
@@ -122,16 +117,10 @@ export const ApiKeyCreateScreen: React.FC = () => {
           <Pressable
             key={option.label}
             {...testProps(option.label)}
-            style={[
-              styles.expiryPill,
-              option.value === expireInDays && styles.expiryPillSelected,
-            ]}
+            style={[styles.expiryPill, option.value === expireInDays && styles.expiryPillSelected]}
             onPress={() => setExpireInDays(option.value)}
           >
-            <Text
-              type="p2"
-              color={option.value === expireInDays ? colors.primary : colors.grey1}
-            >
+            <Text type="p2" color={option.value === expireInDays ? colors.primary : colors.grey1}>
               {option.label}
             </Text>
           </Pressable>
@@ -154,8 +143,8 @@ export const ApiKeyCreateScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -170,9 +159,9 @@ const useStyles = makeStyles(({ colors }) => ({
     rowGap: 4,
   },
   scopeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     columnGap: 16,
     paddingVertical: 12,
   },
@@ -190,12 +179,12 @@ const useStyles = makeStyles(({ colors }) => ({
     marginHorizontal: 4,
   },
   expiryRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     columnGap: 10,
   },
   expiryPill: {
     flex: 1,
-    alignItems: "center",
+    alignItems: 'center',
     paddingVertical: 12,
     borderRadius: 8,
     backgroundColor: colors.grey5,
@@ -209,8 +198,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   buttonsContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginTop: 32,
     paddingBottom: 20,
   },
-}))
+}));

@@ -1,83 +1,82 @@
-import React from "react"
-import { Linking } from "react-native"
-import { fireEvent, render, screen } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { ApiScreen } from "@app/screens/settings-screen/api-screen"
-import { ContextForScreen } from "../../../__tests__/screens/helper"
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { ApiScreen } from '@app/screens/settings-screen/api-screen';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Linking } from 'react-native';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
+jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
 
-const mockNavigate = jest.fn()
+const mockNavigate = jest.fn();
 
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate }),
-}))
+}));
 
-describe("ApiScreen", () => {
-  let LL: ReturnType<typeof i18nObject>
+describe('ApiScreen', () => {
+  let LL: ReturnType<typeof i18nObject>;
 
   beforeEach(() => {
-    loadLocale("en")
-    LL = i18nObject("en")
-    jest.clearAllMocks()
-  })
+    loadLocale('en');
+    LL = i18nObject('en');
+    jest.clearAllMocks();
+  });
 
-  it("renders API Documentation item", () => {
+  it('renders API Documentation item', () => {
     render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(screen.getByText(LL.SettingsScreen.apiDocumentation())).toBeTruthy()
-  })
+    expect(screen.getByText(LL.SettingsScreen.apiDocumentation())).toBeTruthy();
+  });
 
-  it("renders API Dashboard item", () => {
+  it('renders API Dashboard item', () => {
     render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(screen.getByText(LL.SettingsScreen.apiDashboard())).toBeTruthy()
-  })
+    expect(screen.getByText(LL.SettingsScreen.apiDashboard())).toBeTruthy();
+  });
 
-  it("opens dashboard link when pressing API Documentation", () => {
+  it('opens dashboard link when pressing API Documentation', () => {
     render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
-    )
+    );
 
-    const documentationItem = screen.getByText(LL.SettingsScreen.apiDocumentation())
-    fireEvent.press(documentationItem)
+    const documentationItem = screen.getByText(LL.SettingsScreen.apiDocumentation());
+    fireEvent.press(documentationItem);
 
-    expect(Linking.openURL).toHaveBeenCalledWith("https://dashboard.blink.sv")
-  })
+    expect(Linking.openURL).toHaveBeenCalledWith('https://dashboard.blink.sv');
+  });
 
-  it("opens dashboard link when pressing API Dashboard", () => {
+  it('opens dashboard link when pressing API Dashboard', () => {
     render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
-    )
+    );
 
-    const dashboardItem = screen.getByText(LL.SettingsScreen.apiDashboard())
-    fireEvent.press(dashboardItem)
+    const dashboardItem = screen.getByText(LL.SettingsScreen.apiDashboard());
+    fireEvent.press(dashboardItem);
 
-    expect(Linking.openURL).toHaveBeenCalledWith("https://dashboard.blink.sv")
-  })
-  it("navigates to the create key screen when pressing Create key", () => {
+    expect(Linking.openURL).toHaveBeenCalledWith('https://dashboard.blink.sv');
+  });
+  it('navigates to the create key screen when pressing Create key', () => {
     render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
-    )
+    );
 
-    fireEvent.press(screen.getByText(LL.ApiScreen.createKey()))
+    fireEvent.press(screen.getByText(LL.ApiScreen.createKey()));
 
-    expect(mockNavigate).toHaveBeenCalledWith("apiKeyCreateScreen")
-  })
-})
+    expect(mockNavigate).toHaveBeenCalledWith('apiKeyCreateScreen');
+  });
+});

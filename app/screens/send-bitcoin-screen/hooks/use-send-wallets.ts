@@ -1,46 +1,42 @@
-import { useMemo } from "react"
-
 import {
-  Network,
-  WalletCurrency,
+  type Network,
   useHomeUnauthedQuery,
   useSendBitcoinConfirmationScreenQuery,
   useSendBitcoinDetailsScreenQuery,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
+  WalletCurrency,
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
 import {
   getBtcWallet,
   getDefaultWallet,
   getUsdWallet,
   type WalletBalance,
-} from "@app/graphql/wallets-utils"
-import { useActiveWallet } from "@app/hooks/use-active-wallet"
-import { useDollarBalanceGate } from "@app/hooks/use-dollar-balance-restricted"
-import { usePersistentStateContext } from "@app/store/persistent-state"
-import { getSelfCustodialDefaultCurrency } from "@app/store/persistent-state/self-custodial-default-currency"
-import { type WalletState } from "@app/types/wallet"
+} from '@app/graphql/wallets-utils';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { useDollarBalanceGate } from '@app/hooks/use-dollar-balance-restricted';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { getSelfCustodialDefaultCurrency } from '@app/store/persistent-state/self-custodial-default-currency';
+import type { WalletState } from '@app/types/wallet';
+import { useMemo } from 'react';
 
 export const toWalletBalances = (wallets: WalletState[]): WalletBalance[] =>
   wallets.map(({ id, balance, walletCurrency }) => ({
     id,
     balance: balance.amount,
     walletCurrency,
-  }))
+  }));
 
 type SendWallets = {
-  wallets: readonly WalletBalance[] | undefined
-  defaultWallet: WalletBalance | undefined
-  btcWallet: WalletBalance | undefined
-  usdWallet: WalletBalance | undefined
-  network: Network | undefined
-  loading: boolean
-  isSelfCustodial: boolean
-}
+  wallets: readonly WalletBalance[] | undefined;
+  defaultWallet: WalletBalance | undefined;
+  btcWallet: WalletBalance | undefined;
+  usdWallet: WalletBalance | undefined;
+  network: Network | undefined;
+  loading: boolean;
+  isSelfCustodial: boolean;
+};
 
-const restrictToBitcoinWhenBlocked = (
-  result: SendWallets,
-  blocked: boolean,
-): SendWallets =>
+const restrictToBitcoinWhenBlocked = (result: SendWallets, blocked: boolean): SendWallets =>
   blocked && result.btcWallet
     ? {
         ...result,
@@ -48,38 +44,38 @@ const restrictToBitcoinWhenBlocked = (
         defaultWallet: result.btcWallet,
         usdWallet: undefined,
       }
-    : result
+    : result;
 
 export const useSendWallets = (): SendWallets => {
-  const isAuthed = useIsAuthed()
-  const activeWallet = useActiveWallet()
-  const { isSelfCustodial } = activeWallet
-  const { persistentState } = usePersistentStateContext()
-  const { isGated: isDollarBalanceGated, isRegionPending } = useDollarBalanceGate()
+  const isAuthed = useIsAuthed();
+  const activeWallet = useActiveWallet();
+  const { isSelfCustodial } = activeWallet;
+  const { persistentState } = usePersistentStateContext();
+  const { isGated: isDollarBalanceGated, isRegionPending } = useDollarBalanceGate();
 
   const { data, loading: custodialLoading } = useSendBitcoinDetailsScreenQuery({
-    fetchPolicy: "cache-first",
+    fetchPolicy: 'cache-first',
     returnPartialData: true,
     skip: !isAuthed || isSelfCustodial,
-  })
+  });
 
-  const { data: unauthedData } = useHomeUnauthedQuery({ fetchPolicy: "cache-first" })
+  const { data: unauthedData } = useHomeUnauthedQuery({ fetchPolicy: 'cache-first' });
 
   const selfCustodialWallets = useMemo(
     () => toWalletBalances(activeWallet.wallets),
     [activeWallet.wallets],
-  )
+  );
 
   if (isSelfCustodial) {
     const btc = selfCustodialWallets.find(
       ({ walletCurrency }) => walletCurrency === WalletCurrency.Btc,
-    )
+    );
     const usd = selfCustodialWallets.find(
       ({ walletCurrency }) => walletCurrency === WalletCurrency.Usd,
-    )
-    const preferred = getSelfCustodialDefaultCurrency(persistentState)
-    const defaultWallet = preferred === WalletCurrency.Usd ? (usd ?? btc) : btc
-    const isSelfCustodialWalletLoading = !activeWallet.isReady || isRegionPending
+    );
+    const preferred = getSelfCustodialDefaultCurrency(persistentState);
+    const defaultWallet = preferred === WalletCurrency.Usd ? (usd ?? btc) : btc;
+    const isSelfCustodialWalletLoading = !activeWallet.isReady || isRegionPending;
     const result: SendWallets = {
       wallets: selfCustodialWallets,
       defaultWallet,
@@ -88,43 +84,40 @@ export const useSendWallets = (): SendWallets => {
       network: unauthedData?.globals?.network,
       loading: isSelfCustodialWalletLoading,
       isSelfCustodial: true,
-    }
-    return restrictToBitcoinWhenBlocked(result, isDollarBalanceGated)
+    };
+    return restrictToBitcoinWhenBlocked(result, isDollarBalanceGated);
   }
 
-  const custodialWallets = data?.me?.defaultAccount?.wallets
-  const isCustodialWalletLoading = custodialLoading || isRegionPending
+  const custodialWallets = data?.me?.defaultAccount?.wallets;
+  const isCustodialWalletLoading = custodialLoading || isRegionPending;
   const result: SendWallets = {
     wallets: custodialWallets,
-    defaultWallet: getDefaultWallet(
-      custodialWallets,
-      data?.me?.defaultAccount?.defaultWalletId,
-    ),
+    defaultWallet: getDefaultWallet(custodialWallets, data?.me?.defaultAccount?.defaultWalletId),
     btcWallet: getBtcWallet(custodialWallets),
     usdWallet: getUsdWallet(custodialWallets),
     network: data?.globals?.network ?? unauthedData?.globals?.network,
     loading: isCustodialWalletLoading,
     isSelfCustodial: false,
-  }
-  return restrictToBitcoinWhenBlocked(result, isDollarBalanceGated)
-}
+  };
+  return restrictToBitcoinWhenBlocked(result, isDollarBalanceGated);
+};
 
 export const useSendBalances = (): {
-  btcWallet: WalletBalance | undefined
-  usdWallet: WalletBalance | undefined
+  btcWallet: WalletBalance | undefined;
+  usdWallet: WalletBalance | undefined;
 } => {
-  const isAuthed = useIsAuthed()
-  const activeWallet = useActiveWallet()
-  const { isSelfCustodial } = activeWallet
+  const isAuthed = useIsAuthed();
+  const activeWallet = useActiveWallet();
+  const { isSelfCustodial } = activeWallet;
 
   const { data } = useSendBitcoinConfirmationScreenQuery({
     skip: !isAuthed || isSelfCustodial,
-  })
+  });
 
   const selfCustodialWallets = useMemo(
     () => toWalletBalances(activeWallet.wallets),
     [activeWallet.wallets],
-  )
+  );
 
   if (isSelfCustodial) {
     return {
@@ -134,11 +127,11 @@ export const useSendBalances = (): {
       usdWallet: selfCustodialWallets.find(
         ({ walletCurrency }) => walletCurrency === WalletCurrency.Usd,
       ),
-    }
+    };
   }
 
   return {
     btcWallet: getBtcWallet(data?.me?.defaultAccount?.wallets),
     usdWallet: getUsdWallet(data?.me?.defaultAccount?.wallets),
-  }
-}
+  };
+};

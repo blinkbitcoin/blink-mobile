@@ -1,4 +1,6 @@
-query LnInvoicePaymentStatusByPaymentRequestQuery($input: LnInvoicePaymentStatusByPaymentRequestInput!) {
+query LnInvoicePaymentStatusByPaymentRequestQuery(
+  $input: LnInvoicePaymentStatusByPaymentRequestInput!
+) {
   lnInvoicePaymentStatusByPaymentRequest(input: $input) {
     status
     paymentHash

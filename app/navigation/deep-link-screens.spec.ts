@@ -1,4 +1,4 @@
-import { DEEP_LINK_SCREENS } from "@app/navigation/deep-link-screens"
+import { DEEP_LINK_SCREENS } from '@app/navigation/deep-link-screens';
 
 /**
  * The webView route's `allowArbitraryUrl` param bypasses the WebView entry-origin
@@ -10,32 +10,32 @@ import { DEEP_LINK_SCREENS } from "@app/navigation/deep-link-screens"
  * signal to re-derive the bypass rather than to delete the assertion.
  */
 
-type ScreenConfig = Record<string, unknown>
+type ScreenConfig = Record<string, unknown>;
 
 const collectRouteNames = (screens: ScreenConfig): string[] =>
   Object.entries(screens).flatMap(([name, value]) => {
     const nested =
-      value && typeof value === "object" && "screens" in value
+      value && typeof value === 'object' && 'screens' in value
         ? collectRouteNames((value as { screens: ScreenConfig }).screens)
-        : []
-    return [name, ...nested]
-  })
+        : [];
+    return [name, ...nested];
+  });
 
-describe("deep-linkable routes", () => {
-  it("does not expose the webView route at the top level", () => {
-    expect(Object.keys(DEEP_LINK_SCREENS)).not.toContain("webView")
-  })
+describe('deep-linkable routes', () => {
+  it('does not expose the webView route at the top level', () => {
+    expect(Object.keys(DEEP_LINK_SCREENS)).not.toContain('webView');
+  });
 
-  it("does not expose the webView route nested under any navigator", () => {
-    expect(collectRouteNames(DEEP_LINK_SCREENS as ScreenConfig)).not.toContain("webView")
-  })
+  it('does not expose the webView route nested under any navigator', () => {
+    expect(collectRouteNames(DEEP_LINK_SCREENS as ScreenConfig)).not.toContain('webView');
+  });
 
-  it("still exposes the routes deep links depend on", () => {
+  it('still exposes the routes deep links depend on', () => {
     // Guards the traversal itself: a helper that silently returned nothing would
     // make the assertions above vacuous.
-    const routeNames = collectRouteNames(DEEP_LINK_SCREENS as ScreenConfig)
-    expect(routeNames).toContain("Home")
-    expect(routeNames).toContain("circlesDashboard")
-    expect(routeNames).toContain("sendBitcoinDestination")
-  })
-})
+    const routeNames = collectRouteNames(DEEP_LINK_SCREENS as ScreenConfig);
+    expect(routeNames).toContain('Home');
+    expect(routeNames).toContain('circlesDashboard');
+    expect(routeNames).toContain('sendBitcoinDestination');
+  });
+});

@@ -1,64 +1,63 @@
-import * as React from "react"
-import { useMemo } from "react"
+import Logo from '@app/assets/logo/blink-logo-icon.png';
+import { usePressScale } from '@app/components/animations';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { SuccessIconAnimation } from '@app/components/success-animation';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { useMemo } from 'react';
 import {
   ActivityIndicator,
+  Animated,
+  Image,
+  Platform,
+  type StyleProp,
   StyleSheet,
   useWindowDimensions,
   View,
-  Image,
-  Platform,
-  StyleProp,
-  ViewStyle,
-  Animated,
-} from "react-native"
-import { GestureDetector, useTapGesture } from "react-native-gesture-handler"
-import { runOnJS } from "react-native-reanimated"
-import QRCode from "react-native-qrcode-svg"
+  type ViewStyle,
+} from 'react-native';
+import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
+import QRCode from 'react-native-qrcode-svg';
+import { runOnJS } from 'react-native-reanimated';
 
-import Logo from "@app/assets/logo/blink-logo-icon.png"
-import { usePressScale } from "@app/components/animations"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
-import { SuccessIconAnimation } from "@app/components/success-animation"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { testProps } from "../../utils/testProps"
-import { Invoice, InvoiceType, GetFullUriFn } from "./payment/index.types"
+import { testProps } from '../../utils/testProps';
+import { type GetFullUriFn, Invoice, type InvoiceType } from './payment/index.types';
 
 // QR code sizing: base size scales with screen width, capped on high-DPI Android devices
-const QR_BASE_RATIO = 250 / 360
-const QR_CONTAINER_PADDING = 28
-const QR_ANDROID_HIGH_DPI_SIZE = 240
-const QR_ANDROID_HIGH_DPI_SCALE = 3
+const QR_BASE_RATIO = 250 / 360;
+const QR_CONTAINER_PADDING = 28;
+const QR_ANDROID_HIGH_DPI_SIZE = 240;
+const QR_ANDROID_HIGH_DPI_SCALE = 3;
 
 const configByType = {
   [Invoice.Lightning]: {
-    ecl: "L" as const,
+    ecl: 'L' as const,
   },
   [Invoice.OnChain]: {
-    ecl: "M" as const,
+    ecl: 'M' as const,
   },
   [Invoice.PayCode]: {
-    ecl: "M" as const,
+    ecl: 'M' as const,
   },
-}
+};
 
 type Props = {
-  type: InvoiceType
-  getFullUri: GetFullUriFn | undefined
-  loading: boolean
-  completed: boolean
-  converting?: boolean
-  err: string
-  style?: StyleProp<ViewStyle>
-  expired: boolean
-  regenerateInvoiceFn?: () => void
-  copyToClipboard?: () => void
-  isPayCode: boolean
-  canUsePayCode: boolean
-  toggleIsSetLightningAddressModalVisible: () => void
-}
+  type: InvoiceType;
+  getFullUri: GetFullUriFn | undefined;
+  loading: boolean;
+  completed: boolean;
+  converting?: boolean;
+  err: string;
+  style?: StyleProp<ViewStyle>;
+  expired: boolean;
+  regenerateInvoiceFn?: () => void;
+  copyToClipboard?: () => void;
+  isPayCode: boolean;
+  canUsePayCode: boolean;
+  toggleIsSetLightningAddressModalVisible: () => void;
+};
 
 const QRViewBase: React.FC<Props> = ({
   type,
@@ -77,67 +76,63 @@ const QRViewBase: React.FC<Props> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const isPayCodeAndCanUsePayCode = isPayCode && canUsePayCode
+  } = useTheme();
+  const isPayCodeAndCanUsePayCode = isPayCode && canUsePayCode;
 
-  const isReady = (!isPayCodeAndCanUsePayCode || Boolean(getFullUri)) && !loading && !err
+  const isReady = (!isPayCodeAndCanUsePayCode || Boolean(getFullUri)) && !loading && !err;
   const displayingQR =
-    !completed &&
-    !converting &&
-    isReady &&
-    !expired &&
-    (!isPayCode || isPayCodeAndCanUsePayCode)
+    !completed && !converting && isReady && !expired && (!isPayCode || isPayCodeAndCanUsePayCode);
 
-  const styles = useStyles()
-  const { width, height, scale } = useWindowDimensions()
+  const styles = useStyles();
+  const { width, height, scale } = useWindowDimensions();
   /** A square has to fit the window's shorter edge, which is the width in portrait and
    *  the height in landscape. Sizing off the width alone clipped the code once the
    *  screen could rotate, and a clipped QR cannot be scanned. */
-  const shortestEdge = Math.min(width, height)
-  const baseSize = Math.round(QR_BASE_RATIO * shortestEdge) - 2 * QR_CONTAINER_PADDING
+  const shortestEdge = Math.min(width, height);
+  const baseSize = Math.round(QR_BASE_RATIO * shortestEdge) - 2 * QR_CONTAINER_PADDING;
   const preferredSize =
-    Platform.OS === "android" && scale > QR_ANDROID_HIGH_DPI_SCALE
+    Platform.OS === 'android' && scale > QR_ANDROID_HIGH_DPI_SCALE
       ? QR_ANDROID_HIGH_DPI_SIZE
-      : baseSize
-  const qrSize = Math.min(preferredSize, shortestEdge - 2 * QR_CONTAINER_PADDING)
+      : baseSize;
+  const qrSize = Math.min(preferredSize, shortestEdge - 2 * QR_CONTAINER_PADDING);
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
-  const { scaleValue, pressIn, pressOut } = usePressScale()
+  const { scaleValue, pressIn, pressOut } = usePressScale();
 
   const tapGesture = useTapGesture({
     // Only the QR itself copies; the success and loading states are not tappable.
     enabled: displayingQR,
     onBegin: () => {
-      runOnJS(pressIn)()
+      runOnJS(pressIn)();
     },
     onDeactivate: () => {
-      if (copyToClipboard) runOnJS(copyToClipboard)()
+      if (copyToClipboard) runOnJS(copyToClipboard)();
     },
     onFinalize: () => {
-      runOnJS(pressOut)()
+      runOnJS(pressOut)();
     },
-  })
+  });
 
   const animatedStyle = useMemo(
     () => ({ transform: [{ scale: scaleValue }] }) as const,
     [scaleValue],
-  )
+  );
 
   const renderContent = () => {
     if (completed) {
       return (
-        <View {...testProps("Success Icon")} style={[styles.container, style]}>
+        <View {...testProps('Success Icon')} style={[styles.container, style]}>
           <SuccessIconAnimation>
             <GaloyIcon name="payment-success" size={128} />
           </SuccessIconAnimation>
         </View>
-      )
+      );
     }
 
     if (converting) {
       return (
-        <View {...testProps("Converting")} style={[styles.container, style]}>
+        <View {...testProps('Converting')} style={[styles.container, style]}>
           <View style={styles.convertingContent}>
             <ActivityIndicator size="large" color={colors.primary} />
             <Text type="p2" style={styles.convertingText}>
@@ -145,14 +140,14 @@ const QRViewBase: React.FC<Props> = ({
             </Text>
           </View>
         </View>
-      )
+      );
     }
 
     if (displayingQR && getFullUri) {
-      const uri = getFullUri({ uppercase: true })
+      const uri = getFullUri({ uppercase: true });
 
       return (
-        <View style={[styles.container, style]} {...testProps("QR-Code")}>
+        <View style={[styles.container, style]} {...testProps('QR-Code')}>
           <View>
             <QRCode
               size={qrSize}
@@ -168,7 +163,7 @@ const QRViewBase: React.FC<Props> = ({
             </View>
           </View>
         </View>
-      )
+      );
     }
 
     if (!isReady) {
@@ -184,7 +179,7 @@ const QRViewBase: React.FC<Props> = ({
             )}
           </View>
         </View>
-      )
+      );
     }
 
     if (expired) {
@@ -198,7 +193,7 @@ const QRViewBase: React.FC<Props> = ({
             onPress={regenerateInvoiceFn}
           />
         </View>
-      )
+      );
     }
 
     if (isPayCode && !canUsePayCode) {
@@ -212,11 +207,11 @@ const QRViewBase: React.FC<Props> = ({
             onPress={toggleIsSetLightningAddressModalVisible}
           />
         </View>
-      )
+      );
     }
 
-    return null
-  }
+    return null;
+  };
 
   return (
     <View style={styles.qr}>
@@ -224,66 +219,66 @@ const QRViewBase: React.FC<Props> = ({
         <Animated.View style={animatedStyle}>{renderContent()}</Animated.View>
       </GestureDetector>
     </View>
-  )
-}
+  );
+};
 
-export const QRView = React.memo(QRViewBase)
+export const QRView = React.memo(QRViewBase);
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: colors._white,
-    width: "100%",
+    width: '100%',
     height: undefined,
     borderRadius: 20,
     borderWidth: 2,
     borderColor: colors.grey5,
     aspectRatio: 1,
-    alignSelf: "center",
+    alignSelf: 'center',
     padding: 28,
   },
   errorContainer: {
-    justifyContent: "center",
-    height: "100%",
+    justifyContent: 'center',
+    height: '100%',
   },
-  error: { color: colors.error, alignSelf: "center" },
+  error: { color: colors.error, alignSelf: 'center' },
   qr: {
-    alignItems: "center",
+    alignItems: 'center',
   },
   expiredInvoice: {
     marginBottom: 10,
   },
   cantUsePayCode: {
-    padding: "10%",
+    padding: '10%',
   },
   cantUsePayCodeText: {
     marginBottom: 10,
   },
   convertingContent: {
-    alignItems: "center",
+    alignItems: 'center',
     rowGap: 12,
   },
   convertingText: {
     color: colors._black,
-    textAlign: "center",
+    textAlign: 'center',
   },
   logoOverlay: {
     ...StyleSheet.absoluteFill,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   logoCircle: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: "white",
-    overflow: "hidden",
-    justifyContent: "center",
-    alignItems: "center",
+    backgroundColor: 'white',
+    overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   logoImage: {
     width: 48,
     height: 48,
   },
-}))
+}));

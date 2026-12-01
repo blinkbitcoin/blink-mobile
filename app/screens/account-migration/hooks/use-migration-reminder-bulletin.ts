@@ -1,15 +1,15 @@
-import { WindDownStatus } from "@app/types/wind-down"
+import { WindDownStatus } from '@app/types/wind-down';
 
-import { useCustodialWindDown } from "./use-custodial-wind-down"
+import { useCustodialWindDown } from './use-custodial-wind-down';
 
 type MigrationReminderBulletin = {
-  isVisible: boolean
+  isVisible: boolean;
   /** The phase the bulletin's copy speaks to; only read while visible. */
-  phase: WindDownStatus
-  deadlineTimestamp: number
-  receiveDisabledTimestamp: number
-  timezone: string | undefined
-}
+  phase: WindDownStatus;
+  deadlineTimestamp: number;
+  receiveDisabledTimestamp: number;
+  timezone: string | undefined;
+};
 
 /**
  * The migration reminder: a non-dismissible home bulletin pointing at the guided migration,
@@ -24,15 +24,13 @@ type MigrationReminderBulletin = {
  * point covers the disabled case with no per-entry button logic.
  */
 export const useMigrationReminderBulletin = (): MigrationReminderBulletin => {
-  const windDown = useCustodialWindDown()
-  const isPreCutoff = windDown?.status === WindDownStatus.PreCutoff
-  const isReceiveDisabled = windDown?.status === WindDownStatus.ReceiveDisabled
-  const isReminderPhase = isPreCutoff || isReceiveDisabled
+  const windDown = useCustodialWindDown();
+  const isPreCutoff = windDown?.status === WindDownStatus.PreCutoff;
+  const isReceiveDisabled = windDown?.status === WindDownStatus.ReceiveDisabled;
+  const isReminderPhase = isPreCutoff || isReceiveDisabled;
 
   /** Reports the pre-cutoff phase while hidden, where no copy reads it. */
-  const phase = isReceiveDisabled
-    ? WindDownStatus.ReceiveDisabled
-    : WindDownStatus.PreCutoff
+  const phase = isReceiveDisabled ? WindDownStatus.ReceiveDisabled : WindDownStatus.PreCutoff;
 
   /** The deadline fields are display data for the bulletin, only read while visible. */
   return {
@@ -41,5 +39,5 @@ export const useMigrationReminderBulletin = (): MigrationReminderBulletin => {
     deadlineTimestamp: windDown?.finalDeadline ?? 0,
     receiveDisabledTimestamp: windDown?.receiveDisabledAt ?? 0,
     timezone: windDown?.timezone,
-  }
-}
+  };
+};

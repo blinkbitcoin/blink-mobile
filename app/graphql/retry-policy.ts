@@ -1,7 +1,7 @@
-import type { ErrorLike, Operation } from "@apollo/client"
-import { RetryLink } from "@apollo/client/link/retry"
+import type { ErrorLike, Operation } from '@apollo/client';
+import { RetryLink } from '@apollo/client/link/retry';
 
-import { isUnauthorizedError } from "./transport-error"
+import { isUnauthorizedError } from './transport-error';
 
 /**
  * GraphQL operations the global RetryLink must never auto-resend. These are
@@ -13,46 +13,46 @@ import { isUnauthorizedError } from "./transport-error"
  * silently at the transport layer.
  */
 const noRetryOperations = [
-  "intraLedgerPaymentSend",
-  "intraLedgerUsdPaymentSend",
+  'intraLedgerPaymentSend',
+  'intraLedgerUsdPaymentSend',
 
-  "lnInvoiceFeeProbe",
-  "lnInvoicePaymentSend",
-  "lnNoAmountInvoiceFeeProbe",
-  "lnNoAmountInvoicePaymentSend",
-  "lnNoAmountUsdInvoiceFeeProbe",
-  "lnUsdInvoiceFeeProbe",
-  "lnNoAmountUsdInvoicePaymentSend",
+  'lnInvoiceFeeProbe',
+  'lnInvoicePaymentSend',
+  'lnNoAmountInvoiceFeeProbe',
+  'lnNoAmountInvoicePaymentSend',
+  'lnNoAmountUsdInvoiceFeeProbe',
+  'lnUsdInvoiceFeeProbe',
+  'lnNoAmountUsdInvoicePaymentSend',
 
-  "onChainPaymentSend",
-  "onChainPaymentSendAll",
-  "onChainUsdPaymentSend",
-  "onChainUsdPaymentSendAsBtcDenominated",
-  "onChainTxFee",
-  "onChainUsdTxFee",
-  "onChainUsdTxFeeAsBtcDenominated",
-  "onChainTxFeeBySpeed",
-  "onChainUsdTxFeeBySpeed",
-  "onChainUsdTxFeeAsBtcDenominatedBySpeed",
+  'onChainPaymentSend',
+  'onChainPaymentSendAll',
+  'onChainUsdPaymentSend',
+  'onChainUsdPaymentSendAsBtcDenominated',
+  'onChainTxFee',
+  'onChainUsdTxFee',
+  'onChainUsdTxFeeAsBtcDenominated',
+  'onChainTxFeeBySpeed',
+  'onChainUsdTxFeeBySpeed',
+  'onChainUsdTxFeeAsBtcDenominatedBySpeed',
 
   // no need to retry to upload the token
   // specially as it's running on app start
   // and can create some unwanted loop when token is not valid
-  "deviceNotificationTokenCreate",
+  'deviceNotificationTokenCreate',
 
   // Self-custodial payments go through Breez SDK directly, not Apollo; these
   // custodial-to-self-custodial migration mutations do go through Apollo and are
   // non-idempotent, so a lost response must not trigger a blind resend.
-  "migrationStart",
-  "migrationCommit",
-  "migrationLnAddressTransfer",
+  'migrationStart',
+  'migrationCommit',
+  'migrationLnAddressTransfer',
 
   // Irreversible, and it kills the token that authenticated it: a resend can neither undo
   // the first attempt nor authenticate itself.
-  "accountDelete",
-]
+  'accountDelete',
+];
 
-const IDEMPOTENCY_KEY_HEADER = "x-idempotency-key"
+const IDEMPOTENCY_KEY_HEADER = 'x-idempotency-key';
 
 /**
  * Whether the operation's context carries an X-Idempotency-Key header. Such an operation
@@ -62,14 +62,14 @@ const IDEMPOTENCY_KEY_HEADER = "x-idempotency-key"
  * casing change cannot silently disable this gate.
  */
 export const hasIdempotencyKey = (operation: Operation): boolean => {
-  const headers = operation.getContext().headers as Record<string, unknown> | undefined
+  const headers = operation.getContext().headers as Record<string, unknown> | undefined;
   if (!headers) {
-    return false
+    return false;
   }
   return Object.keys(headers).some(
     (key) => key.toLowerCase() === IDEMPOTENCY_KEY_HEADER && Boolean(headers[key]),
-  )
-}
+  );
+};
 
 /**
  * Whether the RetryLink should resend a failed operation. It resends only when there is a
@@ -80,11 +80,11 @@ export const shouldRetryOperation = (
   error: ErrorLike | null | undefined,
   operationName: string,
 ): boolean => {
-  const hasError = Boolean(error)
-  const isRetryableOperation = !noRetryOperations.includes(operationName)
-  const isUnauthorized = isUnauthorizedError(error)
-  return hasError && isRetryableOperation && !isUnauthorized
-}
+  const hasError = Boolean(error);
+  const isRetryableOperation = !noRetryOperations.includes(operationName);
+  const isUnauthorized = isUnauthorizedError(error);
+  return hasError && isRetryableOperation && !isUnauthorized;
+};
 
 /**
  * Whether the dedicated 401 link should resend. It replays the identical request with the
@@ -94,9 +94,9 @@ export const shouldRetryOperation = (
 export const shouldRetryUnauthorized = (
   error: ErrorLike | null | undefined,
   operationName: string,
-): boolean => isUnauthorizedError(error) && !noRetryOperations.includes(operationName)
+): boolean => isUnauthorizedError(error) && !noRetryOperations.includes(operationName);
 
-const UNAUTHORIZED_RETRY_INITIAL_DELAY_MS = 5000
+const UNAUTHORIZED_RETRY_INITIAL_DELAY_MS = 5000;
 
 /** Built here rather than inline in the client so the composition that actually protects
  *  the irreversible operations is reachable from a test. */
@@ -106,11 +106,11 @@ export const createUnauthorizedRetryLink = (): RetryLink =>
       max: 2,
       retryIf: (error, operation) =>
         !hasIdempotencyKey(operation) &&
-        shouldRetryUnauthorized(error, operation.operationName ?? ""),
+        shouldRetryUnauthorized(error, operation.operationName ?? ''),
     },
     delay: {
       initial: UNAUTHORIZED_RETRY_INITIAL_DELAY_MS,
       max: Infinity,
       jitter: false,
     },
-  })
+  });

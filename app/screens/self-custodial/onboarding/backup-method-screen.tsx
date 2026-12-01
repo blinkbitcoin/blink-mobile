@@ -1,28 +1,23 @@
-import React from "react"
-import { Platform } from "react-native"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { IconHero } from '@app/components/icon-hero';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Platform } from 'react-native';
 
-import { useTheme } from "@rn-vui/themed"
+import { MigrationCheckpoint, useMigrationBackupCheckpoint } from '../../account-migration/hooks';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { IconHero } from "@app/components/icon-hero"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-
-import {
-  MigrationCheckpoint,
-  useMigrationBackupCheckpoint,
-} from "../../account-migration/hooks"
-
-import { useBackupMethods } from "./hooks"
-import { OnboardingScreenLayout } from "./layouts"
-import { getCloudProviderName } from "./utils"
+import { useBackupMethods } from './hooks';
+import { OnboardingScreenLayout } from './layouts';
+import { getCloudProviderName } from './utils';
 
 export const BackupMethodScreen: React.FC = () => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   const {
     isCredentialBackupAvailable,
@@ -30,14 +25,14 @@ export const BackupMethodScreen: React.FC = () => {
     handleCredentialBackup,
     handleCloudBackup,
     handleManualBackup,
-  } = useBackupMethods()
+  } = useBackupMethods();
 
-  useMigrationBackupCheckpoint(MigrationCheckpoint.BackupMethod)
+  useMigrationBackupCheckpoint(MigrationCheckpoint.BackupMethod);
 
-  const cloudProvider = getCloudProviderName(LL)
+  const cloudProvider = getCloudProviderName(LL);
   /** Credential-based backup is not yet wired on iOS (see the TODO below). */
-  const isNonIosPlatform = Platform.OS !== "ios"
-  const canShowCredentialBackup = isNonIosPlatform && isCredentialBackupAvailable
+  const isNonIosPlatform = Platform.OS !== 'ios';
+  const canShowCredentialBackup = isNonIosPlatform && isCredentialBackupAvailable;
 
   return (
     <OnboardingScreenLayout
@@ -46,7 +41,7 @@ export const BackupMethodScreen: React.FC = () => {
           <GaloyPrimaryButton
             title={cloudProvider}
             onPress={handleCloudBackup}
-            {...testProps("backup-cloud-button")}
+            {...testProps('backup-cloud-button')}
           />
           {/* TODO: disabled on iOS while credential-based backup integration is completed */}
           {canShowCredentialBackup && (
@@ -54,13 +49,13 @@ export const BackupMethodScreen: React.FC = () => {
               title={LL.BackupScreen.BackupMethod.passwordManager()}
               onPress={handleCredentialBackup}
               loading={credentialLoading}
-              {...testProps("backup-credential-button")}
+              {...testProps('backup-credential-button')}
             />
           )}
           <GaloySecondaryButton
             title={LL.BackupScreen.BackupMethod.manualBackup()}
             onPress={handleManualBackup}
-            {...testProps("backup-manual-button")}
+            {...testProps('backup-manual-button')}
           />
         </>
       }
@@ -72,5 +67,5 @@ export const BackupMethodScreen: React.FC = () => {
         subtitle={LL.BackupScreen.BackupMethod.subtitle({ provider: cloudProvider })}
       />
     </OnboardingScreenLayout>
-  )
-}
+  );
+};

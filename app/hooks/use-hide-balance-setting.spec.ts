@@ -1,72 +1,71 @@
-import { act, renderHook } from "@testing-library/react-native"
+import { useHideBalanceSetting } from '@app/hooks/use-hide-balance-setting';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
+import { act, renderHook } from '@testing-library/react-native';
 
-import { useHideBalanceSetting } from "@app/hooks/use-hide-balance-setting"
-import type { PersistentState } from "@app/store/persistent-state/state-migrations"
+type Updater = (prev: PersistentState | undefined) => PersistentState | undefined;
 
-type Updater = (prev: PersistentState | undefined) => PersistentState | undefined
+const mockUpdateState = jest.fn<void, [Updater]>();
+let mockPersistentState: Partial<PersistentState> = {};
 
-const mockUpdateState = jest.fn<void, [Updater]>()
-let mockPersistentState: Partial<PersistentState> = {}
-
-jest.mock("@app/store/persistent-state", () => ({
+jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: mockPersistentState,
     updateState: mockUpdateState,
   }),
-}))
+}));
 
-describe("useHideBalanceSetting", () => {
+describe('useHideBalanceSetting', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockPersistentState = {}
-  })
+    jest.clearAllMocks();
+    mockPersistentState = {};
+  });
 
-  it("reads the setting as off when it was never stored", () => {
-    const { result } = renderHook(() => useHideBalanceSetting())
+  it('reads the setting as off when it was never stored', () => {
+    const { result } = renderHook(() => useHideBalanceSetting());
 
-    expect(result.current.alwaysHideBalance).toBe(false)
-  })
+    expect(result.current.alwaysHideBalance).toBe(false);
+  });
 
-  it("reads the stored setting", () => {
-    mockPersistentState = { alwaysHideBalance: true }
+  it('reads the stored setting', () => {
+    mockPersistentState = { alwaysHideBalance: true };
 
-    const { result } = renderHook(() => useHideBalanceSetting())
+    const { result } = renderHook(() => useHideBalanceSetting());
 
-    expect(result.current.alwaysHideBalance).toBe(true)
-  })
+    expect(result.current.alwaysHideBalance).toBe(true);
+  });
 
-  it("writes the setting onto the previous state and keeps the rest", () => {
-    const { result } = renderHook(() => useHideBalanceSetting())
+  it('writes the setting onto the previous state and keeps the rest', () => {
+    const { result } = renderHook(() => useHideBalanceSetting());
 
     act(() => {
-      result.current.setAlwaysHideBalance(true)
-    })
+      result.current.setAlwaysHideBalance(true);
+    });
 
-    expect(mockUpdateState).toHaveBeenCalledTimes(1)
-    const updater = mockUpdateState.mock.calls[0][0]
-    const prev = { balanceHidden: true, alwaysHideBalance: false } as PersistentState
-    expect(updater(prev)).toEqual({ balanceHidden: true, alwaysHideBalance: true })
+    expect(mockUpdateState).toHaveBeenCalledTimes(1);
+    const updater = mockUpdateState.mock.calls[0][0];
+    const prev = { balanceHidden: true, alwaysHideBalance: false } as PersistentState;
+    expect(updater(prev)).toEqual({ balanceHidden: true, alwaysHideBalance: true });
     // The previous object is not mutated.
-    expect(prev.alwaysHideBalance).toBe(false)
-  })
+    expect(prev.alwaysHideBalance).toBe(false);
+  });
 
-  it("leaves a missing state missing", () => {
-    const { result } = renderHook(() => useHideBalanceSetting())
+  it('leaves a missing state missing', () => {
+    const { result } = renderHook(() => useHideBalanceSetting());
 
     act(() => {
-      result.current.setAlwaysHideBalance(false)
-    })
+      result.current.setAlwaysHideBalance(false);
+    });
 
-    const updater = mockUpdateState.mock.calls[0][0]
-    expect(updater(undefined)).toBeUndefined()
-  })
+    const updater = mockUpdateState.mock.calls[0][0];
+    expect(updater(undefined)).toBeUndefined();
+  });
 
-  it("keeps the setter stable across renders", () => {
-    const { result, rerender } = renderHook(() => useHideBalanceSetting())
-    const first = result.current.setAlwaysHideBalance
+  it('keeps the setter stable across renders', () => {
+    const { result, rerender } = renderHook(() => useHideBalanceSetting());
+    const first = result.current.setAlwaysHideBalance;
 
-    rerender({})
+    rerender({});
 
-    expect(result.current.setAlwaysHideBalance).toBe(first)
-  })
-})
+    expect(result.current.setAlwaysHideBalance).toBe(first);
+  });
+});

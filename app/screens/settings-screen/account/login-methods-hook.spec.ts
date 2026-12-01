@@ -1,47 +1,46 @@
-import { renderHook } from "@testing-library/react-native"
+import { useLoginMethods } from '@app/screens/settings-screen/account/login-methods-hook';
+import { renderHook } from '@testing-library/react-native';
 
-import { useLoginMethods } from "@app/screens/settings-screen/account/login-methods-hook"
+const mockUseSettingsScreenQuery = jest.fn();
+let mockIsAuthed = true;
 
-const mockUseSettingsScreenQuery = jest.fn()
-let mockIsAuthed = true
-
-jest.mock("@app/graphql/generated", () => ({
+jest.mock('@app/graphql/generated', () => ({
   useSettingsScreenQuery: (options: unknown) => mockUseSettingsScreenQuery(options),
-}))
+}));
 
-jest.mock("@app/graphql/is-authed-context", () => ({
+jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockIsAuthed,
-}))
+}));
 
-const withMe = (me: Record<string, unknown> | null) => ({ data: { me } })
+const withMe = (me: Record<string, unknown> | null) => ({ data: { me } });
 
-describe("useLoginMethods", () => {
+describe('useLoginMethods', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockIsAuthed = true
-  })
+    jest.clearAllMocks();
+    mockIsAuthed = true;
+  });
 
-  it("queries with cache-and-network when authed", () => {
-    mockUseSettingsScreenQuery.mockReturnValue({ data: undefined })
+  it('queries with cache-and-network when authed', () => {
+    mockUseSettingsScreenQuery.mockReturnValue({ data: undefined });
 
-    renderHook(() => useLoginMethods())
+    renderHook(() => useLoginMethods());
 
     expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
       skip: false,
-      fetchPolicy: "cache-and-network",
-    })
-  })
+      fetchPolicy: 'cache-and-network',
+    });
+  });
 
-  it("skips the query when not authed and reports loading with nothing verified", () => {
-    mockIsAuthed = false
-    mockUseSettingsScreenQuery.mockReturnValue({ data: undefined })
+  it('skips the query when not authed and reports loading with nothing verified', () => {
+    mockIsAuthed = false;
+    mockUseSettingsScreenQuery.mockReturnValue({ data: undefined });
 
-    const { result } = renderHook(() => useLoginMethods())
+    const { result } = renderHook(() => useLoginMethods());
 
     expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
       skip: true,
-      fetchPolicy: "cache-and-network",
-    })
+      fetchPolicy: 'cache-and-network',
+    });
     expect(result.current).toEqual({
       loading: true,
       email: undefined,
@@ -49,60 +48,60 @@ describe("useLoginMethods", () => {
       phone: undefined,
       phoneVerified: false,
       bothEmailAndPhoneVerified: false,
-    })
-  })
+    });
+  });
 
-  it("reports both methods verified when a verified email and a phone exist", () => {
+  it('reports both methods verified when a verified email and a phone exist', () => {
     mockUseSettingsScreenQuery.mockReturnValue(
-      withMe({ email: { address: "a@b.com", verified: true }, phone: "+50312345678" }),
-    )
+      withMe({ email: { address: 'a@b.com', verified: true }, phone: '+50312345678' }),
+    );
 
-    const { result } = renderHook(() => useLoginMethods())
+    const { result } = renderHook(() => useLoginMethods());
 
     expect(result.current).toEqual({
       loading: false,
-      email: "a@b.com",
+      email: 'a@b.com',
       emailVerified: true,
-      phone: "+50312345678",
+      phone: '+50312345678',
       phoneVerified: true,
       bothEmailAndPhoneVerified: true,
-    })
-  })
+    });
+  });
 
-  it("keeps an unverified email but marks it unverified", () => {
+  it('keeps an unverified email but marks it unverified', () => {
     mockUseSettingsScreenQuery.mockReturnValue(
-      withMe({ email: { address: "a@b.com", verified: false }, phone: null }),
-    )
+      withMe({ email: { address: 'a@b.com', verified: false }, phone: null }),
+    );
 
-    const { result } = renderHook(() => useLoginMethods())
+    const { result } = renderHook(() => useLoginMethods());
 
-    expect(result.current.email).toBe("a@b.com")
-    expect(result.current.emailVerified).toBe(false)
-    expect(result.current.phone).toBeNull()
-    expect(result.current.phoneVerified).toBe(false)
-    expect(result.current.bothEmailAndPhoneVerified).toBe(false)
-  })
+    expect(result.current.email).toBe('a@b.com');
+    expect(result.current.emailVerified).toBe(false);
+    expect(result.current.phone).toBeNull();
+    expect(result.current.phoneVerified).toBe(false);
+    expect(result.current.bothEmailAndPhoneVerified).toBe(false);
+  });
 
-  it("turns an empty email address into undefined and ignores its verified flag", () => {
+  it('turns an empty email address into undefined and ignores its verified flag', () => {
     mockUseSettingsScreenQuery.mockReturnValue(
-      withMe({ email: { address: "", verified: true }, phone: "+1" }),
-    )
+      withMe({ email: { address: '', verified: true }, phone: '+1' }),
+    );
 
-    const { result } = renderHook(() => useLoginMethods())
+    const { result } = renderHook(() => useLoginMethods());
 
-    expect(result.current.email).toBeUndefined()
-    expect(result.current.emailVerified).toBe(false)
-    expect(result.current.phoneVerified).toBe(true)
-    expect(result.current.bothEmailAndPhoneVerified).toBe(false)
-  })
+    expect(result.current.email).toBeUndefined();
+    expect(result.current.emailVerified).toBe(false);
+    expect(result.current.phoneVerified).toBe(true);
+    expect(result.current.bothEmailAndPhoneVerified).toBe(false);
+  });
 
-  it("is not loading once data arrives, even with no user", () => {
-    mockUseSettingsScreenQuery.mockReturnValue(withMe(null))
+  it('is not loading once data arrives, even with no user', () => {
+    mockUseSettingsScreenQuery.mockReturnValue(withMe(null));
 
-    const { result } = renderHook(() => useLoginMethods())
+    const { result } = renderHook(() => useLoginMethods());
 
-    expect(result.current.loading).toBe(false)
-    expect(result.current.email).toBeUndefined()
-    expect(result.current.phone).toBeUndefined()
-  })
-})
+    expect(result.current.loading).toBe(false);
+    expect(result.current.email).toBeUndefined();
+    expect(result.current.phone).toBeUndefined();
+  });
+});

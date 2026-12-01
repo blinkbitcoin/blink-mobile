@@ -1,138 +1,131 @@
-import { useCallback, useState } from "react"
-import { validateMnemonic } from "bip39"
-import Crypto from "react-native-quick-crypto"
-
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   ChooseExperienceContinueRoute,
-  RootStackParamList,
-} from "@app/navigation/stack-param-lists"
-import { logSelfCustodialRestoreCompleted } from "@app/self-custodial/analytics"
-import { selfCustodialRestoreWallet } from "@app/self-custodial/bridge"
-import { useSparkNetwork } from "@app/self-custodial/hooks/use-spark-network"
-import {
-  BackupMethod,
-  markBackupCompletedFor,
-} from "@app/self-custodial/providers/backup-state"
-import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
+  type RootStackParamList,
+} from '@app/navigation/stack-param-lists';
+import { logSelfCustodialRestoreCompleted } from '@app/self-custodial/analytics';
+import { selfCustodialRestoreWallet } from '@app/self-custodial/bridge';
+import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
+import { BackupMethod, markBackupCompletedFor } from '@app/self-custodial/providers/backup-state';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import {
   findSelfCustodialAccountByMnemonic,
   StorageReadStatus,
-} from "@app/self-custodial/storage/account-index"
-import { usePersistentStateContext } from "@app/store/persistent-state"
-import { withSelfCustodialModeFromServer } from "@app/store/persistent-state/self-custodial-server-account-mode"
-import { AccountMode } from "@app/types/account"
-import { reportError } from "@app/utils/error-logging"
-import { normalizeMnemonic } from "@app/utils/mnemonic"
-import { toastShow } from "@app/utils/toast"
+} from '@app/self-custodial/storage/account-index';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { withSelfCustodialModeFromServer } from '@app/store/persistent-state/self-custodial-server-account-mode';
+import type { AccountMode } from '@app/types/account';
+import { reportError } from '@app/utils/error-logging';
+import { normalizeMnemonic } from '@app/utils/mnemonic';
+import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { validateMnemonic } from 'bip39';
+import { useCallback, useState } from 'react';
+import Crypto from 'react-native-quick-crypto';
 
 const RestoreWalletStatus = {
-  Idle: "idle",
-  Restoring: "restoring",
-  Error: "error",
-} as const
+  Idle: 'idle',
+  Restoring: 'restoring',
+  Error: 'error',
+} as const;
 
-type RestoreWalletStatus = (typeof RestoreWalletStatus)[keyof typeof RestoreWalletStatus]
+type RestoreWalletStatus = (typeof RestoreWalletStatus)[keyof typeof RestoreWalletStatus];
 
 export const useRestoreWallet = () => {
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { updateState } = usePersistentStateContext()
-  const { retry: reinitSdk } = useSelfCustodialWallet()
-  const { reloadSelfCustodialAccounts } = useAccountRegistry()
-  const [status, setStatus] = useState<RestoreWalletStatus>(RestoreWalletStatus.Idle)
-  const guard = useInFlightGuard()
-  const network = useSparkNetwork()
-  const { selfCustodialDepositClaimLeewayVbyte } = useRemoteConfig()
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { updateState } = usePersistentStateContext();
+  const { retry: reinitSdk } = useSelfCustodialWallet();
+  const { reloadSelfCustodialAccounts } = useAccountRegistry();
+  const [status, setStatus] = useState<RestoreWalletStatus>(RestoreWalletStatus.Idle);
+  const guard = useInFlightGuard();
+  const network = useSparkNetwork();
+  const { selfCustodialDepositClaimLeewayVbyte } = useRemoteConfig();
 
   const activateAccount = useCallback(
     (accountId: string) => {
       updateState((prev) => {
-        if (!prev) return prev
-        return { ...prev, activeAccountId: accountId }
-      })
+        if (!prev) return prev;
+        return { ...prev, activeAccountId: accountId };
+      });
     },
     [updateState],
-  )
+  );
 
   /** A restored account takes its mode from the server, never from a fresh question: it
    *  was chosen on a device this one may never have been. */
   const adoptServerMode = useCallback(
     (accountId: string, serverMode: AccountMode | null) => {
-      updateState(
-        (prev) => prev && withSelfCustodialModeFromServer(prev, accountId, serverMode),
-      )
+      updateState((prev) => prev && withSelfCustodialModeFromServer(prev, accountId, serverMode));
     },
     [updateState],
-  )
+  );
 
   const restore = useCallback(
     async (mnemonic: string) => {
       await guard.run(async () => {
-        setStatus(RestoreWalletStatus.Restoring)
+        setStatus(RestoreWalletStatus.Restoring);
 
-        const normalized = normalizeMnemonic(mnemonic)
+        const normalized = normalizeMnemonic(mnemonic);
         if (!validateMnemonic(normalized)) {
-          setStatus(RestoreWalletStatus.Error)
-          toastShow({ message: LL.RestoreScreen.invalidMnemonic(), LL })
-          return
+          setStatus(RestoreWalletStatus.Error);
+          toastShow({ message: LL.RestoreScreen.invalidMnemonic(), LL });
+          return;
         }
 
         try {
-          const lookup = await findSelfCustodialAccountByMnemonic(normalized)
-          if (lookup.status === StorageReadStatus.ReadFailed) throw lookup.error
+          const lookup = await findSelfCustodialAccountByMnemonic(normalized);
+          if (lookup.status === StorageReadStatus.ReadFailed) throw lookup.error;
 
           /** Already on this device, so its mode is already stored: re-entering the
            *  phrase is not a new answer about how the account should behave. */
           if (lookup.id) {
-            activateAccount(lookup.id)
-            reinitSdk()
-            logSelfCustodialRestoreCompleted()
-            navigation.navigate("selfCustodialBackupSuccess")
-            return
+            activateAccount(lookup.id);
+            reinitSdk();
+            logSelfCustodialRestoreCompleted();
+            navigation.navigate('selfCustodialBackupSuccess');
+            return;
           }
 
-          const accountId = Crypto.randomUUID()
+          const accountId = Crypto.randomUUID();
           const { serverMode, isServerModeKnown } = await selfCustodialRestoreWallet({
             accountId,
             mnemonic: normalized,
             network,
             leewaySatPerVbyte: selfCustodialDepositClaimLeewayVbyte,
-          })
-          await markBackupCompletedFor(accountId, BackupMethod.Manual)
-          await reloadSelfCustodialAccounts()
+          });
+          await markBackupCompletedFor(accountId, BackupMethod.Manual);
+          await reloadSelfCustodialAccounts();
 
-          activateAccount(accountId)
-          reinitSdk()
-          logSelfCustodialRestoreCompleted()
+          activateAccount(accountId);
+          reinitSdk();
+          logSelfCustodialRestoreCompleted();
 
           /** Only an unanswered server leaves the question open. Assuming a default here
            *  would push it back and overwrite whatever the account really holds. */
           if (!isServerModeKnown) {
-            navigation.navigate("selfCustodialChooseExperience", {
+            navigation.navigate('selfCustodialChooseExperience', {
               onContinue: {
                 route: ChooseExperienceContinueRoute.BackupSuccess,
                 accountId,
               },
-            })
-            return
+            });
+            return;
           }
 
-          adoptServerMode(accountId, serverMode)
-          navigation.navigate("selfCustodialBackupSuccess")
+          adoptServerMode(accountId, serverMode);
+          navigation.navigate('selfCustodialBackupSuccess');
         } catch (err) {
-          reportError("Wallet restore", err)
-          setStatus(RestoreWalletStatus.Error)
-          toastShow({ message: LL.RestoreScreen.restoreFailed(), LL })
-          throw err
+          reportError('Wallet restore', err);
+          setStatus(RestoreWalletStatus.Error);
+          toastShow({ message: LL.RestoreScreen.restoreFailed(), LL });
+          throw err;
         }
-      })
+      });
     },
     [
       guard,
@@ -145,9 +138,9 @@ export const useRestoreWallet = () => {
       network,
       selfCustodialDepositClaimLeewayVbyte,
     ],
-  )
+  );
 
-  return { restore, status }
-}
+  return { restore, status };
+};
 
-export { RestoreWalletStatus }
+export { RestoreWalletStatus };

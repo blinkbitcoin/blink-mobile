@@ -1,50 +1,45 @@
-import React from "react"
-import { Pressable, View } from "react-native"
-
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-import { SegmentedProgressBar } from "@app/components/segmented-progress-bar"
+import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { SegmentedProgressBar } from '@app/components/segmented-progress-bar';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import type {
   SecurityScore,
   SecurityScoreLevel,
   SecuritySignalKey,
-} from "@app/types/security-score.types"
-import { useI18nContext } from "@app/i18n/i18n-react"
+} from '@app/types/security-score.types';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable, View } from 'react-native';
 
 type SecurityScoreCardProps = {
-  score: SecurityScore
-  onSignalPress: (key: SecuritySignalKey) => void
-}
+  score: SecurityScore;
+  onSignalPress: (key: SecuritySignalKey) => void;
+};
 
 type LevelPresentation = {
-  label: () => string
-  color: string
-  icon: IconNamesType
-}
+  label: () => string;
+  color: string;
+  icon: IconNamesType;
+};
 
-export const SecurityScoreCard: React.FC<SecurityScoreCardProps> = ({
-  score,
-  onSignalPress,
-}) => {
-  const styles = useStyles()
+export const SecurityScoreCard: React.FC<SecurityScoreCardProps> = ({ score, onSignalPress }) => {
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
 
-  const copy = LL.SecurityScreen.securityScore
+  const copy = LL.SecurityScreen.securityScore;
   /** A Record keyed by the level, so a new level cannot ship without its icon. */
   const levels: Record<SecurityScoreLevel, LevelPresentation> = {
-    low: { label: copy.levelLow, color: colors.error, icon: "warning" },
-    medium: { label: copy.levelMedium, color: colors.warning, icon: "warning" },
-    high: { label: copy.levelHigh, color: colors._green, icon: "check-circle" },
-  }
-  const level = levels[score.level]
-  const headline = copy.title({ done: score.done, total: score.total })
+    low: { label: copy.levelLow, color: colors.error, icon: 'warning' },
+    medium: { label: copy.levelMedium, color: colors.warning, icon: 'warning' },
+    high: { label: copy.levelHigh, color: colors._green, icon: 'check-circle' },
+  };
+  const level = levels[score.level];
+  const headline = copy.title({ done: score.done, total: score.total });
   /** Sighted users read the level off the icon and the colour. Naming it in the
    *  label keeps that same reading available to a screen reader. */
-  const headlineAccessibilityLabel = `${headline} - ${level.label()}`
+  const headlineAccessibilityLabel = `${headline} - ${level.label()}`;
 
   /**
    * Plain `testID`s rather than `testProps`: that helper also marks the node
@@ -55,22 +50,18 @@ export const SecurityScoreCard: React.FC<SecurityScoreCardProps> = ({
   return (
     <View style={styles.container} testID="security-score-card">
       <View style={styles.surface}>
-        <View
-          style={styles.header}
-          accessible
-          accessibilityLabel={headlineAccessibilityLabel}
-        >
+        <View style={styles.header} accessible accessibilityLabel={headlineAccessibilityLabel}>
           <GaloyIcon name={level.icon} size={20} color={level.color} />
           <Text type="p2" bold color={level.color} style={styles.headline}>
             {headline}
           </Text>
         </View>
         {score.signals.map((signal) => {
-          const isPressable = !signal.done || signal.retriggerable
-          const handlePress = isPressable ? () => onSignalPress(signal.key) : undefined
-          const rowAccessibilityRole = isPressable ? "button" : "text"
-          const statusLabel = signal.done ? copy.enabled() : copy.set()
-          const statusColor = signal.done ? colors._green : colors.primary
+          const isPressable = !signal.done || signal.retriggerable;
+          const handlePress = isPressable ? () => onSignalPress(signal.key) : undefined;
+          const rowAccessibilityRole = isPressable ? 'button' : 'text';
+          const statusLabel = signal.done ? copy.enabled() : copy.set();
+          const statusColor = signal.done ? colors._green : colors.primary;
 
           return (
             <Pressable
@@ -87,17 +78,13 @@ export const SecurityScoreCard: React.FC<SecurityScoreCardProps> = ({
                 {statusLabel}
               </Text>
             </Pressable>
-          )
+          );
         })}
       </View>
-      <SegmentedProgressBar
-        total={score.total}
-        filled={score.done}
-        fillColor={level.color}
-      />
+      <SegmentedProgressBar total={score.total} filled={score.done} fillColor={level.color} />
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -114,8 +101,8 @@ const useStyles = makeStyles(({ colors }) => ({
     rowGap: 4,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 8,
     marginBottom: 8,
   },
@@ -125,13 +112,13 @@ const useStyles = makeStyles(({ colors }) => ({
     flexShrink: 1,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     columnGap: 12,
     paddingVertical: 6,
   },
   signalLabel: {
     flexShrink: 1,
   },
-}))
+}));

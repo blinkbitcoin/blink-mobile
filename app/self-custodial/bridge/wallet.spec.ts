@@ -1,126 +1,118 @@
-import { Network, defaultExternalSigners } from "@breeztech/breez-sdk-spark-react-native"
-
 import {
   checkLightningAddressAvailable,
   deriveWalletIdentityPubkey,
-  getUserSettings,
   getLightningAddress,
+  getUserSettings,
   getWalletInfo,
   listAllPayments,
   listPayments,
   registerLightningAddress,
   syncSelfCustodialWallet,
-} from "@app/self-custodial/bridge/wallet"
+} from '@app/self-custodial/bridge/wallet';
+import { defaultExternalSigners, Network } from '@breeztech/breez-sdk-spark-react-native';
 
-const mockReportError = jest.fn()
+const mockReportError = jest.fn();
 
-jest.mock("@app/utils/error-logging", () => ({
+jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: unknown[]) => mockReportError(...args),
-}))
+}));
 
-describe("deriveWalletIdentityPubkey", () => {
+describe('deriveWalletIdentityPubkey', () => {
   const mockSigners = (getIdentityPublicKey: jest.Mock) => {
-    const breezDestroy = jest.fn()
-    const sparkDestroy = jest.fn()
-    ;(defaultExternalSigners as jest.Mock).mockReturnValue({
+    const breezDestroy = jest.fn();
+    const sparkDestroy = jest.fn();
+    (defaultExternalSigners as jest.Mock).mockReturnValue({
       breezSigner: { uniffiDestroy: breezDestroy },
       sparkSigner: { getIdentityPublicKey, uniffiDestroy: sparkDestroy },
-    })
-    return { breezDestroy, sparkDestroy }
-  }
+    });
+    return { breezDestroy, sparkDestroy };
+  };
 
-  it("derives the identity pubkey offline from the mnemonic and frees both signers", async () => {
+  it('derives the identity pubkey offline from the mnemonic and frees both signers', async () => {
     const { breezDestroy, sparkDestroy } = mockSigners(
       jest.fn().mockResolvedValue({ bytes: Uint8Array.from([0x02, 0xab, 0xff]).buffer }),
-    )
+    );
 
-    const pubkey = await deriveWalletIdentityPubkey(
-      "youth indicate void",
-      Network.Regtest,
-    )
+    const pubkey = await deriveWalletIdentityPubkey('youth indicate void', Network.Regtest);
 
-    expect(pubkey).toBe("02abff")
+    expect(pubkey).toBe('02abff');
     expect(defaultExternalSigners).toHaveBeenCalledWith(
-      "youth indicate void",
+      'youth indicate void',
       undefined,
       Network.Regtest,
       undefined,
-    )
-    expect(breezDestroy).toHaveBeenCalledTimes(1)
-    expect(sparkDestroy).toHaveBeenCalledTimes(1)
-  })
+    );
+    expect(breezDestroy).toHaveBeenCalledTimes(1);
+    expect(sparkDestroy).toHaveBeenCalledTimes(1);
+  });
 
-  it("frees both signers even when reading the pubkey rejects, and propagates the error", async () => {
+  it('frees both signers even when reading the pubkey rejects, and propagates the error', async () => {
     const { breezDestroy, sparkDestroy } = mockSigners(
-      jest.fn().mockRejectedValue(new Error("read failed")),
-    )
+      jest.fn().mockRejectedValue(new Error('read failed')),
+    );
 
-    await expect(deriveWalletIdentityPubkey("m", Network.Regtest)).rejects.toThrow(
-      "read failed",
-    )
-    expect(breezDestroy).toHaveBeenCalledTimes(1)
-    expect(sparkDestroy).toHaveBeenCalledTimes(1)
-  })
+    await expect(deriveWalletIdentityPubkey('m', Network.Regtest)).rejects.toThrow('read failed');
+    expect(breezDestroy).toHaveBeenCalledTimes(1);
+    expect(sparkDestroy).toHaveBeenCalledTimes(1);
+  });
 
-  it("still frees the second signer and returns the pubkey when the first destroy throws", async () => {
+  it('still frees the second signer and returns the pubkey when the first destroy throws', async () => {
     const { breezDestroy, sparkDestroy } = mockSigners(
       jest.fn().mockResolvedValue({ bytes: Uint8Array.from([0x02, 0xab, 0xff]).buffer }),
-    )
+    );
     breezDestroy.mockImplementation(() => {
-      throw new Error("already freed")
-    })
+      throw new Error('already freed');
+    });
 
-    await expect(deriveWalletIdentityPubkey("m", Network.Regtest)).resolves.toBe("02abff")
-    expect(sparkDestroy).toHaveBeenCalledTimes(1)
-  })
+    await expect(deriveWalletIdentityPubkey('m', Network.Regtest)).resolves.toBe('02abff');
+    expect(sparkDestroy).toHaveBeenCalledTimes(1);
+  });
 
   /** A binding that no longer carries the lifecycle method throws the same way an
    *  already-freed signer does, and that case leaves key material resident: swallowing it
    *  would hide the one failure this call exists to prevent. */
-  it("reports a destroy failure instead of swallowing it", async () => {
+  it('reports a destroy failure instead of swallowing it', async () => {
     const { breezDestroy } = mockSigners(
       jest.fn().mockResolvedValue({ bytes: Uint8Array.from([0x02, 0xab, 0xff]).buffer }),
-    )
-    const destroyError = new Error("uniffiDestroy is not a function")
+    );
+    const destroyError = new Error('uniffiDestroy is not a function');
     breezDestroy.mockImplementation(() => {
-      throw destroyError
-    })
+      throw destroyError;
+    });
 
-    await deriveWalletIdentityPubkey("m", Network.Regtest)
+    await deriveWalletIdentityPubkey('m', Network.Regtest);
 
-    expect(mockReportError).toHaveBeenCalledWith("destroySigner", destroyError)
-  })
+    expect(mockReportError).toHaveBeenCalledWith('destroySigner', destroyError);
+  });
 
-  it("does not let a throwing destroy mask the original rejection", async () => {
+  it('does not let a throwing destroy mask the original rejection', async () => {
     const { breezDestroy, sparkDestroy } = mockSigners(
-      jest.fn().mockRejectedValue(new Error("read failed")),
-    )
+      jest.fn().mockRejectedValue(new Error('read failed')),
+    );
     breezDestroy.mockImplementation(() => {
-      throw new Error("already freed")
-    })
+      throw new Error('already freed');
+    });
 
-    await expect(deriveWalletIdentityPubkey("m", Network.Regtest)).rejects.toThrow(
-      "read failed",
-    )
-    expect(sparkDestroy).toHaveBeenCalledTimes(1)
-  })
-})
+    await expect(deriveWalletIdentityPubkey('m', Network.Regtest)).rejects.toThrow('read failed');
+    expect(sparkDestroy).toHaveBeenCalledTimes(1);
+  });
+});
 
-describe("getWalletInfo", () => {
-  it("calls sdk.getInfo with ensureSynced:false so startup does not block on SDK sync", () => {
-    const getInfo = jest.fn().mockResolvedValue({ balanceSats: 0 })
+describe('getWalletInfo', () => {
+  it('calls sdk.getInfo with ensureSynced:false so startup does not block on SDK sync', () => {
+    const getInfo = jest.fn().mockResolvedValue({ balanceSats: 0 });
 
-    getWalletInfo({ getInfo } as never)
+    getWalletInfo({ getInfo } as never);
 
-    expect(getInfo).toHaveBeenCalledWith({ ensureSynced: false })
-  })
-})
+    expect(getInfo).toHaveBeenCalledWith({ ensureSynced: false });
+  });
+});
 
-describe("listPayments", () => {
-  it("forwards offset and limit with all filters unset", () => {
-    const listPaymentsFn = jest.fn().mockResolvedValue({ payments: [] })
+describe('listPayments', () => {
+  it('forwards offset and limit with all filters unset', () => {
+    const listPaymentsFn = jest.fn().mockResolvedValue({ payments: [] });
 
-    listPayments({ listPayments: listPaymentsFn } as never, 20, 50)
+    listPayments({ listPayments: listPaymentsFn } as never, 20, 50);
 
     expect(listPaymentsFn).toHaveBeenCalledWith({
       typeFilter: undefined,
@@ -132,146 +124,138 @@ describe("listPayments", () => {
       offset: 20,
       limit: 50,
       sortAscending: false,
-    })
-  })
-})
+    });
+  });
+});
 
-describe("listAllPayments", () => {
-  const payment = (id: string) => ({ id })
+describe('listAllPayments', () => {
+  const payment = (id: string) => ({ id });
 
-  it("returns a single short page as-is", async () => {
-    const listPaymentsFn = jest
-      .fn()
-      .mockResolvedValue({ payments: [payment("a"), payment("b")] })
+  it('returns a single short page as-is', async () => {
+    const listPaymentsFn = jest.fn().mockResolvedValue({ payments: [payment('a'), payment('b')] });
 
-    const all = await listAllPayments({ listPayments: listPaymentsFn } as never, 3)
+    const all = await listAllPayments({ listPayments: listPaymentsFn } as never, 3);
 
-    expect(all.map((p) => p.id)).toEqual(["a", "b"])
-    expect(listPaymentsFn).toHaveBeenCalledTimes(1)
+    expect(all.map((p) => p.id)).toEqual(['a', 'b']);
+    expect(listPaymentsFn).toHaveBeenCalledTimes(1);
     expect(listPaymentsFn).toHaveBeenCalledWith(
       expect.objectContaining({ offset: 0, limit: 3, sortAscending: false }),
-    )
-  })
+    );
+  });
 
-  it("pages with increasing offsets until a short page", async () => {
+  it('pages with increasing offsets until a short page', async () => {
     const listPaymentsFn = jest
       .fn()
-      .mockResolvedValueOnce({ payments: [payment("a"), payment("b")] })
-      .mockResolvedValueOnce({ payments: [payment("c"), payment("d")] })
-      .mockResolvedValueOnce({ payments: [payment("e")] })
+      .mockResolvedValueOnce({ payments: [payment('a'), payment('b')] })
+      .mockResolvedValueOnce({ payments: [payment('c'), payment('d')] })
+      .mockResolvedValueOnce({ payments: [payment('e')] });
 
-    const all = await listAllPayments({ listPayments: listPaymentsFn } as never, 2)
+    const all = await listAllPayments({ listPayments: listPaymentsFn } as never, 2);
 
-    expect(all.map((p) => p.id)).toEqual(["a", "b", "c", "d", "e"])
+    expect(all.map((p) => p.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
     expect(listPaymentsFn).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({ offset: 2, limit: 2 }),
-    )
+    );
     expect(listPaymentsFn).toHaveBeenNthCalledWith(
       3,
       expect.objectContaining({ offset: 4, limit: 2 }),
-    )
-  })
+    );
+  });
 
-  it("drops a payment repeated across a page boundary by a mid-export write", async () => {
+  it('drops a payment repeated across a page boundary by a mid-export write', async () => {
     const listPaymentsFn = jest
       .fn()
-      .mockResolvedValueOnce({ payments: [payment("a"), payment("b")] })
-      .mockResolvedValueOnce({ payments: [payment("b"), payment("c")] })
-      .mockResolvedValueOnce({ payments: [] })
+      .mockResolvedValueOnce({ payments: [payment('a'), payment('b')] })
+      .mockResolvedValueOnce({ payments: [payment('b'), payment('c')] })
+      .mockResolvedValueOnce({ payments: [] });
 
-    const all = await listAllPayments({ listPayments: listPaymentsFn } as never, 2)
+    const all = await listAllPayments({ listPayments: listPaymentsFn } as never, 2);
 
-    expect(all.map((p) => p.id)).toEqual(["a", "b", "c"])
-  })
+    expect(all.map((p) => p.id)).toEqual(['a', 'b', 'c']);
+  });
 
-  it("throws instead of looping forever when the SDK keeps returning full pages", async () => {
-    let counter = 0
+  it('throws instead of looping forever when the SDK keeps returning full pages', async () => {
+    let counter = 0;
     const listPaymentsFn = jest.fn().mockImplementation(() => {
-      counter += 1
-      return Promise.resolve({ payments: [payment(`p${counter}`)] })
-    })
+      counter += 1;
+      return Promise.resolve({ payments: [payment(`p${counter}`)] });
+    });
 
-    await expect(
-      listAllPayments({ listPayments: listPaymentsFn } as never, 1),
-    ).rejects.toThrow(/pages/)
-  })
-})
+    await expect(listAllPayments({ listPayments: listPaymentsFn } as never, 1)).rejects.toThrow(
+      /pages/,
+    );
+  });
+});
 
-describe("getUserSettings", () => {
-  it("delegates to sdk.getUserSettings", () => {
-    const getSettings = jest.fn().mockResolvedValue({})
+describe('getUserSettings', () => {
+  it('delegates to sdk.getUserSettings', () => {
+    const getSettings = jest.fn().mockResolvedValue({});
 
-    getUserSettings({ getUserSettings: getSettings } as never)
+    getUserSettings({ getUserSettings: getSettings } as never);
 
-    expect(getSettings).toHaveBeenCalledTimes(1)
-  })
-})
+    expect(getSettings).toHaveBeenCalledTimes(1);
+  });
+});
 
-describe("checkLightningAddressAvailable", () => {
-  it("forwards the username and returns the SDK availability result", async () => {
-    const check = jest.fn().mockResolvedValue(true)
+describe('checkLightningAddressAvailable', () => {
+  it('forwards the username and returns the SDK availability result', async () => {
+    const check = jest.fn().mockResolvedValue(true);
 
     const result = await checkLightningAddressAvailable(
       { checkLightningAddressAvailable: check } as never,
-      "alice",
-    )
+      'alice',
+    );
 
-    expect(check).toHaveBeenCalledWith({ username: "alice" })
-    expect(result).toBe(true)
-  })
-})
+    expect(check).toHaveBeenCalledWith({ username: 'alice' });
+    expect(result).toBe(true);
+  });
+});
 
-describe("registerLightningAddress", () => {
-  it("forwards the username and returns the address info", async () => {
-    const register = jest
-      .fn()
-      .mockResolvedValue({ lightningAddress: "alice@staging.blink.sv" })
+describe('registerLightningAddress', () => {
+  it('forwards the username and returns the address info', async () => {
+    const register = jest.fn().mockResolvedValue({ lightningAddress: 'alice@staging.blink.sv' });
 
     const result = await registerLightningAddress(
       { registerLightningAddress: register } as never,
-      "alice",
-    )
+      'alice',
+    );
 
-    expect(register).toHaveBeenCalledWith(expect.objectContaining({ username: "alice" }))
-    expect(result).toEqual({ lightningAddress: "alice@staging.blink.sv" })
-  })
-})
+    expect(register).toHaveBeenCalledWith(expect.objectContaining({ username: 'alice' }));
+    expect(result).toEqual({ lightningAddress: 'alice@staging.blink.sv' });
+  });
+});
 
-describe("listAllPayments — default page size", () => {
-  it("fetches pages of 100 payments when no page size is given", async () => {
-    const listPaymentsFn = jest.fn().mockResolvedValue({ payments: [{ id: "only" }] })
+describe('listAllPayments — default page size', () => {
+  it('fetches pages of 100 payments when no page size is given', async () => {
+    const listPaymentsFn = jest.fn().mockResolvedValue({ payments: [{ id: 'only' }] });
 
-    const all = await listAllPayments({ listPayments: listPaymentsFn } as never)
+    const all = await listAllPayments({ listPayments: listPaymentsFn } as never);
 
-    expect(all.map((p) => p.id)).toEqual(["only"])
-    expect(listPaymentsFn).toHaveBeenCalledTimes(1)
-    expect(listPaymentsFn).toHaveBeenCalledWith(
-      expect.objectContaining({ offset: 0, limit: 100 }),
-    )
-  })
-})
+    expect(all.map((p) => p.id)).toEqual(['only']);
+    expect(listPaymentsFn).toHaveBeenCalledTimes(1);
+    expect(listPaymentsFn).toHaveBeenCalledWith(expect.objectContaining({ offset: 0, limit: 100 }));
+  });
+});
 
-describe("syncSelfCustodialWallet", () => {
-  it("asks the SDK to sync with an empty request and returns its result", async () => {
-    const syncWallet = jest.fn().mockResolvedValue({ synced: true })
+describe('syncSelfCustodialWallet', () => {
+  it('asks the SDK to sync with an empty request and returns its result', async () => {
+    const syncWallet = jest.fn().mockResolvedValue({ synced: true });
 
-    const result = await syncSelfCustodialWallet({ syncWallet } as never)
+    const result = await syncSelfCustodialWallet({ syncWallet } as never);
 
-    expect(syncWallet).toHaveBeenCalledWith({})
-    expect(result).toEqual({ synced: true })
-  })
-})
+    expect(syncWallet).toHaveBeenCalledWith({});
+    expect(result).toEqual({ synced: true });
+  });
+});
 
-describe("getLightningAddress", () => {
-  it("delegates to sdk.getLightningAddress and returns its result", async () => {
-    const getAddress = jest
-      .fn()
-      .mockResolvedValue({ lightningAddress: "bob@staging.blink.sv" })
+describe('getLightningAddress', () => {
+  it('delegates to sdk.getLightningAddress and returns its result', async () => {
+    const getAddress = jest.fn().mockResolvedValue({ lightningAddress: 'bob@staging.blink.sv' });
 
-    const result = await getLightningAddress({ getLightningAddress: getAddress } as never)
+    const result = await getLightningAddress({ getLightningAddress: getAddress } as never);
 
-    expect(getAddress).toHaveBeenCalledTimes(1)
-    expect(result).toEqual({ lightningAddress: "bob@staging.blink.sv" })
-  })
-})
+    expect(getAddress).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ lightningAddress: 'bob@staging.blink.sv' });
+  });
+});

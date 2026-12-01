@@ -1,11 +1,10 @@
-import React from "react"
-import { Text } from "react-native"
-import { render } from "@testing-library/react-native"
+import { BackendFeatureGate } from '@app/components/backend-feature-gate/backend-feature-gate';
+import { render } from '@testing-library/react-native';
+import React from 'react';
+import { Text } from 'react-native';
 
-import { BackendFeatureGate } from "@app/components/backend-feature-gate/backend-feature-gate"
-
-jest.mock("@rn-vui/themed", () => {
-  const colors: Record<string, string> = { primary: "#007", grey2: "#999" }
+jest.mock('@rn-vui/themed', () => {
+  const colors: Record<string, string> = { primary: '#007', grey2: '#999' };
   return {
     makeStyles:
       (
@@ -17,100 +16,100 @@ jest.mock("@rn-vui/themed", () => {
       (params: Record<string, string | undefined> = {}) =>
         fn({ colors }, params),
     Text: ({ children, ...props }: { children: React.ReactNode }) =>
-      React.createElement("Text", props, children),
+      React.createElement('Text', props, children),
     useTheme: () => ({ theme: { colors } }),
-  }
-})
+  };
+});
 
-jest.mock("@app/components/screen", () => ({
+jest.mock('@app/components/screen', () => ({
   Screen: ({ children }: { children: React.ReactNode }) =>
-    React.createElement("Screen", null, children),
-}))
+    React.createElement('Screen', null, children),
+}));
 
-const mockUseIsAuthed = jest.fn()
-const mockUseHasCustodialAccount = jest.fn()
-const mockUseActiveWallet = jest.fn()
+const mockUseIsAuthed = jest.fn();
+const mockUseHasCustodialAccount = jest.fn();
+const mockUseActiveWallet = jest.fn();
 
-jest.mock("@app/graphql/is-authed-context", () => ({
+jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockUseIsAuthed(),
-}))
+}));
 
-jest.mock("@app/hooks/use-has-custodial-account", () => ({
+jest.mock('@app/hooks/use-has-custodial-account', () => ({
   useHasCustodialAccount: () => mockUseHasCustodialAccount(),
-}))
+}));
 
-jest.mock("@app/hooks/use-active-wallet", () => ({
+jest.mock('@app/hooks/use-active-wallet', () => ({
   useActiveWallet: () => mockUseActiveWallet(),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       BackendFeatureGate: {
-        signInTitle: () => "Sign in to continue",
+        signInTitle: () => 'Sign in to continue',
         signInDescription: ({ featureName }: { featureName: string }) =>
           `Sign in to use ${featureName}`,
-        noAccountTitle: () => "Create an account",
+        noAccountTitle: () => 'Create an account',
         noAccountDescription: ({ featureName }: { featureName: string }) =>
           `Create an account to use ${featureName}`,
       },
     },
   }),
-}))
+}));
 
 const renderGate = () =>
   render(
     <BackendFeatureGate featureName="Cards" icon={<Text>icon</Text>}>
       <Text testID="children">protected content</Text>
     </BackendFeatureGate>,
-  )
+  );
 
-describe("BackendFeatureGate", () => {
+describe('BackendFeatureGate', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false })
-  })
+    jest.clearAllMocks();
+    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false });
+  });
 
-  it("renders the gated children when the user is authenticated and on a custodial account", () => {
-    mockUseIsAuthed.mockReturnValue(true)
-    mockUseHasCustodialAccount.mockReturnValue(false)
+  it('renders the gated children when the user is authenticated and on a custodial account', () => {
+    mockUseIsAuthed.mockReturnValue(true);
+    mockUseHasCustodialAccount.mockReturnValue(false);
 
-    const { getByTestId, queryByTestId } = renderGate()
+    const { getByTestId, queryByTestId } = renderGate();
 
-    expect(getByTestId("children")).toBeTruthy()
-    expect(queryByTestId("backend-feature-gate")).toBeNull()
-  })
+    expect(getByTestId('children')).toBeTruthy();
+    expect(queryByTestId('backend-feature-gate')).toBeNull();
+  });
 
-  it("renders the sign-in copy when the user has a custodial account but is signed out", () => {
-    mockUseIsAuthed.mockReturnValue(false)
-    mockUseHasCustodialAccount.mockReturnValue(true)
+  it('renders the sign-in copy when the user has a custodial account but is signed out', () => {
+    mockUseIsAuthed.mockReturnValue(false);
+    mockUseHasCustodialAccount.mockReturnValue(true);
 
-    const { getByText, queryByTestId } = renderGate()
+    const { getByText, queryByTestId } = renderGate();
 
-    expect(queryByTestId("backend-feature-gate")).toBeTruthy()
-    expect(getByText("Sign in to continue")).toBeTruthy()
-    expect(getByText("Sign in to use Cards")).toBeTruthy()
-  })
+    expect(queryByTestId('backend-feature-gate')).toBeTruthy();
+    expect(getByText('Sign in to continue')).toBeTruthy();
+    expect(getByText('Sign in to use Cards')).toBeTruthy();
+  });
 
-  it("renders the create-account copy when the user has no custodial account", () => {
-    mockUseIsAuthed.mockReturnValue(false)
-    mockUseHasCustodialAccount.mockReturnValue(false)
+  it('renders the create-account copy when the user has no custodial account', () => {
+    mockUseIsAuthed.mockReturnValue(false);
+    mockUseHasCustodialAccount.mockReturnValue(false);
 
-    const { getByText } = renderGate()
+    const { getByText } = renderGate();
 
-    expect(getByText("Create an account")).toBeTruthy()
-    expect(getByText("Create an account to use Cards")).toBeTruthy()
-  })
+    expect(getByText('Create an account')).toBeTruthy();
+    expect(getByText('Create an account to use Cards')).toBeTruthy();
+  });
 
-  it("blocks the gated children when the active account is self-custodial, even with a saved custodial token", () => {
-    mockUseIsAuthed.mockReturnValue(true)
-    mockUseHasCustodialAccount.mockReturnValue(true)
-    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: true })
+  it('blocks the gated children when the active account is self-custodial, even with a saved custodial token', () => {
+    mockUseIsAuthed.mockReturnValue(true);
+    mockUseHasCustodialAccount.mockReturnValue(true);
+    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: true });
 
-    const { queryByTestId, getByText } = renderGate()
+    const { queryByTestId, getByText } = renderGate();
 
-    expect(queryByTestId("children")).toBeNull()
-    expect(queryByTestId("backend-feature-gate")).toBeTruthy()
-    expect(getByText("Sign in to continue")).toBeTruthy()
-  })
-})
+    expect(queryByTestId('children')).toBeNull();
+    expect(queryByTestId('backend-feature-gate')).toBeTruthy();
+    expect(getByText('Sign in to continue')).toBeTruthy();
+  });
+});

@@ -1,25 +1,25 @@
-import {
+import type {
   AccountDefaultWalletLazyQueryHookResult,
   WalletCurrency,
-} from "@app/graphql/generated"
-import { ZeroBtcMoneyAmount } from "@app/types/amounts"
-import { IntraledgerPaymentDestination } from "@blinkbitcoin/blink-client"
+} from '@app/graphql/generated';
+import { ZeroBtcMoneyAmount } from '@app/types/amounts';
+import type { IntraledgerPaymentDestination } from '@blinkbitcoin/blink-client';
 
-import { createIntraledgerPaymentDetails } from "../payment-details"
+import { createIntraledgerPaymentDetails } from '../payment-details';
 import {
-  CreatePaymentDetailParams,
+  type CreatePaymentDetailParams,
   DestinationDirection,
   InvalidDestinationReason,
-  ParseDestinationResult,
-  PaymentDestination,
-} from "./index.types"
+  type ParseDestinationResult,
+  type PaymentDestination,
+} from './index.types';
 
 export type ResolveIntraledgerDestinationParams = {
-  parsedIntraledgerDestination: IntraledgerPaymentDestination
-  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0]
-  myWalletIds: string[]
-  flag?: string
-}
+  parsedIntraledgerDestination: IntraledgerPaymentDestination;
+  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0];
+  myWalletIds: string[];
+  flag?: string;
+};
 
 export const resolveIntraledgerDestination = async ({
   parsedIntraledgerDestination,
@@ -27,28 +27,28 @@ export const resolveIntraledgerDestination = async ({
   myWalletIds,
   flag,
 }: ResolveIntraledgerDestinationParams): Promise<ParseDestinationResult> => {
-  const { valid, handle } = parsedIntraledgerDestination
+  const { valid, handle } = parsedIntraledgerDestination;
 
   if (!valid) {
     return {
       valid: false,
       invalidReason: InvalidDestinationReason.WrongDomain,
       invalidPaymentDestination: parsedIntraledgerDestination,
-    }
+    };
   }
 
   const handleWalletId = await getUserWalletId({
     username: handle,
     accountDefaultWalletQuery,
     flag,
-  })
+  });
 
   if (!handleWalletId) {
     return {
       valid: false,
       invalidReason: InvalidDestinationReason.UsernameDoesNotExist,
       invalidPaymentDestination: parsedIntraledgerDestination,
-    } as const
+    } as const;
   }
 
   if (myWalletIds.includes(handleWalletId)) {
@@ -56,19 +56,19 @@ export const resolveIntraledgerDestination = async ({
       valid: false,
       invalidReason: InvalidDestinationReason.SelfPayment,
       invalidPaymentDestination: parsedIntraledgerDestination,
-    } as const
+    } as const;
   }
 
   return createIntraLedgerDestination({
     parsedIntraledgerDestination,
     walletId: handleWalletId,
-  })
-}
+  });
+};
 
 export type CreateIntraLedgerDestinationParams = {
-  parsedIntraledgerDestination: IntraledgerPaymentDestination
-  walletId: string
-}
+  parsedIntraledgerDestination: IntraledgerPaymentDestination;
+  walletId: string;
+};
 
 export const createIntraLedgerDestination = (
   params: CreateIntraLedgerDestinationParams,
@@ -76,7 +76,7 @@ export const createIntraLedgerDestination = (
   const {
     parsedIntraledgerDestination: { handle },
     walletId,
-  } = params
+  } = params;
 
   const createPaymentDetail = <T extends WalletCurrency>({
     convertMoneyAmount,
@@ -88,32 +88,32 @@ export const createIntraLedgerDestination = (
       sendingWalletDescriptor,
       convertMoneyAmount,
       unitOfAccountAmount: ZeroBtcMoneyAmount,
-    })
-  }
+    });
+  };
 
   return {
     valid: true,
     createPaymentDetail,
     destinationDirection: DestinationDirection.Send,
     validDestination: { ...params.parsedIntraledgerDestination, walletId, valid: true },
-  }
-}
+  };
+};
 
 const getUserWalletId = async ({
   flag,
   username,
   accountDefaultWalletQuery,
 }: {
-  flag: string | undefined
-  username: string
-  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0]
+  flag: string | undefined;
+  username: string;
+  accountDefaultWalletQuery: AccountDefaultWalletLazyQueryHookResult[0];
 }) => {
-  if (flag?.toUpperCase() === "USD") {
+  if (flag?.toUpperCase() === 'USD') {
     const { data } = await accountDefaultWalletQuery({
-      variables: { username, walletCurrency: "USD" },
-    })
-    return data?.accountDefaultWallet?.id
+      variables: { username, walletCurrency: 'USD' },
+    });
+    return data?.accountDefaultWallet?.id;
   }
-  const { data } = await accountDefaultWalletQuery({ variables: { username } })
-  return data?.accountDefaultWallet?.id
-}
+  const { data } = await accountDefaultWalletQuery({ variables: { username } });
+  return data?.accountDefaultWallet?.id;
+};

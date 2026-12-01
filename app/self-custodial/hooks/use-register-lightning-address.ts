@@ -1,73 +1,72 @@
-import { useState } from "react"
-
 import {
   SetUsernameError,
   validateUsername,
-} from "@app/components/set-lightning-address-modal/username-validation"
-import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
+} from '@app/components/set-lightning-address-modal/username-validation';
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import {
   checkLightningAddressAvailable,
   registerLightningAddress,
-} from "@app/self-custodial/bridge"
-import { BackupStatus, useBackupState } from "@app/self-custodial/providers/backup-state"
-import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
+} from '@app/self-custodial/bridge';
+import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { useState } from 'react';
 
 type UseRegisterLightningAddress = {
-  lnAddress: string
-  error?: SetUsernameError
-  loading: boolean
-  setLnAddress: (value: string) => void
-  register: () => Promise<void>
-}
+  lnAddress: string;
+  error?: SetUsernameError;
+  loading: boolean;
+  setLnAddress: (value: string) => void;
+  register: () => Promise<void>;
+};
 
 export const useRegisterLightningAddress = (
   onRegistered: () => void,
 ): UseRegisterLightningAddress => {
-  const { sdk, updateCurrentSelfCustodialAccount } = useSelfCustodialWallet()
-  const { backupState } = useBackupState()
-  const guard = useInFlightGuard()
-  const [lnAddress, setLnAddressValue] = useState("")
-  const [error, setError] = useState<SetUsernameError | undefined>()
-  const [loading, setLoading] = useState(false)
+  const { sdk, updateCurrentSelfCustodialAccount } = useSelfCustodialWallet();
+  const { backupState } = useBackupState();
+  const guard = useInFlightGuard();
+  const [lnAddress, setLnAddressValue] = useState('');
+  const [error, setError] = useState<SetUsernameError | undefined>();
+  const [loading, setLoading] = useState(false);
 
   const setLnAddress = (value: string) => {
-    setLnAddressValue(value)
-    setError(undefined)
-  }
+    setLnAddressValue(value);
+    setError(undefined);
+  };
 
   const register = async () => {
     await guard.run(async () => {
       if (backupState.status !== BackupStatus.Completed) {
-        setError(SetUsernameError.BACKUP_REQUIRED)
-        return
+        setError(SetUsernameError.BACKUP_REQUIRED);
+        return;
       }
-      const validation = validateUsername(lnAddress)
+      const validation = validateUsername(lnAddress);
       if (!validation.valid) {
-        setError(validation.error)
-        return
+        setError(validation.error);
+        return;
       }
       if (!sdk) {
-        setError(SetUsernameError.UNKNOWN_ERROR)
-        return
+        setError(SetUsernameError.UNKNOWN_ERROR);
+        return;
       }
 
-      setLoading(true)
+      setLoading(true);
       try {
-        const available = await checkLightningAddressAvailable(sdk, lnAddress)
+        const available = await checkLightningAddressAvailable(sdk, lnAddress);
         if (!available) {
-          setError(SetUsernameError.ADDRESS_UNAVAILABLE)
-          return
+          setError(SetUsernameError.ADDRESS_UNAVAILABLE);
+          return;
         }
-        await registerLightningAddress(sdk, lnAddress)
-        await updateCurrentSelfCustodialAccount()
-        onRegistered()
+        await registerLightningAddress(sdk, lnAddress);
+        await updateCurrentSelfCustodialAccount();
+        onRegistered();
       } catch {
-        setError(SetUsernameError.UNKNOWN_ERROR)
+        setError(SetUsernameError.UNKNOWN_ERROR);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    })
-  }
+    });
+  };
 
-  return { lnAddress, error, loading, setLnAddress, register }
-}
+  return { lnAddress, error, loading, setLnAddress, register };
+};

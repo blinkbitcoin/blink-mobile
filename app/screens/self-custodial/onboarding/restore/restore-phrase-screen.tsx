@@ -1,69 +1,66 @@
-import React, { useEffect, useLayoutEffect, useRef } from "react"
-import { ActivityIndicator, View } from "react-native"
-
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
-import { headerRightNoGlass, noHeaderRight } from "@app/components/header-no-glass"
-import { WarningCard } from "@app/components/warning-card"
-import { SuggestionBar } from "@app/components/suggestion-bar"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import {
-  isPhraseStep,
-  PhraseStep,
-  RootStackParamList,
-} from "@app/navigation/stack-param-lists"
-import { reportError } from "@app/utils/error-logging"
-import { testProps } from "@app/utils/testProps"
-
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { headerRightNoGlass, noHeaderRight } from '@app/components/header-no-glass';
 import {
   MnemonicWordInput,
   type MnemonicWordInputHandle,
-} from "@app/components/mnemonic-word-input"
-import { OnboardingScreenLayout } from "../layouts"
-import { isValidStepTwoWords } from "../utils"
+} from '@app/components/mnemonic-word-input';
+import { SuggestionBar } from '@app/components/suggestion-bar';
+import { WarningCard } from '@app/components/warning-card';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import {
+  isPhraseStep,
+  PhraseStep,
+  type RootStackParamList,
+} from '@app/navigation/stack-param-lists';
+import { reportError } from '@app/utils/error-logging';
+import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { OnboardingScreenLayout } from '../layouts';
+import { isValidStepTwoWords } from '../utils';
 
-import { RestoreStatus, useRestorePhrase } from "./hooks/use-restore-phrase"
+import { RestoreStatus, useRestorePhrase } from './hooks/use-restore-phrase';
 
-type RestorePhraseRouteProp = RouteProp<RootStackParamList, "selfCustodialRestorePhrase">
+type RestorePhraseRouteProp = RouteProp<RootStackParamList, 'selfCustodialRestorePhrase'>;
 
 // The clear tertiary button has no padding, so its hit area is the text bounds.
-const HEADER_BUTTON_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 }
+const HEADER_BUTTON_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
 
 export const RestorePhraseScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   /** Deep links and navigation-state rehydration can deliver missing or malformed params
    *  despite the route type; a bare destructure here threw into the app-wide ErrorBoundary,
    *  replacing the whole navigation tree (#4070). Fall back to step 1, where a restore
    *  starts anyway. Step 2 is only valid together with the words entered on step 1 —
    *  without them it renders inputs 7-12 over a phrase that can never validate. */
-  const { params } = useRoute<RestorePhraseRouteProp>()
-  const stepParam = params?.step
-  const wordsParam = params?.words
-  const wordsOk = isValidStepTwoWords(wordsParam)
-  const hasValidParams =
-    isPhraseStep(stepParam) && (stepParam === PhraseStep.First || wordsOk)
-  const step = hasValidParams ? stepParam : PhraseStep.First
-  const initialWords = hasValidParams && wordsOk ? wordsParam : undefined
+  const { params } = useRoute<RestorePhraseRouteProp>();
+  const stepParam = params?.step;
+  const wordsParam = params?.words;
+  const wordsOk = isValidStepTwoWords(wordsParam);
+  const hasValidParams = isPhraseStep(stepParam) && (stepParam === PhraseStep.First || wordsOk);
+  const step = hasValidParams ? stepParam : PhraseStep.First;
+  const initialWords = hasValidParams && wordsOk ? wordsParam : undefined;
 
   useEffect(() => {
-    if (hasValidParams) return
+    if (hasValidParams) return;
     reportError(
-      "Restore phrase route params missing",
-      new Error("Route delivered no valid step/words combination"),
-      { dedupKey: "restore-phrase-params-missing", alwaysRecord: true },
-    )
-  }, [hasValidParams])
+      'Restore phrase route params missing',
+      new Error('Route delivered no valid step/words combination'),
+      { dedupKey: 'restore-phrase-params-missing', alwaysRecord: true },
+    );
+  }, [hasValidParams]);
 
   const {
     stepWords,
@@ -84,28 +81,28 @@ export const RestorePhraseScreen: React.FC = () => {
     handleRestore,
     focusRequest,
     clearFocusRequest,
-  } = useRestorePhrase({ step, initialWords })
+  } = useRestorePhrase({ step, initialWords });
 
-  const showInvalidMnemonic = !isStep1 && allFilled && !isValid
-  const showError = Boolean(validationError) || showInvalidMnemonic
+  const showInvalidMnemonic = !isStep1 && allFilled && !isValid;
+  const showError = Boolean(validationError) || showInvalidMnemonic;
 
-  const inputRefs = useRef<Array<MnemonicWordInputHandle | null>>([])
+  const inputRefs = useRef<(MnemonicWordInputHandle | null)[]>([]);
 
   useEffect(() => {
-    if (focusRequest === null) return
-    const localIndex = focusRequest - offset
-    inputRefs.current[localIndex]?.focus()
-    clearFocusRequest()
-  }, [focusRequest, clearFocusRequest, offset])
+    if (focusRequest === null) return;
+    const localIndex = focusRequest - offset;
+    inputRefs.current[localIndex]?.focus();
+    clearFocusRequest();
+  }, [focusRequest, clearFocusRequest, offset]);
 
-  const pasteLabel = LL.RestoreScreen.paste()
+  const pasteLabel = LL.RestoreScreen.paste();
 
   // Step 1 -> step 2 updates params on this same mounted screen, so the Paste
   // button installed during step 1 has to be cleared explicitly here.
   useLayoutEffect(() => {
     if (!isStep1) {
-      navigation.setOptions(noHeaderRight)
-      return
+      navigation.setOptions(noHeaderRight);
+      return;
     }
     navigation.setOptions(
       headerRightNoGlass(() => (
@@ -115,24 +112,24 @@ export const RestorePhraseScreen: React.FC = () => {
           onPress={handlePasteFromClipboard}
           containerStyle={styles.headerButton}
           hitSlop={HEADER_BUTTON_HIT_SLOP}
-          {...testProps("restore-paste-button")}
+          {...testProps('restore-paste-button')}
           accessibilityLabel={pasteLabel}
         />
       )),
-    )
-  }, [navigation, isStep1, handlePasteFromClipboard, pasteLabel, styles])
+    );
+  }, [navigation, isStep1, handlePasteFromClipboard, pasteLabel, styles]);
 
   if (status === RestoreStatus.Restoring) {
     return (
       <OnboardingScreenLayout>
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" />
-          <Text style={styles.loadingText} {...testProps("restoring-text")}>
+          <Text style={styles.loadingText} {...testProps('restoring-text')}>
             {LL.RestoreScreen.restoring()}
           </Text>
         </View>
       </OnboardingScreenLayout>
-    )
+    );
   }
 
   if (status === RestoreStatus.Error) {
@@ -142,15 +139,15 @@ export const RestorePhraseScreen: React.FC = () => {
           <GaloyPrimaryButton
             title={LL.common.tryAgain()}
             onPress={handleRestore}
-            {...testProps("restore-retry-button")}
+            {...testProps('restore-retry-button')}
           />
         }
       >
-        <Text type="h1" {...testProps("restore-error-title")}>
+        <Text type="h1" {...testProps('restore-error-title')}>
           {LL.RestoreScreen.restoreFailed()}
         </Text>
       </OnboardingScreenLayout>
-    )
+    );
   }
 
   const stepContent: Record<PhraseStep, { subtitle: string; button: string }> = {
@@ -162,10 +159,10 @@ export const RestorePhraseScreen: React.FC = () => {
       subtitle: LL.RestoreScreen.phraseSubtitleStep2(),
       button: LL.RestoreScreen.restore(),
     },
-  }
+  };
 
-  const { subtitle, button: buttonTitle } = stepContent[step]
-  const buttonDisabled = isStep1 ? !stepFilled : !isValid
+  const { subtitle, button: buttonTitle } = stepContent[step];
+  const buttonDisabled = isStep1 ? !stepFilled : !isValid;
 
   return (
     <OnboardingScreenLayout
@@ -178,7 +175,7 @@ export const RestorePhraseScreen: React.FC = () => {
             title={buttonTitle}
             disabled={buttonDisabled}
             onPress={isStep1 ? handleContinue : handleRestore}
-            {...testProps("restore-button")}
+            {...testProps('restore-button')}
           />
         </>
       }
@@ -195,26 +192,26 @@ export const RestorePhraseScreen: React.FC = () => {
 
       <View style={styles.inputList}>
         {stepWords.map((word, i) => {
-          const globalIndex = offset + i
+          const globalIndex = offset + i;
           return (
             <MnemonicWordInput
               key={globalIndex}
               ref={(handle) => {
-                inputRefs.current[i] = handle
+                inputRefs.current[i] = handle;
               }}
               index={globalIndex}
               value={word}
               placeholder={`${LL.RestoreScreen.enterWord()} ${globalIndex + 1}`}
               onChangeText={(text) => {
-                if (globalIndex === 0 && handlePaste(text)) return
-                updateWord(globalIndex, text)
+                if (globalIndex === 0 && handlePaste(text)) return;
+                updateWord(globalIndex, text);
               }}
               onFocus={() => setActiveIndex(globalIndex)}
               correct={!isStep1 && isValid}
               wrong={showError}
               testID={`restore-word-${globalIndex}`}
             />
-          )
+          );
         })}
       </View>
 
@@ -222,15 +219,15 @@ export const RestorePhraseScreen: React.FC = () => {
         {showError && (
           <>
             <GaloyIcon name="warning" size={14} color={colors.error} />
-            <Text style={styles.errorText} {...testProps("restore-error")}>
+            <Text style={styles.errorText} {...testProps('restore-error')}>
               {validationError ?? LL.RestoreScreen.invalidMnemonic()}
             </Text>
           </>
         )}
       </View>
     </OnboardingScreenLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   subtitle: {
@@ -249,9 +246,9 @@ const useStyles = makeStyles(({ colors }) => ({
     marginRight: 16,
   },
   errorContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
     minHeight: 20,
     marginTop: 12,
@@ -264,11 +261,11 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   centerContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   loadingText: {
     marginTop: 16,
     fontSize: 16,
   },
-}))
+}));

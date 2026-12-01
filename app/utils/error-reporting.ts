@@ -1,4 +1,4 @@
-import crashlytics from "@react-native-firebase/crashlytics"
+import crashlytics from '@react-native-firebase/crashlytics';
 
 /**
  * The single Crashlytics recording boundary (issue #3928).
@@ -12,11 +12,11 @@ import crashlytics from "@react-native-firebase/crashlytics"
  */
 
 export const ErrorReportClass = {
-  Expected: "expected",
-  Transient: "transient",
-  Defect: "defect",
-} as const
-export type ErrorReportClass = (typeof ErrorReportClass)[keyof typeof ErrorReportClass]
+  Expected: 'expected',
+  Transient: 'transient',
+  Defect: 'defect',
+} as const;
+export type ErrorReportClass = (typeof ErrorReportClass)[keyof typeof ErrorReportClass];
 
 export const CONNECTIVITY_PATTERNS: readonly RegExp[] = [
   // "unavailable" only in its transport forms — a bare match would swallow
@@ -32,50 +32,50 @@ export const CONNECTIVITY_PATTERNS: readonly RegExp[] = [
   /aborted|abort ?error/i,
   /ECONN\w*|ENETUNREACH|EHOSTUNREACH|ETIMEDOUT|ENOTFOUND/,
   /no internet|internet connection appears to be offline/i,
-]
+];
 
 export const isConnectivityError = (err: unknown): boolean => {
-  const text = err instanceof Error ? `${err.name}: ${err.message}` : String(err)
-  return CONNECTIVITY_PATTERNS.some((pattern) => pattern.test(text))
-}
+  const text = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+  return CONNECTIVITY_PATTERNS.some((pattern) => pattern.test(text));
+};
 
 export const toError = (err: unknown): Error => {
-  if (err instanceof Error) return err
-  if (typeof err === "string") return new Error(err)
+  if (err instanceof Error) return err;
+  if (typeof err === 'string') return new Error(err);
   try {
-    return new Error(JSON.stringify(err))
+    return new Error(JSON.stringify(err));
   } catch {
-    return new Error(String(err))
+    return new Error(String(err));
   }
-}
+};
 
 export type RecordAppErrorOptions = {
   /** Caller-declared expected device/user state → breadcrumb only, never recordError. */
-  expected?: boolean
+  expected?: boolean;
   /** Suppress duplicate recordError for this key for the process lifetime; breadcrumbs still flow. */
-  dedupKey?: string
+  dedupKey?: string;
   /** Bypass the connectivity downgrade (crash-adjacent sites); `expected` still wins. */
-  alwaysRecord?: boolean
-}
+  alwaysRecord?: boolean;
+};
 
 export const classifyError = (
   error: Error,
-  options?: Pick<RecordAppErrorOptions, "expected" | "alwaysRecord">,
+  options?: Pick<RecordAppErrorOptions, 'expected' | 'alwaysRecord'>,
 ): ErrorReportClass => {
-  if (options?.expected) return ErrorReportClass.Expected
-  if (options?.alwaysRecord) return ErrorReportClass.Defect
-  return isConnectivityError(error) ? ErrorReportClass.Transient : ErrorReportClass.Defect
-}
+  if (options?.expected) return ErrorReportClass.Expected;
+  if (options?.alwaysRecord) return ErrorReportClass.Defect;
+  return isConnectivityError(error) ? ErrorReportClass.Transient : ErrorReportClass.Defect;
+};
 
-const recordedDedupKeys = new Set<string>()
+const recordedDedupKeys = new Set<string>();
 
 export const recordAppError = (error: Error, options?: RecordAppErrorOptions): void => {
-  const errorClass = classifyError(error, options)
-  crashlytics().log(`[${errorClass}] ${error.message}`)
-  if (errorClass !== ErrorReportClass.Defect) return
+  const errorClass = classifyError(error, options);
+  crashlytics().log(`[${errorClass}] ${error.message}`);
+  if (errorClass !== ErrorReportClass.Defect) return;
   if (options?.dedupKey) {
-    if (recordedDedupKeys.has(options.dedupKey)) return
-    recordedDedupKeys.add(options.dedupKey)
+    if (recordedDedupKeys.has(options.dedupKey)) return;
+    recordedDedupKeys.add(options.dedupKey);
   }
-  crashlytics().recordError(error)
-}
+  crashlytics().recordError(error);
+};

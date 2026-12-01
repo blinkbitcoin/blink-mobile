@@ -1,63 +1,62 @@
-import debounce from "lodash.debounce"
-import React from "react"
-import { ActivityIndicator, LayoutChangeEvent, Pressable, View } from "react-native"
-import MapView, { Region } from "react-native-maps"
-import { PermissionStatus, RESULTS, request } from "react-native-permissions"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-
-import { useApolloClient } from "@apollo/client/react"
+import { useApolloClient } from '@apollo/client/react';
 import {
-  BtcMapPlace,
-  LatLng,
-  PlaceCategory,
+  type BtcMapPlace,
+  type LatLng,
+  type PlaceCategory,
   placesInCategories,
   useBtcMapPlaceNames,
   useBtcMapPlaces,
-} from "@app/btcmap"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { updateMapLastCoords } from "@app/graphql/client-only-query"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { LOCATION_PERMISSION, getUserRegion } from "@app/screens/map-screen/functions"
-import { useFocusEffect } from "@react-navigation/native"
-import { isIOS } from "@rn-vui/base"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+} from '@app/btcmap';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { updateMapLastCoords } from '@app/graphql/client-only-query';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { getUserRegion, LOCATION_PERMISSION } from '@app/screens/map-screen/functions';
+import { useFocusEffect } from '@react-navigation/native';
+import { isIOS } from '@rn-vui/base';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import debounce from 'lodash.debounce';
+import React from 'react';
+import { ActivityIndicator, type LayoutChangeEvent, Pressable, View } from 'react-native';
+import MapView, { type Region } from 'react-native-maps';
+import { type PermissionStatus, RESULTS, request } from 'react-native-permissions';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CategoryFilterSheet } from "./category-filter-sheet"
-import { ClusterMarker, ClusterMarkerData } from "./cluster-marker"
-import { Viewport, placeLabels } from "./label-collision"
-import LocationButtonCopy from "./location-button-copy"
-import { MapSearchBar, searchBarBottom } from "./map-search-bar"
-import MapStyles from "./map-styles.json"
-import { OpenSettingsElement, OpenSettingsModal } from "./open-settings-modal"
-import { truncateLabel } from "./marker-layout"
-import { PlaceLabelMarker } from "./place-label-marker"
-import { PlaceMarker } from "./place-marker"
-import { PlaceSearchModal } from "./place-search-modal"
-import { PlaceSheet } from "./place-sheet"
-import { usePlaceClusters } from "./use-place-clusters"
-import { longitudeDeltaForZoom, radiusKmForRegion, zoomForRegion } from "./viewport"
+import { CategoryFilterSheet } from './category-filter-sheet';
+import { ClusterMarker, type ClusterMarkerData } from './cluster-marker';
+import { placeLabels, type Viewport } from './label-collision';
+import LocationButtonCopy from './location-button-copy';
+import { MapSearchBar, searchBarBottom } from './map-search-bar';
+import MapStyles from './map-styles.json';
+import { truncateLabel } from './marker-layout';
+import { type OpenSettingsElement, OpenSettingsModal } from './open-settings-modal';
+import { PlaceLabelMarker } from './place-label-marker';
+import { PlaceMarker } from './place-marker';
+import { PlaceSearchModal } from './place-search-modal';
+import { PlaceSheet } from './place-sheet';
+import { usePlaceClusters } from './use-place-clusters';
+import { longitudeDeltaForZoom, radiusKmForRegion, zoomForRegion } from './viewport';
 
 // btcmap.org starts labelling its pins here too. Below it the pins are packed
 // tightly enough that names would overlap into noise.
-const LABEL_MIN_ZOOM = 15
+const LABEL_MIN_ZOOM = 15;
 
 // Close enough that the pin is drawn on its own rather than swallowed by a
 // cluster — see CLUSTERING_DISABLED_ZOOM.
-const SEARCH_RESULT_ZOOM = 17
+const SEARCH_RESULT_ZOOM = 17;
 
 // Nothing is labelled before the map has been laid out once, which is a frame.
-const EMPTY_LABELS: ReadonlySet<number> = new Set()
+const EMPTY_LABELS: ReadonlySet<number> = new Set();
 
-const SAVE_COORDS_DEBOUNCE_MS = 1000
-const FLY_TO_DURATION_MS = 350
+const SAVE_COORDS_DEBOUNCE_MS = 1000;
+const FLY_TO_DURATION_MS = 350;
 
 type Props = {
-  userLocation: Region
-  userCoords?: LatLng
-  permissionsStatus?: PermissionStatus
-  setPermissionsStatus: (_: PermissionStatus) => void
-  alertOnLocationError: () => void
-}
+  userLocation: Region;
+  userCoords?: LatLng;
+  permissionsStatus?: PermissionStatus;
+  setPermissionsStatus: (_: PermissionStatus) => void;
+  alertOnLocationError: () => void;
+};
 
 export default function MapComponent({
   userLocation,
@@ -68,35 +67,33 @@ export default function MapComponent({
 }: Props) {
   const {
     theme: { colors, mode: themeMode },
-  } = useTheme()
-  const insets = useSafeAreaInsets()
-  const styles = useStyles({ topInset: insets.top })
-  const client = useApolloClient()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const insets = useSafeAreaInsets();
+  const styles = useStyles({ topInset: insets.top });
+  const client = useApolloClient();
+  const { LL } = useI18nContext();
 
-  const mapViewRef = React.useRef<MapView>(null)
-  const openSettingsModalRef = React.useRef<OpenSettingsElement>(null)
-  const isAndroidSecondPermissionRequest = React.useRef(false)
+  const mapViewRef = React.useRef<MapView>(null);
+  const openSettingsModalRef = React.useRef<OpenSettingsElement>(null);
+  const isAndroidSecondPermissionRequest = React.useRef(false);
 
-  const [region, setRegion] = React.useState<Region>(userLocation)
+  const [region, setRegion] = React.useState<Region>(userLocation);
   // Seeded from the screen's mount-time fix, then kept current by every
   // successful re-centre — granting permission from here has to start the
   // opening-hours badge working without an app restart.
-  const [coords, setCoords] = React.useState<LatLng | undefined>(userCoords)
-  const [selectedPlace, setSelectedPlace] = React.useState<BtcMapPlace | null>(null)
-  const [isSearchOpen, setSearchOpen] = React.useState(false)
-  const [isFilterOpen, setFilterOpen] = React.useState(false)
+  const [coords, setCoords] = React.useState<LatLng | undefined>(userCoords);
+  const [selectedPlace, setSelectedPlace] = React.useState<BtcMapPlace | null>(null);
+  const [isSearchOpen, setSearchOpen] = React.useState(false);
+  const [isFilterOpen, setFilterOpen] = React.useState(false);
   // Empty means "everything", not "nothing" — see `placesInCategories`.
-  const [categories, setCategories] = React.useState<ReadonlySet<PlaceCategory>>(
-    () => new Set(),
-  )
+  const [categories, setCategories] = React.useState<ReadonlySet<PlaceCategory>>(() => new Set());
 
-  const { places: allPlaces, isLoading, hasError, refresh } = useBtcMapPlaces()
+  const { places: allPlaces, isLoading, hasError, refresh } = useBtcMapPlaces();
 
   // The map tab is never unmounted, so returning to it days later would
   // otherwise show whatever was cached when the process started. `refresh` is a
   // no-op unless the cache has actually aged out.
-  useFocusEffect(refresh)
+  useFocusEffect(refresh);
 
   // Memoised for the array identity as much as for the work: the clusterer
   // rebuilds its index over all ~29k points whenever this changes, so panning
@@ -104,15 +101,15 @@ export default function MapComponent({
   const visiblePlaces = React.useMemo(
     () => placesInCategories(allPlaces, categories),
     [allPlaces, categories],
-  )
+  );
 
-  const { places, clusters, regionForCluster } = usePlaceClusters(visiblePlaces, region)
+  const { places, clusters, regionForCluster } = usePlaceClusters(visiblePlaces, region);
 
   const center = React.useMemo(
     () => ({ latitude: region.latitude, longitude: region.longitude }),
     [region.latitude, region.longitude],
-  )
-  const viewportRadiusKm = radiusKmForRegion(region)
+  );
+  const viewportRadiusKm = radiusKmForRegion(region);
 
   // Names are not in the offline snapshot, so they are fetched for the viewport
   // — and only once it is tight enough for labels to be legible.
@@ -120,21 +117,19 @@ export default function MapComponent({
     center,
     radiusKm: viewportRadiusKm,
     enabled: zoomForRegion(region) >= LABEL_MIN_ZOOM,
-  })
+  });
 
   // The collision pass works in screen space, so it needs the size of the view
   // the region is drawn into — the map's own, not the window's, since the tab
   // bar below it is not map.
-  const [viewport, setViewport] = React.useState<Viewport | null>(null)
+  const [viewport, setViewport] = React.useState<Viewport | null>(null);
   const handleLayout = React.useCallback(({ nativeEvent }: LayoutChangeEvent) => {
-    const { width, height } = nativeEvent.layout
+    const { width, height } = nativeEvent.layout;
     // Same size, same object: this feeds a memo that re-runs the placement.
     setViewport((current) =>
-      current && current.width === width && current.height === height
-        ? current
-        : { width, height },
-    )
-  }, [])
+      current && current.width === width && current.height === height ? current : { width, height },
+    );
+  }, []);
 
   // Cut to the label's character budget once, here, so the collision pass and
   // the views it admits are given the very same strings. Truncating in either
@@ -143,7 +138,7 @@ export default function MapComponent({
   const labelNames = React.useMemo(
     () => new Map([...names].map(([id, name]) => [id, truncateLabel(name)])),
     [names],
-  )
+  );
 
   // Which names can be drawn without landing on one another.
   //
@@ -154,28 +149,24 @@ export default function MapComponent({
   // in; a fade is not available to us, since these are native marker views whose
   // opacity cannot be animated without re-rasterising every one of them.
   const labelledPlaceIds = React.useMemo(
-    () =>
-      viewport ? placeLabels(places, labelNames, { region, viewport }) : EMPTY_LABELS,
+    () => (viewport ? placeLabels(places, labelNames, { region, viewport }) : EMPTY_LABELS),
     [places, labelNames, region, viewport],
-  )
+  );
 
   // toggle modal from inside modal component instead of here in the parent
-  const toggleModal = React.useCallback(
-    () => openSettingsModalRef.current?.toggleVisibility(),
-    [],
-  )
+  const toggleModal = React.useCallback(() => openSettingsModalRef.current?.toggleVisibility(), []);
 
   const respondToBlocked = (status: PermissionStatus) => {
     // iOS will only ever ask once for permission, and initial checks can differentiate between BLOCKED vs DENIED
     if (isIOS) {
       if (permissionsStatus === RESULTS.BLOCKED && status === RESULTS.BLOCKED) {
-        toggleModal()
+        toggleModal();
       }
       // Android can ask twice for permission, and initial checks cannot differentiate between BLOCKED vs DENIED
     } else {
-      !isAndroidSecondPermissionRequest.current && toggleModal()
+      !isAndroidSecondPermissionRequest.current && toggleModal();
     }
-  }
+  };
 
   const centerOnUser = async () => {
     getUserRegion(async (userRegion) => {
@@ -183,15 +174,15 @@ export default function MapComponent({
         setCoords({
           latitude: userRegion.latitude,
           longitude: userRegion.longitude,
-        })
+        });
       }
       if (userRegion && mapViewRef.current) {
-        mapViewRef.current.animateToRegion(userRegion)
+        mapViewRef.current.animateToRegion(userRegion);
       } else if (!userRegion) {
-        alertOnLocationError()
+        alertOnLocationError();
       }
-    })
-  }
+    });
+  };
 
   const requestLocationPermission = async () => {
     try {
@@ -200,21 +191,21 @@ export default function MapComponent({
         () =>
           new Promise((resolve) => {
             // This will only trigger on Android if it's the 2nd request ever
-            isAndroidSecondPermissionRequest.current = true
-            resolve(true)
+            isAndroidSecondPermissionRequest.current = true;
+            resolve(true);
           }),
-      )
+      );
       if (status === RESULTS.GRANTED) {
-        centerOnUser()
+        centerOnUser();
       } else if (status === RESULTS.BLOCKED) {
-        respondToBlocked(status)
+        respondToBlocked(status);
       }
-      isAndroidSecondPermissionRequest.current = false
-      setPermissionsStatus(status)
+      isAndroidSecondPermissionRequest.current = false;
+      setPermissionsStatus(status);
     } catch {
-      alertOnLocationError()
+      alertOnLocationError();
     }
-  }
+  };
 
   const saveCoords = React.useMemo(
     () =>
@@ -224,78 +215,77 @@ export default function MapComponent({
         { trailing: true },
       ),
     [client],
-  )
+  );
 
-  React.useEffect(() => () => saveCoords.cancel(), [saveCoords])
+  React.useEffect(() => () => saveCoords.cancel(), [saveCoords]);
 
   // Read by the cluster handler, so that panning does not hand every cluster a
   // fresh callback and re-render the lot of them.
-  const regionRef = React.useRef(region)
+  const regionRef = React.useRef(region);
 
   const handleRegionChangeComplete = React.useCallback(
     (nextRegion: Region) => {
-      regionRef.current = nextRegion
-      setRegion(nextRegion)
-      saveCoords(nextRegion)
+      regionRef.current = nextRegion;
+      setRegion(nextRegion);
+      saveCoords(nextRegion);
     },
     [saveCoords],
-  )
+  );
 
   const handleClusterPress = React.useCallback(
     (cluster: ClusterMarkerData) => {
       mapViewRef.current?.animateToRegion(
         regionForCluster(cluster, regionRef.current),
         FLY_TO_DURATION_MS,
-      )
+      );
     },
     [regionForCluster],
-  )
+  );
 
   const handlePlacePress = React.useCallback((place: BtcMapPlace) => {
-    setSelectedPlace(place)
-  }, [])
+    setSelectedPlace(place);
+  }, []);
 
-  const closeSheet = React.useCallback(() => setSelectedPlace(null), [])
+  const closeSheet = React.useCallback(() => setSelectedPlace(null), []);
 
   // The sheet cannot open in the same breath as the search closes on iOS: both
   // are native modals, and iOS silently drops one presented while another is
   // still dismissing. So the picked place is parked here until the search
   // modal reports its dismissal finished. Android's dialogs do not collide —
   // and never report — so there the sheet opens directly instead.
-  const pendingSearchPlace = React.useRef<BtcMapPlace | null>(null)
+  const pendingSearchPlace = React.useRef<BtcMapPlace | null>(null);
 
   const handleSearchDismiss = React.useCallback(() => {
-    const pending = pendingSearchPlace.current
-    pendingSearchPlace.current = null
-    if (pending) setSelectedPlace(pending)
-  }, [])
+    const pending = pendingSearchPlace.current;
+    pendingSearchPlace.current = null;
+    if (pending) setSelectedPlace(pending);
+  }, []);
 
   // A result is picked from a list that may be describing somewhere off screen,
   // so the map goes to it before the sheet opens over it — otherwise closing the
   // sheet leaves the user looking at wherever they were before.
   const handleSearchSelect = React.useCallback((place: BtcMapPlace) => {
-    setSearchOpen(false)
+    setSearchOpen(false);
 
-    const current = regionRef.current
-    const longitudeDelta = longitudeDeltaForZoom(SEARCH_RESULT_ZOOM)
+    const current = regionRef.current;
+    const longitudeDelta = longitudeDeltaForZoom(SEARCH_RESULT_ZOOM);
     mapViewRef.current?.animateToRegion(
       {
         latitude: place.latitude,
         longitude: place.longitude,
         longitudeDelta,
         latitudeDelta:
-          longitudeDelta *
-          (current.latitudeDelta / Math.max(current.longitudeDelta, 1e-6)),
+          longitudeDelta * (current.latitudeDelta / Math.max(current.longitudeDelta, 1e-6)),
       },
       FLY_TO_DURATION_MS,
-    )
+    );
 
     if (isIOS) {
-      pendingSearchPlace.current = place
+      pendingSearchPlace.current = place;
     } else {
-      setSelectedPlace(place)
+      setSelectedPlace(place);
     }
-  }, [])
+  }, []);
 
   return (
     <View style={styles.viewContainer}>
@@ -312,7 +302,7 @@ export default function MapComponent({
         // Android, while iOS renders Apple Maps, which ignores it and honours
         // this prop instead.
         showsPointsOfInterests={false}
-        customMapStyle={themeMode === "dark" ? MapStyles.dark : MapStyles.light}
+        customMapStyle={themeMode === 'dark' ? MapStyles.dark : MapStyles.light}
         onRegionChangeComplete={handleRegionChangeComplete}
         moveOnMarkerPress={false}
         rotateEnabled={false}
@@ -337,9 +327,7 @@ export default function MapComponent({
             pin whose name lost still draws; it is the name that is dropped, not
             the merchant. */}
         {places.map((place) => {
-          const name = labelledPlaceIds.has(place.id)
-            ? labelNames.get(place.id)
-            : undefined
+          const name = labelledPlaceIds.has(place.id) ? labelNames.get(place.id) : undefined;
           return name ? (
             <PlaceLabelMarker
               key={`label-${place.id}`}
@@ -347,7 +335,7 @@ export default function MapComponent({
               name={name}
               onPress={handlePlacePress}
             />
-          ) : null
+          ) : null;
         })}
       </MapView>
 
@@ -373,14 +361,13 @@ export default function MapComponent({
         </Pressable>
       )}
 
-      {permissionsStatus !== RESULTS.UNAVAILABLE &&
-        permissionsStatus !== RESULTS.LIMITED && (
-          <LocationButtonCopy
-            requestPermissions={requestLocationPermission}
-            permissionStatus={permissionsStatus}
-            centerOnUser={centerOnUser}
-          />
-        )}
+      {permissionsStatus !== RESULTS.UNAVAILABLE && permissionsStatus !== RESULTS.LIMITED && (
+        <LocationButtonCopy
+          requestPermissions={requestLocationPermission}
+          permissionStatus={permissionsStatus}
+          centerOnUser={centerOnUser}
+        />
+      )}
 
       <OpenSettingsModal ref={openSettingsModalRef} />
 
@@ -404,30 +391,30 @@ export default function MapComponent({
 
       <PlaceSheet place={selectedPlace} userLocation={coords} onClose={closeSheet} />
     </View>
-  )
+  );
 }
 
 const useStyles = makeStyles(({ colors }, { topInset }: { topInset: number }) => ({
   map: {
-    height: "100%",
-    width: "100%",
+    height: '100%',
+    width: '100%',
   },
 
   viewContainer: { flex: 1 },
 
   statusPill: {
-    position: "absolute",
+    position: 'absolute',
     // Under the search bar, which now owns the top edge of the map.
     top: searchBarBottom(topInset) + 10,
-    alignSelf: "center",
-    flexDirection: "row",
-    alignItems: "center",
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 8,
     backgroundColor: colors.white,
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    maxWidth: "90%",
+    maxWidth: '90%',
   },
   statusText: {
     fontSize: 13,
@@ -436,7 +423,7 @@ const useStyles = makeStyles(({ colors }, { topInset }: { topInset: number }) =>
   },
   retryText: {
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.primary,
   },
-}))
+}));

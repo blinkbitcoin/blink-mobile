@@ -1,18 +1,17 @@
-import { useCallback, useMemo } from "react"
-import { useApolloClient } from "@apollo/client/react"
-
+import { useApolloClient } from '@apollo/client/react';
 import {
   HomeAuthedDocument,
-  HomeAuthedQuery,
-  TransactionFragment,
+  type HomeAuthedQuery,
+  type TransactionFragment,
   TxDirection,
   TxStatus,
-} from "@app/graphql/generated"
+} from '@app/graphql/generated';
+import { useCallback, useMemo } from 'react';
 
 type AccountTransactionsParams = {
-  isSelfCustodial: boolean
-  transactions?: readonly TransactionFragment[] | null
-}
+  isSelfCustodial: boolean;
+  transactions?: readonly TransactionFragment[] | null;
+};
 
 /**
  * The custodial transactions that count as history, newest source first: an incoming
@@ -24,20 +23,19 @@ export const toCustodialTransactions = (
   pendingIncomingTransactions?: readonly TransactionFragment[] | null,
   transactionEdges?: readonly { readonly node: TransactionFragment }[] | null,
 ): readonly TransactionFragment[] => {
-  const pendingTransactions = pendingIncomingTransactions ?? []
-  if (!transactionEdges?.length) return pendingTransactions
+  const pendingTransactions = pendingIncomingTransactions ?? [];
+  if (!transactionEdges?.length) return pendingTransactions;
 
   const settledTransactions = transactionEdges
     .map((edge) => edge.node)
     .filter(
       (transaction) =>
-        transaction.status !== TxStatus.Pending ||
-        transaction.direction === TxDirection.Send,
-    )
-  if (pendingTransactions.length === 0) return settledTransactions
+        transaction.status !== TxStatus.Pending || transaction.direction === TxDirection.Send,
+    );
+  if (pendingTransactions.length === 0) return settledTransactions;
 
-  return [...pendingTransactions, ...settledTransactions]
-}
+  return [...pendingTransactions, ...settledTransactions];
+};
 
 /**
  * Whether a transaction is one the user should be told about. A zero settlement carries no
@@ -51,7 +49,7 @@ export const isAnnounceableTransaction = (
   feeReimbursementMemo: string,
 ): boolean =>
   transaction.settlementAmount !== 0 &&
-  transaction.memo?.toLowerCase() !== feeReimbursementMemo.toLowerCase()
+  transaction.memo?.toLowerCase() !== feeReimbursementMemo.toLowerCase();
 
 /**
  * The transactions a caller should read for the active account. A custodial caller may
@@ -65,23 +63,23 @@ export const useAccountTransactions = ({
   isSelfCustodial,
   transactions,
 }: AccountTransactionsParams): readonly TransactionFragment[] => {
-  const client = useApolloClient()
+  const client = useApolloClient();
 
   const readCachedTransactions = useCallback((): readonly TransactionFragment[] => {
     const account = client.readQuery<HomeAuthedQuery>({ query: HomeAuthedDocument })?.me
-      ?.defaultAccount
+      ?.defaultAccount;
 
     return toCustodialTransactions(
       account?.pendingIncomingTransactions,
       account?.transactions?.edges,
-    )
-  }, [client])
+    );
+  }, [client]);
 
   return useMemo(() => {
-    const hasProvidedTransactions = Boolean(transactions && transactions.length > 0)
-    const canReadCachedTransactions = !hasProvidedTransactions && !isSelfCustodial
-    if (canReadCachedTransactions) return readCachedTransactions()
+    const hasProvidedTransactions = Boolean(transactions && transactions.length > 0);
+    const canReadCachedTransactions = !hasProvidedTransactions && !isSelfCustodial;
+    if (canReadCachedTransactions) return readCachedTransactions();
 
-    return transactions ?? []
-  }, [readCachedTransactions, transactions, isSelfCustodial])
-}
+    return transactions ?? [];
+  }, [readCachedTransactions, transactions, isSelfCustodial]);
+};

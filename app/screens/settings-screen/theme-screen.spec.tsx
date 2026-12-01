@@ -1,77 +1,75 @@
-import React from "react"
-import { act, fireEvent, render } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
+import theme from '@app/rne-theme/theme';
+import { ThemeScreen } from '@app/screens/settings-screen/theme-screen';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render } from '@testing-library/react-native';
 
-import theme from "@app/rne-theme/theme"
-import { ThemeScreen } from "@app/screens/settings-screen/theme-screen"
+const mockSetTheme = jest.fn();
+const mockUseEffectiveTheme = jest.fn();
 
-const mockSetTheme = jest.fn()
-const mockUseEffectiveTheme = jest.fn()
-
-jest.mock("@app/hooks/use-effective-theme", () => ({
+jest.mock('@app/hooks/use-effective-theme', () => ({
   useEffectiveTheme: () => mockUseEffectiveTheme(),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       ThemeScreen: {
-        system: () => "System setting",
-        light: () => "Light mode",
-        dark: () => "Dark mode",
-        info: () => "Pick your preferred theme",
+        system: () => 'System setting',
+        light: () => 'Light mode',
+        dark: () => 'Dark mode',
+        info: () => 'Pick your preferred theme',
       },
     },
   }),
-}))
+}));
 
 const renderScreen = () =>
   render(
     <ThemeProvider theme={theme}>
       <ThemeScreen />
     </ThemeProvider>,
-  )
+  );
 
-describe("ThemeScreen", () => {
+describe('ThemeScreen', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockUseEffectiveTheme.mockReturnValue({ theme: "system", setTheme: mockSetTheme })
-  })
+    jest.clearAllMocks();
+    mockUseEffectiveTheme.mockReturnValue({ theme: 'system', setTheme: mockSetTheme });
+  });
 
-  it("lists the three theme options and the info text", () => {
-    const { getByText } = renderScreen()
+  it('lists the three theme options and the info text', () => {
+    const { getByText } = renderScreen();
 
-    expect(getByText("System setting")).toBeTruthy()
-    expect(getByText("Light mode")).toBeTruthy()
-    expect(getByText("Dark mode")).toBeTruthy()
-    expect(getByText("Pick your preferred theme")).toBeTruthy()
-  })
+    expect(getByText('System setting')).toBeTruthy();
+    expect(getByText('Light mode')).toBeTruthy();
+    expect(getByText('Dark mode')).toBeTruthy();
+    expect(getByText('Pick your preferred theme')).toBeTruthy();
+  });
 
-  it("sets the chosen theme when an option is tapped", async () => {
-    const { getByText } = renderScreen()
-
-    await act(async () => {
-      fireEvent.press(getByText("Dark mode"))
-    })
-
-    expect(mockSetTheme).toHaveBeenCalledTimes(1)
-    expect(mockSetTheme).toHaveBeenCalledWith("dark")
-  })
-
-  it("does not set the theme again when the current option is tapped", async () => {
-    mockUseEffectiveTheme.mockReturnValue({ theme: "light", setTheme: mockSetTheme })
-    const { getByText } = renderScreen()
+  it('sets the chosen theme when an option is tapped', async () => {
+    const { getByText } = renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText("Light mode"))
-    })
+      fireEvent.press(getByText('Dark mode'));
+    });
 
-    expect(mockSetTheme).not.toHaveBeenCalled()
+    expect(mockSetTheme).toHaveBeenCalledTimes(1);
+    expect(mockSetTheme).toHaveBeenCalledWith('dark');
+  });
+
+  it('does not set the theme again when the current option is tapped', async () => {
+    mockUseEffectiveTheme.mockReturnValue({ theme: 'light', setTheme: mockSetTheme });
+    const { getByText } = renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText("System setting"))
-    })
+      fireEvent.press(getByText('Light mode'));
+    });
 
-    expect(mockSetTheme).toHaveBeenCalledWith("system")
-  })
-})
+    expect(mockSetTheme).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.press(getByText('System setting'));
+    });
+
+    expect(mockSetTheme).toHaveBeenCalledWith('system');
+  });
+});

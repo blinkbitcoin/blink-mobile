@@ -1,164 +1,158 @@
-import { renderHook, act } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { useLockCard } from '@app/screens/card-screen/replace-card-screens/hooks/use-lock-card';
+import { act, renderHook } from '@testing-library/react-native';
 
-import { useLockCard } from "@app/screens/card-screen/replace-card-screens/hooks/use-lock-card"
-
-const mockMutate = jest.fn()
-let mockLoading = false
-jest.mock("@app/graphql/generated", () => ({
-  CardStatus: { Locked: "LOCKED" },
+const mockMutate = jest.fn();
+let mockLoading = false;
+jest.mock('@app/graphql/generated', () => ({
+  CardStatus: { Locked: 'LOCKED' },
   useCardUpdateMutation: () => [mockMutate, { loading: mockLoading }],
-}))
+}));
 
-jest.mock("@app/graphql/utils", () => ({
+jest.mock('@app/graphql/utils', () => ({
   getErrorMessages: (
-    input:
-      ReadonlyArray<{ message: string }> | { errors: ReadonlyArray<{ message: string }> },
-  ) => ("errors" in input ? input.errors : input).map((e) => e.message).join(", "),
-}))
+    input: readonly { message: string }[] | { errors: readonly { message: string }[] },
+  ) => ('errors' in input ? input.errors : input).map((e) => e.message).join(', '),
+}));
 
-jest.mock("@app/utils/toast", () => ({
+jest.mock('@app/utils/toast', () => ({
   toastShow: jest.fn(),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       CardFlow: {
         ReplaceCard: {
           errors: {
-            lockFailed: () => "Failed to lock your card. Please try again.",
+            lockFailed: () => 'Failed to lock your card. Please try again.',
           },
         },
       },
     },
   }),
-}))
+}));
 
-import { toastShow } from "@app/utils/toast"
-import { graphQLErrors } from "../../../../../__tests__/helpers/apollo-errors"
+import { toastShow } from '@app/utils/toast';
+import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
-describe("useLockCard", () => {
+describe('useLockCard', () => {
   beforeEach(() => {
-    loadLocale("en")
-    jest.clearAllMocks()
-    mockLoading = false
-  })
+    loadLocale('en');
+    jest.clearAllMocks();
+    mockLoading = false;
+  });
 
-  it("exposes the mutation loading state", () => {
-    mockLoading = true
+  it('exposes the mutation loading state', () => {
+    mockLoading = true;
 
-    const { result } = renderHook(() => useLockCard())
+    const { result } = renderHook(() => useLockCard());
 
-    expect(result.current.loading).toBe(true)
-  })
+    expect(result.current.loading).toBe(true);
+  });
 
-  it("returns true on successful lock", async () => {
+  it('returns true on successful lock', async () => {
     mockMutate.mockResolvedValue({
       data: {
-        cardUpdate: { id: "card-123", status: "LOCKED", __typename: "Card" },
+        cardUpdate: { id: 'card-123', status: 'LOCKED', __typename: 'Card' },
       },
       errors: undefined,
-    })
+    });
 
-    const { result } = renderHook(() => useLockCard())
+    const { result } = renderHook(() => useLockCard());
 
-    let lockResult = false
+    let lockResult = false;
     await act(async () => {
-      lockResult = await result.current.lockCard("card-123")
-    })
+      lockResult = await result.current.lockCard('card-123');
+    });
 
-    expect(lockResult).toBe(true)
+    expect(lockResult).toBe(true);
     expect(mockMutate).toHaveBeenCalledWith({
-      variables: { input: { cardId: "card-123", status: "LOCKED" } },
-    })
-  })
+      variables: { input: { cardId: 'card-123', status: 'LOCKED' } },
+    });
+  });
 
-  it("shows toast and returns false on GraphQL errors", async () => {
+  it('shows toast and returns false on GraphQL errors', async () => {
     mockMutate.mockResolvedValue({
       data: null,
-      error: graphQLErrors("Lock error"),
-    })
+      error: graphQLErrors('Lock error'),
+    });
 
-    const { result } = renderHook(() => useLockCard())
+    const { result } = renderHook(() => useLockCard());
 
-    let lockResult = true
+    let lockResult = true;
     await act(async () => {
-      lockResult = await result.current.lockCard("card-123")
-    })
+      lockResult = await result.current.lockCard('card-123');
+    });
 
-    expect(lockResult).toBe(false)
-    expect(toastShow).toHaveBeenCalledWith(
-      expect.objectContaining({ message: "Lock error" }),
-    )
-  })
+    expect(lockResult).toBe(false);
+    expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Lock error' }));
+  });
 
-  it("shows toast and returns false when cardUpdate is null", async () => {
+  it('shows toast and returns false when cardUpdate is null', async () => {
     mockMutate.mockResolvedValue({
       data: { cardUpdate: null },
       errors: undefined,
-    })
+    });
 
-    const { result } = renderHook(() => useLockCard())
+    const { result } = renderHook(() => useLockCard());
 
-    let lockResult = true
+    let lockResult = true;
     await act(async () => {
-      lockResult = await result.current.lockCard("card-123")
-    })
+      lockResult = await result.current.lockCard('card-123');
+    });
 
-    expect(lockResult).toBe(false)
+    expect(lockResult).toBe(false);
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "Failed to lock your card. Please try again.",
+        message: 'Failed to lock your card. Please try again.',
       }),
-    )
-  })
+    );
+  });
 
-  it("shows toast and returns false on network error", async () => {
-    mockMutate.mockRejectedValue(new Error("Network error"))
+  it('shows toast and returns false on network error', async () => {
+    mockMutate.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHook(() => useLockCard())
+    const { result } = renderHook(() => useLockCard());
 
-    let lockResult = true
+    let lockResult = true;
     await act(async () => {
-      lockResult = await result.current.lockCard("card-123")
-    })
+      lockResult = await result.current.lockCard('card-123');
+    });
 
-    expect(lockResult).toBe(false)
-    expect(toastShow).toHaveBeenCalledWith(
-      expect.objectContaining({ message: "Network error" }),
-    )
-  })
+    expect(lockResult).toBe(false);
+    expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Network error' }));
+  });
 
-  it("returns false without a toast when something other than an Error is thrown", async () => {
-    mockMutate.mockRejectedValue("boom")
+  it('returns false without a toast when something other than an Error is thrown', async () => {
+    mockMutate.mockRejectedValue('boom');
 
-    const { result } = renderHook(() => useLockCard())
+    const { result } = renderHook(() => useLockCard());
 
-    let lockResult = true
+    let lockResult = true;
     await act(async () => {
-      lockResult = await result.current.lockCard("card-123")
-    })
+      lockResult = await result.current.lockCard('card-123');
+    });
 
-    expect(lockResult).toBe(false)
-    expect(toastShow).not.toHaveBeenCalled()
-  })
+    expect(lockResult).toBe(false);
+    expect(toastShow).not.toHaveBeenCalled();
+  });
 
-  it("shows the lock-failed toast when the mutation returns no data", async () => {
-    mockMutate.mockResolvedValue({ data: undefined })
+  it('shows the lock-failed toast when the mutation returns no data', async () => {
+    mockMutate.mockResolvedValue({ data: undefined });
 
-    const { result } = renderHook(() => useLockCard())
+    const { result } = renderHook(() => useLockCard());
 
-    let lockResult = true
+    let lockResult = true;
     await act(async () => {
-      lockResult = await result.current.lockCard("card-123")
-    })
+      lockResult = await result.current.lockCard('card-123');
+    });
 
-    expect(lockResult).toBe(false)
+    expect(lockResult).toBe(false);
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "Failed to lock your card. Please try again.",
+        message: 'Failed to lock your card. Please try again.',
       }),
-    )
-  })
-})
+    );
+  });
+});

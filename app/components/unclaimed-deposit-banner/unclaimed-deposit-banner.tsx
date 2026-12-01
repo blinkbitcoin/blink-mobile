@@ -1,20 +1,19 @@
-import React, { useMemo } from "react"
-import { Pressable, View } from "react-native"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { DepositStatus, type PendingDeposit } from '@app/types/payment';
+import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useMemo } from 'react';
+import { Pressable, View } from 'react-native';
 
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { DepositStatus, type PendingDeposit } from "@app/types/payment"
-import { testProps } from "@app/utils/testProps"
-
-import { GaloyIcon } from "../atomic/galoy-icon"
+import { GaloyIcon } from '../atomic/galoy-icon';
 
 type Props = {
-  deposits: readonly PendingDeposit[]
-}
+  deposits: readonly PendingDeposit[];
+};
 
 /**
  * The screen owns the deposit fetch (usePendingDeposits) and feeds both this
@@ -22,12 +21,12 @@ type Props = {
  * about the same deposits.
  */
 export const UnclaimedDepositBanner: React.FC<Props> = ({ deposits }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const { count, totalSats } = useMemo(() => {
     // Only actionable deposits belong in this banner: Immature ones are the
@@ -35,22 +34,21 @@ export const UnclaimedDepositBanner: React.FC<Props> = ({ deposits }) => {
     // already resolved. The remaining statuses (Claimable, FeeExceeded, Error)
     // all carry an action on the unclaimed-deposits screen.
     const actionable = deposits.filter(
-      ({ status }) =>
-        status !== DepositStatus.Immature && status !== DepositStatus.Refunded,
-    )
+      ({ status }) => status !== DepositStatus.Immature && status !== DepositStatus.Refunded,
+    );
     return {
       count: actionable.length,
       totalSats: actionable.reduce((sum, { amount }) => sum + amount.amount, 0),
-    }
-  }, [deposits])
+    };
+  }, [deposits]);
 
-  if (count === 0) return null
+  if (count === 0) return null;
 
   return (
     <Pressable
       style={styles.container}
-      onPress={() => navigation.navigate("unclaimedDepositsScreen")}
-      {...testProps("unclaimed-deposit-banner")}
+      onPress={() => navigation.navigate('unclaimedDepositsScreen')}
+      {...testProps('unclaimed-deposit-banner')}
     >
       <View style={styles.content}>
         <GaloyIcon name="receive" size={20} />
@@ -63,8 +61,8 @@ export const UnclaimedDepositBanner: React.FC<Props> = ({ deposits }) => {
         <GaloyIcon name="caret-right" size={20} color={colors.primary} />
       </View>
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -73,8 +71,8 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 14,
   },
   content: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
   },
   textContainer: {
@@ -83,11 +81,11 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   title: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: '700',
     color: colors.black,
   },
   description: {
     fontSize: 12,
     color: colors.grey2,
   },
-}))
+}));

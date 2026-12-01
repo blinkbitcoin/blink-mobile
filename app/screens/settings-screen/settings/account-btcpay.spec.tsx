@@ -1,87 +1,84 @@
-import React from "react"
-import { Linking } from "react-native"
-import { act, render } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
+import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, render } from '@testing-library/react-native';
+import type React from 'react';
+import { Linking } from 'react-native';
 
-import theme from "@app/rne-theme/theme"
-
-const mockSettingsRow = jest.fn((_props: Record<string, unknown>) => null)
-jest.mock("@app/screens/settings-screen/row", () => ({
+const mockSettingsRow = jest.fn((_props: Record<string, unknown>) => null);
+jest.mock('@app/screens/settings-screen/row', () => ({
   get SettingsRow() {
-    return mockSettingsRow
+    return mockSettingsRow;
   },
-}))
+}));
 
-const mockUsePayLinks = jest.fn()
-jest.mock("@app/screens/settings-screen/settings/use-pay-links", () => ({
+const mockUsePayLinks = jest.fn();
+jest.mock('@app/screens/settings-screen/settings/use-pay-links', () => ({
   usePayLinks: () => mockUsePayLinks(),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
-    LL: { SettingsScreen: { btcpayServer: () => "BTCPay Server" } },
+    LL: { SettingsScreen: { btcpayServer: () => 'BTCPay Server' } },
   }),
-}))
+}));
 
-import { AccountBtcpay } from "@app/screens/settings-screen/settings/account-btcpay"
+import { AccountBtcpay } from '@app/screens/settings-screen/settings/account-btcpay';
 
 const lastRowProps = (): Record<string, unknown> =>
-  (mockSettingsRow.mock.calls.at(-1)?.[0] ?? {}) as Record<string, unknown>
+  (mockSettingsRow.mock.calls.at(-1)?.[0] ?? {}) as Record<string, unknown>;
 
 const renderRow = () =>
   render(
     <ThemeProvider theme={theme}>
       <AccountBtcpay />
     </ThemeProvider>,
-  )
+  );
 
-describe("AccountBtcpay", () => {
+describe('AccountBtcpay', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
-  })
+    jest.clearAllMocks();
+    jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  });
 
-  it("renders nothing until the account has a username", () => {
-    mockUsePayLinks.mockReturnValue({ username: null, loading: false })
+  it('renders nothing until the account has a username', () => {
+    mockUsePayLinks.mockReturnValue({ username: null, loading: false });
 
-    const { toJSON } = renderRow()
+    const { toJSON } = renderRow();
 
-    expect(toJSON()).toBeNull()
-    expect(mockSettingsRow).not.toHaveBeenCalled()
-  })
+    expect(toJSON()).toBeNull();
+    expect(mockSettingsRow).not.toHaveBeenCalled();
+  });
 
-  it("shows the BTCPay row with its icons and opens the plugin page when tapped", () => {
-    mockUsePayLinks.mockReturnValue({ username: "alice", loading: false })
+  it('shows the BTCPay row with its icons and opens the plugin page when tapped', () => {
+    mockUsePayLinks.mockReturnValue({ username: 'alice', loading: false });
 
-    renderRow()
+    renderRow();
 
-    const props = lastRowProps()
-    expect(props.title).toBe("BTCPay Server")
-    expect(props.leftGaloyIcon).toBe("btcpay")
-    expect(props.loading).toBe(false)
+    const props = lastRowProps();
+    expect(props.title).toBe('BTCPay Server');
+    expect(props.leftGaloyIcon).toBe('btcpay');
+    expect(props.loading).toBe(false);
     const rightIcon = props.rightIcon as React.ReactElement<{
-      name: string
-      size: number
-      color: string
-    }>
+      name: string;
+      size: number;
+      color: string;
+    }>;
     expect(rightIcon.props).toEqual({
-      name: "arrow-square-out",
+      name: 'arrow-square-out',
       size: 20,
       color: theme.lightColors?.primary,
-    })
+    });
 
-    act(() => (props.action as () => void)())
+    act(() => (props.action as () => void)());
 
-    expect(Linking.openURL).toHaveBeenCalledWith(
-      "https://www.blink.sv/en/btcpay-blink-plugin",
-    )
-  })
+    expect(Linking.openURL).toHaveBeenCalledWith('https://www.blink.sv/en/btcpay-blink-plugin');
+  });
 
-  it("passes the pay-links loading state through to the row", () => {
-    mockUsePayLinks.mockReturnValue({ username: "alice", loading: true })
+  it('passes the pay-links loading state through to the row', () => {
+    mockUsePayLinks.mockReturnValue({ username: 'alice', loading: true });
 
-    renderRow()
+    renderRow();
 
-    expect(lastRowProps().loading).toBe(true)
-  })
-})
+    expect(lastRowProps().loading).toBe(true);
+  });
+});

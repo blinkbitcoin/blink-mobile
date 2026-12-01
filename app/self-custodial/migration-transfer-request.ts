@@ -1,47 +1,44 @@
+import { reportError } from '@app/utils/error-logging';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import {
-  ReceivePaymentMethod,
-  ReceivePaymentRequest,
   type BreezSdkInterface,
   type Network,
-} from "@breeztech/breez-sdk-spark-react-native"
+  ReceivePaymentMethod,
+  ReceivePaymentRequest,
+} from '@breeztech/breez-sdk-spark-react-native';
 
-import { reportError } from "@app/utils/error-logging"
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
-
-import { disconnectSdk, getWalletInfo, initSdk } from "./bridge"
-import { storageDirFor } from "./config"
-import { classifySdkError, SelfCustodialErrorCode } from "./sdk-error"
+import { disconnectSdk, getWalletInfo, initSdk } from './bridge';
+import { storageDirFor } from './config';
+import { classifySdkError, SelfCustodialErrorCode } from './sdk-error';
 
 export const MigrationSdkStatus = {
-  Ok: "ok",
-  NoMnemonic: "no-mnemonic",
-  ConnectionError: "connection-error",
-  Failed: "failed",
-} as const
+  Ok: 'ok',
+  NoMnemonic: 'no-mnemonic',
+  ConnectionError: 'connection-error',
+  Failed: 'failed',
+} as const;
 
-export type MigrationSdkStatus =
-  (typeof MigrationSdkStatus)[keyof typeof MigrationSdkStatus]
+export type MigrationSdkStatus = (typeof MigrationSdkStatus)[keyof typeof MigrationSdkStatus];
 
 type MigrationSdkResult<T> =
   | { status: typeof MigrationSdkStatus.Ok; value: T }
   | { status: typeof MigrationSdkStatus.NoMnemonic }
   | { status: typeof MigrationSdkStatus.ConnectionError; error: Error }
-  | { status: typeof MigrationSdkStatus.Failed; error: Error }
+  | { status: typeof MigrationSdkStatus.Failed; error: Error };
 
 type MigrationSdkConnectionArgs = {
-  accountId: string
-  network: Network
-  leewaySatPerVbyte: number
-}
+  accountId: string;
+  network: Network;
+  leewaySatPerVbyte: number;
+};
 
 type WithMigrationSdkArgs = MigrationSdkConnectionArgs & {
   /** Built by the caller, which owns the backend's challenge format, from the pubkey the
    *  wallet hands back. */
-  signChallenge: (sparkPubkey: string) => string
-}
+  signChallenge: (sparkPubkey: string) => string;
+};
 
-const toError = (err: unknown): Error =>
-  err instanceof Error ? err : new Error(String(err))
+const toError = (err: unknown): Error => (err instanceof Error ? err : new Error(String(err)));
 
 /**
  * A network-tagged SDK error (a connection dropped during the connect or the call) can be
@@ -53,12 +50,10 @@ const toSdkFailure = (
 ):
   | { status: typeof MigrationSdkStatus.ConnectionError; error: Error }
   | { status: typeof MigrationSdkStatus.Failed; error: Error } => {
-  const isNetworkError = classifySdkError(err) === SelfCustodialErrorCode.NetworkError
-  const status = isNetworkError
-    ? MigrationSdkStatus.ConnectionError
-    : MigrationSdkStatus.Failed
-  return { status, error: toError(err) }
-}
+  const isNetworkError = classifySdkError(err) === SelfCustodialErrorCode.NetworkError;
+  const status = isNetworkError ? MigrationSdkStatus.ConnectionError : MigrationSdkStatus.Failed;
+  return { status, error: toError(err) };
+};
 
 /**
  * One SDK connection at a time per storage directory. The migrating wallet is inactive, so
@@ -66,14 +61,11 @@ const toSdkFailure = (
  * directory would race two SDKs, the hazard this module exists to avoid. Chaining the runs
  * here covers a retry fired mid-connect and a screen re-mounted over a live attempt alike.
  */
-const sdkRunsByStorageDir = new Map<string, Promise<unknown>>()
+const sdkRunsByStorageDir = new Map<string, Promise<unknown>>();
 
-const runExclusivePerStorageDir = <T>(
-  storageDir: string,
-  task: () => Promise<T>,
-): Promise<T> => {
-  const prior = sdkRunsByStorageDir.get(storageDir) ?? Promise.resolve()
-  const result = prior.then(task, task)
+const runExclusivePerStorageDir = <T>(storageDir: string, task: () => Promise<T>): Promise<T> => {
+  const prior = sdkRunsByStorageDir.get(storageDir) ?? Promise.resolve();
+  const result = prior.then(task, task);
   /** Store a never-rejecting tail so the next caller for this directory chains behind it.
    *  Entries are per (account, network) and few, so the map is left to hold one tail per
    *  directory rather than reaped, keeping the serialization to a single chain. */
@@ -83,9 +75,9 @@ const runExclusivePerStorageDir = <T>(
       () => undefined,
       () => undefined,
     ),
-  )
-  return result
-}
+  );
+  return result;
+};
 
 /**
  * Connects the provisioned-but-inactive self-custodial wallet, runs one unit of work
@@ -98,27 +90,27 @@ const withMigrationSdk = async <T>(
   { accountId, network, leewaySatPerVbyte }: MigrationSdkConnectionArgs,
   use: (sdk: BreezSdkInterface) => Promise<T>,
 ): Promise<MigrationSdkResult<T>> => {
-  const mnemonic = await KeyStoreWrapper.getMnemonicForAccount(accountId)
-  if (!mnemonic) return { status: MigrationSdkStatus.NoMnemonic }
+  const mnemonic = await KeyStoreWrapper.getMnemonicForAccount(accountId);
+  if (!mnemonic) return { status: MigrationSdkStatus.NoMnemonic };
 
-  const storageDir = storageDirFor(accountId, network)
+  const storageDir = storageDirFor(accountId, network);
   return runExclusivePerStorageDir(storageDir, async () => {
-    let sdk: BreezSdkInterface | undefined
+    let sdk: BreezSdkInterface | undefined;
     try {
-      sdk = await initSdk({ mnemonic, storageDir, network, leewaySatPerVbyte })
-      const value = await use(sdk)
-      return { status: MigrationSdkStatus.Ok, value }
+      sdk = await initSdk({ mnemonic, storageDir, network, leewaySatPerVbyte });
+      const value = await use(sdk);
+      return { status: MigrationSdkStatus.Ok, value };
     } catch (err) {
-      return toSdkFailure(err)
+      return toSdkFailure(err);
     } finally {
       if (sdk) {
         await disconnectSdk(sdk).catch((err) => {
-          reportError("Migration transfer SDK disconnect", err)
-        })
+          reportError('Migration transfer SDK disconnect', err);
+        });
       }
     }
-  })
-}
+  });
+};
 
 /**
  * The signature comes from the SDK rather than the offline signer because `signMessage`
@@ -133,11 +125,11 @@ const signChallengeWith = async (
   const { signature } = await sdk.signMessage({
     message: signChallenge(sparkPubkey),
     compact: true,
-  })
-  return signature
-}
+  });
+  return signature;
+};
 
-const SECONDS_PER_DAY = 24 * 60 * 60
+const SECONDS_PER_DAY = 24 * 60 * 60;
 
 /**
  * A full day of invoice lifetime. The backend settles the drain within seconds of the
@@ -146,14 +138,14 @@ const SECONDS_PER_DAY = 24 * 60 * 60
  * right after does not lose it. A long explicit expiry beats leaving it to the SDK's
  * unspecified default: a migration invoice that lapses would strand the transfer.
  */
-const MIGRATION_INVOICE_EXPIRY_SECONDS = SECONDS_PER_DAY
+const MIGRATION_INVOICE_EXPIRY_SECONDS = SECONDS_PER_DAY;
 
 /** Exactly the three destination fields `migrationCommit` takes. */
 export type MigrationTransferRequest = {
-  sparkInvoice: string
-  sparkPubkey: string
-  proofSignature: string
-}
+  sparkInvoice: string;
+  sparkPubkey: string;
+  proofSignature: string;
+};
 
 /**
  * Collects what the commit needs to pay a migration into the self-custodial wallet. The
@@ -174,29 +166,25 @@ export const buildMigrationTransferRequest = (
       sdk.receivePayment(
         ReceivePaymentRequest.create({
           paymentMethod: new ReceivePaymentMethod.Bolt11Invoice({
-            description: "",
+            description: '',
             amountSats: undefined,
             expirySecs: MIGRATION_INVOICE_EXPIRY_SECONDS,
             paymentHash: undefined,
           }),
         }),
       ),
-    ])
-    const invoice = response.paymentRequest
-    if (!invoice) throw new Error("No invoice returned")
+    ]);
+    const invoice = response.paymentRequest;
+    if (!invoice) throw new Error('No invoice returned');
 
-    const proofSignature = await signChallengeWith(
-      sdk,
-      identityPubkey,
-      args.signChallenge,
-    )
-    return { sparkInvoice: invoice, sparkPubkey: identityPubkey, proofSignature }
-  })
+    const proofSignature = await signChallengeWith(sdk, identityPubkey, args.signChallenge);
+    return { sparkInvoice: invoice, sparkPubkey: identityPubkey, proofSignature };
+  });
 
 type MigrationReceiveCheck = {
-  hasReceived: boolean
-  balanceSats: number
-}
+  hasReceived: boolean;
+  balanceSats: number;
+};
 
 /**
  * Whether the migration payment has landed in the provisioned wallet. Any positive
@@ -209,27 +197,23 @@ export const checkMigrationReceiveLanded = (
   args: MigrationSdkConnectionArgs,
 ): Promise<MigrationSdkResult<MigrationReceiveCheck>> =>
   withMigrationSdk(args, async (sdk) => {
-    const info = await sdk.getInfo({ ensureSynced: true })
-    const balanceSats = Number(info.balanceSats)
-    return { hasReceived: balanceSats > 0, balanceSats }
-  })
+    const info = await sdk.getInfo({ ensureSynced: true });
+    const balanceSats = Number(info.balanceSats);
+    return { hasReceived: balanceSats > 0, balanceSats };
+  });
 
 /** The two proof fields `migrationLnAddressTransfer` takes; it re-points the lightning
  *  address rather than moving funds, so it needs no invoice, only the proof of possession. */
 type MigrationLnAddressProof = {
-  sparkPubkey: string
-  proofSignature: string
-}
+  sparkPubkey: string;
+  proofSignature: string;
+};
 
 export const buildMigrationLnAddressProof = (
   args: WithMigrationSdkArgs,
 ): Promise<MigrationSdkResult<MigrationLnAddressProof>> =>
   withMigrationSdk(args, async (sdk) => {
-    const { identityPubkey } = await getWalletInfo(sdk)
-    const proofSignature = await signChallengeWith(
-      sdk,
-      identityPubkey,
-      args.signChallenge,
-    )
-    return { sparkPubkey: identityPubkey, proofSignature }
-  })
+    const { identityPubkey } = await getWalletInfo(sdk);
+    const proofSignature = await signChallengeWith(sdk, identityPubkey, args.signChallenge);
+    return { sparkPubkey: identityPubkey, proofSignature };
+  });

@@ -1,17 +1,16 @@
-import React from "react"
-import { render, fireEvent, act, screen } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { ReplaceCardScreen } from '@app/screens/card-screen/replace-card-screens/replace-card-screen';
+import { DeliveryStep } from '@app/screens/card-screen/replace-card-screens/steps';
+import { SteppedCardLayout } from '@app/screens/card-screen/stepped-card-layout';
+import { EMPTY_ADDRESS } from '@app/screens/card-screen/types';
+import { toastShow } from '@app/utils/toast';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type React from 'react';
+import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-import { ReplaceCardScreen } from "@app/screens/card-screen/replace-card-screens/replace-card-screen"
-import { SteppedCardLayout } from "@app/screens/card-screen/stepped-card-layout"
-import { DeliveryStep } from "@app/screens/card-screen/replace-card-screens/steps"
-import { EMPTY_ADDRESS } from "@app/screens/card-screen/types"
-import { toastShow } from "@app/utils/toast"
-import { ContextForScreen } from "../../../../__tests__/screens/helper"
-import { flushEffects } from "../../../../__tests__/helpers/flush-effects"
-
-jest.mock("react-native-reanimated", () => {
-  const RNView = jest.requireActual<typeof import("react-native")>("react-native").View
+jest.mock('react-native-reanimated', () => {
+  const RNView = jest.requireActual<typeof import('react-native')>('react-native').View;
   return {
     __esModule: true,
     default: {
@@ -21,94 +20,88 @@ jest.mock("react-native-reanimated", () => {
     useSharedValue: (initial: number) => ({ value: initial }),
     useAnimatedStyle: () => ({}),
     withTiming: (value: number) => value,
-    interpolateColor: () => "transparent",
-  }
-})
+    interpolateColor: () => 'transparent',
+  };
+});
 
-jest.mock("@app/config/feature-flags-context", () => ({
+jest.mock('@app/config/feature-flags-context', () => ({
   useRemoteConfig: () => ({
     replaceCardDeliveryConfig: {
       standard: { minDays: 7, maxDays: 10, priceUsd: 0 },
       express: { minDays: 1, maxDays: 2, priceUsd: 15 },
     },
   }),
-}))
+}));
 
-jest.mock("@app/hooks/use-display-currency", () => ({
+jest.mock('@app/hooks/use-display-currency', () => ({
   useDisplayCurrency: () => ({
-    formatCurrency: ({
-      amountInMajorUnits,
-    }: {
-      amountInMajorUnits: number
-      currency: string
-    }) => `$${amountInMajorUnits.toFixed(2)}`,
+    formatCurrency: ({ amountInMajorUnits }: { amountInMajorUnits: number; currency: string }) =>
+      `$${amountInMajorUnits.toFixed(2)}`,
   }),
-}))
+}));
 
 jest.mock(
-  "@app/utils/address-metadata",
+  '@app/utils/address-metadata',
   () =>
     jest.requireActual<
-      typeof import("../../../../__tests__/screens/card-screen/helpers/mock-address-metadata")
-    >("../../../../__tests__/screens/card-screen/helpers/mock-address-metadata")
+      typeof import('../../../../__tests__/screens/card-screen/helpers/mock-address-metadata')
+    >('../../../../__tests__/screens/card-screen/helpers/mock-address-metadata')
       .mockAddressMetadata,
-)
+);
 
-jest.mock("@app/screens/card-screen/utils", () => ({
-  ...jest.requireActual<typeof import("@app/screens/card-screen/utils/address")>(
-    "@app/screens/card-screen/utils/address",
+jest.mock('@app/screens/card-screen/utils', () => ({
+  ...jest.requireActual<typeof import('@app/screens/card-screen/utils/address')>(
+    '@app/screens/card-screen/utils/address',
   ),
-  ...jest.requireActual<typeof import("@app/screens/card-screen/utils/address-labels")>(
-    "@app/screens/card-screen/utils/address-labels",
+  ...jest.requireActual<typeof import('@app/screens/card-screen/utils/address-labels')>(
+    '@app/screens/card-screen/utils/address-labels',
   ),
   addressToLines: jest.requireActual<
-    typeof import("../../../../__tests__/screens/card-screen/helpers/mock-address-utils")
-  >("../../../../__tests__/screens/card-screen/helpers/mock-address-utils")
-    .mockAddressToLines,
-}))
+    typeof import('../../../../__tests__/screens/card-screen/helpers/mock-address-utils')
+  >('../../../../__tests__/screens/card-screen/helpers/mock-address-utils').mockAddressToLines,
+}));
 
-jest.mock("@app/utils/helper", () => ({
+jest.mock('@app/utils/helper', () => ({
   isIos: false,
-}))
+}));
 
-jest.mock("@app/utils/toast", () => ({
+jest.mock('@app/utils/toast', () => ({
   toastShow: jest.fn(),
-}))
+}));
 
-const mockCardReplace = jest.fn()
-const mockLockCard = jest.fn()
-const mockCardDataOverride = jest.fn()
-const mockShippingOverride = jest.fn()
-const mockHookLoading = { replace: false, lock: false }
+const mockCardReplace = jest.fn();
+const mockLockCard = jest.fn();
+const mockCardDataOverride = jest.fn();
+const mockShippingOverride = jest.fn();
+const mockHookLoading = { replace: false, lock: false };
 
-jest.mock("@app/screens/card-screen/hooks", () => ({
-  useCardData: () =>
-    mockCardDataOverride() ?? { card: { id: "card-123", cardType: "PHYSICAL" } },
-}))
+jest.mock('@app/screens/card-screen/hooks', () => ({
+  useCardData: () => mockCardDataOverride() ?? { card: { id: 'card-123', cardType: 'PHYSICAL' } },
+}));
 
-jest.mock("@app/screens/card-screen/card-shipping-address-screen/hooks", () => ({
+jest.mock('@app/screens/card-screen/card-shipping-address-screen/hooks', () => ({
   useShippingAddressData: () =>
     mockShippingOverride() ?? {
       initialAddress: {
-        firstName: "Satoshi",
-        lastName: "Nakamoto",
-        line1: "123 Main Street",
-        line2: "Apt 4B",
-        city: "New York",
-        region: "NY",
-        postalCode: "10001",
-        countryCode: "US",
+        firstName: 'Satoshi',
+        lastName: 'Nakamoto',
+        line1: '123 Main Street',
+        line2: 'Apt 4B',
+        city: 'New York',
+        region: 'NY',
+        postalCode: '10001',
+        countryCode: 'US',
       },
       loading: false,
     },
-}))
+}));
 
-const mockFlowOverride = jest.fn()
+const mockFlowOverride = jest.fn();
 
-jest.mock("@app/screens/card-screen/replace-card-screens/hooks", () => {
+jest.mock('@app/screens/card-screen/replace-card-screens/hooks', () => {
   const actual = jest.requireActual<
-    typeof import("@app/screens/card-screen/replace-card-screens/hooks")
-  >("@app/screens/card-screen/replace-card-screens/hooks")
+    typeof import('@app/screens/card-screen/replace-card-screens/hooks')
+  >('@app/screens/card-screen/replace-card-screens/hooks');
   return {
     ...actual,
     useReplaceCard: () => ({
@@ -119,23 +112,23 @@ jest.mock("@app/screens/card-screen/replace-card-screens/hooks", () => {
     useReplaceCardFlow: (
       params: Parameters<typeof actual.useReplaceCardFlow>[0],
     ): ReturnType<typeof actual.useReplaceCardFlow> => {
-      const flow = actual.useReplaceCardFlow(params)
-      return mockFlowOverride(flow, params) ?? flow
+      const flow = actual.useReplaceCardFlow(params);
+      return mockFlowOverride(flow, params) ?? flow;
     },
-  }
-})
+  };
+});
 
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
-  CardType: { Virtual: "VIRTUAL", Physical: "PHYSICAL" },
-}))
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
+  CardType: { Virtual: 'VIRTUAL', Physical: 'PHYSICAL' },
+}));
 
-const mockNavigate = jest.fn()
-const mockReplace = jest.fn()
-const mockAddListener = jest.fn().mockReturnValue(jest.fn())
+const mockNavigate = jest.fn();
+const mockReplace = jest.fn();
+const mockAddListener = jest.fn().mockReturnValue(jest.fn());
 
-jest.mock("@react-navigation/native", () => {
-  const actualNav = jest.requireActual("@react-navigation/native")
+jest.mock('@react-navigation/native', () => {
+  const actualNav = jest.requireActual('@react-navigation/native');
   return {
     ...actualNav,
     useNavigation: () => ({
@@ -143,638 +136,634 @@ jest.mock("@react-navigation/native", () => {
       replace: mockReplace,
       addListener: mockAddListener,
     }),
-    useRoute: () => ({ params: { cardId: "card-123" } }),
-  }
-})
+    useRoute: () => ({ params: { cardId: 'card-123' } }),
+  };
+});
 
-describe("ReplaceCardScreen", () => {
+describe('ReplaceCardScreen', () => {
   beforeEach(() => {
-    loadLocale("en")
-    jest.clearAllMocks()
-    mockCardDataOverride.mockReturnValue(undefined)
-    mockShippingOverride.mockReturnValue(undefined)
-    mockFlowOverride.mockReturnValue(undefined)
-    mockHookLoading.replace = false
-    mockHookLoading.lock = false
-    mockAddListener.mockReturnValue(jest.fn())
-    mockCardReplace.mockResolvedValue({ lastFour: "4321", cardType: "VIRTUAL" })
-    mockLockCard.mockResolvedValue(true)
-  })
+    loadLocale('en');
+    jest.clearAllMocks();
+    mockCardDataOverride.mockReturnValue(undefined);
+    mockShippingOverride.mockReturnValue(undefined);
+    mockFlowOverride.mockReturnValue(undefined);
+    mockHookLoading.replace = false;
+    mockHookLoading.lock = false;
+    mockAddListener.mockReturnValue(jest.fn());
+    mockCardReplace.mockResolvedValue({ lastFour: '4321', cardType: 'VIRTUAL' });
+    mockLockCard.mockResolvedValue(true);
+  });
 
   afterEach(async () => {
-    await flushEffects()
-  })
+    await flushEffects();
+  });
 
-  describe("rendering", () => {
-    it("renders without crashing", async () => {
+  describe('rendering', () => {
+    it('renders without crashing', async () => {
       const { toJSON } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(toJSON()).toBeTruthy()
-    })
+      expect(toJSON()).toBeTruthy();
+    });
 
-    it("renders at step 1 with report issue content", async () => {
+    it('renders at step 1 with report issue content', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Report card Issue")).toBeTruthy()
-    })
+      expect(getByText('Report card Issue')).toBeTruthy();
+    });
 
-    it("displays continue button", async () => {
+    it('displays continue button', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Continue")).toBeTruthy()
-    })
-  })
+      expect(getByText('Continue')).toBeTruthy();
+    });
+  });
 
-  describe("step 1 - report issue", () => {
-    it("displays issue options", async () => {
+  describe('step 1 - report issue', () => {
+    it('displays issue options', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Lost card")).toBeTruthy()
-      expect(getByText("Stolen card")).toBeTruthy()
-      expect(getByText("Damaged card")).toBeTruthy()
-    })
+      expect(getByText('Lost card')).toBeTruthy();
+      expect(getByText('Stolen card')).toBeTruthy();
+      expect(getByText('Damaged card')).toBeTruthy();
+    });
 
-    it("selects Damaged and advances to step 2 (delivery for physical)", async () => {
+    it('selects Damaged and advances to step 2 (delivery for physical)', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+        fireEvent.press(getByText('Damaged card'));
+      });
 
-      expect(getByText("Delivery options")).toBeTruthy()
-    })
-  })
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
 
-  describe("lock on lost/stolen", () => {
-    it("calls lockCard when Lost selected and Continue pressed", async () => {
+      expect(getByText('Delivery options')).toBeTruthy();
+    });
+  });
+
+  describe('lock on lost/stolen', () => {
+    it('calls lockCard when Lost selected and Continue pressed', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Lost card"))
-      })
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+        fireEvent.press(getByText('Lost card'));
+      });
 
-      expect(mockLockCard).toHaveBeenCalledWith("card-123")
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
 
-      expect(getByText("Delivery options")).toBeTruthy()
-    })
+      expect(mockLockCard).toHaveBeenCalledWith('card-123');
 
-    it("calls lockCard when Stolen selected", async () => {
+      expect(getByText('Delivery options')).toBeTruthy();
+    });
+
+    it('calls lockCard when Stolen selected', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Stolen card"))
-      })
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+        fireEvent.press(getByText('Stolen card'));
+      });
 
-      expect(mockLockCard).toHaveBeenCalledWith("card-123")
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
 
-      expect(getByText("Delivery options")).toBeTruthy()
-    })
+      expect(mockLockCard).toHaveBeenCalledWith('card-123');
 
-    it("does NOT call lockCard when Damaged selected", async () => {
+      expect(getByText('Delivery options')).toBeTruthy();
+    });
+
+    it('does NOT call lockCard when Damaged selected', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+        fireEvent.press(getByText('Damaged card'));
+      });
 
-      expect(mockLockCard).not.toHaveBeenCalled()
-    })
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
 
-    it("stays on step 1 when lock fails", async () => {
-      mockLockCard.mockResolvedValueOnce(false)
+      expect(mockLockCard).not.toHaveBeenCalled();
+    });
+
+    it('stays on step 1 when lock fails', async () => {
+      mockLockCard.mockResolvedValueOnce(false);
 
       const { getByText, queryByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Lost card"))
-      })
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-
-      expect(mockLockCard).toHaveBeenCalledWith("card-123")
-      expect(queryByText("Delivery options")).toBeNull()
-      expect(getByText("Report card Issue")).toBeTruthy()
-    })
-  })
-
-  describe("step 2 - delivery (physical)", () => {
-    const advanceToStep2 = async (getByText: ReturnType<typeof render>["getByText"]) => {
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
+        fireEvent.press(getByText('Lost card'));
+      });
 
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-    }
+        fireEvent.press(getByText('Continue'));
+      });
 
-    it("displays delivery options after advancing from step 1", async () => {
+      expect(mockLockCard).toHaveBeenCalledWith('card-123');
+      expect(queryByText('Delivery options')).toBeNull();
+      expect(getByText('Report card Issue')).toBeTruthy();
+    });
+  });
+
+  describe('step 2 - delivery (physical)', () => {
+    const advanceToStep2 = async (getByText: ReturnType<typeof render>['getByText']) => {
+      await act(async () => {
+        fireEvent.press(getByText('Damaged card'));
+      });
+
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
+    };
+
+    it('displays delivery options after advancing from step 1', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      await advanceToStep2(getByText)
+      await advanceToStep2(getByText);
 
-      expect(getByText("Standard delivery")).toBeTruthy()
-      expect(getByText("Express delivery")).toBeTruthy()
-    })
-  })
+      expect(getByText('Standard delivery')).toBeTruthy();
+      expect(getByText('Express delivery')).toBeTruthy();
+    });
+  });
 
-  describe("step 3 - confirm", () => {
-    const advanceToStep3 = async (getByText: ReturnType<typeof render>["getByText"]) => {
+  describe('step 3 - confirm', () => {
+    const advanceToStep3 = async (getByText: ReturnType<typeof render>['getByText']) => {
       await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+        fireEvent.press(getByText('Damaged card'));
+      });
 
       await act(async () => {
-        fireEvent.press(getByText("Standard delivery"))
-      })
+        fireEvent.press(getByText('Continue'));
+      });
 
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-    }
+        fireEvent.press(getByText('Standard delivery'));
+      });
 
-    it("displays confirm content after completing flow", async () => {
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
+    };
+
+    it('displays confirm content after completing flow', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      await advanceToStep3(getByText)
+      await advanceToStep3(getByText);
 
-      expect(getByText("Confirm replacement")).toBeTruthy()
-      expect(getByText("Request summary")).toBeTruthy()
-    })
+      expect(getByText('Confirm replacement')).toBeTruthy();
+      expect(getByText('Request summary')).toBeTruthy();
+    });
 
-    it("submits and navigates to status screen", async () => {
-      mockCardReplace.mockResolvedValueOnce({ lastFour: "4321", cardType: "VIRTUAL" })
+    it('submits and navigates to status screen', async () => {
+      mockCardReplace.mockResolvedValueOnce({ lastFour: '4321', cardType: 'VIRTUAL' });
 
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      await advanceToStep3(getByText)
+      await advanceToStep3(getByText);
 
       await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+        fireEvent.press(getByText('Submit request'));
+      });
 
-      expect(mockCardReplace).toHaveBeenCalledWith("card-123")
-      expect(mockReplace).toHaveBeenCalledWith("cardStatusScreen", {
-        title: "Your new card is on the way!",
-        subtitle: "Order for delivery of your Blink Card has been submitted.",
-        buttonLabel: "Dashboard",
-        navigateTo: "cardDashboardScreen",
-        iconName: "delivery",
+      expect(mockCardReplace).toHaveBeenCalledWith('card-123');
+      expect(mockReplace).toHaveBeenCalledWith('cardStatusScreen', {
+        title: 'Your new card is on the way!',
+        subtitle: 'Order for delivery of your Blink Card has been submitted.',
+        buttonLabel: 'Dashboard',
+        navigateTo: 'cardDashboardScreen',
+        iconName: 'delivery',
         iconColor: expect.any(String),
-        lastFour: "4321",
-        holderName: "",
-      })
-    })
+        lastFour: '4321',
+        holderName: '',
+      });
+    });
 
-    it("stays on screen when replace fails", async () => {
-      mockCardReplace.mockResolvedValueOnce(null)
+    it('stays on screen when replace fails', async () => {
+      mockCardReplace.mockResolvedValueOnce(null);
 
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      await advanceToStep3(getByText)
+      await advanceToStep3(getByText);
 
       await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+        fireEvent.press(getByText('Submit request'));
+      });
 
-      expect(mockCardReplace).toHaveBeenCalledWith("card-123")
-      expect(mockReplace).not.toHaveBeenCalled()
-    })
-  })
+      expect(mockCardReplace).toHaveBeenCalledWith('card-123');
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
+  });
 
-  describe("virtual card flow", () => {
+  describe('virtual card flow', () => {
     beforeEach(() => {
       jest
         .spyOn(
-          jest.requireMock("@app/screens/card-screen/hooks") as {
-            useCardData: () => { card: { id: string; cardType: string } }
+          jest.requireMock('@app/screens/card-screen/hooks') as {
+            useCardData: () => { card: { id: string; cardType: string } };
           },
-          "useCardData",
+          'useCardData',
         )
-        .mockReturnValue({ card: { id: "card-123", cardType: "VIRTUAL" } })
-    })
+        .mockReturnValue({ card: { id: 'card-123', cardType: 'VIRTUAL' } });
+    });
 
     afterEach(() => {
-      jest.restoreAllMocks()
-    })
+      jest.restoreAllMocks();
+    });
 
-    it("skips delivery step: ReportIssue then Confirm directly", async () => {
+    it('skips delivery step: ReportIssue then Confirm directly', async () => {
       const { getByText, queryByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Report card Issue")).toBeTruthy()
-
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
+      expect(getByText('Report card Issue')).toBeTruthy();
 
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+        fireEvent.press(getByText('Damaged card'));
+      });
 
-      expect(queryByText("Delivery options")).toBeNull()
-      expect(getByText("Confirm replacement")).toBeTruthy()
-    })
-  })
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
 
-  describe("loading", () => {
-    it("shows only a spinner while the card is loading", async () => {
-      mockCardDataOverride.mockReturnValue({ card: undefined, loading: true })
+      expect(queryByText('Delivery options')).toBeNull();
+      expect(getByText('Confirm replacement')).toBeTruthy();
+    });
+  });
+
+  describe('loading', () => {
+    it('shows only a spinner while the card is loading', async () => {
+      mockCardDataOverride.mockReturnValue({ card: undefined, loading: true });
 
       const { queryByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
       const { ActivityIndicator } =
-        jest.requireActual<typeof import("react-native")>("react-native")
-      expect(screen.UNSAFE_getByType(ActivityIndicator).props.size).toBe("large")
-      expect(screen.UNSAFE_queryByType(SteppedCardLayout)).toBeNull()
-      expect(queryByText("Report card Issue")).toBeNull()
-    })
+        jest.requireActual<typeof import('react-native')>('react-native');
+      expect(screen.UNSAFE_getByType(ActivityIndicator).props.size).toBe('large');
+      expect(screen.UNSAFE_queryByType(SteppedCardLayout)).toBeNull();
+      expect(queryByText('Report card Issue')).toBeNull();
+    });
 
-    it("shows only a spinner while the shipping address is loading", async () => {
-      mockShippingOverride.mockReturnValue({ initialAddress: null, loading: true })
+    it('shows only a spinner while the shipping address is loading', async () => {
+      mockShippingOverride.mockReturnValue({ initialAddress: null, loading: true });
 
       const { queryByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(screen.UNSAFE_queryByType(SteppedCardLayout)).toBeNull()
-      expect(queryByText("Report card Issue")).toBeNull()
-    })
+      expect(screen.UNSAFE_queryByType(SteppedCardLayout)).toBeNull();
+      expect(queryByText('Report card Issue')).toBeNull();
+    });
 
-    it("marks the layout as loading while the card is being replaced", async () => {
-      mockHookLoading.replace = true
-
-      render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
-      await flushEffects()
-
-      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.loading).toBe(true)
-    })
-
-    it("marks the layout as loading while the card is being locked", async () => {
-      mockHookLoading.lock = true
+    it('marks the layout as loading while the card is being replaced', async () => {
+      mockHookLoading.replace = true;
 
       render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.loading).toBe(true)
-    })
+      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.loading).toBe(true);
+    });
 
-    it("is not loading when neither replace nor lock is in flight", async () => {
+    it('marks the layout as loading while the card is being locked', async () => {
+      mockHookLoading.lock = true;
+
       render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.loading).toBe(false)
-    })
-  })
+      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.loading).toBe(true);
+    });
 
-  describe("step layout", () => {
-    it("labels all three steps and disables Continue until an issue is picked", async () => {
+    it('is not loading when neither replace nor lock is in flight', async () => {
       render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      const layout = screen.UNSAFE_getByType(SteppedCardLayout)
-      expect(layout.props.steps).toEqual(["Report Issue", "Delivery", "Confirm"])
-      expect(layout.props.currentStep).toBe(1)
-      expect(layout.props.icon).toBe("report-flag")
-      expect(layout.props.isButtonDisabled).toBe(true)
-    })
+      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.loading).toBe(false);
+    });
+  });
 
-    it("does nothing when Continue is triggered with no issue selected", async () => {
+  describe('step layout', () => {
+    it('labels all three steps and disables Continue until an issue is picked', async () => {
+      render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+
+      const layout = screen.UNSAFE_getByType(SteppedCardLayout);
+      expect(layout.props.steps).toEqual(['Report Issue', 'Delivery', 'Confirm']);
+      expect(layout.props.currentStep).toBe(1);
+      expect(layout.props.icon).toBe('report-flag');
+      expect(layout.props.isButtonDisabled).toBe(true);
+    });
+
+    it('does nothing when Continue is triggered with no issue selected', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
       await act(async () => {
-        await screen.UNSAFE_getByType(SteppedCardLayout).props.onButtonPress()
-      })
+        await screen.UNSAFE_getByType(SteppedCardLayout).props.onButtonPress();
+      });
 
-      expect(mockLockCard).not.toHaveBeenCalled()
-      expect(getByText("Report card Issue")).toBeTruthy()
-      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.currentStep).toBe(1)
-    })
+      expect(mockLockCard).not.toHaveBeenCalled();
+      expect(getByText('Report card Issue')).toBeTruthy();
+      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.currentStep).toBe(1);
+    });
 
-    it("asks to choose a delivery speed until one is selected", async () => {
+    it('asks to choose a delivery speed until one is selected', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-
-      const layout = screen.UNSAFE_getByType(SteppedCardLayout)
-      expect(layout.props.buttonLabel).toBe("Choose delivery speed")
-      expect(layout.props.isButtonDisabled).toBe(true)
-      expect(layout.props.icon).toBe("delivery")
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Express delivery"))
-      })
+        fireEvent.press(getByText('Damaged card'));
+      });
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
 
-      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.buttonLabel).toBe(
-        "Continue",
-      )
-      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.isButtonDisabled).toBe(
-        false,
-      )
-    })
+      const layout = screen.UNSAFE_getByType(SteppedCardLayout);
+      expect(layout.props.buttonLabel).toBe('Choose delivery speed');
+      expect(layout.props.isButtonDisabled).toBe(true);
+      expect(layout.props.icon).toBe('delivery');
 
-    it("shows no confirm content when a physical card reaches Confirm without a delivery", async () => {
+      await act(async () => {
+        fireEvent.press(getByText('Express delivery'));
+      });
+
+      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.buttonLabel).toBe('Continue');
+      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.isButtonDisabled).toBe(false);
+    });
+
+    it('shows no confirm content when a physical card reaches Confirm without a delivery', async () => {
       const { getByText, queryByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
+        fireEvent.press(getByText('Damaged card'));
+      });
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+        fireEvent.press(getByText('Continue'));
+      });
       // The button is disabled, so call its handler directly to reach Confirm without a delivery
       await act(async () => {
-        screen.UNSAFE_getByType(SteppedCardLayout).props.onButtonPress()
-      })
+        screen.UNSAFE_getByType(SteppedCardLayout).props.onButtonPress();
+      });
 
-      expect(getByText("Confirm replacement")).toBeTruthy()
-      expect(queryByText("Request summary")).toBeNull()
-    })
+      expect(getByText('Confirm replacement')).toBeTruthy();
+      expect(queryByText('Request summary')).toBeNull();
+    });
 
-    it("shows no confirm content when Confirm is reached without an issue", async () => {
+    it('shows no confirm content when Confirm is reached without an issue', async () => {
       mockFlowOverride.mockImplementation(
         (flow: { stepNumber: number }) =>
-          ({ ...flow, currentStep: "Confirm", stepNumber: 3 }) as typeof flow,
-      )
+          ({ ...flow, currentStep: 'Confirm', stepNumber: 3 }) as typeof flow,
+      );
 
       const { getByText, queryByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(getByText("Confirm replacement")).toBeTruthy()
-      expect(queryByText("Request summary")).toBeNull()
-    })
-  })
+      expect(getByText('Confirm replacement')).toBeTruthy();
+      expect(queryByText('Request summary')).toBeNull();
+    });
+  });
 
-  describe("missing data", () => {
-    it("treats a missing card as physical", async () => {
-      mockCardDataOverride.mockReturnValue({ card: undefined, loading: false })
+  describe('missing data', () => {
+    it('treats a missing card as physical', async () => {
+      mockCardDataOverride.mockReturnValue({ card: undefined, loading: false });
 
       render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
-      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.steps).toHaveLength(3)
-    })
+      expect(screen.UNSAFE_getByType(SteppedCardLayout).props.steps).toHaveLength(3);
+    });
 
-    it("passes an empty registered address to delivery when none is saved", async () => {
-      mockShippingOverride.mockReturnValue({ initialAddress: null, loading: false })
-
-      const { getByText } = render(
-        <ContextForScreen>
-          <ReplaceCardScreen />
-        </ContextForScreen>,
-      )
-
-      await flushEffects()
-
-      await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-
-      const delivery = screen.UNSAFE_getByType(DeliveryStep)
-      expect(delivery.props.hasRegisteredAddress).toBe(false)
-      expect(delivery.props.registeredAddress).toEqual(EMPTY_ADDRESS)
-      expect(delivery.props.useRegisteredAddress).toBe(false)
-      expect(delivery.props.customAddress).toEqual(EMPTY_ADDRESS)
-    })
-  })
-
-  describe("replace failure after locking", () => {
-    it("tells the user the card is locked when replace fails for a lost card", async () => {
-      mockCardReplace.mockResolvedValueOnce(null)
+    it('passes an empty registered address to delivery when none is saved', async () => {
+      mockShippingOverride.mockReturnValue({ initialAddress: null, loading: false });
 
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Lost card"))
-      })
+        fireEvent.press(getByText('Damaged card'));
+      });
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Standard delivery"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
-      await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+        fireEvent.press(getByText('Continue'));
+      });
 
-      expect(toastShow).toHaveBeenCalledTimes(1)
+      const delivery = screen.UNSAFE_getByType(DeliveryStep);
+      expect(delivery.props.hasRegisteredAddress).toBe(false);
+      expect(delivery.props.registeredAddress).toEqual(EMPTY_ADDRESS);
+      expect(delivery.props.useRegisteredAddress).toBe(false);
+      expect(delivery.props.customAddress).toEqual(EMPTY_ADDRESS);
+    });
+  });
+
+  describe('replace failure after locking', () => {
+    it('tells the user the card is locked when replace fails for a lost card', async () => {
+      mockCardReplace.mockResolvedValueOnce(null);
+
+      const { getByText } = render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+
+      await act(async () => {
+        fireEvent.press(getByText('Lost card'));
+      });
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
+      await act(async () => {
+        fireEvent.press(getByText('Standard delivery'));
+      });
+      await act(async () => {
+        fireEvent.press(getByText('Continue'));
+      });
+      await act(async () => {
+        fireEvent.press(getByText('Submit request'));
+      });
+
+      expect(toastShow).toHaveBeenCalledTimes(1);
       expect(toastShow).toHaveBeenCalledWith(
         expect.objectContaining({
           message:
-            "Your card was locked but the replacement failed. Please contact support for assistance.",
+            'Your card was locked but the replacement failed. Please contact support for assistance.',
         }),
-      )
-      expect(mockReplace).not.toHaveBeenCalled()
-    })
+      );
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
 
-    it("does not show the locked-card toast when replace fails for a damaged card", async () => {
-      mockCardReplace.mockResolvedValueOnce(null)
+    it('does not show the locked-card toast when replace fails for a damaged card', async () => {
+      mockCardReplace.mockResolvedValueOnce(null);
 
       const { getByText } = render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await flushEffects()
+      await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText("Damaged card"))
-      })
+        fireEvent.press(getByText('Damaged card'));
+      });
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+        fireEvent.press(getByText('Continue'));
+      });
       await act(async () => {
-        fireEvent.press(getByText("Standard delivery"))
-      })
+        fireEvent.press(getByText('Standard delivery'));
+      });
       await act(async () => {
-        fireEvent.press(getByText("Continue"))
-      })
+        fireEvent.press(getByText('Continue'));
+      });
       await act(async () => {
-        fireEvent.press(getByText("Submit request"))
-      })
+        fireEvent.press(getByText('Submit request'));
+      });
 
-      expect(toastShow).not.toHaveBeenCalled()
-    })
-  })
-})
+      expect(toastShow).not.toHaveBeenCalled();
+    });
+  });
+});

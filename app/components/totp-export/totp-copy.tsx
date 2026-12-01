@@ -1,21 +1,20 @@
-import React from "react"
-import { View, TouchableOpacity, StyleSheet } from "react-native"
-import { Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useClipboard } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useClipboard } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 type Props = {
-  secret: string
-}
+  secret: string;
+};
 
 export const CopySecretComponent: React.FC<Props> = ({ secret }) => {
-  const { LL } = useI18nContext()
-  const { copyToClipboard } = useClipboard()
+  const { LL } = useI18nContext();
+  const { copyToClipboard } = useClipboard();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <View style={styles.container}>
@@ -43,22 +42,22 @@ export const CopySecretComponent: React.FC<Props> = ({ secret }) => {
         </TouchableOpacity>
       </View>
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    width: "100%",
+    width: '100%',
   },
   content: {
     gap: 8,
   },
   secretContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderRadius: 8,
@@ -66,7 +65,7 @@ const styles = StyleSheet.create({
   },
   secretText: {
     flex: 1,
-    fontFamily: "monospace",
+    fontFamily: 'monospace',
     letterSpacing: 0.5,
   },
-})
+});

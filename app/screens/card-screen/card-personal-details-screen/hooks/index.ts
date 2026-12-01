@@ -1,1 +1,1 @@
-export * from "./use-personal-details-data"
+export * from './use-personal-details-data';

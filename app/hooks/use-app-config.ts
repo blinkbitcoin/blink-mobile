@@ -1,10 +1,9 @@
-import { useCallback, useMemo } from "react"
-
-import { GaloyInstance, resolveGaloyInstanceOrDefault } from "@app/config"
-import { usePersistentStateContext } from "@app/store/persistent-state"
+import { type GaloyInstance, resolveGaloyInstanceOrDefault } from '@app/config';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { useCallback, useMemo } from 'react';
 
 export const useAppConfig = () => {
-  const { persistentState, updateState } = usePersistentStateContext()
+  const { persistentState, updateState } = usePersistentStateContext();
 
   const appConfig = useMemo(
     () => ({
@@ -12,7 +11,7 @@ export const useAppConfig = () => {
       galoyInstance: resolveGaloyInstanceOrDefault(persistentState.galoyInstance),
     }),
     [persistentState.galoyAuthToken, persistentState.galoyInstance],
-  )
+  );
 
   const setGaloyInstance = useCallback(
     (newInstance: GaloyInstance) => {
@@ -21,12 +20,12 @@ export const useAppConfig = () => {
           return {
             ...state,
             galoyInstance: newInstance,
-          }
-        return undefined
-      })
+          };
+        return undefined;
+      });
     },
     [updateState],
-  )
+  );
 
   const saveToken = useCallback(
     async (token: string) => {
@@ -35,12 +34,12 @@ export const useAppConfig = () => {
           return {
             ...state,
             galoyAuthToken: token,
-          }
-        return undefined
-      })
+          };
+        return undefined;
+      });
     },
     [updateState],
-  )
+  );
 
   const saveTokenAndInstance = useCallback(
     async ({ token, instance }: { token: string; instance: GaloyInstance }) => {
@@ -50,17 +49,17 @@ export const useAppConfig = () => {
             ...state,
             galoyInstance: instance,
             galoyAuthToken: token,
-          }
-        return undefined
-      })
+          };
+        return undefined;
+      });
     },
     [updateState],
-  )
+  );
 
   return {
     appConfig,
     setGaloyInstance,
     saveToken,
     saveTokenAndInstance,
-  }
-}
+  };
+};

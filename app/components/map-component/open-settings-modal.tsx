@@ -1,11 +1,10 @@
-import React from "react"
-import { View } from "react-native"
-import { openSettings } from "react-native-permissions"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import CustomModal from "@app/components/custom-modal/custom-modal"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import React from 'react';
+import { View } from 'react-native';
+import { openSettings } from 'react-native-permissions';
 
 /*
   the forwardRef and useImperativeHandle (in the parent) are used here to toggle the modal
@@ -13,57 +12,56 @@ import { Text, makeStyles, useTheme } from "@rn-vui/themed"
   and would result in wrecking the modal enter animation
 */
 
-export type OpenSettingsElement = { toggleVisibility: () => void }
+export type OpenSettingsElement = { toggleVisibility: () => void };
 
-export const OpenSettingsModal = React.forwardRef<
-  OpenSettingsElement,
-  Record<never, never>
->(function ConfirmDialog(_, ref): React.JSX.Element {
-  const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+export const OpenSettingsModal = React.forwardRef<OpenSettingsElement, Record<never, never>>(
+  function ConfirmDialog(_, ref): React.JSX.Element {
+    const styles = useStyles();
+    const {
+      theme: { colors },
+    } = useTheme();
+    const { LL } = useI18nContext();
 
-  const [isVisible, toggleVisible] = React.useState<boolean>(false)
+    const [isVisible, toggleVisible] = React.useState<boolean>(false);
 
-  React.useImperativeHandle(ref, () => ({
-    toggleVisibility() {
-      toggleVisible(!isVisible)
-    },
-  }))
+    React.useImperativeHandle(ref, () => ({
+      toggleVisibility() {
+        toggleVisible(!isVisible);
+      },
+    }));
 
-  async function navToSettings() {
-    toggleVisible(false)
-    await openSettings()
-  }
+    async function navToSettings() {
+      toggleVisible(false);
+      await openSettings();
+    }
 
-  return (
-    <CustomModal
-      isVisible={isVisible}
-      toggleModal={() => toggleVisible(!isVisible)}
-      title={LL.MapScreen.navToSettingsTitle()}
-      image={<GaloyIcon name="info" size={100} color={colors.primary3} />}
-      body={
-        <View style={styles.body}>
-          <Text type={"p2"} style={styles.warningText}>
-            {LL.MapScreen.navToSettingsText()}
-          </Text>
-        </View>
-      }
-      primaryButtonOnPress={navToSettings}
-      primaryButtonTitle={LL.MapScreen.openSettings()}
-      secondaryButtonTitle={LL.common.back()}
-      secondaryButtonOnPress={() => toggleVisible(!isVisible)}
-    />
-  )
-})
+    return (
+      <CustomModal
+        isVisible={isVisible}
+        toggleModal={() => toggleVisible(!isVisible)}
+        title={LL.MapScreen.navToSettingsTitle()}
+        image={<GaloyIcon name="info" size={100} color={colors.primary3} />}
+        body={
+          <View style={styles.body}>
+            <Text type={'p2'} style={styles.warningText}>
+              {LL.MapScreen.navToSettingsText()}
+            </Text>
+          </View>
+        }
+        primaryButtonOnPress={navToSettings}
+        primaryButtonTitle={LL.MapScreen.openSettings()}
+        secondaryButtonTitle={LL.common.back()}
+        secondaryButtonOnPress={() => toggleVisible(!isVisible)}
+      />
+    );
+  },
+);
 
 const useStyles = makeStyles(() => ({
   warningText: {
-    textAlign: "center",
+    textAlign: 'center',
   },
   body: {
     rowGap: 12,
   },
-}))
+}));

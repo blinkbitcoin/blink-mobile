@@ -1,7 +1,6 @@
-import { gql } from "@apollo/client"
-
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { ApplicationStatus, CardType, useCardQuery } from "@app/graphql/generated"
+import { gql } from '@apollo/client';
+import { ApplicationStatus, CardType, useCardQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
 
 gql`
   query card {
@@ -27,27 +26,27 @@ gql`
       }
     }
   }
-`
+`;
 
 export const useCardData = ({ skip = false }: { skip?: boolean } = {}) => {
-  const isAuthed = useIsAuthed()
+  const isAuthed = useIsAuthed();
 
   const { data, loading, error, refetch } = useCardQuery({
     skip: !isAuthed || skip,
-    fetchPolicy: "network-only",
-    nextFetchPolicy: "cache-first",
-  })
+    fetchPolicy: 'network-only',
+    nextFetchPolicy: 'cache-first',
+  });
 
-  const account = data?.me?.defaultAccount
+  const account = data?.me?.defaultAccount;
 
-  const cards = account?.cards
-  const card = cards?.[0]
-  const hasPhysicalCard = cards?.some((c) => c.cardType === CardType.Physical) ?? false
+  const cards = account?.cards;
+  const card = cards?.[0];
+  const hasPhysicalCard = cards?.some((c) => c.cardType === CardType.Physical) ?? false;
 
   const applicationId =
     account?.cardConsumerApplications?.find(
       (a) => a.applicationStatus === ApplicationStatus.Approved,
-    )?.id ?? null
+    )?.id ?? null;
 
-  return { card, hasPhysicalCard, applicationId, loading, error, refetch }
-}
+  return { card, hasPhysicalCard, applicationId, loading, error, refetch };
+};

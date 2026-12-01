@@ -1,1 +1,1 @@
-export { MnemonicWordsGrid } from "./mnemonic-words-grid"
+export { MnemonicWordsGrid } from './mnemonic-words-grid';

@@ -1,74 +1,69 @@
-import React, { forwardRef, useImperativeHandle, useRef } from "react"
-import { TextInput, View, type TextInputInstance } from "react-native"
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { TextInput, type TextInputInstance, View } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { testProps } from "@app/utils/testProps"
-
-import { GaloyIcon } from "../atomic/galoy-icon"
+import { GaloyIcon } from '../atomic/galoy-icon';
 
 type MnemonicWordInputProps = {
-  index: number
-  value: string
-  placeholder: string
-  onChangeText: (text: string) => void
-  onFocus: () => void
-  correct?: boolean
-  wrong?: boolean
-  testID?: string
-}
+  index: number;
+  value: string;
+  placeholder: string;
+  onChangeText: (text: string) => void;
+  onFocus: () => void;
+  correct?: boolean;
+  wrong?: boolean;
+  testID?: string;
+};
 
 export type MnemonicWordInputHandle = {
-  focus: () => void
-}
+  focus: () => void;
+};
 
-export const MnemonicWordInput = forwardRef<
-  MnemonicWordInputHandle,
-  MnemonicWordInputProps
->(({ index, value, placeholder, onChangeText, onFocus, correct, wrong, testID }, ref) => {
-  const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
-  const inputRef = useRef<TextInputInstance | null>(null)
+export const MnemonicWordInput = forwardRef<MnemonicWordInputHandle, MnemonicWordInputProps>(
+  ({ index, value, placeholder, onChangeText, onFocus, correct, wrong, testID }, ref) => {
+    const styles = useStyles();
+    const {
+      theme: { colors },
+    } = useTheme();
+    const inputRef = useRef<TextInputInstance | null>(null);
 
-  useImperativeHandle(ref, () => ({
-    focus: () => inputRef.current?.focus(),
-  }))
+    useImperativeHandle(ref, () => ({
+      focus: () => inputRef.current?.focus(),
+    }));
 
-  return (
-    <View style={[styles.container, correct && styles.correct, wrong && styles.error]}>
-      {/* Always mounted, fixed width: the row's layout must not depend on the input's
-       *  content, or the first keystroke reflows the field under the user's finger. */}
-      <Text
-        style={[styles.wordNumber, value.trim().length === 0 && styles.wordNumberHidden]}
-      >
-        {index + 1}.
-      </Text>
-      <TextInput
-        ref={inputRef}
-        style={styles.input}
-        placeholder={placeholder}
-        placeholderTextColor={colors.grey2}
-        value={value}
-        onChangeText={onChangeText}
-        onFocus={onFocus}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="visible-password"
-        {...testProps(testID ?? `word-input-${index}`)}
-      />
-      <GaloyIcon name="pencil" size={16} color={colors.primary} />
-    </View>
-  )
-})
+    return (
+      <View style={[styles.container, correct && styles.correct, wrong && styles.error]}>
+        {/* Always mounted, fixed width: the row's layout must not depend on the input's
+         *  content, or the first keystroke reflows the field under the user's finger. */}
+        <Text style={[styles.wordNumber, value.trim().length === 0 && styles.wordNumberHidden]}>
+          {index + 1}.
+        </Text>
+        <TextInput
+          ref={inputRef}
+          style={styles.input}
+          placeholder={placeholder}
+          placeholderTextColor={colors.grey2}
+          value={value}
+          onChangeText={onChangeText}
+          onFocus={onFocus}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="visible-password"
+          {...testProps(testID ?? `word-input-${index}`)}
+        />
+        <GaloyIcon name="pencil" size={16} color={colors.primary} />
+      </View>
+    );
+  },
+);
 
-MnemonicWordInput.displayName = "MnemonicWordInput"
+MnemonicWordInput.displayName = 'MnemonicWordInput';
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.grey5,
     borderRadius: 8,
     borderWidth: 1,
@@ -97,7 +92,7 @@ const useStyles = makeStyles(({ colors }) => ({
   input: {
     flex: 1,
     fontSize: 14,
-    fontFamily: "SourceSansPro-Regular",
+    fontFamily: 'SourceSansPro-Regular',
     color: colors.black,
   },
-}))
+}));

@@ -4,228 +4,211 @@ import {
   getSdkErrorReason,
   isSelfCustodialErrorCode,
   SelfCustodialErrorCode,
-} from "@app/self-custodial/sdk-error"
+} from '@app/self-custodial/sdk-error';
 
-jest.mock("@breeztech/breez-sdk-spark-react-native", () => {
+jest.mock('@breeztech/breez-sdk-spark-react-native', () => {
   const tags = {
-    SparkError: "SparkError",
-    InsufficientFunds: "InsufficientFunds",
-    InvalidUuid: "InvalidUuid",
-    InvalidInput: "InvalidInput",
-    NetworkError: "NetworkError",
-    StorageError: "StorageError",
-    ChainServiceError: "ChainServiceError",
-    MaxDepositClaimFeeExceeded: "MaxDepositClaimFeeExceeded",
-    MissingUtxo: "MissingUtxo",
-    LnurlError: "LnurlError",
-    Signer: "Signer",
-    OptimizationAlreadyRunning: "OptimizationAlreadyRunning",
-    OptimizationCancelled: "OptimizationCancelled",
-    InsufficientCpfpFunds: "InsufficientCpfpFunds",
-    FundingUtxoConflict: "FundingUtxoConflict",
-    Generic: "Generic",
-  }
+    SparkError: 'SparkError',
+    InsufficientFunds: 'InsufficientFunds',
+    InvalidUuid: 'InvalidUuid',
+    InvalidInput: 'InvalidInput',
+    NetworkError: 'NetworkError',
+    StorageError: 'StorageError',
+    ChainServiceError: 'ChainServiceError',
+    MaxDepositClaimFeeExceeded: 'MaxDepositClaimFeeExceeded',
+    MissingUtxo: 'MissingUtxo',
+    LnurlError: 'LnurlError',
+    Signer: 'Signer',
+    OptimizationAlreadyRunning: 'OptimizationAlreadyRunning',
+    OptimizationCancelled: 'OptimizationCancelled',
+    InsufficientCpfpFunds: 'InsufficientCpfpFunds',
+    FundingUtxoConflict: 'FundingUtxoConflict',
+    Generic: 'Generic',
+  };
   return {
     SdkError: {
-      instanceOf: (obj: unknown) =>
-        typeof obj === "object" && obj !== null && "tag" in obj,
+      instanceOf: (obj: unknown) => typeof obj === 'object' && obj !== null && 'tag' in obj,
     },
     SdkError_Tags: tags,
-  }
-})
+  };
+});
 
-const sdkError = (tag: string, inner?: readonly [string]) => ({ tag, inner })
+const sdkError = (tag: string, inner?: readonly [string]) => ({ tag, inner });
 
-describe("classifySdkError", () => {
-  it("classifies non-SdkError exceptions as Generic", () => {
-    expect(classifySdkError(new Error("plain js error"))).toBe(
-      SelfCustodialErrorCode.Generic,
-    )
-    expect(classifySdkError("string thrown")).toBe(SelfCustodialErrorCode.Generic)
-    expect(classifySdkError(undefined)).toBe(SelfCustodialErrorCode.Generic)
-  })
+describe('classifySdkError', () => {
+  it('classifies non-SdkError exceptions as Generic', () => {
+    expect(classifySdkError(new Error('plain js error'))).toBe(SelfCustodialErrorCode.Generic);
+    expect(classifySdkError('string thrown')).toBe(SelfCustodialErrorCode.Generic);
+    expect(classifySdkError(undefined)).toBe(SelfCustodialErrorCode.Generic);
+  });
 
-  it("maps InsufficientFunds tag directly", () => {
-    expect(classifySdkError(sdkError("InsufficientFunds"))).toBe(
+  it('maps InsufficientFunds tag directly', () => {
+    expect(classifySdkError(sdkError('InsufficientFunds'))).toBe(
       SelfCustodialErrorCode.InsufficientFunds,
-    )
-  })
+    );
+  });
 
-  it("maps MaxDepositClaimFeeExceeded as InsufficientFunds (not enough left for fees)", () => {
-    expect(classifySdkError(sdkError("MaxDepositClaimFeeExceeded"))).toBe(
+  it('maps MaxDepositClaimFeeExceeded as InsufficientFunds (not enough left for fees)', () => {
+    expect(classifySdkError(sdkError('MaxDepositClaimFeeExceeded'))).toBe(
       SelfCustodialErrorCode.InsufficientFunds,
-    )
-  })
+    );
+  });
 
   /** A CPFP fee-reserve shortfall on a unilateral exit is not the user's balance being too
    *  low, so it must not render the insufficient-funds copy. */
-  it("maps InsufficientCpfpFunds (0.22) as Generic, not InsufficientFunds", () => {
-    expect(classifySdkError(sdkError("InsufficientCpfpFunds"))).toBe(
+  it('maps InsufficientCpfpFunds (0.22) as Generic, not InsufficientFunds', () => {
+    expect(classifySdkError(sdkError('InsufficientCpfpFunds'))).toBe(
       SelfCustodialErrorCode.Generic,
-    )
-  })
+    );
+  });
 
-  it("maps the 0.22 optimization/exit state conflicts to Generic", () => {
+  it('maps the 0.22 optimization/exit state conflicts to Generic', () => {
     for (const tag of [
-      "OptimizationAlreadyRunning",
-      "OptimizationCancelled",
-      "FundingUtxoConflict",
+      'OptimizationAlreadyRunning',
+      'OptimizationCancelled',
+      'FundingUtxoConflict',
     ]) {
-      expect(classifySdkError(sdkError(tag))).toBe(SelfCustodialErrorCode.Generic)
+      expect(classifySdkError(sdkError(tag))).toBe(SelfCustodialErrorCode.Generic);
     }
-  })
+  });
 
-  it("maps NetworkError and ChainServiceError to NetworkError", () => {
-    expect(classifySdkError(sdkError("NetworkError"))).toBe(
+  it('maps NetworkError and ChainServiceError to NetworkError', () => {
+    expect(classifySdkError(sdkError('NetworkError'))).toBe(SelfCustodialErrorCode.NetworkError);
+    expect(classifySdkError(sdkError('ChainServiceError'))).toBe(
       SelfCustodialErrorCode.NetworkError,
-    )
-    expect(classifySdkError(sdkError("ChainServiceError"))).toBe(
-      SelfCustodialErrorCode.NetworkError,
-    )
-  })
+    );
+  });
 
-  it("maps invalid-input shaped tags to InvalidInput", () => {
-    for (const tag of ["InvalidInput", "InvalidUuid", "LnurlError", "MissingUtxo"]) {
-      expect(classifySdkError(sdkError(tag))).toBe(SelfCustodialErrorCode.InvalidInput)
+  it('maps invalid-input shaped tags to InvalidInput', () => {
+    for (const tag of ['InvalidInput', 'InvalidUuid', 'LnurlError', 'MissingUtxo']) {
+      expect(classifySdkError(sdkError(tag))).toBe(SelfCustodialErrorCode.InvalidInput);
     }
-  })
+  });
 
-  it("maps purely technical tags to Generic", () => {
-    for (const tag of ["StorageError", "Signer"]) {
-      expect(classifySdkError(sdkError(tag))).toBe(SelfCustodialErrorCode.Generic)
+  it('maps purely technical tags to Generic', () => {
+    for (const tag of ['StorageError', 'Signer']) {
+      expect(classifySdkError(sdkError(tag))).toBe(SelfCustodialErrorCode.Generic);
     }
-  })
+  });
 
-  it("refines SparkError using its inner string", () => {
+  it('refines SparkError using its inner string', () => {
     expect(
-      classifySdkError(
-        sdkError("SparkError", ["Tree service error: insufficient funds"]),
-      ),
-    ).toBe(SelfCustodialErrorCode.InsufficientFunds)
-    expect(classifySdkError(sdkError("SparkError", ["amount below minimum"]))).toBe(
+      classifySdkError(sdkError('SparkError', ['Tree service error: insufficient funds'])),
+    ).toBe(SelfCustodialErrorCode.InsufficientFunds);
+    expect(classifySdkError(sdkError('SparkError', ['amount below minimum']))).toBe(
       SelfCustodialErrorCode.BelowMinimum,
-    )
-    expect(classifySdkError(sdkError("SparkError", ["network unreachable"]))).toBe(
+    );
+    expect(classifySdkError(sdkError('SparkError', ['network unreachable']))).toBe(
       SelfCustodialErrorCode.NetworkError,
-    )
-    expect(classifySdkError(sdkError("SparkError", ["request timeout"]))).toBe(
+    );
+    expect(classifySdkError(sdkError('SparkError', ['request timeout']))).toBe(
       SelfCustodialErrorCode.NetworkError,
-    )
-  })
+    );
+  });
 
-  it("refines Generic using its inner string (real-world conversion failure)", () => {
+  it('refines Generic using its inner string (real-world conversion failure)', () => {
     expect(
       classifySdkError(
-        sdkError("Generic", [
-          "Wallet: Service error: token output service error: insufficient funds",
+        sdkError('Generic', [
+          'Wallet: Service error: token output service error: insufficient funds',
         ]),
       ),
-    ).toBe(SelfCustodialErrorCode.InsufficientFunds)
-  })
+    ).toBe(SelfCustodialErrorCode.InsufficientFunds);
+  });
 
-  it("falls back to the tag mapping when no inner hint matches", () => {
-    expect(classifySdkError(sdkError("SparkError", ["some other failure"]))).toBe(
+  it('falls back to the tag mapping when no inner hint matches', () => {
+    expect(classifySdkError(sdkError('SparkError', ['some other failure']))).toBe(
       SelfCustodialErrorCode.Generic,
-    )
-    expect(classifySdkError(sdkError("Generic", ["unrecognized cause"]))).toBe(
+    );
+    expect(classifySdkError(sdkError('Generic', ['unrecognized cause']))).toBe(
       SelfCustodialErrorCode.Generic,
-    )
-  })
+    );
+  });
 
-  it("handles wrapper tags missing or malformed inner without throwing", () => {
-    expect(classifySdkError(sdkError("Generic"))).toBe(SelfCustodialErrorCode.Generic)
-    expect(classifySdkError({ tag: "SparkError", inner: [] })).toBe(
-      SelfCustodialErrorCode.Generic,
-    )
-  })
+  it('handles wrapper tags missing or malformed inner without throwing', () => {
+    expect(classifySdkError(sdkError('Generic'))).toBe(SelfCustodialErrorCode.Generic);
+    expect(classifySdkError({ tag: 'SparkError', inner: [] })).toBe(SelfCustodialErrorCode.Generic);
+  });
 
-  it("refines InvalidInput using its inner string", () => {
-    expect(classifySdkError(sdkError("InvalidInput", ["amount below minimum"]))).toBe(
+  it('refines InvalidInput using its inner string', () => {
+    expect(classifySdkError(sdkError('InvalidInput', ['amount below minimum']))).toBe(
       SelfCustodialErrorCode.BelowMinimum,
-    )
-  })
+    );
+  });
 
-  it("refines InsufficientFunds using its inner string", () => {
-    expect(
-      classifySdkError(sdkError("InsufficientFunds", ["amount below minimum"])),
-    ).toBe(SelfCustodialErrorCode.BelowMinimum)
-  })
+  it('refines InsufficientFunds using its inner string', () => {
+    expect(classifySdkError(sdkError('InsufficientFunds', ['amount below minimum']))).toBe(
+      SelfCustodialErrorCode.BelowMinimum,
+    );
+  });
 
-  it("falls back to the tag mapping for InvalidInput when no inner hint matches", () => {
-    expect(classifySdkError(sdkError("InvalidInput", ["some other failure"]))).toBe(
+  it('falls back to the tag mapping for InvalidInput when no inner hint matches', () => {
+    expect(classifySdkError(sdkError('InvalidInput', ['some other failure']))).toBe(
       SelfCustodialErrorCode.InvalidInput,
-    )
-  })
+    );
+  });
 
   it("locks INNER_HINTS precedence: 'minimum' wins over 'insufficient' when both match", () => {
     // The order in INNER_HINTS is load-bearing: "minimum" precedes "insufficient",
     // so an SDK error like "amount below minimum due to insufficient funds" classifies
     // as BelowMinimum (record-deleting) rather than InsufficientFunds (record-retrying).
     expect(
-      classifySdkError(
-        sdkError("SparkError", ["amount below minimum due to insufficient funds"]),
-      ),
-    ).toBe(SelfCustodialErrorCode.BelowMinimum)
-  })
+      classifySdkError(sdkError('SparkError', ['amount below minimum due to insufficient funds'])),
+    ).toBe(SelfCustodialErrorCode.BelowMinimum);
+  });
 
-  it("falls through to tag mapping when inner is an empty string", () => {
+  it('falls through to tag mapping when inner is an empty string', () => {
     // The `if (inner)` falsy-check in classifySdkError treats "" the same as
     // missing inner: tag-level mapping, no refinement.
-    expect(classifySdkError(sdkError("SparkError", [""]))).toBe(
-      SelfCustodialErrorCode.Generic,
-    )
-  })
-})
+    expect(classifySdkError(sdkError('SparkError', ['']))).toBe(SelfCustodialErrorCode.Generic);
+  });
+});
 
-describe("getSdkErrorReason", () => {
-  it("returns the LNURL service reason from a LnurlError inner string", () => {
-    expect(getSdkErrorReason(sdkError("LnurlError", ["Voucher already claimed"]))).toBe(
-      "Voucher already claimed",
-    )
-  })
+describe('getSdkErrorReason', () => {
+  it('returns the LNURL service reason from a LnurlError inner string', () => {
+    expect(getSdkErrorReason(sdkError('LnurlError', ['Voucher already claimed']))).toBe(
+      'Voucher already claimed',
+    );
+  });
 
-  it("returns undefined for non-LnurlError tags so raw SDK diagnostics never reach the user", () => {
-    expect(
-      getSdkErrorReason(sdkError("Generic", ["internal spark failure"])),
-    ).toBeUndefined()
-    expect(
-      getSdkErrorReason(sdkError("NetworkError", ["request timeout"])),
-    ).toBeUndefined()
-  })
+  it('returns undefined for non-LnurlError tags so raw SDK diagnostics never reach the user', () => {
+    expect(getSdkErrorReason(sdkError('Generic', ['internal spark failure']))).toBeUndefined();
+    expect(getSdkErrorReason(sdkError('NetworkError', ['request timeout']))).toBeUndefined();
+  });
 
-  it("returns undefined when a LnurlError carries no inner string", () => {
-    expect(getSdkErrorReason(sdkError("LnurlError"))).toBeUndefined()
-  })
+  it('returns undefined when a LnurlError carries no inner string', () => {
+    expect(getSdkErrorReason(sdkError('LnurlError'))).toBeUndefined();
+  });
 
-  it("returns undefined for non-SdkError throwables", () => {
-    expect(getSdkErrorReason(new Error("plain js error"))).toBeUndefined()
-  })
-})
+  it('returns undefined for non-SdkError throwables', () => {
+    expect(getSdkErrorReason(new Error('plain js error'))).toBeUndefined();
+  });
+});
 
-describe("isSelfCustodialErrorCode", () => {
-  it("accepts every self-custodial code", () => {
+describe('isSelfCustodialErrorCode', () => {
+  it('accepts every self-custodial code', () => {
     for (const code of Object.values(SelfCustodialErrorCode)) {
-      expect(isSelfCustodialErrorCode(code)).toBe(true)
+      expect(isSelfCustodialErrorCode(code)).toBe(true);
     }
-  })
+  });
 
-  it("rejects undefined, custodial messages and near-misses", () => {
-    expect(isSelfCustodialErrorCode(undefined)).toBe(false)
-    expect(isSelfCustodialErrorCode("Insufficient balance")).toBe(false)
-    expect(isSelfCustodialErrorCode("sc_unknown")).toBe(false)
-    expect(isSelfCustodialErrorCode("")).toBe(false)
-  })
-})
+  it('rejects undefined, custodial messages and near-misses', () => {
+    expect(isSelfCustodialErrorCode(undefined)).toBe(false);
+    expect(isSelfCustodialErrorCode('Insufficient balance')).toBe(false);
+    expect(isSelfCustodialErrorCode('sc_unknown')).toBe(false);
+    expect(isSelfCustodialErrorCode('')).toBe(false);
+  });
+});
 
-describe("SdkError without an inner payload", () => {
-  it("falls back to the tag mapping when a refinable error carries no inner field", () => {
-    expect(classifySdkError({ tag: "InsufficientFunds" })).toBe(
+describe('SdkError without an inner payload', () => {
+  it('falls back to the tag mapping when a refinable error carries no inner field', () => {
+    expect(classifySdkError({ tag: 'InsufficientFunds' })).toBe(
       SelfCustodialErrorCode.InsufficientFunds,
-    )
-    expect(classifySdkError({ tag: "Generic" })).toBe(SelfCustodialErrorCode.Generic)
-  })
+    );
+    expect(classifySdkError({ tag: 'Generic' })).toBe(SelfCustodialErrorCode.Generic);
+  });
 
-  it("has no reason for an LnurlError without an inner field", () => {
-    expect(getSdkErrorReason({ tag: "LnurlError" })).toBeUndefined()
-  })
-})
+  it('has no reason for an LnurlError without an inner field', () => {
+    expect(getSdkErrorReason({ tag: 'LnurlError' })).toBeUndefined();
+  });
+});

@@ -1,37 +1,37 @@
-import React, { useCallback, useState } from "react"
-import { ActivityIndicator, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { ContactSupportRow, InfoCard, StatementItem } from '@app/components/card-screen';
+import { Screen } from '@app/components/screen';
+import { YearSelector } from '@app/components/year-selector';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { Screen } from "@app/components/screen"
-import { YearSelector } from "@app/components/year-selector"
-import { ContactSupportRow, InfoCard, StatementItem } from "@app/components/card-screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-
-import { useStatementsData } from "./hooks"
+import { useStatementsData } from './hooks';
 
 export const CardStatementsScreen: React.FC = () => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { statements, yearOptions, currentYear, loading } = useStatementsData()
+  const { statements, yearOptions, currentYear, loading } = useStatementsData();
 
-  const [selectedYear, setSelectedYear] = useState(currentYear)
+  const [selectedYear, setSelectedYear] = useState(currentYear);
   // TODO: uncomment when CardStatements notification category is available in blink core
   // const [notificationsEnabled, setNotificationsEnabled] = useState(true)
 
-  const currentStatement = statements.find((s) => s.isCurrent)
-  const monthlyStatements = statements.filter((s) => s.year === selectedYear)
+  const currentStatement = statements.find((s) => s.isCurrent);
+  const monthlyStatements = statements.filter((s) => s.year === selectedYear);
 
   const getStatementsLabel = useCallback(
     (count: number): string => {
-      if (count === 0) return LL.CardFlow.CardStatements.noStatements()
-      return LL.CardFlow.CardStatements.statementsCount({ count: count.toString() })
+      if (count === 0) return LL.CardFlow.CardStatements.noStatements();
+      return LL.CardFlow.CardStatements.statementsCount({ count: count.toString() });
     },
     [LL],
-  )
+  );
 
   /*
    * TODO: uncomment when PDF download is available
@@ -48,23 +48,17 @@ export const CardStatementsScreen: React.FC = () => {
     return (
       <Screen preset="scroll">
         <View style={styles.loadingContainer}>
-          <ActivityIndicator
-            testID="activity-indicator"
-            size="large"
-            color={colors.primary}
-          />
+          <ActivityIndicator testID="activity-indicator" size="large" color={colors.primary} />
         </View>
       </Screen>
-    )
+    );
   }
 
   return (
     <Screen preset="scroll">
       <View style={styles.content}>
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>
-            {LL.CardFlow.CardStatements.selectYear()}
-          </Text>
+          <Text style={styles.sectionLabel}>{LL.CardFlow.CardStatements.selectYear()}</Text>
           <YearSelector
             years={yearOptions}
             selectedYear={selectedYear}
@@ -75,34 +69,26 @@ export const CardStatementsScreen: React.FC = () => {
 
         {currentStatement && (
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>
-              {LL.CardFlow.CardStatements.currentStatement()}
-            </Text>
+            <Text style={styles.sectionLabel}>{LL.CardFlow.CardStatements.currentStatement()}</Text>
             <View style={styles.currentStatementCard}>
               <View style={styles.currentStatementColumn}>
                 <Text style={styles.currentStatementLabel}>
                   {LL.CardFlow.CardStatements.statementPeriod()}
                 </Text>
-                <Text style={styles.currentStatementValue}>
-                  {currentStatement.period}
-                </Text>
+                <Text style={styles.currentStatementValue}>{currentStatement.period}</Text>
               </View>
               <View style={styles.currentStatementColumn}>
                 <Text style={styles.currentStatementLabel}>
                   {LL.CardFlow.CardStatements.totalSpent()}
                 </Text>
-                <Text style={styles.currentStatementValue}>
-                  {currentStatement.totalSpent}
-                </Text>
+                <Text style={styles.currentStatementValue}>{currentStatement.totalSpent}</Text>
               </View>
             </View>
           </View>
         )}
 
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>
-            {LL.CardFlow.CardStatements.monthlyStatements()}
-          </Text>
+          <Text style={styles.sectionLabel}>{LL.CardFlow.CardStatements.monthlyStatements()}</Text>
           <View style={styles.statementsContainer}>
             {/*
              * TODO: uncomment when PDF download is available
@@ -178,14 +164,14 @@ export const CardStatementsScreen: React.FC = () => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   loadingContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   content: {
     paddingHorizontal: 24,
@@ -199,13 +185,13 @@ const useStyles = makeStyles(({ colors }) => ({
   sectionLabel: {
     color: colors.black,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 20,
   },
   currentStatementCard: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.grey5,
     borderRadius: 8,
     paddingHorizontal: 14,
@@ -219,15 +205,15 @@ const useStyles = makeStyles(({ colors }) => ({
   currentStatementLabel: {
     color: colors.grey2,
     fontSize: 12,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 18,
   },
   currentStatementValue: {
     color: colors.black,
     fontSize: 18,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "600",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '600',
     lineHeight: 24,
   },
   statementsContainer: {
@@ -237,4 +223,4 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 0,
     borderRadius: 8,
   },
-}))
+}));

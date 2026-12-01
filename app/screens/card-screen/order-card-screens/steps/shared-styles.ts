@@ -1,4 +1,4 @@
-import { makeStyles } from "@rn-vui/themed"
+import { makeStyles } from '@rn-vui/themed';
 
 export const useSharedStepStyles = makeStyles(({ colors }) => ({
   section: {
@@ -7,8 +7,8 @@ export const useSharedStepStyles = makeStyles(({ colors }) => ({
   sectionTitle: {
     color: colors.black,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 20,
   },
   settingsGroupContainer: {
@@ -18,4 +18,4 @@ export const useSharedStepStyles = makeStyles(({ colors }) => ({
   dividerStyle: {
     marginHorizontal: 22,
   },
-}))
+}));

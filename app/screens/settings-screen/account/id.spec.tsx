@@ -1,37 +1,35 @@
-import React from "react"
-import { fireEvent, render, screen } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import theme from '@app/rne-theme/theme';
+import { AccountId } from '@app/screens/settings-screen/account/id';
+import { AccountType } from '@app/types/wallet';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import theme from "@app/rne-theme/theme"
-import { AccountId } from "@app/screens/settings-screen/account/id"
-import { AccountType } from "@app/types/wallet"
+const mockUseSettingsScreenQuery = jest.fn();
+const mockUseSelfCustodialAccountInfo = jest.fn();
+const mockCopyToClipboard = jest.fn();
+let mockActiveAccount: { id: string; type: AccountType } | undefined;
 
-const mockUseSettingsScreenQuery = jest.fn()
-const mockUseSelfCustodialAccountInfo = jest.fn()
-const mockCopyToClipboard = jest.fn()
-let mockActiveAccount: { id: string; type: AccountType } | undefined
-
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
   useSettingsScreenQuery: (options: unknown) => mockUseSettingsScreenQuery(options),
-}))
+}));
 
-jest.mock("@app/hooks/use-account-registry", () => ({
+jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({ activeAccount: mockActiveAccount }),
-}))
+}));
 
-jest.mock("@app/self-custodial/hooks/use-self-custodial-account-info", () => ({
+jest.mock('@app/self-custodial/hooks/use-self-custodial-account-info', () => ({
   useSelfCustodialAccountInfo: () => mockUseSelfCustodialAccountInfo(),
-}))
+}));
 
-jest.mock("@app/hooks", () => ({
+jest.mock('@app/hooks', () => ({
   useClipboard: () => ({ copyToClipboard: mockCopyToClipboard }),
-}))
+}));
 
-const MASK = "•".repeat(20)
+const MASK = '•'.repeat(20);
 
 const renderAccountId = () =>
   render(
@@ -40,131 +38,131 @@ const renderAccountId = () =>
         <AccountId />
       </TypesafeI18n>
     </ThemeProvider>,
-  )
+  );
 
-describe("AccountId", () => {
-  let LL: ReturnType<typeof i18nObject>
+describe('AccountId', () => {
+  let LL: ReturnType<typeof i18nObject>;
 
   beforeEach(() => {
-    loadLocale("en")
-    LL = i18nObject("en")
-    jest.clearAllMocks()
-    mockActiveAccount = { id: "custodial-1", type: AccountType.Custodial }
+    loadLocale('en');
+    LL = i18nObject('en');
+    jest.clearAllMocks();
+    mockActiveAccount = { id: 'custodial-1', type: AccountType.Custodial };
     mockUseSettingsScreenQuery.mockReturnValue({
-      data: { me: { defaultAccount: { id: "account-abcdef123456" } } },
+      data: { me: { defaultAccount: { id: 'account-abcdef123456' } } },
       loading: false,
-    })
+    });
     mockUseSelfCustodialAccountInfo.mockReturnValue({
-      identityPubkey: "02deadbeefcafe",
+      identityPubkey: '02deadbeefcafe',
       loading: false,
-    })
-  })
+    });
+  });
 
-  describe("custodial account", () => {
-    it("shows the masked account id with its last six characters upper-cased", () => {
-      renderAccountId()
+  describe('custodial account', () => {
+    it('shows the masked account id with its last six characters upper-cased', () => {
+      renderAccountId();
 
-      expect(screen.getByText(LL.AccountScreen.accountId())).toBeTruthy()
-      expect(screen.getByText(`${MASK} 123456`)).toBeTruthy()
-      expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({ skip: false })
-    })
+      expect(screen.getByText(LL.AccountScreen.accountId())).toBeTruthy();
+      expect(screen.getByText(`${MASK} 123456`)).toBeTruthy();
+      expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({ skip: false });
+    });
 
-    it("upper-cases letters in the visible tail", () => {
+    it('upper-cases letters in the visible tail', () => {
       mockUseSettingsScreenQuery.mockReturnValue({
-        data: { me: { defaultAccount: { id: "account-00abcdef" } } },
+        data: { me: { defaultAccount: { id: 'account-00abcdef' } } },
         loading: false,
-      })
+      });
 
-      renderAccountId()
+      renderAccountId();
 
-      expect(screen.getByText(`${MASK} ABCDEF`)).toBeTruthy()
-    })
+      expect(screen.getByText(`${MASK} ABCDEF`)).toBeTruthy();
+    });
 
-    it("copies the full account id with the custodial message", () => {
-      renderAccountId()
+    it('copies the full account id with the custodial message', () => {
+      renderAccountId();
 
-      fireEvent.press(screen.getByTestId(`${MASK} 123456-right`))
+      fireEvent.press(screen.getByTestId(`${MASK} 123456-right`));
 
       expect(mockCopyToClipboard).toHaveBeenCalledWith({
-        content: "account-abcdef123456",
+        content: 'account-abcdef123456',
         message: LL.AccountScreen.copiedAccountId(),
-      })
-    })
+      });
+    });
 
-    it("renders nothing once loaded without an account id", () => {
-      mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: false })
+    it('renders nothing once loaded without an account id', () => {
+      mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: false });
 
-      renderAccountId()
+      renderAccountId();
 
-      expect(screen.queryByText(LL.AccountScreen.accountId())).toBeNull()
-      expect(screen.toJSON()).toBeNull()
-    })
+      expect(screen.queryByText(LL.AccountScreen.accountId())).toBeNull();
+      expect(screen.toJSON()).toBeNull();
+    });
 
-    it("renders a loading row while the query is in flight", () => {
-      mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: true })
+    it('renders a loading row while the query is in flight', () => {
+      mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: true });
 
-      renderAccountId()
+      renderAccountId();
 
-      expect(screen.getByText(LL.AccountScreen.accountId())).toBeTruthy()
-      expect(screen.queryByText(new RegExp(MASK))).toBeNull()
-    })
+      expect(screen.getByText(LL.AccountScreen.accountId())).toBeTruthy();
+      expect(screen.queryByText(new RegExp(MASK))).toBeNull();
+    });
 
-    it("treats a missing active account as custodial", () => {
-      mockActiveAccount = undefined
+    it('treats a missing active account as custodial', () => {
+      mockActiveAccount = undefined;
 
-      renderAccountId()
+      renderAccountId();
 
-      expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({ skip: false })
-      expect(screen.getByText(`${MASK} 123456`)).toBeTruthy()
-    })
-  })
+      expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({ skip: false });
+      expect(screen.getByText(`${MASK} 123456`)).toBeTruthy();
+    });
+  });
 
-  describe("self-custodial account", () => {
+  describe('self-custodial account', () => {
     beforeEach(() => {
-      mockActiveAccount = { id: "sc-1", type: AccountType.SelfCustodial }
-    })
+      mockActiveAccount = { id: 'sc-1', type: AccountType.SelfCustodial };
+    });
 
-    it("skips the custodial query and shows the masked public key", () => {
-      renderAccountId()
+    it('skips the custodial query and shows the masked public key', () => {
+      renderAccountId();
 
-      expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({ skip: true })
-      expect(screen.getByText(LL.AccountScreen.publicKey())).toBeTruthy()
-      expect(screen.getByText(`${MASK} EFCAFE`)).toBeTruthy()
-    })
+      expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({ skip: true });
+      expect(screen.getByText(LL.AccountScreen.publicKey())).toBeTruthy();
+      expect(screen.getByText(`${MASK} EFCAFE`)).toBeTruthy();
+    });
 
-    it("copies the full public key with the self-custodial message", () => {
-      renderAccountId()
+    it('copies the full public key with the self-custodial message', () => {
+      renderAccountId();
 
-      fireEvent.press(screen.getByTestId(`${MASK} EFCAFE-right`))
+      fireEvent.press(screen.getByTestId(`${MASK} EFCAFE-right`));
 
       expect(mockCopyToClipboard).toHaveBeenCalledWith({
-        content: "02deadbeefcafe",
+        content: '02deadbeefcafe',
         message: LL.AccountScreen.copiedPublicKey(),
-      })
-    })
+      });
+    });
 
-    it("uses the self-custodial loading state, ignoring the custodial one", () => {
-      mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: false })
+    it('uses the self-custodial loading state, ignoring the custodial one', () => {
+      mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: false });
       mockUseSelfCustodialAccountInfo.mockReturnValue({
-        identityPubkey: "",
+        identityPubkey: '',
         loading: true,
-      })
+      });
 
-      renderAccountId()
+      renderAccountId();
 
-      expect(screen.getByText(LL.AccountScreen.publicKey())).toBeTruthy()
-      expect(screen.queryByText(new RegExp(MASK))).toBeNull()
-    })
+      expect(screen.getByText(LL.AccountScreen.publicKey())).toBeTruthy();
+      expect(screen.queryByText(new RegExp(MASK))).toBeNull();
+    });
 
-    it("renders nothing once loaded without a public key", () => {
+    it('renders nothing once loaded without a public key', () => {
       mockUseSelfCustodialAccountInfo.mockReturnValue({
-        identityPubkey: "",
+        identityPubkey: '',
         loading: false,
-      })
+      });
 
-      renderAccountId()
+      renderAccountId();
 
-      expect(screen.toJSON()).toBeNull()
-    })
-  })
-})
+      expect(screen.toJSON()).toBeNull();
+    });
+  });
+});

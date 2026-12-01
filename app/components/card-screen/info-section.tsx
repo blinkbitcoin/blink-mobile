@@ -1,22 +1,22 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text } from "@rn-vui/themed"
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { InfoRow } from "./info-row"
+import { InfoRow } from './info-row';
 
 type InfoItem = {
-  label: string
-  value: string
-  valueColor?: string
-}
+  label: string;
+  value: string;
+  valueColor?: string;
+};
 
 type InfoSectionProps = {
-  title: string
-  items: InfoItem[]
-}
+  title: string;
+  items: InfoItem[];
+};
 
 export const InfoSection: React.FC<InfoSectionProps> = ({ title, items }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   return (
     <View style={styles.container}>
@@ -32,8 +32,8 @@ export const InfoSection: React.FC<InfoSectionProps> = ({ title, items }) => {
         ))}
       </View>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -42,8 +42,8 @@ const useStyles = makeStyles(({ colors }) => ({
   title: {
     color: colors.black,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 20,
   },
   card: {
@@ -53,4 +53,4 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: 14,
     gap: 14,
   },
-}))
+}));

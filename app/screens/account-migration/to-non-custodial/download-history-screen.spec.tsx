@@ -1,240 +1,231 @@
-import React from "react"
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react-native"
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { MigrationDownloadHistoryScreen } from '@app/screens/account-migration/to-non-custodial/download-history-screen';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { walletOverviewQueryResult } from '../../../../__tests__/screens/account-migration/helpers';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+loadLocale('en');
+const LL = i18nObject('en');
 
-import { MigrationDownloadHistoryScreen } from "@app/screens/account-migration/to-non-custodial/download-history-screen"
-import { ContextForScreen } from "../../../../__tests__/screens/helper"
-import { walletOverviewQueryResult } from "../../../../__tests__/screens/account-migration/helpers"
-import { flushEffects } from "../../../../__tests__/helpers/flush-effects"
+const mockNavigate = jest.fn();
+const mockNavigateToCheckpoint = jest.fn();
+const mockExportCsv = jest.fn();
+const mockUseWalletOverviewScreenQuery = jest.fn();
+const mockUseMigrationCheckpoint = jest.fn();
+const mockReportError = jest.fn();
 
-loadLocale("en")
-const LL = i18nObject("en")
-
-const mockNavigate = jest.fn()
-const mockNavigateToCheckpoint = jest.fn()
-const mockExportCsv = jest.fn()
-const mockUseWalletOverviewScreenQuery = jest.fn()
-const mockUseMigrationCheckpoint = jest.fn()
-const mockReportError = jest.fn()
-
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate }),
-}))
+}));
 
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
   useWalletOverviewScreenQuery: () => mockUseWalletOverviewScreenQuery(),
-}))
+}));
 
-jest.mock("@app/graphql/is-authed-context", () => ({
-  ...jest.requireActual("@app/graphql/is-authed-context"),
+jest.mock('@app/graphql/is-authed-context', () => ({
+  ...jest.requireActual('@app/graphql/is-authed-context'),
   useIsAuthed: () => true,
-}))
+}));
 
-jest.mock("@app/screens/account-migration/hooks", () => ({
-  ...jest.requireActual("@app/screens/account-migration/hooks"),
+jest.mock('@app/screens/account-migration/hooks', () => ({
+  ...jest.requireActual('@app/screens/account-migration/hooks'),
   useMigrationCheckpoint: () => mockUseMigrationCheckpoint(),
-}))
+}));
 
-jest.mock("@app/custodial/hooks/use-export-transactions-csv", () => ({
+jest.mock('@app/custodial/hooks/use-export-transactions-csv', () => ({
   useExportTransactionsCsv: () => ({ exportCsv: mockExportCsv, loading: false }),
-}))
+}));
 
-jest.mock("@app/utils/error-logging", () => ({
-  ...jest.requireActual("@app/utils/error-logging"),
+jest.mock('@app/utils/error-logging', () => ({
+  ...jest.requireActual('@app/utils/error-logging'),
   reportError: (...args: unknown[]) => mockReportError(...args),
-}))
+}));
 
-const mockToastShow = jest.fn()
-jest.mock("@app/utils/toast", () => ({
-  ...jest.requireActual("@app/utils/toast"),
+const mockToastShow = jest.fn();
+jest.mock('@app/utils/toast', () => ({
+  ...jest.requireActual('@app/utils/toast'),
   toastShow: (...args: unknown[]) => mockToastShow(...args),
-}))
+}));
 
 const renderScreen = () =>
   render(
     <ContextForScreen>
       <MigrationDownloadHistoryScreen />
     </ContextForScreen>,
-  )
+  );
 
 const pressDownload = () =>
-  fireEvent.press(screen.getByText(LL.AccountMigration.downloadHistoryDownloadCta()))
+  fireEvent.press(screen.getByText(LL.AccountMigration.downloadHistoryDownloadCta()));
 
 const pressSecondary = () =>
-  fireEvent.press(screen.getByTestId("migration-download-history-continue"))
+  fireEvent.press(screen.getByTestId('migration-download-history-continue'));
 
 const isContinueDisabled = () =>
-  screen.getByTestId("migration-download-history-continue").props.accessibilityState
-    ?.disabled
+  screen.getByTestId('migration-download-history-continue').props.accessibilityState?.disabled;
 
-describe("MigrationDownloadHistoryScreen", () => {
+describe('MigrationDownloadHistoryScreen', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    loadLocale("en")
+    jest.clearAllMocks();
+    loadLocale('en');
     mockUseWalletOverviewScreenQuery.mockReturnValue(
       walletOverviewQueryResult({ btcBalance: 1, usdBalance: 1 }),
-    )
+    );
     mockUseMigrationCheckpoint.mockReturnValue({
       navigateToCheckpoint: mockNavigateToCheckpoint,
       loading: false,
-    })
-    mockExportCsv.mockResolvedValue(true)
-  })
+    });
+    mockExportCsv.mockResolvedValue(true);
+  });
 
-  it("renders the clock hero, title, body and both actions", async () => {
-    renderScreen()
-    await flushEffects()
+  it('renders the clock hero, title, body and both actions', async () => {
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByTestId("icon-clock")).toBeTruthy()
-    expect(screen.getByText(LL.AccountMigration.downloadHistoryTitle())).toBeTruthy()
-    expect(screen.getByText(LL.AccountMigration.downloadHistoryBody())).toBeTruthy()
-    expect(
-      screen.getByText(LL.AccountMigration.downloadHistoryDownloadCta()),
-    ).toBeTruthy()
-    expect(screen.getByText(LL.common.skip())).toBeTruthy()
-  })
+    expect(screen.getByTestId('icon-clock')).toBeTruthy();
+    expect(screen.getByText(LL.AccountMigration.downloadHistoryTitle())).toBeTruthy();
+    expect(screen.getByText(LL.AccountMigration.downloadHistoryBody())).toBeTruthy();
+    expect(screen.getByText(LL.AccountMigration.downloadHistoryDownloadCta())).toBeTruthy();
+    expect(screen.getByText(LL.common.skip())).toBeTruthy();
+  });
 
-  it("labels the secondary action Skip until the CSV is downloaded, then Continue", async () => {
-    renderScreen()
-    await flushEffects()
+  it('labels the secondary action Skip until the CSV is downloaded, then Continue', async () => {
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByText(LL.common.skip())).toBeTruthy()
-    expect(screen.queryByText(LL.common.continue())).toBeNull()
+    expect(screen.getByText(LL.common.skip())).toBeTruthy();
+    expect(screen.queryByText(LL.common.continue())).toBeNull();
 
-    pressDownload()
+    pressDownload();
 
-    await waitFor(() => expect(screen.getByText(LL.common.continue())).toBeTruthy())
-    expect(screen.queryByText(LL.common.skip())).toBeNull()
-  })
+    await waitFor(() => expect(screen.getByText(LL.common.continue())).toBeTruthy());
+    expect(screen.queryByText(LL.common.skip())).toBeNull();
+  });
 
-  it("downloads the CSV without leaving the screen", async () => {
-    renderScreen()
-    await flushEffects()
+  it('downloads the CSV without leaving the screen', async () => {
+    renderScreen();
+    await flushEffects();
 
-    pressDownload()
+    pressDownload();
 
-    await waitFor(() => expect(mockExportCsv).toHaveBeenCalledWith(["btc-1", "usd-1"]))
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    await waitFor(() => expect(mockExportCsv).toHaveBeenCalledWith(['btc-1', 'usd-1']));
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
-  it("reports the error with a visible toast and stays on screen when the export fails", async () => {
-    mockExportCsv.mockRejectedValue(new Error("export failed"))
-    renderScreen()
-    await flushEffects()
+  it('reports the error with a visible toast and stays on screen when the export fails', async () => {
+    mockExportCsv.mockRejectedValue(new Error('export failed'));
+    renderScreen();
+    await flushEffects();
 
-    pressDownload()
+    pressDownload();
 
-    await waitFor(() => expect(mockReportError).toHaveBeenCalled())
-    expect(mockToastShow).toHaveBeenCalled()
-    expect(mockNavigate).not.toHaveBeenCalled()
-    expect(screen.getByText(LL.common.skip())).toBeTruthy()
-  })
+    await waitFor(() => expect(mockReportError).toHaveBeenCalled());
+    expect(mockToastShow).toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(screen.getByText(LL.common.skip())).toBeTruthy();
+  });
 
-  it("keeps the secondary action on Skip when the user dismisses the share sheet", async () => {
-    mockExportCsv.mockResolvedValue(false)
-    renderScreen()
-    await flushEffects()
+  it('keeps the secondary action on Skip when the user dismisses the share sheet', async () => {
+    mockExportCsv.mockResolvedValue(false);
+    renderScreen();
+    await flushEffects();
 
-    pressDownload()
+    pressDownload();
 
-    await waitFor(() => expect(mockExportCsv).toHaveBeenCalled())
-    expect(mockToastShow).not.toHaveBeenCalled()
-    expect(screen.getByText(LL.common.skip())).toBeTruthy()
-    expect(screen.queryByText(LL.common.continue())).toBeNull()
-  })
+    await waitFor(() => expect(mockExportCsv).toHaveBeenCalled());
+    expect(mockToastShow).not.toHaveBeenCalled();
+    expect(screen.getByText(LL.common.skip())).toBeTruthy();
+    expect(screen.queryByText(LL.common.continue())).toBeNull();
+  });
 
-  it("allows downloading multiple times before continuing", async () => {
-    renderScreen()
-    await flushEffects()
+  it('allows downloading multiple times before continuing', async () => {
+    renderScreen();
+    await flushEffects();
 
-    pressDownload()
-    await flushEffects()
-    pressDownload()
-    await flushEffects()
+    pressDownload();
+    await flushEffects();
+    pressDownload();
+    await flushEffects();
 
-    expect(mockExportCsv).toHaveBeenCalledTimes(2)
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    expect(mockExportCsv).toHaveBeenCalledTimes(2);
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
-  it("disables Continue while a download is in progress", async () => {
-    let resolveExport: () => void = () => {}
+  it('disables Continue while a download is in progress', async () => {
+    let resolveExport: () => void = () => {};
     mockExportCsv.mockReturnValue(
       new Promise<void>((resolve) => {
-        resolveExport = resolve
+        resolveExport = resolve;
       }),
-    )
-    renderScreen()
-    await flushEffects()
+    );
+    renderScreen();
+    await flushEffects();
 
-    pressDownload()
-    expect(isContinueDisabled()).toBe(true)
+    pressDownload();
+    expect(isContinueDisabled()).toBe(true);
 
     await act(async () => {
-      resolveExport()
-    })
+      resolveExport();
+    });
 
-    expect(isContinueDisabled()).toBe(false)
-  })
+    expect(isContinueDisabled()).toBe(false);
+  });
 
-  it("disables Download but keeps Skip available while the wallet balances load", async () => {
+  it('disables Download but keeps Skip available while the wallet balances load', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       loading: true,
       error: undefined,
       refetch: jest.fn(),
-    })
-    renderScreen()
-    await flushEffects()
+    });
+    renderScreen();
+    await flushEffects();
 
     expect(
-      screen.getByTestId("migration-download-history-cta").props.accessibilityState
-        ?.disabled,
-    ).toBe(true)
-    expect(isContinueDisabled()).toBe(false)
-  })
+      screen.getByTestId('migration-download-history-cta').props.accessibilityState?.disabled,
+    ).toBe(true);
+    expect(isContinueDisabled()).toBe(false);
+  });
 
-  it("keeps Download disabled but Skip available when the wallet query errors", async () => {
+  it('keeps Download disabled but Skip available when the wallet query errors', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: new Error("wallets failed"),
+      error: new Error('wallets failed'),
       refetch: jest.fn(),
-    })
-    renderScreen()
-    await flushEffects()
+    });
+    renderScreen();
+    await flushEffects();
 
     expect(
-      screen.getByTestId("migration-download-history-cta").props.accessibilityState
-        ?.disabled,
-    ).toBe(true)
-    expect(isContinueDisabled()).toBe(false)
-  })
+      screen.getByTestId('migration-download-history-cta').props.accessibilityState?.disabled,
+    ).toBe(true);
+    expect(isContinueDisabled()).toBe(false);
+  });
 
-  it("disables both actions while the migration checkpoint is loading", async () => {
+  it('disables both actions while the migration checkpoint is loading', async () => {
     mockUseMigrationCheckpoint.mockReturnValue({
       navigateToCheckpoint: mockNavigateToCheckpoint,
       loading: true,
-    })
-    renderScreen()
-    await flushEffects()
+    });
+    renderScreen();
+    await flushEffects();
 
     expect(
-      screen.getByTestId("migration-download-history-cta").props.accessibilityState
-        ?.disabled,
-    ).toBe(true)
-    expect(isContinueDisabled()).toBe(true)
-  })
+      screen.getByTestId('migration-download-history-cta').props.accessibilityState?.disabled,
+    ).toBe(true);
+    expect(isContinueDisabled()).toBe(true);
+  });
 
-  it("continues the migration flow when the secondary action is pressed", async () => {
-    renderScreen()
-    await flushEffects()
+  it('continues the migration flow when the secondary action is pressed', async () => {
+    renderScreen();
+    await flushEffects();
 
-    pressSecondary()
+    pressSecondary();
 
-    expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1)
-  })
-})
+    expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1);
+  });
+});

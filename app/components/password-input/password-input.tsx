@@ -1,18 +1,18 @@
-import React, { useState } from "react"
-import { Pressable, TextInput, View } from "react-native"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
 
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "../atomic/galoy-icon"
+import { GaloyIcon } from '../atomic/galoy-icon';
 
 type PasswordInputProps = {
-  label: string
-  value: string
-  onChangeText: (text: string) => void
-  onBlur?: () => void
-  placeholder?: string
-  error?: string
-}
+  label: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  onBlur?: () => void;
+  placeholder?: string;
+  error?: string;
+};
 
 export const PasswordInput: React.FC<PasswordInputProps> = ({
   label,
@@ -22,11 +22,11 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
   placeholder,
   error,
 }) => {
-  const [secure, setSecure] = useState(true)
-  const styles = useStyles()
+  const [secure, setSecure] = useState(true);
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <View style={styles.container}>
@@ -45,11 +45,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           autoCorrect={false}
         />
         <Pressable onPress={() => setSecure((prev) => !prev)} style={styles.eyeButton}>
-          <GaloyIcon
-            name={secure ? "eye" : "eye-slash"}
-            size={16}
-            color={colors.primary}
-          />
+          <GaloyIcon name={secure ? 'eye' : 'eye-slash'} size={16} color={colors.primary} />
         </Pressable>
       </View>
       <View style={styles.errorRow}>
@@ -61,8 +57,8 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
         ) : null}
       </View>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {},
@@ -73,8 +69,8 @@ const useStyles = makeStyles(({ colors }) => ({
     marginBottom: 3,
   },
   inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.grey5,
     borderRadius: 8,
     minHeight: 50,
@@ -92,8 +88,8 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 8,
   },
   errorRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
     height: 16,
   },
@@ -101,4 +97,4 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 12,
     color: colors.error,
   },
-}))
+}));

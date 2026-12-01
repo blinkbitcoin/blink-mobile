@@ -1,8 +1,7 @@
-import React from "react"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type React from 'react';
 
-import { useI18nContext } from "@app/i18n/i18n-react"
-
-import { NotificationCardUI } from "../notifications/notification-card-ui"
+import { NotificationCardUI } from '../notifications/notification-card-ui';
 
 /**
  * The home bulletin for offboard-only regions, telling the user to withdraw their
@@ -11,12 +10,12 @@ import { NotificationCardUI } from "../notifications/notification-card-ui"
  * and no press feedback. Visibility is owned by useOffboardOnlyBulletin.
  */
 export const OffboardOnlyBulletin: React.FC = () => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   return (
     <NotificationCardUI
       title={LL.AccountMigration.offboardBulletin.title()}
       text={LL.AccountMigration.offboardBulletin.body()}
     />
-  )
-}
+  );
+};

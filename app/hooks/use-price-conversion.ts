@@ -1,78 +1,72 @@
-import { useMemo } from "react"
-
-import { recordAppError } from "@app/utils/error-reporting"
-
 import {
   useRealtimePriceQuery,
   useRealtimePriceUnauthedQuery,
   WalletCurrency,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
 import {
   createToDisplayAmount,
   DisplayCurrency,
-  MoneyAmount,
+  type MoneyAmount,
   moneyAmountIsCurrencyType,
-  WalletOrDisplayCurrency,
-} from "@app/types/amounts"
-import { AccountType } from "@app/types/wallet"
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
+import { AccountType } from '@app/types/wallet';
+import { recordAppError } from '@app/utils/error-reporting';
+import { useMemo } from 'react';
 
-import { useAccountRegistry } from "./use-account-registry"
-import { useEffectiveDisplayCurrency } from "./use-effective-display-currency"
+import { useAccountRegistry } from './use-account-registry';
+import { useEffectiveDisplayCurrency } from './use-effective-display-currency';
 
-export const SATS_PER_BTC = 100000000
+export const SATS_PER_BTC = 100000000;
 
-const PRICE_POLL_INTERVAL_MS = 5 * 60 * 1000
+const PRICE_POLL_INTERVAL_MS = 5 * 60 * 1000;
 
 export const usePriceConversion = () => {
-  const isAuthed = useIsAuthed()
-  const { activeAccount } = useAccountRegistry()
-  const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial
-  const { displayCurrency } = useEffectiveDisplayCurrency()
+  const isAuthed = useIsAuthed();
+  const { activeAccount } = useAccountRegistry();
+  const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial;
+  const { displayCurrency } = useEffectiveDisplayCurrency();
 
-  const skipAuthed = !isAuthed || isSelfCustodial
+  const skipAuthed = !isAuthed || isSelfCustodial;
   const { data: authedData } = useRealtimePriceQuery({
     skip: skipAuthed,
-    fetchPolicy: "cache-and-network",
-  })
-  const authedPrice = authedData?.me?.defaultAccount?.realtimePrice
+    fetchPolicy: 'cache-and-network',
+  });
+  const authedPrice = authedData?.me?.defaultAccount?.realtimePrice;
 
-  const skipUnauthed = !isSelfCustodial && (isAuthed || Boolean(authedPrice))
+  const skipUnauthed = !isSelfCustodial && (isAuthed || Boolean(authedPrice));
   const { data: unauthedData } = useRealtimePriceUnauthedQuery({
     skip: skipUnauthed,
     variables: { currency: displayCurrency },
     pollInterval: skipUnauthed ? undefined : PRICE_POLL_INTERVAL_MS,
-    fetchPolicy: "cache-and-network",
-  })
+    fetchPolicy: 'cache-and-network',
+  });
 
   const candidatePrice = isSelfCustodial
     ? unauthedData?.realtimePrice
-    : (authedPrice ?? unauthedData?.realtimePrice)
+    : (authedPrice ?? unauthedData?.realtimePrice);
 
   // Discard cached price when its denominator disagrees with the active preference.
   const realtimePrice =
-    candidatePrice?.denominatorCurrency === displayCurrency ? candidatePrice : undefined
+    candidatePrice?.denominatorCurrency === displayCurrency ? candidatePrice : undefined;
 
-  let displayCurrencyPerSat = NaN
-  let displayCurrencyPerCent = NaN
+  let displayCurrencyPerSat = NaN;
+  let displayCurrencyPerCent = NaN;
 
   if (realtimePrice) {
-    displayCurrencyPerSat =
-      realtimePrice.btcSatPrice.base / 10 ** realtimePrice.btcSatPrice.offset
+    displayCurrencyPerSat = realtimePrice.btcSatPrice.base / 10 ** realtimePrice.btcSatPrice.offset;
     displayCurrencyPerCent =
-      realtimePrice.usdCentPrice.base / 10 ** realtimePrice.usdCentPrice.offset
+      realtimePrice.usdCentPrice.base / 10 ** realtimePrice.usdCentPrice.offset;
   }
 
   const priceOfCurrencyInCurrency = useMemo(() => {
     if (!displayCurrencyPerSat || !displayCurrencyPerCent) {
-      return undefined
+      return undefined;
     }
 
     // has units of denomiatedInCurrency/currency
-    return (
-      currency: WalletOrDisplayCurrency,
-      inCurrency: WalletOrDisplayCurrency,
-    ): number => {
+    return (currency: WalletOrDisplayCurrency, inCurrency: WalletOrDisplayCurrency): number => {
       const priceOfCurrencyInCurrency = {
         [WalletCurrency.Btc]: {
           [DisplayCurrency]: displayCurrencyPerSat,
@@ -89,14 +83,14 @@ export const usePriceConversion = () => {
           [WalletCurrency.Usd]: 1 / displayCurrencyPerCent,
           [DisplayCurrency]: 1,
         },
-      }
-      return priceOfCurrencyInCurrency[currency][inCurrency]
-    }
-  }, [displayCurrencyPerSat, displayCurrencyPerCent])
+      };
+      return priceOfCurrencyInCurrency[currency][inCurrency];
+    };
+  }, [displayCurrencyPerSat, displayCurrencyPerCent]);
 
   const converters = useMemo(() => {
     if (!priceOfCurrencyInCurrency) {
-      return undefined
+      return undefined;
     }
 
     const convertWithRounding = <T extends WalletOrDisplayCurrency>(
@@ -106,46 +100,46 @@ export const usePriceConversion = () => {
     ): MoneyAmount<T> => {
       // If the money amount is already the correct currency, return it
       if (moneyAmountIsCurrencyType(moneyAmount, toCurrency)) {
-        return moneyAmount
+        return moneyAmount;
       }
 
       let amount = roundingFn(
         moneyAmount.amount * priceOfCurrencyInCurrency(moneyAmount.currency, toCurrency),
-      )
+      );
 
       if (
         moneyAmountIsCurrencyType(moneyAmount, DisplayCurrency) &&
         moneyAmount.currencyCode !== displayCurrency
       ) {
-        amount = NaN
+        amount = NaN;
 
         recordAppError(
           new Error(
             `Price conversion is out of sync with display currency. Money amount: ${moneyAmount.currencyCode}, display currency: ${displayCurrency}`,
           ),
-        )
+        );
       }
 
       return {
         amount,
         currency: toCurrency,
         currencyCode: toCurrency === DisplayCurrency ? displayCurrency : toCurrency,
-      }
-    }
+      };
+    };
 
     const convertMoneyAmount = <T extends WalletOrDisplayCurrency>(
       moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
       toCurrency: T,
-    ): MoneyAmount<T> => convertWithRounding(moneyAmount, toCurrency, Math.round)
+    ): MoneyAmount<T> => convertWithRounding(moneyAmount, toCurrency, Math.round);
 
     const convertMoneyAmountWithRounding = <T extends WalletOrDisplayCurrency>(
       moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
       toCurrency: T,
       roundingFn: (value: number) => number,
-    ): MoneyAmount<T> => convertWithRounding(moneyAmount, toCurrency, roundingFn)
+    ): MoneyAmount<T> => convertWithRounding(moneyAmount, toCurrency, roundingFn);
 
-    return { convertMoneyAmount, convertMoneyAmountWithRounding }
-  }, [priceOfCurrencyInCurrency, displayCurrency])
+    return { convertMoneyAmount, convertMoneyAmountWithRounding };
+  }, [priceOfCurrencyInCurrency, displayCurrency]);
 
   return {
     convertMoneyAmount: converters?.convertMoneyAmount,
@@ -153,9 +147,7 @@ export const usePriceConversion = () => {
     displayCurrency,
     toDisplayMoneyAmount: createToDisplayAmount(displayCurrency),
     usdPerSat: priceOfCurrencyInCurrency
-      ? (priceOfCurrencyInCurrency(WalletCurrency.Btc, WalletCurrency.Usd) / 100).toFixed(
-          8,
-        )
+      ? (priceOfCurrencyInCurrency(WalletCurrency.Btc, WalletCurrency.Usd) / 100).toFixed(8)
       : null,
-  }
-}
+  };
+};

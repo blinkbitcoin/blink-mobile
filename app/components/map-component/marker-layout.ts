@@ -1,10 +1,10 @@
 // Marker geometry, kept apart from the components that draw it so the anchors
 // can be read and tested without rendering a native view.
 
-import { PIN_HEIGHT, PIN_WIDTH } from "./pin-shape"
+import { PIN_HEIGHT, PIN_WIDTH } from './pin-shape';
 
-export const LABEL_LINE_HEIGHT = 15
-export const LABEL_FONT_SIZE = 12
+export const LABEL_LINE_HEIGHT = 15;
+export const LABEL_FONT_SIZE = 12;
 
 /**
  * How many characters of a merchant's name are drawn before it is cut short.
@@ -17,10 +17,10 @@ export const LABEL_FONT_SIZE = 12
  * names that survive a crowd stop depending on which merchant happened to
  * register the longest string. The full name is one tap away in the sheet.
  */
-export const LABEL_MAX_CHARACTERS = 16
+export const LABEL_MAX_CHARACTERS = 16;
 
 /** The mark that stands for the characters `truncateLabel` removed. */
-export const LABEL_ELLIPSIS = "\u2026"
+export const LABEL_ELLIPSIS = '\u2026';
 
 /**
  * A merchant's name, cut to `LABEL_MAX_CHARACTERS` if it runs past it.
@@ -40,11 +40,11 @@ export const LABEL_ELLIPSIS = "\u2026"
  * truncates once, before either sees a name — see the `labelNames` memo there.
  */
 export const truncateLabel = (name: string): string => {
-  const characters = [...name]
-  if (characters.length <= LABEL_MAX_CHARACTERS) return name
+  const characters = [...name];
+  if (characters.length <= LABEL_MAX_CHARACTERS) return name;
 
-  return characters.slice(0, LABEL_MAX_CHARACTERS).join("").trimEnd() + LABEL_ELLIPSIS
-}
+  return characters.slice(0, LABEL_MAX_CHARACTERS).join('').trimEnd() + LABEL_ELLIPSIS;
+};
 
 /**
  * The width the label view may reach before the text is ellipsised by layout
@@ -55,7 +55,7 @@ export const truncateLabel = (name: string): string => {
  * clamp takes over, which is the safe direction: it is the width the pixels are
  * actually held to.
  */
-export const LABEL_MAX_WIDTH = 144
+export const LABEL_MAX_WIDTH = 144;
 
 /**
  * The pin's teardrop tip sits on the place's coordinate.
@@ -74,7 +74,7 @@ export const LABEL_MAX_WIDTH = 144
  * clips everything but its leading edge — a thin orange crescent where a marker
  * should be, frozen there until something else forces a repaint.
  */
-export const PIN_ANCHOR = { x: 0.5, y: 1 }
+export const PIN_ANCHOR = { x: 0.5, y: 1 };
 
 /**
  * How far right of the coordinate the name starts — clear of the pin's widest
@@ -87,7 +87,7 @@ export const PIN_ANCHOR = { x: 0.5, y: 1 }
  * collided. Beside the pin the name only ever extends one way, and the strip it
  * occupies is the one the pin below it does not.
  */
-export const LABEL_OFFSET_X = PIN_WIDTH / 2 + 6
+export const LABEL_OFFSET_X = PIN_WIDTH / 2 + 6;
 
 /**
  * How far *above* the coordinate the name's own middle sits: level with the
@@ -98,7 +98,7 @@ export const LABEL_OFFSET_X = PIN_WIDTH / 2 + 6
  * up from the tip that rests on the coordinate. Two of those dp go back to
  * optical centring against the glyph inside the head.
  */
-export const LABEL_OFFSET_Y = -(PIN_HEIGHT - PIN_WIDTH / 2 - 2)
+export const LABEL_OFFSET_Y = -(PIN_HEIGHT - PIN_WIDTH / 2 - 2);
 
 /**
  * The label marker's own bottom-left corner sits on the coordinate.
@@ -110,7 +110,7 @@ export const LABEL_OFFSET_Y = -(PIN_HEIGHT - PIN_WIDTH / 2 - 2)
  * the view away from a corner that stays put, where a fractional anchor would
  * have to be recomputed for every name.
  */
-export const LABEL_ANCHOR = { x: 0, y: 1 }
+export const LABEL_ANCHOR = { x: 0, y: 1 };
 
 /**
  * The transparent strip below the text that lifts it to `LABEL_OFFSET_Y`.
@@ -118,11 +118,11 @@ export const LABEL_ANCHOR = { x: 0, y: 1 }
  * With the view anchored by its bottom edge, the text's middle ends up this far
  * plus half a line above the coordinate.
  */
-export const LABEL_BASELINE_DROP = -LABEL_OFFSET_Y - LABEL_LINE_HEIGHT / 2
+export const LABEL_BASELINE_DROP = -LABEL_OFFSET_Y - LABEL_LINE_HEIGHT / 2;
 
 /**
  * Room around the text for its halo, which is a shadow and paints outside the
  * glyphs. Without it the view clips the halo off the top and the trailing edge,
  * and the name loses exactly the contrast that keeps it readable over a street.
  */
-export const LABEL_HALO_PADDING = 3
+export const LABEL_HALO_PADDING = 3;

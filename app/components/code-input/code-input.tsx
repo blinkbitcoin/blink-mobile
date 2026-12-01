@@ -1,13 +1,12 @@
-import * as React from "react"
-import { useState } from "react"
-import { ActivityIndicator, View } from "react-native"
+import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { testProps } from '@app/utils/testProps';
+import { useTheme } from '@react-navigation/native';
+import { Input, makeStyles, Text } from '@rn-vui/themed';
+import type * as React from 'react';
+import { useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { GaloyErrorBox } from "@app/components/atomic/galoy-error-box"
-import { testProps } from "@app/utils/testProps"
-import { useTheme } from "@react-navigation/native"
-import { Input, Text, makeStyles } from "@rn-vui/themed"
-
-import { Screen } from "../screen"
+import { Screen } from '../screen';
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -22,11 +21,11 @@ const useStyles = makeStyles(({ colors }) => ({
   },
 
   inputComponentContainerStyle: {
-    flexDirection: "row",
+    flexDirection: 'row',
     marginBottom: 20,
     paddingLeft: 0,
     paddingRight: 0,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   inputContainerStyle: {
     minWidth: 160,
@@ -40,22 +39,22 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   inputStyle: {
     fontSize: 24,
-    textAlign: "center",
+    textAlign: 'center',
   },
   errorContainer: {
     marginBottom: 20,
   },
-}))
+}));
 
 type Props = {
-  send: (code: string) => void
-  header: string
-  loading: boolean
-  errorMessage: string | undefined
-  setErrorMessage: (arg0: string) => void
-}
+  send: (code: string) => void;
+  header: string;
+  loading: boolean;
+  errorMessage: string | undefined;
+  setErrorMessage: (arg0: string) => void;
+};
 
-const placeholder = "000000"
+const placeholder = '000000';
 
 export const CodeInput: React.FC<Props> = ({
   send,
@@ -64,24 +63,24 @@ export const CodeInput: React.FC<Props> = ({
   errorMessage,
   setErrorMessage,
 }) => {
-  const styles = useStyles()
-  const { colors } = useTheme()
+  const styles = useStyles();
+  const { colors } = useTheme();
 
-  const [code, _setCode] = useState("")
+  const [code, _setCode] = useState('');
 
   const setCode = (codeInput: string) => {
-    const code = codeInput.trim()
+    const code = codeInput.trim();
 
     if (code.length > 6) {
-      return
+      return;
     }
 
-    setErrorMessage("")
-    _setCode(code)
+    setErrorMessage('');
+    _setCode(code);
     if (code.length === 6) {
-      send(code)
+      send(code);
     }
-  }
+  };
 
   return (
     <Screen
@@ -96,7 +95,7 @@ export const CodeInput: React.FC<Props> = ({
         </View>
 
         <Input
-          {...testProps("code-input")}
+          {...testProps('code-input')}
           placeholder={placeholder}
           containerStyle={styles.inputComponentContainerStyle}
           inputContainerStyle={styles.inputContainerStyle}
@@ -105,7 +104,7 @@ export const CodeInput: React.FC<Props> = ({
           onChangeText={setCode}
           renderErrorMessage={false}
           autoFocus={true}
-          textContentType={"oneTimeCode"}
+          textContentType={'oneTimeCode'}
           keyboardType="numeric"
         />
         {errorMessage && (
@@ -114,13 +113,9 @@ export const CodeInput: React.FC<Props> = ({
           </View>
         )}
         {loading && (
-          <ActivityIndicator
-            style={styles.activityIndicator}
-            size="large"
-            color={colors.primary}
-          />
+          <ActivityIndicator style={styles.activityIndicator} size="large" color={colors.primary} />
         )}
       </View>
     </Screen>
-  )
-}
+  );
+};

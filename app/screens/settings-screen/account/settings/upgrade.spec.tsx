@@ -1,26 +1,23 @@
-import React from "react"
-import { fireEvent, render, screen } from "@testing-library/react-native"
+import { AccountLevel, LevelContextProvider } from '@app/graphql/level-context';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { dark, light } from '@app/rne-theme/colors';
+import { UpgradeAccountLevelOne } from '@app/screens/settings-screen/account/settings/upgrade';
+import { createTheme, ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { ThemeProvider, createTheme } from "@rn-vui/themed"
+const mockNavigate = jest.fn();
 
-import { AccountLevel, LevelContextProvider } from "@app/graphql/level-context"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { dark, light } from "@app/rne-theme/colors"
-import { UpgradeAccountLevelOne } from "@app/screens/settings-screen/account/settings/upgrade"
-
-const mockNavigate = jest.fn()
-
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate }),
-}))
+}));
 
-loadLocale("en")
-const LL = i18nObject("en")
+loadLocale('en');
+const LL = i18nObject('en');
 
-const theme = createTheme({ lightColors: light, darkColors: dark, mode: "light" })
+const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
 const renderAtLevel = (currentLevel: AccountLevel) =>
   render(
@@ -39,31 +36,29 @@ const renderAtLevel = (currentLevel: AccountLevel) =>
         </LevelContextProvider>
       </TypesafeI18n>
     </ThemeProvider>,
-  )
+  );
 
-describe("UpgradeAccountLevelOne", () => {
+describe('UpgradeAccountLevelOne', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it("shows the identity verification row at level one and opens onboarding on press", () => {
-    renderAtLevel(AccountLevel.One)
+  it('shows the identity verification row at level one and opens onboarding on press', () => {
+    renderAtLevel(AccountLevel.One);
 
-    expect(screen.getByText(LL.AccountScreen.identityVerification())).toBeTruthy()
+    expect(screen.getByText(LL.AccountScreen.identityVerification())).toBeTruthy();
 
-    fireEvent.press(screen.getByTestId(LL.AccountScreen.identityVerification()))
-    expect(mockNavigate).toHaveBeenCalledWith("fullOnboardingFlow")
-  })
+    fireEvent.press(screen.getByTestId(LL.AccountScreen.identityVerification()));
+    expect(mockNavigate).toHaveBeenCalledWith('fullOnboardingFlow');
+  });
 
-  it.each([
-    AccountLevel.Zero,
-    AccountLevel.Two,
-    AccountLevel.Three,
-    AccountLevel.NonAuth,
-  ])("renders nothing at level %s", (level) => {
-    renderAtLevel(level)
+  it.each([AccountLevel.Zero, AccountLevel.Two, AccountLevel.Three, AccountLevel.NonAuth])(
+    'renders nothing at level %s',
+    (level) => {
+      renderAtLevel(level);
 
-    expect(screen.queryByText(LL.AccountScreen.identityVerification())).toBeNull()
-    expect(screen.toJSON()).toBeNull()
-  })
-})
+      expect(screen.queryByText(LL.AccountScreen.identityVerification())).toBeNull();
+      expect(screen.toJSON()).toBeNull();
+    },
+  );
+});

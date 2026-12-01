@@ -1,8 +1,8 @@
 type WalletOverviewFixture = {
-  btcBalance?: number
-  usdBalance?: number
-  loading?: boolean
-}
+  btcBalance?: number;
+  usdBalance?: number;
+  loading?: boolean;
+};
 
 /**
  * Shared wallet-overview query fixture for the migration specs: one BTC and one USD
@@ -19,19 +19,19 @@ export const walletOverviewQueryResult = ({
       defaultAccount: {
         wallets: [
           {
-            __typename: "BTCWallet",
-            id: "btc-1",
-            walletCurrency: "BTC",
+            __typename: 'BTCWallet',
+            id: 'btc-1',
+            walletCurrency: 'BTC',
             balance: btcBalance,
           },
           {
-            __typename: "USDWallet",
-            id: "usd-1",
-            walletCurrency: "USD",
+            __typename: 'USDWallet',
+            id: 'usd-1',
+            walletCurrency: 'USD',
             balance: usdBalance,
           },
         ],
       },
     },
   },
-})
+});

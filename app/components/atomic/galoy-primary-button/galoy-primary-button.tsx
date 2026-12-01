@@ -1,18 +1,17 @@
-import React, { FC, PropsWithChildren } from "react"
-
-import { testProps } from "@app/utils/testProps"
-import { TouchableHighlight } from "@app/utils/touchable-wrapper"
-import { Button, ButtonProps, makeStyles, useTheme } from "@rn-vui/themed"
+import { testProps } from '@app/utils/testProps';
+import { TouchableHighlight } from '@app/utils/touchable-wrapper';
+import { Button, type ButtonProps, makeStyles, useTheme } from '@rn-vui/themed';
+import type { FC, PropsWithChildren } from 'react';
 
 export const GaloyPrimaryButton: FC<PropsWithChildren<ButtonProps>> = (props) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <Button
-      {...(typeof props.title === "string" ? testProps(props.title) : {})}
+      {...(typeof props.title === 'string' ? testProps(props.title) : {})}
       activeOpacity={0.85}
       TouchableComponent={TouchableHighlight}
       // The library hardcodes a white spinner for solid buttons. In dark theme
@@ -25,14 +24,14 @@ export const GaloyPrimaryButton: FC<PropsWithChildren<ButtonProps>> = (props) =>
       disabledTitleStyle={styles.disabledTitleStyle}
       {...props}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   titleStyle: {
     fontSize: 20,
     lineHeight: 24,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.white,
   },
   disabledTitleStyle: {
@@ -48,4 +47,4 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: 0.5,
     backgroundColor: colors.primary,
   },
-}))
+}));

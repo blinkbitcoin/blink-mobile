@@ -1,70 +1,67 @@
-import React from "react"
+import { SettingsRow } from '@app/screens/settings-screen/row';
+import { TxLimits } from '@app/screens/settings-screen/settings/account-tx-limits';
+import { AccountType } from '@app/types/wallet';
+import { render } from '@testing-library/react-native';
 
-import { render } from "@testing-library/react-native"
+const mockNavigate = jest.fn();
+const mockActiveAccount = jest.fn();
 
-import { SettingsRow } from "@app/screens/settings-screen/row"
-import { TxLimits } from "@app/screens/settings-screen/settings/account-tx-limits"
-import { AccountType } from "@app/types/wallet"
-
-const mockNavigate = jest.fn()
-const mockActiveAccount = jest.fn()
-
-jest.mock("@app/screens/settings-screen/row", () => ({
+jest.mock('@app/screens/settings-screen/row', () => ({
   SettingsRow: jest.fn(() => null),
-}))
+}));
 
-jest.mock("@react-navigation/native", () => ({
+jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
-}))
+}));
 
-jest.mock("@app/hooks/use-account-registry", () => ({
+jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({ activeAccount: mockActiveAccount() }),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
-    LL: { common: { transactionLimits: () => "Transaction limits" } },
+    LL: { common: { transactionLimits: () => 'Transaction limits' } },
   }),
-}))
+}));
 
-const rowMock = SettingsRow as unknown as jest.Mock
-const readRowProps = () => rowMock.mock.calls[0][0]
+const rowMock = SettingsRow as unknown as jest.Mock;
+const readRowProps = () => rowMock.mock.calls[0][0];
 
-describe("TxLimits", () => {
+describe('TxLimits', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockActiveAccount.mockReturnValue({ type: AccountType.Custodial })
-  })
+    jest.clearAllMocks();
+    mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
+  });
 
-  it("renders the transaction limits row for a custodial account", () => {
-    render(<TxLimits />)
+  it('renders the transaction limits row for a custodial account', () => {
+    render(<TxLimits />);
 
     expect(readRowProps()).toEqual(
-      expect.objectContaining({ title: "Transaction limits", leftGaloyIcon: "limits" }),
-    )
-  })
+      expect.objectContaining({ title: 'Transaction limits', leftGaloyIcon: 'limits' }),
+    );
+  });
 
-  it("renders the row when there is no active account", () => {
-    mockActiveAccount.mockReturnValue(undefined)
+  it('renders the row when there is no active account', () => {
+    mockActiveAccount.mockReturnValue(undefined);
 
-    render(<TxLimits />)
+    render(<TxLimits />);
 
-    expect(rowMock).toHaveBeenCalledTimes(1)
-  })
+    expect(rowMock).toHaveBeenCalledTimes(1);
+  });
 
-  it("renders nothing for a self-custodial account", () => {
-    mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial })
+  it('renders nothing for a self-custodial account', () => {
+    mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
 
-    render(<TxLimits />)
+    render(<TxLimits />);
 
-    expect(rowMock).not.toHaveBeenCalled()
-  })
+    expect(rowMock).not.toHaveBeenCalled();
+  });
 
-  it("navigates to the transaction limits screen when pressed", () => {
-    render(<TxLimits />)
+  it('navigates to the transaction limits screen when pressed', () => {
+    render(<TxLimits />);
 
-    readRowProps().action()
+    readRowProps().action();
 
-    expect(mockNavigate).toHaveBeenCalledWith("transactionLimitsScreen")
-  })
-})
+    expect(mockNavigate).toHaveBeenCalledWith('transactionLimitsScreen');
+  });
+});

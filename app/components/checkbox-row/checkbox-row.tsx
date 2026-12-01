@@ -1,17 +1,16 @@
-import React from "react"
-import { Pressable, View } from "react-native"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable, View } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "../atomic/galoy-icon"
+import { GaloyIcon } from '../atomic/galoy-icon';
 
 type CheckboxRowProps = {
-  label: string
-  isChecked: boolean
-  onPress: () => void
-  centered?: boolean
-  testID?: string
-}
+  label: string;
+  isChecked: boolean;
+  onPress: () => void;
+  centered?: boolean;
+  testID?: string;
+};
 
 export const CheckboxRow: React.FC<CheckboxRowProps> = ({
   label,
@@ -20,10 +19,10 @@ export const CheckboxRow: React.FC<CheckboxRowProps> = ({
   centered,
   testID,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <Pressable
@@ -38,13 +37,13 @@ export const CheckboxRow: React.FC<CheckboxRowProps> = ({
       </View>
       <Text style={[styles.label, centered && styles.labelCentered]}>{label}</Text>
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
   },
   checkbox: {
@@ -53,8 +52,8 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: 4,
     borderWidth: 2,
     borderColor: colors.grey3,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   checkboxChecked: {
     backgroundColor: colors.primary,
@@ -64,14 +63,14 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     color: colors.black,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '400',
     lineHeight: 20,
   },
   centered: {
-    alignSelf: "center",
+    alignSelf: 'center',
   },
   labelCentered: {
     flex: 0,
   },
-}))
+}));

@@ -1,4 +1,4 @@
-import React from "react"
+import React from 'react';
 
 /**
  * react-native-modal renders through a native Modal host that react-test-renderer
@@ -26,14 +26,14 @@ import React from "react"
  * The `@mocks/` alias (jest.config.ts moduleNameMapper, tsconfig paths) keeps the
  * wiring identical no matter how deep the spec file sits.
  */
-const RN = jest.requireActual<typeof import("react-native")>("react-native")
+const RN = jest.requireActual<typeof import('react-native')>('react-native');
 
 export type ModalMockProps = {
-  children?: React.ReactNode
-  isVisible?: boolean
-  onBackdropPress?: () => void
-  onBackButtonPress?: () => void
-}
+  children?: React.ReactNode;
+  isVisible?: boolean;
+  onBackdropPress?: () => void;
+  onBackButtonPress?: () => void;
+};
 
 export const ModalMock = ({
   children,
@@ -44,19 +44,19 @@ export const ModalMock = ({
   isVisible
     ? React.createElement(
         RN.View,
-        { testID: "modal" },
+        { testID: 'modal' },
         React.createElement(RN.Pressable, {
-          testID: "backdrop",
+          testID: 'backdrop',
           onPress: onBackdropPress,
         }),
         React.createElement(RN.Pressable, {
-          testID: "back-button",
+          testID: 'back-button',
           onPress: onBackButtonPress,
         }),
         children,
       )
-    : null
+    : null;
 
-ModalMock.displayName = "ModalMock"
+ModalMock.displayName = 'ModalMock';
 
-export default ModalMock
+export default ModalMock;

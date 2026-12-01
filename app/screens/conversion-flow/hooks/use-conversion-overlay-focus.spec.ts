@@ -1,65 +1,64 @@
-import { renderHook, act } from "@testing-library/react-hooks"
+import { ConvertInputType } from '@app/components/transfer-amount-input';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useConversionOverlayFocus } from '@app/screens/conversion-flow/hooks/use-conversion-overlay-focus';
+import { DisplayCurrency } from '@app/types/amounts';
+import { act, renderHook } from '@testing-library/react-hooks';
 
-import { useConversionOverlayFocus } from "@app/screens/conversion-flow/hooks/use-conversion-overlay-focus"
-import { ConvertInputType } from "@app/components/transfer-amount-input"
-import { WalletCurrency } from "@app/graphql/generated"
-import { DisplayCurrency } from "@app/types/amounts"
-
-describe("useConversionOverlayFocus", () => {
-  const mockSetLockFormattingInputId = jest.fn()
-  const mockSetIsTyping = jest.fn()
-  const mockSetFocusedInputValues = jest.fn()
-  const mockRenderValue = jest.fn()
-  const mockFromInputFocus = jest.fn()
-  const mockFromInputSetNativeProps = jest.fn()
-  const mockToInputFocus = jest.fn()
-  const mockToInputSetNativeProps = jest.fn()
+describe('useConversionOverlayFocus', () => {
+  const mockSetLockFormattingInputId = jest.fn();
+  const mockSetIsTyping = jest.fn();
+  const mockSetFocusedInputValues = jest.fn();
+  const mockRenderValue = jest.fn();
+  const mockFromInputFocus = jest.fn();
+  const mockFromInputSetNativeProps = jest.fn();
+  const mockToInputFocus = jest.fn();
+  const mockToInputSetNativeProps = jest.fn();
 
   const fromInputRef = {
     current: {
       focus: mockFromInputFocus,
       setNativeProps: mockFromInputSetNativeProps,
     },
-  }
+  };
 
   const toInputRef = {
     current: {
       focus: mockToInputFocus,
       setNativeProps: mockToInputSetNativeProps,
     },
-  }
+  };
 
   const defaultInputValues = {
-    formattedAmount: "",
+    formattedAmount: '',
     fromInput: {
       id: ConvertInputType.FROM,
       currency: WalletCurrency.Btc,
-      formattedAmount: "",
+      formattedAmount: '',
       isFocused: false,
-      amount: { amount: 0, currency: WalletCurrency.Btc, currencyCode: "SAT" },
+      amount: { amount: 0, currency: WalletCurrency.Btc, currencyCode: 'SAT' },
     },
     toInput: {
       id: ConvertInputType.TO,
       currency: WalletCurrency.Usd,
-      formattedAmount: "",
+      formattedAmount: '',
       isFocused: false,
-      amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: "USD" },
+      amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: 'USD' },
     },
     currencyInput: {
       id: ConvertInputType.CURRENCY,
       currency: DisplayCurrency,
-      formattedAmount: "",
+      formattedAmount: '',
       isFocused: false,
-      amount: { amount: 0, currency: DisplayCurrency, currencyCode: "USD" },
+      amount: { amount: 0, currency: DisplayCurrency, currencyCode: 'USD' },
     },
-  }
+  };
 
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockRenderValue.mockReturnValue("100")
-  })
+    jest.clearAllMocks();
+    mockRenderValue.mockReturnValue('100');
+  });
 
-  it("does not focus input when uiLocked is true", () => {
+  it('does not focus input when uiLocked is true', () => {
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: true,
@@ -73,17 +72,17 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.handleInputPress(ConvertInputType.FROM)
-    })
+      result.current.handleInputPress(ConvertInputType.FROM);
+    });
 
-    expect(mockFromInputFocus).not.toHaveBeenCalled()
-    expect(mockSetIsTyping).not.toHaveBeenCalled()
-  })
+    expect(mockFromInputFocus).not.toHaveBeenCalled();
+    expect(mockSetIsTyping).not.toHaveBeenCalled();
+  });
 
-  it("focuses FROM input when handleInputPress is called with FROM", () => {
+  it('focuses FROM input when handleInputPress is called with FROM', () => {
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -97,18 +96,18 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.handleInputPress(ConvertInputType.FROM)
-    })
+      result.current.handleInputPress(ConvertInputType.FROM);
+    });
 
-    expect(mockFromInputFocus).toHaveBeenCalled()
-    expect(mockSetIsTyping).toHaveBeenCalledWith(false)
-    expect(mockSetFocusedInputValues).toHaveBeenCalled()
-  })
+    expect(mockFromInputFocus).toHaveBeenCalled();
+    expect(mockSetIsTyping).toHaveBeenCalledWith(false);
+    expect(mockSetFocusedInputValues).toHaveBeenCalled();
+  });
 
-  it("focuses TO input when handleInputPress is called with TO", () => {
+  it('focuses TO input when handleInputPress is called with TO', () => {
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -122,18 +121,18 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.handleInputPress(ConvertInputType.TO)
-    })
+      result.current.handleInputPress(ConvertInputType.TO);
+    });
 
-    expect(mockToInputFocus).toHaveBeenCalled()
-    expect(mockSetIsTyping).toHaveBeenCalledWith(false)
-    expect(mockSetFocusedInputValues).toHaveBeenCalled()
-  })
+    expect(mockToInputFocus).toHaveBeenCalled();
+    expect(mockSetIsTyping).toHaveBeenCalledWith(false);
+    expect(mockSetFocusedInputValues).toHaveBeenCalled();
+  });
 
-  it("clears lockFormattingInputId when different from pressed input", () => {
+  it('clears lockFormattingInputId when different from pressed input', () => {
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -147,16 +146,16 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.handleInputPress(ConvertInputType.FROM)
-    })
+      result.current.handleInputPress(ConvertInputType.FROM);
+    });
 
-    expect(mockSetLockFormattingInputId).toHaveBeenCalledWith(null)
-  })
+    expect(mockSetLockFormattingInputId).toHaveBeenCalledWith(null);
+  });
 
-  it("does not clear lockFormattingInputId when same as pressed input", () => {
+  it('does not clear lockFormattingInputId when same as pressed input', () => {
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -170,17 +169,17 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.handleInputPress(ConvertInputType.FROM)
-    })
+      result.current.handleInputPress(ConvertInputType.FROM);
+    });
 
-    expect(mockSetLockFormattingInputId).not.toHaveBeenCalled()
-  })
+    expect(mockSetLockFormattingInputId).not.toHaveBeenCalled();
+  });
 
-  it("sets cursor position after BTC suffix for FROM input", () => {
-    mockRenderValue.mockReturnValue("100 SAT")
+  it('sets cursor position after BTC suffix for FROM input', () => {
+    mockRenderValue.mockReturnValue('100 SAT');
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -194,19 +193,19 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.handleInputPress(ConvertInputType.FROM)
-    })
+      result.current.handleInputPress(ConvertInputType.FROM);
+    });
 
     expect(mockFromInputSetNativeProps).toHaveBeenCalledWith({
       selection: { start: 3, end: 3 },
-    })
-  })
+    });
+  });
 
-  it("focusPhysically focuses FROM input correctly", () => {
-    mockRenderValue.mockReturnValue("100")
+  it('focusPhysically focuses FROM input correctly', () => {
+    mockRenderValue.mockReturnValue('100');
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -220,20 +219,20 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.focusPhysically(ConvertInputType.FROM)
-    })
+      result.current.focusPhysically(ConvertInputType.FROM);
+    });
 
-    expect(mockFromInputFocus).toHaveBeenCalled()
+    expect(mockFromInputFocus).toHaveBeenCalled();
     expect(mockFromInputSetNativeProps).toHaveBeenCalledWith({
       selection: { start: 3, end: 3 },
-    })
-  })
+    });
+  });
 
-  it("focusPhysically focuses TO input correctly", () => {
-    mockRenderValue.mockReturnValue("$100")
+  it('focusPhysically focuses TO input correctly', () => {
+    mockRenderValue.mockReturnValue('$100');
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -247,20 +246,20 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.focusPhysically(ConvertInputType.TO)
-    })
+      result.current.focusPhysically(ConvertInputType.TO);
+    });
 
-    expect(mockToInputFocus).toHaveBeenCalled()
+    expect(mockToInputFocus).toHaveBeenCalled();
     expect(mockToInputSetNativeProps).toHaveBeenCalledWith({
       selection: { start: 4, end: 4 },
-    })
-  })
+    });
+  });
 
-  it("falls back to the raw FROM input and an empty value when nothing is formatted yet", () => {
-    mockRenderValue.mockReturnValue(undefined)
+  it('falls back to the raw FROM input and an empty value when nothing is formatted yet', () => {
+    mockRenderValue.mockReturnValue(undefined);
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -274,22 +273,20 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.handleInputPress(ConvertInputType.FROM)
-    })
+      result.current.handleInputPress(ConvertInputType.FROM);
+    });
 
-    expect(mockSetFocusedInputValues).toHaveBeenCalledWith(defaultInputValues.fromInput)
-    expect(mockSetFocusedInputValues.mock.calls[0][0]).not.toBe(
-      defaultInputValues.fromInput,
-    )
+    expect(mockSetFocusedInputValues).toHaveBeenCalledWith(defaultInputValues.fromInput);
+    expect(mockSetFocusedInputValues.mock.calls[0][0]).not.toBe(defaultInputValues.fromInput);
     expect(mockFromInputSetNativeProps).toHaveBeenCalledWith({
       selection: { start: 0, end: 0 },
-    })
-  })
+    });
+  });
 
-  it("falls back to the raw TO input when nothing is formatted yet", () => {
+  it('falls back to the raw TO input when nothing is formatted yet', () => {
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -303,23 +300,23 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.handleInputPress(ConvertInputType.TO)
-    })
+      result.current.handleInputPress(ConvertInputType.TO);
+    });
 
-    expect(mockSetFocusedInputValues).toHaveBeenCalledWith(defaultInputValues.toInput)
+    expect(mockSetFocusedInputValues).toHaveBeenCalledWith(defaultInputValues.toInput);
     expect(mockToInputSetNativeProps).toHaveBeenCalledWith({
       selection: { start: 3, end: 3 },
-    })
-  })
+    });
+  });
 
-  it("prefers the formatted input over the raw one when focusing", () => {
+  it('prefers the formatted input over the raw one when focusing', () => {
     const formatted = {
       ...defaultInputValues,
-      toInput: { ...defaultInputValues.toInput, formattedAmount: "$5.00" },
-    }
+      toInput: { ...defaultInputValues.toInput, formattedAmount: '$5.00' },
+    };
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -333,16 +330,16 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.handleInputPress(ConvertInputType.TO)
-    })
+      result.current.handleInputPress(ConvertInputType.TO);
+    });
 
-    expect(mockSetFocusedInputValues).toHaveBeenCalledWith(formatted.toInput)
-  })
+    expect(mockSetFocusedInputValues).toHaveBeenCalledWith(formatted.toInput);
+  });
 
-  it("does nothing to inputs whose refs are not mounted", () => {
+  it('does nothing to inputs whose refs are not mounted', () => {
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -356,21 +353,21 @@ describe("useConversionOverlayFocus", () => {
         toInputRef: { current: null },
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     expect(() =>
       act(() => {
-        result.current.handleInputPress(ConvertInputType.FROM)
-        result.current.focusPhysically(ConvertInputType.TO)
+        result.current.handleInputPress(ConvertInputType.FROM);
+        result.current.focusPhysically(ConvertInputType.TO);
       }),
-    ).not.toThrow()
-    expect(mockSetFocusedInputValues).toHaveBeenCalledWith(defaultInputValues.fromInput)
-    expect(mockFromInputFocus).not.toHaveBeenCalled()
-    expect(mockToInputFocus).not.toHaveBeenCalled()
-  })
+    ).not.toThrow();
+    expect(mockSetFocusedInputValues).toHaveBeenCalledWith(defaultInputValues.fromInput);
+    expect(mockFromInputFocus).not.toHaveBeenCalled();
+    expect(mockToInputFocus).not.toHaveBeenCalled();
+  });
 
-  it("focusPhysically places the caret at 0 when there is no value", () => {
-    mockRenderValue.mockReturnValue(undefined)
+  it('focusPhysically places the caret at 0 when there is no value', () => {
+    mockRenderValue.mockReturnValue(undefined);
     const { result } = renderHook(() =>
       useConversionOverlayFocus({
         uiLocked: false,
@@ -384,14 +381,14 @@ describe("useConversionOverlayFocus", () => {
         toInputRef,
         setFocusedInputValues: mockSetFocusedInputValues,
       }),
-    )
+    );
 
     act(() => {
-      result.current.focusPhysically(ConvertInputType.FROM)
-    })
+      result.current.focusPhysically(ConvertInputType.FROM);
+    });
 
     expect(mockFromInputSetNativeProps).toHaveBeenCalledWith({
       selection: { start: 0, end: 0 },
-    })
-  })
-})
+    });
+  });
+});

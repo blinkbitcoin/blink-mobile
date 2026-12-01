@@ -1,2 +1,2 @@
-export * from "./modal"
-export * from "./card"
+export * from './card';
+export * from './modal';

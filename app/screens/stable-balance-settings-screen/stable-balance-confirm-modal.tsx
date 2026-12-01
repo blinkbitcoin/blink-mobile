@@ -1,26 +1,24 @@
-import React from "react"
-import { View } from "react-native"
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { makeStyles, Text } from "@rn-vui/themed"
-
-import CustomModal from "@app/components/custom-modal/custom-modal"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-
-import { ConversionFeeRow } from "../conversion-flow/conversion-fee-row"
+import { ConversionFeeRow } from '../conversion-flow/conversion-fee-row';
 
 type Props = {
-  isVisible: boolean
-  isActivating: boolean
-  feeText: string
-  isLoading: boolean
-  hasError: boolean
-  showFeeRow: boolean
-  deactivationWarning?: string
-  isSubmitting: boolean
-  onConfirm: () => void
-  onCancel: () => void
-}
+  isVisible: boolean;
+  isActivating: boolean;
+  feeText: string;
+  isLoading: boolean;
+  hasError: boolean;
+  showFeeRow: boolean;
+  deactivationWarning?: string;
+  isSubmitting: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+};
 
 export const StableBalanceConfirmModal: React.FC<Props> = ({
   isVisible,
@@ -34,20 +32,20 @@ export const StableBalanceConfirmModal: React.FC<Props> = ({
   onConfirm,
   onCancel,
 }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
   const title = isActivating
     ? LL.StableBalance.toggleModal.activateTitle()
-    : LL.StableBalance.toggleModal.deactivateTitle()
+    : LL.StableBalance.toggleModal.deactivateTitle();
 
   const body = isActivating
     ? LL.StableBalance.toggleModal.activateBody()
-    : LL.StableBalance.toggleModal.deactivateBody()
+    : LL.StableBalance.toggleModal.deactivateBody();
 
   const confirmTitle = isActivating
     ? LL.StableBalance.toggleModal.activateConfirm()
-    : LL.StableBalance.toggleModal.deactivateConfirm()
+    : LL.StableBalance.toggleModal.deactivateConfirm();
 
   return (
     <CustomModal
@@ -55,7 +53,7 @@ export const StableBalanceConfirmModal: React.FC<Props> = ({
       toggleModal={onCancel}
       title={title}
       body={
-        <View {...testProps("stable-balance-confirm-modal")}>
+        <View {...testProps('stable-balance-confirm-modal')}>
           <Text type="p1" style={styles.body}>
             {body}
           </Text>
@@ -66,11 +64,7 @@ export const StableBalanceConfirmModal: React.FC<Props> = ({
           ) : null}
           {showFeeRow ? (
             <View style={styles.feeRowWrapper}>
-              <ConversionFeeRow
-                feeText={feeText}
-                isLoading={isLoading}
-                hasError={hasError}
-              />
+              <ConversionFeeRow feeText={feeText} isLoading={isLoading} hasError={hasError} />
             </View>
           ) : null}
         </View>
@@ -82,8 +76,8 @@ export const StableBalanceConfirmModal: React.FC<Props> = ({
       secondaryButtonTitle={LL.StableBalance.toggleModal.cancel()}
       secondaryButtonOnPress={onCancel}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   body: {
@@ -96,4 +90,4 @@ const useStyles = makeStyles(({ colors }) => ({
   feeRowWrapper: {
     marginHorizontal: -20,
   },
-}))
+}));

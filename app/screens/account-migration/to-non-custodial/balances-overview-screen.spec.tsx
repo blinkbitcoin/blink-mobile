@@ -1,126 +1,117 @@
-import React from "react"
-import { Linking } from "react-native"
-import { render, screen, fireEvent, waitFor } from "@testing-library/react-native"
+import { MigrationStatus } from '@app/graphql/generated';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { MigrationCheckpoint } from '@app/screens/account-migration/hooks';
+import { MigrationBalancesOverviewScreen } from '@app/screens/account-migration/to-non-custodial/balances-overview-screen';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
+import { graphQLErrors, networkFailure } from '../../../../__tests__/helpers/apollo-errors';
+import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { walletOverviewQueryResult } from '../../../../__tests__/screens/account-migration/helpers';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-import { MigrationStatus } from "@app/graphql/generated"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+loadLocale('en');
+const LL = i18nObject('en');
+const LLOverview = LL.AccountMigration.balancesOverview;
+const CONTACT_EMAIL = 'support@blink.sv';
 
-import { MigrationCheckpoint } from "@app/screens/account-migration/hooks"
-import { MigrationBalancesOverviewScreen } from "@app/screens/account-migration/to-non-custodial/balances-overview-screen"
-import { ContextForScreen } from "../../../../__tests__/screens/helper"
-import { walletOverviewQueryResult } from "../../../../__tests__/screens/account-migration/helpers"
-import { flushEffects } from "../../../../__tests__/helpers/flush-effects"
-import {
-  graphQLErrors,
-  networkFailure,
-} from "../../../../__tests__/helpers/apollo-errors"
-
-loadLocale("en")
-const LL = i18nObject("en")
-const LLOverview = LL.AccountMigration.balancesOverview
-const CONTACT_EMAIL = "support@blink.sv"
-
-const mockNavigate = jest.fn()
-const mockUseWalletOverviewScreenQuery = jest.fn()
-const mockUseMigrationQuery = jest.fn()
-const mockMigrationStart = jest.fn()
-const mockRefetchMigration = jest.fn()
-const mockRefetchWallets = jest.fn()
+const mockNavigate = jest.fn();
+const mockUseWalletOverviewScreenQuery = jest.fn();
+const mockUseMigrationQuery = jest.fn();
+const mockMigrationStart = jest.fn();
+const mockRefetchMigration = jest.fn();
+const mockRefetchWallets = jest.fn();
 
 /** The server accepting the start is what arms the lock, so the default across the suite
  *  is an accepted start and each failure case states its own refusal. */
-const acceptedMigrationStart = { data: { migrationStart: { errors: [] } } }
+const acceptedMigrationStart = { data: { migrationStart: { errors: [] } } };
 const rejectedMigrationStart = {
   data: {
     migrationStart: {
-      errors: [
-        { message: "Dollar balance must be empty", code: "MIGRATION_STATE_CONFLICT" },
-      ],
+      errors: [{ message: 'Dollar balance must be empty', code: 'MIGRATION_STATE_CONFLICT' }],
     },
   },
-}
-let mockDollarRestricted = false
-let mockCurrentDollarRestricted = false
-let mockDollarRegionPending = false
-let mockConvertReady = true
+};
+let mockDollarRestricted = false;
+let mockCurrentDollarRestricted = false;
+let mockDollarRegionPending = false;
+let mockConvertReady = true;
 
-let mockIsFocused = true
+let mockIsFocused = true;
 
 /** The server owns every figure on this screen, so each test states the preview it
  *  returns instead of deriving it from the wallet balance. */
 const migrationQueryResult = (preview: {
-  balanceSats: number
-  feeSats: number
-  feeCoveredByBlink: boolean
-  receiveSats: number
+  balanceSats: number;
+  feeSats: number;
+  feeCoveredByBlink: boolean;
+  receiveSats: number;
 }) => ({
   loading: false,
   data: {
     migration: {
-      __typename: "AccountMigration" as const,
-      preview: { __typename: "AccountMigrationPreview" as const, ...preview },
+      __typename: 'AccountMigration' as const,
+      preview: { __typename: 'AccountMigrationPreview' as const, ...preview },
     },
   },
-})
+});
 
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate }),
   useIsFocused: () => mockIsFocused,
-}))
+}));
 
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
-  useWalletOverviewScreenQuery: (options: unknown) =>
-    mockUseWalletOverviewScreenQuery(options),
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
+  useWalletOverviewScreenQuery: (options: unknown) => mockUseWalletOverviewScreenQuery(options),
   useMigrationQuery: () => mockUseMigrationQuery(),
   useMigrationStartMutation: () => [mockMigrationStart],
-}))
+}));
 
-let mockMigrationStatus: MigrationStatus | null = null
+let mockMigrationStatus: MigrationStatus | null = null;
 
-jest.mock("@app/screens/account-migration/hooks/use-migration-status", () => ({
+jest.mock('@app/screens/account-migration/hooks/use-migration-status', () => ({
   useMigrationStatus: () => ({
     status: mockMigrationStatus,
     loading: false,
     refetch: jest.fn(),
   }),
-}))
+}));
 
-let mockIsAuthed = true
+let mockIsAuthed = true;
 
-jest.mock("@app/graphql/is-authed-context", () => ({
-  ...jest.requireActual("@app/graphql/is-authed-context"),
+jest.mock('@app/graphql/is-authed-context', () => ({
+  ...jest.requireActual('@app/graphql/is-authed-context'),
   useIsAuthed: () => mockIsAuthed,
-}))
+}));
 
-const mockReportError = jest.fn()
+const mockReportError = jest.fn();
 
-jest.mock("@app/utils/error-logging", () => ({
-  ...jest.requireActual("@app/utils/error-logging"),
+jest.mock('@app/utils/error-logging', () => ({
+  ...jest.requireActual('@app/utils/error-logging'),
   reportError: (operation: string, err: unknown) => mockReportError(operation, err),
-}))
+}));
 
-const mockSaveCheckpoint = jest.fn()
-let mockCheckpointLoading = false
+const mockSaveCheckpoint = jest.fn();
+let mockCheckpointLoading = false;
 
-let mockCheckpointAccountId: string | null = "sc-account-1"
-let mockOwnerId: string | null = "owner-1"
-const mockLnRetry = jest.fn()
+let mockCheckpointAccountId: string | null = 'sc-account-1';
+let mockOwnerId: string | null = 'owner-1';
+const mockLnRetry = jest.fn();
 let mockLnAddressTransfer = {
   isTransferred: true,
   isRejected: false,
   isAccountMissing: false,
   hasConnectionIssue: false,
   retry: mockLnRetry,
-}
+};
 
-let mockCheckpointHasError = false
-const mockRefetchCheckpoint = jest.fn()
+let mockCheckpointHasError = false;
+const mockRefetchCheckpoint = jest.fn();
 
-jest.mock("@app/screens/account-migration/hooks", () => ({
-  ...jest.requireActual("@app/screens/account-migration/hooks"),
+jest.mock('@app/screens/account-migration/hooks', () => ({
+  ...jest.requireActual('@app/screens/account-migration/hooks'),
   useMigrationCheckpoint: () => ({
     accountId: mockCheckpointAccountId,
     loading: mockCheckpointLoading,
@@ -128,21 +119,21 @@ jest.mock("@app/screens/account-migration/hooks", () => ({
     refetch: mockRefetchCheckpoint,
     saveCheckpoint: mockSaveCheckpoint,
   }),
-}))
+}));
 
-let mockStoredModes: Record<string, string> = {}
-jest.mock("@app/self-custodial/hooks/use-self-custodial-account-mode", () => ({
+let mockStoredModes: Record<string, string> = {};
+jest.mock('@app/self-custodial/hooks/use-self-custodial-account-mode', () => ({
   useSelfCustodialAccountMode: () => ({
     getModeFor: (accountId: string) => mockStoredModes[accountId] ?? null,
   }),
-}))
+}));
 
-let mockOwnerIdLoading = false
-let mockOwnerIdSkipped = false
-let mockOwnerIdError = false
-const mockRefetchOwnerId = jest.fn()
+let mockOwnerIdLoading = false;
+let mockOwnerIdSkipped = false;
+let mockOwnerIdError = false;
+const mockRefetchOwnerId = jest.fn();
 
-jest.mock("@app/screens/account-migration/hooks/use-custodial-owner-id", () => ({
+jest.mock('@app/screens/account-migration/hooks/use-custodial-owner-id', () => ({
   useCustodialOwnerId: () => ({
     ownerId: mockOwnerId,
     loading: mockOwnerIdLoading,
@@ -150,7 +141,7 @@ jest.mock("@app/screens/account-migration/hooks/use-custodial-owner-id", () => (
     hasError: mockOwnerIdError,
     refetch: mockRefetchOwnerId,
   }),
-}))
+}));
 
 /** The re-point as it stands before it has answered: nothing moved, nothing failed. The
  *  state every id that never arrived leaves it in, since it cannot fire without them. */
@@ -160,49 +151,42 @@ const unsettledLnTransfer = () => ({
   isAccountMissing: false,
   hasConnectionIssue: false,
   retry: mockLnRetry,
-})
+});
 
-const mockUseLnAddressTransfer = jest.fn()
-jest.mock(
-  "@app/screens/account-migration/hooks/use-migration-ln-address-transfer",
-  () => ({
-    useMigrationLnAddressTransfer: (args: unknown) => {
-      mockUseLnAddressTransfer(args)
-      return mockLnAddressTransfer
-    },
-  }),
-)
+const mockUseLnAddressTransfer = jest.fn();
+jest.mock('@app/screens/account-migration/hooks/use-migration-ln-address-transfer', () => ({
+  useMigrationLnAddressTransfer: (args: unknown) => {
+    mockUseLnAddressTransfer(args);
+    return mockLnAddressTransfer;
+  },
+}));
 
-const mockDollarModal = jest.fn()
-jest.mock("@app/components/dollar-balance-migration-modal", () => ({
-  DollarBalanceMigrationModal: (props: {
-    isVisible: boolean
-    onTransfer: () => void
-  }) => {
-    mockDollarModal(props)
-    const ReactNs = jest.requireActual<typeof import("react")>("react")
-    const RN = jest.requireActual<typeof import("react-native")>("react-native")
+const mockDollarModal = jest.fn();
+jest.mock('@app/components/dollar-balance-migration-modal', () => ({
+  DollarBalanceMigrationModal: (props: { isVisible: boolean; onTransfer: () => void }) => {
+    mockDollarModal(props);
+    const ReactNs = jest.requireActual<typeof import('react')>('react');
+    const RN = jest.requireActual<typeof import('react-native')>('react-native');
     return props.isVisible
       ? ReactNs.createElement(
           RN.Text,
-          { testID: "dollar-balance-modal-transfer", onPress: props.onTransfer },
-          "transfer",
+          { testID: 'dollar-balance-modal-transfer', onPress: props.onTransfer },
+          'transfer',
         )
-      : null
+      : null;
   },
-}))
+}));
 
-jest.mock("@app/config/feature-flags-context", () => ({
-  ...jest.requireActual("@app/config/feature-flags-context"),
-  useRemoteConfig: () => ({ supportEmailAddress: "support@blink.sv" }),
-}))
+jest.mock('@app/config/feature-flags-context', () => ({
+  ...jest.requireActual('@app/config/feature-flags-context'),
+  useRemoteConfig: () => ({ supportEmailAddress: 'support@blink.sv' }),
+}));
 
-jest.mock("@app/hooks/use-dollar-balance-restricted", () => ({
+jest.mock('@app/hooks/use-dollar-balance-restricted', () => ({
   useDollarBalanceRestricted: (accountType: string) =>
-    accountType === "custodial" ? mockCurrentDollarRestricted : mockDollarRestricted,
+    accountType === 'custodial' ? mockCurrentDollarRestricted : mockDollarRestricted,
   useDollarBalanceRestriction: (accountType: string) => ({
-    isRestricted:
-      accountType === "custodial" ? mockCurrentDollarRestricted : mockDollarRestricted,
+    isRestricted: accountType === 'custodial' ? mockCurrentDollarRestricted : mockDollarRestricted,
     isRegionPending: mockDollarRegionPending,
   }),
   useDollarBalanceGated: () => mockDollarRestricted,
@@ -210,60 +194,54 @@ jest.mock("@app/hooks/use-dollar-balance-restricted", () => ({
     isGated: mockDollarRestricted,
     isRegionPending: mockDollarRegionPending,
   }),
-}))
+}));
 
-jest.mock("@app/hooks/use-display-currency", () => ({
+jest.mock('@app/hooks/use-display-currency', () => ({
   useDisplayCurrency: () => ({
-    formatMoneyAmount: ({
-      moneyAmount,
-    }: {
-      moneyAmount: { amount: number; currency: string }
-    }) => `${moneyAmount.currency} ${moneyAmount.amount}`,
-    moneyAmountToDisplayCurrencyString: ({
-      isApproximate,
-    }: {
-      isApproximate?: boolean
-    }) => (mockConvertReady ? `${isApproximate ? "~ " : ""}$FIAT` : undefined),
+    formatMoneyAmount: ({ moneyAmount }: { moneyAmount: { amount: number; currency: string } }) =>
+      `${moneyAmount.currency} ${moneyAmount.amount}`,
+    moneyAmountToDisplayCurrencyString: ({ isApproximate }: { isApproximate?: boolean }) =>
+      mockConvertReady ? `${isApproximate ? '~ ' : ''}$FIAT` : undefined,
   }),
-}))
+}));
 
 const screenTree = () => (
   <ContextForScreen>
     <MigrationBalancesOverviewScreen />
   </ContextForScreen>
-)
+);
 
-const renderScreen = () => render(screenTree())
+const renderScreen = () => render(screenTree());
 
 const resetScreenMocks = () => {
-  jest.clearAllMocks()
-  loadLocale("en")
-  mockDollarRestricted = false
-  mockCurrentDollarRestricted = false
-  mockDollarRegionPending = false
-  mockConvertReady = true
-  mockCheckpointLoading = false
-  mockCheckpointAccountId = "sc-account-1"
-  mockStoredModes = {}
-  mockOwnerId = "owner-1"
-  mockOwnerIdLoading = false
-  mockOwnerIdSkipped = false
-  mockOwnerIdError = false
-  mockCheckpointHasError = false
-  mockRefetchOwnerId.mockResolvedValue(undefined)
-  mockRefetchCheckpoint.mockResolvedValue(undefined)
+  jest.clearAllMocks();
+  loadLocale('en');
+  mockDollarRestricted = false;
+  mockCurrentDollarRestricted = false;
+  mockDollarRegionPending = false;
+  mockConvertReady = true;
+  mockCheckpointLoading = false;
+  mockCheckpointAccountId = 'sc-account-1';
+  mockStoredModes = {};
+  mockOwnerId = 'owner-1';
+  mockOwnerIdLoading = false;
+  mockOwnerIdSkipped = false;
+  mockOwnerIdError = false;
+  mockCheckpointHasError = false;
+  mockRefetchOwnerId.mockResolvedValue(undefined);
+  mockRefetchCheckpoint.mockResolvedValue(undefined);
   mockLnAddressTransfer = {
     isTransferred: true,
     isRejected: false,
     isAccountMissing: false,
     hasConnectionIssue: false,
     retry: mockLnRetry,
-  }
-  mockIsFocused = true
-  mockIsAuthed = true
+  };
+  mockIsFocused = true;
+  mockIsAuthed = true;
   mockUseWalletOverviewScreenQuery.mockReturnValue(
     walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
-  )
+  );
   mockUseMigrationQuery.mockReturnValue(
     migrationQueryResult({
       balanceSats: 1000,
@@ -271,46 +249,46 @@ const resetScreenMocks = () => {
       feeCoveredByBlink: false,
       receiveSats: 990,
     }),
-  )
-  mockMigrationStart.mockResolvedValue(acceptedMigrationStart)
-  mockMigrationStatus = null
-  jest.spyOn(Linking, "openURL").mockImplementation(() => Promise.resolve())
-}
+  );
+  mockMigrationStart.mockResolvedValue(acceptedMigrationStart);
+  mockMigrationStatus = null;
+  jest.spyOn(Linking, 'openURL').mockImplementation(() => Promise.resolve());
+};
 
-describe("MigrationBalancesOverviewScreen", () => {
-  beforeEach(resetScreenMocks)
+describe('MigrationBalancesOverviewScreen', () => {
+  beforeEach(resetScreenMocks);
 
-  it("renders the hero, both balance cards, fee and actions without an exchange rate", async () => {
-    renderScreen()
-    await flushEffects()
+  it('renders the hero, both balance cards, fee and actions without an exchange rate', async () => {
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByTestId("icon-send")).toBeTruthy()
-    expect(screen.getByText(LLOverview.title())).toBeTruthy()
-    expect(screen.getByText(LLOverview.body())).toBeTruthy()
-    expect(screen.getByText(LLOverview.currentBitcoinBalance())).toBeTruthy()
-    expect(screen.getByText(LLOverview.newBitcoinBalance())).toBeTruthy()
+    expect(screen.getByTestId('icon-send')).toBeTruthy();
+    expect(screen.getByText(LLOverview.title())).toBeTruthy();
+    expect(screen.getByText(LLOverview.body())).toBeTruthy();
+    expect(screen.getByText(LLOverview.currentBitcoinBalance())).toBeTruthy();
+    expect(screen.getByText(LLOverview.newBitcoinBalance())).toBeTruthy();
     /** Both figures come from the server preview verbatim, never client arithmetic. */
-    expect(screen.getByText("BTC 1000 ($FIAT)")).toBeTruthy()
-    expect(screen.getByText("BTC 990 ($FIAT)")).toBeTruthy()
-    expect(screen.getByText(/Network fee:/)).toBeTruthy()
-    expect(screen.queryByText(/covered by Blink/)).toBeNull()
-    expect(screen.getByText(LLOverview.approveCta())).toBeTruthy()
-    expect(screen.getByText(LLOverview.contactSupportCta())).toBeTruthy()
-  })
+    expect(screen.getByText('BTC 1000 ($FIAT)')).toBeTruthy();
+    expect(screen.getByText('BTC 990 ($FIAT)')).toBeTruthy();
+    expect(screen.getByText(/Network fee:/)).toBeTruthy();
+    expect(screen.queryByText(/covered by Blink/)).toBeNull();
+    expect(screen.getByText(LLOverview.approveCta())).toBeTruthy();
+    expect(screen.getByText(LLOverview.contactSupportCta())).toBeTruthy();
+  });
 
   /** The dollar figure is approved in an irreversible step, so it is fetched fresh: a
    *  deposit that landed after the last cache write must not stay invisible until the
    *  backend refuses the migration. */
-  it("fetches the dollar balance fresh for the figure the user approves", async () => {
-    renderScreen()
-    await flushEffects()
+  it('fetches the dollar balance fresh for the figure the user approves', async () => {
+    renderScreen();
+    await flushEffects();
 
     expect(mockUseWalletOverviewScreenQuery).toHaveBeenCalledWith(
-      expect.objectContaining({ fetchPolicy: "cache-and-network" }),
-    )
-  })
+      expect.objectContaining({ fetchPolicy: 'cache-and-network' }),
+    );
+  });
 
-  it("marks the fee as covered by Blink for a de-minimis balance", async () => {
+  it('marks the fee as covered by Blink for a de-minimis balance', async () => {
     mockUseMigrationQuery.mockReturnValue(
       migrationQueryResult({
         balanceSats: 80,
@@ -318,240 +296,240 @@ describe("MigrationBalancesOverviewScreen", () => {
         feeCoveredByBlink: true,
         receiveSats: 80,
       }),
-    )
-    renderScreen()
-    await flushEffects()
+    );
+    renderScreen();
+    await flushEffects();
 
     // Blink covers the fee below the de-minimis threshold: the whole balance moves.
-    expect(screen.getAllByText("BTC 80 ($FIAT)")).toHaveLength(2)
-    expect(screen.getByText(/covered by Blink/)).toBeTruthy()
-  })
+    expect(screen.getAllByText('BTC 80 ($FIAT)')).toHaveLength(2);
+    expect(screen.getByText(/covered by Blink/)).toBeTruthy();
+  });
 
-  it("holds a spinner with Approve disabled while the server preview is in flight", async () => {
-    mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true })
-    renderScreen()
-    await flushEffects()
+  it('holds a spinner with Approve disabled while the server preview is in flight', async () => {
+    mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true });
+    renderScreen();
+    await flushEffects();
 
     /** Known balances are not enough: without the preview every bitcoin figure is
      *  unknown, and the commit screen must never present unknown amounts as zeros. */
-    expect(screen.queryByText(LLOverview.currentBitcoinBalance())).toBeNull()
-    expect(screen.getByTestId("migration-balances-overview-loading")).toBeTruthy()
-    expect(screen.getByTestId("migration-balances-overview-approve")).toBeDisabled()
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    expect(screen.queryByText(LLOverview.currentBitcoinBalance())).toBeNull();
+    expect(screen.getByTestId('migration-balances-overview-loading')).toBeTruthy();
+    expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
-  it("hands over to support when no migration applies to the account", async () => {
-    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false })
-    renderScreen()
-    await flushEffects()
+  it('hands over to support when no migration applies to the account', async () => {
+    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
+    renderScreen();
+    await flushEffects();
 
     /** A settled answer with no preview never becomes one, so spinning here would
      *  strand the user at the commit point where the hardware back is swallowed. */
     expect(mockNavigate).toHaveBeenCalledWith(
-      "accountMigrationContactSupport",
+      'accountMigrationContactSupport',
       expect.objectContaining({ reason: expect.any(String) }),
-    )
-  })
+    );
+  });
 
-  it("hands over to support when the server rejects the query", async () => {
+  it('hands over to support when the server rejects the query', async () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: graphQLErrors("Unexpected server error"),
-    })
-    renderScreen()
-    await flushEffects()
+      error: graphQLErrors('Unexpected server error'),
+    });
+    renderScreen();
+    await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith(
-      "accountMigrationContactSupport",
+      'accountMigrationContactSupport',
       expect.objectContaining({ reason: expect.any(String) }),
-    )
-  })
+    );
+  });
 
   /**
    * A skipped query reports neither loading nor error, the same shape as a server that
    * answered with nothing. Reading the two alike would hand a user whose session just
    * ended to migration support, and file a Crashlytics report blaming the backend.
    */
-  it("keeps waiting instead of handing over when the session has ended", async () => {
-    mockIsAuthed = false
-    mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: false })
-    mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined, loading: false })
-    renderScreen()
-    await flushEffects()
+  it('keeps waiting instead of handing over when the session has ended', async () => {
+    mockIsAuthed = false;
+    mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: false });
+    mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined, loading: false });
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).not.toHaveBeenCalled()
-    expect(mockReportError).not.toHaveBeenCalled()
-    expect(screen.getByTestId("migration-balances-overview-loading")).toBeTruthy()
-  })
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockReportError).not.toHaveBeenCalled();
+    expect(screen.getByTestId('migration-balances-overview-loading')).toBeTruthy();
+  });
 
   /** One code serves the Crashlytics report and the ticket the user carries, so support
    *  can correlate the two. */
   it("reports the same code the user's ticket will carry", async () => {
-    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false })
-    renderScreen()
-    await flushEffects()
+    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
+    renderScreen();
+    await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledWith(
-      "Migration handed over to support",
-      expect.objectContaining({ message: "preview-unavailable" }),
-    )
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationContactSupport", {
-      reason: "preview-unavailable",
-      origin: "commit",
-    })
-  })
+      'Migration handed over to support',
+      expect.objectContaining({ message: 'preview-unavailable' }),
+    );
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
+      reason: 'preview-unavailable',
+      origin: 'commit',
+    });
+  });
 
   /** Blaming the migration query for a wallet-query failure points support and
    *  Crashlytics at the wrong subsystem. */
-  it("blames the wallet balances when they are what failed", async () => {
+  it('blames the wallet balances when they are what failed', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: graphQLErrors("forbidden"),
-    })
-    renderScreen()
-    await flushEffects()
+      error: graphQLErrors('forbidden'),
+    });
+    renderScreen();
+    await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledWith(
-      "Migration handed over to support",
-      expect.objectContaining({ message: "balances-unavailable" }),
-    )
-  })
+      'Migration handed over to support',
+      expect.objectContaining({ message: 'balances-unavailable' }),
+    );
+  });
 
   /** Landing with figures is what declares the migration started server-side; that is
    *  the whole point of no return, and it must not fire before the figures exist. */
-  it("declares the migration started once the figures are on screen", async () => {
-    renderScreen()
-    await flushEffects()
+  it('declares the migration started once the figures are on screen', async () => {
+    renderScreen();
+    await flushEffects();
 
-    expect(mockMigrationStart).toHaveBeenCalledTimes(1)
-    expect(screen.getByTestId("migration-balances-overview-approve")).toBeEnabled()
-  })
+    expect(mockMigrationStart).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('migration-balances-overview-approve')).toBeEnabled();
+  });
 
-  it("does not declare a migration started while the preview is in flight", async () => {
-    mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true })
-    renderScreen()
-    await flushEffects()
+  it('does not declare a migration started while the preview is in flight', async () => {
+    mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true });
+    renderScreen();
+    await flushEffects();
 
-    expect(mockMigrationStart).not.toHaveBeenCalled()
-  })
+    expect(mockMigrationStart).not.toHaveBeenCalled();
+  });
 
   /** Approve commits against a server-side flow, so a screen that has figures but no
    *  accepted start must not let the user commit into a flow that does not exist. */
-  it("keeps Approve off until the server accepts the start", async () => {
+  it('keeps Approve off until the server accepts the start', async () => {
     /** Never settles, so the screen is observed exactly while the start is in flight. */
     mockMigrationStart.mockReturnValue(
       new Promise(() => {
         /* left pending on purpose */
       }),
-    )
-    renderScreen()
-    await flushEffects()
+    );
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByTestId("migration-balances-overview-approve")).toBeDisabled()
-  })
+    expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
+  });
 
-  it("hands over to support when the server refuses to start the migration", async () => {
-    mockMigrationStart.mockResolvedValue(rejectedMigrationStart)
-    renderScreen()
-    await flushEffects()
+  it('hands over to support when the server refuses to start the migration', async () => {
+    mockMigrationStart.mockResolvedValue(rejectedMigrationStart);
+    renderScreen();
+    await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith(
-      "accountMigrationContactSupport",
+      'accountMigrationContactSupport',
       expect.objectContaining({ reason: expect.any(String) }),
-    )
+    );
 
     /** Blaming the preview for a refused start would point support at a query that
      *  answered perfectly well. */
     expect(mockReportError).toHaveBeenCalledWith(
-      "Migration handed over to support",
-      expect.objectContaining({ message: "start-refused" }),
-    )
-  })
+      'Migration handed over to support',
+      expect.objectContaining({ message: 'start-refused' }),
+    );
+  });
 
   /** The figures loading is not enough: without a started migration there is nothing to
    *  commit to, so a start the network dropped earns the same retry. */
   /** The two failures on this screen are different tickets, so support must not have to
    *  guess which one it is looking at. */
-  it("tells support the server refused the start", async () => {
-    mockMigrationStart.mockResolvedValue(rejectedMigrationStart)
-    renderScreen()
-    await flushEffects()
+  it('tells support the server refused the start', async () => {
+    mockMigrationStart.mockResolvedValue(rejectedMigrationStart);
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationContactSupport", {
-      reason: "start-refused",
-      origin: "commit",
-    })
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
+      reason: 'start-refused',
+      origin: 'commit',
+    });
+  });
 
   /** A migration the server already failed hands over to support at once, without arming or
    *  re-pointing again. */
-  it("hands over to support when the migration already failed", async () => {
-    mockMigrationStatus = MigrationStatus.Failed
+  it('hands over to support when the migration already failed', async () => {
+    mockMigrationStatus = MigrationStatus.Failed;
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationContactSupport", {
-      reason: "transfer-failed",
-      origin: "commit",
-    })
-    expect(mockMigrationStart).not.toHaveBeenCalled()
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
+      reason: 'transfer-failed',
+      origin: 'commit',
+    });
+    expect(mockMigrationStart).not.toHaveBeenCalled();
+  });
 
-  it("tells support the preview never arrived", async () => {
-    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false })
-    renderScreen()
-    await flushEffects()
+  it('tells support the preview never arrived', async () => {
+    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationContactSupport", {
-      reason: "preview-unavailable",
-      origin: "commit",
-    })
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
+      reason: 'preview-unavailable',
+      origin: 'commit',
+    });
+  });
 
-  it("offers a retry when the connection is what stopped the start", async () => {
-    const offline = networkFailure()
-    mockMigrationStart.mockRejectedValue(offline)
-    renderScreen()
-    await flushEffects()
+  it('offers a retry when the connection is what stopped the start', async () => {
+    const offline = networkFailure();
+    mockMigrationStart.mockRejectedValue(offline);
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByTestId("migration-balances-overview-retry")).toBeTruthy()
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
   /** The start can fail over a preview that loaded fine, so the balances are on screen
    *  and a bare retry underneath them would carry no reason at all. */
-  it("explains the retry even when the figures loaded", async () => {
-    const offline = networkFailure()
-    mockMigrationStart.mockRejectedValue(offline)
-    renderScreen()
-    await flushEffects()
+  it('explains the retry even when the figures loaded', async () => {
+    const offline = networkFailure();
+    mockMigrationStart.mockRejectedValue(offline);
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByText(LLOverview.currentBitcoinBalance())).toBeTruthy()
-    expect(screen.getByText(LL.errors.network.connection())).toBeTruthy()
-    expect(screen.getByTestId("migration-balances-overview-retry")).toBeTruthy()
-  })
+    expect(screen.getByText(LLOverview.currentBitcoinBalance())).toBeTruthy();
+    expect(screen.getByText(LL.errors.network.connection())).toBeTruthy();
+    expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
+  });
 
   /** One failure is one event however many times the user bounces off this screen. */
-  it("reports the handover once even as the screen re-renders", async () => {
-    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false })
-    const { rerender } = renderScreen()
-    await flushEffects()
+  it('reports the handover once even as the screen re-renders', async () => {
+    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
+    const { rerender } = renderScreen();
+    await flushEffects();
     rerender(
       <ContextForScreen>
         <MigrationBalancesOverviewScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(mockReportError).toHaveBeenCalledTimes(1)
-  })
+    expect(mockReportError).toHaveBeenCalledTimes(1);
+  });
 
-  it("retries the start alongside the queries", async () => {
-    const offline = networkFailure()
-    mockMigrationStart.mockRejectedValueOnce(offline)
+  it('retries the start alongside the queries', async () => {
+    const offline = networkFailure();
+    mockMigrationStart.mockRejectedValueOnce(offline);
     mockUseMigrationQuery.mockReturnValue({
       ...migrationQueryResult({
         balanceSats: 1000,
@@ -560,174 +538,170 @@ describe("MigrationBalancesOverviewScreen", () => {
         receiveSats: 990,
       }),
       refetch: mockRefetchMigration,
-    })
+    });
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
-    })
-    renderScreen()
-    await flushEffects()
+    });
+    renderScreen();
+    await flushEffects();
 
-    fireEvent.press(screen.getByTestId("migration-balances-overview-retry"))
-    await flushEffects()
+    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await flushEffects();
 
-    expect(mockMigrationStart).toHaveBeenCalledTimes(2)
-    expect(mockRefetchMigration).toHaveBeenCalled()
-  })
+    expect(mockMigrationStart).toHaveBeenCalledTimes(2);
+    expect(mockRefetchMigration).toHaveBeenCalled();
+  });
 
   /** The preview answers for the case where neither source did: every figure on the
    *  screen comes from it, so it is the more useful of the two to chase first. */
-  it("blames the preview when neither source answered", async () => {
-    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false })
+  it('blames the preview when neither source answered', async () => {
+    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       loading: false,
-      error: graphQLErrors("forbidden"),
-    })
-    renderScreen()
-    await flushEffects()
+      error: graphQLErrors('forbidden'),
+    });
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationContactSupport", {
-      reason: "preview-unavailable",
-      origin: "commit",
-    })
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
+      reason: 'preview-unavailable',
+      origin: 'commit',
+    });
+  });
 
-  it("offers a retry instead of support when the connection is what failed", async () => {
+  it('offers a retry instead of support when the connection is what failed', async () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
       error: networkFailure(),
-    })
-    renderScreen()
-    await flushEffects()
+    });
+    renderScreen();
+    await flushEffects();
 
     /** Connectivity comes back on its own, so support must never hear about it: the
      *  screen offers the retry and keeps the handover for answers that are final. */
-    expect(screen.getByText(LL.errors.network.connection())).toBeTruthy()
-    expect(screen.getByTestId("migration-balances-overview-retry")).toBeTruthy()
-    expect(screen.queryByTestId("migration-balances-overview-approve")).toBeNull()
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    expect(screen.getByText(LL.errors.network.connection())).toBeTruthy();
+    expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
+    expect(screen.queryByTestId('migration-balances-overview-approve')).toBeNull();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
-  it("refetches both queries when the retry is pressed", async () => {
+  it('refetches both queries when the retry is pressed', async () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
       error: networkFailure(),
       refetch: mockRefetchMigration,
-    })
+    });
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
-    })
-    renderScreen()
-    await flushEffects()
+    });
+    renderScreen();
+    await flushEffects();
 
-    fireEvent.press(screen.getByTestId("migration-balances-overview-retry"))
+    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
 
     /** Refreshing only one would leave the other stale and drop straight back into a
      *  failed state. */
-    expect(mockRefetchMigration).toHaveBeenCalled()
-    expect(mockRefetchWallets).toHaveBeenCalled()
-  })
+    expect(mockRefetchMigration).toHaveBeenCalled();
+    expect(mockRefetchWallets).toHaveBeenCalled();
+  });
 
   /** Apollo rejects a refetch that fails again, and the still-offline retry is the most
    *  likely press of all: unhandled, that rejection escapes a path the screen handles
    *  through the hooks' own error state. */
-  it("swallows the rejection of a retry that fails again", async () => {
+  it('swallows the rejection of a retry that fails again', async () => {
     mockUseMigrationQuery.mockReturnValue({
       data: undefined,
       loading: false,
       error: networkFailure(),
-      refetch: () => Promise.reject(new Error("Network request failed")),
-    })
+      refetch: () => Promise.reject(new Error('Network request failed')),
+    });
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
-      refetch: () => Promise.reject(new Error("Network request failed")),
-    })
-    const onUnhandledRejection = jest.fn()
-    process.on("unhandledRejection", onUnhandledRejection)
-    renderScreen()
-    await flushEffects()
+      refetch: () => Promise.reject(new Error('Network request failed')),
+    });
+    const onUnhandledRejection = jest.fn();
+    process.on('unhandledRejection', onUnhandledRejection);
+    renderScreen();
+    await flushEffects();
 
-    fireEvent.press(screen.getByTestId("migration-balances-overview-retry"))
-    await flushEffects()
-    process.off("unhandledRejection", onUnhandledRejection)
+    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await flushEffects();
+    process.off('unhandledRejection', onUnhandledRejection);
 
-    expect(onUnhandledRejection).not.toHaveBeenCalled()
-    expect(screen.getByTestId("migration-balances-overview-retry")).toBeTruthy()
-  })
+    expect(onUnhandledRejection).not.toHaveBeenCalled();
+    expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
+  });
 
-  it("commits to the transfer when Approve is pressed", async () => {
-    renderScreen()
-    await flushEffects()
+  it('commits to the transfer when Approve is pressed', async () => {
+    renderScreen();
+    await flushEffects();
 
-    fireEvent.press(screen.getByText(LLOverview.approveCta()))
+    fireEvent.press(screen.getByText(LLOverview.approveCta()));
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationTransferringFunds")
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationTransferringFunds');
+  });
 
   /** The migration only ever moves bitcoin: a remaining dollar balance is emptied through the
    *  in-app conversion first, so the commit never arms while dollars are present. */
-  it("blocks the start and offers the conversion while a dollar balance remains", async () => {
+  it('blocks the start and offers the conversion while a dollar balance remains', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(
       walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 5000 }),
-    )
-    renderScreen()
-    await flushEffects()
+    );
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByTestId("dollar-balance-modal-transfer")).toBeTruthy()
-    expect(mockMigrationStart).not.toHaveBeenCalled()
-  })
+    expect(screen.getByTestId('dollar-balance-modal-transfer')).toBeTruthy();
+    expect(mockMigrationStart).not.toHaveBeenCalled();
+  });
 
-  it("sends the remaining dollars to the in-app conversion from the modal", async () => {
+  it('sends the remaining dollars to the in-app conversion from the modal', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue(
       walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 5000 }),
-    )
-    renderScreen()
-    await flushEffects()
+    );
+    renderScreen();
+    await flushEffects();
 
-    fireEvent.press(screen.getByTestId("dollar-balance-modal-transfer"))
+    fireEvent.press(screen.getByTestId('dollar-balance-modal-transfer'));
 
-    expect(mockNavigate).toHaveBeenCalledWith("conversionDetails")
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
+  });
 
-  it("shows no dollar-balance modal once the dollar balance is empty", async () => {
-    renderScreen()
-    await flushEffects()
+  it('shows no dollar-balance modal once the dollar balance is empty', async () => {
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.queryByTestId("dollar-balance-modal-transfer")).toBeNull()
-  })
+    expect(screen.queryByTestId('dollar-balance-modal-transfer')).toBeNull();
+  });
 
-  it("swallows the hardware back at the commit point", async () => {
-    const { BackHandler } =
-      jest.requireActual<typeof import("react-native")>("react-native")
-    const addListenerSpy = jest.spyOn(BackHandler, "addEventListener")
-    renderScreen()
-    await flushEffects()
+  it('swallows the hardware back at the commit point', async () => {
+    const { BackHandler } = jest.requireActual<typeof import('react-native')>('react-native');
+    const addListenerSpy = jest.spyOn(BackHandler, 'addEventListener');
+    renderScreen();
+    await flushEffects();
 
-    const handler = addListenerSpy.mock.calls[0][1] as () => boolean
+    const handler = addListenerSpy.mock.calls[0][1] as () => boolean;
 
-    expect(handler()).toBe(true)
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    expect(handler()).toBe(true);
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
   it("persists the commit-point checkpoint with the preview's receive figure", async () => {
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(mockSaveCheckpoint).toHaveBeenCalledWith(
-      MigrationCheckpoint.BalancesOverview,
-      {
-        expectedReceiveSats: 990,
-      },
-    )
-  })
+    expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.BalancesOverview, {
+      expectedReceiveSats: 990,
+    });
+  });
 
   /** A zero must be recorded as a zero: the receive gate reads an absent figure as
    *  "expectation unknown" and would wait on funds that will never come. */
-  it("persists a zero receive figure rather than dropping it", async () => {
+  it('persists a zero receive figure rather than dropping it', async () => {
     mockUseMigrationQuery.mockReturnValue(
       migrationQueryResult({
         balanceSats: 10,
@@ -735,295 +709,290 @@ describe("MigrationBalancesOverviewScreen", () => {
         feeCoveredByBlink: false,
         receiveSats: 0,
       }),
-    )
-    renderScreen()
-    await flushEffects()
+    );
+    renderScreen();
+    await flushEffects();
 
-    expect(mockSaveCheckpoint).toHaveBeenCalledWith(
-      MigrationCheckpoint.BalancesOverview,
-      {
-        expectedReceiveSats: 0,
-      },
-    )
-  })
+    expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.BalancesOverview, {
+      expectedReceiveSats: 0,
+    });
+  });
 
-  it("waits for the checkpoint to load before persisting the commit point", async () => {
-    mockCheckpointLoading = true
-    renderScreen()
-    await flushEffects()
+  it('waits for the checkpoint to load before persisting the commit point', async () => {
+    mockCheckpointLoading = true;
+    renderScreen();
+    await flushEffects();
 
-    expect(mockSaveCheckpoint).not.toHaveBeenCalled()
-  })
+    expect(mockSaveCheckpoint).not.toHaveBeenCalled();
+  });
 
-  it("does not re-save the checkpoint while the screen is unfocused", async () => {
-    mockIsFocused = false
-    renderScreen()
-    await flushEffects()
+  it('does not re-save the checkpoint while the screen is unfocused', async () => {
+    mockIsFocused = false;
+    renderScreen();
+    await flushEffects();
 
-    expect(mockSaveCheckpoint).not.toHaveBeenCalled()
-  })
+    expect(mockSaveCheckpoint).not.toHaveBeenCalled();
+  });
 
   /** Recording the commit point without figures would make every later re-entry route
    *  back here and bounce straight to support, with the hardware back swallowed. */
-  it("does not record the commit point when no migration applies to the account", async () => {
-    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false })
-    renderScreen()
-    await flushEffects()
+  it('does not record the commit point when no migration applies to the account', async () => {
+    mockUseMigrationQuery.mockReturnValue({ data: { migration: null }, loading: false });
+    renderScreen();
+    await flushEffects();
 
-    expect(mockSaveCheckpoint).not.toHaveBeenCalled()
+    expect(mockSaveCheckpoint).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith(
-      "accountMigrationContactSupport",
+      'accountMigrationContactSupport',
       expect.objectContaining({ reason: expect.any(String) }),
-    )
-  })
+    );
+  });
 
-  it("does not record the commit point while the preview is still in flight", async () => {
-    mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true })
-    renderScreen()
-    await flushEffects()
+  it('does not record the commit point while the preview is still in flight', async () => {
+    mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true });
+    renderScreen();
+    await flushEffects();
 
-    expect(mockSaveCheckpoint).not.toHaveBeenCalled()
-  })
+    expect(mockSaveCheckpoint).not.toHaveBeenCalled();
+  });
 
-  it("opens the support email when Contact support is pressed", async () => {
-    renderScreen()
-    await flushEffects()
+  it('opens the support email when Contact support is pressed', async () => {
+    renderScreen();
+    await flushEffects();
 
-    fireEvent.press(screen.getByText(LLOverview.contactSupportCta()))
+    fireEvent.press(screen.getByText(LLOverview.contactSupportCta()));
 
-    await waitFor(() =>
-      expect(Linking.openURL).toHaveBeenCalledWith(`mailto:${CONTACT_EMAIL}`),
-    )
-  })
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(`mailto:${CONTACT_EMAIL}`));
+  });
 
-  it("shows a zero new dollar balance when self-custodial dollars are available", async () => {
-    renderScreen()
-    await flushEffects()
+  it('shows a zero new dollar balance when self-custodial dollars are available', async () => {
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.queryByText(LLOverview.dollarBalanceNotAvailable())).toBeNull()
+    expect(screen.queryByText(LLOverview.dollarBalanceNotAvailable())).toBeNull();
     // Current and new dollar balances both read $0.00 via the mocked formatter.
-    expect(screen.getAllByText("USD 0")).toHaveLength(2)
-  })
+    expect(screen.getAllByText('USD 0')).toHaveLength(2);
+  });
 
   it("shows 'not available' for the new dollar balance when self-custodial dollars are restricted", async () => {
-    mockDollarRestricted = true
-    renderScreen()
-    await flushEffects()
+    mockDollarRestricted = true;
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByText(LLOverview.dollarBalanceNotAvailable())).toBeTruthy()
+    expect(screen.getByText(LLOverview.dollarBalanceNotAvailable())).toBeTruthy();
     // Only the current dollar balance keeps a value.
-    expect(screen.getAllByText("USD 0")).toHaveLength(1)
-  })
+    expect(screen.getAllByText('USD 0')).toHaveLength(1);
+  });
 
-  it("shows the Anon label for the new dollar balance when the provisioned account is Anon", async () => {
-    mockStoredModes = { "sc-account-1": "anon" }
-    renderScreen()
-    await flushEffects()
+  it('shows the Anon label for the new dollar balance when the provisioned account is Anon', async () => {
+    mockStoredModes = { 'sc-account-1': 'anon' };
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByText(LL.StablesatsRestriction.anonModeWalletLabel())).toBeTruthy()
-    expect(screen.queryByText(LLOverview.dollarBalanceNotAvailable())).toBeNull()
+    expect(screen.getByText(LL.StablesatsRestriction.anonModeWalletLabel())).toBeTruthy();
+    expect(screen.queryByText(LLOverview.dollarBalanceNotAvailable())).toBeNull();
     // Only the current dollar balance keeps a value.
-    expect(screen.getAllByText("USD 0")).toHaveLength(1)
-  })
+    expect(screen.getAllByText('USD 0')).toHaveLength(1);
+  });
 
-  it("keeps the zero new dollar balance when no account is provisioned yet", async () => {
-    mockCheckpointAccountId = null
-    renderScreen()
-    await flushEffects()
+  it('keeps the zero new dollar balance when no account is provisioned yet', async () => {
+    mockCheckpointAccountId = null;
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getAllByText("USD 0")).toHaveLength(2)
-  })
+    expect(screen.getAllByText('USD 0')).toHaveLength(2);
+  });
 
   it("shows 'not available' for the current dollar balance under the custodial restriction", async () => {
-    mockCurrentDollarRestricted = true
-    renderScreen()
-    await flushEffects()
+    mockCurrentDollarRestricted = true;
+    renderScreen();
+    await flushEffects();
 
     /** Never zero, never blank: the restricted current row hides the amount while the
      *  unrestricted new row keeps its zero. */
-    expect(screen.getByText(LLOverview.dollarBalanceNotAvailable())).toBeTruthy()
-    expect(screen.getAllByText("USD 0")).toHaveLength(1)
-  })
+    expect(screen.getByText(LLOverview.dollarBalanceNotAvailable())).toBeTruthy();
+    expect(screen.getAllByText('USD 0')).toHaveLength(1);
+  });
 
-  it("shows the amount instead of the label when the restricted current balance is not empty", async () => {
-    mockCurrentDollarRestricted = true
+  it('shows the amount instead of the label when the restricted current balance is not empty', async () => {
+    mockCurrentDollarRestricted = true;
     mockUseWalletOverviewScreenQuery.mockReturnValue(
       walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 5000 }),
-    )
-    renderScreen()
-    await flushEffects()
+    );
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByText("USD 5000")).toBeTruthy()
-    expect(screen.queryByText(LLOverview.dollarBalanceNotAvailable())).toBeNull()
-  })
+    expect(screen.getByText('USD 5000')).toBeTruthy();
+    expect(screen.queryByText(LLOverview.dollarBalanceNotAvailable())).toBeNull();
+  });
 
   it("shows 'not available' on both dollar rows in a fully restricted region", async () => {
-    mockCurrentDollarRestricted = true
-    mockDollarRestricted = true
-    renderScreen()
-    await flushEffects()
+    mockCurrentDollarRestricted = true;
+    mockDollarRestricted = true;
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getAllByText(LLOverview.dollarBalanceNotAvailable())).toHaveLength(2)
-    expect(screen.queryByText("USD 0")).toBeNull()
-  })
+    expect(screen.getAllByText(LLOverview.dollarBalanceNotAvailable())).toHaveLength(2);
+    expect(screen.queryByText('USD 0')).toBeNull();
+  });
 
-  it("hands over to support when wallet data settles without balances", async () => {
-    mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined })
-    renderScreen()
-    await flushEffects()
+  it('hands over to support when wallet data settles without balances', async () => {
+    mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined });
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.queryByText("Current Bitcoin Balance")).toBeNull()
+    expect(screen.queryByText('Current Bitcoin Balance')).toBeNull();
     expect(mockNavigate).toHaveBeenCalledWith(
-      "accountMigrationContactSupport",
+      'accountMigrationContactSupport',
       expect.objectContaining({ reason: expect.any(String) }),
-    )
-  })
+    );
+  });
 
-  it("holds a spinner with Approve disabled while the wallet query loads", async () => {
-    mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined, loading: true })
-    renderScreen()
-    await flushEffects()
+  it('holds a spinner with Approve disabled while the wallet query loads', async () => {
+    mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined, loading: true });
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByTestId("migration-balances-overview-loading")).toBeTruthy()
-    expect(screen.getByTestId("migration-balances-overview-approve")).toBeDisabled()
-  })
+    expect(screen.getByTestId('migration-balances-overview-loading')).toBeTruthy();
+    expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
+  });
 
-  it("hands over to support when the server rejects the wallet query", async () => {
+  it('hands over to support when the server rejects the wallet query', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
-      error: graphQLErrors("forbidden"),
-    })
-    renderScreen()
-    await flushEffects()
+      error: graphQLErrors('forbidden'),
+    });
+    renderScreen();
+    await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith(
-      "accountMigrationContactSupport",
+      'accountMigrationContactSupport',
       expect.objectContaining({ reason: expect.any(String) }),
-    )
-  })
+    );
+  });
 
-  it("offers a retry when the connection is what failed on the wallet query", async () => {
+  it('offers a retry when the connection is what failed on the wallet query', async () => {
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       data: undefined,
       error: networkFailure(),
-    })
-    renderScreen()
-    await flushEffects()
+    });
+    renderScreen();
+    await flushEffects();
 
     /** Either source losing the network earns the same retry: the preview alone
      *  succeeding is not enough to render a screen whose dollar row needs the wallets. */
-    expect(screen.getByTestId("migration-balances-overview-retry")).toBeTruthy()
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
-  it("hides the fiat suffix when price conversion is unavailable", async () => {
-    mockConvertReady = false
-    renderScreen()
-    await flushEffects()
+  it('hides the fiat suffix when price conversion is unavailable', async () => {
+    mockConvertReady = false;
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByText("BTC 1000")).toBeTruthy()
-    expect(screen.getByText("BTC 990")).toBeTruthy()
-  })
-})
+    expect(screen.getByText('BTC 1000')).toBeTruthy();
+    expect(screen.getByText('BTC 990')).toBeTruthy();
+  });
+});
 
-describe("MigrationBalancesOverviewScreen lightning-address re-point gating", () => {
-  beforeEach(resetScreenMocks)
+describe('MigrationBalancesOverviewScreen lightning-address re-point gating', () => {
+  beforeEach(resetScreenMocks);
 
   /** The re-point is a precondition of the commit, so a settled failure hands over exactly
    *  like a refused start. */
-  it("hands over to support when the lightning-address re-point fails", async () => {
+  it('hands over to support when the lightning-address re-point fails', async () => {
     mockLnAddressTransfer = {
       isTransferred: false,
       isRejected: true,
       isAccountMissing: false,
       hasConnectionIssue: false,
       retry: mockLnRetry,
-    }
-    renderScreen()
-    await flushEffects()
+    };
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationContactSupport", {
-      reason: "ln-address-transfer-failed",
-      origin: "commit",
-    })
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
+      reason: 'ln-address-transfer-failed',
+      origin: 'commit',
+    });
+  });
 
   /** A re-point that failed for a missing device key is the same cause the commit reports,
    *  so support gets that reason, not the generic re-point failure. */
-  it("names a missing device key on the re-point as account-missing", async () => {
+  it('names a missing device key on the re-point as account-missing', async () => {
     mockLnAddressTransfer = {
       isTransferred: false,
       isRejected: false,
       isAccountMissing: true,
       hasConnectionIssue: false,
       retry: mockLnRetry,
-    }
-    renderScreen()
-    await flushEffects()
+    };
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationContactSupport", {
-      reason: "self-custodial-account-missing",
-      origin: "commit",
-    })
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
+      reason: 'self-custodial-account-missing',
+      origin: 'commit',
+    });
+  });
 
   /** When both preconditions fail at once, the start is the cause support hears about: it
    *  leads the handover chain, so one ticket names the root rather than the follow-on. */
-  it("names the refused start when both the start and the re-point fail", async () => {
-    mockMigrationStart.mockResolvedValue(rejectedMigrationStart)
+  it('names the refused start when both the start and the re-point fail', async () => {
+    mockMigrationStart.mockResolvedValue(rejectedMigrationStart);
     mockLnAddressTransfer = {
       isTransferred: false,
       isRejected: true,
       isAccountMissing: false,
       hasConnectionIssue: false,
       retry: mockLnRetry,
-    }
-    renderScreen()
-    await flushEffects()
+    };
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationContactSupport", {
-      reason: "start-refused",
-      origin: "commit",
-    })
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
+      reason: 'start-refused',
+      origin: 'commit',
+    });
+  });
 
   /** In-flight is not a failure: Approve stays off, but the user is NOT sent to support. */
-  it("keeps Approve off until the lightning address has moved, without a handover", async () => {
+  it('keeps Approve off until the lightning address has moved, without a handover', async () => {
     mockLnAddressTransfer = {
       isTransferred: false,
       isRejected: false,
       isAccountMissing: false,
       hasConnectionIssue: false,
       retry: mockLnRetry,
-    }
-    renderScreen()
-    await flushEffects()
+    };
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByTestId("migration-balances-overview-approve")).toBeDisabled()
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
   /** The re-point signs its proof against the real Galoy owner id, not the registry's
    *  shared placeholder, so the challenge names the account the backend verifies against. */
-  it("drives the re-point with the custodial owner id and the provisioned account", async () => {
-    renderScreen()
-    await flushEffects()
+  it('drives the re-point with the custodial owner id and the provisioned account', async () => {
+    renderScreen();
+    await flushEffects();
 
     expect(mockUseLnAddressTransfer).toHaveBeenCalledWith({
-      custodialAccountId: "owner-1",
-      selfCustodialAccountId: "sc-account-1",
+      custodialAccountId: 'owner-1',
+      selfCustodialAccountId: 'sc-account-1',
       skip: false,
-    })
-  })
+    });
+  });
 
-  it("retries the re-point along with the rest when it loses the network", async () => {
+  it('retries the re-point along with the rest when it loses the network', async () => {
     mockLnAddressTransfer = {
       isTransferred: false,
       isRejected: false,
       isAccountMissing: false,
       hasConnectionIssue: true,
       retry: mockLnRetry,
-    }
+    };
     mockUseMigrationQuery.mockReturnValue({
       ...migrationQueryResult({
         balanceSats: 1000,
@@ -1032,18 +1001,18 @@ describe("MigrationBalancesOverviewScreen lightning-address re-point gating", ()
         receiveSats: 990,
       }),
       refetch: mockRefetchMigration,
-    })
+    });
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
-    })
-    renderScreen()
-    await flushEffects()
+    });
+    renderScreen();
+    await flushEffects();
 
-    fireEvent.press(screen.getByTestId("migration-balances-overview-retry"))
+    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
 
-    expect(mockLnRetry).toHaveBeenCalledTimes(1)
-  })
+    expect(mockLnRetry).toHaveBeenCalledTimes(1);
+  });
 
   /**
    * The re-point never fires without both ids, and a hook that never fires reports neither
@@ -1051,47 +1020,47 @@ describe("MigrationBalancesOverviewScreen lightning-address re-point gating", ()
    * disabled for good with nothing on screen to act on: no message, no retry, and a
    * swallowed hardware back. Support is the only honest destination.
    */
-  it("hands over to support when the custodial owner id settles missing", async () => {
-    mockOwnerId = null
+  it('hands over to support when the custodial owner id settles missing', async () => {
+    mockOwnerId = null;
     /** The re-point cannot have moved anything without the id it signs its proof with. */
-    mockLnAddressTransfer = unsettledLnTransfer()
+    mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountMigrationContactSupport", {
-      reason: "custodial-owner-missing",
-      origin: "commit",
-    })
-  })
+    expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
+      reason: 'custodial-owner-missing',
+      origin: 'commit',
+    });
+  });
 
   /** Softer than the owner's rule on purpose: the checkpoint keys its id by an owner it
    *  resolves through its own instance of the query, which can fail while this screen's is
    *  healthy, so a null read there is not proof no account was provisioned. */
-  it("offers the retry rather than support when no self-custodial account was provisioned", async () => {
-    mockCheckpointAccountId = null
-    mockLnAddressTransfer = unsettledLnTransfer()
+  it('offers the retry rather than support when no self-custodial account was provisioned', async () => {
+    mockCheckpointAccountId = null;
+    mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).not.toHaveBeenCalled()
-    expect(screen.getByTestId("migration-balances-overview-retry")).toBeTruthy()
-  })
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
+  });
 
   /** An id still in flight is a wait, not a failure: handing over on it would send every
    *  user whose owner query is a beat slow to support in the one step they cannot undo. */
-  it("keeps waiting instead of handing over while the owner id is still loading", async () => {
-    mockOwnerId = null
-    mockOwnerIdLoading = true
-    mockLnAddressTransfer = unsettledLnTransfer()
+  it('keeps waiting instead of handing over while the owner id is still loading', async () => {
+    mockOwnerId = null;
+    mockOwnerIdLoading = true;
+    mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).not.toHaveBeenCalled()
-    expect(screen.getByTestId("migration-balances-overview-approve")).toBeDisabled()
-  })
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
+  });
 
   /**
    * A session that ended (or an active account that is no longer the custodial one) skips
@@ -1099,17 +1068,17 @@ describe("MigrationBalancesOverviewScreen lightning-address re-point gating", ()
    * checkpoint's id with it. Reading that silence as a missing id would hand a user whose
    * token merely expired to support, in the one step they cannot take back.
    */
-  it("keeps waiting instead of handing over when the owner query was skipped", async () => {
-    mockOwnerId = null
-    mockOwnerIdSkipped = true
-    mockCheckpointAccountId = null
-    mockLnAddressTransfer = unsettledLnTransfer()
+  it('keeps waiting instead of handing over when the owner query was skipped', async () => {
+    mockOwnerId = null;
+    mockOwnerIdSkipped = true;
+    mockCheckpointAccountId = null;
+    mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
   /**
    * A dropped owner query settles with no id and no loading, which reads exactly like an
@@ -1117,28 +1086,28 @@ describe("MigrationBalancesOverviewScreen lightning-address re-point gating", ()
    * failed to support, in the one step they cannot take back, so the network kind offers
    * the retry the rest of the screen's sources already do.
    */
-  it("offers the retry instead of support when the owner query failed", async () => {
-    mockOwnerId = null
-    mockOwnerIdError = true
+  it('offers the retry instead of support when the owner query failed', async () => {
+    mockOwnerId = null;
+    mockOwnerIdError = true;
     /** The checkpoint keys its own id by the owner, so the same dropped query nulls both:
      *  guarding only the owner's half would let the provisioned account's reason through. */
-    mockCheckpointAccountId = null
-    mockLnAddressTransfer = unsettledLnTransfer()
+    mockCheckpointAccountId = null;
+    mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).not.toHaveBeenCalled()
-    expect(screen.getByTestId("migration-balances-overview-retry")).toBeTruthy()
-  })
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
+  });
 
   /** The checkpoint is healed alongside the owner: a storage read that failed is one of
    *  the reasons the ids are unreadable, and the retry must clear all of them. */
-  it("refetches the checkpoint alongside the owner when the retry is pressed", async () => {
-    mockOwnerId = null
-    mockOwnerIdError = true
-    mockCheckpointAccountId = null
-    mockLnAddressTransfer = unsettledLnTransfer()
+  it('refetches the checkpoint alongside the owner when the retry is pressed', async () => {
+    mockOwnerId = null;
+    mockOwnerIdError = true;
+    mockCheckpointAccountId = null;
+    mockLnAddressTransfer = unsettledLnTransfer();
     mockUseMigrationQuery.mockReturnValue({
       ...migrationQueryResult({
         balanceSats: 1000,
@@ -1147,24 +1116,24 @@ describe("MigrationBalancesOverviewScreen lightning-address re-point gating", ()
         receiveSats: 990,
       }),
       refetch: mockRefetchMigration,
-    })
+    });
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
-    })
+    });
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    fireEvent.press(screen.getByTestId("migration-balances-overview-retry"))
+    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
 
-    expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(1)
-  })
+    expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(1);
+  });
 
-  it("refetches the owner id alongside the rest when the retry is pressed", async () => {
-    mockOwnerId = null
-    mockOwnerIdError = true
-    mockLnAddressTransfer = unsettledLnTransfer()
+  it('refetches the owner id alongside the rest when the retry is pressed', async () => {
+    mockOwnerId = null;
+    mockOwnerIdError = true;
+    mockLnAddressTransfer = unsettledLnTransfer();
     mockUseMigrationQuery.mockReturnValue({
       ...migrationQueryResult({
         balanceSats: 1000,
@@ -1173,27 +1142,27 @@ describe("MigrationBalancesOverviewScreen lightning-address re-point gating", ()
         receiveSats: 990,
       }),
       refetch: mockRefetchMigration,
-    })
+    });
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
-    })
+    });
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    fireEvent.press(screen.getByTestId("migration-balances-overview-retry"))
+    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
 
-    expect(mockRefetchOwnerId).toHaveBeenCalledTimes(1)
-  })
+    expect(mockRefetchOwnerId).toHaveBeenCalledTimes(1);
+  });
 
-  it("swallows the owner and checkpoint refetches rejecting on a retry", async () => {
-    mockOwnerId = null
-    mockOwnerIdError = true
-    mockCheckpointAccountId = null
-    mockLnAddressTransfer = unsettledLnTransfer()
-    mockRefetchOwnerId.mockRejectedValue(new Error("Network request failed"))
-    mockRefetchCheckpoint.mockRejectedValue(new Error("storage unavailable"))
+  it('swallows the owner and checkpoint refetches rejecting on a retry', async () => {
+    mockOwnerId = null;
+    mockOwnerIdError = true;
+    mockCheckpointAccountId = null;
+    mockLnAddressTransfer = unsettledLnTransfer();
+    mockRefetchOwnerId.mockRejectedValue(new Error('Network request failed'));
+    mockRefetchCheckpoint.mockRejectedValue(new Error('storage unavailable'));
     mockUseMigrationQuery.mockReturnValue({
       ...migrationQueryResult({
         balanceSats: 1000,
@@ -1202,26 +1171,26 @@ describe("MigrationBalancesOverviewScreen lightning-address re-point gating", ()
         receiveSats: 990,
       }),
       refetch: mockRefetchMigration,
-    })
+    });
     mockUseWalletOverviewScreenQuery.mockReturnValue({
       ...walletOverviewQueryResult({ btcBalance: 1000, usdBalance: 0 }),
       refetch: mockRefetchWallets,
-    })
-    const onUnhandledRejection = jest.fn()
-    process.on("unhandledRejection", onUnhandledRejection)
+    });
+    const onUnhandledRejection = jest.fn();
+    process.on('unhandledRejection', onUnhandledRejection);
 
-    renderScreen()
-    await flushEffects()
-    fireEvent.press(screen.getByTestId("migration-balances-overview-retry"))
-    await flushEffects()
-    process.off("unhandledRejection", onUnhandledRejection)
+    renderScreen();
+    await flushEffects();
+    fireEvent.press(screen.getByTestId('migration-balances-overview-retry'));
+    await flushEffects();
+    process.off('unhandledRejection', onUnhandledRejection);
 
-    expect(mockRefetchOwnerId).toHaveBeenCalledTimes(1)
-    expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(1)
-    expect(onUnhandledRejection).not.toHaveBeenCalled()
-    expect(mockNavigate).not.toHaveBeenCalled()
-    expect(screen.getByTestId("migration-balances-overview-retry")).toBeTruthy()
-  })
+    expect(mockRefetchOwnerId).toHaveBeenCalledTimes(1);
+    expect(mockRefetchCheckpoint).toHaveBeenCalledTimes(1);
+    expect(onUnhandledRejection).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
+  });
 
   /**
    * The retry takes Approve's place on this screen, so a source that no longer holds
@@ -1229,58 +1198,58 @@ describe("MigrationBalancesOverviewScreen lightning-address re-point gating", ()
    * retry then would hide a commit the user is ready to make behind an error about
    * nothing.
    */
-  it("keeps Approve rather than the retry when a spent id source fails", async () => {
-    mockCheckpointHasError = true
+  it('keeps Approve rather than the retry when a spent id source fails', async () => {
+    mockCheckpointHasError = true;
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.queryByTestId("migration-balances-overview-retry")).toBeNull()
-    expect(screen.getByTestId("migration-balances-overview-approve")).not.toBeDisabled()
-  })
+    expect(screen.queryByTestId('migration-balances-overview-retry')).toBeNull();
+    expect(screen.getByTestId('migration-balances-overview-approve')).not.toBeDisabled();
+  });
 
   /** Past the re-point the ids have done their work, and the session that carried them is
    *  about to be discarded by the completion swap: an owner that goes missing then is not
    *  a failure to hand a finished re-point to support over. */
-  it("does not hand over for a missing owner once the address has moved", async () => {
-    mockOwnerId = null
+  it('does not hand over for a missing owner once the address has moved', async () => {
+    mockOwnerId = null;
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).not.toHaveBeenCalled()
-    expect(screen.getByTestId("migration-balances-overview-approve")).not.toBeDisabled()
-  })
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('migration-balances-overview-approve')).not.toBeDisabled();
+  });
 
   /** A checkpoint the device could not read is not a migration without a provisioned
    *  account: the flag exists so an unreadable store is never mistaken for a wiped one. */
-  it("offers the retry when the checkpoint could not be read", async () => {
-    mockCheckpointAccountId = null
-    mockCheckpointHasError = true
-    mockLnAddressTransfer = unsettledLnTransfer()
+  it('offers the retry when the checkpoint could not be read', async () => {
+    mockCheckpointAccountId = null;
+    mockCheckpointHasError = true;
+    mockLnAddressTransfer = unsettledLnTransfer();
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).not.toHaveBeenCalled()
-    expect(screen.getByTestId("migration-balances-overview-retry")).toBeTruthy()
-  })
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(screen.getByTestId('migration-balances-overview-retry')).toBeTruthy();
+  });
 
   /** The ids are only judged once the re-point is unblocked: a preview still in flight
    *  owns the screen's failure story, and a not-yet-loaded id is not a missing one. */
-  it("does not blame a missing owner id while the preview is in flight", async () => {
-    mockOwnerId = null
-    mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true })
+  it('does not blame a missing owner id while the preview is in flight', async () => {
+    mockOwnerId = null;
+    mockUseMigrationQuery.mockReturnValue({ data: undefined, loading: true });
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
-})
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+});
 
-describe("MigrationBalancesOverviewScreen dollar-region gating", () => {
-  beforeEach(resetScreenMocks)
+describe('MigrationBalancesOverviewScreen dollar-region gating', () => {
+  beforeEach(resetScreenMocks);
 
   /**
    * The self-custodial verdict waits on the IP lookup, which the still-custodial session has
@@ -1288,70 +1257,70 @@ describe("MigrationBalancesOverviewScreen dollar-region gating", () => {
    * the bitcoin figures render at once, and Approve stays disabled, so nothing irreversible
    * is committed against a dollar balance the region has not ruled on.
    */
-  it("shows the bitcoin figures while the dollar rows wait for the region", async () => {
-    mockDollarRegionPending = true
-    renderScreen()
-    await flushEffects()
+  it('shows the bitcoin figures while the dollar rows wait for the region', async () => {
+    mockDollarRegionPending = true;
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByText(LLOverview.currentBitcoinBalance())).toBeTruthy()
-    expect(screen.queryByTestId("migration-balances-overview-loading")).toBeNull()
-  })
+    expect(screen.getByText(LLOverview.currentBitcoinBalance())).toBeTruthy();
+    expect(screen.queryByTestId('migration-balances-overview-loading')).toBeNull();
+  });
 
-  it("states no dollar figure while the region is still resolving", async () => {
-    mockDollarRegionPending = true
-    renderScreen()
-    await flushEffects()
+  it('states no dollar figure while the region is still resolving', async () => {
+    mockDollarRegionPending = true;
+    renderScreen();
+    await flushEffects();
 
     /** Rendering it as unrestricted would promise a Dollar Balance the new account cannot
      *  hold and then swap it for "not available", in the one step the user cannot take back. */
-    expect(screen.queryByText("USD 0")).toBeNull()
-    expect(screen.queryByText(LLOverview.dollarBalanceNotAvailable())).toBeNull()
-    expect(screen.getAllByTestId("dollar-value-pending").length).toBeGreaterThan(0)
-  })
+    expect(screen.queryByText('USD 0')).toBeNull();
+    expect(screen.queryByText(LLOverview.dollarBalanceNotAvailable())).toBeNull();
+    expect(screen.getAllByTestId('dollar-value-pending').length).toBeGreaterThan(0);
+  });
 
-  it("keeps Approve disabled while the dollar region is still resolving", async () => {
-    mockDollarRegionPending = true
-    renderScreen()
-    await flushEffects()
+  it('keeps Approve disabled while the dollar region is still resolving', async () => {
+    mockDollarRegionPending = true;
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.getByTestId("migration-balances-overview-approve")).toBeDisabled()
-  })
+    expect(screen.getByTestId('migration-balances-overview-approve')).toBeDisabled();
+  });
 
-  it("does not hand over to support while the dollar region is still resolving", async () => {
-    mockDollarRegionPending = true
-    renderScreen()
-    await flushEffects()
+  it('does not hand over to support while the dollar region is still resolving', async () => {
+    mockDollarRegionPending = true;
+    renderScreen();
+    await flushEffects();
 
     /** A region that has not answered yet is not a source that answered with nothing. */
-    expect(mockNavigate).not.toHaveBeenCalled()
-  })
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 
-  it("shows the restricted new dollar balance once the pending region settles", async () => {
-    mockDollarRegionPending = true
-    const { rerender } = renderScreen()
-    await flushEffects()
+  it('shows the restricted new dollar balance once the pending region settles', async () => {
+    mockDollarRegionPending = true;
+    const { rerender } = renderScreen();
+    await flushEffects();
 
-    expect(screen.getAllByTestId("dollar-value-pending").length).toBeGreaterThan(0)
+    expect(screen.getAllByTestId('dollar-value-pending').length).toBeGreaterThan(0);
 
-    mockDollarRegionPending = false
-    mockDollarRestricted = true
-    rerender(screenTree())
-    await flushEffects()
+    mockDollarRegionPending = false;
+    mockDollarRestricted = true;
+    rerender(screenTree());
+    await flushEffects();
 
-    expect(screen.getByText(LLOverview.dollarBalanceNotAvailable())).toBeTruthy()
-    expect(screen.getAllByText("USD 0")).toHaveLength(1)
-  })
+    expect(screen.getByText(LLOverview.dollarBalanceNotAvailable())).toBeTruthy();
+    expect(screen.getAllByText('USD 0')).toHaveLength(1);
+  });
 
   /** A rejected start must never let the re-point move @blink.sv: it stays skipped until the
    *  server confirms the migration started. */
-  it("keeps the re-point skipped while the start is unconfirmed", async () => {
-    mockMigrationStart.mockResolvedValue(rejectedMigrationStart)
+  it('keeps the re-point skipped while the start is unconfirmed', async () => {
+    mockMigrationStart.mockResolvedValue(rejectedMigrationStart);
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
     expect(mockUseLnAddressTransfer).not.toHaveBeenCalledWith(
       expect.objectContaining({ skip: false }),
-    )
-  })
-})
+    );
+  });
+});

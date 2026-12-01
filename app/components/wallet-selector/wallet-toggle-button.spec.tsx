@@ -1,19 +1,16 @@
-import React from "react"
-import { Text as ReactNativeText } from "react-native"
-import { render, fireEvent } from "@testing-library/react-native"
+import { WalletToggleButton } from '@app/components/wallet-selector/wallet-toggle-button';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { Text as ReactNativeText } from 'react-native';
 
-import { WalletToggleButton } from "@app/components/wallet-selector/wallet-toggle-button"
-
-jest.mock("@rn-vui/themed", () => ({
-  Text: (props: React.ComponentProps<typeof ReactNativeText>) => (
-    <ReactNativeText {...props} />
-  ),
+jest.mock('@rn-vui/themed', () => ({
+  Text: (props: React.ComponentProps<typeof ReactNativeText>) => <ReactNativeText {...props} />,
   useTheme: () => ({
     theme: {
       colors: {
-        primary: "primary",
-        grey4: "grey4",
-        grey6: "grey6",
+        primary: 'primary',
+        grey4: 'grey4',
+        grey6: 'grey6',
       },
     },
   }),
@@ -21,16 +18,16 @@ jest.mock("@rn-vui/themed", () => ({
     button: {},
     buttonDisabled: {},
   }),
-}))
+}));
 
-describe("WalletToggleButton", () => {
-  const mockOnPress = jest.fn()
+describe('WalletToggleButton', () => {
+  const mockOnPress = jest.fn();
 
   beforeEach(() => {
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  it("renders icon when not loading", () => {
+  it('renders icon when not loading', () => {
     const { getByTestId } = render(
       <WalletToggleButton
         loading={false}
@@ -38,13 +35,13 @@ describe("WalletToggleButton", () => {
         onPress={mockOnPress}
         testID="toggle-button"
       />,
-    )
+    );
 
-    const button = getByTestId("toggle-button")
-    expect(button).toBeTruthy()
-  })
+    const button = getByTestId('toggle-button');
+    expect(button).toBeTruthy();
+  });
 
-  it("renders activity indicator when loading", () => {
+  it('renders activity indicator when loading', () => {
     const { getByTestId } = render(
       <WalletToggleButton
         loading={true}
@@ -52,13 +49,13 @@ describe("WalletToggleButton", () => {
         onPress={mockOnPress}
         testID="toggle-button"
       />,
-    )
+    );
 
-    const button = getByTestId("toggle-button")
-    expect(button).toBeTruthy()
-  })
+    const button = getByTestId('toggle-button');
+    expect(button).toBeTruthy();
+  });
 
-  it("calls onPress when pressed and not disabled", () => {
+  it('calls onPress when pressed and not disabled', () => {
     const { getByTestId } = render(
       <WalletToggleButton
         loading={false}
@@ -66,15 +63,15 @@ describe("WalletToggleButton", () => {
         onPress={mockOnPress}
         testID="toggle-button"
       />,
-    )
+    );
 
-    const button = getByTestId("toggle-button")
-    fireEvent.press(button)
+    const button = getByTestId('toggle-button');
+    fireEvent.press(button);
 
-    expect(mockOnPress).toHaveBeenCalledTimes(1)
-  })
+    expect(mockOnPress).toHaveBeenCalledTimes(1);
+  });
 
-  it("does not call onPress when disabled", () => {
+  it('does not call onPress when disabled', () => {
     const { getByTestId } = render(
       <WalletToggleButton
         loading={false}
@@ -82,15 +79,15 @@ describe("WalletToggleButton", () => {
         onPress={mockOnPress}
         testID="toggle-button"
       />,
-    )
+    );
 
-    const button = getByTestId("toggle-button")
-    fireEvent.press(button)
+    const button = getByTestId('toggle-button');
+    fireEvent.press(button);
 
-    expect(mockOnPress).not.toHaveBeenCalled()
-  })
+    expect(mockOnPress).not.toHaveBeenCalled();
+  });
 
-  it("does not call onPress when loading", () => {
+  it('does not call onPress when loading', () => {
     const { getByTestId } = render(
       <WalletToggleButton
         loading={true}
@@ -98,16 +95,16 @@ describe("WalletToggleButton", () => {
         onPress={mockOnPress}
         testID="toggle-button"
       />,
-    )
+    );
 
-    const button = getByTestId("toggle-button")
-    fireEvent.press(button)
+    const button = getByTestId('toggle-button');
+    fireEvent.press(button);
 
-    expect(mockOnPress).toHaveBeenCalledTimes(1)
-  })
+    expect(mockOnPress).toHaveBeenCalledTimes(1);
+  });
 
-  it("renders with custom containerStyle", () => {
-    const customStyle = { marginTop: 10 }
+  it('renders with custom containerStyle', () => {
+    const customStyle = { marginTop: 10 };
     const { getByTestId } = render(
       <WalletToggleButton
         loading={false}
@@ -116,9 +113,9 @@ describe("WalletToggleButton", () => {
         containerStyle={customStyle}
         testID="toggle-button"
       />,
-    )
+    );
 
-    const button = getByTestId("toggle-button")
-    expect(button).toBeTruthy()
-  })
-})
+    const button = getByTestId('toggle-button');
+    expect(button).toBeTruthy();
+  });
+});

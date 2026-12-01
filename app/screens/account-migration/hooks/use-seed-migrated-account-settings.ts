@@ -1,31 +1,29 @@
-import { useCallback } from "react"
-
-import { useApolloClient } from "@apollo/client/react"
-
+import { useApolloClient } from '@apollo/client/react';
 import {
   DisplayCurrencyDocument,
-  DisplayCurrencyQuery,
+  type DisplayCurrencyQuery,
   LanguageDocument,
-  LanguageQuery,
+  type LanguageQuery,
   useDisplayCurrencyLazyQuery,
   useLanguageLazyQuery,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { usePersistentStateContext } from "@app/store/persistent-state"
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { usePersistentStateContext } from '@app/store/persistent-state';
 import {
-  CustodialSettingsSnapshot,
+  type CustodialSettingsSnapshot,
   seedMigratedAccountSettings,
-} from "@app/store/persistent-state/migrated-account-settings"
-import { withTimeout } from "@app/utils/with-timeout"
+} from '@app/store/persistent-state/migrated-account-settings';
+import { withTimeout } from '@app/utils/with-timeout';
+import { useCallback } from 'react';
 
 /** The settings copy must never delay or fail the migration it rides along with, so a
  *  slow server is abandoned for the cached values rather than waited out. */
-const FETCH_TIMEOUT_MS = 2000
+const FETCH_TIMEOUT_MS = 2000;
 
 const EMPTY_SNAPSHOT: CustodialSettingsSnapshot = {
   displayCurrency: null,
   language: null,
-}
+};
 
 /** Copies the custodial account's display currency and language (and, via the local theme
  *  map, its theme) onto the migration's self-custodial account. Called at completion,
@@ -37,12 +35,12 @@ const EMPTY_SNAPSHOT: CustodialSettingsSnapshot = {
  *  the cache. Best-effort per field — whatever cannot be resolved is left unseeded so the
  *  account keeps today's fallback instead of freezing a wrong guess. */
 export const useSeedMigratedAccountSettings = () => {
-  const isAuthed = useIsAuthed()
-  const client = useApolloClient()
-  const { updateState } = usePersistentStateContext()
+  const isAuthed = useIsAuthed();
+  const client = useApolloClient();
+  const { updateState } = usePersistentStateContext();
 
-  const [fetchDisplayCurrency] = useDisplayCurrencyLazyQuery({ fetchPolicy: "no-cache" })
-  const [fetchLanguage] = useLanguageLazyQuery({ fetchPolicy: "no-cache" })
+  const [fetchDisplayCurrency] = useDisplayCurrencyLazyQuery({ fetchPolicy: 'no-cache' });
+  const [fetchLanguage] = useLanguageLazyQuery({ fetchPolicy: 'no-cache' });
 
   /** Offline, timed out, or already logged out: the app-wide queries that run on every
    *  authed launch usually left the right values behind, so the cache is a real answer
@@ -51,50 +49,48 @@ export const useSeedMigratedAccountSettings = () => {
     try {
       const currency = client.readQuery<DisplayCurrencyQuery>({
         query: DisplayCurrencyDocument,
-      })
-      const language = client.readQuery<LanguageQuery>({ query: LanguageDocument })
+      });
+      const language = client.readQuery<LanguageQuery>({ query: LanguageDocument });
       return {
         displayCurrency: currency?.me?.defaultAccount?.displayCurrency ?? null,
         language: language?.me?.language ?? null,
-      }
+      };
     } catch {
-      return EMPTY_SNAPSHOT
+      return EMPTY_SNAPSHOT;
     }
-  }, [client])
+  }, [client]);
 
   const fetchSnapshot = useCallback(async (): Promise<CustodialSettingsSnapshot> => {
-    if (!isAuthed) return EMPTY_SNAPSHOT
+    if (!isAuthed) return EMPTY_SNAPSHOT;
     try {
       const [currency, language] = await withTimeout(
         Promise.all([fetchDisplayCurrency(), fetchLanguage()]),
         FETCH_TIMEOUT_MS,
-        "Migration settings fetch",
-      )
+        'Migration settings fetch',
+      );
       return {
         displayCurrency: currency.data?.me?.defaultAccount?.displayCurrency ?? null,
         language: language.data?.me?.language ?? null,
-      }
+      };
     } catch {
-      return EMPTY_SNAPSHOT
+      return EMPTY_SNAPSHOT;
     }
-  }, [isAuthed, fetchDisplayCurrency, fetchLanguage])
+  }, [isAuthed, fetchDisplayCurrency, fetchLanguage]);
 
   const seedMigratedSettings = useCallback(
     async (accountId: string) => {
-      const fetched = await fetchSnapshot()
-      const cached = readCachedSnapshot()
+      const fetched = await fetchSnapshot();
+      const cached = readCachedSnapshot();
       /** Merged per field, not per snapshot: a fetch that answered for one value and not
        *  the other still contributes what it knows. */
       const snapshot: CustodialSettingsSnapshot = {
         displayCurrency: fetched.displayCurrency ?? cached.displayCurrency,
         language: fetched.language ?? cached.language,
-      }
-      updateState(
-        (prev) => prev && seedMigratedAccountSettings(prev, accountId, snapshot),
-      )
+      };
+      updateState((prev) => prev && seedMigratedAccountSettings(prev, accountId, snapshot));
     },
     [fetchSnapshot, readCachedSnapshot, updateState],
-  )
+  );
 
-  return { seedMigratedSettings }
-}
+  return { seedMigratedSettings };
+};

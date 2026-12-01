@@ -1,1 +1,1 @@
-export { CheckboxRow } from "./checkbox-row"
+export { CheckboxRow } from './checkbox-row';

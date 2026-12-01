@@ -1,73 +1,69 @@
-import React from "react"
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
-import { CommonActions } from "@react-navigation/native"
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import theme from '@app/rne-theme/theme';
+import { ProfileScreen } from '@app/screens/settings-screen/account/multi-account/profile';
+import { AccountType, DefaultAccountId } from '@app/types/wallet';
+import { CommonActions } from '@react-navigation/native';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import theme from "@app/rne-theme/theme"
-import { ProfileScreen } from "@app/screens/settings-screen/account/multi-account/profile"
-import { AccountType, DefaultAccountId } from "@app/types/wallet"
+const mockNavigate = jest.fn();
+const mockDispatch = jest.fn();
+const mockReset = jest.fn();
+const mockSaveToken = jest.fn();
+const mockLogout = jest.fn();
+const mockSetActiveAccountId = jest.fn();
+const mockToastShow = jest.fn();
 
-const mockNavigate = jest.fn()
-const mockDispatch = jest.fn()
-const mockReset = jest.fn()
-const mockSaveToken = jest.fn()
-const mockLogout = jest.fn()
-const mockSetActiveAccountId = jest.fn()
-const mockToastShow = jest.fn()
+type MockAccount = { id: string; type: AccountType };
+let mockAccounts: MockAccount[] = [];
+let mockActiveAccount: MockAccount | undefined;
 
-type MockAccount = { id: string; type: AccountType }
-let mockAccounts: MockAccount[] = []
-let mockActiveAccount: MockAccount | undefined
+jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
 
-jest.mock("react-native-modal", () =>
-  jest.requireActual("@mocks/react-native-modal-mock"),
-)
-
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({
     navigate: mockNavigate,
     dispatch: mockDispatch,
     reset: mockReset,
   }),
-}))
+}));
 
-jest.mock("@app/hooks", () => ({
+jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({ saveToken: mockSaveToken }),
-}))
+}));
 
-jest.mock("@app/hooks/use-logout", () => ({
+jest.mock('@app/hooks/use-logout', () => ({
   __esModule: true,
   default: () => ({ logout: mockLogout }),
-}))
+}));
 
-jest.mock("@app/hooks/use-account-registry", () => ({
+jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({
     accounts: mockAccounts,
     activeAccount: mockActiveAccount,
     setActiveAccountId: mockSetActiveAccountId,
   }),
-}))
+}));
 
-jest.mock("@app/utils/toast", () => ({
+jest.mock('@app/utils/toast', () => ({
   toastShow: (args: unknown) => mockToastShow(args),
-}))
+}));
 
 const custodialActive: MockAccount = {
-  id: "custodial-default",
+  id: 'custodial-default',
   type: AccountType.Custodial,
-}
-const selfCustodial: MockAccount = { id: "sc-1", type: AccountType.SelfCustodial }
+};
+const selfCustodial: MockAccount = { id: 'sc-1', type: AccountType.SelfCustodial };
 
 const baseProps: ProfileProps = {
-  identifier: "alice",
-  token: "token-a",
+  identifier: 'alice',
+  token: 'token-a',
   selected: true,
-  lnAddressHostname: "blink.sv",
-}
+  lnAddressHostname: 'blink.sv',
+};
 
 const renderProfile = (props: Partial<ProfileProps> = {}) =>
   render(
@@ -76,249 +72,245 @@ const renderProfile = (props: Partial<ProfileProps> = {}) =>
         <ProfileScreen {...baseProps} {...props} />
       </TypesafeI18n>
     </ThemeProvider>,
-  )
+  );
 
 const deferred = () => {
-  let resolve: () => void = () => {}
+  let resolve: () => void = () => {};
   const promise = new Promise<void>((res) => {
-    resolve = res
-  })
-  return { promise, resolve }
-}
+    resolve = res;
+  });
+  return { promise, resolve };
+};
 
-describe("ProfileScreen", () => {
-  let LL: ReturnType<typeof i18nObject>
+describe('ProfileScreen', () => {
+  let LL: ReturnType<typeof i18nObject>;
 
   const confirmLogout = async () => {
-    fireEvent.press(screen.getByTestId("close"))
+    fireEvent.press(screen.getByTestId('close'));
     await act(async () => {
-      fireEvent.press(screen.getByText(LL.common.confirm()))
-    })
-  }
+      fireEvent.press(screen.getByText(LL.common.confirm()));
+    });
+  };
 
   beforeEach(() => {
-    loadLocale("en")
-    LL = i18nObject("en")
-    jest.clearAllMocks()
-    mockAccounts = [custodialActive]
-    mockActiveAccount = custodialActive
-    mockSaveToken.mockResolvedValue(undefined)
-    mockLogout.mockResolvedValue(undefined)
-  })
+    loadLocale('en');
+    LL = i18nObject('en');
+    jest.clearAllMocks();
+    mockAccounts = [custodialActive];
+    mockActiveAccount = custodialActive;
+    mockSaveToken.mockResolvedValue(undefined);
+    mockLogout.mockResolvedValue(undefined);
+  });
 
-  describe("rendering", () => {
-    it("shows the bare identifier and the custodial label", () => {
-      renderProfile()
+  describe('rendering', () => {
+    it('shows the bare identifier and the custodial label', () => {
+      renderProfile();
 
-      expect(screen.getByText("alice")).toBeTruthy()
-      expect(
-        screen.getByText(LL.AccountTypeSelectionScreen.custodialLabel()),
-      ).toBeTruthy()
-      expect(screen.getByTestId(LL.AccountScreen.switchAccount())).toBeTruthy()
-    })
+      expect(screen.getByText('alice')).toBeTruthy();
+      expect(screen.getByText(LL.AccountTypeSelectionScreen.custodialLabel())).toBeTruthy();
+      expect(screen.getByTestId(LL.AccountScreen.switchAccount())).toBeTruthy();
+    });
 
-    it("shows the lightning address when the profile has a username", () => {
-      renderProfile({ hasUsername: true })
+    it('shows the lightning address when the profile has a username', () => {
+      renderProfile({ hasUsername: true });
 
-      expect(screen.getByText("alice@blink.sv")).toBeTruthy()
-    })
+      expect(screen.getByText('alice@blink.sv')).toBeTruthy();
+    });
 
-    it("marks the profile with a check icon when selected and custodial is active", () => {
-      renderProfile({ isFirstItem: true })
+    it('marks the profile with a check icon when selected and custodial is active', () => {
+      renderProfile({ isFirstItem: true });
 
-      expect(screen.getByTestId("icon-check-circle")).toBeTruthy()
-    })
+      expect(screen.getByTestId('icon-check-circle')).toBeTruthy();
+    });
 
-    it("shows no check icon for a profile that is not selected", () => {
-      renderProfile({ selected: false })
+    it('shows no check icon for a profile that is not selected', () => {
+      renderProfile({ selected: false });
 
-      expect(screen.queryByTestId("icon-check-circle")).toBeNull()
-    })
+      expect(screen.queryByTestId('icon-check-circle')).toBeNull();
+    });
 
-    it("does not mark a selected profile active while a self-custodial account is active", () => {
-      mockActiveAccount = selfCustodial
+    it('does not mark a selected profile active while a self-custodial account is active', () => {
+      mockActiveAccount = selfCustodial;
 
-      renderProfile()
+      renderProfile();
 
-      expect(screen.queryByTestId("icon-check-circle")).toBeNull()
-    })
+      expect(screen.queryByTestId('icon-check-circle')).toBeNull();
+    });
 
-    it("does not mark a selected profile active when there is no active account", () => {
-      mockActiveAccount = undefined
+    it('does not mark a selected profile active when there is no active account', () => {
+      mockActiveAccount = undefined;
 
-      renderProfile()
+      renderProfile();
 
-      expect(screen.queryByTestId("icon-check-circle")).toBeNull()
-    })
+      expect(screen.queryByTestId('icon-check-circle')).toBeNull();
+    });
 
-    it("keeps the logout modal hidden until the close button is pressed", () => {
-      renderProfile()
+    it('keeps the logout modal hidden until the close button is pressed', () => {
+      renderProfile();
 
-      expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull()
+      expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull();
 
-      fireEvent.press(screen.getByTestId("close"))
+      fireEvent.press(screen.getByTestId('close'));
 
-      expect(screen.getByText(LL.common.logout())).toBeTruthy()
-      expect(screen.getByText(LL.ProfileScreen.fromThisDevice())).toBeTruthy()
-      expect(screen.getAllByText("alice")).toHaveLength(2)
-    })
+      expect(screen.getByText(LL.common.logout())).toBeTruthy();
+      expect(screen.getByText(LL.ProfileScreen.fromThisDevice())).toBeTruthy();
+      expect(screen.getAllByText('alice')).toHaveLength(2);
+    });
 
-    it("shows the lightning address in the logout modal when the profile has a username", () => {
-      renderProfile({ hasUsername: true })
+    it('shows the lightning address in the logout modal when the profile has a username', () => {
+      renderProfile({ hasUsername: true });
 
-      fireEvent.press(screen.getByTestId("close"))
+      fireEvent.press(screen.getByTestId('close'));
 
-      expect(screen.getAllByText("alice@blink.sv")).toHaveLength(2)
-    })
+      expect(screen.getAllByText('alice@blink.sv')).toHaveLength(2);
+    });
 
-    it("closes the logout modal on cancel", () => {
-      renderProfile()
-      fireEvent.press(screen.getByTestId("close"))
+    it('closes the logout modal on cancel', () => {
+      renderProfile();
+      fireEvent.press(screen.getByTestId('close'));
 
-      fireEvent.press(screen.getByText(LL.common.cancel()))
+      fireEvent.press(screen.getByText(LL.common.cancel()));
 
-      expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull()
-      expect(mockLogout).not.toHaveBeenCalled()
-    })
+      expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull();
+      expect(mockLogout).not.toHaveBeenCalled();
+    });
 
-    it("closes the logout modal on backdrop press", () => {
-      renderProfile()
-      fireEvent.press(screen.getByTestId("close"))
+    it('closes the logout modal on backdrop press', () => {
+      renderProfile();
+      fireEvent.press(screen.getByTestId('close'));
 
-      fireEvent.press(screen.getByTestId("backdrop"))
+      fireEvent.press(screen.getByTestId('backdrop'));
 
-      expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull()
-    })
-  })
+      expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull();
+    });
+  });
 
-  describe("switching profile", () => {
+  describe('switching profile', () => {
     it("saves this profile's token, activates custodial, toasts and navigates home", async () => {
-      renderProfile({ selected: false, token: "token-b" })
+      renderProfile({ selected: false, token: 'token-b' });
 
       await act(async () => {
-        fireEvent.press(screen.getByTestId(LL.AccountScreen.switchAccount()))
-      })
+        fireEvent.press(screen.getByTestId(LL.AccountScreen.switchAccount()));
+      });
 
-      expect(mockSaveToken).toHaveBeenCalledWith("token-b")
-      expect(mockSetActiveAccountId).toHaveBeenCalledWith(DefaultAccountId.Custodial)
+      expect(mockSaveToken).toHaveBeenCalledWith('token-b');
+      expect(mockSetActiveAccountId).toHaveBeenCalledWith(DefaultAccountId.Custodial);
       expect(mockToastShow).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: "success",
+          type: 'success',
           message: LL.ProfileScreen.switchAccount(),
         }),
-      )
-      expect(mockNavigate).toHaveBeenCalledWith("Primary")
-    })
+      );
+      expect(mockNavigate).toHaveBeenCalledWith('Primary');
+    });
 
-    it("shows the please-wait overlay while the token is being saved", async () => {
-      const save = deferred()
-      mockSaveToken.mockReturnValue(save.promise)
-      renderProfile()
+    it('shows the please-wait overlay while the token is being saved', async () => {
+      const save = deferred();
+      mockSaveToken.mockReturnValue(save.promise);
+      renderProfile();
 
-      fireEvent.press(screen.getByTestId(LL.AccountScreen.switchAccount()))
+      fireEvent.press(screen.getByTestId(LL.AccountScreen.switchAccount()));
 
-      expect(screen.getByText(LL.AccountScreen.pleaseWait())).toBeTruthy()
-      expect(mockSetActiveAccountId).not.toHaveBeenCalled()
+      expect(screen.getByText(LL.AccountScreen.pleaseWait())).toBeTruthy();
+      expect(mockSetActiveAccountId).not.toHaveBeenCalled();
 
       await act(async () => {
-        save.resolve()
-      })
+        save.resolve();
+      });
 
-      await waitFor(() =>
-        expect(screen.queryByText(LL.AccountScreen.pleaseWait())).toBeNull(),
-      )
-    })
-  })
+      await waitFor(() => expect(screen.queryByText(LL.AccountScreen.pleaseWait())).toBeNull());
+    });
+  });
 
-  describe("logging out", () => {
-    it("removes an inactive profile without changing the active account", async () => {
-      renderProfile({ selected: false, nextProfileToken: "token-b" })
+  describe('logging out', () => {
+    it('removes an inactive profile without changing the active account', async () => {
+      renderProfile({ selected: false, nextProfileToken: 'token-b' });
 
-      await confirmLogout()
+      await confirmLogout();
 
-      expect(mockLogout).toHaveBeenCalledWith({ stateToDefault: false, token: "token-a" })
-      expect(mockNavigate).toHaveBeenCalledWith("Primary")
-      expect(mockSaveToken).not.toHaveBeenCalled()
-      expect(mockSetActiveAccountId).not.toHaveBeenCalled()
-      expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull()
-    })
+      expect(mockLogout).toHaveBeenCalledWith({ stateToDefault: false, token: 'token-a' });
+      expect(mockNavigate).toHaveBeenCalledWith('Primary');
+      expect(mockSaveToken).not.toHaveBeenCalled();
+      expect(mockSetActiveAccountId).not.toHaveBeenCalled();
+      expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull();
+    });
 
-    it("switches to the next custodial profile when the active one is removed", async () => {
-      renderProfile({ nextProfileToken: "token-b", identifier: "alice" })
+    it('switches to the next custodial profile when the active one is removed', async () => {
+      renderProfile({ nextProfileToken: 'token-b', identifier: 'alice' });
 
-      await confirmLogout()
+      await confirmLogout();
 
-      expect(mockLogout).toHaveBeenCalledWith({ stateToDefault: false, token: "token-a" })
-      expect(mockSaveToken).toHaveBeenCalledWith("token-b")
-      expect(mockSetActiveAccountId).toHaveBeenCalledWith(DefaultAccountId.Custodial)
-      expect(mockNavigate).toHaveBeenCalledWith("Primary")
+      expect(mockLogout).toHaveBeenCalledWith({ stateToDefault: false, token: 'token-a' });
+      expect(mockSaveToken).toHaveBeenCalledWith('token-b');
+      expect(mockSetActiveAccountId).toHaveBeenCalledWith(DefaultAccountId.Custodial);
+      expect(mockNavigate).toHaveBeenCalledWith('Primary');
       expect(mockToastShow).toHaveBeenNthCalledWith(
         1,
         expect.objectContaining({ message: LL.ProfileScreen.switchAccount() }),
-      )
+      );
       expect(mockToastShow).toHaveBeenNthCalledWith(
         2,
         expect.objectContaining({
-          type: "success",
-          message: LL.ProfileScreen.removedAccount({ identifier: "alice" }),
+          type: 'success',
+          message: LL.ProfileScreen.removedAccount({ identifier: 'alice' }),
         }),
-      )
-    })
+      );
+    });
 
-    it("falls back to the self-custodial account when no other custodial profile exists", async () => {
-      mockAccounts = [custodialActive, selfCustodial]
-      renderProfile()
+    it('falls back to the self-custodial account when no other custodial profile exists', async () => {
+      mockAccounts = [custodialActive, selfCustodial];
+      renderProfile();
 
-      await confirmLogout()
+      await confirmLogout();
 
-      expect(mockSetActiveAccountId).toHaveBeenCalledWith("sc-1")
-      expect(mockSaveToken).toHaveBeenCalledWith("")
+      expect(mockSetActiveAccountId).toHaveBeenCalledWith('sc-1');
+      expect(mockSaveToken).toHaveBeenCalledWith('');
       expect(mockDispatch).toHaveBeenCalledWith(
-        CommonActions.reset({ index: 0, routes: [{ name: "Primary" }] }),
-      )
-      expect(mockLogout).toHaveBeenCalledWith({ stateToDefault: false, token: "token-a" })
-      expect(mockReset).not.toHaveBeenCalled()
-    })
+        CommonActions.reset({ index: 0, routes: [{ name: 'Primary' }] }),
+      );
+      expect(mockLogout).toHaveBeenCalledWith({ stateToDefault: false, token: 'token-a' });
+      expect(mockReset).not.toHaveBeenCalled();
+    });
 
-    it("swallows a failing background logout after falling back to self-custodial", async () => {
-      mockAccounts = [custodialActive, selfCustodial]
-      mockLogout.mockRejectedValue(new Error("network down"))
-      renderProfile()
+    it('swallows a failing background logout after falling back to self-custodial', async () => {
+      mockAccounts = [custodialActive, selfCustodial];
+      mockLogout.mockRejectedValue(new Error('network down'));
+      renderProfile();
 
-      await confirmLogout()
+      await confirmLogout();
 
-      expect(mockDispatch).toHaveBeenCalledTimes(1)
-      expect(mockLogout).toHaveBeenCalledTimes(1)
-    })
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
+      expect(mockLogout).toHaveBeenCalledTimes(1);
+    });
 
-    it("fully logs out and resets to getStarted when it was the only account", async () => {
-      renderProfile()
+    it('fully logs out and resets to getStarted when it was the only account', async () => {
+      renderProfile();
 
-      await confirmLogout()
+      await confirmLogout();
 
-      expect(mockLogout).toHaveBeenCalledWith()
+      expect(mockLogout).toHaveBeenCalledWith();
       expect(mockReset).toHaveBeenCalledWith({
         index: 0,
-        routes: [{ name: "getStarted" }],
-      })
-      expect(mockNavigate).not.toHaveBeenCalled()
-    })
+        routes: [{ name: 'getStarted' }],
+      });
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
 
-    it("shows a spinner instead of the close button while logout is in flight", async () => {
-      const logout = deferred()
-      mockLogout.mockReturnValue(logout.promise)
-      renderProfile({ selected: false })
+    it('shows a spinner instead of the close button while logout is in flight', async () => {
+      const logout = deferred();
+      mockLogout.mockReturnValue(logout.promise);
+      renderProfile({ selected: false });
 
-      fireEvent.press(screen.getByTestId("close"))
-      fireEvent.press(screen.getByText(LL.common.confirm()))
+      fireEvent.press(screen.getByTestId('close'));
+      fireEvent.press(screen.getByText(LL.common.confirm()));
 
-      await waitFor(() => expect(screen.queryByTestId("close")).toBeNull())
+      await waitFor(() => expect(screen.queryByTestId('close')).toBeNull());
 
       await act(async () => {
-        logout.resolve()
-      })
+        logout.resolve();
+      });
 
-      await waitFor(() => expect(screen.getByTestId("close")).toBeTruthy())
-    })
-  })
-})
+      await waitFor(() => expect(screen.getByTestId('close')).toBeTruthy());
+    });
+  });
+});

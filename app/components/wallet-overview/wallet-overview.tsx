@@ -1,39 +1,38 @@
-import React, { useState } from "react"
-import ContentLoader, { Rect } from "react-content-loader/native"
-import { Pressable, View } from "react-native"
+import { gql } from '@apollo/client';
+import { DisabledFeature } from '@app/components/disabled-feature';
+import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import { NotificationBadge } from '@app/components/notification-badge';
+import { useRestrictedRegion } from '@app/components/restricted-region';
+import { useWalletOverviewScreenQuery, WalletCurrency } from '@app/graphql/generated';
+import { useHideAmount } from '@app/graphql/hide-amount-context';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { getBtcWallet, getUsdWallet, type WalletBalance } from '@app/graphql/wallets-utils';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useDollarBalanceGate } from '@app/hooks/use-dollar-balance-restricted';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
+import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import ContentLoader, { Rect } from 'react-content-loader/native';
+import { Pressable, View } from 'react-native';
+import { CurrencyPill, useEqualPillWidth } from '../atomic/currency-pill';
+import { GaloyIcon } from '../atomic/galoy-icon';
 
-import { gql } from "@apollo/client"
-import { DisabledFeature } from "@app/components/disabled-feature"
-import { useRestrictedRegion } from "@app/components/restricted-region"
-import { useWalletOverviewScreenQuery, WalletCurrency } from "@app/graphql/generated"
-import { useHideAmount } from "@app/graphql/hide-amount-context"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { getBtcWallet, getUsdWallet, WalletBalance } from "@app/graphql/wallets-utils"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useDollarBalanceGate } from "@app/hooks/use-dollar-balance-restricted"
-import { useSelfCustodialAccountMode } from "@app/self-custodial/hooks/use-self-custodial-account-mode"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { toBtcMoneyAmount, toUsdMoneyAmount } from "@app/types/amounts"
-import { testProps } from "@app/utils/testProps"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
-import { GaloyIcon } from "../atomic/galoy-icon"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { NotificationBadge } from "@app/components/notification-badge"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { CurrencyPill, useEqualPillWidth } from "../atomic/currency-pill"
-
-const CARD_NUMBER_MASK = "••••"
+const CARD_NUMBER_MASK = '••••';
 
 const Loader = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <View style={styles.loaderContainer}>
       <ContentLoader
         height={45}
-        width={"60%"}
+        width={'60%'}
         speed={1.2}
         backgroundColor={styles.loaderBackground.color}
         foregroundColor={styles.loaderForefound.color}
@@ -41,8 +40,8 @@ const Loader = () => {
         <Rect x="0" y="0" rx="4" ry="4" width="100%" height="100%" />
       </ContentLoader>
     </View>
-  )
-}
+  );
+};
 
 gql`
   query walletOverviewScreen {
@@ -58,18 +57,18 @@ gql`
       }
     }
   }
-`
+`;
 
 type Props = {
-  loading: boolean
-  setIsStablesatModalVisible: (value: boolean) => void
-  onGatedTap?: () => void
-  wallets?: readonly WalletBalance[]
-  hasCard?: boolean
-  cardLastFour?: string | null
-  showBtcNotification?: boolean
-  showUsdNotification?: boolean
-}
+  loading: boolean;
+  setIsStablesatModalVisible: (value: boolean) => void;
+  onGatedTap?: () => void;
+  wallets?: readonly WalletBalance[];
+  hasCard?: boolean;
+  cardLastFour?: string | null;
+  showBtcNotification?: boolean;
+  showUsdNotification?: boolean;
+};
 
 const WalletOverview: React.FC<Props> = ({
   loading,
@@ -81,93 +80,93 @@ const WalletOverview: React.FC<Props> = ({
   showBtcNotification = false,
   showUsdNotification = false,
 }) => {
-  const { isGated: isDollarBalanceGated, isRegionPending } = useDollarBalanceGate()
-  const { isRestrictedRegion } = useRestrictedRegion()
-  const isDollarRowUnavailable = isDollarBalanceGated || isRestrictedRegion
-  const { isAnonMode } = useSelfCustodialAccountMode()
-  const { hideAmount, toggleHideAmount } = useHideAmount()
+  const { isGated: isDollarBalanceGated, isRegionPending } = useDollarBalanceGate();
+  const { isRestrictedRegion } = useRestrictedRegion();
+  const isDollarRowUnavailable = isDollarBalanceGated || isRestrictedRegion;
+  const { isAnonMode } = useSelfCustodialAccountMode();
+  const { hideAmount, toggleHideAmount } = useHideAmount();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   const unavailableLabel = isAnonMode
     ? LL.StablesatsRestriction.anonModeWalletLabel()
-    : LL.StablesatsRestriction.walletLabel()
-  const isAuthed = useIsAuthed()
+    : LL.StablesatsRestriction.walletLabel();
+  const isAuthed = useIsAuthed();
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const styles = useStyles();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const { formatMoneyAmount, displayCurrency, moneyAmountToDisplayCurrencyString } =
-    useDisplayCurrency()
+    useDisplayCurrency();
 
-  let btcInDisplayCurrencyFormatted: string | undefined = "$0.00"
-  let usdInDisplayCurrencyFormatted: string | undefined = "$0.00"
-  let btcInUnderlyingCurrency: string | undefined = "0 sat"
-  let usdInUnderlyingCurrency: string | undefined = undefined
+  let btcInDisplayCurrencyFormatted: string | undefined = '$0.00';
+  let usdInDisplayCurrencyFormatted: string | undefined = '$0.00';
+  let btcInUnderlyingCurrency: string | undefined = '0 sat';
+  let usdInUnderlyingCurrency: string | undefined;
 
-  const hasWallets = wallets && wallets.length > 0
-  const { data } = useWalletOverviewScreenQuery({ skip: !isAuthed || hasWallets })
-  const resolvedWallets = hasWallets ? wallets : data?.me?.defaultAccount?.wallets
+  const hasWallets = wallets && wallets.length > 0;
+  const { data } = useWalletOverviewScreenQuery({ skip: !isAuthed || hasWallets });
+  const resolvedWallets = hasWallets ? wallets : data?.me?.defaultAccount?.wallets;
 
-  const hasUsdBalance = (getUsdWallet(resolvedWallets)?.balance ?? 0) > 0
+  const hasUsdBalance = (getUsdWallet(resolvedWallets)?.balance ?? 0) > 0;
   /** A gated balance still shows its amount (the row stays disabled); the label only
    *  stands in when there is nothing to show. */
-  const showsUnavailableLabel = isDollarRowUnavailable && !hasUsdBalance
+  const showsUnavailableLabel = isDollarRowUnavailable && !hasUsdBalance;
 
   if (isAuthed || hasWallets) {
-    const btcWallet = getBtcWallet(resolvedWallets)
-    const usdWallet = getUsdWallet(resolvedWallets)
+    const btcWallet = getBtcWallet(resolvedWallets);
+    const usdWallet = getUsdWallet(resolvedWallets);
 
-    const btcWalletBalance = toBtcMoneyAmount(btcWallet?.balance ?? NaN)
+    const btcWalletBalance = toBtcMoneyAmount(btcWallet?.balance ?? NaN);
 
-    const usdWalletBalance = toUsdMoneyAmount(usdWallet?.balance ?? NaN)
+    const usdWalletBalance = toUsdMoneyAmount(usdWallet?.balance ?? NaN);
 
     btcInDisplayCurrencyFormatted = moneyAmountToDisplayCurrencyString({
       moneyAmount: btcWalletBalance,
       isApproximate: true,
-    })
+    });
 
     usdInDisplayCurrencyFormatted = moneyAmountToDisplayCurrencyString({
       moneyAmount: usdWalletBalance,
       isApproximate: displayCurrency !== WalletCurrency.Usd,
-    })
+    });
 
-    btcInUnderlyingCurrency = formatMoneyAmount({ moneyAmount: btcWalletBalance })
+    btcInUnderlyingCurrency = formatMoneyAmount({ moneyAmount: btcWalletBalance });
 
     if (displayCurrency !== WalletCurrency.Usd) {
-      usdInUnderlyingCurrency = formatMoneyAmount({ moneyAmount: usdWalletBalance })
+      usdInUnderlyingCurrency = formatMoneyAmount({ moneyAmount: usdWalletBalance });
     }
   }
 
   const openTransactionHistory = (currencyFilter: WalletCurrency) => {
-    if (!resolvedWallets || resolvedWallets.length === 0) return
-    navigation.navigate("transactionHistory", {
+    if (!resolvedWallets || resolvedWallets.length === 0) return;
+    navigation.navigate('transactionHistory', {
       wallets: resolvedWallets,
       currencyFilter,
-    })
-  }
+    });
+  };
 
-  const [pressedBtc, setPressedBtc] = useState(false)
-  const [pressedUsd, setPressedUsd] = useState(false)
-  const { widthStyle: pillWidthStyle, onPillLayout } = useEqualPillWidth()
+  const [pressedBtc, setPressedBtc] = useState(false);
+  const [pressedUsd, setPressedUsd] = useState(false);
+  const { widthStyle: pillWidthStyle, onPillLayout } = useEqualPillWidth();
 
-  const showCardLastFour = Boolean(cardLastFour) && !hideAmount
+  const showCardLastFour = Boolean(cardLastFour) && !hideAmount;
   const maskedCardNumber = showCardLastFour
     ? `${CARD_NUMBER_MASK} ${cardLastFour}`
-    : CARD_NUMBER_MASK
+    : CARD_NUMBER_MASK;
 
   /** The dollar row rides the same loader while the region resolves, and stays inert
    *  meanwhile: reading the unresolved region as unrestricted is what showed a restricted
    *  user their balance at launch. The explanation waits too, since it would be wrong for
    *  a user who turns out to be unrestricted. */
-  const isDollarBalanceLoading = loading || isRegionPending
-  const isDollarRowInert = isDollarRowUnavailable || isRegionPending
-  const onDollarGatedPress = isRegionPending ? undefined : onGatedTap
+  const isDollarBalanceLoading = loading || isRegionPending;
+  const isDollarRowInert = isDollarRowUnavailable || isRegionPending;
+  const onDollarGatedPress = isRegionPending ? undefined : onGatedTap;
   /** Carries the reason, since gating the row hides the label that states it. */
   const dollarRowAccessibilityLabel = isDollarRowUnavailable
     ? `${LL.common.dollar()}, ${unavailableLabel}`
-    : LL.common.dollar()
+    : LL.common.dollar();
 
   return (
     <View style={styles.container}>
@@ -176,7 +175,7 @@ const WalletOverview: React.FC<Props> = ({
           {LL.HomeScreen.myAccounts()}
         </Text>
         <Pressable onPress={toggleHideAmount}>
-          <GaloyIcon name={hideAmount ? "eye-slash" : "eye"} size={24} />
+          <GaloyIcon name={hideAmount ? 'eye-slash' : 'eye'} size={24} />
         </Pressable>
       </View>
 
@@ -186,7 +185,7 @@ const WalletOverview: React.FC<Props> = ({
         onPressIn={() => setPressedBtc(true)}
         onPressOut={() => setPressedBtc(false)}
         onPress={() => {
-          openTransactionHistory(WalletCurrency.Btc)
+          openTransactionHistory(WalletCurrency.Btc);
         }}
       >
         <View style={styles.displayTextView}>
@@ -209,12 +208,7 @@ const WalletOverview: React.FC<Props> = ({
             <HiddenBalancePlaceholder size="small" />
           ) : (
             <View style={[styles.hideableArea, pressedBtc && styles.pressedOpacity]}>
-              <Text
-                type="p1"
-                bold
-                style={styles.boldBalance}
-                {...testProps("bitcoin-balance")}
-              >
+              <Text type="p1" bold style={styles.boldBalance} {...testProps('bitcoin-balance')}>
                 {btcInUnderlyingCurrency}
               </Text>
               <Text type="p3">{btcInDisplayCurrencyFormatted}</Text>
@@ -234,7 +228,7 @@ const WalletOverview: React.FC<Props> = ({
           onPressIn={() => setPressedUsd(true)}
           onPressOut={() => setPressedUsd(false)}
           onPress={() => {
-            openTransactionHistory(WalletCurrency.Usd)
+            openTransactionHistory(WalletCurrency.Usd);
           }}
         >
           <View style={styles.displayTextView}>
@@ -272,8 +266,8 @@ const WalletOverview: React.FC<Props> = ({
                       </Text>
                     ) : null}
                     <Text
-                      {...testProps("stablesats-balance")}
-                      type={usdInUnderlyingCurrency ? "p3" : "p1"}
+                      {...testProps('stablesats-balance')}
+                      type={usdInUnderlyingCurrency ? 'p3' : 'p1'}
                       bold={!usdInUnderlyingCurrency}
                       style={!usdInUnderlyingCurrency && styles.boldBalance}
                     >
@@ -291,7 +285,7 @@ const WalletOverview: React.FC<Props> = ({
       {hasCard && (
         <>
           <View style={styles.separator} />
-          <Pressable onPress={() => navigation.navigate("cardDashboardScreen")}>
+          <Pressable onPress={() => navigation.navigate('cardDashboardScreen')}>
             <View style={styles.displayTextView}>
               <View style={styles.currency}>
                 <CurrencyPill
@@ -310,16 +304,16 @@ const WalletOverview: React.FC<Props> = ({
         </>
       )}
     </View>
-  )
-}
+  );
+};
 
-export default WalletOverview
+export default WalletOverview;
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     backgroundColor: colors.grey5,
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     borderRadius: 12,
     padding: 12,
     paddingBottom: 5,
@@ -331,16 +325,16 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.loaderForeground,
   },
   myAccounts: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   displayTextView: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     minHeight: 45,
     marginVertical: 4,
     marginTop: 5,
@@ -354,31 +348,31 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 12,
   },
   currency: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 10,
   },
   bubbleWrapper: {
-    position: "relative",
+    position: 'relative',
   },
   hideableArea: {
-    alignItems: "flex-end",
+    alignItems: 'flex-end',
   },
   restrictionLabel: {
     flex: 1,
     marginLeft: 8,
   },
   restrictionLabelText: {
-    textAlign: "right",
+    textAlign: 'right',
   },
   boldBalance: {
-    fontFamily: "SourceSansPro-Bold",
+    fontFamily: 'SourceSansPro-Bold',
   },
   loaderContainer: {
     flex: 1,
-    justifyContent: "flex-end",
-    alignItems: "flex-end",
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
     height: 45,
     marginTop: 5,
   },
@@ -386,4 +380,4 @@ const useStyles = makeStyles(({ colors }) => ({
   cardPillBackground: {
     backgroundColor: colors._cardPill,
   },
-}))
+}));

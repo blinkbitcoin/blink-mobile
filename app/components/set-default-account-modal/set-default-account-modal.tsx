@@ -1,22 +1,21 @@
-import React from "react"
-import { View, TouchableOpacity, ActivityIndicator } from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
-import Modal from "react-native-modal"
-
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 import {
-  WalletCurrency,
   useAccountUpdateDefaultWalletIdMutation,
   useSetDefaultAccountModalQuery,
-} from "@app/graphql/generated"
-import { getBtcWallet, getUsdWallet } from "@app/graphql/wallets-utils"
-import { useDefaultAccountModalShown } from "@app/hooks/use-default-account-modal-shown"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { reportError } from "@app/utils/error-logging"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+  WalletCurrency,
+} from '@app/graphql/generated';
+import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
+import { useDefaultAccountModalShown } from '@app/hooks/use-default-account-modal-shown';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { reportError } from '@app/utils/error-logging';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import React from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
 
-import { CurrencyPill, useEqualPillWidth } from "../atomic/currency-pill"
-import { GaloyIconButton } from "../atomic/galoy-icon-button"
+import { CurrencyPill, useEqualPillWidth } from '../atomic/currency-pill';
+import { GaloyIconButton } from '../atomic/galoy-icon-button';
 
 gql`
   query setDefaultAccountModal {
@@ -33,38 +32,35 @@ gql`
       }
     }
   }
-`
+`;
 
 export type SetDefaultAccountModalProps = {
-  isVisible: boolean
-  toggleModal: () => void
-}
+  isVisible: boolean;
+  toggleModal: () => void;
+};
 
-export const SetDefaultAccountModal = ({
-  isVisible,
-  toggleModal,
-}: SetDefaultAccountModalProps) => {
-  const [btcLoading, setBtcLoading] = React.useState(false)
-  const [usdLoading, setUsdLoading] = React.useState(false)
+export const SetDefaultAccountModal = ({ isVisible, toggleModal }: SetDefaultAccountModalProps) => {
+  const [btcLoading, setBtcLoading] = React.useState(false);
+  const [usdLoading, setUsdLoading] = React.useState(false);
 
-  const [accountUpdateDefaultWallet] = useAccountUpdateDefaultWalletIdMutation()
+  const [accountUpdateDefaultWallet] = useAccountUpdateDefaultWalletIdMutation();
 
   const { data } = useSetDefaultAccountModalQuery({
-    fetchPolicy: "cache-only",
-  })
+    fetchPolicy: 'cache-only',
+  });
 
-  const { markDefaultAccountModalShown } = useDefaultAccountModalShown()
+  const { markDefaultAccountModalShown } = useDefaultAccountModalShown();
 
-  const usdWallet = getUsdWallet(data?.me?.defaultAccount?.wallets)
-  const btcWallet = getBtcWallet(data?.me?.defaultAccount?.wallets)
+  const usdWallet = getUsdWallet(data?.me?.defaultAccount?.wallets);
+  const btcWallet = getBtcWallet(data?.me?.defaultAccount?.wallets);
 
   const closeAsAcknowledged = () => {
-    markDefaultAccountModalShown()
-    toggleModal()
-  }
+    markDefaultAccountModalShown();
+    toggleModal();
+  };
 
   const onPressUsdAccount = async () => {
-    setUsdLoading(true)
+    setUsdLoading(true);
     if (usdWallet) {
       try {
         await accountUpdateDefaultWallet({
@@ -73,18 +69,18 @@ export const SetDefaultAccountModal = ({
               walletId: usdWallet.id,
             },
           },
-        })
+        });
       } catch (err) {
-        reportError("set-default-account-modal", err)
+        reportError('set-default-account-modal', err);
       }
     }
-    setUsdLoading(false)
+    setUsdLoading(false);
 
-    closeAsAcknowledged()
-  }
+    closeAsAcknowledged();
+  };
 
   const onPressBtcAccount = async () => {
-    setBtcLoading(true)
+    setBtcLoading(true);
     if (btcWallet) {
       try {
         await accountUpdateDefaultWallet({
@@ -93,15 +89,15 @@ export const SetDefaultAccountModal = ({
               walletId: btcWallet.id,
             },
           },
-        })
+        });
       } catch (err) {
-        reportError("set-default-account-modal", err)
+        reportError('set-default-account-modal', err);
       }
     }
-    setBtcLoading(false)
+    setBtcLoading(false);
 
-    closeAsAcknowledged()
-  }
+    closeAsAcknowledged();
+  };
 
   return (
     <SetDefaultAccountModalUI
@@ -112,17 +108,17 @@ export const SetDefaultAccountModal = ({
       onPressBtcAccount={onPressBtcAccount}
       onPressUsdAccount={onPressUsdAccount}
     />
-  )
-}
+  );
+};
 
 export type SetDefaultAccountModalUIProps = {
-  isVisible: boolean
-  toggleModal: () => void
-  onPressUsdAccount?: () => void
-  loadingUsdAccount?: boolean
-  loadingBtcAccount?: boolean
-  onPressBtcAccount?: () => void
-}
+  isVisible: boolean;
+  toggleModal: () => void;
+  onPressUsdAccount?: () => void;
+  loadingUsdAccount?: boolean;
+  loadingBtcAccount?: boolean;
+  onPressBtcAccount?: () => void;
+};
 
 export const SetDefaultAccountModalUI: React.FC<SetDefaultAccountModalUIProps> = ({
   isVisible,
@@ -132,12 +128,12 @@ export const SetDefaultAccountModalUI: React.FC<SetDefaultAccountModalUIProps> =
   loadingBtcAccount,
   loadingUsdAccount,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { mode, colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const { widthStyle: pillWidthStyle, onPillLayout } = useEqualPillWidth()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const { widthStyle: pillWidthStyle, onPillLayout } = useEqualPillWidth();
 
   return (
     <Modal
@@ -160,7 +156,7 @@ export const SetDefaultAccountModalUI: React.FC<SetDefaultAccountModalUIProps> =
         <ScrollView
           style={styles.modalCard}
           persistentScrollbar={true}
-          indicatorStyle={mode === "dark" ? "white" : "black"}
+          indicatorStyle={mode === 'dark' ? 'white' : 'black'}
           bounces={false}
           contentContainerStyle={styles.scrollViewContainer}
         >
@@ -168,7 +164,7 @@ export const SetDefaultAccountModalUI: React.FC<SetDefaultAccountModalUIProps> =
             <Text style={styles.modalTitleText}>{LL.SetAccountModal.title()}</Text>
           </View>
           <View style={styles.modalBodyContainer}>
-            <Text type={"p1"} style={styles.modalBodyText}>
+            <Text type={'p1'} style={styles.modalBodyText}>
               {LL.SetAccountModal.description()}
             </Text>
           </View>
@@ -219,50 +215,50 @@ export const SetDefaultAccountModalUI: React.FC<SetDefaultAccountModalUIProps> =
         </View>
       </View>
     </Modal>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   currencyButtonContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     padding: 12,
     backgroundColor: colors.grey4,
     minHeight: 90,
     borderRadius: 12,
     columnGap: 12,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   currencyButtonTextContainer: {
     flex: 1,
-    flexDirection: "column",
+    flexDirection: 'column',
   },
   currencyButtonText: {
     color: colors.black,
-    fontWeight: "400",
+    fontWeight: '400',
     lineHeight: 22,
   },
   container: {
     backgroundColor: colors.grey5,
-    maxHeight: "80%",
-    minHeight: "auto",
+    maxHeight: '80%',
+    minHeight: 'auto',
     borderRadius: 16,
     padding: 20,
   },
   modalCard: {
-    width: "100%",
+    width: '100%',
   },
   modalTitleContainer: {
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 10,
   },
   modalTitleText: {
     fontSize: 24,
-    fontWeight: "700",
+    fontWeight: '700',
     lineHeight: 32,
-    maxWidth: "80%",
-    textAlign: "center",
+    maxWidth: '80%',
+    textAlign: 'center',
     color: colors.black,
     marginBottom: 10,
   },
@@ -272,19 +268,19 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   scrollViewContainer: { flexGrow: 1 },
   modalBodyText: {
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.black,
   },
   modalActionsContainer: {
-    width: "100%",
-    height: "auto",
-    flexDirection: "column",
+    width: '100%',
+    height: 'auto',
+    flexDirection: 'column',
     rowGap: 12,
     marginTop: 20,
   },
   closeIcon: {
-    width: "100%",
-    justifyContent: "flex-end",
-    alignItems: "flex-end",
+    width: '100%',
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
   },
-}))
+}));

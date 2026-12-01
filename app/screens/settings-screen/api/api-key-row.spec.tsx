@@ -1,29 +1,26 @@
-import React from "react"
-import { StyleSheet } from "react-native"
-import { fireEvent, render, screen } from "@testing-library/react-native"
+import { Scope } from '@app/graphql/generated';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { dark, light } from '@app/rne-theme/colors';
+import { ApiKeyRow } from '@app/screens/settings-screen/api/api-key-row';
+import type { ApiKeyItem } from '@app/screens/settings-screen/api/use-api-keys';
+import { createTheme, ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
-import { ThemeProvider, createTheme } from "@rn-vui/themed"
+loadLocale('en');
+const LL = i18nObject('en');
 
-import { Scope } from "@app/graphql/generated"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { i18nObject } from "@app/i18n/i18n-util"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { dark, light } from "@app/rne-theme/colors"
-import { ApiKeyRow } from "@app/screens/settings-screen/api/api-key-row"
-import { ApiKeyItem } from "@app/screens/settings-screen/api/use-api-keys"
+const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
-loadLocale("en")
-const LL = i18nObject("en")
-
-const theme = createTheme({ lightColors: light, darkColors: dark, mode: "light" })
-
-const EXPIRES_AT = 1897776000
-const expiryDate = new Date(EXPIRES_AT * 1000).toLocaleDateString()
+const EXPIRES_AT = 1897776000;
+const expiryDate = new Date(EXPIRES_AT * 1000).toLocaleDateString();
 
 const makeApiKey = (overrides: Partial<ApiKeyItem> = {}): ApiKeyItem => ({
-  __typename: "ApiKey",
-  id: "key-1",
-  name: "BTCPay",
+  __typename: 'ApiKey',
+  id: 'key-1',
+  name: 'BTCPay',
   createdAt: 1700000000,
   revoked: false,
   expired: false,
@@ -32,7 +29,7 @@ const makeApiKey = (overrides: Partial<ApiKeyItem> = {}): ApiKeyItem => ({
   scopes: [Scope.Read, Scope.Receive],
   readOnly: false,
   ...overrides,
-})
+});
 
 const renderRow = (apiKey: ApiKeyItem, onRevoke = jest.fn()) =>
   render(
@@ -41,83 +38,83 @@ const renderRow = (apiKey: ApiKeyItem, onRevoke = jest.fn()) =>
         <ApiKeyRow apiKey={apiKey} onRevoke={onRevoke} />
       </TypesafeI18n>
     </ThemeProvider>,
-  )
+  );
 
 const isDimmed = () => {
-  let node = screen.getByTestId("BTCPay").parent
+  let node = screen.getByTestId('BTCPay').parent;
   while (node) {
-    if (StyleSheet.flatten(node.props.style)?.opacity === 0.5) return true
-    node = node.parent
+    if (StyleSheet.flatten(node.props.style)?.opacity === 0.5) return true;
+    node = node.parent;
   }
-  return false
-}
+  return false;
+};
 
-describe("ApiKeyRow", () => {
+describe('ApiKeyRow', () => {
   it("shows scopes and 'never expires' for an active key without expiry", () => {
-    renderRow(makeApiKey())
+    renderRow(makeApiKey());
 
-    expect(screen.getByText("BTCPay")).toBeTruthy()
+    expect(screen.getByText('BTCPay')).toBeTruthy();
     expect(
       screen.getByText(
         `${LL.ApiScreen.scopeRead()}, ${LL.ApiScreen.scopeReceive()} · ${LL.ApiScreen.neverExpires()}`,
       ),
-    ).toBeTruthy()
-    expect(isDimmed()).toBe(false)
-  })
+    ).toBeTruthy();
+    expect(isDimmed()).toBe(false);
+  });
 
-  it("shows the expiry date for an active key that expires", () => {
-    renderRow(makeApiKey({ expiresAt: EXPIRES_AT, scopes: [Scope.Write] }))
+  it('shows the expiry date for an active key that expires', () => {
+    renderRow(makeApiKey({ expiresAt: EXPIRES_AT, scopes: [Scope.Write] }));
 
     expect(
       screen.getByText(
         `${LL.ApiScreen.scopeWrite()} · ${LL.ApiScreen.expiresOn({ date: expiryDate })}`,
       ),
-    ).toBeTruthy()
-  })
+    ).toBeTruthy();
+  });
 
-  it("passes the key to onRevoke when the close icon is pressed", () => {
-    const onRevoke = jest.fn()
-    const apiKey = makeApiKey()
-    renderRow(apiKey, onRevoke)
+  it('passes the key to onRevoke when the close icon is pressed', () => {
+    const onRevoke = jest.fn();
+    const apiKey = makeApiKey();
+    renderRow(apiKey, onRevoke);
 
-    fireEvent.press(screen.getByTestId("BTCPay-right"))
+    fireEvent.press(screen.getByTestId('BTCPay-right'));
 
-    expect(onRevoke).toHaveBeenCalledWith(apiKey)
-  })
+    expect(onRevoke).toHaveBeenCalledWith(apiKey);
+  });
 
-  it("dims a revoked key, labels it revoked and offers no revoke action", () => {
-    const onRevoke = jest.fn()
-    renderRow(makeApiKey({ revoked: true, expiresAt: EXPIRES_AT }), onRevoke)
+  it('dims a revoked key, labels it revoked and offers no revoke action', () => {
+    const onRevoke = jest.fn();
+    renderRow(makeApiKey({ revoked: true, expiresAt: EXPIRES_AT }), onRevoke);
 
     expect(
       screen.getByText(
         `${LL.ApiScreen.scopeRead()}, ${LL.ApiScreen.scopeReceive()} · ${LL.ApiScreen.revoked()}`,
       ),
-    ).toBeTruthy()
-    expect(isDimmed()).toBe(true)
+    ).toBeTruthy();
+    expect(isDimmed()).toBe(true);
 
-    fireEvent.press(screen.getByTestId("BTCPay-right"))
-    expect(onRevoke).not.toHaveBeenCalled()
-  })
+    fireEvent.press(screen.getByTestId('BTCPay-right'));
+    expect(onRevoke).not.toHaveBeenCalled();
+  });
 
-  it("labels an expired key with its expiry date", () => {
-    renderRow(makeApiKey({ expired: true, expiresAt: EXPIRES_AT }))
+  it('labels an expired key with its expiry date', () => {
+    renderRow(makeApiKey({ expired: true, expiresAt: EXPIRES_AT }));
 
     expect(
       screen.getByText(
         `${LL.ApiScreen.scopeRead()}, ${LL.ApiScreen.scopeReceive()} · ${LL.ApiScreen.expired({ date: expiryDate })}`,
       ),
-    ).toBeTruthy()
-    expect(isDimmed()).toBe(true)
-  })
+    ).toBeTruthy();
+    expect(isDimmed()).toBe(true);
+  });
 
-  it("labels an expired key without a date when expiresAt is missing", () => {
-    renderRow(makeApiKey({ expired: true, expiresAt: null }))
+  it('labels an expired key without a date when expiresAt is missing', () => {
+    renderRow(makeApiKey({ expired: true, expiresAt: null }));
 
     expect(
       screen.getByText(
         `${LL.ApiScreen.scopeRead()}, ${LL.ApiScreen.scopeReceive()} · ${LL.ApiScreen.expiredNoDate()}`,
       ),
-    ).toBeTruthy()
-  })
-})
+    ).toBeTruthy();
+  });
+});

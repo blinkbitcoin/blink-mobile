@@ -1,26 +1,19 @@
-import { useMemo, useCallback } from "react"
-import { useApolloClient } from "@apollo/client/react"
-
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { markTxLastSeenId } from "@app/graphql/client-only-query"
+import { useApolloClient } from '@apollo/client/react';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { markTxLastSeenId } from '@app/graphql/client-only-query';
 import {
-  TransactionFragment,
+  type TransactionFragment,
   useTxLastSeenQuery,
   WalletCurrency,
-} from "@app/graphql/generated"
-import { usePersistentStateContext } from "@app/store/persistent-state"
-import {
-  getTxLastSeenIds,
-  withTxLastSeenId,
-} from "@app/store/persistent-state/tx-last-seen"
+} from '@app/graphql/generated';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { getTxLastSeenIds, withTxLastSeenId } from '@app/store/persistent-state/tx-last-seen';
+import { useCallback, useMemo } from 'react';
 
-import {
-  isAnnounceableTransaction,
-  useAccountTransactions,
-} from "./use-account-transactions"
+import { isAnnounceableTransaction, useAccountTransactions } from './use-account-transactions';
 
 const getLatestTransactionId = (
-  transactions: ReadonlyArray<TransactionFragment>,
+  transactions: readonly TransactionFragment[],
   currency: WalletCurrency,
   feeReimbursementMemo: string,
 ): string => {
@@ -28,21 +21,21 @@ const getLatestTransactionId = (
     (transaction) =>
       transaction.settlementCurrency === currency &&
       isAnnounceableTransaction(transaction, feeReimbursementMemo),
-  )
-  if (filteredTransactions.length === 0) return ""
+  );
+  if (filteredTransactions.length === 0) return '';
 
   const latestTransaction = filteredTransactions.reduce((latest, transaction) =>
     transaction.createdAt > latest.createdAt ? transaction : latest,
-  )
-  return latestTransaction.id
-}
+  );
+  return latestTransaction.id;
+};
 
 type TransactionSeenStateParams = {
   /** Keys the custodial store only; self-custodial keys off the active account. */
-  accountId: string
-  isSelfCustodial: boolean
-  transactions?: ReadonlyArray<TransactionFragment>
-}
+  accountId: string;
+  isSelfCustodial: boolean;
+  transactions?: readonly TransactionFragment[];
+};
 
 /**
  * Which transaction the user has already been shown, per currency, and how to mark the
@@ -61,73 +54,62 @@ export const useTransactionSeenState = ({
   isSelfCustodial,
   transactions,
 }: TransactionSeenStateParams) => {
-  const client = useApolloClient()
-  const { feeReimbursementMemo } = useRemoteConfig()
-  const { persistentState, updateState } = usePersistentStateContext()
+  const client = useApolloClient();
+  const { feeReimbursementMemo } = useRemoteConfig();
+  const { persistentState, updateState } = usePersistentStateContext();
 
-  const baseTransactions = useAccountTransactions({ isSelfCustodial, transactions })
+  const baseTransactions = useAccountTransactions({ isSelfCustodial, transactions });
 
   const latestTransactionIds = useMemo(
     () => ({
-      btcId: getLatestTransactionId(
-        baseTransactions,
-        WalletCurrency.Btc,
-        feeReimbursementMemo,
-      ),
-      usdId: getLatestTransactionId(
-        baseTransactions,
-        WalletCurrency.Usd,
-        feeReimbursementMemo,
-      ),
+      btcId: getLatestTransactionId(baseTransactions, WalletCurrency.Btc, feeReimbursementMemo),
+      usdId: getLatestTransactionId(baseTransactions, WalletCurrency.Usd, feeReimbursementMemo),
     }),
     [baseTransactions, feeReimbursementMemo],
-  )
+  );
 
   /** Skipped for self-custodial: that account reads the device store below, so leaving
    *  the query on would keep a cache watch alive for a result nothing consumes. */
   const { data: lastSeenData } = useTxLastSeenQuery({
-    fetchPolicy: "cache-only",
+    fetchPolicy: 'cache-only',
     returnPartialData: true,
     variables: { accountId },
     skip: isSelfCustodial,
-  })
+  });
 
-  const cachedLastSeenBtcId = lastSeenData?.txLastSeen?.btcId || ""
-  const cachedLastSeenUsdId = lastSeenData?.txLastSeen?.usdId || ""
-  const deviceLastSeen = getTxLastSeenIds(persistentState)
+  const cachedLastSeenBtcId = lastSeenData?.txLastSeen?.btcId || '';
+  const cachedLastSeenUsdId = lastSeenData?.txLastSeen?.usdId || '';
+  const deviceLastSeen = getTxLastSeenIds(persistentState);
 
-  const lastSeenBtcId = isSelfCustodial ? deviceLastSeen.btcId : cachedLastSeenBtcId
-  const lastSeenUsdId = isSelfCustodial ? deviceLastSeen.usdId : cachedLastSeenUsdId
-  const latestBtcTxId = latestTransactionIds.btcId
-  const latestUsdTxId = latestTransactionIds.usdId
+  const lastSeenBtcId = isSelfCustodial ? deviceLastSeen.btcId : cachedLastSeenBtcId;
+  const lastSeenUsdId = isSelfCustodial ? deviceLastSeen.usdId : cachedLastSeenUsdId;
+  const latestBtcTxId = latestTransactionIds.btcId;
+  const latestUsdTxId = latestTransactionIds.usdId;
 
   const hasUnseenBtcTx = useMemo(
-    () => latestBtcTxId !== "" && latestBtcTxId !== lastSeenBtcId,
+    () => latestBtcTxId !== '' && latestBtcTxId !== lastSeenBtcId,
     [latestBtcTxId, lastSeenBtcId],
-  )
+  );
 
   const hasUnseenUsdTx = useMemo(
-    () => latestUsdTxId !== "" && latestUsdTxId !== lastSeenUsdId,
+    () => latestUsdTxId !== '' && latestUsdTxId !== lastSeenUsdId,
     [latestUsdTxId, lastSeenUsdId],
-  )
+  );
 
   const markTransactionAsSeen = useCallback(
     (currency: WalletCurrency) => {
-      const transactionIdToMark =
-        currency === WalletCurrency.Btc ? latestBtcTxId : latestUsdTxId
-      if (!transactionIdToMark) return
+      const transactionIdToMark = currency === WalletCurrency.Btc ? latestBtcTxId : latestUsdTxId;
+      if (!transactionIdToMark) return;
 
       if (isSelfCustodial) {
-        updateState(
-          (prev) => prev && withTxLastSeenId(prev, currency, transactionIdToMark),
-        )
-        return
+        updateState((prev) => prev && withTxLastSeenId(prev, currency, transactionIdToMark));
+        return;
       }
 
-      markTxLastSeenId({ client, accountId, currency, id: transactionIdToMark })
+      markTxLastSeenId({ client, accountId, currency, id: transactionIdToMark });
     },
     [client, latestBtcTxId, latestUsdTxId, accountId, isSelfCustodial, updateState],
-  )
+  );
 
   return {
     hasUnseenBtcTx,
@@ -137,5 +119,5 @@ export const useTransactionSeenState = ({
     lastSeenBtcId,
     lastSeenUsdId,
     markTxSeen: markTransactionAsSeen,
-  }
-}
+  };
+};

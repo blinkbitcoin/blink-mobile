@@ -1,31 +1,29 @@
-import { useCallback } from "react"
-
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-
-import { useActiveWallet } from "@app/hooks/use-active-wallet"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   ChooseExperienceContinueRoute,
-  RootStackParamList,
-} from "@app/navigation/stack-param-lists"
+  type RootStackParamList,
+} from '@app/navigation/stack-param-lists';
 import {
   MigrationCheckpoint,
   useMigrationCheckpointState,
-} from "@app/screens/account-migration/hooks"
+} from '@app/screens/account-migration/hooks';
 import {
-  BackupMethod,
+  type BackupMethod,
   BackupStatus,
   markBackupCompletedFor,
   useBackupState,
-} from "@app/self-custodial/providers/backup-state"
-import { reportError } from "@app/utils/error-logging"
-import { toastShow } from "@app/utils/toast"
+} from '@app/self-custodial/providers/backup-state';
+import { reportError } from '@app/utils/error-logging';
+import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback } from 'react';
 
 type CompleteBackupOptions = {
-  method: BackupMethod
-  message?: string
-}
+  method: BackupMethod;
+  message?: string;
+};
 
 /**
  * Records a finished backup and routes onward, shared by every backup method. A migration
@@ -33,20 +31,19 @@ type CompleteBackupOptions = {
  * standalone backup marks the active self-custodial account and finishes.
  */
 export const useCompleteBackup = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { LL } = useI18nContext()
-  const { isSelfCustodial } = useActiveWallet()
-  const { backupState, setBackupCompleted } = useBackupState()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { LL } = useI18nContext();
+  const { isSelfCustodial } = useActiveWallet();
+  const { backupState, setBackupCompleted } = useBackupState();
   const {
     checkpoint: migrationCheckpoint,
     accountId: migrationAccountId,
     saveCheckpoint,
-  } = useMigrationCheckpointState()
+  } = useMigrationCheckpointState();
 
-  const isAlreadyBackedUp = backupState.status === BackupStatus.Completed
+  const isAlreadyBackedUp = backupState.status === BackupStatus.Completed;
   /** Migration only applies on a custodial account; self-custodial backups are standalone. */
-  const isMigrating =
-    !isSelfCustodial && migrationCheckpoint !== null && !isAlreadyBackedUp
+  const isMigrating = !isSelfCustodial && migrationCheckpoint !== null && !isAlreadyBackedUp;
 
   return useCallback(
     async ({ method, message }: CompleteBackupOptions) => {
@@ -55,12 +52,12 @@ export const useCompleteBackup = () => {
          *  a fake standalone success would dead-end the migration silently, so surface
          *  the failure and restart the flow from the explainer. */
         reportError(
-          "Migration backup without provisioned account",
-          new Error("Checkpoint has no accountId"),
-        )
-        toastShow({ message: LL.AccountMigration.resumeFailed(), LL })
-        navigation.navigate("accountMigrationExplainer")
-        return
+          'Migration backup without provisioned account',
+          new Error('Checkpoint has no accountId'),
+        );
+        toastShow({ message: LL.AccountMigration.resumeFailed(), LL });
+        navigation.navigate('accountMigrationExplainer');
+        return;
       }
 
       if (isMigrating && migrationAccountId) {
@@ -71,33 +68,33 @@ export const useCompleteBackup = () => {
         const isBackupPersisted = await markBackupCompletedFor(migrationAccountId, method)
           .then(() => true)
           .catch((err) => {
-            reportError("Migration backup state persist", err)
-            return false
-          })
+            reportError('Migration backup state persist', err);
+            return false;
+          });
         if (!isBackupPersisted) {
-          toastShow({ message: LL.errors.generic(), LL })
-          return
+          toastShow({ message: LL.errors.generic(), LL });
+          return;
         }
         /** Recorded so the stored step matches where the user actually stands, but never
          *  gated on: the mode screen is not a commit point, so a resume routes to the
          *  explainer whether or not this write lands. Blocking would only strand a user who
          *  just finished their backup on a screen with nothing left to do. */
-        await saveCheckpoint(MigrationCheckpoint.ChooseExperience)
+        await saveCheckpoint(MigrationCheckpoint.ChooseExperience);
 
-        navigation.navigate("selfCustodialChooseExperience", {
+        navigation.navigate('selfCustodialChooseExperience', {
           onContinue: {
             route: ChooseExperienceContinueRoute.BalancesOverview,
             accountId: migrationAccountId,
           },
-        })
-        return
+        });
+        return;
       }
 
-      setBackupCompleted(method)
-      navigation.navigate("selfCustodialBackupSuccess", {
+      setBackupCompleted(method);
+      navigation.navigate('selfCustodialBackupSuccess', {
         reBackup: isAlreadyBackedUp,
         message,
-      })
+      });
     },
     [
       navigation,
@@ -108,5 +105,5 @@ export const useCompleteBackup = () => {
       setBackupCompleted,
       LL,
     ],
-  )
-}
+  );
+};

@@ -1,6 +1,4 @@
-mutation userDisableNotificationCategory(
-  $input: UserDisableNotificationCategoryInput!
-) {
+mutation userDisableNotificationCategory($input: UserDisableNotificationCategoryInput!) {
   userDisableNotificationCategory(input: $input) {
     notificationSettings {
       push {

@@ -1,191 +1,190 @@
-import { renderHook, act } from "@testing-library/react-native"
+import { useSelfCustodialInfoBulletinState } from '@app/hooks/use-self-custodial-info-bulletin-state';
+import { act, renderHook } from '@testing-library/react-native';
 
-import { useSelfCustodialInfoBulletinState } from "@app/hooks/use-self-custodial-info-bulletin-state"
+const mockActiveWallet = jest.fn();
+const mockAccountRegistry = jest.fn();
+const mockGetItem = jest.fn();
+const mockSetItem = jest.fn();
+const mockReportError = jest.fn();
 
-const mockActiveWallet = jest.fn()
-const mockAccountRegistry = jest.fn()
-const mockGetItem = jest.fn()
-const mockSetItem = jest.fn()
-const mockReportError = jest.fn()
-
-jest.mock("@app/hooks/use-active-wallet", () => ({
+jest.mock('@app/hooks/use-active-wallet', () => ({
   useActiveWallet: () => mockActiveWallet(),
-}))
+}));
 
-jest.mock("@app/hooks/use-account-registry", () => ({
+jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => mockAccountRegistry(),
-}))
+}));
 
-jest.mock("@react-native-async-storage/async-storage", () => ({
+jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: (...args: string[]) => mockGetItem(...args),
   setItem: (...args: string[]) => mockSetItem(...args),
-}))
+}));
 
-jest.mock("@app/utils/error-logging", () => ({
+jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: unknown[]) => mockReportError(...args),
-}))
+}));
 
-const selfCustodialAccount = { type: "self-custodial", id: "test-self-custodial-uuid" }
-const custodialAccount = { type: "custodial", id: "test-custodial-uuid" }
+const selfCustodialAccount = { type: 'self-custodial', id: 'test-self-custodial-uuid' };
+const custodialAccount = { type: 'custodial', id: 'test-custodial-uuid' };
 
-describe("useSelfCustodialInfoBulletinState", () => {
+describe('useSelfCustodialInfoBulletinState', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockActiveWallet.mockReturnValue({ isReady: true })
-    mockAccountRegistry.mockReturnValue({ activeAccount: selfCustodialAccount })
-    mockGetItem.mockResolvedValue(null)
-    mockSetItem.mockResolvedValue(undefined)
-  })
+    jest.clearAllMocks();
+    mockActiveWallet.mockReturnValue({ isReady: true });
+    mockAccountRegistry.mockReturnValue({ activeAccount: selfCustodialAccount });
+    mockGetItem.mockResolvedValue(null);
+    mockSetItem.mockResolvedValue(undefined);
+  });
 
-  it("hides while the dismissal flag is still loading", () => {
-    mockGetItem.mockReturnValue(new Promise(() => {}))
+  it('hides while the dismissal flag is still loading', () => {
+    mockGetItem.mockReturnValue(new Promise(() => {}));
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
 
-    expect(result.current.shouldShow).toBe(false)
-  })
+    expect(result.current.shouldShow).toBe(false);
+  });
 
-  it("shows for a self-custodial account that has not dismissed it", async () => {
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+  it('shows for a self-custodial account that has not dismissed it', async () => {
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
 
-    await act(async () => {})
+    await act(async () => {});
 
-    expect(result.current.shouldShow).toBe(true)
-  })
+    expect(result.current.shouldShow).toBe(true);
+  });
 
-  it("hides for custodial accounts", async () => {
-    mockAccountRegistry.mockReturnValue({ activeAccount: custodialAccount })
+  it('hides for custodial accounts', async () => {
+    mockAccountRegistry.mockReturnValue({ activeAccount: custodialAccount });
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
 
-    await act(async () => {})
+    await act(async () => {});
 
-    expect(result.current.shouldShow).toBe(false)
-  })
+    expect(result.current.shouldShow).toBe(false);
+  });
 
-  it("hides while the active wallet is not ready (account switch in flight)", async () => {
-    mockActiveWallet.mockReturnValue({ isReady: false })
+  it('hides while the active wallet is not ready (account switch in flight)', async () => {
+    mockActiveWallet.mockReturnValue({ isReady: false });
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
 
-    await act(async () => {})
+    await act(async () => {});
 
-    expect(result.current.shouldShow).toBe(false)
-  })
+    expect(result.current.shouldShow).toBe(false);
+  });
 
-  it("stays hidden when it was dismissed in a previous session", async () => {
-    mockGetItem.mockResolvedValue("true")
+  it('stays hidden when it was dismissed in a previous session', async () => {
+    mockGetItem.mockResolvedValue('true');
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
 
-    await act(async () => {})
+    await act(async () => {});
 
-    expect(result.current.shouldShow).toBe(false)
-  })
+    expect(result.current.shouldShow).toBe(false);
+  });
 
-  it("dismisses permanently and persists the flag per account", async () => {
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+  it('dismisses permanently and persists the flag per account', async () => {
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
 
-    await act(async () => {})
+    await act(async () => {});
 
     act(() => {
-      result.current.dismiss()
-    })
+      result.current.dismiss();
+    });
 
-    expect(result.current.shouldShow).toBe(false)
+    expect(result.current.shouldShow).toBe(false);
     expect(mockSetItem).toHaveBeenCalledWith(
-      "selfCustodialInfoBulletinDismissed:test-self-custodial-uuid",
-      "true",
-    )
-  })
+      'selfCustodialInfoBulletinDismissed:test-self-custodial-uuid',
+      'true',
+    );
+  });
 
-  it("does not persist a dismissal when there is no self-custodial account", async () => {
-    mockAccountRegistry.mockReturnValue({ activeAccount: custodialAccount })
+  it('does not persist a dismissal when there is no self-custodial account', async () => {
+    mockAccountRegistry.mockReturnValue({ activeAccount: custodialAccount });
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
 
-    await act(async () => {})
+    await act(async () => {});
 
     act(() => {
-      result.current.dismiss()
-    })
+      result.current.dismiss();
+    });
 
-    expect(mockSetItem).not.toHaveBeenCalled()
-  })
+    expect(mockSetItem).not.toHaveBeenCalled();
+  });
 
-  it("reports a failed dismissal write but stays dismissed for the session", async () => {
-    const writeError = new Error("disk full")
-    mockSetItem.mockRejectedValue(writeError)
+  it('reports a failed dismissal write but stays dismissed for the session', async () => {
+    const writeError = new Error('disk full');
+    mockSetItem.mockRejectedValue(writeError);
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
 
-    await act(async () => {})
+    await act(async () => {});
     await act(async () => {
-      result.current.dismiss()
-    })
+      result.current.dismiss();
+    });
 
-    expect(result.current.shouldShow).toBe(false)
+    expect(result.current.shouldShow).toBe(false);
     expect(mockReportError).toHaveBeenCalledWith(
-      "Self-custodial info bulletin dismiss write",
+      'Self-custodial info bulletin dismiss write',
       writeError,
-    )
-  })
+    );
+  });
 
-  it("hides when there is no active account at all", async () => {
-    mockAccountRegistry.mockReturnValue({ activeAccount: undefined })
+  it('hides when there is no active account at all', async () => {
+    mockAccountRegistry.mockReturnValue({ activeAccount: undefined });
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState())
+    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
 
-    await act(async () => {})
+    await act(async () => {});
 
-    expect(result.current.shouldShow).toBe(false)
-    expect(mockGetItem).not.toHaveBeenCalled()
-  })
+    expect(result.current.shouldShow).toBe(false);
+    expect(mockGetItem).not.toHaveBeenCalled();
+  });
 
-  it("ignores a stale dismissal read from the previous account after a switch", async () => {
+  it('ignores a stale dismissal read from the previous account after a switch', async () => {
     const otherSelfCustodialAccount = {
-      type: "self-custodial",
-      id: "other-self-custodial-uuid",
-    }
-    let resolveFirstRead!: (value: string | null) => void
+      type: 'self-custodial',
+      id: 'other-self-custodial-uuid',
+    };
+    let resolveFirstRead!: (value: string | null) => void;
     mockGetItem.mockImplementation((key: string) =>
-      key === "selfCustodialInfoBulletinDismissed:test-self-custodial-uuid"
+      key === 'selfCustodialInfoBulletinDismissed:test-self-custodial-uuid'
         ? new Promise((resolve) => {
-            resolveFirstRead = resolve
+            resolveFirstRead = resolve;
           })
         : Promise.resolve(null),
-    )
+    );
 
-    const { result, rerender } = renderHook(() => useSelfCustodialInfoBulletinState())
-    await act(async () => {})
-    expect(result.current.shouldShow).toBe(false)
+    const { result, rerender } = renderHook(() => useSelfCustodialInfoBulletinState());
+    await act(async () => {});
+    expect(result.current.shouldShow).toBe(false);
 
-    mockAccountRegistry.mockReturnValue({ activeAccount: otherSelfCustodialAccount })
-    rerender({})
-    await act(async () => {})
-    expect(result.current.shouldShow).toBe(true)
+    mockAccountRegistry.mockReturnValue({ activeAccount: otherSelfCustodialAccount });
+    rerender({});
+    await act(async () => {});
+    expect(result.current.shouldShow).toBe(true);
 
     // The first account's read lands late; without the isMounted guard it would
     // overwrite the second account's dismissal and hide the bulletin.
     await act(async () => {
-      resolveFirstRead("true")
-    })
+      resolveFirstRead('true');
+    });
 
     expect(mockGetItem).toHaveBeenCalledWith(
-      "selfCustodialInfoBulletinDismissed:other-self-custodial-uuid",
-    )
-    expect(result.current.shouldShow).toBe(true)
-  })
+      'selfCustodialInfoBulletinDismissed:other-self-custodial-uuid',
+    );
+    expect(result.current.shouldShow).toBe(true);
+  });
 
-  it("hides again when switching from a self-custodial to a custodial account", async () => {
-    const { result, rerender } = renderHook(() => useSelfCustodialInfoBulletinState())
-    await act(async () => {})
-    expect(result.current.shouldShow).toBe(true)
+  it('hides again when switching from a self-custodial to a custodial account', async () => {
+    const { result, rerender } = renderHook(() => useSelfCustodialInfoBulletinState());
+    await act(async () => {});
+    expect(result.current.shouldShow).toBe(true);
 
-    mockAccountRegistry.mockReturnValue({ activeAccount: custodialAccount })
-    rerender({})
-    await act(async () => {})
+    mockAccountRegistry.mockReturnValue({ activeAccount: custodialAccount });
+    rerender({});
+    await act(async () => {});
 
-    expect(result.current.shouldShow).toBe(false)
-  })
-})
+    expect(result.current.shouldShow).toBe(false);
+  });
+});

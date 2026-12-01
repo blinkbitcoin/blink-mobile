@@ -1,79 +1,71 @@
-import React from "react"
-import { Text, TouchableOpacity } from "react-native"
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native"
-import { useNavigation } from "@react-navigation/native"
+import { HomeAuthedDocument, WalletCurrency } from '@app/graphql/generated';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { ConversionConfirmationScreen } from '@app/screens/conversion-flow';
+import { useNavigation } from '@react-navigation/native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Text, TouchableOpacity } from 'react-native';
 
-import { ConversionConfirmationScreen } from "@app/screens/conversion-flow"
-import { HomeAuthedDocument, WalletCurrency } from "@app/graphql/generated"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { i18nObject } from "@app/i18n/i18n-util"
-
-import { ContextForScreen } from "../../../__tests__/screens/helper"
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 const conversionQueryMock = jest.fn(() => ({
   data: {
     me: {
-      id: "user-id",
+      id: 'user-id',
       defaultAccount: {
-        id: "account-id",
+        id: 'account-id',
         wallets: [
           {
-            id: "btc-wallet-id",
-            walletCurrency: "BTC",
+            id: 'btc-wallet-id',
+            walletCurrency: 'BTC',
             balance: 100000,
-            __typename: "BTCWallet",
+            __typename: 'BTCWallet',
           },
           {
-            id: "usd-wallet-id",
-            walletCurrency: "USD",
+            id: 'usd-wallet-id',
+            walletCurrency: 'USD',
             balance: 5000,
-            __typename: "UsdWallet",
+            __typename: 'UsdWallet',
           },
         ],
-        __typename: "ConsumerAccount",
+        __typename: 'ConsumerAccount',
       },
-      __typename: "User",
+      __typename: 'User',
     },
   },
-}))
+}));
 
 const intraLedgerMutationMock = jest.fn(() =>
   Promise.resolve({
     data: {
       intraLedgerPaymentSend: {
-        status: "SUCCESS",
+        status: 'SUCCESS',
         errors: [],
       },
     },
   }),
-)
+);
 
 const intraLedgerUsdMutationMock = jest.fn(() =>
   Promise.resolve({
     data: {
       intraLedgerUsdPaymentSend: {
-        status: "SUCCESS",
+        status: 'SUCCESS',
         errors: [],
       },
     },
   }),
-)
+);
 
-jest.mock("@app/graphql/generated", () => {
-  const actual = jest.requireActual("@app/graphql/generated")
+jest.mock('@app/graphql/generated', () => {
+  const actual = jest.requireActual('@app/graphql/generated');
   return {
     ...actual,
     useConversionScreenQuery: () => conversionQueryMock(),
-    useIntraLedgerPaymentSendMutation: () => [
-      intraLedgerMutationMock,
-      { loading: false },
-    ],
-    useIntraLedgerUsdPaymentSendMutation: () => [
-      intraLedgerUsdMutationMock,
-      { loading: false },
-    ],
-  }
-})
+    useIntraLedgerPaymentSendMutation: () => [intraLedgerMutationMock, { loading: false }],
+    useIntraLedgerUsdPaymentSendMutation: () => [intraLedgerUsdMutationMock, { loading: false }],
+  };
+});
 
 const priceConversionMock = jest.fn(() => ({
   convertMoneyAmount: (
@@ -84,114 +76,110 @@ const priceConversionMock = jest.fn(() => ({
     currency: toCurrency,
     currencyCode: toCurrency,
   }),
-  displayCurrency: "USD",
-  toDisplayMoneyAmount: () => ({ amount: 1, currency: "USD" }),
-  usdPerSat: "0.00000001",
-}))
+  displayCurrency: 'USD',
+  toDisplayMoneyAmount: () => ({ amount: 1, currency: 'USD' }),
+  usdPerSat: '0.00000001',
+}));
 
-jest.mock("@app/hooks", () => {
-  const actual = jest.requireActual("@app/hooks")
+jest.mock('@app/hooks', () => {
+  const actual = jest.requireActual('@app/hooks');
   return {
     ...actual,
     usePriceConversion: () => priceConversionMock(),
     SATS_PER_BTC: 100000000,
-  }
-})
+  };
+});
 
 const displayCurrencyMock = jest.fn(() => ({
-  displayCurrency: "USD",
+  displayCurrency: 'USD',
   formatMoneyAmount: ({ moneyAmount }: { moneyAmount: { amount: number } }) =>
     `$${moneyAmount.amount}`,
-  moneyAmountToDisplayCurrencyString: ({
-    moneyAmount,
-  }: {
-    moneyAmount: { amount: number }
-  }) => `$${moneyAmount.amount}`,
-}))
+  moneyAmountToDisplayCurrencyString: ({ moneyAmount }: { moneyAmount: { amount: number } }) =>
+    `$${moneyAmount.amount}`,
+}));
 
-jest.mock("@app/hooks/use-display-currency", () => ({
+jest.mock('@app/hooks/use-display-currency', () => ({
   useDisplayCurrency: () => displayCurrencyMock(),
-}))
+}));
 
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: jest.fn(),
-}))
+}));
 
-jest.mock("react-native-haptic-feedback", () => ({
+jest.mock('react-native-haptic-feedback', () => ({
   trigger: jest.fn(),
-}))
+}));
 
-jest.mock("@react-native-firebase/crashlytics", () => () => ({
+jest.mock('@react-native-firebase/crashlytics', () => () => ({
   recordError: jest.fn(),
   log: jest.fn(),
-}))
+}));
 
-jest.mock("@app/utils/toast", () => ({
+jest.mock('@app/utils/toast', () => ({
   toastShow: jest.fn(),
-}))
+}));
 
-jest.mock("@app/utils/analytics", () => ({
+jest.mock('@app/utils/analytics', () => ({
   logConversionAttempt: jest.fn(),
   logConversionResult: jest.fn(),
-}))
+}));
 
 const mockUseActiveWallet: jest.Mock<{
-  isSelfCustodial: boolean
-  wallets: unknown[]
-}> = jest.fn(() => ({ isSelfCustodial: false, wallets: [] }))
+  isSelfCustodial: boolean;
+  wallets: unknown[];
+}> = jest.fn(() => ({ isSelfCustodial: false, wallets: [] }));
 
-jest.mock("@app/hooks/use-active-wallet", () => ({
+jest.mock('@app/hooks/use-active-wallet', () => ({
   useActiveWallet: () => mockUseActiveWallet(),
-}))
+}));
 
-const mockSelfCustodialConversion = jest.fn()
+const mockSelfCustodialConversion = jest.fn();
 
-jest.mock("@app/screens/conversion-flow/hooks/self-custodial/use-conversion", () => ({
-  useSelfCustodialConversion: (...args: unknown[]) =>
-    mockSelfCustodialConversion(...args),
-}))
+jest.mock('@app/screens/conversion-flow/hooks/self-custodial/use-conversion', () => ({
+  useSelfCustodialConversion: (...args: unknown[]) => mockSelfCustodialConversion(...args),
+}));
 
-jest.mock("@app/components/atomic/galoy-slider-button/galoy-slider-button", () => {
-  type Props = { onSwipe: () => void; initialText: string; disabled?: boolean }
+jest.mock('@app/components/atomic/galoy-slider-button/galoy-slider-button', () => {
+  type Props = { onSwipe: () => void; initialText: string; disabled?: boolean };
 
   const MockGaloySliderButton = ({ onSwipe, initialText, disabled }: Props) => (
     <TouchableOpacity onPress={onSwipe} disabled={disabled}>
       <Text>{initialText}</Text>
     </TouchableOpacity>
-  )
+  );
 
-  return { __esModule: true, default: MockGaloySliderButton }
-})
+  return { __esModule: true, default: MockGaloySliderButton };
+});
 
-describe("conversion-confirmation-screen", () => {
-  let LL: ReturnType<typeof i18nObject>
-  const dispatchMock = jest.fn()
+describe('conversion-confirmation-screen', () => {
+  let LL: ReturnType<typeof i18nObject>;
+  const dispatchMock = jest.fn();
 
   beforeAll(() => {
-    loadLocale("en")
-  })
+    loadLocale('en');
+  });
 
   beforeEach(() => {
-    LL = i18nObject("en")
-    jest.clearAllMocks()
-    ;(useNavigation as jest.Mock).mockReturnValue({ dispatch: dispatchMock })
-    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false, wallets: [] })
+    LL = i18nObject('en');
+    jest.clearAllMocks();
+    (useNavigation as jest.Mock).mockReturnValue({ dispatch: dispatchMock });
+    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false, wallets: [] });
     mockSelfCustodialConversion.mockReturnValue({
       isQuoting: false,
       hasQuoteError: false,
-      feeText: "",
+      feeText: '',
       adjustmentText: null,
       canExecute: false,
       loading: false,
       execute: jest.fn(),
-    })
-  })
+    });
+  });
 
-  it("renders BTC to USD texts", async () => {
+  it('renders BTC to USD texts', async () => {
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Btc,
         moneyAmount: {
@@ -200,32 +188,32 @@ describe("conversion-confirmation-screen", () => {
           currencyCode: WalletCurrency.Btc,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
     const transferText = LL.ConversionConfirmationScreen.transferButtonText({
       fromWallet: LL.common.bitcoin(),
       toWallet: LL.common.dollar(),
-    })
-    const infoText = LL.ConversionConfirmationScreen.infoDollar()
+    });
+    const infoText = LL.ConversionConfirmationScreen.infoDollar();
 
-    expect(conversionQueryMock).toHaveBeenCalled()
-    expect(priceConversionMock).toHaveBeenCalled()
-    expect(displayCurrencyMock).toHaveBeenCalled()
+    expect(conversionQueryMock).toHaveBeenCalled();
+    expect(priceConversionMock).toHaveBeenCalled();
+    expect(displayCurrencyMock).toHaveBeenCalled();
 
-    expect(screen.getByText(transferText)).toBeTruthy()
-    expect(screen.getByText(infoText)).toBeTruthy()
-  })
+    expect(screen.getByText(transferText)).toBeTruthy();
+    expect(screen.getByText(infoText)).toBeTruthy();
+  });
 
-  it("renders USD to BTC texts", async () => {
+  it('renders USD to BTC texts', async () => {
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Usd,
         moneyAmount: {
@@ -234,28 +222,28 @@ describe("conversion-confirmation-screen", () => {
           currencyCode: WalletCurrency.Usd,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
     const transferText = LL.ConversionConfirmationScreen.transferButtonText({
       fromWallet: LL.common.dollar(),
       toWallet: LL.common.bitcoin(),
-    })
-    const infoText = LL.ConversionConfirmationScreen.infoBitcoin()
+    });
+    const infoText = LL.ConversionConfirmationScreen.infoBitcoin();
 
-    expect(screen.getByText(transferText)).toBeTruthy()
-    expect(screen.getByText(infoText)).toBeTruthy()
-  })
+    expect(screen.getByText(transferText)).toBeTruthy();
+    expect(screen.getByText(infoText)).toBeTruthy();
+  });
 
-  it("shows conversion rate", async () => {
+  it('shows conversion rate', async () => {
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Btc,
         moneyAmount: {
@@ -264,21 +252,21 @@ describe("conversion-confirmation-screen", () => {
           currencyCode: WalletCurrency.Btc,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
-    expect(screen.getByText("1 BTC = $100000000")).toBeTruthy()
-  })
+    expect(screen.getByText('1 BTC = $100000000')).toBeTruthy();
+  });
 
-  it("shows from and to amounts for BTC to USD", async () => {
+  it('shows from and to amounts for BTC to USD', async () => {
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Btc,
         moneyAmount: {
@@ -287,21 +275,21 @@ describe("conversion-confirmation-screen", () => {
           currencyCode: WalletCurrency.Btc,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
-    expect(screen.getAllByText("$10000").length).toBeGreaterThanOrEqual(2)
-  })
+    expect(screen.getAllByText('$10000').length).toBeGreaterThanOrEqual(2);
+  });
 
-  it("sends BTC conversion on swipe", async () => {
+  it('sends BTC conversion on swipe', async () => {
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Btc,
         moneyAmount: {
@@ -310,13 +298,13 @@ describe("conversion-confirmation-screen", () => {
           currencyCode: WalletCurrency.Btc,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
     fireEvent.press(
       screen.getByText(
@@ -325,33 +313,33 @@ describe("conversion-confirmation-screen", () => {
           toWallet: LL.common.dollar(),
         }),
       ),
-    )
+    );
 
     await waitFor(() => {
       expect(intraLedgerMutationMock).toHaveBeenCalledWith({
         variables: {
           input: {
-            walletId: "btc-wallet-id",
-            recipientWalletId: "usd-wallet-id",
+            walletId: 'btc-wallet-id',
+            recipientWalletId: 'usd-wallet-id',
             amount: 10000,
           },
         },
         refetchQueries: [HomeAuthedDocument],
-      })
-    })
+      });
+    });
 
-    expect(dispatchMock).toHaveBeenCalled()
-    const resetAction = dispatchMock.mock.calls[0][0]({ routes: [], index: 0 })
+    expect(dispatchMock).toHaveBeenCalled();
+    const resetAction = dispatchMock.mock.calls[0][0]({ routes: [], index: 0 });
     expect(resetAction.payload.routes).toEqual([
-      { name: "Primary" },
-      { name: "conversionSuccess" },
-    ])
-  })
+      { name: 'Primary' },
+      { name: 'conversionSuccess' },
+    ]);
+  });
 
-  it("sends USD conversion on swipe", async () => {
+  it('sends USD conversion on swipe', async () => {
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Usd,
         moneyAmount: {
@@ -360,13 +348,13 @@ describe("conversion-confirmation-screen", () => {
           currencyCode: WalletCurrency.Usd,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
     fireEvent.press(
       screen.getByText(
@@ -375,28 +363,28 @@ describe("conversion-confirmation-screen", () => {
           toWallet: LL.common.bitcoin(),
         }),
       ),
-    )
+    );
 
     await waitFor(() => {
       expect(intraLedgerUsdMutationMock).toHaveBeenCalledWith({
         variables: {
           input: {
-            walletId: "usd-wallet-id",
-            recipientWalletId: "btc-wallet-id",
+            walletId: 'usd-wallet-id',
+            recipientWalletId: 'btc-wallet-id',
             amount: 5000,
           },
         },
         refetchQueries: [HomeAuthedDocument],
-      })
-    })
+      });
+    });
 
-    expect(dispatchMock).toHaveBeenCalled()
-  })
+    expect(dispatchMock).toHaveBeenCalled();
+  });
 
-  it("hands off to the migration entry after a migration conversion", async () => {
+  it('hands off to the migration entry after a migration conversion', async () => {
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Usd,
         moneyAmount: {
@@ -404,15 +392,15 @@ describe("conversion-confirmation-screen", () => {
           currency: WalletCurrency.Usd,
           currencyCode: WalletCurrency.Usd,
         },
-        drainConversion: "migration",
+        drainConversion: 'migration',
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
     fireEvent.press(
       screen.getByText(
@@ -421,49 +409,49 @@ describe("conversion-confirmation-screen", () => {
           toWallet: LL.common.bitcoin(),
         }),
       ),
-    )
+    );
 
     await waitFor(() => {
-      expect(dispatchMock).toHaveBeenCalled()
-    })
-    const resetAction = dispatchMock.mock.calls[0][0]({ routes: [], index: 0 })
+      expect(dispatchMock).toHaveBeenCalled();
+    });
+    const resetAction = dispatchMock.mock.calls[0][0]({ routes: [], index: 0 });
     expect(resetAction.payload.routes).toEqual([
-      { name: "Primary" },
-      { name: "conversionSuccess", params: { returnTo: "migration" } },
-    ])
-  })
-})
+      { name: 'Primary' },
+      { name: 'conversionSuccess', params: { returnTo: 'migration' } },
+    ]);
+  });
+});
 
-describe("conversion-confirmation-screen — prices not loaded", () => {
+describe('conversion-confirmation-screen — prices not loaded', () => {
   beforeAll(() => {
-    loadLocale("en")
-  })
+    loadLocale('en');
+  });
 
   beforeEach(() => {
-    jest.clearAllMocks()
-    ;(useNavigation as jest.Mock).mockReturnValue({ dispatch: jest.fn() })
-    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false, wallets: [] })
+    jest.clearAllMocks();
+    (useNavigation as jest.Mock).mockReturnValue({ dispatch: jest.fn() });
+    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false, wallets: [] });
     mockSelfCustodialConversion.mockReturnValue({
       isQuoting: false,
       hasQuoteError: false,
-      feeText: "",
+      feeText: '',
       adjustmentText: null,
       canExecute: false,
       loading: false,
       execute: jest.fn(),
-    })
-  })
+    });
+  });
 
-  it("renders nothing while no price converter is available", () => {
-    const defaultPriceConversion = priceConversionMock()
+  it('renders nothing while no price converter is available', () => {
+    const defaultPriceConversion = priceConversionMock();
     priceConversionMock.mockReturnValue({
       ...defaultPriceConversion,
       convertMoneyAmount: undefined as never,
-    })
-    const LL = i18nObject("en")
+    });
+    const LL = i18nObject('en');
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Btc,
         moneyAmount: {
@@ -472,16 +460,16 @@ describe("conversion-confirmation-screen — prices not loaded", () => {
           currencyCode: WalletCurrency.Btc,
         },
       },
-    } as const
+    } as const;
 
     try {
       render(
         <ContextForScreen>
           <ConversionConfirmationScreen route={route} />
         </ContextForScreen>,
-      )
+      );
 
-      expect(screen.queryByText(/1 BTC =/)).toBeNull()
+      expect(screen.queryByText(/1 BTC =/)).toBeNull();
       expect(
         screen.queryByText(
           LL.ConversionConfirmationScreen.transferButtonText({
@@ -489,59 +477,59 @@ describe("conversion-confirmation-screen — prices not loaded", () => {
             toWallet: LL.common.dollar(),
           }),
         ),
-      ).toBeNull()
+      ).toBeNull();
     } finally {
-      priceConversionMock.mockReturnValue(defaultPriceConversion)
+      priceConversionMock.mockReturnValue(defaultPriceConversion);
     }
-  })
-})
+  });
+});
 
-describe("conversion-confirmation-screen — self-custodial submit path", () => {
-  let LL: ReturnType<typeof i18nObject>
-  const dispatchMock = jest.fn()
+describe('conversion-confirmation-screen — self-custodial submit path', () => {
+  let LL: ReturnType<typeof i18nObject>;
+  const dispatchMock = jest.fn();
   const selfCustodialWallets = [
     {
-      id: "self-custodial-btc-wallet",
+      id: 'self-custodial-btc-wallet',
       walletCurrency: WalletCurrency.Btc,
-      balance: { amount: 100000, currency: WalletCurrency.Btc, currencyCode: "BTC" },
+      balance: { amount: 100000, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
       transactions: [],
     },
     {
-      id: "self-custodial-usd-wallet",
+      id: 'self-custodial-usd-wallet',
       walletCurrency: WalletCurrency.Usd,
-      balance: { amount: 50000, currency: WalletCurrency.Usd, currencyCode: "USD" },
+      balance: { amount: 50000, currency: WalletCurrency.Usd, currencyCode: 'USD' },
       transactions: [],
     },
-  ]
+  ];
 
   beforeAll(() => {
-    loadLocale("en")
-  })
+    loadLocale('en');
+  });
 
   beforeEach(() => {
-    LL = i18nObject("en")
-    jest.clearAllMocks()
-    ;(useNavigation as jest.Mock).mockReturnValue({ dispatch: dispatchMock })
+    LL = i18nObject('en');
+    jest.clearAllMocks();
+    (useNavigation as jest.Mock).mockReturnValue({ dispatch: dispatchMock });
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       wallets: selfCustodialWallets,
-    })
-  })
+    });
+  });
 
-  it("renders the self-custodial fee row with the feeText returned by useSelfCustodialConversion", () => {
+  it('renders the self-custodial fee row with the feeText returned by useSelfCustodialConversion', () => {
     mockSelfCustodialConversion.mockReturnValue({
       isQuoting: false,
       hasQuoteError: false,
-      feeText: "$0.05",
+      feeText: '$0.05',
       adjustmentText: null,
       canExecute: true,
       loading: false,
       execute: jest.fn(),
-    })
+    });
 
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Btc,
         moneyAmount: {
@@ -550,40 +538,38 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           currencyCode: WalletCurrency.Btc,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
-    expect(screen.getByText("$0.05")).toBeTruthy()
-  })
+    expect(screen.getByText('$0.05')).toBeTruthy();
+  });
 
-  it("invokes nonCustodialConversion.execute and resets navigation to conversionSuccess on success", async () => {
-    const executeMock = jest.fn()
-    mockSelfCustodialConversion.mockImplementation(
-      (params: { onSuccess: () => void }) => {
-        executeMock.mockImplementation(async () => {
-          params.onSuccess()
-        })
-        return {
-          isQuoting: false,
-          hasQuoteError: false,
-          feeText: "$0.05",
-          adjustmentText: null,
-          canExecute: true,
-          loading: false,
-          errorMessage: undefined,
-          execute: executeMock,
-        }
-      },
-    )
+  it('invokes nonCustodialConversion.execute and resets navigation to conversionSuccess on success', async () => {
+    const executeMock = jest.fn();
+    mockSelfCustodialConversion.mockImplementation((params: { onSuccess: () => void }) => {
+      executeMock.mockImplementation(async () => {
+        params.onSuccess();
+      });
+      return {
+        isQuoting: false,
+        hasQuoteError: false,
+        feeText: '$0.05',
+        adjustmentText: null,
+        canExecute: true,
+        loading: false,
+        errorMessage: undefined,
+        execute: executeMock,
+      };
+    });
 
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Btc,
         moneyAmount: {
@@ -592,13 +578,13 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           currencyCode: WalletCurrency.Btc,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
     fireEvent.press(
       screen.getByText(
@@ -607,34 +593,34 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           toWallet: LL.common.dollar(),
         }),
       ),
-    )
+    );
 
     await waitFor(() => {
-      expect(executeMock).toHaveBeenCalledTimes(1)
-    })
-    expect(dispatchMock).toHaveBeenCalled()
-    expect(intraLedgerMutationMock).not.toHaveBeenCalled()
-    expect(intraLedgerUsdMutationMock).not.toHaveBeenCalled()
-  })
+      expect(executeMock).toHaveBeenCalledTimes(1);
+    });
+    expect(dispatchMock).toHaveBeenCalled();
+    expect(intraLedgerMutationMock).not.toHaveBeenCalled();
+    expect(intraLedgerUsdMutationMock).not.toHaveBeenCalled();
+  });
 
-  it("does not navigate when nonCustodialConversion.execute reports failure", async () => {
+  it('does not navigate when nonCustodialConversion.execute reports failure', async () => {
     const executeMock = jest.fn().mockResolvedValue({
-      status: "failed",
-      message: "SDK rejected",
-    })
+      status: 'failed',
+      message: 'SDK rejected',
+    });
     mockSelfCustodialConversion.mockReturnValue({
       isQuoting: false,
       hasQuoteError: false,
-      feeText: "$0.05",
+      feeText: '$0.05',
       adjustmentText: null,
       canExecute: true,
       loading: false,
       execute: executeMock,
-    })
+    });
 
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Usd,
         moneyAmount: {
@@ -643,13 +629,13 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           currencyCode: WalletCurrency.Usd,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
     fireEvent.press(
       screen.getByText(
@@ -658,31 +644,31 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           toWallet: LL.common.bitcoin(),
         }),
       ),
-    )
+    );
 
     await waitFor(() => {
-      expect(executeMock).toHaveBeenCalledTimes(1)
-    })
-    expect(dispatchMock).not.toHaveBeenCalled()
-  })
+      expect(executeMock).toHaveBeenCalledTimes(1);
+    });
+    expect(dispatchMock).not.toHaveBeenCalled();
+  });
 
-  it("retries the quote on swipe after a quote error instead of executing", async () => {
-    const executeMock = jest.fn()
-    const requoteMock = jest.fn()
+  it('retries the quote on swipe after a quote error instead of executing', async () => {
+    const executeMock = jest.fn();
+    const requoteMock = jest.fn();
     mockSelfCustodialConversion.mockReturnValue({
       isQuoting: false,
       hasQuoteError: true,
-      feeText: "",
+      feeText: '',
       adjustmentText: null,
       canExecute: false,
       loading: false,
       execute: executeMock,
       requote: requoteMock,
-    })
+    });
 
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Btc,
         moneyAmount: {
@@ -691,13 +677,13 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           currencyCode: WalletCurrency.Btc,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
     fireEvent.press(
       screen.getByText(
@@ -706,31 +692,31 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           toWallet: LL.common.dollar(),
         }),
       ),
-    )
+    );
 
     await waitFor(() => {
-      expect(requoteMock).toHaveBeenCalledTimes(1)
-    })
-    expect(executeMock).not.toHaveBeenCalled()
-  })
+      expect(requoteMock).toHaveBeenCalledTimes(1);
+    });
+    expect(executeMock).not.toHaveBeenCalled();
+  });
 
-  it("keeps the slider disabled while the quote is still pending", () => {
-    const executeMock = jest.fn()
-    const requoteMock = jest.fn()
+  it('keeps the slider disabled while the quote is still pending', () => {
+    const executeMock = jest.fn();
+    const requoteMock = jest.fn();
     mockSelfCustodialConversion.mockReturnValue({
       isQuoting: true,
       hasQuoteError: false,
-      feeText: "",
+      feeText: '',
       adjustmentText: null,
       canExecute: false,
       loading: false,
       execute: executeMock,
       requote: requoteMock,
-    })
+    });
 
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Btc,
         moneyAmount: {
@@ -739,13 +725,13 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           currencyCode: WalletCurrency.Btc,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
     fireEvent.press(
       screen.getByText(
@@ -754,18 +740,18 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           toWallet: LL.common.dollar(),
         }),
       ),
-    )
+    );
 
-    expect(executeMock).not.toHaveBeenCalled()
-    expect(requoteMock).not.toHaveBeenCalled()
-  })
+    expect(executeMock).not.toHaveBeenCalled();
+    expect(requoteMock).not.toHaveBeenCalled();
+  });
 
-  it("renders nothing while the wallets are unavailable", () => {
-    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: true, wallets: [] })
+  it('renders nothing while the wallets are unavailable', () => {
+    mockUseActiveWallet.mockReturnValue({ isSelfCustodial: true, wallets: [] });
 
     const route = {
-      key: "conversionConfirmation",
-      name: "conversionConfirmation",
+      key: 'conversionConfirmation',
+      name: 'conversionConfirmation',
       params: {
         fromWalletCurrency: WalletCurrency.Btc,
         moneyAmount: {
@@ -774,13 +760,13 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           currencyCode: WalletCurrency.Btc,
         },
       },
-    } as const
+    } as const;
 
     render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
-    )
+    );
 
     expect(
       screen.queryByText(
@@ -789,6 +775,6 @@ describe("conversion-confirmation-screen — self-custodial submit path", () => 
           toWallet: LL.common.dollar(),
         }),
       ),
-    ).toBeNull()
-  })
-})
+    ).toBeNull();
+  });
+});

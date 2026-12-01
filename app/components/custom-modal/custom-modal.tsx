@@ -1,45 +1,45 @@
-import React, { ReactNode } from "react"
+import { makeStyles, Text, type TextProps, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import type { ReactNode } from 'react';
 import {
+  type DimensionValue,
   Platform,
-  View,
+  type StyleSheet,
   TouchableOpacity,
-  StyleSheet,
-  DimensionValue,
-} from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
-import Modal from "react-native-modal"
+  View,
+} from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
 
-import { makeStyles, Text, TextProps, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "../atomic/galoy-icon"
-import { GaloyPrimaryButton } from "../atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "../atomic/galoy-secondary-button"
+import { GaloyIcon } from '../atomic/galoy-icon';
+import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '../atomic/galoy-secondary-button';
 
 export type CustomModalProps = {
-  isVisible: boolean
-  toggleModal: () => void
-  image?: ReactNode
-  headerTitle?: string
-  headerTitleSize?: TextProps["type"]
-  title?: string
-  body: ReactNode
-  primaryButtonTitle: string
-  primaryButtonTextAbove?: string
-  nonScrollingContent?: ReactNode
-  primaryButtonOnPress: () => void
-  primaryButtonLoading?: boolean
-  primaryButtonDisabled?: boolean
-  secondaryButtonTitle?: string
-  secondaryButtonOnPress?: () => void
-  secondaryButtonLoading?: boolean
-  showCloseIconButton?: boolean
-  dismissable?: boolean
-  minHeight?: DimensionValue
-  titleMaxWidth?: DimensionValue
-  titleTextAlignment?: "auto" | "center" | "left" | "right" | "justify"
-  backgroundModalColor?: string
-  titleFontSize?: number
-}
+  isVisible: boolean;
+  toggleModal: () => void;
+  image?: ReactNode;
+  headerTitle?: string;
+  headerTitleSize?: TextProps['type'];
+  title?: string;
+  body: ReactNode;
+  primaryButtonTitle: string;
+  primaryButtonTextAbove?: string;
+  nonScrollingContent?: ReactNode;
+  primaryButtonOnPress: () => void;
+  primaryButtonLoading?: boolean;
+  primaryButtonDisabled?: boolean;
+  secondaryButtonTitle?: string;
+  secondaryButtonOnPress?: () => void;
+  secondaryButtonLoading?: boolean;
+  showCloseIconButton?: boolean;
+  dismissable?: boolean;
+  minHeight?: DimensionValue;
+  titleMaxWidth?: DimensionValue;
+  titleTextAlignment?: 'auto' | 'center' | 'left' | 'right' | 'justify';
+  backgroundModalColor?: string;
+  titleFontSize?: number;
+};
 
 const CustomModal: React.FC<CustomModalProps> = ({
   isVisible,
@@ -75,11 +75,11 @@ const CustomModal: React.FC<CustomModalProps> = ({
     backgroundModalColor,
     titleFontSize,
     /* eslint @typescript-eslint/ban-ts-comment: "off" */
-    // @ts-ignore-next-line no-implicit-any error
-  }) as StyleSheet.NamedStyles
+    // @ts-expect-error-next-line no-implicit-any error
+  }) as StyleSheet.NamedStyles;
   const {
     theme: { mode, colors },
-  } = useTheme()
+  } = useTheme();
   return (
     <Modal
       isVisible={isVisible}
@@ -97,7 +97,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
               numberOfLines={1}
               ellipsizeMode="tail"
               style={styles.headerTitle}
-              type={headerTitleSize || "h1"}
+              type={headerTitleSize || 'h1'}
             >
               {headerTitle}
             </Text>
@@ -114,7 +114,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
         <ScrollView
           style={styles.modalCard}
           persistentScrollbar={true}
-          indicatorStyle={mode === "dark" ? "white" : "black"}
+          indicatorStyle={mode === 'dark' ? 'white' : 'black'}
           bounces={false}
           contentContainerStyle={styles.scrollViewContainer}
         >
@@ -151,49 +151,49 @@ const CustomModal: React.FC<CustomModalProps> = ({
         </View>
       </View>
     </Modal>
-  )
-}
+  );
+};
 
-export default CustomModal
+export default CustomModal;
 
 type UseStylesProps = {
-  hasPrimaryButtonTextAbove: boolean
-  showCloseIconButton: boolean
-  minHeight?: DimensionValue
-  titleTextAlignment?: "auto" | "center" | "left" | "right" | "justify"
-  titleMaxWidth?: DimensionValue
-  backgroundModalColor?: string
-  titleFontSize?: number
-}
+  hasPrimaryButtonTextAbove: boolean;
+  showCloseIconButton: boolean;
+  minHeight?: DimensionValue;
+  titleTextAlignment?: 'auto' | 'center' | 'left' | 'right' | 'justify';
+  titleMaxWidth?: DimensionValue;
+  backgroundModalColor?: string;
+  titleFontSize?: number;
+};
 
 const useStyles = makeStyles(({ colors }, props: UseStylesProps) => ({
   container: {
     backgroundColor: props.backgroundModalColor ?? colors.grey5,
-    maxHeight: "95%",
-    minHeight: props.minHeight || "auto",
+    maxHeight: '95%',
+    minHeight: props.minHeight || 'auto',
     borderRadius: 16,
     padding: 20,
   },
   modalCard: {
-    width: "100%",
+    width: '100%',
   },
   imageContainer: {
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingBottom: 20,
     paddingTop: props.showCloseIconButton ? 0 : 20,
   },
   modalTitleContainer: {
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingBottom: 10,
   },
   modalTitleText: {
     fontSize: props.titleFontSize ?? 24,
-    fontWeight: Platform.OS === "ios" ? "600" : "700",
+    fontWeight: Platform.OS === 'ios' ? '600' : '700',
     lineHeight: 32,
-    maxWidth: props.titleMaxWidth || "80%",
-    textAlign: props.titleTextAlignment || "center",
+    maxWidth: props.titleMaxWidth || '80%',
+    textAlign: props.titleTextAlignment || 'center',
     color: colors.black,
   },
   modalBodyContainer: {
@@ -203,30 +203,30 @@ const useStyles = makeStyles(({ colors }, props: UseStylesProps) => ({
   scrollViewContainer: { flexGrow: 1 },
   modalBodyText: {
     fontSize: 20,
-    fontWeight: "400",
+    fontWeight: '400',
     lineHeight: 24,
-    textAlign: "center",
-    maxWidth: "80%",
+    textAlign: 'center',
+    maxWidth: '80%',
   },
   primaryButtonTextAbove: {
-    textAlign: "center",
+    textAlign: 'center',
     paddingVertical: 8,
   },
   modalActionsContainer: {
-    width: "100%",
-    height: "auto",
-    flexDirection: "column",
+    width: '100%',
+    height: 'auto',
+    flexDirection: 'column',
     rowGap: 12,
     marginTop: props.hasPrimaryButtonTextAbove ? 0 : 20,
   },
   headerContainer: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   headerTitle: {
     flexShrink: 1,
     flexGrow: 1,
     marginRight: 10,
   },
-}))
+}));

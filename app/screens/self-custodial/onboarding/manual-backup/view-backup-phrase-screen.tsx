@@ -1,57 +1,56 @@
-import React, { useCallback, useLayoutEffect } from "react"
-import { ActivityIndicator, ScrollView, View } from "react-native"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { headerRightNoGlass, noHeaderRight } from '@app/components/header-no-glass';
+import { MnemonicWordsGrid } from '@app/components/mnemonic-words-grid';
+import { Screen } from '@app/components/screen';
+import { SparkCompatibleInfo } from '@app/components/spark-compatible-info';
+import { WarningCard } from '@app/components/warning-card';
+import { useScreenSecurity } from '@app/hooks/use-screen-security';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useBiometricGate } from '@app/screens/card-screen/hooks/use-biometric-gate';
+import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useLayoutEffect } from 'react';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 
-import { makeStyles, useTheme } from "@rn-vui/themed"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloyTertiaryButton } from "@app/components/atomic/galoy-tertiary-button"
-import { headerRightNoGlass, noHeaderRight } from "@app/components/header-no-glass"
-import { WarningCard } from "@app/components/warning-card"
-import { MnemonicWordsGrid } from "@app/components/mnemonic-words-grid"
-import { Screen } from "@app/components/screen"
-import { SparkCompatibleInfo } from "@app/components/spark-compatible-info"
-import { useScreenSecurity } from "@app/hooks/use-screen-security"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useBiometricGate } from "@app/screens/card-screen/hooks/use-biometric-gate"
-import { testProps } from "@app/utils/testProps"
-
-import { useViewBackupPhrase } from "../hooks"
+import { useViewBackupPhrase } from '../hooks';
 
 // The clear tertiary button has no padding, so its hit area is the text bounds.
-const HEADER_BUTTON_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 }
+const HEADER_BUTTON_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
 
 export const ViewBackupPhraseScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  useScreenSecurity()
+  useScreenSecurity();
 
-  const handleAuthFailure = useCallback(() => navigation.goBack(), [navigation])
+  const handleAuthFailure = useCallback(() => navigation.goBack(), [navigation]);
 
   const authenticated = useBiometricGate({
     description: LL.BackupScreen.ManualBackup.Phrase.authDescription(),
     onFailure: handleAuthFailure,
     onlyIfBiometricsEnabled: true,
-  })
+  });
 
-  const { words, handleCopy, handleTestBackup } = useViewBackupPhrase()
+  const { words, handleCopy, handleTestBackup } = useViewBackupPhrase();
 
-  const copyLabel = LL.BackupScreen.ManualBackup.Phrase.copy()
+  const copyLabel = LL.BackupScreen.ManualBackup.Phrase.copy();
 
   // The header sits outside the `!authenticated` early return below, so it has to
   // gate itself: without this the Copy button is mounted — and copies the full
   // mnemonic — while the biometric prompt is still pending.
   useLayoutEffect(() => {
     if (!authenticated) {
-      navigation.setOptions(noHeaderRight)
-      return
+      navigation.setOptions(noHeaderRight);
+      return;
     }
 
     navigation.setOptions(
@@ -62,19 +61,19 @@ export const ViewBackupPhraseScreen: React.FC = () => {
           onPress={handleCopy}
           containerStyle={styles.headerButton}
           hitSlop={HEADER_BUTTON_HIT_SLOP}
-          {...testProps("backup-phrase-copy")}
+          {...testProps('backup-phrase-copy')}
           accessibilityLabel={copyLabel}
         />
       )),
-    )
-  }, [navigation, authenticated, copyLabel, handleCopy, styles])
+    );
+  }, [navigation, authenticated, copyLabel, handleCopy, styles]);
 
   if (!authenticated) {
     return (
       <Screen preset="fixed">
         <ActivityIndicator style={styles.loader} color={colors.primary} />
       </Screen>
-    )
+    );
   }
 
   return (
@@ -92,18 +91,18 @@ export const ViewBackupPhraseScreen: React.FC = () => {
           title={LL.BackupScreen.ManualBackup.Phrase.testBackup()}
           onPress={handleTestBackup}
           disabled={words.length === 0}
-          {...testProps("test-backup-button")}
+          {...testProps('test-backup-button')}
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   loader: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   content: {
     paddingHorizontal: 20,
@@ -120,4 +119,4 @@ const useStyles = makeStyles(() => ({
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

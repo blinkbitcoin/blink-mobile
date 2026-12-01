@@ -11,11 +11,7 @@
       "@app/*": ["./app/*"],
       "@mocks/*": ["./__mocks__/*"]
     },
-    "types": [
-      "node",
-      "react-native",
-      "@types/jest"
-    ]
+    "types": ["node", "react-native", "@types/jest"]
   },
   "include": [
     "app",

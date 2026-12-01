@@ -1,9 +1,6 @@
-import { useState, useEffect } from "react"
-
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 import {
-  GraphQlApplicationError,
-  WalletCurrency,
+  type GraphQlApplicationError,
   useLnInvoiceFeeProbeMutation,
   useLnNoAmountInvoiceFeeProbeMutation,
   useLnNoAmountUsdInvoiceFeeProbeMutation,
@@ -11,31 +8,33 @@ import {
   useOnChainTxFeeLazyQuery,
   useOnChainUsdTxFeeAsBtcDenominatedLazyQuery,
   useOnChainUsdTxFeeLazyQuery,
-} from "@app/graphql/generated"
-import type { SelfCustodialFeeResult } from "@app/self-custodial/payment-details/send-helpers"
-import { WalletAmount } from "@app/types/amounts"
-import { ConvertAmountAdjustment } from "@app/types/payment"
-import { reportError } from "@app/utils/error-logging"
+  type WalletCurrency,
+} from '@app/graphql/generated';
+import type { SelfCustodialFeeResult } from '@app/self-custodial/payment-details/send-helpers';
+import type { WalletAmount } from '@app/types/amounts';
+import type { ConvertAmountAdjustment } from '@app/types/payment';
+import { reportError } from '@app/utils/error-logging';
+import { useEffect, useState } from 'react';
 
-import { GetFee } from "./payment-details/index.types"
+import type { GetFee } from './payment-details/index.types';
 
 type FeeType =
   | {
-      status: "loading" | "unset"
-      amount?: undefined | null
+      status: 'loading' | 'unset';
+      amount?: undefined | null;
     }
   | {
-      amount: WalletAmount<WalletCurrency>
-      status: "set"
-      amountAdjustment?: ConvertAmountAdjustment
+      amount: WalletAmount<WalletCurrency>;
+      status: 'set';
+      amountAdjustment?: ConvertAmountAdjustment;
     }
   // The only arm that carries errors: a quote that failed, with the classified reason.
   // `null` because GetFee may report a failure alongside an absent amount.
   | {
-      amount?: WalletAmount<WalletCurrency> | null
-      status: "error"
-      errors?: readonly GraphQlApplicationError[]
-    }
+      amount?: WalletAmount<WalletCurrency> | null;
+      status: 'error';
+      errors?: readonly GraphQlApplicationError[];
+    };
 
 gql`
   mutation lnNoAmountInvoiceFeeProbe($input: LnNoAmountInvoiceFeeProbeInput!) {
@@ -116,37 +115,37 @@ gql`
       amount
     }
   }
-`
+`;
 
 const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null): FeeType => {
   const [fee, setFee] = useState<FeeType>({
-    status: "unset",
-  })
+    status: 'unset',
+  });
 
-  const [lnInvoiceFeeProbe] = useLnInvoiceFeeProbeMutation()
-  const [lnNoAmountInvoiceFeeProbe] = useLnNoAmountInvoiceFeeProbeMutation()
-  const [lnUsdInvoiceFeeProbe] = useLnUsdInvoiceFeeProbeMutation()
-  const [lnNoAmountUsdInvoiceFeeProbe] = useLnNoAmountUsdInvoiceFeeProbeMutation()
+  const [lnInvoiceFeeProbe] = useLnInvoiceFeeProbeMutation();
+  const [lnNoAmountInvoiceFeeProbe] = useLnNoAmountInvoiceFeeProbeMutation();
+  const [lnUsdInvoiceFeeProbe] = useLnUsdInvoiceFeeProbeMutation();
+  const [lnNoAmountUsdInvoiceFeeProbe] = useLnNoAmountUsdInvoiceFeeProbeMutation();
   /**
    * On-chain fees move with the mempool, so a cached quote goes stale within minutes.
    * Apollo would otherwise serve one from an earlier visit under the default cache-first
    * policy, contradicting the live estimate the details screen shows for the same amount.
    */
-  const [onChainTxFee] = useOnChainTxFeeLazyQuery({ fetchPolicy: "no-cache" })
-  const [onChainUsdTxFee] = useOnChainUsdTxFeeLazyQuery({ fetchPolicy: "no-cache" })
+  const [onChainTxFee] = useOnChainTxFeeLazyQuery({ fetchPolicy: 'no-cache' });
+  const [onChainUsdTxFee] = useOnChainUsdTxFeeLazyQuery({ fetchPolicy: 'no-cache' });
   const [onChainUsdTxFeeAsBtcDenominated] = useOnChainUsdTxFeeAsBtcDenominatedLazyQuery({
-    fetchPolicy: "no-cache",
-  })
+    fetchPolicy: 'no-cache',
+  });
 
   useEffect(() => {
     if (!getFeeFn) {
-      return
+      return;
     }
 
     const getFee = async () => {
       setFee({
-        status: "loading",
-      })
+        status: 'loading',
+      });
 
       try {
         const feeResponse = await getFeeFn({
@@ -157,31 +156,31 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null): FeeType 
           onChainTxFee,
           onChainUsdTxFee,
           onChainUsdTxFeeAsBtcDenominated,
-        })
+        });
 
         if (feeResponse.errors?.length || !feeResponse.amount) {
           return setFee({
-            status: "error",
+            status: 'error',
             amount: feeResponse.amount,
             errors: feeResponse.errors,
-          })
+          });
         }
 
-        const { amountAdjustment } = feeResponse as SelfCustodialFeeResult<T>
+        const { amountAdjustment } = feeResponse as SelfCustodialFeeResult<T>;
         return setFee({
-          status: "set",
+          status: 'set',
           amount: feeResponse.amount,
           amountAdjustment,
-        })
+        });
       } catch (err) {
-        reportError("use-fee", err)
+        reportError('use-fee', err);
         return setFee({
-          status: "error",
-        })
+          status: 'error',
+        });
       }
-    }
+    };
 
-    getFee()
+    getFee();
   }, [
     getFeeFn,
     setFee,
@@ -192,9 +191,9 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null): FeeType 
     onChainTxFee,
     onChainUsdTxFee,
     onChainUsdTxFeeAsBtcDenominated,
-  ])
+  ]);
 
-  return fee
-}
+  return fee;
+};
 
-export default useFee
+export default useFee;

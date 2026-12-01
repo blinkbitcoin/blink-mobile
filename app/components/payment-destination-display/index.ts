@@ -1,1 +1,1 @@
-export * from "./payment-destination-display"
+export * from './payment-destination-display';

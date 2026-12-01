@@ -1,24 +1,20 @@
-import * as React from "react"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { useTheme } from "@rn-vui/themed"
-
-import CustomModal from "../custom-modal/custom-modal"
+import CustomModal from '../custom-modal/custom-modal';
 
 type Props = {
-  isVisible: boolean
-  toggleModal: () => void
-}
+  isVisible: boolean;
+  toggleModal: () => void;
+};
 
-export const DollarBalanceRestrictionModal: React.FC<Props> = ({
-  isVisible,
-  toggleModal,
-}) => {
-  const { LL } = useI18nContext()
+export const DollarBalanceRestrictionModal: React.FC<Props> = ({ isVisible, toggleModal }) => {
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <CustomModal
@@ -32,5 +28,5 @@ export const DollarBalanceRestrictionModal: React.FC<Props> = ({
       primaryButtonOnPress={toggleModal}
       showCloseIconButton={true}
     />
-  )
-}
+  );
+};

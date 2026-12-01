@@ -1,11 +1,11 @@
-import React, { Component } from "react"
+import { Component } from 'react';
 import {
   TouchableHighlight as RNTouchableHighlight,
-  TouchableHighlightProps,
-} from "react-native"
+  type TouchableHighlightProps,
+} from 'react-native';
 
 export class TouchableHighlight extends Component<TouchableHighlightProps> {
   render() {
-    return <RNTouchableHighlight {...this.props} />
+    return <RNTouchableHighlight {...this.props} />;
   }
 }

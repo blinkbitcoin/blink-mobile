@@ -1,69 +1,66 @@
-import React, { useCallback, useEffect, useRef } from "react"
-import { TextInput, View, type TextInputInstance } from "react-native"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { Screen } from '@app/components/screen';
+import { SuggestionBar } from '@app/components/suggestion-bar';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
+import { logSelfCustodialBackupCompleted } from '@app/self-custodial/analytics';
+import { BackupMethod } from '@app/self-custodial/providers/backup-state';
+import { reportError } from '@app/utils/error-logging';
+import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { TextInput, type TextInputInstance, View } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { useBackupConfirm, useCompleteBackup } from '../hooks';
+import { type Challenge, isValidChallenges } from '../utils';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { Screen } from "@app/components/screen"
-import { SuggestionBar } from "@app/components/suggestion-bar"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { PhraseStep, RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useMigrationCheckpoint } from "@app/screens/account-migration/hooks"
-import { logSelfCustodialBackupCompleted } from "@app/self-custodial/analytics"
-import { BackupMethod } from "@app/self-custodial/providers/backup-state"
-import { reportError } from "@app/utils/error-logging"
-import { testProps } from "@app/utils/testProps"
-
-import { useBackupConfirm, useCompleteBackup } from "../hooks"
-import { type Challenge, isValidChallenges } from "../utils"
-
-type ConfirmRouteProp = RouteProp<RootStackParamList, "selfCustodialBackupPhraseConfirm">
+type ConfirmRouteProp = RouteProp<RootStackParamList, 'selfCustodialBackupPhraseConfirm'>;
 
 /** A stable empty fallback, so the one frame rendered before the redirect does not feed
  *  useBackupConfirm a fresh array identity on every render. */
-const EMPTY_CHALLENGES: Challenge[] = []
+const EMPTY_CHALLENGES: Challenge[] = [];
 
 export const BackupPhraseConfirmScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   /** Deep links and navigation-state rehydration can deliver missing or malformed params
    *  despite the route type; a bare destructure here threw into the app-wide ErrorBoundary,
    *  replacing the whole navigation tree (#4070). A confirm screen without its challenges
    *  is dead — nothing to type — so it redirects to the first backup step with `replace`,
    *  keeping the broken route out of the back stack. */
-  const { params } = useRoute<ConfirmRouteProp>()
-  const challengesParam = params?.challenges
-  const challenges = isValidChallenges(challengesParam)
-    ? challengesParam
-    : EMPTY_CHALLENGES
-  const successMessage = params?.successMessage
-  const hasValidChallenges = challenges.length > 0
+  const { params } = useRoute<ConfirmRouteProp>();
+  const challengesParam = params?.challenges;
+  const challenges = isValidChallenges(challengesParam) ? challengesParam : EMPTY_CHALLENGES;
+  const successMessage = params?.successMessage;
+  const hasValidChallenges = challenges.length > 0;
 
   useEffect(() => {
-    if (hasValidChallenges) return
+    if (hasValidChallenges) return;
     reportError(
-      "Backup confirm route params missing",
-      new Error("Route delivered no valid challenges"),
-      { dedupKey: "backup-confirm-params-missing", alwaysRecord: true },
-    )
-    navigation.replace("selfCustodialBackupPhrase", { step: PhraseStep.First })
-  }, [hasValidChallenges, navigation])
+      'Backup confirm route params missing',
+      new Error('Route delivered no valid challenges'),
+      { dedupKey: 'backup-confirm-params-missing', alwaysRecord: true },
+    );
+    navigation.replace('selfCustodialBackupPhrase', { step: PhraseStep.First });
+  }, [hasValidChallenges, navigation]);
 
-  const { loading: checkpointLoading } = useMigrationCheckpoint()
-  const completeBackup = useCompleteBackup()
+  const { loading: checkpointLoading } = useMigrationCheckpoint();
+  const completeBackup = useCompleteBackup();
 
   const onComplete = useCallback(() => {
-    logSelfCustodialBackupCompleted({ backupMethod: "manual" })
-    completeBackup({ method: BackupMethod.Manual, message: successMessage })
-  }, [completeBackup, successMessage])
+    logSelfCustodialBackupCompleted({ backupMethod: 'manual' });
+    completeBackup({ method: BackupMethod.Manual, message: successMessage });
+  }, [completeBackup, successMessage]);
 
   const {
     inputs,
@@ -78,31 +75,29 @@ export const BackupPhraseConfirmScreen: React.FC = () => {
     isWordWrong,
     focusRequest,
     clearFocusRequest,
-  } = useBackupConfirm({ challenges, onComplete, disabled: checkpointLoading })
+  } = useBackupConfirm({ challenges, onComplete, disabled: checkpointLoading });
 
-  const anyWrong = challenges.some((_, i) => isWordWrong(i))
-  const isConfirmDisabled = !allCorrect || checkpointLoading
+  const anyWrong = challenges.some((_, i) => isWordWrong(i));
+  const isConfirmDisabled = !allCorrect || checkpointLoading;
 
-  const inputRefs = useRef<Array<TextInputInstance | null>>([])
+  const inputRefs = useRef<(TextInputInstance | null)[]>([]);
 
   useEffect(() => {
-    if (focusRequest === null) return
-    inputRefs.current[focusRequest]?.focus()
-    clearFocusRequest()
-  }, [focusRequest, clearFocusRequest])
+    if (focusRequest === null) return;
+    inputRefs.current[focusRequest]?.focus();
+    clearFocusRequest();
+  }, [focusRequest, clearFocusRequest]);
 
   return (
     <Screen preset="fixed" keyboardShouldPersistTaps="handled">
       <View style={styles.container}>
         <View style={styles.content}>
-          <Text style={styles.subtitle}>
-            {LL.BackupScreen.ManualBackup.Confirm.subtitle()}
-          </Text>
+          <Text style={styles.subtitle}>{LL.BackupScreen.ManualBackup.Confirm.subtitle()}</Text>
 
           <View style={styles.inputList}>
             {challenges.map((challenge, i) => {
-              const correct = inputs[i].trim().length > 0 && isWordCorrect(i)
-              const wrong = isWordWrong(i)
+              const correct = inputs[i].trim().length > 0 && isWordCorrect(i);
+              const wrong = isWordWrong(i);
               return (
                 <View key={challenge.index}>
                   <View
@@ -125,15 +120,15 @@ export const BackupPhraseConfirmScreen: React.FC = () => {
                     </Text>
                     <TextInput
                       ref={(ref) => {
-                        inputRefs.current[i] = ref
+                        inputRefs.current[i] = ref;
                       }}
                       style={styles.input}
                       placeholder={`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} ${challenge.index + 1}`}
                       placeholderTextColor={colors.grey2}
                       value={inputs[i]}
                       onChangeText={(text) => {
-                        updateInput(i, text)
-                        setActiveIndex(i)
+                        updateInput(i, text);
+                        setActiveIndex(i);
                       }}
                       onFocus={() => setActiveIndex(i)}
                       autoCapitalize="none"
@@ -144,7 +139,7 @@ export const BackupPhraseConfirmScreen: React.FC = () => {
                     <GaloyIcon name="pencil" size={16} color={colors.primary} />
                   </View>
                 </View>
-              )
+              );
             })}
           </View>
 
@@ -176,18 +171,18 @@ export const BackupPhraseConfirmScreen: React.FC = () => {
             }
             disabled={isConfirmDisabled}
             onPress={onComplete}
-            {...testProps("backup-confirm-button")}
+            {...testProps('backup-confirm-button')}
           />
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
   },
   content: {
     paddingHorizontal: 20,
@@ -202,8 +197,8 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 10,
   },
   inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.grey5,
     borderRadius: 8,
     borderWidth: 1,
@@ -232,12 +227,12 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     fontSize: 14,
     color: colors.black,
-    fontFamily: "SourceSansPro-Regular",
+    fontFamily: 'SourceSansPro-Regular',
   },
   errorContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
     minHeight: 20,
   },
@@ -252,4 +247,4 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

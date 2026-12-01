@@ -1,22 +1,21 @@
-import React from "react"
-import { ActivityIndicator, TouchableOpacity, View } from "react-native"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
-import { makeStyles, useTheme, Text } from "@rn-vui/themed"
-
-import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
-import { GaloyIconButton } from "../atomic/galoy-icon-button"
-import { GaloyPrimaryButton } from "../atomic/galoy-primary-button"
+import { GaloyIcon, type IconNamesType } from '../atomic/galoy-icon';
+import { GaloyIconButton } from '../atomic/galoy-icon-button';
+import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
 
 export type NotificationCardUIProps = {
-  title: string
-  text: string
-  icon?: IconNamesType
+  title: string;
+  text: string;
+  icon?: IconNamesType;
   /** Omitting the action renders an inert card: no press feedback, no button role. */
-  action?: () => Promise<void>
-  loading?: boolean
-  dismissAction?: () => void
-  buttonLabel?: string
-}
+  action?: () => Promise<void>;
+  loading?: boolean;
+  dismissAction?: () => void;
+  buttonLabel?: string;
+};
 
 export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
   title,
@@ -27,17 +26,17 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
   dismissAction,
   buttonLabel,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   if (loading) {
     return (
       <TouchableOpacity style={styles.loadingButtonContainer}>
         <ActivityIndicator size="small" color={colors.primary} />
       </TouchableOpacity>
-    )
+    );
   }
 
   const content = (
@@ -58,12 +57,7 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
             </Text>
           </View>
           {dismissAction && (
-            <GaloyIconButton
-              name="close"
-              size={"small"}
-              iconOnly={true}
-              onPress={dismissAction}
-            />
+            <GaloyIconButton name="close" size={'small'} iconOnly={true} onPress={dismissAction} />
           )}
         </View>
       </View>
@@ -79,58 +73,58 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
         </View>
       )}
     </>
-  )
+  );
 
   /** No action means a text-only card: a plain View, so it never gives press feedback
    *  or announces as a button to screen readers. */
   if (!action) {
-    return <View style={styles.buttonContainer}>{content}</View>
+    return <View style={styles.buttonContainer}>{content}</View>;
   }
 
   return (
     <TouchableOpacity style={styles.buttonContainer} onPress={action}>
       {content}
     </TouchableOpacity>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   buttonContainer: {
     backgroundColor: colors.grey5,
     borderRadius: 8,
-    flexDirection: "column",
+    flexDirection: 'column',
   },
   contentSection: {
     paddingVertical: 14,
-    flexDirection: "column",
-    alignItems: "flex-start",
-    alignSelf: "stretch",
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    alignSelf: 'stretch',
   },
   contentRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     paddingLeft: 14,
     paddingRight: 10,
     gap: 14,
   },
   textColumn: {
     flex: 1,
-    flexDirection: "column",
-    alignItems: "stretch",
-    justifyContent: "center",
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    justifyContent: 'center',
   },
   leftIconContainer: {
-    justifyContent: "flex-start",
-    flexDirection: "row",
+    justifyContent: 'flex-start',
+    flexDirection: 'row',
   },
   loadingButtonContainer: {
-    flexDirection: "column",
+    flexDirection: 'column',
     padding: 14,
     backgroundColor: colors.grey5,
     borderRadius: 8,
     minHeight: 80,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   bodyText: {
     color: colors.grey2,
@@ -143,7 +137,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingLeft: 52,
   },
   bulletinButtonContainer: {
-    alignSelf: "flex-start",
+    alignSelf: 'flex-start',
   },
   bulletinButtonStyle: {
     minHeight: 36,
@@ -154,7 +148,7 @@ const useStyles = makeStyles(({ colors }) => ({
   bulletinButtonTitle: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: "700",
+    fontWeight: '700',
     color: colors.white,
   },
-}))
+}));

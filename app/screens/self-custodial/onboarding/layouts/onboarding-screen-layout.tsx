@@ -1,18 +1,16 @@
-import React from "react"
-import { ScrollView, View } from "react-native"
-
-import { makeStyles } from "@rn-vui/themed"
-
-import { Screen } from "@app/components/screen"
+import { Screen } from '@app/components/screen';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { ScrollView, View } from 'react-native';
 
 type OnboardingScreenLayoutProps = {
-  children: React.ReactNode
-  footer?: React.ReactNode
-  scrollable?: boolean
-  keyboardShouldPersistTaps?: "handled" | "always" | "never"
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  scrollable?: boolean;
+  keyboardShouldPersistTaps?: 'handled' | 'always' | 'never';
   /** Add when the screen has no navigation header, so the top safe-area inset applies. */
-  headerless?: boolean
-}
+  headerless?: boolean;
+};
 
 export const OnboardingScreenLayout: React.FC<OnboardingScreenLayoutProps> = ({
   children,
@@ -21,8 +19,8 @@ export const OnboardingScreenLayout: React.FC<OnboardingScreenLayoutProps> = ({
   keyboardShouldPersistTaps,
   headerless = false,
 }) => {
-  const styles = useStyles()
-  const headerShown = headerless ? false : undefined
+  const styles = useStyles();
+  const headerShown = headerless ? false : undefined;
 
   const content = scrollable ? (
     <ScrollView
@@ -33,7 +31,7 @@ export const OnboardingScreenLayout: React.FC<OnboardingScreenLayoutProps> = ({
     </ScrollView>
   ) : (
     <View style={styles.body}>{children}</View>
-  )
+  );
 
   return (
     <Screen preset="fixed" headerShown={headerShown}>
@@ -42,13 +40,13 @@ export const OnboardingScreenLayout: React.FC<OnboardingScreenLayoutProps> = ({
         {footer && <View style={styles.footer}>{footer}</View>}
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
     flex: 1,
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
   },
   body: {
     flex: 1,
@@ -66,4 +64,4 @@ const useStyles = makeStyles(() => ({
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

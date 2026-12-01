@@ -1,6 +1,4 @@
-mutation userDisableNotificationChannel(
-  $input: UserDisableNotificationChannelInput!
-) {
+mutation userDisableNotificationChannel($input: UserDisableNotificationChannelInput!) {
   userDisableNotificationChannel(input: $input) {
     notificationSettings {
       push {

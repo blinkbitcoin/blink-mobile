@@ -1,20 +1,20 @@
 export default {
-  presets: ["module:@react-native/babel-preset"],
+  presets: ['module:@react-native/babel-preset'],
   plugins: [
     [
-      "react-native-reanimated/plugin",
+      'react-native-reanimated/plugin',
       {
-        globals: ["__scanCodes"],
+        globals: ['__scanCodes'],
       },
     ],
     [
-      "module-resolver",
+      'module-resolver',
       {
-        root: ["./app"],
+        root: ['./app'],
         alias: {
-          "^@app/(.+)": "./app/\\1",
+          '^@app/(.+)': './app/\\1',
         },
       },
     ],
   ],
-}
+};

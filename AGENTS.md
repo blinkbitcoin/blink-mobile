@@ -4,18 +4,19 @@
 
 Based on the PR's changed files, read relevant docs thoroughly:
 
-| Document | When to Read |
-|----------|--------------|
-| /docs/architecture.md | Changes to providers, navigation, state management, auth flow |
-| /docs/api-reference.md | GraphQL queries/mutations, Apollo client changes |
-| /docs/source-tree-analysis.md | New files, directory structure questions |
-| /docs/technology-stack.md | Dependency changes, build config, new packages |
+| Document                       | When to Read                                                                                                                                                    |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| /docs/architecture.md          | Changes to providers, navigation, state management, auth flow                                                                                                   |
+| /docs/api-reference.md         | GraphQL queries/mutations, Apollo client changes                                                                                                                |
+| /docs/source-tree-analysis.md  | New files, directory structure questions                                                                                                                        |
+| /docs/technology-stack.md      | Dependency changes, build config, new packages                                                                                                                  |
 | /docs/android-env-config-r8.md | Android build or R8/ProGuard config, new env vars, React Native / AGP upgrades: build a release APK and confirm config values survive (no CI gate for this yet) |
-| /docs/pr-review.md | Reviewing a PR, or authoring one (conventions, checklists, review standards) |
+| /docs/pr-review.md             | Reviewing a PR, or authoring one (conventions, checklists, review standards)                                                                                    |
 
 **Then read /docs/index.md** - it's the master index linking to additional docs (dev setup, E2E testing, i18n guide, etc.). Follow relevant references if they apply to the PR.
 
 ## Critical Rules (Always Apply)
+
 - `app/graphql/generated.ts` is AUTO-GENERATED - never modify manually
 - Payment mutations must NOT have retry logic (handled specially in client.tsx)
 - Sensitive data → react-native-keychain, not AsyncStorage

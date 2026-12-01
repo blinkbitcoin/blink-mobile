@@ -1,10 +1,10 @@
-import { gql } from "@apollo/client"
-import { useFragment } from "@apollo/client/react"
+import { gql } from '@apollo/client';
+import { useFragment } from '@apollo/client/react';
 
 import {
-  CardTransactionDetailsFragment,
+  type CardTransactionDetailsFragment,
   CardTransactionDetailsFragmentDoc,
-} from "@app/graphql/generated"
+} from '@app/graphql/generated';
 
 gql`
   fragment CardTransactionDetails on CardTransaction {
@@ -15,14 +15,14 @@ gql`
     status
     createdAt
   }
-`
+`;
 
 export const useCardTransaction = (transactionId: string) => {
   const { data, complete } = useFragment<CardTransactionDetailsFragment>({
     fragment: CardTransactionDetailsFragmentDoc,
-    fragmentName: "CardTransactionDetails",
-    from: { __typename: "CardTransaction", id: transactionId },
-  })
+    fragmentName: 'CardTransactionDetails',
+    from: { __typename: 'CardTransaction', id: transactionId },
+  });
 
-  return { transaction: complete ? data : null }
-}
+  return { transaction: complete ? data : null };
+};

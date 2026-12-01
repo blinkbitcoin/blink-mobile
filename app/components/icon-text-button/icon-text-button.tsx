@@ -1,17 +1,16 @@
-import React from "react"
-import { TouchableOpacity } from "react-native"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { TouchableOpacity } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
+import { GaloyIcon, type IconNamesType } from '../atomic/galoy-icon';
 
 type IconTextButtonProps = {
-  icon: IconNamesType
-  label: string
-  onPress: () => void
-  iconColor?: string
-  textColor?: string
-}
+  icon: IconNamesType;
+  label: string;
+  onPress: () => void;
+  iconColor?: string;
+  textColor?: string;
+};
 
 export const IconTextButton: React.FC<IconTextButtonProps> = ({
   icon,
@@ -22,11 +21,11 @@ export const IconTextButton: React.FC<IconTextButtonProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const resolvedIconColor = iconColor ?? colors.primary
-  const resolvedTextColor = textColor ?? colors.primary
-  const styles = useStyles({ textColor: resolvedTextColor })
+  const resolvedIconColor = iconColor ?? colors.primary;
+  const resolvedTextColor = textColor ?? colors.primary;
+  const styles = useStyles({ textColor: resolvedTextColor });
 
   return (
     <TouchableOpacity
@@ -38,18 +37,18 @@ export const IconTextButton: React.FC<IconTextButtonProps> = ({
       <Text style={styles.label}>{label}</Text>
       <GaloyIcon name={icon} size={16} color={resolvedIconColor} />
     </TouchableOpacity>
-  )
-}
+  );
+};
 
 type StyleProps = {
-  textColor: string
-}
+  textColor: string;
+};
 
 const useStyles = makeStyles(({ colors }, { textColor }: StyleProps) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.grey5,
     borderRadius: 8,
     paddingHorizontal: 11,
@@ -59,8 +58,8 @@ const useStyles = makeStyles(({ colors }, { textColor }: StyleProps) => ({
   label: {
     color: textColor,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: 'Source Sans Pro',
+    fontWeight: '700',
     lineHeight: 20,
   },
-}))
+}));

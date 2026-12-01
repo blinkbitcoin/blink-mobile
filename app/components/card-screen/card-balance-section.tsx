@@ -1,16 +1,15 @@
-import React from "react"
-import { TouchableOpacity, View } from "react-native"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { Text, makeStyles } from "@rn-vui/themed"
-
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { TouchableOpacity, View } from 'react-native';
 
 type CardBalanceSectionProps = {
-  balanceUsd: string
-  balanceSecondary: string
-  isDisabled: boolean
-  onAddFunds: () => void
-}
+  balanceUsd: string;
+  balanceSecondary: string;
+  isDisabled: boolean;
+  onAddFunds: () => void;
+};
 
 export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
   balanceUsd,
@@ -18,8 +17,8 @@ export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
   isDisabled,
   onAddFunds,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
   return (
     <View style={styles.container}>
@@ -43,19 +42,19 @@ export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
         <GaloyIcon name="plus" size={18} color={styles.primaryColor.color} />
       </TouchableOpacity>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 20,
     marginTop: 14,
   },
   balanceColumn: {
-    flexDirection: "column",
+    flexDirection: 'column',
   },
   balanceUsd: {
     color: colors.black,
@@ -64,8 +63,8 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.grey1,
   },
   addFundsButton: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.grey5,
     borderRadius: 8,
     paddingHorizontal: 14,
@@ -81,4 +80,4 @@ const useStyles = makeStyles(({ colors }) => ({
   primaryColor: {
     color: colors.primary,
   },
-}))
+}));

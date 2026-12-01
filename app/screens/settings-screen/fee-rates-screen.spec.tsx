@@ -1,32 +1,29 @@
-import React from "react"
-import { fireEvent, render, waitFor } from "@testing-library/react-native"
+import type { MockedResponse } from '@apollo/client/testing';
+import { MockedProvider } from '@apollo/client/testing/react';
+import { defaultFeeRatesConfig, type FeeRatesConfig } from '@app/config/feature-flags-context';
+import { createCache } from '@app/graphql/cache';
+import { FeeRatesDocument } from '@app/graphql/generated';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import theme from '@app/rne-theme/theme';
+import { FeeRatesScreen } from '@app/screens/settings-screen/fee-rates-screen';
+import { detectDefaultLocale } from '@app/utils/locale-detector';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
-import { MockedResponse } from "@apollo/client/testing"
-import { MockedProvider } from "@apollo/client/testing/react"
-import { NavigationContainer } from "@react-navigation/native"
-import { createNativeStackNavigator } from "@react-navigation/native-stack"
-import { ThemeProvider } from "@rn-vui/themed"
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-import { createCache } from "@app/graphql/cache"
-import { defaultFeeRatesConfig, FeeRatesConfig } from "@app/config/feature-flags-context"
-import { FeeRatesDocument } from "@app/graphql/generated"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import theme from "@app/rne-theme/theme"
-import { FeeRatesScreen } from "@app/screens/settings-screen/fee-rates-screen"
-import { detectDefaultLocale } from "@app/utils/locale-detector"
-
-import { ContextForScreen } from "../../../__tests__/screens/helper"
-
-let mockFeeRatesConfig: FeeRatesConfig
-jest.mock("@app/config/feature-flags-context", () => ({
-  ...jest.requireActual("@app/config/feature-flags-context"),
+let mockFeeRatesConfig: FeeRatesConfig;
+jest.mock('@app/config/feature-flags-context', () => ({
+  ...jest.requireActual('@app/config/feature-flags-context'),
   useRemoteConfig: () => ({ feeRatesConfig: mockFeeRatesConfig }),
-}))
+}));
 
-const Stack = createNativeStackNavigator()
+const Stack = createNativeStackNavigator();
 
-const renderWithApolloMocks = (apolloMocks: ReadonlyArray<MockedResponse>) =>
+const renderWithApolloMocks = (apolloMocks: readonly MockedResponse[]) =>
   render(
     <ThemeProvider theme={theme}>
       <NavigationContainer>
@@ -43,224 +40,224 @@ const renderWithApolloMocks = (apolloMocks: ReadonlyArray<MockedResponse>) =>
         </Stack.Navigator>
       </NavigationContainer>
     </ThemeProvider>,
-  )
+  );
 
-describe("FeeRatesScreen", () => {
+describe('FeeRatesScreen', () => {
   beforeEach(() => {
-    loadLocale("en")
-    mockFeeRatesConfig = { ...defaultFeeRatesConfig }
-  })
+    loadLocale('en');
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig };
+  });
 
-  it("renders Send, Receive and Transfer sections with remote-config default rates", async () => {
+  it('renders Send, Receive and Transfer sections with remote-config default rates', async () => {
     const { getByText, getAllByText, queryByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(getByText("Send")).toBeTruthy()
-    expect(getByText("Receive")).toBeTruthy()
-    expect(getByText("Transfer")).toBeTruthy()
+    expect(getByText('Send')).toBeTruthy();
+    expect(getByText('Receive')).toBeTruthy();
+    expect(getByText('Transfer')).toBeTruthy();
 
-    expect(getByText("Lightning")).toBeTruthy()
-    expect(getAllByText("no fee")).toHaveLength(4)
-    expect(getByText("from ~0.9%")).toBeTruthy()
-    expect(queryByText("Onchain Standard (~4h)")).toBeNull()
-    expect(queryByText("Onchain Economy (~24h)")).toBeNull()
+    expect(getByText('Lightning')).toBeTruthy();
+    expect(getAllByText('no fee')).toHaveLength(4);
+    expect(getByText('from ~0.9%')).toBeTruthy();
+    expect(queryByText('Onchain Standard (~4h)')).toBeNull();
+    expect(queryByText('Onchain Economy (~24h)')).toBeNull();
 
-    expect(getByText("Transfer fee")).toBeTruthy()
-    expect(getByText("0.5%")).toBeTruthy()
+    expect(getByText('Transfer fee')).toBeTruthy();
+    expect(getByText('0.5%')).toBeTruthy();
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("shows the lightning send fee once remote config sets non-zero rates", async () => {
+  it('shows the lightning send fee once remote config sets non-zero rates', async () => {
     mockFeeRatesConfig = {
       ...defaultFeeRatesConfig,
       lightningSendBps: 20,
       lightningRoutingBps: 10,
-    }
+    };
 
     const { getByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(getByText("0.2% + ~0.1% routing fee")).toBeTruthy()
+    expect(getByText('0.2% + ~0.1% routing fee')).toBeTruthy();
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("shows onchain standard and economy tiers when remote config enables them", async () => {
+  it('shows onchain standard and economy tiers when remote config enables them', async () => {
     mockFeeRatesConfig = {
       ...defaultFeeRatesConfig,
       onchainStandardBps: 60,
       onchainEconomyBps: 40,
-    }
+    };
 
     const { getByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(getByText("Onchain Standard (~4h)")).toBeTruthy()
-    expect(getByText("from ~0.6%")).toBeTruthy()
-    expect(getByText("Onchain Economy (~24h)")).toBeTruthy()
-    expect(getByText("from ~0.4%")).toBeTruthy()
+    expect(getByText('Onchain Standard (~4h)')).toBeTruthy();
+    expect(getByText('from ~0.6%')).toBeTruthy();
+    expect(getByText('Onchain Economy (~24h)')).toBeTruthy();
+    expect(getByText('from ~0.4%')).toBeTruthy();
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("pairs the free lightning threshold row with a no-fee value", async () => {
+  it('pairs the free lightning threshold row with a no-fee value', async () => {
     const { getAllByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
     // Labels and values render in tree order, so the value belonging to a row
     // is the entry immediately after its label.
-    const cells = getAllByText(/^(Lightning below 100 SAT|Intraledger|no fee)$/).map(
-      (node) => node.children.join(""),
-    )
-    const labelIndex = cells.indexOf("Lightning below 100 SAT")
+    const cells = getAllByText(/^(Lightning below 100 SAT|Intraledger|no fee)$/).map((node) =>
+      node.children.join(''),
+    );
+    const labelIndex = cells.indexOf('Lightning below 100 SAT');
 
-    expect(labelIndex).toBeGreaterThanOrEqual(0)
-    expect(cells[labelIndex + 1]).toBe("no fee")
+    expect(labelIndex).toBeGreaterThanOrEqual(0);
+    expect(cells[labelIndex + 1]).toBe('no fee');
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("renders every Send row in the order the design specifies", async () => {
+  it('renders every Send row in the order the design specifies', async () => {
     mockFeeRatesConfig = {
       ...defaultFeeRatesConfig,
       onchainStandardBps: 60,
       onchainEconomyBps: 40,
-    }
+    };
 
     const { getAllByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
     // Anchored so "Lightning transactions" in the Receive section cannot match.
     const sendLabels = getAllByText(
       /^(Lightning|Lightning below 100 SAT|Intraledger|Onchain Priority \(~10m\)|Onchain Standard \(~4h\)|Onchain Economy \(~24h\))$/,
-    ).map((node) => node.children.join(""))
+    ).map((node) => node.children.join(''));
 
     expect(sendLabels).toEqual([
-      "Lightning",
-      "Lightning below 100 SAT",
-      "Intraledger",
-      "Onchain Priority (~10m)",
-      "Onchain Standard (~4h)",
-      "Onchain Economy (~24h)",
-    ])
+      'Lightning',
+      'Lightning below 100 SAT',
+      'Intraledger',
+      'Onchain Priority (~10m)',
+      'Onchain Standard (~4h)',
+      'Onchain Economy (~24h)',
+    ]);
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("hides the free lightning threshold row when lightning sends are hidden", async () => {
-    mockFeeRatesConfig = { ...defaultFeeRatesConfig, lightningSendBps: -1 }
+  it('hides the free lightning threshold row when lightning sends are hidden', async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, lightningSendBps: -1 };
 
     const { queryByText, getByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(queryByText("Lightning")).toBeNull()
-    expect(queryByText("Lightning below 100 SAT")).toBeNull()
-    expect(getByText("Intraledger")).toBeTruthy()
+    expect(queryByText('Lightning')).toBeNull();
+    expect(queryByText('Lightning below 100 SAT')).toBeNull();
+    expect(getByText('Intraledger')).toBeTruthy();
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("hides the whole Transfer section when remote config sets a negative rate", async () => {
-    mockFeeRatesConfig = { ...defaultFeeRatesConfig, transferBps: -1 }
+  it('hides the whole Transfer section when remote config sets a negative rate', async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, transferBps: -1 };
 
     const { queryByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(queryByText("Transfer")).toBeNull()
-    expect(queryByText("Transfer fee")).toBeNull()
+    expect(queryByText('Transfer')).toBeNull();
+    expect(queryByText('Transfer fee')).toBeNull();
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("renders onchain receive fees from the API", async () => {
+  it('renders onchain receive fees from the API', async () => {
     const { findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(await findByText("Onchain below 1M SAT")).toBeTruthy()
-    expect(await findByText("Onchain above 1M SAT")).toBeTruthy()
-    expect(await findByText("2,500 SAT")).toBeTruthy()
-    expect(await findByText("5,000 SAT")).toBeTruthy()
-  })
+    expect(await findByText('Onchain below 1M SAT')).toBeTruthy();
+    expect(await findByText('Onchain above 1M SAT')).toBeTruthy();
+    expect(await findByText('2,500 SAT')).toBeTruthy();
+    expect(await findByText('5,000 SAT')).toBeTruthy();
+  });
 
-  it("shows a loading indicator for onchain receive fees while the query is in flight", async () => {
+  it('shows a loading indicator for onchain receive fees while the query is in flight', async () => {
     const { getByTestId, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(getByTestId("fee-rates-loading")).toBeTruthy()
+    expect(getByTestId('fee-rates-loading')).toBeTruthy();
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("keeps remote-config sections and shows an inline error when the query fails", async () => {
+  it('keeps remote-config sections and shows an inline error when the query fails', async () => {
     const errorMocks = [
       {
         request: { query: FeeRatesDocument },
-        error: new Error("network error"),
+        error: new Error('network error'),
       },
-    ]
+    ];
 
-    const { getByText, findByText } = renderWithApolloMocks(errorMocks)
+    const { getByText, findByText } = renderWithApolloMocks(errorMocks);
 
-    expect(await findByText("Unable to fetch fees at this time")).toBeTruthy()
-    expect(getByText("Try Again")).toBeTruthy()
+    expect(await findByText('Unable to fetch fees at this time')).toBeTruthy();
+    expect(getByText('Try Again')).toBeTruthy();
 
-    expect(getByText("from ~0.9%")).toBeTruthy()
-    expect(getByText("0.5%")).toBeTruthy()
-  })
+    expect(getByText('from ~0.9%')).toBeTruthy();
+    expect(getByText('0.5%')).toBeTruthy();
+  });
 
-  it("recovers via Try Again after a failed query", async () => {
+  it('recovers via Try Again after a failed query', async () => {
     const errorThenSuccessMocks = [
       {
         request: { query: FeeRatesDocument },
-        error: new Error("network error"),
+        error: new Error('network error'),
       },
       {
         request: { query: FeeRatesDocument },
         result: {
           data: {
             globals: {
-              __typename: "Globals",
+              __typename: 'Globals',
               feesInformation: {
-                __typename: "FeesInformation",
+                __typename: 'FeesInformation',
                 deposit: {
-                  __typename: "DepositFeesInformation",
-                  minBankFee: "2500",
-                  minBankFeeThreshold: "1000000",
+                  __typename: 'DepositFeesInformation',
+                  minBankFee: '2500',
+                  minBankFeeThreshold: '1000000',
                   tiers: [
                     {
-                      __typename: "DepositFeeTier",
-                      maxAmount: "1000000",
-                      amount: "2500",
+                      __typename: 'DepositFeeTier',
+                      maxAmount: '1000000',
+                      amount: '2500',
                     },
-                    { __typename: "DepositFeeTier", maxAmount: null, amount: "5000" },
+                    { __typename: 'DepositFeeTier', maxAmount: null, amount: '5000' },
                   ],
                 },
               },
@@ -268,42 +265,42 @@ describe("FeeRatesScreen", () => {
           },
         },
       },
-    ]
+    ];
 
-    const { findByText, queryByText } = renderWithApolloMocks(errorThenSuccessMocks)
+    const { findByText, queryByText } = renderWithApolloMocks(errorThenSuccessMocks);
 
-    fireEvent.press(await findByText("Try Again"))
+    fireEvent.press(await findByText('Try Again'));
 
-    expect(await findByText("2,500 SAT")).toBeTruthy()
-    expect(queryByText("Unable to fetch fees at this time")).toBeNull()
-  })
+    expect(await findByText('2,500 SAT')).toBeTruthy();
+    expect(queryByText('Unable to fetch fees at this time')).toBeNull();
+  });
 
-  it("renders a row per tier when the API returns more than two", async () => {
+  it('renders a row per tier when the API returns more than two', async () => {
     const threeTierMocks = [
       {
         request: { query: FeeRatesDocument },
         result: {
           data: {
             globals: {
-              __typename: "Globals",
+              __typename: 'Globals',
               feesInformation: {
-                __typename: "FeesInformation",
+                __typename: 'FeesInformation',
                 deposit: {
-                  __typename: "DepositFeesInformation",
-                  minBankFee: "2500",
-                  minBankFeeThreshold: "1000000",
+                  __typename: 'DepositFeesInformation',
+                  minBankFee: '2500',
+                  minBankFeeThreshold: '1000000',
                   tiers: [
                     {
-                      __typename: "DepositFeeTier",
-                      maxAmount: "1000000",
-                      amount: "2500",
+                      __typename: 'DepositFeeTier',
+                      maxAmount: '1000000',
+                      amount: '2500',
                     },
                     {
-                      __typename: "DepositFeeTier",
-                      maxAmount: "5000000",
-                      amount: "4000",
+                      __typename: 'DepositFeeTier',
+                      maxAmount: '5000000',
+                      amount: '4000',
                     },
-                    { __typename: "DepositFeeTier", maxAmount: null, amount: "5000" },
+                    { __typename: 'DepositFeeTier', maxAmount: null, amount: '5000' },
                   ],
                 },
               },
@@ -311,37 +308,37 @@ describe("FeeRatesScreen", () => {
           },
         },
       },
-    ]
+    ];
 
-    const { findByText } = renderWithApolloMocks(threeTierMocks)
+    const { findByText } = renderWithApolloMocks(threeTierMocks);
 
-    expect(await findByText("Onchain below 1M SAT")).toBeTruthy()
-    expect(await findByText("Onchain between 1M and 5M SAT")).toBeTruthy()
-    expect(await findByText("Onchain above 5M SAT")).toBeTruthy()
-    expect(await findByText("4,000 SAT")).toBeTruthy()
-  })
+    expect(await findByText('Onchain below 1M SAT')).toBeTruthy();
+    expect(await findByText('Onchain between 1M and 5M SAT')).toBeTruthy();
+    expect(await findByText('Onchain above 5M SAT')).toBeTruthy();
+    expect(await findByText('4,000 SAT')).toBeTruthy();
+  });
 
-  it("renders a zero over-threshold fee when the unbounded tier is free", async () => {
+  it('renders a zero over-threshold fee when the unbounded tier is free', async () => {
     const zeroOverFeeMocks = [
       {
         request: { query: FeeRatesDocument },
         result: {
           data: {
             globals: {
-              __typename: "Globals",
+              __typename: 'Globals',
               feesInformation: {
-                __typename: "FeesInformation",
+                __typename: 'FeesInformation',
                 deposit: {
-                  __typename: "DepositFeesInformation",
-                  minBankFee: "2500",
-                  minBankFeeThreshold: "1000000",
+                  __typename: 'DepositFeesInformation',
+                  minBankFee: '2500',
+                  minBankFeeThreshold: '1000000',
                   tiers: [
                     {
-                      __typename: "DepositFeeTier",
-                      maxAmount: "1000000",
-                      amount: "2500",
+                      __typename: 'DepositFeeTier',
+                      maxAmount: '1000000',
+                      amount: '2500',
                     },
-                    { __typename: "DepositFeeTier", maxAmount: null, amount: "0" },
+                    { __typename: 'DepositFeeTier', maxAmount: null, amount: '0' },
                   ],
                 },
               },
@@ -349,148 +346,146 @@ describe("FeeRatesScreen", () => {
           },
         },
       },
-    ]
+    ];
 
-    const { findByText } = renderWithApolloMocks(zeroOverFeeMocks)
+    const { findByText } = renderWithApolloMocks(zeroOverFeeMocks);
 
-    expect(await findByText("2,500 SAT")).toBeTruthy()
-    expect(await findByText("0 SAT")).toBeTruthy()
-  })
-  const depositData = (
-    tiers: ReadonlyArray<{ maxAmount: string | null; amount: string }>,
-  ) => ({
+    expect(await findByText('2,500 SAT')).toBeTruthy();
+    expect(await findByText('0 SAT')).toBeTruthy();
+  });
+  const depositData = (tiers: readonly { maxAmount: string | null; amount: string }[]) => ({
     data: {
       globals: {
-        __typename: "Globals",
+        __typename: 'Globals',
         feesInformation: {
-          __typename: "FeesInformation",
+          __typename: 'FeesInformation',
           deposit: {
-            __typename: "DepositFeesInformation",
-            minBankFee: "2500",
-            minBankFeeThreshold: "1000000",
-            tiers: tiers.map((tier) => ({ __typename: "DepositFeeTier", ...tier })),
+            __typename: 'DepositFeesInformation',
+            minBankFee: '2500',
+            minBankFeeThreshold: '1000000',
+            tiers: tiers.map((tier) => ({ __typename: 'DepositFeeTier', ...tier })),
           },
         },
       },
     },
-  })
+  });
 
-  it("labels a lone unbounded tier as starting from zero", async () => {
+  it('labels a lone unbounded tier as starting from zero', async () => {
     const { findByText } = renderWithApolloMocks([
       {
         request: { query: FeeRatesDocument },
-        result: depositData([{ maxAmount: null, amount: "5000" }]),
+        result: depositData([{ maxAmount: null, amount: '5000' }]),
       },
-    ])
+    ]);
 
-    expect(await findByText("Onchain above 0 SAT")).toBeTruthy()
-    expect(await findByText("5,000 SAT")).toBeTruthy()
-  })
+    expect(await findByText('Onchain above 0 SAT')).toBeTruthy();
+    expect(await findByText('5,000 SAT')).toBeTruthy();
+  });
 
-  it("shows only the lightning receive row when the API returns no globals", async () => {
+  it('shows only the lightning receive row when the API returns no globals', async () => {
     const { findByText, queryByTestId, queryByText } = renderWithApolloMocks([
       { request: { query: FeeRatesDocument }, result: { data: { globals: null } } },
-    ])
+    ]);
 
-    expect(await findByText("Lightning transactions")).toBeTruthy()
-    await waitFor(() => expect(queryByTestId("fee-rates-loading")).toBeNull())
-    expect(queryByText("Unable to fetch fees at this time")).toBeNull()
-    expect(queryByText(/^Onchain (above|below)/)).toBeNull()
-  })
+    expect(await findByText('Lightning transactions')).toBeTruthy();
+    await waitFor(() => expect(queryByTestId('fee-rates-loading')).toBeNull());
+    expect(queryByText('Unable to fetch fees at this time')).toBeNull();
+    expect(queryByText(/^Onchain (above|below)/)).toBeNull();
+  });
 
-  it("keeps the inline error when Try Again fails too", async () => {
+  it('keeps the inline error when Try Again fails too', async () => {
     const { findByText } = renderWithApolloMocks([
-      { request: { query: FeeRatesDocument }, error: new Error("network error") },
-      { request: { query: FeeRatesDocument }, error: new Error("still down") },
-    ])
+      { request: { query: FeeRatesDocument }, error: new Error('network error') },
+      { request: { query: FeeRatesDocument }, error: new Error('still down') },
+    ]);
 
-    fireEvent.press(await findByText("Try Again"))
+    fireEvent.press(await findByText('Try Again'));
 
-    expect(await findByText("Unable to fetch fees at this time")).toBeTruthy()
-    expect(await findByText("Try Again")).toBeTruthy()
-  })
+    expect(await findByText('Unable to fetch fees at this time')).toBeTruthy();
+    expect(await findByText('Try Again')).toBeTruthy();
+  });
 
-  it("renders a zero onchain priority rate as no fee", async () => {
-    mockFeeRatesConfig = { ...defaultFeeRatesConfig, onchainPriorityBps: 0 }
+  it('renders a zero onchain priority rate as no fee', async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, onchainPriorityBps: 0 };
 
     const { getByText, getAllByText, queryByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(getByText("Onchain Priority (~10m)")).toBeTruthy()
-    expect(queryByText(/^from ~/)).toBeNull()
-    expect(getAllByText("no fee")).toHaveLength(5)
+    expect(getByText('Onchain Priority (~10m)')).toBeTruthy();
+    expect(queryByText(/^from ~/)).toBeNull();
+    expect(getAllByText('no fee')).toHaveLength(5);
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("hides the onchain priority row when remote config sets a negative rate", async () => {
-    mockFeeRatesConfig = { ...defaultFeeRatesConfig, onchainPriorityBps: -1 }
+  it('hides the onchain priority row when remote config sets a negative rate', async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, onchainPriorityBps: -1 };
 
     const { queryByText, getByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(queryByText("Onchain Priority (~10m)")).toBeNull()
-    expect(queryByText("from ~0.9%")).toBeNull()
-    expect(getByText("Intraledger")).toBeTruthy()
+    expect(queryByText('Onchain Priority (~10m)')).toBeNull();
+    expect(queryByText('from ~0.9%')).toBeNull();
+    expect(getByText('Intraledger')).toBeTruthy();
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("charges a routing fee on free lightning sends when routing is priced", async () => {
+  it('charges a routing fee on free lightning sends when routing is priced', async () => {
     mockFeeRatesConfig = {
       ...defaultFeeRatesConfig,
       lightningSendBps: 0,
       lightningRoutingBps: 10,
-    }
+    };
 
     const { getByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(getByText("0% + ~0.1% routing fee")).toBeTruthy()
+    expect(getByText('0% + ~0.1% routing fee')).toBeTruthy();
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("clamps a negative routing rate to zero on a priced lightning send", async () => {
+  it('clamps a negative routing rate to zero on a priced lightning send', async () => {
     mockFeeRatesConfig = {
       ...defaultFeeRatesConfig,
       lightningSendBps: 25,
       lightningRoutingBps: -5,
-    }
+    };
 
     const { getByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(getByText("0.25% + ~0% routing fee")).toBeTruthy()
+    expect(getByText('0.25% + ~0% routing fee')).toBeTruthy();
 
-    await findByText("2,500 SAT")
-  })
+    await findByText('2,500 SAT');
+  });
 
-  it("renders a zero transfer rate as no fee", async () => {
-    mockFeeRatesConfig = { ...defaultFeeRatesConfig, transferBps: 0 }
+  it('renders a zero transfer rate as no fee', async () => {
+    mockFeeRatesConfig = { ...defaultFeeRatesConfig, transferBps: 0 };
 
     const { getByText, getAllByText, queryByText, findByText } = render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
-    )
+    );
 
-    expect(getByText("Transfer fee")).toBeTruthy()
-    expect(queryByText("0.5%")).toBeNull()
-    expect(getAllByText("no fee")).toHaveLength(5)
+    expect(getByText('Transfer fee')).toBeTruthy();
+    expect(queryByText('0.5%')).toBeNull();
+    expect(getAllByText('no fee')).toHaveLength(5);
 
-    await findByText("2,500 SAT")
-  })
-})
+    await findByText('2,500 SAT');
+  });
+});

@@ -1,65 +1,55 @@
-import React from "react"
-import { Alert, Linking, Platform } from "react-native"
-import { check, request } from "react-native-permissions"
-import Clipboard from "@react-native-clipboard/clipboard"
-import type { ReactTestInstance } from "react-test-renderer"
-import { Network as mockSparkNetwork } from "@breeztech/breez-sdk-spark-react-native"
-import {
-  act,
-  fireEvent,
-  render,
-  waitFor,
-  type RenderAPI,
-} from "@testing-library/react-native"
-
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { Network } from "@app/graphql/generated"
+import { Network } from '@app/graphql/generated';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
   DestinationDirection,
   InvalidDestinationReason,
-} from "@app/screens/send-bitcoin-screen/payment-destination/index.types"
-import { ScanningQRCodeScreen } from "@app/screens/send-bitcoin-screen/scanning-qrcode-screen"
+} from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
+import { ScanningQRCodeScreen } from '@app/screens/send-bitcoin-screen/scanning-qrcode-screen';
+import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { act, fireEvent, type RenderAPI, render, waitFor } from '@testing-library/react-native';
+import { Alert, Linking, Platform } from 'react-native';
+import { check, request } from 'react-native-permissions';
+import type { ReactTestInstance } from 'react-test-renderer';
 
-import { ContextForScreen } from "../../../__tests__/screens/helper"
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-let lastReadCode: ((event: { nativeEvent: { codeStringValue: string } }) => void) | null =
-  null
-let lastCameraError: ((event: { nativeEvent: { errorMessage: string } }) => void) | null =
-  null
+let lastReadCode: ((event: { nativeEvent: { codeStringValue: string } }) => void) | null = null;
+let lastCameraError: ((event: { nativeEvent: { errorMessage: string } }) => void) | null = null;
 
-jest.mock("react-native-camera-kit", () => {
-  const React = jest.requireActual("react")
+jest.mock('react-native-camera-kit', () => {
+  const React = jest.requireActual('react');
   return {
     Camera: (props: {
-      onReadCode?: (event: { nativeEvent: { codeStringValue: string } }) => void
-      onError?: (event: { nativeEvent: { errorMessage: string } }) => void
+      onReadCode?: (event: { nativeEvent: { codeStringValue: string } }) => void;
+      onError?: (event: { nativeEvent: { errorMessage: string } }) => void;
     }) => {
-      lastReadCode = props.onReadCode ?? null
-      lastCameraError = props.onError ?? null
-      return React.createElement("Camera")
+      lastReadCode = props.onReadCode ?? null;
+      lastCameraError = props.onError ?? null;
+      return React.createElement('Camera');
     },
-    CameraType: { Back: "back" },
-  }
-})
+    CameraType: { Back: 'back' },
+  };
+});
 
-jest.mock("react-native-permissions", () => ({
-  check: jest.fn().mockResolvedValue("granted"),
-  request: jest.fn().mockResolvedValue("granted"),
-  PERMISSIONS: { IOS: { CAMERA: "ios-camera" }, ANDROID: { CAMERA: "android-camera" } },
-  RESULTS: { GRANTED: "granted", UNAVAILABLE: "unavailable" },
-}))
+jest.mock('react-native-permissions', () => ({
+  check: jest.fn().mockResolvedValue('granted'),
+  request: jest.fn().mockResolvedValue('granted'),
+  PERMISSIONS: { IOS: { CAMERA: 'ios-camera' }, ANDROID: { CAMERA: 'android-camera' } },
+  RESULTS: { GRANTED: 'granted', UNAVAILABLE: 'unavailable' },
+}));
 
-jest.mock("@app/self-custodial/hooks/use-spark-network", () => ({
+jest.mock('@app/self-custodial/hooks/use-spark-network', () => ({
   useSparkNetwork: () => mockSparkNetwork.Regtest,
-}))
+}));
 
-const mockNavigate = jest.fn()
-const mockReplace = jest.fn()
-const mockReset = jest.fn()
-const mockGoBack = jest.fn()
-const mockIsFocused = jest.fn(() => true)
-jest.mock("@react-navigation/native", () => {
-  const actual = jest.requireActual("@react-navigation/native")
+const mockNavigate = jest.fn();
+const mockReplace = jest.fn();
+const mockReset = jest.fn();
+const mockGoBack = jest.fn();
+const mockIsFocused = jest.fn(() => true);
+jest.mock('@react-navigation/native', () => {
+  const actual = jest.requireActual('@react-navigation/native');
   return {
     ...actual,
     useNavigation: () => ({
@@ -69,972 +59,949 @@ jest.mock("@react-navigation/native", () => {
       goBack: mockGoBack,
     }),
     useIsFocused: () => mockIsFocused(),
-  }
-})
+  };
+});
 
-const mockResolveDestination = jest.fn()
-jest.mock(
-  "@app/screens/send-bitcoin-screen/payment-destination/resolve-destination",
-  () => ({
-    resolveDestination: (...args: unknown[]) => mockResolveDestination(...args),
-  }),
-)
+const mockResolveDestination = jest.fn();
+jest.mock('@app/screens/send-bitcoin-screen/payment-destination/resolve-destination', () => ({
+  resolveDestination: (...args: unknown[]) => mockResolveDestination(...args),
+}));
 
-const mockScanContext = jest.fn()
-jest.mock("@app/hooks/use-scan-context", () => ({
+const mockScanContext = jest.fn();
+jest.mock('@app/hooks/use-scan-context', () => ({
   useScanContext: () => mockScanContext(),
-}))
+}));
 
-const mockSelfCustodialWallet = jest.fn()
-jest.mock("@app/self-custodial/providers/wallet", () => ({
+const mockSelfCustodialWallet = jest.fn();
+jest.mock('@app/self-custodial/providers/wallet', () => ({
   useSelfCustodialWallet: () => mockSelfCustodialWallet(),
-}))
+}));
 
-jest.mock("@react-native-clipboard/clipboard", () => ({
+jest.mock('@react-native-clipboard/clipboard', () => ({
   __esModule: true,
-  default: { getString: jest.fn().mockResolvedValue("") },
-}))
+  default: { getString: jest.fn().mockResolvedValue('') },
+}));
 
-const mockDetect = jest.fn()
-jest.mock("rn-qr-generator", () => ({
+const mockDetect = jest.fn();
+jest.mock('rn-qr-generator', () => ({
   __esModule: true,
   default: { detect: (...args: unknown[]) => mockDetect(...args) },
-}))
+}));
 
-const mockLaunchImageLibrary = jest.fn()
-jest.mock("react-native-image-picker", () => ({
+const mockLaunchImageLibrary = jest.fn();
+jest.mock('react-native-image-picker', () => ({
   launchImageLibrary: (...args: unknown[]) => mockLaunchImageLibrary(...args),
-}))
+}));
 
-const mockToastShow = jest.fn()
-jest.mock("react-native-safe-area-context", () => ({
-  ...jest.requireActual("react-native-safe-area-context"),
+const mockToastShow = jest.fn();
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
   useSafeAreaInsets: () => ({ top: 24, bottom: 48, left: 0, right: 0 }),
-}))
+}));
 
-jest.mock("@app/utils/toast", () => ({
-  ...jest.requireActual("@app/utils/toast"),
+jest.mock('@app/utils/toast', () => ({
+  ...jest.requireActual('@app/utils/toast'),
   toastShow: (...args: unknown[]) => mockToastShow(...args),
-}))
+}));
 
-const mockReportError = jest.fn()
-jest.mock("@app/utils/error-logging", () => ({
-  ...jest.requireActual("@app/utils/error-logging"),
+const mockReportError = jest.fn();
+jest.mock('@app/utils/error-logging', () => ({
+  ...jest.requireActual('@app/utils/error-logging'),
   reportError: (...args: readonly unknown[]) => mockReportError(...args),
-}))
+}));
 
-const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {})
+const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
 beforeAll(() => {
-  loadLocale("en")
-})
+  loadLocale('en');
+});
 
 const renderScreen = async () => {
   const result = render(
     <ContextForScreen>
       <ScanningQRCodeScreen />
     </ContextForScreen>,
-  )
-  await waitFor(() => expect(lastReadCode).not.toBeNull())
-  return result
-}
+  );
+  await waitFor(() => expect(lastReadCode).not.toBeNull());
+  return result;
+};
 
 const fireScan = async (qrPayload: string) => {
   await act(async () => {
-    lastReadCode?.({ nativeEvent: { codeStringValue: qrPayload } })
-  })
-}
+    lastReadCode?.({ nativeEvent: { codeStringValue: qrPayload } });
+  });
+};
 
 const resetScreenMocks = (scanContext: Record<string, unknown>) => {
-  jest.clearAllMocks()
-  lastReadCode = null
-  lastCameraError = null
-  mockIsFocused.mockReturnValue(true)
-  mockScanContext.mockReturnValue(scanContext)
-  mockSelfCustodialWallet.mockReturnValue({ sdk: null })
-  mockLaunchImageLibrary.mockResolvedValue({ assets: [] })
-  mockDetect.mockResolvedValue({ values: [] })
-}
+  jest.clearAllMocks();
+  lastReadCode = null;
+  lastCameraError = null;
+  mockIsFocused.mockReturnValue(true);
+  mockScanContext.mockReturnValue(scanContext);
+  mockSelfCustodialWallet.mockReturnValue({ sdk: null });
+  mockLaunchImageLibrary.mockResolvedValue({ assets: [] });
+  mockDetect.mockResolvedValue({ values: [] });
+};
 
-describe("ScanningQRCodeScreen", () => {
+describe('ScanningQRCodeScreen', () => {
   const custodialScanContext = {
-    myWalletIds: ["wallet-1"],
+    myWalletIds: ['wallet-1'],
     bitcoinNetwork: Network.Mainnet,
-    lnurlDomains: ["blink.sv", "blink.sv", "pay.blink.sv", "pay.bbw.sv"],
-  }
+    lnurlDomains: ['blink.sv', 'blink.sv', 'pay.blink.sv', 'pay.bbw.sv'],
+  };
   const selfCustodialScanContext = {
-    myWalletIds: ["wallet-1"],
+    myWalletIds: ['wallet-1'],
     bitcoinNetwork: Network.Mainnet,
     lnurlDomains: [],
-  }
+  };
 
-  beforeEach(() => resetScreenMocks(custodialScanContext))
+  beforeEach(() => resetScreenMocks(custodialScanContext));
 
-  it("calls resolveDestination with sdk=null when active wallet is custodial", async () => {
+  it('calls resolveDestination with sdk=null when active wallet is custodial', async () => {
     mockResolveDestination.mockResolvedValue({
       valid: true,
       destinationDirection: DestinationDirection.Send,
-      validDestination: { paymentType: "Lightning" },
+      validDestination: { paymentType: 'Lightning' },
       createPaymentDetail: jest.fn(),
-    })
+    });
 
-    await renderScreen()
-    await fireScan("lnbc1qrcode")
+    await renderScreen();
+    await fireScan('lnbc1qrcode');
 
     expect(mockResolveDestination).toHaveBeenCalledWith(
-      expect.objectContaining({ rawInput: "lnbc1qrcode", inputSource: "qr" }),
+      expect.objectContaining({ rawInput: 'lnbc1qrcode', inputSource: 'qr' }),
       { sdk: null, network: mockSparkNetwork.Regtest },
-      "blink.sv",
-    )
-  })
+      'blink.sv',
+    );
+  });
 
-  it("calls resolveDestination with the SDK when active wallet is self-custodial", async () => {
-    const sdk = { id: "self-custodial-sdk" }
-    mockScanContext.mockReturnValue(selfCustodialScanContext)
-    mockSelfCustodialWallet.mockReturnValue({ sdk })
+  it('calls resolveDestination with the SDK when active wallet is self-custodial', async () => {
+    const sdk = { id: 'self-custodial-sdk' };
+    mockScanContext.mockReturnValue(selfCustodialScanContext);
+    mockSelfCustodialWallet.mockReturnValue({ sdk });
     mockResolveDestination.mockResolvedValue({
       valid: true,
       destinationDirection: DestinationDirection.Send,
-      validDestination: { paymentType: "spark" },
+      validDestination: { paymentType: 'spark' },
       createPaymentDetail: jest.fn(),
-    })
+    });
 
-    await renderScreen()
-    await fireScan("sparkrt1qabc")
+    await renderScreen();
+    await fireScan('sparkrt1qabc');
 
     expect(mockResolveDestination).toHaveBeenCalledWith(
-      expect.objectContaining({ rawInput: "sparkrt1qabc" }),
+      expect.objectContaining({ rawInput: 'sparkrt1qabc' }),
       { sdk, network: mockSparkNetwork.Regtest },
-      "blink.sv",
-    )
-  })
+      'blink.sv',
+    );
+  });
 
-  it("forwards adapter lnurlDomains=[] to resolveDestination in self-custodial mode (avoids intraledger lookup)", async () => {
-    mockScanContext.mockReturnValue(selfCustodialScanContext)
-    mockSelfCustodialWallet.mockReturnValue({ sdk: { id: "self-custodial-sdk" } })
+  it('forwards adapter lnurlDomains=[] to resolveDestination in self-custodial mode (avoids intraledger lookup)', async () => {
+    mockScanContext.mockReturnValue(selfCustodialScanContext);
+    mockSelfCustodialWallet.mockReturnValue({ sdk: { id: 'self-custodial-sdk' } });
     mockResolveDestination.mockResolvedValue({
       valid: true,
       destinationDirection: DestinationDirection.Send,
-      validDestination: { paymentType: "Lnurl" },
+      validDestination: { paymentType: 'Lnurl' },
       createPaymentDetail: jest.fn(),
-    })
+    });
 
-    await renderScreen()
-    await fireScan("alice@blink.sv")
+    await renderScreen();
+    await fireScan('alice@blink.sv');
 
     expect(mockResolveDestination).toHaveBeenCalledWith(
       expect.objectContaining({ lnurlDomains: [] }),
       expect.anything(),
-      "blink.sv",
-    )
-  })
+      'blink.sv',
+    );
+  });
 
-  it("forwards adapter lnurlDomains to resolveDestination in custodial mode", async () => {
+  it('forwards adapter lnurlDomains to resolveDestination in custodial mode', async () => {
     mockResolveDestination.mockResolvedValue({
       valid: true,
       destinationDirection: DestinationDirection.Send,
-      validDestination: { paymentType: "Lnurl" },
+      validDestination: { paymentType: 'Lnurl' },
       createPaymentDetail: jest.fn(),
-    })
+    });
 
-    await renderScreen()
-    await fireScan("alice@blink.sv")
+    await renderScreen();
+    await fireScan('alice@blink.sv');
 
     expect(mockResolveDestination).toHaveBeenCalledWith(
       expect.objectContaining({
-        lnurlDomains: ["blink.sv", "blink.sv", "pay.blink.sv", "pay.bbw.sv"],
+        lnurlDomains: ['blink.sv', 'blink.sv', 'pay.blink.sv', 'pay.bbw.sv'],
       }),
       { sdk: null, network: mockSparkNetwork.Regtest },
-      "blink.sv",
-    )
-  })
+      'blink.sv',
+    );
+  });
 
-  it("navigates to sendBitcoinDetails on a valid Send destination", async () => {
+  it('navigates to sendBitcoinDetails on a valid Send destination', async () => {
     const dest = {
       valid: true,
       destinationDirection: DestinationDirection.Send,
-      validDestination: { paymentType: "Lightning" },
+      validDestination: { paymentType: 'Lightning' },
       createPaymentDetail: jest.fn(),
-    }
-    mockResolveDestination.mockResolvedValue(dest)
+    };
+    mockResolveDestination.mockResolvedValue(dest);
 
-    await renderScreen()
-    await fireScan("lnbc1...")
+    await renderScreen();
+    await fireScan('lnbc1...');
 
     await waitFor(() =>
-      expect(mockReplace).toHaveBeenCalledWith("sendBitcoinDetails", {
+      expect(mockReplace).toHaveBeenCalledWith('sendBitcoinDetails', {
         paymentDestination: dest,
       }),
-    )
-  })
+    );
+  });
 
-  it("navigates merchant choices to merchantSelection", async () => {
+  it('navigates merchant choices to merchantSelection', async () => {
     const merchants = [
       {
-        id: "blink-boltz-usdc-arbitrum",
-        lnurl: "0x52908400098527886E0F7030069857D2E4169EE7+USDC+Arbitrum@swap.blink.sv",
-        category: "swap" as const,
-        title: "USDC Arbitrum",
-        description: "Swap sats to USDC on Arbitrum",
-        companyName: "Boltz",
-        termsUrl: "https://boltz.exchange/terms",
+        id: 'blink-boltz-usdc-arbitrum',
+        lnurl: '0x52908400098527886E0F7030069857D2E4169EE7+USDC+Arbitrum@swap.blink.sv',
+        category: 'swap' as const,
+        title: 'USDC Arbitrum',
+        description: 'Swap sats to USDC on Arbitrum',
+        companyName: 'Boltz',
+        termsUrl: 'https://boltz.exchange/terms',
       },
       {
-        id: "blink-boltz-usdt-ethereum",
-        lnurl: "0x52908400098527886E0F7030069857D2E4169EE7+USDT+Ethereum@swap.blink.sv",
-        category: "swap" as const,
-        title: "USDT Ethereum",
-        description: "Swap sats to USDT on Ethereum",
-        companyName: "Boltz",
-        termsUrl: "https://boltz.exchange/terms",
+        id: 'blink-boltz-usdt-ethereum',
+        lnurl: '0x52908400098527886E0F7030069857D2E4169EE7+USDT+Ethereum@swap.blink.sv',
+        category: 'swap' as const,
+        title: 'USDT Ethereum',
+        description: 'Swap sats to USDT on Ethereum',
+        companyName: 'Boltz',
+        termsUrl: 'https://boltz.exchange/terms',
       },
-    ]
+    ];
     mockResolveDestination.mockResolvedValue({
       valid: true,
       destinationDirection: DestinationDirection.Send,
       validDestination: {
-        paymentType: "merchant",
+        paymentType: 'merchant',
         merchants,
       },
-    })
+    });
 
-    await renderScreen()
-    await fireScan("0x52908400098527886E0F7030069857D2E4169EE7")
+    await renderScreen();
+    await fireScan('0x52908400098527886E0F7030069857D2E4169EE7');
 
     await waitFor(() =>
-      expect(mockReplace).toHaveBeenCalledWith("merchantSelection", { merchants }),
-    )
-    expect(mockReplace).not.toHaveBeenCalledWith("sendBitcoinDetails", expect.anything())
-  })
+      expect(mockReplace).toHaveBeenCalledWith('merchantSelection', { merchants }),
+    );
+    expect(mockReplace).not.toHaveBeenCalledWith('sendBitcoinDetails', expect.anything());
+  });
 
-  it("resets navigation to redeemBitcoinDetail on a valid Receive destination", async () => {
+  it('resets navigation to redeemBitcoinDetail on a valid Receive destination', async () => {
     const dest = {
       valid: true,
       destinationDirection: DestinationDirection.Receive,
-      validDestination: { paymentType: "Lnurl" },
-    }
-    mockResolveDestination.mockResolvedValue(dest)
+      validDestination: { paymentType: 'Lnurl' },
+    };
+    mockResolveDestination.mockResolvedValue(dest);
 
-    await renderScreen()
-    await fireScan("lnurlw1...")
+    await renderScreen();
+    await fireScan('lnurlw1...');
 
     await waitFor(() =>
       expect(mockReset).toHaveBeenCalledWith({
         routes: [
-          { name: "Primary" },
-          { name: "redeemBitcoinDetail", params: { receiveDestination: dest } },
+          { name: 'Primary' },
+          { name: 'redeemBitcoinDetail', params: { receiveDestination: dest } },
         ],
       }),
-    )
-  })
+    );
+  });
 
-  it("shows an Alert when the destination is unknown", async () => {
+  it('shows an Alert when the destination is unknown', async () => {
     mockResolveDestination.mockResolvedValue({
       valid: false,
       invalidReason: InvalidDestinationReason.UnknownDestination,
       invalidPaymentDestination: {},
-    })
+    });
 
-    await renderScreen()
-    await fireScan("garbage")
+    await renderScreen();
+    await fireScan('garbage');
 
-    await waitFor(() => expect(alertSpy).toHaveBeenCalled())
-    expect(mockReplace).not.toHaveBeenCalled()
-  })
+    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
 
-  it("skips processing when bitcoinNetwork is unavailable (self-custodial not ready)", async () => {
+  it('skips processing when bitcoinNetwork is unavailable (self-custodial not ready)', async () => {
     mockScanContext.mockReturnValue({
       myWalletIds: [],
       bitcoinNetwork: null,
       lnurlDomains: [],
-    })
+    });
 
-    await renderScreen()
-    await fireScan("anything")
+    await renderScreen();
+    await fireScan('anything');
 
-    expect(mockResolveDestination).not.toHaveBeenCalled()
-  })
+    expect(mockResolveDestination).not.toHaveBeenCalled();
+  });
 
-  it("does not re-resolve the same QR payload twice (scannedCache)", async () => {
+  it('does not re-resolve the same QR payload twice (scannedCache)', async () => {
     mockResolveDestination.mockResolvedValue({
       valid: true,
       destinationDirection: DestinationDirection.Send,
-      validDestination: { paymentType: "Lightning" },
+      validDestination: { paymentType: 'Lightning' },
       createPaymentDetail: jest.fn(),
-    })
+    });
 
-    await renderScreen()
-    await fireScan("lnbc1same")
-    await fireScan("lnbc1same")
+    await renderScreen();
+    await fireScan('lnbc1same');
+    await fireScan('lnbc1same');
 
-    expect(mockResolveDestination).toHaveBeenCalledTimes(1)
-  })
+    expect(mockResolveDestination).toHaveBeenCalledTimes(1);
+  });
 
   /**
    * pending gates every scan and is only cleared from this alert, so a rejection that
    * skipped the alert left the camera and the gallery button dead for the whole screen.
    */
-  it("keeps scanning alive when resolving rejects with something that is not an Error", async () => {
-    mockResolveDestination.mockRejectedValue({ code: "E_RESOLVE" })
+  it('keeps scanning alive when resolving rejects with something that is not an Error', async () => {
+    mockResolveDestination.mockRejectedValue({ code: 'E_RESOLVE' });
 
-    await renderScreen()
-    await fireScan("lnbc1first")
+    await renderScreen();
+    await fireScan('lnbc1first');
 
     await waitFor(() =>
-      expect(alertSpy).toHaveBeenCalledWith(
-        "Unexpected error occurred",
-        "",
-        expect.anything(),
-      ),
-    )
+      expect(alertSpy).toHaveBeenCalledWith('Unexpected error occurred', '', expect.anything()),
+    );
     expect(mockReportError).toHaveBeenCalledWith(
-      "scanning-qrcode",
+      'scanning-qrcode',
       new Error('{"code":"E_RESOLVE"}'),
-    )
+    );
 
-    const [, , buttons] = alertSpy.mock.calls[0]
+    const [, , buttons] = alertSpy.mock.calls[0];
     await act(async () => {
-      buttons?.[0].onPress?.()
-    })
+      buttons?.[0].onPress?.();
+    });
 
     mockResolveDestination.mockResolvedValue({
       valid: true,
       destinationDirection: DestinationDirection.Send,
-      validDestination: { paymentType: "Lightning" },
+      validDestination: { paymentType: 'Lightning' },
       createPaymentDetail: jest.fn(),
-    })
-    await fireScan("lnbc1second")
+    });
+    await fireScan('lnbc1second');
 
-    expect(mockResolveDestination).toHaveBeenCalledTimes(2)
-  })
+    expect(mockResolveDestination).toHaveBeenCalledTimes(2);
+  });
 
   /**
    * The controls used to sit at fixed offsets from the window edge. From Android 15 the
    * window runs under the system bars, so those offsets put the gallery and clipboard
    * buttons behind the navigation bar and the close button behind the status bar.
    */
-  describe("clearing the system bars", () => {
+  describe('clearing the system bars', () => {
     const flattenedStyle = (node: { props: { style?: unknown } }) =>
       Object.assign({}, ...[node.props.style].flat(Infinity).filter(Boolean)) as Record<
         string,
         number | undefined
-      >
+      >;
 
     const styleOfAncestorWith = (node: ReactTestInstance | null, key: string) => {
-      let current = node
+      let current = node;
       while (current) {
-        const style = flattenedStyle(current)
-        if (style[key] !== undefined) return style
-        current = current.parent
+        const style = flattenedStyle(current);
+        if (style[key] !== undefined) return style;
+        current = current.parent;
       }
-      throw new Error(`no ancestor carries a ${key} style`)
-    }
+      throw new Error(`no ancestor carries a ${key} style`);
+    };
 
-    it("offsets the bottom controls by the bottom inset", async () => {
-      const screen = await renderScreen()
-      const gallery = screen.getByTestId("open-gallery")
+    it('offsets the bottom controls by the bottom inset', async () => {
+      const screen = await renderScreen();
+      const gallery = screen.getByTestId('open-gallery');
 
-      expect(styleOfAncestorWith(gallery, "bottom").bottom).toBe(48 + 24)
-    })
+      expect(styleOfAncestorWith(gallery, 'bottom').bottom).toBe(48 + 24);
+    });
 
-    it("offsets the close button by the top inset", async () => {
-      const screen = await renderScreen()
-      const closeIcon = screen.UNSAFE_getAllByProps({ name: "close" })[0]
-      const closeContainer = closeIcon.parent?.parent
+    it('offsets the close button by the top inset', async () => {
+      const screen = await renderScreen();
+      const closeIcon = screen.UNSAFE_getAllByProps({ name: 'close' })[0];
+      const closeContainer = closeIcon.parent?.parent;
 
-      expect(flattenedStyle(closeContainer as never).marginTop).toBe(24 + 16)
-    })
-  })
+      expect(flattenedStyle(closeContainer as never).marginTop).toBe(24 + 16);
+    });
+  });
 
   /**
    * A merchant till code resolves through an LNURL service, and that service failing
    * says nothing about the code. Reporting it as an invalid QR sent a shopper, and the
    * ticket they filed, after a parser bug that was not there.
    */
-  it("tells the user the code could not be processed when the lnurl service fails", async () => {
+  it('tells the user the code could not be processed when the lnurl service fails', async () => {
     mockResolveDestination.mockResolvedValue({
       valid: false,
-      invalidReason: "LnurlServiceError",
-      invalidPaymentDestination: { paymentType: "lnurl" },
-    })
+      invalidReason: 'LnurlServiceError',
+      invalidPaymentDestination: { paymentType: 'lnurl' },
+    });
 
-    await renderScreen()
-    await fireScan("https://za.wigroup.co/bill/172366037")
+    await renderScreen();
+    await fireScan('https://za.wigroup.co/bill/172366037');
 
     await waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith(
-        "Code Not Available",
-        expect.stringContaining("We could not process this code"),
+        'Code Not Available',
+        expect.stringContaining('We could not process this code'),
         expect.anything(),
       ),
-    )
+    );
     expect(alertSpy).not.toHaveBeenCalledWith(
-      "Invalid QR Code",
+      'Invalid QR Code',
       expect.anything(),
       expect.anything(),
-    )
-  })
+    );
+  });
 
-  it("keeps scanning alive after the code could not be processed", async () => {
+  it('keeps scanning alive after the code could not be processed', async () => {
     mockResolveDestination.mockResolvedValue({
       valid: false,
-      invalidReason: "LnurlServiceError",
-      invalidPaymentDestination: { paymentType: "lnurl" },
-    })
+      invalidReason: 'LnurlServiceError',
+      invalidPaymentDestination: { paymentType: 'lnurl' },
+    });
 
-    await renderScreen()
-    await fireScan("https://za.wigroup.co/bill/172366037")
+    await renderScreen();
+    await fireScan('https://za.wigroup.co/bill/172366037');
 
-    await waitFor(() => expect(alertSpy).toHaveBeenCalled())
-    const [, , buttons] = alertSpy.mock.calls[0]
+    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+    const [, , buttons] = alertSpy.mock.calls[0];
     await act(async () => {
-      buttons?.[0].onPress?.()
-    })
+      buttons?.[0].onPress?.();
+    });
 
-    await fireScan("https://za.wigroup.co/bill/172366038")
+    await fireScan('https://za.wigroup.co/bill/172366038');
 
-    expect(mockResolveDestination).toHaveBeenCalledTimes(2)
-  })
+    expect(mockResolveDestination).toHaveBeenCalledTimes(2);
+  });
 
-  it("still reports an unknown non-url destination as an invalid QR", async () => {
+  it('still reports an unknown non-url destination as an invalid QR', async () => {
     mockResolveDestination.mockResolvedValue({
       valid: false,
-      invalidReason: "UnknownDestination",
-      invalidPaymentDestination: { paymentType: "unknown" },
-    })
+      invalidReason: 'UnknownDestination',
+      invalidPaymentDestination: { paymentType: 'unknown' },
+    });
 
-    await renderScreen()
-    await fireScan("not-a-destination")
+    await renderScreen();
+    await fireScan('not-a-destination');
 
     await waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith(
-        "Invalid QR Code",
-        expect.stringContaining("not a valid Bitcoin address"),
+        'Invalid QR Code',
+        expect.stringContaining('not a valid Bitcoin address'),
         expect.anything(),
       ),
-    )
-  })
+    );
+  });
 
-  describe("picking a QR from the gallery", () => {
+  describe('picking a QR from the gallery', () => {
     const openGallery = async (screen: RenderAPI) => {
       await act(async () => {
-        fireEvent.press(screen.getByTestId("open-gallery"))
-      })
-    }
+        fireEvent.press(screen.getByTestId('open-gallery'));
+      });
+    };
 
     /**
      * The decoder holds the decoded bitmap and one integer per pixel on top of it, so an
      * unbounded photo is an out-of-memory crash rather than a slow read.
      */
-    it("bounds the picked image before the decoder ever sees it", async () => {
-      const screen = await renderScreen()
-      await openGallery(screen)
+    it('bounds the picked image before the decoder ever sees it', async () => {
+      const screen = await renderScreen();
+      await openGallery(screen);
 
       expect(mockLaunchImageLibrary).toHaveBeenCalledWith({
-        mediaType: "photo",
+        mediaType: 'photo',
         maxWidth: 2048,
         maxHeight: 2048,
-      })
-    })
+      });
+    });
 
-    it("resolves the QR found in the picked image", async () => {
-      mockLaunchImageLibrary.mockResolvedValue({ assets: [{ uri: "file:///photo.jpg" }] })
-      mockDetect.mockResolvedValue({ values: ["lnbc1fromgallery"] })
+    it('resolves the QR found in the picked image', async () => {
+      mockLaunchImageLibrary.mockResolvedValue({ assets: [{ uri: 'file:///photo.jpg' }] });
+      mockDetect.mockResolvedValue({ values: ['lnbc1fromgallery'] });
       mockResolveDestination.mockResolvedValue({
         valid: true,
         destinationDirection: DestinationDirection.Send,
-        validDestination: { paymentType: "Lightning" },
+        validDestination: { paymentType: 'Lightning' },
         createPaymentDetail: jest.fn(),
-      })
+      });
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
-      expect(mockDetect).toHaveBeenCalledWith({ uri: "file:///photo.jpg" })
-      await waitFor(() => expect(mockResolveDestination).toHaveBeenCalled())
-      const [destination] = mockResolveDestination.mock.calls[0]
+      expect(mockDetect).toHaveBeenCalledWith({ uri: 'file:///photo.jpg' });
+      await waitFor(() => expect(mockResolveDestination).toHaveBeenCalled());
+      const [destination] = mockResolveDestination.mock.calls[0];
       expect(destination).toEqual(
-        expect.objectContaining({ rawInput: "lnbc1fromgallery", inputSource: "qr" }),
-      )
-    })
+        expect.objectContaining({ rawInput: 'lnbc1fromgallery', inputSource: 'qr' }),
+      );
+    });
 
-    it("tells the user when the picked image holds no QR", async () => {
-      mockLaunchImageLibrary.mockResolvedValue({ assets: [{ uri: "file:///photo.jpg" }] })
-      mockDetect.mockResolvedValue({ values: [] })
+    it('tells the user when the picked image holds no QR', async () => {
+      mockLaunchImageLibrary.mockResolvedValue({ assets: [{ uri: 'file:///photo.jpg' }] });
+      mockDetect.mockResolvedValue({ values: [] });
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
-      await waitFor(() => expect(alertSpy).toHaveBeenCalled())
-      expect(mockResolveDestination).not.toHaveBeenCalled()
-    })
+      await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+      expect(mockResolveDestination).not.toHaveBeenCalled();
+    });
 
-    it("resolves nothing when the picker comes back empty", async () => {
-      mockLaunchImageLibrary.mockResolvedValue({ assets: [] })
+    it('resolves nothing when the picker comes back empty', async () => {
+      mockLaunchImageLibrary.mockResolvedValue({ assets: [] });
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
-      expect(mockDetect).not.toHaveBeenCalled()
-      expect(mockResolveDestination).not.toHaveBeenCalled()
-    })
+      expect(mockDetect).not.toHaveBeenCalled();
+      expect(mockResolveDestination).not.toHaveBeenCalled();
+    });
 
     /**
      * processInvoice drops whatever it is handed while a scan is in flight, so a picker
      * opened now would cost the user a trip through the gallery and end in silence.
      */
-    it("stays shut while a scan is already in flight", async () => {
-      mockResolveDestination.mockReturnValue(new Promise(() => {}))
+    it('stays shut while a scan is already in flight', async () => {
+      mockResolveDestination.mockReturnValue(new Promise(() => {}));
 
-      const screen = await renderScreen()
+      const screen = await renderScreen();
       await act(async () => {
-        lastReadCode?.({ nativeEvent: { codeStringValue: "lnbc1inflight" } })
-      })
+        lastReadCode?.({ nativeEvent: { codeStringValue: 'lnbc1inflight' } });
+      });
 
-      await openGallery(screen)
+      await openGallery(screen);
 
-      expect(mockLaunchImageLibrary).not.toHaveBeenCalled()
-    })
+      expect(mockLaunchImageLibrary).not.toHaveBeenCalled();
+    });
 
-    it("surfaces a picker failure instead of dying on it", async () => {
-      mockLaunchImageLibrary.mockRejectedValue(new Error("picker exploded"))
+    it('surfaces a picker failure instead of dying on it', async () => {
+      mockLaunchImageLibrary.mockRejectedValue(new Error('picker exploded'));
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
-      await waitFor(() =>
-        expect(alertSpy).toHaveBeenCalledWith("Unexpected error occurred"),
-      )
-      expect(mockReportError).toHaveBeenCalledWith(
-        "scanning-qrcode",
-        new Error("picker exploded"),
-      )
-    })
+      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Unexpected error occurred'));
+      expect(mockReportError).toHaveBeenCalledWith('scanning-qrcode', new Error('picker exploded'));
+    });
 
     /**
      * A native module can reject with something that is not an Error, and narrowing the
      * catch on instanceof would drop those rejections with no alert and nothing reported.
      * What it rejected with belongs in error reporting, not in a dialog.
      */
-    it("surfaces a picker rejection that is not an Error", async () => {
-      mockLaunchImageLibrary.mockRejectedValue({ code: "E_PICKER_UNAVAILABLE" })
+    it('surfaces a picker rejection that is not an Error', async () => {
+      mockLaunchImageLibrary.mockRejectedValue({ code: 'E_PICKER_UNAVAILABLE' });
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
-      await waitFor(() =>
-        expect(alertSpy).toHaveBeenCalledWith("Unexpected error occurred"),
-      )
+      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Unexpected error occurred'));
       expect(mockReportError).toHaveBeenCalledWith(
-        "scanning-qrcode",
+        'scanning-qrcode',
         new Error('{"code":"E_PICKER_UNAVAILABLE"}'),
-      )
-    })
+      );
+    });
 
-    it("tells the user when the image library permission was refused", async () => {
-      mockLaunchImageLibrary.mockResolvedValue({ errorCode: "permission" })
+    it('tells the user when the image library permission was refused', async () => {
+      mockLaunchImageLibrary.mockResolvedValue({ errorCode: 'permission' });
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
-      await waitFor(() => expect(mockToastShow).toHaveBeenCalled())
-      expect(mockDetect).not.toHaveBeenCalled()
-    })
+      await waitFor(() => expect(mockToastShow).toHaveBeenCalled());
+      expect(mockDetect).not.toHaveBeenCalled();
+    });
 
-    it("does not go quiet when the picker fails for any other reason", async () => {
+    it('does not go quiet when the picker fails for any other reason', async () => {
       mockLaunchImageLibrary.mockResolvedValue({
-        errorCode: "others",
-        errorMessage: "Unsupported file type",
-      })
+        errorCode: 'others',
+        errorMessage: 'Unsupported file type',
+      });
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
-      await waitFor(() => expect(alertSpy).toHaveBeenCalled())
+      await waitFor(() => expect(alertSpy).toHaveBeenCalled());
       expect(mockReportError).toHaveBeenCalledWith(
-        "scanning-qrcode",
-        new Error("Image library failed: others Unsupported file type"),
-      )
-      expect(mockToastShow).not.toHaveBeenCalled()
-      expect(mockDetect).not.toHaveBeenCalled()
-    })
-  })
-})
+        'scanning-qrcode',
+        new Error('Image library failed: others Unsupported file type'),
+      );
+      expect(mockToastShow).not.toHaveBeenCalled();
+      expect(mockDetect).not.toHaveBeenCalled();
+    });
+  });
+});
 
-describe("ScanningQRCodeScreen permissions, alerts and paste", () => {
+describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
   beforeEach(() =>
     resetScreenMocks({
-      myWalletIds: ["wallet-1"],
+      myWalletIds: ['wallet-1'],
       bitcoinNetwork: Network.Mainnet,
-      lnurlDomains: ["blink.sv"],
+      lnurlDomains: ['blink.sv'],
     }),
-  )
+  );
 
-  describe("camera permission", () => {
+  describe('camera permission', () => {
     const renderWithoutCamera = async () => {
       const screen = render(
         <ContextForScreen>
           <ScanningQRCodeScreen />
         </ContextForScreen>,
-      )
-      await act(async () => {})
-      return screen
-    }
+      );
+      await act(async () => {});
+      return screen;
+    };
 
-    it("checks the ios camera permission and skips the request when granted", async () => {
-      await renderScreen()
+    it('checks the ios camera permission and skips the request when granted', async () => {
+      await renderScreen();
 
-      expect(check).toHaveBeenCalledWith("ios-camera")
-      expect(request).not.toHaveBeenCalled()
-    })
+      expect(check).toHaveBeenCalledWith('ios-camera');
+      expect(request).not.toHaveBeenCalled();
+    });
 
-    it("checks the android camera permission on android", async () => {
-      const originalOS = Platform.OS
-      Object.defineProperty(Platform, "OS", { value: "android", configurable: true })
+    it('checks the android camera permission on android', async () => {
+      const originalOS = Platform.OS;
+      Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
       try {
-        await renderScreen()
-        expect(check).toHaveBeenCalledWith("android-camera")
+        await renderScreen();
+        expect(check).toHaveBeenCalledWith('android-camera');
       } finally {
-        Object.defineProperty(Platform, "OS", { value: originalOS, configurable: true })
+        Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
       }
-    })
+    });
 
-    it("requests the permission when not yet granted and shows the camera once given", async () => {
-      jest.mocked(check).mockResolvedValueOnce("denied")
-      jest.mocked(request).mockResolvedValueOnce("granted")
+    it('requests the permission when not yet granted and shows the camera once given', async () => {
+      jest.mocked(check).mockResolvedValueOnce('denied');
+      jest.mocked(request).mockResolvedValueOnce('granted');
 
-      await renderScreen()
+      await renderScreen();
 
-      expect(request).toHaveBeenCalledWith("ios-camera")
-      expect(lastReadCode).not.toBeNull()
-    })
+      expect(request).toHaveBeenCalledWith('ios-camera');
+      expect(lastReadCode).not.toBeNull();
+    });
 
-    it("asks for the permission and opens settings when it is refused", async () => {
-      jest.mocked(check).mockResolvedValueOnce("denied")
-      jest.mocked(request).mockResolvedValueOnce("blocked")
-      const openSettings = jest
-        .spyOn(Linking, "openSettings")
-        .mockResolvedValueOnce(undefined)
+    it('asks for the permission and opens settings when it is refused', async () => {
+      jest.mocked(check).mockResolvedValueOnce('denied');
+      jest.mocked(request).mockResolvedValueOnce('blocked');
+      const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValueOnce(undefined);
 
-      const screen = await renderWithoutCamera()
+      const screen = await renderWithoutCamera();
 
-      expect(screen.getByText("We need permission to use your camera")).toBeTruthy()
-      expect(lastReadCode).toBeNull()
-      fireEvent.press(screen.getByText("Open Settings"))
-      await act(async () => {})
-      expect(openSettings).toHaveBeenCalled()
-      expect(alertSpy).not.toHaveBeenCalled()
-    })
+      expect(screen.getByText('We need permission to use your camera')).toBeTruthy();
+      expect(lastReadCode).toBeNull();
+      fireEvent.press(screen.getByText('Open Settings'));
+      await act(async () => {});
+      expect(openSettings).toHaveBeenCalled();
+      expect(alertSpy).not.toHaveBeenCalled();
+    });
 
-    it("alerts when settings cannot be opened", async () => {
-      jest.mocked(check).mockResolvedValueOnce("denied")
-      jest.mocked(request).mockResolvedValueOnce("denied")
-      jest.spyOn(Linking, "openSettings").mockRejectedValueOnce(new Error("no settings"))
+    it('alerts when settings cannot be opened', async () => {
+      jest.mocked(check).mockResolvedValueOnce('denied');
+      jest.mocked(request).mockResolvedValueOnce('denied');
+      jest.spyOn(Linking, 'openSettings').mockRejectedValueOnce(new Error('no settings'));
 
-      const screen = await renderWithoutCamera()
-      fireEvent.press(screen.getByText("Open Settings"))
+      const screen = await renderWithoutCamera();
+      fireEvent.press(screen.getByText('Open Settings'));
 
-      await waitFor(() =>
-        expect(alertSpy).toHaveBeenCalledWith("Unable to open settings"),
-      )
-    })
+      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Unable to open settings'));
+    });
 
-    it("says there is no camera when the permission is unavailable", async () => {
-      jest.mocked(check).mockResolvedValueOnce("denied")
-      jest.mocked(request).mockResolvedValueOnce("unavailable")
+    it('says there is no camera when the permission is unavailable', async () => {
+      jest.mocked(check).mockResolvedValueOnce('denied');
+      jest.mocked(request).mockResolvedValueOnce('unavailable');
 
-      const screen = await renderWithoutCamera()
+      const screen = await renderWithoutCamera();
 
-      expect(screen.getByText("No camera found")).toBeTruthy()
-      expect(screen.queryByText("Open Settings")).toBeNull()
-      expect(lastReadCode).toBeNull()
-    })
-  })
+      expect(screen.getByText('No camera found')).toBeTruthy();
+      expect(screen.queryByText('Open Settings')).toBeNull();
+      expect(lastReadCode).toBeNull();
+    });
+  });
 
-  it("forgets scanned codes when the screen loses focus", async () => {
+  it('forgets scanned codes when the screen loses focus', async () => {
     mockResolveDestination.mockResolvedValue({
       valid: false,
       invalidReason: InvalidDestinationReason.UnknownDestination,
       invalidPaymentDestination: {},
-    })
+    });
 
-    const screen = await renderScreen()
-    await fireScan("repeat-me")
-    await waitFor(() => expect(alertSpy).toHaveBeenCalledTimes(1))
+    const screen = await renderScreen();
+    await fireScan('repeat-me');
+    await waitFor(() => expect(alertSpy).toHaveBeenCalledTimes(1));
     await act(async () => {
-      alertSpy.mock.calls[0][2]?.[0].onPress?.()
-    })
+      alertSpy.mock.calls[0][2]?.[0].onPress?.();
+    });
 
-    mockIsFocused.mockReturnValue(false)
+    mockIsFocused.mockReturnValue(false);
     screen.rerender(
       <ContextForScreen>
         <ScanningQRCodeScreen />
       </ContextForScreen>,
-    )
-    expect(screen.UNSAFE_queryAllByType("Camera" as never)).toHaveLength(0)
+    );
+    expect(screen.UNSAFE_queryAllByType('Camera' as never)).toHaveLength(0);
 
-    mockIsFocused.mockReturnValue(true)
+    mockIsFocused.mockReturnValue(true);
     screen.rerender(
       <ContextForScreen>
         <ScanningQRCodeScreen />
       </ContextForScreen>,
-    )
-    await fireScan("repeat-me")
+    );
+    await fireScan('repeat-me');
 
-    expect(mockResolveDestination).toHaveBeenCalledTimes(2)
-  })
+    expect(mockResolveDestination).toHaveBeenCalledTimes(2);
+  });
 
-  it("ignores an empty scan", async () => {
-    await renderScreen()
-    await fireScan("")
+  it('ignores an empty scan', async () => {
+    await renderScreen();
+    await fireScan('');
 
-    expect(mockResolveDestination).not.toHaveBeenCalled()
-  })
+    expect(mockResolveDestination).not.toHaveBeenCalled();
+  });
 
-  it("logs camera errors to the console", async () => {
-    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {})
-    await renderScreen()
+  it('logs camera errors to the console', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    await renderScreen();
 
-    lastCameraError?.({ nativeEvent: { errorMessage: "camera broke" } })
+    lastCameraError?.({ nativeEvent: { errorMessage: 'camera broke' } });
 
-    expect(consoleError).toHaveBeenCalledWith("camera broke")
-    consoleError.mockRestore()
-  })
+    expect(consoleError).toHaveBeenCalledWith('camera broke');
+    consoleError.mockRestore();
+  });
 
-  it("goes back when the close button is pressed", async () => {
-    const screen = await renderScreen()
-    fireEvent.press(screen.UNSAFE_getAllByProps({ name: "close" })[0])
+  it('goes back when the close button is pressed', async () => {
+    const screen = await renderScreen();
+    fireEvent.press(screen.UNSAFE_getAllByProps({ name: 'close' })[0]);
 
-    expect(mockGoBack).toHaveBeenCalled()
-  })
+    expect(mockGoBack).toHaveBeenCalled();
+  });
 
-  describe("invalid destinations", () => {
+  describe('invalid destinations', () => {
     const resolveInvalid = (invalidReason: string) =>
       mockResolveDestination.mockResolvedValue({
         valid: false,
         invalidReason,
         invalidPaymentDestination: {},
-      })
+      });
 
     const pressAlertButton = async (index: number) => {
-      const [, , buttons] = alertSpy.mock.calls[0]
+      const [, , buttons] = alertSpy.mock.calls[0];
       await act(async () => {
-        buttons?.[index].onPress?.()
-      })
-    }
+        buttons?.[index].onPress?.();
+      });
+    };
 
-    it("explains an expired invoice and resumes scanning on OK", async () => {
-      resolveInvalid("InvoiceExpired")
+    it('explains an expired invoice and resumes scanning on OK', async () => {
+      resolveInvalid('InvoiceExpired');
 
-      await renderScreen()
-      await fireScan("lnbc1expired")
+      await renderScreen();
+      await fireScan('lnbc1expired');
 
       await waitFor(() =>
         expect(alertSpy).toHaveBeenCalledWith(
-          "Invalid QR Code",
-          "We found:\n\nlnbc1expired\n\nThis invoice has expired",
-          [{ text: "OK", onPress: expect.any(Function) }],
+          'Invalid QR Code',
+          'We found:\n\nlnbc1expired\n\nThis invoice has expired',
+          [{ text: 'OK', onPress: expect.any(Function) }],
         ),
-      )
-      await pressAlertButton(0)
-      await fireScan("lnbc1next")
-      expect(mockResolveDestination).toHaveBeenCalledTimes(2)
-    })
+      );
+      await pressAlertButton(0);
+      await fireScan('lnbc1next');
+      expect(mockResolveDestination).toHaveBeenCalledTimes(2);
+    });
 
-    it("resumes scanning after OK on an unknown non-url destination", async () => {
-      resolveInvalid("UnknownDestination")
+    it('resumes scanning after OK on an unknown non-url destination', async () => {
+      resolveInvalid('UnknownDestination');
 
-      await renderScreen()
-      await fireScan("plain text")
-      await waitFor(() => expect(alertSpy).toHaveBeenCalled())
-      await pressAlertButton(0)
-      await fireScan("more text")
+      await renderScreen();
+      await fireScan('plain text');
+      await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+      await pressAlertButton(0);
+      await fireScan('more text');
 
-      expect(mockResolveDestination).toHaveBeenCalledTimes(2)
-    })
+      expect(mockResolveDestination).toHaveBeenCalledTimes(2);
+    });
 
-    it("treats a non-http url as an invalid code rather than a link", async () => {
-      resolveInvalid("UnknownDestination")
+    it('treats a non-http url as an invalid code rather than a link', async () => {
+      resolveInvalid('UnknownDestination');
 
-      await renderScreen()
-      await fireScan("ftp://files.example.com")
+      await renderScreen();
+      await fireScan('ftp://files.example.com');
 
       await waitFor(() =>
         expect(alertSpy).toHaveBeenCalledWith(
-          "Invalid QR Code",
-          expect.stringContaining("ftp://files.example.com"),
+          'Invalid QR Code',
+          expect.stringContaining('ftp://files.example.com'),
           expect.anything(),
         ),
-      )
-    })
+      );
+    });
 
-    it("offers to open an unknown http link and declines on No", async () => {
-      resolveInvalid("UnknownDestination")
-      const openURL = jest.spyOn(Linking, "openURL")
+    it('offers to open an unknown http link and declines on No', async () => {
+      resolveInvalid('UnknownDestination');
+      const openURL = jest.spyOn(Linking, 'openURL');
 
-      await renderScreen()
-      await fireScan("https://example.com/page")
+      await renderScreen();
+      await fireScan('https://example.com/page');
 
       await waitFor(() =>
         expect(alertSpy).toHaveBeenCalledWith(
-          "Open Link",
-          "https://example.com/page\n\nAre you sure you want to open this link?",
+          'Open Link',
+          'https://example.com/page\n\nAre you sure you want to open this link?',
           [
-            { text: "No", onPress: expect.any(Function) },
-            { text: "Yes", onPress: expect.any(Function) },
+            { text: 'No', onPress: expect.any(Function) },
+            { text: 'Yes', onPress: expect.any(Function) },
           ],
         ),
-      )
-      await pressAlertButton(0)
-      expect(openURL).not.toHaveBeenCalled()
+      );
+      await pressAlertButton(0);
+      expect(openURL).not.toHaveBeenCalled();
 
-      await fireScan("https://example.com/other")
-      expect(mockResolveDestination).toHaveBeenCalledTimes(2)
-    })
+      await fireScan('https://example.com/other');
+      expect(mockResolveDestination).toHaveBeenCalledTimes(2);
+    });
 
-    it("opens an unknown http link in the browser on Yes", async () => {
-      resolveInvalid("UnknownDestination")
-      const openURL = jest.spyOn(Linking, "openURL").mockResolvedValueOnce(undefined)
+    it('opens an unknown http link in the browser on Yes', async () => {
+      resolveInvalid('UnknownDestination');
+      const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce(undefined);
 
-      await renderScreen()
-      await fireScan("http://example.com")
-      await waitFor(() => expect(alertSpy).toHaveBeenCalled())
-      await pressAlertButton(1)
+      await renderScreen();
+      await fireScan('http://example.com');
+      await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+      await pressAlertButton(1);
 
-      expect(openURL).toHaveBeenCalledWith("http://example.com")
-      expect(alertSpy).toHaveBeenCalledTimes(1)
-    })
+      expect(openURL).toHaveBeenCalledWith('http://example.com');
+      expect(alertSpy).toHaveBeenCalledTimes(1);
+    });
 
-    it("alerts the error when the browser cannot open the link", async () => {
-      resolveInvalid("UnknownDestination")
-      jest.spyOn(Linking, "openURL").mockRejectedValueOnce(new Error("cannot open"))
+    it('alerts the error when the browser cannot open the link', async () => {
+      resolveInvalid('UnknownDestination');
+      jest.spyOn(Linking, 'openURL').mockRejectedValueOnce(new Error('cannot open'));
 
-      await renderScreen()
-      await fireScan("https://broken.example.com")
-      await waitFor(() => expect(alertSpy).toHaveBeenCalled())
-      await pressAlertButton(1)
+      await renderScreen();
+      await fireScan('https://broken.example.com');
+      await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+      await pressAlertButton(1);
 
-      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith("Error: cannot open"))
-    })
+      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Error: cannot open'));
+    });
 
-    it("falls back to the invalid code alert for any other reason", async () => {
-      resolveInvalid("SelfPayment")
+    it('falls back to the invalid code alert for any other reason', async () => {
+      resolveInvalid('SelfPayment');
 
-      await renderScreen()
-      await fireScan("lnbc1self")
+      await renderScreen();
+      await fireScan('lnbc1self');
 
       await waitFor(() =>
         expect(alertSpy).toHaveBeenCalledWith(
-          "Invalid QR Code",
-          "We found:\n\nlnbc1self\n\nThis is not a valid Bitcoin address or Lightning invoice",
-          [{ text: "OK", onPress: expect.any(Function) }],
+          'Invalid QR Code',
+          'We found:\n\nlnbc1self\n\nThis is not a valid Bitcoin address or Lightning invoice',
+          [{ text: 'OK', onPress: expect.any(Function) }],
         ),
-      )
-      await pressAlertButton(0)
-      await fireScan("lnbc1again")
-      expect(mockResolveDestination).toHaveBeenCalledTimes(2)
-    })
-  })
+      );
+      await pressAlertButton(0);
+      await fireScan('lnbc1again');
+      expect(mockResolveDestination).toHaveBeenCalledTimes(2);
+    });
+  });
 
-  describe("pasting from the clipboard", () => {
+  describe('pasting from the clipboard', () => {
     const pressPaste = async (screen: RenderAPI) => {
       await act(async () => {
-        fireEvent.press(screen.UNSAFE_getAllByProps({ name: "clipboard" })[0])
-      })
-    }
+        fireEvent.press(screen.UNSAFE_getAllByProps({ name: 'clipboard' })[0]);
+      });
+    };
 
-    it("resolves the clipboard contents", async () => {
-      jest.mocked(Clipboard.getString).mockResolvedValueOnce("lnbc1pasted")
+    it('resolves the clipboard contents', async () => {
+      jest.mocked(Clipboard.getString).mockResolvedValueOnce('lnbc1pasted');
       mockResolveDestination.mockResolvedValue({
         valid: true,
         destinationDirection: DestinationDirection.Send,
-        validDestination: { paymentType: "Lightning" },
-      })
+        validDestination: { paymentType: 'Lightning' },
+      });
 
-      const screen = await renderScreen()
-      await pressPaste(screen)
+      const screen = await renderScreen();
+      await pressPaste(screen);
 
       await waitFor(() =>
         expect(mockResolveDestination).toHaveBeenCalledWith(
-          expect.objectContaining({ rawInput: "lnbc1pasted" }),
+          expect.objectContaining({ rawInput: 'lnbc1pasted' }),
           expect.anything(),
-          "blink.sv",
+          'blink.sv',
         ),
-      )
-    })
+      );
+    });
 
-    it("reports a clipboard failure", async () => {
-      jest.mocked(Clipboard.getString).mockRejectedValueOnce(new Error("no clipboard"))
+    it('reports a clipboard failure', async () => {
+      jest.mocked(Clipboard.getString).mockRejectedValueOnce(new Error('no clipboard'));
 
-      const screen = await renderScreen()
-      await pressPaste(screen)
+      const screen = await renderScreen();
+      await pressPaste(screen);
 
-      await waitFor(() =>
-        expect(alertSpy).toHaveBeenCalledWith("Unexpected error occurred"),
-      )
-      expect(mockReportError).toHaveBeenCalledWith(
-        "scanning-qrcode",
-        new Error("no clipboard"),
-      )
-      expect(mockResolveDestination).not.toHaveBeenCalled()
-    })
-  })
+      await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Unexpected error occurred'));
+      expect(mockReportError).toHaveBeenCalledWith('scanning-qrcode', new Error('no clipboard'));
+      expect(mockResolveDestination).not.toHaveBeenCalled();
+    });
+  });
 
-  describe("gallery edge cases", () => {
+  describe('gallery edge cases', () => {
     const openGallery = async (screen: RenderAPI) => {
       await act(async () => {
-        fireEvent.press(screen.getByTestId("open-gallery"))
-      })
-    }
+        fireEvent.press(screen.getByTestId('open-gallery'));
+      });
+    };
 
-    it("shows the permission message through the toast", async () => {
-      mockLaunchImageLibrary.mockResolvedValue({ errorCode: "permission" })
+    it('shows the permission message through the toast', async () => {
+      mockLaunchImageLibrary.mockResolvedValue({ errorCode: 'permission' });
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
-      await waitFor(() => expect(mockToastShow).toHaveBeenCalled())
-      const { message, LL } = mockToastShow.mock.calls[0][0]
+      await waitFor(() => expect(mockToastShow).toHaveBeenCalled());
+      const { message, LL } = mockToastShow.mock.calls[0][0];
       expect(message(LL)).toBe(
         "We don't have permissions to access the image library.  Please check app settings for your platform.",
-      )
-    })
+      );
+    });
 
-    it("reports a picker failure with no message", async () => {
-      mockLaunchImageLibrary.mockResolvedValue({ errorCode: "camera_unavailable" })
+    it('reports a picker failure with no message', async () => {
+      mockLaunchImageLibrary.mockResolvedValue({ errorCode: 'camera_unavailable' });
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
       await waitFor(() =>
         expect(mockReportError).toHaveBeenCalledWith(
-          "scanning-qrcode",
-          new Error("Image library failed: camera_unavailable "),
+          'scanning-qrcode',
+          new Error('Image library failed: camera_unavailable '),
         ),
-      )
-      expect(alertSpy).toHaveBeenCalledWith("Unexpected error occurred")
-    })
+      );
+      expect(alertSpy).toHaveBeenCalledWith('Unexpected error occurred');
+    });
 
-    it("says no QR was found when the decoder returns nothing", async () => {
-      mockLaunchImageLibrary.mockResolvedValue({ assets: [{ uri: "file:///x.jpg" }] })
-      mockDetect.mockResolvedValue(null)
+    it('says no QR was found when the decoder returns nothing', async () => {
+      mockLaunchImageLibrary.mockResolvedValue({ assets: [{ uri: 'file:///x.jpg' }] });
+      mockDetect.mockResolvedValue(null);
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
       await waitFor(() =>
-        expect(alertSpy).toHaveBeenCalledWith("We could not find a QR code in the image"),
-      )
-    })
+        expect(alertSpy).toHaveBeenCalledWith('We could not find a QR code in the image'),
+      );
+    });
 
-    it("does nothing when the picker returns no assets field", async () => {
-      mockLaunchImageLibrary.mockResolvedValue({ didCancel: true })
+    it('does nothing when the picker returns no assets field', async () => {
+      mockLaunchImageLibrary.mockResolvedValue({ didCancel: true });
 
-      const screen = await renderScreen()
-      await openGallery(screen)
+      const screen = await renderScreen();
+      await openGallery(screen);
 
-      expect(mockDetect).not.toHaveBeenCalled()
-      expect(alertSpy).not.toHaveBeenCalled()
-    })
-  })
-})
+      expect(mockDetect).not.toHaveBeenCalled();
+      expect(alertSpy).not.toHaveBeenCalled();
+    });
+  });
+});

@@ -1,15 +1,14 @@
-import { useCallback } from "react"
-
-import { usePersistentStateContext } from "@app/store/persistent-state"
+import { usePersistentStateContext } from '@app/store/persistent-state';
 import {
   getAlwaysHideBalance,
   withAlwaysHideBalance,
-} from "@app/store/persistent-state/hide-balance"
+} from '@app/store/persistent-state/hide-balance';
+import { useCallback } from 'react';
 
 type HideBalanceSettingReturn = {
-  alwaysHideBalance: boolean
-  setAlwaysHideBalance: (alwaysHideBalance: boolean) => void
-}
+  alwaysHideBalance: boolean;
+  setAlwaysHideBalance: (alwaysHideBalance: boolean) => void;
+};
 
 /**
  * The "Always hide balance" setting from the Security screen. Deliberately does not
@@ -17,17 +16,17 @@ type HideBalanceSettingReturn = {
  * one-shot adoption lives in HideAmountContainer where it can only run once.
  */
 export const useHideBalanceSetting = (): HideBalanceSettingReturn => {
-  const { persistentState, updateState } = usePersistentStateContext()
+  const { persistentState, updateState } = usePersistentStateContext();
 
   const setAlwaysHideBalance = useCallback(
     (alwaysHideBalance: boolean) => {
-      updateState((prev) => prev && withAlwaysHideBalance(prev, alwaysHideBalance))
+      updateState((prev) => prev && withAlwaysHideBalance(prev, alwaysHideBalance));
     },
     [updateState],
-  )
+  );
 
   return {
     alwaysHideBalance: getAlwaysHideBalance(persistentState),
     setAlwaysHideBalance,
-  }
-}
+  };
+};

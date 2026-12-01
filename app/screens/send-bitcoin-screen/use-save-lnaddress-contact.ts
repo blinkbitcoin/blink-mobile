@@ -1,13 +1,12 @@
-import React from "react"
-import { gql } from "@apollo/client"
-import { utils as lnurlUtils } from "lnurl-pay"
-import { PaymentType } from "@blinkbitcoin/blink-client"
-import crashlytics from "@react-native-firebase/crashlytics"
-
-import { ContactType, useContactCreateMutation } from "@app/graphql/generated"
-import { useActiveWallet } from "@app/hooks/use-active-wallet"
-import { findOrCreateContact as bridgeFindOrCreateContact } from "@app/self-custodial/bridge"
-import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
+import { gql } from '@apollo/client';
+import { ContactType, useContactCreateMutation } from '@app/graphql/generated';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import { findOrCreateContact as bridgeFindOrCreateContact } from '@app/self-custodial/bridge';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import crashlytics from '@react-native-firebase/crashlytics';
+import { utils as lnurlUtils } from 'lnurl-pay';
+import React from 'react';
 
 gql`
   mutation contactCreate($input: ContactCreateInput!) {
@@ -20,19 +19,19 @@ gql`
       }
     }
   }
-`
+`;
 
 type SaveLnAddressContactParams = {
-  paymentType: PaymentType
-  destination: string
-  isMerchant?: boolean
-}
-type SaveLnAddressContactResult = { saved: boolean; handle?: string }
+  paymentType: PaymentType;
+  destination: string;
+  isMerchant?: boolean;
+};
+type SaveLnAddressContactResult = { saved: boolean; handle?: string };
 
 export const useSaveLnAddressContact = () => {
-  const [contactCreate] = useContactCreateMutation()
-  const { isSelfCustodial } = useActiveWallet()
-  const { sdk } = useSelfCustodialWallet()
+  const [contactCreate] = useContactCreateMutation();
+  const { isSelfCustodial } = useActiveWallet();
+  const { sdk } = useSelfCustodialWallet();
 
   return React.useCallback(
     async ({
@@ -40,32 +39,30 @@ export const useSaveLnAddressContact = () => {
       destination,
       isMerchant,
     }: SaveLnAddressContactParams): Promise<SaveLnAddressContactResult> => {
-      if (paymentType !== PaymentType.Lnurl) return { saved: false }
-      if (isMerchant) return { saved: false }
+      if (paymentType !== PaymentType.Lnurl) return { saved: false };
+      if (isMerchant) return { saved: false };
 
-      const parsed = lnurlUtils.parseLightningAddress(destination)
-      if (!parsed) return { saved: false }
+      const parsed = lnurlUtils.parseLightningAddress(destination);
+      if (!parsed) return { saved: false };
 
-      const handle = `${parsed.username}@${parsed.domain}`
+      const handle = `${parsed.username}@${parsed.domain}`;
 
       if (isSelfCustodial) {
-        if (!sdk) return { saved: false }
+        if (!sdk) return { saved: false };
         try {
-          await bridgeFindOrCreateContact(sdk, handle, handle)
-          return { saved: true, handle }
+          await bridgeFindOrCreateContact(sdk, handle, handle);
+          return { saved: true, handle };
         } catch (err) {
-          crashlytics().log(
-            `[self-custodial contacts] auto-save failed for ${handle}: ${err}`,
-          )
-          return { saved: false, handle }
+          crashlytics().log(`[self-custodial contacts] auto-save failed for ${handle}: ${err}`);
+          return { saved: false, handle };
         }
       }
 
       await contactCreate({
         variables: { input: { handle, type: ContactType.Lnaddress } },
-      })
-      return { saved: true, handle }
+      });
+      return { saved: true, handle };
     },
     [contactCreate, isSelfCustodial, sdk],
-  )
-}
+  );
+};

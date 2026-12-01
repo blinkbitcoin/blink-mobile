@@ -1,26 +1,26 @@
-import type { Config } from "jest"
+import type { Config } from 'jest';
 
 // Jest only defaults NODE_ENV to "test" when it is unset, so a shell that
 // exports NODE_ENV=development leaks into the run. react-native-gesture-handler
 // keys its dev-only "must be used as a descendant of GestureHandlerRootView"
 // guard off NODE_ENV, which makes screen tests throw on such machines while
 // passing in CI. Pin it here, before any transform or module load happens.
-process.env.NODE_ENV = "test"
+process.env.NODE_ENV = 'test';
 
 const config: Config = {
-  preset: "@react-native/jest-preset",
+  preset: '@react-native/jest-preset',
   setupFiles: [
-    "./node_modules/@react-native/jest-preset/jest/setup.js",
-    "./node_modules/react-native-gesture-handler/jestSetup.js",
+    './node_modules/@react-native/jest-preset/jest/setup.js',
+    './node_modules/react-native-gesture-handler/jestSetup.js',
     // Tests render screens on their own, without the GestureHandlerRootView app.tsx
     // wraps the app in; gesture-handler 3 would otherwise throw for every
     // GestureDetector, including the ones inside its ScrollView and FlatList.
-    "./node_modules/react-native-gesture-handler/jest-setup/disableRootViewCheck.js",
+    './node_modules/react-native-gesture-handler/jest-setup/disableRootViewCheck.js',
   ],
   setupFilesAfterEnv: [
-    "@testing-library/jest-native/extend-expect",
-    "<rootDir>/jest.setup.ts",
-    "<rootDir>/jest.setup-after-env.ts",
+    '@testing-library/jest-native/extend-expect',
+    '<rootDir>/jest.setup.ts',
+    '<rootDir>/jest.setup-after-env.ts',
   ],
   // Stopgap against CPU-starved CI runners pushing borderline tests past the
   // 5s default (issue #3815). Genuine hangs are fixed at the source; this only
@@ -30,90 +30,82 @@ const config: Config = {
     // swc strips the types and compiles to CommonJS without loading TypeScript, so the
     // tests do not depend on TypeScript's JavaScript API (which TypeScript 7 no longer
     // ships). Type errors are `pnpm check:types`'s job.
-    "\\.(ts|tsx)$": [
-      "@swc/jest",
+    '\\.(ts|tsx)$': [
+      '@swc/jest',
       {
         jsc: {
-          parser: { syntax: "typescript", tsx: true },
-          transform: { react: { runtime: "automatic" } },
+          parser: { syntax: 'typescript', tsx: true },
+          transform: { react: { runtime: 'automatic' } },
         },
-        module: { type: "commonjs" },
+        module: { type: 'commonjs' },
       },
     ],
-    "\\.js$": "babel-jest",
-    "^.+\\.svg$": "jest-transform-stub",
+    '\\.js$': 'babel-jest',
+    '^.+\\.svg$': 'jest-transform-stub',
   },
   // A test sits beside the module it tests (app/x.spec.ts for app/x.ts); __tests__/ keeps
   // the shared helpers and the few tests of no single module.
-  testRegex: "/(app|__tests__)/.*\\.(test|spec)\\.(ts|tsx|js)$",
+  testRegex: '/(app|__tests__)/.*\\.(test|spec)\\.(ts|tsx|js)$',
   // Other checkouts inside this one: shared-workflows, which CI checks out
   // into .workflows/, and local git worktrees under .claude/worktrees/.
   // Without this Jest collects their tests too.
-  testPathIgnorePatterns: [
-    "/node_modules/",
-    "<rootDir>/\\.workflows/",
-    "<rootDir>/\\.claude/",
-  ],
-  modulePathIgnorePatterns: ["<rootDir>/\\.workflows/", "<rootDir>/\\.claude/"],
-  coveragePathIgnorePatterns: [
-    "/node_modules/",
-    "<rootDir>/\\.workflows/",
-    "<rootDir>/\\.claude/",
-  ],
-  moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
-  rootDir: ".",
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/\\.workflows/', '<rootDir>/\\.claude/'],
+  modulePathIgnorePatterns: ['<rootDir>/\\.workflows/', '<rootDir>/\\.claude/'],
+  coveragePathIgnorePatterns: ['/node_modules/', '<rootDir>/\\.workflows/', '<rootDir>/\\.claude/'],
+  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
+  rootDir: '.',
   // Reanimated 4.7+ ships the resolver Jest needs (it wraps react-native-worklets'):
   // both libraries' web variants under Jest, where their native ones cannot run.
-  resolver: "./node_modules/react-native-reanimated/jest/resolver.js",
+  resolver: './node_modules/react-native-reanimated/jest/resolver.js',
   moduleNameMapper: {
-    "^@app/(.*)$": ["<rootDir>app/$1"],
-    "^@mocks/(.*)$": ["<rootDir>__mocks__/$1"],
+    '^@app/(.*)$': ['<rootDir>app/$1'],
+    '^@mocks/(.*)$': ['<rootDir>__mocks__/$1'],
   },
   transformIgnorePatterns: [
-    "node_modules/(?!(react-native" +
-      "|@react-native-community" +
-      "|@react-native-firebase" +
-      "|@react-native-firebase/auth" +
-      "|@react-native" +
-      "|@react-navigation" +
-      "|react-native-animatable" +
-      "|react-native-secure-key-store" +
-      "|react-native-country-picker-modal" +
-      "|react-native-error-boundary" +
-      "|react-native-extended-stylesheet" +
-      "|react-native-haptic-feedback" +
-      "|react-native-keyboard-aware-scroll-view" +
-      "|react-native-modal" +
-      "|react-native-phone-number-input" +
-      "|react-native-ratings" +
-      "|react-native-reanimated" +
+    'node_modules/(?!(react-native' +
+      '|@react-native-community' +
+      '|@react-native-firebase' +
+      '|@react-native-firebase/auth' +
+      '|@react-native' +
+      '|@react-navigation' +
+      '|react-native-animatable' +
+      '|react-native-secure-key-store' +
+      '|react-native-country-picker-modal' +
+      '|react-native-error-boundary' +
+      '|react-native-extended-stylesheet' +
+      '|react-native-haptic-feedback' +
+      '|react-native-keyboard-aware-scroll-view' +
+      '|react-native-modal' +
+      '|react-native-phone-number-input' +
+      '|react-native-ratings' +
+      '|react-native-reanimated' +
       // gesture-handler 3.x ships ES modules only
-      "|react-native-gesture-handler" +
-      "|react-native-worklets" +
-      "|react-native-linear-gradient" +
-      "|react-native-root-siblings" +
-      "|react-native-screens" +
-      "|react-native-size-matters" +
-      "|react-native-splash-screen" +
-      "|react-native-toast-message" +
-      "|react-native-vector-icons" +
-      "|react-navigation-tabs" +
-      "|@rn-vui" +
-      "|rn-qr-generator" +
-      "|react-native-image-crop-picker" +
-      "|react-native-currency-picker" +
-      "|react-native-status-bar-height" +
-      "|react-native-auto-height-image" +
-      "|react-native-nfc-manager" +
-      "|uuid" +
-      "|@formatjs" +
-      "|react-native-inappbrowser-reborn" +
+      '|react-native-gesture-handler' +
+      '|react-native-worklets' +
+      '|react-native-linear-gradient' +
+      '|react-native-root-siblings' +
+      '|react-native-screens' +
+      '|react-native-size-matters' +
+      '|react-native-splash-screen' +
+      '|react-native-toast-message' +
+      '|react-native-vector-icons' +
+      '|react-navigation-tabs' +
+      '|@rn-vui' +
+      '|rn-qr-generator' +
+      '|react-native-image-crop-picker' +
+      '|react-native-currency-picker' +
+      '|react-native-status-bar-height' +
+      '|react-native-auto-height-image' +
+      '|react-native-nfc-manager' +
+      '|uuid' +
+      '|@formatjs' +
+      '|react-native-inappbrowser-reborn' +
       // supercluster (and its kdbush dependency) ship ESM only; Metro handles
       // that, Jest needs them transformed.
-      "|supercluster" +
-      "|kdbush" +
-      ")/)",
+      '|supercluster' +
+      '|kdbush' +
+      ')/)',
   ],
-}
+};
 
-export default config
+export default config;

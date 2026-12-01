@@ -1,29 +1,28 @@
-import { type BreezSdkInterface } from "@breeztech/breez-sdk-spark-react-native"
-import { PaymentType } from "@blinkbitcoin/blink-client"
-
-import { WalletCurrency } from "@app/graphql/generated"
-import {
+import { WalletCurrency } from '@app/graphql/generated';
+import type {
+  BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
   PaymentDetail,
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetMemo,
   SetAmount,
   SetSendingWalletDescriptor,
-  BaseCreatePaymentDetailsParams,
-} from "@app/screens/send-bitcoin-screen/payment-details/index.types"
-import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
-import { ConvertDirection } from "@app/types/payment"
+} from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { ConvertDirection } from '@app/types/payment';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
-import { buildConversionType } from "../bridge"
+import { buildConversionType } from '../bridge';
 
-import { createGetFee, createSendMutation } from "./send-helpers"
+import { createGetFee, createSendMutation } from './send-helpers';
 
 type CreateLightningParams<T extends WalletCurrency> = {
-  sdk: BreezSdkInterface
-  paymentRequest: string
-  unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>
-  hasAmount: boolean
-} & BaseCreatePaymentDetailsParams<T>
+  sdk: BreezSdkInterface;
+  paymentRequest: string;
+  unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>;
+  hasAmount: boolean;
+} & BaseCreatePaymentDetailsParams<T>;
 
 export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurrency>(
   params: CreateLightningParams<T>,
@@ -37,15 +36,15 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
     sendingWalletDescriptor,
     destinationSpecifiedMemo,
     senderSpecifiedMemo,
-  } = params
+  } = params;
 
-  const memo = destinationSpecifiedMemo || senderSpecifiedMemo
+  const memo = destinationSpecifiedMemo || senderSpecifiedMemo;
   const settlementAmount = convertMoneyAmount(
     unitOfAccountAmount,
     sendingWalletDescriptor.currency,
-  )
-  const btcAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc)
-  const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd
+  );
+  const btcAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc);
+  const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd;
 
   const prepareParams = {
     sdk,
@@ -58,7 +57,7 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
           completionTimeoutSecs: undefined,
         }
       : undefined,
-  }
+  };
 
   const sendPaymentAndGetFee: PaymentDetailSendPaymentGetFee<T> = settlementAmount.amount
     ? {
@@ -67,7 +66,7 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
         getFee: createGetFee(prepareParams),
         sendPaymentMutation: createSendMutation(prepareParams),
       }
-    : { canSendPayment: false, canGetFee: false }
+    : { canSendPayment: false, canGetFee: false };
 
   const setMemo: PaymentDetailSetMemo<T> = destinationSpecifiedMemo
     ? { canSetMemo: false }
@@ -78,22 +77,22 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
             ...params,
             senderSpecifiedMemo: newMemo,
           }),
-      }
+      };
 
   const setAmount: SetAmount<T> = (newAmount) =>
     createSelfCustodialLightningPaymentDetails({
       ...params,
       unitOfAccountAmount: newAmount,
-    })
+    });
 
   const setSendingWalletDescriptor: SetSendingWalletDescriptor<T> = (desc) =>
     createSelfCustodialLightningPaymentDetails({
       ...params,
       sendingWalletDescriptor: desc,
-    })
+    });
 
   const setConvertMoneyAmount = (fn: ConvertMoneyAmount) =>
-    createSelfCustodialLightningPaymentDetails({ ...params, convertMoneyAmount: fn })
+    createSelfCustodialLightningPaymentDetails({ ...params, convertMoneyAmount: fn });
 
   return {
     destination: paymentRequest,
@@ -111,5 +110,5 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
       : { canSetAmount: true as const, setAmount }),
     ...setMemo,
     ...sendPaymentAndGetFee,
-  } as PaymentDetail<T>
-}
+  } as PaymentDetail<T>;
+};

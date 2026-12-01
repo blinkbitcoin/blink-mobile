@@ -1,68 +1,68 @@
-import { buildFeeTierOptions } from "@app/screens/send-bitcoin-screen/fee-tier-options"
-import { FeeUnit } from "@app/screens/send-bitcoin-screen/hooks/fee-tiers.types"
+import { buildFeeTierOptions } from '@app/screens/send-bitcoin-screen/fee-tier-options';
+import { FeeUnit } from '@app/screens/send-bitcoin-screen/hooks/fee-tiers.types';
 
-jest.mock("react-native-fs", () => ({
-  DocumentDirectoryPath: "/test",
-}))
+jest.mock('react-native-fs', () => ({
+  DocumentDirectoryPath: '/test',
+}));
 
-jest.mock("@app/utils/date", () => ({
+jest.mock('@app/utils/date', () => ({
   formatDuration: (value: number, opts: { unit: string }) =>
-    `${value}${opts.unit === "minute" ? "m" : "h"}`,
-}))
+    `${value}${opts.unit === 'minute' ? 'm' : 'h'}`,
+}));
 
-describe("buildFeeTierOptions", () => {
+describe('buildFeeTierOptions', () => {
   const tiers = {
     fast: { feeAmount: 500, feeUnit: FeeUnit.Sats, etaMinutes: 10 },
     medium: { feeAmount: 300, feeUnit: FeeUnit.Sats, etaMinutes: 30 },
     slow: { feeAmount: 100, feeUnit: FeeUnit.Sats, etaMinutes: 60 },
-  }
+  };
 
   const labels = {
-    fast: "Fast",
-    medium: "Medium",
-    slow: "Slow",
-  }
+    fast: 'Fast',
+    medium: 'Medium',
+    slow: 'Slow',
+  };
 
-  it("formats options with label, detail, and id", () => {
+  it('formats options with label, detail, and id', () => {
     const result = buildFeeTierOptions({
       tiers,
       labels,
       formatFee: ({ feeAmount }) => `${feeAmount} sats`,
-      locale: "en",
+      locale: 'en',
       hasQuote: true,
-    })
+    });
 
-    expect(result).toHaveLength(3)
+    expect(result).toHaveLength(3);
     expect(result[0]).toEqual({
-      id: "fast",
-      label: "Fast (500 sats)",
-      detail: "~ 10m",
-    })
+      id: 'fast',
+      label: 'Fast (500 sats)',
+      detail: '~ 10m',
+    });
     expect(result[1]).toEqual({
-      id: "medium",
-      label: "Medium (300 sats)",
-      detail: "~ 30m",
-    })
+      id: 'medium',
+      label: 'Medium (300 sats)',
+      detail: '~ 30m',
+    });
     expect(result[2]).toEqual({
-      id: "slow",
-      label: "Slow (100 sats)",
-      detail: "~ 60m",
-    })
-  })
+      id: 'slow',
+      label: 'Slow (100 sats)',
+      detail: '~ 60m',
+    });
+  });
 
-  it("uses custom formatFee function", () => {
+  it('uses custom formatFee function', () => {
     const result = buildFeeTierOptions({
       tiers,
       labels,
       formatFee: ({ feeAmount }) => `${feeAmount} sat/vB`,
-      locale: "en",
+      locale: 'en',
       hasQuote: true,
-    })
+    });
 
-    expect(result[0].label).toBe("Fast (500 sat/vB)")
-  })
+    expect(result[0].label).toBe('Fast (500 sat/vB)');
+  });
 
-  it("renders the 24-hour payout queue in hours rather than minutes", () => {
+  it('renders the 24-hour payout queue in hours rather than minutes', () => {
     const result = buildFeeTierOptions({
       tiers: {
         ...tiers,
@@ -70,26 +70,26 @@ describe("buildFeeTierOptions", () => {
       },
       labels,
       formatFee: ({ feeAmount }) => `${feeAmount} sats`,
-      locale: "en",
+      locale: 'en',
       hasQuote: true,
-    })
+    });
 
-    expect(result[2].detail).toBe("~ 24h")
-  })
+    expect(result[2].detail).toBe('~ 24h');
+  });
 
-  it("keeps the existing 60-minute tier in minutes", () => {
+  it('keeps the existing 60-minute tier in minutes', () => {
     const result = buildFeeTierOptions({
       tiers,
       labels,
       formatFee: ({ feeAmount }) => `${feeAmount} sats`,
-      locale: "en",
+      locale: 'en',
       hasQuote: true,
-    })
+    });
 
-    expect(result[2].detail).toBe("~ 60m")
-  })
+    expect(result[2].detail).toBe('~ 60m');
+  });
 
-  it("keeps minutes when the eta is not a whole number of hours", () => {
+  it('keeps minutes when the eta is not a whole number of hours', () => {
     const result = buildFeeTierOptions({
       tiers: {
         ...tiers,
@@ -97,14 +97,14 @@ describe("buildFeeTierOptions", () => {
       },
       labels,
       formatFee: ({ feeAmount }) => `${feeAmount} sats`,
-      locale: "en",
+      locale: 'en',
       hasQuote: true,
-    })
+    });
 
-    expect(result[1].detail).toBe("~ 90m")
-  })
+    expect(result[1].detail).toBe('~ 90m');
+  });
 
-  it("omits the fee from the label until a quote has landed", () => {
+  it('omits the fee from the label until a quote has landed', () => {
     const result = buildFeeTierOptions({
       tiers: {
         fast: { feeAmount: 0, feeUnit: FeeUnit.Sats, etaMinutes: 10 },
@@ -113,15 +113,15 @@ describe("buildFeeTierOptions", () => {
       },
       labels,
       formatFee: ({ feeAmount }) => `${feeAmount} sats`,
-      locale: "en",
+      locale: 'en',
       hasQuote: false,
-    })
+    });
 
-    expect(result.map((option) => option.label)).toEqual(["Fast", "Medium", "Slow"])
-    expect(result.map((option) => option.detail)).toEqual(["~ 10m", "~ 60m", "~ 24h"])
-  })
+    expect(result.map((option) => option.label)).toEqual(['Fast', 'Medium', 'Slow']);
+    expect(result.map((option) => option.detail)).toEqual(['~ 10m', '~ 60m', '~ 24h']);
+  });
 
-  it("shows a settled zero fee as zero rather than as an absent one", () => {
+  it('shows a settled zero fee as zero rather than as an absent one', () => {
     const result = buildFeeTierOptions({
       tiers: {
         fast: { feeAmount: 0, feeUnit: FeeUnit.Sats, etaMinutes: 10 },
@@ -130,16 +130,16 @@ describe("buildFeeTierOptions", () => {
       },
       labels,
       formatFee: ({ feeAmount }) => `${feeAmount} sats`,
-      locale: "en",
+      locale: 'en',
       hasQuote: true,
-    })
+    });
 
     // An onchain address that resolves intraledger really is free; saying nothing reads
     // as "not quoted yet" instead.
     expect(result.map((option) => option.label)).toEqual([
-      "Fast (0 sats)",
-      "Medium (0 sats)",
-      "Slow (0 sats)",
-    ])
-  })
-})
+      'Fast (0 sats)',
+      'Medium (0 sats)',
+      'Slow (0 sats)',
+    ]);
+  });
+});

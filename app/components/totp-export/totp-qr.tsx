@@ -1,17 +1,15 @@
-import React from "react"
-import { View } from "react-native"
-import QRCode from "react-native-qrcode-svg"
-
-import { makeStyles } from "@rn-vui/themed"
+import { makeStyles } from '@rn-vui/themed';
+import { View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
 
 export const QrCodeComponent = ({ value }: { value: string }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <View style={styles.spacingAround}>
       <QRCode value={value} size={200} />
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   spacingAround: {
@@ -19,4 +17,4 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors._white,
     borderRadius: 10,
   },
-}))
+}));

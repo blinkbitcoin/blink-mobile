@@ -1,23 +1,17 @@
-import React from "react"
-import {
-  CommonActions,
-  RouteProp,
-  useNavigation,
-  useRoute,
-} from "@react-navigation/native"
-import { useTheme } from "@rn-vui/themed"
+import { CardStatusLayout } from '@app/components/card-screen';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { CommonActions, type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
 
-import { CardStatusLayout } from "@app/components/card-screen"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-
-type CardStatusScreenRouteProp = RouteProp<RootStackParamList, "cardStatusScreen">
+type CardStatusScreenRouteProp = RouteProp<RootStackParamList, 'cardStatusScreen'>;
 
 export const CardStatusScreen: React.FC = () => {
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation()
-  const route = useRoute<CardStatusScreenRouteProp>()
+  } = useTheme();
+  const navigation = useNavigation();
+  const route = useRoute<CardStatusScreenRouteProp>();
 
   const {
     title,
@@ -30,11 +24,11 @@ export const CardStatusScreen: React.FC = () => {
     showAddToWallet = true,
     lastFour,
     holderName,
-  } = route.params
+  } = route.params;
 
   const handlePrimaryButtonPress = () => {
-    navigation.dispatch(CommonActions.navigate(navigateTo))
-  }
+    navigation.dispatch(CommonActions.navigate(navigateTo));
+  };
 
   return (
     <CardStatusLayout
@@ -45,11 +39,11 @@ export const CardStatusScreen: React.FC = () => {
       iconName={iconName}
       iconColor={iconColor}
       showCard={showCard}
-      cardNumber={lastFour ?? ""}
-      holderName={holderName ?? ""}
+      cardNumber={lastFour ?? ''}
+      holderName={holderName ?? ''}
       validThruDate=""
       isFrozen={false}
       showAddToWallet={showAddToWallet}
     />
-  )
-}
+  );
+};

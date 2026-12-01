@@ -1,64 +1,64 @@
-import React, { useCallback, useEffect, useMemo } from "react"
-import { ActivityIndicator, TouchableOpacity, View } from "react-native"
-import { makeStyles, useTheme } from "@rn-vui/themed"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { ActionField } from '@app/components/action-field';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkCard } from '@app/components/blink-card';
+import { InfoCard, InfoSection } from '@app/components/card-screen';
+import { headerRightNoGlass } from '@app/components/header-no-glass';
+import { Screen } from '@app/components/screen';
+import { CardStatus } from '@app/graphql/generated';
+import { useClipboard } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { formatCardDisplayNumber } from '@app/utils/helper';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
-import { ActionField } from "@app/components/action-field"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { BlinkCard } from "@app/components/blink-card"
-import { headerRightNoGlass } from "@app/components/header-no-glass"
-import { InfoSection, InfoCard } from "@app/components/card-screen"
-import { Screen } from "@app/components/screen"
-import { CardStatus } from "@app/graphql/generated"
-import { useClipboard } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { formatCardDisplayNumber } from "@app/utils/helper"
+import { useBiometricGate } from './hooks/use-biometric-gate';
+import { useCardData } from './hooks/use-card-data';
+import { formatCardType, formatIssuedDate, isCardFrozen } from './utils/card-display';
 
-import { useBiometricGate } from "./hooks/use-biometric-gate"
-import { useCardData } from "./hooks/use-card-data"
-import { isCardFrozen, formatCardType, formatIssuedDate } from "./utils/card-display"
-
-const CLIPBOARD_CLEAR_MS = 60_000
+const CLIPBOARD_CLEAR_MS = 60_000;
 
 export const CardDetailsScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL, locale } = useI18nContext()
-  const { copyToClipboard } = useClipboard(CLIPBOARD_CLEAR_MS)
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { LL, locale } = useI18nContext();
+  const { copyToClipboard } = useClipboard(CLIPBOARD_CLEAR_MS);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const handleDismiss = useCallback(() => navigation.goBack(), [navigation])
+  const handleDismiss = useCallback(() => navigation.goBack(), [navigation]);
 
   const authenticated = useBiometricGate({
     description: LL.CardFlow.CardDetails.authDescription(),
     onFailure: handleDismiss,
-  })
+  });
 
-  const { card, loading: cardLoading } = useCardData()
+  const { card, loading: cardLoading } = useCardData();
 
   useEffect(() => {
     if (authenticated && !cardLoading && !card) {
-      handleDismiss()
+      handleDismiss();
     }
-  }, [authenticated, cardLoading, card, handleDismiss])
+  }, [authenticated, cardLoading, card, handleDismiss]);
 
   const handleCopy = useCallback(
     (content: string, label: string) => {
       copyToClipboard({
         content,
         message: LL.common.hasBeenCopiedToClipboard({ type: label }),
-      })
+      });
     },
     [copyToClipboard, LL],
-  )
+  );
 
   const handleSettingsPress = useCallback(() => {
-    navigation.navigate("cardSettingsScreen")
-  }, [navigation])
+    navigation.navigate('cardSettingsScreen');
+  }, [navigation]);
 
   useEffect(() => {
     navigation.setOptions(
@@ -67,8 +67,8 @@ export const CardDetailsScreen: React.FC = () => {
           <GaloyIcon name="settings" size={24} color={colors.black} />
         </TouchableOpacity>
       )),
-    )
-  }, [navigation, styles.headerRight, colors.black, handleSettingsPress])
+    );
+  }, [navigation, styles.headerRight, colors.black, handleSettingsPress]);
 
   const cardStatusConfig = useMemo(
     () => ({
@@ -98,20 +98,20 @@ export const CardDetailsScreen: React.FC = () => {
       },
     }),
     [colors, LL],
-  )
+  );
 
   if (!authenticated || cardLoading) {
     return (
       <Screen preset="scroll">
         <ActivityIndicator style={styles.loader} color={colors.primary} />
       </Screen>
-    )
+    );
   }
 
-  if (!card) return null
+  if (!card) return null;
 
-  const isFrozen = isCardFrozen(card.status)
-  const statusConfig = cardStatusConfig[card.status]
+  const isFrozen = isCardFrozen(card.status);
+  const statusConfig = cardStatusConfig[card.status];
 
   return (
     <Screen preset="scroll">
@@ -130,9 +130,7 @@ export const CardDetailsScreen: React.FC = () => {
             value={formatCardDisplayNumber(card.lastFour, true)}
             icon="copy-paste"
             testID="card-number-field"
-            onAction={() =>
-              handleCopy(card.lastFour, LL.CardFlow.CardDetails.cardNumber())
-            }
+            onAction={() => handleCopy(card.lastFour, LL.CardFlow.CardDetails.cardNumber())}
           />
 
           <View style={styles.rowFields}>
@@ -191,8 +189,8 @@ export const CardDetailsScreen: React.FC = () => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   headerRight: {
@@ -208,7 +206,7 @@ const useStyles = makeStyles(() => ({
     gap: 20,
   },
   rowFields: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 10,
   },
   halfField: {
@@ -216,8 +214,8 @@ const useStyles = makeStyles(() => ({
   },
   loader: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 40,
   },
-}))
+}));

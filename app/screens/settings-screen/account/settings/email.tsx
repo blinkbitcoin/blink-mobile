@@ -1,20 +1,18 @@
-import React from "react"
-import { Alert } from "react-native"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useUserEmailDeleteMutation } from "@app/graphql/generated"
-import { useEmailReverification } from "@app/hooks/use-email-reverification"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { toastShow } from "@app/utils/toast"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { useTheme } from "@rn-vui/themed"
-
-import { SettingsRow } from "../../row"
-import { useLoginMethods } from "../login-methods-hook"
-import { useSaveSessionProfile } from "@app/hooks/use-save-session-profile"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useUserEmailDeleteMutation } from '@app/graphql/generated';
+import { useEmailReverification } from '@app/hooks/use-email-reverification';
+import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Alert } from 'react-native';
+import { SettingsRow } from '../../row';
+import { useLoginMethods } from '../login-methods-hook';
 
 const title = (
   email: string | undefined,
@@ -22,39 +20,39 @@ const title = (
   LL: TranslationFunctions,
 ): string => {
   if (email) {
-    if (emailVerified) return email?.toString()
-    return LL.AccountScreen.unverifiedEmail()
+    if (emailVerified) return email?.toString();
+    return LL.AccountScreen.unverifiedEmail();
   }
-  return LL.AccountScreen.tapToAddEmail()
-}
+  return LL.AccountScreen.tapToAddEmail();
+};
 
 export const EmailSetting: React.FC = () => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
-  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const { loading, email, emailVerified, bothEmailAndPhoneVerified } = useLoginMethods()
-  const { updateCurrentProfile } = useSaveSessionProfile()
+  const { loading, email, emailVerified, bothEmailAndPhoneVerified } = useLoginMethods();
+  const { updateCurrentProfile } = useSaveSessionProfile();
 
-  const [emailDeleteMutation, { loading: emDelLoading }] = useUserEmailDeleteMutation()
-  const { promptReverification, spinner: reverifying } = useEmailReverification()
+  const [emailDeleteMutation, { loading: emDelLoading }] = useUserEmailDeleteMutation();
+  const { promptReverification, spinner: reverifying } = useEmailReverification();
 
   const deleteEmail = async () => {
     try {
-      await emailDeleteMutation()
-      await updateCurrentProfile()
+      await emailDeleteMutation();
+      await updateCurrentProfile();
       toastShow({
-        type: "success",
+        type: 'success',
         message: LL.AccountScreen.emailDeletedSuccessfully(),
         LL,
-      })
+      });
     } catch (err) {
-      Alert.alert(LL.common.error(), err instanceof Error ? err.message : "")
+      Alert.alert(LL.common.error(), err instanceof Error ? err.message : '');
     }
-  }
+  };
 
   const deleteEmailPrompt = async () => {
     Alert.alert(
@@ -65,24 +63,24 @@ export const EmailSetting: React.FC = () => {
         {
           text: LL.common.yes(),
           onPress: async () => {
-            deleteEmail()
+            deleteEmail();
           },
         },
       ],
-    )
-  }
+    );
+  };
 
   const rightIconAction = email
     ? () => {
         if (emailVerified) {
           if (bothEmailAndPhoneVerified) {
-            deleteEmailPrompt()
+            deleteEmailPrompt();
           }
-          return
+          return;
         }
-        promptReverification(email)
+        promptReverification(email);
       }
-    : undefined
+    : undefined;
 
   const RightIcon = email ? (
     emailVerified ? (
@@ -92,7 +90,7 @@ export const EmailSetting: React.FC = () => {
     ) : (
       <GaloyIcon name="refresh" size={20} color={colors.primary} />
     )
-  ) : undefined
+  ) : undefined;
 
   return (
     <SettingsRow
@@ -100,9 +98,9 @@ export const EmailSetting: React.FC = () => {
       spinner={emDelLoading || reverifying}
       title={title(email, emailVerified, LL)}
       leftGaloyIcon="email-add"
-      action={email ? null : () => navigate("emailRegistrationInitiate")}
+      action={email ? null : () => navigate('emailRegistrationInitiate')}
       rightIcon={RightIcon}
       rightIconAction={rightIconAction}
     />
-  )
-}
+  );
+};

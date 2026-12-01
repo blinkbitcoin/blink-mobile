@@ -1,10 +1,9 @@
-import { useCallback } from "react"
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useCallback } from 'react';
 
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
+import { resolveReusablePendingAccount } from '../utils/migration-pending-account';
 
-import { resolveReusablePendingAccount } from "../utils/migration-pending-account"
-
-import { usePendingMigrationAccounts } from "./use-pending-migration-accounts"
+import { usePendingMigrationAccounts } from './use-pending-migration-accounts';
 
 /**
  * Whether a wallet provisioned by an earlier abandoned migration run is still usable on
@@ -14,39 +13,32 @@ import { usePendingMigrationAccounts } from "./use-pending-migration-accounts"
  * where a restart could only provision another orphan (#4070).
  */
 export const useReusablePendingWallet = (): {
-  reusablePendingAccountId: string | null
-  loading: boolean
-  hasError: boolean
-  refetch: () => Promise<unknown>
+  reusablePendingAccountId: string | null;
+  loading: boolean;
+  hasError: boolean;
+  refetch: () => Promise<unknown>;
 } => {
   const {
     pendingForActiveAccount,
     loading: pendingLoading,
     hasError,
     refetch: refetchPending,
-  } = usePendingMigrationAccounts()
-  const {
-    accounts,
-    loading: registryLoading,
-    reloadSelfCustodialAccounts,
-  } = useAccountRegistry()
+  } = usePendingMigrationAccounts();
+  const { accounts, loading: registryLoading, reloadSelfCustodialAccounts } = useAccountRegistry();
 
-  const reusablePendingAccountId = resolveReusablePendingAccount(
-    pendingForActiveAccount,
-    accounts,
-  )
+  const reusablePendingAccountId = resolveReusablePendingAccount(pendingForActiveAccount, accounts);
 
   /** Both halves of the predicate reload together; the registry read never errors
    *  (a failed read keeps its prior entries), so hasError is the pending record's alone. */
   const refetch = useCallback(
     () => Promise.all([refetchPending(), reloadSelfCustodialAccounts()]),
     [refetchPending, reloadSelfCustodialAccounts],
-  )
+  );
 
   return {
     reusablePendingAccountId,
     loading: pendingLoading || registryLoading,
     hasError,
     refetch,
-  }
-}
+  };
+};

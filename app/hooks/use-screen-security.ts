@@ -1,18 +1,17 @@
-import { useEffect } from "react"
+import { disableScreenSecurity, enableScreenSecurity } from '@app/utils/screen-security';
 
-import { useTheme } from "@rn-vui/themed"
-
-import { enableScreenSecurity, disableScreenSecurity } from "@app/utils/screen-security"
+import { useTheme } from '@rn-vui/themed';
+import { useEffect } from 'react';
 
 export const useScreenSecurity = (): void => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   useEffect(() => {
-    enableScreenSecurity(colors.black)
+    enableScreenSecurity(colors.black);
     return () => {
-      disableScreenSecurity()
-    }
-  }, [colors.black])
-}
+      disableScreenSecurity();
+    };
+  }, [colors.black]);
+};

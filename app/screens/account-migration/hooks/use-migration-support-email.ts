@@ -1,15 +1,14 @@
-import { useCallback } from "react"
-import { getReadableVersion } from "react-native-device-info"
+import { useContactSupport } from '@app/hooks/use-contact-support';
+import useDeviceLocation from '@app/hooks/use-device-location';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { MigrationSupportReason } from '@app/types/migration';
+import { isIos } from '@app/utils/helper';
+import { useCallback } from 'react';
+import { getReadableVersion } from 'react-native-device-info';
 
-import { useContactSupport } from "@app/hooks/use-contact-support"
-import useDeviceLocation from "@app/hooks/use-device-location"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { MigrationSupportReason } from "@app/types/migration"
-import { isIos } from "@app/utils/helper"
+import { type MigrationDiagnostic, useMigrationDiagnostics } from './use-migration-diagnostics';
 
-import { MigrationDiagnostic, useMigrationDiagnostics } from "./use-migration-diagnostics"
-
-const EMAIL_DIVIDER = "-".repeat(40)
+const EMAIL_DIVIDER = '-'.repeat(40);
 
 /**
  * Builds the migration support payload once for the error screen, the clipboard and the
@@ -24,17 +23,17 @@ export const useMigrationSupportEmail = (
   reason: MigrationSupportReason,
   custodialAccountId?: string,
 ) => {
-  const { LL } = useI18nContext()
-  const LLSupport = LL.AccountMigration.contactSupport
-  const { composeSupport } = useContactSupport()
-  const { countryCode } = useDeviceLocation()
-  const diagnostics = useMigrationDiagnostics(custodialAccountId)
-  const platform = isIos ? "iOS" : "Android"
+  const { LL } = useI18nContext();
+  const LLSupport = LL.AccountMigration.contactSupport;
+  const { composeSupport } = useContactSupport();
+  const { countryCode } = useDeviceLocation();
+  const diagnostics = useMigrationDiagnostics(custodialAccountId);
+  const platform = isIos ? 'iOS' : 'Android';
 
   const cardDetails: MigrationDiagnostic[] = [
     { label: LLSupport.reasonLabel(), value: reason, isIdentifier: false },
     ...diagnostics,
-  ].filter((line) => Boolean(line.value))
+  ].filter((line) => Boolean(line.value));
 
   const supportDetails: MigrationDiagnostic[] = [
     ...cardDetails,
@@ -44,12 +43,12 @@ export const useMigrationSupportEmail = (
       value: getReadableVersion(),
       isIdentifier: false,
     },
-    { label: LLSupport.countryLabel(), value: countryCode ?? "", isIdentifier: false },
-  ].filter((line) => Boolean(line.value))
+    { label: LLSupport.countryLabel(), value: countryCode ?? '', isIdentifier: false },
+  ].filter((line) => Boolean(line.value));
 
   const supportDetailsText = supportDetails
     .map(({ label, value }) => `${label}: ${value}`)
-    .join("\n")
+    .join('\n');
 
   const sendSupportEmail = useCallback(() => {
     const body = [
@@ -57,13 +56,13 @@ export const useMigrationSupportEmail = (
       EMAIL_DIVIDER,
       supportDetailsText,
       EMAIL_DIVIDER,
-      "",
+      '',
       LLSupport.emailDescribeProblem(),
-      "",
-    ].join("\n")
+      '',
+    ].join('\n');
 
-    composeSupport({ subject: LLSupport.emailSubject(), body })
-  }, [LLSupport, supportDetailsText, composeSupport])
+    composeSupport({ subject: LLSupport.emailSubject(), body });
+  }, [LLSupport, supportDetailsText, composeSupport]);
 
-  return { cardDetails, supportDetailsText, sendSupportEmail }
-}
+  return { cardDetails, supportDetailsText, sendSupportEmail };
+};

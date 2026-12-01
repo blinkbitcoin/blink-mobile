@@ -1,19 +1,17 @@
-import React from "react"
-import { Alert } from "react-native"
-
-import { gql } from "@apollo/client"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useUserPhoneDeleteMutation } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { toastShow } from "@app/utils/toast"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-
-import { SettingsRow } from "../../row"
-import { useLoginMethods } from "../login-methods-hook"
-import { useTheme } from "@rn-vui/themed"
-import { useSaveSessionProfile } from "@app/hooks/use-save-session-profile"
+import { gql } from '@apollo/client';
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { useUserPhoneDeleteMutation } from '@app/graphql/generated';
+import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Alert } from 'react-native';
+import { SettingsRow } from '../../row';
+import { useLoginMethods } from '../login-methods-hook';
 
 gql`
   mutation userPhoneDelete {
@@ -32,34 +30,33 @@ gql`
       }
     }
   }
-`
+`;
 
 export const PhoneSetting: React.FC = () => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
-  } = useTheme()
-  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { navigate } = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const { loading, phone, emailVerified, phoneVerified } = useLoginMethods()
-  const { updateCurrentProfile } = useSaveSessionProfile()
+  const { loading, phone, emailVerified, phoneVerified } = useLoginMethods();
+  const { updateCurrentProfile } = useSaveSessionProfile();
 
-  const [phoneDeleteMutation, { loading: phoneDeleteLoading }] =
-    useUserPhoneDeleteMutation()
+  const [phoneDeleteMutation, { loading: phoneDeleteLoading }] = useUserPhoneDeleteMutation();
 
   const deletePhone = async () => {
     try {
-      await phoneDeleteMutation()
-      await updateCurrentProfile()
+      await phoneDeleteMutation();
+      await updateCurrentProfile();
       toastShow({
         message: LL.AccountScreen.phoneDeletedSuccessfully(),
         LL,
-        type: "success",
-      })
+        type: 'success',
+      });
     } catch (err) {
-      Alert.alert(LL.common.error(), err instanceof Error ? err.message : "")
+      Alert.alert(LL.common.error(), err instanceof Error ? err.message : '');
     }
-  }
+  };
   const deletePhonePrompt = async () => {
     Alert.alert(
       LL.AccountScreen.deletePhonePromptTitle(),
@@ -69,19 +66,19 @@ export const PhoneSetting: React.FC = () => {
         {
           text: LL.common.yes(),
           onPress: async () => {
-            deletePhone()
+            deletePhone();
           },
         },
       ],
-    )
-  }
+    );
+  };
 
   return (
     <SettingsRow
       loading={loading}
-      title={phoneVerified ? phone || "" : LL.AccountScreen.tapToAddPhoneNumber()}
+      title={phoneVerified ? phone || '' : LL.AccountScreen.tapToAddPhoneNumber()}
       leftGaloyIcon="phone"
-      action={phoneVerified ? null : () => navigate("phoneRegistrationInitiate")}
+      action={phoneVerified ? null : () => navigate('phoneRegistrationInitiate')}
       spinner={phoneDeleteLoading}
       rightIcon={
         phoneVerified ? (
@@ -89,10 +86,10 @@ export const PhoneSetting: React.FC = () => {
             <GaloyIcon name="close" size={20} color={colors.red} />
           ) : null
         ) : (
-          "caret-right"
+          'caret-right'
         )
       }
       rightIconAction={phoneVerified && emailVerified ? deletePhonePrompt : undefined}
     />
-  )
-}
+  );
+};

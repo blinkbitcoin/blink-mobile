@@ -1,25 +1,21 @@
-import React from "react"
-import { Platform, Pressable, Text } from "react-native"
+import { IconHero } from '@app/components/icon-hero';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import theme from '@app/rne-theme/theme';
+import { BackupMethodScreen } from '@app/screens/self-custodial/onboarding/backup-method-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { Platform, Pressable, Text } from 'react-native';
+import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-import { act, fireEvent, render } from "@testing-library/react-native"
+const mockHandleKeychainBackup = jest.fn();
+const mockHandleCloudBackup = jest.fn();
+const mockHandleManualBackup = jest.fn();
+let mockKeychainLoading = false;
+let mockIsCloudBackupAvailable = true;
+let mockIsCredentialBackupAvailable = true;
 
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { i18nObject } from "@app/i18n/i18n-util"
-
-import { IconHero } from "@app/components/icon-hero"
-import { BackupMethodScreen } from "@app/screens/self-custodial/onboarding/backup-method-screen"
-import theme from "@app/rne-theme/theme"
-import { ContextForScreen } from "../../../../__tests__/screens/helper"
-import { flushEffects } from "../../../../__tests__/helpers/flush-effects"
-
-const mockHandleKeychainBackup = jest.fn()
-const mockHandleCloudBackup = jest.fn()
-const mockHandleManualBackup = jest.fn()
-let mockKeychainLoading = false
-let mockIsCloudBackupAvailable = true
-let mockIsCredentialBackupAvailable = true
-
-jest.mock("@app/screens/self-custodial/onboarding/hooks", () => ({
+jest.mock('@app/screens/self-custodial/onboarding/hooks', () => ({
   useBackupMethods: () => ({
     isDriveBackupAvailable: mockIsCloudBackupAvailable,
     isCredentialBackupAvailable: mockIsCredentialBackupAvailable,
@@ -28,24 +24,24 @@ jest.mock("@app/screens/self-custodial/onboarding/hooks", () => ({
     handleCloudBackup: mockHandleCloudBackup,
     handleManualBackup: mockHandleManualBackup,
   }),
-}))
+}));
 
-const mockUseMigrationBackupCheckpoint = jest.fn()
+const mockUseMigrationBackupCheckpoint = jest.fn();
 
-jest.mock("@app/screens/account-migration/hooks", () => ({
-  ...jest.requireActual("@app/screens/account-migration/hooks"),
+jest.mock('@app/screens/account-migration/hooks', () => ({
+  ...jest.requireActual('@app/screens/account-migration/hooks'),
   useMigrationBackupCheckpoint: (step: string) => mockUseMigrationBackupCheckpoint(step),
-}))
+}));
 
-jest.mock("@app/components/atomic/galoy-primary-button", () => ({
+jest.mock('@app/components/atomic/galoy-primary-button', () => ({
   GaloyPrimaryButton: ({
     title,
     onPress,
     disabled,
   }: {
-    title: string
-    onPress: () => void
-    disabled?: boolean
+    title: string;
+    onPress: () => void;
+    disabled?: boolean;
   }) => (
     <Pressable
       testID={`primary-${title}`}
@@ -55,17 +51,17 @@ jest.mock("@app/components/atomic/galoy-primary-button", () => ({
       <Text>{title}</Text>
     </Pressable>
   ),
-}))
+}));
 
-jest.mock("@app/components/atomic/galoy-secondary-button", () => ({
+jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
   GaloySecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
     <Pressable testID={`secondary-${title}`} onPress={onPress}>
       <Text>{title}</Text>
     </Pressable>
   ),
-}))
+}));
 
-jest.mock("@app/components/icon-hero", () => {
+jest.mock('@app/components/icon-hero', () => {
   return {
     IconHero: jest.fn(({ title, subtitle }: { title: string; subtitle: string }) => (
       <>
@@ -73,153 +69,153 @@ jest.mock("@app/components/icon-hero", () => {
         <Text>{subtitle}</Text>
       </>
     )),
-  }
-})
+  };
+});
 
-loadLocale("en")
-const LL = i18nObject("en")
+loadLocale('en');
+const LL = i18nObject('en');
 
-describe("BackupMethodScreen", () => {
-  const originalPlatform = Platform.OS
+describe('BackupMethodScreen', () => {
+  const originalPlatform = Platform.OS;
 
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockKeychainLoading = false
-    mockIsCloudBackupAvailable = true
-    mockIsCredentialBackupAvailable = true
-  })
+    jest.clearAllMocks();
+    mockKeychainLoading = false;
+    mockIsCloudBackupAvailable = true;
+    mockIsCredentialBackupAvailable = true;
+  });
 
   afterEach(() => {
-    Object.defineProperty(Platform, "OS", { configurable: true, value: originalPlatform })
-  })
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
+  });
 
-  it("renders title and subtitle", async () => {
+  it('renders title and subtitle', async () => {
     const { getByText } = render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(getByText(LL.BackupScreen.BackupMethod.title())).toBeTruthy()
+    expect(getByText(LL.BackupScreen.BackupMethod.title())).toBeTruthy();
     expect(
       getByText(
         LL.BackupScreen.BackupMethod.subtitle({
           provider: LL.BackupScreen.BackupMethod.appleICloud(),
         }),
       ),
-    ).toBeTruthy()
-  })
+    ).toBeTruthy();
+  });
 
-  it("renders all three backup method buttons on Android", async () => {
-    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" })
-
-    const { getByText } = render(
-      <ContextForScreen>
-        <BackupMethodScreen />
-      </ContextForScreen>,
-    )
-    await flushEffects()
-
-    expect(getByText(LL.BackupScreen.BackupMethod.googleDrive())).toBeTruthy()
-    expect(getByText(LL.BackupScreen.BackupMethod.passwordManager())).toBeTruthy()
-    expect(getByText(LL.BackupScreen.BackupMethod.manualBackup())).toBeTruthy()
-  })
-
-  it("calls handleCloudBackup on cloud provider press", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <BackupMethodScreen />
-      </ContextForScreen>,
-    )
-    await flushEffects()
-
-    fireEvent.press(getByText(LL.BackupScreen.BackupMethod.appleICloud()))
-    expect(mockHandleCloudBackup).toHaveBeenCalled()
-  })
-
-  it("calls handleManualBackup on manual backup press", async () => {
-    const { getByText } = render(
-      <ContextForScreen>
-        <BackupMethodScreen />
-      </ContextForScreen>,
-    )
-    await flushEffects()
-
-    fireEvent.press(getByText(LL.BackupScreen.BackupMethod.manualBackup()))
-    expect(mockHandleManualBackup).toHaveBeenCalled()
-  })
-
-  it("calls handleCredentialBackup on password manager press", async () => {
-    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" })
+  it('renders all three backup method buttons on Android', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
 
     const { getByText } = render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
+
+    expect(getByText(LL.BackupScreen.BackupMethod.googleDrive())).toBeTruthy();
+    expect(getByText(LL.BackupScreen.BackupMethod.passwordManager())).toBeTruthy();
+    expect(getByText(LL.BackupScreen.BackupMethod.manualBackup())).toBeTruthy();
+  });
+
+  it('calls handleCloudBackup on cloud provider press', async () => {
+    const { getByText } = render(
+      <ContextForScreen>
+        <BackupMethodScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    fireEvent.press(getByText(LL.BackupScreen.BackupMethod.appleICloud()));
+    expect(mockHandleCloudBackup).toHaveBeenCalled();
+  });
+
+  it('calls handleManualBackup on manual backup press', async () => {
+    const { getByText } = render(
+      <ContextForScreen>
+        <BackupMethodScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    fireEvent.press(getByText(LL.BackupScreen.BackupMethod.manualBackup()));
+    expect(mockHandleManualBackup).toHaveBeenCalled();
+  });
+
+  it('calls handleCredentialBackup on password manager press', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+
+    const { getByText } = render(
+      <ContextForScreen>
+        <BackupMethodScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.BackupScreen.BackupMethod.passwordManager()))
-    })
+      fireEvent.press(getByText(LL.BackupScreen.BackupMethod.passwordManager()));
+    });
 
-    expect(mockHandleKeychainBackup).toHaveBeenCalled()
-  })
+    expect(mockHandleKeychainBackup).toHaveBeenCalled();
+  });
 
-  it("hides the password manager button when credential backup is unavailable (Android multi-account)", async () => {
-    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" })
-    mockIsCredentialBackupAvailable = false
-
-    const { queryByText } = render(
-      <ContextForScreen>
-        <BackupMethodScreen />
-      </ContextForScreen>,
-    )
-    await flushEffects()
-
-    expect(queryByText(LL.BackupScreen.BackupMethod.passwordManager())).toBeNull()
-    expect(queryByText(LL.BackupScreen.BackupMethod.manualBackup())).toBeTruthy()
-  })
-
-  it("hides the password manager button on iOS even when credential backup is available", async () => {
-    Object.defineProperty(Platform, "OS", { configurable: true, value: "ios" })
-    mockIsCredentialBackupAvailable = true
+  it('hides the password manager button when credential backup is unavailable (Android multi-account)', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    mockIsCredentialBackupAvailable = false;
 
     const { queryByText } = render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(queryByText(LL.BackupScreen.BackupMethod.passwordManager())).toBeNull()
-    expect(queryByText(LL.BackupScreen.BackupMethod.manualBackup())).toBeTruthy()
-  })
+    expect(queryByText(LL.BackupScreen.BackupMethod.passwordManager())).toBeNull();
+    expect(queryByText(LL.BackupScreen.BackupMethod.manualBackup())).toBeTruthy();
+  });
 
-  it("delegates the BackupMethod checkpoint to the migration backup hook", async () => {
+  it('hides the password manager button on iOS even when credential backup is available', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
+    mockIsCredentialBackupAvailable = true;
+
+    const { queryByText } = render(
+      <ContextForScreen>
+        <BackupMethodScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+
+    expect(queryByText(LL.BackupScreen.BackupMethod.passwordManager())).toBeNull();
+    expect(queryByText(LL.BackupScreen.BackupMethod.manualBackup())).toBeTruthy();
+  });
+
+  it('delegates the BackupMethod checkpoint to the migration backup hook', async () => {
     render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(mockUseMigrationBackupCheckpoint).toHaveBeenCalledWith("backupMethod")
-  })
+    expect(mockUseMigrationBackupCheckpoint).toHaveBeenCalledWith('backupMethod');
+  });
 
-  it("renders the hero icon with the green color", async () => {
+  it('renders the hero icon with the green color', async () => {
     render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    const iconHeroMock = IconHero as unknown as jest.Mock
-    const props = iconHeroMock.mock.calls[0][0]
+    const iconHeroMock = IconHero as unknown as jest.Mock;
+    const props = iconHeroMock.mock.calls[0][0];
 
-    expect(props.iconColor).toBe(theme.lightColors?._green)
-    expect(props.icon).toBe("cloud")
-  })
-})
+    expect(props.iconColor).toBe(theme.lightColors?._green);
+    expect(props.icon).toBe('cloud');
+  });
+});

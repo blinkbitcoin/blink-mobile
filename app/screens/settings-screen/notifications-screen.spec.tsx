@@ -1,258 +1,255 @@
-import React from "react"
-import { act, render, screen } from "@testing-library/react-native"
-import { ThemeProvider } from "@rn-vui/themed"
-
-import { NotificationChannel } from "@app/graphql/generated"
-import theme from "@app/rne-theme/theme"
-
+import { NotificationChannel } from '@app/graphql/generated';
+import theme from '@app/rne-theme/theme';
 import {
   NotificationCategories,
   NotificationSettingsScreen,
-} from "@app/screens/settings-screen/notifications-screen"
+} from '@app/screens/settings-screen/notifications-screen';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, render, screen } from '@testing-library/react-native';
+import type React from 'react';
 
 type MutationOptions = {
-  optimisticResponse?: (vars: { input: { category: string; channel: string } }) => unknown
-}
+  optimisticResponse?: (vars: { input: { category: string; channel: string } }) => unknown;
+};
 
-const mockQuery = jest.fn()
-const mockEnable = jest.fn()
-const mockDisable = jest.fn()
-const mutationOptions: { enable?: MutationOptions; disable?: MutationOptions } = {}
+const mockQuery = jest.fn();
+const mockEnable = jest.fn();
+const mockDisable = jest.fn();
+const mutationOptions: { enable?: MutationOptions; disable?: MutationOptions } = {};
 
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
   useNotificationSettingsQuery: (options: unknown) => mockQuery(options),
   useAccountEnableNotificationCategoryMutation: (options: MutationOptions) => {
-    mutationOptions.enable = options
-    return [mockEnable]
+    mutationOptions.enable = options;
+    return [mockEnable];
   },
   useAccountDisableNotificationCategoryMutation: (options: MutationOptions) => {
-    mutationOptions.disable = options
-    return [mockDisable]
+    mutationOptions.disable = options;
+    return [mockDisable];
   },
-}))
+}));
 
-const mockIsAuthed = jest.fn()
-jest.mock("@app/graphql/is-authed-context", () => ({
+const mockIsAuthed = jest.fn();
+jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockIsAuthed(),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       NotificationSettingsScreen: {
         notificationCategories: {
-          Payments: { title: () => "Payments" },
-          Circles: { title: () => "Circles" },
-          Price: { title: () => "Price changes" },
-          Marketing: { title: () => "Features and updates" },
+          Payments: { title: () => 'Payments' },
+          Circles: { title: () => 'Circles' },
+          Price: { title: () => 'Price changes' },
+          Marketing: { title: () => 'Features and updates' },
         },
       },
     },
   }),
-}))
+}));
 
-jest.mock("@app/components/screen", () => ({
+jest.mock('@app/components/screen', () => ({
   Screen: ({ children }: { children: React.ReactNode }) =>
-    jest.requireActual("react").createElement("View", null, children),
-}))
+    jest.requireActual('react').createElement('View', null, children),
+}));
 
-jest.mock("@app/components/atomic/galoy-icon", () => ({
+jest.mock('@app/components/atomic/galoy-icon', () => ({
   GaloyIcon: (props: Record<string, unknown>) =>
-    jest.requireActual("react").createElement("GaloyIcon", props),
-}))
+    jest.requireActual('react').createElement('GaloyIcon', props),
+}));
 
-jest.mock("@app/components/atomic/switch", () => ({
+jest.mock('@app/components/atomic/switch', () => ({
   Switch: (props: Record<string, unknown>) =>
-    jest.requireActual("react").createElement("Switch", props),
-}))
+    jest.requireActual('react').createElement('Switch', props),
+}));
 
 const settingsData = (disabledCategories: string[]) => ({
   me: {
-    id: "user-id",
+    id: 'user-id',
     defaultAccount: {
-      id: "account-id",
+      id: 'account-id',
       notificationSettings: { push: { enabled: true, disabledCategories } },
     },
   },
-})
+});
 
 const renderScreen = () =>
   render(
     <ThemeProvider theme={theme}>
       <NotificationSettingsScreen />
     </ThemeProvider>,
-  )
+  );
 
-const switches = () =>
-  screen.UNSAFE_getAllByType("Switch" as unknown as React.ComponentType)
+const switches = () => screen.UNSAFE_getAllByType('Switch' as unknown as React.ComponentType);
 
-const switchValues = () => switches().map((node) => node.props.value)
+const switchValues = () => switches().map((node) => node.props.value);
 
 const toggle = async (index: number, value: boolean) => {
   await act(async () => {
-    await switches()[index].props.onValueChange(value)
-  })
-}
+    await switches()[index].props.onValueChange(value);
+  });
+};
 
-describe("NotificationSettingsScreen", () => {
+describe('NotificationSettingsScreen', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mutationOptions.enable = undefined
-    mutationOptions.disable = undefined
-    mockIsAuthed.mockReturnValue(true)
-    mockQuery.mockReturnValue({ data: settingsData([]) })
-    mockEnable.mockResolvedValue({})
-    mockDisable.mockResolvedValue({})
-  })
+    jest.clearAllMocks();
+    mutationOptions.enable = undefined;
+    mutationOptions.disable = undefined;
+    mockIsAuthed.mockReturnValue(true);
+    mockQuery.mockReturnValue({ data: settingsData([]) });
+    mockEnable.mockResolvedValue({});
+    mockDisable.mockResolvedValue({});
+  });
 
-  it("exposes the four push categories", () => {
+  it('exposes the four push categories', () => {
     expect(Object.values(NotificationCategories)).toEqual([
-      "Payments",
-      "Circles",
-      "Price",
-      "Marketing",
-    ])
-  })
+      'Payments',
+      'Circles',
+      'Price',
+      'Marketing',
+    ]);
+  });
 
-  it("lists one row per category with its icon and title, in order", () => {
-    renderScreen()
+  it('lists one row per category with its icon and title, in order', () => {
+    renderScreen();
 
     const iconNames = screen
-      .UNSAFE_getAllByType("GaloyIcon" as unknown as React.ComponentType)
-      .map((icon) => icon.props.name)
-    expect(iconNames).toEqual(["receive", "people", "graph", "upgrade"])
-    expect(screen.getByText("Payments")).toBeTruthy()
-    expect(screen.getByText("Circles")).toBeTruthy()
-    expect(screen.getByText("Price changes")).toBeTruthy()
-    expect(screen.getByText("Features and updates")).toBeTruthy()
-  })
+      .UNSAFE_getAllByType('GaloyIcon' as unknown as React.ComponentType)
+      .map((icon) => icon.props.name);
+    expect(iconNames).toEqual(['receive', 'people', 'graph', 'upgrade']);
+    expect(screen.getByText('Payments')).toBeTruthy();
+    expect(screen.getByText('Circles')).toBeTruthy();
+    expect(screen.getByText('Price changes')).toBeTruthy();
+    expect(screen.getByText('Features and updates')).toBeTruthy();
+  });
 
-  it("reads the settings from the cache first while signed in", () => {
-    renderScreen()
+  it('reads the settings from the cache first while signed in', () => {
+    renderScreen();
 
-    expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: "cache-first", skip: false })
-  })
+    expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-first', skip: false });
+  });
 
-  it("skips the query while signed out and shows every category as on", () => {
-    mockIsAuthed.mockReturnValue(false)
-    mockQuery.mockReturnValue({ data: undefined })
+  it('skips the query while signed out and shows every category as on', () => {
+    mockIsAuthed.mockReturnValue(false);
+    mockQuery.mockReturnValue({ data: undefined });
 
-    renderScreen()
+    renderScreen();
 
-    expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: "cache-first", skip: true })
-    expect(switchValues()).toEqual([true, true, true, true])
+    expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-first', skip: true });
+    expect(switchValues()).toEqual([true, true, true, true]);
     // Without settings there is nothing to build an optimistic answer from.
-    expect(mutationOptions.enable?.optimisticResponse).toBeUndefined()
-    expect(mutationOptions.disable?.optimisticResponse).toBeUndefined()
-  })
+    expect(mutationOptions.enable?.optimisticResponse).toBeUndefined();
+    expect(mutationOptions.disable?.optimisticResponse).toBeUndefined();
+  });
 
-  it("shows disabled categories as off", () => {
-    mockQuery.mockReturnValue({ data: settingsData(["Circles", "Marketing"]) })
+  it('shows disabled categories as off', () => {
+    mockQuery.mockReturnValue({ data: settingsData(['Circles', 'Marketing']) });
 
-    renderScreen()
+    renderScreen();
 
-    expect(switchValues()).toEqual([true, false, true, false])
-  })
+    expect(switchValues()).toEqual([true, false, true, false]);
+  });
 
-  it("enables a category on the push channel when its switch is turned on", async () => {
-    mockQuery.mockReturnValue({ data: settingsData(["Price"]) })
-    renderScreen()
+  it('enables a category on the push channel when its switch is turned on', async () => {
+    mockQuery.mockReturnValue({ data: settingsData(['Price']) });
+    renderScreen();
 
-    await toggle(2, true)
+    await toggle(2, true);
 
     expect(mockEnable).toHaveBeenCalledWith({
-      variables: { input: { category: "Price", channel: NotificationChannel.Push } },
-    })
-    expect(mockDisable).not.toHaveBeenCalled()
-  })
+      variables: { input: { category: 'Price', channel: NotificationChannel.Push } },
+    });
+    expect(mockDisable).not.toHaveBeenCalled();
+  });
 
-  it("disables a category on the push channel when its switch is turned off", async () => {
-    renderScreen()
+  it('disables a category on the push channel when its switch is turned off', async () => {
+    renderScreen();
 
-    await toggle(0, false)
+    await toggle(0, false);
 
     expect(mockDisable).toHaveBeenCalledWith({
-      variables: { input: { category: "Payments", channel: NotificationChannel.Push } },
-    })
-    expect(mockEnable).not.toHaveBeenCalled()
-  })
+      variables: { input: { category: 'Payments', channel: NotificationChannel.Push } },
+    });
+    expect(mockEnable).not.toHaveBeenCalled();
+  });
 
-  it("answers an enable optimistically by dropping the category from the disabled list", () => {
-    mockQuery.mockReturnValue({ data: settingsData(["Price", "Circles"]) })
-    renderScreen()
+  it('answers an enable optimistically by dropping the category from the disabled list', () => {
+    mockQuery.mockReturnValue({ data: settingsData(['Price', 'Circles']) });
+    renderScreen();
 
     const response = mutationOptions.enable?.optimisticResponse?.({
-      input: { category: "Price", channel: NotificationChannel.Push },
-    })
+      input: { category: 'Price', channel: NotificationChannel.Push },
+    });
 
     expect(response).toEqual({
       accountEnableNotificationCategory: {
         account: {
-          id: "account-id",
+          id: 'account-id',
           notificationSettings: {
             push: {
               enabled: true,
-              disabledCategories: ["Circles"],
-              __typename: "NotificationChannelSettings",
+              disabledCategories: ['Circles'],
+              __typename: 'NotificationChannelSettings',
             },
-            __typename: "NotificationSettings",
+            __typename: 'NotificationSettings',
           },
-          __typename: "ConsumerAccount",
+          __typename: 'ConsumerAccount',
         },
         errors: [],
-        __typename: "AccountUpdateNotificationSettingsPayload",
+        __typename: 'AccountUpdateNotificationSettingsPayload',
       },
-      __typename: "Mutation",
-    })
-  })
+      __typename: 'Mutation',
+    });
+  });
 
-  it("answers a disable optimistically by appending the category to the disabled list", () => {
-    mockQuery.mockReturnValue({ data: settingsData(["Circles"]) })
-    renderScreen()
+  it('answers a disable optimistically by appending the category to the disabled list', () => {
+    mockQuery.mockReturnValue({ data: settingsData(['Circles']) });
+    renderScreen();
 
     const response = mutationOptions.disable?.optimisticResponse?.({
-      input: { category: "Payments", channel: NotificationChannel.Push },
-    })
+      input: { category: 'Payments', channel: NotificationChannel.Push },
+    });
 
     expect(response).toEqual({
       accountDisableNotificationCategory: {
         account: {
-          id: "account-id",
+          id: 'account-id',
           notificationSettings: {
             push: {
               // The optimistic payload always reports the channel as enabled.
               enabled: true,
-              disabledCategories: ["Circles", "Payments"],
-              __typename: "NotificationChannelSettings",
+              disabledCategories: ['Circles', 'Payments'],
+              __typename: 'NotificationChannelSettings',
             },
-            __typename: "NotificationSettings",
+            __typename: 'NotificationSettings',
           },
-          __typename: "ConsumerAccount",
+          __typename: 'ConsumerAccount',
         },
         errors: [],
-        __typename: "AccountUpdateNotificationSettingsPayload",
+        __typename: 'AccountUpdateNotificationSettingsPayload',
       },
-      __typename: "Mutation",
-    })
-  })
+      __typename: 'Mutation',
+    });
+  });
 
-  it("has no optimistic answer when the account id is missing", () => {
+  it('has no optimistic answer when the account id is missing', () => {
     mockQuery.mockReturnValue({
       data: {
         me: {
-          id: "user-id",
+          id: 'user-id',
           defaultAccount: {
-            id: "",
+            id: '',
             notificationSettings: { push: { enabled: true, disabledCategories: [] } },
           },
         },
       },
-    })
+    });
 
-    renderScreen()
+    renderScreen();
 
-    expect(mutationOptions.enable?.optimisticResponse).toBeUndefined()
-    expect(mutationOptions.disable?.optimisticResponse).toBeUndefined()
-  })
-})
+    expect(mutationOptions.enable?.optimisticResponse).toBeUndefined();
+    expect(mutationOptions.disable?.optimisticResponse).toBeUndefined();
+  });
+});

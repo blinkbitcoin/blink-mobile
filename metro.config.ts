@@ -1,18 +1,14 @@
-import { createRequire } from "node:module"
-import path from "node:path"
+import { createRequire } from 'node:module';
+import path from 'node:path';
 
-import {
-  getDefaultConfig,
-  mergeConfig,
-  type MetroConfig,
-} from "@react-native/metro-config"
+import { getDefaultConfig, type MetroConfig, mergeConfig } from '@react-native/metro-config';
 
-const projectRoot = import.meta.dirname
-const require = createRequire(import.meta.url)
+const projectRoot = import.meta.dirname;
+const require = createRequire(import.meta.url);
 
-const defaultConfig = getDefaultConfig(projectRoot)
-const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-const { assetExts, sourceExts } = defaultConfig.resolver
+const defaultConfig = getDefaultConfig(projectRoot);
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const { assetExts, sourceExts } = defaultConfig.resolver;
 
 /**
  * Metro configuration
@@ -20,7 +16,7 @@ const { assetExts, sourceExts } = defaultConfig.resolver
  */
 const config: MetroConfig = {
   transformer: {
-    babelTransformerPath: require.resolve("react-native-svg-transformer"),
+    babelTransformerPath: require.resolve('react-native-svg-transformer'),
     getTransformOptions: async () => ({
       transform: {
         experimentalImportSupport: false,
@@ -34,16 +30,16 @@ const config: MetroConfig = {
     }),
   },
   resolver: {
-    assetExts: assetExts.filter((ext) => ext !== "svg"),
-    sourceExts: [...sourceExts, "svg", "cjs", "json"],
+    assetExts: assetExts.filter((ext) => ext !== 'svg'),
+    sourceExts: [...sourceExts, 'svg', 'cjs', 'json'],
 
     // unclear those 2 below are needed
     extraNodeModules: {
-      stream: path.resolve(projectRoot, "node_modules/readable-stream"),
-      zlib: path.resolve(projectRoot, "node_modules/browserify-zlib"),
+      stream: path.resolve(projectRoot, 'node_modules/readable-stream'),
+      zlib: path.resolve(projectRoot, 'node_modules/browserify-zlib'),
     },
 
-    resolverMainFields: ["sbmodern", "react-native", "browser", "main"],
+    resolverMainFields: ['sbmodern', 'react-native', 'browser', 'main'],
 
     // Other checkouts inside this one: shared-workflows (CI's .workflows/) and
     // local git worktrees (.claude/). Metro must not watch or resolve into them.
@@ -51,10 +47,10 @@ const config: MetroConfig = {
     // code, and agents rewrite its other files (plans, notes) constantly.
     blockList: [
       ...([] as RegExp[]).concat(defaultConfig.resolver?.blockList ?? []),
-      new RegExp(`^${escapeRegExp(path.join(projectRoot, ".workflows"))}/.*`),
-      new RegExp(`^${escapeRegExp(path.join(projectRoot, ".claude"))}/.*`),
+      new RegExp(`^${escapeRegExp(path.join(projectRoot, '.workflows'))}/.*`),
+      new RegExp(`^${escapeRegExp(path.join(projectRoot, '.claude'))}/.*`),
     ],
   },
-}
+};
 
-export default mergeConfig(defaultConfig, config)
+export default mergeConfig(defaultConfig, config);

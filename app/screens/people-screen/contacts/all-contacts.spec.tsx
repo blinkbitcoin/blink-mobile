@@ -1,478 +1,466 @@
-import * as React from "react"
-import { ActivityIndicator } from "react-native"
+import type { UserContact } from '@app/graphql/generated';
+import theme from '@app/rne-theme/theme';
+import { AllContactsScreen } from '@app/screens/people-screen/contacts/all-contacts';
+import type { Contact, ContactListResult } from '@app/types/contact';
+import { AccountType } from '@app/types/wallet';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { ActivityIndicator } from 'react-native';
 
-import { act, fireEvent, render, screen } from "@testing-library/react-native"
+const mockNavigate = jest.fn();
+const mockUseContactsQuery = jest.fn();
+const mockUseIsAuthed = jest.fn();
+const mockActiveAccount = jest.fn();
+const mockList = jest.fn();
+const mockToastShow = jest.fn();
 
-import { ThemeProvider } from "@rn-vui/themed"
-
-import { UserContact } from "@app/graphql/generated"
-import theme from "@app/rne-theme/theme"
-import { AllContactsScreen } from "@app/screens/people-screen/contacts/all-contacts"
-import type { Contact, ContactListResult } from "@app/types/contact"
-import { AccountType } from "@app/types/wallet"
-
-const mockNavigate = jest.fn()
-const mockUseContactsQuery = jest.fn()
-const mockUseIsAuthed = jest.fn()
-const mockActiveAccount = jest.fn()
-const mockList = jest.fn()
-const mockToastShow = jest.fn()
-
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
   useContactsQuery: (options: unknown) => mockUseContactsQuery(options),
-}))
+}));
 
-jest.mock("@app/graphql/is-authed-context", () => ({
+jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockUseIsAuthed(),
-}))
+}));
 
-jest.mock("@app/hooks/use-account-registry", () => ({
+jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({ activeAccount: mockActiveAccount() }),
-}))
+}));
 
-jest.mock("@app/hooks/use-contacts", () => ({
+jest.mock('@app/hooks/use-contacts', () => ({
   useContacts: () => ({ list: mockList }),
-}))
+}));
 
-jest.mock("@app/utils/toast", () => ({
+jest.mock('@app/utils/toast', () => ({
   toastShow: (args: unknown) => mockToastShow(args),
-}))
+}));
 
-jest.mock("@app/hooks", () => ({
-  ...jest.requireActual("@app/hooks"),
+jest.mock('@app/hooks', () => ({
+  ...jest.requireActual('@app/hooks'),
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: "blink.sv" } },
+    appConfig: { galoyInstance: { lnAddressHostname: 'blink.sv' } },
   }),
-}))
+}));
 
 /** Real translations so the empty states read like production. */
-jest.mock("@app/i18n/i18n-react", () => {
-  const { loadLocale } = jest.requireActual("@app/i18n/i18n-util.sync")
-  const { i18nObject } = jest.requireActual("@app/i18n/i18n-util")
-  loadLocale("en")
-  const LL = i18nObject("en")
+jest.mock('@app/i18n/i18n-react', () => {
+  const { loadLocale } = jest.requireActual('@app/i18n/i18n-util.sync');
+  const { i18nObject } = jest.requireActual('@app/i18n/i18n-util');
+  loadLocale('en');
+  const LL = i18nObject('en');
 
-  return { useI18nContext: () => ({ LL, locale: "en" }) }
-})
+  return { useI18nContext: () => ({ LL, locale: 'en' }) };
+});
 
-type FocusCallback = () => undefined | (() => void)
+type FocusCallback = () => undefined | (() => void);
 
 /**
  * The screen is focused on mount and blurred on unmount. blur() and focus() let a
  * test leave and come back to the screen while it stays mounted.
  */
-const mockFocus: { callback?: FocusCallback; cleanup?: () => void } = {}
+const mockFocus: { callback?: FocusCallback; cleanup?: () => void } = {};
 
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate }),
   useFocusEffect: (callback: FocusCallback) => {
-    const { useEffect } = jest.requireActual("react")
-    mockFocus.callback = callback
+    const { useEffect } = jest.requireActual('react');
+    mockFocus.callback = callback;
     useEffect(() => {
-      mockFocus.cleanup = callback() ?? undefined
+      mockFocus.cleanup = callback() ?? undefined;
       return () => {
-        mockFocus.cleanup?.()
-        mockFocus.cleanup = undefined
-      }
-    }, [callback])
+        mockFocus.cleanup?.();
+        mockFocus.cleanup = undefined;
+      };
+    }, [callback]);
   },
-}))
+}));
 
 const blur = () =>
   act(() => {
-    mockFocus.cleanup?.()
-    mockFocus.cleanup = undefined
-  })
+    mockFocus.cleanup?.();
+    mockFocus.cleanup = undefined;
+  });
 
 const focus = () =>
   act(() => {
-    mockFocus.cleanup = mockFocus.callback?.() ?? undefined
-  })
+    mockFocus.cleanup = mockFocus.callback?.() ?? undefined;
+  });
 
 const makeUserContact = (overrides: Partial<UserContact> = {}): UserContact => ({
-  __typename: "UserContact",
-  id: "contact-1",
-  handle: "alice",
-  username: "alice",
-  alias: "Alice",
+  __typename: 'UserContact',
+  id: 'contact-1',
+  handle: 'alice',
+  username: 'alice',
+  alias: 'Alice',
   transactionsCount: 1,
   ...overrides,
-})
+});
 
 const makeContact = (overrides: Partial<Contact> = {}): Contact => ({
-  id: "sc-1",
-  displayName: "Satoshi",
-  paymentIdentifier: "satoshi",
+  id: 'sc-1',
+  displayName: 'Satoshi',
+  paymentIdentifier: 'satoshi',
   transactionsCount: 3,
   sourceAccountType: AccountType.SelfCustodial,
   ...overrides,
-})
+});
 
 const custodialQuery = (overrides: Record<string, unknown> = {}) => ({
   loading: false,
   error: undefined,
   data: undefined,
   ...overrides,
-})
+});
 
 const withContacts = (contacts: UserContact[]) =>
-  custodialQuery({ data: { me: { id: "me", contacts } } })
+  custodialQuery({ data: { me: { id: 'me', contacts } } });
 
 const deferred = <T,>() => {
-  let resolve!: (value: T) => void
+  let resolve!: (value: T) => void;
   const promise = new Promise<T>((res) => {
-    resolve = res
-  })
-  return { promise, resolve }
-}
+    resolve = res;
+  });
+  return { promise, resolve };
+};
 
 const renderScreen = () =>
   render(
     <ThemeProvider theme={theme}>
       <AllContactsScreen />
     </ThemeProvider>,
-  )
+  );
 
-const searchInput = () => screen.getByPlaceholderText("Search")
+const searchInput = () => screen.getByPlaceholderText('Search');
 
-describe("AllContactsScreen", () => {
+describe('AllContactsScreen', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockUseIsAuthed.mockReturnValue(true)
-    mockActiveAccount.mockReturnValue({ type: AccountType.Custodial })
-    mockUseContactsQuery.mockReturnValue(custodialQuery())
-  })
+    jest.clearAllMocks();
+    mockUseIsAuthed.mockReturnValue(true);
+    mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
+    mockUseContactsQuery.mockReturnValue(custodialQuery());
+  });
 
-  describe("custodial account", () => {
-    it("fetches contacts from the backend with cache-and-network when authed", () => {
-      renderScreen()
+  describe('custodial account', () => {
+    it('fetches contacts from the backend with cache-and-network when authed', () => {
+      renderScreen();
 
       expect(mockUseContactsQuery).toHaveBeenCalledWith({
         skip: false,
-        fetchPolicy: "cache-and-network",
-      })
-      expect(mockList).not.toHaveBeenCalled()
-    })
+        fetchPolicy: 'cache-and-network',
+      });
+      expect(mockList).not.toHaveBeenCalled();
+    });
 
-    it("skips the backend query when not authed", () => {
-      mockUseIsAuthed.mockReturnValue(false)
+    it('skips the backend query when not authed', () => {
+      mockUseIsAuthed.mockReturnValue(false);
 
-      renderScreen()
+      renderScreen();
 
       expect(mockUseContactsQuery).toHaveBeenCalledWith({
         skip: true,
-        fetchPolicy: "cache-and-network",
-      })
-    })
+        fetchPolicy: 'cache-and-network',
+      });
+    });
 
-    it("treats a missing active account as custodial", () => {
-      mockActiveAccount.mockReturnValue(undefined)
+    it('treats a missing active account as custodial', () => {
+      mockActiveAccount.mockReturnValue(undefined);
 
-      renderScreen()
+      renderScreen();
 
       expect(mockUseContactsQuery).toHaveBeenCalledWith({
         skip: false,
-        fetchPolicy: "cache-and-network",
-      })
-      expect(mockList).not.toHaveBeenCalled()
-    })
+        fetchPolicy: 'cache-and-network',
+      });
+      expect(mockList).not.toHaveBeenCalled();
+    });
 
-    it("shows a spinner while loading with no contacts yet", () => {
-      mockUseContactsQuery.mockReturnValue(custodialQuery({ loading: true }))
+    it('shows a spinner while loading with no contacts yet', () => {
+      mockUseContactsQuery.mockReturnValue(custodialQuery({ loading: true }));
 
-      renderScreen()
+      renderScreen();
 
-      expect(screen.UNSAFE_getByType(ActivityIndicator).props.size).toBe("large")
-      expect(screen.queryByText("No Contacts Found")).toBeNull()
-      expect(screen.queryByPlaceholderText("Search")).toBeNull()
-    })
+      expect(screen.UNSAFE_getByType(ActivityIndicator).props.size).toBe('large');
+      expect(screen.queryByText('No Contacts Found')).toBeNull();
+      expect(screen.queryByPlaceholderText('Search')).toBeNull();
+    });
 
-    it("shows the no-contacts message and no search bar when the list is empty", () => {
-      renderScreen()
+    it('shows the no-contacts message and no search bar when the list is empty', () => {
+      renderScreen();
 
-      expect(screen.getByTestId("No Contacts Found")).toBeTruthy()
-      expect(screen.getByText("No Contacts Found")).toBeTruthy()
+      expect(screen.getByTestId('No Contacts Found')).toBeTruthy();
+      expect(screen.getByText('No Contacts Found')).toBeTruthy();
       expect(
         screen.getByText(
-          "Send or receive a payment using a username and contacts will automatically be added here",
+          'Send or receive a payment using a username and contacts will automatically be added here',
         ),
-      ).toBeTruthy()
-      expect(screen.queryByPlaceholderText("Search")).toBeNull()
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull()
-    })
+      ).toBeTruthy();
+      expect(screen.queryByPlaceholderText('Search')).toBeNull();
+      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    });
 
-    it("treats a response without a user as no contacts", () => {
-      mockUseContactsQuery.mockReturnValue(custodialQuery({ data: { me: null } }))
+    it('treats a response without a user as no contacts', () => {
+      mockUseContactsQuery.mockReturnValue(custodialQuery({ data: { me: null } }));
 
-      renderScreen()
+      renderScreen();
 
-      expect(screen.getByText("No Contacts Found")).toBeTruthy()
-    })
+      expect(screen.getByText('No Contacts Found')).toBeTruthy();
+    });
 
-    it("toasts the query error message", () => {
-      mockUseContactsQuery.mockReturnValue(
-        custodialQuery({ error: new Error("network down") }),
-      )
+    it('toasts the query error message', () => {
+      mockUseContactsQuery.mockReturnValue(custodialQuery({ error: new Error('network down') }));
 
-      renderScreen()
+      renderScreen();
 
       expect(mockToastShow).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "network down" }),
-      )
-      expect(mockToastShow.mock.calls[0][0].LL).toBeDefined()
-    })
+        expect.objectContaining({ message: 'network down' }),
+      );
+      expect(mockToastShow.mock.calls[0][0].LL).toBeDefined();
+    });
 
-    it("lists each contact, completing a bare handle with the instance hostname", () => {
+    it('lists each contact, completing a bare handle with the instance hostname', () => {
       mockUseContactsQuery.mockReturnValue(
         withContacts([
-          makeUserContact({ id: "1", handle: " alice " }),
-          makeUserContact({ id: "2", handle: "bob@other.com" }),
+          makeUserContact({ id: '1', handle: ' alice ' }),
+          makeUserContact({ id: '2', handle: 'bob@other.com' }),
         ]),
-      )
+      );
 
-      renderScreen()
+      renderScreen();
 
-      expect(screen.getByText("alice@blink.sv")).toBeTruthy()
-      expect(screen.getByText("bob@other.com")).toBeTruthy()
-      expect(screen.getByPlaceholderText("Search")).toBeTruthy()
-      expect(screen.getByTestId("Search")).toBeTruthy()
-    })
+      expect(screen.getByText('alice@blink.sv')).toBeTruthy();
+      expect(screen.getByText('bob@other.com')).toBeTruthy();
+      expect(screen.getByPlaceholderText('Search')).toBeTruthy();
+      expect(screen.getByTestId('Search')).toBeTruthy();
+    });
 
-    it("shows a blank handle as nothing rather than a bare domain", () => {
-      mockUseContactsQuery.mockReturnValue(
-        withContacts([makeUserContact({ handle: "   " })]),
-      )
+    it('shows a blank handle as nothing rather than a bare domain', () => {
+      mockUseContactsQuery.mockReturnValue(withContacts([makeUserContact({ handle: '   ' })]));
 
-      renderScreen()
+      renderScreen();
 
-      expect(screen.queryByText(/@/)).toBeNull()
-    })
+      expect(screen.queryByText(/@/)).toBeNull();
+    });
 
-    it("shows a contact with no handle at all as nothing", () => {
+    it('shows a contact with no handle at all as nothing', () => {
       mockUseContactsQuery.mockReturnValue(
         withContacts([makeUserContact({ handle: undefined as unknown as string })]),
-      )
+      );
 
-      renderScreen()
+      renderScreen();
 
-      expect(screen.queryByText(/@/)).toBeNull()
-      expect(screen.queryByText("No Contacts Found")).toBeNull()
-    })
+      expect(screen.queryByText(/@/)).toBeNull();
+      expect(screen.queryByText('No Contacts Found')).toBeNull();
+    });
 
-    it("opens the contact detail when a contact is pressed", () => {
-      const contact = makeUserContact({ handle: "alice" })
-      mockUseContactsQuery.mockReturnValue(withContacts([contact]))
+    it('opens the contact detail when a contact is pressed', () => {
+      const contact = makeUserContact({ handle: 'alice' });
+      mockUseContactsQuery.mockReturnValue(withContacts([contact]));
 
-      renderScreen()
-      fireEvent.press(screen.getByText("alice@blink.sv"))
+      renderScreen();
+      fireEvent.press(screen.getByText('alice@blink.sv'));
 
-      expect(mockNavigate).toHaveBeenCalledWith("contactDetail", { contact })
-    })
-  })
+      expect(mockNavigate).toHaveBeenCalledWith('contactDetail', { contact });
+    });
+  });
 
-  describe("search", () => {
+  describe('search', () => {
     const contacts = [
-      makeUserContact({ id: "1", handle: "alice", alias: "Wonderland" }),
-      makeUserContact({ id: "2", handle: "bob", alias: null }),
-      makeUserContact({ id: "3", handle: "carol", alias: "Singer" }),
-    ]
+      makeUserContact({ id: '1', handle: 'alice', alias: 'Wonderland' }),
+      makeUserContact({ id: '2', handle: 'bob', alias: null }),
+      makeUserContact({ id: '3', handle: 'carol', alias: 'Singer' }),
+    ];
 
     beforeEach(() => {
-      mockUseContactsQuery.mockReturnValue(withContacts(contacts))
-    })
+      mockUseContactsQuery.mockReturnValue(withContacts(contacts));
+    });
 
-    it("matches the handle case-insensitively", () => {
-      renderScreen()
+    it('matches the handle case-insensitively', () => {
+      renderScreen();
 
-      fireEvent.changeText(searchInput(), "BO")
+      fireEvent.changeText(searchInput(), 'BO');
 
-      expect(screen.getByText("bob@blink.sv")).toBeTruthy()
-      expect(screen.queryByText("alice@blink.sv")).toBeNull()
-      expect(screen.queryByText("carol@blink.sv")).toBeNull()
-      expect(searchInput().props.value).toBe("BO")
-    })
+      expect(screen.getByText('bob@blink.sv')).toBeTruthy();
+      expect(screen.queryByText('alice@blink.sv')).toBeNull();
+      expect(screen.queryByText('carol@blink.sv')).toBeNull();
+      expect(searchInput().props.value).toBe('BO');
+    });
 
-    it("matches the alias case-insensitively", () => {
-      renderScreen()
+    it('matches the alias case-insensitively', () => {
+      renderScreen();
 
-      fireEvent.changeText(searchInput(), "wonder")
+      fireEvent.changeText(searchInput(), 'wonder');
 
-      expect(screen.getByText("alice@blink.sv")).toBeTruthy()
-      expect(screen.queryByText("bob@blink.sv")).toBeNull()
-    })
+      expect(screen.getByText('alice@blink.sv')).toBeTruthy();
+      expect(screen.queryByText('bob@blink.sv')).toBeNull();
+    });
 
-    it("keeps contacts matching any of several space-separated words", () => {
-      renderScreen()
+    it('keeps contacts matching any of several space-separated words', () => {
+      renderScreen();
 
-      fireEvent.changeText(searchInput(), "  singer   bob ")
+      fireEvent.changeText(searchInput(), '  singer   bob ');
 
-      expect(screen.getByText("bob@blink.sv")).toBeTruthy()
-      expect(screen.getByText("carol@blink.sv")).toBeTruthy()
-      expect(screen.queryByText("alice@blink.sv")).toBeNull()
-    })
+      expect(screen.getByText('bob@blink.sv')).toBeTruthy();
+      expect(screen.getByText('carol@blink.sv')).toBeTruthy();
+      expect(screen.queryByText('alice@blink.sv')).toBeNull();
+    });
 
-    it("shows the no-matching message when nothing matches", () => {
-      renderScreen()
+    it('shows the no-matching message when nothing matches', () => {
+      renderScreen();
 
-      fireEvent.changeText(searchInput(), "zzz")
+      fireEvent.changeText(searchInput(), 'zzz');
 
-      expect(
-        screen.getByText("No contacts matching your search were found."),
-      ).toBeTruthy()
-      expect(screen.queryByText("alice@blink.sv")).toBeNull()
-    })
+      expect(screen.getByText('No contacts matching your search were found.')).toBeTruthy();
+      expect(screen.queryByText('alice@blink.sv')).toBeNull();
+    });
 
-    it("restores every contact when the search text is emptied", () => {
-      renderScreen()
+    it('restores every contact when the search text is emptied', () => {
+      renderScreen();
 
-      fireEvent.changeText(searchInput(), "zzz")
-      fireEvent.changeText(searchInput(), "")
+      fireEvent.changeText(searchInput(), 'zzz');
+      fireEvent.changeText(searchInput(), '');
 
-      expect(screen.getByText("alice@blink.sv")).toBeTruthy()
-      expect(screen.getByText("bob@blink.sv")).toBeTruthy()
-      expect(screen.getByText("carol@blink.sv")).toBeTruthy()
-    })
+      expect(screen.getByText('alice@blink.sv')).toBeTruthy();
+      expect(screen.getByText('bob@blink.sv')).toBeTruthy();
+      expect(screen.getByText('carol@blink.sv')).toBeTruthy();
+    });
 
-    it("clears the search and restores every contact from the clear icon", () => {
-      renderScreen()
+    it('clears the search and restores every contact from the clear icon', () => {
+      renderScreen();
 
-      fireEvent.changeText(searchInput(), "bob")
-      expect(screen.queryByText("alice@blink.sv")).toBeNull()
+      fireEvent.changeText(searchInput(), 'bob');
+      expect(screen.queryByText('alice@blink.sv')).toBeNull();
 
-      fireEvent.press(screen.getByTestId("icon-close"))
+      fireEvent.press(screen.getByTestId('icon-close'));
 
-      expect(searchInput().props.value).toBe("")
-      expect(screen.getByText("alice@blink.sv")).toBeTruthy()
-      expect(screen.getByText("carol@blink.sv")).toBeTruthy()
-    })
-  })
+      expect(searchInput().props.value).toBe('');
+      expect(screen.getByText('alice@blink.sv')).toBeTruthy();
+      expect(screen.getByText('carol@blink.sv')).toBeTruthy();
+    });
+  });
 
-  describe("self-custodial account", () => {
+  describe('self-custodial account', () => {
     beforeEach(() => {
-      mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial })
-    })
+      mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
+    });
 
-    it("skips the backend query and lists contacts from the adapter as is", async () => {
+    it('skips the backend query and lists contacts from the adapter as is', async () => {
       mockList.mockResolvedValue({
-        contacts: [makeContact({ paymentIdentifier: "satoshi" })],
-      })
+        contacts: [makeContact({ paymentIdentifier: 'satoshi' })],
+      });
 
-      renderScreen()
+      renderScreen();
 
       expect(mockUseContactsQuery).toHaveBeenCalledWith({
         skip: true,
-        fetchPolicy: "cache-and-network",
-      })
+        fetchPolicy: 'cache-and-network',
+      });
       // A bare identifier is not completed with the hostname for self-custodial contacts.
-      expect(await screen.findByText("satoshi")).toBeTruthy()
-      expect(screen.queryByText("satoshi@blink.sv")).toBeNull()
-      expect(mockList).toHaveBeenCalledTimes(1)
-    })
+      expect(await screen.findByText('satoshi')).toBeTruthy();
+      expect(screen.queryByText('satoshi@blink.sv')).toBeNull();
+      expect(mockList).toHaveBeenCalledTimes(1);
+    });
 
-    it("shows a spinner until the adapter answers, then the empty state", async () => {
-      const pending = deferred<ContactListResult>()
-      mockList.mockReturnValue(pending.promise)
+    it('shows a spinner until the adapter answers, then the empty state', async () => {
+      const pending = deferred<ContactListResult>();
+      mockList.mockReturnValue(pending.promise);
 
-      renderScreen()
+      renderScreen();
 
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy()
+      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
 
       await act(async () => {
-        pending.resolve({ contacts: [] })
-      })
+        pending.resolve({ contacts: [] });
+      });
 
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull()
-      expect(screen.getByText("No Contacts Found")).toBeTruthy()
-    })
+      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+      expect(screen.getByText('No Contacts Found')).toBeTruthy();
+    });
 
-    it("does not toast a query error", () => {
-      mockList.mockReturnValue(deferred<ContactListResult>().promise)
-      mockUseContactsQuery.mockReturnValue(
-        custodialQuery({ error: new Error("ignored") }),
-      )
+    it('does not toast a query error', () => {
+      mockList.mockReturnValue(deferred<ContactListResult>().promise);
+      mockUseContactsQuery.mockReturnValue(custodialQuery({ error: new Error('ignored') }));
 
-      renderScreen()
+      renderScreen();
 
-      expect(mockToastShow).not.toHaveBeenCalled()
-    })
+      expect(mockToastShow).not.toHaveBeenCalled();
+    });
 
-    it("opens the mapped contact when pressed", async () => {
+    it('opens the mapped contact when pressed', async () => {
       mockList.mockResolvedValue({
-        contacts: [makeContact({ id: "sc-9", paymentIdentifier: "nak@moto.com" })],
-      })
+        contacts: [makeContact({ id: 'sc-9', paymentIdentifier: 'nak@moto.com' })],
+      });
 
-      renderScreen()
-      fireEvent.press(await screen.findByText("nak@moto.com"))
+      renderScreen();
+      fireEvent.press(await screen.findByText('nak@moto.com'));
 
-      expect(mockNavigate).toHaveBeenCalledWith("contactDetail", {
+      expect(mockNavigate).toHaveBeenCalledWith('contactDetail', {
         contact: {
-          __typename: "UserContact",
-          id: "sc-9",
-          handle: "nak@moto.com",
-          username: "nak@moto.com",
-          alias: "Satoshi",
+          __typename: 'UserContact',
+          id: 'sc-9',
+          handle: 'nak@moto.com',
+          username: 'nak@moto.com',
+          alias: 'Satoshi',
           transactionsCount: 3,
         },
-      })
-    })
+      });
+    });
 
-    it("ignores a stale answer from an earlier focus once the screen is focused again", async () => {
-      const first = deferred<ContactListResult>()
-      const second = deferred<ContactListResult>()
-      mockList.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+    it('ignores a stale answer from an earlier focus once the screen is focused again', async () => {
+      const first = deferred<ContactListResult>();
+      const second = deferred<ContactListResult>();
+      mockList.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
 
-      renderScreen()
-      blur()
-      focus()
+      renderScreen();
+      blur();
+      focus();
 
-      expect(mockList).toHaveBeenCalledTimes(2)
+      expect(mockList).toHaveBeenCalledTimes(2);
 
       // The answer from the first focus lands while the second is still pending.
       await act(async () => {
         first.resolve({
-          contacts: [makeContact({ id: "stale", paymentIdentifier: "stale@old.com" })],
-        })
-      })
+          contacts: [makeContact({ id: 'stale', paymentIdentifier: 'stale@old.com' })],
+        });
+      });
 
-      expect(screen.queryByText("stale@old.com")).toBeNull()
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy()
-
-      await act(async () => {
-        second.resolve({
-          contacts: [makeContact({ id: "fresh", paymentIdentifier: "fresh@new.com" })],
-        })
-      })
-
-      expect(screen.getByText("fresh@new.com")).toBeTruthy()
-      expect(screen.queryByText("stale@old.com")).toBeNull()
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull()
-    })
-
-    it("ignores a stale answer that arrives after the fresh one", async () => {
-      const first = deferred<ContactListResult>()
-      const second = deferred<ContactListResult>()
-      mockList.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
-
-      renderScreen()
-      blur()
-      focus()
+      expect(screen.queryByText('stale@old.com')).toBeNull();
+      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
 
       await act(async () => {
         second.resolve({
-          contacts: [makeContact({ id: "fresh", paymentIdentifier: "fresh@new.com" })],
-        })
-      })
+          contacts: [makeContact({ id: 'fresh', paymentIdentifier: 'fresh@new.com' })],
+        });
+      });
+
+      expect(screen.getByText('fresh@new.com')).toBeTruthy();
+      expect(screen.queryByText('stale@old.com')).toBeNull();
+      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    });
+
+    it('ignores a stale answer that arrives after the fresh one', async () => {
+      const first = deferred<ContactListResult>();
+      const second = deferred<ContactListResult>();
+      mockList.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+
+      renderScreen();
+      blur();
+      focus();
+
+      await act(async () => {
+        second.resolve({
+          contacts: [makeContact({ id: 'fresh', paymentIdentifier: 'fresh@new.com' })],
+        });
+      });
       await act(async () => {
         first.resolve({
-          contacts: [makeContact({ id: "stale", paymentIdentifier: "stale@old.com" })],
-        })
-      })
+          contacts: [makeContact({ id: 'stale', paymentIdentifier: 'stale@old.com' })],
+        });
+      });
 
-      expect(screen.getByText("fresh@new.com")).toBeTruthy()
-      expect(screen.queryByText("stale@old.com")).toBeNull()
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull()
-    })
-  })
-})
+      expect(screen.getByText('fresh@new.com')).toBeTruthy();
+      expect(screen.queryByText('stale@old.com')).toBeNull();
+      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    });
+  });
+});

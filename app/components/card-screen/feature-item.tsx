@@ -1,27 +1,26 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
 import {
   circleDiameterThatContainsSquare,
   GaloyIcon,
-  IconNamesType,
-} from "@app/components/atomic/galoy-icon"
+  type IconNamesType,
+} from '@app/components/atomic/galoy-icon';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 export interface Feature {
-  icon: IconNamesType
-  title: string
+  icon: IconNamesType;
+  title: string;
 }
 
 interface FeatureItemProps {
-  feature: Feature
+  feature: Feature;
 }
 
 export const FeatureItem: React.FC<FeatureItemProps> = ({ feature }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
   return (
     <View style={styles.featureContainer}>
@@ -34,24 +33,24 @@ export const FeatureItem: React.FC<FeatureItemProps> = ({ feature }) => {
       />
       <Text type="p2">{feature.title}</Text>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => {
-  const containerSize = circleDiameterThatContainsSquare(22)
+  const containerSize = circleDiameterThatContainsSquare(22);
 
   return {
     featureContainer: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 15,
     },
     iconStyle: {
       borderRadius: containerSize,
       width: containerSize,
       height: containerSize,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
-  }
-})
+  };
+});

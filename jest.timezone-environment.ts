@@ -1,7 +1,7 @@
-import type { EnvironmentContext, JestEnvironmentConfig } from "@jest/environment"
-import { TestEnvironment as NodeEnvironment } from "jest-environment-node"
+import type { EnvironmentContext, JestEnvironmentConfig } from '@jest/environment';
+import { TestEnvironment as NodeEnvironment } from 'jest-environment-node';
 
-const PINNED_TIMEZONE = "America/El_Salvador"
+const PINNED_TIMEZONE = 'America/El_Salvador';
 
 /**
  * Jest hands every spec a sandboxed copy of `process.env`, so a spec that assigns `TZ`
@@ -13,23 +13,23 @@ const PINNED_TIMEZONE = "America/El_Salvador"
  * runner's, and note that the zone is restored on teardown so later specs are untouched.
  */
 export default class TimezoneEnvironment extends NodeEnvironment {
-  private readonly runnerTimezone: string | undefined
+  private readonly runnerTimezone: string | undefined;
 
   constructor(config: JestEnvironmentConfig, context: EnvironmentContext) {
-    super(config, context)
+    super(config, context);
 
-    this.runnerTimezone = process.env.TZ
-    process.env.TZ = PINNED_TIMEZONE
-    this.global.process.env.TZ = PINNED_TIMEZONE
+    this.runnerTimezone = process.env.TZ;
+    process.env.TZ = PINNED_TIMEZONE;
+    this.global.process.env.TZ = PINNED_TIMEZONE;
   }
 
   override async teardown(): Promise<void> {
     if (this.runnerTimezone === undefined) {
-      delete process.env.TZ
+      delete process.env.TZ;
     } else {
-      process.env.TZ = this.runnerTimezone
+      process.env.TZ = this.runnerTimezone;
     }
 
-    await super.teardown()
+    await super.teardown();
   }
 }

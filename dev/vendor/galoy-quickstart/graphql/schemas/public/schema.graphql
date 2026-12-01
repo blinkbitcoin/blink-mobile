@@ -6,16 +6,24 @@ interface Account {
   displayCurrency: DisplayCurrency!
   id: ID!
   invoices(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
     walletIds: [WalletId]
   ): InvoiceConnection
@@ -25,16 +33,24 @@ interface Account {
   pendingIncomingTransactions(walletIds: [WalletId]): [Transaction!]!
   realtimePrice: RealtimePrice!
   transactions(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
     walletIds: [WalletId]
   ): TransactionConnection
@@ -72,7 +88,9 @@ enum AccountLevel {
 }
 
 interface AccountLimit {
-  """The rolling time interval in seconds that the limits would apply for."""
+  """
+  The rolling time interval in seconds that the limits would apply for.
+  """
   interval: Seconds
 
   """
@@ -80,7 +98,9 @@ interface AccountLimit {
   """
   remainingLimit: CentAmount
 
-  """The current maximum limit for a given 24 hour period."""
+  """
+  The current maximum limit for a given 24 hour period.
+  """
   totalLimit: CentAmount!
 }
 
@@ -90,10 +110,14 @@ type AccountLimits {
   """
   convert: [AccountLimit!]!
 
-  """Limits for sending to other internal accounts."""
+  """
+  Limits for sending to other internal accounts.
+  """
   internalSend: [AccountLimit!]!
 
-  """Limits for withdrawing to external onchain or lightning destinations."""
+  """
+  Limits for withdrawing to external onchain or lightning destinations.
+  """
   withdrawal: [AccountLimit!]!
 }
 
@@ -120,7 +144,9 @@ type AccountUpdateNotificationSettingsPayload {
   errors: [Error!]!
 }
 
-"""An Opaque Bearer token"""
+"""
+An Opaque Bearer token
+"""
 scalar AuthToken
 
 type AuthTokenPayload {
@@ -139,63 +165,99 @@ A wallet belonging to an account which contains a BTC balance and a list of tran
 type BTCWallet implements Wallet {
   accountId: ID!
 
-  """A balance stored in BTC."""
+  """
+  A balance stored in BTC.
+  """
   balance: SignedAmount!
   id: ID!
   invoiceByPaymentHash(paymentHash: PaymentHash!): Invoice!
 
-  """A list of all invoices associated with walletIds optionally passed."""
+  """
+  A list of all invoices associated with walletIds optionally passed.
+  """
   invoices(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
   ): InvoiceConnection
 
-  """An unconfirmed incoming onchain balance."""
+  """
+  An unconfirmed incoming onchain balance.
+  """
   pendingIncomingBalance: SignedAmount!
   pendingIncomingTransactions: [Transaction!]!
   pendingIncomingTransactionsByAddress(
-    """Returns the items that include this address."""
+    """
+    Returns the items that include this address.
+    """
     address: OnChainAddress!
   ): [Transaction!]!
   transactionById(transactionId: ID!): Transaction!
 
-  """A list of BTC transactions associated with this wallet."""
+  """
+  A list of BTC transactions associated with this wallet.
+  """
   transactions(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
   ): TransactionConnection
   transactionsByAddress(
-    """Returns the items that include this address."""
+    """
+    Returns the items that include this address.
+    """
     address: OnChainAddress!
 
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
   ): TransactionConnection
   transactionsByPaymentHash(paymentHash: PaymentHash!): [Transaction!]!
@@ -214,7 +276,9 @@ type CallbackEndpoint {
 }
 
 input CallbackEndpointAddInput {
-  """callback endpoint to be called"""
+  """
+  callback endpoint to be called
+  """
   url: EndpointUrl!
 }
 
@@ -247,7 +311,9 @@ input CaptchaRequestAuthCodeInput {
   validationCode: String!
 }
 
-"""(Positive) Cent amount (1/100 of a dollar)"""
+"""
+(Positive) Cent amount (1/100 of a dollar)
+"""
 scalar CentAmount
 
 type CentAmountPayload {
@@ -267,18 +333,28 @@ type ConsumerAccount implements Account {
   displayCurrency: DisplayCurrency!
   id: ID!
 
-  """A list of all invoices associated with walletIds optionally passed."""
+  """
+  A list of all invoices associated with walletIds optionally passed.
+  """
   invoices(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
     walletIds: [WalletId]
   ): InvoiceConnection
@@ -287,7 +363,9 @@ type ConsumerAccount implements Account {
   notificationSettings: NotificationSettings!
   pendingIncomingTransactions(walletIds: [WalletId]): [Transaction!]!
 
-  """List the quiz questions of the consumer account"""
+  """
+  List the quiz questions of the consumer account
+  """
   quiz: [Quiz!]!
   realtimePrice: RealtimePrice!
 
@@ -295,16 +373,24 @@ type ConsumerAccount implements Account {
   A list of all transactions associated with walletIds optionally passed.
   """
   transactions(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
     walletIds: [WalletId]
   ): TransactionConnection
@@ -327,7 +413,9 @@ type Country {
   supportedAuthChannels: [PhoneCodeChannelType!]!
 }
 
-"""A CCA2 country code (ex US, FR, etc)"""
+"""
+A CCA2 country code (ex US, FR, etc)
+"""
 scalar CountryCode
 
 type Currency {
@@ -339,7 +427,9 @@ type Currency {
 }
 
 type CurrencyConversionEstimation {
-  """Amount in satoshis."""
+  """
+  Amount in satoshis.
+  """
   btcSatAmount: SatAmount!
   id: ID!
 
@@ -348,17 +438,23 @@ type CurrencyConversionEstimation {
   """
   timestamp: Timestamp!
 
-  """Amount in USD cents."""
+  """
+  Amount in USD cents.
+  """
   usdCentAmount: CentAmount!
 }
 
 type DepositFeesInformation {
   minBankFee: String!
 
-  """below this amount minBankFee will be charged"""
+  """
+  below this amount minBankFee will be charged
+  """
   minBankFeeThreshold: String!
 
-  """ratio to charge as basis points above minBankFeeThreshold amount"""
+  """
+  ratio to charge as basis points above minBankFeeThreshold amount
+  """
   ratio: String!
 }
 
@@ -366,7 +462,9 @@ input DeviceNotificationTokenCreateInput {
   deviceToken: String!
 }
 
-"""Display currency of an account"""
+"""
+Display currency of an account
+"""
 scalar DisplayCurrency
 
 type Email {
@@ -374,7 +472,9 @@ type Email {
   verified: Boolean
 }
 
-"""Email address"""
+"""
+Email address
+"""
 scalar EmailAddress
 
 """
@@ -384,7 +484,9 @@ scalar EmailRegistrationId
 
 scalar EndpointId
 
-"""Url that will be fetched on events for the account"""
+"""
+Url that will be fetched on events for the account
+"""
 scalar EndpointUrl
 
 interface Error {
@@ -398,7 +500,9 @@ enum ExchangeCurrencyUnit {
   USDCENT
 }
 
-"""Feedback shared with our user"""
+"""
+Feedback shared with our user
+"""
 scalar Feedback
 
 input FeedbackSubmitInput {
@@ -433,7 +537,9 @@ type Globals {
   """
   nodesIds: [String!]!
 
-  """A list of countries and their supported auth channels"""
+  """
+  A list of countries and their supported auth channels
+  """
   supportedCountries: [Country!]!
 }
 
@@ -443,7 +549,9 @@ type GraphQLApplicationError implements Error {
   path: [String]
 }
 
-"""Hex-encoded string of 32 bytes"""
+"""
+Hex-encoded string of 32 bytes
+"""
 scalar Hex32Bytes
 
 union InitiationVia = InitiationViaIntraLedger | InitiationViaLn | InitiationViaOnChain
@@ -456,7 +564,9 @@ type InitiationViaIntraLedger {
 type InitiationViaLn {
   paymentHash: PaymentHash!
 
-  """Bolt11 invoice"""
+  """
+  Bolt11 invoice
+  """
   paymentRequest: LnPaymentRequest!
 }
 
@@ -465,14 +575,20 @@ type InitiationViaOnChain {
 }
 
 input IntraLedgerPaymentSendInput {
-  """Amount in satoshis."""
+  """
+  Amount in satoshis.
+  """
   amount: SatAmount!
 
-  """Optional memo to be attached to the payment."""
+  """
+  Optional memo to be attached to the payment.
+  """
   memo: Memo
   recipientWalletId: WalletId!
 
-  """The wallet ID of the sender."""
+  """
+  The wallet ID of the sender.
+  """
   walletId: WalletId!
 }
 
@@ -486,28 +602,42 @@ type IntraLedgerUpdate {
 }
 
 input IntraLedgerUsdPaymentSendInput {
-  """Amount in cents."""
+  """
+  Amount in cents.
+  """
   amount: CentAmount!
 
-  """Optional memo to be attached to the payment."""
+  """
+  Optional memo to be attached to the payment.
+  """
   memo: Memo
   recipientWalletId: WalletId!
 
-  """The wallet ID of the sender."""
+  """
+  The wallet ID of the sender.
+  """
   walletId: WalletId!
 }
 
-"""A lightning invoice."""
+"""
+A lightning invoice.
+"""
 interface Invoice {
   createdAt: Timestamp!
 
-  """The unique external id set for the invoice."""
+  """
+  The unique external id set for the invoice.
+  """
   externalId: TxExternalId!
 
-  """The payment hash of the lightning invoice."""
+  """
+  The payment hash of the lightning invoice.
+  """
   paymentHash: PaymentHash!
 
-  """The bolt11 invoice to be paid."""
+  """
+  The bolt11 invoice to be paid.
+  """
   paymentRequest: LnPaymentRequest!
 
   """
@@ -515,25 +645,39 @@ interface Invoice {
   """
   paymentSecret: LnPaymentSecret!
 
-  """The payment status of the invoice."""
+  """
+  The payment status of the invoice.
+  """
   paymentStatus: InvoicePaymentStatus!
 }
 
-"""A connection to a list of items."""
+"""
+A connection to a list of items.
+"""
 type InvoiceConnection {
-  """A list of edges."""
+  """
+  A list of edges.
+  """
   edges: [InvoiceEdge!]
 
-  """Information to aid in pagination."""
+  """
+  Information to aid in pagination.
+  """
   pageInfo: PageInfo!
 }
 
-"""An edge in a connection."""
+"""
+An edge in a connection.
+"""
 type InvoiceEdge {
-  """A cursor for use in pagination"""
+  """
+  A cursor for use in pagination
+  """
   cursor: String!
 
-  """The item at the end of the edge"""
+  """
+  The item at the end of the edge
+  """
   node: Invoice!
 }
 
@@ -546,13 +690,19 @@ enum InvoicePaymentStatus {
 scalar Language
 
 input LnAddressPaymentSendInput {
-  """Amount in satoshis."""
+  """
+  Amount in satoshis.
+  """
   amount: SatAmount!
 
-  """Lightning address to send to."""
+  """
+  Lightning address to send to.
+  """
   lnAddress: String!
 
-  """Wallet ID to send bitcoin from."""
+  """
+  Wallet ID to send bitcoin from.
+  """
   walletId: WalletId!
 }
 
@@ -569,36 +719,54 @@ type LnInvoice implements Invoice {
 input LnInvoiceCancelInput {
   paymentHash: PaymentHash!
 
-  """Wallet ID for a wallet associated with the current account."""
+  """
+  Wallet ID for a wallet associated with the current account.
+  """
   walletId: WalletId!
 }
 
 input LnInvoiceCreateInput {
-  """Amount in satoshis."""
+  """
+  Amount in satoshis.
+  """
   amount: SatAmount!
 
-  """Optional invoice expiration time in minutes."""
+  """
+  Optional invoice expiration time in minutes.
+  """
   expiresIn: Minutes
 
-  """Optional memo for the lightning invoice."""
+  """
+  Optional memo for the lightning invoice.
+  """
   memo: Memo
 
-  """Wallet ID for a BTC wallet belonging to the current account."""
+  """
+  Wallet ID for a BTC wallet belonging to the current account.
+  """
   walletId: WalletId!
 }
 
 input LnInvoiceCreateOnBehalfOfRecipientInput {
-  """Amount in satoshis."""
+  """
+  Amount in satoshis.
+  """
   amount: SatAmount!
   descriptionHash: Hex32Bytes
 
-  """Optional invoice expiration time in minutes."""
+  """
+  Optional invoice expiration time in minutes.
+  """
   expiresIn: Minutes
 
-  """Optional memo for the lightning invoice."""
+  """
+  Optional memo for the lightning invoice.
+  """
   memo: Memo
 
-  """Wallet ID for a BTC wallet which belongs to any account."""
+  """
+  Wallet ID for a BTC wallet which belongs to any account.
+  """
   recipientWalletId: WalletId!
 }
 
@@ -613,10 +781,14 @@ type LnInvoicePayload {
 }
 
 input LnInvoicePaymentInput {
-  """Optional memo to associate with the lightning invoice."""
+  """
+  Optional memo to associate with the lightning invoice.
+  """
   memo: Memo
 
-  """Payment request representing the invoice which is being paid."""
+  """
+  Payment request representing the invoice which is being paid.
+  """
   paymentRequest: LnPaymentRequest!
 
   """
@@ -660,10 +832,14 @@ type LnNoAmountInvoice implements Invoice {
 }
 
 input LnNoAmountInvoiceCreateInput {
-  """Optional invoice expiration time in minutes."""
+  """
+  Optional invoice expiration time in minutes.
+  """
   expiresIn: Minutes
 
-  """Optional memo for the lightning invoice."""
+  """
+  Optional memo for the lightning invoice.
+  """
   memo: Memo
 
   """
@@ -673,10 +849,14 @@ input LnNoAmountInvoiceCreateInput {
 }
 
 input LnNoAmountInvoiceCreateOnBehalfOfRecipientInput {
-  """Optional invoice expiration time in minutes."""
+  """
+  Optional invoice expiration time in minutes.
+  """
   expiresIn: Minutes
 
-  """Optional memo for the lightning invoice."""
+  """
+  Optional memo for the lightning invoice.
+  """
   memo: Memo
 
   """
@@ -697,13 +877,19 @@ type LnNoAmountInvoicePayload {
 }
 
 input LnNoAmountInvoicePaymentInput {
-  """Amount to pay in satoshis."""
+  """
+  Amount to pay in satoshis.
+  """
   amount: SatAmount!
 
-  """Optional memo to associate with the lightning invoice."""
+  """
+  Optional memo to associate with the lightning invoice.
+  """
   memo: Memo
 
-  """Payment request representing the invoice which is being paid."""
+  """
+  Payment request representing the invoice which is being paid.
+  """
   paymentRequest: LnPaymentRequest!
 
   """
@@ -719,13 +905,19 @@ input LnNoAmountUsdInvoiceFeeProbeInput {
 }
 
 input LnNoAmountUsdInvoicePaymentInput {
-  """Amount to pay in USD cents."""
+  """
+  Amount to pay in USD cents.
+  """
   amount: CentAmount!
 
-  """Optional memo to associate with the lightning invoice."""
+  """
+  Optional memo to associate with the lightning invoice.
+  """
   memo: Memo
 
-  """Payment request representing the invoice which is being paid."""
+  """
+  Payment request representing the invoice which is being paid.
+  """
   paymentRequest: LnPaymentRequest!
 
   """
@@ -736,7 +928,9 @@ input LnNoAmountUsdInvoicePaymentInput {
 
 scalar LnPaymentPreImage
 
-"""BOLT11 lightning invoice payment request with the amount included"""
+"""
+BOLT11 lightning invoice payment request with the amount included
+"""
 scalar LnPaymentRequest
 
 scalar LnPaymentSecret
@@ -749,11 +943,15 @@ type LnUpdate {
 }
 
 input LnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipientInput {
-  """Amount in satoshis."""
+  """
+  Amount in satoshis.
+  """
   amount: SatAmount!
   descriptionHash: Hex32Bytes
 
-  """Optional invoice expiration time in minutes."""
+  """
+  Optional invoice expiration time in minutes.
+  """
   expiresIn: Minutes
 
   """
@@ -761,30 +959,44 @@ input LnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipientInput {
   """
   memo: Memo
 
-  """Wallet ID for a USD wallet which belongs to the account of any user."""
+  """
+  Wallet ID for a USD wallet which belongs to the account of any user.
+  """
   recipientWalletId: WalletId!
 }
 
 input LnUsdInvoiceCreateInput {
-  """Amount in USD cents."""
+  """
+  Amount in USD cents.
+  """
   amount: CentAmount!
 
-  """Optional invoice expiration time in minutes."""
+  """
+  Optional invoice expiration time in minutes.
+  """
   expiresIn: Minutes
 
-  """Optional memo for the lightning invoice."""
+  """
+  Optional memo for the lightning invoice.
+  """
   memo: Memo
 
-  """Wallet ID for a USD wallet belonging to the current user."""
+  """
+  Wallet ID for a USD wallet belonging to the current user.
+  """
   walletId: WalletId!
 }
 
 input LnUsdInvoiceCreateOnBehalfOfRecipientInput {
-  """Amount in USD cents."""
+  """
+  Amount in USD cents.
+  """
   amount: CentAmount!
   descriptionHash: Hex32Bytes
 
-  """Optional invoice expiration time in minutes."""
+  """
+  Optional invoice expiration time in minutes.
+  """
   expiresIn: Minutes
 
   """
@@ -792,7 +1004,9 @@ input LnUsdInvoiceCreateOnBehalfOfRecipientInput {
   """
   memo: Memo
 
-  """Wallet ID for a USD wallet which belongs to the account of any user."""
+  """
+  Wallet ID for a USD wallet which belongs to the account of any user.
+  """
   recipientWalletId: WalletId!
 }
 
@@ -802,13 +1016,19 @@ input LnUsdInvoiceFeeProbeInput {
 }
 
 input LnurlPaymentSendInput {
-  """Amount in satoshis."""
+  """
+  Amount in satoshis.
+  """
   amount: SatAmount!
 
-  """Lnurl string to send to."""
+  """
+  Lnurl string to send to.
+  """
   lnurl: String!
 
-  """Wallet ID to send bitcoin from."""
+  """
+  Wallet ID to send bitcoin from.
+  """
   walletId: WalletId!
 }
 
@@ -822,7 +1042,9 @@ type MapMarker {
   username: Username!
 }
 
-"""Text field in a lightning payment transaction"""
+"""
+Text field in a lightning payment transaction
+"""
 scalar Memo
 
 type Merchant {
@@ -834,10 +1056,14 @@ type Merchant {
   id: ID!
   title: String!
 
-  """The username of the merchant"""
+  """
+  The username of the merchant
+  """
   username: Username!
 
-  """Whether the merchant has been validated"""
+  """
+  Whether the merchant has been validated
+  """
   validated: Boolean!
 }
 
@@ -853,7 +1079,9 @@ type MerchantPayload {
   merchant: Merchant
 }
 
-"""(Positive) amount of minutes"""
+"""
+(Positive) amount of minutes
+"""
 scalar Minutes
 
 type MobileVersions {
@@ -864,12 +1092,24 @@ type MobileVersions {
 
 type Mutation {
   accountDelete: AccountDeletePayload!
-  accountDisableNotificationCategory(input: AccountDisableNotificationCategoryInput!): AccountUpdateNotificationSettingsPayload!
-  accountDisableNotificationChannel(input: AccountDisableNotificationChannelInput!): AccountUpdateNotificationSettingsPayload!
-  accountEnableNotificationCategory(input: AccountEnableNotificationCategoryInput!): AccountUpdateNotificationSettingsPayload!
-  accountEnableNotificationChannel(input: AccountEnableNotificationChannelInput!): AccountUpdateNotificationSettingsPayload!
-  accountUpdateDefaultWalletId(input: AccountUpdateDefaultWalletIdInput!): AccountUpdateDefaultWalletIdPayload!
-  accountUpdateDisplayCurrency(input: AccountUpdateDisplayCurrencyInput!): AccountUpdateDisplayCurrencyPayload!
+  accountDisableNotificationCategory(
+    input: AccountDisableNotificationCategoryInput!
+  ): AccountUpdateNotificationSettingsPayload!
+  accountDisableNotificationChannel(
+    input: AccountDisableNotificationChannelInput!
+  ): AccountUpdateNotificationSettingsPayload!
+  accountEnableNotificationCategory(
+    input: AccountEnableNotificationCategoryInput!
+  ): AccountUpdateNotificationSettingsPayload!
+  accountEnableNotificationChannel(
+    input: AccountEnableNotificationChannelInput!
+  ): AccountUpdateNotificationSettingsPayload!
+  accountUpdateDefaultWalletId(
+    input: AccountUpdateDefaultWalletIdInput!
+  ): AccountUpdateDefaultWalletIdPayload!
+  accountUpdateDisplayCurrency(
+    input: AccountUpdateDisplayCurrencyInput!
+  ): AccountUpdateDisplayCurrencyPayload!
   callbackEndpointAdd(input: CallbackEndpointAddInput!): CallbackEndpointAddPayload!
   callbackEndpointDelete(input: CallbackEndpointDeleteInput!): SuccessPayload!
   captchaCreateChallenge: CaptchaCreateChallengePayload!
@@ -891,10 +1131,14 @@ type Mutation {
   """
   intraLedgerUsdPaymentSend(input: IntraLedgerUsdPaymentSendInput!): PaymentSendPayload!
 
-  """Sends a payment to a lightning address."""
+  """
+  Sends a payment to a lightning address.
+  """
   lnAddressPaymentSend(input: LnAddressPaymentSendInput!): PaymentSendPayload!
 
-  """Cancel an unpaid lightning invoice for an associated wallet."""
+  """
+  Cancel an unpaid lightning invoice for an associated wallet.
+  """
   lnInvoiceCancel(input: LnInvoiceCancelInput!): SuccessPayload!
 
   """
@@ -909,7 +1153,9 @@ type Mutation {
   When invoice is paid the value will be credited to a BTC wallet.
   Expires after 'expiresIn' or 24 hours.
   """
-  lnInvoiceCreateOnBehalfOfRecipient(input: LnInvoiceCreateOnBehalfOfRecipientInput!): LnInvoicePayload!
+  lnInvoiceCreateOnBehalfOfRecipient(
+    input: LnInvoiceCreateOnBehalfOfRecipientInput!
+  ): LnInvoicePayload!
   lnInvoiceFeeProbe(input: LnInvoiceFeeProbeInput!): SatAmountPayload!
 
   """
@@ -931,7 +1177,9 @@ type Mutation {
   Can be used to receive any supported currency value (currently USD or BTC).
   Expires after 'expiresIn' or 24 hours for BTC invoices or 5 minutes for USD invoices.
   """
-  lnNoAmountInvoiceCreateOnBehalfOfRecipient(input: LnNoAmountInvoiceCreateOnBehalfOfRecipientInput!): LnNoAmountInvoicePayload!
+  lnNoAmountInvoiceCreateOnBehalfOfRecipient(
+    input: LnNoAmountInvoiceCreateOnBehalfOfRecipientInput!
+  ): LnNoAmountInvoicePayload!
   lnNoAmountInvoiceFeeProbe(input: LnNoAmountInvoiceFeeProbeInput!): SatAmountPayload!
 
   """
@@ -955,7 +1203,9 @@ type Mutation {
   Expires after 'expiresIn' or 5 minutes (short expiry time because there is a USD/BTC exchange rate
     associated with the amount).
   """
-  lnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipient(input: LnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipientInput!): LnInvoicePayload!
+  lnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipient(
+    input: LnUsdInvoiceBtcDenominatedCreateOnBehalfOfRecipientInput!
+  ): LnInvoicePayload!
 
   """
   Returns a lightning invoice denominated in satoshis for an associated wallet.
@@ -971,10 +1221,14 @@ type Mutation {
   Expires after 'expiresIn' or 5 minutes (short expiry time because there is a USD/BTC exchange rate
     associated with the amount).
   """
-  lnUsdInvoiceCreateOnBehalfOfRecipient(input: LnUsdInvoiceCreateOnBehalfOfRecipientInput!): LnInvoicePayload!
+  lnUsdInvoiceCreateOnBehalfOfRecipient(
+    input: LnUsdInvoiceCreateOnBehalfOfRecipientInput!
+  ): LnInvoicePayload!
   lnUsdInvoiceFeeProbe(input: LnUsdInvoiceFeeProbeInput!): SatAmountPayload!
 
-  """Sends a payment to a lightning address."""
+  """
+  Sends a payment to a lightning address.
+  """
   lnurlPaymentSend(input: LnurlPaymentSendInput!): PaymentSendPayload!
   merchantMapSuggest(input: MerchantMapSuggestInput!): MerchantPayload!
   onChainAddressCreate(input: OnChainAddressCreateInput!): OnChainAddressPayload!
@@ -982,24 +1236,38 @@ type Mutation {
   onChainPaymentSend(input: OnChainPaymentSendInput!): PaymentSendPayload!
   onChainPaymentSendAll(input: OnChainPaymentSendAllInput!): PaymentSendPayload!
   onChainUsdPaymentSend(input: OnChainUsdPaymentSendInput!): PaymentSendPayload!
-  onChainUsdPaymentSendAsBtcDenominated(input: OnChainUsdPaymentSendAsBtcDenominatedInput!): PaymentSendPayload!
+  onChainUsdPaymentSendAsBtcDenominated(
+    input: OnChainUsdPaymentSendAsBtcDenominatedInput!
+  ): PaymentSendPayload!
   quizClaim(input: QuizClaimInput!): QuizClaimPayload!
   supportChatMessageAdd(input: SupportChatMessageAddInput!): SupportChatMessageAddPayload!
-  userContactUpdateAlias(input: UserContactUpdateAliasInput!): UserContactUpdateAliasPayload! @deprecated(reason: "will be moved to AccountContact")
+  userContactUpdateAlias(input: UserContactUpdateAliasInput!): UserContactUpdateAliasPayload!
+    @deprecated(reason: "will be moved to AccountContact")
   userEmailDelete: UserEmailDeletePayload!
-  userEmailRegistrationInitiate(input: UserEmailRegistrationInitiateInput!): UserEmailRegistrationInitiatePayload!
-  userEmailRegistrationValidate(input: UserEmailRegistrationValidateInput!): UserEmailRegistrationValidatePayload!
+  userEmailRegistrationInitiate(
+    input: UserEmailRegistrationInitiateInput!
+  ): UserEmailRegistrationInitiatePayload!
+  userEmailRegistrationValidate(
+    input: UserEmailRegistrationValidateInput!
+  ): UserEmailRegistrationValidatePayload!
   userLogin(input: UserLoginInput!): AuthTokenPayload!
   userLoginUpgrade(input: UserLoginUpgradeInput!): UpgradePayload!
   userLogout(input: UserLogoutInput): SuccessPayload!
   userPhoneDelete: UserPhoneDeletePayload!
   userPhoneRegistrationInitiate(input: UserPhoneRegistrationInitiateInput!): SuccessPayload!
-  userPhoneRegistrationValidate(input: UserPhoneRegistrationValidateInput!): UserPhoneRegistrationValidatePayload!
+  userPhoneRegistrationValidate(
+    input: UserPhoneRegistrationValidateInput!
+  ): UserPhoneRegistrationValidatePayload!
   userTotpDelete: UserTotpDeletePayload!
   userTotpRegistrationInitiate: UserTotpRegistrationInitiatePayload!
-  userTotpRegistrationValidate(input: UserTotpRegistrationValidateInput!): UserTotpRegistrationValidatePayload!
+  userTotpRegistrationValidate(
+    input: UserTotpRegistrationValidateInput!
+  ): UserTotpRegistrationValidatePayload!
   userUpdateLanguage(input: UserUpdateLanguageInput!): UserUpdateLanguagePayload!
-  userUpdateUsername(input: UserUpdateUsernameInput!): UserUpdateUsernamePayload! @deprecated(reason: "Username will be moved to @Handle in Accounts. Also SetUsername naming should be used instead of UpdateUsername to reflect the idempotency of Handles")
+  userUpdateUsername(input: UserUpdateUsernameInput!): UserUpdateUsernamePayload!
+    @deprecated(
+      reason: "Username will be moved to @Handle in Accounts. Also SetUsername naming should be used instead of UpdateUsername to reflect the idempotency of Handles"
+    )
 }
 
 type MyUpdatesPayload {
@@ -1030,7 +1298,9 @@ type NotificationSettings {
   push: NotificationChannelSettings!
 }
 
-"""An address for an on-chain bitcoin destination"""
+"""
+An address for an on-chain bitcoin destination
+"""
 scalar OnChainAddress
 
 input OnChainAddressCreateInput {
@@ -1108,25 +1378,39 @@ type OneDayAccountLimit implements AccountLimit {
   """
   remainingLimit: CentAmount
 
-  """The current maximum limit for a given 24 hour period."""
+  """
+  The current maximum limit for a given 24 hour period.
+  """
   totalLimit: CentAmount!
 }
 
-"""An authentication code valid for a single use"""
+"""
+An authentication code valid for a single use
+"""
 scalar OneTimeAuthCode
 
-"""Information about pagination in a connection."""
+"""
+Information about pagination in a connection.
+"""
 type PageInfo {
-  """When paginating forwards, the cursor to continue."""
+  """
+  When paginating forwards, the cursor to continue.
+  """
   endCursor: String
 
-  """When paginating forwards, are there more items?"""
+  """
+  When paginating forwards, are there more items?
+  """
   hasNextPage: Boolean!
 
-  """When paginating backwards, are there more items?"""
+  """
+  When paginating backwards, are there more items?
+  """
   hasPreviousPage: Boolean!
 
-  """When paginating backwards, the cursor to continue."""
+  """
+  When paginating backwards, the cursor to continue.
+  """
   startCursor: String
 }
 
@@ -1149,7 +1433,9 @@ enum PayoutSpeed {
   FAST
 }
 
-"""Phone number which includes country code"""
+"""
+Phone number which includes country code
+"""
 scalar Phone
 
 enum PhoneCodeChannelType {
@@ -1167,7 +1453,9 @@ type Price {
   offset: Int!
 }
 
-"""The range for the X axis in the BTC price graph"""
+"""
+The range for the X axis in the BTC price graph
+"""
 enum PriceGraphRange {
   FIVE_YEARS
   ONE_DAY
@@ -1188,7 +1476,9 @@ interface PriceInterface {
   offset: Int!
 }
 
-"""Price of 1 sat in base/offset. To calculate, use: `base / 10^offset`"""
+"""
+Price of 1 sat in base/offset. To calculate, use: `base / 10^offset`
+"""
 type PriceOfOneSatInMinorUnit implements PriceInterface {
   base: SafeInt!
   currencyUnit: String! @deprecated(reason: "Deprecated due to type renaming")
@@ -1240,40 +1530,69 @@ type PublicWallet {
 type Query {
   accountDefaultWallet(username: Username!, walletCurrency: WalletCurrency): PublicWallet!
 
-  """Retrieve the list of scopes permitted for the user's token or API key"""
+  """
+  Retrieve the list of scopes permitted for the user's token or API key
+  """
   authorization: Authorization!
   btcPriceList(range: PriceGraphRange!): [PricePoint]
   businessMapMarkers: [MapMarker!]!
 
-  """Returns an estimated conversion rate for the given amount and currency"""
+  """
+  Returns an estimated conversion rate for the given amount and currency
+  """
   currencyConversionEstimation(
-    """Amount in major unit."""
+    """
+    Amount in major unit.
+    """
     amount: Float!
 
-    """Currency of the amount to be converted."""
+    """
+    Currency of the amount to be converted.
+    """
     currency: DisplayCurrency!
   ): CurrencyConversionEstimation!
   currencyList: [Currency!]!
   globals: Globals
-  lnInvoicePaymentStatus(input: LnInvoicePaymentStatusInput!): LnInvoicePaymentStatusPayload! @deprecated(reason: "Deprecated in favor of lnInvoicePaymentStatusByPaymentRequest")
+  lnInvoicePaymentStatus(input: LnInvoicePaymentStatusInput!): LnInvoicePaymentStatusPayload!
+    @deprecated(reason: "Deprecated in favor of lnInvoicePaymentStatusByPaymentRequest")
   lnInvoicePaymentStatusByHash(input: LnInvoicePaymentStatusByHashInput!): LnInvoicePaymentStatus!
-  lnInvoicePaymentStatusByPaymentRequest(input: LnInvoicePaymentStatusByPaymentRequestInput!): LnInvoicePaymentStatus!
+  lnInvoicePaymentStatusByPaymentRequest(
+    input: LnInvoicePaymentStatusByPaymentRequestInput!
+  ): LnInvoicePaymentStatus!
   me: User
   mobileVersions: [MobileVersions]
-  onChainTxFee(address: OnChainAddress!, amount: SatAmount!, speed: PayoutSpeed! = FAST, walletId: WalletId!): OnChainTxFee!
-  onChainUsdTxFee(address: OnChainAddress!, amount: CentAmount!, speed: PayoutSpeed! = FAST, walletId: WalletId!): OnChainUsdTxFee!
-  onChainUsdTxFeeAsBtcDenominated(address: OnChainAddress!, amount: SatAmount!, speed: PayoutSpeed! = FAST, walletId: WalletId!): OnChainUsdTxFee!
+  onChainTxFee(
+    address: OnChainAddress!
+    amount: SatAmount!
+    speed: PayoutSpeed! = FAST
+    walletId: WalletId!
+  ): OnChainTxFee!
+  onChainUsdTxFee(
+    address: OnChainAddress!
+    amount: CentAmount!
+    speed: PayoutSpeed! = FAST
+    walletId: WalletId!
+  ): OnChainUsdTxFee!
+  onChainUsdTxFeeAsBtcDenominated(
+    address: OnChainAddress!
+    amount: SatAmount!
+    speed: PayoutSpeed! = FAST
+    walletId: WalletId!
+  ): OnChainUsdTxFee!
 
   """
   Returns 1 Sat and 1 Usd Cent price for the given currency in minor unit
   """
   realtimePrice(currency: DisplayCurrency = "USD"): RealtimePrice!
-  userDefaultWalletId(username: Username!): WalletId! @deprecated(reason: "will be migrated to AccountDefaultWalletId")
+  userDefaultWalletId(username: Username!): WalletId!
+    @deprecated(reason: "will be migrated to AccountDefaultWalletId")
   usernameAvailable(username: Username!): Boolean
 }
 
 type Quiz {
-  """The reward in Satoshis for the quiz question"""
+  """
+  The reward in Satoshis for the quiz question
+  """
   amount: SatAmount!
   completed: Boolean!
   id: ID!
@@ -1291,7 +1610,8 @@ type QuizClaimPayload {
 
 type RealtimePrice {
   btcSatPrice: PriceOfOneSatInMinorUnit!
-  denominatorCurrency: DisplayCurrency! @deprecated(reason: "Deprecated in favor of denominatorCurrencyDetails")
+  denominatorCurrency: DisplayCurrency!
+    @deprecated(reason: "Deprecated in favor of denominatorCurrencyDetails")
   denominatorCurrencyDetails: Currency!
   id: ID!
 
@@ -1316,7 +1636,9 @@ Non-fractional signed whole numeric value between -(2^53) + 1 and 2^53 - 1
 """
 scalar SafeInt
 
-"""(Positive) Satoshi amount"""
+"""
+(Positive) Satoshi amount
+"""
 scalar SatAmount
 
 type SatAmountPayload {
@@ -1330,7 +1652,9 @@ enum Scope {
   WRITE
 }
 
-"""(Positive) amount of seconds"""
+"""
+(Positive) amount of seconds
+"""
 scalar Seconds
 
 union SettlementVia = SettlementViaIntraLedger | SettlementViaLn | SettlementViaOnChain
@@ -1345,7 +1669,10 @@ type SettlementViaIntraLedger {
 }
 
 type SettlementViaLn {
-  paymentSecret: LnPaymentSecret @deprecated(reason: "Shifting property to 'preImage' to improve granularity of the LnPaymentSecret type")
+  paymentSecret: LnPaymentSecret
+    @deprecated(
+      reason: "Shifting property to 'preImage' to improve granularity of the LnPaymentSecret type"
+    )
   preImage: LnPaymentPreImage
 }
 
@@ -1355,7 +1682,9 @@ type SettlementViaOnChain {
   vout: Int
 }
 
-"""An amount (of a currency) that can be negative (e.g. in a transaction)"""
+"""
+An amount (of a currency) that can be negative (e.g. in a transaction)
+"""
 scalar SignedAmount
 
 """
@@ -1364,13 +1693,20 @@ A string amount (of a currency) that can be negative (e.g. in a transaction)
 scalar SignedDisplayMajorAmount
 
 type Subscription {
-  lnInvoicePaymentStatus(input: LnInvoicePaymentStatusInput!): LnInvoicePaymentStatusPayload! @deprecated(reason: "Deprecated in favor of lnInvoicePaymentStatusByPaymentRequest")
-  lnInvoicePaymentStatusByHash(input: LnInvoicePaymentStatusByHashInput!): LnInvoicePaymentStatusPayload!
-  lnInvoicePaymentStatusByPaymentRequest(input: LnInvoicePaymentStatusByPaymentRequestInput!): LnInvoicePaymentStatusPayload!
+  lnInvoicePaymentStatus(input: LnInvoicePaymentStatusInput!): LnInvoicePaymentStatusPayload!
+    @deprecated(reason: "Deprecated in favor of lnInvoicePaymentStatusByPaymentRequest")
+  lnInvoicePaymentStatusByHash(
+    input: LnInvoicePaymentStatusByHashInput!
+  ): LnInvoicePaymentStatusPayload!
+  lnInvoicePaymentStatusByPaymentRequest(
+    input: LnInvoicePaymentStatusByPaymentRequestInput!
+  ): LnInvoicePaymentStatusPayload!
   myUpdates: MyUpdatesPayload!
   price(input: PriceInput!): PricePayload!
 
-  """Returns the price of 1 satoshi"""
+  """
+  Returns the price of 1 satoshi
+  """
   realtimePrice(input: RealtimePriceInput!): RealtimePricePayload!
 }
 
@@ -1405,13 +1741,19 @@ Timestamp field, serialized as Unix time (the number of seconds since the Unix e
 """
 scalar Timestamp
 
-"""A time-based one-time password"""
+"""
+A time-based one-time password
+"""
 scalar TotpCode
 
-"""An id to be passed between set and verify for confirming totp"""
+"""
+An id to be passed between set and verify for confirming totp
+"""
 scalar TotpRegistrationId
 
-"""A secret to generate time-based one-time password"""
+"""
+A secret to generate time-based one-time password
+"""
 scalar TotpSecret
 
 """
@@ -1427,43 +1769,65 @@ type Transaction {
   externalId: TxExternalId
   id: ID!
 
-  """From which protocol the payment has been initiated."""
+  """
+  From which protocol the payment has been initiated.
+  """
   initiationVia: InitiationVia!
   memo: Memo
 
-  """Amount of the settlement currency sent or received."""
+  """
+  Amount of the settlement currency sent or received.
+  """
   settlementAmount: SignedAmount!
 
-  """Wallet currency for transaction."""
+  """
+  Wallet currency for transaction.
+  """
   settlementCurrency: WalletCurrency!
   settlementDisplayAmount: SignedDisplayMajorAmount!
   settlementDisplayCurrency: DisplayCurrency!
   settlementDisplayFee: SignedDisplayMajorAmount!
   settlementFee: SignedAmount!
 
-  """Price in WALLETCURRENCY/SETTLEMENTUNIT at time of settlement."""
+  """
+  Price in WALLETCURRENCY/SETTLEMENTUNIT at time of settlement.
+  """
   settlementPrice: PriceOfOneSettlementMinorUnitInDisplayMinorUnit!
 
-  """To which protocol the payment has settled on."""
+  """
+  To which protocol the payment has settled on.
+  """
   settlementVia: SettlementVia!
   status: TxStatus!
 }
 
-"""A connection to a list of items."""
+"""
+A connection to a list of items.
+"""
 type TransactionConnection {
-  """A list of edges."""
+  """
+  A list of edges.
+  """
   edges: [TransactionEdge!]
 
-  """Information to aid in pagination."""
+  """
+  Information to aid in pagination.
+  """
   pageInfo: PageInfo!
 }
 
-"""An edge in a connection."""
+"""
+An edge in a connection.
+"""
 type TransactionEdge {
-  """A cursor for use in pagination"""
+  """
+  A cursor for use in pagination
+  """
   cursor: String!
 
-  """The item at the end of the edge"""
+  """
+  The item at the end of the edge
+  """
   node: Transaction!
 }
 
@@ -1507,56 +1871,88 @@ type UsdWallet implements Wallet {
   id: ID!
   invoiceByPaymentHash(paymentHash: PaymentHash!): Invoice!
 
-  """A list of all invoices associated with walletIds optionally passed."""
+  """
+  A list of all invoices associated with walletIds optionally passed.
+  """
   invoices(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
   ): InvoiceConnection
 
-  """An unconfirmed incoming onchain balance."""
+  """
+  An unconfirmed incoming onchain balance.
+  """
   pendingIncomingBalance: SignedAmount!
   pendingIncomingTransactions: [Transaction!]!
   pendingIncomingTransactionsByAddress(
-    """Returns the items that include this address."""
+    """
+    Returns the items that include this address.
+    """
     address: OnChainAddress!
   ): [Transaction!]!
   transactionById(transactionId: ID!): Transaction!
   transactions(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
   ): TransactionConnection
   transactionsByAddress(
-    """Returns the items that include this address."""
+    """
+    Returns the items that include this address.
+    """
     address: OnChainAddress!
 
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
   ): TransactionConnection
   transactionsByPaymentHash(paymentHash: PaymentHash!): [Transaction!]!
@@ -1569,7 +1965,8 @@ type User {
   Get single contact details.
   Can include the transactions associated with the contact.
   """
-  contactByUsername(username: Username!): UserContact! @deprecated(reason: "will be moved to Accounts")
+  contactByUsername(username: Username!): UserContact!
+    @deprecated(reason: "will be moved to Accounts")
 
   """
   Get full list of contacts.
@@ -1579,7 +1976,9 @@ type User {
   createdAt: Timestamp!
   defaultAccount: Account!
 
-  """Email address"""
+  """
+  Email address
+  """
   email: Email
   id: ID!
 
@@ -1589,14 +1988,20 @@ type User {
   """
   language: Language!
 
-  """Phone number with international calling code."""
+  """
+  Phone number with international calling code.
+  """
   phone: Phone
   supportChat: [SupportMessage!]!
 
-  """Whether TOTP is enabled for this user."""
+  """
+  Whether TOTP is enabled for this user.
+  """
   totpEnabled: Boolean!
 
-  """Optional immutable user friendly identifier."""
+  """
+  Optional immutable user friendly identifier.
+  """
   username: Username @deprecated(reason: "will be moved to @Handle in Account and Wallet")
 }
 
@@ -1608,23 +2013,35 @@ type UserContact {
   alias: ContactAlias
   id: Username!
 
-  """Paginated list of transactions sent to/from this contact."""
+  """
+  Paginated list of transactions sent to/from this contact.
+  """
   transactions(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
   ): TransactionConnection
   transactionsCount: Int!
 
-  """Actual identifier of the contact."""
+  """
+  Actual identifier of the contact.
+  """
   username: Username!
 }
 
@@ -1739,7 +2156,9 @@ type UserUpdateUsernamePayload {
   user: User
 }
 
-"""Unique identifier of a user"""
+"""
+Unique identifier of a user
+"""
 scalar Username
 
 """
@@ -1756,16 +2175,24 @@ interface Wallet {
     paymentHash: PaymentHash!
   ): Invoice!
   invoices(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
   ): InvoiceConnection
   pendingIncomingBalance: SignedAmount!
@@ -1785,7 +2212,9 @@ interface Wallet {
   ie: the newest transaction will be first
   """
   pendingIncomingTransactionsByAddress(
-    """Returns the items that include this address."""
+    """
+    Returns the items that include this address.
+    """
     address: OnChainAddress!
   ): [Transaction!]!
   transactionById(transactionId: ID!): Transaction!
@@ -1795,16 +2224,24 @@ interface Wallet {
   ie: the newest transaction will be first
   """
   transactions(
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
   ): TransactionConnection
 
@@ -1813,19 +2250,29 @@ interface Wallet {
   ie: the newest transaction will be first
   """
   transactionsByAddress(
-    """Returns the items that include this address."""
+    """
+    Returns the items that include this address.
+    """
     address: OnChainAddress!
 
-    """Returns the items in the list that come after the specified cursor."""
+    """
+    Returns the items in the list that come after the specified cursor.
+    """
     after: String
 
-    """Returns the items in the list that come before the specified cursor."""
+    """
+    Returns the items in the list that come before the specified cursor.
+    """
     before: String
 
-    """Returns the first n items from the list."""
+    """
+    Returns the first n items from the list.
+    """
     first: Int
 
-    """Returns the last n items from the list."""
+    """
+    Returns the last n items from the list.
+    """
     last: Int
   ): TransactionConnection
 
@@ -1833,13 +2280,19 @@ interface Wallet {
   Returns the transactions that include this paymentHash. This should be a list of size one for a received lightning payment. This can be more that one transaction for a sent lightning payment.
   """
   transactionsByPaymentHash(
-    """The payment hash of the lightning invoice paid in this transaction."""
+    """
+    The payment hash of the lightning invoice paid in this transaction.
+    """
     paymentHash: PaymentHash!
   ): [Transaction!]!
 
-  """Returns the transactions that include this paymentRequest."""
+  """
+  Returns the transactions that include this paymentRequest.
+  """
   transactionsByPaymentRequest(
-    """Lightning invoice paid in this transaction."""
+    """
+    Lightning invoice paid in this transaction.
+    """
     paymentRequest: LnPaymentRequest!
   ): [Transaction!]!
   walletCurrency: WalletCurrency!
@@ -1850,5 +2303,7 @@ enum WalletCurrency {
   USD
 }
 
-"""Unique identifier of a wallet"""
+"""
+Unique identifier of a wallet
+"""
 scalar WalletId

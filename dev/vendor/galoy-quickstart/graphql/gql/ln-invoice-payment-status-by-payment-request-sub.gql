@@ -1,4 +1,6 @@
-subscription lnInvoicePaymentStatusByPaymentRequestSubscription($input: LnInvoicePaymentStatusByPaymentRequestInput!) {
+subscription lnInvoicePaymentStatusByPaymentRequestSubscription(
+  $input: LnInvoicePaymentStatusByPaymentRequestInput!
+) {
   lnInvoicePaymentStatusByPaymentRequest(input: $input) {
     errors {
       message

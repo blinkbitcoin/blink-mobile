@@ -1,25 +1,24 @@
-import React from "react"
-import { StyleSheet, View, useWindowDimensions } from "react-native"
-import { BlurView } from "@react-native-community/blur"
-import { LinearGradient } from "react-native-linear-gradient"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon/galoy-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { formatCardValidThruDisplay } from '@app/utils/date';
+import { formatCardDisplayNumber } from '@app/utils/helper';
+import { BlurView } from '@react-native-community/blur';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { LinearGradient } from 'react-native-linear-gradient';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon/galoy-icon"
-import { formatCardDisplayNumber } from "@app/utils/helper"
-import { formatCardValidThruDisplay } from "@app/utils/date"
-import { useI18nContext } from "@app/i18n/i18n-react"
-
-const CARD_ASPECT_RATIO = 1.584
-const CARD_MAX_WIDTH = 400
-const CARD_HORIZONTAL_MARGIN = 40
+const CARD_ASPECT_RATIO = 1.584;
+const CARD_MAX_WIDTH = 400;
+const CARD_HORIZONTAL_MARGIN = 40;
 
 type BlinkCardProps = {
-  cardNumber: string
-  holderName?: string
-  validThruDate: string | Date
-  isFrozen: boolean
-  showCardDetails?: boolean
-}
+  cardNumber: string;
+  holderName?: string;
+  validThruDate: string | Date;
+  isFrozen: boolean;
+  showCardDetails?: boolean;
+};
 
 export const BlinkCard: React.FC<BlinkCardProps> = ({
   cardNumber,
@@ -28,19 +27,19 @@ export const BlinkCard: React.FC<BlinkCardProps> = ({
   isFrozen,
   showCardDetails = false,
 }) => {
-  const { width: screenWidth } = useWindowDimensions()
-  const cardWidth = Math.min(screenWidth - CARD_HORIZONTAL_MARGIN, CARD_MAX_WIDTH)
-  const cardHeight = cardWidth / CARD_ASPECT_RATIO
+  const { width: screenWidth } = useWindowDimensions();
+  const cardWidth = Math.min(screenWidth - CARD_HORIZONTAL_MARGIN, CARD_MAX_WIDTH);
+  const cardHeight = cardWidth / CARD_ASPECT_RATIO;
 
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
 
-  const maskedCardNumber = formatCardDisplayNumber(cardNumber, showCardDetails)
+  const maskedCardNumber = formatCardDisplayNumber(cardNumber, showCardDetails);
 
-  const maskedValidThru = formatCardValidThruDisplay(validThruDate, showCardDetails)
+  const maskedValidThru = formatCardValidThruDisplay(validThruDate, showCardDetails);
 
   return (
     <View style={[styles.cardWrapper, { width: cardWidth, height: cardHeight }]}>
@@ -62,9 +61,7 @@ export const BlinkCard: React.FC<BlinkCardProps> = ({
           <Text style={styles.holderName}>{holderName}</Text>
           <View style={styles.validThruContainer}>
             <Text style={styles.validThruLabel}>{LL.CardFlow.validThruLabel()}</Text>
-            {maskedValidThru ? (
-              <Text style={styles.validThruValue}>{maskedValidThru}</Text>
-            ) : null}
+            {maskedValidThru ? <Text style={styles.validThruValue}>{maskedValidThru}</Text> : null}
           </View>
         </View>
       </LinearGradient>
@@ -86,37 +83,37 @@ export const BlinkCard: React.FC<BlinkCardProps> = ({
         </>
       )}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   cardWrapper: {
-    alignSelf: "center",
-    overflow: "hidden",
+    alignSelf: 'center',
+    overflow: 'hidden',
   },
   card: {
     borderRadius: 14,
     paddingTop: 7,
     paddingHorizontal: 11,
     paddingBottom: 15,
-    justifyContent: "flex-start",
+    justifyContent: 'flex-start',
   },
   topRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
     marginBottom: 12,
   },
   cardNumber: {
     color: colors._white,
     fontSize: 24,
-    textAlign: "center",
-    textShadowColor: "rgba(0, 0, 0, 0.3)",
+    textAlign: 'center',
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
-    fontFamily: "Source Sans Pro",
-    fontStyle: "normal",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontStyle: 'normal',
+    fontWeight: '400',
     lineHeight: 32,
     marginBottom: 7,
   },
@@ -124,57 +121,57 @@ const useStyles = makeStyles(({ colors }) => ({
     flexGrow: 1,
   },
   bottomRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
   },
   holderName: {
     color: colors._white,
     fontSize: 14,
-    fontWeight: "700",
-    fontFamily: "Source Sans Pro",
+    fontWeight: '700',
+    fontFamily: 'Source Sans Pro',
     lineHeight: 20,
-    textShadowColor: "rgba(0, 0, 0, 0.3)",
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
     marginBottom: 1,
     marginLeft: 5,
   },
   validThruContainer: {
-    alignItems: "flex-end",
-    alignSelf: "flex-end",
+    alignItems: 'flex-end',
+    alignSelf: 'flex-end',
   },
   validThruLabel: {
     color: colors._white,
     fontSize: 10,
-    fontFamily: "Source Sans Pro",
-    fontStyle: "normal",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontStyle: 'normal',
+    fontWeight: '400',
     lineHeight: 13,
-    textShadowColor: "rgba(0, 0, 0, 0.3)",
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   validThruValue: {
     color: colors._white,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontStyle: "normal",
-    fontWeight: "400",
+    fontFamily: 'Source Sans Pro',
+    fontStyle: 'normal',
+    fontWeight: '400',
     lineHeight: 20,
-    textShadowColor: "rgba(0, 0, 0, 0.3)",
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   frozenOverlay: {
     ...StyleSheet.absoluteFill,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   blurContainer: {
     ...StyleSheet.absoluteFill,
     borderRadius: 14,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   blurOverlay: {
     ...StyleSheet.absoluteFill,
@@ -188,9 +185,9 @@ const useStyles = makeStyles(({ colors }) => ({
     width: 56,
     height: 56,
     borderRadius: 28,
-    overflow: "hidden",
-    justifyContent: "center",
-    alignItems: "center",
+    overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 8,
   },
   lockCircleBackground: {
@@ -201,17 +198,17 @@ const useStyles = makeStyles(({ colors }) => ({
   frozenTitle: {
     color: colors._white,
     fontSize: 20,
-    fontWeight: "600",
-    fontFamily: "Source Sans Pro",
-    fontStyle: "normal",
+    fontWeight: '600',
+    fontFamily: 'Source Sans Pro',
+    fontStyle: 'normal',
     lineHeight: 24,
   },
   frozenSubtitle: {
     color: colors._white,
     fontSize: 12,
-    fontWeight: "400",
-    fontFamily: "Source Sans Pro",
-    fontStyle: "normal",
+    fontWeight: '400',
+    fontFamily: 'Source Sans Pro',
+    fontStyle: 'normal',
     lineHeight: 18,
   },
-}))
+}));

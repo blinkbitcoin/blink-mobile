@@ -1,18 +1,16 @@
-import * as React from "react"
-import { InAppBrowser } from "react-native-inappbrowser-reborn"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { BLOCKED_COUNTRIES_FAQ_LINK } from "@app/config"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { makeStyles, useTheme } from "@rn-vui/themed"
-
-import CustomModal from "@app/components/custom-modal/custom-modal"
-import { RestrictedRegionBody } from "@app/components/restricted-region/restricted-region-body"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { RestrictedRegionBody } from '@app/components/restricted-region/restricted-region-body';
+import { BLOCKED_COUNTRIES_FAQ_LINK } from '@app/config';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { InAppBrowser } from 'react-native-inappbrowser-reborn';
 
 type RestrictedRegionModalProps = {
-  isVisible: boolean
-  onDismiss: () => void
-}
+  isVisible: boolean;
+  onDismiss: () => void;
+};
 
 /** Dismissible, because the local wallet stays usable behind it; closing never
  *  restores Blink-served features. */
@@ -20,11 +18,11 @@ export const RestrictedRegionModal: React.FC<RestrictedRegionModalProps> = ({
   isVisible,
   onDismiss,
 }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <CustomModal
@@ -39,14 +37,14 @@ export const RestrictedRegionModal: React.FC<RestrictedRegionModalProps> = ({
       secondaryButtonTitle={LL.RestrictedRegion.learnMore()}
       secondaryButtonOnPress={() => InAppBrowser.open(BLOCKED_COUNTRIES_FAQ_LINK)}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   body: {
     fontSize: 16,
     lineHeight: 22,
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.black,
   },
-}))
+}));

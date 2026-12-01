@@ -1,9 +1,9 @@
-import { WalletCurrency } from "@app/graphql/generated"
-import type { ReceivePaymentRequestState } from "../payment/request-state.types"
+import { WalletCurrency } from '@app/graphql/generated';
+import type { ReceivePaymentRequestState } from '../payment/request-state.types';
 
-import { useOnChainAddress } from "./use-onchain-address"
+import { useOnChainAddress } from './use-onchain-address';
 
-type RequestState = ReceivePaymentRequestState
+type RequestState = ReceivePaymentRequestState;
 
 export const useOnchainResolver = (
   isSelfCustodial: boolean,
@@ -13,7 +13,7 @@ export const useOnchainResolver = (
   const onchainWalletIds: Record<WalletCurrency, string | undefined> = {
     [WalletCurrency.Btc]: requestState.btcWalletId,
     [WalletCurrency.Usd]: requestState.usdWalletId,
-  }
+  };
 
   const custodialOnchain = useOnChainAddress(
     isSelfCustodial ? undefined : onchainWalletIds[onchainWalletCurrency],
@@ -21,19 +21,19 @@ export const useOnchainResolver = (
       amount: requestState.settlementAmount?.amount,
       memo: requestState.memo || undefined,
     },
-  )
+  );
 
   if (isSelfCustodial) {
     return {
       address: requestState.onchainAddress ?? null,
       loading: !requestState.onchainAddress,
       getFullUriFn: requestState.getOnchainFullUriFn,
-    }
+    };
   }
 
   return {
     address: custodialOnchain.address,
     loading: custodialOnchain.loading,
     getFullUriFn: custodialOnchain.getFullUriFn,
-  }
-}
+  };
+};

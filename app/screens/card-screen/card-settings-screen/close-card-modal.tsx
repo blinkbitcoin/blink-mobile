@@ -1,16 +1,16 @@
-import React, { useState } from "react"
-import { Alert, TextInput, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import CustomModal from "@app/components/custom-modal/custom-modal"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Alert, TextInput, View } from 'react-native';
 
 type CloseCardModalProps = {
-  isVisible: boolean
-  onClose: () => void
-  onCloseCard: () => void
-  loading: boolean
-}
+  isVisible: boolean;
+  onClose: () => void;
+  onCloseCard: () => void;
+  loading: boolean;
+};
 
 export const CloseCardModal: React.FC<CloseCardModalProps> = ({
   isVisible,
@@ -18,25 +18,25 @@ export const CloseCardModal: React.FC<CloseCardModalProps> = ({
   onCloseCard,
   loading,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
 
-  const [confirmText, setConfirmText] = useState("")
+  const [confirmText, setConfirmText] = useState('');
 
   const handleClose = () => {
-    setConfirmText("")
-    onClose()
-  }
+    setConfirmText('');
+    onClose();
+  };
 
   const userTypedClose =
     confirmText.toLowerCase().trim() ===
-    LL.CardFlow.CardSettings.closeCardClose().toLowerCase().trim()
+    LL.CardFlow.CardSettings.closeCardClose().toLowerCase().trim();
 
   const handleConfirm = () => {
-    if (!userTypedClose) return
+    if (!userTypedClose) return;
     Alert.alert(
       LL.CardFlow.CardSettings.closeCardFinalConfirmTitle(),
       LL.CardFlow.CardSettings.closeCardFinalConfirmMessage(),
@@ -47,8 +47,8 @@ export const CloseCardModal: React.FC<CloseCardModalProps> = ({
           onPress: onCloseCard,
         },
       ],
-    )
-  }
+    );
+  };
 
   return (
     <CustomModal
@@ -57,9 +57,7 @@ export const CloseCardModal: React.FC<CloseCardModalProps> = ({
       headerTitle={LL.CardFlow.CardSettings.closeCardAccount()}
       body={
         <View style={styles.body}>
-          <Text style={styles.warning}>
-            {LL.CardFlow.CardSettings.closeCardWarning()}
-          </Text>
+          <Text style={styles.warning}>{LL.CardFlow.CardSettings.closeCardWarning()}</Text>
           <Text style={styles.instruction}>
             {LL.CardFlow.CardSettings.closeCardTypeClose({
               close: LL.CardFlow.CardSettings.closeCardClose(),
@@ -82,8 +80,8 @@ export const CloseCardModal: React.FC<CloseCardModalProps> = ({
       secondaryButtonTitle={LL.common.cancel()}
       secondaryButtonOnPress={handleClose}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   body: {
@@ -106,4 +104,4 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.black,
     borderRadius: 8,
   },
-}))
+}));

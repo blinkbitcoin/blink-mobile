@@ -1,25 +1,23 @@
-import React from "react"
-import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native"
-import { render, fireEvent, act } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { CardStatus } from '@app/graphql/generated';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { CardDashboardScreen } from '@app/screens/card-screen/card-dashboard-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { ActivityIndicator, ScrollView, TouchableOpacity } from 'react-native';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-import { CardDashboardScreen } from "@app/screens/card-screen/card-dashboard-screen"
-import { CardStatus } from "@app/graphql/generated"
-import { ContextForScreen } from "../../../../__tests__/screens/helper"
+jest.mock('@react-native-community/blur', () => ({
+  BlurView: 'BlurView',
+}));
 
-jest.mock("@react-native-community/blur", () => ({
-  BlurView: "BlurView",
-}))
+jest.mock('react-native-linear-gradient', () => ({
+  LinearGradient: 'LinearGradient',
+}));
 
-jest.mock("react-native-linear-gradient", () => ({
-  LinearGradient: "LinearGradient",
-}))
-
-const mockSetOptions = jest.fn()
-const mockNavigate = jest.fn()
-const mockIsFocused = jest.fn(() => true)
-jest.mock("@react-navigation/native", () => {
-  const actualNav = jest.requireActual("@react-navigation/native")
+const mockSetOptions = jest.fn();
+const mockNavigate = jest.fn();
+const mockIsFocused = jest.fn(() => true);
+jest.mock('@react-navigation/native', () => {
+  const actualNav = jest.requireActual('@react-navigation/native');
   return {
     ...actualNav,
     useNavigation: () => ({
@@ -27,114 +25,108 @@ jest.mock("@react-navigation/native", () => {
       setOptions: mockSetOptions,
     }),
     useIsFocused: () => mockIsFocused(),
-  }
-})
+  };
+});
 
-const mockToastShow = jest.fn()
-jest.mock("@app/utils/toast", () => ({
+const mockToastShow = jest.fn();
+jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: readonly unknown[]) => mockToastShow(...args),
-}))
+}));
 
-const mockUseCardData = jest.fn()
-jest.mock("@app/screens/card-screen/hooks/use-card-data", () => ({
+const mockUseCardData = jest.fn();
+jest.mock('@app/screens/card-screen/hooks/use-card-data', () => ({
   useCardData: () => mockUseCardData(),
-}))
+}));
 
-const mockUseCardBalance = jest.fn()
-jest.mock(
-  "@app/screens/card-screen/card-dashboard-screen/hooks/use-card-balance",
-  () => ({
-    useCardBalance: (cardId: string | undefined) => mockUseCardBalance(cardId),
-  }),
-)
+const mockUseCardBalance = jest.fn();
+jest.mock('@app/screens/card-screen/card-dashboard-screen/hooks/use-card-balance', () => ({
+  useCardBalance: (cardId: string | undefined) => mockUseCardBalance(cardId),
+}));
 
-const mockUseCardFreeze = jest.fn()
-jest.mock("@app/screens/card-screen/card-dashboard-screen/hooks/use-card-freeze", () => ({
+const mockUseCardFreeze = jest.fn();
+jest.mock('@app/screens/card-screen/card-dashboard-screen/hooks/use-card-freeze', () => ({
   useCardFreeze: () => mockUseCardFreeze(),
-}))
+}));
 
-const mockUseCardTransactions = jest.fn()
-jest.mock(
-  "@app/screens/card-screen/card-dashboard-screen/hooks/use-card-transactions",
-  () => ({
-    useCardTransactions: (cardId: string | undefined) => mockUseCardTransactions(cardId),
-  }),
-)
+const mockUseCardTransactions = jest.fn();
+jest.mock('@app/screens/card-screen/card-dashboard-screen/hooks/use-card-transactions', () => ({
+  useCardTransactions: (cardId: string | undefined) => mockUseCardTransactions(cardId),
+}));
 
 type CardFixture = {
-  id: string
-  lastFour: string
-  status: CardStatus
-  cardType: string
-  createdAt: string
-}
+  id: string;
+  lastFour: string;
+  status: CardStatus;
+  cardType: string;
+  createdAt: string;
+};
 
 const activeCard: CardFixture = {
-  id: "card-1",
-  lastFour: "4242",
+  id: 'card-1',
+  lastFour: '4242',
   status: CardStatus.Active,
-  cardType: "VIRTUAL",
-  createdAt: "2024-01-01T00:00:00Z",
-}
+  cardType: 'VIRTUAL',
+  createdAt: '2024-01-01T00:00:00Z',
+};
 
 const lockedCard: CardFixture = {
   ...activeCard,
   status: CardStatus.Locked,
-}
+};
 
 const canceledCard: CardFixture = {
   ...activeCard,
   status: CardStatus.Canceled,
-}
+};
 
 const defaultCardData = {
   card: activeCard,
   loading: false,
   error: undefined,
   refetch: jest.fn(),
-}
+};
 
 const defaultBalance = {
-  balancePrimary: "$100.00",
-  balanceSecondary: "~ 0.0015 BTC",
+  balancePrimary: '$100.00',
+  balanceSecondary: '~ 0.0015 BTC',
   loading: false,
   error: undefined,
-}
+};
 
-const mockHandleLoadMore = jest.fn()
-const mockRefetch = jest.fn()
-const mockHandleFreeze = jest.fn()
+const mockHandleLoadMore = jest.fn();
+const mockRefetch = jest.fn();
+const mockHandleFreeze = jest.fn();
 
 const defaultTransactions = {
   transactions: [
     {
-      date: "Today",
+      date: 'Today',
       transactions: [
         {
-          id: "tx-1",
-          merchantName: "Coffee Shop",
-          timeAgo: "2 hours ago",
-          amount: "$5.50",
-          status: "completed" as const,
+          id: 'tx-1',
+          merchantName: 'Coffee Shop',
+          timeAgo: '2 hours ago',
+          amount: '$5.50',
+          status: 'completed' as const,
         },
         {
-          id: "tx-2",
-          merchantName: "Grocery Store",
-          timeAgo: "5 hours ago",
-          amount: "$25.00",
-          status: "pending" as const,
+          id: 'tx-2',
+          merchantName: 'Grocery Store',
+          timeAgo: '5 hours ago',
+          amount: '$25.00',
+          status: 'pending' as const,
         },
       ],
     },
     {
-      date: "Yesterday",
+      date: 'Yesterday',
       transactions: [
         {
-          id: "tx-3",
-          merchantName: "Restaurant",
-          timeAgo: "1 day ago",
-          amount: "$42.00",
-          status: "completed" as const,
+          id: 'tx-3',
+          merchantName: 'Restaurant',
+          timeAgo: '1 day ago',
+          amount: '$42.00',
+          status: 'completed' as const,
         },
       ],
     },
@@ -144,727 +136,709 @@ const defaultTransactions = {
   hasMore: true,
   fetchingMore: false,
   refetch: mockRefetch,
-}
+};
 
 const defaultFreeze = {
   handleFreeze: mockHandleFreeze,
   loading: false,
-}
+};
 
 const setupMocks = (overrides?: {
-  cardData?: Partial<typeof defaultCardData>
-  balance?: Partial<typeof defaultBalance>
-  transactions?: Partial<typeof defaultTransactions>
-  freeze?: Partial<typeof defaultFreeze>
+  cardData?: Partial<typeof defaultCardData>;
+  balance?: Partial<typeof defaultBalance>;
+  transactions?: Partial<typeof defaultTransactions>;
+  freeze?: Partial<typeof defaultFreeze>;
 }) => {
-  mockUseCardData.mockReturnValue({ ...defaultCardData, ...overrides?.cardData })
-  mockUseCardBalance.mockReturnValue({ ...defaultBalance, ...overrides?.balance })
+  mockUseCardData.mockReturnValue({ ...defaultCardData, ...overrides?.cardData });
+  mockUseCardBalance.mockReturnValue({ ...defaultBalance, ...overrides?.balance });
   mockUseCardTransactions.mockReturnValue({
     ...defaultTransactions,
     ...overrides?.transactions,
-  })
-  mockUseCardFreeze.mockReturnValue({ ...defaultFreeze, ...overrides?.freeze })
-}
+  });
+  mockUseCardFreeze.mockReturnValue({ ...defaultFreeze, ...overrides?.freeze });
+};
 
-describe("CardDashboardScreen", () => {
+describe('CardDashboardScreen', () => {
   beforeEach(() => {
-    loadLocale("en")
-    jest.clearAllMocks()
-    mockIsFocused.mockReturnValue(true)
-    setupMocks()
-  })
+    loadLocale('en');
+    jest.clearAllMocks();
+    mockIsFocused.mockReturnValue(true);
+    setupMocks();
+  });
 
-  describe("loading state", () => {
-    it("shows loading indicator when card data is loading", async () => {
-      setupMocks({ cardData: { loading: true, card: undefined } })
+  describe('loading state', () => {
+    it('shows loading indicator when card data is loading', async () => {
+      setupMocks({ cardData: { loading: true, card: undefined } });
 
       const { toJSON } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(toJSON()).toBeTruthy()
-    })
-  })
+      expect(toJSON()).toBeTruthy();
+    });
+  });
 
-  describe("empty states", () => {
-    it("shows no card message when card is null", async () => {
-      setupMocks({ cardData: { card: undefined, loading: false } })
-
-      const { getByText } = render(
-        <ContextForScreen>
-          <CardDashboardScreen />
-        </ContextForScreen>,
-      )
-
-      await act(async () => {})
-
-      expect(getByText("No cards available")).toBeTruthy()
-    })
-
-    it("shows not usable message for canceled card", async () => {
-      setupMocks({ cardData: { card: canceledCard } })
+  describe('empty states', () => {
+    it('shows no card message when card is null', async () => {
+      setupMocks({ cardData: { card: undefined, loading: false } });
 
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("This card is not currently available for use")).toBeTruthy()
-    })
-  })
+      expect(getByText('No cards available')).toBeTruthy();
+    });
 
-  describe("active card rendering", () => {
-    it("renders without crashing", async () => {
+    it('shows not usable message for canceled card', async () => {
+      setupMocks({ cardData: { card: canceledCard } });
+
+      const { getByText } = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+
+      expect(getByText('This card is not currently available for use')).toBeTruthy();
+    });
+  });
+
+  describe('active card rendering', () => {
+    it('renders without crashing', async () => {
       const { toJSON } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(toJSON()).toBeTruthy()
-    })
+      expect(toJSON()).toBeTruthy();
+    });
 
-    it("displays masked card number", async () => {
+    it('displays masked card number', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("•••• •••• •••• 4242")).toBeTruthy()
-    })
+      expect(getByText('•••• •••• •••• 4242')).toBeTruthy();
+    });
 
-    it("displays balance", async () => {
+    it('displays balance', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("$100.00")).toBeTruthy()
-      expect(getByText("~ 0.0015 BTC")).toBeTruthy()
-    })
+      expect(getByText('$100.00')).toBeTruthy();
+      expect(getByText('~ 0.0015 BTC')).toBeTruthy();
+    });
 
-    it("displays all action buttons", async () => {
+    it('displays all action buttons', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Details")).toBeTruthy()
-      expect(getByText("Freeze")).toBeTruthy()
-      expect(getByText("Set limits")).toBeTruthy()
-      expect(getByText("Statements")).toBeTruthy()
-    })
+      expect(getByText('Details')).toBeTruthy();
+      expect(getByText('Freeze')).toBeTruthy();
+      expect(getByText('Set limits')).toBeTruthy();
+      expect(getByText('Statements')).toBeTruthy();
+    });
 
-    it("displays transactions title", async () => {
+    it('displays transactions title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Transactions")).toBeTruthy()
-    })
+      expect(getByText('Transactions')).toBeTruthy();
+    });
 
-    it("displays transaction date groups", async () => {
+    it('displays transaction date groups', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Today")).toBeTruthy()
-      expect(getByText("Yesterday")).toBeTruthy()
-    })
+      expect(getByText('Today')).toBeTruthy();
+      expect(getByText('Yesterday')).toBeTruthy();
+    });
 
-    it("displays transaction merchant names", async () => {
+    it('displays transaction merchant names', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Coffee Shop")).toBeTruthy()
-      expect(getByText("Grocery Store")).toBeTruthy()
-      expect(getByText("Restaurant")).toBeTruthy()
-    })
+      expect(getByText('Coffee Shop')).toBeTruthy();
+      expect(getByText('Grocery Store')).toBeTruthy();
+      expect(getByText('Restaurant')).toBeTruthy();
+    });
 
-    it("displays transaction amounts", async () => {
+    it('displays transaction amounts', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("$5.50")).toBeTruthy()
-      expect(getByText("$25.00")).toBeTruthy()
-      expect(getByText("$42.00")).toBeTruthy()
-    })
+      expect(getByText('$5.50')).toBeTruthy();
+      expect(getByText('$25.00')).toBeTruthy();
+      expect(getByText('$42.00')).toBeTruthy();
+    });
 
-    it("displays add funds button", async () => {
+    it('displays add funds button', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Add funds")).toBeTruthy()
-    })
-  })
+      expect(getByText('Add funds')).toBeTruthy();
+    });
+  });
 
-  describe("frozen card rendering", () => {
-    it("renders frozen card state", async () => {
-      setupMocks({ cardData: { card: lockedCard } })
+  describe('frozen card rendering', () => {
+    it('renders frozen card state', async () => {
+      setupMocks({ cardData: { card: lockedCard } });
 
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Card frozen")).toBeTruthy()
-      expect(getByText("Card is temporarily disabled")).toBeTruthy()
-    })
-  })
+      expect(getByText('Card frozen')).toBeTruthy();
+      expect(getByText('Card is temporarily disabled')).toBeTruthy();
+    });
+  });
 
-  describe("settings header", () => {
-    it("sets headerRight with settings icon via navigation.setOptions", async () => {
-      mockSetOptions.mockClear()
+  describe('settings header', () => {
+    it('sets headerRight with settings icon via navigation.setOptions', async () => {
+      mockSetOptions.mockClear();
 
       render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       expect(mockSetOptions).toHaveBeenCalledWith(
         expect.objectContaining({
           headerRight: expect.any(Function),
         }),
-      )
-    })
-  })
+      );
+    });
+  });
 
-  describe("action buttons interaction", () => {
-    it("navigates to details screen", async () => {
+  describe('action buttons interaction', () => {
+    it('navigates to details screen', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByText("Details"))
-      })
+        fireEvent.press(getByText('Details'));
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("cardDetailsScreen")
-    })
+      expect(mockNavigate).toHaveBeenCalledWith('cardDetailsScreen');
+    });
 
-    it("navigates to limits screen", async () => {
+    it('navigates to limits screen', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByText("Set limits"))
-      })
+        fireEvent.press(getByText('Set limits'));
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("cardLimitsScreen")
-    })
+      expect(mockNavigate).toHaveBeenCalledWith('cardLimitsScreen');
+    });
 
-    it("navigates to statements screen", async () => {
+    it('navigates to statements screen', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByText("Statements"))
-      })
+        fireEvent.press(getByText('Statements'));
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("cardStatementsScreen")
-    })
+      expect(mockNavigate).toHaveBeenCalledWith('cardStatementsScreen');
+    });
 
-    it("calls handleFreeze on freeze button press", async () => {
+    it('calls handleFreeze on freeze button press', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
-
-      await act(async () => {
-        fireEvent.press(getByText("Freeze"))
-      })
-
-      expect(mockHandleFreeze).toHaveBeenCalledWith("card-1", CardStatus.Active)
-    })
-
-    it("calls handleFreeze with Locked status for frozen card", async () => {
-      setupMocks({ cardData: { card: lockedCard } })
-
-      const { getByText } = render(
-        <ContextForScreen>
-          <CardDashboardScreen />
-        </ContextForScreen>,
-      )
-
-      await act(async () => {})
+      await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByText("Freeze"))
-      })
+        fireEvent.press(getByText('Freeze'));
+      });
 
-      expect(mockHandleFreeze).toHaveBeenCalledWith("card-1", CardStatus.Locked)
-    })
+      expect(mockHandleFreeze).toHaveBeenCalledWith('card-1', CardStatus.Active);
+    });
 
-    it("calls console.log on add funds press", async () => {
-      const consoleSpy = jest.spyOn(console, "log").mockImplementation()
+    it('calls handleFreeze with Locked status for frozen card', async () => {
+      setupMocks({ cardData: { card: lockedCard } });
 
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByText("Add funds"))
-      })
+        fireEvent.press(getByText('Freeze'));
+      });
 
-      expect(consoleSpy).toHaveBeenCalledWith("Add funds pressed")
-      consoleSpy.mockRestore()
-    })
-  })
+      expect(mockHandleFreeze).toHaveBeenCalledWith('card-1', CardStatus.Locked);
+    });
 
-  describe("error handling", () => {
-    it("shows toast on card error", async () => {
+    it('calls console.log on add funds press', async () => {
+      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+
+      const { getByText } = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+
+      await act(async () => {
+        fireEvent.press(getByText('Add funds'));
+      });
+
+      expect(consoleSpy).toHaveBeenCalledWith('Add funds pressed');
+      consoleSpy.mockRestore();
+    });
+  });
+
+  describe('error handling', () => {
+    it('shows toast on card error', async () => {
       setupMocks({
         cardData: {
           ...defaultCardData,
-          error: new Error("Card fetch failed") as ReturnType<
-            typeof mockUseCardData
-          >["error"],
+          error: new Error('Card fetch failed') as ReturnType<typeof mockUseCardData>['error'],
         },
-      })
+      });
 
       render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       expect(mockToastShow).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "Card fetch failed" }),
-      )
-    })
+        expect.objectContaining({ message: 'Card fetch failed' }),
+      );
+    });
 
-    it("shows toast on balance error", async () => {
+    it('shows toast on balance error', async () => {
       setupMocks({
         balance: {
           ...defaultBalance,
-          error: new Error("Balance failed") as ReturnType<
-            typeof mockUseCardBalance
-          >["error"],
+          error: new Error('Balance failed') as ReturnType<typeof mockUseCardBalance>['error'],
         },
-      })
+      });
 
       render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       expect(mockToastShow).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "Balance failed" }),
-      )
-    })
-  })
+        expect.objectContaining({ message: 'Balance failed' }),
+      );
+    });
+  });
 
-  describe("scroll pagination", () => {
-    it("renders fetchingMore state without crashing", async () => {
-      setupMocks({ transactions: { fetchingMore: true } })
+  describe('scroll pagination', () => {
+    it('renders fetchingMore state without crashing', async () => {
+      setupMocks({ transactions: { fetchingMore: true } });
 
       const { toJSON } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(toJSON()).toBeTruthy()
-    })
-  })
+      expect(toJSON()).toBeTruthy();
+    });
+  });
 
-  describe("hook calls", () => {
-    it("passes card id to useCardBalance", async () => {
+  describe('hook calls', () => {
+    it('passes card id to useCardBalance', async () => {
       render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(mockUseCardBalance).toHaveBeenCalledWith("card-1")
-    })
+      expect(mockUseCardBalance).toHaveBeenCalledWith('card-1');
+    });
 
-    it("passes card id to useCardTransactions", async () => {
+    it('passes card id to useCardTransactions', async () => {
       render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(mockUseCardTransactions).toHaveBeenCalledWith("card-1")
-    })
+      expect(mockUseCardTransactions).toHaveBeenCalledWith('card-1');
+    });
 
-    it("passes undefined to hooks when no card", async () => {
-      setupMocks({ cardData: { card: undefined, loading: false } })
+    it('passes undefined to hooks when no card', async () => {
+      setupMocks({ cardData: { card: undefined, loading: false } });
 
       render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(mockUseCardBalance).toHaveBeenCalledWith(undefined)
-      expect(mockUseCardTransactions).toHaveBeenCalledWith(undefined)
-    })
-  })
+      expect(mockUseCardBalance).toHaveBeenCalledWith(undefined);
+      expect(mockUseCardTransactions).toHaveBeenCalledWith(undefined);
+    });
+  });
 
-  describe("empty transactions", () => {
-    it("shows empty transactions message", async () => {
-      setupMocks({ transactions: { transactions: [] } })
+  describe('empty transactions', () => {
+    it('shows empty transactions message', async () => {
+      setupMocks({ transactions: { transactions: [] } });
 
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("No transactions yet")).toBeTruthy()
-    })
-  })
+      expect(getByText('No transactions yet')).toBeTruthy();
+    });
+  });
 
-  describe("complete user flow", () => {
-    it("displays all screen sections for active card", async () => {
+  describe('complete user flow', () => {
+    it('displays all screen sections for active card', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("•••• •••• •••• 4242")).toBeTruthy()
-      expect(getByText("$100.00")).toBeTruthy()
-      expect(getByText("Details")).toBeTruthy()
-      expect(getByText("Transactions")).toBeTruthy()
-      expect(getByText("Coffee Shop")).toBeTruthy()
-    })
+      expect(getByText('•••• •••• •••• 4242')).toBeTruthy();
+      expect(getByText('$100.00')).toBeTruthy();
+      expect(getByText('Details')).toBeTruthy();
+      expect(getByText('Transactions')).toBeTruthy();
+      expect(getByText('Coffee Shop')).toBeTruthy();
+    });
 
-    it("navigates to transaction details on press", async () => {
+    it('navigates to transaction details on press', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByText("Coffee Shop"))
-      })
+        fireEvent.press(getByText('Coffee Shop'));
+      });
 
-      expect(mockNavigate).toHaveBeenCalledWith("cardTransactionDetailsScreen", {
-        transactionId: "tx-1",
-      })
-    })
-  })
-  describe("settings header button", () => {
-    it("navigates to the card settings when the header button is pressed", async () => {
+      expect(mockNavigate).toHaveBeenCalledWith('cardTransactionDetailsScreen', {
+        transactionId: 'tx-1',
+      });
+    });
+  });
+  describe('settings header button', () => {
+    it('navigates to the card settings when the header button is pressed', async () => {
       render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      const { headerRight } = mockSetOptions.mock.calls[0][0]
-      const header = render(<ContextForScreen>{headerRight()}</ContextForScreen>)
-      fireEvent.press(header.UNSAFE_getByType(TouchableOpacity))
+      const { headerRight } = mockSetOptions.mock.calls[0][0];
+      const header = render(<ContextForScreen>{headerRight()}</ContextForScreen>);
+      fireEvent.press(header.UNSAFE_getByType(TouchableOpacity));
 
-      expect(mockNavigate).toHaveBeenCalledWith("cardSettingsScreen")
-    })
-  })
+      expect(mockNavigate).toHaveBeenCalledWith('cardSettingsScreen');
+    });
+  });
 
-  describe("refetching transactions", () => {
-    it("refetches transactions when the screen is focused", async () => {
+  describe('refetching transactions', () => {
+    it('refetches transactions when the screen is focused', async () => {
       render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(mockRefetch).toHaveBeenCalledTimes(1)
-    })
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
 
-    it("does not refetch while the screen is out of focus, and shows no spinner", async () => {
-      mockIsFocused.mockReturnValue(false)
-      setupMocks({ transactions: { loading: true } })
-
-      const view = render(
-        <ContextForScreen>
-          <CardDashboardScreen />
-        </ContextForScreen>,
-      )
-
-      await act(async () => {})
-
-      expect(mockRefetch).not.toHaveBeenCalled()
-      expect(
-        view.UNSAFE_getByType(ScrollView).props.refreshControl.props.refreshing,
-      ).toBe(false)
-    })
-
-    it("shows the refresh spinner while transactions load on a focused screen", async () => {
-      setupMocks({ transactions: { loading: true } })
+    it('does not refetch while the screen is out of focus, and shows no spinner', async () => {
+      mockIsFocused.mockReturnValue(false);
+      setupMocks({ transactions: { loading: true } });
 
       const view = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(
-        view.UNSAFE_getByType(ScrollView).props.refreshControl.props.refreshing,
-      ).toBe(true)
-    })
+      expect(mockRefetch).not.toHaveBeenCalled();
+      expect(view.UNSAFE_getByType(ScrollView).props.refreshControl.props.refreshing).toBe(false);
+    });
 
-    it("refetches on pull to refresh", async () => {
+    it('shows the refresh spinner while transactions load on a focused screen', async () => {
+      setupMocks({ transactions: { loading: true } });
+
       const view = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
-      mockRefetch.mockClear()
+      await act(async () => {});
+
+      expect(view.UNSAFE_getByType(ScrollView).props.refreshControl.props.refreshing).toBe(true);
+    });
+
+    it('refetches on pull to refresh', async () => {
+      const view = render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+      mockRefetch.mockClear();
 
       await act(async () => {
-        await view.UNSAFE_getByType(ScrollView).props.refreshControl.props.onRefresh()
-      })
+        await view.UNSAFE_getByType(ScrollView).props.refreshControl.props.onRefresh();
+      });
 
-      expect(mockRefetch).toHaveBeenCalledTimes(1)
-    })
-  })
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
+  });
 
-  describe("loading more on scroll", () => {
+  describe('loading more on scroll', () => {
     const scrollEndEvent = (offsetY: number) => ({
       nativeEvent: {
         layoutMeasurement: { height: 800 },
         contentOffset: { y: offsetY },
         contentSize: { height: 2000 },
       },
-    })
+    });
 
-    it("loads more when the scroll stops within 300 of the bottom", async () => {
+    it('loads more when the scroll stops within 300 of the bottom', async () => {
       const view = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       // 2000 - 800 - 901 = 299 from the bottom
-      fireEvent(
-        view.UNSAFE_getByType(ScrollView),
-        "momentumScrollEnd",
-        scrollEndEvent(901),
-      )
+      fireEvent(view.UNSAFE_getByType(ScrollView), 'momentumScrollEnd', scrollEndEvent(901));
 
-      expect(mockHandleLoadMore).toHaveBeenCalledTimes(1)
-    })
+      expect(mockHandleLoadMore).toHaveBeenCalledTimes(1);
+    });
 
-    it("does not load more when the scroll stops 300 or more from the bottom", async () => {
+    it('does not load more when the scroll stops 300 or more from the bottom', async () => {
       const view = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      fireEvent(
-        view.UNSAFE_getByType(ScrollView),
-        "momentumScrollEnd",
-        scrollEndEvent(900),
-      )
+      fireEvent(view.UNSAFE_getByType(ScrollView), 'momentumScrollEnd', scrollEndEvent(900));
 
-      expect(mockHandleLoadMore).not.toHaveBeenCalled()
-    })
+      expect(mockHandleLoadMore).not.toHaveBeenCalled();
+    });
 
-    it("shows a second spinner while fetching more", async () => {
+    it('shows a second spinner while fetching more', async () => {
       const idle = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
-      await act(async () => {})
-      const idleSpinners = idle.UNSAFE_queryAllByType(ActivityIndicator).length
-      idle.unmount()
+      );
+      await act(async () => {});
+      const idleSpinners = idle.UNSAFE_queryAllByType(ActivityIndicator).length;
+      idle.unmount();
 
-      setupMocks({ transactions: { fetchingMore: true } })
+      setupMocks({ transactions: { fetchingMore: true } });
       const fetching = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
-      await act(async () => {})
+      );
+      await act(async () => {});
 
-      expect(fetching.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(
-        idleSpinners + 1,
-      )
-    })
-  })
+      expect(fetching.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(idleSpinners + 1);
+    });
+  });
 
-  describe("error toast deduplication", () => {
+  describe('error toast deduplication', () => {
     const errorOf = (message: string) =>
-      new Error(message) as ReturnType<typeof mockUseCardData>["error"]
+      new Error(message) as ReturnType<typeof mockUseCardData>['error'];
 
-    it("toasts a given error once across re-renders, and again after it clears", async () => {
-      setupMocks({ cardData: { error: errorOf("Card fetch failed") } })
+    it('toasts a given error once across re-renders, and again after it clears', async () => {
+      setupMocks({ cardData: { error: errorOf('Card fetch failed') } });
 
       const { rerender } = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
-      await act(async () => {})
-      expect(mockToastShow).toHaveBeenCalledTimes(1)
+      );
+      await act(async () => {});
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
 
       // A new Error object with the same message is not toasted again.
-      setupMocks({ cardData: { error: errorOf("Card fetch failed") } })
+      setupMocks({ cardData: { error: errorOf('Card fetch failed') } });
       rerender(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
-      await act(async () => {})
-      expect(mockToastShow).toHaveBeenCalledTimes(1)
+      );
+      await act(async () => {});
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
 
-      setupMocks()
+      setupMocks();
       rerender(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
-      await act(async () => {})
+      );
+      await act(async () => {});
 
-      setupMocks({ cardData: { error: errorOf("Card fetch failed") } })
+      setupMocks({ cardData: { error: errorOf('Card fetch failed') } });
       rerender(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
-      await act(async () => {})
-      expect(mockToastShow).toHaveBeenCalledTimes(2)
-    })
+      );
+      await act(async () => {});
+      expect(mockToastShow).toHaveBeenCalledTimes(2);
+    });
 
-    it("prefers the card error over the balance error", async () => {
+    it('prefers the card error over the balance error', async () => {
       setupMocks({
-        cardData: { error: errorOf("Card fetch failed") },
-        balance: { error: errorOf("Balance failed") as never },
-      })
+        cardData: { error: errorOf('Card fetch failed') },
+        balance: { error: errorOf('Balance failed') as never },
+      });
 
       render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
-      await act(async () => {})
+      );
+      await act(async () => {});
 
-      expect(mockToastShow).toHaveBeenCalledTimes(1)
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
       expect(mockToastShow).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "Card fetch failed" }),
-      )
-    })
-  })
+        expect.objectContaining({ message: 'Card fetch failed' }),
+      );
+    });
+  });
 
-  describe("loading", () => {
-    it("shows only a spinner, no card content", async () => {
-      setupMocks({ cardData: { loading: true, card: undefined } })
+  describe('loading', () => {
+    it('shows only a spinner, no card content', async () => {
+      setupMocks({ cardData: { loading: true, card: undefined } });
 
       const view = render(
         <ContextForScreen>
           <CardDashboardScreen />
         </ContextForScreen>,
-      )
-      await act(async () => {})
+      );
+      await act(async () => {});
 
-      expect(view.UNSAFE_getAllByType(ActivityIndicator).length).toBeGreaterThan(0)
-      expect(view.queryByText("No cards available")).toBeNull()
-      expect(view.queryByText("Transactions")).toBeNull()
-    })
-  })
-})
+      expect(view.UNSAFE_getAllByType(ActivityIndicator).length).toBeGreaterThan(0);
+      expect(view.queryByText('No cards available')).toBeNull();
+      expect(view.queryByText('Transactions')).toBeNull();
+    });
+  });
+});

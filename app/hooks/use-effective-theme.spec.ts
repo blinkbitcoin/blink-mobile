@@ -1,85 +1,84 @@
-import { act, renderHook } from "@testing-library/react-native"
+import { useEffectiveTheme } from '@app/hooks/use-effective-theme';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
+import { DefaultAccountId } from '@app/types/wallet';
+import { act, renderHook } from '@testing-library/react-native';
 
-import { useEffectiveTheme } from "@app/hooks/use-effective-theme"
-import { PersistentState } from "@app/store/persistent-state/state-migrations"
-import { DefaultAccountId } from "@app/types/wallet"
+let mockPersistentState: Partial<PersistentState>;
+const mockUpdateState = jest.fn();
 
-let mockPersistentState: Partial<PersistentState>
-const mockUpdateState = jest.fn()
-
-jest.mock("@app/store/persistent-state", () => ({
+jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: mockPersistentState,
     updateState: mockUpdateState,
   }),
-}))
+}));
 
-type Updater = (state: PersistentState | undefined) => PersistentState | undefined
+type Updater = (state: PersistentState | undefined) => PersistentState | undefined;
 
 const lastUpdater = (): Updater =>
-  mockUpdateState.mock.calls[mockUpdateState.mock.calls.length - 1][0]
+  mockUpdateState.mock.calls[mockUpdateState.mock.calls.length - 1][0];
 
-describe("useEffectiveTheme", () => {
+describe('useEffectiveTheme', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockPersistentState = {}
-  })
+    jest.clearAllMocks();
+    mockPersistentState = {};
+  });
 
-  it("defaults to the system theme when nothing is stored", () => {
-    const { result } = renderHook(() => useEffectiveTheme())
+  it('defaults to the system theme when nothing is stored', () => {
+    const { result } = renderHook(() => useEffectiveTheme());
 
-    expect(result.current.theme).toBe("system")
-  })
+    expect(result.current.theme).toBe('system');
+  });
 
-  it("reads the custodial slot when no account is active", () => {
-    mockPersistentState = { themeByAccountId: { [DefaultAccountId.Custodial]: "dark" } }
+  it('reads the custodial slot when no account is active', () => {
+    mockPersistentState = { themeByAccountId: { [DefaultAccountId.Custodial]: 'dark' } };
 
-    const { result } = renderHook(() => useEffectiveTheme())
+    const { result } = renderHook(() => useEffectiveTheme());
 
-    expect(result.current.theme).toBe("dark")
-  })
+    expect(result.current.theme).toBe('dark');
+  });
 
   it("reads the active account's slot", () => {
     mockPersistentState = {
-      activeAccountId: "sc-1",
-      themeByAccountId: { [DefaultAccountId.Custodial]: "dark", "sc-1": "light" },
-    }
+      activeAccountId: 'sc-1',
+      themeByAccountId: { [DefaultAccountId.Custodial]: 'dark', 'sc-1': 'light' },
+    };
 
-    const { result } = renderHook(() => useEffectiveTheme())
+    const { result } = renderHook(() => useEffectiveTheme());
 
-    expect(result.current.theme).toBe("light")
-  })
+    expect(result.current.theme).toBe('light');
+  });
 
-  it("setTheme stores the theme under the active account in the previous state", () => {
-    const { result } = renderHook(() => useEffectiveTheme())
+  it('setTheme stores the theme under the active account in the previous state', () => {
+    const { result } = renderHook(() => useEffectiveTheme());
 
-    act(() => result.current.setTheme("dark"))
+    act(() => result.current.setTheme('dark'));
 
-    expect(mockUpdateState).toHaveBeenCalledTimes(1)
+    expect(mockUpdateState).toHaveBeenCalledTimes(1);
     const prev = {
-      activeAccountId: "sc-2",
-      themeByAccountId: { [DefaultAccountId.Custodial]: "light" },
-    } as unknown as PersistentState
+      activeAccountId: 'sc-2',
+      themeByAccountId: { [DefaultAccountId.Custodial]: 'light' },
+    } as unknown as PersistentState;
     expect(lastUpdater()(prev)).toEqual({
-      activeAccountId: "sc-2",
-      themeByAccountId: { [DefaultAccountId.Custodial]: "light", "sc-2": "dark" },
-    })
-  })
+      activeAccountId: 'sc-2',
+      themeByAccountId: { [DefaultAccountId.Custodial]: 'light', 'sc-2': 'dark' },
+    });
+  });
 
-  it("setTheme leaves a missing state as undefined", () => {
-    const { result } = renderHook(() => useEffectiveTheme())
+  it('setTheme leaves a missing state as undefined', () => {
+    const { result } = renderHook(() => useEffectiveTheme());
 
-    act(() => result.current.setTheme("light"))
+    act(() => result.current.setTheme('light'));
 
-    expect(lastUpdater()(undefined)).toBeUndefined()
-  })
+    expect(lastUpdater()(undefined)).toBeUndefined();
+  });
 
-  it("keeps the same setTheme between renders", () => {
-    const { result, rerender } = renderHook(() => useEffectiveTheme())
-    const first = result.current.setTheme
+  it('keeps the same setTheme between renders', () => {
+    const { result, rerender } = renderHook(() => useEffectiveTheme());
+    const first = result.current.setTheme;
 
-    rerender({})
+    rerender({});
 
-    expect(result.current.setTheme).toBe(first)
-  })
-})
+    expect(result.current.setTheme).toBe(first);
+  });
+});

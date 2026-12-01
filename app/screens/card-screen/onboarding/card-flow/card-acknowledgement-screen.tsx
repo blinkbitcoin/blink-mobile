@@ -1,48 +1,46 @@
-import * as React from "react"
-import { ScrollView, View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { CheckboxRow } from "@app/components/card-screen/checkbox-row"
-import { IconHero } from "@app/components/icon-hero"
-import { Screen } from "@app/components/screen"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { openExternalUrl } from "@app/utils/external"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { CheckboxRow } from '@app/components/card-screen/checkbox-row';
+import { IconHero } from '@app/components/icon-hero';
+import { Screen } from '@app/components/screen';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { openExternalUrl } from '@app/utils/external';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { ScrollView, View } from 'react-native';
 
 export const CardAcknowledgementScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const { cardESignConsentUrl, cardIssuerPrivacyPolicyUrl, cardCardholderAgreementUrl } =
-    useRemoteConfig()
+    useRemoteConfig();
 
-  const [isESignAccepted, setIsESignAccepted] = React.useState(false)
-  const [isPrivacyAndTermsAccepted, setIsPrivacyAndTermsAccepted] = React.useState(false)
-  const [isAccuracyCertified, setIsAccuracyCertified] = React.useState(false)
-  const [isSolicitationAcknowledged, setIsSolicitationAcknowledged] =
-    React.useState(false)
+  const [isESignAccepted, setIsESignAccepted] = React.useState(false);
+  const [isPrivacyAndTermsAccepted, setIsPrivacyAndTermsAccepted] = React.useState(false);
+  const [isAccuracyCertified, setIsAccuracyCertified] = React.useState(false);
+  const [isSolicitationAcknowledged, setIsSolicitationAcknowledged] = React.useState(false);
 
   const areAllTermsAccepted = [
     isESignAccepted,
     isPrivacyAndTermsAccepted,
     isAccuracyCertified,
     isSolicitationAcknowledged,
-  ].every(Boolean)
-  const isAcceptDisabled = !areAllTermsAccepted
+  ].every(Boolean);
+  const isAcceptDisabled = !areAllTermsAccepted;
 
   const handleAccept = () => {
-    navigation.navigate("cardOnboardingProcessingScreen")
-  }
+    navigation.navigate('cardOnboardingProcessingScreen');
+  };
 
-  const { Acknowledgement: acknowledgementLL } = LL.CardFlow.Onboarding
+  const { Acknowledgement: acknowledgementLL } = LL.CardFlow.Onboarding;
 
   return (
     <Screen>
@@ -59,11 +57,8 @@ export const CardAcknowledgementScreen: React.FC = () => {
             onPress={() => setIsESignAccepted(!isESignAccepted)}
           >
             <Text type="p3" style={styles.agreementText}>
-              {acknowledgementLL.eSignConsent.text()}{" "}
-              <Text
-                style={styles.link}
-                onPress={() => openExternalUrl(cardESignConsentUrl)}
-              >
+              {acknowledgementLL.eSignConsent.text()}{' '}
+              <Text style={styles.link} onPress={() => openExternalUrl(cardESignConsentUrl)}>
                 {acknowledgementLL.eSignConsent.linkText()}
               </Text>
             </Text>
@@ -74,18 +69,12 @@ export const CardAcknowledgementScreen: React.FC = () => {
             onPress={() => setIsPrivacyAndTermsAccepted(!isPrivacyAndTermsAccepted)}
           >
             <Text type="p3" style={styles.agreementText}>
-              {acknowledgementLL.privacyAndTerms.text()}{" "}
-              <Text
-                style={styles.link}
-                onPress={() => openExternalUrl(cardIssuerPrivacyPolicyUrl)}
-              >
+              {acknowledgementLL.privacyAndTerms.text()}{' '}
+              <Text style={styles.link} onPress={() => openExternalUrl(cardIssuerPrivacyPolicyUrl)}>
                 {acknowledgementLL.privacyAndTerms.privacyPolicyLinkText()}
               </Text>
-              {acknowledgementLL.privacyAndTerms.and()}{" "}
-              <Text
-                style={styles.link}
-                onPress={() => openExternalUrl(cardCardholderAgreementUrl)}
-              >
+              {acknowledgementLL.privacyAndTerms.and()}{' '}
+              <Text style={styles.link} onPress={() => openExternalUrl(cardCardholderAgreementUrl)}>
                 {acknowledgementLL.privacyAndTerms.cardTermsLinkText()}
               </Text>
             </Text>
@@ -119,8 +108,8 @@ export const CardAcknowledgementScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   scrollView: {
@@ -140,12 +129,12 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   link: {
     color: colors.primary,
-    fontWeight: "700",
+    fontWeight: '700',
   },
   buttonsContainer: {
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-}))
+}));

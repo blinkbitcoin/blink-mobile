@@ -1,1 +1,1 @@
-export { SuccessScreenLayout } from "./success-screen-layout"
+export { SuccessScreenLayout } from './success-screen-layout';

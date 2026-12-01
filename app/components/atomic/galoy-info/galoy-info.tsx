@@ -1,19 +1,19 @@
-import React, { ReactNode } from "react"
-import { View } from "react-native"
-
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
 
 type GaloyInfoProps = {
-  highlight?: boolean
-  isWarning?: boolean
-  children: ReactNode
-}
+  highlight?: boolean;
+  isWarning?: boolean;
+  children: ReactNode;
+};
 
 export const GaloyInfo: React.FC<GaloyInfoProps> = ({ children, isWarning }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles({ isWarning })
+  } = useTheme();
+  const styles = useStyles({ isWarning });
 
   return (
     <View style={styles.container}>
@@ -21,29 +21,29 @@ export const GaloyInfo: React.FC<GaloyInfoProps> = ({ children, isWarning }) => 
       <View style={styles.infoContainer}>
         <Text
           style={styles.textContainer}
-          type={"p3"}
+          type={'p3'}
           color={isWarning ? colors.warning : colors.blue5}
         >
           {children}
         </Text>
       </View>
     </View>
-  )
-}
+  );
+};
 
 type StyleProps = {
-  isWarning?: boolean
-}
+  isWarning?: boolean;
+};
 
 const useStyles = makeStyles(({ colors }, props: StyleProps) => ({
   container: {
-    flexDirection: "row",
+    flexDirection: 'row',
   },
   infoContainer: {
     flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
     paddingHorizontal: 8,
     paddingVertical: 6,
     borderTopRightRadius: 8,
@@ -55,9 +55,9 @@ const useStyles = makeStyles(({ colors }, props: StyleProps) => ({
     borderTopLeftRadius: 3,
     borderBottomLeftRadius: 3,
     backgroundColor: props.isWarning ? colors.warning : colors.blue5,
-    height: "100%",
+    height: '100%',
   },
   textContainer: {
-    overflow: "hidden",
+    overflow: 'hidden',
   },
-}))
+}));

@@ -1,23 +1,22 @@
-import * as React from "react"
-import { ActivityIndicator, TouchableOpacity, View } from "react-native"
-
-import { ListItem, makeStyles, Overlay, useTheme, Text } from "@rn-vui/themed"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { CommonActions, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useState } from "react"
-import { useAppConfig } from "@app/hooks"
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { testProps } from "@app/utils/testProps"
-import useLogout from "@app/hooks/use-logout"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button/galoy-icon-button"
-import Modal from "react-native-modal"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "@app/components/atomic/galoy-secondary-button"
-import { DefaultAccountId, AccountType } from "@app/types/wallet"
-import { toastShow } from "@app/utils/toast"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button/galoy-icon-button';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { useAppConfig } from '@app/hooks';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import useLogout from '@app/hooks/use-logout';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { AccountType, DefaultAccountId } from '@app/types/wallet';
+import { testProps } from '@app/utils/testProps';
+import { toastShow } from '@app/utils/toast';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ListItem, makeStyles, Overlay, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { useState } from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import Modal from 'react-native-modal';
 
 export const ProfileScreen: React.FC<ProfileProps> = ({
   identifier,
@@ -30,98 +29,96 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [switchLoading, setSwitchLoading] = useState(false)
-  const [logoutLoading, setLogoutLoading] = useState(false)
-  const [modalVisible, setModalVisible] = useState(false)
+  const [switchLoading, setSwitchLoading] = useState(false);
+  const [logoutLoading, setLogoutLoading] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
 
-  const { saveToken } = useAppConfig()
-  const { logout } = useLogout()
-  const { accounts, activeAccount, setActiveAccountId } = useAccountRegistry()
-  const isCurrentlyActive = selected && activeAccount?.type === AccountType.Custodial
+  const { saveToken } = useAppConfig();
+  const { logout } = useLogout();
+  const { accounts, activeAccount, setActiveAccountId } = useAccountRegistry();
+  const isCurrentlyActive = selected && activeAccount?.type === AccountType.Custodial;
 
   const handleProfileSwitch = async (nextToken?: string) => {
-    setSwitchLoading(true)
-    await saveToken(nextToken || token)
-    setActiveAccountId(DefaultAccountId.Custodial)
+    setSwitchLoading(true);
+    await saveToken(nextToken || token);
+    setActiveAccountId(DefaultAccountId.Custodial);
 
-    setSwitchLoading(false)
+    setSwitchLoading(false);
     toastShow({
-      type: "success",
+      type: 'success',
       message: LL.ProfileScreen.switchAccount(),
       LL,
-    })
-    navigation.navigate("Primary")
-  }
+    });
+    navigation.navigate('Primary');
+  };
 
-  const fallbackSelfCustodial = accounts.find((a) => a.type === AccountType.SelfCustodial)
+  const fallbackSelfCustodial = accounts.find((a) => a.type === AccountType.SelfCustodial);
 
   type LogoutStrategy =
-    | { kind: "switchToOtherCustodial"; nextToken: string }
-    | { kind: "fallbackToSelfCustodial"; selfCustodialId: string }
-    | { kind: "resetToLaunch" }
-    | { kind: "removeInactive" }
+    | { kind: 'switchToOtherCustodial'; nextToken: string }
+    | { kind: 'fallbackToSelfCustodial'; selfCustodialId: string }
+    | { kind: 'resetToLaunch' }
+    | { kind: 'removeInactive' };
 
   const resolveLogoutStrategy = (): LogoutStrategy => {
-    if (!isCurrentlyActive) return { kind: "removeInactive" }
+    if (!isCurrentlyActive) return { kind: 'removeInactive' };
     if (nextProfileToken) {
-      return { kind: "switchToOtherCustodial", nextToken: nextProfileToken }
+      return { kind: 'switchToOtherCustodial', nextToken: nextProfileToken };
     }
     if (fallbackSelfCustodial) {
       return {
-        kind: "fallbackToSelfCustodial",
+        kind: 'fallbackToSelfCustodial',
         selfCustodialId: fallbackSelfCustodial.id,
-      }
+      };
     }
-    return { kind: "resetToLaunch" }
-  }
+    return { kind: 'resetToLaunch' };
+  };
 
   const handleLogout = async () => {
-    closeModal()
-    setLogoutLoading(true)
+    closeModal();
+    setLogoutLoading(true);
 
-    const strategy = resolveLogoutStrategy()
+    const strategy = resolveLogoutStrategy();
 
     switch (strategy.kind) {
-      case "switchToOtherCustodial":
-        await logout({ stateToDefault: false, token })
-        await handleProfileSwitch(strategy.nextToken)
+      case 'switchToOtherCustodial':
+        await logout({ stateToDefault: false, token });
+        await handleProfileSwitch(strategy.nextToken);
         toastShow({
-          type: "success",
+          type: 'success',
           message: LL.ProfileScreen.removedAccount({ identifier }),
           LL,
-        })
-        return
-      case "fallbackToSelfCustodial":
-        setActiveAccountId(strategy.selfCustodialId)
-        await saveToken("")
-        navigation.dispatch(
-          CommonActions.reset({ index: 0, routes: [{ name: "Primary" }] }),
-        )
-        logout({ stateToDefault: false, token }).catch(() => {})
-        return
-      case "resetToLaunch":
-        await logout()
-        navigation.reset({ index: 0, routes: [{ name: "getStarted" }] })
-        return
-      case "removeInactive":
-        await logout({ stateToDefault: false, token })
-        navigation.navigate("Primary")
+        });
+        return;
+      case 'fallbackToSelfCustodial':
+        setActiveAccountId(strategy.selfCustodialId);
+        await saveToken('');
+        navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Primary' }] }));
+        logout({ stateToDefault: false, token }).catch(() => {});
+        return;
+      case 'resetToLaunch':
+        await logout();
+        navigation.reset({ index: 0, routes: [{ name: 'getStarted' }] });
+        return;
+      case 'removeInactive':
+        await logout({ stateToDefault: false, token });
+        navigation.navigate('Primary');
     }
-  }
+  };
 
   const closeModal = () => {
-    setModalVisible(false)
-  }
+    setModalVisible(false);
+  };
 
   const openModal = () => {
-    setModalVisible(true)
-  }
+    setModalVisible(true);
+  };
 
   const logoutModal = (
     <Modal
@@ -149,15 +146,15 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
           <GaloyPrimaryButton
             title={LL.common.confirm()}
             onPress={async () => {
-              await handleLogout()
-              setLogoutLoading(false)
+              await handleLogout();
+              setLogoutLoading(false);
             }}
           />
           <GaloySecondaryButton title={LL.common.cancel()} onPress={closeModal} />
         </View>
       </View>
     </Modal>
-  )
+  );
 
   return (
     <>
@@ -200,8 +197,8 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
       </Overlay>
       {logoutModal}
     </>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   listStyle: {
@@ -214,8 +211,8 @@ const useStyles = makeStyles(({ colors }) => ({
     borderTopWidth: 2,
   },
   overlayStyle: {
-    backgroundColor: "transparent",
-    shadowColor: "transparent",
+    backgroundColor: 'transparent',
+    shadowColor: 'transparent',
   },
   spacerStyle: {
     width: 20,
@@ -228,19 +225,19 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.grey5,
     padding: 20,
     borderRadius: 20,
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     rowGap: 20,
   },
   actionButtons: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   modalText: {
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     rowGap: 2,
   },
-}))
+}));

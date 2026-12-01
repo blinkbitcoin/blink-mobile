@@ -1,27 +1,26 @@
-import { type BreezSdkInterface } from "@breeztech/breez-sdk-spark-react-native"
-
-import { WalletCurrency } from "@app/graphql/generated"
-import { PaymentType as SelfCustodialPaymentType } from "@app/types/transaction"
-import {
+import type { WalletCurrency } from '@app/graphql/generated';
+import type {
+  BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
   PaymentDetail,
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetMemo,
   SetAmount,
   SetSendingWalletDescriptor,
-  BaseCreatePaymentDetailsParams,
-} from "@app/screens/send-bitcoin-screen/payment-details/index.types"
-import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
+} from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
-import { resolveSendTokenIdentifier, toSdkSendAmount } from "../bridge"
+import { resolveSendTokenIdentifier, toSdkSendAmount } from '../bridge';
 
-import { createGetFee, createSendMutation } from "./send-helpers"
+import { createGetFee, createSendMutation } from './send-helpers';
 
 type CreateSparkParams<T extends WalletCurrency> = {
-  sdk: BreezSdkInterface
-  address: string
-  unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>
-} & BaseCreatePaymentDetailsParams<T>
+  sdk: BreezSdkInterface;
+  address: string;
+  unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>;
+} & BaseCreatePaymentDetailsParams<T>;
 
 export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>(
   params: CreateSparkParams<T>,
@@ -34,13 +33,13 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
     sendingWalletDescriptor,
     destinationSpecifiedMemo,
     senderSpecifiedMemo,
-  } = params
+  } = params;
 
-  const memo = destinationSpecifiedMemo || senderSpecifiedMemo
+  const memo = destinationSpecifiedMemo || senderSpecifiedMemo;
   const settlementAmount = convertMoneyAmount(
     unitOfAccountAmount,
     sendingWalletDescriptor.currency,
-  )
+  );
 
   const prepareParams = {
     sdk,
@@ -49,7 +48,7 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
       ? toSdkSendAmount(settlementAmount.amount, sendingWalletDescriptor.currency)
       : undefined,
     tokenIdentifier: resolveSendTokenIdentifier(sendingWalletDescriptor.currency),
-  }
+  };
 
   const sendPaymentAndGetFee: PaymentDetailSendPaymentGetFee<T> = settlementAmount.amount
     ? {
@@ -58,13 +57,13 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
         getFee: createGetFee(prepareParams),
         sendPaymentMutation: createSendMutation(prepareParams),
       }
-    : { canSendPayment: false, canGetFee: false }
+    : { canSendPayment: false, canGetFee: false };
 
   const setAmount: SetAmount<T> = (newAmount) =>
     createSelfCustodialSparkPaymentDetails({
       ...params,
       unitOfAccountAmount: newAmount,
-    })
+    });
 
   const setMemo: PaymentDetailSetMemo<T> = destinationSpecifiedMemo
     ? { canSetMemo: false }
@@ -75,16 +74,16 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
             ...params,
             senderSpecifiedMemo: newMemo,
           }),
-      }
+      };
 
   const setSendingWalletDescriptor: SetSendingWalletDescriptor<T> = (desc) =>
     createSelfCustodialSparkPaymentDetails({
       ...params,
       sendingWalletDescriptor: desc,
-    })
+    });
 
   const setConvertMoneyAmount = (fn: ConvertMoneyAmount) =>
-    createSelfCustodialSparkPaymentDetails({ ...params, convertMoneyAmount: fn })
+    createSelfCustodialSparkPaymentDetails({ ...params, convertMoneyAmount: fn });
 
   return {
     destination: address,
@@ -101,5 +100,5 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
     setAmount,
     ...setMemo,
     ...sendPaymentAndGetFee,
-  } as PaymentDetail<T>
-}
+  } as PaymentDetail<T>;
+};

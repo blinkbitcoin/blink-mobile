@@ -1,35 +1,27 @@
-import { useCallback } from "react"
-
-import { WalletCurrency } from "@app/graphql/generated"
+import { WalletCurrency } from '@app/graphql/generated';
 import {
-  MoneyAmount,
-  WalletOrDisplayCurrency,
   isNonZeroMoneyAmount,
-} from "@app/types/amounts"
+  type MoneyAmount,
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
+import { useCallback } from 'react';
+import { Invoice, PaymentRequestState } from '../payment/index.types';
+import type { ReceivePaymentRequestState } from '../payment/request-state.types';
+import { useLnurlWithdraw } from './use-lnurl-withdraw';
+import { usePaymentActions } from './use-payment-actions';
 
-import type { ReceivePaymentRequestState } from "../payment/request-state.types"
-
-import { Invoice, PaymentRequestState } from "../payment/index.types"
-import { usePaymentActions } from "./use-payment-actions"
-import { useLnurlWithdraw } from "./use-lnurl-withdraw"
-
-type RequestState = ReceivePaymentRequestState
+type RequestState = ReceivePaymentRequestState;
 
 type CarouselContext = {
-  isOnChainPage: boolean
-  onchainWalletCurrency: WalletCurrency
-  syncOnchainWallet: (currency: WalletCurrency) => void
-  onchainAddress: string | null
-}
+  isOnChainPage: boolean;
+  onchainWalletCurrency: WalletCurrency;
+  syncOnchainWallet: (currency: WalletCurrency) => void;
+  onchainAddress: string | null;
+};
 
 export const useReceiveFlow = (
   request: RequestState,
-  {
-    isOnChainPage,
-    onchainWalletCurrency,
-    syncOnchainWallet,
-    onchainAddress,
-  }: CarouselContext,
+  { isOnChainPage, onchainWalletCurrency, syncOnchainWallet, onchainAddress }: CarouselContext,
 ) => {
   const {
     pr,
@@ -43,29 +35,29 @@ export const useReceiveFlow = (
     memoChangeText,
     unitOfAccountAmount,
     receivingWalletDescriptor,
-  } = request
+  } = request;
 
   const activeCopyableContent = isOnChainPage
     ? (onchainAddress ?? undefined)
-    : pr?.info?.data?.getCopyableInvoiceFn()
+    : pr?.info?.data?.getCopyableInvoiceFn();
 
-  const activeInvoiceType = isOnChainPage ? Invoice.OnChain : requestType
+  const activeInvoiceType = isOnChainPage ? Invoice.OnChain : requestType;
 
   const { copyToClipboard: handleCopy, share: handleShare } = usePaymentActions({
     copyableContent: activeCopyableContent,
     invoiceType: activeInvoiceType,
-  })
+  });
 
-  const receiveViaNFC = useLnurlWithdraw(pr)
+  const receiveViaNFC = useLnurlWithdraw(pr);
 
-  const isReady = requestState !== PaymentRequestState.Loading
+  const isReady = requestState !== PaymentRequestState.Loading;
 
   const handleSetAmount = useCallback(
     (amount: MoneyAmount<WalletOrDisplayCurrency>) => {
-      setAmount(amount)
+      setAmount(amount);
       if (isNonZeroMoneyAmount(amount) && requestType === Invoice.PayCode) {
-        setType(Invoice.Lightning)
-        return
+        setType(Invoice.Lightning);
+        return;
       }
       if (
         !isNonZeroMoneyAmount(amount) &&
@@ -73,17 +65,17 @@ export const useReceiveFlow = (
         canUsePaycode &&
         !memoChangeText
       ) {
-        setType(Invoice.PayCode)
+        setType(Invoice.PayCode);
       }
     },
     [setAmount, setType, requestType, canUsePaycode, memoChangeText],
-  )
+  );
 
   const handleMemoBlur = useCallback(() => {
-    setMemo()
+    setMemo();
     if (memoChangeText && requestType === Invoice.PayCode) {
-      setType(Invoice.Lightning)
-      return
+      setType(Invoice.Lightning);
+      return;
     }
     if (
       !memoChangeText &&
@@ -91,23 +83,21 @@ export const useReceiveFlow = (
       canUsePaycode &&
       !isNonZeroMoneyAmount(unitOfAccountAmount)
     ) {
-      setType(Invoice.PayCode)
+      setType(Invoice.PayCode);
     }
-  }, [setMemo, setType, memoChangeText, requestType, canUsePaycode, unitOfAccountAmount])
+  }, [setMemo, setType, memoChangeText, requestType, canUsePaycode, unitOfAccountAmount]);
 
   const handleToggleWallet = useCallback(() => {
-    if (!isReady) return
+    if (!isReady) return;
 
-    const current = isOnChainPage
-      ? onchainWalletCurrency
-      : receivingWalletDescriptor.currency
-    const next = current === WalletCurrency.Btc ? WalletCurrency.Usd : WalletCurrency.Btc
+    const current = isOnChainPage ? onchainWalletCurrency : receivingWalletDescriptor.currency;
+    const next = current === WalletCurrency.Btc ? WalletCurrency.Usd : WalletCurrency.Btc;
 
-    const hasContent = isNonZeroMoneyAmount(unitOfAccountAmount) || memoChangeText
-    const revertToPaycode = next === WalletCurrency.Btc && canUsePaycode && !hasContent
+    const hasContent = isNonZeroMoneyAmount(unitOfAccountAmount) || memoChangeText;
+    const revertToPaycode = next === WalletCurrency.Btc && canUsePaycode && !hasContent;
 
-    switchReceivingWallet(revertToPaycode ? Invoice.PayCode : Invoice.Lightning, next)
-    syncOnchainWallet(next)
+    switchReceivingWallet(revertToPaycode ? Invoice.PayCode : Invoice.Lightning, next);
+    syncOnchainWallet(next);
   }, [
     isReady,
     isOnChainPage,
@@ -118,7 +108,7 @@ export const useReceiveFlow = (
     canUsePaycode,
     unitOfAccountAmount,
     memoChangeText,
-  ])
+  ]);
 
   return {
     handleSetAmount,
@@ -127,5 +117,5 @@ export const useReceiveFlow = (
     handleCopy,
     handleShare,
     receiveViaNFC,
-  }
-}
+  };
+};

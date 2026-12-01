@@ -1,144 +1,129 @@
-import React from "react"
-import { render, waitFor, fireEvent } from "@testing-library/react-native"
+import { WalletCreationScreen } from '@app/screens/self-custodial/onboarding/wallet-creation-screen';
+import { AccountMode } from '@app/types/account';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import React from 'react';
 
-import { WalletCreationScreen } from "@app/screens/self-custodial/onboarding/wallet-creation-screen"
-import { AccountMode } from "@app/types/account"
+const mockCreate = jest.fn();
+let mockStatus = 'idle';
+let mockRouteParams: { mode?: AccountMode } | undefined = { mode: AccountMode.Enhanced };
 
-const mockCreate = jest.fn()
-let mockStatus = "idle"
-let mockRouteParams: { mode?: AccountMode } | undefined = { mode: AccountMode.Enhanced }
-
-jest.mock("@react-navigation/native", () => ({
+jest.mock('@react-navigation/native', () => ({
   useRoute: () => ({ params: mockRouteParams }),
-}))
+}));
 
-jest.mock("@app/screens/self-custodial/onboarding/hooks/use-create-wallet", () => ({
-  CreationStatus: { Idle: "idle", Creating: "creating", Error: "error" },
+jest.mock('@app/screens/self-custodial/onboarding/hooks/use-create-wallet', () => ({
+  CreationStatus: { Idle: 'idle', Creating: 'creating', Error: 'error' },
   useCreateWallet: () => ({
     status: mockStatus,
     create: mockCreate,
   }),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       WalletCreationScreen: {
-        creating: () => "Creating your wallet...",
-        errorTitle: () => "Wallet creation failed",
-        errorDescription: () => "Something went wrong. Please try again.",
-        retry: () => "Try again",
+        creating: () => 'Creating your wallet...',
+        errorTitle: () => 'Wallet creation failed',
+        errorDescription: () => 'Something went wrong. Please try again.',
+        retry: () => 'Try again',
       },
     },
   }),
-}))
+}));
 
-jest.mock("@rn-vui/themed", () => ({
-  makeStyles: (fn: (args: Record<string, never>) => Record<string, object>) => () =>
-    fn({}),
+jest.mock('@rn-vui/themed', () => ({
+  makeStyles: (fn: (args: Record<string, never>) => Record<string, object>) => () => fn({}),
   Text: ({ children, ...props }: { children: React.ReactNode }) =>
-    React.createElement("Text", props, children),
-}))
+    React.createElement('Text', props, children),
+}));
 
-jest.mock("@app/components/atomic/galoy-primary-button", () => ({
-  GaloyPrimaryButton: ({
-    title,
-    onPress,
-    ...props
-  }: {
-    title: string
-    onPress: () => void
-  }) =>
-    React.createElement(
-      "Pressable",
-      { onPress, ...props },
-      React.createElement("Text", {}, title),
-    ),
-}))
+jest.mock('@app/components/atomic/galoy-primary-button', () => ({
+  GaloyPrimaryButton: ({ title, onPress, ...props }: { title: string; onPress: () => void }) =>
+    React.createElement('Pressable', { onPress, ...props }, React.createElement('Text', {}, title)),
+}));
 
-jest.mock("@app/components/screen", () => ({
+jest.mock('@app/components/screen', () => ({
   Screen: ({ children }: { children: React.ReactNode }) =>
-    React.createElement("View", {}, children),
-}))
+    React.createElement('View', {}, children),
+}));
 
-jest.mock("@app/utils/testProps", () => ({
+jest.mock('@app/utils/testProps', () => ({
   testProps: (id: string) => ({ testID: id }),
-}))
+}));
 
-describe("WalletCreationScreen", () => {
+describe('WalletCreationScreen', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockStatus = "idle"
-    mockRouteParams = { mode: AccountMode.Enhanced }
-  })
+    jest.clearAllMocks();
+    mockStatus = 'idle';
+    mockRouteParams = { mode: AccountMode.Enhanced };
+  });
 
-  it("creates on mount with the chosen mode from the route", () => {
-    render(<WalletCreationScreen />)
+  it('creates on mount with the chosen mode from the route', () => {
+    render(<WalletCreationScreen />);
 
-    expect(mockCreate).toHaveBeenCalledTimes(1)
-    expect(mockCreate).toHaveBeenCalledWith(AccountMode.Enhanced)
-  })
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+    expect(mockCreate).toHaveBeenCalledWith(AccountMode.Enhanced);
+  });
 
-  it("creates with no mode when the route carries none", () => {
-    mockRouteParams = undefined
-    render(<WalletCreationScreen />)
+  it('creates with no mode when the route carries none', () => {
+    mockRouteParams = undefined;
+    render(<WalletCreationScreen />);
 
-    expect(mockCreate).toHaveBeenCalledWith(undefined)
-  })
+    expect(mockCreate).toHaveBeenCalledWith(undefined);
+  });
 
-  it("shows loading state when creating", () => {
-    mockStatus = "creating"
-    const { getByTestId } = render(<WalletCreationScreen />)
+  it('shows loading state when creating', () => {
+    mockStatus = 'creating';
+    const { getByTestId } = render(<WalletCreationScreen />);
 
-    expect(getByTestId("creating-text")).toBeTruthy()
-  })
+    expect(getByTestId('creating-text')).toBeTruthy();
+  });
 
-  it("shows error state with retry button on error", () => {
-    mockStatus = "error"
-    const { getByTestId, getByText } = render(<WalletCreationScreen />)
+  it('shows error state with retry button on error', () => {
+    mockStatus = 'error';
+    const { getByTestId, getByText } = render(<WalletCreationScreen />);
 
-    expect(getByTestId("error-title")).toBeTruthy()
-    expect(getByText("Try again")).toBeTruthy()
-  })
+    expect(getByTestId('error-title')).toBeTruthy();
+    expect(getByText('Try again')).toBeTruthy();
+  });
 
   /** Anon rather than the default, so a retry that dropped the mode and fell back to
    *  Enhanced would fail here instead of passing on the call count alone. */
-  it("carries the chosen mode through a retry press", async () => {
-    mockStatus = "error"
-    mockRouteParams = { mode: AccountMode.Anon }
-    const { getByText } = render(<WalletCreationScreen />)
+  it('carries the chosen mode through a retry press', async () => {
+    mockStatus = 'error';
+    mockRouteParams = { mode: AccountMode.Anon };
+    const { getByText } = render(<WalletCreationScreen />);
 
-    fireEvent.press(getByText("Try again"))
+    fireEvent.press(getByText('Try again'));
 
     await waitFor(() => {
-      expect(mockCreate).toHaveBeenCalledTimes(2)
-    })
-    expect(mockCreate).toHaveBeenNthCalledWith(2, AccountMode.Anon)
-  })
+      expect(mockCreate).toHaveBeenCalledTimes(2);
+    });
+    expect(mockCreate).toHaveBeenNthCalledWith(2, AccountMode.Anon);
+  });
 
-  it("does not create again when the route mode changes after mount", () => {
-    const { rerender } = render(<WalletCreationScreen />)
+  it('does not create again when the route mode changes after mount', () => {
+    const { rerender } = render(<WalletCreationScreen />);
 
-    mockRouteParams = { mode: AccountMode.Anon }
-    rerender(<WalletCreationScreen />)
+    mockRouteParams = { mode: AccountMode.Anon };
+    rerender(<WalletCreationScreen />);
 
-    expect(mockCreate).toHaveBeenCalledTimes(1)
-    expect(mockCreate).toHaveBeenCalledWith(AccountMode.Enhanced)
-  })
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+    expect(mockCreate).toHaveBeenCalledWith(AccountMode.Enhanced);
+  });
 
-  it("shows the creating message while idle and the error copy on failure", () => {
-    const { getByTestId, unmount } = render(<WalletCreationScreen />)
+  it('shows the creating message while idle and the error copy on failure', () => {
+    const { getByTestId, unmount } = render(<WalletCreationScreen />);
 
-    expect(getByTestId("creating-text").props.children).toBe("Creating your wallet...")
-    unmount()
+    expect(getByTestId('creating-text').props.children).toBe('Creating your wallet...');
+    unmount();
 
-    mockStatus = "error"
-    const errorView = render(<WalletCreationScreen />)
+    mockStatus = 'error';
+    const errorView = render(<WalletCreationScreen />);
 
-    expect(errorView.getByTestId("error-title").props.children).toBe(
-      "Wallet creation failed",
-    )
-    expect(errorView.getByText("Something went wrong. Please try again.")).toBeTruthy()
-    expect(errorView.queryByTestId("creating-text")).toBeNull()
-  })
-})
+    expect(errorView.getByTestId('error-title').props.children).toBe('Wallet creation failed');
+    expect(errorView.getByText('Something went wrong. Please try again.')).toBeTruthy();
+    expect(errorView.queryByTestId('creating-text')).toBeNull();
+  });
+});

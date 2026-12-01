@@ -1,38 +1,34 @@
-import { PaymentType, type ParsedPaymentDestination } from "@blinkbitcoin/blink-client"
-
-import { getLightningAddress } from "@app/utils/pay-links"
+import { getLightningAddress } from '@app/utils/pay-links';
+import { type ParsedPaymentDestination, PaymentType } from '@blinkbitcoin/blink-client';
 
 import {
   InvalidDestinationReason,
   isSendDestination,
   type ParseDestinationResult,
   type ValidParsedPaymentDestination,
-} from "./index.types"
+} from './index.types';
 
 const parsedPaymentDestination = (
   result: ParseDestinationResult,
 ): ValidParsedPaymentDestination | ParsedPaymentDestination | undefined => {
-  if (isSendDestination(result)) return result.validDestination
-  if (
-    !result.valid &&
-    result.invalidReason === InvalidDestinationReason.UsernameDoesNotExist
-  ) {
-    return result.invalidPaymentDestination
+  if (isSendDestination(result)) return result.validDestination;
+  if (!result.valid && result.invalidReason === InvalidDestinationReason.UsernameDoesNotExist) {
+    return result.invalidPaymentDestination;
   }
-  return undefined
-}
+  return undefined;
+};
 
 const intraledgerHandle = (result: ParseDestinationResult): string | undefined => {
-  const destination = parsedPaymentDestination(result)
-  if (!destination) return undefined
+  const destination = parsedPaymentDestination(result);
+  if (!destination) return undefined;
   if (
     destination.paymentType === PaymentType.Intraledger ||
     destination.paymentType === PaymentType.IntraledgerWithFlag
   ) {
-    return destination.handle
+    return destination.handle;
   }
-  return undefined
-}
+  return undefined;
+};
 
 /**
  * Re-resolves a bare Blink username as its Lightning Address so a self-custodial
@@ -46,8 +42,6 @@ export const resolveUsername = async (
   lnAddressHostname: string,
   resolveLnAddress: (rawInput: string) => Promise<ParseDestinationResult>,
 ): Promise<ParseDestinationResult> => {
-  const handle = intraledgerHandle(result)
-  return handle
-    ? resolveLnAddress(getLightningAddress(lnAddressHostname, handle))
-    : result
-}
+  const handle = intraledgerHandle(result);
+  return handle ? resolveLnAddress(getLightningAddress(lnAddressHostname, handle)) : result;
+};

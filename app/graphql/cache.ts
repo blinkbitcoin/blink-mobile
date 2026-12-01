@@ -1,5 +1,5 @@
-import { InMemoryCache, gql } from "@apollo/client"
-import { relayStylePagination } from "@apollo/client/utilities"
+import { gql, InMemoryCache } from '@apollo/client';
+import { relayStylePagination } from '@apollo/client/utilities';
 
 gql`
   query realtimePrice {
@@ -39,13 +39,13 @@ gql`
       }
     }
   }
-`
+`;
 
 export const createCache = () =>
   new InMemoryCache({
     possibleTypes: {
       // TODO: add other possible types
-      Account: ["ConsumerAccount"],
+      Account: ['ConsumerAccount'],
     },
     typePolicies: {
       Globals: {
@@ -60,7 +60,7 @@ export const createCache = () =>
         fields: {
           prettyName: {
             read(_, { readField }) {
-              return readField("id") || readField("name")
+              return readField('id') || readField('name');
             },
           },
         },
@@ -78,7 +78,7 @@ export const createCache = () =>
         },
       },
       TxLastSeen: {
-        keyFields: ["accountId"],
+        keyFields: ['accountId'],
       },
       Query: {
         fields: {
@@ -92,7 +92,7 @@ export const createCache = () =>
             read: (value) => value ?? false,
           },
           countryCode: {
-            read: (value) => value ?? "SV",
+            read: (value) => value ?? 'SV',
           },
           region: {
             read: (value) => value ?? null,
@@ -112,17 +112,17 @@ export const createCache = () =>
           deviceSessionCount: {
             read: (value) => value ?? 0,
           },
-          cardTransactionsPaginated: relayStylePagination(["cardId"]),
+          cardTransactionsPaginated: relayStylePagination(['cardId']),
           txLastSeen: {
-            keyArgs: ["accountId"],
+            keyArgs: ['accountId'],
             read(value, { args }) {
-              if (value) return value
+              if (value) return value;
               return {
-                __typename: "TxLastSeen",
-                accountId: args?.accountId || "",
-                btcId: "",
-                usdId: "",
-              }
+                __typename: 'TxLastSeen',
+                accountId: args?.accountId || '',
+                btcId: '',
+                usdId: '',
+              };
             },
           },
         },
@@ -134,8 +134,8 @@ export const createCache = () =>
       },
       Account: {
         fields: {
-          transactions: relayStylePagination(["walletIds"]),
+          transactions: relayStylePagination(['walletIds']),
         },
       },
     },
-  })
+  });

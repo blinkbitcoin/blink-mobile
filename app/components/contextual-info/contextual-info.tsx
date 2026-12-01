@@ -1,26 +1,22 @@
-import React, { useState } from "react"
-import { Pressable, View } from "react-native"
-
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { ExpirationTimeModal } from "@app/components/expiration-time-chooser/expiration-time-modal"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { ExpirationTimeModal } from '@app/components/expiration-time-chooser/expiration-time-modal';
+import type { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { Invoice, type InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import {
-  Invoice,
-  InvoiceType,
-} from "@app/screens/receive-bitcoin-screen/payment/index.types"
-import {
-  DepositFeesInformation,
-  FormattedDepositFeeTier,
+  type DepositFeesInformation,
+  type FormattedDepositFeeTier,
   formatDepositFeeTiers,
-} from "@app/utils/deposit-fees"
+} from '@app/utils/deposit-fees';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 type FeesInformation = {
-  deposit: DepositFeesInformation
-}
+  deposit: DepositFeesInformation;
+};
 
 /**
  * Two tiers — the only shape in production — keep the long-standing sentence
@@ -31,14 +27,14 @@ const depositFeeText = (
   LL: TranslationFunctions,
   tiers: readonly FormattedDepositFeeTier[],
 ): string => {
-  const [first, last] = [tiers[0], tiers[tiers.length - 1]]
+  const [first, last] = [tiers[0], tiers[tiers.length - 1]];
 
   if (tiers.length === 2 && first.maxAmount !== null && last.maxAmount === null) {
     return LL.ReceiveScreen.depositFee({
       fee: first.amount,
       threshold: first.maxAmount,
       overFee: last.amount,
-    })
+    });
   }
 
   return LL.ReceiveScreen.depositFeeTiers({
@@ -47,28 +43,28 @@ const depositFeeText = (
         tier.maxAmount === null
           ? LL.ReceiveScreen.depositFeeTierAbove({
               fee: tier.amount,
-              min: tier.minAmount ?? "0",
+              min: tier.minAmount ?? '0',
             })
           : LL.ReceiveScreen.depositFeeTierUpTo({
               fee: tier.amount,
               max: tier.maxAmount,
             }),
       )
-      .join(", "),
-  })
-}
+      .join(', '),
+  });
+};
 
 type ContextualInfoProps = {
-  type: InvoiceType
-  expirationTime: number
-  setExpirationTime: (time: number) => void
-  walletCurrency: WalletCurrency
-  canSetExpirationTime: boolean
-  feesInformation?: FeesInformation
-  shouldShowAutoConvertMinWarning?: boolean
-  autoConvertMinSats?: number
-  autoConvertMinFiat?: string
-}
+  type: InvoiceType;
+  expirationTime: number;
+  setExpirationTime: (time: number) => void;
+  walletCurrency: WalletCurrency;
+  canSetExpirationTime: boolean;
+  feesInformation?: FeesInformation;
+  shouldShowAutoConvertMinWarning?: boolean;
+  autoConvertMinSats?: number;
+  autoConvertMinFiat?: string;
+};
 
 export const ContextualInfo: React.FC<ContextualInfoProps> = ({
   type,
@@ -81,19 +77,19 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
   autoConvertMinSats,
   autoConvertMinFiat,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const [isExpirationModalOpen, setIsExpirationModalOpen] = useState(false)
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const [isExpirationModalOpen, setIsExpirationModalOpen] = useState(false);
 
   const onSetExpirationTime = (time: number) => {
-    setExpirationTime(time)
-    setIsExpirationModalOpen(false)
-  }
+    setExpirationTime(time);
+    setIsExpirationModalOpen(false);
+  };
 
-  const stackedMessages: React.ReactNode[] = []
+  const stackedMessages: React.ReactNode[] = [];
 
   if (shouldShowAutoConvertMinWarning && autoConvertMinSats !== undefined) {
     stackedMessages.push(
@@ -102,19 +98,19 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
         <Text style={styles.depositFeeText}>
           {LL.ReceiveScreen.autoConvertMinAmount({
             minSats: autoConvertMinSats,
-            minFiat: autoConvertMinFiat ?? "",
+            minFiat: autoConvertMinFiat ?? '',
           })}
         </Text>
       </View>,
-    )
+    );
   }
 
   if (stackedMessages.length > 0) {
-    return <View style={styles.stackedContainer}>{stackedMessages}</View>
+    return <View style={styles.stackedContainer}>{stackedMessages}</View>;
   }
 
   if (type === Invoice.Lightning && canSetExpirationTime) {
-    const formattedTime = formatExpirationTime(expirationTime)
+    const formattedTime = formatExpirationTime(expirationTime);
 
     return (
       <>
@@ -126,7 +122,7 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
         >
           <Text style={styles.linkText}>
             {LL.common.expirationTime()}
-            {formattedTime ? `: ${formattedTime}` : ""}
+            {formattedTime ? `: ${formattedTime}` : ''}
           </Text>
           <GaloyIcon name="caret-down" size={12} color={colors.grey1} />
         </Pressable>
@@ -138,69 +134,69 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
           close={() => setIsExpirationModalOpen(false)}
         />
       </>
-    )
+    );
   }
 
   if (type === Invoice.OnChain && feesInformation) {
-    const tiers = formatDepositFeeTiers(feesInformation.deposit)
+    const tiers = formatDepositFeeTiers(feesInformation.deposit);
 
     return (
       <View style={styles.depositFeeContainer}>
         <GaloyIcon name="warning" size={16} color={colors.grey1} />
         <Text style={styles.depositFeeText}>{depositFeeText(LL, tiers)}</Text>
       </View>
-    )
+    );
   }
 
-  return null
-}
+  return null;
+};
 
 const formatExpirationTime = (minutes: number): string => {
-  if (minutes === 0) return ""
+  if (minutes === 0) return '';
   if (minutes >= 60) {
-    const hours = Math.floor(minutes / 60)
-    return new Intl.NumberFormat("en-US", {
-      style: "unit",
-      unit: "hour",
-      unitDisplay: "narrow",
-    }).format(hours)
+    const hours = Math.floor(minutes / 60);
+    return new Intl.NumberFormat('en-US', {
+      style: 'unit',
+      unit: 'hour',
+      unitDisplay: 'narrow',
+    }).format(hours);
   }
-  return new Intl.NumberFormat("en-US", {
-    style: "unit",
-    unit: "minute",
-    unitDisplay: "narrow",
-  }).format(minutes)
-}
+  return new Intl.NumberFormat('en-US', {
+    style: 'unit',
+    unit: 'minute',
+    unitDisplay: 'narrow',
+  }).format(minutes);
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   stackedContainer: {
     rowGap: 4,
   },
   container: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
     columnGap: 6,
     paddingVertical: 4,
   },
   linkText: {
     color: colors.grey1,
     fontSize: 14,
-    fontWeight: "400",
+    fontWeight: '400',
     lineHeight: 20,
-    textAlign: "center",
+    textAlign: 'center',
   },
   depositFeeContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 6,
     paddingVertical: 4,
   },
   depositFeeText: {
     color: colors.grey1,
     fontSize: 14,
-    fontWeight: "400",
+    fontWeight: '400',
     lineHeight: 20,
     flex: 1,
   },
-}))
+}));

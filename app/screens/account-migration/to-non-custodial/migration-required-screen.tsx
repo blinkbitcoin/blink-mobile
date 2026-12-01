@@ -1,22 +1,21 @@
-import React, { useCallback } from "react"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-
-import { makeStyles, useTheme } from "@rn-vui/themed"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { IconHero } from "@app/components/icon-hero"
-import { RichText } from "@app/components/rich-text"
-import { useAddressScreenQuery } from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useContactSupport } from "@app/hooks/use-contact-support"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { GateBalances } from "@app/screens/account-migration/gate-balances"
-import { useMigrationNextStep } from "@app/screens/account-migration/hooks"
-import { MigrationCloseHeader } from "@app/screens/account-migration/migration-close-header"
-import { MigrationStepLayout } from "@app/screens/account-migration/migration-step-layout"
-import { testProps } from "@app/utils/testProps"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { IconHero } from '@app/components/icon-hero';
+import { RichText } from '@app/components/rich-text';
+import { useAddressScreenQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useContactSupport } from '@app/hooks/use-contact-support';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { GateBalances } from '@app/screens/account-migration/gate-balances';
+import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
+import { MigrationCloseHeader } from '@app/screens/account-migration/migration-close-header';
+import { MigrationStepLayout } from '@app/screens/account-migration/migration-step-layout';
+import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback } from 'react';
 
 /**
  * The single "Time to upgrade" intro screen rendered in three modes:
@@ -25,50 +24,50 @@ import { testProps } from "@app/utils/testProps"
  *   passed; can still close and wait.
  * - gate: the account is closed server-side (post-deadline); no close, balances shown.
  */
-export type MigrationMode = "voluntary" | "forcedPreDeadline" | "gate"
+export type MigrationMode = 'voluntary' | 'forcedPreDeadline' | 'gate';
 
 type MigrationRequiredScreenProps = {
-  mode: MigrationMode
-  onClose?: () => void
+  mode: MigrationMode;
+  onClose?: () => void;
   /** Suppresses the close the mode would otherwise allow, for a user the server has
    *  already locked into the flow: the mode still picks the copy, but a migration past
    *  its point of no return has no way out whatever phase the wind-down is in. */
-  isExitBlocked?: boolean
-}
+  isExitBlocked?: boolean;
+};
 
 type ModePresentation = {
-  heroIcon: React.ComponentProps<typeof IconHero>["icon"]
-  heroIconColor: string
-  title: string
-  subtitle: React.ReactNode
-  shouldShowClose: boolean
-  shouldShowBalances: boolean
-}
+  heroIcon: React.ComponentProps<typeof IconHero>['icon'];
+  heroIconColor: string;
+  title: string;
+  subtitle: React.ReactNode;
+  shouldShowClose: boolean;
+  shouldShowBalances: boolean;
+};
 
 export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = ({
   mode,
   onClose,
   isExitBlocked = false,
 }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { goToNextStep, loading: nextStepLoading } = useMigrationNextStep()
-  const { supportEmailAddress, openSupport } = useContactSupport()
+  } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { goToNextStep, loading: nextStepLoading } = useMigrationNextStep();
+  const { supportEmailAddress, openSupport } = useContactSupport();
 
-  const isAuthed = useIsAuthed()
+  const isAuthed = useIsAuthed();
   const {
     data: addressData,
     loading: addressLoading,
     error: addressError,
   } = useAddressScreenQuery({
-    fetchPolicy: "cache-first",
+    fetchPolicy: 'cache-first',
     skip: !isAuthed,
-  })
-  const hasLightningAddress = Boolean(addressData?.me?.username)
+  });
+  const hasLightningAddress = Boolean(addressData?.me?.username);
 
   /** With a lightning address the intro passes through the keep-receiving screen;
    *  otherwise it routes straight into the flow's next step. */
@@ -76,25 +75,25 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
     /** Route through keep-receiving whenever an address cannot be ruled out (has one, or the
      *  query errored): skipping to the next step would drop the warning for a user whose
      *  address an offline query just failed to return. */
-    const shouldRouteToKeepReceiving = hasLightningAddress || Boolean(addressError)
+    const shouldRouteToKeepReceiving = hasLightningAddress || Boolean(addressError);
     if (shouldRouteToKeepReceiving) {
-      navigation.navigate("accountMigrationKeepReceiving")
-      return
+      navigation.navigate('accountMigrationKeepReceiving');
+      return;
     }
-    goToNextStep()
-  }, [navigation, hasLightningAddress, addressError, goToNextStep])
+    goToNextStep();
+  }, [navigation, hasLightningAddress, addressError, goToNextStep]);
 
   /** Held until the address query settles so a fast cold-start tap can't route past the
    *  keep-receiving warning for a user who actually has an address. */
-  const isMigrateLoading = nextStepLoading || addressLoading
+  const isMigrateLoading = nextStepLoading || addressLoading;
 
   const handleClose = useCallback(() => {
     if (onClose) {
-      onClose()
-      return
+      onClose();
+      return;
     }
-    navigation.goBack()
-  }, [onClose, navigation])
+    navigation.goBack();
+  }, [onClose, navigation]);
 
   const gateBody = (
     <RichText
@@ -102,12 +101,12 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
       style={styles.gateBody}
       tags={{ link: { style: styles.gateLink, onPress: openSupport } }}
     />
-  )
+  );
 
   /** Everything the mode drives lives here, so a fourth mode is one new entry. */
   const presentationByMode: Record<MigrationMode, ModePresentation> = {
     voluntary: {
-      heroIcon: "upgrade",
+      heroIcon: 'upgrade',
       heroIconColor: colors._green,
       title: LL.AccountMigration.migrationRequiredTitle(),
       subtitle: LL.AccountMigration.migrationRequiredBody(),
@@ -115,7 +114,7 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
       shouldShowBalances: false,
     },
     forcedPreDeadline: {
-      heroIcon: "upgrade",
+      heroIcon: 'upgrade',
       heroIconColor: colors._green,
       title: LL.AccountMigration.migrationRequiredTitle(),
       subtitle: LL.AccountMigration.migrationRequiredForcedBody(),
@@ -123,17 +122,17 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
       shouldShowBalances: false,
     },
     gate: {
-      heroIcon: "warning",
+      heroIcon: 'warning',
       heroIconColor: colors.warning,
       title: LL.AccountMigration.migrationGateTitle(),
       subtitle: gateBody,
       shouldShowClose: false,
       shouldShowBalances: true,
     },
-  }
-  const presentation = presentationByMode[mode]
-  const canClose = presentation.shouldShowClose && !isExitBlocked
-  const closeAction = canClose ? handleClose : undefined
+  };
+  const presentation = presentationByMode[mode];
+  const canClose = presentation.shouldShowClose && !isExitBlocked;
+  const closeAction = canClose ? handleClose : undefined;
 
   return (
     <MigrationStepLayout
@@ -145,7 +144,7 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
           title={LL.common.continue()}
           onPress={handleMigrate}
           loading={isMigrateLoading}
-          {...testProps("migration-required-cta")}
+          {...testProps('migration-required-cta')}
         />
       }
     >
@@ -158,8 +157,8 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
 
       {presentation.shouldShowBalances ? <GateBalances /> : null}
     </MigrationStepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   contentGap: {
@@ -168,11 +167,11 @@ const useStyles = makeStyles(({ colors }) => ({
   gateBody: {
     fontSize: 16,
     lineHeight: 22,
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.black,
   },
   gateLink: {
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
     color: colors.black,
   },
-}))
+}));

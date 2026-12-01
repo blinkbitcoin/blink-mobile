@@ -1,105 +1,104 @@
-import React from "react"
-import { StyleSheet, TextInput, View } from "react-native"
-import { fireEvent, render } from "@testing-library/react-native"
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { light } from '@app/rne-theme/colors';
+import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
 
-import { ThemeProvider } from "@rn-vui/themed"
-import TypesafeI18n from "@app/i18n/i18n-react"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { light } from "@app/rne-theme/colors"
-import theme from "@app/rne-theme/theme"
-
-jest.mock("@app/components/atomic/galoy-icon", () => ({
+jest.mock('@app/components/atomic/galoy-icon', () => ({
   GaloyIcon: (props: { name: string; size: number; color?: string }) => (
     <View testID={`galoy-icon-${props.name}`} {...props} />
   ),
-}))
+}));
 
-import { NoteInput } from "@app/components/note-input/note-input"
+import { NoteInput } from '@app/components/note-input/note-input';
 
-loadLocale("en")
+loadLocale('en');
 
 const renderNote = (ui: React.ReactElement) =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">{ui}</TypesafeI18n>
     </ThemeProvider>,
-  )
+  );
 
-const outerStyle = (root: ReturnType<ReturnType<typeof render>["toJSON"]>) => {
-  if (!root || Array.isArray(root)) throw new Error("expected a single root node")
-  return StyleSheet.flatten(root.props.style)
-}
+const outerStyle = (root: ReturnType<ReturnType<typeof render>['toJSON']>) => {
+  if (!root || Array.isArray(root)) throw new Error('expected a single root node');
+  return StyleSheet.flatten(root.props.style);
+};
 
-const customStyle = { marginTop: 7 }
+const customStyle = { marginTop: 7 };
 
-describe("NoteInput", () => {
-  it("renders an empty input with the add-note placeholder and the default sizes", () => {
-    const { getByTestId } = renderNote(<NoteInput />)
+describe('NoteInput', () => {
+  it('renders an empty input with the add-note placeholder and the default sizes', () => {
+    const { getByTestId } = renderNote(<NoteInput />);
 
-    const input = getByTestId("add-note")
-    expect(input.props.placeholder).toBe("Add note")
-    expect(input.props.placeholderTextColor).toBe(light.black)
-    expect(input.props.maxLength).toBe(500)
-    expect(input.props.selectTextOnFocus).toBe(true)
-    expect(input.props.accessibilityLabel).toBe("add-note")
-    expect(StyleSheet.flatten(input.props.style).fontSize).toBe(16)
+    const input = getByTestId('add-note');
+    expect(input.props.placeholder).toBe('Add note');
+    expect(input.props.placeholderTextColor).toBe(light.black);
+    expect(input.props.maxLength).toBe(500);
+    expect(input.props.selectTextOnFocus).toBe(true);
+    expect(input.props.accessibilityLabel).toBe('add-note');
+    expect(StyleSheet.flatten(input.props.style).fontSize).toBe(16);
 
-    const icon = getByTestId("galoy-icon-note")
-    expect(icon.props.size).toBe(18)
-    expect(icon.props.color).toBe(light.primary)
-  })
+    const icon = getByTestId('galoy-icon-note');
+    expect(icon.props.size).toBe(18);
+    expect(icon.props.color).toBe(light.primary);
+  });
 
-  it("is dimmed and tall by default because editable is not set", () => {
-    const { toJSON, getByTestId } = renderNote(<NoteInput />)
+  it('is dimmed and tall by default because editable is not set', () => {
+    const { toJSON, getByTestId } = renderNote(<NoteInput />);
 
-    const style = outerStyle(toJSON())
-    expect(style.opacity).toBe(0.5)
-    expect(style.minHeight).toBe(60)
-    expect(getByTestId("add-note").props.editable).toBeUndefined()
-  })
+    const style = outerStyle(toJSON());
+    expect(style.opacity).toBe(0.5);
+    expect(style.minHeight).toBe(60);
+    expect(getByTestId('add-note').props.editable).toBeUndefined();
+  });
 
-  it("is fully opaque when editable and shorter when not big", () => {
-    const { toJSON, getByTestId } = renderNote(<NoteInput editable big={false} />)
+  it('is fully opaque when editable and shorter when not big', () => {
+    const { toJSON, getByTestId } = renderNote(<NoteInput editable big={false} />);
 
-    const style = outerStyle(toJSON())
-    expect(style.opacity).toBe(1)
-    expect(style.minHeight).toBe(50)
-    expect(getByTestId("add-note").props.editable).toBe(true)
-  })
+    const style = outerStyle(toJSON());
+    expect(style.opacity).toBe(1);
+    expect(style.minHeight).toBe(50);
+    expect(getByTestId('add-note').props.editable).toBe(true);
+  });
 
-  it("applies the custom style, font size and icon size", () => {
+  it('applies the custom style, font size and icon size', () => {
     const { toJSON, getByTestId } = renderNote(
       <NoteInput style={customStyle} fontSize={20} iconSize={30} />,
-    )
+    );
 
-    expect(outerStyle(toJSON()).marginTop).toBe(7)
-    expect(StyleSheet.flatten(getByTestId("add-note").props.style).fontSize).toBe(20)
-    expect(getByTestId("galoy-icon-note").props.size).toBe(30)
-  })
+    expect(outerStyle(toJSON()).marginTop).toBe(7);
+    expect(StyleSheet.flatten(getByTestId('add-note').props.style).fontSize).toBe(20);
+    expect(getByTestId('galoy-icon-note').props.size).toBe(30);
+  });
 
-  it("shows the value and forwards text changes and blur", () => {
-    const onChangeText = jest.fn()
-    const onBlur = jest.fn()
+  it('shows the value and forwards text changes and blur', () => {
+    const onChangeText = jest.fn();
+    const onBlur = jest.fn();
     const { getByTestId, getByDisplayValue } = renderNote(
       <NoteInput editable value="Lunch" onChangeText={onChangeText} onBlur={onBlur} />,
-    )
+    );
 
-    expect(getByDisplayValue("Lunch")).toBeTruthy()
+    expect(getByDisplayValue('Lunch')).toBeTruthy();
 
-    fireEvent.changeText(getByTestId("add-note"), "Dinner")
-    expect(onChangeText).toHaveBeenCalledWith("Dinner")
+    fireEvent.changeText(getByTestId('add-note'), 'Dinner');
+    expect(onChangeText).toHaveBeenCalledWith('Dinner');
 
-    fireEvent(getByTestId("add-note"), "blur")
-    expect(onBlur).toHaveBeenCalledTimes(1)
-  })
+    fireEvent(getByTestId('add-note'), 'blur');
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
 
-  it("focuses the input when the note icon is pressed", () => {
-    const focus = jest.spyOn(TextInput.prototype, "focus")
-    const { getByTestId } = renderNote(<NoteInput editable />)
+  it('focuses the input when the note icon is pressed', () => {
+    const focus = jest.spyOn(TextInput.prototype, 'focus');
+    const { getByTestId } = renderNote(<NoteInput editable />);
 
-    fireEvent.press(getByTestId("galoy-icon-note"))
+    fireEvent.press(getByTestId('galoy-icon-note'));
 
-    expect(focus).toHaveBeenCalledTimes(1)
-    focus.mockRestore()
-  })
-})
+    expect(focus).toHaveBeenCalledTimes(1);
+    focus.mockRestore();
+  });
+});

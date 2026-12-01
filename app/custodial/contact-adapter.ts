@@ -1,18 +1,14 @@
-import { useCallback, useMemo } from "react"
-
-import { gql } from "@apollo/client"
-import {
-  useContactsQuery,
-  useUserContactUpdateAliasMutation,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import {
-  type Contact,
-  type ContactAdapter,
-  type ContactListResult,
-  type ContactTransactionsPage,
-} from "@app/types/contact"
-import { AccountType } from "@app/types/wallet"
+import { gql } from '@apollo/client';
+import { useContactsQuery, useUserContactUpdateAliasMutation } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import type {
+  Contact,
+  ContactAdapter,
+  ContactListResult,
+  ContactTransactionsPage,
+} from '@app/types/contact';
+import { AccountType } from '@app/types/wallet';
+import { useCallback, useMemo } from 'react';
 
 gql`
   mutation userContactUpdateAlias($input: UserContactUpdateAliasInput!) {
@@ -26,19 +22,19 @@ gql`
       }
     }
   }
-`
+`;
 
 const unsupported = (operation: string): Error =>
-  new Error(`Custodial contacts do not support ${operation}`)
+  new Error(`Custodial contacts do not support ${operation}`);
 
 const buildContacts = (
-  raw: ReadonlyArray<{
-    id: string
-    handle: string
-    username: string
-    alias?: string | null
-    transactionsCount: number
-  }>,
+  raw: readonly {
+    id: string;
+    handle: string;
+    username: string;
+    alias?: string | null;
+    transactionsCount: number;
+  }[],
 ): Contact[] =>
   raw.map((c) => ({
     id: c.id,
@@ -46,34 +42,31 @@ const buildContacts = (
     paymentIdentifier: c.username,
     transactionsCount: c.transactionsCount,
     sourceAccountType: AccountType.Custodial,
-  }))
+  }));
 
 export const useCustodialContactAdapter = (): ContactAdapter & {
-  loading: boolean
+  loading: boolean;
 } => {
-  const isAuthed = useIsAuthed()
-  const { data, loading, refetch } = useContactsQuery({ skip: !isAuthed })
-  const [updateAlias] = useUserContactUpdateAliasMutation()
+  const isAuthed = useIsAuthed();
+  const { data, loading, refetch } = useContactsQuery({ skip: !isAuthed });
+  const [updateAlias] = useUserContactUpdateAliasMutation();
 
-  const rawContacts = data?.me?.contacts
-  const contacts = useMemo(() => buildContacts(rawContacts ?? []), [rawContacts])
+  const rawContacts = data?.me?.contacts;
+  const contacts = useMemo(() => buildContacts(rawContacts ?? []), [rawContacts]);
 
-  const list = useCallback(
-    async (): Promise<ContactListResult> => ({ contacts }),
-    [contacts],
-  )
+  const list = useCallback(async (): Promise<ContactListResult> => ({ contacts }), [contacts]);
 
   const update = useCallback(
     async (
       id: string,
-      changes: Partial<Omit<Contact, "id" | "sourceAccountType">>,
+      changes: Partial<Omit<Contact, 'id' | 'sourceAccountType'>>,
     ): Promise<ContactListResult> => {
       if (changes.paymentIdentifier !== undefined) {
-        throw unsupported("editing the payment identifier")
+        throw unsupported('editing the payment identifier');
       }
-      const target = contacts.find((c) => c.id === id)
-      if (!target) throw new Error(`Contact ${id} not found`)
-      if (changes.displayName === undefined) return { contacts }
+      const target = contacts.find((c) => c.id === id);
+      if (!target) throw new Error(`Contact ${id} not found`);
+      if (changes.displayName === undefined) return { contacts };
 
       await updateAlias({
         variables: {
@@ -82,20 +75,20 @@ export const useCustodialContactAdapter = (): ContactAdapter & {
             alias: changes.displayName,
           },
         },
-      })
-      const refreshed = await refetch()
-      return { contacts: buildContacts(refreshed.data?.me?.contacts ?? []) }
+      });
+      const refreshed = await refetch();
+      return { contacts: buildContacts(refreshed.data?.me?.contacts ?? []) };
     },
     [contacts, updateAlias, refetch],
-  )
+  );
 
   const add = useCallback(async (): Promise<ContactListResult> => {
-    throw unsupported("adding contacts")
-  }, [])
+    throw unsupported('adding contacts');
+  }, []);
 
   const remove = useCallback(async (): Promise<ContactListResult> => {
-    throw unsupported("deleting contacts")
-  }, [])
+    throw unsupported('deleting contacts');
+  }, []);
 
   /**
    * Custodial contact history is resolved by the `transactionListForContact` query, which
@@ -107,7 +100,7 @@ export const useCustodialContactAdapter = (): ContactAdapter & {
       nextCursor: null,
     }),
     [],
-  )
+  );
 
   return {
     capabilities: {
@@ -121,5 +114,5 @@ export const useCustodialContactAdapter = (): ContactAdapter & {
     delete: remove,
     getTransactions,
     loading,
-  }
-}
+  };
+};

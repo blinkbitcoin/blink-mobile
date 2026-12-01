@@ -1,6 +1,6 @@
-import { DefaultAccountId } from "@app/types/wallet"
+import { DefaultAccountId } from '@app/types/wallet';
 
-import { PersistentState } from "./state-migrations"
+import type { PersistentState } from './state-migrations';
 
 /**
  * Resolves the per-account map key for features that fall back to the custodial
@@ -8,4 +8,4 @@ import { PersistentState } from "./state-migrations"
  * must stay identical, so both sides resolve through this single primitive.
  */
 export const resolveAccountKey = (state: PersistentState): string =>
-  state.activeAccountId ?? DefaultAccountId.Custodial
+  state.activeAccountId ?? DefaultAccountId.Custodial;

@@ -1,11 +1,11 @@
 /* eslint-disable camelcase */
-import analytics from "@react-native-firebase/analytics"
-import type { ACCESSIBLE } from "react-native-keychain"
 
-import { recordAppError } from "@app/utils/error-reporting"
-import { withTimeout } from "@app/utils/with-timeout"
+import { recordAppError } from '@app/utils/error-reporting';
+import { withTimeout } from '@app/utils/with-timeout';
+import analytics from '@react-native-firebase/analytics';
+import type { ACCESSIBLE } from 'react-native-keychain';
 
-import { legacyErase, legacyRead } from "./legacy-key-store"
+import { legacyErase, legacyRead } from './legacy-key-store';
 import {
   type SecureExists,
   type SecureRead,
@@ -13,7 +13,7 @@ import {
   secureRead,
   secureRemove,
   secureWrite,
-} from "./secure-store"
+} from './secure-store';
 
 /**
  * Lazy, per-slot read-through migration off `react-native-secure-key-store`
@@ -27,7 +27,7 @@ import {
  * unchanged when it moves over in blinkbitcoin/blink-wip#1161.
  */
 
-const KEY_CLASS_SEPARATOR = ":"
+const KEY_CLASS_SEPARATOR = ':';
 
 /**
  * `mnemonic:<accountId>` becomes `mnemonic`. Cutting at the first separator is
@@ -35,7 +35,7 @@ const KEY_CLASS_SEPARATOR = ":"
  * and out of error messages, rather than trusting each call site to pass a safe
  * label.
  */
-const keyClassOf = (key: string): string => key.split(KEY_CLASS_SEPARATOR)[0]
+const keyClassOf = (key: string): string => key.split(KEY_CLASS_SEPARATOR)[0];
 
 /**
  * The legacy-hit counter. Dropping the legacy dependency
@@ -58,19 +58,19 @@ const logLegacyHit = (legacyKey: string): void => {
     // it returns by its own handler. Migration bookkeeping never costs
     // availability, telemetry included.
     analytics()
-      .logEvent("legacy_key_store_hit", { key_class: keyClassOf(legacyKey) })
-      .catch(() => {})
+      .logEvent('legacy_key_store_hit', { key_class: keyClassOf(legacyKey) })
+      .catch(() => {});
   } catch {
     // Firebase not initialised.
   }
-}
+};
 
 /**
  * Far beyond any real keychain operation. It is not a latency budget; it exists
  * so that one native call that never settles cannot hold a slot's queue open
  * for the rest of the process.
  */
-const SLOT_OPERATION_TIMEOUT_MS = 30_000
+const SLOT_OPERATION_TIMEOUT_MS = 30_000;
 
 /**
  * Per-slot serialization of everything that can move a value between the two
@@ -87,7 +87,7 @@ const SLOT_OPERATION_TIMEOUT_MS = 30_000
  * dropped once nothing follows it — the map stays bounded by the slots in
  * flight, not by every slot ever touched.
  */
-const pendingBySlot = new Map<string, Promise<void>>()
+const pendingBySlot = new Map<string, Promise<void>>();
 
 /**
  * Passed to every queued task so it can ask whether it still holds the slot.
@@ -102,19 +102,16 @@ const pendingBySlot = new Map<string, Promise<void>>()
  * emptied the slot writes the legacy value it was mid-migration back into the
  * new store, restoring the credential the logout just removed.
  */
-type IsCurrent = () => boolean
+type IsCurrent = () => boolean;
 
-const onSlot = <T>(
-  slot: string,
-  task: (isCurrent: IsCurrent) => Promise<T>,
-): Promise<T> => {
-  const previous = pendingBySlot.get(slot) ?? Promise.resolve()
+const onSlot = <T>(slot: string, task: (isCurrent: IsCurrent) => Promise<T>): Promise<T> => {
+  const previous = pendingBySlot.get(slot) ?? Promise.resolve();
   const result = previous.then(() => {
     // Scoped to this operation, so it is collected with the closure rather than
     // living in a map that has to be pruned. Pruning is the hazard here: a
     // reset counter would hand a still-running abandoned task its slot back.
-    let isAbandoned = false
-    const running = task(() => !isAbandoned)
+    let isAbandoned = false;
+    const running = task(() => !isAbandoned);
 
     return withTimeout(
       running,
@@ -123,10 +120,10 @@ const onSlot = <T>(
     ).catch((err) => {
       // Reached on timeout, where the task is still running and must stop, and
       // on a task that rejected, where the flag is set on work already over.
-      isAbandoned = true
-      throw err
-    })
-  })
+      isAbandoned = true;
+      throw err;
+    });
+  });
 
   // What gets queued is the settled promise, not the result: it absorbs the
   // rejection so that one failed operation cannot cancel the work behind it,
@@ -134,15 +131,15 @@ const onSlot = <T>(
   const settled = result.then(
     () => undefined,
     () => undefined,
-  )
-  pendingBySlot.set(slot, settled)
+  );
+  pendingBySlot.set(slot, settled);
   settled.then(() => {
-    const isLastInLine = pendingBySlot.get(slot) === settled
-    if (isLastInLine) pendingBySlot.delete(slot)
-  })
+    const isLastInLine = pendingBySlot.get(slot) === settled;
+    if (isLastInLine) pendingBySlot.delete(slot);
+  });
 
-  return result
-}
+  return result;
+};
 
 /**
  * Erases the legacy copy and reports whether it is provably gone.
@@ -157,40 +154,40 @@ const onSlot = <T>(
  * a real trade-off, recorded at `runRemove`.
  */
 const eraseLegacyCopy = async (legacyKey: string): Promise<boolean> => {
-  const erased = await legacyErase(legacyKey)
-  if (erased) return true
+  const erased = await legacyErase(legacyKey);
+  if (erased) return true;
 
-  const remaining = await legacyRead(legacyKey)
-  if (remaining.status === "absent") return true
+  const remaining = await legacyRead(legacyKey);
+  if (remaining.status === 'absent') return true;
 
-  const keyClass = keyClassOf(legacyKey)
+  const keyClass = keyClassOf(legacyKey);
   recordAppError(new Error(`Legacy key store erase failed: ${keyClass}`), {
     dedupKey: `storage-legacy-erase-failed-${keyClass}`,
-  })
-  return false
-}
+  });
+  return false;
+};
 
 export type ReadThroughArgs = {
   /** Slot name in the new store. */
-  readonly slot: string
+  readonly slot: string;
   /** The key this value currently lives under in the legacy store. */
-  readonly legacyKey: string
+  readonly legacyKey: string;
   /** Protection class for the migrating write. */
-  readonly accessible: ACCESSIBLE
+  readonly accessible: ACCESSIBLE;
   /** Whether a successful migration should erase the legacy copy. */
-  readonly deleteLegacyOnMigrate: boolean
-}
+  readonly deleteLegacyOnMigrate: boolean;
+};
 
 export type RemoveThroughArgs = {
-  readonly slot: string
-  readonly legacyKey: string
-}
+  readonly slot: string;
+  readonly legacyKey: string;
+};
 
 export type WriteThroughArgs = {
-  readonly slot: string
-  readonly value: string
-  readonly accessible: ACCESSIBLE
-}
+  readonly slot: string;
+  readonly value: string;
+  readonly accessible: ACCESSIBLE;
+};
 
 /**
  * The answer an abandoned task gives instead of its real one. It is not
@@ -199,60 +196,54 @@ export type WriteThroughArgs = {
  * so whatever this task read no longer describes it. Reporting the value it was
  * holding would be reporting a credential that may since have been deleted.
  */
-const abandoned = (slot: string): { status: "failed"; err: unknown } => ({
-  status: "failed",
+const abandoned = (slot: string): { status: 'failed'; err: unknown } => ({
+  status: 'failed',
   err: new Error(`secure store ${keyClassOf(slot)} operation was abandoned`),
-})
+});
 
-const runRead = async (
-  args: ReadThroughArgs,
-  isCurrent: IsCurrent,
-): Promise<SecureRead> => {
-  const current = await secureRead(args.slot)
+const runRead = async (args: ReadThroughArgs, isCurrent: IsCurrent): Promise<SecureRead> => {
+  const current = await secureRead(args.slot);
 
   // The steady state after migration: the legacy library is never touched
   // again, which is what keeps its unscoped reinstall wipe from ever firing.
-  if (current.status === "found") return current
+  if (current.status === 'found') return current;
 
   // A transient new-store failure must not fall back. The legacy copy may be
   // stale, and falling back would re-enter the legacy library on exactly the
   // path where its wipe is most likely to still be armed.
-  if (current.status === "failed") return current
+  if (current.status === 'failed') return current;
 
-  const legacy = await legacyRead(args.legacyKey)
+  const legacy = await legacyRead(args.legacyKey);
 
   // The only path that produces `absent`, which is what keeps a genuine fresh
   // install honest.
-  if (legacy.status === "absent") return legacy
+  if (legacy.status === 'absent') return legacy;
 
   // "Flaky keystore" and "nothing there" are indistinguishable here, and
   // scoring the first as absent is what deletes credentials downstream.
-  if (legacy.status === "failed") return legacy
+  if (legacy.status === 'failed') return legacy;
 
   // Both stores have answered, so the slot may have changed hands while they
   // did. Everything above this line only reads; everything below it writes.
-  if (!isCurrent()) return abandoned(args.slot)
+  if (!isCurrent()) return abandoned(args.slot);
 
-  logLegacyHit(args.legacyKey)
+  logLegacyHit(args.legacyKey);
 
   // A failed write leaves the legacy copy intact and retries on the next read:
   // migration bookkeeping must never cost availability, so the erase outcome is
   // reported inside `eraseLegacyCopy` and never changes what the caller gets.
-  const written = await secureWrite(args.slot, legacy.value, args.accessible)
+  const written = await secureWrite(args.slot, legacy.value, args.accessible);
   // Re-checked because the write is itself an await: a slot handed over while
   // it was in flight leaves this erase as the one side effect still ahead. An
   // unerased legacy copy is the harmless outcome — the new store answers first,
   // so it stays unreachable, and the next `removeThrough` clears it.
-  const shouldEraseLegacy = written && args.deleteLegacyOnMigrate && isCurrent()
-  if (shouldEraseLegacy) await eraseLegacyCopy(args.legacyKey)
+  const shouldEraseLegacy = written && args.deleteLegacyOnMigrate && isCurrent();
+  if (shouldEraseLegacy) await eraseLegacyCopy(args.legacyKey);
 
-  return legacy
-}
+  return legacy;
+};
 
-const runRemove = async (
-  args: RemoveThroughArgs,
-  isCurrent: IsCurrent,
-): Promise<boolean> => {
+const runRemove = async (args: RemoveThroughArgs, isCurrent: IsCurrent): Promise<boolean> => {
   // The legacy copy goes first, and a copy that is not provably gone stops the
   // removal there. While the new store still holds the value it answers first,
   // so the survivor stays unreachable; emptying the new store anyway would turn
@@ -264,30 +255,27 @@ const runRemove = async (
   // at the price of a silently restored credential the moment that store
   // recovers. Leaving a failed operation with everything where it was is the
   // safer half, and the caller is told so.
-  const legacyGone = await eraseLegacyCopy(args.legacyKey)
-  if (!legacyGone) return false
+  const legacyGone = await eraseLegacyCopy(args.legacyKey);
+  if (!legacyGone) return false;
 
   // The mirror of the read guard: emptying the new store after the slot has
   // moved on deletes whatever took this value's place. `false` is already the
   // contract for "not provably gone", so the caller keeps treating it as set.
-  if (!isCurrent()) return false
+  if (!isCurrent()) return false;
 
-  return secureRemove(args.slot)
-}
+  return secureRemove(args.slot);
+};
 
-const runExists = async (
-  args: ReadThroughArgs,
-  isCurrent: IsCurrent,
-): Promise<SecureExists> => {
-  const current = await secureExists(args.slot)
-  if (current.status === "yes") return current
-  if (current.status === "failed") return current
+const runExists = async (args: ReadThroughArgs, isCurrent: IsCurrent): Promise<SecureExists> => {
+  const current = await secureExists(args.slot);
+  if (current.status === 'yes') return current;
+  if (current.status === 'failed') return current;
 
-  const read = await runRead(args, isCurrent)
-  if (read.status === "found") return { status: "yes" }
-  if (read.status === "absent") return { status: "no" }
-  return { status: "failed", err: read.err }
-}
+  const read = await runRead(args, isCurrent);
+  if (read.status === 'found') return { status: 'yes' };
+  if (read.status === 'absent') return { status: 'no' };
+  return { status: 'failed', err: read.err };
+};
 
 /**
  * Reads a slot, migrating it from the legacy store on the way if that is where
@@ -302,11 +290,11 @@ const runExists = async (
  */
 export const readThrough = async (args: ReadThroughArgs): Promise<SecureRead> => {
   try {
-    return await onSlot(args.slot, (isCurrent) => runRead(args, isCurrent))
+    return await onSlot(args.slot, (isCurrent) => runRead(args, isCurrent));
   } catch (err) {
-    return { status: "failed", err }
+    return { status: 'failed', err };
   }
-}
+};
 
 /**
  * Deletes a slot from both stores.
@@ -322,11 +310,11 @@ export const readThrough = async (args: ReadThroughArgs): Promise<SecureRead> =>
  */
 export const removeThrough = async (args: RemoveThroughArgs): Promise<boolean> => {
   try {
-    return await onSlot(args.slot, (isCurrent) => runRemove(args, isCurrent))
+    return await onSlot(args.slot, (isCurrent) => runRemove(args, isCurrent));
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 /**
  * Writes a slot, taking its turn in the same per-slot queue as the reads and
@@ -342,13 +330,11 @@ export const removeThrough = async (args: RemoveThroughArgs): Promise<boolean> =
  */
 export const writeThrough = async (args: WriteThroughArgs): Promise<boolean> => {
   try {
-    return await onSlot(args.slot, () =>
-      secureWrite(args.slot, args.value, args.accessible),
-    )
+    return await onSlot(args.slot, () => secureWrite(args.slot, args.value, args.accessible));
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 /**
  * Asks whether a slot is set, without deciding it is not just because the value
@@ -364,8 +350,8 @@ export const writeThrough = async (args: WriteThroughArgs): Promise<boolean> => 
  */
 export const existsThrough = async (args: ReadThroughArgs): Promise<SecureExists> => {
   try {
-    return await onSlot(args.slot, (isCurrent) => runExists(args, isCurrent))
+    return await onSlot(args.slot, (isCurrent) => runExists(args, isCurrent));
   } catch (err) {
-    return { status: "failed", err }
+    return { status: 'failed', err };
   }
-}
+};

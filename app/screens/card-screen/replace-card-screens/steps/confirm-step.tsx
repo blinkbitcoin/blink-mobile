@@ -1,21 +1,20 @@
-import React, { useMemo } from "react"
+import { InfoCard, InfoSection } from '@app/components/card-screen';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { Delivery, type DeliveryType } from '@app/screens/card-screen/types';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useMemo } from 'react';
 
-import { useTheme } from "@rn-vui/themed"
-
-import { InfoCard, InfoSection } from "@app/components/card-screen"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Delivery, DeliveryType } from "@app/screens/card-screen/types"
-
-import { Issue, IssueType } from "./types"
+import { Issue, type IssueType } from './types';
 
 type ConfirmStepProps = {
-  issueType: IssueType
-  deliveryType: DeliveryType
-  isVirtualCard: boolean
-}
+  issueType: IssueType;
+  deliveryType: DeliveryType;
+  isVirtualCard: boolean;
+};
 
 export const ConfirmStep: React.FC<ConfirmStepProps> = ({
   issueType,
@@ -24,16 +23,16 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const { replaceCardDeliveryConfig } = useRemoteConfig()
-  const { formatCurrency } = useDisplayCurrency()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const { replaceCardDeliveryConfig } = useRemoteConfig();
+  const { formatCurrency } = useDisplayCurrency();
 
   const {
     ReportIssue: reportIssueLL,
     Delivery: deliveryLL,
     Confirm: confirmLL,
-  } = LL.CardFlow.ReplaceCard
+  } = LL.CardFlow.ReplaceCard;
 
   const issueTypeLabels = useMemo<Record<IssueType, string>>(
     () => ({
@@ -42,7 +41,7 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
       [Issue.Damaged]: reportIssueLL.damagedCard(),
     }),
     [reportIssueLL],
-  )
+  );
 
   const summaryItems = useMemo(() => {
     const items: { label: string; value: string; valueColor?: string }[] = [
@@ -50,21 +49,21 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
         label: confirmLL.issueType(),
         value: issueTypeLabels[issueType],
       },
-    ]
+    ];
 
     if (!isVirtualCard) {
-      const deliveryConfig = replaceCardDeliveryConfig[deliveryType]
+      const deliveryConfig = replaceCardDeliveryConfig[deliveryType];
       const deliveryLabels: Record<DeliveryType, string> = {
         [Delivery.Standard]: deliveryLL.standardDelivery(),
         [Delivery.Express]: deliveryLL.expressDelivery(),
-      }
+      };
       const deliveryPrice =
         deliveryConfig.priceUsd === 0
           ? deliveryLL.free()
           : formatCurrency({
               amountInMajorUnits: deliveryConfig.priceUsd,
               currency: WalletCurrency.Usd,
-            })
+            });
 
       items.push(
         {
@@ -83,10 +82,10 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
           value: deliveryPrice,
           valueColor: deliveryType === Delivery.Standard ? colors._green : undefined,
         },
-      )
+      );
     }
 
-    return items
+    return items;
   }, [
     confirmLL,
     issueTypeLabels,
@@ -97,7 +96,7 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
     deliveryLL,
     formatCurrency,
     colors._green,
-  ])
+  ]);
 
   return (
     <>
@@ -107,12 +106,12 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
         title={confirmLL.importantInformation()}
         bulletItems={(() => {
           const info =
-            issueType === Issue.Damaged ? confirmLL.DamagedInfo : confirmLL.LostStolenInfo
-          return [info.bullet1(), info.bullet2(), info.bullet3()]
+            issueType === Issue.Damaged ? confirmLL.DamagedInfo : confirmLL.LostStolenInfo;
+          return [info.bullet1(), info.bullet2(), info.bullet3()];
         })()}
         showIcon={false}
         size="lg"
       />
     </>
-  )
-}
+  );
+};

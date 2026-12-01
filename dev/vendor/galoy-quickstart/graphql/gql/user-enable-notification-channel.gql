@@ -1,6 +1,4 @@
-mutation userEnableNotificationChannel(
-  $input: UserEnableNotificationChannelInput!
-) {
+mutation userEnableNotificationChannel($input: UserEnableNotificationChannelInput!) {
   userEnableNotificationChannel(input: $input) {
     notificationSettings {
       push {

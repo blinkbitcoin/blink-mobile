@@ -1,9 +1,8 @@
-import React from "react"
-import { View } from "react-native"
-import { Marker } from "react-native-maps"
-
-import { BtcMapPlace } from "@app/btcmap"
-import { Text, makeStyles } from "@rn-vui/themed"
+import type { BtcMapPlace } from '@app/btcmap';
+import { makeStyles, Text } from '@rn-vui/themed';
+import React from 'react';
+import { View } from 'react-native';
+import { Marker } from 'react-native-maps';
 
 import {
   LABEL_ANCHOR,
@@ -13,8 +12,8 @@ import {
   LABEL_LINE_HEIGHT,
   LABEL_MAX_WIDTH,
   LABEL_OFFSET_X,
-} from "./marker-layout"
-import { useMarkerSettle } from "./use-marker-settle"
+} from './marker-layout';
+import { useMarkerSettle } from './use-marker-settle';
 
 /**
  * The halo behind a name in light mode: the theme's `white` taken 60% of the way
@@ -28,13 +27,13 @@ import { useMarkerSettle } from "./use-marker-settle"
  * Dark mode needs no equivalent constant: the theme's `white` is already
  * `#000000` there, which is as dark as this can go.
  */
-export const LABEL_HALO_COLOR_LIGHT = "#666666"
+export const LABEL_HALO_COLOR_LIGHT = '#666666';
 
 type Props = {
-  place: BtcMapPlace
-  name: string
-  onPress: (place: BtcMapPlace) => void
-}
+  place: BtcMapPlace;
+  name: string;
+  onPress: (place: BtcMapPlace) => void;
+};
 
 /**
  * The merchant's name, as its own marker standing beside the pin.
@@ -54,41 +53,34 @@ type Props = {
  * or the boxes it reserved stop describing the pixels — see `marker-layout.ts`
  * for the offsets both sides read.
  */
-export const PlaceLabelMarker: React.FC<Props> = React.memo(
-  ({ place, name, onPress }) => {
-    const styles = useStyles()
-    const { markerRef, tracksViewChanges } = useMarkerSettle(name)
+export const PlaceLabelMarker: React.FC<Props> = React.memo(({ place, name, onPress }) => {
+  const styles = useStyles();
+  const { markerRef, tracksViewChanges } = useMarkerSettle(name);
 
-    return (
-      <Marker
-        ref={markerRef}
-        identifier={`btcmap-label-${place.id}`}
-        testID={`btcmap-label-${place.id}`}
-        coordinate={{ latitude: place.latitude, longitude: place.longitude }}
-        anchor={LABEL_ANCHOR}
-        tracksViewChanges={tracksViewChanges}
-        onPress={() => onPress(place)}
-      >
-        <View style={styles.labelRow}>
-          {/* Font scaling is off and the line count fixed on purpose: this view
+  return (
+    <Marker
+      ref={markerRef}
+      identifier={`btcmap-label-${place.id}`}
+      testID={`btcmap-label-${place.id}`}
+      coordinate={{ latitude: place.latitude, longitude: place.longitude }}
+      anchor={LABEL_ANCHOR}
+      tracksViewChanges={tracksViewChanges}
+      onPress={() => onPress(place)}
+    >
+      <View style={styles.labelRow}>
+        {/* Font scaling is off and the line count fixed on purpose: this view
               is rasterised to a bitmap, and text that grows past what was
               measured is text that gets clipped out of it. The full name is one
               tap away in the sheet. */}
-          <Text
-            style={styles.label}
-            numberOfLines={1}
-            ellipsizeMode="tail"
-            allowFontScaling={false}
-          >
-            {name}
-          </Text>
-        </View>
-      </Marker>
-    )
-  },
-)
+        <Text style={styles.label} numberOfLines={1} ellipsizeMode="tail" allowFontScaling={false}>
+          {name}
+        </Text>
+      </View>
+    </Marker>
+  );
+});
 
-PlaceLabelMarker.displayName = "PlaceLabelMarker"
+PlaceLabelMarker.displayName = 'PlaceLabelMarker';
 
 const useStyles = makeStyles(({ colors, mode }) => ({
   // Padding rather than a shift of the anchor: the view's bottom-left corner is
@@ -105,18 +97,18 @@ const useStyles = makeStyles(({ colors, mode }) => ({
     maxWidth: LABEL_MAX_WIDTH,
     fontSize: LABEL_FONT_SIZE,
     lineHeight: LABEL_LINE_HEIGHT,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.black,
     // Beside the pin, not under it: the text grows away from the pin rather
     // than to both sides of it.
-    textAlign: "left",
+    textAlign: 'left',
     // React Native has no text halo, and a label has to stay readable over
     // whatever the basemap puts behind it. `colors.white` is the background
     // token, so it inverts with the mode and the halo is always the opposite of
     // the glyphs — black behind white text in dark mode, and in light mode the
     // darkened white above rather than the flat one, which the basemap swallows.
-    textShadowColor: mode === "dark" ? colors.white : LABEL_HALO_COLOR_LIGHT,
+    textShadowColor: mode === 'dark' ? colors.white : LABEL_HALO_COLOR_LIGHT,
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 3,
   },
-}))
+}));

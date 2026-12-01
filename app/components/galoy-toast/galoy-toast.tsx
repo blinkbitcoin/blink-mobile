@@ -1,11 +1,6 @@
-import * as React from "react"
-import Toast, {
-  SuccessToast,
-  ErrorToast,
-  BaseToastProps,
-} from "react-native-toast-message"
+import Toast, { type BaseToastProps, ErrorToast, SuccessToast } from 'react-native-toast-message';
 
-import { light } from "../../rne-theme/colors"
+import { light } from '../../rne-theme/colors';
 
 const styles = {
   text1StyleSuccess: {
@@ -28,7 +23,7 @@ const styles = {
     height: undefined,
     paddingVertical: 5,
   },
-}
+};
 
 const toastConfig = {
   success: (props: BaseToastProps) => (
@@ -58,8 +53,8 @@ const toastConfig = {
       text2Style={styles.text2Style}
     />
   ),
-}
+};
 
 export const GaloyToast = () => {
-  return <Toast config={toastConfig} />
-}
+  return <Toast config={toastConfig} />;
+};

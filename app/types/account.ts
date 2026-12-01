@@ -1,9 +1,9 @@
 export const AccountTypeMode = {
-  Create: "create",
-  Restore: "restore",
-} as const
+  Create: 'create',
+  Restore: 'restore',
+} as const;
 
-export type AccountTypeMode = (typeof AccountTypeMode)[keyof typeof AccountTypeMode]
+export type AccountTypeMode = (typeof AccountTypeMode)[keyof typeof AccountTypeMode];
 
 /**
  * The self-custodial region posture: Enhanced consents to a connection check for
@@ -14,18 +14,18 @@ export type AccountTypeMode = (typeof AccountTypeMode)[keyof typeof AccountTypeM
  * onboarding recorded one.
  */
 export const AccountMode = {
-  Enhanced: "enhanced",
-  Anon: "anon",
-} as const
+  Enhanced: 'enhanced',
+  Anon: 'anon',
+} as const;
 
-export type AccountMode = (typeof AccountMode)[keyof typeof AccountMode]
+export type AccountMode = (typeof AccountMode)[keyof typeof AccountMode];
 
 /** Product mode names, never localized. The stored value stays `anon`: the rename to
  *  Incognito is what the user reads, not what the account records. */
 export const ACCOUNT_MODE_NAMES: Record<AccountMode, string> = {
-  [AccountMode.Enhanced]: "Enhanced",
-  [AccountMode.Anon]: "Incognito",
-}
+  [AccountMode.Enhanced]: 'Enhanced',
+  [AccountMode.Anon]: 'Incognito',
+};
 
 /**
  * Why account creation was refused, which decides what the unsupported-region screen
@@ -33,11 +33,10 @@ export const ACCOUNT_MODE_NAMES: Record<AccountMode, string> = {
  * being refused still leaves self-custodial on the table.
  */
 export const CreationBlockReason = {
-  Region: "region",
-  FirstCustodialSignup: "firstCustodialSignup",
+  Region: 'region',
+  FirstCustodialSignup: 'firstCustodialSignup',
   /** The location never resolved, so compliance could not be checked either way. */
-  UnknownRegion: "unknownRegion",
-} as const
+  UnknownRegion: 'unknownRegion',
+} as const;
 
-export type CreationBlockReason =
-  (typeof CreationBlockReason)[keyof typeof CreationBlockReason]
+export type CreationBlockReason = (typeof CreationBlockReason)[keyof typeof CreationBlockReason];

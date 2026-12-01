@@ -1,14 +1,13 @@
-import React from "react"
-import { ListItem, makeStyles } from "@rn-vui/themed"
-
-import { Switch } from "@app/components/atomic/switch"
+import { Switch } from '@app/components/atomic/switch';
+import { ListItem, makeStyles } from '@rn-vui/themed';
+import type React from 'react';
 
 type SwitchRowProps = {
-  title: string
-  description?: string
-  value?: boolean
-  onValueChange?: (value: boolean) => void
-}
+  title: string;
+  description?: string;
+  value?: boolean;
+  onValueChange?: (value: boolean) => void;
+};
 
 export const SwitchRow: React.FC<SwitchRowProps> = ({
   title,
@@ -16,21 +15,19 @@ export const SwitchRow: React.FC<SwitchRowProps> = ({
   value = false,
   onValueChange = () => {},
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <ListItem containerStyle={styles.listItemContainer}>
       <ListItem.Content>
         <ListItem.Title style={styles.listItemTitle}>{title}</ListItem.Title>
         {description && (
-          <ListItem.Subtitle style={styles.listItemSubtitle}>
-            {description}
-          </ListItem.Subtitle>
+          <ListItem.Subtitle style={styles.listItemSubtitle}>{description}</ListItem.Subtitle>
         )}
       </ListItem.Content>
       <Switch value={value} onValueChange={onValueChange} accessibilityLabel={title} />
     </ListItem>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   listItemContainer: {
@@ -44,12 +41,12 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.black,
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: "400",
+    fontWeight: '400',
   },
   listItemSubtitle: {
     color: colors.grey2,
-    fontWeight: "400",
+    fontWeight: '400',
     fontSize: 14,
     lineHeight: 16,
   },
-}))
+}));

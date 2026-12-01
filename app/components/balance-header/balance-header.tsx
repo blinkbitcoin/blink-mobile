@@ -1,21 +1,19 @@
-import * as React from "react"
-import ContentLoader, { Rect } from "react-content-loader/native"
-import { Pressable, TouchableOpacity, View, Text } from "react-native"
-
-import { makeStyles } from "@rn-vui/themed"
-
-import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
-import { useHideAmount } from "@app/graphql/hide-amount-context"
-import { BalanceMode } from "@app/hooks/use-balance-mode"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
+import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import { useHideAmount } from '@app/graphql/hide-amount-context';
+import { BalanceMode } from '@app/hooks/use-balance-mode';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles } from '@rn-vui/themed';
+import type * as React from 'react';
+import ContentLoader, { Rect } from 'react-content-loader/native';
+import { Pressable, Text, TouchableOpacity, View } from 'react-native';
 
 /** The 32pt balance sits directly under the fixed-size home header chrome;
  *  uncapped Dynamic Type makes it overrun the username row above. */
-const MAX_BALANCE_FONT_SIZE_MULTIPLIER = 1.4
+const MAX_BALANCE_FONT_SIZE_MULTIPLIER = 1.4;
 
 const Loader = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   return (
     <ContentLoader
       height={40}
@@ -27,16 +25,16 @@ const Loader = () => {
     >
       <Rect x="0" y="0" rx="4" ry="4" width="100" height="40" />
     </ContentLoader>
-  )
-}
+  );
+};
 
 type Props = {
-  loading: boolean
-  formattedBalance?: string
-  showStableBalanceToggle?: boolean
-  mode?: BalanceMode
-  onModeChange?: () => void
-}
+  loading: boolean;
+  formattedBalance?: string;
+  showStableBalanceToggle?: boolean;
+  mode?: BalanceMode;
+  onModeChange?: () => void;
+};
 
 export const BalanceHeader: React.FC<Props> = ({
   loading,
@@ -45,19 +43,19 @@ export const BalanceHeader: React.FC<Props> = ({
   mode,
   onModeChange,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
-  const { hideAmount, toggleHideAmount } = useHideAmount()
-  const currentMode = mode ?? BalanceMode.Btc
+  const { hideAmount, toggleHideAmount } = useHideAmount();
+  const currentMode = mode ?? BalanceMode.Btc;
 
   const modeLabel =
     currentMode === BalanceMode.Btc
       ? LL.StableBalance.balanceLabelBtc()
-      : LL.StableBalance.balanceLabelUsd()
+      : LL.StableBalance.balanceLabelUsd();
 
   return (
-    <View {...testProps("balance-header")} style={styles.balanceHeaderContainer}>
+    <View {...testProps('balance-header')} style={styles.balanceHeaderContainer}>
       {hideAmount ? (
         <TouchableOpacity style={styles.balanceWrapper} onPress={toggleHideAmount}>
           <HiddenBalancePlaceholder size="large" />
@@ -69,7 +67,7 @@ export const BalanceHeader: React.FC<Props> = ({
               <Loader />
             ) : (
               <Text
-                {...testProps("balance-value")}
+                {...testProps('balance-value')}
                 style={styles.primaryBalanceText}
                 allowFontScaling
                 maxFontSizeMultiplier={MAX_BALANCE_FONT_SIZE_MULTIPLIER}
@@ -86,34 +84,34 @@ export const BalanceHeader: React.FC<Props> = ({
           onPress={onModeChange}
           accessibilityRole="button"
           style={styles.modeToggle}
-          {...testProps("balance-mode-toggle")}
+          {...testProps('balance-mode-toggle')}
         >
           <Text style={styles.modeToggleText}>{modeLabel}</Text>
         </Pressable>
       ) : null}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   balanceHeaderContainer: {
-    alignItems: "center",
-    textAlign: "center",
+    alignItems: 'center',
+    textAlign: 'center',
   },
   balanceWrapper: {
     height: 48,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   amountWrapper: {
     height: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
   },
   primaryBalanceText: {
     fontSize: 32,
-    fontWeight: "bold",
+    fontWeight: 'bold',
     color: colors.black,
   },
   loaderBackground: {
@@ -129,8 +127,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   modeToggleText: {
     fontSize: 11,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.grey2,
     letterSpacing: 0.6,
   },
-}))
+}));

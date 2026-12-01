@@ -1,55 +1,52 @@
-import * as React from "react"
-import { RouteProp, useFocusEffect, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { Text, makeStyles } from "@rn-vui/themed"
-
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import {
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type {
   OnboardingStackParamList,
   RootStackParamList,
-} from "@app/navigation/stack-param-lists"
+} from '@app/navigation/stack-param-lists';
+import { type RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
 
-import { OnboardingLayout } from "./onboarding-layout"
+import { OnboardingLayout } from './onboarding-layout';
 
 type SupportOnboardingScreenProps = {
-  route: RouteProp<OnboardingStackParamList, "supportScreen">
-}
+  route: RouteProp<OnboardingStackParamList, 'supportScreen'>;
+};
 
-export const SupportOnboardingScreen: React.FC<SupportOnboardingScreenProps> = ({
-  route,
-}) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+export const SupportOnboardingScreen: React.FC<SupportOnboardingScreenProps> = ({ route }) => {
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { feedbackEmailAddress } = useRemoteConfig()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { feedbackEmailAddress } = useRemoteConfig();
 
-  const canGoBack = route.params?.canGoBack ?? true
+  const canGoBack = route.params?.canGoBack ?? true;
 
   const handlePrimaryAction = () => {
-    navigation.replace("Primary")
-  }
+    navigation.replace('Primary');
+  };
 
   const contactInfoString = LL.OnboardingScreen.supportScreen.description({
     email: feedbackEmailAddress,
-  })
+  });
 
-  const [prefix, suffix] = contactInfoString.split(feedbackEmailAddress)
+  const [prefix, suffix] = contactInfoString.split(feedbackEmailAddress);
 
   // Prevent back navigation
   useFocusEffect(
     React.useCallback(() => {
-      if (canGoBack) return
+      if (canGoBack) return;
 
-      const unsubscribe = navigation.addListener("beforeRemove", (e) => {
-        if (e.data.action.type === "POP" || e.data.action.type === "GO_BACK") {
-          e.preventDefault()
+      const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+        if (e.data.action.type === 'POP' || e.data.action.type === 'GO_BACK') {
+          e.preventDefault();
         }
-      })
-      return unsubscribe
+      });
+      return unsubscribe;
     }, [navigation, canGoBack]),
-  )
+  );
 
   return (
     <OnboardingLayout
@@ -65,8 +62,8 @@ export const SupportOnboardingScreen: React.FC<SupportOnboardingScreenProps> = (
       onPrimaryAction={handlePrimaryAction}
       iconName="support"
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   descriptionText: {
@@ -76,4 +73,4 @@ const useStyles = makeStyles(({ colors }) => ({
   linkText: {
     color: colors.primary,
   },
-}))
+}));

@@ -1,28 +1,27 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, useTheme } from "@rn-vui/themed"
-
-import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button/galoy-icon-button"
-import { IconNamesType } from "@app/components/atomic/galoy-icon/galoy-icon"
-import { useI18nContext } from "@app/i18n/i18n-react"
+import type { IconNamesType } from '@app/components/atomic/galoy-icon/galoy-icon';
+import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button/galoy-icon-button';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 type CardActionButtonsProps = {
-  isFrozen: boolean
-  freezeLoading?: boolean
-  onDetails: () => void
-  onFreeze: () => void
-  onSetLimits: () => void
-  onStatements: () => void
-}
+  isFrozen: boolean;
+  freezeLoading?: boolean;
+  onDetails: () => void;
+  onFreeze: () => void;
+  onSetLimits: () => void;
+  onStatements: () => void;
+};
 
 type ActionItem = {
-  label: string
-  icon: IconNamesType
-  onPress: () => void
-  isFreezeButton?: boolean
-  iconSize?: number
-  loading?: boolean
-}
+  label: string;
+  icon: IconNamesType;
+  onPress: () => void;
+  isFreezeButton?: boolean;
+  iconSize?: number;
+  loading?: boolean;
+};
 
 export const CardActionButtons: React.FC<CardActionButtonsProps> = ({
   isFrozen,
@@ -32,22 +31,22 @@ export const CardActionButtons: React.FC<CardActionButtonsProps> = ({
   onSetLimits,
   onStatements,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
 
   const actions: ActionItem[] = [
     {
       label: LL.CardFlow.CardDashboard.Actions.details(),
-      icon: "eye",
+      icon: 'eye',
       onPress: onDetails,
       iconSize: 38,
     },
     {
       label: LL.CardFlow.CardDashboard.Actions.freeze(),
-      icon: "snowflake",
+      icon: 'snowflake',
       onPress: onFreeze,
       isFreezeButton: true,
       iconSize: 32,
@@ -55,22 +54,22 @@ export const CardActionButtons: React.FC<CardActionButtonsProps> = ({
     },
     {
       label: LL.CardFlow.CardDashboard.Actions.setLimits(),
-      icon: "speedometer",
+      icon: 'speedometer',
       onPress: onSetLimits,
       iconSize: 34,
     },
     {
       label: LL.CardFlow.CardDashboard.Actions.statements(),
-      icon: "book-open",
+      icon: 'book-open',
       onPress: onStatements,
       iconSize: 32,
     },
-  ]
+  ];
 
   return (
     <View style={styles.container}>
       {actions.map((action) => {
-        const isActiveFrozen = action.isFreezeButton && isFrozen
+        const isActiveFrozen = action.isFreezeButton && isFrozen;
 
         return (
           <View key={action.icon} style={styles.actionButton}>
@@ -85,17 +84,17 @@ export const CardActionButtons: React.FC<CardActionButtonsProps> = ({
               loading={action.loading}
             />
           </View>
-        )
+        );
       })}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
     backgroundColor: colors.grey5,
     borderRadius: 12,
     height: 94,
@@ -105,7 +104,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   actionButton: {
     flex: 1,
-    alignItems: "center",
+    alignItems: 'center',
     gap: 6,
   },
-}))
+}));

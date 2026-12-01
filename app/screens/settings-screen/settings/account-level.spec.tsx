@@ -1,85 +1,82 @@
-import React from "react"
+import { SettingsRow } from '@app/screens/settings-screen/row';
+import { AccountLevelSetting } from '@app/screens/settings-screen/settings/account-level';
+import { AccountType } from '@app/types/wallet';
+import { render } from '@testing-library/react-native';
 
-import { render } from "@testing-library/react-native"
+const mockNavigate = jest.fn();
+const mockActiveAccount = jest.fn();
+let mockLevel = 'ONE';
 
-import { SettingsRow } from "@app/screens/settings-screen/row"
-import { AccountLevelSetting } from "@app/screens/settings-screen/settings/account-level"
-import { AccountType } from "@app/types/wallet"
-
-const mockNavigate = jest.fn()
-const mockActiveAccount = jest.fn()
-let mockLevel = "ONE"
-
-jest.mock("@app/screens/settings-screen/row", () => ({
+jest.mock('@app/screens/settings-screen/row', () => ({
   SettingsRow: jest.fn(() => null),
-}))
+}));
 
-jest.mock("@react-navigation/native", () => ({
+jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
-}))
+}));
 
-jest.mock("@app/graphql/level-context", () => ({
+jest.mock('@app/graphql/level-context', () => ({
   useLevel: () => ({ currentLevel: mockLevel }),
-}))
+}));
 
-jest.mock("@app/hooks/use-account-registry", () => ({
+jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({ activeAccount: mockActiveAccount() }),
-}))
+}));
 
-jest.mock("@app/i18n/i18n-react", () => ({
+jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
-      common: { yourAccount: () => "Your account" },
+      common: { yourAccount: () => 'Your account' },
       AccountScreen: { level: ({ level }: { level: string }) => `Level ${level}` },
-      AccountTypeSelectionScreen: { selfCustodialLabel: () => "Self-custodial" },
+      AccountTypeSelectionScreen: { selfCustodialLabel: () => 'Self-custodial' },
     },
   }),
-}))
+}));
 
-const rowMock = SettingsRow as unknown as jest.Mock
-const readRowProps = () => rowMock.mock.calls[0][0]
+const rowMock = SettingsRow as unknown as jest.Mock;
+const readRowProps = () => rowMock.mock.calls[0][0];
 
-describe("AccountLevelSetting", () => {
+describe('AccountLevelSetting', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockLevel = "ONE"
-    mockActiveAccount.mockReturnValue({ type: AccountType.Custodial })
-  })
+    jest.clearAllMocks();
+    mockLevel = 'ONE';
+    mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
+  });
 
-  it("shows the account level for a custodial account", () => {
-    mockLevel = "TWO"
+  it('shows the account level for a custodial account', () => {
+    mockLevel = 'TWO';
 
-    render(<AccountLevelSetting />)
+    render(<AccountLevelSetting />);
 
     expect(readRowProps()).toEqual(
       expect.objectContaining({
-        title: "Your account: Level TWO",
-        leftGaloyIcon: "user",
+        title: 'Your account: Level TWO',
+        leftGaloyIcon: 'user',
       }),
-    )
-  })
+    );
+  });
 
-  it("shows the level when there is no active account", () => {
-    mockActiveAccount.mockReturnValue(undefined)
+  it('shows the level when there is no active account', () => {
+    mockActiveAccount.mockReturnValue(undefined);
 
-    render(<AccountLevelSetting />)
+    render(<AccountLevelSetting />);
 
-    expect(readRowProps().title).toBe("Your account: Level ONE")
-  })
+    expect(readRowProps().title).toBe('Your account: Level ONE');
+  });
 
-  it("shows the self-custodial label instead of a level for a self-custodial account", () => {
-    mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial })
+  it('shows the self-custodial label instead of a level for a self-custodial account', () => {
+    mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
 
-    render(<AccountLevelSetting />)
+    render(<AccountLevelSetting />);
 
-    expect(readRowProps().title).toBe("Your account: Self-custodial")
-  })
+    expect(readRowProps().title).toBe('Your account: Self-custodial');
+  });
 
-  it("navigates to the account screen when pressed", () => {
-    render(<AccountLevelSetting />)
+  it('navigates to the account screen when pressed', () => {
+    render(<AccountLevelSetting />);
 
-    readRowProps().action()
+    readRowProps().action();
 
-    expect(mockNavigate).toHaveBeenCalledWith("accountScreen")
-  })
-})
+    expect(mockNavigate).toHaveBeenCalledWith('accountScreen');
+  });
+});

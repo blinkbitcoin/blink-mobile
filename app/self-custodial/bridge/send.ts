@@ -1,66 +1,63 @@
+import { WalletCurrency } from '@app/graphql/generated';
+import { centsToTokenBaseUnits } from '@app/utils/amounts';
+import { toNumber } from '@app/utils/helper';
 import {
-  FeePolicy,
-  LnurlPayRequest,
-  OnchainConfirmationSpeed,
-  PaymentRequest,
-  PrepareLnurlPayRequest,
-  PrepareSendPaymentRequest,
-  SendPaymentMethod_Tags as MethodTag,
-  SendPaymentOptions,
-  SendPaymentRequest,
   type BreezSdkInterface,
   type ConversionOptions,
+  type FeePolicy,
+  LnurlPayRequest,
   type LnurlPayRequestDetails,
   type LnurlPayResponse,
+  SendPaymentMethod_Tags as MethodTag,
+  type OnchainConfirmationSpeed,
+  PaymentRequest,
+  PrepareLnurlPayRequest,
   type PrepareLnurlPayResponse,
+  PrepareSendPaymentRequest,
   type PrepareSendPaymentResponse,
   type SendOnchainSpeedFeeQuote,
-} from "@breeztech/breez-sdk-spark-react-native"
+  SendPaymentOptions,
+  SendPaymentRequest,
+} from '@breeztech/breez-sdk-spark-react-native';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { centsToTokenBaseUnits } from "@app/utils/amounts"
-import { toNumber } from "@app/utils/helper"
-
-import { requireSparkTokenIdentifier, SparkToken } from "../config"
+import { requireSparkTokenIdentifier, SparkToken } from '../config';
 
 const speedFeeTotal = (quote: SendOnchainSpeedFeeQuote): number =>
-  toNumber(quote.userFeeSat) + toNumber(quote.l1BroadcastFeeSat)
+  toNumber(quote.userFeeSat) + toNumber(quote.l1BroadcastFeeSat);
 
 export type OnchainFeeTiers = {
-  fast: number
-  medium: number
-  slow: number
-}
+  fast: number;
+  medium: number;
+  slow: number;
+};
 
 export const extractOnchainFees = (
   prepared: PrepareSendPaymentResponse,
 ): OnchainFeeTiers | null => {
-  if (prepared.paymentMethod?.tag !== MethodTag.BitcoinAddress) return null
+  if (prepared.paymentMethod?.tag !== MethodTag.BitcoinAddress) return null;
 
-  const quote = prepared.paymentMethod.inner.feeQuote
+  const quote = prepared.paymentMethod.inner.feeQuote;
   return {
     fast: speedFeeTotal(quote.speedFast),
     medium: speedFeeTotal(quote.speedMedium),
     slow: speedFeeTotal(quote.speedSlow),
-  }
-}
+  };
+};
 
-export const extractLightningFee = (
-  prepared: PrepareSendPaymentResponse,
-): number | null => {
-  if (prepared.paymentMethod?.tag !== MethodTag.Bolt11Invoice) return null
-  const { sparkTransferFeeSats, lightningFeeSats } = prepared.paymentMethod.inner
-  if (sparkTransferFeeSats !== undefined) return toNumber(sparkTransferFeeSats)
-  if (lightningFeeSats !== undefined) return toNumber(lightningFeeSats)
-  return null
-}
+export const extractLightningFee = (prepared: PrepareSendPaymentResponse): number | null => {
+  if (prepared.paymentMethod?.tag !== MethodTag.Bolt11Invoice) return null;
+  const { sparkTransferFeeSats, lightningFeeSats } = prepared.paymentMethod.inner;
+  if (sparkTransferFeeSats !== undefined) return toNumber(sparkTransferFeeSats);
+  if (lightningFeeSats !== undefined) return toNumber(lightningFeeSats);
+  return null;
+};
 
 export type PrepareSendOptions = {
-  paymentRequest: string
-  amount: bigint | undefined
-  tokenIdentifier?: string
-  conversionOptions?: ConversionOptions
-}
+  paymentRequest: string;
+  amount: bigint | undefined;
+  tokenIdentifier?: string;
+  conversionOptions?: ConversionOptions;
+};
 
 export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions) =>
   sdk.prepareSendPayment(
@@ -72,7 +69,7 @@ export const prepareSend = (sdk: BreezSdkInterface, options: PrepareSendOptions)
       tokenIdentifier: options.tokenIdentifier,
       conversionOptions: options.conversionOptions,
     }),
-  )
+  );
 
 /**
  * Convert a wallet-native amount into the unit the Spark SDK expects for send
@@ -85,17 +82,15 @@ export const toSdkSendAmount = (
 ): bigint =>
   currency === WalletCurrency.Usd
     ? BigInt(centsToTokenBaseUnits(amount, tokenDecimals))
-    : BigInt(amount)
+    : BigInt(amount);
 
 /**
  * Resolve the token identifier to pass on send based on the sending wallet
  * currency. Returns the configured USDB token identifier for USD wallets and
  * `undefined` (i.e. native BTC) otherwise.
  */
-export const resolveSendTokenIdentifier = (
-  currency: WalletCurrency,
-): string | undefined =>
-  currency === WalletCurrency.Usd ? requireSparkTokenIdentifier() : undefined
+export const resolveSendTokenIdentifier = (currency: WalletCurrency): string | undefined =>
+  currency === WalletCurrency.Usd ? requireSparkTokenIdentifier() : undefined;
 
 export const executeSend = (
   sdk: BreezSdkInterface,
@@ -107,34 +102,34 @@ export const executeSend = (
       prepareResponse,
       options: buildSendOptions(prepareResponse, confirmationSpeed),
     }),
-  )
+  );
 
 const buildSendOptions = (
   prepared: PrepareSendPaymentResponse,
   confirmationSpeed: OnchainConfirmationSpeed | undefined,
 ): SendPaymentOptions | undefined => {
-  const method = prepared.paymentMethod
-  if (!method) return undefined
+  const method = prepared.paymentMethod;
+  if (!method) return undefined;
   if (method.tag === MethodTag.BitcoinAddress && confirmationSpeed !== undefined) {
-    return new SendPaymentOptions.BitcoinAddress({ confirmationSpeed })
+    return new SendPaymentOptions.BitcoinAddress({ confirmationSpeed });
   }
   if (method.tag === MethodTag.Bolt11Invoice) {
     return new SendPaymentOptions.Bolt11Invoice({
       preferSpark: method.inner.sparkTransferFeeSats !== undefined,
       completionTimeoutSecs: undefined,
-    })
+    });
   }
-  return undefined
-}
+  return undefined;
+};
 
 export type PrepareLnurlOptions = {
-  amount: bigint
-  payRequest: LnurlPayRequestDetails
-  comment?: string
-  tokenIdentifier?: string
-  conversionOptions?: ConversionOptions
-  feePolicy?: FeePolicy
-}
+  amount: bigint;
+  payRequest: LnurlPayRequestDetails;
+  comment?: string;
+  tokenIdentifier?: string;
+  conversionOptions?: ConversionOptions;
+  feePolicy?: FeePolicy;
+};
 
 export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOptions) =>
   sdk.prepareLnurlPay(
@@ -146,10 +141,10 @@ export const prepareLnurl = (sdk: BreezSdkInterface, options: PrepareLnurlOption
       conversionOptions: options.conversionOptions,
       feePolicy: options.feePolicy,
     }),
-  )
+  );
 
 export const extractLnurlFee = (prepared: PrepareLnurlPayResponse): number =>
-  toNumber(prepared.feeSats)
+  toNumber(prepared.feeSats);
 
 export const executeLnurl = (
   sdk: BreezSdkInterface,
@@ -161,4 +156,4 @@ export const executeLnurl = (
       prepareResponse,
       idempotencyKey,
     }),
-  )
+  );

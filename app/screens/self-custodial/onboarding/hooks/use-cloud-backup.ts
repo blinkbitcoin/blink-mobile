@@ -1,121 +1,115 @@
-import { useCallback } from "react"
-import { Platform } from "react-native"
-
-import { getCloudBackupFilename } from "@app/config/appinfo"
-import { useAppConfig } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { logSelfCustodialBackupCompleted } from "@app/self-custodial/analytics"
-import { useSelfCustodialAccountInfo } from "@app/self-custodial/hooks/use-self-custodial-account-info"
-import { BackupMethod } from "@app/self-custodial/providers/backup-state"
-import { CloudBackupErrorReason } from "@app/types/cloud-backup"
+import { getCloudBackupFilename } from '@app/config/appinfo';
+import { useAppConfig } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { logSelfCustodialBackupCompleted } from '@app/self-custodial/analytics';
+import { useSelfCustodialAccountInfo } from '@app/self-custodial/hooks/use-self-custodial-account-info';
+import { BackupMethod } from '@app/self-custodial/providers/backup-state';
+import { CloudBackupErrorReason } from '@app/types/cloud-backup';
 import {
-  buildBackupPayload,
   type BackupMetadata,
+  buildBackupPayload,
   parseBackupMetadata,
-} from "@app/utils/backup-payload"
-import { confirmDialog } from "@app/utils/confirm-dialog"
-import { toastShow } from "@app/utils/toast"
+} from '@app/utils/backup-payload';
+import { confirmDialog } from '@app/utils/confirm-dialog';
+import { toastShow } from '@app/utils/toast';
+import { useCallback } from 'react';
+import { Platform } from 'react-native';
 
-import { getCloudProviderName } from "../utils"
+import { getCloudProviderName } from '../utils';
 
-import { useCompleteBackup } from "./use-complete-backup"
-import { usePlatformCloudBackup } from "./use-platform-cloud-backup"
-import { useWalletIdentity, useWalletMnemonicState } from "./use-wallet-mnemonic"
+import { useCompleteBackup } from './use-complete-backup';
+import { usePlatformCloudBackup } from './use-platform-cloud-backup';
+import { useWalletIdentity, useWalletMnemonicState } from './use-wallet-mnemonic';
 
-const DEFAULT_BACKUP_VERSION = 1
+const DEFAULT_BACKUP_VERSION = 1;
 
 const buildExistingBackupMessage = (
   metadata: BackupMetadata | null,
   provider: string,
   LL: TranslationFunctions,
 ): string => {
-  const t = LL.BackupScreen.CloudBackup
-  if (!metadata) return t.existingBackupMessage({ provider })
+  const t = LL.BackupScreen.CloudBackup;
+  if (!metadata) return t.existingBackupMessage({ provider });
 
-  const address = metadata.lightningAddress ?? t.existingBackupUnknownAddress()
+  const address = metadata.lightningAddress ?? t.existingBackupUnknownAddress();
   const createdAt =
     metadata.createdAt > 0
       ? new Date(metadata.createdAt).toLocaleString()
-      : t.existingBackupUnknownCreatedAt()
+      : t.existingBackupUnknownCreatedAt();
 
-  return t.existingBackupMessageWithDetails({ provider, address, createdAt })
-}
+  return t.existingBackupMessageWithDetails({ provider, address, createdAt });
+};
 
 type UseCloudBackupParams = {
-  isEncrypted: boolean
-  password: string
-  version?: number
-}
+  isEncrypted: boolean;
+  password: string;
+  version?: number;
+};
 
 export const useCloudBackup = ({
   isEncrypted,
   password,
   version = DEFAULT_BACKUP_VERSION,
 }: UseCloudBackupParams) => {
-  const { LL } = useI18nContext()
-  const completeBackup = useCompleteBackup()
-  const { appConfig } = useAppConfig()
+  const { LL } = useI18nContext();
+  const completeBackup = useCompleteBackup();
+  const { appConfig } = useAppConfig();
   const { startSession, upload, downloadById, resolveErrorMessage, loading } =
-    usePlatformCloudBackup()
-  const { mnemonic, loading: mnemonicLoading } = useWalletMnemonicState()
-  const { pubkey: identityPubkey, loading: identityLoading } = useWalletIdentity(mnemonic)
-  const { lightningAddress } = useSelfCustodialAccountInfo()
+    usePlatformCloudBackup();
+  const { mnemonic, loading: mnemonicLoading } = useWalletMnemonicState();
+  const { pubkey: identityPubkey, loading: identityLoading } = useWalletIdentity(mnemonic);
+  const { lightningAddress } = useSelfCustodialAccountInfo();
 
   /** The phrase is read from the keychain before the pubkey can derive from it; both
    *  windows leave the pubkey empty without it being a failure. */
-  const identityPending = mnemonicLoading || identityLoading
+  const identityPending = mnemonicLoading || identityLoading;
 
   const handleBackup = useCallback(async () => {
-    const provider = getCloudProviderName(LL)
+    const provider = getCloudProviderName(LL);
 
     /** Every non-cancelled Drive failure carries its own remedy (e.g. storageAccessRequired for
      *  a withheld scope), so it routes through the resolver instead of a generic toast;
      *  cancellation is the user's own action and stays silent. */
     const toastFailure = (reason: CloudBackupErrorReason) => {
-      if (reason === CloudBackupErrorReason.Cancelled) return
-      toastShow({ message: resolveErrorMessage(reason, LL), LL })
-    }
+      if (reason === CloudBackupErrorReason.Cancelled) return;
+      toastShow({ message: resolveErrorMessage(reason, LL), LL });
+    };
 
     /** The CTA is disabled while the phrase reads and the pubkey derives, so reaching this
      *  mid-flight is a race, not a failure; stay silent instead of flashing a toast. */
-    if (identityPending) return
+    if (identityPending) return;
 
     if (!identityPubkey) {
       /** The pubkey is derived locally from the phrase, with no cloud involved, so a missing
        *  one is a local failure: signInFailed would misdirect the user to their cloud account. */
-      toastShow({ message: LL.BackupScreen.CloudBackup.uploadFailed(), LL })
-      return
+      toastShow({ message: LL.BackupScreen.CloudBackup.uploadFailed(), LL });
+      return;
     }
 
-    const filename = getCloudBackupFilename(appConfig.galoyInstance.name, identityPubkey)
+    const filename = getCloudBackupFilename(appConfig.galoyInstance.name, identityPubkey);
 
-    const sessionResult = await startSession(filename)
+    const sessionResult = await startSession(filename);
     if (!sessionResult.success) {
-      toastFailure(sessionResult.reason)
-      return
+      toastFailure(sessionResult.reason);
+      return;
     }
-    const { session } = sessionResult
-    let { accessToken } = session
+    const { session } = sessionResult;
+    let { accessToken } = session;
 
     if (session.existingFileId) {
-      const downloadResult = await downloadById(session.existingFileId, accessToken)
+      const downloadResult = await downloadById(session.existingFileId, accessToken);
 
-      if (
-        !downloadResult.success &&
-        downloadResult.reason !== CloudBackupErrorReason.NotFound
-      ) {
-        toastFailure(downloadResult.reason)
-        return
+      if (!downloadResult.success && downloadResult.reason !== CloudBackupErrorReason.NotFound) {
+        toastFailure(downloadResult.reason);
+        return;
       }
 
       if (downloadResult.success && downloadResult.accessToken) {
-        accessToken = downloadResult.accessToken
+        accessToken = downloadResult.accessToken;
       }
 
-      const metadata = downloadResult.success
-        ? parseBackupMetadata(downloadResult.content)
-        : null
+      const metadata = downloadResult.success ? parseBackupMetadata(downloadResult.content) : null;
 
       const confirmed = await confirmDialog({
         title: LL.BackupScreen.CloudBackup.existingBackupTitle(),
@@ -124,8 +118,8 @@ export const useCloudBackup = ({
           cancel: LL.common.cancel(),
           confirm: LL.BackupScreen.CloudBackup.overwrite(),
         },
-      })
-      if (!confirmed) return
+      });
+      if (!confirmed) return;
     }
 
     const payload = buildBackupPayload(mnemonic, {
@@ -133,23 +127,23 @@ export const useCloudBackup = ({
       lightningAddress: lightningAddress ?? undefined,
       password: isEncrypted ? password : undefined,
       version,
-    })
+    });
 
-    const result = await upload(payload, filename, { ...session, accessToken })
+    const result = await upload(payload, filename, { ...session, accessToken });
     if (!result.success) {
-      toastFailure(result.reason)
-      return
+      toastFailure(result.reason);
+      return;
     }
 
     logSelfCustodialBackupCompleted({
-      backupMethod: Platform.OS === "ios" ? "icloud" : "google_drive",
-    })
+      backupMethod: Platform.OS === 'ios' ? 'icloud' : 'google_drive',
+    });
     toastShow({
       message: LL.BackupScreen.CloudBackup.uploadSuccess({ provider }),
-      type: "success",
+      type: 'success',
       LL,
-    })
-    completeBackup({ method: BackupMethod.Cloud })
+    });
+    completeBackup({ method: BackupMethod.Cloud });
   }, [
     isEncrypted,
     password,
@@ -165,9 +159,9 @@ export const useCloudBackup = ({
     identityPubkey,
     identityPending,
     lightningAddress,
-  ])
+  ]);
 
-  const isBackupBusy = loading || identityPending
+  const isBackupBusy = loading || identityPending;
 
-  return { handleBackup, loading: isBackupBusy }
-}
+  return { handleBackup, loading: isBackupBusy };
+};

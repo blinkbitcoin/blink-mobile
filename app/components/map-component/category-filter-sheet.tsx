@@ -1,30 +1,25 @@
-import React from "react"
-import { Modal, Pressable, ScrollView, View, useWindowDimensions } from "react-native"
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { PLACE_CATEGORIES, type PlaceCategory } from '@app/btcmap';
+import { Switch } from '@app/components/atomic/switch';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text } from '@rn-vui/themed';
+import React from 'react';
+import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PLACE_CATEGORIES, PlaceCategory } from "@app/btcmap"
-import { Switch } from "@app/components/atomic/switch"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles } from "@rn-vui/themed"
-
-const SCRIM_COLOR = "rgba(0, 0, 0, 0.4)"
-const SLIDE_DURATION_MS = 220
+const SCRIM_COLOR = 'rgba(0, 0, 0, 0.4)';
+const SLIDE_DURATION_MS = 220;
 
 // Tall enough that the list reads as a list, short enough that the map it is
 // filtering stays visible behind it.
-const SHEET_RATIO = 0.6
+const SHEET_RATIO = 0.6;
 
 type Props = {
-  isVisible: boolean
-  selected: ReadonlySet<PlaceCategory>
-  onChange: (categories: ReadonlySet<PlaceCategory>) => void
-  onClose: () => void
-}
+  isVisible: boolean;
+  selected: ReadonlySet<PlaceCategory>;
+  onChange: (categories: ReadonlySet<PlaceCategory>) => void;
+  onClose: () => void;
+};
 
 /**
  * The category filter.
@@ -40,19 +35,19 @@ export const CategoryFilterSheet: React.FC<Props> = ({
   onChange,
   onClose,
 }) => {
-  const { LL } = useI18nContext()
-  const insets = useSafeAreaInsets()
-  const { height: windowHeight } = useWindowDimensions()
-  const styles = useStyles({ bottomInset: insets.bottom })
+  const { LL } = useI18nContext();
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const styles = useStyles({ bottomInset: insets.bottom });
 
-  const sheetHeight = Math.round(windowHeight * SHEET_RATIO)
-  const offset = useSharedValue(sheetHeight)
+  const sheetHeight = Math.round(windowHeight * SHEET_RATIO);
+  const offset = useSharedValue(sheetHeight);
 
   React.useEffect(() => {
     offset.value = withTiming(isVisible ? 0 : sheetHeight, {
       duration: SLIDE_DURATION_MS,
-    })
-  }, [isVisible, sheetHeight, offset])
+    });
+  }, [isVisible, sheetHeight, offset]);
 
   // The dependency array is passed explicitly rather than left to the Babel
   // plugin to infer, so this still works where it is not applied — the test
@@ -60,15 +55,15 @@ export const CategoryFilterSheet: React.FC<Props> = ({
   const sheetStyle = useAnimatedStyle(
     () => ({ transform: [{ translateY: offset.value }] }),
     [offset],
-  )
+  );
 
   const toggle = (category: PlaceCategory) => {
-    const next = new Set(selected)
-    if (!next.delete(category)) next.add(category)
-    onChange(next)
-  }
+    const next = new Set(selected);
+    if (!next.delete(category)) next.add(category);
+    onChange(next);
+  };
 
-  const areAllSelected = selected.size === PLACE_CATEGORIES.length
+  const areAllSelected = selected.size === PLACE_CATEGORIES.length;
 
   return (
     <Modal visible={isVisible} transparent animationType="fade" onRequestClose={onClose}>
@@ -90,9 +85,7 @@ export const CategoryFilterSheet: React.FC<Props> = ({
             <Text style={styles.title}>{LL.MapScreen.categories()}</Text>
             <Pressable
               testID="toggle-all-categories"
-              onPress={() =>
-                onChange(areAllSelected ? new Set() : new Set(PLACE_CATEGORIES))
-              }
+              onPress={() => onChange(areAllSelected ? new Set() : new Set(PLACE_CATEGORIES))}
               accessibilityRole="button"
               hitSlop={8}
             >
@@ -122,16 +115,16 @@ export const CategoryFilterSheet: React.FC<Props> = ({
         </Animated.View>
       </View>
     </Modal>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number }) => ({
   root: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
   },
   backdrop: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
@@ -147,7 +140,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     paddingTop: 8,
   },
   handle: {
-    alignSelf: "center",
+    alignSelf: 'center',
     width: 40,
     height: 4,
     borderRadius: 2,
@@ -155,20 +148,20 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     marginBottom: 8,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 12,
   },
   title: {
     fontSize: 20,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.black,
   },
   action: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: '700',
     color: colors.primary,
   },
   list: {
@@ -179,9 +172,9 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     paddingBottom: bottomInset + 16,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     columnGap: 16,
     minHeight: 56,
     borderBottomWidth: 1,
@@ -192,4 +185,4 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: { bottomInset: number
     fontSize: 16,
     color: colors.black,
   },
-}))
+}));

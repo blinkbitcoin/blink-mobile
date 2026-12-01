@@ -1,54 +1,48 @@
-import * as React from "react"
-import { View, TouchableOpacity } from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
-import Modal from "react-native-modal"
-import { LocalizedString } from "typesafe-i18n"
-
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-import { useAppConfig } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
+import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { useAppConfig } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
+import type { LocalizedString } from 'typesafe-i18n';
 
 type ModalTooltipProps = {
-  size?: number
-  type: "info" | "advice"
-  title?: string
-  text: string
-}
+  size?: number;
+  type: 'info' | 'advice';
+  title?: string;
+  text: string;
+};
 
-export const ModalTooltip: React.FC<ModalTooltipProps> = ({
-  size,
-  type,
-  title,
-  text,
-}) => {
+export const ModalTooltip: React.FC<ModalTooltipProps> = ({ size, type, title, text }) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
   const {
     appConfig: {
       galoyInstance: { name: bankName },
     },
-  } = useAppConfig()
-  const [isVisible, setIsVisible] = React.useState(false)
-  const toggleModal = () => setIsVisible(!isVisible)
-  const styles = useStyles()
+  } = useAppConfig();
+  const [isVisible, setIsVisible] = React.useState(false);
+  const toggleModal = () => setIsVisible(!isVisible);
+  const styles = useStyles();
 
-  let iconName: IconNamesType
-  let defaultTitle: LocalizedString
+  let iconName: IconNamesType;
+  let defaultTitle: LocalizedString;
   switch (type) {
-    case "info":
-      iconName = "info"
-      defaultTitle = LL.common.bankInfo({ bankName })
-      break
-    case "advice":
-      iconName = "lightbulb"
-      defaultTitle = LL.common.bankAdvice({ bankName })
-      break
+    case 'info':
+      iconName = 'info';
+      defaultTitle = LL.common.bankInfo({ bankName });
+      break;
+    case 'advice':
+      iconName = 'lightbulb';
+      defaultTitle = LL.common.bankAdvice({ bankName });
+      break;
   }
-  const modalTitle = title || defaultTitle
+  const modalTitle = title || defaultTitle;
 
   return (
     <>
@@ -56,7 +50,7 @@ export const ModalTooltip: React.FC<ModalTooltipProps> = ({
         <GaloyIcon
           name={iconName}
           size={size ?? 24}
-          color={type === "info" ? colors.black : colors.error}
+          color={type === 'info' ? colors.black : colors.error}
         />
       </TouchableOpacity>
       <Modal
@@ -71,22 +65,22 @@ export const ModalTooltip: React.FC<ModalTooltipProps> = ({
         <View style={styles.modalCard}>
           <View style={styles.modalTitleContainer}>
             <GaloyIcon name={iconName} size={24} style={styles.iconContainer} />
-            <Text type={"h1"}>{modalTitle}</Text>
+            <Text type={'h1'}>{modalTitle}</Text>
           </View>
           <ScrollView>
-            <Text type={"p1"}>{text}</Text>
+            <Text type={'p1'}>{text}</Text>
           </ScrollView>
         </View>
       </Modal>
     </>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   modalStyle: {
     margin: 0,
-    flexDirection: "column",
-    justifyContent: "flex-end",
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
   },
   fillerOpacity: {
     flex: 1,
@@ -99,12 +93,12 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 24,
   },
   modalTitleContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 10,
   },
   iconContainer: {
     color: colors.black,
     marginRight: 12,
   },
-}))
+}));

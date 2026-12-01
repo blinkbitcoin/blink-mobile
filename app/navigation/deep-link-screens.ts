@@ -1,6 +1,6 @@
-import { LinkingOptions } from "@react-navigation/native"
+import type { LinkingOptions } from '@react-navigation/native';
 
-import { RootStackParamList } from "./stack-param-lists"
+import type { RootStackParamList } from './stack-param-lists';
 
 /**
  * The deep-linkable routes. Kept in its own module so the set can be asserted
@@ -10,57 +10,57 @@ import { RootStackParamList } from "./stack-param-lists"
  * safe only because no deep link can reach the route (see stack-param-lists.ts).
  */
 export const DEEP_LINK_SCREENS: NonNullable<
-  NonNullable<LinkingOptions<RootStackParamList>["config"]>["screens"]
+  NonNullable<LinkingOptions<RootStackParamList>['config']>['screens']
 > = {
   Primary: {
     screens: {
-      Home: "home",
+      Home: 'home',
       People: {
-        path: "people",
-        initialRouteName: "peopleHome",
+        path: 'people',
+        initialRouteName: 'peopleHome',
         screens: {
-          circlesDashboard: "circles",
+          circlesDashboard: 'circles',
         },
       },
-      Earn: "earn",
-      Map: "map",
+      Earn: 'earn',
+      Map: 'map',
     },
   },
-  priceHistory: "price",
-  receiveBitcoin: "receive",
-  conversionDetails: "convert",
-  scanningQRCode: "scan-qr",
-  totpRegistrationInitiate: "settings/2fa",
-  currency: "settings/display-currency",
-  defaultWallet: "settings/default-account",
-  language: "settings/language",
-  theme: "settings/theme",
-  security: "settings/security",
-  accountScreen: "settings/account",
-  transactionLimitsScreen: "settings/tx-limits",
-  feeRatesScreen: "settings/fee-rates",
-  notificationSettingsScreen: "settings/notifications",
-  emailRegistrationInitiate: "settings/email",
-  settings: "settings",
-  cardDashboardScreen: "card",
-  cardDetailsScreen: "card/details",
-  cardLimitsScreen: "card/limits",
-  cardSettingsScreen: "card/settings",
-  cardStatementsScreen: "card/statements",
+  priceHistory: 'price',
+  receiveBitcoin: 'receive',
+  conversionDetails: 'convert',
+  scanningQRCode: 'scan-qr',
+  totpRegistrationInitiate: 'settings/2fa',
+  currency: 'settings/display-currency',
+  defaultWallet: 'settings/default-account',
+  language: 'settings/language',
+  theme: 'settings/theme',
+  security: 'settings/security',
+  accountScreen: 'settings/account',
+  transactionLimitsScreen: 'settings/tx-limits',
+  feeRatesScreen: 'settings/fee-rates',
+  notificationSettingsScreen: 'settings/notifications',
+  emailRegistrationInitiate: 'settings/email',
+  settings: 'settings',
+  cardDashboardScreen: 'card',
+  cardDetailsScreen: 'card/details',
+  cardLimitsScreen: 'card/limits',
+  cardSettingsScreen: 'card/settings',
+  cardStatementsScreen: 'card/statements',
   cardTransactionDetailsScreen: {
-    path: "card/transaction/:transactionId",
+    path: 'card/transaction/:transactionId',
   },
-  accountMigrationEntry: "account-migration",
-  cardOnboardingWelcomeScreen: "card/onboarding",
-  cardOnboardingSubscribeScreen: "card/onboarding/subscribe",
-  cardOnboardingLoadingScreen: "card/onboarding/loading",
-  cardOnboardingPersonalInfoScreen: "card/onboarding/personal-info",
-  cardOnboardingAcknowledgementScreen: "card/onboarding/acknowledgement",
-  cardOnboardingProcessingScreen: "card/onboarding/processing",
-  cardOnboardingPreapprovedScreen: "card/onboarding/preapproved",
-  cardOnboardingApprovedScreen: "card/onboarding/approved",
+  accountMigrationEntry: 'account-migration',
+  cardOnboardingWelcomeScreen: 'card/onboarding',
+  cardOnboardingSubscribeScreen: 'card/onboarding/subscribe',
+  cardOnboardingLoadingScreen: 'card/onboarding/loading',
+  cardOnboardingPersonalInfoScreen: 'card/onboarding/personal-info',
+  cardOnboardingAcknowledgementScreen: 'card/onboarding/acknowledgement',
+  cardOnboardingProcessingScreen: 'card/onboarding/processing',
+  cardOnboardingPreapprovedScreen: 'card/onboarding/preapproved',
+  cardOnboardingApprovedScreen: 'card/onboarding/approved',
   transactionDetail: {
-    path: "transaction/:txid",
+    path: 'transaction/:txid',
   },
-  sendBitcoinDestination: ":payment",
-}
+  sendBitcoinDestination: ':payment',
+};

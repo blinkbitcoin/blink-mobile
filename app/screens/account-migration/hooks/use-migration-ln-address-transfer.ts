@@ -1,25 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-
-import { gql } from "@apollo/client"
-
-import { useRemoteConfig } from "@app/config/feature-flags-context"
+import { gql } from '@apollo/client';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
 import {
   MigrationLnAddressTransferStatus,
   useMigrationLnAddressTransferMutation,
-} from "@app/graphql/generated"
-import { isNetworkFailure } from "@app/graphql/transport-error"
-import { useSparkNetwork } from "@app/self-custodial/hooks/use-spark-network"
+} from '@app/graphql/generated';
+import { isNetworkFailure } from '@app/graphql/transport-error';
+import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import {
   buildMigrationLnAddressProof,
   MigrationSdkStatus,
-} from "@app/self-custodial/migration-transfer-request"
-import { reportError } from "@app/utils/error-logging"
-import { withTimeout } from "@app/utils/with-timeout"
+} from '@app/self-custodial/migration-transfer-request';
+import { reportError } from '@app/utils/error-logging';
+import { withTimeout } from '@app/utils/with-timeout';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import {
-  buildMigrationProofChallenge,
-  currentProofTimestamp,
-} from "../utils/migration-proof"
+import { buildMigrationProofChallenge, currentProofTimestamp } from '../utils/migration-proof';
 
 gql`
   mutation migrationLnAddressTransfer($input: MigrationLnAddressTransferInput!) {
@@ -35,7 +30,7 @@ gql`
       }
     }
   }
-`
+`;
 
 /**
  * How long the re-point may take before the screen treats it as unsettled. The proof is
@@ -45,22 +40,22 @@ gql`
  * anything. Generous enough for a cold connect on a slow network, short enough that the
  * user is offered the retry rather than left reading a dead button.
  */
-export const LN_ADDRESS_TRANSFER_TIMEOUT_MS = 45_000
+export const LN_ADDRESS_TRANSFER_TIMEOUT_MS = 45_000;
 
 type UseMigrationLnAddressTransferArgs = {
-  custodialAccountId: string | null
-  selfCustodialAccountId: string | null
-  skip: boolean
-}
+  custodialAccountId: string | null;
+  selfCustodialAccountId: string | null;
+  skip: boolean;
+};
 
 type UseMigrationLnAddressTransfer = {
-  isTransferred: boolean
-  isRejected: boolean
+  isTransferred: boolean;
+  isRejected: boolean;
   /** No device key for the account (reinstall); distinct so the screen reuses the commit reason. */
-  isAccountMissing: boolean
-  hasConnectionIssue: boolean
-  retry: () => void
-}
+  isAccountMissing: boolean;
+  hasConnectionIssue: boolean;
+  retry: () => void;
+};
 
 /** transferred = every identifier settled (moved, already moved, or nothing to move);
  *  connection-issue = the network never delivered the mutation, so a retry can still land;
@@ -68,16 +63,16 @@ type UseMigrationLnAddressTransfer = {
  *  commit reports; rejected = any other settled failure a retry only replays, so support
  *  takes over. */
 const LnAddressOutcome = {
-  Transferred: "transferred",
-  ConnectionIssue: "connection-issue",
-  AccountMissing: "account-missing",
-  Rejected: "rejected",
+  Transferred: 'transferred',
+  ConnectionIssue: 'connection-issue',
+  AccountMissing: 'account-missing',
+  Rejected: 'rejected',
   /** The bound ran out before the attempt answered. Carried apart from the kinds above so
    *  the report it earns is filed where superseded answers are already dropped. */
-  Stalled: "stalled",
-} as const
+  Stalled: 'stalled',
+} as const;
 
-type LnAddressOutcome = (typeof LnAddressOutcome)[keyof typeof LnAddressOutcome]
+type LnAddressOutcome = (typeof LnAddressOutcome)[keyof typeof LnAddressOutcome];
 
 /**
  * Re-points the custodial lightning address(es) onto the freshly migrated self-custodial
@@ -92,31 +87,31 @@ export const useMigrationLnAddressTransfer = ({
   selfCustodialAccountId,
   skip,
 }: UseMigrationLnAddressTransferArgs): UseMigrationLnAddressTransfer => {
-  const network = useSparkNetwork()
-  const { selfCustodialDepositClaimLeewayVbyte } = useRemoteConfig()
-  const [transferLnAddress] = useMigrationLnAddressTransferMutation()
+  const network = useSparkNetwork();
+  const { selfCustodialDepositClaimLeewayVbyte } = useRemoteConfig();
+  const [transferLnAddress] = useMigrationLnAddressTransferMutation();
 
-  const [isTransferred, setIsTransferred] = useState(false)
-  const [isRejected, setIsRejected] = useState(false)
-  const [isAccountMissing, setIsAccountMissing] = useState(false)
-  const [hasConnectionIssue, setHasConnectionIssue] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  const [isTransferred, setIsTransferred] = useState(false);
+  const [isRejected, setIsRejected] = useState(false);
+  const [isAccountMissing, setIsAccountMissing] = useState(false);
+  const [hasConnectionIssue, setHasConnectionIssue] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   /** Which attempt already went out, claimed before the request rather than after it
    *  answers, so an unstable mutate identity or an extra render cannot fire a second one
    *  or turn a failure into a loop. */
-  const firedAttemptRef = useRef(-1)
+  const firedAttemptRef = useRef(-1);
 
   /** An outcome may only be dropped once there is no one left to report it to. Claimed on
    *  mount, not just released on unmount, so a remount that reuses the ref (a double mount
    *  under StrictMode or a fast refresh) does not start out reporting to nobody. */
-  const isMountedRef = useRef(true)
+  const isMountedRef = useRef(true);
   useEffect(() => {
-    isMountedRef.current = true
+    isMountedRef.current = true;
     return () => {
-      isMountedRef.current = false
-    }
-  }, [])
+      isMountedRef.current = false;
+    };
+  }, []);
 
   /**
    * Only an unsettled connection issue retries: a settled rejection or a missing device key
@@ -128,14 +123,14 @@ export const useMigrationLnAddressTransfer = ({
    * connect-and-sign be followed by an attempt that lands once it finishes.
    */
   const retry = useCallback(() => {
-    if (isRejected || isTransferred || isAccountMissing) return
-    setHasConnectionIssue(false)
-    setAttempt((previous) => previous + 1)
-  }, [isRejected, isTransferred, isAccountMissing])
+    if (isRejected || isTransferred || isAccountMissing) return;
+    setHasConnectionIssue(false);
+    setAttempt((previous) => previous + 1);
+  }, [isRejected, isTransferred, isAccountMissing]);
 
   const run = useCallback(
     async (custodialId: string, selfCustodialId: string): Promise<LnAddressOutcome> => {
-      const proofTimestamp = currentProofTimestamp()
+      const proofTimestamp = currentProofTimestamp();
       const proof = await buildMigrationLnAddressProof({
         accountId: selfCustodialId,
         network,
@@ -146,25 +141,25 @@ export const useMigrationLnAddressTransfer = ({
             sparkPubkey,
             timestamp: proofTimestamp,
           }),
-      })
+      });
 
       /** A dropped connection during the connect or the sign can be sent again, so it
        *  offers the shared retry rather than handing the user to support. */
       if (proof.status === MigrationSdkStatus.ConnectionError)
-        return LnAddressOutcome.ConnectionIssue
+        return LnAddressOutcome.ConnectionIssue;
 
       /** No device key (reinstall): hand over as account-missing, like the commit path. */
       if (proof.status === MigrationSdkStatus.NoMnemonic) {
         reportError(
-          "Migration ln-address account missing",
-          new Error("No mnemonic for the provisioned account"),
-        )
-        return LnAddressOutcome.AccountMissing
+          'Migration ln-address account missing',
+          new Error('No mnemonic for the provisioned account'),
+        );
+        return LnAddressOutcome.AccountMissing;
       }
 
       if (proof.status !== MigrationSdkStatus.Ok) {
-        reportError("Migration ln-address proof", proof.error)
-        return LnAddressOutcome.Rejected
+        reportError('Migration ln-address proof', proof.error);
+        return LnAddressOutcome.Rejected;
       }
 
       try {
@@ -176,69 +171,66 @@ export const useMigrationLnAddressTransfer = ({
               sparkPubkey: proof.value.sparkPubkey,
             },
           },
-        })
+        });
 
-        const payload = data?.migrationLnAddressTransfer
+        const payload = data?.migrationLnAddressTransfer;
         if (!payload) {
           reportError(
-            "Migration ln-address empty payload",
-            new Error("migrationLnAddressTransfer returned no payload"),
-          )
-          return LnAddressOutcome.Rejected
+            'Migration ln-address empty payload',
+            new Error('migrationLnAddressTransfer returned no payload'),
+          );
+          return LnAddressOutcome.Rejected;
         }
 
-        const [rejection] = payload.errors
+        const [rejection] = payload.errors;
         const failedResults = payload.results.filter(
           (result) => result.status === MigrationLnAddressTransferStatus.Failed,
-        )
+        );
 
-        if (rejection)
-          reportError("Migration ln-address rejected", new Error(rejection.message))
+        if (rejection) reportError('Migration ln-address rejected', new Error(rejection.message));
         if (failedResults.length > 0)
           reportError(
-            "Migration ln-address result failed",
-            new Error(failedResults.map((result) => result.identifier).join(", ")),
-          )
-        if (rejection || failedResults.length > 0) return LnAddressOutcome.Rejected
+            'Migration ln-address result failed',
+            new Error(failedResults.map((result) => result.identifier).join(', ')),
+          );
+        if (rejection || failedResults.length > 0) return LnAddressOutcome.Rejected;
 
-        return LnAddressOutcome.Transferred
+        return LnAddressOutcome.Transferred;
       } catch (err) {
-        const isRetryable = isNetworkFailure(err)
+        const isRetryable = isNetworkFailure(err);
 
         /** A mutation the network never delivered can still land, so support never hears
          *  about it; the caller's retry is what sends the next one. */
-        if (!isRetryable) reportError("Migration ln-address failed", err)
-        return isRetryable ? LnAddressOutcome.ConnectionIssue : LnAddressOutcome.Rejected
+        if (!isRetryable) reportError('Migration ln-address failed', err);
+        return isRetryable ? LnAddressOutcome.ConnectionIssue : LnAddressOutcome.Rejected;
       }
     },
     [network, selfCustodialDepositClaimLeewayVbyte, transferLnAddress],
-  )
+  );
 
   useEffect(() => {
-    if (skip || firedAttemptRef.current === attempt) return
+    if (skip || firedAttemptRef.current === attempt) return;
 
     /** Both ids checked before the attempt is claimed, so a transient null never latches
      *  out a transfer that could still fire once the id arrives. */
-    if (!custodialAccountId || !selfCustodialAccountId) return
+    if (!custodialAccountId || !selfCustodialAccountId) return;
 
-    firedAttemptRef.current = attempt
+    firedAttemptRef.current = attempt;
 
     /** `run` settles every failure it can name, but the proof is built before its own try:
      *  a keychain that throws rejects it, which is a settled failure a retry only replays,
      *  not the wait running out. Named apart so the bound below is the only thing left that
      *  can reject, and so support is never told an attempt stalled that in fact threw. */
-    const settledAttempt = run(custodialAccountId, selfCustodialAccountId).catch(
-      (err) => {
-        reportError("Migration ln-address threw", err)
-        return LnAddressOutcome.Rejected
-      },
-    )
+    const settledAttempt = run(custodialAccountId, selfCustodialAccountId).catch((err) => {
+      reportError('Migration ln-address threw', err);
+      return LnAddressOutcome.Rejected;
+    });
 
     const attemptWithinBound = withTimeout(
       settledAttempt,
       LN_ADDRESS_TRANSFER_TIMEOUT_MS,
-      "Migration ln-address re-point",
-    ).catch(() => LnAddressOutcome.Stalled)
+      'Migration ln-address re-point',
+    ).catch(() => LnAddressOutcome.Stalled);
 
     /**
      * Dropped only when something newer owns the answer: the hook is gone, or a later
@@ -258,23 +250,23 @@ export const useMigrationLnAddressTransfer = ({
      * user's only way out.
      */
     attemptWithinBound.then((outcome) => {
-      if (!isMountedRef.current || firedAttemptRef.current !== attempt) return
+      if (!isMountedRef.current || firedAttemptRef.current !== attempt) return;
 
       if (outcome === LnAddressOutcome.Stalled) {
         reportError(
-          "Migration ln-address stalled",
+          'Migration ln-address stalled',
           new Error(`Re-point did not answer within ${LN_ADDRESS_TRANSFER_TIMEOUT_MS}ms`),
-        )
-        setHasConnectionIssue(true)
-        return
+        );
+        setHasConnectionIssue(true);
+        return;
       }
 
-      if (outcome === LnAddressOutcome.Transferred) setIsTransferred(true)
-      else if (outcome === LnAddressOutcome.ConnectionIssue) setHasConnectionIssue(true)
-      else if (outcome === LnAddressOutcome.AccountMissing) setIsAccountMissing(true)
-      else setIsRejected(true)
-    })
-  }, [skip, attempt, custodialAccountId, selfCustodialAccountId, run])
+      if (outcome === LnAddressOutcome.Transferred) setIsTransferred(true);
+      else if (outcome === LnAddressOutcome.ConnectionIssue) setHasConnectionIssue(true);
+      else if (outcome === LnAddressOutcome.AccountMissing) setIsAccountMissing(true);
+      else setIsRejected(true);
+    });
+  }, [skip, attempt, custodialAccountId, selfCustodialAccountId, run]);
 
-  return { isTransferred, isRejected, isAccountMissing, hasConnectionIssue, retry }
-}
+  return { isTransferred, isRejected, isAccountMissing, hasConnectionIssue, retry };
+};

@@ -1,11 +1,11 @@
-import { ApolloLink } from "@apollo/client"
+import { ApolloLink } from '@apollo/client';
 import {
   CombinedGraphQLErrors,
   ServerError,
   ServerParseError,
   toErrorLike,
-} from "@apollo/client/errors"
-import { catchError, throwError } from "rxjs"
+} from '@apollo/client/errors';
+import { catchError, throwError } from 'rxjs';
 
 /**
  * Reading Apollo's errors. Each predicate here decides whether an irreversible operation
@@ -15,34 +15,33 @@ import { catchError, throwError } from "rxjs"
  * which holds across copies.
  */
 
-const UNAUTHORIZED_STATUS = 401
+const UNAUTHORIZED_STATUS = 401;
 
 /** The mark the network-failure link puts on every error the link chain emits. A
  *  `Symbol.for` key, so a second copy of this module reads the same mark. */
-const NETWORK_FAILURE = Symbol.for("blink.apollo.networkFailure")
+const NETWORK_FAILURE = Symbol.for('blink.apollo.networkFailure');
 
 const propertyOf = (candidate: unknown, property: string): unknown =>
-  candidate && typeof candidate === "object" && property in candidate
+  candidate && typeof candidate === 'object' && property in candidate
     ? (candidate as Record<string, unknown>)[property]
-    : undefined
+    : undefined;
 
 /** Marked errors that could not take the property (frozen or otherwise non-extensible).
  *  Apollo Client 3 counted those as network errors too. */
-const markedWithoutProperty = new WeakSet<object>()
+const markedWithoutProperty = new WeakSet<object>();
 
 /** Marks an error as having come out of the link chain. */
 export const markNetworkFailure = (error: unknown): void => {
-  if (!error || typeof error !== "object" || NETWORK_FAILURE in error) return
+  if (!error || typeof error !== 'object' || NETWORK_FAILURE in error) return;
   try {
-    Object.defineProperty(error, NETWORK_FAILURE, { value: true })
+    Object.defineProperty(error, NETWORK_FAILURE, { value: true });
   } catch {
-    markedWithoutProperty.add(error)
+    markedWithoutProperty.add(error);
   }
-}
+};
 
 const isMarked = (error: object): boolean =>
-  (error as Record<symbol, unknown>)[NETWORK_FAILURE] === true ||
-  markedWithoutProperty.has(error)
+  (error as Record<symbol, unknown>)[NETWORK_FAILURE] === true || markedWithoutProperty.has(error);
 
 /**
  * Marks every error the link chain emits as a network failure. In Apollo Client 4 a
@@ -60,12 +59,12 @@ export const createNetworkFailureLink = (): ApolloLink =>
         // Apollo Client 4 wraps a thrown value that is not an Error-like before handing it
         // over, and the wrapper would not carry the mark. Wrap it here the same way, so
         // the error the caller gets is the one marked. An Error-like passes through as is.
-        const errorLike = toErrorLike(error)
-        markNetworkFailure(errorLike)
-        return throwError(() => errorLike)
+        const errorLike = toErrorLike(error);
+        markNetworkFailure(errorLike);
+        return throwError(() => errorLike);
       }),
     ),
-  )
+  );
 
 /**
  * Whether a failed operation never became a normal GraphQL response. Usually a dropped
@@ -75,25 +74,25 @@ export const createNetworkFailureLink = (): ApolloLink =>
  * error the app threw itself is not a network failure either.
  */
 export const isNetworkFailure = (err: unknown): boolean => {
-  if (!err || typeof err !== "object" || CombinedGraphQLErrors.is(err)) return false
-  return isMarked(err) || ServerError.is(err) || ServerParseError.is(err)
-}
+  if (!err || typeof err !== 'object' || CombinedGraphQLErrors.is(err)) return false;
+  return isMarked(err) || ServerError.is(err) || ServerParseError.is(err);
+};
 
 /** The transport's HTTP status, read off the error (a ServerError carries it, both where
  *  a link hands it to the RetryLink and where Apollo hands it to a caller). Numeric strings
  *  are coerced: a transport surfacing "401" is the same rejection, and returning it
  *  unparsed would fail every comparison below in silence. */
 export const statusCodeOf = (err: unknown): number | undefined => {
-  const status = propertyOf(err, "statusCode")
+  const status = propertyOf(err, 'statusCode');
 
-  if (typeof status === "number") return status
-  if (typeof status !== "string") return undefined
+  if (typeof status === 'number') return status;
+  if (typeof status !== 'string') return undefined;
 
-  const parsed = Number(status)
-  return Number.isInteger(parsed) ? parsed : undefined
-}
+  const parsed = Number(status);
+  return Number.isInteger(parsed) ? parsed : undefined;
+};
 
 /** Whether the transport rejected the token. A 401 that slipped into the network branch
  *  would earn a retry that can only 401 again. */
 export const isUnauthorizedError = (err: unknown): boolean =>
-  statusCodeOf(err) === UNAUTHORIZED_STATUS
+  statusCodeOf(err) === UNAUTHORIZED_STATUS;

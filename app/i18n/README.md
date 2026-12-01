@@ -1,13 +1,15 @@
 ## i18n
 
 1. If you want to add or edit a string in the wallet, you need to edit:
-    ```
-    en/index.ts
-    ```
+
+   ```
+   en/index.ts
+   ```
 2. regenerate the types and the English source file (`raw-i18n/source/en.json`):
-    ```
-    pnpm update-translations
-    ```
+
+   ```
+   pnpm update-translations
+   ```
 3. translate the new or changed keys in `raw-i18n/translations/<lang>.json` for each language. A key missing there falls back to English.
 
 ### why the folder structure?
@@ -16,7 +18,7 @@ Blink-mobile relies on typesafe-i18n which has an [opinionated file structure](h
 
 ## additing a new language:
 
-if the new language code is `af`: 
+if the new language code is `af`:
 
 - copy `ca/index.ts` into `af/index.ts`
 - rename `ca.json` to `af.json` in `af/index.ts`

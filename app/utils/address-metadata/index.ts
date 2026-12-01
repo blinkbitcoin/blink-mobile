@@ -1,1 +1,1 @@
-export * from "./address-metadata"
+export * from './address-metadata';

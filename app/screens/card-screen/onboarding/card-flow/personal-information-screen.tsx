@@ -1,47 +1,46 @@
-import * as React from "react"
-import { ScrollView, View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text } from "@rn-vui/themed"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { DropdownComponent } from "@app/components/card-screen"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { DropdownComponent } from '@app/components/card-screen';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { ScrollView, View } from 'react-native';
 
 import {
   MOCK_ACCOUNT_PURPOSE_OPTIONS,
   MOCK_ANNUAL_SALARY_OPTIONS,
   MOCK_EXPECTED_MONTHLY_VOLUME_OPTIONS,
   MOCK_OCCUPATION_OPTIONS,
-} from "../onboarding-mock-data"
+} from '../onboarding-mock-data';
 
 export const CardPersonalInformationScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [selectedOccupation, setSelectedOccupation] = React.useState<string>()
-  const [annualSalaryRange, setAnnualSalaryRange] = React.useState<string>()
-  const [accountPurpose, setAccountPurpose] = React.useState<string>()
-  const [expectedMonthlyVolume, setExpectedMonthlyVolume] = React.useState<string>()
-  const [loading, setLoading] = React.useState(false)
+  const [selectedOccupation, setSelectedOccupation] = React.useState<string>();
+  const [annualSalaryRange, setAnnualSalaryRange] = React.useState<string>();
+  const [accountPurpose, setAccountPurpose] = React.useState<string>();
+  const [expectedMonthlyVolume, setExpectedMonthlyVolume] = React.useState<string>();
+  const [loading, setLoading] = React.useState(false);
 
   const allFieldsSelected =
-    selectedOccupation && annualSalaryRange && accountPurpose && expectedMonthlyVolume
+    selectedOccupation && annualSalaryRange && accountPurpose && expectedMonthlyVolume;
 
   const handleNext = () => {
-    if (!allFieldsSelected) return
-    setLoading(true)
+    if (!allFieldsSelected) return;
+    setLoading(true);
 
     // Mock delay — replace with actual API call when backend is ready
     setTimeout(() => {
-      setLoading(false)
-      navigation.navigate("cardOnboardingAcknowledgementScreen")
-    }, 500)
-  }
+      setLoading(false);
+      navigation.navigate('cardOnboardingAcknowledgementScreen');
+    }, 500);
+  };
 
   return (
     <Screen>
@@ -110,8 +109,8 @@ export const CardPersonalInformationScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   scrollView: {
@@ -129,9 +128,9 @@ const useStyles = makeStyles(() => ({
     gap: 6,
   },
   buttonsContainer: {
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-}))
+}));

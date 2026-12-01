@@ -1,122 +1,113 @@
-import * as React from "react"
+import theme from '@app/rne-theme/theme';
+import { ContactsCard } from '@app/screens/people-screen/contacts/contacts-card';
+import { AccountType } from '@app/types/wallet';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type * as React from 'react';
 
-import { act, fireEvent, render, screen } from "@testing-library/react-native"
+const mockNavigate = jest.fn();
+const mockRootNavigate = jest.fn();
+const mockGetParent = jest.fn(() => ({ navigate: mockRootNavigate }));
+const mockUseContactsCardQuery = jest.fn();
+const mockUseIsAuthed = jest.fn();
+const mockUseAccountRegistry = jest.fn();
+const mockUseSelfCustodialWallet = jest.fn();
+const mockListContacts = jest.fn();
+const mockToastShow = jest.fn();
 
-import { ThemeProvider } from "@rn-vui/themed"
-
-import theme from "@app/rne-theme/theme"
-import { ContactsCard } from "@app/screens/people-screen/contacts/contacts-card"
-import { AccountType } from "@app/types/wallet"
-
-const mockNavigate = jest.fn()
-const mockRootNavigate = jest.fn()
-const mockGetParent = jest.fn(() => ({ navigate: mockRootNavigate }))
-const mockUseContactsCardQuery = jest.fn()
-const mockUseIsAuthed = jest.fn()
-const mockUseAccountRegistry = jest.fn()
-const mockUseSelfCustodialWallet = jest.fn()
-const mockListContacts = jest.fn()
-const mockToastShow = jest.fn()
-
-jest.mock("@app/graphql/generated", () => ({
-  ...jest.requireActual("@app/graphql/generated"),
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
   useContactsCardQuery: (options: unknown) => mockUseContactsCardQuery(options),
-}))
+}));
 
-jest.mock("@app/graphql/is-authed-context", () => ({
+jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockUseIsAuthed(),
-}))
+}));
 
-jest.mock("@app/hooks/use-account-registry", () => ({
+jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => mockUseAccountRegistry(),
-}))
+}));
 
-jest.mock("@app/self-custodial/providers/wallet", () => ({
+jest.mock('@app/self-custodial/providers/wallet', () => ({
   useSelfCustodialWallet: () => mockUseSelfCustodialWallet(),
-}))
+}));
 
-jest.mock("@app/self-custodial/bridge", () => ({
+jest.mock('@app/self-custodial/bridge', () => ({
   listContacts: (...args: unknown[]) => mockListContacts(...args),
-}))
+}));
 
-jest.mock("@app/utils/toast", () => ({
+jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: unknown[]) => mockToastShow(...args),
-}))
+}));
 
-jest.mock("@app/hooks", () => ({
+jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: "blink.sv" } },
+    appConfig: { galoyInstance: { lnAddressHostname: 'blink.sv' } },
   }),
-}))
+}));
 
 /** Focus is modelled as mount: the callback runs once and its cleanup runs on unmount. */
-jest.mock("@react-navigation/native", () => {
-  const ReactActual = jest.requireActual<typeof React>("react")
+jest.mock('@react-navigation/native', () => {
+  const ReactActual = jest.requireActual<typeof React>('react');
   return {
     useNavigation: () => ({ navigate: mockNavigate, getParent: mockGetParent }),
     useFocusEffect: (callback: () => undefined | (() => void)) =>
       ReactActual.useEffect(callback, [callback]),
-  }
-})
+  };
+});
 
 /** The buttons have their own specs; here they only have to be pressable. */
-jest.mock("@app/components/atomic/galoy-icon-button", () => {
-  const { Pressable } = jest.requireActual("react-native")
+jest.mock('@app/components/atomic/galoy-icon-button', () => {
+  const { Pressable } = jest.requireActual('react-native');
   return {
     GaloyIconButton: ({ onPress, name }: { onPress: () => void; name: string }) => (
       <Pressable testID={`icon-button-${name}`} onPress={onPress} />
     ),
-  }
-})
+  };
+});
 
-jest.mock("@app/components/atomic/galoy-secondary-button", () => {
-  const { Pressable, Text } = jest.requireActual("react-native")
+jest.mock('@app/components/atomic/galoy-secondary-button', () => {
+  const { Pressable, Text } = jest.requireActual('react-native');
   return {
-    GaloySecondaryButton: ({
-      title,
-      onPress,
-    }: {
-      title: string
-      onPress: () => void
-    }) => (
+    GaloySecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
       <Pressable onPress={onPress}>
         <Text>{title}</Text>
       </Pressable>
     ),
-  }
-})
+  };
+});
 
 /** Real translations so headings read like production. */
-jest.mock("@app/i18n/i18n-react", () => {
-  const { loadLocale } = jest.requireActual("@app/i18n/i18n-util.sync")
-  const { i18nObject } = jest.requireActual("@app/i18n/i18n-util")
-  loadLocale("en")
-  const LL = i18nObject("en")
+jest.mock('@app/i18n/i18n-react', () => {
+  const { loadLocale } = jest.requireActual('@app/i18n/i18n-util.sync');
+  const { i18nObject } = jest.requireActual('@app/i18n/i18n-util');
+  loadLocale('en');
+  const LL = i18nObject('en');
 
-  return { useI18nContext: () => ({ LL, locale: "en" }) }
-})
+  return { useI18nContext: () => ({ LL, locale: 'en' }) };
+});
 
 type Deferred<T> = {
-  promise: Promise<T>
-  resolve: (value: T) => void
-}
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+};
 
 const deferred = <T,>(): Deferred<T> => {
-  let resolve!: (value: T) => void
+  let resolve!: (value: T) => void;
   const promise = new Promise<T>((res) => {
-    resolve = res
-  })
-  return { promise, resolve }
-}
+    resolve = res;
+  });
+  return { promise, resolve };
+};
 
 const gqlContact = (id: string, handle: string, transactionsCount: number) => ({
-  __typename: "UserContact" as const,
+  __typename: 'UserContact' as const,
   id,
   handle,
   username: handle,
   alias: null,
   transactionsCount,
-})
+});
 
 const sdkContact = (id: string, paymentIdentifier: string) => ({
   id,
@@ -124,345 +115,339 @@ const sdkContact = (id: string, paymentIdentifier: string) => ({
   paymentIdentifier,
   createdAt: 0,
   updatedAt: 0,
-})
+});
 
 const queryResult = (overrides: Record<string, unknown> = {}) => ({
   loading: false,
   data: undefined,
   error: undefined,
   ...overrides,
-})
+});
 
 const custodial = () =>
   mockUseAccountRegistry.mockReturnValue({
     activeAccount: { type: AccountType.Custodial },
-  })
+  });
 
 const selfCustodial = () =>
   mockUseAccountRegistry.mockReturnValue({
     activeAccount: { type: AccountType.SelfCustodial },
-  })
+  });
 
 const renderCard = () =>
   render(
     <ThemeProvider theme={theme}>
       <ContactsCard />
     </ThemeProvider>,
-  )
+  );
 
-describe("ContactsCard", () => {
+describe('ContactsCard', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockUseIsAuthed.mockReturnValue(true)
-    mockUseSelfCustodialWallet.mockReturnValue({ sdk: undefined })
-    mockUseContactsCardQuery.mockReturnValue(queryResult())
-    custodial()
-  })
+    jest.clearAllMocks();
+    mockUseIsAuthed.mockReturnValue(true);
+    mockUseSelfCustodialWallet.mockReturnValue({ sdk: undefined });
+    mockUseContactsCardQuery.mockReturnValue(queryResult());
+    custodial();
+  });
 
-  describe("custodial account", () => {
-    it("queries contacts from the network while showing cached ones", () => {
-      renderCard()
+  describe('custodial account', () => {
+    it('queries contacts from the network while showing cached ones', () => {
+      renderCard();
 
       expect(mockUseContactsCardQuery).toHaveBeenCalledWith({
         skip: false,
-        fetchPolicy: "cache-and-network",
-      })
-      expect(mockListContacts).not.toHaveBeenCalled()
-    })
+        fetchPolicy: 'cache-and-network',
+      });
+      expect(mockListContacts).not.toHaveBeenCalled();
+    });
 
-    it("skips the query when the user is not signed in", () => {
-      mockUseIsAuthed.mockReturnValue(false)
+    it('skips the query when the user is not signed in', () => {
+      mockUseIsAuthed.mockReturnValue(false);
 
-      renderCard()
+      renderCard();
 
       expect(mockUseContactsCardQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: true }),
-      )
-    })
+      );
+    });
 
-    it("treats a missing active account as custodial", () => {
-      mockUseAccountRegistry.mockReturnValue({ activeAccount: undefined })
+    it('treats a missing active account as custodial', () => {
+      mockUseAccountRegistry.mockReturnValue({ activeAccount: undefined });
 
-      renderCard()
+      renderCard();
 
-      expect(screen.getByText("Frequent Contacts")).toBeTruthy()
+      expect(screen.getByText('Frequent Contacts')).toBeTruthy();
       expect(mockUseContactsCardQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: false }),
-      )
-    })
+      );
+    });
 
-    it("shows a spinner while the query loads", () => {
-      mockUseContactsCardQuery.mockReturnValue(queryResult({ loading: true }))
+    it('shows a spinner while the query loads', () => {
+      mockUseContactsCardQuery.mockReturnValue(queryResult({ loading: true }));
 
-      renderCard()
+      renderCard();
 
-      expect(screen.getByText("Frequent Contacts")).toBeTruthy()
+      expect(screen.getByText('Frequent Contacts')).toBeTruthy();
       expect(
-        screen.UNSAFE_getByType(jest.requireActual("react-native").ActivityIndicator),
-      ).toBeTruthy()
-      expect(screen.queryByText("No Contacts Found")).toBeNull()
-    })
+        screen.UNSAFE_getByType(jest.requireActual('react-native').ActivityIndicator),
+      ).toBeTruthy();
+      expect(screen.queryByText('No Contacts Found')).toBeNull();
+    });
 
-    it("says there are no contacts when the query has no data yet", () => {
-      renderCard()
+    it('says there are no contacts when the query has no data yet', () => {
+      renderCard();
 
-      expect(screen.getByText("No Contacts Found")).toBeTruthy()
-      expect(screen.queryByText("View all contacts")).toBeNull()
-    })
+      expect(screen.getByText('No Contacts Found')).toBeTruthy();
+      expect(screen.queryByText('View all contacts')).toBeNull();
+    });
 
-    it("says there are no contacts when the user has no `me`", () => {
-      mockUseContactsCardQuery.mockReturnValue(queryResult({ data: { me: null } }))
+    it('says there are no contacts when the user has no `me`', () => {
+      mockUseContactsCardQuery.mockReturnValue(queryResult({ data: { me: null } }));
 
-      renderCard()
+      renderCard();
 
-      expect(screen.getByText("No Contacts Found")).toBeTruthy()
-    })
+      expect(screen.getByText('No Contacts Found')).toBeTruthy();
+    });
 
-    it("lists the three contacts with the most transactions, most first", () => {
+    it('lists the three contacts with the most transactions, most first', () => {
       mockUseContactsCardQuery.mockReturnValue(
         queryResult({
           data: {
             me: {
-              id: "me",
+              id: 'me',
               contacts: [
-                gqlContact("1", "one@blink.sv", 1),
-                gqlContact("2", "two@blink.sv", 9),
-                gqlContact("3", "three@blink.sv", 5),
-                gqlContact("4", "four@blink.sv", 7),
+                gqlContact('1', 'one@blink.sv', 1),
+                gqlContact('2', 'two@blink.sv', 9),
+                gqlContact('3', 'three@blink.sv', 5),
+                gqlContact('4', 'four@blink.sv', 7),
               ],
             },
           },
         }),
-      )
+      );
 
-      renderCard()
+      renderCard();
 
       const handles = screen
         .getAllByText(/@blink\.sv$/)
-        .map((node) => node.props.children as string)
-      expect(handles).toEqual(["two@blink.sv", "four@blink.sv", "three@blink.sv"])
-      expect(screen.queryByText("one@blink.sv")).toBeNull()
-    })
+        .map((node) => node.props.children as string);
+      expect(handles).toEqual(['two@blink.sv', 'four@blink.sv', 'three@blink.sv']);
+      expect(screen.queryByText('one@blink.sv')).toBeNull();
+    });
 
-    it("completes a bare handle with the instance hostname and trims it", () => {
+    it('completes a bare handle with the instance hostname and trims it', () => {
       mockUseContactsCardQuery.mockReturnValue(
         queryResult({
           data: {
             me: {
-              id: "me",
+              id: 'me',
               contacts: [
-                gqlContact("1", "  alice ", 3),
-                gqlContact("2", "bob@other.com", 2),
-                gqlContact("3", "   ", 1),
+                gqlContact('1', '  alice ', 3),
+                gqlContact('2', 'bob@other.com', 2),
+                gqlContact('3', '   ', 1),
               ],
             },
           },
         }),
-      )
+      );
 
-      renderCard()
+      renderCard();
 
-      expect(screen.getByText("alice@blink.sv")).toBeTruthy()
-      expect(screen.getByText("bob@other.com")).toBeTruthy()
+      expect(screen.getByText('alice@blink.sv')).toBeTruthy();
+      expect(screen.getByText('bob@other.com')).toBeTruthy();
       // A blank handle renders as empty text rather than a bare "@blink.sv".
-      expect(screen.queryByText("@blink.sv")).toBeNull()
-      expect(screen.getAllByTestId("icon-button-send")).toHaveLength(3)
-    })
+      expect(screen.queryByText('@blink.sv')).toBeNull();
+      expect(screen.getAllByTestId('icon-button-send')).toHaveLength(3);
+    });
 
-    it("renders an empty handle when the contact has none", () => {
+    it('renders an empty handle when the contact has none', () => {
       mockUseContactsCardQuery.mockReturnValue(
         queryResult({
           data: {
-            me: { id: "me", contacts: [{ ...gqlContact("1", "x", 1), handle: null }] },
+            me: { id: 'me', contacts: [{ ...gqlContact('1', 'x', 1), handle: null }] },
           },
         }),
-      )
+      );
 
-      renderCard()
+      renderCard();
 
-      expect(screen.getAllByTestId("icon-button-send")).toHaveLength(1)
-      expect(screen.queryByText(/@/)).toBeNull()
-    })
+      expect(screen.getAllByTestId('icon-button-send')).toHaveLength(1);
+      expect(screen.queryByText(/@/)).toBeNull();
+    });
 
-    it("opens the send flow on the root stack with the untrimmed handle", () => {
+    it('opens the send flow on the root stack with the untrimmed handle', () => {
       mockUseContactsCardQuery.mockReturnValue(
         queryResult({
-          data: { me: { id: "me", contacts: [gqlContact("1", " alice ", 1)] } },
+          data: { me: { id: 'me', contacts: [gqlContact('1', ' alice ', 1)] } },
         }),
-      )
+      );
 
-      renderCard()
-      fireEvent.press(screen.getByTestId("icon-button-send"))
+      renderCard();
+      fireEvent.press(screen.getByTestId('icon-button-send'));
 
-      expect(mockRootNavigate).toHaveBeenCalledWith("sendBitcoinDestination", {
-        username: " alice ",
-      })
-      expect(mockNavigate).not.toHaveBeenCalled()
-    })
+      expect(mockRootNavigate).toHaveBeenCalledWith('sendBitcoinDestination', {
+        username: ' alice ',
+      });
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
 
-    it("opens all contacts from the view-all button", () => {
+    it('opens all contacts from the view-all button', () => {
       mockUseContactsCardQuery.mockReturnValue(
         queryResult({
-          data: { me: { id: "me", contacts: [gqlContact("1", "a@blink.sv", 1)] } },
+          data: { me: { id: 'me', contacts: [gqlContact('1', 'a@blink.sv', 1)] } },
         }),
-      )
+      );
 
-      renderCard()
-      fireEvent.press(screen.getByText("View all contacts"))
+      renderCard();
+      fireEvent.press(screen.getByText('View all contacts'));
 
-      expect(mockNavigate).toHaveBeenCalledWith("allContacts")
-    })
+      expect(mockNavigate).toHaveBeenCalledWith('allContacts');
+    });
 
-    it("toasts the query error", () => {
-      mockUseContactsCardQuery.mockReturnValue(
-        queryResult({ error: new Error("network down") }),
-      )
+    it('toasts the query error', () => {
+      mockUseContactsCardQuery.mockReturnValue(queryResult({ error: new Error('network down') }));
 
-      renderCard()
+      renderCard();
 
       expect(mockToastShow).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "network down" }),
-      )
-    })
-  })
+        expect.objectContaining({ message: 'network down' }),
+      );
+    });
+  });
 
-  describe("self-custodial account", () => {
+  describe('self-custodial account', () => {
     beforeEach(() => {
-      selfCustodial()
-    })
+      selfCustodial();
+    });
 
-    it("skips the network query and heads the card as all contacts", () => {
-      renderCard()
+    it('skips the network query and heads the card as all contacts', () => {
+      renderCard();
 
       expect(mockUseContactsCardQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: true }),
-      )
-      expect(screen.getByText("All Contacts")).toBeTruthy()
-    })
+      );
+      expect(screen.getByText('All Contacts')).toBeTruthy();
+    });
 
-    it("does not load contacts before the wallet sdk is ready", () => {
-      renderCard()
+    it('does not load contacts before the wallet sdk is ready', () => {
+      renderCard();
 
-      expect(mockListContacts).not.toHaveBeenCalled()
-      expect(screen.getByText("No Contacts Found")).toBeTruthy()
-    })
+      expect(mockListContacts).not.toHaveBeenCalled();
+      expect(screen.getByText('No Contacts Found')).toBeTruthy();
+    });
 
-    it("does not toast a query error", () => {
-      mockUseContactsCardQuery.mockReturnValue(queryResult({ error: new Error("boom") }))
+    it('does not toast a query error', () => {
+      mockUseContactsCardQuery.mockReturnValue(queryResult({ error: new Error('boom') }));
 
-      renderCard()
+      renderCard();
 
-      expect(mockToastShow).not.toHaveBeenCalled()
-    })
+      expect(mockToastShow).not.toHaveBeenCalled();
+    });
 
     it("ignores the query's loading state", () => {
-      mockUseContactsCardQuery.mockReturnValue(queryResult({ loading: true }))
+      mockUseContactsCardQuery.mockReturnValue(queryResult({ loading: true }));
 
-      renderCard()
+      renderCard();
 
-      expect(screen.getByText("No Contacts Found")).toBeTruthy()
-    })
+      expect(screen.getByText('No Contacts Found')).toBeTruthy();
+    });
 
-    it("loads the three most recent contacts from the sdk and lists their handles as-is", async () => {
-      const sdk = { name: "sdk" }
-      mockUseSelfCustodialWallet.mockReturnValue({ sdk })
-      const pending = deferred<ReturnType<typeof sdkContact>[]>()
-      mockListContacts.mockReturnValue(pending.promise)
+    it('loads the three most recent contacts from the sdk and lists their handles as-is', async () => {
+      const sdk = { name: 'sdk' };
+      mockUseSelfCustodialWallet.mockReturnValue({ sdk });
+      const pending = deferred<ReturnType<typeof sdkContact>[]>();
+      mockListContacts.mockReturnValue(pending.promise);
 
-      renderCard()
+      renderCard();
 
-      expect(mockListContacts).toHaveBeenCalledWith(sdk, { limit: 3 })
+      expect(mockListContacts).toHaveBeenCalledWith(sdk, { limit: 3 });
       expect(
-        screen.UNSAFE_getByType(jest.requireActual("react-native").ActivityIndicator),
-      ).toBeTruthy()
+        screen.UNSAFE_getByType(jest.requireActual('react-native').ActivityIndicator),
+      ).toBeTruthy();
 
       await act(async () => {
-        pending.resolve([sdkContact("a", "alice"), sdkContact("b", "bob@spark.io")])
-      })
+        pending.resolve([sdkContact('a', 'alice'), sdkContact('b', 'bob@spark.io')]);
+      });
 
       // Bare handles are not completed with the hostname for self-custodial contacts.
-      expect(screen.getByText("alice")).toBeTruthy()
-      expect(screen.getByText("bob@spark.io")).toBeTruthy()
-      expect(screen.queryByText("alice@blink.sv")).toBeNull()
+      expect(screen.getByText('alice')).toBeTruthy();
+      expect(screen.getByText('bob@spark.io')).toBeTruthy();
+      expect(screen.queryByText('alice@blink.sv')).toBeNull();
 
-      fireEvent.press(screen.getAllByTestId("icon-button-send")[0])
-      expect(mockRootNavigate).toHaveBeenCalledWith("sendBitcoinDestination", {
-        username: "alice",
-      })
-    })
+      fireEvent.press(screen.getAllByTestId('icon-button-send')[0]);
+      expect(mockRootNavigate).toHaveBeenCalledWith('sendBitcoinDestination', {
+        username: 'alice',
+      });
+    });
 
-    it("says there are no contacts when the sdk returns none", async () => {
-      mockUseSelfCustodialWallet.mockReturnValue({ sdk: {} })
-      mockListContacts.mockResolvedValue([])
+    it('says there are no contacts when the sdk returns none', async () => {
+      mockUseSelfCustodialWallet.mockReturnValue({ sdk: {} });
+      mockListContacts.mockResolvedValue([]);
 
-      renderCard()
-      await act(async () => {})
+      renderCard();
+      await act(async () => {});
 
-      expect(screen.getByText("No Contacts Found")).toBeTruthy()
-    })
+      expect(screen.getByText('No Contacts Found')).toBeTruthy();
+    });
 
-    it("drops a result that arrives after the wallet sdk changed", async () => {
-      const first = deferred<ReturnType<typeof sdkContact>[]>()
-      const second = deferred<ReturnType<typeof sdkContact>[]>()
-      mockListContacts
-        .mockReturnValueOnce(first.promise)
-        .mockReturnValueOnce(second.promise)
-      mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: "old" } })
+    it('drops a result that arrives after the wallet sdk changed', async () => {
+      const first = deferred<ReturnType<typeof sdkContact>[]>();
+      const second = deferred<ReturnType<typeof sdkContact>[]>();
+      mockListContacts.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+      mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: 'old' } });
 
-      const view = renderCard()
+      const view = renderCard();
 
-      mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: "new" } })
+      mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: 'new' } });
       view.rerender(
         <ThemeProvider theme={theme}>
           <ContactsCard />
         </ThemeProvider>,
-      )
-      expect(mockListContacts).toHaveBeenCalledTimes(2)
+      );
+      expect(mockListContacts).toHaveBeenCalledTimes(2);
 
       await act(async () => {
-        second.resolve([sdkContact("n", "new-contact")])
-      })
+        second.resolve([sdkContact('n', 'new-contact')]);
+      });
       await act(async () => {
-        first.resolve([sdkContact("o", "old-contact")])
-      })
+        first.resolve([sdkContact('o', 'old-contact')]);
+      });
 
-      expect(screen.getByText("new-contact")).toBeTruthy()
-      expect(screen.queryByText("old-contact")).toBeNull()
-    })
+      expect(screen.getByText('new-contact')).toBeTruthy();
+      expect(screen.queryByText('old-contact')).toBeNull();
+    });
 
-    it("keeps loading when a stale request settles before the current one", async () => {
-      const { ActivityIndicator } = jest.requireActual("react-native")
-      const first = deferred<ReturnType<typeof sdkContact>[]>()
-      const second = deferred<ReturnType<typeof sdkContact>[]>()
-      mockListContacts
-        .mockReturnValueOnce(first.promise)
-        .mockReturnValueOnce(second.promise)
-      mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: "old" } })
+    it('keeps loading when a stale request settles before the current one', async () => {
+      const { ActivityIndicator } = jest.requireActual('react-native');
+      const first = deferred<ReturnType<typeof sdkContact>[]>();
+      const second = deferred<ReturnType<typeof sdkContact>[]>();
+      mockListContacts.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+      mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: 'old' } });
 
-      const view = renderCard()
+      const view = renderCard();
 
-      mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: "new" } })
+      mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: 'new' } });
       view.rerender(
         <ThemeProvider theme={theme}>
           <ContactsCard />
         </ThemeProvider>,
-      )
+      );
 
       await act(async () => {
-        first.resolve([sdkContact("o", "old-contact")])
-      })
+        first.resolve([sdkContact('o', 'old-contact')]);
+      });
 
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy()
-      expect(screen.queryByText("No Contacts Found")).toBeNull()
-      expect(screen.queryByText("old-contact")).toBeNull()
+      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      expect(screen.queryByText('No Contacts Found')).toBeNull();
+      expect(screen.queryByText('old-contact')).toBeNull();
 
       await act(async () => {
-        second.resolve([sdkContact("n", "new-contact")])
-      })
+        second.resolve([sdkContact('n', 'new-contact')]);
+      });
 
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull()
-      expect(screen.getByText("new-contact")).toBeTruthy()
-      expect(screen.queryByText("old-contact")).toBeNull()
-    })
-  })
-})
+      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+      expect(screen.getByText('new-contact')).toBeTruthy();
+      expect(screen.queryByText('old-contact')).toBeNull();
+    });
+  });
+});

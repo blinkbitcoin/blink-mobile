@@ -1,118 +1,116 @@
-import React, { useState, createContext, useContext, useCallback, useMemo } from "react"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
-import CustomModal from "../custom-modal/custom-modal"
+import { GaloyIcon, type IconNamesType } from '../atomic/galoy-icon';
+import CustomModal from '../custom-modal/custom-modal';
 
 type NotifyModalArgs = {
-  title: string
-  text: string
-  icon?: IconNamesType
-  primaryButtonTitle: string
-  primaryButtonAction?: () => Promise<void>
-  secondaryButtonTitle?: string
-  secondaryButtonAction?: () => Promise<void>
-  dismissAction?: () => void
-}
+  title: string;
+  text: string;
+  icon?: IconNamesType;
+  primaryButtonTitle: string;
+  primaryButtonAction?: () => Promise<void>;
+  secondaryButtonTitle?: string;
+  secondaryButtonAction?: () => Promise<void>;
+  dismissAction?: () => void;
+};
 
 type NotifyCardArgs = {
-  title: string
-  text: string
-  icon?: IconNamesType
-  action: () => Promise<void>
-  dismissAction?: () => void
-}
+  title: string;
+  text: string;
+  icon?: IconNamesType;
+  action: () => Promise<void>;
+  dismissAction?: () => void;
+};
 
 type NotificationModalContextType = {
-  notifyModal: (args: NotifyModalArgs) => void
-  notifyCard: (args: NotifyCardArgs) => void
-  cardInfo: NotificationCardProps | undefined
-}
+  notifyModal: (args: NotifyModalArgs) => void;
+  notifyCard: (args: NotifyCardArgs) => void;
+  cardInfo: NotificationCardProps | undefined;
+};
 
 type NotificationCardProps = {
-  title: string
-  text: string
-  icon?: IconNamesType
-  action: () => Promise<void>
-  loading?: boolean
-  dismissAction?: () => void
-}
+  title: string;
+  text: string;
+  icon?: IconNamesType;
+  action: () => Promise<void>;
+  loading?: boolean;
+  dismissAction?: () => void;
+};
 
 export const NotificationModalContext = createContext<NotificationModalContextType>({
   notifyModal: () => {},
   notifyCard: () => {},
   cardInfo: undefined,
-})
+});
 
-export const NotificationsProvider: React.FC<React.PropsWithChildren> = ({
-  children,
-}) => {
-  const [modalNotifications, setModalNotifications] = useState<NotifyModalArgs[]>([])
-  const [modalPrimaryIsLoading, setModalPrimaryIsLoading] = useState(false)
-  const [modalSecondaryIsLoading, setModalSecondaryIsLoading] = useState(false)
-  const [cardNotifications, setCardNotifications] = useState<NotifyCardArgs[]>([])
-  const [cardIsLoading, setCardIsLoading] = useState(false)
+export const NotificationsProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const [modalNotifications, setModalNotifications] = useState<NotifyModalArgs[]>([]);
+  const [modalPrimaryIsLoading, setModalPrimaryIsLoading] = useState(false);
+  const [modalSecondaryIsLoading, setModalSecondaryIsLoading] = useState(false);
+  const [cardNotifications, setCardNotifications] = useState<NotifyCardArgs[]>([]);
+  const [cardIsLoading, setCardIsLoading] = useState(false);
 
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
   const notifyModal = useCallback(
     (args: NotifyModalArgs) => {
-      setModalNotifications((notifications) => [...notifications, args])
+      setModalNotifications((notifications) => [...notifications, args]);
     },
     [setModalNotifications],
-  )
+  );
 
   const dismissModal = useCallback(() => {
-    setModalNotifications((notifications) => notifications.slice(1))
-  }, [setModalNotifications])
+    setModalNotifications((notifications) => notifications.slice(1));
+  }, [setModalNotifications]);
 
   const notifyCard = useCallback(
     (args: NotifyCardArgs) => {
-      setCardNotifications((notifications) => [...notifications, args])
+      setCardNotifications((notifications) => [...notifications, args]);
     },
     [setCardNotifications],
-  )
+  );
 
   const dismissCard = useCallback(() => {
-    setCardNotifications((notifications) => notifications.slice(1))
-  }, [setCardNotifications])
+    setCardNotifications((notifications) => notifications.slice(1));
+  }, [setCardNotifications]);
 
-  const activeCard = cardNotifications[0]
-  const activeNotification = modalNotifications[0]
+  const activeCard = cardNotifications[0];
+  const activeNotification = modalNotifications[0];
 
   const modalInfo = useMemo(() => {
     if (!activeNotification) {
-      return null
+      return null;
     }
 
     const toggleModal = () => {
-      dismissModal()
+      dismissModal();
       if (activeNotification.dismissAction) {
-        activeNotification.dismissAction()
+        activeNotification.dismissAction();
       }
-    }
+    };
 
     const primaryButtonAction = async () => {
       if (activeNotification.primaryButtonAction) {
-        setModalPrimaryIsLoading(true)
-        await activeNotification.primaryButtonAction()
-        setModalPrimaryIsLoading(false)
+        setModalPrimaryIsLoading(true);
+        await activeNotification.primaryButtonAction();
+        setModalPrimaryIsLoading(false);
       }
-      dismissModal()
-    }
+      dismissModal();
+    };
 
     const secondaryButtonAction = async () => {
       if (activeNotification.secondaryButtonAction) {
-        setModalSecondaryIsLoading(true)
-        await activeNotification.secondaryButtonAction()
-        setModalSecondaryIsLoading(false)
+        setModalSecondaryIsLoading(true);
+        await activeNotification.secondaryButtonAction();
+        setModalSecondaryIsLoading(false);
       }
-      dismissModal()
-    }
+      dismissModal();
+    };
 
     return {
       title: activeNotification.title,
@@ -125,32 +123,27 @@ export const NotificationsProvider: React.FC<React.PropsWithChildren> = ({
       secondaryButtonAction,
       text: activeNotification.text,
       icon: activeNotification.icon,
-    }
-  }, [
-    activeNotification,
-    dismissModal,
-    setModalPrimaryIsLoading,
-    setModalSecondaryIsLoading,
-  ])
+    };
+  }, [activeNotification, dismissModal, setModalPrimaryIsLoading, setModalSecondaryIsLoading]);
 
   const cardInfo = useMemo(() => {
     if (!activeCard) {
-      return undefined
+      return undefined;
     }
 
     const action = async () => {
-      setCardIsLoading(true)
-      await activeCard.action()
-      dismissCard()
-      setCardIsLoading(false)
-    }
+      setCardIsLoading(true);
+      await activeCard.action();
+      dismissCard();
+      setCardIsLoading(false);
+    };
 
     const dismissAction = () => {
-      dismissCard()
+      dismissCard();
       if (activeCard.dismissAction) {
-        activeCard.dismissAction()
+        activeCard.dismissAction();
       }
-    }
+    };
 
     return {
       title: activeCard.title,
@@ -159,8 +152,8 @@ export const NotificationsProvider: React.FC<React.PropsWithChildren> = ({
       action,
       loading: cardIsLoading,
       dismissAction,
-    }
-  }, [activeCard, dismissCard, cardIsLoading])
+    };
+  }, [activeCard, dismissCard, cardIsLoading]);
 
   return (
     <NotificationModalContext.Provider
@@ -201,13 +194,13 @@ export const NotificationsProvider: React.FC<React.PropsWithChildren> = ({
         />
       )}
     </NotificationModalContext.Provider>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   bodyText: {
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));
 
-export const useNotifications = () => useContext(NotificationModalContext)
+export const useNotifications = () => useContext(NotificationModalContext);

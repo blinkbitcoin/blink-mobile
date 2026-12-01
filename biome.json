@@ -1,8 +1,6 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
-  "extends": [
-    "@blinkbitcoin/app-tooling/presets/biome"
-  ],
+  "extends": ["@blinkbitcoin/app-tooling/presets/biome"],
   "files": {
     "includes": [
       "!app/graphql/generated.*",
@@ -28,10 +26,7 @@
   },
   "overrides": [
     {
-      "includes": [
-        "app/utils/storage/legacy-key-store.ts",
-        "app/utils/storage/secureStorage.ts"
-      ],
+      "includes": ["app/utils/storage/legacy-key-store.ts", "app/utils/storage/secureStorage.ts"],
       "linter": {
         "rules": {
           "style": {

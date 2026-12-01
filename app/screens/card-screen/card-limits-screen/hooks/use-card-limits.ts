@@ -1,13 +1,12 @@
-import { useCallback, useState } from "react"
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
+import { useCardUpdateLimitsMutation } from '@app/graphql/generated';
+import { getErrorMessages } from '@app/graphql/utils';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { toMinorUnit } from '@app/utils/helper';
+import { toastShow } from '@app/utils/toast';
+import { useCallback, useState } from 'react';
 
-import { useCardUpdateLimitsMutation } from "@app/graphql/generated"
-import { getErrorMessages } from "@app/graphql/utils"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { toMinorUnit } from "@app/utils/helper"
-import { toastShow } from "@app/utils/toast"
-
-import type { LimitField } from "./types"
+import type { LimitField } from './types';
 
 gql`
   mutation cardUpdateLimits($input: CardUpdateInput!) {
@@ -17,69 +16,69 @@ gql`
       monthlyLimitCents
     }
   }
-`
+`;
 
-type UpdatingField = LimitField | null
+type UpdatingField = LimitField | null;
 
 export const useCardLimits = (cardId: string) => {
-  const [cardUpdateLimitsMutation] = useCardUpdateLimitsMutation()
-  const { LL } = useI18nContext()
-  const [updatingField, setUpdatingField] = useState<UpdatingField>(null)
+  const [cardUpdateLimitsMutation] = useCardUpdateLimitsMutation();
+  const { LL } = useI18nContext();
+  const [updatingField, setUpdatingField] = useState<UpdatingField>(null);
 
   const handleUpdateLimit = useCallback(
     async (field: LimitField, dollars: string) => {
-      const limitInputKey: Record<LimitField, "dailyLimitCents" | "monthlyLimitCents"> = {
-        daily: "dailyLimitCents",
-        monthly: "monthlyLimitCents",
-      }
+      const limitInputKey: Record<LimitField, 'dailyLimitCents' | 'monthlyLimitCents'> = {
+        daily: 'dailyLimitCents',
+        monthly: 'monthlyLimitCents',
+      };
 
-      const minorUnits = toMinorUnit(dollars)
+      const minorUnits = toMinorUnit(dollars);
       if (minorUnits <= 0) {
-        toastShow({ message: LL.CardFlow.CardLimits.limitMustBePositive(), LL })
-        return
+        toastShow({ message: LL.CardFlow.CardLimits.limitMustBePositive(), LL });
+        return;
       }
 
-      setUpdatingField(field)
+      setUpdatingField(field);
       try {
         const { data, error } = await cardUpdateLimitsMutation({
           variables: { input: { cardId, [limitInputKey[field]]: minorUnits } },
-        })
+        });
 
         if (error) {
-          toastShow({ message: getErrorMessages(error), LL })
-          return
+          toastShow({ message: getErrorMessages(error), LL });
+          return;
         }
 
         if (!data?.cardUpdate) {
-          toastShow({ message: LL.CardFlow.CardLimits.limitUpdateError(), LL })
-          return
+          toastShow({ message: LL.CardFlow.CardLimits.limitUpdateError(), LL });
+          return;
         }
 
         toastShow({
           message: LL.CardFlow.CardLimits.limitUpdateSuccess(),
           LL,
-          type: "success",
-        })
+          type: 'success',
+        });
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : LL.CardFlow.CardLimits.limitUpdateError()
-        toastShow({ message, LL })
+          err instanceof Error ? err.message : LL.CardFlow.CardLimits.limitUpdateError();
+        toastShow({ message, LL });
       } finally {
-        setUpdatingField(null)
+        setUpdatingField(null);
       }
     },
     [cardUpdateLimitsMutation, cardId, LL],
-  )
+  );
 
   const handleUpdateDailyLimit = useCallback(
-    (dollars: string) => handleUpdateLimit("daily", dollars),
+    (dollars: string) => handleUpdateLimit('daily', dollars),
     [handleUpdateLimit],
-  )
+  );
 
   const handleUpdateMonthlyLimit = useCallback(
-    (dollars: string) => handleUpdateLimit("monthly", dollars),
+    (dollars: string) => handleUpdateLimit('monthly', dollars),
     [handleUpdateLimit],
-  )
+  );
 
-  return { handleUpdateDailyLimit, handleUpdateMonthlyLimit, updatingField }
-}
+  return { handleUpdateDailyLimit, handleUpdateMonthlyLimit, updatingField };
+};

@@ -1,45 +1,40 @@
-import React from "react"
-import { render, screen } from "@testing-library/react-native"
+import { updateDeviceSessionCount } from '@app/graphql/client-only-query';
+import { AuthenticationCheckScreen } from '@app/screens/authentication-screen/authentication-check-screen';
+import BiometricWrapper from '@app/utils/biometricAuthentication';
+import { AuthenticationScreenPurpose, PinScreenPurpose } from '@app/utils/enum';
+import type { SecureExists } from '@app/utils/storage/secure-store';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { render, screen } from '@testing-library/react-native';
+import type React from 'react';
+import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen, ContextForScreenWithTheme } from '../../../__tests__/screens/helper';
 
-import { AuthenticationCheckScreen } from "@app/screens/authentication-screen/authentication-check-screen"
-import { updateDeviceSessionCount } from "@app/graphql/client-only-query"
-import BiometricWrapper from "@app/utils/biometricAuthentication"
-import { AuthenticationScreenPurpose, PinScreenPurpose } from "@app/utils/enum"
-import KeyStoreWrapper from "@app/utils/storage/secureStorage"
-import type { SecureExists } from "@app/utils/storage/secure-store"
+const mockReplace = jest.fn();
+const mockGoBack = jest.fn();
+const mockSetAppUnlocked = jest.fn();
 
-import {
-  ContextForScreen,
-  ContextForScreenWithTheme,
-} from "../../../__tests__/screens/helper"
-import { flushEffects } from "../../../__tests__/helpers/flush-effects"
+let mockRouteParams: { isResume?: boolean } | undefined;
 
-const mockReplace = jest.fn()
-const mockGoBack = jest.fn()
-const mockSetAppUnlocked = jest.fn()
-
-let mockRouteParams: { isResume?: boolean } | undefined
-
-jest.mock("@react-navigation/native", () => ({
-  ...jest.requireActual("@react-navigation/native"),
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ replace: mockReplace, goBack: mockGoBack }),
   useRoute: () => ({ params: mockRouteParams }),
-}))
+}));
 
-jest.mock("@app/navigation/navigation-container-wrapper", () => ({
+jest.mock('@app/navigation/navigation-container-wrapper', () => ({
   useAuthenticationContext: () => ({ setAppUnlocked: mockSetAppUnlocked }),
-}))
+}));
 
-jest.mock("@app/graphql/client-only-query", () => ({
+jest.mock('@app/graphql/client-only-query', () => ({
   updateDeviceSessionCount: jest.fn(),
-}))
+}));
 
-jest.mock("@app/utils/biometricAuthentication", () => ({
+jest.mock('@app/utils/biometricAuthentication', () => ({
   __esModule: true,
   default: { isSensorAvailable: jest.fn() },
-}))
+}));
 
-jest.mock("@app/utils/storage/secureStorage", () => ({
+jest.mock('@app/utils/storage/secureStorage', () => ({
   __esModule: true,
   default: {
     readIsPinEnabled: jest.fn(),
@@ -47,161 +42,161 @@ jest.mock("@app/utils/storage/secureStorage", () => ({
     /** Read by the account registry the screen renders under. */
     getSessionProfiles: jest.fn().mockResolvedValue([]),
   },
-}))
+}));
 
-jest.mock("@app/assets/logo/app-logo-dark.svg", () => "AppLogoDark")
-jest.mock("@app/assets/logo/blink-logo-light.svg", () => "AppLogoLight")
+jest.mock('@app/assets/logo/app-logo-dark.svg', () => 'AppLogoDark');
+jest.mock('@app/assets/logo/blink-logo-light.svg', () => 'AppLogoLight');
 
-const AppLogoDark = "AppLogoDark" as unknown as React.ComponentType
-const AppLogoLight = "AppLogoLight" as unknown as React.ComponentType
+const AppLogoDark = 'AppLogoDark' as unknown as React.ComponentType;
+const AppLogoLight = 'AppLogoLight' as unknown as React.ComponentType;
 
-const mockedKeyStore = jest.mocked(KeyStoreWrapper)
-const mockedBiometrics = jest.mocked(BiometricWrapper)
+const mockedKeyStore = jest.mocked(KeyStoreWrapper);
+const mockedBiometrics = jest.mocked(BiometricWrapper);
 
 /** The screen fails closed, so a lock is "off" only on a definite `no`. */
 const enablement = (isEnabled: boolean): SecureExists =>
-  isEnabled ? { status: "yes" } : { status: "no" }
+  isEnabled ? { status: 'yes' } : { status: 'no' };
 
 const renderScreen = () =>
   render(
     <ContextForScreen>
       <AuthenticationCheckScreen />
     </ContextForScreen>,
-  )
+  );
 
 const setLock = ({
   pin,
   biometrics,
   sensor = true,
 }: {
-  pin: boolean
-  biometrics: boolean
-  sensor?: boolean
+  pin: boolean;
+  biometrics: boolean;
+  sensor?: boolean;
 }) => {
-  mockedKeyStore.readIsPinEnabled.mockResolvedValue(enablement(pin))
-  mockedKeyStore.readIsBiometricsEnabled.mockResolvedValue(enablement(biometrics))
-  mockedBiometrics.isSensorAvailable.mockResolvedValue(sensor)
-}
+  mockedKeyStore.readIsPinEnabled.mockResolvedValue(enablement(pin));
+  mockedKeyStore.readIsBiometricsEnabled.mockResolvedValue(enablement(biometrics));
+  mockedBiometrics.isSensorAvailable.mockResolvedValue(sensor);
+};
 
-describe("AuthenticationCheckScreen", () => {
+describe('AuthenticationCheckScreen', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockRouteParams = undefined
-    setLock({ pin: true, biometrics: false })
-  })
+    jest.clearAllMocks();
+    mockRouteParams = undefined;
+    setLock({ pin: true, biometrics: false });
+  });
 
   /** A storage fault must send the user to a lock they can pass, never past a
    *  lock they cannot see. */
-  it("routes to the screen that has a way out when the store cannot say whether a lock is set", async () => {
+  it('routes to the screen that has a way out when the store cannot say whether a lock is set', async () => {
     mockedKeyStore.readIsPinEnabled.mockResolvedValue({
-      status: "failed",
-      err: new Error("keystore locked"),
-    })
+      status: 'failed',
+      err: new Error('keystore locked'),
+    });
     mockedKeyStore.readIsBiometricsEnabled.mockResolvedValue({
-      status: "failed",
-      err: new Error("keystore locked"),
-    })
-    mockedBiometrics.isSensorAvailable.mockResolvedValue(false)
+      status: 'failed',
+      err: new Error('keystore locked'),
+    });
+    mockedBiometrics.isSensorAvailable.mockResolvedValue(false);
 
-    renderScreen()
-    await flushEffects()
+    renderScreen();
+    await flushEffects();
 
     // Never the bare keypad: it would compare against a secret it cannot read
     // either, and it offers no logout.
     expect(mockReplace).toHaveBeenCalledWith(
-      "authentication",
+      'authentication',
       expect.objectContaining({ isPinEnabled: true }),
-    )
-  })
+    );
+  });
 
-  describe("carrying the resume flag to the unlock screen", () => {
-    it("marks the biometric screen as a resume", async () => {
-      setLock({ pin: true, biometrics: true })
-      mockRouteParams = { isResume: true }
-      renderScreen()
-      await flushEffects()
+  describe('carrying the resume flag to the unlock screen', () => {
+    it('marks the biometric screen as a resume', async () => {
+      setLock({ pin: true, biometrics: true });
+      mockRouteParams = { isResume: true };
+      renderScreen();
+      await flushEffects();
 
-      expect(mockReplace).toHaveBeenCalledWith("authentication", {
+      expect(mockReplace).toHaveBeenCalledWith('authentication', {
         screenPurpose: AuthenticationScreenPurpose.Authenticate,
         isPinEnabled: true,
         isResume: true,
-      })
-    })
+      });
+    });
 
-    it("marks the pin screen as a resume", async () => {
-      mockRouteParams = { isResume: true }
-      renderScreen()
-      await flushEffects()
+    it('marks the pin screen as a resume', async () => {
+      mockRouteParams = { isResume: true };
+      renderScreen();
+      await flushEffects();
 
-      expect(mockReplace).toHaveBeenCalledWith("pin", {
+      expect(mockReplace).toHaveBeenCalledWith('pin', {
         screenPurpose: PinScreenPurpose.AuthenticatePin,
         isResume: true,
-      })
-    })
+      });
+    });
 
-    it("leaves a cold start unmarked", async () => {
-      renderScreen()
-      await flushEffects()
+    it('leaves a cold start unmarked', async () => {
+      renderScreen();
+      await flushEffects();
 
-      expect(mockReplace).toHaveBeenCalledWith("pin", {
+      expect(mockReplace).toHaveBeenCalledWith('pin', {
         screenPurpose: PinScreenPurpose.AuthenticatePin,
         isResume: false,
-      })
-    })
-  })
+      });
+    });
+  });
 
-  describe("with no lock configured", () => {
-    it("opens the home screen and counts the session on a cold start", async () => {
-      setLock({ pin: false, biometrics: false })
-      renderScreen()
-      await flushEffects()
+  describe('with no lock configured', () => {
+    it('opens the home screen and counts the session on a cold start', async () => {
+      setLock({ pin: false, biometrics: false });
+      renderScreen();
+      await flushEffects();
 
-      expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1)
-      expect(updateDeviceSessionCount).toHaveBeenCalledTimes(1)
-      expect(mockReplace).toHaveBeenCalledWith("Primary")
-    })
+      expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1);
+      expect(updateDeviceSessionCount).toHaveBeenCalledTimes(1);
+      expect(mockReplace).toHaveBeenCalledWith('Primary');
+    });
 
-    it("steps back on a resume whose lock was turned off, opening no session", async () => {
-      setLock({ pin: false, biometrics: false })
-      mockRouteParams = { isResume: true }
-      renderScreen()
-      await flushEffects()
+    it('steps back on a resume whose lock was turned off, opening no session', async () => {
+      setLock({ pin: false, biometrics: false });
+      mockRouteParams = { isResume: true };
+      renderScreen();
+      await flushEffects();
 
-      expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1)
-      expect(mockGoBack).toHaveBeenCalledTimes(1)
-      expect(updateDeviceSessionCount).not.toHaveBeenCalled()
-      expect(mockReplace).not.toHaveBeenCalled()
-    })
-  })
+      expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1);
+      expect(mockGoBack).toHaveBeenCalledTimes(1);
+      expect(updateDeviceSessionCount).not.toHaveBeenCalled();
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
+  });
 
-  it("shows the light logo under the default theme", async () => {
-    renderScreen()
-    await flushEffects()
+  it('shows the light logo under the default theme', async () => {
+    renderScreen();
+    await flushEffects();
 
-    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeTruthy()
-    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeNull()
-  })
+    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeTruthy();
+    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeNull();
+  });
 
-  it("swaps in the dark logo when the theme is dark", async () => {
+  it('swaps in the dark logo when the theme is dark', async () => {
     render(
       <ContextForScreenWithTheme mode="dark">
         <AuthenticationCheckScreen />
       </ContextForScreenWithTheme>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeTruthy()
-    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeNull()
-  })
+    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeTruthy();
+    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeNull();
+  });
 
-  it("keeps the pin screen when the sensor is unavailable, even with biometrics on", async () => {
-    setLock({ pin: true, biometrics: true, sensor: false })
-    renderScreen()
-    await flushEffects()
+  it('keeps the pin screen when the sensor is unavailable, even with biometrics on', async () => {
+    setLock({ pin: true, biometrics: true, sensor: false });
+    renderScreen();
+    await flushEffects();
 
-    expect(mockReplace).toHaveBeenCalledWith("pin", {
+    expect(mockReplace).toHaveBeenCalledWith('pin', {
       screenPurpose: PinScreenPurpose.AuthenticatePin,
       isResume: false,
-    })
-  })
-})
+    });
+  });
+});

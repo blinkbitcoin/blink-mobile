@@ -1,7 +1,7 @@
-import { Platform } from "react-native"
-import RNSecureKeyStore from "react-native-secure-key-store"
+import { Platform } from 'react-native';
+import RNSecureKeyStore from 'react-native-secure-key-store';
 
-import type { SecureRead } from "./secure-store"
+import type { SecureRead } from './secure-store';
 
 /**
  * The module that owns the uninstall guard below, so that a legacy touch cannot
@@ -26,13 +26,13 @@ import type { SecureRead } from "./secure-store"
  * (ios/RNSecureKeyStore.m `get`, RNSecureKeyStoreModule#get). Every other code
  * means the read itself went wrong.
  */
-const KEY_NOT_FOUND_CODE = "404"
+const KEY_NOT_FOUND_CODE = '404';
 
 const isKeyNotFound = (err: unknown): boolean =>
-  typeof err === "object" &&
+  typeof err === 'object' &&
   err !== null &&
-  "code" in err &&
-  String((err as { code: unknown }).code) === KEY_NOT_FOUND_CODE
+  'code' in err &&
+  String((err as { code: unknown }).code) === KEY_NOT_FOUND_CODE;
 
 /**
  * Re-arms the uninstall guard immediately before every legacy touch.
@@ -59,31 +59,31 @@ const isKeyNotFound = (err: unknown): boolean =>
  * else, and has no such wipe to disarm.
  */
 const disableUninstallReset = (): void => {
-  if (Platform.OS !== "ios") return
+  if (Platform.OS !== 'ios') return;
   try {
-    RNSecureKeyStore.setResetOnAppUninstallTo(false)
+    RNSecureKeyStore.setResetOnAppUninstallTo(false);
   } catch {
     // A fire-and-forget void bridge method. A failure here must not stop the
     // operation it precedes.
   }
-}
+};
 
 /**
  * An empty stored value reads as absent, matching the new store so that a slot
  * cannot change meaning by migrating.
  */
 export const legacyRead = async (key: string): Promise<SecureRead> => {
-  disableUninstallReset()
+  disableUninstallReset();
   try {
-    const value: unknown = await RNSecureKeyStore.get(key)
-    const hasValue = typeof value === "string" && value.length > 0
-    if (!hasValue) return { status: "absent" }
-    return { status: "found", value }
+    const value: unknown = await RNSecureKeyStore.get(key);
+    const hasValue = typeof value === 'string' && value.length > 0;
+    if (!hasValue) return { status: 'absent' };
+    return { status: 'found', value };
   } catch (err) {
-    if (isKeyNotFound(err)) return { status: "absent" }
-    return { status: "failed", err }
+    if (isKeyNotFound(err)) return { status: 'absent' };
+    return { status: 'failed', err };
   }
-}
+};
 
 /**
  * False covers both a failed erase and a key that was never there: iOS `remove:`
@@ -95,9 +95,9 @@ export const legacyRead = async (key: string): Promise<SecureRead> => {
  */
 export const legacyErase = async (key: string): Promise<boolean> => {
   try {
-    await RNSecureKeyStore.remove(key)
-    return true
+    await RNSecureKeyStore.remove(key);
+    return true;
   } catch {
-    return false
+    return false;
   }
-}
+};

@@ -1,1 +1,1 @@
-export { IconTextButton } from "./icon-text-button"
+export { IconTextButton } from './icon-text-button';

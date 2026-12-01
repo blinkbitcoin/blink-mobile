@@ -1,48 +1,48 @@
 export {
-  initSdk,
-  disconnectSdk,
+  deleteContact,
+  findOrCreateContact,
+  listContacts,
+  updateContact,
+} from './contacts';
+export { createGetConversionQuote, mapAmountAdjustment } from './convert';
+export type { MappedDeposit, NetworkFeeRates } from './deposits';
+export { claimDeposit, getRecommendedFees, listDeposits, refundDeposit } from './deposits';
+export {
   addSdkEventListener,
+  disconnectSdk,
+  initSdk,
   removeSdkEventListener,
   selfCustodialCreateWallet,
   selfCustodialRestoreWallet,
-} from "./lifecycle"
+} from './lifecycle';
+export { buildConversionType, fetchConversionLimits } from './limits';
+export { createLnurlWithdraw } from './lnurl-withdraw';
+export type { ParsedSparkAddress } from './parse';
+export { parseSparkAddress } from './parse';
+export { createReceiveLightning, createReceiveOnchain } from './receive';
+export type { OnchainFeeTiers, PrepareLnurlOptions, PrepareSendOptions } from './send';
 export {
-  getWalletInfo,
+  executeLnurl,
+  executeSend,
+  extractLightningFee,
+  extractLnurlFee,
+  extractOnchainFees,
+  prepareLnurl,
+  prepareSend,
+  resolveSendTokenIdentifier,
+  toSdkSendAmount,
+} from './send';
+export { activateStableBalance, deactivateStableBalance } from './stable-balance';
+export { getSparkStatus } from './status';
+export { fetchUsdbDecimals, findUsdbToken } from './token-balance';
+export {
+  checkLightningAddressAvailable,
   deriveWalletIdentityPubkey,
+  getLightningAddress,
+  getUserSettings,
+  getWalletInfo,
   listAllPayments,
   listPayments,
-  getUserSettings,
-  syncSelfCustodialWallet,
-  getLightningAddress,
-  checkLightningAddressAvailable,
   registerLightningAddress,
-} from "./wallet"
-export { getSparkStatus } from "./status"
-export { activateStableBalance, deactivateStableBalance } from "./stable-balance"
-export { createReceiveLightning, createReceiveOnchain } from "./receive"
-export { createLnurlWithdraw } from "./lnurl-withdraw"
-export {
-  prepareSend,
-  executeSend,
-  extractOnchainFees,
-  extractLightningFee,
-  toSdkSendAmount,
-  resolveSendTokenIdentifier,
-  prepareLnurl,
-  executeLnurl,
-  extractLnurlFee,
-} from "./send"
-export type { OnchainFeeTiers, PrepareSendOptions, PrepareLnurlOptions } from "./send"
-export { listDeposits, claimDeposit, refundDeposit, getRecommendedFees } from "./deposits"
-export type { MappedDeposit, NetworkFeeRates } from "./deposits"
-export { createGetConversionQuote, mapAmountAdjustment } from "./convert"
-export { buildConversionType, fetchConversionLimits } from "./limits"
-export { parseSparkAddress } from "./parse"
-export type { ParsedSparkAddress } from "./parse"
-export { findUsdbToken, fetchUsdbDecimals } from "./token-balance"
-export {
-  listContacts,
-  findOrCreateContact,
-  updateContact,
-  deleteContact,
-} from "./contacts"
+  syncSelfCustodialWallet,
+} from './wallet';

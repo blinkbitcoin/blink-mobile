@@ -1,18 +1,14 @@
-import { useCallback } from "react"
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { MigrationCompletion } from '@app/types/migration';
+import { reportError } from '@app/utils/error-logging';
+import { useCallback } from 'react';
 
-import { useAccountRegistry } from "@app/hooks/use-account-registry"
-import { MigrationCompletion } from "@app/types/migration"
-import { reportError } from "@app/utils/error-logging"
-
-import {
-  AccountCloseOutcome,
-  useCloseCustodialAccount,
-} from "./use-close-custodial-account"
-import { useCustodialOwnerId } from "./use-custodial-owner-id"
-import { useDiscardCustodialSession } from "./use-discard-custodial-session"
-import { useMigrationCheckpointState } from "./use-migration-checkpoint-state"
-import { usePendingMigrationAccounts } from "./use-pending-migration-accounts"
-import { useSeedMigratedAccountSettings } from "./use-seed-migrated-account-settings"
+import { AccountCloseOutcome, useCloseCustodialAccount } from './use-close-custodial-account';
+import { useCustodialOwnerId } from './use-custodial-owner-id';
+import { useDiscardCustodialSession } from './use-discard-custodial-session';
+import { useMigrationCheckpointState } from './use-migration-checkpoint-state';
+import { usePendingMigrationAccounts } from './use-pending-migration-accounts';
+import { useSeedMigratedAccountSettings } from './use-seed-migrated-account-settings';
 
 /** Module-level, because the callers are separate hook instances with no view of each
  *  other's refs: the resume hook stays mounted in the tab navigator underneath the pushed
@@ -22,36 +18,36 @@ import { useSeedMigratedAccountSettings } from "./use-seed-migrated-account-sett
  *  The second caller waits on the first rather than being turned away: both are watching
  *  the same migration, and answering one of them "unavailable" would raise a retry footer,
  *  or a support handover, over a migration the other just finished. */
-let completionInFlight: Promise<MigrationCompletion> | null = null
+let completionInFlight: Promise<MigrationCompletion> | null = null;
 
 /** Repeated inside the Error because `reportError` forwards only the message. */
-const OWNER_MISMATCH_REPORT = "Migration completion owner mismatch"
+const OWNER_MISMATCH_REPORT = 'Migration completion owner mismatch';
 
 /** One report per process: the state is anomalous but stable, so every launch and every
  *  retry press would otherwise raise the same non-fatal again. */
-const OWNER_MISMATCH_DEDUP_KEY = "migration-completion-owner-mismatch"
+const OWNER_MISMATCH_DEDUP_KEY = 'migration-completion-owner-mismatch';
 
 /** Repeated inside the Error because `reportError` forwards only the message. */
-const UNPROVEN_RECEIVE_REPORT = "Migration completion without a proven receive"
+const UNPROVEN_RECEIVE_REPORT = 'Migration completion without a proven receive';
 
 /** One report per process: the release is an operator decision that holds for the whole
  *  session, so every launch and every retry press would raise the same non-fatal again. */
-const UNPROVEN_RECEIVE_DEDUP_KEY = "migration-completion-unproven-receive"
+const UNPROVEN_RECEIVE_DEDUP_KEY = 'migration-completion-unproven-receive';
 
 type CompleteMigrationArgs = {
   /** Whether the receive gate saw the payment land, rather than releasing on the notice
    *  window. False skips the close: the funds may still be in the custodial account, and
    *  a deleted account takes them with it. */
-  isReceiveProven: boolean
-}
+  isReceiveProven: boolean;
+};
 
 type FinishOnDeviceArgs = {
-  selfCustodialAccountId: string
-  custodialAccountId: string
+  selfCustodialAccountId: string;
+  custodialAccountId: string;
   /** The outcome rather than a boolean derived from it: a caller cannot invert what it does
    *  not compute. Absent where the close never ran, which leaves the session alive. */
-  closeOutcome?: AccountCloseOutcome
-}
+  closeOutcome?: AccountCloseOutcome;
+};
 
 /** Closes the emptied custodial account, discards its session, then switches to the
  *  provisioned self-custodial account and clears the checkpoint plus the pending-wallet
@@ -70,13 +66,13 @@ export const useCompleteMigration = () => {
     checkpointOwnerId,
     loading,
     clearCheckpoint,
-  } = useMigrationCheckpointState()
-  const { clearPendingAccount } = usePendingMigrationAccounts()
-  const { setActiveAccountId, accounts, loading: accountsLoading } = useAccountRegistry()
-  const { ownerId: custodialOwnerId } = useCustodialOwnerId()
-  const { closeCustodialAccount } = useCloseCustodialAccount()
-  const { discardCustodialSession } = useDiscardCustodialSession()
-  const { seedMigratedSettings } = useSeedMigratedAccountSettings()
+  } = useMigrationCheckpointState();
+  const { clearPendingAccount } = usePendingMigrationAccounts();
+  const { setActiveAccountId, accounts, loading: accountsLoading } = useAccountRegistry();
+  const { ownerId: custodialOwnerId } = useCustodialOwnerId();
+  const { closeCustodialAccount } = useCloseCustodialAccount();
+  const { discardCustodialSession } = useDiscardCustodialSession();
+  const { seedMigratedSettings } = useSeedMigratedAccountSettings();
 
   /** The half of the migration that runs on this device, and the only half left once the
    *  close has had its one attempt: the custodial session goes, the provisioned account
@@ -89,22 +85,22 @@ export const useCompleteMigration = () => {
     }: FinishOnDeviceArgs): Promise<void> => {
       /** A closed account took its Kratos identity with it, so the revocation the discard
        *  would fire has nothing left to authenticate with. */
-      const isSessionAlive = closeOutcome !== AccountCloseOutcome.Closed
-      await discardCustodialSession({ isSessionAlive })
-      setActiveAccountId(selfCustodialAccountId)
-      await clearCheckpoint()
-      await clearPendingAccount(custodialAccountId)
+      const isSessionAlive = closeOutcome !== AccountCloseOutcome.Closed;
+      await discardCustodialSession({ isSessionAlive });
+      setActiveAccountId(selfCustodialAccountId);
+      await clearCheckpoint();
+      await clearPendingAccount(custodialAccountId);
     },
     [discardCustodialSession, setActiveAccountId, clearCheckpoint, clearPendingAccount],
-  )
+  );
 
   const runCompletion = useCallback(
     async ({ isReceiveProven }: CompleteMigrationArgs): Promise<MigrationCompletion> => {
-      if (!accountId) return MigrationCompletion.AccountMissing
+      if (!accountId) return MigrationCompletion.AccountMissing;
       /** A keychain loss in the resume window would otherwise switch to an account that is
        *  gone, stranding the user with neither. */
-      const accountExists = accounts.some((account) => account.id === accountId)
-      if (!accountExists) return MigrationCompletion.AccountMissing
+      const accountExists = accounts.some((account) => account.id === accountId);
+      if (!accountExists) return MigrationCompletion.AccountMissing;
 
       /** Copy the custodial display currency / language / theme onto the migrated account
        *  while its session is still live — the close and the discard below are what make
@@ -116,9 +112,9 @@ export const useCompleteMigration = () => {
        *  must not strand a user mid-migration, and the account keeps today's defaults if
        *  the copy fails. */
       try {
-        await seedMigratedSettings(accountId)
+        await seedMigratedSettings(accountId);
       } catch (err) {
-        reportError("Migration settings carry-over", err)
+        reportError('Migration settings carry-over', err);
       }
 
       /** The close deletes whatever account the active token authenticates, so it may only
@@ -126,29 +122,29 @@ export const useCompleteMigration = () => {
        *  query has not answered yet here (a launch with no connection), which the next
        *  attempt can still resolve: nothing is spent and nothing is reported, since this is
        *  a waiting state rather than a fault. */
-      if (!custodialOwnerId) return MigrationCompletion.CloseUnavailable
+      if (!custodialOwnerId) return MigrationCompletion.CloseUnavailable;
 
       /** A record written before owners existed is claimed by whoever is active, so the
        *  deletion could aim at a stranger's account and no later attempt makes it provable.
        *  Terminal, therefore, and terminal in the direction that keeps the user moving: the
        *  funds are already self-custodial, so the migration finishes here and the account
        *  itself goes to support, exactly as a server-refused close does. */
-      const isCheckpointOwnedByActiveSession = checkpointOwnerId === custodialOwnerId
+      const isCheckpointOwnedByActiveSession = checkpointOwnerId === custodialOwnerId;
       if (!isCheckpointOwnedByActiveSession) {
         reportError(
           OWNER_MISMATCH_REPORT,
           new Error(
             `${OWNER_MISMATCH_REPORT}: checkpoint ${
-              checkpointOwnerId ?? "unknown"
+              checkpointOwnerId ?? 'unknown'
             }, session ${custodialOwnerId}`,
           ),
           { dedupKey: OWNER_MISMATCH_DEDUP_KEY },
-        )
+        );
         await finishOnDevice({
           selfCustodialAccountId: accountId,
           custodialAccountId: custodialOwnerId,
-        })
-        return MigrationCompletion.CloseRefused
+        });
+        return MigrationCompletion.CloseRefused;
       }
 
       /** The caller released the swap on the notice window rather than a confirmed receive
@@ -161,33 +157,31 @@ export const useCompleteMigration = () => {
           UNPROVEN_RECEIVE_REPORT,
           new Error(`${UNPROVEN_RECEIVE_REPORT}: account ${custodialOwnerId}`),
           { dedupKey: UNPROVEN_RECEIVE_DEDUP_KEY },
-        )
+        );
         await finishOnDevice({
           selfCustodialAccountId: accountId,
           custodialAccountId: custodialOwnerId,
-        })
-        return MigrationCompletion.CloseRefused
+        });
+        return MigrationCompletion.CloseRefused;
       }
 
       /** Nothing settled, so nothing is spent: leave the session and the checkpoint exactly
        *  as they are and let the caller offer another attempt. */
-      const closeOutcome = await closeCustodialAccount(custodialOwnerId)
+      const closeOutcome = await closeCustodialAccount(custodialOwnerId);
       if (closeOutcome === AccountCloseOutcome.Retryable)
-        return MigrationCompletion.CloseUnavailable
+        return MigrationCompletion.CloseUnavailable;
 
-      const isAccountClosed = closeOutcome === AccountCloseOutcome.Closed
+      const isAccountClosed = closeOutcome === AccountCloseOutcome.Closed;
       await finishOnDevice({
         selfCustodialAccountId: accountId,
         custodialAccountId: custodialOwnerId,
         closeOutcome,
-      })
+      });
 
       /** A refused close still finishes the migration: the funds are already self-custodial,
        *  and holding the user on a dead custodial session would cost them their wallet over
        *  an account only support can now remove. */
-      return isAccountClosed
-        ? MigrationCompletion.Completed
-        : MigrationCompletion.CloseRefused
+      return isAccountClosed ? MigrationCompletion.Completed : MigrationCompletion.CloseRefused;
     },
     [
       accountId,
@@ -198,29 +192,29 @@ export const useCompleteMigration = () => {
       closeCustodialAccount,
       finishOnDevice,
     ],
-  )
+  );
 
   const completeMigration = useCallback(
     (args: CompleteMigrationArgs): Promise<MigrationCompletion> => {
-      if (completionInFlight) return completionInFlight
+      if (completionInFlight) return completionInFlight;
 
       const attempt = runCompletion(args).finally(() => {
-        completionInFlight = null
-      })
-      completionInFlight = attempt
+        completionInFlight = null;
+      });
+      completionInFlight = attempt;
 
-      return attempt
+      return attempt;
     },
     [runCompletion],
-  )
+  );
 
   /** The account check is only trustworthy once both the checkpoint and the registry have
    *  hydrated: the registry's accounts start empty and fill after an async keystore read. */
-  const isMigrationDataLoading = loading || accountsLoading
+  const isMigrationDataLoading = loading || accountsLoading;
 
   /** The account this migration emptied, which is the checkpoint's owner wherever the two
    *  disagree; null only on checkpoints saved before owners existed. */
-  const emptiedCustodialAccountId = checkpointOwnerId ?? custodialOwnerId
+  const emptiedCustodialAccountId = checkpointOwnerId ?? custodialOwnerId;
 
   return {
     migrationCheckpoint: checkpoint,
@@ -232,5 +226,5 @@ export const useCompleteMigration = () => {
     custodialAccountId: emptiedCustodialAccountId,
     migrationLoading: isMigrationDataLoading,
     completeMigration,
-  }
-}
+  };
+};

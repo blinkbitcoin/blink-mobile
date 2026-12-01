@@ -1,37 +1,31 @@
-import { ApolloLink, execute, gql, type ErrorLike, type Operation } from "@apollo/client"
-import { Observable } from "rxjs"
-
+import { ApolloLink, type ErrorLike, execute, gql, type Operation } from '@apollo/client';
 import {
   createUnauthorizedRetryLink,
   hasIdempotencyKey,
   shouldRetryOperation,
   shouldRetryUnauthorized,
-} from "@app/graphql/retry-policy"
-
-import { linkContext } from "../../__tests__/helpers/apollo-link"
-import { serverError } from "../../__tests__/helpers/apollo-errors"
+} from '@app/graphql/retry-policy';
+import { Observable } from 'rxjs';
+import { serverError } from '../../__tests__/helpers/apollo-errors';
+import { linkContext } from '../../__tests__/helpers/apollo-link';
 
 /** A settled network failure with no HTTP status, as a lost response surfaces. */
-const networkError = new Error("Network request failed") as ErrorLike
+const networkError = new Error('Network request failed') as ErrorLike;
 /** An expired-token failure the dedicated 401 retry link owns instead. */
-const unauthorizedError = { statusCode: 401 } as unknown as ErrorLike
+const unauthorizedError = { statusCode: 401 } as unknown as ErrorLike;
 
-const RETRYABLE_OPERATION = "someRetryableQuery"
-const NON_IDEMPOTENT_PAYMENT = "lnInvoicePaymentSend"
+const RETRYABLE_OPERATION = 'someRetryableQuery';
+const NON_IDEMPOTENT_PAYMENT = 'lnInvoicePaymentSend';
 
 /**
  * The custodial-to-self-custodial migration mutations. Each commits state the backend
  * refuses to re-run, so a resend after a lost response must be suppressed.
  */
-const MIGRATION_OPERATIONS = [
-  "migrationStart",
-  "migrationCommit",
-  "migrationLnAddressTransfer",
-]
+const MIGRATION_OPERATIONS = ['migrationStart', 'migrationCommit', 'migrationLnAddressTransfer'];
 
 /** Deleting the account cannot be undone, and the resend cannot authenticate itself either:
  *  it spent the only token that could. */
-const IRREVERSIBLE_OPERATIONS = [...MIGRATION_OPERATIONS, "accountDelete"]
+const IRREVERSIBLE_OPERATIONS = [...MIGRATION_OPERATIONS, 'accountDelete'];
 
 /**
  * The on-chain fee quotes, single-speed and by-speed alike. A silent resend with backoff
@@ -39,149 +33,145 @@ const IRREVERSIBLE_OPERATIONS = [...MIGRATION_OPERATIONS, "accountDelete"]
  * the sender ask again.
  */
 const ONCHAIN_FEE_QUOTES = [
-  "onChainTxFee",
-  "onChainUsdTxFee",
-  "onChainUsdTxFeeAsBtcDenominated",
-  "onChainTxFeeBySpeed",
-  "onChainUsdTxFeeBySpeed",
-  "onChainUsdTxFeeAsBtcDenominatedBySpeed",
-]
+  'onChainTxFee',
+  'onChainUsdTxFee',
+  'onChainUsdTxFeeAsBtcDenominated',
+  'onChainTxFeeBySpeed',
+  'onChainUsdTxFeeBySpeed',
+  'onChainUsdTxFeeAsBtcDenominatedBySpeed',
+];
 
-describe("shouldRetryOperation", () => {
-  it("does not retry when there is no error", () => {
-    expect(shouldRetryOperation(null, RETRYABLE_OPERATION)).toBe(false)
-  })
+describe('shouldRetryOperation', () => {
+  it('does not retry when there is no error', () => {
+    expect(shouldRetryOperation(null, RETRYABLE_OPERATION)).toBe(false);
+  });
 
-  it("retries a retryable operation that failed with a network error", () => {
-    expect(shouldRetryOperation(networkError, RETRYABLE_OPERATION)).toBe(true)
-  })
+  it('retries a retryable operation that failed with a network error', () => {
+    expect(shouldRetryOperation(networkError, RETRYABLE_OPERATION)).toBe(true);
+  });
 
-  it("does not retry a 401, whatever the operation", () => {
-    expect(shouldRetryOperation(unauthorizedError, RETRYABLE_OPERATION)).toBe(false)
-  })
+  it('does not retry a 401, whatever the operation', () => {
+    expect(shouldRetryOperation(unauthorizedError, RETRYABLE_OPERATION)).toBe(false);
+  });
 
-  it("does not retry a non-idempotent payment send", () => {
-    expect(shouldRetryOperation(networkError, NON_IDEMPOTENT_PAYMENT)).toBe(false)
-  })
+  it('does not retry a non-idempotent payment send', () => {
+    expect(shouldRetryOperation(networkError, NON_IDEMPOTENT_PAYMENT)).toBe(false);
+  });
 
-  it("does not retry an on-chain send-all", () => {
-    expect(shouldRetryOperation(networkError, "onChainPaymentSendAll")).toBe(false)
-  })
+  it('does not retry an on-chain send-all', () => {
+    expect(shouldRetryOperation(networkError, 'onChainPaymentSendAll')).toBe(false);
+  });
 
-  describe("on-chain fee quotes", () => {
+  describe('on-chain fee quotes', () => {
     ONCHAIN_FEE_QUOTES.forEach((operationName) => {
       it(`does not resend ${operationName} behind the sender's back`, () => {
-        expect(shouldRetryOperation(networkError, operationName)).toBe(false)
-      })
-    })
-  })
+        expect(shouldRetryOperation(networkError, operationName)).toBe(false);
+      });
+    });
+  });
 
-  describe("irreversible custodial-to-self-custodial migration mutations", () => {
+  describe('irreversible custodial-to-self-custodial migration mutations', () => {
     IRREVERSIBLE_OPERATIONS.forEach((operationName) => {
       it(`does not resend ${operationName} after a lost response`, () => {
-        expect(shouldRetryOperation(networkError, operationName)).toBe(false)
-      })
-    })
-  })
-})
+        expect(shouldRetryOperation(networkError, operationName)).toBe(false);
+      });
+    });
+  });
+});
 
-describe("shouldRetryUnauthorized", () => {
-  it("does not retry when there is no error", () => {
-    expect(shouldRetryUnauthorized(null, RETRYABLE_OPERATION)).toBe(false)
-  })
+describe('shouldRetryUnauthorized', () => {
+  it('does not retry when there is no error', () => {
+    expect(shouldRetryUnauthorized(null, RETRYABLE_OPERATION)).toBe(false);
+  });
 
-  it("does not retry a failure that is not a 401", () => {
-    expect(shouldRetryUnauthorized(networkError, RETRYABLE_OPERATION)).toBe(false)
-  })
+  it('does not retry a failure that is not a 401', () => {
+    expect(shouldRetryUnauthorized(networkError, RETRYABLE_OPERATION)).toBe(false);
+  });
 
-  it("retries a 401 on an ordinary operation", () => {
-    expect(shouldRetryUnauthorized(unauthorizedError, RETRYABLE_OPERATION)).toBe(true)
-  })
+  it('retries a 401 on an ordinary operation', () => {
+    expect(shouldRetryUnauthorized(unauthorizedError, RETRYABLE_OPERATION)).toBe(true);
+  });
 
   /** The resend carries the same token, so it can only 401 again; for these it also risks a
    *  second, irreversible landing. */
-  it("does not retry a 401 on a non-idempotent payment send", () => {
-    expect(shouldRetryUnauthorized(unauthorizedError, NON_IDEMPOTENT_PAYMENT)).toBe(false)
-  })
+  it('does not retry a 401 on a non-idempotent payment send', () => {
+    expect(shouldRetryUnauthorized(unauthorizedError, NON_IDEMPOTENT_PAYMENT)).toBe(false);
+  });
 
   IRREVERSIBLE_OPERATIONS.forEach((operationName) => {
     it(`does not retry a 401 on ${operationName}`, () => {
-      expect(shouldRetryUnauthorized(unauthorizedError, operationName)).toBe(false)
-    })
-  })
-})
+      expect(shouldRetryUnauthorized(unauthorizedError, operationName)).toBe(false);
+    });
+  });
+});
 
 /** A minimal Operation whose context carries the given headers. */
 const operationWithHeaders = (headers?: Record<string, unknown>): Operation =>
-  ({ getContext: () => (headers ? { headers } : {}) }) as unknown as Operation
+  ({ getContext: () => (headers ? { headers } : {}) }) as unknown as Operation;
 
-describe("hasIdempotencyKey", () => {
-  it("detects the key as sent by the payment hooks", () => {
-    expect(
-      hasIdempotencyKey(operationWithHeaders({ "X-Idempotency-Key": "some-uuid" })),
-    ).toBe(true)
-  })
+describe('hasIdempotencyKey', () => {
+  it('detects the key as sent by the payment hooks', () => {
+    expect(hasIdempotencyKey(operationWithHeaders({ 'X-Idempotency-Key': 'some-uuid' }))).toBe(
+      true,
+    );
+  });
 
-  it("detects the key regardless of header casing", () => {
-    expect(
-      hasIdempotencyKey(operationWithHeaders({ "x-idempotency-key": "some-uuid" })),
-    ).toBe(true)
-  })
+  it('detects the key regardless of header casing', () => {
+    expect(hasIdempotencyKey(operationWithHeaders({ 'x-idempotency-key': 'some-uuid' }))).toBe(
+      true,
+    );
+  });
 
-  it("ignores an empty key value", () => {
-    expect(hasIdempotencyKey(operationWithHeaders({ "X-Idempotency-Key": "" }))).toBe(
-      false,
-    )
-  })
+  it('ignores an empty key value', () => {
+    expect(hasIdempotencyKey(operationWithHeaders({ 'X-Idempotency-Key': '' }))).toBe(false);
+  });
 
-  it("is false for other headers", () => {
-    expect(hasIdempotencyKey(operationWithHeaders({ authorization: "Bearer t" }))).toBe(
-      false,
-    )
-  })
+  it('is false for other headers', () => {
+    expect(hasIdempotencyKey(operationWithHeaders({ authorization: 'Bearer t' }))).toBe(false);
+  });
 
-  it("is false when the context has no headers", () => {
-    expect(hasIdempotencyKey(operationWithHeaders(undefined))).toBe(false)
-  })
-})
+  it('is false when the context has no headers', () => {
+    expect(hasIdempotencyKey(operationWithHeaders(undefined))).toBe(false);
+  });
+});
 
-describe("createUnauthorizedRetryLink", () => {
-  const UNAUTHORIZED_RETRY_DELAY_MS = 5000
+describe('createUnauthorizedRetryLink', () => {
+  const UNAUTHORIZED_RETRY_DELAY_MS = 5000;
 
   /** The link resolves its retry through promises, so the clock alone does not settle it. */
   const flush = () =>
     new Promise<void>((resolve) => {
-      setImmediate(resolve)
-    })
+      setImmediate(resolve);
+    });
 
   const runAgainstFailingServer = (
     request: Parameters<typeof execute>[1],
     error: ErrorLike = serverError(401),
   ) => {
-    const attempts = { count: 0 }
+    const attempts = { count: 0 };
     const failingServer = new ApolloLink(
       () =>
         new Observable((observer) => {
-          attempts.count += 1
-          observer.error(error)
+          attempts.count += 1;
+          observer.error(error);
         }),
-    )
-    const errors: unknown[] = []
+    );
+    const errors: unknown[] = [];
     execute(
       ApolloLink.from([createUnauthorizedRetryLink(), failingServer]),
       request,
       linkContext,
-    ).subscribe({ error: (received) => errors.push(received) })
-    return { attempts, errors }
-  }
+    ).subscribe({ error: (received) => errors.push(received) });
+    return { attempts, errors };
+  };
 
   beforeEach(() => {
-    jest.useFakeTimers({ doNotFake: ["setImmediate"] })
-  })
+    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+  });
 
   afterEach(() => {
-    jest.useRealTimers()
-  })
+    jest.useRealTimers();
+  });
 
   it("retries an anonymous operation's 401 once after 5 seconds, then surfaces the error", async () => {
     const { attempts, errors } = runAgainstFailingServer({
@@ -192,25 +182,25 @@ describe("createUnauthorizedRetryLink", () => {
           }
         }
       `,
-    })
-    await flush()
-    expect(attempts.count).toBe(1)
+    });
+    await flush();
+    expect(attempts.count).toBe(1);
 
-    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS - 1)
-    await flush()
-    expect(attempts.count).toBe(1)
+    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS - 1);
+    await flush();
+    expect(attempts.count).toBe(1);
 
-    jest.advanceTimersByTime(1)
-    await flush()
-    expect(attempts.count).toBe(2)
+    jest.advanceTimersByTime(1);
+    await flush();
+    expect(attempts.count).toBe(2);
 
-    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS * 10)
-    await flush()
-    expect(attempts.count).toBe(2)
-    expect(errors).toHaveLength(1)
-  })
+    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS * 10);
+    await flush();
+    expect(attempts.count).toBe(2);
+    expect(errors).toHaveLength(1);
+  });
 
-  it("never retries an operation that carries an idempotency key", async () => {
+  it('never retries an operation that carries an idempotency key', async () => {
     const { attempts, errors } = runAgainstFailingServer({
       query: gql`
         query someRetryableQuery {
@@ -219,18 +209,18 @@ describe("createUnauthorizedRetryLink", () => {
           }
         }
       `,
-      context: { headers: { "X-Idempotency-Key": "some-uuid" } },
-    })
-    await flush()
+      context: { headers: { 'X-Idempotency-Key': 'some-uuid' } },
+    });
+    await flush();
 
-    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS * 4)
-    await flush()
+    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS * 4);
+    await flush();
 
-    expect(attempts.count).toBe(1)
-    expect(errors).toHaveLength(1)
-  })
+    expect(attempts.count).toBe(1);
+    expect(errors).toHaveLength(1);
+  });
 
-  it("does not retry a failure that is not a 401", async () => {
+  it('does not retry a failure that is not a 401', async () => {
     const { attempts } = runAgainstFailingServer(
       {
         query: gql`
@@ -242,12 +232,12 @@ describe("createUnauthorizedRetryLink", () => {
         `,
       },
       serverError(500),
-    )
-    await flush()
+    );
+    await flush();
 
-    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS * 4)
-    await flush()
+    jest.advanceTimersByTime(UNAUTHORIZED_RETRY_DELAY_MS * 4);
+    await flush();
 
-    expect(attempts.count).toBe(1)
-  })
-})
+    expect(attempts.count).toBe(1);
+  });
+});

@@ -1,4 +1,4 @@
-import { useFeatureFlags } from "@app/config/feature-flags-context"
+import { useFeatureFlags } from '@app/config/feature-flags-context';
 
 /**
  * The emergency kill-switch over every entry into the migration: once the remote config
@@ -7,6 +7,6 @@ import { useFeatureFlags } from "@app/config/feature-flags-context"
  * like the receive greying stays on regardless, since that reflects account state.
  */
 export const useSelfCustodialDisabled = (): boolean => {
-  const { nonCustodialEnabled, remoteConfigReady } = useFeatureFlags()
-  return remoteConfigReady && !nonCustodialEnabled
-}
+  const { nonCustodialEnabled, remoteConfigReady } = useFeatureFlags();
+  return remoteConfigReady && !nonCustodialEnabled;
+};

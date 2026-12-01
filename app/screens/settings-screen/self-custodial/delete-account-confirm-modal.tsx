@@ -1,42 +1,37 @@
-import React, { useState } from "react"
-import { TextInput, View } from "react-native"
-
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import CustomModal from "@app/components/custom-modal/custom-modal"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { TextInput, View } from 'react-native';
 
 type Props = {
-  isVisible: boolean
-  onClose: () => void
-  onConfirm: () => void | Promise<void>
-}
+  isVisible: boolean;
+  onClose: () => void;
+  onConfirm: () => void | Promise<void>;
+};
 
-export const DeleteAccountConfirmModal: React.FC<Props> = ({
-  isVisible,
-  onClose,
-  onConfirm,
-}) => {
-  const styles = useStyles()
+export const DeleteAccountConfirmModal: React.FC<Props> = ({ isVisible, onClose, onConfirm }) => {
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const [confirmText, setConfirmText] = useState("")
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const [confirmText, setConfirmText] = useState('');
 
   const handleClose = () => {
-    setConfirmText("")
-    onClose()
-  }
+    setConfirmText('');
+    onClose();
+  };
 
   const handleConfirm = async () => {
-    setConfirmText("")
-    await onConfirm()
-  }
+    setConfirmText('');
+    await onConfirm();
+  };
 
   const matchesDelete =
-    confirmText.trim().toLowerCase() === LL.support.delete().toLowerCase().trim()
+    confirmText.trim().toLowerCase() === LL.support.delete().toLowerCase().trim();
 
   return (
     <CustomModal
@@ -58,7 +53,7 @@ export const DeleteAccountConfirmModal: React.FC<Props> = ({
             value={confirmText}
             placeholder={LL.support.delete()}
             placeholderTextColor={colors.grey3}
-            {...testProps("self-custodial-danger-zone-delete-input")}
+            {...testProps('self-custodial-danger-zone-delete-input')}
           />
         </View>
       }
@@ -67,10 +62,10 @@ export const DeleteAccountConfirmModal: React.FC<Props> = ({
       primaryButtonOnPress={handleConfirm}
       secondaryButtonTitle={LL.common.cancel()}
       secondaryButtonOnPress={handleClose}
-      {...testProps("self-custodial-confirm-removal-modal")}
+      {...testProps('self-custodial-confirm-removal-modal')}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   body: {
@@ -79,7 +74,7 @@ const useStyles = makeStyles(({ colors }) => ({
   paragraph: {
     fontSize: 16,
     lineHeight: 22,
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.black,
   },
   textInput: {
@@ -88,6 +83,6 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 12,
     color: colors.black,
     borderRadius: 8,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

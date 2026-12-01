@@ -1,2 +1,2 @@
-export * from "./totp-qr"
-export * from "./totp-copy"
+export * from './totp-copy';
+export * from './totp-qr';

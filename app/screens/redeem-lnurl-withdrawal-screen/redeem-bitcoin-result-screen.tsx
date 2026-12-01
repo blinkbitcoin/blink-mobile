@@ -1,27 +1,27 @@
-import React, { useEffect, useMemo } from "react"
-import { ActivityIndicator, View } from "react-native"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { Screen } from '@app/components/screen';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useMemo } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { Screen } from "@app/components/screen"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { testProps } from '../../utils/testProps';
+import { withMyLnUpdateSub } from '../receive-bitcoin-screen/my-ln-updates-sub';
 
-import { testProps } from "../../utils/testProps"
-import { withMyLnUpdateSub } from "../receive-bitcoin-screen/my-ln-updates-sub"
-
-import { useLnurlWithdrawRedemption } from "./hooks"
+import { useLnurlWithdrawRedemption } from './hooks';
 
 type Prop = {
-  route: RouteProp<RootStackParamList, "redeemBitcoinResult">
-}
+  route: RouteProp<RootStackParamList, 'redeemBitcoinResult'>;
+};
 
 const RedeemBitcoinResultScreen: React.FC<Prop> = ({ route }) => {
   const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList, "redeemBitcoinResult">>()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'redeemBitcoinResult'>>();
 
   const {
     callback,
@@ -34,48 +34,47 @@ const RedeemBitcoinResultScreen: React.FC<Prop> = ({ route }) => {
     unitOfAccountAmount,
     settlementAmount,
     displayAmount,
-  } = route.params
+  } = route.params;
 
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { formatDisplayAndWalletAmount } = useDisplayCurrency()
-  const { LL } = useI18nContext()
+  const { formatDisplayAndWalletAmount } = useDisplayCurrency();
+  const { LL } = useI18nContext();
 
-  const { paid, pending, errorMessage, lnServiceErrorReason } =
-    useLnurlWithdrawRedemption({
-      walletId: receivingWalletDescriptor?.id,
-      amountSats: settlementAmount.amount,
-      callback,
-      k1,
-      defaultDescription,
-      minWithdrawableSatoshis: minWithdrawableSatoshis.amount,
-      maxWithdrawableSatoshis: maxWithdrawableSatoshis.amount,
-    })
+  const { paid, pending, errorMessage, lnServiceErrorReason } = useLnurlWithdrawRedemption({
+    walletId: receivingWalletDescriptor?.id,
+    amountSats: settlementAmount.amount,
+    callback,
+    k1,
+    defaultDescription,
+    minWithdrawableSatoshis: minWithdrawableSatoshis.amount,
+    maxWithdrawableSatoshis: maxWithdrawableSatoshis.amount,
+  });
 
   useEffect(() => {
     // TODO: when USD is accepted:
     // if (receivingWalletDescriptor?.currency === WalletCurrency.Usd) {
     //   navigation.setOptions({ title: LL.RedeemBitcoinScreen.usdTitle() })
     // }
-    navigation.setOptions({ title: LL.RedeemBitcoinScreen.title() })
-  }, [navigation, LL])
+    navigation.setOptions({ title: LL.RedeemBitcoinScreen.title() });
+  }, [navigation, LL]);
 
   const renderSuccessView = useMemo(() => {
-    if (!paid) return null
+    if (!paid) return null;
     return (
       <View style={styles.container}>
-        <View {...testProps("Success Icon")} style={styles.container}>
-          <GaloyIcon name={"payment-success"} size={128} />
+        <View {...testProps('Success Icon')} style={styles.container}>
+          <GaloyIcon name={'payment-success'} size={128} />
         </View>
       </View>
-    )
-  }, [paid, styles])
+    );
+  }, [paid, styles]);
 
   const renderErrorView = useMemo(() => {
-    if (errorMessage === "") return null
+    if (errorMessage === '') return null;
     return (
       <View style={styles.container}>
         {lnServiceErrorReason ? (
@@ -87,34 +86,34 @@ const RedeemBitcoinResultScreen: React.FC<Prop> = ({ route }) => {
           {errorMessage}
         </Text>
       </View>
-    )
-  }, [errorMessage, lnServiceErrorReason, styles])
+    );
+  }, [errorMessage, lnServiceErrorReason, styles]);
 
   const renderPendingView = useMemo(() => {
-    if (!pending) return null
+    if (!pending) return null;
     return (
       <View style={styles.container}>
         <Text style={styles.pendingText} selectable>
           {LL.RedeemBitcoinScreen.paymentPending()}
         </Text>
       </View>
-    )
-  }, [pending, styles, LL])
+    );
+  }, [pending, styles, LL]);
 
   const renderActivityStatusView = useMemo(() => {
-    if (errorMessage !== "" || paid || pending) return null
+    if (errorMessage !== '' || paid || pending) return null;
     return (
       <View style={styles.container}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
-    )
-  }, [errorMessage, paid, pending, styles, colors.primary])
+    );
+  }, [errorMessage, paid, pending, styles, colors.primary]);
 
   return (
     <Screen preset="scroll" style={styles.contentContainer}>
       <View style={[styles.inputForm, styles.container]}>
         {defaultDescription && (
-          <Text type={"p1"} style={styles.withdrawableDescriptionText}>
+          <Text type={'p1'} style={styles.withdrawableDescriptionText}>
             {defaultDescription}
           </Text>
         )}
@@ -139,15 +138,15 @@ const RedeemBitcoinResultScreen: React.FC<Prop> = ({ route }) => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
-export default withMyLnUpdateSub(RedeemBitcoinResultScreen)
+export default withMyLnUpdateSub(RedeemBitcoinResultScreen);
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 14,
     marginLeft: 20,
     marginRight: 20,
@@ -162,21 +161,21 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: 10,
   },
   withdrawableDescriptionText: {
-    textAlign: "center",
+    textAlign: 'center',
   },
   qr: {
-    alignItems: "center",
+    alignItems: 'center',
   },
   errorText: {
     color: colors.error,
-    textAlign: "center",
+    textAlign: 'center',
   },
   pendingText: {
     color: colors.warning,
-    textAlign: "center",
+    textAlign: 'center',
   },
   contentContainer: {
     padding: 20,
     flexGrow: 1,
   },
-}))
+}));

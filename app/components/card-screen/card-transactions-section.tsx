@@ -1,22 +1,21 @@
-import React from "react"
-import { View } from "react-native"
-import { Text, makeStyles } from "@rn-vui/themed"
-
-import { useI18nContext } from "@app/i18n/i18n-react"
-import type { CardTransactionGroup } from "./types"
-import { CardTransactionItem } from "./card-transaction-item"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
+import { CardTransactionItem } from './card-transaction-item';
+import type { CardTransactionGroup } from './types';
 
 type CardTransactionsSectionProps = {
-  groups: CardTransactionGroup[]
-  onTransactionPress?: (transactionId: string) => void
-}
+  groups: CardTransactionGroup[];
+  onTransactionPress?: (transactionId: string) => void;
+};
 
 export const CardTransactionsSection: React.FC<CardTransactionsSectionProps> = ({
   groups,
   onTransactionPress,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
   if (groups.length === 0) {
     return (
@@ -28,7 +27,7 @@ export const CardTransactionsSection: React.FC<CardTransactionsSectionProps> = (
           {LL.CardFlow.CardDashboard.emptyTransactions()}
         </Text>
       </View>
-    )
+    );
   }
 
   return (
@@ -56,8 +55,8 @@ export const CardTransactionsSection: React.FC<CardTransactionsSectionProps> = (
         </View>
       ))}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -65,12 +64,12 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: 20,
   },
   header: {
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.black,
     marginBottom: 8,
   },
   emptyText: {
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.grey2,
     marginTop: 40,
   },
@@ -84,7 +83,7 @@ const useStyles = makeStyles(({ colors }) => ({
   transactionsList: {
     backgroundColor: colors.grey4,
     borderRadius: 8,
-    overflow: "hidden",
+    overflow: 'hidden',
     rowGap: 1,
   },
-}))
+}));

@@ -1,67 +1,65 @@
-import {
-  AmountAdjustmentReason,
-  PaymentRequest,
-  PrepareSendPaymentRequest,
-  PrepareSendPaymentResponse,
-  ReceivePaymentMethod,
-  ReceivePaymentRequest,
-  SendPaymentRequest,
-  type BreezSdkInterface,
-} from "@breeztech/breez-sdk-spark-react-native"
-import crashlytics from "@react-native-firebase/crashlytics"
-
-import { toUsdMoneyAmount } from "@app/types/amounts"
-import { reportError } from "@app/utils/error-logging"
+import { toUsdMoneyAmount } from '@app/types/amounts';
 import {
   ConvertAmountAdjustment,
   ConvertDirection,
   ConvertErrorCode,
-  PaymentResultStatus,
   type ConvertParams,
   type ConvertQuote,
   type GetConversionQuoteAdapter,
   type PaymentAdapterResult,
-} from "@app/types/payment"
-import { centsToTokenBaseUnits, tokenBaseUnitsToCents } from "@app/utils/amounts"
-import { toNumber } from "@app/utils/helper"
+  PaymentResultStatus,
+} from '@app/types/payment';
+import { centsToTokenBaseUnits, tokenBaseUnitsToCents } from '@app/utils/amounts';
+import { reportError } from '@app/utils/error-logging';
+import { toNumber } from '@app/utils/helper';
+import {
+  AmountAdjustmentReason,
+  type BreezSdkInterface,
+  PaymentRequest,
+  PrepareSendPaymentRequest,
+  type PrepareSendPaymentResponse,
+  ReceivePaymentMethod,
+  ReceivePaymentRequest,
+  SendPaymentRequest,
+} from '@breeztech/breez-sdk-spark-react-native';
+import crashlytics from '@react-native-firebase/crashlytics';
 
-import { MAX_SLIPPAGE_BPS, requireSparkTokenIdentifier } from "../config"
+import { MAX_SLIPPAGE_BPS, requireSparkTokenIdentifier } from '../config';
 
-import { buildConversionType, fetchConversionLimits } from "./limits"
-import { fetchUsdbDecimals, findUsdbToken } from "./token-balance"
+import { buildConversionType, fetchConversionLimits } from './limits';
+import { fetchUsdbDecimals, findUsdbToken } from './token-balance';
 
 export const mapAmountAdjustment = (
   reason: AmountAdjustmentReason | undefined,
 ): ConvertAmountAdjustment | undefined => {
-  if (reason === undefined) return undefined
+  if (reason === undefined) return undefined;
   const map: Record<AmountAdjustmentReason, ConvertAmountAdjustment> = {
     [AmountAdjustmentReason.FlooredToMinLimit]: ConvertAmountAdjustment.FlooredToMin,
-    [AmountAdjustmentReason.IncreasedToAvoidDust]:
-      ConvertAmountAdjustment.IncreasedToAvoidDust,
-  }
-  return map[reason]
-}
+    [AmountAdjustmentReason.IncreasedToAvoidDust]: ConvertAmountAdjustment.IncreasedToAvoidDust,
+  };
+  return map[reason];
+};
 
 const failed = (message: string, code?: string): PaymentAdapterResult => ({
   status: PaymentResultStatus.Failed,
   errors: [{ message, code }],
-})
+});
 
 class ConvertError extends Error {
   constructor(
     readonly code: ConvertErrorCode,
     message: string,
   ) {
-    super(message)
+    super(message);
   }
 }
 
 const recordConvertError = (err: unknown, params: ConvertParams, where: string): void => {
   crashlytics().log(
     `[Convert] ${where} failed (direction=${params.direction}, fromAmount=${params.fromAmount.amount}, toAmount=${params.toAmount.amount})`,
-  )
-  reportError(where, err)
-}
+  );
+  reportError(where, err);
+};
 
 const createOwnSparkInvoice = async (
   sdk: BreezSdkInterface,
@@ -78,35 +76,28 @@ const createOwnSparkInvoice = async (
         senderPublicKey: undefined,
       }),
     }),
-  )
-  return response.paymentRequest
-}
+  );
+  return response.paymentRequest;
+};
 
 const buildConversionOptions = (direction: ConvertDirection) => ({
   conversionType: buildConversionType(direction),
   maxSlippageBps: MAX_SLIPPAGE_BPS,
   completionTimeoutSecs: undefined,
-})
+});
 
 type PreparedConversion = {
-  prepared: PrepareSendPaymentResponse
-  tokenDecimals: number
-}
+  prepared: PrepareSendPaymentResponse;
+  tokenDecimals: number;
+};
 
 const prepareConversionWithDestination = async (
   sdk: BreezSdkInterface,
-  {
-    direction,
-    destinationAmount,
-  }: { direction: ConvertDirection; destinationAmount: bigint },
+  { direction, destinationAmount }: { direction: ConvertDirection; destinationAmount: bigint },
 ): Promise<PrepareSendPaymentResponse> => {
-  const isBtcToUsd = direction === ConvertDirection.BtcToUsd
-  const tokenIdentifier = isBtcToUsd ? requireSparkTokenIdentifier() : undefined
-  const paymentRequest = await createOwnSparkInvoice(
-    sdk,
-    destinationAmount,
-    tokenIdentifier,
-  )
+  const isBtcToUsd = direction === ConvertDirection.BtcToUsd;
+  const tokenIdentifier = isBtcToUsd ? requireSparkTokenIdentifier() : undefined;
+  const paymentRequest = await createOwnSparkInvoice(sdk, destinationAmount, tokenIdentifier);
   return sdk.prepareSendPayment(
     PrepareSendPaymentRequest.create({
       paymentRequest: new PaymentRequest.Input({ input: paymentRequest }),
@@ -114,48 +105,40 @@ const prepareConversionWithDestination = async (
       tokenIdentifier,
       conversionOptions: buildConversionOptions(direction),
     }),
-  )
-}
+  );
+};
 
 const fetchLimitsOrThrow = async (
   sdk: BreezSdkInterface,
   direction: ConvertDirection,
   tokenDecimals: number,
 ): Promise<{ minFromAmount: number | null; minToAmount: number | null }> => {
-  const limits = await fetchConversionLimits(sdk, direction, tokenDecimals).catch(
-    () => null,
-  )
+  const limits = await fetchConversionLimits(sdk, direction, tokenDecimals).catch(() => null);
   if (!limits) {
-    throw new ConvertError(
-      ConvertErrorCode.LimitsUnavailable,
-      "Conversion limits unavailable",
-    )
+    throw new ConvertError(ConvertErrorCode.LimitsUnavailable, 'Conversion limits unavailable');
   }
-  return limits
-}
+  return limits;
+};
 
 const enforceMinimums = (
   { fromAmount, toAmount }: ConvertParams,
   limits: { minFromAmount: number | null; minToAmount: number | null },
 ): void => {
   if (limits.minFromAmount !== null && fromAmount.amount < limits.minFromAmount) {
-    throw new ConvertError(
-      ConvertErrorCode.BelowMinimum,
-      "Amount is below the conversion minimum",
-    )
+    throw new ConvertError(ConvertErrorCode.BelowMinimum, 'Amount is below the conversion minimum');
   }
   if (limits.minToAmount !== null && toAmount.amount < limits.minToAmount) {
     throw new ConvertError(
       ConvertErrorCode.BelowMinimum,
-      "Destination amount is below the conversion minimum",
-    )
+      'Destination amount is below the conversion minimum',
+    );
   }
-}
+};
 
 const inputBaseUnits = (params: ConvertParams, tokenDecimals: number): bigint =>
   params.direction === ConvertDirection.BtcToUsd
     ? BigInt(params.fromAmount.amount)
-    : BigInt(centsToTokenBaseUnits(params.fromAmount.amount, tokenDecimals))
+    : BigInt(centsToTokenBaseUnits(params.fromAmount.amount, tokenDecimals));
 
 const destinationBaseUnits = (
   params: ConvertParams,
@@ -164,22 +147,22 @@ const destinationBaseUnits = (
 ): bigint =>
   params.direction === ConvertDirection.BtcToUsd
     ? BigInt(centsToTokenBaseUnits(destAmount, tokenDecimals))
-    : BigInt(destAmount)
+    : BigInt(destAmount);
 
 const fetchFromBalanceBaseUnits = async (
   sdk: BreezSdkInterface,
   direction: ConvertDirection,
 ): Promise<bigint> => {
-  const info = await sdk.getInfo({ ensureSynced: false })
+  const info = await sdk.getInfo({ ensureSynced: false });
   if (direction === ConvertDirection.BtcToUsd) {
-    return info.balanceSats
+    return info.balanceSats;
   }
-  const usdb = findUsdbToken(info)
-  return usdb ? BigInt(toNumber(usdb.balance)) : 0n
-}
+  const usdb = findUsdbToken(info);
+  return usdb ? BigInt(toNumber(usdb.balance)) : 0n;
+};
 
 /** Safety margin over `minFromAmount` for the discovery quote. */
-const DISCOVERY_MIN_INPUT_MARGIN_BPS = 1000 // 10%
+const DISCOVERY_MIN_INPUT_MARGIN_BPS = 1000; // 10%
 
 /**
  * Translates a pool minimum (input units) into destination units via the
@@ -192,11 +175,11 @@ const projectInputMinIntoDestination = (
   uiInputAmount: number,
   uiDestinationAmount: number,
 ): number => {
-  if (minFromAmount === null || uiInputAmount <= 0) return 0
-  const uiRate = uiDestinationAmount / uiInputAmount
-  const safetyMultiplier = 1 + DISCOVERY_MIN_INPUT_MARGIN_BPS / 10_000
-  return Math.ceil(minFromAmount * uiRate * safetyMultiplier)
-}
+  if (minFromAmount === null || uiInputAmount <= 0) return 0;
+  const uiRate = uiDestinationAmount / uiInputAmount;
+  const safetyMultiplier = 1 + DISCOVERY_MIN_INPUT_MARGIN_BPS / 10_000;
+  return Math.ceil(minFromAmount * uiRate * safetyMultiplier);
+};
 
 /**
  * Exact-input algorithm: discovery -> final -> optional correction.
@@ -208,73 +191,69 @@ const prepareConversion = async (
   sdk: BreezSdkInterface,
   params: ConvertParams,
 ): Promise<PreparedConversion> => {
-  const tokenDecimals = await fetchUsdbDecimals(sdk)
-  const limits = await fetchLimitsOrThrow(sdk, params.direction, tokenDecimals)
-  enforceMinimums(params, limits)
+  const tokenDecimals = await fetchUsdbDecimals(sdk);
+  const limits = await fetchLimitsOrThrow(sdk, params.direction, tokenDecimals);
+  enforceMinimums(params, limits);
 
   // Cents round down to base units inflated above the real balance, so
   // cap against the SDK's authoritative value.
-  const requestedInput = inputBaseUnits(params, tokenDecimals)
-  const actualBalance = await fetchFromBalanceBaseUnits(sdk, params.direction)
+  const requestedInput = inputBaseUnits(params, tokenDecimals);
+  const actualBalance = await fetchFromBalanceBaseUnits(sdk, params.direction);
   const inputAmount =
-    actualBalance > 0n && actualBalance < requestedInput ? actualBalance : requestedInput
+    actualBalance > 0n && actualBalance < requestedInput ? actualBalance : requestedInput;
 
-  const halfDestination = Math.max(1, Math.floor(params.toAmount.amount / 2))
+  const halfDestination = Math.max(1, Math.floor(params.toAmount.amount / 2));
   const fromMinInDestUnits = projectInputMinIntoDestination(
     limits.minFromAmount,
     params.fromAmount.amount,
     params.toAmount.amount,
-  )
-  const toMinInDestUnits = limits.minToAmount ?? 0
-  const safeDiscoveryDestination = Math.max(
-    halfDestination,
-    fromMinInDestUnits,
-    toMinInDestUnits,
-  )
+  );
+  const toMinInDestUnits = limits.minToAmount ?? 0;
+  const safeDiscoveryDestination = Math.max(halfDestination, fromMinInDestUnits, toMinInDestUnits);
   const discoveryDestination = destinationBaseUnits(
     params,
     safeDiscoveryDestination,
     tokenDecimals,
-  )
+  );
 
   const discovery = await prepareConversionWithDestination(sdk, {
     direction: params.direction,
     destinationAmount: discoveryDestination,
-  })
-  const discoveryEstimate = discovery.conversionEstimate
-  if (!discoveryEstimate) return { prepared: discovery, tokenDecimals }
+  });
+  const discoveryEstimate = discovery.conversionEstimate;
+  if (!discoveryEstimate) return { prepared: discovery, tokenDecimals };
 
-  const discoveryAmountIn = BigInt(toNumber(discoveryEstimate.amountIn))
-  const discoveryAmountOut = BigInt(toNumber(discoveryEstimate.amountOut))
-  if (discoveryAmountIn === 0n) return { prepared: discovery, tokenDecimals }
+  const discoveryAmountIn = BigInt(toNumber(discoveryEstimate.amountIn));
+  const discoveryAmountOut = BigInt(toNumber(discoveryEstimate.amountOut));
+  if (discoveryAmountIn === 0n) return { prepared: discovery, tokenDecimals };
 
-  const initialTarget = (discoveryAmountOut * inputAmount) / discoveryAmountIn
-  if (initialTarget <= 0n) return { prepared: discovery, tokenDecimals }
+  const initialTarget = (discoveryAmountOut * inputAmount) / discoveryAmountIn;
+  if (initialTarget <= 0n) return { prepared: discovery, tokenDecimals };
 
   const prepared = await prepareConversionWithDestination(sdk, {
     direction: params.direction,
     destinationAmount: initialTarget,
-  })
+  });
 
-  const finalEstimate = prepared.conversionEstimate
-  const finalAmountIn = BigInt(toNumber(finalEstimate?.amountIn ?? 0n))
-  if (finalAmountIn <= inputAmount) return { prepared, tokenDecimals }
+  const finalEstimate = prepared.conversionEstimate;
+  const finalAmountIn = BigInt(toNumber(finalEstimate?.amountIn ?? 0n));
+  if (finalAmountIn <= inputAmount) return { prepared, tokenDecimals };
 
   /** SDK forced full-balance to avoid dust; correcting would swap the user's typed amount for the pool minimum. */
   if (finalEstimate?.amountAdjustment === AmountAdjustmentReason.IncreasedToAvoidDust) {
-    return { prepared, tokenDecimals }
+    return { prepared, tokenDecimals };
   }
 
   // Final overshoots: shrink by the observed ratio and re-quote once.
-  const correctedTarget = (initialTarget * inputAmount) / finalAmountIn
-  if (correctedTarget <= 0n) return { prepared: discovery, tokenDecimals }
+  const correctedTarget = (initialTarget * inputAmount) / finalAmountIn;
+  if (correctedTarget <= 0n) return { prepared: discovery, tokenDecimals };
 
   const corrected = await prepareConversionWithDestination(sdk, {
     direction: params.direction,
     destinationAmount: correctedTarget,
-  })
-  return { prepared: corrected, tokenDecimals }
-}
+  });
+  return { prepared: corrected, tokenDecimals };
+};
 
 const executePrepared = async (
   sdk: BreezSdkInterface,
@@ -282,37 +261,37 @@ const executePrepared = async (
   params: ConvertParams,
 ): Promise<PaymentAdapterResult> => {
   try {
-    await sdk.sendPayment(SendPaymentRequest.create({ prepareResponse: prepared }))
-    return { status: PaymentResultStatus.Success }
+    await sdk.sendPayment(SendPaymentRequest.create({ prepareResponse: prepared }));
+    return { status: PaymentResultStatus.Success };
   } catch (err) {
-    recordConvertError(err, params, "executePrepared")
-    return failed(err instanceof Error ? err.message : `Conversion failed: ${err}`)
+    recordConvertError(err, params, 'executePrepared');
+    return failed(err instanceof Error ? err.message : `Conversion failed: ${err}`);
   }
-}
+};
 
 const toConvertQuote = (
   sdk: BreezSdkInterface,
   { prepared, tokenDecimals }: PreparedConversion,
   params: ConvertParams,
 ): ConvertQuote | null => {
-  const estimate = prepared.conversionEstimate
-  if (!estimate) return null
-  const feeCents = tokenBaseUnitsToCents(toNumber(estimate.fee), tokenDecimals)
+  const estimate = prepared.conversionEstimate;
+  if (!estimate) return null;
+  const feeCents = tokenBaseUnitsToCents(toNumber(estimate.fee), tokenDecimals);
   return {
     feeAmount: toUsdMoneyAmount(feeCents),
     amountAdjustment: mapAmountAdjustment(estimate.amountAdjustment),
     execute: () => executePrepared(sdk, prepared, params),
-  }
-}
+  };
+};
 
 export const createGetConversionQuote =
   (sdk: BreezSdkInterface): GetConversionQuoteAdapter =>
   async (params) => {
     try {
-      const context = await prepareConversion(sdk, params)
-      return toConvertQuote(sdk, context, params)
+      const context = await prepareConversion(sdk, params);
+      return toConvertQuote(sdk, context, params);
     } catch (err) {
-      recordConvertError(err, params, "getConversionQuote")
-      throw err
+      recordConvertError(err, params, 'getConversionQuote');
+      throw err;
     }
-  }
+  };

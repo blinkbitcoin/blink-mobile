@@ -1,6 +1,4 @@
-mutation lnInvoiceCreateOnBehalfOfRecipient(
-  $input: LnInvoiceCreateOnBehalfOfRecipientInput!
-) {
+mutation lnInvoiceCreateOnBehalfOfRecipient($input: LnInvoiceCreateOnBehalfOfRecipientInput!) {
   lnInvoiceCreateOnBehalfOfRecipient(input: $input) {
     invoice {
       paymentRequest

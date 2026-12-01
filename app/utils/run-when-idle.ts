@@ -1,4 +1,4 @@
-export type IdleTask = { cancel: () => void }
+export type IdleTask = { cancel: () => void };
 
 /**
  * Runs `task` once the JS thread is idle, and returns a handle to cancel it.
@@ -11,11 +11,11 @@ export type IdleTask = { cancel: () => void }
  * contract callers rely on.
  */
 export const runWhenIdle = (task: () => void): IdleTask => {
-  if (typeof requestIdleCallback === "function") {
-    const handle = requestIdleCallback(() => task())
-    return { cancel: () => cancelIdleCallback(handle) }
+  if (typeof requestIdleCallback === 'function') {
+    const handle = requestIdleCallback(() => task());
+    return { cancel: () => cancelIdleCallback(handle) };
   }
 
-  const timeout = setTimeout(task, 0)
-  return { cancel: () => clearTimeout(timeout) }
-}
+  const timeout = setTimeout(task, 0);
+  return { cancel: () => clearTimeout(timeout) };
+};

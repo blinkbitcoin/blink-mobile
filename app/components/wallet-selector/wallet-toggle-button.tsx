@@ -1,15 +1,19 @@
-import React from "react"
-import { ActivityIndicator, StyleProp, TouchableHighlight, ViewStyle } from "react-native"
-import { makeStyles, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import {
+  ActivityIndicator,
+  type StyleProp,
+  TouchableHighlight,
+  type ViewStyle,
+} from 'react-native';
 export type WalletToggleButtonProps = {
-  loading: boolean
-  disabled: boolean
-  onPress: () => void
-  containerStyle?: StyleProp<ViewStyle>
-  testID?: string
-}
+  loading: boolean;
+  disabled: boolean;
+  onPress: () => void;
+  containerStyle?: StyleProp<ViewStyle>;
+  testID?: string;
+};
 
 export const WalletToggleButton: React.FC<WalletToggleButtonProps> = ({
   loading,
@@ -20,8 +24,8 @@ export const WalletToggleButton: React.FC<WalletToggleButtonProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
   return (
     <TouchableHighlight
@@ -37,8 +41,8 @@ export const WalletToggleButton: React.FC<WalletToggleButtonProps> = ({
         <GaloyIcon name="transfer" color={colors.primary} size={25} />
       )}
     </TouchableHighlight>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   button: {
@@ -46,12 +50,12 @@ const useStyles = makeStyles(({ colors }) => ({
     width: 50,
     borderRadius: 50,
     backgroundColor: colors.grey4,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     zIndex: 3,
     elevation: 3,
   },
   buttonDisabled: {
     backgroundColor: colors.grey6,
   },
-}))
+}));

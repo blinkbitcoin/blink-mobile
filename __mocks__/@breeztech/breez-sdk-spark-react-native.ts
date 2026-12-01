@@ -1,65 +1,65 @@
 /* eslint-disable camelcase */
 const SdkEvent_Tags = {
-  Synced: "Synced",
-  PaymentSucceeded: "PaymentSucceeded",
-  PaymentPending: "PaymentPending",
-  PaymentFailed: "PaymentFailed",
-  ClaimedDeposits: "ClaimedDeposits",
-  UnclaimedDeposits: "UnclaimedDeposits",
-  AutoOptimization: "AutoOptimization",
-  LightningAddressChanged: "LightningAddressChanged",
-  NewDeposits: "NewDeposits",
-}
+  Synced: 'Synced',
+  PaymentSucceeded: 'PaymentSucceeded',
+  PaymentPending: 'PaymentPending',
+  PaymentFailed: 'PaymentFailed',
+  ClaimedDeposits: 'ClaimedDeposits',
+  UnclaimedDeposits: 'UnclaimedDeposits',
+  AutoOptimization: 'AutoOptimization',
+  LightningAddressChanged: 'LightningAddressChanged',
+  NewDeposits: 'NewDeposits',
+};
 
 const PaymentDetails_Tags = {
-  Spark: "Spark",
-  Token: "Token",
-  Lightning: "Lightning",
-  Withdraw: "Withdraw",
-  Deposit: "Deposit",
-}
+  Spark: 'Spark',
+  Token: 'Token',
+  Lightning: 'Lightning',
+  Withdraw: 'Withdraw',
+  Deposit: 'Deposit',
+};
 
 /** The SDK's tagged values: what the mock's instanceOf checks read. */
-type Tagged = { tag?: string } | null | undefined
+type Tagged = { tag?: string } | null | undefined;
 
 const createInstanceOf = (targetTag: string) => ({
   instanceOf: (obj: Tagged) => obj?.tag === targetTag,
-})
+});
 
 const PaymentDetails = {
-  Lightning: createInstanceOf("Lightning"),
-  Spark: createInstanceOf("Spark"),
-  Token: createInstanceOf("Token"),
-  Deposit: createInstanceOf("Deposit"),
-  Withdraw: createInstanceOf("Withdraw"),
-}
+  Lightning: createInstanceOf('Lightning'),
+  Spark: createInstanceOf('Spark'),
+  Token: createInstanceOf('Token'),
+  Deposit: createInstanceOf('Deposit'),
+  Withdraw: createInstanceOf('Withdraw'),
+};
 
 const SdkError_Tags = {
-  SparkError: "SparkError",
-  InsufficientFunds: "InsufficientFunds",
-  InvalidUuid: "InvalidUuid",
-  InvalidInput: "InvalidInput",
-  NetworkError: "NetworkError",
-  StorageError: "StorageError",
-  ChainServiceError: "ChainServiceError",
-  MaxDepositClaimFeeExceeded: "MaxDepositClaimFeeExceeded",
-  MissingUtxo: "MissingUtxo",
-  LnurlError: "LnurlError",
-  Signer: "Signer",
-  OptimizationAlreadyRunning: "OptimizationAlreadyRunning",
-  OptimizationCancelled: "OptimizationCancelled",
-  InsufficientCpfpFunds: "InsufficientCpfpFunds",
-  FundingUtxoConflict: "FundingUtxoConflict",
-  Generic: "Generic",
-}
+  SparkError: 'SparkError',
+  InsufficientFunds: 'InsufficientFunds',
+  InvalidUuid: 'InvalidUuid',
+  InvalidInput: 'InvalidInput',
+  NetworkError: 'NetworkError',
+  StorageError: 'StorageError',
+  ChainServiceError: 'ChainServiceError',
+  MaxDepositClaimFeeExceeded: 'MaxDepositClaimFeeExceeded',
+  MissingUtxo: 'MissingUtxo',
+  LnurlError: 'LnurlError',
+  Signer: 'Signer',
+  OptimizationAlreadyRunning: 'OptimizationAlreadyRunning',
+  OptimizationCancelled: 'OptimizationCancelled',
+  InsufficientCpfpFunds: 'InsufficientCpfpFunds',
+  FundingUtxoConflict: 'FundingUtxoConflict',
+  Generic: 'Generic',
+};
 
 const SdkError = {
   instanceOf: (obj: Tagged) =>
     Boolean(obj) &&
-    typeof obj === "object" &&
-    typeof obj?.tag === "string" &&
+    typeof obj === 'object' &&
+    typeof obj?.tag === 'string' &&
     (Object.values(SdkError_Tags) as string[]).includes(obj.tag),
-}
+};
 
 const mockModule = {
   connect: jest.fn(),
@@ -75,32 +75,30 @@ const mockModule = {
   }),
   initLogging: jest.fn(),
   BitcoinNetwork: { Bitcoin: 0, Testnet3: 1, Testnet4: 2, Signet: 3, Regtest: 4 },
-  InputType_Tags: { SparkAddress: "SparkAddress", BitcoinAddress: "BitcoinAddress" },
+  InputType_Tags: { SparkAddress: 'SparkAddress', BitcoinAddress: 'BitcoinAddress' },
   Network: { Mainnet: 0, Regtest: 1 },
   OnchainConfirmationSpeed: { Fast: 0, Medium: 1, Slow: 2 },
   SendPaymentOptions: {
     BitcoinAddress: jest.fn().mockImplementation((args) => ({
-      tag: "BitcoinAddress",
+      tag: 'BitcoinAddress',
       ...args,
     })),
   },
   Seed: { Mnemonic: jest.fn().mockImplementation((args) => args) },
   StableBalanceActiveLabel: {
-    Set: jest.fn().mockImplementation((args) => ({ tag: "Set", inner: args })),
-    Unset: jest.fn().mockImplementation(() => ({ tag: "Unset" })),
+    Set: jest.fn().mockImplementation((args) => ({ tag: 'Set', inner: args })),
+    Unset: jest.fn().mockImplementation(() => ({ tag: 'Unset' })),
   },
   ConversionType: {
-    FromBitcoin: jest.fn().mockImplementation(() => ({ tag: "FromBitcoin" })),
-    ToBitcoin: jest
-      .fn()
-      .mockImplementation((args) => ({ tag: "ToBitcoin", inner: args })),
+    FromBitcoin: jest.fn().mockImplementation(() => ({ tag: 'FromBitcoin' })),
+    ToBitcoin: jest.fn().mockImplementation((args) => ({ tag: 'ToBitcoin', inner: args })),
   },
   AmountAdjustmentReason: {
-    FlooredToMinLimit: "FlooredToMinLimit",
-    IncreasedToAvoidDust: "IncreasedToAvoidDust",
+    FlooredToMinLimit: 'FlooredToMinLimit',
+    IncreasedToAvoidDust: 'IncreasedToAvoidDust',
   },
   PaymentRequest: {
-    Input: jest.fn().mockImplementation((args) => ({ tag: "Input", inner: args })),
+    Input: jest.fn().mockImplementation((args) => ({ tag: 'Input', inner: args })),
   },
   PrepareSendPaymentRequest: { create: <T>(p: T) => p },
   RegisterLightningAddressRequest: { create: <T>(p: T) => p },
@@ -115,16 +113,12 @@ const mockModule = {
   },
   ReceivePaymentRequest: { create: <T>(p: T) => p },
   ReceivePaymentMethod: {
-    SparkAddress: jest.fn().mockImplementation(() => ({ tag: "SparkAddress" })),
-    SparkInvoice: jest
-      .fn()
-      .mockImplementation((args) => ({ tag: "SparkInvoice", inner: args })),
-    Bolt11Invoice: jest
-      .fn()
-      .mockImplementation((args) => ({ tag: "Bolt11Invoice", inner: args })),
+    SparkAddress: jest.fn().mockImplementation(() => ({ tag: 'SparkAddress' })),
+    SparkInvoice: jest.fn().mockImplementation((args) => ({ tag: 'SparkInvoice', inner: args })),
+    Bolt11Invoice: jest.fn().mockImplementation((args) => ({ tag: 'Bolt11Invoice', inner: args })),
     BitcoinAddress: jest
       .fn()
-      .mockImplementation((args) => ({ tag: "BitcoinAddress", inner: args })),
+      .mockImplementation((args) => ({ tag: 'BitcoinAddress', inner: args })),
   },
   SdkEvent_Tags,
   PaymentMethod: {
@@ -149,7 +143,7 @@ const mockModule = {
     Major: 4,
   },
   getSparkStatus: jest.fn().mockResolvedValue({ status: 0, lastUpdated: BigInt(0) }),
-}
+};
 
 export const {
   connect,
@@ -178,6 +172,6 @@ export const {
   PaymentType,
   ServiceStatus,
   getSparkStatus,
-} = mockModule
-export { SdkEvent_Tags, PaymentDetails_Tags, PaymentDetails, SdkError, SdkError_Tags }
-export default mockModule
+} = mockModule;
+export { PaymentDetails, PaymentDetails_Tags, SdkError, SdkError_Tags, SdkEvent_Tags };
+export default mockModule;

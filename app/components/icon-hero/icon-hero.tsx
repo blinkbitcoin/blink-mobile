@@ -1,21 +1,20 @@
-import React from "react"
-import { View } from "react-native"
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { makeStyles, Text } from "@rn-vui/themed"
-
-import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
+import { GaloyIcon, type IconNamesType } from '../atomic/galoy-icon';
 
 type IconHeroProps = {
-  icon: IconNamesType
-  iconColor: string
-  title: string
-  subtitle?: React.ReactNode
+  icon: IconNamesType;
+  iconColor: string;
+  title: string;
+  subtitle?: React.ReactNode;
   /**
    * Caps the title, for a screen whose title is one unbreakable thing — a lightning
    * address — rather than a sentence. Left open otherwise, so a heading still wraps.
    */
-  titleLines?: number
-}
+  titleLines?: number;
+};
 
 export const IconHero: React.FC<IconHeroProps> = ({
   icon,
@@ -24,11 +23,11 @@ export const IconHero: React.FC<IconHeroProps> = ({
   subtitle,
   titleLines,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const isPlainTextSubtitle = typeof subtitle === "string"
+  const isPlainTextSubtitle = typeof subtitle === 'string';
   /** An empty string skips the subtitle Text entirely, so it never adds a blank line. */
-  const hasVisibleTextSubtitle = isPlainTextSubtitle && subtitle.length > 0
+  const hasVisibleTextSubtitle = isPlainTextSubtitle && subtitle.length > 0;
 
   return (
     <View style={styles.container}>
@@ -43,12 +42,12 @@ export const IconHero: React.FC<IconHeroProps> = ({
         {isPlainTextSubtitle ? null : subtitle}
       </View>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    alignItems: "center",
+    alignItems: 'center',
     paddingTop: 20,
     paddingHorizontal: 40,
     gap: 14,
@@ -58,22 +57,22 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 44,
     borderRadius: 22,
     backgroundColor: colors.grey5,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   textContainer: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 8,
   },
   title: {
     fontSize: 20,
     lineHeight: 24,
-    fontWeight: "700",
-    textAlign: "center",
+    fontWeight: '700',
+    textAlign: 'center',
   },
   subtitle: {
     fontSize: 16,
     lineHeight: 22,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

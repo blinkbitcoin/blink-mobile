@@ -1,29 +1,25 @@
-import * as React from "react"
-import { View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text } from "@rn-vui/themed"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { BlinkCard } from "@app/components/blink-card/blink-card"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { formatDateFromNow } from "@app/utils/date"
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkCard } from '@app/components/blink-card/blink-card';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { formatDateFromNow } from '@app/utils/date';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { View } from 'react-native';
 
 const CARD_DISPLAY_PLACEHOLDER = {
-  cardNumber: "2121212121212121",
-  holderName: "SATOSHI NAKAMOTO",
-}
+  cardNumber: '2121212121212121',
+  holderName: 'SATOSHI NAKAMOTO',
+};
 
 export const CardIntroducingScreen: React.FC = () => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const validThruDate = React.useMemo(
-    () => formatDateFromNow({ years: 5, format: "iso" }),
-    [],
-  )
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const validThruDate = React.useMemo(() => formatDateFromNow({ years: 5, format: 'iso' }), []);
 
   return (
     <Screen>
@@ -52,19 +48,19 @@ export const CardIntroducingScreen: React.FC = () => {
       <View style={styles.buttonsContainer}>
         <GaloyPrimaryButton
           title={LL.CardFlow.Onboarding.CardIntroducing.buttonText()}
-          onPress={() => navigation.navigate("cardOnboardingDetailsScreen")}
+          onPress={() => navigation.navigate('cardOnboardingDetailsScreen')}
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   cardStyle: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    position: "absolute",
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
@@ -76,7 +72,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   buttonsContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
     paddingHorizontal: 20,
     paddingBottom: 20,
@@ -84,20 +80,20 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   textContainer: {
     gap: 5,
-    alignItems: "center",
+    alignItems: 'center',
   },
   boldText: {
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
   forContainer: {
-    alignItems: "center",
-    flexDirection: "row",
+    alignItems: 'center',
+    flexDirection: 'row',
     gap: 5,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   lineStyle: {
     height: 1,
     width: 16,
     backgroundColor: colors.black,
   },
-}))
+}));

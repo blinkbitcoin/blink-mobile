@@ -1,504 +1,502 @@
-import React from "react"
-import { Linking } from "react-native"
-import { render, act, fireEvent } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
+import { TransactionStatus } from '@app/graphql/generated';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { CardTransactionDetailsScreen } from '@app/screens/card-screen/card-transaction-details-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { Linking } from 'react-native';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-import { CardTransactionDetailsScreen } from "@app/screens/card-screen/card-transaction-details-screen"
-import { ContextForScreen } from "../../../../__tests__/screens/helper"
-import { TransactionStatus } from "@app/graphql/generated"
-
-const mockGoBack = jest.fn()
-const mockUseRoute = jest.fn()
-jest.mock("@react-navigation/native", () => {
-  const actualNav = jest.requireActual("@react-navigation/native")
+const mockGoBack = jest.fn();
+const mockUseRoute = jest.fn();
+jest.mock('@react-navigation/native', () => {
+  const actualNav = jest.requireActual('@react-navigation/native');
   return {
     ...actualNav,
     useNavigation: () => ({ goBack: mockGoBack }),
     useRoute: () => mockUseRoute(),
-  }
-})
+  };
+});
 
-const mockToastShow = jest.fn()
-jest.mock("@app/utils/toast", () => ({
+const mockToastShow = jest.fn();
+jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: unknown[]) => mockToastShow(...args),
-}))
+}));
 
-const FORMATTED_TIME = "Jan 30, 10:58 AM"
-jest.spyOn(Intl, "DateTimeFormat").mockImplementation(
+const FORMATTED_TIME = 'Jan 30, 10:58 AM';
+jest.spyOn(Intl, 'DateTimeFormat').mockImplementation(
   () =>
     ({
       format: () => FORMATTED_TIME,
       resolvedOptions: () => ({}) as Intl.ResolvedDateTimeFormatOptions,
       formatToParts: () => [],
-      formatRange: () => "",
+      formatRange: () => '',
       formatRangeToParts: () => [],
     }) as Intl.DateTimeFormat,
-)
+);
 
 const mockFormatCurrency = jest.fn(
   ({ amountInMajorUnits }: { amountInMajorUnits: number; currency: string }) =>
     `$${Math.abs(amountInMajorUnits).toFixed(2)}`,
-)
-jest.mock("@app/hooks/use-display-currency", () => ({
+);
+jest.mock('@app/hooks/use-display-currency', () => ({
   useDisplayCurrency: () => ({ formatCurrency: mockFormatCurrency }),
-}))
+}));
 
-const mockUseCardTransaction = jest.fn()
+const mockUseCardTransaction = jest.fn();
 jest.mock(
-  "@app/screens/card-screen/card-transaction-details-screen/hooks/use-card-transaction",
+  '@app/screens/card-screen/card-transaction-details-screen/hooks/use-card-transaction',
   () => ({
     useCardTransaction: (id: string) => mockUseCardTransaction(id),
   }),
-)
+);
 
 const TRANSACTION_1 = {
-  id: "txn-001",
+  id: 'txn-001',
   amount: 12.5,
-  currency: "USD",
-  merchantName: "SuperSelectos",
+  currency: 'USD',
+  merchantName: 'SuperSelectos',
   status: TransactionStatus.Pending,
-  createdAt: "2025-01-30T10:58:00.000Z",
-}
+  createdAt: '2025-01-30T10:58:00.000Z',
+};
 
 const TRANSACTION_2 = {
-  id: "txn-002",
+  id: 'txn-002',
   amount: 5.75,
-  currency: "USD",
-  merchantName: "Starbucks",
+  currency: 'USD',
+  merchantName: 'Starbucks',
   status: TransactionStatus.Completed,
-  createdAt: "2025-01-30T09:00:00.000Z",
-}
+  createdAt: '2025-01-30T09:00:00.000Z',
+};
 
-describe("CardTransactionDetailsScreen", () => {
+describe('CardTransactionDetailsScreen', () => {
   beforeEach(() => {
-    loadLocale("en")
-    jest.clearAllMocks()
-  })
+    loadLocale('en');
+    jest.clearAllMocks();
+  });
 
-  describe("rendering with valid transaction", () => {
+  describe('rendering with valid transaction', () => {
     beforeEach(() => {
       mockUseRoute.mockReturnValue({
-        params: { transactionId: "txn-001" },
-      })
-      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 })
-    })
+        params: { transactionId: 'txn-001' },
+      });
+      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 });
+    });
 
-    it("renders without crashing", async () => {
+    it('renders without crashing', async () => {
       const { toJSON } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(toJSON()).toBeTruthy()
-    })
+      expect(toJSON()).toBeTruthy();
+    });
 
-    it("displays transaction amount", async () => {
+    it('displays transaction amount', async () => {
       const { getAllByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      const amounts = getAllByText("$12.50")
-      expect(amounts.length).toBeGreaterThanOrEqual(1)
-    })
+      const amounts = getAllByText('$12.50');
+      expect(amounts.length).toBeGreaterThanOrEqual(1);
+    });
 
-    it("displays merchant name", async () => {
+    it('displays merchant name', async () => {
       const { getAllByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      const merchants = getAllByText("SuperSelectos")
-      expect(merchants.length).toBeGreaterThanOrEqual(1)
-    })
+      const merchants = getAllByText('SuperSelectos');
+      expect(merchants.length).toBeGreaterThanOrEqual(1);
+    });
 
-    it("displays status badge", async () => {
+    it('displays status badge', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Pending")).toBeTruthy()
-    })
-  })
+      expect(getByText('Pending')).toBeTruthy();
+    });
+  });
 
-  describe("card information section", () => {
+  describe('card information section', () => {
     beforeEach(() => {
       mockUseRoute.mockReturnValue({
-        params: { transactionId: "txn-001" },
-      })
-      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 })
-    })
+        params: { transactionId: 'txn-001' },
+      });
+      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 });
+    });
 
-    it("displays card information title", async () => {
+    it('displays card information title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Card information")).toBeTruthy()
-    })
+      expect(getByText('Card information')).toBeTruthy();
+    });
 
-    it("displays formatted transaction time", async () => {
+    it('displays formatted transaction time', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText(FORMATTED_TIME)).toBeTruthy()
-    })
+      expect(getByText(FORMATTED_TIME)).toBeTruthy();
+    });
 
-    it("displays transaction ID", async () => {
+    it('displays transaction ID', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("txn-001")).toBeTruthy()
-    })
-  })
+      expect(getByText('txn-001')).toBeTruthy();
+    });
+  });
 
-  describe("merchant information section", () => {
+  describe('merchant information section', () => {
     beforeEach(() => {
       mockUseRoute.mockReturnValue({
-        params: { transactionId: "txn-001" },
-      })
-      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 })
-    })
+        params: { transactionId: 'txn-001' },
+      });
+      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 });
+    });
 
-    it("displays merchant information title", async () => {
+    it('displays merchant information title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Merchant information")).toBeTruthy()
-    })
-  })
+      expect(getByText('Merchant information')).toBeTruthy();
+    });
+  });
 
-  describe("currency conversion section", () => {
+  describe('currency conversion section', () => {
     beforeEach(() => {
       mockUseRoute.mockReturnValue({
-        params: { transactionId: "txn-001" },
-      })
-      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 })
-    })
+        params: { transactionId: 'txn-001' },
+      });
+      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 });
+    });
 
-    it("displays currency conversion title", async () => {
+    it('displays currency conversion title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Currency conversion")).toBeTruthy()
-    })
-  })
+      expect(getByText('Currency conversion')).toBeTruthy();
+    });
+  });
 
-  describe("warning card", () => {
+  describe('warning card', () => {
     beforeEach(() => {
       mockUseRoute.mockReturnValue({
-        params: { transactionId: "txn-001" },
-      })
-      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 })
-    })
+        params: { transactionId: 'txn-001' },
+      });
+      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 });
+    });
 
-    it("displays warning title", async () => {
+    it('displays warning title', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Transaction help")).toBeTruthy()
-    })
+      expect(getByText('Transaction help')).toBeTruthy();
+    });
 
-    it("displays warning description", async () => {
+    it('displays warning description', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       expect(
         getByText(
           "If you don't recognize this transaction or need assistance, contact our support team immediately.",
         ),
-      ).toBeTruthy()
-    })
-  })
+      ).toBeTruthy();
+    });
+  });
 
-  describe("transaction not found", () => {
+  describe('transaction not found', () => {
     beforeEach(() => {
       mockUseRoute.mockReturnValue({
-        params: { transactionId: "nonexistent" },
-      })
-      mockUseCardTransaction.mockReturnValue({ transaction: null })
-    })
+        params: { transactionId: 'nonexistent' },
+      });
+      mockUseCardTransaction.mockReturnValue({ transaction: null });
+    });
 
-    it("shows toast and navigates back for invalid transaction ID", async () => {
+    it('shows toast and navigates back for invalid transaction ID', async () => {
       render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(mockToastShow).toHaveBeenCalledTimes(1)
+      expect(mockToastShow).toHaveBeenCalledTimes(1);
       expect(mockToastShow).toHaveBeenCalledWith(
-        expect.objectContaining({ message: "Transaction not found" }),
-      )
-      expect(mockGoBack).toHaveBeenCalledTimes(1)
-    })
+        expect.objectContaining({ message: 'Transaction not found' }),
+      );
+      expect(mockGoBack).toHaveBeenCalledTimes(1);
+    });
 
-    it("does not display transaction details for invalid ID", async () => {
+    it('does not display transaction details for invalid ID', async () => {
       const { queryByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(queryByText("$12.50")).toBeNull()
-      expect(queryByText("Card information")).toBeNull()
-    })
-  })
+      expect(queryByText('$12.50')).toBeNull();
+      expect(queryByText('Card information')).toBeNull();
+    });
+  });
 
-  describe("completed transaction", () => {
+  describe('completed transaction', () => {
     beforeEach(() => {
       mockUseRoute.mockReturnValue({
-        params: { transactionId: "txn-002" },
-      })
-      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_2 })
-    })
+        params: { transactionId: 'txn-002' },
+      });
+      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_2 });
+    });
 
-    it("displays completed status badge", async () => {
+    it('displays completed status badge', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Completed")).toBeTruthy()
-    })
+      expect(getByText('Completed')).toBeTruthy();
+    });
 
-    it("displays different merchant for transaction 2", async () => {
+    it('displays different merchant for transaction 2', async () => {
       const { getAllByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      const merchants = getAllByText("Starbucks")
-      expect(merchants.length).toBeGreaterThanOrEqual(1)
-    })
+      const merchants = getAllByText('Starbucks');
+      expect(merchants.length).toBeGreaterThanOrEqual(1);
+    });
 
-    it("displays different amount for transaction 2", async () => {
+    it('displays different amount for transaction 2', async () => {
       const { getAllByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      const amounts = getAllByText("$5.75")
-      expect(amounts.length).toBeGreaterThanOrEqual(1)
-    })
+      const amounts = getAllByText('$5.75');
+      expect(amounts.length).toBeGreaterThanOrEqual(1);
+    });
 
-    it("displays different payment method for transaction 2", async () => {
+    it('displays different payment method for transaction 2', async () => {
       const { queryByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       // Payment method is a Phase 2/3 field — not yet from API
-      expect(queryByText("Contactless")).toBeNull()
-    })
-  })
+      expect(queryByText('Contactless')).toBeNull();
+    });
+  });
 
-  describe("field labels", () => {
+  describe('field labels', () => {
     beforeEach(() => {
       mockUseRoute.mockReturnValue({
-        params: { transactionId: "txn-001" },
-      })
-      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 })
-    })
+        params: { transactionId: 'txn-001' },
+      });
+      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 });
+    });
 
-    it("displays amount label", async () => {
+    it('displays amount label', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Amount")).toBeTruthy()
-    })
+      expect(getByText('Amount')).toBeTruthy();
+    });
 
-    it("displays time label", async () => {
+    it('displays time label', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Time")).toBeTruthy()
-    })
+      expect(getByText('Time')).toBeTruthy();
+    });
 
-    it("displays merchant label", async () => {
+    it('displays merchant label', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Merchant")).toBeTruthy()
-    })
+      expect(getByText('Merchant')).toBeTruthy();
+    });
 
-    it("displays category label", async () => {
+    it('displays category label', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Category")).toBeTruthy()
-    })
+      expect(getByText('Category')).toBeTruthy();
+    });
 
-    it("displays location label", async () => {
+    it('displays location label', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Location")).toBeTruthy()
-    })
+      expect(getByText('Location')).toBeTruthy();
+    });
 
-    it("displays bitcoin rate label", async () => {
+    it('displays bitcoin rate label', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Bitcoin rate")).toBeTruthy()
-    })
+      expect(getByText('Bitcoin rate')).toBeTruthy();
+    });
 
-    it("displays bitcoin spent label", async () => {
+    it('displays bitcoin spent label', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Bitcoin spent")).toBeTruthy()
-    })
+      expect(getByText('Bitcoin spent')).toBeTruthy();
+    });
 
-    it("displays conversion fee label", async () => {
+    it('displays conversion fee label', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Conversion fee")).toBeTruthy()
-    })
-  })
+      expect(getByText('Conversion fee')).toBeTruthy();
+    });
+  });
 
-  describe("transaction help", () => {
+  describe('transaction help', () => {
     beforeEach(() => {
       mockUseRoute.mockReturnValue({
-        params: { transactionId: "txn-001" },
-      })
-      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 })
-    })
+        params: { transactionId: 'txn-001' },
+      });
+      mockUseCardTransaction.mockReturnValue({ transaction: TRANSACTION_1 });
+    });
 
-    it("splits the help text around a support team link", async () => {
+    it('splits the help text around a support team link', async () => {
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
-      expect(getByText("Transaction help")).toBeTruthy()
-      expect(getByText("support team")).toBeTruthy()
-    })
+      expect(getByText('Transaction help')).toBeTruthy();
+      expect(getByText('support team')).toBeTruthy();
+    });
 
-    it("opens a mail to the feedback address when support team is pressed", async () => {
-      const openURLSpy = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined)
+    it('opens a mail to the feedback address when support team is pressed', async () => {
+      const openURLSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
       const { getByText } = render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
-      )
+      );
 
-      await act(async () => {})
+      await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByText("support team"))
-      })
+        fireEvent.press(getByText('support team'));
+      });
 
-      expect(openURLSpy).toHaveBeenCalledTimes(1)
-      expect(openURLSpy).toHaveBeenCalledWith("mailto:feedback@blink.sv")
-      openURLSpy.mockRestore()
-    })
-  })
-})
+      expect(openURLSpy).toHaveBeenCalledTimes(1);
+      expect(openURLSpy).toHaveBeenCalledWith('mailto:feedback@blink.sv');
+      openURLSpy.mockRestore();
+    });
+  });
+});

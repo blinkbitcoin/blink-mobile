@@ -1,39 +1,39 @@
-import { useCallback, useState, type RefObject } from "react"
-import type { View } from "react-native"
-import Share from "react-native-share"
-import { captureRef } from "react-native-view-shot"
+import { type RefObject, useCallback, useState } from 'react';
+import type { View } from 'react-native';
+import Share from 'react-native-share';
+import { captureRef } from 'react-native-view-shot';
 
-const SCREENSHOT_DELAY_MS = 100
+const SCREENSHOT_DELAY_MS = 100;
 
 const delay = (ms: number): Promise<void> =>
   new Promise<void>((resolve) => {
-    setTimeout(resolve, ms)
-  })
+    setTimeout(resolve, ms);
+  });
 
 export const useScreenshot = (viewRef: RefObject<View | null>) => {
-  const [isTakingScreenshot, setIsTakingScreenshot] = useState(false)
+  const [isTakingScreenshot, setIsTakingScreenshot] = useState(false);
 
   const captureAndShare = useCallback(async () => {
     try {
-      setIsTakingScreenshot(true)
+      setIsTakingScreenshot(true);
 
-      await delay(SCREENSHOT_DELAY_MS)
+      await delay(SCREENSHOT_DELAY_MS);
 
       const uri = await captureRef(viewRef, {
-        format: "jpg",
+        format: 'jpg',
         quality: 0.9,
-      })
+      });
 
       await Share.open({
         url: uri,
         failOnCancel: false,
-      })
+      });
     } catch {
-      return
+      return;
     } finally {
-      setIsTakingScreenshot(false)
+      setIsTakingScreenshot(false);
     }
-  }, [viewRef])
+  }, [viewRef]);
 
-  return { isTakingScreenshot, captureAndShare }
-}
+  return { isTakingScreenshot, captureAndShare };
+};

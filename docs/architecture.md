@@ -128,14 +128,14 @@ RootStack (Stack Navigator)
 
 ### State Management Layers
 
-| Layer | Purpose | Technology |
-|-------|---------|------------|
-| Server State | API data, transactions, wallets | Apollo Client Cache |
-| Auth State | Login status, tokens | IsAuthedContext |
-| Persistent State | Settings, preferences | PersistentStateContext + AsyncStorage |
-| UI State | Loading, errors, modals | React Context + local state |
-| Feature Flags | Feature toggles | FeatureFlagContext |
-| Merchant Map | BTC Map places, held offline | `app/btcmap` + chunked AsyncStorage |
+| Layer            | Purpose                         | Technology                            |
+| ---------------- | ------------------------------- | ------------------------------------- |
+| Server State     | API data, transactions, wallets | Apollo Client Cache                   |
+| Auth State       | Login status, tokens            | IsAuthedContext                       |
+| Persistent State | Settings, preferences           | PersistentStateContext + AsyncStorage |
+| UI State         | Loading, errors, modals         | React Context + local state           |
+| Feature Flags    | Feature toggles                 | FeatureFlagContext                    |
+| Merchant Map     | BTC Map places, held offline    | `app/btcmap` + chunked AsyncStorage   |
 
 ### Merchant map data (`app/btcmap`)
 
@@ -145,19 +145,19 @@ and the app is a read-only consumer — nothing here writes back. This replaced 
 `businessMapMarkers` GraphQL query, so the map no longer shows Galoy-registered businesses
 as such and no longer routes to `sendBitcoinDestination` from a pin.
 
-| Concern | Approach |
-|---------|----------|
-| Cold start | One gzipped ~550 KB CDN snapshot (`cdn.static.btcmap.org`), not a paged API walk |
-| Staying current | `updated_since` delta against `api.btcmap.org/v4`, at most hourly, on focus and app resume |
-| Offline cache | ~2.4 MB of places chunked at 5k rows across AsyncStorage, meta row written last so a torn write reads as "no cache" |
-| Per-place detail | Fetched on tap; the snapshot holds only id, coordinates, icon and boost |
-| Labels | Fetched per settled viewport, on a ~1.1 km grid so the centre is not a location trail |
-| Search | One `places/search` call per opened search, on the same grid and radius-capped; typing then filters that list on-device, since the endpoint takes no text query |
-| Category filter | Buckets BTC Map's icon names (`btcmap/categories.ts`) — the only classification the offline snapshot carries, so filtering needs no network |
-| Clustering | supercluster, indexed over a box 3× the viewport rather than the whole feed. A filter change re-indexes hundreds of points instead of ~29k, which is the difference between a 1.2 s freeze and an unnoticed one |
-| Marker removal | Needs `patches/react-native-maps@1.27.2.patch`: `safeAddFeature` overwrote instead of inserting, so filtered-out pins stayed on the map forever. Pinned by `__tests__/patches/maps-marker-removal-patch.spec.ts` |
-| Untrusted input | Every OSM-sourced link is scheme-checked in `btcmap/urls.ts` before it reaches `Linking.openURL` |
-| Kill switch | `btcMapPlacesEnabled` in Remote Config empties the map without a release |
+| Concern          | Approach                                                                                                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cold start       | One gzipped ~550 KB CDN snapshot (`cdn.static.btcmap.org`), not a paged API walk                                                                                                                                 |
+| Staying current  | `updated_since` delta against `api.btcmap.org/v4`, at most hourly, on focus and app resume                                                                                                                       |
+| Offline cache    | ~2.4 MB of places chunked at 5k rows across AsyncStorage, meta row written last so a torn write reads as "no cache"                                                                                              |
+| Per-place detail | Fetched on tap; the snapshot holds only id, coordinates, icon and boost                                                                                                                                          |
+| Labels           | Fetched per settled viewport, on a ~1.1 km grid so the centre is not a location trail                                                                                                                            |
+| Search           | One `places/search` call per opened search, on the same grid and radius-capped; typing then filters that list on-device, since the endpoint takes no text query                                                  |
+| Category filter  | Buckets BTC Map's icon names (`btcmap/categories.ts`) — the only classification the offline snapshot carries, so filtering needs no network                                                                      |
+| Clustering       | supercluster, indexed over a box 3× the viewport rather than the whole feed. A filter change re-indexes hundreds of points instead of ~29k, which is the difference between a 1.2 s freeze and an unnoticed one  |
+| Marker removal   | Needs `patches/react-native-maps@1.27.2.patch`: `safeAddFeature` overwrote instead of inserting, so filtered-out pins stayed on the map forever. Pinned by `__tests__/patches/maps-marker-removal-patch.spec.ts` |
+| Untrusted input  | Every OSM-sourced link is scheme-checked in `btcmap/urls.ts` before it reaches `Linking.openURL`                                                                                                                 |
+| Kill switch      | `btcMapPlacesEnabled` in Remote Config empties the map without a release                                                                                                                                         |
 
 Because the snapshot shares Android's AsyncStorage database with the persisted Apollo
 cache, `AsyncStorage_db_size_in_MB` is raised from the 6 MB default in
@@ -189,10 +189,10 @@ cache, `AsyncStorage_db_size_in_MB` is raised from the 6 MB default in
 
 ### Wallet Types
 
-| Wallet | Currency | Use Case |
-|--------|----------|----------|
-| BTC Wallet | Bitcoin (sats) | Lightning/on-chain transactions |
-| USD Wallet | Stablesats (USD) | Dollar-denominated balance |
+| Wallet     | Currency         | Use Case                        |
+| ---------- | ---------------- | ------------------------------- |
+| BTC Wallet | Bitcoin (sats)   | Lightning/on-chain transactions |
+| USD Wallet | Stablesats (USD) | Dollar-denominated balance      |
 
 ### Transaction Types
 
@@ -214,25 +214,25 @@ cache, `AsyncStorage_db_size_in_MB` is raised from the 6 MB default in
 
 ### API Endpoints
 
-| Environment | GraphQL | WebSocket | Auth |
-|-------------|---------|-----------|------|
-| Production | api.blink.sv/graphql | wss://ws.blink.sv/graphql | api.blink.sv |
-| Staging | api.staging.blink.sv/graphql | wss://ws.staging.blink.sv/graphql | api.staging.blink.sv |
-| Local | localhost:4455/graphql | localhost:4455/graphqlws | localhost:4455 |
+| Environment | GraphQL                      | WebSocket                         | Auth                 |
+| ----------- | ---------------------------- | --------------------------------- | -------------------- |
+| Production  | api.blink.sv/graphql         | wss://ws.blink.sv/graphql         | api.blink.sv         |
+| Staging     | api.staging.blink.sv/graphql | wss://ws.staging.blink.sv/graphql | api.staging.blink.sv |
+| Local       | localhost:4455/graphql       | localhost:4455/graphqlws          | localhost:4455       |
 
 > **Note:** Local dev uses `/graphqlws` path while prod/staging use `/graphql`. See `galoy-instances.ts`.
 
 ### External Services
 
-| Service | Purpose |
-|---------|---------|
-| Firebase Analytics | Usage analytics |
-| Firebase Crashlytics | Crash reporting |
-| Firebase Messaging | Push notifications |
-| Firebase Remote Config | Feature flags |
-| Firebase App Check | Device attestation |
-| GeeTest | Captcha verification |
-| BTC Map | Merchant map data (read-only, ODbL-attributed) |
+| Service                | Purpose                                        |
+| ---------------------- | ---------------------------------------------- |
+| Firebase Analytics     | Usage analytics                                |
+| Firebase Crashlytics   | Crash reporting                                |
+| Firebase Messaging     | Push notifications                             |
+| Firebase Remote Config | Feature flags                                  |
+| Firebase App Check     | Device attestation                             |
+| GeeTest                | Captcha verification                           |
+| BTC Map                | Merchant map data (read-only, ODbL-attributed) |
 
 ## Security Considerations
 

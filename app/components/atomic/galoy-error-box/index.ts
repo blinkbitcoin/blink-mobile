@@ -1,1 +1,1 @@
-export * from "./galoy-error-box"
+export * from './galoy-error-box';

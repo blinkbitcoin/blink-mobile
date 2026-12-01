@@ -1,35 +1,33 @@
-import React, { useCallback, useEffect, useRef, useState } from "react"
-import { ActivityIndicator, View } from "react-native"
-
-import { useIsFocused, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { DollarBalanceMigrationModal } from "@app/components/dollar-balance-migration-modal"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { TemporarilyUnavailableScreen } from "@app/screens/feature-unavailable/temporarily-unavailable-screen"
-import { MigrationSupportOrigin, MigrationSupportReason } from "@app/types/migration"
-import { WindDownStatus } from "@app/types/wind-down"
-import { reportError } from "@app/utils/error-logging"
-import { testProps } from "@app/utils/testProps"
-
+import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { DollarBalanceMigrationModal } from '@app/components/dollar-balance-migration-modal';
+import { Screen } from '@app/components/screen';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   useActiveApiKeys,
   useCustodialWalletBalances,
   useMigrationCheckpoint,
-} from "@app/screens/account-migration/hooks"
-import { useCustodialWindDown } from "@app/screens/account-migration/hooks/use-custodial-wind-down"
-import { useMigrationLock } from "@app/screens/account-migration/hooks/use-migration-lock"
-import { useReusablePendingWallet } from "@app/screens/account-migration/hooks/use-reusable-pending-wallet"
-import { armMigrationConversion } from "@app/screens/conversion-flow/drain-conversion"
-import { useSelfCustodialDisabled } from "@app/screens/account-migration/hooks/use-self-custodial-disabled"
+} from '@app/screens/account-migration/hooks';
+import { useCustodialWindDown } from '@app/screens/account-migration/hooks/use-custodial-wind-down';
+import { useMigrationLock } from '@app/screens/account-migration/hooks/use-migration-lock';
+import { useReusablePendingWallet } from '@app/screens/account-migration/hooks/use-reusable-pending-wallet';
+import { useSelfCustodialDisabled } from '@app/screens/account-migration/hooks/use-self-custodial-disabled';
+import { armMigrationConversion } from '@app/screens/conversion-flow/drain-conversion';
+import { TemporarilyUnavailableScreen } from '@app/screens/feature-unavailable/temporarily-unavailable-screen';
+import { MigrationSupportOrigin, MigrationSupportReason } from '@app/types/migration';
+import { WindDownStatus } from '@app/types/wind-down';
+import { reportError } from '@app/utils/error-logging';
+import { testProps } from '@app/utils/testProps';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { MigrationApiServiceScreen } from "./api-service-screen"
-import { MigrationMode, MigrationRequiredScreen } from "./migration-required-screen"
+import { MigrationApiServiceScreen } from './api-service-screen';
+import { type MigrationMode, MigrationRequiredScreen } from './migration-required-screen';
 
 /**
  * The intro mode is the server wind-down phase, never a local guess: the closed account is
@@ -37,12 +35,12 @@ import { MigrationMode, MigrationRequiredScreen } from "./migration-required-scr
  * (only ever reached from Settings) is voluntary.
  */
 const resolveMigrationMode = (status: WindDownStatus | undefined): MigrationMode => {
-  if (status === WindDownStatus.GatedClosed) return "gate"
+  if (status === WindDownStatus.GatedClosed) return 'gate';
   const isPreClosurePhase =
-    status === WindDownStatus.PreCutoff || status === WindDownStatus.ReceiveDisabled
-  if (isPreClosurePhase) return "forcedPreDeadline"
-  return "voluntary"
-}
+    status === WindDownStatus.PreCutoff || status === WindDownStatus.ReceiveDisabled;
+  if (isPreClosurePhase) return 'forcedPreDeadline';
+  return 'voluntary';
+};
 
 /**
  * Entry gate for the migration flow, the single choke point for the Settings entry
@@ -53,22 +51,22 @@ const resolveMigrationMode = (status: WindDownStatus | undefined): MigrationMode
  * phase demands (voluntary, forced pre-deadline, or the armed gate).
  */
 export const MigrationGate: React.FC = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const styles = useStyles()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const isSelfCustodialDisabled = useSelfCustodialDisabled()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const isSelfCustodialDisabled = useSelfCustodialDisabled();
   const {
     hasActiveApiKeys,
     isReady: apiKeysReady,
     hasError: apiKeysError,
     refetch: refetchApiKeys,
-  } = useActiveApiKeys()
-  const windDown = useCustodialWindDown()
-  const mode = resolveMigrationMode(windDown?.status)
-  const isGated = mode === "gate"
+  } = useActiveApiKeys();
+  const windDown = useCustodialWindDown();
+  const mode = resolveMigrationMode(windDown?.status);
+  const isGated = mode === 'gate';
 
   /** A locked migration removes the way out just as the armed gate does: the server
    *  already recorded this account as migrating and the transfer will claim its balance. */
@@ -77,53 +75,53 @@ export const MigrationGate: React.FC = () => {
     loading: lockLoading,
     hasError: lockError,
     refetch: refetchLock,
-  } = useMigrationLock()
-  const isExitBlocked = isGated || isMigrationLocked
-  const [isApiWarningAcknowledged, setIsApiWarningAcknowledged] = useState(false)
+  } = useMigrationLock();
+  const isExitBlocked = isGated || isMigrationLocked;
+  const [isApiWarningAcknowledged, setIsApiWarningAcknowledged] = useState(false);
 
   /** While a pushed screen (the dollar transfer) has focus the modal hides instead of
    *  floating over it; regaining focus shows it again with a fresh balance check. */
-  const isFocused = useIsFocused()
+  const isFocused = useIsFocused();
 
   const {
     usdBalanceCents,
     isReady: balancesReady,
     hasError: balancesError,
     refetch: refetchBalances,
-  } = useCustodialWalletBalances()
+  } = useCustodialWalletBalances();
   const {
     navigateToCheckpoint,
     loading: checkpointLoading,
     hasError: checkpointError,
     refetch: refetchCheckpoint,
     hasResumableCheckpoint,
-  } = useMigrationCheckpoint()
+  } = useMigrationCheckpoint();
   const {
     reusablePendingAccountId,
     loading: pendingWalletLoading,
     hasError: pendingWalletError,
     refetch: refetchPendingWallet,
-  } = useReusablePendingWallet()
+  } = useReusablePendingWallet();
 
-  const acknowledgeApiWarning = useCallback(() => setIsApiWarningAcknowledged(true), [])
+  const acknowledgeApiWarning = useCallback(() => setIsApiWarningAcknowledged(true), []);
 
   const exitFlow = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
+    navigation.goBack();
+  }, [navigation]);
 
   const goToDollarTransfer = useCallback(() => {
     /** Arm the flag before navigating so the convert screen waives its region restriction
      *  for this migration step (see drain-conversion); the deep-linkable route is
      *  not trusted with that on its own. */
-    armMigrationConversion()
-    navigation.navigate("conversionDetails")
-  }, [navigation])
+    armMigrationConversion();
+    navigation.navigate('conversionDetails');
+  }, [navigation]);
 
   /** Retry must not fail silently: catch the rejection, and disable/spin the button while it
    *  is in flight so repeated taps cannot stack requests over an unchanged error screen. */
-  const [isRetrying, setIsRetrying] = useState(false)
+  const [isRetrying, setIsRetrying] = useState(false);
   const retryGateData = useCallback(async () => {
-    setIsRetrying(true)
+    setIsRetrying(true);
     try {
       await Promise.all([
         refetchApiKeys(),
@@ -131,53 +129,44 @@ export const MigrationGate: React.FC = () => {
         refetchLock(),
         refetchCheckpoint(),
         refetchPendingWallet(),
-      ])
+      ]);
     } catch (err) {
-      reportError("Migration gate retry", err)
+      reportError('Migration gate retry', err);
     } finally {
-      setIsRetrying(false)
+      setIsRetrying(false);
     }
-  }, [
-    refetchApiKeys,
-    refetchBalances,
-    refetchLock,
-    refetchCheckpoint,
-    refetchPendingWallet,
-  ])
+  }, [refetchApiKeys, refetchBalances, refetchLock, refetchCheckpoint, refetchPendingWallet]);
 
   /** Returning from the dollar-transfer conversion, refetch so the balance reflects the
    *  now-empty dollars instead of the cached pre-transfer figure. */
-  const hasBlurredRef = useRef(false)
+  const hasBlurredRef = useRef(false);
   useEffect(() => {
     if (!isFocused) {
-      hasBlurredRef.current = true
-      return
+      hasBlurredRef.current = true;
+      return;
     }
-    if (!hasBlurredRef.current) return
-    hasBlurredRef.current = false
-    refetchBalances()
-  }, [isFocused, refetchBalances])
+    if (!hasBlurredRef.current) return;
+    hasBlurredRef.current = false;
+    refetchBalances();
+  }, [isFocused, refetchBalances]);
 
   /** Ready only once every source has settled WITH data, so a failed query never reads as
    *  an empty answer; the lock is part of it, or the gate decides before it knows, renders
    *  the intro, and only then learns it should have resumed. */
-  const isGateDataLoading = !apiKeysReady || !balancesReady || lockLoading
+  const isGateDataLoading = !apiKeysReady || !balancesReady || lockLoading;
 
   /** A failed query read as its empty default would wave a user with API keys or a live
    *  dollar balance straight in, or re-pitch the intro to a user a failed lock read makes
    *  look unlocked, so a settled error blocks with a retry instead. The local reads join
    *  only when locked — that is the only decision they feed, and an unreadable store there
    *  would impersonate a wiped device and hand a resumable user to terminal support. */
-  const hasResumeDataError = checkpointError || pendingWalletError
+  const hasResumeDataError = checkpointError || pendingWalletError;
   const hasGateDataError =
-    apiKeysError ||
-    balancesError ||
-    lockError ||
-    (isMigrationLocked && hasResumeDataError)
+    apiKeysError || balancesError || lockError || (isMigrationLocked && hasResumeDataError);
 
   /** The API-key warning outranks the Dollar-Balance precondition in the entry order
    *  (entry, API-key check, Dollar Balance check, intro). */
-  const shouldWarnAboutApiKeys = hasActiveApiKeys && !isApiWarningAcknowledged
+  const shouldWarnAboutApiKeys = hasActiveApiKeys && !isApiWarningAcknowledged;
 
   /**
    * Every phase blocks on a Dollar Balance, the armed gate included. The backend rejects
@@ -185,7 +174,7 @@ export const MigrationGate: React.FC = () => {
    * and it never converts on the user's behalf, so letting a gated account through would
    * only move the refusal to a screen with no way back. The user empties it manually.
    */
-  const shouldBlockOnDollarBalance = usdBalanceCents > 0
+  const shouldBlockOnDollarBalance = usdBalanceCents > 0;
 
   /**
    * A locked migration skips the intro and resumes where it left off. That screen exists
@@ -201,9 +190,9 @@ export const MigrationGate: React.FC = () => {
     !isSelfCustodialDisabled &&
     !isGateDataLoading &&
     !shouldWarnAboutApiKeys &&
-    !shouldBlockOnDollarBalance
+    !shouldBlockOnDollarBalance;
 
-  const hasResumedRef = useRef(false)
+  const hasResumedRef = useRef(false);
 
   useEffect(() => {
     /** The error guard runs here, not only in render: the retry screen committing does
@@ -217,11 +206,11 @@ export const MigrationGate: React.FC = () => {
       hasResumeDataError ||
       hasResumedRef.current
     )
-      return
+      return;
 
     /** Claimed once per mount: the checkpoint moves as the user advances, and a second
      *  run would yank them back from wherever they got to. */
-    hasResumedRef.current = true
+    hasResumedRef.current = true;
 
     /** A locked account with nothing to resume and no wallet to reuse would restart at the
      *  explainer and provision a fresh orphan every crash-reinstall cycle (#4070). No
@@ -229,17 +218,17 @@ export const MigrationGate: React.FC = () => {
      *  forward; each cold start replays this handover until the lock is cleared. */
     if (!hasResumableCheckpoint && !reusablePendingAccountId) {
       reportError(
-        "Migration locked without resumable checkpoint",
-        new Error("Server lock present but no checkpoint or pending wallet on device"),
-        { dedupKey: "migration-locked-without-checkpoint", alwaysRecord: true },
-      )
-      navigation.navigate("accountMigrationContactSupport", {
+        'Migration locked without resumable checkpoint',
+        new Error('Server lock present but no checkpoint or pending wallet on device'),
+        { dedupKey: 'migration-locked-without-checkpoint', alwaysRecord: true },
+      );
+      navigation.navigate('accountMigrationContactSupport', {
         reason: MigrationSupportReason.LockedWithoutCheckpoint,
         origin: MigrationSupportOrigin.Gate,
-      })
-      return
+      });
+      return;
     }
-    navigateToCheckpoint()
+    navigateToCheckpoint();
   }, [
     shouldResumeLockedMigration,
     checkpointLoading,
@@ -249,13 +238,13 @@ export const MigrationGate: React.FC = () => {
     reusablePendingAccountId,
     navigateToCheckpoint,
     navigation,
-  ])
+  ]);
 
   /** The emergency-disable net. Every entry funnels through the gate, so blocking here
    *  pauses the whole flow the moment ops disables the stack, whatever path the user
    *  arrived by. */
   if (isSelfCustodialDisabled) {
-    return <TemporarilyUnavailableScreen />
+    return <TemporarilyUnavailableScreen />;
   }
 
   if (hasGateDataError) {
@@ -271,11 +260,11 @@ export const MigrationGate: React.FC = () => {
             onPress={retryGateData}
             loading={isRetrying}
             disabled={isRetrying}
-            {...testProps("migration-gate-retry")}
+            {...testProps('migration-gate-retry')}
           />
         </View>
       </Screen>
-    )
+    );
   }
 
   /** In blocker mode the gate replaces the whole app, so returning null here would
@@ -288,23 +277,20 @@ export const MigrationGate: React.FC = () => {
           <ActivityIndicator
             size="large"
             color={colors.primary}
-            {...testProps("migration-gate-loading")}
+            {...testProps('migration-gate-loading')}
           />
         </View>
       </Screen>
-    )
+    );
   }
 
   if (shouldWarnAboutApiKeys) {
     /** Same close rules as the "Time to upgrade" screen: closable until the way out is
      *  blocked by the armed gate or by a locked migration. */
-    const apiCloseAction = isExitBlocked ? undefined : exitFlow
+    const apiCloseAction = isExitBlocked ? undefined : exitFlow;
     return (
-      <MigrationApiServiceScreen
-        onContinue={acknowledgeApiWarning}
-        onClose={apiCloseAction}
-      />
-    )
+      <MigrationApiServiceScreen onContinue={acknowledgeApiWarning} onClose={apiCloseAction} />
+    );
   }
 
   if (shouldBlockOnDollarBalance) {
@@ -313,7 +299,7 @@ export const MigrationGate: React.FC = () => {
      *  (confirmed by the server wind-down, not the deep-linkable param alone), so the modal
      *  always offers the conversion. The close icon is hidden where the exit is blocked (the
      *  armed gate or a locked migration): no way back, so Transfer is the only action. */
-    const canCloseDollarModal = !isExitBlocked
+    const canCloseDollarModal = !isExitBlocked;
     return (
       <>
         <MigrationRequiredScreen mode={mode} isExitBlocked={isExitBlocked} />
@@ -324,26 +310,26 @@ export const MigrationGate: React.FC = () => {
           showCloseIconButton={canCloseDollarModal}
         />
       </>
-    )
+    );
   }
 
-  return <MigrationRequiredScreen mode={mode} isExitBlocked={isExitBlocked} />
-}
+  return <MigrationRequiredScreen mode={mode} isExitBlocked={isExitBlocked} />;
+};
 
 const useStyles = makeStyles(() => ({
   loadingContainer: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   messageContainer: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 32,
     gap: 16,
   },
   messageText: {
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

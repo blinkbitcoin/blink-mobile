@@ -1,30 +1,29 @@
-import React from "react"
-import { ActivityIndicator } from "react-native"
-import { render, fireEvent } from "@testing-library/react-native"
-import { loadLocale } from "@app/i18n/i18n-util.sync"
-import { i18nObject } from "@app/i18n/i18n-util"
+import { IconHero } from '@app/components/icon-hero';
+import { InfoBanner } from '@app/components/info-banner';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import theme from '@app/rne-theme/theme';
+import { MigrationCheckpoint } from '@app/screens/account-migration/hooks';
+import { CloudBackupScreen } from '@app/screens/self-custodial/onboarding/cloud-backup-screen';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { ActivityIndicator } from 'react-native';
+import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-import { IconHero } from "@app/components/icon-hero"
-import { MigrationCheckpoint } from "@app/screens/account-migration/hooks"
-import { InfoBanner } from "@app/components/info-banner"
-import { CloudBackupScreen } from "@app/screens/self-custodial/onboarding/cloud-backup-screen"
-import theme from "@app/rne-theme/theme"
-import { ContextForScreen } from "../../../../__tests__/screens/helper"
-import { flushEffects } from "../../../../__tests__/helpers/flush-effects"
+const mockHandleBackup = jest.fn();
+let mockLoading = false;
+let mockIsValid = true;
+let mockIsEncrypted = false;
+const mockToggleEncryption = jest.fn();
+const mockSetPassword = jest.fn();
+const mockSetConfirmPassword = jest.fn();
 
-const mockHandleBackup = jest.fn()
-let mockLoading = false
-let mockIsValid = true
-let mockIsEncrypted = false
-const mockToggleEncryption = jest.fn()
-const mockSetPassword = jest.fn()
-const mockSetConfirmPassword = jest.fn()
-
-jest.mock("@app/screens/self-custodial/onboarding/hooks", () => ({
+jest.mock('@app/screens/self-custodial/onboarding/hooks', () => ({
   useCloudBackupForm: () => ({
     isEncrypted: mockIsEncrypted,
-    password: "",
-    confirmPassword: "",
+    password: '',
+    confirmPassword: '',
     toggleEncryption: mockToggleEncryption,
     setPassword: mockSetPassword,
     setConfirmPassword: mockSetConfirmPassword,
@@ -36,17 +35,17 @@ jest.mock("@app/screens/self-custodial/onboarding/hooks", () => ({
     handleBackup: mockHandleBackup,
     loading: mockLoading,
   }),
-}))
+}));
 
-const mockUseMigrationBackupCheckpoint = jest.fn()
+const mockUseMigrationBackupCheckpoint = jest.fn();
 
-jest.mock("@app/screens/account-migration/hooks", () => ({
-  ...jest.requireActual("@app/screens/account-migration/hooks"),
+jest.mock('@app/screens/account-migration/hooks', () => ({
+  ...jest.requireActual('@app/screens/account-migration/hooks'),
   useMigrationBackupCheckpoint: (step: string) => mockUseMigrationBackupCheckpoint(step),
-}))
+}));
 
-jest.mock("@app/components/icon-hero", () => {
-  const { Text } = jest.requireActual("react-native")
+jest.mock('@app/components/icon-hero', () => {
+  const { Text } = jest.requireActual('react-native');
   return {
     IconHero: jest.fn(({ title, subtitle }: { title: string; subtitle: string }) => (
       <>
@@ -54,154 +53,150 @@ jest.mock("@app/components/icon-hero", () => {
         <Text>{subtitle}</Text>
       </>
     )),
-  }
-})
+  };
+});
 
-jest.mock("@app/components/info-banner", () => {
-  const { Text } = jest.requireActual("react-native")
+jest.mock('@app/components/info-banner', () => {
+  const { Text } = jest.requireActual('react-native');
   return {
-    InfoBanner: jest.fn(
-      ({ title, children }: { title?: string; children: React.ReactNode }) => (
-        <>
-          {title ? <Text>{title}</Text> : null}
-          {children}
-        </>
-      ),
-    ),
-  }
-})
+    InfoBanner: jest.fn(({ title, children }: { title?: string; children: React.ReactNode }) => (
+      <>
+        {title ? <Text>{title}</Text> : null}
+        {children}
+      </>
+    )),
+  };
+});
 
-loadLocale("en")
-const LL = i18nObject("en")
+loadLocale('en');
+const LL = i18nObject('en');
 
-describe("CloudBackupScreen", () => {
+describe('CloudBackupScreen', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockLoading = false
-    mockIsValid = true
-    mockIsEncrypted = false
-  })
+    jest.clearAllMocks();
+    mockLoading = false;
+    mockIsValid = true;
+    mockIsEncrypted = false;
+  });
 
-  it("renders title and subtitle", async () => {
+  it('renders title and subtitle', async () => {
     const { getByText } = render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(getByText(LL.BackupScreen.CloudBackup.title())).toBeTruthy()
-  })
+    expect(getByText(LL.BackupScreen.CloudBackup.title())).toBeTruthy();
+  });
 
-  it("renders checkbox and continue button", async () => {
+  it('renders checkbox and continue button', async () => {
     const { getByText } = render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(getByText(LL.BackupScreen.CloudBackup.encryptCheckbox())).toBeTruthy()
-    expect(getByText(LL.BackupScreen.CloudBackup.continueButton())).toBeTruthy()
-  })
+    expect(getByText(LL.BackupScreen.CloudBackup.encryptCheckbox())).toBeTruthy();
+    expect(getByText(LL.BackupScreen.CloudBackup.continueButton())).toBeTruthy();
+  });
 
-  it("does not show password fields when encryption is off", async () => {
+  it('does not show password fields when encryption is off', async () => {
     const { queryByText } = render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(queryByText(LL.BackupScreen.CloudBackup.password())).toBeNull()
-  })
+    expect(queryByText(LL.BackupScreen.CloudBackup.password())).toBeNull();
+  });
 
-  it("shows password fields and warning when encryption is on", async () => {
-    mockIsEncrypted = true
+  it('shows password fields and warning when encryption is on', async () => {
+    mockIsEncrypted = true;
 
     const { getByText } = render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(getByText(LL.BackupScreen.CloudBackup.password())).toBeTruthy()
-    expect(getByText(LL.BackupScreen.CloudBackup.confirmPassword())).toBeTruthy()
-    expect(getByText(LL.BackupScreen.CloudBackup.importantTitle())).toBeTruthy()
-  })
+    expect(getByText(LL.BackupScreen.CloudBackup.password())).toBeTruthy();
+    expect(getByText(LL.BackupScreen.CloudBackup.confirmPassword())).toBeTruthy();
+    expect(getByText(LL.BackupScreen.CloudBackup.importantTitle())).toBeTruthy();
+  });
 
-  it("calls handleBackup on continue press", async () => {
+  it('calls handleBackup on continue press', async () => {
     const { getByText } = render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    fireEvent.press(getByText(LL.BackupScreen.CloudBackup.continueButton()))
-    expect(mockHandleBackup).toHaveBeenCalled()
-  })
+    fireEvent.press(getByText(LL.BackupScreen.CloudBackup.continueButton()));
+    expect(mockHandleBackup).toHaveBeenCalled();
+  });
 
   /** useCloudBackup reports loading while the phrase is still being read and the pubkey
    *  derived. The hook refuses to run in that window; the screen's job is to show it, so the
    *  user sees a spinner instead of a button that looks idle. */
-  it("shows the button in its loading state while the hook reports loading", async () => {
-    mockLoading = true
+  it('shows the button in its loading state while the hook reports loading', async () => {
+    mockLoading = true;
 
     const view = render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(view.UNSAFE_queryByType(ActivityIndicator)).toBeTruthy()
-  })
+    expect(view.UNSAFE_queryByType(ActivityIndicator)).toBeTruthy();
+  });
 
-  it("renders the Important InfoBanner with warning icon color", async () => {
-    mockIsEncrypted = true
+  it('renders the Important InfoBanner with warning icon color', async () => {
+    mockIsEncrypted = true;
 
     render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    const infoBannerMock = InfoBanner as unknown as jest.Mock
-    const props = infoBannerMock.mock.calls[0][0]
+    const infoBannerMock = InfoBanner as unknown as jest.Mock;
+    const props = infoBannerMock.mock.calls[0][0];
 
-    expect(props.icon).toBe("warning")
-    expect(props.iconColor).toBe("warning")
-    expect(props.title).toBe(LL.BackupScreen.CloudBackup.importantTitle())
-  })
+    expect(props.icon).toBe('warning');
+    expect(props.iconColor).toBe('warning');
+    expect(props.title).toBe(LL.BackupScreen.CloudBackup.importantTitle());
+  });
 
-  it("renders the hero icon with the green color", async () => {
+  it('renders the hero icon with the green color', async () => {
     render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    const iconHeroMock = IconHero as unknown as jest.Mock
-    const props = iconHeroMock.mock.calls[0][0]
+    const iconHeroMock = IconHero as unknown as jest.Mock;
+    const props = iconHeroMock.mock.calls[0][0];
 
-    expect(props.iconColor).toBe(theme.lightColors?._green)
-    expect(props.icon).toBe("cloud")
-  })
+    expect(props.iconColor).toBe(theme.lightColors?._green);
+    expect(props.icon).toBe('cloud');
+  });
 
-  it("delegates the CloudBackup checkpoint to the migration backup hook", async () => {
+  it('delegates the CloudBackup checkpoint to the migration backup hook', async () => {
     render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
-    )
-    await flushEffects()
+    );
+    await flushEffects();
 
-    expect(mockUseMigrationBackupCheckpoint).toHaveBeenCalledWith(
-      MigrationCheckpoint.CloudBackup,
-    )
-  })
-})
+    expect(mockUseMigrationBackupCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.CloudBackup);
+  });
+});

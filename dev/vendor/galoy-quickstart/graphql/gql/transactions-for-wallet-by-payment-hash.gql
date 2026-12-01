@@ -1,7 +1,4 @@
-query transactionsForWalletByPaymentHash(
-  $walletId: WalletId!
-  $paymentHash: PaymentHash!
-) {
+query transactionsForWalletByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
   me {
     defaultAccount {
       displayCurrency

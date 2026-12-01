@@ -1,11 +1,11 @@
-import { Wallet } from "@app/graphql/generated"
+import type { Wallet } from '@app/graphql/generated';
 
-type ConvertWalletFragment = Pick<Wallet, "id" | "balance" | "walletCurrency">
+type ConvertWalletFragment = Pick<Wallet, 'id' | 'balance' | 'walletCurrency'>;
 
 type InitialConvertWallets = {
-  initialFromWallet: ConvertWalletFragment
-  initialToWallet: ConvertWalletFragment
-}
+  initialFromWallet: ConvertWalletFragment;
+  initialToWallet: ConvertWalletFragment;
+};
 
 /**
  * The wallets the convert screen opens with. A migration conversion empties dollars into
@@ -18,9 +18,9 @@ export const resolveInitialConvertWallets = (
   usdWallet: ConvertWalletFragment | undefined,
   isMigrationConversion: boolean,
 ): InitialConvertWallets | undefined => {
-  if (!btcWallet || !usdWallet) return undefined
+  if (!btcWallet || !usdWallet) return undefined;
 
   return isMigrationConversion
     ? { initialFromWallet: usdWallet, initialToWallet: btcWallet }
-    : { initialFromWallet: btcWallet, initialToWallet: usdWallet }
-}
+    : { initialFromWallet: btcWallet, initialToWallet: usdWallet };
+};

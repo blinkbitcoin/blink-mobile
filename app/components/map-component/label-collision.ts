@@ -11,7 +11,7 @@
 // of the view drawn from it, everything below is arithmetic, which is what makes
 // the placement testable without a map on screen.
 
-import { BtcMapPlace } from "@app/btcmap"
+import type { BtcMapPlace } from '@app/btcmap';
 
 import {
   LABEL_FONT_SIZE,
@@ -20,36 +20,36 @@ import {
   LABEL_MAX_WIDTH,
   LABEL_OFFSET_X,
   LABEL_OFFSET_Y,
-} from "./marker-layout"
+} from './marker-layout';
 
 /** The size of the map view, in the same dp the marker geometry is in. */
-export type Viewport = { width: number; height: number }
+export type Viewport = { width: number; height: number };
 
-export type ScreenPoint = { x: number; y: number }
+export type ScreenPoint = { x: number; y: number };
 
 /** Screen-space bounds, y growing downwards. */
-export type Box = { left: number; top: number; right: number; bottom: number }
+export type Box = { left: number; top: number; right: number; bottom: number };
 
 type Region = {
-  latitude: number
-  longitude: number
-  latitudeDelta: number
-  longitudeDelta: number
-}
+  latitude: number;
+  longitude: number;
+  latitudeDelta: number;
+  longitudeDelta: number;
+};
 
-type Coordinate = { latitude: number; longitude: number }
+type Coordinate = { latitude: number; longitude: number };
 
 /**
  * What the map is showing and how big it is showing it — the two halves of a
  * projection, which are only ever meaningful together.
  */
-export type MapFrame = { region: Region; viewport: Viewport }
+export type MapFrame = { region: Region; viewport: Viewport };
 
 // Web Mercator is undefined at the poles and the basemaps stop here anyway.
-const MAX_MERCATOR_LATITUDE = 85.051129
+const MAX_MERCATOR_LATITUDE = 85.051129;
 
 const clampLatitude = (latitude: number): number =>
-  Math.max(-MAX_MERCATOR_LATITUDE, Math.min(MAX_MERCATOR_LATITUDE, latitude))
+  Math.max(-MAX_MERCATOR_LATITUDE, Math.min(MAX_MERCATOR_LATITUDE, latitude));
 
 /**
  * The Mercator ordinate for a latitude.
@@ -61,7 +61,7 @@ const clampLatitude = (latitude: number): number =>
  * is what keeps a label's box over the pin it belongs to.
  */
 const mercatorY = (latitude: number): number =>
-  Math.log(Math.tan(Math.PI / 4 + (clampLatitude(latitude) * Math.PI) / 360))
+  Math.log(Math.tan(Math.PI / 4 + (clampLatitude(latitude) * Math.PI) / 360));
 
 /**
  * A longitude difference, brought back into ±180°.
@@ -73,24 +73,20 @@ const mercatorY = (latitude: number): number =>
  * genuinely distant places still land outside the viewport and get culled.
  */
 const shortestLongitudeDelta = (degrees: number): number =>
-  ((((degrees + 540) % 360) + 360) % 360) - 180
+  ((((degrees + 540) % 360) + 360) % 360) - 180;
 
 /** Where a coordinate falls in the view the frame describes. */
-export const projectToScreen = (
-  place: Coordinate,
-  { region, viewport }: MapFrame,
-): ScreenPoint => {
-  const west = region.longitude - region.longitudeDelta / 2
-  const north = mercatorY(region.latitude + region.latitudeDelta / 2)
-  const south = mercatorY(region.latitude - region.latitudeDelta / 2)
+export const projectToScreen = (place: Coordinate, { region, viewport }: MapFrame): ScreenPoint => {
+  const west = region.longitude - region.longitudeDelta / 2;
+  const north = mercatorY(region.latitude + region.latitudeDelta / 2);
+  const south = mercatorY(region.latitude - region.latitudeDelta / 2);
 
   const x =
-    (shortestLongitudeDelta(place.longitude - west) / region.longitudeDelta) *
-    viewport.width
-  const y = ((north - mercatorY(place.latitude)) / (north - south)) * viewport.height
+    (shortestLongitudeDelta(place.longitude - west) / region.longitudeDelta) * viewport.width;
+  const y = ((north - mercatorY(place.latitude)) / (north - south)) * viewport.height;
 
-  return { x, y }
-}
+  return { x, y };
+};
 
 // Per-character advance as a fraction of the font size, for the label's 12dp
 // semibold system face.
@@ -101,15 +97,15 @@ export const projectToScreen = (
 // the error is spent in the safe direction anyway: a box estimated too wide
 // hides a label that would have fitted, where one estimated too narrow puts two
 // names on top of each other — the thing this module exists to prevent.
-const NARROW_CHARACTERS = new Set(" .,:;'\"`|!ijlt()[]{}/\\-".split(""))
+const NARROW_CHARACTERS = new Set(' .,:;\'"`|!ijlt()[]{}/\\-'.split(''));
 // The ellipsis `truncateLabel` appends is nearly an em wide in the system face,
 // so it belongs here rather than taking the default: a shortened name is exactly
 // the case where the estimate must not come out under the pixels.
-const WIDE_CHARACTERS = new Set("mwMW@%\u2026".split(""))
-const NARROW_RATIO = 0.32
-const WIDE_RATIO = 0.92
-const UPPERCASE_RATIO = 0.66
-const DEFAULT_RATIO = 0.55
+const WIDE_CHARACTERS = new Set('mwMW@%\u2026'.split(''));
+const NARROW_RATIO = 0.32;
+const WIDE_RATIO = 0.92;
+const UPPERCASE_RATIO = 0.66;
+const DEFAULT_RATIO = 0.55;
 
 /**
  * A character that has a lower case and is not in it — which is the only test
@@ -117,14 +113,14 @@ const DEFAULT_RATIO = 0.55
  * (Arabic, Thai, the CJK ranges) answer false and take the default, which is the
  * right bucket for them: they have no wider capital form to account for.
  */
-const isUpperCase = (character: string): boolean => character !== character.toLowerCase()
+const isUpperCase = (character: string): boolean => character !== character.toLowerCase();
 
 const characterWidth = (character: string): number => {
-  if (NARROW_CHARACTERS.has(character)) return NARROW_RATIO
-  if (WIDE_CHARACTERS.has(character)) return WIDE_RATIO
-  if (isUpperCase(character)) return UPPERCASE_RATIO
-  return DEFAULT_RATIO
-}
+  if (NARROW_CHARACTERS.has(character)) return NARROW_RATIO;
+  if (WIDE_CHARACTERS.has(character)) return WIDE_RATIO;
+  if (isUpperCase(character)) return UPPERCASE_RATIO;
+  return DEFAULT_RATIO;
+};
 
 /**
  * How wide a name draws, in dp.
@@ -134,10 +130,10 @@ const characterWidth = (character: string): number => {
  * estimate and becomes the exact width.
  */
 export const estimateLabelWidth = (name: string): number => {
-  const ems = [...name].reduce((total, character) => total + characterWidth(character), 0)
+  const ems = [...name].reduce((total, character) => total + characterWidth(character), 0);
 
-  return Math.min(ems * LABEL_FONT_SIZE, LABEL_MAX_WIDTH)
-}
+  return Math.min(ems * LABEL_FONT_SIZE, LABEL_MAX_WIDTH);
+};
 
 /**
  * The screen-space rectangle a name would occupy, halo included.
@@ -149,48 +145,48 @@ export const estimateLabelWidth = (name: string): number => {
  * pin.
  */
 export const labelBox = (place: Coordinate, name: string, frame: MapFrame): Box => {
-  const { x, y } = projectToScreen(place, frame)
+  const { x, y } = projectToScreen(place, frame);
 
-  const left = x + LABEL_OFFSET_X - LABEL_HALO_PADDING
-  const middle = y + LABEL_OFFSET_Y
+  const left = x + LABEL_OFFSET_X - LABEL_HALO_PADDING;
+  const middle = y + LABEL_OFFSET_Y;
 
   return {
     left,
     right: left + estimateLabelWidth(name) + LABEL_HALO_PADDING * 2,
     top: middle - LABEL_LINE_HEIGHT / 2 - LABEL_HALO_PADDING,
     bottom: middle + LABEL_LINE_HEIGHT / 2 + LABEL_HALO_PADDING,
-  }
-}
+  };
+};
 
 export const boxesIntersect = (a: Box, b: Box): boolean =>
-  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 // Buckets for the overlap test. A box can be wider than this and simply spans
 // several, so the size only trades memory against comparisons rather than
 // changing the answer.
-const GRID_CELL = 64
+const GRID_CELL = 64;
 
 const cellsFor = (box: Box): string[] => {
-  const firstColumn = Math.floor(box.left / GRID_CELL)
-  const lastColumn = Math.floor(box.right / GRID_CELL)
-  const firstRow = Math.floor(box.top / GRID_CELL)
-  const lastRow = Math.floor(box.bottom / GRID_CELL)
+  const firstColumn = Math.floor(box.left / GRID_CELL);
+  const lastColumn = Math.floor(box.right / GRID_CELL);
+  const firstRow = Math.floor(box.top / GRID_CELL);
+  const lastRow = Math.floor(box.bottom / GRID_CELL);
 
-  const keys: string[] = []
+  const keys: string[] = [];
   for (let column = firstColumn; column <= lastColumn; column += 1) {
     for (let row = firstRow; row <= lastRow; row += 1) {
-      keys.push(`${column}:${row}`)
+      keys.push(`${column}:${row}`);
     }
   }
-  return keys
-}
+  return keys;
+};
 
 /**
  * The boxes placed so far, bucketed by the cells they touch, so testing a
  * candidate costs the boxes near it rather than every box already placed.
  */
 const createBoxGrid = () => {
-  const cells = new Map<string, Box[]>()
+  const cells = new Map<string, Box[]>();
 
   return {
     collides: (box: Box): boolean =>
@@ -200,15 +196,15 @@ const createBoxGrid = () => {
 
     insert: (box: Box): void => {
       cellsFor(box).forEach((key) => {
-        const occupants = cells.get(key)
-        if (occupants) occupants.push(box)
-        else cells.set(key, [box])
-      })
+        const occupants = cells.get(key);
+        if (occupants) occupants.push(box);
+        else cells.set(key, [box]);
+      });
     },
-  }
-}
+  };
+};
 
-type Candidate = { id: number; box: Box; rank: number }
+type Candidate = { id: number; box: Box; rank: number };
 
 /**
  * The named places that are near enough to the middle of the screen to be worth
@@ -224,25 +220,25 @@ const rankedCandidates = (
   names: ReadonlyMap<number, string>,
   frame: MapFrame,
 ): Candidate[] => {
-  const { width, height } = frame.viewport
-  const screen: Box = { left: 0, top: 0, right: width, bottom: height }
+  const { width, height } = frame.viewport;
+  const screen: Box = { left: 0, top: 0, right: width, bottom: height };
 
   const candidates = places.flatMap((place) => {
-    const name = names.get(place.id)
-    if (!name) return []
+    const name = names.get(place.id);
+    if (!name) return [];
 
-    const box = labelBox(place, name, frame)
-    if (!boxesIntersect(box, screen)) return []
+    const box = labelBox(place, name, frame);
+    if (!boxesIntersect(box, screen)) return [];
 
-    const dx = (box.left + box.right) / 2 - width / 2
-    const dy = (box.top + box.bottom) / 2 - height / 2
-    return [{ id: place.id, box, rank: dx * dx + dy * dy }]
-  })
+    const dx = (box.left + box.right) / 2 - width / 2;
+    const dy = (box.top + box.bottom) / 2 - height / 2;
+    return [{ id: place.id, box, rank: dx * dx + dy * dy }];
+  });
 
   // Ties go to the lower id purely so the result does not depend on the order
   // the places arrived in.
-  return candidates.sort((a, b) => a.rank - b.rank || a.id - b.id)
-}
+  return candidates.sort((a, b) => a.rank - b.rank || a.id - b.id);
+};
 
 /**
  * The places whose names can be drawn, taken greedily from the middle of the
@@ -262,15 +258,15 @@ export const placeLabels = (
   names: ReadonlyMap<number, string>,
   frame: MapFrame,
 ): ReadonlySet<number> => {
-  const visible = new Set<number>()
-  if (frame.viewport.width <= 0 || frame.viewport.height <= 0) return visible
+  const visible = new Set<number>();
+  if (frame.viewport.width <= 0 || frame.viewport.height <= 0) return visible;
 
-  const grid = createBoxGrid()
+  const grid = createBoxGrid();
   rankedCandidates(places, names, frame).forEach((candidate) => {
-    if (grid.collides(candidate.box)) return
-    grid.insert(candidate.box)
-    visible.add(candidate.id)
-  })
+    if (grid.collides(candidate.box)) return;
+    grid.insert(candidate.box);
+    visible.add(candidate.id);
+  });
 
-  return visible
-}
+  return visible;
+};

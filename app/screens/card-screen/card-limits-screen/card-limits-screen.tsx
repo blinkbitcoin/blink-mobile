@@ -1,42 +1,42 @@
-import React, { useEffect } from "react"
-import { ActivityIndicator, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { useNavigation } from "@react-navigation/native"
+import { InputField, SwitchRow } from '@app/components/card-screen';
+import { Screen } from '@app/components/screen';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { toMajorUnit } from '@app/utils/helper';
+import { useNavigation } from '@react-navigation/native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { Screen } from "@app/components/screen"
-import { InputField, SwitchRow } from "@app/components/card-screen"
-import { SettingsGroup } from "@app/screens/settings-screen/group"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { toMajorUnit } from "@app/utils/helper"
-
-import { useCardData } from "../hooks/use-card-data"
-
-import { LimitField, useCardLimits } from "./hooks"
-import { createCurrencyFormatters } from "../utils"
+import { useCardData } from '../hooks/use-card-data';
+import { createCurrencyFormatters } from '../utils';
+import { LimitField, useCardLimits } from './hooks';
 
 export const CardLimitsScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const { getCurrencySymbol } = useDisplayCurrency()
-  const currencySymbol = getCurrencySymbol({ currency: WalletCurrency.Usd })
-  const navigation = useNavigation()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const { getCurrencySymbol } = useDisplayCurrency();
+  const currencySymbol = getCurrencySymbol({ currency: WalletCurrency.Usd });
+  const navigation = useNavigation();
 
-  const { card, loading } = useCardData()
-  const { handleUpdateDailyLimit, handleUpdateMonthlyLimit, updatingField } =
-    useCardLimits(card?.id ?? "")
+  const { card, loading } = useCardData();
+  const { handleUpdateDailyLimit, handleUpdateMonthlyLimit, updatingField } = useCardLimits(
+    card?.id ?? '',
+  );
 
-  const { formatAmount } = createCurrencyFormatters(currencySymbol)
+  const { formatAmount } = createCurrencyFormatters(currencySymbol);
 
   useEffect(() => {
     if (!loading && !card) {
-      navigation.goBack()
+      navigation.goBack();
     }
-  }, [loading, card, navigation])
+  }, [loading, card, navigation]);
 
   if (loading || !card) {
     return (
@@ -47,13 +47,11 @@ export const CardLimitsScreen: React.FC = () => {
           color={colors.primary}
         />
       </Screen>
-    )
+    );
   }
 
   const formatLimitCents = (cents: number | null) =>
-    cents === null
-      ? LL.CardFlow.CardLimits.noLimit()
-      : formatAmount(toMajorUnit(cents).toString())
+    cents === null ? LL.CardFlow.CardLimits.noLimit() : formatAmount(toMajorUnit(cents).toString());
 
   return (
     <Screen preset="scroll">
@@ -83,9 +81,7 @@ export const CardLimitsScreen: React.FC = () => {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            {LL.CardFlow.CardLimits.spendingLimitsTitle()}
-          </Text>
+          <Text style={styles.sectionTitle}>{LL.CardFlow.CardLimits.spendingLimitsTitle()}</Text>
           <InputField
             testID="daily-limit-input"
             label={LL.CardFlow.CardLimits.dailySpending()}
@@ -96,7 +92,7 @@ export const CardLimitsScreen: React.FC = () => {
             formatDisplay={formatAmount}
             onBlur={(value) => {
               if (Number(value) !== toMajorUnit(card.dailyLimitCents ?? 0))
-                handleUpdateDailyLimit(value)
+                handleUpdateDailyLimit(value);
             }}
             loading={updatingField === LimitField.Daily}
             disabled={updatingField !== null}
@@ -111,7 +107,7 @@ export const CardLimitsScreen: React.FC = () => {
             formatDisplay={formatAmount}
             onBlur={(value) => {
               if (Number(value) !== toMajorUnit(card.monthlyLimitCents ?? 0))
-                handleUpdateMonthlyLimit(value)
+                handleUpdateMonthlyLimit(value);
             }}
             loading={updatingField === LimitField.Monthly}
             disabled={updatingField !== null}
@@ -122,9 +118,7 @@ export const CardLimitsScreen: React.FC = () => {
           <Text style={styles.comingSoonBadge}>{LL.common.soon()}</Text>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>
-              {LL.CardFlow.CardLimits.atmLimitsTitle()}
-            </Text>
+            <Text style={styles.sectionTitle}>{LL.CardFlow.CardLimits.atmLimitsTitle()}</Text>
             <InputField
               label={LL.CardFlow.CardLimits.dailyAtmLimit()}
               value=""
@@ -169,8 +163,8 @@ export const CardLimitsScreen: React.FC = () => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
@@ -185,17 +179,17 @@ const useStyles = makeStyles(({ colors }) => ({
   sectionTitle: {
     color: colors.black,
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: '700',
     lineHeight: 24,
   },
   currentLimitsTitle: {
     color: colors.black,
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: "400",
+    fontWeight: '400',
   },
   currentLimitsCard: {
-    flexDirection: "row",
+    flexDirection: 'row',
     backgroundColor: colors.grey5,
     borderRadius: 8,
     minHeight: 80,
@@ -205,13 +199,13 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   currentLimitColumn: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   currentLimitValue: {
     color: colors.black,
     fontSize: 20,
-    fontWeight: "700",
+    fontWeight: '700',
     lineHeight: 24,
   },
   currentLimitLabel: {
@@ -227,9 +221,9 @@ const useStyles = makeStyles(({ colors }) => ({
   comingSoonBadge: {
     color: colors.black,
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: '700',
     lineHeight: 24,
-    textAlign: "center",
+    textAlign: 'center',
   },
   settingsGroupContainer: {
     marginTop: 0,
@@ -240,8 +234,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   loader: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 40,
   },
-}))
+}));

@@ -1,13 +1,12 @@
-import { useEffect } from "react"
-
-import { useCurrencyListQuery } from "@app/graphql/generated"
-import { usePersistentStateContext } from "@app/store/persistent-state"
-import { resolveActiveSelfCustodialId } from "@app/store/persistent-state/active-self-custodial-account"
+import { useCurrencyListQuery } from '@app/graphql/generated';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { resolveActiveSelfCustodialId } from '@app/store/persistent-state/active-self-custodial-account';
 import {
   getSelfCustodialDisplayCurrency,
   withSelfCustodialDisplayCurrency,
-} from "@app/store/persistent-state/self-custodial-display-currency"
-import { detectDefaultCurrency } from "@app/utils/locale-detector"
+} from '@app/store/persistent-state/self-custodial-display-currency';
+import { detectDefaultCurrency } from '@app/utils/locale-detector';
+import { useEffect } from 'react';
 
 /**
  * Gives an account that has never named a display currency the one its device's region
@@ -29,28 +28,24 @@ import { detectDefaultCurrency } from "@app/utils/locale-detector"
  * the launch that matters; waiting a session beats freezing a guess.
  */
 export const useDisplayCurrencyFromRegion = (): void => {
-  const { persistentState, updateState } = usePersistentStateContext()
+  const { persistentState, updateState } = usePersistentStateContext();
 
-  const activeAccountId = resolveActiveSelfCustodialId(persistentState)
+  const activeAccountId = resolveActiveSelfCustodialId(persistentState);
   const isDisplayCurrencyUnanswered =
-    Boolean(activeAccountId) && !getSelfCustodialDisplayCurrency(persistentState)
+    Boolean(activeAccountId) && !getSelfCustodialDisplayCurrency(persistentState);
 
   const { data } = useCurrencyListQuery({
     skip: !isDisplayCurrencyUnanswered,
-    fetchPolicy: "cache-first",
-  })
-  const currencyList = data?.currencyList
+    fetchPolicy: 'cache-first',
+  });
+  const currencyList = data?.currencyList;
 
   useEffect(() => {
-    if (!isDisplayCurrencyUnanswered || !currencyList?.length) return
+    if (!isDisplayCurrencyUnanswered || !currencyList?.length) return;
 
-    const currencyFromRegion = detectDefaultCurrency(
-      currencyList.map((currency) => currency.id),
-    )
-    if (!currencyFromRegion) return
+    const currencyFromRegion = detectDefaultCurrency(currencyList.map((currency) => currency.id));
+    if (!currencyFromRegion) return;
 
-    updateState(
-      (prev) => prev && withSelfCustodialDisplayCurrency(prev, currencyFromRegion),
-    )
-  }, [isDisplayCurrencyUnanswered, currencyList, updateState])
-}
+    updateState((prev) => prev && withSelfCustodialDisplayCurrency(prev, currencyFromRegion));
+  }, [isDisplayCurrencyUnanswered, currencyList, updateState]);
+};

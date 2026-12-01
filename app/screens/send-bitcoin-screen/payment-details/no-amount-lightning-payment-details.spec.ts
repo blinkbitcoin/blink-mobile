@@ -1,8 +1,7 @@
-import { WalletCurrency } from "@app/graphql/generated"
-import * as PaymentDetails from "@app/screens/send-bitcoin-screen/payment-details/lightning"
+import { WalletCurrency } from '@app/graphql/generated';
+import * as PaymentDetails from '@app/screens/send-bitcoin-screen/payment-details/lightning';
 
 import {
-  testAmount,
   btcSendingWalletDescriptor,
   convertMoneyAmountMock,
   createGetFeeMocks,
@@ -10,23 +9,23 @@ import {
   expectCannotGetFee,
   expectCannotSendPayment,
   expectDestinationSpecifiedMemoCannotSetMemo,
+  testAmount,
   usdSendingWalletDescriptor,
   zeroAmount,
-} from "../../../../__tests__/payment-details/helpers"
+} from '../../../../__tests__/payment-details/helpers';
 
-const defaultParams: PaymentDetails.CreateNoAmountLightningPaymentDetailsParams<WalletCurrency> =
-  {
-    paymentRequest: "testinvoice",
-    convertMoneyAmount: convertMoneyAmountMock,
-    sendingWalletDescriptor: btcSendingWalletDescriptor,
-    unitOfAccountAmount: testAmount,
-  }
+const defaultParams: PaymentDetails.CreateNoAmountLightningPaymentDetailsParams<WalletCurrency> = {
+  paymentRequest: 'testinvoice',
+  convertMoneyAmount: convertMoneyAmountMock,
+  sendingWalletDescriptor: btcSendingWalletDescriptor,
+  unitOfAccountAmount: testAmount,
+};
 
-describe("no amount lightning payment details", () => {
-  const { createNoAmountLightningPaymentDetails } = PaymentDetails
+describe('no amount lightning payment details', () => {
+  const { createNoAmountLightningPaymentDetails } = PaymentDetails;
 
-  it("properly sets fields with all arguments provided", () => {
-    const paymentDetails = createNoAmountLightningPaymentDetails(defaultParams)
+  it('properly sets fields with all arguments provided', () => {
+    const paymentDetails = createNoAmountLightningPaymentDetails(defaultParams);
     expect(paymentDetails).toEqual(
       expect.objectContaining({
         destination: defaultParams.paymentRequest,
@@ -43,29 +42,29 @@ describe("no amount lightning payment details", () => {
         canSetMemo: true,
         convertMoneyAmount: defaultParams.convertMoneyAmount,
       }),
-    )
-  })
+    );
+  });
 
-  describe("sending from a btc wallet", () => {
+  describe('sending from a btc wallet', () => {
     const btcSendingWalletParams = {
       ...defaultParams,
       unitOfAccountAmount: testAmount,
       sendingWalletDescriptor: btcSendingWalletDescriptor,
-    }
-    const paymentDetails = createNoAmountLightningPaymentDetails(btcSendingWalletParams)
+    };
+    const paymentDetails = createNoAmountLightningPaymentDetails(btcSendingWalletParams);
     const settlementAmount = defaultParams.convertMoneyAmount(
       testAmount,
       btcSendingWalletDescriptor.currency,
-    )
+    );
 
-    it("uses the correct fee mutations and args", async () => {
-      const feeParamsMocks = createGetFeeMocks()
+    it('uses the correct fee mutations and args', async () => {
+      const feeParamsMocks = createGetFeeMocks();
       if (!paymentDetails.canGetFee) {
-        throw new Error("Cannot get fee")
+        throw new Error('Cannot get fee');
       }
 
       try {
-        await paymentDetails.getFee(feeParamsMocks)
+        await paymentDetails.getFee(feeParamsMocks);
       } catch {
         // do nothing as function is expected to throw since we are not mocking the fee response
       }
@@ -78,17 +77,17 @@ describe("no amount lightning payment details", () => {
             walletId: btcSendingWalletParams.sendingWalletDescriptor.id,
           },
         },
-      })
-    })
+      });
+    });
 
-    it("uses the correct send payment mutation and args", async () => {
-      const sendPaymentMocks = createSendPaymentMocks()
+    it('uses the correct send payment mutation and args', async () => {
+      const sendPaymentMocks = createSendPaymentMocks();
       if (!paymentDetails.canSendPayment) {
-        throw new Error("Cannot send payment")
+        throw new Error('Cannot send payment');
       }
 
       try {
-        await paymentDetails.sendPaymentMutation(sendPaymentMocks)
+        await paymentDetails.sendPaymentMutation(sendPaymentMocks);
       } catch {
         // do nothing as function is expected to throw since we are not mocking the send payment response
       }
@@ -101,30 +100,30 @@ describe("no amount lightning payment details", () => {
             walletId: btcSendingWalletParams.sendingWalletDescriptor.id,
           },
         },
-      })
-    })
-  })
+      });
+    });
+  });
 
-  describe("sending from a usd wallet", () => {
+  describe('sending from a usd wallet', () => {
     const usdSendingWalletParams = {
       ...defaultParams,
       unitOfAccountAmount: testAmount,
       sendingWalletDescriptor: usdSendingWalletDescriptor,
-    }
+    };
     const settlementAmount = defaultParams.convertMoneyAmount(
       testAmount,
       usdSendingWalletDescriptor.currency,
-    )
-    const paymentDetails = createNoAmountLightningPaymentDetails(usdSendingWalletParams)
+    );
+    const paymentDetails = createNoAmountLightningPaymentDetails(usdSendingWalletParams);
 
-    it("uses the correct fee mutations and args", async () => {
-      const feeParamsMocks = createGetFeeMocks()
+    it('uses the correct fee mutations and args', async () => {
+      const feeParamsMocks = createGetFeeMocks();
       if (!paymentDetails.canGetFee) {
-        throw new Error("Cannot get fee")
+        throw new Error('Cannot get fee');
       }
 
       try {
-        await paymentDetails.getFee(feeParamsMocks)
+        await paymentDetails.getFee(feeParamsMocks);
       } catch {
         // do nothing as function is expected to throw since we are not mocking the fee response
       }
@@ -137,17 +136,17 @@ describe("no amount lightning payment details", () => {
             walletId: usdSendingWalletParams.sendingWalletDescriptor.id,
           },
         },
-      })
-    })
+      });
+    });
 
-    it("uses the correct send payment mutation and args", async () => {
-      const sendPaymentMocks = createSendPaymentMocks()
+    it('uses the correct send payment mutation and args', async () => {
+      const sendPaymentMocks = createSendPaymentMocks();
       if (!paymentDetails.canSendPayment) {
-        throw new Error("Cannot send payment")
+        throw new Error('Cannot send payment');
       }
 
       try {
-        await paymentDetails.sendPaymentMutation(sendPaymentMocks)
+        await paymentDetails.sendPaymentMutation(sendPaymentMocks);
       } catch {
         // do nothing as function is expected to throw since we are not mocking the send payment response
       }
@@ -160,64 +159,61 @@ describe("no amount lightning payment details", () => {
             walletId: usdSendingWalletParams.sendingWalletDescriptor.id,
           },
         },
-      })
-    })
-  })
+      });
+    });
+  });
 
-  it("cannot calculate fee or send payment with zero amount", () => {
-    const params: PaymentDetails.CreateNoAmountLightningPaymentDetailsParams<WalletCurrency> =
-      {
-        ...defaultParams,
-        unitOfAccountAmount: zeroAmount,
-      }
-    const paymentDetails = createNoAmountLightningPaymentDetails(params)
-    expectCannotGetFee(paymentDetails)
-    expectCannotSendPayment(paymentDetails)
-  })
+  it('cannot calculate fee or send payment with zero amount', () => {
+    const params: PaymentDetails.CreateNoAmountLightningPaymentDetailsParams<WalletCurrency> = {
+      ...defaultParams,
+      unitOfAccountAmount: zeroAmount,
+    };
+    const paymentDetails = createNoAmountLightningPaymentDetails(params);
+    expectCannotGetFee(paymentDetails);
+    expectCannotSendPayment(paymentDetails);
+  });
 
-  it("cannot set memo if memo is provided", () => {
+  it('cannot set memo if memo is provided', () => {
     const paramsWithMemo = {
       ...defaultParams,
-      destinationSpecifiedMemo: "sender memo",
-    }
-    const paymentDetails = createNoAmountLightningPaymentDetails(paramsWithMemo)
+      destinationSpecifiedMemo: 'sender memo',
+    };
+    const paymentDetails = createNoAmountLightningPaymentDetails(paramsWithMemo);
     expectDestinationSpecifiedMemoCannotSetMemo(
       paymentDetails,
       paramsWithMemo.destinationSpecifiedMemo,
-    )
-  })
+    );
+  });
 
-  it("can set memo if no memo provided", () => {
-    const paymentDetails = createNoAmountLightningPaymentDetails(defaultParams)
-    const senderSpecifiedMemo = "sender memo"
-    if (!paymentDetails.canSetMemo) throw new Error("Memo is unable to be set")
+  it('can set memo if no memo provided', () => {
+    const paymentDetails = createNoAmountLightningPaymentDetails(defaultParams);
+    const senderSpecifiedMemo = 'sender memo';
+    if (!paymentDetails.canSetMemo) throw new Error('Memo is unable to be set');
 
-    const newPaymentDetails = paymentDetails.setMemo(senderSpecifiedMemo)
-    expect(newPaymentDetails.memo).toEqual(senderSpecifiedMemo)
-  })
+    const newPaymentDetails = paymentDetails.setMemo(senderSpecifiedMemo);
+    expect(newPaymentDetails.memo).toEqual(senderSpecifiedMemo);
+  });
 
-  it("can set amount", () => {
-    const paymentDetails = createNoAmountLightningPaymentDetails(defaultParams)
+  it('can set amount', () => {
+    const paymentDetails = createNoAmountLightningPaymentDetails(defaultParams);
     const unitOfAccountAmount = {
       amount: 100,
       currency: WalletCurrency.Btc,
-      currencyCode: "BTC",
-    }
-    if (!paymentDetails.canSetAmount) throw new Error("Amount is unable to be set")
-    const newPaymentDetails = paymentDetails.setAmount(unitOfAccountAmount)
+      currencyCode: 'BTC',
+    };
+    if (!paymentDetails.canSetAmount) throw new Error('Amount is unable to be set');
+    const newPaymentDetails = paymentDetails.setAmount(unitOfAccountAmount);
 
-    expect(newPaymentDetails.unitOfAccountAmount).toEqual(unitOfAccountAmount)
-  })
+    expect(newPaymentDetails.unitOfAccountAmount).toEqual(unitOfAccountAmount);
+  });
 
-  it("can set sending wallet descriptor", () => {
-    const paymentDetails = createNoAmountLightningPaymentDetails(defaultParams)
+  it('can set sending wallet descriptor', () => {
+    const paymentDetails = createNoAmountLightningPaymentDetails(defaultParams);
     const sendingWalletDescriptor = {
       currency: WalletCurrency.Btc,
-      id: "newtestwallet",
-    }
-    const newPaymentDetails = paymentDetails.setSendingWalletDescriptor(
-      sendingWalletDescriptor,
-    )
-    expect(newPaymentDetails.sendingWalletDescriptor).toEqual(sendingWalletDescriptor)
-  })
-})
+      id: 'newtestwallet',
+    };
+    const newPaymentDetails = paymentDetails.setSendingWalletDescriptor(sendingWalletDescriptor);
+    expect(newPaymentDetails.sendingWalletDescriptor).toEqual(sendingWalletDescriptor);
+  });
+});

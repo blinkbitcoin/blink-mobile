@@ -1,4 +1,4 @@
-    query businessMapMarkers {
+query businessMapMarkers {
   businessMapMarkers {
     username
     mapInfo {

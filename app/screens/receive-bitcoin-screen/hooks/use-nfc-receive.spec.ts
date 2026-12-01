@@ -1,16 +1,15 @@
-import { renderHook, act, waitFor } from "@testing-library/react-native"
-
-import { useNfcReceive } from "@app/screens/receive-bitcoin-screen/hooks/use-nfc-receive"
+import { useNfcReceive } from '@app/screens/receive-bitcoin-screen/hooks/use-nfc-receive';
 import {
   Invoice,
   PaymentRequestState,
-} from "@app/screens/receive-bitcoin-screen/payment/index.types"
-import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
+} from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
-const mockIsSupported = jest.fn()
-jest.mock("react-native-nfc-manager", () => ({
+const mockIsSupported = jest.fn();
+jest.mock('react-native-nfc-manager', () => ({
   isSupported: () => mockIsSupported(),
-}))
+}));
 
 const defaultParams = {
   requestType: Invoice.Lightning,
@@ -18,301 +17,297 @@ const defaultParams = {
   hasSettlementAmount: true,
   handleSetAmount: jest.fn(),
   isOnChainPage: false,
-}
+};
 
-describe("useNfcReceive", () => {
+describe('useNfcReceive', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockIsSupported.mockResolvedValue(true)
-  })
+    jest.clearAllMocks();
+    mockIsSupported.mockResolvedValue(true);
+  });
 
-  it("detects NFC support on mount", async () => {
-    const { result } = renderHook(() => useNfcReceive(defaultParams))
+  it('detects NFC support on mount', async () => {
+    const { result } = renderHook(() => useNfcReceive(defaultParams));
 
     await waitFor(() => {
-      expect(result.current.showNfcButton).toBe(true)
-    })
-  })
+      expect(result.current.showNfcButton).toBe(true);
+    });
+  });
 
-  it("hides NFC button when device does not support NFC", () => {
-    mockIsSupported.mockResolvedValue(false)
+  it('hides NFC button when device does not support NFC', () => {
+    mockIsSupported.mockResolvedValue(false);
 
-    const { result } = renderHook(() => useNfcReceive(defaultParams))
+    const { result } = renderHook(() => useNfcReceive(defaultParams));
 
     // nfcSupported starts false, resolving false causes no re-render
-    expect(result.current.showNfcButton).toBe(false)
-  })
+    expect(result.current.showNfcButton).toBe(false);
+  });
 
-  it("hides NFC button when on onchain page", async () => {
-    const { result } = renderHook(() =>
-      useNfcReceive({ ...defaultParams, isOnChainPage: true }),
-    )
+  it('hides NFC button when on onchain page', async () => {
+    const { result } = renderHook(() => useNfcReceive({ ...defaultParams, isOnChainPage: true }));
 
     await waitFor(() => {
-      expect(mockIsSupported).toHaveBeenCalled()
-    })
+      expect(mockIsSupported).toHaveBeenCalled();
+    });
 
-    expect(result.current.showNfcButton).toBe(false)
-  })
+    expect(result.current.showNfcButton).toBe(false);
+  });
 
-  it("hides NFC button when request state is not Created", async () => {
+  it('hides NFC button when request state is not Created', async () => {
     const { result } = renderHook(() =>
       useNfcReceive({ ...defaultParams, requestState: PaymentRequestState.Loading }),
-    )
+    );
 
     await waitFor(() => {
-      expect(mockIsSupported).toHaveBeenCalled()
-    })
+      expect(mockIsSupported).toHaveBeenCalled();
+    });
 
-    expect(result.current.showNfcButton).toBe(false)
-  })
+    expect(result.current.showNfcButton).toBe(false);
+  });
 
-  it("shows NFC button for PayCode type", async () => {
+  it('shows NFC button for PayCode type', async () => {
     const { result } = renderHook(() =>
       useNfcReceive({ ...defaultParams, requestType: Invoice.PayCode }),
-    )
+    );
 
     await waitFor(() => {
-      expect(result.current.showNfcButton).toBe(true)
-    })
-  })
+      expect(result.current.showNfcButton).toBe(true);
+    });
+  });
 
-  it("hides NFC button for OnChain type", async () => {
+  it('hides NFC button for OnChain type', async () => {
     const { result } = renderHook(() =>
       useNfcReceive({ ...defaultParams, requestType: Invoice.OnChain }),
-    )
+    );
 
     await waitFor(() => {
-      expect(mockIsSupported).toHaveBeenCalled()
-    })
+      expect(mockIsSupported).toHaveBeenCalled();
+    });
 
-    expect(result.current.showNfcButton).toBe(false)
-  })
+    expect(result.current.showNfcButton).toBe(false);
+  });
 
-  it("opens amount modal when pressing NFC without settlement amount", async () => {
+  it('opens amount modal when pressing NFC without settlement amount', async () => {
     const { result } = renderHook(() =>
       useNfcReceive({ ...defaultParams, hasSettlementAmount: false }),
-    )
+    );
 
     await waitFor(() => {
-      expect(mockIsSupported).toHaveBeenCalled()
-    })
+      expect(mockIsSupported).toHaveBeenCalled();
+    });
 
     act(() => {
-      result.current.onNfcPress()
-    })
+      result.current.onNfcPress();
+    });
 
-    expect(result.current.isNfcAmountModalOpen).toBe(true)
-    expect(result.current.displayReceiveNfc).toBe(false)
-  })
+    expect(result.current.isNfcAmountModalOpen).toBe(true);
+    expect(result.current.displayReceiveNfc).toBe(false);
+  });
 
-  it("shows NFC receive directly when pressing with settlement amount", async () => {
-    const { result } = renderHook(() => useNfcReceive(defaultParams))
+  it('shows NFC receive directly when pressing with settlement amount', async () => {
+    const { result } = renderHook(() => useNfcReceive(defaultParams));
 
     await waitFor(() => {
-      expect(result.current.showNfcButton).toBe(true)
-    })
+      expect(result.current.showNfcButton).toBe(true);
+    });
 
     act(() => {
-      result.current.onNfcPress()
-    })
+      result.current.onNfcPress();
+    });
 
-    expect(result.current.displayReceiveNfc).toBe(true)
-    expect(result.current.isNfcAmountModalOpen).toBe(false)
-  })
+    expect(result.current.displayReceiveNfc).toBe(true);
+    expect(result.current.isNfcAmountModalOpen).toBe(false);
+  });
 
-  it("closes NFC amount modal", async () => {
+  it('closes NFC amount modal', async () => {
     const { result } = renderHook(() =>
       useNfcReceive({ ...defaultParams, hasSettlementAmount: false }),
-    )
+    );
 
     await waitFor(() => {
-      expect(mockIsSupported).toHaveBeenCalled()
-    })
+      expect(mockIsSupported).toHaveBeenCalled();
+    });
 
     act(() => {
-      result.current.onNfcPress()
-    })
+      result.current.onNfcPress();
+    });
 
-    expect(result.current.isNfcAmountModalOpen).toBe(true)
+    expect(result.current.isNfcAmountModalOpen).toBe(true);
 
     act(() => {
-      result.current.closeNfcAmountModal()
-    })
+      result.current.closeNfcAmountModal();
+    });
 
-    expect(result.current.isNfcAmountModalOpen).toBe(false)
-  })
+    expect(result.current.isNfcAmountModalOpen).toBe(false);
+  });
 
-  it("handleNfcAmountSet calls handleSetAmount and closes modal", async () => {
-    const handleSetAmount = jest.fn()
+  it('handleNfcAmountSet calls handleSetAmount and closes modal', async () => {
+    const handleSetAmount = jest.fn();
     const { result } = renderHook(() =>
       useNfcReceive({ ...defaultParams, hasSettlementAmount: false, handleSetAmount }),
-    )
+    );
 
     await waitFor(() => {
-      expect(mockIsSupported).toHaveBeenCalled()
-    })
+      expect(mockIsSupported).toHaveBeenCalled();
+    });
 
     act(() => {
-      result.current.onNfcPress()
-    })
+      result.current.onNfcPress();
+    });
 
     const amount: MoneyAmount<WalletOrDisplayCurrency> = {
       amount: 1000,
-      currency: "BTC",
-      currencyCode: "BTC",
-    }
+      currency: 'BTC',
+      currencyCode: 'BTC',
+    };
 
     act(() => {
-      result.current.handleNfcAmountSet(amount)
-    })
+      result.current.handleNfcAmountSet(amount);
+    });
 
-    expect(handleSetAmount).toHaveBeenCalledWith(amount)
-    expect(result.current.isNfcAmountModalOpen).toBe(false)
-  })
+    expect(handleSetAmount).toHaveBeenCalledWith(amount);
+    expect(result.current.isNfcAmountModalOpen).toBe(false);
+  });
 
-  it("handles NFC support check failure gracefully", () => {
-    mockIsSupported.mockRejectedValue(new Error("NFC error"))
+  it('handles NFC support check failure gracefully', () => {
+    mockIsSupported.mockRejectedValue(new Error('NFC error'));
 
-    const { result } = renderHook(() => useNfcReceive(defaultParams))
+    const { result } = renderHook(() => useNfcReceive(defaultParams));
 
     // catch sets nfcSupported to false (already the default), no re-render
-    expect(result.current.showNfcButton).toBe(false)
-  })
+    expect(result.current.showNfcButton).toBe(false);
+  });
 
-  it("initializes with displayReceiveNfc false", () => {
-    mockIsSupported.mockResolvedValue(false)
-    const { result } = renderHook(() => useNfcReceive(defaultParams))
+  it('initializes with displayReceiveNfc false', () => {
+    mockIsSupported.mockResolvedValue(false);
+    const { result } = renderHook(() => useNfcReceive(defaultParams));
 
-    expect(result.current.displayReceiveNfc).toBe(false)
-  })
+    expect(result.current.displayReceiveNfc).toBe(false);
+  });
 
-  it("setDisplayReceiveNfc updates state", async () => {
-    const { result } = renderHook(() => useNfcReceive(defaultParams))
+  it('setDisplayReceiveNfc updates state', async () => {
+    const { result } = renderHook(() => useNfcReceive(defaultParams));
 
     await waitFor(() => {
-      expect(result.current.showNfcButton).toBe(true)
-    })
+      expect(result.current.showNfcButton).toBe(true);
+    });
 
     act(() => {
-      result.current.setDisplayReceiveNfc(true)
-    })
+      result.current.setDisplayReceiveNfc(true);
+    });
 
-    expect(result.current.displayReceiveNfc).toBe(true)
+    expect(result.current.displayReceiveNfc).toBe(true);
 
     act(() => {
-      result.current.setDisplayReceiveNfc(false)
-    })
+      result.current.setDisplayReceiveNfc(false);
+    });
 
-    expect(result.current.displayReceiveNfc).toBe(false)
-  })
+    expect(result.current.displayReceiveNfc).toBe(false);
+  });
 
-  describe("after an amount is set from the NFC amount modal", () => {
+  describe('after an amount is set from the NFC amount modal', () => {
     const amount: MoneyAmount<WalletOrDisplayCurrency> = {
       amount: 500,
-      currency: "BTC",
-      currencyCode: "BTC",
-    }
+      currency: 'BTC',
+      currencyCode: 'BTC',
+    };
 
     type Props = {
-      requestType: (typeof Invoice)[keyof typeof Invoice]
-      requestState: (typeof PaymentRequestState)[keyof typeof PaymentRequestState]
-    }
+      requestType: (typeof Invoice)[keyof typeof Invoice];
+      requestState: (typeof PaymentRequestState)[keyof typeof PaymentRequestState];
+    };
 
     const renderPending = (initialProps: Props) => {
       const rendered = renderHook(
-        (props: Props) =>
-          useNfcReceive({ ...defaultParams, hasSettlementAmount: false, ...props }),
+        (props: Props) => useNfcReceive({ ...defaultParams, hasSettlementAmount: false, ...props }),
         { initialProps },
-      )
+      );
       act(() => {
-        rendered.result.current.handleNfcAmountSet(amount)
-      })
-      return rendered
-    }
+        rendered.result.current.handleNfcAmountSet(amount);
+      });
+      return rendered;
+    };
 
-    it("opens NFC receive once the new lightning invoice is created", async () => {
+    it('opens NFC receive once the new lightning invoice is created', async () => {
       const { result, rerender } = renderPending({
         requestType: Invoice.Lightning,
         requestState: PaymentRequestState.Created,
-      })
-      await waitFor(() => expect(mockIsSupported).toHaveBeenCalled())
+      });
+      await waitFor(() => expect(mockIsSupported).toHaveBeenCalled());
 
-      expect(result.current.displayReceiveNfc).toBe(false)
+      expect(result.current.displayReceiveNfc).toBe(false);
 
       rerender({
         requestType: Invoice.Lightning,
         requestState: PaymentRequestState.Loading,
-      })
-      expect(result.current.displayReceiveNfc).toBe(false)
+      });
+      expect(result.current.displayReceiveNfc).toBe(false);
 
       rerender({
         requestType: Invoice.Lightning,
         requestState: PaymentRequestState.Created,
-      })
-      expect(result.current.displayReceiveNfc).toBe(true)
-    })
+      });
+      expect(result.current.displayReceiveNfc).toBe(true);
+    });
 
-    it("opens NFC receive only once per amount set", async () => {
+    it('opens NFC receive only once per amount set', async () => {
       const { result, rerender } = renderPending({
         requestType: Invoice.Lightning,
         requestState: PaymentRequestState.Loading,
-      })
-      await waitFor(() => expect(mockIsSupported).toHaveBeenCalled())
+      });
+      await waitFor(() => expect(mockIsSupported).toHaveBeenCalled());
 
       rerender({
         requestType: Invoice.Lightning,
         requestState: PaymentRequestState.Created,
-      })
-      expect(result.current.displayReceiveNfc).toBe(true)
+      });
+      expect(result.current.displayReceiveNfc).toBe(true);
 
       act(() => {
-        result.current.setDisplayReceiveNfc(false)
-      })
+        result.current.setDisplayReceiveNfc(false);
+      });
       rerender({
         requestType: Invoice.Lightning,
         requestState: PaymentRequestState.Loading,
-      })
+      });
       rerender({
         requestType: Invoice.Lightning,
         requestState: PaymentRequestState.Created,
-      })
+      });
 
-      expect(result.current.displayReceiveNfc).toBe(false)
-    })
+      expect(result.current.displayReceiveNfc).toBe(false);
+    });
 
-    it("keeps waiting while the request is a paycode", async () => {
+    it('keeps waiting while the request is a paycode', async () => {
       const { result, rerender } = renderPending({
         requestType: Invoice.PayCode,
         requestState: PaymentRequestState.Loading,
-      })
-      await waitFor(() => expect(mockIsSupported).toHaveBeenCalled())
+      });
+      await waitFor(() => expect(mockIsSupported).toHaveBeenCalled());
 
       rerender({
         requestType: Invoice.PayCode,
         requestState: PaymentRequestState.Created,
-      })
-      expect(result.current.displayReceiveNfc).toBe(false)
+      });
+      expect(result.current.displayReceiveNfc).toBe(false);
 
       rerender({
         requestType: Invoice.Lightning,
         requestState: PaymentRequestState.Created,
-      })
-      expect(result.current.displayReceiveNfc).toBe(true)
-    })
-  })
+      });
+      expect(result.current.displayReceiveNfc).toBe(true);
+    });
+  });
 
-  it("does not open NFC receive on request changes when no amount was set", async () => {
+  it('does not open NFC receive on request changes when no amount was set', async () => {
     const { result, rerender } = renderHook(
-      (props: {
-        requestState: (typeof PaymentRequestState)[keyof typeof PaymentRequestState]
-      }) => useNfcReceive({ ...defaultParams, ...props }),
+      (props: { requestState: (typeof PaymentRequestState)[keyof typeof PaymentRequestState] }) =>
+        useNfcReceive({ ...defaultParams, ...props }),
       { initialProps: { requestState: PaymentRequestState.Loading } },
-    )
-    await waitFor(() => expect(mockIsSupported).toHaveBeenCalled())
+    );
+    await waitFor(() => expect(mockIsSupported).toHaveBeenCalled());
 
-    rerender({ requestState: PaymentRequestState.Created })
+    rerender({ requestState: PaymentRequestState.Created });
 
-    expect(result.current.displayReceiveNfc).toBe(false)
-  })
-})
+    expect(result.current.displayReceiveNfc).toBe(false);
+  });
+});
