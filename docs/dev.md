@@ -92,6 +92,20 @@ tmux new-session -d -s mySession 'pnpm start' \; split-window -h 'pnpm ios' \; a
 
 </details>
 
+### Editors
+
+The project runs TypeScript 7 only. It has no `tsserver.js` and no JavaScript API, so an
+editor that looks for the workspace's TypeScript that way (JetBrains' TypeScript service,
+VS Code's "Use Workspace Version") will not find it. Use TypeScript 7's own language server
+instead:
+
+- **VS Code:** install the TypeScript 7 extension (`TypeScriptTeam.native-preview`).
+- **Any editor with an LSP client** (Neovim, Zed, Helix, JetBrains through an LSP plugin):
+  run `node_modules/.bin/tsc --lsp -stdio` as the language server.
+
+An editor left on its own bundled TypeScript still works, but on an older compiler than
+`pnpm check:types`, so the two can disagree; `check:types` is the one CI runs.
+
 ### Happy Coding 🧑‍💻✨
 
 ---
