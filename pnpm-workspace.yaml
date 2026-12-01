@@ -35,9 +35,10 @@ overrides:
   'sha.js': '^2.4.12'
   # >=1.11.0: command injection in quote() (critical advisory).
   'shell-quote': '^1.11.0'
-  # >=7.1.0: command injection on Windows when spawning batch files (critical
-  # advisory GHSA-ghv9-86vm-4v8m); reached through React Native's dev tooling.
-  'cross-spawn': '^7.1.0'
+  # Command injection on Windows when spawning batch files (critical advisory
+  # GHSA-ghv9-86vm-4v8m); reached through React Native's dev tooling. Floored at
+  # 7.1.2, as main's own override is, so no range can settle on an earlier 7.1.x.
+  'cross-spawn': '^7.1.2'
   # Undetected merkle node duplication (critical advisory) is fixed in 6.1.8 and
   # 7.0.2. The app's own bitcoinjs-lib (^7.0.5, the peer @blinkbitcoin/blink-client
   # declares) is past it; bolt11 (and lnurl-pay through it) still asks for 6.x.
