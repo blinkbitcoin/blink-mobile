@@ -1,23 +1,66 @@
+# Gates. Each check-<name> target runs the check:<name> package script that
+# shared-workflows' check.yml runs in CI, and `make ci` runs exactly what the
+# Checks and Unit jobs run (pnpm exec check-contract verifies the two agree).
+
+check-types:
+	pnpm check:types
+
+check-lint:
+	pnpm check:lint
+
+check-spell:
+	pnpm check:spell
+
+check-generated:
+	pnpm check:generated
+
+check-audit:
+	pnpm check:audit
+
+check-licenses:
+	pnpm check:licenses
+
+# actionlint, zizmor and shellcheck at shared-workflows' pinned versions (via mise).
+check-ci:
+	pnpm check:ci
+
+# gitleaks over the whole git history (via mise).
+check-secrets:
+	pnpm check:secrets
+
+check: check-types check-lint check-spell check-generated check-audit check-licenses check-ci check-secrets
+
+test-coverage:
+	pnpm test:coverage
+
+ci: check test-coverage
+
+# Everything the shared workflows need from this repository, in one report.
+check-contract:
+	pnpm exec check-contract --native-stack bare
+
+# Day-to-day shortcuts.
+
 check-code:
-	yarn check-code
+	pnpm check-code
 
 unit:
-	yarn test
+	pnpm test
 
 test: unit check-code
 
 codegen:
 	./supergraph.sh
-	yarn dev:codegen
-	yarn update-translations
+	pnpm dev:codegen
+	pnpm update-translations
 
 reset-ios:
-	yarn cache:clear
-	yarn install
-	yarn ios
+	pnpm cache:clear
+	pnpm install
+	pnpm ios
 
 start:
-	yarn start
+	pnpm start
 
 tilt-up:
 	cd dev && tilt up
@@ -27,18 +70,3 @@ tilt-down:
 
 emulator:
 	emulator -avd Pixel_API_36 -gpu swiftshader -wipe-data -no-boot-anim
-
-reset-e2e:
-	tilt trigger dev-setup
-	tilt wait --timeout 5m --for=condition=Ready uiresources dev-setup
-
-e2e-ios: reset-e2e
-	yarn e2e:build ios.sim.debug
-	yarn e2e:test ios.sim.debug
-
-e2e-android: reset-e2e
-	yarn e2e:build android.emu.debug
-	yarn e2e:test android.emu.debug
-
-make audit:
-	./audit.sh

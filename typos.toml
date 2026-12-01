@@ -4,6 +4,22 @@ hace = "hace"
 "BA" = "BA"
 "FO" = "FO"
 "Thier" = "Thier"
+# i18n key and route name (apiAcess / ApiAcess); renaming means touching every locale.
+apiAcess = "apiAcess"
+
+[default.extend-words]
+# A valid spelling.
+unparseable = "unparseable"
+# Part of the earn quiz and section ids (WhatIsGovernementMoney, ...), which are
+# persisted; renaming them would break saved quiz progress.
+governement = "governement"
+# Spanish test data ("Frase de recuperación").
+frase = "frase"
+# UK postcode pattern ("GIR 0AA") in address metadata test fixtures.
+gir = "gir"
+# User-facing English copy in app/i18n/en/index.ts ("How does Lighning work?").
+# A copy fix, for its own PR: it changes the source string every locale translates.
+lighning = "lighning"
 
 [files]
 extend-exclude = [
@@ -12,9 +28,16 @@ extend-exclude = [
   "earns-utils.test.ts",
   "*.plist",
   "*.pbxproj",
-  "Appfile",
   "google-services.json",
   "patches",
-  "ci/tasks/*",
   "dev/*",
+  # External data: country/region names and codes.
+  "app/utils/address-metadata/data.json",
+  "utils/countryInfo.json",
+  "*.storyboard",
+  ".workflows/",
+  ".claude/",
+  # Local git worktrees: whole other checkouts of this repo, named on their own so
+  # they stay skipped if the .claude/ entry above ever narrows.
+  ".claude/worktrees/",
 ]

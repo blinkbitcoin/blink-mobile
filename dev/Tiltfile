@@ -42,19 +42,10 @@ local_resource(
 )
 
 local_resource(
-  name='dev-setup',
-  labels = ['dev-setup'],
-  cmd='bin/dev-setup.sh',
-  resource_deps = [
-    "dev-ln-setup"
-  ]
-)
-
-local_resource(
   name='one-block-every-5s',
   labels = ['dev-setup'],
   serve_cmd='bin/one-block-every-5s.sh',
   resource_deps = [
-    "dev-setup"
+    "dev-ln-setup"
   ]
 )

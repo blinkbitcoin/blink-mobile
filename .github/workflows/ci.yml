@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+jobs:
+  checks:
+    name: Checks
+    uses: blinkbitcoin/shared-workflows/.github/workflows/check.yml@b8a28fe92945c24de872699f64562a1bb7c09f75 # v0.30.0
+    with:
+      # ios/ and android/ are committed: React Native without Expo.
+      native-stack: bare
+      # Prettier runs inside check:lint (eslint-plugin-prettier).
+      format: false
+      # Not adopted yet: docs/index.md lists them as follow-ups.
+      docs: false
+      unused: false
+      # i18n catalogs and GraphQL types/documents match their sources.
+      generated: true
+  unit:
+    name: Unit
+    needs: checks
+    # `!= 'false'`: an output that never arrived still runs the suite.
+    if: ${{ needs.checks.outputs.unit-changed != 'false' }}
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-unit.yml@b8a28fe92945c24de872699f64562a1bb7c09f75 # v0.30.0
+    with:
+      # No tests for scripts/ of its own.
+      scripts-script: ''
