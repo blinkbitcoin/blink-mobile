@@ -4,7 +4,7 @@ import {
   completedMethodsOf,
   useBackupState,
 } from "@app/self-custodial/providers/backup-state"
-import type { SecuritySignalDescriptor } from "@app/types/security-score"
+import type { SecuritySignalDescriptor } from "@app/types/security-score.types"
 import { AccountType } from "@app/types/wallet"
 
 export const selfCustodialSecuritySignals = (

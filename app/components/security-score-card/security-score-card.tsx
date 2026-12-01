@@ -9,7 +9,7 @@ import type {
   SecurityScore,
   SecurityScoreLevel,
   SecuritySignalKey,
-} from "@app/types/security-score"
+} from "@app/types/security-score.types"
 import { useI18nContext } from "@app/i18n/i18n-react"
 
 type SecurityScoreCardProps = {

@@ -10,7 +10,7 @@ import {
 import { Input, makeStyles, Text, useTheme } from "@rn-vui/themed"
 
 import { testProps } from "@app/utils/testProps"
-import type { InputRef } from "@app/types/themed-input"
+import type { InputRef } from "@app/types/themed-input.types"
 
 type AnimatedViewStyle = Animated.WithAnimatedValue<StyleProp<ViewStyle>>
 

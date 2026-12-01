@@ -15,7 +15,7 @@ import { testProps } from "@app/utils/testProps"
 import { RouteProp, useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import { makeStyles, useTheme, Text, Input } from "@rn-vui/themed"
-import type { InputRef } from "@app/types/themed-input"
+import type { InputRef } from "@app/types/themed-input.types"
 
 import { Screen } from "../../components/screen"
 import { PhoneChannelButton } from "./phone-channel-buttons"

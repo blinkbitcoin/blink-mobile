@@ -10,7 +10,7 @@ import {
 import { makeStyles, Text, useTheme } from "@rn-vui/themed"
 import { gql } from "@apollo/client"
 
-import type { InputRef } from "@app/types/themed-input"
+import type { InputRef } from "@app/types/themed-input.types"
 
 import {
   useConversionScreenQuery,

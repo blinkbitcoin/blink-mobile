@@ -8,7 +8,7 @@ import {
 import { useIsAuthed } from "@app/graphql/is-authed-context"
 import { createSelfCustodialScanContext } from "@app/self-custodial/adapters/scan-context"
 import { useSparkNetwork } from "@app/self-custodial/hooks/use-spark-network"
-import { type ScanContextAdapter } from "@app/types/scan-context"
+import { type ScanContextAdapter } from "@app/types/scan-context.types"
 
 import { useActiveWallet } from "./use-active-wallet"
 import { useAppConfig } from "./use-app-config"

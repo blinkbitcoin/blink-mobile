@@ -1,6 +1,6 @@
 import { WalletCurrency } from "@app/graphql/generated"
 import { MoneyAmount, WalletAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
-import { BtcWalletDescriptor, WalletDescriptor } from "@app/types/wallets"
+import { BtcWalletDescriptor, WalletDescriptor } from "@app/types/wallets.types"
 
 import {
   InvoiceType,

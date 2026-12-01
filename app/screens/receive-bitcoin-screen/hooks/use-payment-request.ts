@@ -11,7 +11,7 @@ import {
 import useDeviceLocation from "@app/hooks/use-device-location"
 import { useDollarBalanceGated } from "@app/hooks/use-dollar-balance-restricted"
 import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
-import { BtcWalletDescriptor } from "@app/types/wallets"
+import { BtcWalletDescriptor } from "@app/types/wallets.types"
 
 import {
   BaseCreatePaymentRequestCreationDataParams,

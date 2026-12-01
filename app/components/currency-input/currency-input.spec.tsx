@@ -3,7 +3,7 @@ import { Text as ReactNativeText } from "react-native"
 import { render } from "@testing-library/react-native"
 
 import { CurrencyInput } from "@app/components/currency-input/currency-input"
-import type { InputRef } from "@app/types/themed-input"
+import type { InputRef } from "@app/types/themed-input.types"
 
 jest.mock("@rn-vui/themed", () => ({
   Text: (() => {

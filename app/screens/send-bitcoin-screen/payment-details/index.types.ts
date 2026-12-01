@@ -29,7 +29,7 @@ import {
   WalletOrDisplayCurrency,
 } from "@app/types/amounts"
 import { PaymentType as SelfCustodialPaymentType } from "@app/types/transaction"
-import { WalletDescriptor } from "@app/types/wallets"
+import { WalletDescriptor } from "@app/types/wallets.types"
 import { PaymentType } from "@blinkbitcoin/blink-client"
 
 export type ConvertMoneyAmount = <W extends WalletOrDisplayCurrency>(

@@ -5,7 +5,7 @@ import {
   Network,
   WalletCurrency,
 } from "@app/graphql/generated"
-import { WalletDescriptor } from "@app/types/wallets"
+import { WalletDescriptor } from "@app/types/wallets.types"
 import { type SparkPaymentDestination } from "./spark"
 import {
   IntraledgerPaymentDestination,

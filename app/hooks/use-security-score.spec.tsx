@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react-native"
 
 import { computeSecurityScore, useSecurityScore } from "@app/hooks/use-security-score"
-import type { SecuritySignalDescriptor } from "@app/types/security-score"
+import type { SecuritySignalDescriptor } from "@app/types/security-score.types"
 
 const mockSelfCustodialSignals = jest.fn()
 const mockCustodialSignals = jest.fn()

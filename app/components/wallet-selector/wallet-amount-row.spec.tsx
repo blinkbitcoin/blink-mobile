@@ -4,7 +4,7 @@ import { render } from "@testing-library/react-native"
 
 import { WalletAmountRow } from "@app/components/wallet-selector/wallet-amount-row"
 import { WalletCurrency } from "@app/graphql/generated"
-import type { InputRef } from "@app/types/themed-input"
+import type { InputRef } from "@app/types/themed-input.types"
 
 jest.mock("@rn-vui/themed", () => ({
   Text: (props: React.ComponentProps<typeof ReactNativeText>) => (

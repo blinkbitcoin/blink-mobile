@@ -2,7 +2,7 @@ import { WalletCurrency } from "@app/graphql/generated"
 
 import { MoneyAmount } from "./amounts"
 import { NormalizedTransaction } from "./transaction"
-import { WalletDescriptor } from "./wallets"
+import { WalletDescriptor } from "./wallets.types"
 
 export type { WalletCurrency }
 export type { WalletDescriptor }

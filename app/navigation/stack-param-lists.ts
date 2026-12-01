@@ -15,7 +15,7 @@ import { PaymentSendCompletedStatus } from "@app/screens/send-bitcoin-screen/use
 import { DrainConversionReturn } from "@app/screens/conversion-flow/drain-conversion"
 import { AccountMode, AccountTypeMode, CreationBlockReason } from "@app/types/account"
 import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
-import { WalletDescriptor } from "@app/types/wallets"
+import { WalletDescriptor } from "@app/types/wallets.types"
 import { MigrationSupportOrigin, MigrationSupportReason } from "@app/types/migration"
 
 import { AuthenticationScreenPurpose, PinScreenPurpose } from "../utils/enum"

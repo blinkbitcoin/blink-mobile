@@ -7,7 +7,7 @@ import {
   WalletCurrency,
 } from "@app/graphql/generated"
 import { useIntraLedgerConversion } from "@app/hooks/use-intra-ledger-conversion"
-import { WalletDescriptor } from "@app/types/wallets"
+import { WalletDescriptor } from "@app/types/wallets.types"
 import { graphQLErrors } from "../../__tests__/helpers/apollo-errors"
 
 type ConversionParams = {

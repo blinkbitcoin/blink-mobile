@@ -19,7 +19,7 @@ import { useIntraLedgerConversion } from "@app/hooks/use-intra-ledger-conversion
 import { useI18nContext } from "@app/i18n/i18n-react"
 import { RootStackParamList } from "@app/navigation/stack-param-lists"
 import { toBtcMoneyAmount } from "@app/types/amounts"
-import { WalletDescriptor } from "@app/types/wallets"
+import { WalletDescriptor } from "@app/types/wallets.types"
 
 import { ConversionFeeRow } from "./conversion-fee-row"
 import { useSelfCustodialConversion } from "./hooks"

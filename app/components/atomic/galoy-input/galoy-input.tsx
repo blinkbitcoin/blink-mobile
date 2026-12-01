@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Input, InputProps, makeStyles } from "@rn-vui/themed"
 
-import type { InputRef } from "@app/types/themed-input"
+import type { InputRef } from "@app/types/themed-input.types"
 
 const useStyles = makeStyles(({ colors }) => ({
   inputContainerFocused: {

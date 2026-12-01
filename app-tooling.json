@@ -1,0 +1,20 @@
+{
+  "testSiblings": {
+    "sources": {
+      "app/**/*.{ts,tsx}": [".spec.ts", ".spec.tsx"]
+    },
+    "exclude": [
+      "app/graphql/generated.*",
+      "app/i18n/i18n-*.ts",
+      "app/i18n/raw-i18n/**",
+      "app/**/index.ts",
+      "app/**/__mocks__/**",
+      "**/*.d.ts",
+      "**/types.ts",
+      "**/*.types.ts",
+      "**/*.props.ts",
+      "**/*.spec.ts",
+      "**/*.spec.tsx"
+    ]
+  }
+}

@@ -11,7 +11,7 @@ import {
 import { getErrorMessages } from "@app/graphql/utils"
 import { useInFlightGuard } from "@app/hooks/use-in-flight-guard"
 import { useI18nContext } from "@app/i18n/i18n-react"
-import { WalletDescriptor } from "@app/types/wallets"
+import { WalletDescriptor } from "@app/types/wallets.types"
 import { logConversionAttempt, logConversionResult } from "@app/utils/analytics"
 import { triggerHapticFeedback } from "@app/utils/helper"
 

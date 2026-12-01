@@ -11,7 +11,7 @@ import { testProps } from "@app/utils/testProps"
 import useDeviceLocation from "@app/hooks/use-device-location"
 import { useSupportedCountriesQuery } from "@app/graphql/generated"
 import { IconNode } from "@rn-vui/base"
-import type { InputRef } from "@app/types/themed-input"
+import type { InputRef } from "@app/types/themed-input.types"
 
 import { CountryCodePicker } from "./country-code-picker"
 import PhoneInputSkeleton from "./phone-input-skeleton"

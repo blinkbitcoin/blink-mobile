@@ -1,6 +1,6 @@
 import { type Network } from "@breeztech/breez-sdk-spark-react-native"
 
-import { type ScanContextAdapter } from "@app/types/scan-context"
+import { type ScanContextAdapter } from "@app/types/scan-context.types"
 import { type WalletState } from "@app/types/wallet"
 
 import { lnurlDomainsFor, networkLabelFor } from "../config"
