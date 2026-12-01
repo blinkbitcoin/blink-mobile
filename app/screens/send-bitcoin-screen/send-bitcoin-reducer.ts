@@ -13,7 +13,7 @@ export const DestinationState = {
 
 export type DestinationState = (typeof DestinationState)[keyof typeof DestinationState];
 
-export type ConfirmationDestinationType = {
+type ConfirmationDestinationType = {
   type: 'new-username';
   username: string;
 };

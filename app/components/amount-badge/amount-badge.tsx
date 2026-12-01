@@ -23,7 +23,7 @@ const MAX_BADGE_FONT_SIZE_MULTIPLIER = 1.4;
 /** Matches chain.svg's native 18x18 viewBox. */
 const ICON_SIZE = 18;
 
-export type AmountBadgeVariant = 'incoming' | 'outgoing' | 'pending';
+type AmountBadgeVariant = 'incoming' | 'outgoing' | 'pending';
 
 type Props = {
   amountText: string;

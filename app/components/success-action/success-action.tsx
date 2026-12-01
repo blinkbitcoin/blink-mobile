@@ -11,9 +11,12 @@ type SuccessActionComponentProps = {
   subValue?: string;
 };
 
+/** The LNURL success-action tags (LUD-09); the app acts on AES, the rest mirror the spec. */
 export enum SuccessActionTag {
   AES = 'aes',
+  /** @public */
   MESSAGE = 'message',
+  /** @public */
   URL = 'url',
 }
 

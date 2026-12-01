@@ -5,5 +5,4 @@ export type WalletDescriptor<T extends WalletCurrency> = {
   currency: T;
 };
 
-export type UsdWalletDescriptor = WalletDescriptor<'USD'>;
 export type BtcWalletDescriptor = WalletDescriptor<'BTC'>;

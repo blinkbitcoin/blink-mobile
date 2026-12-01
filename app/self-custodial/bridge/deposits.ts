@@ -10,7 +10,7 @@ import {
   RefundDepositRequest,
 } from '@breeztech/breez-sdk-spark-react-native';
 
-export type ClaimErrorInfo = {
+type ClaimErrorInfo = {
   reason: 'fee_exceeded' | 'missing_utxo' | 'below_dust' | 'generic';
   requiredFeeSats?: number;
   message?: string;

@@ -1,4 +1,4 @@
-export type { ExecuteAutoConvertParams, WaitForPaymentOptions } from './executor';
+export type { WaitForPaymentOptions } from './executor';
 export {
   executeAutoConvert,
   fetchAutoConvertMinSats,
@@ -16,5 +16,5 @@ export {
   recordAutoConvertAttempt,
   removePendingAutoConvert,
 } from './storage';
-export type { AutoConvertOutcome, AutoConvertPairing, PendingAutoConvert } from './types';
+export type { PendingAutoConvert } from './types';
 export { AutoConvertStatus, ReceiveAssetMode, ReceiveRail } from './types';

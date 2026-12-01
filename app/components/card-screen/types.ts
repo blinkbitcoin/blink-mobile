@@ -8,7 +8,7 @@ export const CardTransactionUiStatus = {
 export type CardTransactionUiStatus =
   (typeof CardTransactionUiStatus)[keyof typeof CardTransactionUiStatus];
 
-export type CardTransactionDisplay = {
+type CardTransactionDisplay = {
   id: string;
   merchantName: string;
   timeAgo: string;

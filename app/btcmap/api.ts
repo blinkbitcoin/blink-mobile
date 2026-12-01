@@ -148,7 +148,7 @@ const paymentUrl = (wire: BtcMapPlaceDetailsWire): string | undefined => {
   return undefined;
 };
 
-export const toPlaceDetails = (wire: BtcMapPlaceDetailsWire): BtcMapPlaceDetails => ({
+const toPlaceDetails = (wire: BtcMapPlaceDetailsWire): BtcMapPlaceDetails => ({
   id: wire.id,
   name: wire.name,
   address: wire.address,

@@ -25,7 +25,7 @@ export const MerchantPaymentType = PaymentType.Merchant;
 
 export type MerchantChoice = Merchant;
 
-export type MerchantPaymentDestination = BlinkMerchantPaymentDestination;
+type MerchantPaymentDestination = BlinkMerchantPaymentDestination;
 
 export type MerchantChoiceDestination = {
   valid: true;
@@ -134,9 +134,9 @@ export type ResolvedLnurlPaymentDestination = LnurlPaymentDestination & {
   lnurlParams: LnUrlPayServiceResponse;
 };
 
-export type ValidParsedReceiveDestination = LnurlWithdrawDestination;
+type ValidParsedReceiveDestination = LnurlWithdrawDestination;
 
-export type LnurlWithdrawDestination = {
+type LnurlWithdrawDestination = {
   paymentType: typeof PaymentType.Lnurl;
   valid: true;
   lnurl: string;

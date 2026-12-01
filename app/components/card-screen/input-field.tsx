@@ -16,7 +16,7 @@ export const ValueStyle = {
   Regular: 'regular',
 } as const;
 
-export type ValueStyleType = (typeof ValueStyle)[keyof typeof ValueStyle];
+type ValueStyleType = (typeof ValueStyle)[keyof typeof ValueStyle];
 
 const InputSize = {
   Default: 'default',

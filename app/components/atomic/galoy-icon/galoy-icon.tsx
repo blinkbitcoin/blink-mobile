@@ -116,7 +116,7 @@ import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 // ── Size presets ────────────────────────────────────────────────────────────
 
-export type IconSizeVariant = 'sm' | 'md' | 'lg' | 'xl';
+type IconSizeVariant = 'sm' | 'md' | 'lg' | 'xl';
 
 export const ICON_SIZES = {
   sm: 16,

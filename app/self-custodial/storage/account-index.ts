@@ -18,7 +18,7 @@ export const StorageReadStatus = {
 
 export type StorageReadStatus = (typeof StorageReadStatus)[keyof typeof StorageReadStatus];
 
-export type StorageReadFailed = {
+type StorageReadFailed = {
   status: typeof StorageReadStatus.ReadFailed;
   error: Error;
 };

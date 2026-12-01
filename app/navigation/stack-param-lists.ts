@@ -365,7 +365,7 @@ export type PrimaryStackParamList = {
   Web: undefined;
 };
 
-export type NewAccountFlowParamsList = {
+type NewAccountFlowParamsList = {
   flow: 'phone' | 'trial' | 'selfCustodial' | 'migration';
   /** The self-custodial region mode chosen before terms, carried through to wallet
    *  creation, which stores it against the account it provisions. */

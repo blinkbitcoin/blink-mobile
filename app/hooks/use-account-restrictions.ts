@@ -22,7 +22,7 @@ gql`
  * What an account may not do where it is. The custodial half is the server's own answer;
  * the field names are its.
  */
-export type Restrictions = {
+type Restrictions = {
   dollarBalance: boolean;
   transfer: boolean;
 };

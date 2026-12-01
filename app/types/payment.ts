@@ -39,14 +39,14 @@ export const FEE_TIER_ETA_MINUTES = {
   slow: 60,
 } as const;
 
-export type SendPaymentParams = {
+type SendPaymentParams = {
   destination: string;
   amount?: MoneyAmount<WalletCurrency>;
   memo?: string;
   feeTier?: FeeTier;
 };
 
-export type ReceiveLightningParams = {
+type ReceiveLightningParams = {
   amount?: MoneyAmount<WalletCurrency>;
   memo?: string;
   /** Invoice lifetime in seconds. Omitted, the SDK applies its own default. */
@@ -67,7 +67,7 @@ export const FeeMode = {
 
 export type FeeMode = (typeof FeeMode)[keyof typeof FeeMode];
 
-export type FeeQuote =
+type FeeQuote =
   | {
       paymentType: typeof FeeQuoteType.Lightning;
       feeAmount: MoneyAmount<WalletCurrency>;
@@ -119,12 +119,12 @@ export type PendingDeposit = {
   errorMessage?: string;
 };
 
-export type ClaimDepositParams = {
+type ClaimDepositParams = {
   depositId: string;
   maxFeeSats?: number;
 };
 
-export type RefundDepositParams = {
+type RefundDepositParams = {
   depositId: string;
   destinationAddress: string;
   feeRateSatPerVb: number;
@@ -170,7 +170,7 @@ export type ReceiveLightningAdapter = (params: ReceiveLightningParams) => Promis
   errors?: PaymentError[];
 }>;
 
-export type LnurlWithdrawParams = {
+type LnurlWithdrawParams = {
   amountSats: number;
   callback: string;
   k1: string;
@@ -183,7 +183,7 @@ export type LnurlWithdrawParams = {
 
 export type LnurlWithdrawAdapter = (params: LnurlWithdrawParams) => Promise<PaymentAdapterResult>;
 
-export type ReceiveOnchainParams = {
+type ReceiveOnchainParams = {
   /**
    * Rotate to a fresh deposit address instead of reusing the existing one.
    *

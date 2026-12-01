@@ -9,7 +9,7 @@ export type Contact = {
   sourceAccountType: AccountType;
 };
 
-export type ContactCapabilities = {
+type ContactCapabilities = {
   canAdd: boolean;
   canDelete: boolean;
   canEditPaymentIdentifier: boolean;

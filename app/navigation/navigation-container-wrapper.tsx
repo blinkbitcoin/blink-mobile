@@ -101,7 +101,7 @@ export type AuthenticationContextType = {
 // @ts-expect-error
 const AuthenticationContext = React.createContext<AuthenticationContextType>(null);
 
-export const AuthenticationContextProvider = AuthenticationContext.Provider;
+const AuthenticationContextProvider = AuthenticationContext.Provider;
 
 export const useAuthenticationContext = () => React.useContext(AuthenticationContext);
 

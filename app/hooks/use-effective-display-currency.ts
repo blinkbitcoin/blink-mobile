@@ -16,7 +16,7 @@ import { useAccountRegistry } from './use-account-registry';
 
 /** Held until a preference is known: the account's own, or the one the device's region
  *  implies once {@link useDisplayCurrencyFromRegion} has been able to read it. */
-export const DEFAULT_DISPLAY_CURRENCY = 'USD';
+const DEFAULT_DISPLAY_CURRENCY = 'USD';
 
 type EffectiveDisplayCurrencyReturn = {
   displayCurrency: string;

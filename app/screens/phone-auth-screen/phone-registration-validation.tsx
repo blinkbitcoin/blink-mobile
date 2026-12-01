@@ -145,7 +145,7 @@ const mapValidatePhoneCodeErrorsToMessage = (
   }
 };
 
-export type ValidatePhoneCodeErrorsType =
+type ValidatePhoneCodeErrorsType =
   (typeof ValidatePhoneCodeErrors)[keyof typeof ValidatePhoneCodeErrors];
 
 export const PhoneRegistrationValidateScreen: React.FC<PhoneRegistrationValidateScreenProps> = ({

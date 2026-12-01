@@ -12,7 +12,7 @@ import {
 
 // The keychain slot and the legacy persisted-blob field share this name.
 // Pinned forever: existing installs already store entries under it.
-export const GALOY_AUTH_TOKEN_KEY = 'galoyAuthToken';
+const GALOY_AUTH_TOKEN_KEY = 'galoyAuthToken';
 // Type-level handle so other modules can pin their own copy of the literal to
 // this one at compile time without a runtime import (specs mock this module
 // wholesale, which would erase a runtime named export).

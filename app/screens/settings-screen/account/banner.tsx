@@ -153,7 +153,7 @@ const SelfCustodialAccountBanner: React.FC = () => {
   );
 };
 
-export const AccountIcon: React.FC<{ size: number }> = ({ size }) => {
+const AccountIcon: React.FC<{ size: number }> = ({ size }) => {
   const {
     theme: { colors },
   } = useTheme();

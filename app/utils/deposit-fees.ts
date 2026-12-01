@@ -2,7 +2,7 @@ const DEFAULT_MIN_BANK_FEE = 2500;
 const DEFAULT_THRESHOLD = 1_000_000;
 const DEFAULT_OVER_FEE = 5000;
 
-export type DepositFeeTier = {
+type DepositFeeTier = {
   maxAmount?: string | null;
   amount: string;
 };

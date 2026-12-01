@@ -88,7 +88,7 @@ export const SwitchAccount: React.FC = () => {
   );
 };
 
-export const useStyles = makeStyles(() => ({
+const useStyles = makeStyles(() => ({
   outer: {
     marginTop: 4,
     paddingBottom: 20,

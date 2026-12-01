@@ -260,5 +260,3 @@ const useStyles = makeStyles(({ colors }) => ({
     textAlign: 'center',
   },
 }));
-
-export default MerchantSelectionScreen;

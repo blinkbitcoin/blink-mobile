@@ -74,7 +74,6 @@ const config: Config = {
       '|react-native-error-boundary' +
       '|react-native-extended-stylesheet' +
       '|react-native-haptic-feedback' +
-      '|react-native-keyboard-aware-scroll-view' +
       '|react-native-modal' +
       '|react-native-phone-number-input' +
       '|react-native-ratings' +

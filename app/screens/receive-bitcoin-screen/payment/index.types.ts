@@ -38,28 +38,28 @@ export const Invoice = {
 export type InvoiceType = (typeof Invoice)[keyof typeof Invoice];
 
 /* Invoice Data */
-export type InvoiceData = (LightningInvoiceData | OnChainInvoiceData | PayCodeInvoiceData) & {
+type InvoiceData = (LightningInvoiceData | OnChainInvoiceData | PayCodeInvoiceData) & {
   getFullUriFn: GetFullUriFn;
   getCopyableInvoiceFn: GetCopyableInvoiceFn;
 };
 
-export type LnInvoiceNoSecret = Omit<LnInvoice, 'paymentSecret'>;
+type LnInvoiceNoSecret = Omit<LnInvoice, 'paymentSecret'>;
 type LnInvoiceNoSecretNoAmount = Omit<LnNoAmountInvoice, 'paymentSecret'>;
 
 type LnInvoiceWithOrWithoutAmountNoSecret = LnInvoiceNoSecret | LnInvoiceNoSecretNoAmount;
 
-export type LightningInvoiceData = LnInvoiceWithOrWithoutAmountNoSecret & {
+type LightningInvoiceData = LnInvoiceWithOrWithoutAmountNoSecret & {
   invoiceType: typeof Invoice.Lightning;
   expiresAt?: Date;
   memo?: string;
 };
-export type OnChainInvoiceData = {
+type OnChainInvoiceData = {
   invoiceType: typeof Invoice.OnChain;
   address?: string; // TODO: this should not be undefinable
   amount?: BtcMoneyAmount | undefined;
   memo?: string;
 };
-export type PayCodeInvoiceData = {
+type PayCodeInvoiceData = {
   invoiceType: typeof Invoice.PayCode;
   username: string;
 };

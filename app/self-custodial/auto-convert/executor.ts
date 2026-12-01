@@ -86,7 +86,7 @@ export const fetchAutoConvertMinSats = async (
   }
 };
 
-export const DEFAULT_AMOUNT_MATCH_TOLERANCE_BPS = 500; // 5%
+const DEFAULT_AMOUNT_MATCH_TOLERANCE_BPS = 500; // 5%
 
 /** Absolute floor on the tolerance window so tiny amounts still match. */
 const AMOUNT_MATCH_TOLERANCE_FLOOR = 50;

@@ -5,7 +5,7 @@ import { ScrollView, TouchableOpacity, TouchableWithoutFeedback, View } from 're
 import Modal from 'react-native-modal';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-export interface DropdownOption {
+interface DropdownOption {
   value: string;
   label: string;
   description?: string;

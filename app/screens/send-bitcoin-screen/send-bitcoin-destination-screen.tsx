@@ -83,7 +83,7 @@ gql`
   }
 `;
 
-export const defaultDestinationState: SendBitcoinDestinationState = {
+const defaultDestinationState: SendBitcoinDestinationState = {
   unparsedDestination: '',
   destinationState: DestinationState.Entering,
 };

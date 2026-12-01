@@ -115,7 +115,7 @@ export type SetAmount<T extends WalletCurrency> = (
   sendMax?: boolean,
 ) => PaymentDetail<T>;
 
-export type SetMemo<T extends WalletCurrency> = (memo: string) => PaymentDetail<T>;
+type SetMemo<T extends WalletCurrency> = (memo: string) => PaymentDetail<T>;
 
 export type SetInvoice<T extends WalletCurrency> = (params: {
   paymentRequest: string;
@@ -126,9 +126,7 @@ export type SetSuccessAction<T extends WalletCurrency> = (
   successAction: LNURLPaySuccessAction | undefined,
 ) => PaymentDetail<T>;
 
-export type SetPayoutSpeed<T extends WalletCurrency> = (
-  payoutSpeed: PayoutSpeed,
-) => PaymentDetail<T>;
+type SetPayoutSpeed<T extends WalletCurrency> = (payoutSpeed: PayoutSpeed) => PaymentDetail<T>;
 
 type BasePaymentDetail<T extends WalletCurrency> = {
   memo?: string;
@@ -183,13 +181,13 @@ export type PaymentDetailSetAmount<T extends WalletCurrency> =
       destinationSpecifiedAmount: BtcMoneyAmount; // the amount that comes from the destination
     };
 
-export type PaymentDetailSetSuccessAction<T extends WalletCurrency> = {
+type PaymentDetailSetSuccessAction<T extends WalletCurrency> = {
   setSuccessAction?: SetSuccessAction<T>;
   successAction?: LNURLPaySuccessAction;
 };
 
 /** Only custodial on-chain sends carry a payout speed; every other rail leaves it unset. */
-export type PaymentDetailSetPayoutSpeed<T extends WalletCurrency> = {
+type PaymentDetailSetPayoutSpeed<T extends WalletCurrency> = {
   setPayoutSpeed?: SetPayoutSpeed<T>;
   payoutSpeed?: PayoutSpeed;
 };
@@ -207,7 +205,7 @@ export const OnchainFeeQuote = {
 
 export type OnchainFeeQuote = (typeof OnchainFeeQuote)[keyof typeof OnchainFeeQuote];
 
-export type PaymentDetailOnchainFeeQuote = {
+type PaymentDetailOnchainFeeQuote = {
   feeQuote?: OnchainFeeQuote;
 };
 

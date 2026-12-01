@@ -17,7 +17,7 @@ type UseConvertMoneyDetailsParams = {
   initialFromWallet: WalletFragment;
   initialToWallet: WalletFragment;
 };
-export type TInputCurrency = (typeof ConvertInputType)[keyof typeof ConvertInputType];
+type TInputCurrency = (typeof ConvertInputType)[keyof typeof ConvertInputType];
 export interface InputField {
   id: TInputCurrency;
   currency: WalletOrDisplayCurrency;
