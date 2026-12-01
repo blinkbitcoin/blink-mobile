@@ -3,35 +3,35 @@ import "@formatjs/intl-locale/polyfill"
 import "@formatjs/intl-numberformat/polyfill-force.js"
 import "@formatjs/intl-relativetimeformat/polyfill"
 
-import "@formatjs/intl-numberformat/locale-data/af"
-import "@formatjs/intl-numberformat/locale-data/ar"
-import "@formatjs/intl-numberformat/locale-data/ca"
-import "@formatjs/intl-numberformat/locale-data/cs"
-import "@formatjs/intl-numberformat/locale-data/da"
-import "@formatjs/intl-numberformat/locale-data/de"
-import "@formatjs/intl-numberformat/locale-data/en"
-import "@formatjs/intl-numberformat/locale-data/el"
-import "@formatjs/intl-numberformat/locale-data/es"
-import "@formatjs/intl-numberformat/locale-data/fr"
-import "@formatjs/intl-numberformat/locale-data/ja"
-import "@formatjs/intl-numberformat/locale-data/hr"
-import "@formatjs/intl-numberformat/locale-data/hu"
-import "@formatjs/intl-numberformat/locale-data/hy"
-import "@formatjs/intl-numberformat/locale-data/id"
-import "@formatjs/intl-numberformat/locale-data/it"
-import "@formatjs/intl-numberformat/locale-data/lg"
-import "@formatjs/intl-numberformat/locale-data/nl"
-import "@formatjs/intl-numberformat/locale-data/ms"
-import "@formatjs/intl-numberformat/locale-data/pt"
-import "@formatjs/intl-numberformat/locale-data/qu"
-import "@formatjs/intl-numberformat/locale-data/ro"
-import "@formatjs/intl-numberformat/locale-data/sk"
-import "@formatjs/intl-numberformat/locale-data/sr"
-import "@formatjs/intl-numberformat/locale-data/sw"
-import "@formatjs/intl-numberformat/locale-data/th"
-import "@formatjs/intl-numberformat/locale-data/tr"
-import "@formatjs/intl-numberformat/locale-data/vi"
-import "@formatjs/intl-numberformat/locale-data/xh"
+import "@formatjs/intl-numberformat/locale-data/af.js"
+import "@formatjs/intl-numberformat/locale-data/ar.js"
+import "@formatjs/intl-numberformat/locale-data/ca.js"
+import "@formatjs/intl-numberformat/locale-data/cs.js"
+import "@formatjs/intl-numberformat/locale-data/da.js"
+import "@formatjs/intl-numberformat/locale-data/de.js"
+import "@formatjs/intl-numberformat/locale-data/en.js"
+import "@formatjs/intl-numberformat/locale-data/el.js"
+import "@formatjs/intl-numberformat/locale-data/es.js"
+import "@formatjs/intl-numberformat/locale-data/fr.js"
+import "@formatjs/intl-numberformat/locale-data/ja.js"
+import "@formatjs/intl-numberformat/locale-data/hr.js"
+import "@formatjs/intl-numberformat/locale-data/hu.js"
+import "@formatjs/intl-numberformat/locale-data/hy.js"
+import "@formatjs/intl-numberformat/locale-data/id.js"
+import "@formatjs/intl-numberformat/locale-data/it.js"
+import "@formatjs/intl-numberformat/locale-data/lg.js"
+import "@formatjs/intl-numberformat/locale-data/nl.js"
+import "@formatjs/intl-numberformat/locale-data/ms.js"
+import "@formatjs/intl-numberformat/locale-data/pt.js"
+import "@formatjs/intl-numberformat/locale-data/qu.js"
+import "@formatjs/intl-numberformat/locale-data/ro.js"
+import "@formatjs/intl-numberformat/locale-data/sk.js"
+import "@formatjs/intl-numberformat/locale-data/sr.js"
+import "@formatjs/intl-numberformat/locale-data/sw.js"
+import "@formatjs/intl-numberformat/locale-data/th.js"
+import "@formatjs/intl-numberformat/locale-data/tr.js"
+import "@formatjs/intl-numberformat/locale-data/vi.js"
+import "@formatjs/intl-numberformat/locale-data/xh.js"
 
 import "@formatjs/intl-relativetimeformat/locale-data/af"
 import "@formatjs/intl-relativetimeformat/locale-data/ar"
@@ -47,6 +47,7 @@ import "@formatjs/intl-relativetimeformat/locale-data/ja"
 import "@formatjs/intl-relativetimeformat/locale-data/hr"
 import "@formatjs/intl-relativetimeformat/locale-data/hu"
 import "@formatjs/intl-relativetimeformat/locale-data/hy"
+import "@formatjs/intl-relativetimeformat/locale-data/id"
 import "@formatjs/intl-relativetimeformat/locale-data/it"
 import "@formatjs/intl-relativetimeformat/locale-data/lg"
 import "@formatjs/intl-relativetimeformat/locale-data/nl"
@@ -60,9 +61,10 @@ import "@formatjs/intl-relativetimeformat/locale-data/sw"
 import "@formatjs/intl-relativetimeformat/locale-data/th"
 import "@formatjs/intl-relativetimeformat/locale-data/tr"
 import "@formatjs/intl-relativetimeformat/locale-data/vi"
+import "@formatjs/intl-relativetimeformat/locale-data/xh"
 
-// we don't use transfiex for this because we don't want the language to be translated.
-// for instance, for French we want "Francais", not "French" or "ภาษาฝรั่งเศส"
+// Each language is listed in its own name, never translated:
+// for instance, for French we want "Français", not "French" or "ภาษาฝรั่งเศส"
 export const LocaleToTranslateLanguageSelector = {
   af: "Afrikaans",
   ar: "العربية",
@@ -78,6 +80,7 @@ export const LocaleToTranslateLanguageSelector = {
   hr: "Hrvatski",
   hu: "Magyar",
   hy: "Հայերեն",
+  id: "Bahasa Indonesia",
   it: "Italiano",
   lg: "Luganda", // "Ganda
   nl: "Nederlands",
@@ -91,4 +94,5 @@ export const LocaleToTranslateLanguageSelector = {
   th: "ไทย",
   tr: "Türkçe",
   vi: "Tiếng Việt",
+  xh: "isiXhosa",
 } as const

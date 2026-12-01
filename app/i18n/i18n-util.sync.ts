@@ -18,6 +18,7 @@ import fr from './fr'
 import hr from './hr'
 import hu from './hu'
 import hy from './hy'
+import id from './id'
 import it from './it'
 import ja from './ja'
 import lg from './lg'
@@ -32,6 +33,7 @@ import sw from './sw'
 import th from './th'
 import tr from './tr'
 import vi from './vi'
+import xh from './xh'
 
 const localeTranslations = {
 	af,
@@ -47,6 +49,7 @@ const localeTranslations = {
 	hr,
 	hu,
 	hy,
+	id,
 	it,
 	ja,
 	lg,
@@ -61,6 +64,7 @@ const localeTranslations = {
 	th,
 	tr,
 	vi,
+	xh,
 }
 
 export const loadLocale = (locale: Locales): void => {

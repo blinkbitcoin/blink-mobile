@@ -90,7 +90,7 @@
     "frequentContacts": "Kontak yang sering dihubungi"
   },
   "ContactDetailsScreen": {
-    "title": "Transaksi dengan {nama pengguna: string}"
+    "title": "Transaksi dengan {username: string}"
   },
   "ConversionDetailsScreen": {
     "title": "Konversi",
@@ -115,7 +115,7 @@
   "EarnScreen": {
     "satoshi": "sat",
     "satoshis": "sats",
-    "earnSats": "mendapatkan {formatNumber | sats: string}",
+    "earnSats": "mendapatkan {formattedNumber | sats}",
     "earnSections": {
       "bitcoinWhatIsIt": {
         "title": "Bitcoin: Apa itu?",

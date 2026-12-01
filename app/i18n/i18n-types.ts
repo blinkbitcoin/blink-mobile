@@ -19,6 +19,7 @@ export type Locales =
 	| 'hr'
 	| 'hu'
 	| 'hy'
+	| 'id'
 	| 'it'
 	| 'ja'
 	| 'lg'
@@ -33,6 +34,7 @@ export type Locales =
 	| 'th'
 	| 'tr'
 	| 'vi'
+	| 'xh'
 
 export type Translation = RootTranslation
 

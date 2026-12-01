@@ -24,6 +24,7 @@ export const locales: Locales[] = [
 	'hr',
 	'hu',
 	'hy',
+	'id',
 	'it',
 	'ja',
 	'lg',
@@ -37,7 +38,8 @@ export const locales: Locales[] = [
 	'sw',
 	'th',
 	'tr',
-	'vi'
+	'vi',
+	'xh'
 ]
 
 export const isLocale = (locale: string): locale is Locales => locales.includes(locale as Locales)

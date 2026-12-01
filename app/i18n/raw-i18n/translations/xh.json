@@ -115,7 +115,7 @@
   "EarnScreen": {
     "satoshi": "sat",
     "satoshis": "sats",
-    "earnSats": "Zuza/fumana {formattedNumberlsats}",
+    "earnSats": "Zuza/fumana {formattedNumber | sats}",
     "earnSections": {
       "bitcoinWhatIsIt": {
         "title": "Yintoni Bitcoin?",
@@ -2263,8 +2263,8 @@
     "redeemAmountFrom": "Redeem {amountToRedeem: string} from {domain: string}"
   },
   "ScanningQRCodeScreen": {
-    "invalidContent": "Sifumene: {ifunyenwe: umtya} Le ayisiyiyo idilesi yeBitcoin esebenzayo okanye i-invoyisi yoMbane",
-    "expiredContent": "Sifumene: {ifunyenwe: umtya} Le invoyisi iphelelwe lixesha",
+    "invalidContent": "Sifumene:\n\n{found: string}\n\nLe ayisiyiyo idilesi yeBitcoin esebenzayo okanye i-invoyisi yoMbane",
+    "expiredContent": "Sifumene:\n\n{found: string}\n\nLe invoyisi iphelelwe lixesha",
     "unresolvedContent": "Sifumene:\n\n{found: string}\n\nAsikwazanga ukuqhuba le khowudi. Isenokuba iphelelwe lixesha, okanye inkonzo ayifumaneki okwexeshana. Cela ikhowudi entsha okanye uzame kwakhona kamva.",
     "invalidTitle": "Ikhowudi yeQR engasebenziyo",
     "unresolvedTitle": "Ikhowudi ayifumaneki",
@@ -2276,7 +2276,7 @@
     "noCamera": "Akukho khamera ifunyenweyo",
     "openSettings": "Vula iiSetingi",
     "unableToOpenSettings": "Ayikwazi ukuvula iisetingi",
-    "invalidContentLnurl": "Sifumene: {ifunyenwe: umtya} ayixhaswa okwangoku",
+    "invalidContentLnurl": "Sifumene:\n\n{found: string}\n\nayixhaswa okwangoku",
     "imageLibraryPermissionsNotGranted": "Asinayo imvume yokufikelela kwithala lemifanekiso. Nceda ujonge iisetingi ze-app kwiqonga lakho."
   },
   "SecurityScreen": {
@@ -2330,7 +2330,7 @@
     "usdRemainderSweep": "Iseleyo {remaining: string} ({remainingSats: string}) iya kuguqulelwa kwiBitcoin. USD ephantsi kakhulu: {minimum: string}."
   },
   "SendBitcoinDestinationScreen": {
-    "usernameNowAddress": "bankName:} amagama abasebenzisi ngoku {bankName: string} iidilesi.",
+    "usernameNowAddress": "{bankName: string} amagama abasebenzisi ngoku {bankName: string} iidilesi.",
     "usernameNowAddressInfo": "Xa ungenisa i- {bankName: string} igama lomsebenzisi, siyakongeza \"{lnDomain: string}\" kuyo (umzekelo maria {lnDomain: string}) ukuyenza idilesi. Igama lakho lomsebenzisi ngoku yi- {bankName: string} idilesi nayo. Yiya kwi {bankName: string} iphepha ledilesi ukusuka kwiSetingi zakho ukuze ufunde indlela yokuyisebenzisa okanye ukwabelana ngayo ukuze ufumane iintlawulo.",
     "enterValidDestination": "Nceda ngenisa indawo esebenzayo",
     "destinationOptions": "Ungathumela kwi {bankName: umtya} idilesi, idilesi ye-LN, i-invoyisi ye-LN, okanye idilesi ye-BTC.",
@@ -2346,7 +2346,7 @@
     "lnAddressAdvice": "Qiniseka ukuba upelo luchanekile okanye cela umamkeli nge-invoyisi okanye idilesi ye-BTC endaweni yoko.",
     "unknownLightning": "Asikwazi ukuyicalula le dilesi yoMbane. Nceda zama kwakhona.",
     "unknownOnchain": "Asikwazi ukuyicalula le dilesi yoMbane. Nceda zama kwakhona.",
-    "newBankAddressUsername": "{Address: string} ikhona njenge {bankName: string} idilesi, kodwa zange wayithumela imali kuyo.",
+    "newBankAddressUsername": "{lnAddress: string} ikhona njenge {bankName: string} idilesi, kodwa zange wayithumela imali kuyo.",
     "confirmUsernameModal": {
       "title": "Awuzange uthumele imali kule dilesi ngaphambili",
       "body1": "Nceda uqinisekise ukuba umamkeli ukunike idilesi ye-{bankName: string},",
@@ -2451,7 +2451,7 @@
     "lnurlNoUsername": "Ukwenza idilesi ye-lnurl kufuneka uqale usete igama lomsebenzisi. Ngaba ufuna ukuseta igama lokusebenzisa ngoku?",
     "copyClipboardLnurl": "Idilesi ye-Lnurl ikotshwe kwiKlipbhodi.",
     "defaultWallet": "Receive to",
-    "rateUs": "Isilinganisele kwi- {storeName.: string}",
+    "rateUs": "Isilinganisele kwi- {storeName: string}",
     "theme": "Theme",
     "nfc": "Receive from NFC",
     "nfcError": "Error reading NFC tag. Please try again.",
