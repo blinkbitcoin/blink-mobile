@@ -36,7 +36,6 @@ overrides:
   # declares) is past it; bolt11 (and lnurl-pay through it) still asks for 6.x.
   "bolt11>bitcoinjs-lib": "^6.1.8"
   "@react-native/codegen": "0.88.1"
-  "handlebars": ">=4.7.9"
   "protobufjs": ">=7.5.5"
   # React Native's Jest preset (still on Jest 29 up to the 0.90 nightlies) runs its own
   # test environment and transforms; keep them on the Jest the suite runs, rather

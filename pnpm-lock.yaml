@@ -220,7 +220,6 @@ overrides:
   cross-spawn: ^7.1.0
   bolt11>bitcoinjs-lib: ^6.1.8
   '@react-native/codegen': 0.88.1
-  handlebars: '>=4.7.9'
   protobufjs: '>=7.5.5'
   '@react-native/jest-preset>babel-jest': ^30.5.2
   '@react-native/jest-preset>jest-environment-node': ^30.5.2
