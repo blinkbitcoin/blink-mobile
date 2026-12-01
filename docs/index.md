@@ -45,15 +45,15 @@ pnpm ios             # iOS (terminal 2)
 
 ### Existing Documentation
 
-| Document                                              | Description                                                              |
-| ----------------------------------------------------- | ------------------------------------------------------------------------ |
-| [Development Setup](./dev.md)                         | Development environment setup guide                                      |
-| [PR Review Guide](./pr-review.md)                     | Review conventions, checklists, and enforced standards for pull requests |
-| [E2E Testing](./e2e-testing.md)                       | E2E status: legacy suites removed, Maestro via shared-workflows pending  |
-| [Android env config & R8](./android-env-config-r8.md) | Verifying `react-native-config` values survive R8 in release builds      |
+| Document                                              | Description                                                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [Development Setup](./dev.md)                         | Development environment setup guide                                                              |
+| [PR Review Guide](./pr-review.md)                     | Review conventions, checklists, and enforced standards for pull requests                         |
+| [E2E Testing](./e2e-testing.md)                       | E2E status: legacy suites removed, Maestro via shared-workflows pending                          |
+| [Android env config & R8](./android-env-config-r8.md) | Verifying `react-native-config` values survive R8 in release builds                              |
 | [CI migration QA](./CI_MIGRATION_QA.md)               | Device QA for the CI migration stack: behaviour changes, pinned suspected bugs, unreachable code |
-| [README](../README.md)                                | Project overview and basic instructions                                  |
-| [Contributing](../CONTRIBUTING.MD)                    | Contribution guidelines                                                  |
+| [README](../README.md)                                | Project overview and basic instructions                                                          |
+| [Contributing](../CONTRIBUTING.MD)                    | Contribution guidelines                                                                          |
 
 ### Quick Reference
 
