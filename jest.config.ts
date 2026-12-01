@@ -52,6 +52,25 @@ const config: Config = {
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/\\.workflows/', '<rootDir>/\\.claude/'],
   modulePathIgnorePatterns: ['<rootDir>/\\.workflows/', '<rootDir>/\\.claude/'],
   coveragePathIgnorePatterns: ['/node_modules/', '<rootDir>/\\.workflows/', '<rootDir>/\\.claude/'],
+  // Every app module counts, loaded by a test or not, so an untested file reports 0% instead
+  // of going missing. The same scope app-tooling.json gives check-test-siblings.
+  collectCoverageFrom: [
+    'app/**/*.{ts,tsx}',
+    '!app/graphql/generated.*',
+    '!app/i18n/i18n-*',
+    '!app/i18n/raw-i18n/**',
+    '!app/**/index.ts',
+    '!app/**/__mocks__/**',
+    '!**/*.d.ts',
+    '!**/types.ts',
+    '!**/*.types.ts',
+    '!**/*.props.ts',
+    '!**/*.spec.{ts,tsx}',
+  ],
+  // The floor: 95% on every measure, over the whole app.
+  coverageThreshold: {
+    global: { lines: 95, branches: 95, functions: 95, statements: 95 },
+  },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   rootDir: '.',
   // Reanimated 4.7+ ships the resolver Jest needs (it wraps react-native-worklets'):

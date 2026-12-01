@@ -17,11 +17,8 @@ jobs:
     with:
       # ios/ and android/ are committed: React Native without Expo.
       native-stack: bare
-      # Prettier runs inside check:lint (eslint-plugin-prettier).
-      format: false
-      # Not adopted yet: docs/index.md lists them as follow-ups.
+      # Not adopted yet: docs/index.md lists it as a follow-up.
       docs: false
-      unused: false
       # i18n catalogs and GraphQL types/documents match their sources.
       generated: true
   unit:

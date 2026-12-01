@@ -8,6 +8,12 @@ check-types:
 check-lint:
 	pnpm check:lint
 
+check-format:
+	pnpm check:format
+
+check-unused:
+	pnpm check:unused
+
 check-spell:
 	pnpm check:spell
 
@@ -28,8 +34,9 @@ check-ci:
 check-secrets:
 	pnpm check:secrets
 
-check: check-types check-lint check-spell check-generated check-audit check-licenses check-ci check-secrets
+check: check-types check-lint check-format check-unused check-spell check-generated check-audit check-licenses check-ci check-secrets
 
+# Jest with the 95% coverage floor, then every app module's own test (check-test-siblings).
 test-coverage:
 	pnpm test:coverage
 

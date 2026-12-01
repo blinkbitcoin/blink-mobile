@@ -24,7 +24,7 @@
     "check:generated": "I18N_PATHS='app/i18n' GRAPHQL_PATHS='app/graphql/generated.ts app/graphql/generated.gql' bash node_modules/@blinkbitcoin/app-tooling/checks/generated.sh && pnpm graphql-check",
     "test": "LOGLEVEL=warn jest --forceExit",
     "graphql-check": "graphql-inspector validate app/graphql/generated.gql $(grep 'schema:' codegen.yml | cut -d' ' -f2 | tr -d '\"') --apollo --noStrictFragments --method=GET --header=apollo-require-preflight",
-    "test:coverage": "LOGLEVEL=warn jest --forceExit --coverage",
+    "test:coverage": "LOGLEVEL=warn jest --forceExit --coverage && check-test-siblings",
     "dev:codegen": "graphql-codegen --config codegen.yml && node utils/strip-suspense-hooks.mts app/graphql/generated.ts && pnpm dev:gengql",
     "dev:gengql": "node utils/create-gql.ts",
     "adb": "adb reverse tcp:9090 tcp:9090 && adb reverse tcp:3000 tcp:3000 && adb reverse tcp:4000 tcp:4000 && adb reverse tcp:8081 tcp:8081 && adb reverse tcp:4002 tcp:4002 && adb reverse tcp:4455 tcp:4455",
