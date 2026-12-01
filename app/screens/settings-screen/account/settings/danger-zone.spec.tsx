@@ -62,14 +62,14 @@ const levelOne: Level = {
   isAtLeastLevelOne: true,
 };
 
-const renderDangerZone = () =>
+const renderDangerZone = async () =>
   render(
     <ThemeProvider theme={theme}>
       <DangerZoneSettings />
     </ThemeProvider>,
   );
 
-const toggle = () => fireEvent.press(screen.getByText('Danger zone'));
+const toggle = async () => fireEvent.press(screen.getByText('Danger zone'));
 
 describe('DangerZoneSettings', () => {
   beforeEach(() => {
@@ -77,24 +77,24 @@ describe('DangerZoneSettings', () => {
     mockActiveAccount = { type: AccountType.Custodial };
   });
 
-  it('renders nothing for an unauthenticated custodial user', () => {
+  it('renders nothing for an unauthenticated custodial user', async () => {
     mockLevel = levelNonAuth;
-    const { toJSON } = renderDangerZone();
+    const { toJSON } = await renderDangerZone();
 
     expect(toJSON()).toBeNull();
     expect(screen.queryByText('Danger zone')).toBeNull();
   });
 
-  it('renders nothing when there is no active account and the user is not level zero', () => {
+  it('renders nothing when there is no active account and the user is not level zero', async () => {
     mockLevel = levelNonAuth;
     mockActiveAccount = undefined;
-    renderDangerZone();
+    await renderDangerZone();
 
     expect(screen.queryByText('Danger zone')).toBeNull();
   });
 
-  it('starts collapsed with a right caret and no actions', () => {
-    renderDangerZone();
+  it('starts collapsed with a right caret and no actions', async () => {
+    await renderDangerZone();
 
     expect(screen.getByText('Danger zone')).toBeTruthy();
     expect(screen.getByTestId('icon-caret-right')).toBeTruthy();
@@ -104,9 +104,9 @@ describe('DangerZoneSettings', () => {
     expect(screen.queryByText('self-custodial delete')).toBeNull();
   });
 
-  it('shows log out and delete for a level one custodial user once expanded', () => {
-    renderDangerZone();
-    toggle();
+  it('shows log out and delete for a level one custodial user once expanded', async () => {
+    await renderDangerZone();
+    await toggle();
 
     expect(screen.getByTestId('icon-caret-down')).toBeTruthy();
     expect(screen.getByText('log out')).toBeTruthy();
@@ -114,52 +114,52 @@ describe('DangerZoneSettings', () => {
     expect(screen.queryByText('self-custodial delete')).toBeNull();
   });
 
-  it('collapses again on a second press', () => {
-    renderDangerZone();
-    toggle();
-    toggle();
+  it('collapses again on a second press', async () => {
+    await renderDangerZone();
+    await toggle();
+    await toggle();
 
     expect(screen.getByTestId('icon-caret-right')).toBeTruthy();
     expect(screen.queryByText('log out')).toBeNull();
     expect(screen.queryByText('custodial delete')).toBeNull();
   });
 
-  it('shows only delete for a level zero custodial user', () => {
+  it('shows only delete for a level zero custodial user', async () => {
     mockLevel = levelZero;
-    renderDangerZone();
-    toggle();
+    await renderDangerZone();
+    await toggle();
 
     expect(screen.queryByText('log out')).toBeNull();
     expect(screen.getByText('custodial delete')).toBeTruthy();
   });
 
-  it('shows the self-custodial delete for a self-custodial account even when not authenticated', () => {
+  it('shows the self-custodial delete for a self-custodial account even when not authenticated', async () => {
     mockLevel = levelNonAuth;
     mockActiveAccount = { type: AccountType.SelfCustodial };
-    renderDangerZone();
+    await renderDangerZone();
 
     expect(screen.queryByText('self-custodial delete')).toBeNull();
-    toggle();
+    await toggle();
 
     expect(screen.getByText('self-custodial delete')).toBeTruthy();
     expect(screen.queryByText('log out')).toBeNull();
     expect(screen.queryByText('custodial delete')).toBeNull();
   });
 
-  it('hides delete when the level reports zero access but the current level is still NonAuth', () => {
+  it('hides delete when the level reports zero access but the current level is still NonAuth', async () => {
     mockLevel = { ...levelZero, currentLevel: AccountLevel.NonAuth };
-    renderDangerZone();
-    toggle();
+    await renderDangerZone();
+    await toggle();
 
     expect(screen.getByText('Danger zone')).toBeTruthy();
     expect(screen.queryByText('custodial delete')).toBeNull();
     expect(screen.queryByText('log out')).toBeNull();
   });
 
-  it('ignores custodial level for a self-custodial account', () => {
+  it('ignores custodial level for a self-custodial account', async () => {
     mockActiveAccount = { type: AccountType.SelfCustodial };
-    renderDangerZone();
-    toggle();
+    await renderDangerZone();
+    await toggle();
 
     expect(screen.getByText('self-custodial delete')).toBeTruthy();
     expect(screen.queryByText('log out')).toBeNull();

@@ -1,7 +1,12 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 import { PasswordInput } from '@app/components/password-input';
 import { fireEvent, render } from '@testing-library/react-native';
+import type { TestInstance } from 'test-renderer';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
+
+/** GaloyIcon tags its host output `icon-<name>`; these are the icons rendered, in tree order. */
+const ICON_TEST_ID = /^icon-/;
+const iconNames = (icons: TestInstance[]) =>
+  icons.map((icon) => String(icon.props.testID).replace(ICON_TEST_ID, ''));
 
 describe('PasswordInput', () => {
   const defaultProps = {
@@ -15,8 +20,8 @@ describe('PasswordInput', () => {
     jest.clearAllMocks();
   });
 
-  it('renders label and placeholder', () => {
-    const { getByText, getByPlaceholderText } = render(
+  it('renders label and placeholder', async () => {
+    const { getByText, getByPlaceholderText } = await render(
       <ContextForScreen>
         <PasswordInput {...defaultProps} />
       </ContextForScreen>,
@@ -26,20 +31,20 @@ describe('PasswordInput', () => {
     expect(getByPlaceholderText('Enter password')).toBeTruthy();
   });
 
-  it('calls onChangeText when typing', () => {
+  it('calls onChangeText when typing', async () => {
     const onChangeText = jest.fn();
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <ContextForScreen>
         <PasswordInput {...defaultProps} onChangeText={onChangeText} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(getByPlaceholderText('Enter password'), 'mypassword');
+    await fireEvent.changeText(getByPlaceholderText('Enter password'), 'mypassword');
     expect(onChangeText).toHaveBeenCalledWith('mypassword');
   });
 
-  it('renders error text when error prop is provided', () => {
-    const { getByText } = render(
+  it('renders error text when error prop is provided', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <PasswordInput {...defaultProps} error="Too short" />
       </ContextForScreen>,
@@ -48,8 +53,8 @@ describe('PasswordInput', () => {
     expect(getByText('Too short')).toBeTruthy();
   });
 
-  it('does not render error text when no error', () => {
-    const { queryByText } = render(
+  it('does not render error text when no error', async () => {
+    const { queryByText } = await render(
       <ContextForScreen>
         <PasswordInput {...defaultProps} />
       </ContextForScreen>,
@@ -58,55 +63,52 @@ describe('PasswordInput', () => {
     expect(queryByText('Too short')).toBeNull();
   });
 
-  it('calls onBlur when the input loses focus', () => {
+  it('calls onBlur when the input loses focus', async () => {
     const onBlur = jest.fn();
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <ContextForScreen>
         <PasswordInput {...defaultProps} onBlur={onBlur} />
       </ContextForScreen>,
     );
 
-    fireEvent(getByPlaceholderText('Enter password'), 'blur');
+    await fireEvent(getByPlaceholderText('Enter password'), 'blur');
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 
-  it('hides the password and shows the eye icon by default', () => {
-    const { getByLabelText, UNSAFE_getAllByType: getAllByType } = render(
+  it('hides the password and shows the eye icon by default', async () => {
+    const { getByLabelText, getAllByTestId } = await render(
       <ContextForScreen>
         <PasswordInput {...defaultProps} value="secret" />
       </ContextForScreen>,
     );
 
     expect(getByLabelText('Password').props.secureTextEntry).toBe(true);
-    expect(getAllByType(GaloyIcon).map((icon) => icon.props.name)).toEqual(['eye']);
+    expect(iconNames(getAllByTestId(ICON_TEST_ID))).toEqual(['eye']);
   });
 
-  it('toggles the password visibility each time the eye button is pressed', () => {
-    const { getByLabelText, UNSAFE_getAllByType: getAllByType } = render(
+  it('toggles the password visibility each time the eye button is pressed', async () => {
+    const { getByLabelText, getAllByTestId } = await render(
       <ContextForScreen>
         <PasswordInput {...defaultProps} value="secret" />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getAllByType(GaloyIcon)[0]);
+    await fireEvent.press(getAllByTestId(ICON_TEST_ID)[0]);
     expect(getByLabelText('Password').props.secureTextEntry).toBe(false);
-    expect(getAllByType(GaloyIcon)[0].props.name).toBe('eye-slash');
+    expect(iconNames(getAllByTestId(ICON_TEST_ID))[0]).toBe('eye-slash');
 
-    fireEvent.press(getAllByType(GaloyIcon)[0]);
+    await fireEvent.press(getAllByTestId(ICON_TEST_ID)[0]);
     expect(getByLabelText('Password').props.secureTextEntry).toBe(true);
-    expect(getAllByType(GaloyIcon)[0].props.name).toBe('eye');
+    expect(iconNames(getAllByTestId(ICON_TEST_ID))[0]).toBe('eye');
   });
 
-  it('shows a warning icon next to the error text', () => {
-    const { UNSAFE_getAllByType: getAllByType } = render(
+  it('shows a warning icon next to the error text', async () => {
+    const { getAllByTestId } = await render(
       <ContextForScreen>
         <PasswordInput {...defaultProps} error="Too short" />
       </ContextForScreen>,
     );
 
-    expect(getAllByType(GaloyIcon).map((icon) => icon.props.name)).toEqual([
-      'eye',
-      'warning-circle',
-    ]);
+    expect(iconNames(getAllByTestId(ICON_TEST_ID))).toEqual(['eye', 'warning-circle']);
   });
 });

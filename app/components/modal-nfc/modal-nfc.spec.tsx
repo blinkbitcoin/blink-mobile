@@ -145,7 +145,7 @@ const usdAmount = { amount: 250, currency: WalletCurrency.Usd, currencyCode: 'US
 
 type Props = React.ComponentProps<typeof ModalNfc>;
 
-const renderModal = (overrides: Partial<Props> = {}) => {
+const renderModal = async (overrides: Partial<Props> = {}) => {
   const props: Props = {
     isActive: true,
     setIsActive: jest.fn(),
@@ -153,7 +153,7 @@ const renderModal = (overrides: Partial<Props> = {}) => {
     receiveViaNFC: jest.fn(() => Promise.resolve()),
     ...overrides,
   };
-  const view = render(<ModalNfc {...props} />);
+  const view = await render(<ModalNfc {...props} />);
   return { props, view };
 };
 
@@ -209,8 +209,8 @@ describe('ModalNfc', () => {
   });
 
   describe('queries', () => {
-    it('runs the wallet query when authed and asks for a no-cache lazy query', () => {
-      renderModal({ isActive: false });
+    it('runs the wallet query when authed and asks for a no-cache lazy query', async () => {
+      await renderModal({ isActive: false });
 
       expect(mockUseScanningQrCodeScreenQuery).toHaveBeenCalledWith({ skip: false });
       expect(mockUseAccountDefaultWalletLazyQuery).toHaveBeenCalledWith({
@@ -218,9 +218,9 @@ describe('ModalNfc', () => {
       });
     });
 
-    it('skips the wallet query when not authed', () => {
+    it('skips the wallet query when not authed', async () => {
       mockUseIsAuthed.mockReturnValue(false);
-      renderModal({ isActive: false });
+      await renderModal({ isActive: false });
 
       expect(mockUseScanningQrCodeScreenQuery).toHaveBeenCalledWith({ skip: true });
     });
@@ -228,7 +228,7 @@ describe('ModalNfc', () => {
 
   describe('rendering', () => {
     it('shows the scan prompt and cancel button when active on Android', async () => {
-      renderModal();
+      await renderModal();
       await flush();
 
       expect(screen.getByTestId('modal')).toBeTruthy();
@@ -245,15 +245,15 @@ describe('ModalNfc', () => {
       );
     });
 
-    it('is hidden when inactive', () => {
-      renderModal({ isActive: false });
+    it('is hidden when inactive', async () => {
+      await renderModal({ isActive: false });
 
       expect(screen.queryByTestId('modal')).toBeNull();
     });
 
     it('is hidden on iOS, which shows its own NFC sheet', async () => {
       mockIsIOS = true;
-      renderModal();
+      await renderModal();
       await flush();
 
       expect(screen.queryByTestId('modal')).toBeNull();
@@ -275,30 +275,30 @@ describe('ModalNfc', () => {
       expect(mockCancelTechnologyRequest).toHaveBeenCalledTimes(1);
     };
 
-    it('dismisses when cancel is pressed', () => {
-      const { props } = renderModal();
+    it('dismisses when cancel is pressed', async () => {
+      const { props } = await renderModal();
 
-      fireEvent.press(screen.getByTestId('cancel-button'));
+      await fireEvent.press(screen.getByTestId('cancel-button'));
 
       expectDismissed(props.setIsActive as jest.Mock);
     });
 
-    it('dismisses when the area above the sheet is pressed', () => {
-      const { props } = renderModal();
+    it('dismisses when the area above the sheet is pressed', async () => {
+      const { props } = await renderModal();
 
       // The modal's first child is the transparent area above the sheet
       const [areaAbove] = screen.getByTestId('modal').children;
-      fireEvent.press(areaAbove as Parameters<typeof fireEvent.press>[0]);
+      await fireEvent.press(areaAbove as Parameters<typeof fireEvent.press>[0]);
 
       expectDismissed(props.setIsActive as jest.Mock);
     });
 
-    it('dismisses on backdrop press and on swipe down', () => {
-      const { props } = renderModal();
+    it('dismisses on backdrop press and on swipe down', async () => {
+      const { props } = await renderModal();
       const modalProps = mockModalProps.mock.lastCall[0];
 
-      act(() => modalProps.onBackdropPress());
-      act(() => modalProps.onSwipeComplete());
+      await act(() => modalProps.onBackdropPress());
+      await act(() => modalProps.onSwipeComplete());
 
       expect(props.setIsActive).toHaveBeenCalledTimes(2);
       expect(mockCancelTechnologyRequest).toHaveBeenCalledTimes(2);
@@ -307,7 +307,7 @@ describe('ModalNfc', () => {
 
   describe('pre-scan checks', () => {
     it('asks for an amount first and closes when there is no settlement amount', async () => {
-      const { props } = renderModal({ settlementAmount: undefined });
+      const { props } = await renderModal({ settlementAmount: undefined });
       await flush();
 
       expect(alertSpy).toHaveBeenCalledWith('ReceiveScreen.enterAmountFirst');
@@ -317,7 +317,7 @@ describe('ModalNfc', () => {
 
     it('does nothing while price conversion is unavailable', async () => {
       mockUsePriceConversion.mockReturnValue({ convertMoneyAmount: undefined });
-      const { props } = renderModal();
+      const { props } = await renderModal();
       await flush();
 
       expect(alertSpy).not.toHaveBeenCalled();
@@ -327,7 +327,7 @@ describe('ModalNfc', () => {
 
     it('refuses an amount that converts to zero sats', async () => {
       mockConvertMoneyAmount.mockReturnValue({ amount: 0, currency: WalletCurrency.Btc });
-      const { props } = renderModal();
+      const { props } = await renderModal();
       await flush();
 
       // Looks off: the amount is treated as USD cents even when it is a BTC amount
@@ -341,7 +341,7 @@ describe('ModalNfc', () => {
     });
 
     it('does not scan when inactive', async () => {
-      renderModal({ isActive: false, settlementAmount: undefined });
+      await renderModal({ isActive: false, settlementAmount: undefined });
       await flush();
 
       expect(alertSpy).not.toHaveBeenCalled();
@@ -350,7 +350,7 @@ describe('ModalNfc', () => {
 
     it('does not scan until wallets have loaded', async () => {
       mockUseScanningQrCodeScreenQuery.mockReturnValue({ data: undefined });
-      renderModal();
+      await renderModal();
       await flush();
 
       expect(mockIsSupported).not.toHaveBeenCalled();
@@ -360,14 +360,14 @@ describe('ModalNfc', () => {
       mockUseScanningQrCodeScreenQuery.mockReturnValue({
         data: { me: { defaultAccount: { wallets } }, globals: null },
       });
-      renderModal();
+      await renderModal();
       await flush();
 
       expect(mockIsSupported).not.toHaveBeenCalled();
     });
 
     it('does not scan without a receive handler', async () => {
-      renderModal({ receiveViaNFC: undefined as unknown as Props['receiveViaNFC'] });
+      await renderModal({ receiveViaNFC: undefined as unknown as Props['receiveViaNFC'] });
       await flush();
 
       expect(mockIsSupported).not.toHaveBeenCalled();
@@ -377,7 +377,7 @@ describe('ModalNfc', () => {
   describe('scanning', () => {
     it('alerts and dismisses when NFC is not supported', async () => {
       mockIsSupported.mockResolvedValue(false);
-      const { props } = renderModal();
+      const { props } = await renderModal();
       await flush();
 
       expect(alertSpy).toHaveBeenCalledWith('SettingsScreen.nfcNotSupported');
@@ -388,7 +388,7 @@ describe('ModalNfc', () => {
 
     it('alerts not-compatible when no record contains an lnurl', async () => {
       mockGetTag.mockResolvedValue({ ndefMessage: [{ payload: toBytes('just text') }] });
-      const { props } = renderModal();
+      const { props } = await renderModal();
       await flush();
 
       expect(mockStart).toHaveBeenCalled();
@@ -400,7 +400,7 @@ describe('ModalNfc', () => {
 
     it('alerts not-compatible when no tag is read', async () => {
       mockGetTag.mockResolvedValue(null);
-      renderModal();
+      await renderModal();
       await flush();
 
       expect(alertSpy).toHaveBeenCalledWith('SettingsScreen.nfcNotCompatible');
@@ -410,7 +410,7 @@ describe('ModalNfc', () => {
     it('alerts a generic NFC error on Android when reading fails', async () => {
       const error = new Error('tag lost');
       mockRequestTechnology.mockRejectedValue(error);
-      const { props } = renderModal();
+      const { props } = await renderModal();
       await flush();
 
       expect(alertSpy).toHaveBeenCalledWith('SettingsScreen.nfcError');
@@ -422,7 +422,7 @@ describe('ModalNfc', () => {
     it('stays silent on iOS when reading fails, but still dismisses', async () => {
       mockIsIOS = true;
       mockRequestTechnology.mockRejectedValue(new Error('user cancelled'));
-      const { props } = renderModal();
+      const { props } = await renderModal();
       await flush();
 
       expect(alertSpy).not.toHaveBeenCalled();
@@ -433,7 +433,7 @@ describe('ModalNfc', () => {
 
   describe('handling the scanned lnurl', () => {
     it("parses the first lnurl record against the user's wallets", async () => {
-      renderModal();
+      await renderModal();
       await flush();
 
       expect(mockParseDestination).toHaveBeenCalledWith({
@@ -449,7 +449,7 @@ describe('ModalNfc', () => {
     });
 
     it('receives a BTC amount as millisats on both withdraw limits', async () => {
-      const { props } = renderModal({ settlementAmount: btcAmount });
+      const { props } = await renderModal({ settlementAmount: btcAmount });
       await flush();
 
       expect(props.receiveViaNFC).toHaveBeenCalledWith(
@@ -462,7 +462,7 @@ describe('ModalNfc', () => {
     });
 
     it('converts a USD amount to sats before setting the withdraw limits', async () => {
-      const { props } = renderModal({ settlementAmount: usdAmount });
+      const { props } = await renderModal({ settlementAmount: usdAmount });
       await flush();
 
       // 250 cents -> 2500 sats -> 2,500,000 msats
@@ -479,7 +479,7 @@ describe('ModalNfc', () => {
         destinationDirection: DestinationDirection.Send,
         validDestination: {},
       });
-      const { props } = renderModal();
+      const { props } = await renderModal();
       await flush();
 
       expect(alertSpy).toHaveBeenCalledWith('SettingsScreen.nfcOnlyReceive');
@@ -489,7 +489,7 @@ describe('ModalNfc', () => {
 
     it('dismisses without receiving or alerting when the destination is invalid', async () => {
       mockParseDestination.mockResolvedValue({ valid: false });
-      const { props } = renderModal();
+      const { props } = await renderModal();
       await flush();
 
       expect(alertSpy).not.toHaveBeenCalled();

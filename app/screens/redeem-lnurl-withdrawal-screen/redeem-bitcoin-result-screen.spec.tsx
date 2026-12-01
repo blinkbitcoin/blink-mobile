@@ -3,7 +3,6 @@ import RedeemBitcoinResultScreen from '@app/screens/redeem-lnurl-withdrawal-scre
 import { DisplayCurrency } from '@app/types/amounts';
 import { render } from '@testing-library/react-native';
 import type React from 'react';
-import { ActivityIndicator } from 'react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
@@ -151,7 +150,7 @@ describe('RedeemBitcoinResultScreen', () => {
   });
 
   it('forwards every route-derived field to useLnurlWithdrawRedemption (including walletId from receivingWalletDescriptor)', async () => {
-    render(<RedeemBitcoinResultScreen route={buildRoute()} />);
+    await render(<RedeemBitcoinResultScreen route={buildRoute()} />);
 
     await flushEffects();
 
@@ -175,7 +174,7 @@ describe('RedeemBitcoinResultScreen', () => {
     const route = buildRoute();
     (route.params as { receivingWalletDescriptor?: unknown }).receivingWalletDescriptor = undefined;
 
-    render(<RedeemBitcoinResultScreen route={route} />);
+    await render(<RedeemBitcoinResultScreen route={route} />);
 
     await flushEffects();
 
@@ -193,7 +192,7 @@ describe('RedeemBitcoinResultScreen', () => {
       lnServiceErrorReason: '',
     });
 
-    const { queryByTestId } = render(<RedeemBitcoinResultScreen route={buildRoute()} />);
+    const { queryByTestId } = await render(<RedeemBitcoinResultScreen route={buildRoute()} />);
 
     await flushEffects();
 
@@ -207,7 +206,7 @@ describe('RedeemBitcoinResultScreen', () => {
       lnServiceErrorReason: '',
     });
 
-    const { queryByText, queryByTestId } = render(
+    const { queryByText, queryByTestId } = await render(
       <RedeemBitcoinResultScreen route={buildRoute()} />,
     );
 
@@ -218,15 +217,13 @@ describe('RedeemBitcoinResultScreen', () => {
   });
 
   it('renders the ActivityIndicator while paid=false and errorMessage is empty (loading state parity with custodial)', async () => {
-    // eslint-disable-next-line camelcase
-    const { UNSAFE_queryByType, queryByTestId } = render(
+    const { container, queryByTestId } = await render(
       <RedeemBitcoinResultScreen route={buildRoute()} />,
     );
 
     await flushEffects();
 
-    // eslint-disable-next-line camelcase
-    expect(UNSAFE_queryByType(ActivityIndicator)).toBeTruthy();
+    expect(container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(1);
     expect(queryByTestId('icon-payment-success')).toBeNull();
   });
 
@@ -237,7 +234,7 @@ describe('RedeemBitcoinResultScreen', () => {
       lnServiceErrorReason: 'voucher already used',
     });
 
-    const { queryByText } = render(<RedeemBitcoinResultScreen route={buildRoute()} />);
+    const { queryByText } = await render(<RedeemBitcoinResultScreen route={buildRoute()} />);
 
     await flushEffects();
 
@@ -253,20 +250,18 @@ describe('RedeemBitcoinResultScreen', () => {
       lnServiceErrorReason: '',
     });
 
-    // eslint-disable-next-line camelcase
-    const { queryByText, UNSAFE_queryByType } = render(
+    const { container, queryByText } = await render(
       <RedeemBitcoinResultScreen route={buildRoute()} />,
     );
 
     await flushEffects();
 
     expect(queryByText('Your payment may still be completing.')).toBeTruthy();
-    // eslint-disable-next-line camelcase
-    expect(UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(0);
   });
 
   it('wraps the screen in withMyLnUpdateSub so the custodial paid signal stays subscribed (HOC contract)', async () => {
-    const { queryByTestId } = render(<RedeemBitcoinResultScreen route={buildRoute()} />);
+    const { queryByTestId } = await render(<RedeemBitcoinResultScreen route={buildRoute()} />);
 
     await flushEffects();
 

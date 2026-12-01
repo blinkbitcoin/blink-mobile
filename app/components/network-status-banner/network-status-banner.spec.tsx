@@ -46,35 +46,35 @@ describe('NetworkStatusBanner', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the warning when active wallet status is Degraded', () => {
+  it('renders the warning when active wallet status is Degraded', async () => {
     mockUseActiveWallet.mockReturnValue({ status: ActiveWalletStatus.Degraded });
 
-    const { getByText, queryByTestId } = render(<NetworkStatusBanner />);
+    const { getByText, queryByTestId } = await render(<NetworkStatusBanner />);
 
     expect(getByText('Network degraded')).toBeTruthy();
     expect(queryByTestId('network-status-banner-degraded')).toBeTruthy();
   });
 
-  it('renders nothing when status is Ready', () => {
+  it('renders nothing when status is Ready', async () => {
     mockUseActiveWallet.mockReturnValue({ status: ActiveWalletStatus.Ready });
 
-    const { queryByTestId } = render(<NetworkStatusBanner />);
+    const { queryByTestId } = await render(<NetworkStatusBanner />);
 
     expect(queryByTestId('network-status-banner-degraded')).toBeNull();
   });
 
-  it('renders nothing when status is Loading', () => {
+  it('renders nothing when status is Loading', async () => {
     mockUseActiveWallet.mockReturnValue({ status: ActiveWalletStatus.Loading });
 
-    const { queryByTestId } = render(<NetworkStatusBanner />);
+    const { queryByTestId } = await render(<NetworkStatusBanner />);
 
     expect(queryByTestId('network-status-banner-degraded')).toBeNull();
   });
 
-  it('renders nothing when status is Offline', () => {
+  it('renders nothing when status is Offline', async () => {
     mockUseActiveWallet.mockReturnValue({ status: ActiveWalletStatus.Offline });
 
-    const { queryByTestId } = render(<NetworkStatusBanner />);
+    const { queryByTestId } = await render(<NetworkStatusBanner />);
 
     expect(queryByTestId('network-status-banner-degraded')).toBeNull();
   });

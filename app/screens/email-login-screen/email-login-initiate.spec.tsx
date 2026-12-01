@@ -38,7 +38,7 @@ const PLACEHOLDER = 'hal@finney.org';
 const SEND = 'Send code';
 const INVALID_EMAIL = 'Invalid email address. Are you sure you entered the right email?';
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -47,13 +47,13 @@ const renderScreen = () =>
     </ThemeProvider>,
   );
 
-const typeEmail = (email: string) => {
-  fireEvent.changeText(screen.getByTestId(PLACEHOLDER), email);
+const typeEmail = async (email: string) => {
+  await fireEvent.changeText(screen.getByTestId(PLACEHOLDER), email);
 };
 
 const pressSend = async () => {
   await act(async () => {
-    fireEvent.press(screen.getByTestId(SEND));
+    await fireEvent.press(screen.getByTestId(SEND));
   });
 };
 
@@ -75,8 +75,8 @@ describe('EmailLoginInitiateScreen', () => {
     errorSpy.mockRestore();
   });
 
-  it('renders the header, an empty email input and a disabled send button', () => {
-    renderScreen();
+  it('renders the header, an empty email input and a disabled send button', async () => {
+    await renderScreen();
 
     expect(
       screen.getByText("Enter your email address, and we'll send you an access code."),
@@ -86,18 +86,18 @@ describe('EmailLoginInitiateScreen', () => {
     expect(screen.getByTestId(SEND)).toBeDisabled();
   });
 
-  it('enables the send button once an email is typed', () => {
-    renderScreen();
+  it('enables the send button once an email is typed', async () => {
+    await renderScreen();
 
-    typeEmail('someone@example.com');
+    await typeEmail('someone@example.com');
 
     expect(screen.getByTestId(PLACEHOLDER).props.value).toBe('someone@example.com');
     expect(screen.getByTestId(SEND)).toBeEnabled();
   });
 
   it('shows an invalid email error without calling the server when the email is malformed', async () => {
-    renderScreen();
-    typeEmail('not-an-email');
+    await renderScreen();
+    await typeEmail('not-an-email');
 
     await pressSend();
 
@@ -107,20 +107,20 @@ describe('EmailLoginInitiateScreen', () => {
   });
 
   it('clears the error message when the input changes', async () => {
-    renderScreen();
-    typeEmail('not-an-email');
+    await renderScreen();
+    await typeEmail('not-an-email');
     await pressSend();
     expect(screen.getByText(INVALID_EMAIL)).toBeTruthy();
 
-    typeEmail('not-an-email2');
+    await typeEmail('not-an-email2');
 
     expect(screen.queryByText(INVALID_EMAIL)).toBeNull();
   });
 
   it('posts the email to the auth service and navigates to validation with the returned login id', async () => {
     mockAxios.mockResolvedValue({ data: { result: 'login-id-1' } });
-    renderScreen();
-    typeEmail('someone@example.com');
+    await renderScreen();
+    await typeEmail('someone@example.com');
 
     await pressSend();
 
@@ -144,8 +144,8 @@ describe('EmailLoginInitiateScreen', () => {
         resolveRequest = resolve;
       }),
     );
-    renderScreen();
-    typeEmail('someone@example.com');
+    await renderScreen();
+    await typeEmail('someone@example.com');
 
     await pressSend();
 
@@ -161,8 +161,8 @@ describe('EmailLoginInitiateScreen', () => {
 
   it('warns and stays on the screen when the server returns no login id', async () => {
     mockAxios.mockResolvedValue({ data: { result: null } });
-    renderScreen();
-    typeEmail('someone@example.com');
+    await renderScreen();
+    await typeEmail('someone@example.com');
 
     await pressSend();
 
@@ -188,8 +188,8 @@ describe('EmailLoginInitiateScreen', () => {
         response,
       ),
     );
-    renderScreen();
-    typeEmail('someone@example.com');
+    await renderScreen();
+    await typeEmail('someone@example.com');
 
     await pressSend();
 
@@ -205,8 +205,8 @@ describe('EmailLoginInitiateScreen', () => {
     mockAxios.mockRejectedValue(
       new AxiosError('Network Error', 'ERR_NETWORK', undefined, { sent: true }),
     );
-    renderScreen();
-    typeEmail('someone@example.com');
+    await renderScreen();
+    await typeEmail('someone@example.com');
 
     await pressSend();
 
@@ -217,8 +217,8 @@ describe('EmailLoginInitiateScreen', () => {
   it('logs but shows nothing when the failure is not an axios error', async () => {
     const failure = new Error('boom');
     mockAxios.mockRejectedValue(failure);
-    renderScreen();
-    typeEmail('someone@example.com');
+    await renderScreen();
+    await typeEmail('someone@example.com');
 
     await pressSend();
 

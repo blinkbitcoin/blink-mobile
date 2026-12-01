@@ -23,7 +23,7 @@ const baseProps: OnboardingLayoutProps = {
 };
 
 describe('OnboardingLayout', () => {
-  const renderComponent = (props: Partial<OnboardingLayoutProps> = {}) => {
+  const renderComponent = async (props: Partial<OnboardingLayoutProps> = {}) => {
     return render(
       <ContextForScreen>
         <ThemeProvider theme={theme}>
@@ -33,41 +33,41 @@ describe('OnboardingLayout', () => {
     );
   };
 
-  it('Shows title and all description lines', () => {
-    renderComponent();
+  it('Shows title and all description lines', async () => {
+    await renderComponent();
     expect(screen.getByText('Example Title')).toBeTruthy();
     expect(screen.getByText('Example Description 1')).toBeTruthy();
     expect(screen.getByText('Example Description 2')).toBeTruthy();
     expect(screen.getByText('Example Description 3')).toBeTruthy();
   });
 
-  it('Triggers primary button action', () => {
-    renderComponent();
-    fireEvent.press(screen.getByText('Example Primary'));
+  it('Triggers primary button action', async () => {
+    await renderComponent();
+    await fireEvent.press(screen.getByText('Example Primary'));
     expect(mockOnPrimary).toHaveBeenCalled();
   });
 
-  it('Triggers secondary button action', () => {
-    renderComponent();
-    fireEvent.press(screen.getByText('Example Secondary'));
+  it('Triggers secondary button action', async () => {
+    await renderComponent();
+    await fireEvent.press(screen.getByText('Example Secondary'));
     expect(mockOnSecondary).toHaveBeenCalled();
   });
 
-  it('Renders optional custom content', () => {
-    renderComponent({
+  it('Renders optional custom content', async () => {
+    await renderComponent({
       customContent: <Text testID="custom-text">Example Extra Info</Text>,
     });
     expect(screen.getByTestId('custom-text')).toBeTruthy();
     expect(screen.getByText('Example Extra Info')).toBeTruthy();
   });
 
-  it('Does not show secondary button if label and handler are missing', () => {
-    renderComponent({ secondaryLabel: undefined, onSecondaryAction: undefined });
+  it('Does not show secondary button if label and handler are missing', async () => {
+    await renderComponent({ secondaryLabel: undefined, onSecondaryAction: undefined });
     expect(screen.queryByText('Example Secondary')).toBeNull();
   });
 
-  it('Renders icon when iconName is provided', () => {
-    renderComponent();
+  it('Renders icon when iconName is provided', async () => {
+    await renderComponent();
     expect(screen.getByTestId('icon-rank')).toBeTruthy();
   });
 });

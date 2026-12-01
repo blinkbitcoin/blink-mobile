@@ -30,8 +30,8 @@ describe('SuccessScreenLayout', () => {
     jest.clearAllMocks();
   });
 
-  it('renders children inside text animation', () => {
-    const { getByText, getByTestId } = render(
+  it('renders children inside text animation', async () => {
+    const { getByText, getByTestId } = await render(
       <ContextForScreen>
         <SuccessScreenLayout>
           <Text>Success message</Text>
@@ -43,8 +43,8 @@ describe('SuccessScreenLayout', () => {
     expect(getByText('Success message')).toBeTruthy();
   });
 
-  it('renders icon inside icon animation', () => {
-    const { getByTestId } = render(
+  it('renders icon inside icon animation', async () => {
+    const { getByTestId } = await render(
       <ContextForScreen>
         <SuccessScreenLayout>
           <Text>Done</Text>
@@ -55,8 +55,8 @@ describe('SuccessScreenLayout', () => {
     expect(getByTestId('success-icon-animation')).toBeTruthy();
   });
 
-  it('renders footer when provided', () => {
-    const { getByText } = render(
+  it('renders footer when provided', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <SuccessScreenLayout footer={<Text>Go home</Text>}>
           <Text>Done</Text>
@@ -67,8 +67,8 @@ describe('SuccessScreenLayout', () => {
     expect(getByText('Go home')).toBeTruthy();
   });
 
-  it('does not render footer when not provided', () => {
-    const { queryByText } = render(
+  it('does not render footer when not provided', async () => {
+    const { queryByText } = await render(
       <ContextForScreen>
         <SuccessScreenLayout>
           <Text>Done</Text>
@@ -79,8 +79,8 @@ describe('SuccessScreenLayout', () => {
     expect(queryByText('Go home')).toBeNull();
   });
 
-  it('calls onAnimationComplete when animation finishes', () => {
-    render(
+  it('calls onAnimationComplete when animation finishes', async () => {
+    await render(
       <ContextForScreen>
         <SuccessScreenLayout onAnimationComplete={mockOnComplete}>
           <Text>Done</Text>
@@ -91,8 +91,8 @@ describe('SuccessScreenLayout', () => {
     expect(mockOnComplete).toHaveBeenCalledTimes(1);
   });
 
-  it('does not call onAnimationComplete when not provided', () => {
-    render(
+  it('does not call onAnimationComplete when not provided', async () => {
+    await render(
       <ContextForScreen>
         <SuccessScreenLayout>
           <Text>Done</Text>

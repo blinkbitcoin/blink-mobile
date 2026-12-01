@@ -1,4 +1,4 @@
-import { Item } from '@app/components/menu-select/item';
+import type { ItemProps } from '@app/components/menu-select/item';
 import { LocaleToTranslateLanguageSelector } from '@app/i18n/mapping';
 import theme from '@app/rne-theme/theme';
 import { LanguageScreen } from '@app/screens/settings-screen/language-screen';
@@ -24,7 +24,29 @@ jest.mock('@app/components/screen', () => ({
     jest.requireActual('react').createElement('View', null, children),
 }));
 
-const renderScreen = () =>
+/** Records the props MenuSelect hands each option's Item, while still rendering
+ *  the real Item so presses run its own handler. */
+const mockItemProps = jest.fn<void, [ItemProps]>();
+jest.mock('@app/components/menu-select/item', () => {
+  const ReactActual = jest.requireActual('react');
+  const actual = jest.requireActual('@app/components/menu-select/item');
+  return {
+    ...actual,
+    Item: (props: ItemProps) => {
+      mockItemProps(props);
+      return ReactActual.createElement(actual.Item, props);
+    },
+  };
+});
+
+/** The props of every Item as last rendered, in list order. */
+const renderedItems = (): { props: ItemProps }[] => {
+  const latest = new Map<string, ItemProps>();
+  for (const [props] of mockItemProps.mock.calls) latest.set(props.value, props);
+  return [...latest.values()].map((props) => ({ props }));
+};
+
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <LanguageScreen />
@@ -32,8 +54,7 @@ const renderScreen = () =>
   );
 
 const selectedValues = () =>
-  screen
-    .UNSAFE_getAllByType(Item)
+  renderedItems()
     .filter((item) => item.props.selected)
     .map((item) => item.props.value);
 
@@ -54,10 +75,10 @@ describe('LanguageScreen', () => {
     });
   });
 
-  it('lists the OS default first, then every locale in its own name', () => {
-    renderScreen();
+  it('lists the OS default first, then every locale in its own name', async () => {
+    await renderScreen();
 
-    const items = screen.UNSAFE_getAllByType(Item);
+    const items = renderedItems();
 
     expect(items.map((item) => item.props.value)).toEqual([...Languages]);
     expect(items[0].props.children).toBe('Default (OS)');
@@ -67,32 +88,32 @@ describe('LanguageScreen', () => {
     expect(screen.getByTestId('English')).toBeTruthy();
   });
 
-  it('selects the server language, matching a legacy region code to its locale', () => {
+  it('selects the server language, matching a legacy region code to its locale', async () => {
     mockEffectiveLanguage.mockReturnValue({
       language: 'es-SV',
       setLanguage: mockSetLanguage,
       loading: false,
     });
 
-    renderScreen();
+    await renderScreen();
 
     expect(selectedValues()).toEqual(['es']);
   });
 
-  it('selects the OS default when the server has no language', () => {
+  it('selects the OS default when the server has no language', async () => {
     mockEffectiveLanguage.mockReturnValue({
       language: '',
       setLanguage: mockSetLanguage,
       loading: false,
     });
 
-    renderScreen();
+    await renderScreen();
 
     expect(selectedValues()).toEqual(['DEFAULT']);
   });
 
   it('saves the picked language and selects it before the server value changes', async () => {
-    renderScreen();
+    await renderScreen();
 
     await pressOption('Español');
 
@@ -107,7 +128,7 @@ describe('LanguageScreen', () => {
       setLanguage: mockSetLanguage,
       loading: true,
     });
-    renderScreen();
+    await renderScreen();
 
     await pressOption('Español');
 
@@ -117,7 +138,7 @@ describe('LanguageScreen', () => {
 
   it('keeps the previous selection when saving the language fails', async () => {
     mockSetLanguage.mockRejectedValue(new Error('network down'));
-    renderScreen();
+    await renderScreen();
 
     await act(async () => {
       await expect(fireEvent.press(screen.getByText('Español'))).rejects.toThrow('network down');

@@ -132,8 +132,8 @@ describe('FeatureFlagContextProvider', () => {
   });
 
   describe('hooks outside the provider', () => {
-    it('answer the defaults', () => {
-      render(<Probe />);
+    it('answer the defaults', async () => {
+      await render(<Probe />);
 
       expect(flagsProbe.flags).toEqual({
         deviceAccountEnabled: false,
@@ -146,11 +146,11 @@ describe('FeatureFlagContextProvider', () => {
   });
 
   describe('before the fetch settles', () => {
-    it('renders nothing for a signed-out user', () => {
+    it('renders nothing for a signed-out user', async () => {
       mockCurrentLevel = 'NonAuth';
       remote.fetchAndActivate.mockReturnValue(new Promise(() => {}));
 
-      render(
+      await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,
@@ -160,10 +160,10 @@ describe('FeatureFlagContextProvider', () => {
       expect(logSelfCustodialRolloutExposed).not.toHaveBeenCalled();
     });
 
-    it('renders the children with the defaults for a signed-in user', () => {
+    it('renders the children with the defaults for a signed-in user', async () => {
       remote.fetchAndActivate.mockReturnValue(new Promise(() => {}));
 
-      render(
+      await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,
@@ -225,7 +225,7 @@ describe('FeatureFlagContextProvider', () => {
         feeRatesConfig: JSON.stringify({ transferBps: 25, lightningSendBps: 10 }),
       });
 
-      render(
+      await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,
@@ -295,7 +295,7 @@ describe('FeatureFlagContextProvider', () => {
     it('keeps the default modal cooldown when the remote one is not positive', async () => {
       setRemoteValues({ backupNudgeModalCooldownMs: 0 });
 
-      render(
+      await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,
@@ -306,7 +306,7 @@ describe('FeatureFlagContextProvider', () => {
     });
 
     it('falls back to the list, object and number defaults when remote values are unset', async () => {
-      render(
+      await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,
@@ -330,7 +330,7 @@ describe('FeatureFlagContextProvider', () => {
     it('enables stable balance only together with non-custodial', async () => {
       setRemoteValues({ nonCustodialEnabled: false, stableBalanceEnabled: true });
 
-      render(
+      await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,
@@ -344,7 +344,7 @@ describe('FeatureFlagContextProvider', () => {
     it('enables device accounts on the Local instance even when remote config disables them', async () => {
       mockGaloyInstanceId = 'Local';
 
-      render(
+      await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,
@@ -358,7 +358,7 @@ describe('FeatureFlagContextProvider', () => {
     it('renders the children for a signed-out user once ready', async () => {
       mockCurrentLevel = 'NonAuth';
 
-      render(
+      await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,
@@ -375,7 +375,7 @@ describe('FeatureFlagContextProvider', () => {
       remote.fetchAndActivate.mockRejectedValue(error);
       mockCurrentLevel = 'NonAuth';
 
-      render(
+      await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,
@@ -399,7 +399,7 @@ describe('FeatureFlagContextProvider', () => {
       setRemoteValues({ nonCustodialEnabled: true, stableBalanceEnabled: true });
       mockHasCustodialAccount = true;
 
-      render(
+      await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,
@@ -415,7 +415,7 @@ describe('FeatureFlagContextProvider', () => {
     });
 
     it('does not log again when its inputs change later', async () => {
-      const { rerender } = render(
+      const { rerender } = await render(
         <FeatureFlagContextProvider>
           <Probe />
         </FeatureFlagContextProvider>,

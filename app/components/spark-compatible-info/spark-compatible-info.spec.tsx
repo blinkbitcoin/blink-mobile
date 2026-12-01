@@ -25,8 +25,8 @@ describe('SparkCompatibleInfo', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the spark-compatible copy with the link', () => {
-    const { getByText } = render(
+  it('renders the spark-compatible copy with the link', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <SparkCompatibleInfo />
       </ContextForScreen>,
@@ -35,20 +35,20 @@ describe('SparkCompatibleInfo', () => {
     expect(getByText(LL.BackupScreen.ManualBackup.Phrase.sparkCompatibleLink())).toBeTruthy();
   });
 
-  it('opens the wallet list URL from remote config when the link is pressed', () => {
-    const { getByText } = render(
+  it('opens the wallet list URL from remote config when the link is pressed', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <SparkCompatibleInfo />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.sparkCompatibleLink()));
+    await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.sparkCompatibleLink()));
 
     expect(mockOpenExternalUrl).toHaveBeenCalledWith('https://spark.example');
   });
 
-  it('exposes the link with the link accessibility role', () => {
-    const { getByTestId } = render(
+  it('exposes the link with the link accessibility role', async () => {
+    const { getByTestId } = await render(
       <ContextForScreen>
         <SparkCompatibleInfo />
       </ContextForScreen>,

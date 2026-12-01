@@ -45,7 +45,7 @@ describe('useSelfCustodialContactList', () => {
   });
 
   it('returns an empty list and never asks the adapter while disabled', async () => {
-    const { result } = renderHook(() => useSelfCustodialContactList(false));
+    const { result } = await renderHook(() => useSelfCustodialContactList(false));
 
     await act(async () => {});
 
@@ -61,7 +61,7 @@ describe('useSelfCustodialContactList', () => {
       ],
     });
 
-    const { result } = renderHook(() => useSelfCustodialContactList(true));
+    const { result } = await renderHook(() => useSelfCustodialContactList(true));
 
     await act(async () => {});
 
@@ -90,12 +90,12 @@ describe('useSelfCustodialContactList', () => {
     const pending = deferred();
     mockList.mockReturnValueOnce(pending.promise);
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ enabled }: { enabled: boolean }) => useSelfCustodialContactList(enabled),
       { initialProps: { enabled: true } },
     );
 
-    rerender({ enabled: false });
+    await rerender({ enabled: false });
     await act(async () => {
       pending.resolve({ contacts: [contact()] });
     });
@@ -106,14 +106,14 @@ describe('useSelfCustodialContactList', () => {
   it('lists again when it becomes enabled', async () => {
     mockList.mockResolvedValue({ contacts: [contact({ id: 'late' })] });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ enabled }: { enabled: boolean }) => useSelfCustodialContactList(enabled),
       { initialProps: { enabled: false } },
     );
     await act(async () => {});
     expect(mockList).not.toHaveBeenCalled();
 
-    rerender({ enabled: true });
+    await rerender({ enabled: true });
     await act(async () => {});
 
     expect(mockList).toHaveBeenCalledTimes(1);

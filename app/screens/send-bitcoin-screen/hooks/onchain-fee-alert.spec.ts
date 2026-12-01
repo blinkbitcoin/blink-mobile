@@ -17,7 +17,7 @@ const buildOnchainPaymentDetail = (settlementSats = 100): PaymentDetail<WalletCu
         : toBtcMoneyAmount(amount.amount),
   }) as unknown as PaymentDetail<WalletCurrency>;
 
-const renderAlert = (params: Partial<Parameters<typeof shouldWarnAboutHighFee>[0]> = {}) =>
+const renderAlert = async (params: Partial<Parameters<typeof shouldWarnAboutHighFee>[0]> = {}) =>
   renderHook(() =>
     shouldWarnAboutHighFee({
       paymentDetail: buildOnchainPaymentDetail(100),
@@ -29,35 +29,35 @@ const renderAlert = (params: Partial<Parameters<typeof shouldWarnAboutHighFee>[0
   );
 
 describe('shouldWarnAboutHighFee', () => {
-  it('warns once the fee reaches half of what is being sent', () => {
+  it('warns once the fee reaches half of what is being sent', async () => {
     // 100 sats sent against a 60 sat fee: the fee is over half the amount.
-    const { result } = renderAlert({ selectedTierFee: toBtcMoneyAmount(60) });
+    const { result } = await renderAlert({ selectedTierFee: toBtcMoneyAmount(60) });
 
     expect(result.current).toBe(true);
   });
 
-  it('stays quiet while the fee is a small share of the amount', () => {
-    const { result } = renderAlert({ selectedTierFee: toBtcMoneyAmount(10) });
+  it('stays quiet while the fee is a small share of the amount', async () => {
+    const { result } = await renderAlert({ selectedTierFee: toBtcMoneyAmount(10) });
 
     expect(result.current).toBe(false);
   });
 
-  it('stays quiet exactly at the threshold', () => {
+  it('stays quiet exactly at the threshold', async () => {
     // 100 sats sent against a 50 sat fee is the boundary, not past it.
-    const { result } = renderAlert({ selectedTierFee: toBtcMoneyAmount(50) });
+    const { result } = await renderAlert({ selectedTierFee: toBtcMoneyAmount(50) });
 
     expect(result.current).toBe(false);
   });
 
-  it('converts a cents fee before weighing it against a sats amount', () => {
+  it('converts a cents fee before weighing it against a sats amount', async () => {
     // 6 cents is 60 sats here; read as 6 sats it would look harmless.
-    const { result } = renderAlert({ selectedTierFee: toUsdMoneyAmount(6) });
+    const { result } = await renderAlert({ selectedTierFee: toUsdMoneyAmount(6) });
 
     expect(result.current).toBe(true);
   });
 
-  it('stays quiet until the picked tier has been quoted', () => {
-    const { result } = renderAlert({
+  it('stays quiet until the picked tier has been quoted', async () => {
+    const { result } = await renderAlert({
       selectedTierFee: toBtcMoneyAmount(60),
       hasFeeQuote: false,
     });
@@ -66,8 +66,8 @@ describe('shouldWarnAboutHighFee', () => {
     expect(result.current).toBe(false);
   });
 
-  it('leaves the warning to the SDK on a self-custodial send', () => {
-    const { result } = renderAlert({
+  it('leaves the warning to the SDK on a self-custodial send', async () => {
+    const { result } = await renderAlert({
       isSelfCustodial: true,
       selectedTierFee: toBtcMoneyAmount(60),
     });
@@ -75,13 +75,13 @@ describe('shouldWarnAboutHighFee', () => {
     expect(result.current).toBe(false);
   });
 
-  it('stays quiet when the payment is not on-chain', () => {
+  it('stays quiet when the payment is not on-chain', async () => {
     const lightning = {
       ...buildOnchainPaymentDetail(100),
       paymentType: 'lightning',
     } as unknown as PaymentDetail<WalletCurrency>;
 
-    const { result } = renderAlert({
+    const { result } = await renderAlert({
       paymentDetail: lightning,
       selectedTierFee: toBtcMoneyAmount(60),
     });
@@ -89,8 +89,8 @@ describe('shouldWarnAboutHighFee', () => {
     expect(result.current).toBe(false);
   });
 
-  it('stays quiet before a payment exists', () => {
-    const { result } = renderAlert({
+  it('stays quiet before a payment exists', async () => {
+    const { result } = await renderAlert({
       paymentDetail: null,
       selectedTierFee: toBtcMoneyAmount(60),
     });

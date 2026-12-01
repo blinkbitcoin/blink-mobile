@@ -44,7 +44,7 @@ describe('useViewBackupPhrase', () => {
   });
 
   it('exposes all 12 words from the secure storage mnemonic', async () => {
-    const { result } = renderHook(() => useViewBackupPhrase());
+    const { result } = await renderHook(() => useViewBackupPhrase());
 
     await waitFor(() => {
       expect(result.current.words).toHaveLength(12);
@@ -54,10 +54,10 @@ describe('useViewBackupPhrase', () => {
   });
 
   it('copies the joined phrase with the localized toast message', async () => {
-    const { result } = renderHook(() => useViewBackupPhrase());
+    const { result } = await renderHook(() => useViewBackupPhrase());
 
     await waitFor(() => expect(result.current.words).toHaveLength(12));
-    act(() => result.current.handleCopy());
+    await act(() => result.current.handleCopy());
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content:
@@ -67,10 +67,10 @@ describe('useViewBackupPhrase', () => {
   });
 
   it('navigates to the confirm screen with random challenges and the test-success message', async () => {
-    const { result } = renderHook(() => useViewBackupPhrase());
+    const { result } = await renderHook(() => useViewBackupPhrase());
 
     await waitFor(() => expect(result.current.words).toHaveLength(12));
-    act(() => result.current.handleTestBackup());
+    await act(() => result.current.handleTestBackup());
 
     expect(mockNavigate).toHaveBeenCalledWith(
       'selfCustodialBackupPhraseConfirm',
@@ -88,20 +88,20 @@ describe('useViewBackupPhrase', () => {
     expect(lastCall.challenges).toHaveLength(3);
   });
 
-  it('exposes no words while the mnemonic is empty', () => {
+  it('exposes no words while the mnemonic is empty', async () => {
     mockMnemonic = '';
 
-    const { result } = renderHook(() => useViewBackupPhrase());
+    const { result } = await renderHook(() => useViewBackupPhrase());
 
     expect(result.current.words).toEqual([]);
   });
 
-  it('copies an empty phrase and builds no challenges when there are no words', () => {
+  it('copies an empty phrase and builds no challenges when there are no words', async () => {
     mockMnemonic = '';
-    const { result } = renderHook(() => useViewBackupPhrase());
+    const { result } = await renderHook(() => useViewBackupPhrase());
 
-    act(() => result.current.handleCopy());
-    act(() => result.current.handleTestBackup());
+    await act(() => result.current.handleCopy());
+    await act(() => result.current.handleTestBackup());
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({ content: '', message: 'Copied' });
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupPhraseConfirm', {
@@ -111,10 +111,10 @@ describe('useViewBackupPhrase', () => {
   });
 
   it('draws each challenge from the word at its index', async () => {
-    const { result } = renderHook(() => useViewBackupPhrase());
+    const { result } = await renderHook(() => useViewBackupPhrase());
 
     await waitFor(() => expect(result.current.words).toHaveLength(12));
-    act(() => result.current.handleTestBackup());
+    await act(() => result.current.handleTestBackup());
 
     const { challenges } = mockNavigate.mock.calls[0][1];
     const words = PHRASE.split(' ');

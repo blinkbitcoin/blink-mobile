@@ -26,11 +26,13 @@ const callbacks = () => ({
   onUnreadable: jest.fn(),
 });
 
-const renderLockout = (
+const renderLockout = async (
   overrides: Partial<Parameters<typeof usePinLockout>[0]> = {},
   handlers = callbacks(),
 ) => {
-  const result = renderHook(() => usePinLockout({ enabled: true, ...handlers, ...overrides }));
+  const result = await renderHook(() =>
+    usePinLockout({ enabled: true, ...handlers, ...overrides }),
+  );
   return { ...result, handlers };
 };
 
@@ -43,7 +45,7 @@ beforeEach(() => {
 describe('usePinLockout', () => {
   describe('the set-pin flow', () => {
     it('never reads the lockout state and never locks', async () => {
-      const { result } = renderLockout({ enabled: false });
+      const { result } = await renderLockout({ enabled: false });
       await flushEffects();
 
       expect(mockedReadPinLockState).not.toHaveBeenCalled();
@@ -62,7 +64,7 @@ describe('usePinLockout', () => {
         }),
       );
 
-      const { result } = renderLockout();
+      const { result } = await renderLockout();
 
       expect(result.current.canAcceptInput()).toBe(false);
 
@@ -77,14 +79,14 @@ describe('usePinLockout', () => {
     it('restores how many attempts are left', async () => {
       mockedReadPinLockState.mockResolvedValue(readableState(2));
 
-      const { result } = renderLockout();
+      const { result } = await renderLockout();
       await flushEffects();
 
       expect(result.current.attemptsRemaining).toBe(1);
     });
 
     it('reports no attempts spent on a clean slate', async () => {
-      const { result } = renderLockout();
+      const { result } = await renderLockout();
       await flushEffects();
 
       expect(result.current.attemptsRemaining).toBeNull();
@@ -93,7 +95,7 @@ describe('usePinLockout', () => {
     it('reports an unreadable state and hands the keypad back for a retry', async () => {
       mockedReadPinLockState.mockResolvedValue({ status: 'unreadable' });
 
-      const { result, handlers } = renderLockout();
+      const { result, handlers } = await renderLockout();
       await flushEffects();
 
       expect(handlers.onUnreadable).toHaveBeenCalledTimes(1);
@@ -117,10 +119,10 @@ describe('usePinLockout', () => {
         .mockResolvedValueOnce(readableState(1, start + 30_000))
         .mockImplementation(async (now) => readableState(1, now + 30_000));
 
-      renderLockout();
+      await renderLockout();
       await flushEffects();
 
-      act(() => {
+      await act(() => {
         jest.setSystemTime(start - 60 * 60 * 1000);
         jest.advanceTimersByTime(250);
       });
@@ -136,10 +138,10 @@ describe('usePinLockout', () => {
         .mockResolvedValueOnce(readableState(1, start + 30_000))
         .mockResolvedValueOnce({ status: 'unreadable' });
 
-      const { result, handlers } = renderLockout();
+      const { result, handlers } = await renderLockout();
       await flushEffects();
 
-      act(() => {
+      await act(() => {
         jest.setSystemTime(start - 60 * 60 * 1000);
         jest.advanceTimersByTime(250);
       });
@@ -172,10 +174,10 @@ describe('usePinLockout', () => {
         }),
       );
 
-      const { result } = renderLockout();
+      const { result } = await renderLockout();
       await flushEffects();
 
-      act(() => {
+      await act(() => {
         result.current.submit('1111');
         result.current.submit('2222');
       });
@@ -195,10 +197,10 @@ describe('usePinLockout', () => {
         }),
       );
 
-      const { result } = renderLockout();
+      const { result } = await renderLockout();
       await flushEffects();
 
-      act(() => {
+      await act(() => {
         result.current.submit('1111');
       });
 
@@ -221,7 +223,7 @@ describe('usePinLockout', () => {
       );
       mockedVerifyPin.mockResolvedValue({ outcome: 'exhausted' });
 
-      const { result } = renderLockout({}, handlers);
+      const { result } = await renderLockout({}, handlers);
       await flushEffects();
 
       await act(async () => {
@@ -240,7 +242,7 @@ describe('usePinLockout', () => {
   describe('reporting outcomes', () => {
     it('reports an unlock and drops any remembered failures', async () => {
       mockedReadPinLockState.mockResolvedValue(readableState(2));
-      const { result, handlers } = renderLockout();
+      const { result, handlers } = await renderLockout();
       await flushEffects();
 
       await act(async () => {
@@ -258,7 +260,7 @@ describe('usePinLockout', () => {
         lockedUntil: Date.now() + 30_000,
       });
 
-      const { result, handlers } = renderLockout();
+      const { result, handlers } = await renderLockout();
       await flushEffects();
 
       await act(async () => {
@@ -276,7 +278,7 @@ describe('usePinLockout', () => {
         lockedUntil: Date.now() + 30_000,
       });
 
-      const { result, handlers } = renderLockout();
+      const { result, handlers } = await renderLockout();
       await flushEffects();
 
       await act(async () => {
@@ -291,7 +293,7 @@ describe('usePinLockout', () => {
     it('reports an unrecordable attempt so the caller can fail closed', async () => {
       mockedVerifyPin.mockResolvedValue({ outcome: 'unrecorded' });
 
-      const { result, handlers } = renderLockout();
+      const { result, handlers } = await renderLockout();
       await flushEffects();
 
       await act(async () => {
@@ -311,8 +313,8 @@ describe('usePinLockout', () => {
     );
     const warn = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    const { unmount } = renderLockout();
-    unmount();
+    const { unmount } = await renderLockout();
+    await unmount();
 
     await act(async () => {
       release(readableState(1));
@@ -328,7 +330,7 @@ describe('when the stored pin could not be read', () => {
     mockedReadPinLockState.mockResolvedValue(readableState(1));
     mockedVerifyPin.mockResolvedValue({ outcome: 'unreadable' });
 
-    const { result, handlers } = renderLockout();
+    const { result, handlers } = await renderLockout();
     await flushEffects();
 
     await act(async () => {

@@ -78,70 +78,76 @@ describe('SteppedCardLayout', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<SteppedCardLayout {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<SteppedCardLayout {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays progress bar', () => {
-      const { getByTestId } = render(<SteppedCardLayout {...defaultProps} />);
+    it('displays progress bar', async () => {
+      const { getByTestId } = await render(<SteppedCardLayout {...defaultProps} />);
 
       expect(getByTestId('steps-progress-bar')).toBeTruthy();
     });
 
-    it('displays step count', () => {
-      const { getByText } = render(<SteppedCardLayout {...defaultProps} />);
+    it('displays step count', async () => {
+      const { getByText } = await render(<SteppedCardLayout {...defaultProps} />);
 
       expect(getByText('Step 1 of 3')).toBeTruthy();
     });
 
-    it('displays icon', () => {
-      const { getByTestId } = render(<SteppedCardLayout {...defaultProps} />);
+    it('displays icon', async () => {
+      const { getByTestId } = await render(<SteppedCardLayout {...defaultProps} />);
 
       expect(getByTestId('galoy-icon-report-flag')).toBeTruthy();
     });
 
-    it('displays title', () => {
-      const { getByText } = render(<SteppedCardLayout {...defaultProps} />);
+    it('displays title', async () => {
+      const { getByText } = await render(<SteppedCardLayout {...defaultProps} />);
 
       expect(getByText('Report card Issue')).toBeTruthy();
     });
 
-    it('displays subtitle', () => {
-      const { getByText } = render(<SteppedCardLayout {...defaultProps} />);
+    it('displays subtitle', async () => {
+      const { getByText } = await render(<SteppedCardLayout {...defaultProps} />);
 
       expect(getByText('Let us know what happened.')).toBeTruthy();
     });
 
-    it('displays children', () => {
-      const { getByText } = render(<SteppedCardLayout {...defaultProps} />);
+    it('displays children', async () => {
+      const { getByText } = await render(<SteppedCardLayout {...defaultProps} />);
 
       expect(getByText('Step Content')).toBeTruthy();
     });
 
-    it('omits the title element when the title is empty', () => {
-      const withTitle = render(<SteppedCardLayout {...defaultProps} />);
-      const textCountWithTitle = withTitle.UNSAFE_queryAllByType(Text).length;
-      withTitle.unmount();
+    it('omits the title element when the title is empty', async () => {
+      const withTitle = await render(<SteppedCardLayout {...defaultProps} />);
+      const textCountWithTitle = withTitle.container.queryAll(
+        (node) => node.type === 'Text',
+      ).length;
+      await withTitle.unmount();
 
-      const { queryByText, getByText } = render(<SteppedCardLayout {...defaultProps} title="" />);
+      const { queryByText, getByText } = await render(
+        <SteppedCardLayout {...defaultProps} title="" />,
+      );
 
       expect(queryByText('Report card Issue')).toBeNull();
       expect(getByText('Let us know what happened.')).toBeTruthy();
-      expect(screen.UNSAFE_queryAllByType(Text)).toHaveLength(textCountWithTitle - 1);
+      expect(screen.container.queryAll((node) => node.type === 'Text')).toHaveLength(
+        textCountWithTitle - 1,
+      );
     });
 
-    it('displays button label', () => {
-      const { getByText } = render(<SteppedCardLayout {...defaultProps} />);
+    it('displays button label', async () => {
+      const { getByText } = await render(<SteppedCardLayout {...defaultProps} />);
 
       expect(getByText('Continue')).toBeTruthy();
     });
   });
 
   describe('styles', () => {
-    it('colours the title black and the subtitle grey2 from the theme', () => {
-      const { getByText } = render(<SteppedCardLayout {...defaultProps} />);
+    it('colours the title black and the subtitle grey2 from the theme', async () => {
+      const { getByText } = await render(<SteppedCardLayout {...defaultProps} />);
 
       expect(getByText('Report card Issue').props.style).toMatchObject({
         color: '#000000',
@@ -156,16 +162,16 @@ describe('SteppedCardLayout', () => {
   });
 
   describe('button', () => {
-    it('calls onButtonPress when pressed', () => {
-      const { getByTestId } = render(<SteppedCardLayout {...defaultProps} />);
+    it('calls onButtonPress when pressed', async () => {
+      const { getByTestId } = await render(<SteppedCardLayout {...defaultProps} />);
 
-      fireEvent(getByTestId('primary-button'), 'touchEnd');
+      await fireEvent(getByTestId('primary-button'), 'touchEnd');
 
       expect(defaultProps.onButtonPress).toHaveBeenCalledTimes(1);
     });
 
-    it('disables button when isButtonDisabled is true', () => {
-      const { getByTestId } = render(
+    it('disables button when isButtonDisabled is true', async () => {
+      const { getByTestId } = await render(
         <SteppedCardLayout {...defaultProps} isButtonDisabled={true} />,
       );
 
@@ -173,8 +179,8 @@ describe('SteppedCardLayout', () => {
       expect(button.props.accessibilityState).toEqual({ disabled: true });
     });
 
-    it('enables button by default', () => {
-      const { getByTestId } = render(<SteppedCardLayout {...defaultProps} />);
+    it('enables button by default', async () => {
+      const { getByTestId } = await render(<SteppedCardLayout {...defaultProps} />);
 
       const button = getByTestId('primary-button');
       expect(button.props.accessibilityState).toEqual({ disabled: false });
@@ -182,15 +188,17 @@ describe('SteppedCardLayout', () => {
   });
 
   describe('custom icon color', () => {
-    it('passes custom icon color', () => {
-      const { getByTestId } = render(<SteppedCardLayout {...defaultProps} iconColor="#00FF00" />);
+    it('passes custom icon color', async () => {
+      const { getByTestId } = await render(
+        <SteppedCardLayout {...defaultProps} iconColor="#00FF00" />,
+      );
 
       const icon = getByTestId('galoy-icon-report-flag');
       expect(icon.props.accessibilityHint).toBe('#00FF00');
     });
 
-    it('uses primary color by default', () => {
-      const { getByTestId } = render(<SteppedCardLayout {...defaultProps} />);
+    it('uses primary color by default', async () => {
+      const { getByTestId } = await render(<SteppedCardLayout {...defaultProps} />);
 
       const icon = getByTestId('galoy-icon-report-flag');
       expect(icon.props.accessibilityHint).toBe('#3B82F6');
@@ -198,22 +206,22 @@ describe('SteppedCardLayout', () => {
   });
 
   describe('loading', () => {
-    it('disables button when loading is true', () => {
-      const { getByTestId } = render(<SteppedCardLayout {...defaultProps} loading={true} />);
+    it('disables button when loading is true', async () => {
+      const { getByTestId } = await render(<SteppedCardLayout {...defaultProps} loading={true} />);
 
       const button = getByTestId('primary-button');
       expect(button.props.accessibilityState).toEqual({ disabled: true });
     });
 
-    it('passes loading to button', () => {
-      const { getByTestId } = render(<SteppedCardLayout {...defaultProps} loading={true} />);
+    it('passes loading to button', async () => {
+      const { getByTestId } = await render(<SteppedCardLayout {...defaultProps} loading={true} />);
 
       const button = getByTestId('primary-button');
       expect(button.props.accessibilityValue).toEqual({ text: 'loading' });
     });
 
-    it('button is idle when not loading', () => {
-      const { getByTestId } = render(<SteppedCardLayout {...defaultProps} />);
+    it('button is idle when not loading', async () => {
+      const { getByTestId } = await render(<SteppedCardLayout {...defaultProps} />);
 
       const button = getByTestId('primary-button');
       expect(button.props.accessibilityValue).toEqual({ text: 'idle' });

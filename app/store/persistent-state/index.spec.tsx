@@ -120,7 +120,7 @@ describe('PersistentStateProvider', () => {
     // Never resolve — keeps the provider in loading state
     mockLoadString.mockReturnValue(new Promise(() => {}));
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -135,7 +135,7 @@ describe('PersistentStateProvider', () => {
     setPersistedBlob(scrubbedBlob);
     mockGetActiveToken.mockResolvedValue('saved-token');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -154,7 +154,7 @@ describe('PersistentStateProvider', () => {
   it('falls back to default state when no persisted data exists', async () => {
     storedStrings.delete(PERSISTENT_STATE_KEY);
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -174,7 +174,7 @@ describe('PersistentStateProvider', () => {
     storedStrings.delete(PERSISTENT_STATE_KEY);
     mockGetActiveToken.mockResolvedValue('token-from-before-uninstall');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -198,7 +198,7 @@ describe('PersistentStateProvider', () => {
       },
     );
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -220,7 +220,7 @@ describe('PersistentStateProvider', () => {
     setPersistedBlob({ schemaVersion: 99, galoyInstance: { id: 'Main' } });
     mockGetActiveToken.mockResolvedValue('kc-token');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -239,7 +239,7 @@ describe('PersistentStateProvider', () => {
     setPersistedBlob(scrubbedBlob);
     mockGetActiveToken.mockResolvedValue('existing');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -264,7 +264,7 @@ describe('PersistentStateProvider', () => {
     setPersistedBlob(scrubbedBlob);
     mockGetActiveToken.mockResolvedValue('old-token');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -275,7 +275,7 @@ describe('PersistentStateProvider', () => {
     });
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-btn'));
+      await fireEvent.press(screen.getByTestId('update-btn'));
     });
 
     await waitFor(() => {
@@ -294,7 +294,7 @@ describe('PersistentStateProvider', () => {
     setPersistedBlob(scrubbedBlob);
     mockGetActiveToken.mockResolvedValue('stable-token');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -305,7 +305,7 @@ describe('PersistentStateProvider', () => {
     });
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-other-btn'));
+      await fireEvent.press(screen.getByTestId('update-other-btn'));
     });
 
     await waitFor(() => {
@@ -320,7 +320,7 @@ describe('PersistentStateProvider', () => {
     setPersistedBlob(scrubbedBlob);
     mockGetActiveToken.mockResolvedValue('some-token');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -331,7 +331,7 @@ describe('PersistentStateProvider', () => {
     });
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('reset-btn'));
+      await fireEvent.press(screen.getByTestId('reset-btn'));
     });
 
     await waitFor(() => {
@@ -355,7 +355,7 @@ describe('PersistentStateProvider', () => {
     mockGetActiveToken.mockResolvedValue('old-token');
     mockSaveJson.mockRejectedValueOnce(new Error('saveJson timed out'));
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -366,7 +366,7 @@ describe('PersistentStateProvider', () => {
     });
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-btn'));
+      await fireEvent.press(screen.getByTestId('update-btn'));
     });
 
     // The write rejected, but the guard swallows it: surfaced to crashlytics, never thrown.
@@ -385,7 +385,7 @@ describe('PersistentStateProvider', () => {
     mockGetActiveToken.mockResolvedValue('old-token');
     mockSetActiveToken.mockResolvedValueOnce(false);
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -396,7 +396,7 @@ describe('PersistentStateProvider', () => {
     });
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-btn'));
+      await fireEvent.press(screen.getByTestId('update-btn'));
     });
 
     await waitFor(() => {
@@ -407,7 +407,7 @@ describe('PersistentStateProvider', () => {
     // The tracked last-persisted token stays stale, so an unrelated state
     // change retries the keychain write.
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-other-btn'));
+      await fireEvent.press(screen.getByTestId('update-other-btn'));
     });
 
     await waitFor(() => {
@@ -420,7 +420,7 @@ describe('PersistentStateProvider', () => {
     setPersistedBlob(scrubbedBlob);
     mockGetActiveToken.mockResolvedValue('old-token');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -438,7 +438,7 @@ describe('PersistentStateProvider', () => {
         }),
     );
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-btn'));
+      await fireEvent.press(screen.getByTestId('update-btn'));
     });
     await waitFor(() => {
       expect(mockSaveJson).toHaveBeenCalledTimes(1);
@@ -446,7 +446,7 @@ describe('PersistentStateProvider', () => {
 
     // …a second state change arrives while it is still in flight.
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-other-btn'));
+      await fireEvent.press(screen.getByTestId('update-other-btn'));
     });
 
     // The queued save must NOT start while the first is unresolved.
@@ -470,7 +470,7 @@ describe('PersistentStateProvider', () => {
     it('adopts a legacy blob token into the keychain and re-saves the blob without it', async () => {
       setPersistedBlob(legacyBlob);
 
-      render(
+      await render(
         <PersistentStateProvider>
           <TestConsumer />
         </PersistentStateProvider>,
@@ -494,7 +494,7 @@ describe('PersistentStateProvider', () => {
       setPersistedBlob(legacyBlob);
       mockSetActiveToken.mockResolvedValue(false);
 
-      render(
+      await render(
         <PersistentStateProvider>
           <TestConsumer />
         </PersistentStateProvider>,
@@ -517,7 +517,7 @@ describe('PersistentStateProvider', () => {
       setPersistedBlob(legacyBlob);
       mockSetActiveToken.mockResolvedValue(false);
 
-      render(
+      await render(
         <PersistentStateProvider>
           <TestConsumer />
         </PersistentStateProvider>,
@@ -532,7 +532,7 @@ describe('PersistentStateProvider', () => {
       mockSetActiveToken.mockResolvedValue(true);
       mockSetActiveToken.mockClear();
       await act(async () => {
-        fireEvent.press(screen.getByTestId('update-other-btn'));
+        await fireEvent.press(screen.getByTestId('update-other-btn'));
       });
 
       // The save must retry the keychain write (the ref was seeded "" on the
@@ -549,7 +549,7 @@ describe('PersistentStateProvider', () => {
       setPersistedBlob(legacyBlob);
       mockSaveJson.mockRejectedValueOnce(new Error('disk full'));
 
-      render(
+      await render(
         <PersistentStateProvider>
           <TestConsumer />
         </PersistentStateProvider>,
@@ -570,7 +570,7 @@ describe('PersistentStateProvider', () => {
       setPersistedBlob(legacyBlob);
       mockGetActiveToken.mockResolvedValue('keychain-token');
 
-      render(
+      await render(
         <PersistentStateProvider>
           <TestConsumer />
         </PersistentStateProvider>,
@@ -609,7 +609,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
       }),
     });
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -635,7 +635,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
       }),
     });
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -669,7 +669,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
       'persistentStateQuarantine.200': JSON.stringify({ galoyAuthToken: 'raw-token' }),
     });
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -694,7 +694,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
     });
     mockSaveString.mockResolvedValue(false);
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -713,7 +713,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
     setPersistedBlob(scrubbedBlob);
     mockQuarantineEntries({ [SCRUB_DONE_KEY]: '1' });
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -748,7 +748,7 @@ describe('PersistentStateProvider migration failure handling', () => {
     setPersistedBlob(corruptedState3);
     mockGetActiveToken.mockResolvedValue('kc-token');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -769,7 +769,7 @@ describe('PersistentStateProvider migration failure handling', () => {
   it('reports the migration error to crashlytics instead of silently logging to console', async () => {
     setPersistedBlob(corruptedState3);
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -788,7 +788,7 @@ describe('PersistentStateProvider migration failure handling', () => {
     setPersistedBlob(corruptedState3);
     const before = Date.now();
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -827,7 +827,7 @@ describe('PersistentStateProvider migration failure handling', () => {
       Promise.resolve(!key.startsWith('persistentStateQuarantine.')),
     );
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -848,7 +848,7 @@ describe('PersistentStateProvider migration failure handling', () => {
     setPersistedBlob(scrubbedBlob);
     mockGetActiveToken.mockResolvedValue('saved');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -867,7 +867,7 @@ describe('PersistentStateProvider migration failure handling', () => {
   it('does NOT touch crashlytics or the quarantine key for null persisted data', async () => {
     storedStrings.delete(PERSISTENT_STATE_KEY);
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -897,7 +897,7 @@ describe('PersistentStateProvider unreadable blob handling', () => {
     setRawPersistedBlob(truncatedBlob);
     mockGetActiveToken.mockResolvedValue('live-session-token');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -919,7 +919,7 @@ describe('PersistentStateProvider unreadable blob handling', () => {
     // mid-token, so nothing can promise a redaction pass caught the credential.
     setRawPersistedBlob(`{"galoyAuthToken":"super-secret-token`);
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -945,7 +945,7 @@ describe('PersistentStateProvider unreadable blob handling', () => {
     setRawPersistedBlob('');
     mockGetActiveToken.mockResolvedValue('live-session-token');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -965,7 +965,7 @@ describe('PersistentStateProvider unreadable blob handling', () => {
     setPersistedBlob(scrubbedBlob);
     mockGetAllKeys.mockResolvedValue(null);
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -1008,7 +1008,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
       err: new Error('keystore locked'),
     });
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -1036,7 +1036,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
       err: new Error('keystore locked'),
     });
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -1046,7 +1046,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
     });
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-other-btn'));
+      await fireEvent.press(screen.getByTestId('update-other-btn'));
     });
 
     // Seeded from what the keychain durably holds (nothing), so the very next
@@ -1060,7 +1060,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
     setPersistedBlob(scrubbedBlob);
     mockGetActiveToken.mockResolvedValue('session-token');
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -1070,7 +1070,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
     });
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('clear-token-btn'));
+      await fireEvent.press(screen.getByTestId('clear-token-btn'));
     });
 
     await waitFor(() => {
@@ -1082,12 +1082,12 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
     // re-remove — and, more to the point, a later token WOULD be written
     // rather than skipped as "already persisted".
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-other-btn'));
+      await fireEvent.press(screen.getByTestId('update-other-btn'));
     });
     expect(mockRemoveActiveToken).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-btn'));
+      await fireEvent.press(screen.getByTestId('update-btn'));
     });
     await waitFor(() => {
       expect(mockSetActiveToken).toHaveBeenCalledWith('new-token');
@@ -1099,7 +1099,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
     mockGetActiveToken.mockResolvedValue('session-token');
     mockRemoveActiveToken.mockResolvedValue(false);
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -1109,7 +1109,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
     });
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('clear-token-btn'));
+      await fireEvent.press(screen.getByTestId('clear-token-btn'));
     });
 
     // Four attempts, and the shape matters: two from clearToken (the immediate
@@ -1129,7 +1129,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
     const callsWhileFailing = mockRemoveActiveToken.mock.calls.length;
     mockRemoveActiveToken.mockResolvedValue(true);
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-other-btn'));
+      await fireEvent.press(screen.getByTestId('update-other-btn'));
     });
     await waitFor(() => {
       expect(mockRemoveActiveToken.mock.calls.length).toBeGreaterThan(callsWhileFailing);
@@ -1138,7 +1138,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
     // …and stops trying once the keystore finally accepts it.
     const callsAfterSuccess = mockRemoveActiveToken.mock.calls.length;
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-other-btn'));
+      await fireEvent.press(screen.getByTestId('update-other-btn'));
     });
     expect(mockRemoveActiveToken).toHaveBeenCalledTimes(callsAfterSuccess);
   });
@@ -1159,7 +1159,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
       return true;
     });
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -1169,7 +1169,7 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
     });
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('update-btn'));
+      await fireEvent.press(screen.getByTestId('update-btn'));
     });
 
     await waitFor(() => {
@@ -1195,7 +1195,7 @@ describe('PersistentStateProvider context hook and no-op updates', () => {
   it('exposes the loaded state through usePersistentStateContext', async () => {
     setPersistedBlob(scrubbedBlob);
 
-    render(
+    await render(
       <PersistentStateProvider>
         <HookConsumer />
       </PersistentStateProvider>,
@@ -1208,7 +1208,7 @@ describe('PersistentStateProvider context hook and no-op updates', () => {
   it('keeps the current state and writes nothing when an update returns undefined', async () => {
     setPersistedBlob(scrubbedBlob);
 
-    render(
+    await render(
       <PersistentStateProvider>
         <HookConsumer />
       </PersistentStateProvider>,
@@ -1217,7 +1217,7 @@ describe('PersistentStateProvider context hook and no-op updates', () => {
     mockSaveJson.mockClear();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('noop-update-btn'));
+      await fireEvent.press(screen.getByTestId('noop-update-btn'));
     });
 
     expect(screen.getByTestId('hook-hidden').props.children).toBe(hiddenBefore);
@@ -1232,7 +1232,7 @@ describe('PersistentStateProvider quarantine sweep failure shapes', () => {
   const SCRUB_DONE_KEY = 'persistentStateQuarantineScrubDone';
 
   const renderAndSettle = async () => {
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,
@@ -1336,7 +1336,7 @@ describe('PersistentStateProvider non-Error parse failures', () => {
       return realParse(text, reviver);
     });
 
-    render(
+    await render(
       <PersistentStateProvider>
         <TestConsumer />
       </PersistentStateProvider>,

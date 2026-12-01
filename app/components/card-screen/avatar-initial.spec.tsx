@@ -33,112 +33,112 @@ describe('AvatarInitial', () => {
   };
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<AvatarInitial {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<AvatarInitial {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the first letter of the name', () => {
-      const { getByText } = render(<AvatarInitial {...defaultProps} />);
+    it('displays the first letter of the name', async () => {
+      const { getByText } = await render(<AvatarInitial {...defaultProps} />);
 
       expect(getByText('S')).toBeTruthy();
     });
 
-    it('displays uppercase initial', () => {
-      const { getByText } = render(<AvatarInitial name="john doe" />);
+    it('displays uppercase initial', async () => {
+      const { getByText } = await render(<AvatarInitial name="john doe" />);
 
       expect(getByText('J')).toBeTruthy();
     });
 
-    it('trims whitespace before extracting initial', () => {
-      const { getByText } = render(<AvatarInitial name="  Alice Smith" />);
+    it('trims whitespace before extracting initial', async () => {
+      const { getByText } = await render(<AvatarInitial name="  Alice Smith" />);
 
       expect(getByText('A')).toBeTruthy();
     });
   });
 
   describe('fallback icon', () => {
-    it('renders user icon when name is empty', () => {
-      const { getByTestId } = render(<AvatarInitial name="" />);
+    it('renders user icon when name is empty', async () => {
+      const { getByTestId } = await render(<AvatarInitial name="" />);
 
       expect(getByTestId('galoy-icon-user')).toBeTruthy();
     });
 
-    it('renders user icon when name is only whitespace', () => {
-      const { getByTestId } = render(<AvatarInitial name="   " />);
+    it('renders user icon when name is only whitespace', async () => {
+      const { getByTestId } = await render(<AvatarInitial name="   " />);
 
       expect(getByTestId('galoy-icon-user')).toBeTruthy();
     });
 
-    it('does not render user icon when name is provided', () => {
-      const { queryByTestId } = render(<AvatarInitial {...defaultProps} />);
+    it('does not render user icon when name is provided', async () => {
+      const { queryByTestId } = await render(<AvatarInitial {...defaultProps} />);
 
       expect(queryByTestId('galoy-icon-user')).toBeNull();
     });
   });
 
   describe('different names', () => {
-    it('renders initial for single letter name', () => {
-      const { getByText } = render(<AvatarInitial name="X" />);
+    it('renders initial for single letter name', async () => {
+      const { getByText } = await render(<AvatarInitial name="X" />);
 
       expect(getByText('X')).toBeTruthy();
     });
 
-    it('renders initial for single word name', () => {
-      const { getByText } = render(<AvatarInitial name="Bitcoin" />);
+    it('renders initial for single word name', async () => {
+      const { getByText } = await render(<AvatarInitial name="Bitcoin" />);
 
       expect(getByText('B')).toBeTruthy();
     });
 
-    it('renders initial for lowercase name', () => {
-      const { getByText } = render(<AvatarInitial name="nakamoto" />);
+    it('renders initial for lowercase name', async () => {
+      const { getByText } = await render(<AvatarInitial name="nakamoto" />);
 
       expect(getByText('N')).toBeTruthy();
     });
 
-    it('renders initial for name with special characters', () => {
-      const { getByText } = render(<AvatarInitial name="María García" />);
+    it('renders initial for name with special characters', async () => {
+      const { getByText } = await render(<AvatarInitial name="María García" />);
 
       expect(getByText('M')).toBeTruthy();
     });
   });
 
   describe('custom size', () => {
-    it('renders with default size', () => {
-      const { getByText } = render(<AvatarInitial {...defaultProps} />);
+    it('renders with default size', async () => {
+      const { getByText } = await render(<AvatarInitial {...defaultProps} />);
 
       expect(getByText('S')).toBeTruthy();
     });
 
-    it('renders with custom size', () => {
-      const { getByText } = render(<AvatarInitial {...defaultProps} size={100} />);
+    it('renders with custom size', async () => {
+      const { getByText } = await render(<AvatarInitial {...defaultProps} size={100} />);
 
       expect(getByText('S')).toBeTruthy();
     });
 
-    it('renders with small size', () => {
-      const { getByText } = render(<AvatarInitial {...defaultProps} size={24} />);
+    it('renders with small size', async () => {
+      const { getByText } = await render(<AvatarInitial {...defaultProps} size={24} />);
 
       expect(getByText('S')).toBeTruthy();
     });
   });
 
   describe('accessibility', () => {
-    it('has accessibility label with full name', () => {
-      const { getByLabelText } = render(<AvatarInitial {...defaultProps} />);
+    it('has accessibility label with full name', async () => {
+      const { getByLabelText } = await render(<AvatarInitial {...defaultProps} />);
 
       expect(getByLabelText('Initial S for Satoshi Nakamoto')).toBeTruthy();
     });
 
-    it('has User icon accessibility label when name is empty', () => {
-      const { getByLabelText } = render(<AvatarInitial name="" />);
+    it('has User icon accessibility label when name is empty', async () => {
+      const { getByLabelText } = await render(<AvatarInitial name="" />);
 
       expect(getByLabelText('User icon')).toBeTruthy();
     });
 
-    it('is accessible', () => {
-      const { getByLabelText } = render(<AvatarInitial name="Alice" />);
+    it('is accessible', async () => {
+      const { getByLabelText } = await render(<AvatarInitial name="Alice" />);
 
       const container = getByLabelText('Initial A for Alice');
       expect(container.props.accessible).toBe(true);
@@ -146,35 +146,37 @@ describe('AvatarInitial', () => {
   });
 
   describe('rerender', () => {
-    it('updates initial when name changes', () => {
-      const { getByText, rerender } = render(<AvatarInitial name="Alice" />);
+    it('updates initial when name changes', async () => {
+      const { getByText, rerender } = await render(<AvatarInitial name="Alice" />);
 
       expect(getByText('A')).toBeTruthy();
 
-      rerender(<AvatarInitial name="Bob" />);
+      await rerender(<AvatarInitial name="Bob" />);
 
       expect(getByText('B')).toBeTruthy();
     });
 
-    it('switches from initial to icon when name becomes empty', () => {
-      const { getByText, queryByTestId, getByTestId, rerender } = render(
+    it('switches from initial to icon when name becomes empty', async () => {
+      const { getByText, queryByTestId, getByTestId, rerender } = await render(
         <AvatarInitial name="Alice" />,
       );
 
       expect(getByText('A')).toBeTruthy();
       expect(queryByTestId('galoy-icon-user')).toBeNull();
 
-      rerender(<AvatarInitial name="" />);
+      await rerender(<AvatarInitial name="" />);
 
       expect(getByTestId('galoy-icon-user')).toBeTruthy();
     });
 
-    it('switches from icon to initial when name is provided', () => {
-      const { getByTestId, queryByTestId, getByText, rerender } = render(<AvatarInitial name="" />);
+    it('switches from icon to initial when name is provided', async () => {
+      const { getByTestId, queryByTestId, getByText, rerender } = await render(
+        <AvatarInitial name="" />,
+      );
 
       expect(getByTestId('galoy-icon-user')).toBeTruthy();
 
-      rerender(<AvatarInitial name="Charlie" />);
+      await rerender(<AvatarInitial name="Charlie" />);
 
       expect(getByText('C')).toBeTruthy();
       expect(queryByTestId('galoy-icon-user')).toBeNull();

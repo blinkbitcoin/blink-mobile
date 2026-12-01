@@ -25,24 +25,24 @@ describe('useHardwareBackGuard', () => {
   const registeredHandler = (): (() => boolean) =>
     (BackHandler.addEventListener as jest.Mock).mock.calls[0][1];
 
-  it('swallows the hardware back while focused', () => {
-    render(<GuardedComponent />);
+  it('swallows the hardware back while focused', async () => {
+    await render(<GuardedComponent />);
 
     expect(registeredHandler()()).toBe(true);
   });
 
-  it('redirects the hardware back when a handler is provided', () => {
+  it('redirects the hardware back when a handler is provided', async () => {
     const onBack = jest.fn();
-    render(<GuardedComponent onBack={onBack} />);
+    await render(<GuardedComponent onBack={onBack} />);
 
     expect(registeredHandler()()).toBe(true);
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
-  it('releases the interception on unmount', () => {
-    const { unmount } = render(<GuardedComponent />);
+  it('releases the interception on unmount', async () => {
+    const { unmount } = await render(<GuardedComponent />);
 
-    unmount();
+    await unmount();
 
     expect(mockRemove).toHaveBeenCalledTimes(1);
   });

@@ -13,7 +13,7 @@ jest.mock('@app/components/atomic/galoy-icon', () => {
 
 describe('IconHero', () => {
   it('renders title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero icon="cloud-arrow-up" iconColor="green" title="Test Title" />
       </ContextForScreen>,
@@ -23,7 +23,7 @@ describe('IconHero', () => {
   });
 
   it('lets a title wrap by default, because a heading is a sentence', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero icon="cloud-arrow-up" iconColor="green" title="Test Title" />
       </ContextForScreen>,
@@ -36,7 +36,7 @@ describe('IconHero', () => {
   it('cuts a title short when the caller caps its lines', async () => {
     // A lightning address is one unbreakable thing: wrapping it mid-address reads as two
     // addresses, so a screen showing one asks for a single line instead.
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero
           icon="cloud-arrow-up"
@@ -54,7 +54,7 @@ describe('IconHero', () => {
   });
 
   it('renders subtitle when provided', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" subtitle="Test Subtitle" />
       </ContextForScreen>,
@@ -64,7 +64,7 @@ describe('IconHero', () => {
   });
 
   it('renders a React node subtitle as-is', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <IconHero
           icon="cloud-arrow-up"
@@ -79,7 +79,7 @@ describe('IconHero', () => {
   });
 
   it('does not render subtitle when not provided', async () => {
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" />
       </ContextForScreen>,
@@ -97,15 +97,19 @@ describe('IconHero', () => {
       return children.reduce<number>((sum, child) => sum + countHostTexts(child), selfCount);
     };
 
-    const emptyTree = render(
-      <ContextForScreen>
-        <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" subtitle="" />
-      </ContextForScreen>,
+    const emptyTree = (
+      await render(
+        <ContextForScreen>
+          <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" subtitle="" />
+        </ContextForScreen>,
+      )
     ).toJSON();
-    const noSubtitleTree = render(
-      <ContextForScreen>
-        <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" />
-      </ContextForScreen>,
+    const noSubtitleTree = (
+      await render(
+        <ContextForScreen>
+          <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" />
+        </ContextForScreen>,
+      )
     ).toJSON();
     await flushEffects();
 
@@ -113,7 +117,7 @@ describe('IconHero', () => {
   });
 
   it('renders the icon', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <IconHero icon="cloud-arrow-up" iconColor="green" title="Title" />
       </ContextForScreen>,

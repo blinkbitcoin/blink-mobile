@@ -16,7 +16,7 @@ import { NotificationBadge } from '@app/components/notification-badge';
 
 type BadgeProps = React.ComponentProps<typeof NotificationBadge>;
 
-const renderBadge = (props: BadgeProps) =>
+const renderBadge = async (props: BadgeProps) =>
   render(
     <ThemeProvider theme={theme}>
       <NotificationBadge {...props} />
@@ -24,12 +24,12 @@ const renderBadge = (props: BadgeProps) =>
   );
 
 // The badge only appears after the bounce-in delay of 300 ms.
-const passBounceDelay = () =>
+const passBounceDelay = async () =>
   act(() => {
     jest.advanceTimersByTime(300);
   });
 
-const rootStyle = (root: ReturnType<ReturnType<typeof render>['toJSON']>) => {
+const rootStyle = (root: ReturnType<Awaited<ReturnType<typeof render>>['toJSON']>) => {
   if (!root || Array.isArray(root)) throw new Error('expected a single root node');
   return StyleSheet.flatten(root.props.style);
 };
@@ -44,38 +44,38 @@ afterEach(() => {
 });
 
 describe('NotificationBadge', () => {
-  it('renders nothing when not visible, which is the default', () => {
-    const { toJSON } = renderBadge({});
-    passBounceDelay();
+  it('renders nothing when not visible, which is the default', async () => {
+    const { toJSON } = await renderBadge({});
+    await passBounceDelay();
 
     expect(toJSON()).toBeNull();
   });
 
-  it('renders nothing while the screen is not focused', () => {
+  it('renders nothing while the screen is not focused', async () => {
     mockUseIsFocused.mockReturnValue(false);
-    const { toJSON } = renderBadge({ visible: true });
-    passBounceDelay();
+    const { toJSON } = await renderBadge({ visible: true });
+    await passBounceDelay();
 
     expect(toJSON()).toBeNull();
   });
 
-  it('waits for the bounce delay before appearing', () => {
-    const { toJSON } = renderBadge({ visible: true });
+  it('waits for the bounce delay before appearing', async () => {
+    const { toJSON } = await renderBadge({ visible: true });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(299);
     });
     expect(toJSON()).toBeNull();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1);
     });
     expect(toJSON()).not.toBeNull();
   });
 
-  it('renders a dot with the default size and offsets when there is no text', () => {
-    const { toJSON, queryByText } = renderBadge({ visible: true });
-    passBounceDelay();
+  it('renders a dot with the default size and offsets when there is no text', async () => {
+    const { toJSON, queryByText } = await renderBadge({ visible: true });
+    await passBounceDelay();
 
     const root = toJSON();
     expect(rootStyle(root)).toMatchObject({
@@ -88,27 +88,27 @@ describe('NotificationBadge', () => {
       backgroundColor: light.black,
     });
     expect(root && !Array.isArray(root) && root.props.pointerEvents).toBe('none');
-    expect(root && !Array.isArray(root) && root.children).toBeNull();
+    expect(root && !Array.isArray(root) && root.children).toEqual([]);
     expect(queryByText(/./)).toBeNull();
   });
 
-  it('renders a dot when the text is only whitespace', () => {
-    const { toJSON, queryByText } = renderBadge({ visible: true, text: '   ' });
-    passBounceDelay();
+  it('renders a dot when the text is only whitespace', async () => {
+    const { toJSON, queryByText } = await renderBadge({ visible: true, text: '   ' });
+    await passBounceDelay();
 
     expect(rootStyle(toJSON()).width).toBe(12);
     expect(queryByText('   ')).toBeNull();
   });
 
-  it('renders a dot with custom size, offsets and extra style', () => {
-    const { toJSON } = renderBadge({
+  it('renders a dot with custom size, offsets and extra style', async () => {
+    const { toJSON } = await renderBadge({
       visible: true,
       size: 20,
       top: 1,
       right: 2,
       style: { opacity: 0.4 },
     });
-    passBounceDelay();
+    await passBounceDelay();
 
     expect(rootStyle(toJSON())).toMatchObject({
       top: 1,
@@ -120,9 +120,9 @@ describe('NotificationBadge', () => {
     });
   });
 
-  it('renders a pill with the text on one truncated line', () => {
-    const { toJSON, getByText } = renderBadge({ visible: true, text: '12' });
-    passBounceDelay();
+  it('renders a pill with the text on one truncated line', async () => {
+    const { toJSON, getByText } = await renderBadge({ visible: true, text: '12' });
+    await passBounceDelay();
 
     expect(rootStyle(toJSON())).toMatchObject({
       top: -5,
@@ -143,15 +143,15 @@ describe('NotificationBadge', () => {
     });
   });
 
-  it('renders a pill with custom size, max width and extra style', () => {
-    const { toJSON } = renderBadge({
+  it('renders a pill with custom size, max width and extra style', async () => {
+    const { toJSON } = await renderBadge({
       visible: true,
       text: 'New',
       size: 18,
       maxWidth: 80,
       style: { opacity: 0.4 },
     });
-    passBounceDelay();
+    await passBounceDelay();
 
     expect(rootStyle(toJSON())).toMatchObject({
       minWidth: 18,
@@ -162,12 +162,12 @@ describe('NotificationBadge', () => {
     });
   });
 
-  it('disappears again when it stops being visible', () => {
-    const { toJSON, rerender } = renderBadge({ visible: true, text: '1' });
-    passBounceDelay();
+  it('disappears again when it stops being visible', async () => {
+    const { toJSON, rerender } = await renderBadge({ visible: true, text: '1' });
+    await passBounceDelay();
     expect(toJSON()).not.toBeNull();
 
-    rerender(
+    await rerender(
       <ThemeProvider theme={theme}>
         <NotificationBadge visible={false} text="1" />
       </ThemeProvider>,

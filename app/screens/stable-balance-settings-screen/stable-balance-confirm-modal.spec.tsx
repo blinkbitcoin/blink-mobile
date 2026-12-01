@@ -46,7 +46,7 @@ const baseProps: ModalProps = {
   onCancel,
 };
 
-const renderModal = (overrides: Partial<ModalProps> = {}) =>
+const renderModal = async (overrides: Partial<ModalProps> = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <StableBalanceConfirmModal {...baseProps} {...overrides} />
@@ -70,7 +70,7 @@ describe('StableBalanceConfirmModal', () => {
   });
 
   it('renders the activation title, body and fee', async () => {
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     expect(getByText('Activate Stable Balance')).toBeTruthy();
     expect(getByText('Your BTC will be converted to USDB.')).toBeTruthy();
@@ -80,7 +80,7 @@ describe('StableBalanceConfirmModal', () => {
   });
 
   it('renders the deactivation title and warning when provided', async () => {
-    const { getByText } = renderModal({
+    const { getByText } = await renderModal({
       isActivating: false,
       deactivationWarning: 'You still have 5.00 USD.',
     });
@@ -92,43 +92,43 @@ describe('StableBalanceConfirmModal', () => {
   });
 
   it('invokes onConfirm when the primary button is pressed', async () => {
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
-    fireEvent.press(getByText('Activate'));
+    await fireEvent.press(getByText('Activate'));
     expect(onConfirm).toHaveBeenCalledTimes(1);
 
     await settleModalAnimations();
   });
 
   it('does not invoke onConfirm when the fee preview has an error', async () => {
-    const { getByText } = renderModal({ hasError: true });
+    const { getByText } = await renderModal({ hasError: true });
 
-    fireEvent.press(getByText('Activate'));
+    await fireEvent.press(getByText('Activate'));
     expect(onConfirm).not.toHaveBeenCalled();
 
     await settleModalAnimations();
   });
 
   it('does not invoke onConfirm while loading', async () => {
-    const { getByText } = renderModal({ isLoading: true });
+    const { getByText } = await renderModal({ isLoading: true });
 
-    fireEvent.press(getByText('Activate'));
+    await fireEvent.press(getByText('Activate'));
     expect(onConfirm).not.toHaveBeenCalled();
 
     await settleModalAnimations();
   });
 
   it('invokes onCancel when the secondary button is pressed', async () => {
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
-    fireEvent.press(getByText('Cancel'));
+    await fireEvent.press(getByText('Cancel'));
     expect(onCancel).toHaveBeenCalledTimes(1);
 
     await settleModalAnimations();
   });
 
   it('hides the fee row when showFeeRow is false', async () => {
-    const { queryByText } = renderModal({ showFeeRow: false });
+    const { queryByText } = await renderModal({ showFeeRow: false });
 
     expect(queryByText('$0.05')).toBeNull();
 

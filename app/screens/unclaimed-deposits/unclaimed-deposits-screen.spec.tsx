@@ -107,19 +107,19 @@ const claimableDeposit: PendingDeposit = {
   errorReason: null,
 };
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <UnclaimedDepositsScreen />
     </ThemeProvider>,
   );
 
-const enterRefundMode = (utils: ReturnType<typeof renderScreen>) => {
-  fireEvent.press(utils.getByTestId(`refund-toggle-${claimableDeposit.id}`));
+const enterRefundMode = async (utils: Awaited<ReturnType<typeof renderScreen>>) => {
+  await fireEvent.press(utils.getByTestId(`refund-toggle-${claimableDeposit.id}`));
 };
 
-const setAddress = (utils: ReturnType<typeof renderScreen>, address: string) => {
-  fireEvent.changeText(utils.getByTestId('refund-address-input'), address);
+const setAddress = async (utils: Awaited<ReturnType<typeof renderScreen>>, address: string) => {
+  await fireEvent.changeText(utils.getByTestId('refund-address-input'), address);
 };
 
 describe('UnclaimedDepositsScreen — refund fee gating', () => {
@@ -150,9 +150,9 @@ describe('UnclaimedDepositsScreen — refund fee gating', () => {
     mockSdk = { id: 'sdk' };
   });
 
-  it('carries the rate into each tier label once the rates are quoted', () => {
-    const utils = renderScreen();
-    enterRefundMode(utils);
+  it('carries the rate into each tier label once the rates are quoted', async () => {
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
 
     // Each row reads "<label> <eta>", so the rate is matched at the head of the row.
     expect(utils.getByText(/^Fast \(30 sat\/vB\) /)).toBeTruthy();
@@ -160,63 +160,63 @@ describe('UnclaimedDepositsScreen — refund fee gating', () => {
     expect(utils.getByText(/^Slow \(10 sat\/vB\) /)).toBeTruthy();
   });
 
-  it('labels the tiers without a rate until the rates are quoted', () => {
+  it('labels the tiers without a rate until the rates are quoted', async () => {
     mockHasFeeRateQuote = false;
-    const utils = renderScreen();
-    enterRefundMode(utils);
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
 
     // A zeroed placeholder must not read as a rate the SDK actually returned.
     expect(utils.getByText(/^Medium ~/)).toBeTruthy();
     expect(utils.queryByText(/sat\/vB/)).toBeNull();
   });
 
-  it('enables Refund now when address is set, no error, tiers > 0', () => {
-    const utils = renderScreen();
-    enterRefundMode(utils);
-    setAddress(utils, 'bc1qaddr');
+  it('enables Refund now when address is set, no error, tiers > 0', async () => {
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
+    await setAddress(utils, 'bc1qaddr');
 
     const button = utils.getByTestId('refund-now-button');
     expect(button.props.accessibilityState?.disabled).toBe(false);
   });
 
-  it('disables Refund now when fee tiers fetch failed (error surfaced)', () => {
+  it('disables Refund now when fee tiers fetch failed (error surfaced)', async () => {
     mockFeeTiersError = SdkFeeError.NetworkError;
-    const utils = renderScreen();
-    enterRefundMode(utils);
-    setAddress(utils, 'bc1qaddr');
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
+    await setAddress(utils, 'bc1qaddr');
 
     const button = utils.getByTestId('refund-now-button');
     expect(button.props.accessibilityState?.disabled).toBe(true);
   });
 
-  it('renders feeRateUnavailable message when fee tiers fetch failed', () => {
+  it('renders feeRateUnavailable message when fee tiers fetch failed', async () => {
     mockFeeTiersError = SdkFeeError.NetworkError;
-    const utils = renderScreen();
-    enterRefundMode(utils);
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
 
     expect(utils.getByText("Couldn't load network fees")).toBeTruthy();
   });
 
-  it('does NOT render error message when fee tiers loaded successfully', () => {
-    const utils = renderScreen();
-    enterRefundMode(utils);
+  it('does NOT render error message when fee tiers loaded successfully', async () => {
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
 
     expect(utils.queryByText("Couldn't load network fees")).toBeNull();
   });
 
-  it('keeps Refund now disabled while no quote answers for the rates on hand', () => {
+  it('keeps Refund now disabled while no quote answers for the rates on hand', async () => {
     // The hook-level re-entry path is pinned in use-recommended-fee-tiers.spec.ts.
     mockHasFeeRateQuote = false;
-    const utils = renderScreen();
-    enterRefundMode(utils);
-    setAddress(utils, 'bc1qaddr');
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
+    await setAddress(utils, 'bc1qaddr');
 
     // Submitting here would broadcast at a rate the labels are not showing.
     const button = utils.getByTestId('refund-now-button');
     expect(button.props.accessibilityState?.disabled).toBe(true);
   });
 
-  it('disables Refund now when selected tier rate is 0 (regression)', () => {
+  it('disables Refund now when selected tier rate is 0 (regression)', async () => {
     mockFeeTiers = {
       [FeeTierOption.Fast]: {
         feeAmount: 0,
@@ -234,17 +234,17 @@ describe('UnclaimedDepositsScreen — refund fee gating', () => {
         etaMinutes: 60,
       },
     };
-    const utils = renderScreen();
-    enterRefundMode(utils);
-    setAddress(utils, 'bc1qaddr');
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
+    await setAddress(utils, 'bc1qaddr');
 
     const button = utils.getByTestId('refund-now-button');
     expect(button.props.accessibilityState?.disabled).toBe(true);
   });
 
-  it('disables Refund now while address is empty even when tiers are valid', () => {
-    const utils = renderScreen();
-    enterRefundMode(utils);
+  it('disables Refund now while address is empty even when tiers are valid', async () => {
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
 
     const button = utils.getByTestId('refund-now-button');
     expect(button.props.accessibilityState?.disabled).toBe(true);
@@ -252,11 +252,11 @@ describe('UnclaimedDepositsScreen — refund fee gating', () => {
 
   it('forwards selected fee rate (medium default) to handleRefund', async () => {
     mockHandleRefund.mockResolvedValue(true);
-    const utils = renderScreen();
-    enterRefundMode(utils);
-    setAddress(utils, 'bc1qaddr');
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
+    await setAddress(utils, 'bc1qaddr');
 
-    fireEvent.press(utils.getByTestId('refund-now-button'));
+    await fireEvent.press(utils.getByTestId('refund-now-button'));
 
     expect(mockHandleRefund).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'deposit-1' }),
@@ -269,12 +269,12 @@ describe('UnclaimedDepositsScreen — refund fee gating', () => {
 
   it('forwards the fee rate of the tier the user picks', async () => {
     mockHandleRefund.mockResolvedValue(true);
-    const utils = renderScreen();
-    enterRefundMode(utils);
-    setAddress(utils, 'bc1qaddr');
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
+    await setAddress(utils, 'bc1qaddr');
 
-    fireEvent.press(utils.getByText(/^Fast/));
-    fireEvent.press(utils.getByTestId('refund-now-button'));
+    await fireEvent.press(utils.getByText(/^Fast/));
+    await fireEvent.press(utils.getByTestId('refund-now-button'));
 
     expect(mockHandleRefund).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'deposit-1' }),
@@ -314,81 +314,81 @@ describe('UnclaimedDepositsScreen — broader flows', () => {
     mockSdk = { id: 'sdk' };
   });
 
-  it('renders empty-state copy when there are no deposits', () => {
+  it('renders empty-state copy when there are no deposits', async () => {
     mockDeposits = [];
-    const { getByText, queryByTestId } = renderScreen();
+    const { getByText, queryByTestId } = await renderScreen();
 
     expect(getByText('Unable to claim this deposit')).toBeTruthy();
     expect(queryByTestId('claim-deposit-1')).toBeNull();
   });
 
-  it('calls handleClaim with the deposit when Claim is pressed', () => {
-    const utils = renderScreen();
+  it('calls handleClaim with the deposit when Claim is pressed', async () => {
+    const utils = await renderScreen();
 
-    fireEvent.press(utils.getByTestId(`claim-${claimableDeposit.id}`));
+    await fireEvent.press(utils.getByTestId(`claim-${claimableDeposit.id}`));
 
     expect(mockHandleClaim).toHaveBeenCalledWith(
       expect.objectContaining({ id: claimableDeposit.id }),
     );
   });
 
-  it('opens the mempool tx URL when the txid row is pressed', () => {
-    const utils = renderScreen();
+  it('opens the mempool tx URL when the txid row is pressed', async () => {
+    const utils = await renderScreen();
 
-    fireEvent.press(utils.getByText(claimableDeposit.txid));
+    await fireEvent.press(utils.getByText(claimableDeposit.txid));
 
     expect(mockOpenMempoolTx).toHaveBeenCalledWith(claimableDeposit.txid, mockSparkNetwork.Regtest);
   });
 
-  it('shows the immature copy and hides claim/refund actions for Immature deposits', () => {
+  it('shows the immature copy and hides claim/refund actions for Immature deposits', async () => {
     mockDeposits = [{ ...claimableDeposit, status: DepositStatus.Immature }];
-    const utils = renderScreen();
+    const utils = await renderScreen();
 
     expect(utils.getByText('Waiting for confirmations...')).toBeTruthy();
     expect(utils.queryByTestId(`claim-${claimableDeposit.id}`)).toBeNull();
     expect(utils.queryByTestId(`refund-toggle-${claimableDeposit.id}`)).toBeNull();
   });
 
-  it('renders the claim spinner instead of the Claim button while a claim is in flight', () => {
+  it('renders the claim spinner instead of the Claim button while a claim is in flight', async () => {
     mockIsProcessing = (_id, action) => action === 'claim';
-    const utils = renderScreen();
+    const utils = await renderScreen();
 
     expect(utils.queryByTestId(`claim-${claimableDeposit.id}`)).toBeNull();
     expect(utils.queryByTestId(`refund-toggle-${claimableDeposit.id}`)).toBeTruthy();
   });
 
-  it('renders the refund spinner instead of Refund now while a refund is in flight', () => {
+  it('renders the refund spinner instead of Refund now while a refund is in flight', async () => {
     mockIsProcessing = (_id, action) => action === 'refund';
-    const utils = renderScreen();
-    enterRefundMode(utils);
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
 
     expect(utils.queryByTestId('refund-now-button')).toBeNull();
     expect(utils.queryByTestId('cancel-refund')).toBeTruthy();
   });
 
-  it('disables the Claim button when isBusy is true', () => {
+  it('disables the Claim button when isBusy is true', async () => {
     mockIsBusy = true;
-    const utils = renderScreen();
+    const utils = await renderScreen();
 
     const claimBtn = utils.getByTestId(`claim-${claimableDeposit.id}`);
     expect(claimBtn.props.accessibilityState?.disabled).toBe(true);
   });
 
-  it('exits refund mode when Cancel is pressed', () => {
-    const utils = renderScreen();
-    enterRefundMode(utils);
+  it('exits refund mode when Cancel is pressed', async () => {
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
 
     expect(utils.queryByTestId('refund-now-button')).toBeTruthy();
 
-    fireEvent.press(utils.getByTestId('cancel-refund'));
+    await fireEvent.press(utils.getByTestId('cancel-refund'));
 
     expect(utils.queryByTestId('refund-now-button')).toBeNull();
     expect(utils.queryByTestId(`refund-toggle-${claimableDeposit.id}`)).toBeTruthy();
   });
 
-  it('hides the Claim button on the card currently in refund mode', () => {
-    const utils = renderScreen();
-    enterRefundMode(utils);
+  it('hides the Claim button on the card currently in refund mode', async () => {
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
 
     expect(utils.queryByTestId(`claim-${claimableDeposit.id}`)).toBeNull();
   });
@@ -405,30 +405,30 @@ describe('UnclaimedDepositsScreen — refund lifecycle', () => {
     mockSdk = { id: 'sdk' };
   });
 
-  it('asks for fee tiers with the wallet sdk only once refund mode opens', () => {
-    const utils = renderScreen();
+  it('asks for fee tiers with the wallet sdk only once refund mode opens', async () => {
+    const utils = await renderScreen();
     expect(mockUseRecommendedFeeTiers).toHaveBeenLastCalledWith({ id: 'sdk' }, false);
 
-    enterRefundMode(utils);
+    await enterRefundMode(utils);
 
     expect(mockUseRecommendedFeeTiers).toHaveBeenLastCalledWith({ id: 'sdk' }, true);
   });
 
-  it('passes a null sdk to the fee tiers hook when the wallet has none', () => {
+  it('passes a null sdk to the fee tiers hook when the wallet has none', async () => {
     mockSdk = undefined;
-    renderScreen();
+    await renderScreen();
 
     expect(mockUseRecommendedFeeTiers).toHaveBeenLastCalledWith(null, false);
   });
 
   it('leaves refund mode and resets the form after a successful refund', async () => {
     mockHandleRefund.mockResolvedValue(true);
-    const utils = renderScreen();
-    enterRefundMode(utils);
-    setAddress(utils, '  bc1qaddr  ');
-    fireEvent.press(utils.getByText(/^Slow/));
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
+    await setAddress(utils, '  bc1qaddr  ');
+    await fireEvent.press(utils.getByText(/^Slow/));
 
-    fireEvent.press(utils.getByTestId('refund-now-button'));
+    await fireEvent.press(utils.getByTestId('refund-now-button'));
     await flushEffects();
 
     expect(mockHandleRefund).toHaveBeenCalledWith(
@@ -438,18 +438,18 @@ describe('UnclaimedDepositsScreen — refund lifecycle', () => {
     );
     expect(utils.queryByTestId('refund-now-button')).toBeNull();
 
-    enterRefundMode(utils);
+    await enterRefundMode(utils);
     expect(utils.getByTestId('refund-address-input').props.value).toBe('');
     expect(mockUseRecommendedFeeTiers).toHaveBeenLastCalledWith({ id: 'sdk' }, true);
   });
 
   it('stays in refund mode with the address kept when the refund fails', async () => {
     mockHandleRefund.mockResolvedValue(false);
-    const utils = renderScreen();
-    enterRefundMode(utils);
-    setAddress(utils, 'bc1qaddr');
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
+    await setAddress(utils, 'bc1qaddr');
 
-    fireEvent.press(utils.getByTestId('refund-now-button'));
+    await fireEvent.press(utils.getByTestId('refund-now-button'));
     await flushEffects();
 
     expect(utils.getByTestId('refund-now-button')).toBeTruthy();
@@ -457,13 +457,13 @@ describe('UnclaimedDepositsScreen — refund lifecycle', () => {
   });
 
   it('does nothing when the deposit vanished from the list before Refund now ran', async () => {
-    const utils = renderScreen();
-    enterRefundMode(utils);
-    setAddress(utils, 'bc1qaddr');
+    const utils = await renderScreen();
+    await enterRefundMode(utils);
+    await setAddress(utils, 'bc1qaddr');
 
     // Empty the same array the screen holds, without a re-render, so the lookup misses
     mockDeposits.length = 0;
-    fireEvent.press(utils.getByTestId('refund-now-button'));
+    await fireEvent.press(utils.getByTestId('refund-now-button'));
     await flushEffects();
 
     expect(mockHandleRefund).not.toHaveBeenCalled();

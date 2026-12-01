@@ -142,15 +142,15 @@ const route = {
 } as never;
 
 /** One act per second, so the timer state settles and the interval is rebuilt between ticks. */
-const tick = (seconds: number) => {
+const tick = async (seconds: number) => {
   for (let i = 0; i < seconds; i += 1) {
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1000);
     });
   }
 };
 
-const renderWithTx = (
+const renderWithTx = async (
   tx: Record<string, unknown>,
   hideAmount = { hideAmount: false, toggleHideAmount: jest.fn() },
 ) => {
@@ -177,54 +177,56 @@ describe('TransactionDetailScreen behaviour', () => {
       jest.useRealTimers();
     });
 
-    it('shows the sending heading and a relative countdown to the mempool', () => {
-      const { getByText, getByTestId } = renderWithTx(pendingOnChainTx(NOW_MS / 1000 + 5 * 60));
+    it('shows the sending heading and a relative countdown to the mempool', async () => {
+      const { getByText, getByTestId } = await renderWithTx(
+        pendingOnChainTx(NOW_MS / 1000 + 5 * 60),
+      );
 
       expect(getByText('Sending')).toBeTruthy();
       expect(getByTestId('galoy-info')).toHaveTextContent('Queued, mempool in 5 minutes');
     });
 
-    it('refetches on the first tick, then waits while the estimate is still ahead', () => {
-      renderWithTx(pendingOnChainTx(NOW_MS / 1000 + 5 * 60));
+    it('refetches on the first tick, then waits while the estimate is still ahead', async () => {
+      await renderWithTx(pendingOnChainTx(NOW_MS / 1000 + 5 * 60));
 
-      tick(1);
+      await tick(1);
       expect(mockRefetch).toHaveBeenCalledTimes(1);
 
-      tick(3);
+      await tick(3);
       expect(mockRefetch).toHaveBeenCalledTimes(1);
     });
 
-    it('refetches on every tick once the estimated arrival has passed', () => {
-      const { getByTestId } = renderWithTx(pendingOnChainTx(NOW_MS / 1000 - 60));
+    it('refetches on every tick once the estimated arrival has passed', async () => {
+      const { getByTestId } = await renderWithTx(pendingOnChainTx(NOW_MS / 1000 - 60));
 
       expect(getByTestId('galoy-info')).toHaveTextContent('Queued, mempool momentarily');
 
-      tick(3);
+      await tick(3);
       expect(mockRefetch).toHaveBeenCalledTimes(3);
     });
 
-    it('refetches on every tick when there is no arrival estimate, with an empty countdown', () => {
-      const { getByTestId } = renderWithTx(pendingOnChainTx(null));
+    it('refetches on every tick when there is no arrival estimate, with an empty countdown', async () => {
+      const { getByTestId } = await renderWithTx(pendingOnChainTx(null));
 
       expect(getByTestId('galoy-info')).toHaveTextContent(/^Queued, mempool$/);
 
-      tick(2);
+      await tick(2);
       expect(mockRefetch).toHaveBeenCalledTimes(2);
     });
 
-    it('stops polling once the screen unmounts', () => {
-      const { unmount } = renderWithTx(pendingOnChainTx(null));
-      unmount();
+    it('stops polling once the screen unmounts', async () => {
+      const { unmount } = await renderWithTx(pendingOnChainTx(null));
+      await unmount();
 
-      tick(5);
+      await tick(5);
       expect(mockRefetch).not.toHaveBeenCalled();
     });
   });
 
   describe('amount visibility', () => {
-    it('shows a placeholder instead of the amount and toggles it on press', () => {
+    it('shows a placeholder instead of the amount and toggles it on press', async () => {
       const toggleHideAmount = jest.fn();
-      const { getByText, queryByText } = renderWithTx(
+      const { getByText, queryByText } = await renderWithTx(
         {
           ...baseTx,
           settlementVia: { __typename: 'SettlementViaLn', preImage: null },
@@ -234,7 +236,7 @@ describe('TransactionDetailScreen behaviour', () => {
       );
 
       expect(queryByText('$1.00')).toBeNull();
-      fireEvent.press(getByText('hidden-balance'));
+      await fireEvent.press(getByText('hidden-balance'));
       expect(toggleHideAmount).toHaveBeenCalledTimes(1);
     });
   });
@@ -242,19 +244,19 @@ describe('TransactionDetailScreen behaviour', () => {
   describe('broadcasted onchain transaction without a hash value', () => {
     // transactionHash undefined still counts as broadcast (only null means queued),
     // so the row renders an empty hash and the explorer opens the bare base URL.
-    it('renders an empty hash and passes an empty string to explorer and clipboard', () => {
+    it('renders an empty hash and passes an empty string to explorer and clipboard', async () => {
       const openURLSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-      const { getByText, getByTestId, getAllByTestId } = renderWithTx({
+      const { getByText, getByTestId, getAllByTestId } = await renderWithTx({
         ...baseTx,
         settlementVia: { __typename: 'SettlementViaOnChain' },
         initiationVia: null,
       });
 
       expect(getByText('Transaction Hash')).toBeTruthy();
-      fireEvent.press(getByTestId('arrow-square-out'));
+      await fireEvent.press(getByTestId('arrow-square-out'));
       expect(openURLSpy).toHaveBeenCalledWith('https://mempool.space/tx/');
 
-      fireEvent.press(getAllByTestId('copy-paste')[0]);
+      await fireEvent.press(getAllByTestId('copy-paste')[0]);
       expect(mockCopyToClipboard).toHaveBeenCalledWith({
         content: '',
         message: 'Transaction Hash copied',
@@ -264,8 +266,8 @@ describe('TransactionDetailScreen behaviour', () => {
   });
 
   describe('intraledger transaction', () => {
-    it('names the counterparty when it has a username', () => {
-      const { getByText } = renderWithTx({
+    it('names the counterparty when it has a username', async () => {
+      const { getByText } = await renderWithTx({
         ...baseTx,
         settlementVia: {
           __typename: 'SettlementViaIntraLedger',
@@ -280,8 +282,8 @@ describe('TransactionDetailScreen behaviour', () => {
       expect(getByText('IntraLedger')).toBeTruthy();
     });
 
-    it('falls back to the bank name when the counterparty has no username', () => {
-      const { getByText } = renderWithTx({
+    it('falls back to the bank name when the counterparty has no username', async () => {
+      const { getByText } = await renderWithTx({
         ...baseTx,
         settlementVia: {
           __typename: 'SettlementViaIntraLedger',
@@ -297,9 +299,9 @@ describe('TransactionDetailScreen behaviour', () => {
   });
 
   describe('rows that depend on optional fields', () => {
-    it('copies an empty description when the description is missing', () => {
+    it('copies an empty description when the description is missing', async () => {
       mockDescription = undefined;
-      const { getAllByTestId } = renderWithTx({
+      const { getAllByTestId } = await renderWithTx({
         ...baseTx,
         settlementVia: { __typename: 'SettlementViaLn', preImage: null },
         initiationVia: {
@@ -312,15 +314,15 @@ describe('TransactionDetailScreen behaviour', () => {
       // rows in render order: description, Blink internal id
       const copyIcons = getAllByTestId('copy-paste');
       expect(copyIcons).toHaveLength(2);
-      fireEvent.press(copyIcons[0]);
+      await fireEvent.press(copyIcons[0]);
       expect(mockCopyToClipboard).toHaveBeenCalledWith({
         content: '',
         message: 'Description copied',
       });
     });
 
-    it('shows the fee in display currency only when it matches the settlement currency', () => {
-      const { getByText, getAllByText, queryByText } = renderWithTx({
+    it('shows the fee in display currency only when it matches the settlement currency', async () => {
+      const { getByText, getAllByText, queryByText } = await renderWithTx({
         ...baseTx,
         settlementDisplayCurrency: 'BTC',
         settlementVia: { __typename: 'SettlementViaLn', preImage: null },
@@ -333,8 +335,8 @@ describe('TransactionDetailScreen behaviour', () => {
       expect(queryByText('$1.00 (1,000 sats)')).toBeNull();
     });
 
-    it('hides the internal id row when the transaction has no id', () => {
-      const { queryByText } = renderWithTx({
+    it('hides the internal id row when the transaction has no id', async () => {
+      const { queryByText } = await renderWithTx({
         ...baseTx,
         id: '',
         settlementVia: { __typename: 'SettlementViaLn', preImage: null },
@@ -344,8 +346,8 @@ describe('TransactionDetailScreen behaviour', () => {
       expect(queryByText('Blink Internal Id')).toBeNull();
     });
 
-    it('labels an unknown settlement type as Unknown', () => {
-      const { getByText } = renderWithTx({
+    it('labels an unknown settlement type as Unknown', async () => {
+      const { getByText } = await renderWithTx({
         ...baseTx,
         settlementVia: { __typename: 'SettlementViaSomethingNew' },
         initiationVia: null,

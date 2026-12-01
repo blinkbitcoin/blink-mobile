@@ -50,7 +50,7 @@ describe('useStableBalanceToggleQuote', () => {
   });
 
   it('stays idle when enabled is false', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Btc,
         sourceBalance: 5_000,
@@ -63,7 +63,7 @@ describe('useStableBalanceToggleQuote', () => {
   });
 
   it('stays idle when sourceBalance is zero (no conversion to simulate)', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Btc,
         sourceBalance: 0,
@@ -78,7 +78,7 @@ describe('useStableBalanceToggleQuote', () => {
   it('transitions to Ready and surfaces the formatted fee for BTC→USD', async () => {
     mockGetQuote.mockResolvedValue(makeQuote());
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Btc,
         sourceBalance: 5_000,
@@ -102,7 +102,7 @@ describe('useStableBalanceToggleQuote', () => {
   it('passes USD→BTC direction when deactivating with a USD balance', async () => {
     mockGetQuote.mockResolvedValue(makeQuote());
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Usd,
         sourceBalance: 500,
@@ -119,7 +119,7 @@ describe('useStableBalanceToggleQuote', () => {
   it('surfaces an error when the quote is null', async () => {
     mockGetQuote.mockResolvedValue(null);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Btc,
         sourceBalance: 5_000,
@@ -134,7 +134,7 @@ describe('useStableBalanceToggleQuote', () => {
   it('surfaces an error when the quote call rejects', async () => {
     mockGetQuote.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useStableBalanceToggleQuote({
         fromCurrency: WalletCurrency.Btc,
         sourceBalance: 5_000,

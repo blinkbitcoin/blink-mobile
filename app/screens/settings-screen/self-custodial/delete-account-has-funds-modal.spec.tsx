@@ -59,8 +59,8 @@ describe('DeleteAccountHasFundsModal', () => {
     mockFormatMoneyAmount.mockClear();
   });
 
-  it('does not render when isVisible is false', () => {
-    const { queryByTestId } = render(
+  it('does not render when isVisible is false', async () => {
+    const { queryByTestId } = await render(
       <DeleteAccountHasFundsModal
         isVisible={false}
         onClose={() => {}}
@@ -71,8 +71,8 @@ describe('DeleteAccountHasFundsModal', () => {
     expect(queryByTestId('custom-modal')).toBeNull();
   });
 
-  it('renders the modal and feeds the formatted balance into the i18n body template', () => {
-    const { getByTestId } = render(
+  it('renders the modal and feeds the formatted balance into the i18n body template', async () => {
+    const { getByTestId } = await render(
       <DeleteAccountHasFundsModal
         isVisible={true}
         onClose={() => {}}
@@ -84,8 +84,8 @@ describe('DeleteAccountHasFundsModal', () => {
     expect(lastBodyArgs.balance).toBe('522 SAT');
   });
 
-  it("joins multiple funded wallets with ' + ' and skips zero balances", () => {
-    render(
+  it("joins multiple funded wallets with ' + ' and skips zero balances", async () => {
+    await render(
       <DeleteAccountHasFundsModal
         isVisible={true}
         onClose={() => {}}

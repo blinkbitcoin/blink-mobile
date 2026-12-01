@@ -5,8 +5,7 @@ import {
   type InvoiceType,
   PaymentRequestState,
 } from '@app/screens/receive-bitcoin-screen/payment/index.types';
-import { renderHook } from '@testing-library/react-hooks';
-import { act, renderHook as renderHookSync } from '@testing-library/react-native';
+import { act, renderHook, renderHook as renderHookSync } from '@testing-library/react-native';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 
 const mockConvertMoneyAmount = jest.fn((amount: { amount: number; currency: string }) => amount);
@@ -173,10 +172,10 @@ describe('usePaymentRequest', () => {
     mockUseDeviceLocation.mockReturnValue({ countryCode: 'SV', loading: false });
   });
 
-  it('returns null when wallet resolution is null', () => {
+  it('returns null when wallet resolution is null', async () => {
     mockUseWalletResolution.mockReturnValue(null);
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     expect(result.current).toBeNull();
   });
@@ -184,7 +183,7 @@ describe('usePaymentRequest', () => {
   it('creates PRCD with PayCode for BTC default wallet with username', async () => {
     setupMocksWithPR();
 
-    renderHook(() => usePaymentRequest());
+    await renderHook(() => usePaymentRequest());
 
     // Settle generateRequest's async setPR inside act()
     await flushEffects();
@@ -218,7 +217,7 @@ describe('usePaymentRequest', () => {
     });
     mockUseWalletResolution.mockReturnValue(walletsNoUsername);
 
-    renderHook(() => usePaymentRequest());
+    await renderHook(() => usePaymentRequest());
 
     // Settle generateRequest's async setPR inside act()
     await flushEffects();
@@ -251,7 +250,7 @@ describe('usePaymentRequest', () => {
     });
     mockUseWalletResolution.mockReturnValue(walletsUsdDefault);
 
-    renderHook(() => usePaymentRequest());
+    await renderHook(() => usePaymentRequest());
 
     // Settle generateRequest's async setPR inside act()
     await flushEffects();
@@ -264,7 +263,7 @@ describe('usePaymentRequest', () => {
   it('uses default expiration time for BTC wallet', async () => {
     setupMocksWithPR();
 
-    renderHook(() => usePaymentRequest());
+    await renderHook(() => usePaymentRequest());
 
     // Settle generateRequest's async setPR inside act()
     await flushEffects();
@@ -282,7 +281,7 @@ describe('usePaymentRequest', () => {
       defaultWallet: { id: 'usd-id', balance: 100, walletCurrency: WalletCurrency.Usd },
     });
 
-    renderHook(() => usePaymentRequest());
+    await renderHook(() => usePaymentRequest());
 
     await flushEffects();
 
@@ -297,7 +296,7 @@ describe('usePaymentRequest', () => {
     setupMocksWithPR();
     mockUseDeviceLocation.mockReturnValue({ countryCode: 'SV', loading: true });
 
-    renderHook(() => usePaymentRequest());
+    await renderHook(() => usePaymentRequest());
 
     await flushEffects();
 
@@ -316,7 +315,7 @@ describe('usePaymentRequest', () => {
     mockUseDeviceLocation.mockReturnValue({ countryCode: undefined, loading: true });
     mockUseDollarBalanceRestricted.mockReturnValue(false);
 
-    const { rerender } = renderHook(() => usePaymentRequest());
+    const { rerender } = await renderHook(() => usePaymentRequest());
 
     await flushEffects();
 
@@ -324,7 +323,7 @@ describe('usePaymentRequest', () => {
 
     mockUseDeviceLocation.mockReturnValue({ countryCode: 'HK', loading: false });
     mockUseDollarBalanceRestricted.mockReturnValue(true);
-    rerender();
+    await rerender({});
 
     await flushEffects();
 
@@ -361,16 +360,16 @@ describe('usePaymentRequest', () => {
       generateRequest: jest.fn(),
     };
 
-    const renderWith = (initial: MockPRCD, wallets: unknown = mockWallets) => {
+    const renderWith = async (initial: MockPRCD, wallets: unknown = mockWallets) => {
       mockCreatePaymentRequestCreationData.mockReturnValue(initial);
       mockCreatePaymentRequest.mockReturnValue(createdPR);
       mockUseWalletResolution.mockReturnValue(wallets);
       return renderHookSync(() => usePaymentRequest());
     };
 
-    it('merges the creation data, the request and the wallet details', () => {
+    it('merges the creation data, the request and the wallet details', async () => {
       const prcd = makePRCD();
-      const { result } = renderWith(prcd);
+      const { result } = await renderWith(prcd);
 
       expect(result.current).toEqual(
         expect.objectContaining({
@@ -396,8 +395,8 @@ describe('usePaymentRequest', () => {
       });
     });
 
-    it('passes the wallets and defaults into the creation data', () => {
-      renderWith(makePRCD());
+    it('passes the wallets and defaults into the creation data', async () => {
+      await renderWith(makePRCD());
 
       expect(mockCreatePaymentRequestCreationData).toHaveBeenCalledTimes(1);
       expect(mockCreatePaymentRequestCreationData).toHaveBeenCalledWith({
@@ -413,8 +412,8 @@ describe('usePaymentRequest', () => {
       });
     });
 
-    it('uses a five minute expiration and no username for a USD default wallet without username', () => {
-      renderWith(makePRCD({ username: undefined as never }), {
+    it('uses a five minute expiration and no username for a USD default wallet without username', async () => {
+      await renderWith(makePRCD({ username: undefined as never }), {
         ...mockWallets,
         username: '',
         defaultWallet: { id: 'usd-id', balance: 100, walletCurrency: WalletCurrency.Usd },
@@ -430,8 +429,8 @@ describe('usePaymentRequest', () => {
       );
     });
 
-    it('does not create the creation data without a converter', () => {
-      const { result } = renderWith(makePRCD(), {
+    it('does not create the creation data without a converter', async () => {
+      const { result } = await renderWith(makePRCD(), {
         ...mockWallets,
         convertMoneyAmount: undefined,
       });
@@ -440,12 +439,12 @@ describe('usePaymentRequest', () => {
       expect(mockCreatePaymentRequestCreationData).not.toHaveBeenCalled();
     });
 
-    it('does not create the creation data without a default or bitcoin wallet', () => {
-      const { result: noDefault } = renderWith(makePRCD(), {
+    it('does not create the creation data without a default or bitcoin wallet', async () => {
+      const { result: noDefault } = await renderWith(makePRCD(), {
         ...mockWallets,
         defaultWallet: undefined,
       });
-      const { result: noBitcoin } = renderWith(makePRCD(), {
+      const { result: noBitcoin } = await renderWith(makePRCD(), {
         ...mockWallets,
         bitcoinWallet: undefined,
       });
@@ -455,11 +454,11 @@ describe('usePaymentRequest', () => {
       expect(mockCreatePaymentRequestCreationData).not.toHaveBeenCalled();
     });
 
-    it('falls back to empty wallet details when the wallets go away', () => {
-      const { result, rerender } = renderWith(makePRCD());
+    it('falls back to empty wallet details when the wallets go away', async () => {
+      const { result, rerender } = await renderWith(makePRCD());
 
       mockUseWalletResolution.mockReturnValue(null);
-      rerender({});
+      await rerender({});
 
       expect(result.current).toEqual(
         expect.objectContaining({
@@ -471,33 +470,33 @@ describe('usePaymentRequest', () => {
       );
     });
 
-    it('keeps the username it was created with, without rebuilding the creation data', () => {
+    it('keeps the username it was created with, without rebuilding the creation data', async () => {
       const prcd = makePRCD();
-      const { result } = renderWith(prcd);
+      const { result } = await renderWith(prcd);
 
       // the creation data already carries the account username, so it is not set again
       expect(prcd.setUsername).not.toHaveBeenCalled();
       expect(result.current?.username).toBe('testuser');
     });
 
-    it('follows a username that changes after creation', () => {
+    it('follows a username that changes after creation', async () => {
       const renamed = makePRCD({ username: 'renamed' });
       const prcd = makePRCD();
       prcd.setUsername.mockReturnValue(renamed);
 
-      const { result } = renderWith(prcd, { ...mockWallets, username: 'renamed' });
+      const { result } = await renderWith(prcd, { ...mockWallets, username: 'renamed' });
 
       expect(prcd.setUsername).toHaveBeenCalledWith('renamed');
       expect(result.current?.username).toBe('renamed');
     });
 
-    it('setType replaces the creation data with the new type', () => {
+    it('setType replaces the creation data with the new type', async () => {
       const lightning = makePRCD({ type: Invoice.Lightning });
       const prcd = makePRCD();
       prcd.setType.mockReturnValue(lightning);
-      const { result } = renderWith(prcd);
+      const { result } = await renderWith(prcd);
 
-      act(() => {
+      await act(() => {
         result.current?.setType(Invoice.Lightning);
       });
 
@@ -505,39 +504,39 @@ describe('usePaymentRequest', () => {
       expect(result.current?.type).toBe(Invoice.Lightning);
     });
 
-    it('setMemo applies the typed memo text, or an empty memo when none was typed', () => {
+    it('setMemo applies the typed memo text, or an empty memo when none was typed', async () => {
       const withEmpty = makePRCD({ memo: '' } as Partial<MockPRCD>);
       const withText = makePRCD({ memo: 'for pizza' } as Partial<MockPRCD>);
       const prcd = makePRCD();
       prcd.setMemo.mockReturnValue(withEmpty);
       withEmpty.setMemo.mockReturnValue(withText);
-      const { result } = renderWith(prcd);
+      const { result } = await renderWith(prcd);
 
-      act(() => {
+      await act(() => {
         result.current?.setMemo();
       });
       expect(prcd.setMemo).toHaveBeenCalledWith('');
 
-      act(() => {
+      await act(() => {
         result.current?.setMemoChangeText('for pizza');
       });
       expect(result.current?.memoChangeText).toBe('for pizza');
 
-      act(() => {
+      await act(() => {
         result.current?.setMemo();
       });
       expect(withEmpty.setMemo).toHaveBeenCalledWith('for pizza');
       expect(result.current).toEqual(expect.objectContaining({ memo: 'for pizza' }));
     });
 
-    it('setAmount applies the amount to the creation data', () => {
+    it('setAmount applies the amount to the creation data', async () => {
       const amount = { amount: 100, currency: WalletCurrency.Btc, currencyCode: 'BTC' };
       const withAmount = makePRCD({ unitOfAccountAmount: amount } as Partial<MockPRCD>);
       const prcd = makePRCD();
       prcd.setAmount.mockReturnValue(withAmount);
-      const { result } = renderWith(prcd);
+      const { result } = await renderWith(prcd);
 
-      act(() => {
+      await act(() => {
         result.current?.setAmount(amount);
       });
 
@@ -545,16 +544,16 @@ describe('usePaymentRequest', () => {
       expect(result.current).toEqual(expect.objectContaining({ unitOfAccountAmount: amount }));
     });
 
-    it('leaves the creation data alone when memo, amount or expiration cannot be set', () => {
+    it('leaves the creation data alone when memo, amount or expiration cannot be set', async () => {
       const prcd = makePRCD({
         setMemo: undefined,
         setAmount: undefined,
         setExpirationTime: undefined,
       } as unknown as Partial<MockPRCD>);
-      const { result } = renderWith(prcd);
+      const { result } = await renderWith(prcd);
       const before = result.current;
 
-      act(() => {
+      await act(() => {
         result.current?.setMemo();
         result.current?.setAmount({
           amount: 1,
@@ -568,12 +567,12 @@ describe('usePaymentRequest', () => {
       expect(result.current).toBe(before);
     });
 
-    it('setExpirationTime applies the expiration time', () => {
+    it('setExpirationTime applies the expiration time', async () => {
       const prcd = makePRCD();
       prcd.setExpirationTime.mockReturnValue(makePRCD({ expirationTime: 30 }));
-      const { result } = renderWith(prcd);
+      const { result } = await renderWith(prcd);
 
-      act(() => {
+      await act(() => {
         result.current?.setExpirationTime(30);
       });
 
@@ -585,7 +584,7 @@ describe('usePaymentRequest', () => {
       const btc = { currency: WalletCurrency.Btc, id: 'btc-id' };
       const usd = { currency: WalletCurrency.Usd, id: 'usd-id' };
 
-      it('remembers the expiration time chosen for each wallet', () => {
+      it('remembers the expiration time chosen for each wallet', async () => {
         const p0 = makePRCD({ type: Invoice.Lightning });
         const p1 = makePRCD({ type: Invoice.Lightning, expirationTime: 30 });
         p0.setExpirationTime.mockReturnValue(p1);
@@ -604,12 +603,12 @@ describe('usePaymentRequest', () => {
         u2.setReceivingWalletDescriptor.mockReturnValue(w2);
         w2.setExpirationTime.mockReturnValue(f2);
 
-        const { result } = renderWith(p0);
+        const { result } = await renderWith(p0);
 
-        act(() => {
+        await act(() => {
           result.current?.setExpirationTime(30);
         });
-        act(() => {
+        await act(() => {
           result.current?.switchReceivingWallet(Invoice.Lightning, WalletCurrency.Usd);
         });
 
@@ -619,7 +618,7 @@ describe('usePaymentRequest', () => {
         expect(w1.setExpirationTime).toHaveBeenCalledWith(5);
         expect(result.current?.receivingWalletDescriptor).toEqual(usd);
 
-        act(() => {
+        await act(() => {
           result.current?.switchReceivingWallet(Invoice.Lightning, WalletCurrency.Btc);
         });
 
@@ -628,7 +627,7 @@ describe('usePaymentRequest', () => {
         expect(result.current?.expirationTime).toBe(30);
       });
 
-      it('does not overwrite the remembered expiration when switching to the same wallet', () => {
+      it('does not overwrite the remembered expiration when switching to the same wallet', async () => {
         const p0 = makePRCD({ type: Invoice.Lightning });
         const u1 = makePRCD({ expirationTime: 99 });
         const w1 = makePRCD();
@@ -637,9 +636,9 @@ describe('usePaymentRequest', () => {
         u1.setReceivingWalletDescriptor.mockReturnValue(w1);
         w1.setExpirationTime.mockReturnValue(f1);
 
-        const { result } = renderWith(p0);
+        const { result } = await renderWith(p0);
 
-        act(() => {
+        await act(() => {
           result.current?.switchReceivingWallet(Invoice.Lightning, WalletCurrency.Btc);
         });
 
@@ -647,7 +646,7 @@ describe('usePaymentRequest', () => {
         expect(result.current?.expirationTime).toBe(1440);
       });
 
-      it('does not remember anything when the type has no expiration', () => {
+      it('does not remember anything when the type has no expiration', async () => {
         const p0 = makePRCD({ type: Invoice.Lightning });
         const u1 = makePRCD({ type: Invoice.OnChain, expirationTime: undefined as never });
         const w1 = makePRCD({ receivingWalletDescriptor: usd });
@@ -656,9 +655,9 @@ describe('usePaymentRequest', () => {
         u1.setReceivingWalletDescriptor.mockReturnValue(w1);
         w1.setExpirationTime.mockReturnValue(f1);
 
-        const { result } = renderWith(p0);
+        const { result } = await renderWith(p0);
 
-        act(() => {
+        await act(() => {
           result.current?.switchReceivingWallet(Invoice.OnChain, WalletCurrency.Usd);
         });
 
@@ -666,14 +665,14 @@ describe('usePaymentRequest', () => {
         expect(result.current?.receivingWalletDescriptor).toEqual(usd);
       });
 
-      it('does nothing when the receiving wallet cannot be changed', () => {
+      it('does nothing when the receiving wallet cannot be changed', async () => {
         const p0 = makePRCD({
           setReceivingWalletDescriptor: undefined,
         } as unknown as Partial<MockPRCD>);
-        const { result } = renderWith(p0);
+        const { result } = await renderWith(p0);
         const before = result.current;
 
-        act(() => {
+        await act(() => {
           result.current?.switchReceivingWallet(Invoice.Lightning, WalletCurrency.Usd);
         });
 
@@ -681,16 +680,16 @@ describe('usePaymentRequest', () => {
         expect(result.current).toBe(before);
       });
 
-      it('only switches the type when the new type cannot change wallet', () => {
+      it('only switches the type when the new type cannot change wallet', async () => {
         const p0 = makePRCD();
         const paycode = makePRCD({
           type: Invoice.PayCode,
           setReceivingWalletDescriptor: undefined,
         } as unknown as Partial<MockPRCD>);
         p0.setType.mockReturnValue(paycode);
-        const { result } = renderWith(p0);
+        const { result } = await renderWith(p0);
 
-        act(() => {
+        await act(() => {
           result.current?.switchReceivingWallet(Invoice.PayCode, WalletCurrency.Usd);
         });
 
@@ -699,13 +698,13 @@ describe('usePaymentRequest', () => {
         expect(result.current?.type).toBe(Invoice.PayCode);
       });
 
-      it('only switches the type when the wallet does not exist', () => {
+      it('only switches the type when the wallet does not exist', async () => {
         const p0 = makePRCD();
         const u1 = makePRCD({ type: Invoice.Lightning });
         p0.setType.mockReturnValue(u1);
-        const { result } = renderWith(p0, { ...mockWallets, usdWallet: undefined });
+        const { result } = await renderWith(p0, { ...mockWallets, usdWallet: undefined });
 
-        act(() => {
+        await act(() => {
           result.current?.switchReceivingWallet(Invoice.Lightning, WalletCurrency.Usd);
         });
 
@@ -714,7 +713,7 @@ describe('usePaymentRequest', () => {
         expect(result.current?.usdWalletId).toBeUndefined();
       });
 
-      it('keeps the switched wallet when its expiration cannot be set', () => {
+      it('keeps the switched wallet when its expiration cannot be set', async () => {
         const p0 = makePRCD();
         const u1 = makePRCD({ type: Invoice.OnChain });
         const w1 = makePRCD({
@@ -724,9 +723,9 @@ describe('usePaymentRequest', () => {
         } as unknown as Partial<MockPRCD>);
         p0.setType.mockReturnValue(u1);
         u1.setReceivingWalletDescriptor.mockReturnValue(w1);
-        const { result } = renderWith(p0);
+        const { result } = await renderWith(p0);
 
-        act(() => {
+        await act(() => {
           result.current?.switchReceivingWallet(Invoice.OnChain, WalletCurrency.Usd);
         });
 
@@ -734,14 +733,14 @@ describe('usePaymentRequest', () => {
         expect(result.current?.type).toBe(Invoice.OnChain);
       });
 
-      it('keeps the type switch when changing the wallet returns nothing', () => {
+      it('keeps the type switch when changing the wallet returns nothing', async () => {
         const p0 = makePRCD();
         const u1 = makePRCD({ type: Invoice.Lightning });
         u1.setReceivingWalletDescriptor.mockReturnValue(undefined);
         p0.setType.mockReturnValue(u1);
-        const { result } = renderWith(p0);
+        const { result } = await renderWith(p0);
 
-        act(() => {
+        await act(() => {
           result.current?.switchReceivingWallet(Invoice.Lightning, WalletCurrency.Usd);
         });
 
@@ -750,21 +749,21 @@ describe('usePaymentRequest', () => {
       });
     });
 
-    it('keeps no creation data when an update clears it', () => {
+    it('keeps no creation data when an update clears it', async () => {
       const prcd = makePRCD();
       prcd.setType.mockReturnValue(null);
-      const { result } = renderWith(prcd);
+      const { result } = await renderWith(prcd);
       const callbacks = result.current;
       if (!callbacks) throw new Error('expected creation data before clearing it');
 
       // without wallets the creation data is not rebuilt once it is gone
       mockUseWalletResolution.mockReturnValue(null);
-      act(() => {
+      await act(() => {
         callbacks.setType(Invoice.Lightning);
       });
       expect(result.current).toBeNull();
 
-      act(() => {
+      await act(() => {
         callbacks.setType(Invoice.OnChain);
         callbacks.setMemo();
         callbacks.setAmount({

@@ -101,18 +101,18 @@ describe('useRestorePhrase', () => {
     expect(RestoreStatus.Restoring).toBe('restoring');
   });
 
-  it('returns initial state', () => {
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+  it('returns initial state', async () => {
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
     expect(result.current.validationError).toBeNull();
     expect(result.current.status).toBe('idle');
     expect(result.current.isStep1).toBe(true);
   });
 
-  it('navigates to step 2 on continue from step 1', () => {
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+  it('navigates to step 2 on continue from step 1', async () => {
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
-    act(() => {
+    await act(() => {
       result.current.handleContinue();
     });
 
@@ -125,7 +125,7 @@ describe('useRestorePhrase', () => {
   it('pastes from clipboard', async () => {
     mockGetString.mockResolvedValue('word1 word2 word3');
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
     await act(async () => {
       await result.current.handlePasteFromClipboard();
@@ -134,14 +134,14 @@ describe('useRestorePhrase', () => {
     expect(mockHandlePaste).toHaveBeenCalledWith('word1 word2 word3');
   });
 
-  it('auto-navigates to step 2 when full valid phrase is pasted in step 1', () => {
+  it('auto-navigates to step 2 when full valid phrase is pasted in step 1', async () => {
     mockHandlePaste.mockReturnValue(true);
     const fullPhrase = 'valid a b c d e f g h i j k';
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
     let returned: boolean | undefined;
-    act(() => {
+    await act(() => {
       returned = result.current.handlePaste(fullPhrase);
     });
 
@@ -152,25 +152,25 @@ describe('useRestorePhrase', () => {
     });
   });
 
-  it('does not auto-navigate when paste happens on step 2', () => {
+  it('does not auto-navigate when paste happens on step 2', async () => {
     mockHandlePaste.mockReturnValue(true);
     const fullPhrase = 'valid a b c d e f g h i j k';
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.Second }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.Second }));
 
-    act(() => {
+    await act(() => {
       result.current.handlePaste(fullPhrase);
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('does not auto-navigate when paste yields invalid mnemonic', () => {
+  it('does not auto-navigate when paste yields invalid mnemonic', async () => {
     mockHandlePaste.mockReturnValue(true);
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
-    act(() => {
+    await act(() => {
       result.current.handlePaste('invalid a b c d e f g h i j k');
     });
 
@@ -182,7 +182,7 @@ describe('useRestorePhrase', () => {
   it('reports and toasts a clipboard read failure instead of rejecting', async () => {
     mockGetString.mockRejectedValue(new Error('clipboard unavailable'));
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
     await act(async () => {
       await expect(result.current.handlePasteFromClipboard()).resolves.toBeUndefined();
@@ -201,7 +201,7 @@ describe('useRestorePhrase', () => {
   it('does not paste when clipboard is empty', async () => {
     mockGetString.mockResolvedValue('');
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
     await act(async () => {
       await result.current.handlePasteFromClipboard();
@@ -210,28 +210,28 @@ describe('useRestorePhrase', () => {
     expect(mockHandlePaste).not.toHaveBeenCalled();
   });
 
-  it('isValid is false when not all words filled', () => {
+  it('isValid is false when not all words filled', async () => {
     mockBip39State.allFilled = false;
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
     expect(result.current.isValid).toBe(false);
   });
 
-  it('isValid is true when all words valid', () => {
+  it('isValid is true when all words valid', async () => {
     mockBip39State.allFilled = true;
     mockBip39State.words = 'valid a b c d e f g h i j k'.split(' ');
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
     expect(result.current.isValid).toBe(true);
   });
 
-  it('isValid is false when mnemonic invalid', () => {
+  it('isValid is false when mnemonic invalid', async () => {
     mockBip39State.allFilled = true;
     mockBip39State.words = 'invalid a b c d e f g h i j k'.split(' ');
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
     expect(result.current.isValid).toBe(false);
   });
@@ -240,7 +240,7 @@ describe('useRestorePhrase', () => {
     mockBip39State.allFilled = true;
     mockBip39State.words = 'invalid a b c d e f g h i j k'.split(' ');
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.Second }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.Second }));
 
     await act(async () => {
       await result.current.handleRestore();
@@ -255,7 +255,7 @@ describe('useRestorePhrase', () => {
     mockBip39State.words = 'valid a b c d e f g h i j k'.split(' ');
     mockRestore.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.Second }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.Second }));
 
     await act(async () => {
       await result.current.handleRestore();
@@ -272,7 +272,7 @@ describe('useRestorePhrase', () => {
     mockBip39State.words = 'valid a b c d e f g h i j k'.split(' ');
     mockRestore.mockRejectedValue(new Error('restore failed'));
 
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.Second }));
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.Second }));
 
     await expect(
       act(async () => {
@@ -281,10 +281,10 @@ describe('useRestorePhrase', () => {
     ).resolves.toBeUndefined();
   });
 
-  it('clears validation error on word update', () => {
-    const { result } = renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
+  it('clears validation error on word update', async () => {
+    const { result } = await renderHook(() => useRestorePhrase({ step: PhraseStep.First }));
 
-    act(() => {
+    await act(() => {
       result.current.updateWord(0, 'test');
     });
 

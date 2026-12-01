@@ -27,7 +27,7 @@ import { AccountBtcpay } from '@app/screens/settings-screen/settings/account-btc
 const lastRowProps = (): Record<string, unknown> =>
   (mockSettingsRow.mock.calls.at(-1)?.[0] ?? {}) as Record<string, unknown>;
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <AccountBtcpay />
@@ -40,19 +40,19 @@ describe('AccountBtcpay', () => {
     jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   });
 
-  it('renders nothing until the account has a username', () => {
+  it('renders nothing until the account has a username', async () => {
     mockUsePayLinks.mockReturnValue({ username: null, loading: false });
 
-    const { toJSON } = renderRow();
+    const { toJSON } = await renderRow();
 
     expect(toJSON()).toBeNull();
     expect(mockSettingsRow).not.toHaveBeenCalled();
   });
 
-  it('shows the BTCPay row with its icons and opens the plugin page when tapped', () => {
+  it('shows the BTCPay row with its icons and opens the plugin page when tapped', async () => {
     mockUsePayLinks.mockReturnValue({ username: 'alice', loading: false });
 
-    renderRow();
+    await renderRow();
 
     const props = lastRowProps();
     expect(props.title).toBe('BTCPay Server');
@@ -69,15 +69,15 @@ describe('AccountBtcpay', () => {
       color: theme.lightColors?.primary,
     });
 
-    act(() => (props.action as () => void)());
+    await act(() => (props.action as () => void)());
 
     expect(Linking.openURL).toHaveBeenCalledWith('https://www.blink.sv/en/btcpay-blink-plugin');
   });
 
-  it('passes the pay-links loading state through to the row', () => {
+  it('passes the pay-links loading state through to the row', async () => {
     mockUsePayLinks.mockReturnValue({ username: 'alice', loading: true });
 
-    renderRow();
+    await renderRow();
 
     expect(lastRowProps().loading).toBe(true);
   });

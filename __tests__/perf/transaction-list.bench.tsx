@@ -201,7 +201,7 @@ describe(`transaction list — ${ROW_COUNT} rows`, () => {
       const formatterSpy = jest.spyOn(Intl, 'NumberFormat');
       rowRenders = 0;
 
-      const screen = render(<Harness />);
+      const screen = await render(<Harness />);
       // eslint-disable-next-line no-loop-func
       await waitFor(() => {
         expect(readRowRenders()).toBeGreaterThanOrEqual(ROW_COUNT);
@@ -223,7 +223,7 @@ describe(`transaction list — ${ROW_COUNT} rows`, () => {
 
       styleSheetSpy.mockRestore();
       formatterSpy.mockRestore();
-      screen.unmount();
+      await screen.unmount();
     }
 
     // biome-ignore lint/suspicious/noConsole: printing the measurements is the whole point of this manual benchmark

@@ -1,6 +1,6 @@
 import { CompletedTextAnimation } from '@app/components/success-animation/success-text-animation';
 import { render } from '@testing-library/react-native';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 type BuilderStep = [string, ...unknown[]];
 
@@ -54,35 +54,38 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
-const renderAnimation = (onComplete?: () => void) => {
-  const screen = render(
+const renderAnimation = async (onComplete?: () => void) => {
+  const screen = await render(
     <CompletedTextAnimation onComplete={onComplete}>
       <Text>Payment sent</Text>
     </CompletedTextAnimation>,
   );
-  const entering = screen.UNSAFE_getByType(View).props.entering as MockBuilder;
+  // Animated.View is mocked as react-native's View: the one host View in the tree
+  const views = screen.container.queryAll((node) => node.type === 'View');
+  if (views.length !== 1) throw new Error(`expected one View, found ${views.length}`);
+  const entering = views[0].props.entering as MockBuilder;
   return { ...screen, entering };
 };
 
 describe('CompletedTextAnimation', () => {
   beforeEach(() => mockRunOnJS.mockClear());
 
-  it('renders its children inside an animated view', () => {
-    const { getByText } = renderAnimation();
+  it('renders its children inside an animated view', async () => {
+    const { getByText } = await renderAnimation();
 
     expect(getByText('Payment sent')).toBeTruthy();
   });
 
-  it('enters with a 3s springy zoom that starts after 50ms and has no callback', () => {
-    const { entering } = renderAnimation();
+  it('enters with a 3s springy zoom that starts after 50ms and has no callback', async () => {
+    const { entering } = await renderAnimation();
 
     expect(entering.animation).toBe('ZoomInEasyUp');
     expect(entering.steps).toEqual([['duration', 3000], ['springify'], ['delay', 50]]);
     expect(entering.callback).toBeUndefined();
   });
 
-  it('attaches a completion callback when onComplete is given', () => {
-    const { entering } = renderAnimation(jest.fn());
+  it('attaches a completion callback when onComplete is given', async () => {
+    const { entering } = await renderAnimation(jest.fn());
 
     expect(entering.steps).toEqual([
       ['duration', 3000],
@@ -93,9 +96,9 @@ describe('CompletedTextAnimation', () => {
     expect(entering.callback).toEqual(expect.any(Function));
   });
 
-  it('calls onComplete on the JS thread once the animation finishes', () => {
+  it('calls onComplete on the JS thread once the animation finishes', async () => {
     const onComplete = jest.fn();
-    const { entering } = renderAnimation(onComplete);
+    const { entering } = await renderAnimation(onComplete);
 
     expect(entering.callback).toEqual(expect.any(Function));
     entering.callback?.(true);
@@ -104,9 +107,9 @@ describe('CompletedTextAnimation', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it('does not call onComplete when the animation is interrupted', () => {
+  it('does not call onComplete when the animation is interrupted', async () => {
     const onComplete = jest.fn();
-    const { entering } = renderAnimation(onComplete);
+    const { entering } = await renderAnimation(onComplete);
 
     expect(entering.callback).toEqual(expect.any(Function));
     entering.callback?.(false);

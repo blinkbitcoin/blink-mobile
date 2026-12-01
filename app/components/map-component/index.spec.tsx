@@ -115,7 +115,7 @@ const setPlaces = (overrides: Partial<ReturnType<typeof useBtcMapPlaces>> = {}) 
     ...overrides,
   });
 
-const renderMap = (props: Partial<React.ComponentProps<typeof MapComponent>> = {}) =>
+const renderMap = async (props: Partial<React.ComponentProps<typeof MapComponent>> = {}) =>
   render(
     <ContextForScreen>
       <MapComponent
@@ -155,21 +155,21 @@ const layOutMap = async (width = 384, height = 720) => {
 describe('MapComponent', () => {
   it('says it is loading only while there is nothing to show', async () => {
     setPlaces({ isLoading: true });
-    const loading = renderMap();
+    const loading = await renderMap();
     await waitFor(() => expect(loading.getByText('Loading places from BTC Map')).toBeTruthy());
 
     // A background refresh over an already-drawn map is not worth a banner.
     setPlaces({ isLoading: true, places: [place(1)] });
-    const refreshing = renderMap();
+    const refreshing = await renderMap();
     expect(refreshing.queryByText('Loading places from BTC Map')).toBeNull();
   });
 
   it('offers a retry when the places could not be loaded', async () => {
     setPlaces({ hasError: true });
-    const { getByText } = renderMap();
+    const { getByText } = await renderMap();
 
     await waitFor(() => expect(getByText("Couldn't load places from BTC Map")).toBeTruthy());
-    fireEvent.press(getByText('Try Again'));
+    await fireEvent.press(getByText('Try Again'));
 
     expect(mockRefresh).toHaveBeenCalled();
   });
@@ -179,14 +179,14 @@ describe('MapComponent', () => {
     // it grew over the streets it was crediting. The credit now reads as a
     // footnote at the foot of the place sheet, where it has room to grow — see
     // place-sheet.spec.tsx.
-    const { queryByText } = renderMap();
+    const { queryByText } = await renderMap();
 
     await waitFor(() => expect(queryByText(/OpenStreetMap/)).toBeNull());
   });
 
   it('draws a pin for each place the clusterer resolves', async () => {
     setPlaces({ places: [place(1), place(2)] });
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(getByTestId('btcmap-place-1')).toBeTruthy());
     expect(getByTestId('btcmap-place-2')).toBeTruthy();
@@ -197,7 +197,7 @@ describe('MapComponent', () => {
     setPlaces({ places: [shop] });
     mockedNames.mockReturnValue(new Map([[shop.id, 'Pupusería Victoria']]));
 
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
     await layOutMap();
 
     expect(getByTestId('btcmap-label-1')).toBeTruthy();
@@ -220,7 +220,7 @@ describe('MapComponent', () => {
       ]),
     );
 
-    const { getByTestId, queryByTestId } = renderMap();
+    const { getByTestId, queryByTestId } = await renderMap();
     await layOutMap();
 
     expect(getByTestId('btcmap-place-1')).toBeTruthy();
@@ -244,7 +244,7 @@ describe('MapComponent', () => {
       ]),
     );
 
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
     await layOutMap();
 
     expect(getByTestId('btcmap-label-1')).toBeTruthy();
@@ -256,7 +256,7 @@ describe('MapComponent', () => {
     setPlaces({ places: [shop] });
     mockedNames.mockReturnValue(new Map([[shop.id, 'Pupusería Victoria']]));
 
-    const { getByText, queryByText } = renderMap();
+    const { getByText, queryByText } = await renderMap();
     await layOutMap();
 
     expect(getByText('Pupusería Victor\u2026')).toBeTruthy();
@@ -295,7 +295,7 @@ describe('MapComponent', () => {
       ]),
     );
 
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
     await layOutMap();
 
     expect(getByTestId('btcmap-label-1')).toBeTruthy();
@@ -304,10 +304,10 @@ describe('MapComponent', () => {
 
   it('opens the sheet on the place that was tapped', async () => {
     setPlaces({ places: [place(1)] });
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(capturedSheetProps?.place).toBeNull());
-    fireEvent.press(getByTestId('btcmap-place-1'));
+    await fireEvent.press(getByTestId('btcmap-place-1'));
 
     await waitFor(() => expect((capturedSheetProps?.place as BtcMapPlace)?.id).toBe(1));
   });
@@ -316,11 +316,11 @@ describe('MapComponent', () => {
     // The opening-hours badge is gated on knowing where the user is; granting
     // permission from the map must not leave that dead until an app restart.
     mockedGetUserRegion.mockImplementation((callback) => callback(REGION));
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(capturedSheetProps?.userLocation).toBeUndefined());
 
-    fireEvent.press(getByTestId('location-button'));
+    await fireEvent.press(getByTestId('location-button'));
 
     await waitFor(() =>
       expect(capturedSheetProps?.userLocation).toEqual({
@@ -333,17 +333,17 @@ describe('MapComponent', () => {
 
 describe('MapComponent search', () => {
   it('keeps the search shut until it is asked for', async () => {
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(capturedSearchProps?.isVisible).toBe(false));
 
-    fireEvent.press(getByTestId('open-place-search'));
+    await fireEvent.press(getByTestId('open-place-search'));
 
     await waitFor(() => expect(capturedSearchProps?.isVisible).toBe(true));
   });
 
   it('searches the area the map is looking at', async () => {
-    renderMap();
+    await renderMap();
 
     await waitFor(() =>
       expect(capturedSearchProps?.center).toEqual({
@@ -358,11 +358,11 @@ describe('MapComponent search', () => {
     // Without it the list has no honest distance to print, so it must arrive
     // rather than be inferred from where the map happens to be pointed.
     mockedGetUserRegion.mockImplementation((callback) => callback(REGION));
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(capturedSearchProps?.userLocation).toBeUndefined());
 
-    fireEvent.press(getByTestId('location-button'));
+    await fireEvent.press(getByTestId('location-button'));
 
     await waitFor(() =>
       expect(capturedSearchProps?.userLocation).toEqual({
@@ -373,13 +373,13 @@ describe('MapComponent search', () => {
   });
 
   it('opens the sheet on the place picked out of the search', async () => {
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(capturedSearchProps).toBeDefined());
-    fireEvent.press(getByTestId('open-place-search'));
+    await fireEvent.press(getByTestId('open-place-search'));
 
     const picked = { ...place(7), name: 'Satoshi Coffee' };
-    act(() => {
+    await act(() => {
       handler<(p: BtcMapPlace) => void>(capturedSearchProps, 'onSelect')(picked);
     });
 
@@ -391,7 +391,7 @@ describe('MapComponent search', () => {
     // iOS; Android skips the wait, since its dialogs do not collide.)
     expect(capturedSheetProps?.place).toBeNull();
 
-    act(() => {
+    await act(() => {
       handler<() => void>(capturedSearchProps, 'onDismiss')();
     });
 
@@ -399,12 +399,12 @@ describe('MapComponent search', () => {
   });
 
   it('does not open a sheet when the search is dismissed without a pick', async () => {
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(capturedSearchProps).toBeDefined());
-    fireEvent.press(getByTestId('open-place-search'));
+    await fireEvent.press(getByTestId('open-place-search'));
 
-    act(() => {
+    await act(() => {
       handler<() => void>(capturedSearchProps, 'onClose')();
       handler<() => void>(capturedSearchProps, 'onDismiss')();
     });
@@ -415,7 +415,7 @@ describe('MapComponent search', () => {
 });
 
 describe('MapComponent category filter', () => {
-  const chooseMoney = () =>
+  const chooseMoney = async () =>
     act(() => {
       handler<(c: ReadonlySet<string>) => void>(
         capturedFilterProps,
@@ -424,18 +424,18 @@ describe('MapComponent category filter', () => {
     });
 
   it('keeps the filter shut until it is asked for', async () => {
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(capturedFilterProps?.isVisible).toBe(false));
 
-    fireEvent.press(getByTestId('open-category-filter'));
+    await fireEvent.press(getByTestId('open-category-filter'));
 
     await waitFor(() => expect(capturedFilterProps?.isVisible).toBe(true));
   });
 
   it('draws every pin until a category is chosen', async () => {
     setPlaces({ places: [place(1, 'restaurant'), place(2, 'local_atm')] });
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
 
     await waitFor(() => expect(getByTestId('btcmap-place-1')).toBeTruthy());
     expect(getByTestId('btcmap-place-2')).toBeTruthy();
@@ -443,10 +443,10 @@ describe('MapComponent category filter', () => {
 
   it('drops the pins outside the chosen categories', async () => {
     setPlaces({ places: [place(1, 'restaurant'), place(2, 'local_atm')] });
-    const { getByTestId, queryByTestId } = renderMap();
+    const { getByTestId, queryByTestId } = await renderMap();
 
     await waitFor(() => expect(getByTestId('btcmap-place-1')).toBeTruthy());
-    chooseMoney();
+    await chooseMoney();
 
     await waitFor(() => expect(queryByTestId('btcmap-place-1')).toBeNull());
     expect(getByTestId('btcmap-place-2')).toBeTruthy();
@@ -454,13 +454,13 @@ describe('MapComponent category filter', () => {
 
   it('puts every pin back when the filter is cleared', async () => {
     setPlaces({ places: [place(1, 'restaurant'), place(2, 'local_atm')] });
-    const { getByTestId, queryByTestId } = renderMap();
+    const { getByTestId, queryByTestId } = await renderMap();
 
     await waitFor(() => expect(getByTestId('btcmap-place-1')).toBeTruthy());
-    chooseMoney();
+    await chooseMoney();
     await waitFor(() => expect(queryByTestId('btcmap-place-1')).toBeNull());
 
-    act(() => {
+    await act(() => {
       handler<(c: ReadonlySet<string>) => void>(capturedFilterProps, 'onChange')(new Set());
     });
 
@@ -470,7 +470,7 @@ describe('MapComponent category filter', () => {
   it('says on the button that the map is showing less than everything', async () => {
     // The tint alone does not reach a screen reader, and "why is my shop
     // missing" is exactly the question a forgotten filter creates.
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
 
     await waitFor(() =>
       expect(getByTestId('open-category-filter').props.accessibilityState).toMatchObject({
@@ -478,7 +478,7 @@ describe('MapComponent category filter', () => {
       }),
     );
 
-    chooseMoney();
+    await chooseMoney();
 
     await waitFor(() =>
       expect(getByTestId('open-category-filter').props.accessibilityState).toMatchObject({
@@ -490,10 +490,10 @@ describe('MapComponent category filter', () => {
   it('tells the search what the map is already filtered to', async () => {
     // Otherwise the list contradicts the map it is sitting over.
     setPlaces({ places: [place(1, 'restaurant')] });
-    renderMap();
+    await renderMap();
 
     await waitFor(() => expect(capturedFilterProps).toBeDefined());
-    chooseMoney();
+    await chooseMoney();
 
     await waitFor(() => expect(capturedSearchProps?.categories).toEqual(new Set(['money'])));
   });
@@ -504,7 +504,7 @@ describe('MapComponent basemap', () => {
     // Apple Maps ignores customMapStyle, so iOS needs the prop; Android needs
     // the style sheet. Dropping either one puts Google's or Apple's own
     // restaurants and shops back next to merchants we actually vouch for.
-    renderMap();
+    await renderMap();
 
     await waitFor(() => expect(capturedMapProps).toBeDefined());
     expect(capturedMapProps?.showsPointsOfInterests).toBe(false);

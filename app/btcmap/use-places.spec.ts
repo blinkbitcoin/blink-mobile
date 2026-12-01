@@ -68,7 +68,7 @@ describe('useBtcMapPlaces', () => {
       syncedUpTo: '2026-08-01T00:00:00.000Z',
     });
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.places).toHaveLength(1));
     expect(mockedDelta).not.toHaveBeenCalled();
@@ -78,7 +78,7 @@ describe('useBtcMapPlaces', () => {
   it('shows the cached map without waiting on the network', async () => {
     mockedRead.mockResolvedValue(cached(0));
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.places).toHaveLength(2));
     expect(mockedSnapshot).not.toHaveBeenCalled();
@@ -94,7 +94,7 @@ describe('useBtcMapPlaces', () => {
       needsReseed: false,
     });
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.places).toHaveLength(2));
     expect(result.current.places.map((entry) => entry.id).sort()).toEqual([2, 3]);
@@ -105,7 +105,7 @@ describe('useBtcMapPlaces', () => {
     mockedRead.mockResolvedValue(cached(BTCMAP_SYNC_INTERVAL_MS + 1000));
     mockedDelta.mockRejectedValue(new Error('network request failed'));
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.hasError).toBe(false);
@@ -116,7 +116,7 @@ describe('useBtcMapPlaces', () => {
     mockedRead.mockResolvedValue(null);
     mockedSnapshot.mockRejectedValue(new Error('network request failed'));
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.hasError).toBe(true));
     expect(result.current.places).toEqual([]);
@@ -132,7 +132,7 @@ describe('useBtcMapPlaces', () => {
     });
     mockedWrite.mockRejectedValue(new Error('database or disk is full'));
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.places).toHaveLength(1));
     expect(result.current.hasError).toBe(false);
@@ -145,7 +145,7 @@ describe('useBtcMapPlaces', () => {
       syncedUpTo: '2026-08-01T00:00:00.000Z',
     });
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.places).toHaveLength(1));
   });
@@ -158,10 +158,10 @@ describe('useBtcMapPlaces', () => {
       syncedUpTo: '2026-08-01T00:00:00.000Z',
     });
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(result.current.hasError).toBe(true));
 
-    act(() => result.current.refresh());
+    await act(() => result.current.refresh());
 
     await waitFor(() => expect(result.current.places).toHaveLength(1));
     expect(result.current.hasError).toBe(false);
@@ -177,7 +177,7 @@ describe('useBtcMapPlaces recovery paths', () => {
       syncedUpTo: '2026-08-01T00:00:00.000Z',
     });
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.places).toHaveLength(1));
     expect(mockedSnapshot).toHaveBeenCalled();
@@ -190,7 +190,7 @@ describe('useBtcMapPlaces recovery paths', () => {
       syncedUpTo: '2026-08-01T00:00:00.000Z',
     });
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.hasError).toBe(true));
     expect(mockedWrite).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe('useBtcMapPlaces recovery paths', () => {
     // Negative age must read as stale, or the sync never runs again.
     mockedRead.mockResolvedValue(cached(-4 * 365 * 24 * 60 * 60 * 1000));
 
-    renderHook(() => useBtcMapPlaces());
+    await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(mockedDelta).toHaveBeenCalled());
   });
@@ -208,7 +208,7 @@ describe('useBtcMapPlaces recovery paths', () => {
   it('keeps the same place list when a sync changes nothing', async () => {
     mockedRead.mockResolvedValue(cached(BTCMAP_SYNC_INTERVAL_MS + 1000));
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(result.current.places).toHaveLength(2));
     const first = result.current.places;
 
@@ -227,7 +227,7 @@ describe('useBtcMapPlaces kill switch', () => {
     mockRemoteConfig.btcMapPlacesEnabled = false;
     mockedRead.mockResolvedValue(cached(0));
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.places).toEqual([]);
@@ -239,7 +239,7 @@ describe('useBtcMapPlaces kill switch', () => {
   it('empties the map quietly rather than reporting an error', async () => {
     mockRemoteConfig.btcMapPlacesEnabled = false;
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.hasError).toBe(false);
@@ -248,11 +248,11 @@ describe('useBtcMapPlaces kill switch', () => {
   it('empties a map that was already drawn when the switch is thrown', async () => {
     mockedRead.mockResolvedValue(cached(0));
 
-    const { result, rerender } = renderHook(() => useBtcMapPlaces());
+    const { result, rerender } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(result.current.places).toHaveLength(2));
 
     mockRemoteConfig.btcMapPlacesEnabled = false;
-    rerender({});
+    await rerender({});
 
     await waitFor(() => expect(result.current.places).toEqual([]));
     expect(result.current.hasError).toBe(false);
@@ -264,25 +264,25 @@ describe('useBtcMapPlaces kill switch', () => {
     // leave the map blank.
     mockedRead.mockResolvedValue(cached(0));
 
-    const { result, rerender } = renderHook(() => useBtcMapPlaces());
+    const { result, rerender } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(result.current.places).toHaveLength(2));
 
     mockRemoteConfig.btcMapPlacesEnabled = false;
-    rerender({});
+    await rerender({});
     await waitFor(() => expect(result.current.places).toEqual([]));
 
     mockRemoteConfig.btcMapPlacesEnabled = true;
-    rerender({});
+    await rerender({});
 
     await waitFor(() => expect(result.current.places).toHaveLength(2));
   });
 });
 
 describe('useBtcMapPlaces staying current while mounted', () => {
-  const emitAppState = (status: AppStateStatus) => {
+  const emitAppState = async (status: AppStateStatus) => {
     const calls = (AppState.addEventListener as jest.Mock).mock.calls;
     const handler = calls[calls.length - 1][1] as (state: AppStateStatus) => void;
-    act(() => handler(status));
+    await act(() => handler(status));
   };
 
   beforeEach(() => {
@@ -294,12 +294,12 @@ describe('useBtcMapPlaces staying current while mounted', () => {
   it('ignores app state changes other than coming back to the foreground', async () => {
     const openedAt = Date.now();
     mockedRead.mockResolvedValue(cached(0));
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     jest.spyOn(Date, 'now').mockReturnValue(openedAt + BTCMAP_SYNC_INTERVAL_MS + 1000);
-    emitAppState('background');
-    emitAppState('inactive');
+    await emitAppState('background');
+    await emitAppState('inactive');
 
     expect(mockedDelta).not.toHaveBeenCalled();
   });
@@ -309,9 +309,9 @@ describe('useBtcMapPlaces staying current while mounted', () => {
     (AppState.addEventListener as jest.Mock).mockReturnValue({ remove });
     mockedRead.mockResolvedValue(cached(0));
 
-    const { result, unmount } = renderHook(() => useBtcMapPlaces());
+    const { result, unmount } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    unmount();
+    await unmount();
 
     expect(remove).toHaveBeenCalledTimes(1);
   });
@@ -321,13 +321,13 @@ describe('useBtcMapPlaces staying current while mounted', () => {
     // process and a week-old cache stays on screen forever.
     const openedAt = Date.now();
     mockedRead.mockResolvedValue(cached(0));
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(mockedDelta).not.toHaveBeenCalled();
 
     // Backgrounded for well over the sync interval, then reopened.
     jest.spyOn(Date, 'now').mockReturnValue(openedAt + BTCMAP_SYNC_INTERVAL_MS + 1000);
-    emitAppState('active');
+    await emitAppState('active');
 
     await waitFor(() => expect(mockedDelta).toHaveBeenCalled());
   });
@@ -339,13 +339,13 @@ describe('useBtcMapPlaces staying current while mounted', () => {
     const openedAt = Date.now();
     mockedRead.mockResolvedValue(cached(0));
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(result.current.places).toHaveLength(2));
     const first = result.current.places;
     expect(mockedRead).toHaveBeenCalledTimes(1);
 
     jest.spyOn(Date, 'now').mockReturnValue(openedAt + BTCMAP_SYNC_INTERVAL_MS + 1000);
-    emitAppState('active');
+    await emitAppState('active');
 
     await waitFor(() => expect(mockedDelta).toHaveBeenCalled());
     expect(mockedRead).toHaveBeenCalledTimes(1);
@@ -355,11 +355,11 @@ describe('useBtcMapPlaces staying current while mounted', () => {
 
   it('does nothing on resume while the cache is still fresh', async () => {
     mockedRead.mockResolvedValue(cached(0));
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    emitAppState('active');
-    emitAppState('active');
+    await emitAppState('active');
+    await emitAppState('active');
 
     expect(mockedRead).toHaveBeenCalledTimes(1);
     expect(mockedDelta).not.toHaveBeenCalled();
@@ -374,10 +374,10 @@ describe('useBtcMapPlaces staying current while mounted', () => {
       }),
     );
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(mockedSnapshot).toHaveBeenCalledTimes(1));
 
-    act(() => result.current.refresh());
+    await act(() => result.current.refresh());
     expect(mockedSnapshot).toHaveBeenCalledTimes(1);
 
     await act(async () => {
@@ -399,7 +399,7 @@ describe('useBtcMapPlaces staying current while mounted', () => {
       syncedUpTo: '2026-08-05T00:00:00.000Z',
     });
 
-    const { result } = renderHook(() => useBtcMapPlaces());
+    const { result } = await renderHook(() => useBtcMapPlaces());
 
     await waitFor(() => expect(result.current.places.map((entry) => entry.id)).toEqual([7, 8]));
     expect(mockedSnapshot).toHaveBeenCalled();
@@ -428,9 +428,9 @@ describe('useBtcMapPlaces after the screen has gone', () => {
     mockedRead.mockReturnValue(read.promise);
     const stale = cached(BTCMAP_SYNC_INTERVAL_MS + 1000);
 
-    const { unmount } = renderHook(() => useBtcMapPlaces());
+    const { unmount } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(mockedRead).toHaveBeenCalled());
-    unmount();
+    await unmount();
 
     await act(async () => {
       read.resolve(stale);
@@ -449,9 +449,9 @@ describe('useBtcMapPlaces after the screen has gone', () => {
     const seed = deferred<{ places: BtcMapPlace[]; syncedUpTo: string }>();
     mockedSnapshot.mockReturnValue(seed.promise);
 
-    const { unmount } = renderHook(() => useBtcMapPlaces());
+    const { unmount } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(mockedSnapshot).toHaveBeenCalled());
-    unmount();
+    await unmount();
 
     await act(async () => {
       seed.resolve({ places: [place(1)], syncedUpTo: '2026-08-01T00:00:00.000Z' });
@@ -471,9 +471,9 @@ describe('useBtcMapPlaces after the screen has gone', () => {
     const delta = deferred<Awaited<ReturnType<typeof fetchPlacesDelta>>>();
     mockedDelta.mockReturnValue(delta.promise);
 
-    const { unmount } = renderHook(() => useBtcMapPlaces());
+    const { unmount } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(mockedDelta).toHaveBeenCalled());
-    unmount();
+    await unmount();
 
     await act(async () => {
       delta.resolve({
@@ -498,9 +498,9 @@ describe('useBtcMapPlaces after the screen has gone', () => {
     const seed = deferred<{ places: BtcMapPlace[]; syncedUpTo: string }>();
     mockedSnapshot.mockReturnValue(seed.promise);
 
-    const { unmount } = renderHook(() => useBtcMapPlaces());
+    const { unmount } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(mockedSnapshot).toHaveBeenCalled());
-    unmount();
+    await unmount();
 
     await act(async () => {
       seed.reject(new Error('network request failed'));
@@ -518,11 +518,11 @@ describe('useBtcMapPlaces after the screen has gone', () => {
     const read = deferred<BtcMapSnapshot | null>();
     mockedRead.mockReturnValueOnce(read.promise);
 
-    const { result, rerender } = renderHook(() => useBtcMapPlaces());
+    const { result, rerender } = await renderHook(() => useBtcMapPlaces());
     await waitFor(() => expect(mockedRead).toHaveBeenCalledTimes(1));
 
     mockRemoteConfig.btcMapPlacesEnabled = false;
-    rerender({});
+    await rerender({});
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     await act(async () => {
@@ -532,7 +532,7 @@ describe('useBtcMapPlaces after the screen has gone', () => {
 
     mockedRead.mockResolvedValue(cached(0));
     mockRemoteConfig.btcMapPlacesEnabled = true;
-    rerender({});
+    await rerender({});
 
     await waitFor(() => expect(result.current.places).toHaveLength(2));
     expect(mockedRead).toHaveBeenCalledTimes(2);

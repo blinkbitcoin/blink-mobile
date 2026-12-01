@@ -3,7 +3,7 @@ import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import type { RouteProp } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
@@ -89,7 +89,7 @@ const makeRoute = (
   params,
 });
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -102,7 +102,7 @@ const renderScreen = () =>
 
 const submitCode = async () => {
   await act(async () => {
-    fireEvent.press(screen.getByTestId('submit-code'));
+    await fireEvent.press(screen.getByTestId('submit-code'));
   });
 };
 
@@ -136,8 +136,8 @@ describe('EmailLoginValidateScreen', () => {
     errorSpy.mockRestore();
   });
 
-  it('passes a header naming the email, no loading and no error to the code input', () => {
-    renderScreen();
+  it('passes a header naming the email, no loading and no error to the code input', async () => {
+    await renderScreen();
 
     expect(screen.getByTestId('header')).toHaveTextContent(
       'If there is an account attached to someone@example.com, you should have received 6 digits code to enter below.',
@@ -147,10 +147,10 @@ describe('EmailLoginValidateScreen', () => {
     expect(screen.getByTestId('error')).toHaveTextContent('');
   });
 
-  it('lets the code input set the error message', () => {
-    renderScreen();
+  it('lets the code input set the error message', async () => {
+    await renderScreen();
 
-    fireEvent.press(screen.getByTestId('set-error'));
+    await fireEvent.press(screen.getByTestId('set-error'));
 
     expect(screen.getByTestId('error')).toHaveTextContent('manual error');
   });
@@ -159,7 +159,7 @@ describe('EmailLoginValidateScreen', () => {
     mockAxios.mockResolvedValue({
       data: { result: { authToken: 'token-1', totpRequired: false } },
     });
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -179,7 +179,7 @@ describe('EmailLoginValidateScreen', () => {
     mockAxios.mockResolvedValue({
       data: { result: { authToken: 'token-1', totpRequired: true } },
     });
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -198,20 +198,23 @@ describe('EmailLoginValidateScreen', () => {
         resolveRequest = resolve;
       }),
     );
-    renderScreen();
+    await renderScreen();
 
-    await submitCode();
+    // Not awaited: the press resolves only once the pending request has settled.
+    const press = fireEvent.press(screen.getByTestId('submit-code'));
+    await waitFor(() => expect(mockAxios).toHaveBeenCalledTimes(1));
     expect(screen.getByTestId('loading')).toHaveTextContent('true');
 
     await act(async () => {
       resolveRequest({ data: { result: { authToken: 'token-1', totpRequired: false } } });
+      await press;
     });
     expect(screen.getByTestId('loading')).toHaveTextContent('false');
   });
 
   it('logs a missing auth token error without showing it when the server returns no token', async () => {
     mockAxios.mockResolvedValue({ data: { result: { authToken: null } } });
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -225,7 +228,7 @@ describe('EmailLoginValidateScreen', () => {
 
   it("shows the server's error field when the response carries one", async () => {
     mockAxios.mockRejectedValue(axiosErrorWithResponse({ error: 'Invalid code' }));
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -237,7 +240,7 @@ describe('EmailLoginValidateScreen', () => {
 
   it('falls back to the axios message when the response has no error field', async () => {
     mockAxios.mockRejectedValue(axiosErrorWithResponse({}));
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -248,7 +251,7 @@ describe('EmailLoginValidateScreen', () => {
     mockAxios.mockRejectedValue(
       new AxiosError('Network Error', 'ERR_NETWORK', undefined, { sent: true }),
     );
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 

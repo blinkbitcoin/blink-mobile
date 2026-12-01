@@ -1,6 +1,6 @@
 import { OnboardingStatus } from '@app/graphql/generated';
 import { usePersonalDetailsData } from '@app/screens/card-screen/card-personal-details-screen/hooks/use-personal-details-data';
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUseQuery = jest.fn();
 const mockIsAuthed = jest.fn();
@@ -65,8 +65,8 @@ describe('usePersonalDetailsData', () => {
     mockUseQuery.mockReturnValue(queryResult({ data: fullData }));
   });
 
-  it('queries from the network first, then the cache, when authed', () => {
-    renderHook(() => usePersonalDetailsData());
+  it('queries from the network first, then the cache, when authed', async () => {
+    await renderHook(() => usePersonalDetailsData());
 
     expect(mockUseQuery).toHaveBeenCalledWith({
       skip: false,
@@ -75,16 +75,16 @@ describe('usePersonalDetailsData', () => {
     });
   });
 
-  it('skips the query when not authed', () => {
+  it('skips the query when not authed', async () => {
     mockIsAuthed.mockReturnValue(false);
 
-    renderHook(() => usePersonalDetailsData());
+    await renderHook(() => usePersonalDetailsData());
 
     expect(mockUseQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
   });
 
-  it("maps the account, contact details and first card's shipping address", () => {
-    const { result } = renderHook(() => usePersonalDetailsData());
+  it("maps the account, contact details and first card's shipping address", async () => {
+    const { result } = await renderHook(() => usePersonalDetailsData());
 
     expect(result.current).toEqual({
       firstName: 'Satoshi',
@@ -99,10 +99,10 @@ describe('usePersonalDetailsData', () => {
     });
   });
 
-  it('returns empty defaults while there is no data yet', () => {
+  it('returns empty defaults while there is no data yet', async () => {
     mockUseQuery.mockReturnValue(queryResult({ loading: true }));
 
-    const { result } = renderHook(() => usePersonalDetailsData());
+    const { result } = await renderHook(() => usePersonalDetailsData());
 
     expect(result.current).toEqual({
       firstName: '',
@@ -117,7 +117,7 @@ describe('usePersonalDetailsData', () => {
     });
   });
 
-  it('returns empty defaults when the account and contact fields are missing', () => {
+  it('returns empty defaults when the account and contact fields are missing', async () => {
     mockUseQuery.mockReturnValue(
       queryResult({
         data: {
@@ -137,7 +137,7 @@ describe('usePersonalDetailsData', () => {
       }),
     );
 
-    const { result } = renderHook(() => usePersonalDetailsData());
+    const { result } = await renderHook(() => usePersonalDetailsData());
 
     expect(result.current).toMatchObject({
       firstName: '',
@@ -150,7 +150,7 @@ describe('usePersonalDetailsData', () => {
     });
   });
 
-  it('has no shipping address when the account has no cards list', () => {
+  it('has no shipping address when the account has no cards list', async () => {
     mockUseQuery.mockReturnValue(
       queryResult({
         data: {
@@ -162,12 +162,12 @@ describe('usePersonalDetailsData', () => {
       }),
     );
 
-    const { result } = renderHook(() => usePersonalDetailsData());
+    const { result } = await renderHook(() => usePersonalDetailsData());
 
     expect(result.current.shippingAddress).toBeNull();
   });
 
-  it('has no shipping address when the first card carries none', () => {
+  it('has no shipping address when the first card carries none', async () => {
     mockUseQuery.mockReturnValue(
       queryResult({
         data: {
@@ -182,12 +182,12 @@ describe('usePersonalDetailsData', () => {
       }),
     );
 
-    const { result } = renderHook(() => usePersonalDetailsData());
+    const { result } = await renderHook(() => usePersonalDetailsData());
 
     expect(result.current.shippingAddress).toBeNull();
   });
 
-  it('builds the full name from whichever name parts exist', () => {
+  it('builds the full name from whichever name parts exist', async () => {
     mockUseQuery.mockReturnValue(
       queryResult({
         data: {
@@ -199,16 +199,16 @@ describe('usePersonalDetailsData', () => {
       }),
     );
 
-    const { result } = renderHook(() => usePersonalDetailsData());
+    const { result } = await renderHook(() => usePersonalDetailsData());
 
     expect(result.current.fullName).toBe('Nakamoto');
   });
 
-  it('shows a warning toast with the error message when the query fails', () => {
+  it('shows a warning toast with the error message when the query fails', async () => {
     const error = new Error('Network down');
     mockUseQuery.mockReturnValue(queryResult({ error }));
 
-    const { result } = renderHook(() => usePersonalDetailsData());
+    const { result } = await renderHook(() => usePersonalDetailsData());
 
     expect(mockToastShow).toHaveBeenCalledTimes(1);
     expect(mockToastShow).toHaveBeenCalledWith({
@@ -219,18 +219,18 @@ describe('usePersonalDetailsData', () => {
     expect(result.current.error).toBe(error);
   });
 
-  it('shows no toast when the query succeeds', () => {
-    renderHook(() => usePersonalDetailsData());
+  it('shows no toast when the query succeeds', async () => {
+    await renderHook(() => usePersonalDetailsData());
 
     expect(mockToastShow).not.toHaveBeenCalled();
   });
 
-  it('does not toast the same error again on a re-render', () => {
+  it('does not toast the same error again on a re-render', async () => {
     const error = new Error('Network down');
     mockUseQuery.mockReturnValue(queryResult({ error }));
 
-    const { rerender } = renderHook(() => usePersonalDetailsData());
-    rerender();
+    const { rerender } = await renderHook(() => usePersonalDetailsData());
+    await rerender(undefined);
 
     expect(mockToastShow).toHaveBeenCalledTimes(1);
   });

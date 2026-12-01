@@ -8,7 +8,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import type React from 'react';
 import type { PropsWithChildren } from 'react';
-import type { ReactTestInstance } from 'react-test-renderer';
 import { createCache } from '../../app/graphql/cache';
 import { IsAuthedContextProvider } from '../../app/graphql/is-authed-context';
 import { AccountRegistryProvider } from '../../app/hooks/use-account-registry';
@@ -33,17 +32,6 @@ const PersistentStateWrapper: React.FC<PropsWithChildren> = ({ children }) => (
     {children}
   </PersistentStateContext.Provider>
 );
-
-export const findPressableParent = (node: ReactTestInstance | null): ReactTestInstance => {
-  let current: ReactTestInstance | null = node;
-  while (current && !current.props?.onPress) {
-    current = current.parent;
-  }
-  if (!current) {
-    throw new Error('Pressable parent not found');
-  }
-  return current;
-};
 
 const Stack = createNativeStackNavigator();
 

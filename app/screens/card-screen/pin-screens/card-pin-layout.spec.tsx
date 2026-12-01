@@ -137,103 +137,107 @@ describe('CardPinLayout', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<CardPinLayout {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the title', () => {
-      const { getByText } = render(<CardPinLayout {...defaultProps} />);
+    it('displays the title', async () => {
+      const { getByText } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(getByText('Enter your PIN')).toBeTruthy();
     });
 
-    it('displays the subtitle', () => {
-      const { getByText } = render(<CardPinLayout {...defaultProps} />);
+    it('displays the subtitle', async () => {
+      const { getByText } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(getByText('Choose a 4-digit PIN for your card')).toBeTruthy();
     });
 
-    it('renders the key icon', () => {
-      const { getByTestId } = render(<CardPinLayout {...defaultProps} />);
+    it('renders the key icon', async () => {
+      const { getByTestId } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(getByTestId('galoy-icon-key-outline')).toBeTruthy();
     });
 
-    it('renders the steps progress bar', () => {
-      const { getByTestId } = render(<CardPinLayout {...defaultProps} />);
+    it('renders the steps progress bar', async () => {
+      const { getByTestId } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(getByTestId('steps-progress-bar')).toBeTruthy();
     });
 
-    it('renders the numeric keypad', () => {
-      const { getByTestId } = render(<CardPinLayout {...defaultProps} />);
+    it('renders the numeric keypad', async () => {
+      const { getByTestId } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(getByTestId('numeric-keypad')).toBeTruthy();
     });
   });
 
   describe('steps progress bar', () => {
-    it('displays all steps', () => {
-      const { getByText } = render(<CardPinLayout {...defaultProps} />);
+    it('displays all steps', async () => {
+      const { getByText } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(getByText(/Set PIN/)).toBeTruthy();
       expect(getByText(/Confirm/)).toBeTruthy();
     });
 
-    it('marks current step correctly', () => {
-      const { getByText } = render(<CardPinLayout {...defaultProps} />);
+    it('marks current step correctly', async () => {
+      const { getByText } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(getByText('Set PIN (current)')).toBeTruthy();
     });
 
-    it('shows step 2 as current when currentStep is 2', () => {
-      const { getByText } = render(<CardPinLayout {...defaultProps} currentStep={2} />);
+    it('shows step 2 as current when currentStep is 2', async () => {
+      const { getByText } = await render(<CardPinLayout {...defaultProps} currentStep={2} />);
 
       expect(getByText('Confirm (current)')).toBeTruthy();
     });
   });
 
   describe('different titles and subtitles', () => {
-    it('renders with confirm title', () => {
-      const { getByText } = render(<CardPinLayout {...defaultProps} title="Confirm your PIN" />);
+    it('renders with confirm title', async () => {
+      const { getByText } = await render(
+        <CardPinLayout {...defaultProps} title="Confirm your PIN" />,
+      );
 
       expect(getByText('Confirm your PIN')).toBeTruthy();
     });
 
-    it('renders with confirm subtitle', () => {
-      const { getByText } = render(
+    it('renders with confirm subtitle', async () => {
+      const { getByText } = await render(
         <CardPinLayout {...defaultProps} subtitle="Re-enter your PIN to confirm" />,
       );
 
       expect(getByText('Re-enter your PIN to confirm')).toBeTruthy();
     });
 
-    it('renders with change pin title', () => {
-      const { getByText } = render(<CardPinLayout {...defaultProps} title="Enter current PIN" />);
+    it('renders with change pin title', async () => {
+      const { getByText } = await render(
+        <CardPinLayout {...defaultProps} title="Enter current PIN" />,
+      );
 
       expect(getByText('Enter current PIN')).toBeTruthy();
     });
   });
 
   describe('error message', () => {
-    it('does not display error when not provided', () => {
-      const { queryByText } = render(<CardPinLayout {...defaultProps} />);
+    it('does not display error when not provided', async () => {
+      const { queryByText } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(queryByText('PINs do not match')).toBeNull();
     });
 
-    it('displays error message when provided', () => {
-      const { getByText } = render(
+    it('displays error message when provided', async () => {
+      const { getByText } = await render(
         <CardPinLayout {...defaultProps} errorMessage="PINs do not match" />,
       );
 
       expect(getByText('PINs do not match')).toBeTruthy();
     });
 
-    it('displays incorrect PIN error', () => {
-      const { getByText } = render(
+    it('displays incorrect PIN error', async () => {
+      const { getByText } = await render(
         <CardPinLayout {...defaultProps} errorMessage="Incorrect PIN" />,
       );
 
@@ -242,30 +246,30 @@ describe('CardPinLayout', () => {
   });
 
   describe('confirm button', () => {
-    it('does not display button when showConfirmButton is false', () => {
-      const { queryByTestId } = render(<CardPinLayout {...defaultProps} />);
+    it('does not display button when showConfirmButton is false', async () => {
+      const { queryByTestId } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(queryByTestId('primary-button')).toBeNull();
     });
 
-    it('does not display button when showConfirmButton is true but no label', () => {
-      const { queryByTestId } = render(
+    it('does not display button when showConfirmButton is true but no label', async () => {
+      const { queryByTestId } = await render(
         <CardPinLayout {...defaultProps} showConfirmButton={true} />,
       );
 
       expect(queryByTestId('primary-button')).toBeNull();
     });
 
-    it('does not display button when showConfirmButton is true but no onConfirm', () => {
-      const { queryByTestId } = render(
+    it('does not display button when showConfirmButton is true but no onConfirm', async () => {
+      const { queryByTestId } = await render(
         <CardPinLayout {...defaultProps} showConfirmButton={true} confirmButtonLabel="Confirm" />,
       );
 
       expect(queryByTestId('primary-button')).toBeNull();
     });
 
-    it('displays button when all confirm props are provided', () => {
-      const { getByTestId } = render(
+    it('displays button when all confirm props are provided', async () => {
+      const { getByTestId } = await render(
         <CardPinLayout
           {...defaultProps}
           showConfirmButton={true}
@@ -277,8 +281,8 @@ describe('CardPinLayout', () => {
       expect(getByTestId('primary-button')).toBeTruthy();
     });
 
-    it('displays button with correct label', () => {
-      const { getByText } = render(
+    it('displays button with correct label', async () => {
+      const { getByText } = await render(
         <CardPinLayout
           {...defaultProps}
           showConfirmButton={true}
@@ -292,70 +296,70 @@ describe('CardPinLayout', () => {
   });
 
   describe('keypad interactions', () => {
-    it('calls onPinComplete when 4 digits are entered', () => {
-      const { getByTestId } = render(<CardPinLayout {...defaultProps} />);
+    it('calls onPinComplete when 4 digits are entered', async () => {
+      const { getByTestId } = await render(<CardPinLayout {...defaultProps} />);
 
-      fireEvent.press(getByTestId('key-1'));
-      fireEvent.press(getByTestId('key-2'));
-      fireEvent.press(getByTestId('key-3'));
-      fireEvent.press(getByTestId('key-4'));
-
-      expect(mockOnPinComplete).toHaveBeenCalledWith('1234');
-    });
-
-    it('calls onPinChange when digit is pressed', () => {
-      const { getByTestId } = render(
-        <CardPinLayout {...defaultProps} onPinChange={mockOnPinChange} />,
-      );
-
-      fireEvent.press(getByTestId('key-1'));
-
-      expect(mockOnPinChange).toHaveBeenCalled();
-    });
-
-    it('handles backspace key', () => {
-      const { getByTestId } = render(
-        <CardPinLayout {...defaultProps} onPinChange={mockOnPinChange} />,
-      );
-
-      fireEvent.press(getByTestId('key-1'));
-      fireEvent.press(getByTestId('key-2'));
-      fireEvent.press(getByTestId('key-backspace'));
-
-      expect(mockOnPinChange).toHaveBeenCalled();
-    });
-
-    it('ignores decimal key', () => {
-      const { getByTestId } = render(<CardPinLayout {...defaultProps} />);
-
-      fireEvent.press(getByTestId('key-1'));
-      fireEvent.press(getByTestId('key-decimal'));
-      fireEvent.press(getByTestId('key-2'));
-      fireEvent.press(getByTestId('key-3'));
-      fireEvent.press(getByTestId('key-4'));
+      await fireEvent.press(getByTestId('key-1'));
+      await fireEvent.press(getByTestId('key-2'));
+      await fireEvent.press(getByTestId('key-3'));
+      await fireEvent.press(getByTestId('key-4'));
 
       expect(mockOnPinComplete).toHaveBeenCalledWith('1234');
     });
 
-    it('does not exceed 4 digits', () => {
-      const { getByTestId } = render(<CardPinLayout {...defaultProps} />);
+    it('calls onPinChange when digit is pressed', async () => {
+      const { getByTestId } = await render(
+        <CardPinLayout {...defaultProps} onPinChange={mockOnPinChange} />,
+      );
 
-      fireEvent.press(getByTestId('key-1'));
-      fireEvent.press(getByTestId('key-2'));
-      fireEvent.press(getByTestId('key-3'));
-      fireEvent.press(getByTestId('key-4'));
+      await fireEvent.press(getByTestId('key-1'));
+
+      expect(mockOnPinChange).toHaveBeenCalled();
+    });
+
+    it('handles backspace key', async () => {
+      const { getByTestId } = await render(
+        <CardPinLayout {...defaultProps} onPinChange={mockOnPinChange} />,
+      );
+
+      await fireEvent.press(getByTestId('key-1'));
+      await fireEvent.press(getByTestId('key-2'));
+      await fireEvent.press(getByTestId('key-backspace'));
+
+      expect(mockOnPinChange).toHaveBeenCalled();
+    });
+
+    it('ignores decimal key', async () => {
+      const { getByTestId } = await render(<CardPinLayout {...defaultProps} />);
+
+      await fireEvent.press(getByTestId('key-1'));
+      await fireEvent.press(getByTestId('key-decimal'));
+      await fireEvent.press(getByTestId('key-2'));
+      await fireEvent.press(getByTestId('key-3'));
+      await fireEvent.press(getByTestId('key-4'));
+
+      expect(mockOnPinComplete).toHaveBeenCalledWith('1234');
+    });
+
+    it('does not exceed 4 digits', async () => {
+      const { getByTestId } = await render(<CardPinLayout {...defaultProps} />);
+
+      await fireEvent.press(getByTestId('key-1'));
+      await fireEvent.press(getByTestId('key-2'));
+      await fireEvent.press(getByTestId('key-3'));
+      await fireEvent.press(getByTestId('key-4'));
 
       mockOnPinComplete.mockClear();
 
-      fireEvent.press(getByTestId('key-5'));
+      await fireEvent.press(getByTestId('key-5'));
 
       expect(mockOnPinComplete).not.toHaveBeenCalled();
     });
   });
 
   describe('confirm button interaction', () => {
-    it('calls onConfirm when button is pressed', () => {
-      const { getByText } = render(
+    it('calls onConfirm when button is pressed', async () => {
+      const { getByText } = await render(
         <CardPinLayout
           {...defaultProps}
           steps={['Set PIN', 'Done']}
@@ -365,27 +369,27 @@ describe('CardPinLayout', () => {
         />,
       );
 
-      fireEvent.press(getByText('Submit PIN'));
+      await fireEvent.press(getByText('Submit PIN'));
 
       expect(mockOnConfirm).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('reset trigger', () => {
-    it('resets PIN when resetTrigger changes', () => {
-      const { getByTestId, rerender } = render(
+    it('resets PIN when resetTrigger changes', async () => {
+      const { getByTestId, rerender } = await render(
         <CardPinLayout {...defaultProps} resetTrigger={0} />,
       );
 
-      fireEvent.press(getByTestId('key-1'));
-      fireEvent.press(getByTestId('key-2'));
+      await fireEvent.press(getByTestId('key-1'));
+      await fireEvent.press(getByTestId('key-2'));
 
-      rerender(<CardPinLayout {...defaultProps} resetTrigger={1} />);
+      await rerender(<CardPinLayout {...defaultProps} resetTrigger={1} />);
 
-      fireEvent.press(getByTestId('key-1'));
-      fireEvent.press(getByTestId('key-2'));
-      fireEvent.press(getByTestId('key-3'));
-      fireEvent.press(getByTestId('key-4'));
+      await fireEvent.press(getByTestId('key-1'));
+      await fireEvent.press(getByTestId('key-2'));
+      await fireEvent.press(getByTestId('key-3'));
+      await fireEvent.press(getByTestId('key-4'));
 
       expect(mockOnPinComplete).toHaveBeenCalledWith('1234');
     });
@@ -397,60 +401,64 @@ describe('CardPinLayout', () => {
       steps: ['Current PIN', 'New PIN', 'Confirm'],
     };
 
-    it('displays all three steps', () => {
-      const { getByText } = render(<CardPinLayout {...threeStepProps} />);
+    it('displays all three steps', async () => {
+      const { getByText } = await render(<CardPinLayout {...threeStepProps} />);
 
       expect(getByText(/Current PIN/)).toBeTruthy();
       expect(getByText(/New PIN/)).toBeTruthy();
       expect(getByText(/Confirm/)).toBeTruthy();
     });
 
-    it('shows step 1 as current initially', () => {
-      const { getByText } = render(<CardPinLayout {...threeStepProps} />);
+    it('shows step 1 as current initially', async () => {
+      const { getByText } = await render(<CardPinLayout {...threeStepProps} />);
 
       expect(getByText('Current PIN (current)')).toBeTruthy();
     });
 
-    it('shows step 2 as current when currentStep is 2', () => {
-      const { getByText } = render(<CardPinLayout {...threeStepProps} currentStep={2} />);
+    it('shows step 2 as current when currentStep is 2', async () => {
+      const { getByText } = await render(<CardPinLayout {...threeStepProps} currentStep={2} />);
 
       expect(getByText('New PIN (current)')).toBeTruthy();
     });
 
-    it('shows step 3 as current when currentStep is 3', () => {
-      const { getByText } = render(<CardPinLayout {...threeStepProps} currentStep={3} />);
+    it('shows step 3 as current when currentStep is 3', async () => {
+      const { getByText } = await render(<CardPinLayout {...threeStepProps} currentStep={3} />);
 
       expect(getByText('Confirm (current)')).toBeTruthy();
     });
   });
 
   describe('rerender', () => {
-    it('updates title when props change', () => {
-      const { getByText, rerender } = render(<CardPinLayout {...defaultProps} />);
+    it('updates title when props change', async () => {
+      const { getByText, rerender } = await render(<CardPinLayout {...defaultProps} />);
 
       expect(getByText('Enter your PIN')).toBeTruthy();
 
-      rerender(<CardPinLayout {...defaultProps} title="New title" />);
+      await rerender(<CardPinLayout {...defaultProps} title="New title" />);
 
       expect(getByText('New title')).toBeTruthy();
     });
 
-    it('updates error message when props change', () => {
-      const { getByText, queryByText, rerender } = render(<CardPinLayout {...defaultProps} />);
+    it('updates error message when props change', async () => {
+      const { getByText, queryByText, rerender } = await render(
+        <CardPinLayout {...defaultProps} />,
+      );
 
       expect(queryByText('Error')).toBeNull();
 
-      rerender(<CardPinLayout {...defaultProps} errorMessage="Error" />);
+      await rerender(<CardPinLayout {...defaultProps} errorMessage="Error" />);
 
       expect(getByText('Error')).toBeTruthy();
     });
 
-    it('shows confirm button when showConfirmButton changes to true', () => {
-      const { queryByTestId, getByTestId, rerender } = render(<CardPinLayout {...defaultProps} />);
+    it('shows confirm button when showConfirmButton changes to true', async () => {
+      const { queryByTestId, getByTestId, rerender } = await render(
+        <CardPinLayout {...defaultProps} />,
+      );
 
       expect(queryByTestId('primary-button')).toBeNull();
 
-      rerender(
+      await rerender(
         <CardPinLayout
           {...defaultProps}
           showConfirmButton={true}

@@ -57,7 +57,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <NeedHelpSetting />
@@ -71,22 +71,22 @@ describe('NeedHelpSetting', () => {
     mockIsIos = false;
   });
 
-  it('opens the contact modal on tap', () => {
-    const { getByText } = renderRow();
+  it('opens the contact modal on tap', async () => {
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('Need help? Contact support'));
+    await fireEvent.press(getByText('Need help? Contact support'));
 
     expect(mockContactModal).toHaveBeenLastCalledWith(expect.objectContaining({ isVisible: true }));
     expect(mockPromptEnhancedMode).not.toHaveBeenCalled();
   });
 
-  it('opens the Enhanced prompt instead of the contact modal in Anon mode', () => {
+  it('opens the Enhanced prompt instead of the contact modal in Anon mode', async () => {
     mockIsAnonMode = true;
 
-    const { getByLabelText } = renderRow();
+    const { getByLabelText } = await renderRow();
 
     /** The gated row leaves the accessibility tree; the gate stands in for it. */
-    fireEvent.press(getByLabelText('Need help? Contact support'));
+    await fireEvent.press(getByLabelText('Need help? Contact support'));
 
     expect(mockPromptEnhancedMode).toHaveBeenCalledTimes(1);
     expect(mockContactModal).toHaveBeenLastCalledWith(
@@ -94,8 +94,8 @@ describe('NeedHelpSetting', () => {
     );
   });
 
-  it('passes the Android support message, subject and channels to the modal', () => {
-    renderRow();
+  it('passes the Android support message, subject and channels to the modal', async () => {
+    await renderRow();
 
     expect(mockContactModal).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -107,10 +107,10 @@ describe('NeedHelpSetting', () => {
     );
   });
 
-  it('names iOS in the support message on iOS', () => {
+  it('names iOS in the support message on iOS', async () => {
     mockIsIos = true;
 
-    renderRow();
+    await renderRow();
 
     expect(mockContactModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ messageBody: 'message from iOS 1.0.0' }),

@@ -31,31 +31,31 @@ processors:
     actions:
       - key: graphql.variables.input.code
         action: update
-        value: "<redacted>"
+        value: '<redacted>'
       - key: code.function.params.code
         action: update
-        value: "<redacted>"
+        value: '<redacted>'
       - key: code.function.params.authToken
         action: update
-        value: "<redacted>"
+        value: '<redacted>'
       - key: code.function.params.totpCode
         action: update
-        value: "<redacted>"
+        value: '<redacted>'
       - key: graphql.variables.input.totpCode
         action: update
-        value: "<redacted>"
+        value: '<redacted>'
       - key: graphql.variables.input.authToken
         action: update
-        value: "<redacted>"
+        value: '<redacted>'
 
 exporters:
   logging:
     loglevel: debug
   otlp:
-    endpoint: "api.honeycomb.io:443"
+    endpoint: 'api.honeycomb.io:443'
     headers:
-      "x-honeycomb-team": ${HONEYCOMB_API_KEY}
-      "x-honeycomb-dataset": ${HONEYCOMB_DATASET}
+      'x-honeycomb-team': ${HONEYCOMB_API_KEY}
+      'x-honeycomb-dataset': ${HONEYCOMB_DATASET}
 
 extensions:
   health_check:

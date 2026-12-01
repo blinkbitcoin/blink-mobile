@@ -30,8 +30,8 @@ describe('PercentageSelector', () => {
     jest.clearAllMocks();
   });
 
-  it('renders default percentage options', () => {
-    const { getByText } = render(
+  it('renders default percentage options', async () => {
+    const { getByText } = await render(
       <PercentageSelector isLocked={false} loadingPercent={null} onSelect={mockOnSelect} />,
     );
 
@@ -41,9 +41,9 @@ describe('PercentageSelector', () => {
     expect(getByText('100%')).toBeTruthy();
   });
 
-  it('renders custom percentage options', () => {
+  it('renders custom percentage options', async () => {
     const customOptions = [10, 20, 30];
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       <PercentageSelector
         isLocked={false}
         loadingPercent={null}
@@ -58,29 +58,29 @@ describe('PercentageSelector', () => {
     expect(queryByText('25%')).toBeNull();
   });
 
-  it('calls onSelect when a percentage button is pressed', () => {
-    const { getByText } = render(
+  it('calls onSelect when a percentage button is pressed', async () => {
+    const { getByText } = await render(
       <PercentageSelector isLocked={false} loadingPercent={null} onSelect={mockOnSelect} />,
     );
 
-    fireEvent.press(getByText('50%'));
+    await fireEvent.press(getByText('50%'));
 
     expect(mockOnSelect).toHaveBeenCalledWith(50);
     expect(mockOnSelect).toHaveBeenCalledTimes(1);
   });
 
-  it('does not call onSelect when isLocked is true', () => {
-    const { getByText } = render(
+  it('does not call onSelect when isLocked is true', async () => {
+    const { getByText } = await render(
       <PercentageSelector isLocked={true} loadingPercent={null} onSelect={mockOnSelect} />,
     );
 
-    fireEvent.press(getByText('50%'));
+    await fireEvent.press(getByText('50%'));
 
     expect(mockOnSelect).not.toHaveBeenCalled();
   });
 
-  it('shows ActivityIndicator when loadingPercent matches option', () => {
-    const { getByTestId, queryByText } = render(
+  it('shows ActivityIndicator when loadingPercent matches option', async () => {
+    const { getByTestId, queryByText } = await render(
       <PercentageSelector
         isLocked={false}
         loadingPercent={75}
@@ -93,8 +93,8 @@ describe('PercentageSelector', () => {
     expect(queryByText('75%')).toBeNull();
   });
 
-  it('shows percentage text when not loading', () => {
-    const { getByText } = render(
+  it('shows percentage text when not loading', async () => {
+    const { getByText } = await render(
       <PercentageSelector isLocked={false} loadingPercent={25} onSelect={mockOnSelect} />,
     );
 
@@ -103,16 +103,16 @@ describe('PercentageSelector', () => {
     expect(getByText('100%')).toBeTruthy();
   });
 
-  it('uses default testIdPrefix when not provided', () => {
-    const { getByTestId } = render(
+  it('uses default testIdPrefix when not provided', async () => {
+    const { getByTestId } = await render(
       <PercentageSelector isLocked={false} loadingPercent={null} onSelect={mockOnSelect} />,
     );
 
     expect(getByTestId('convert-25%')).toBeTruthy();
   });
 
-  it('uses custom testIdPrefix when provided', () => {
-    const { getByTestId } = render(
+  it('uses custom testIdPrefix when provided', async () => {
+    const { getByTestId } = await render(
       <PercentageSelector
         isLocked={false}
         loadingPercent={null}
@@ -124,8 +124,8 @@ describe('PercentageSelector', () => {
     expect(getByTestId('custom-25%')).toBeTruthy();
   });
 
-  it('marks the selected percentage as pressed and leaves the rest unpressed', () => {
-    const { getByTestId } = render(
+  it('marks the selected percentage as pressed and leaves the rest unpressed', async () => {
+    const { getByTestId } = await render(
       <PercentageSelector
         isLocked={false}
         loadingPercent={null}
@@ -139,8 +139,8 @@ describe('PercentageSelector', () => {
     expect(getByTestId('convert-50%').props.accessibilityState.selected).toBe(false);
   });
 
-  it('does not mark a chip as pressed while it is loading', () => {
-    const { getByTestId } = render(
+  it('does not mark a chip as pressed while it is loading', async () => {
+    const { getByTestId } = await render(
       <PercentageSelector
         isLocked={false}
         loadingPercent={100}
@@ -153,8 +153,8 @@ describe('PercentageSelector', () => {
     expect(getByTestId('convert-100%').props.accessibilityState.selected).toBe(false);
   });
 
-  it('disables the chips in disabledOptions while the rest stay tappable', () => {
-    const { getByText, getByTestId } = render(
+  it('disables the chips in disabledOptions while the rest stay tappable', async () => {
+    const { getByText, getByTestId } = await render(
       <PercentageSelector
         isLocked={false}
         loadingPercent={null}
@@ -167,10 +167,10 @@ describe('PercentageSelector', () => {
     expect(getByTestId('convert-25%').props.accessibilityState.disabled).toBe(true);
     expect(getByTestId('convert-100%').props.accessibilityState.disabled).toBe(false);
 
-    fireEvent.press(getByText('25%'));
+    await fireEvent.press(getByText('25%'));
     expect(mockOnSelect).not.toHaveBeenCalled();
 
-    fireEvent.press(getByText('100%'));
+    await fireEvent.press(getByText('100%'));
     expect(mockOnSelect).toHaveBeenCalledWith(100);
   });
 });

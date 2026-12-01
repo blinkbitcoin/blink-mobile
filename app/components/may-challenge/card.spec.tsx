@@ -19,7 +19,7 @@ loadLocale('en');
 const MAY_1 = Date.UTC(2024, 4, 1, 6, 0, 0);
 const JUNE_1 = Date.UTC(2024, 5, 1, 6, 0, 0);
 
-const renderCard = () =>
+const renderCard = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -37,39 +37,43 @@ afterEach(() => {
 });
 
 describe('MayChallengeCard', () => {
-  it('shows nothing before the challenge has started', () => {
+  it('shows nothing before the challenge has started', async () => {
     jest.setSystemTime(MAY_1 - 1000);
-    const { queryByText } = renderCard();
+    const { queryByText } = await renderCard();
 
     expect(queryByText('May Challenge!')).toBeNull();
   });
 
-  it('shows nothing once the challenge is over, and stops counting', () => {
+  it('shows nothing once the challenge is over, and stops counting', async () => {
     jest.setSystemTime(JUNE_1 + 1000);
-    const { queryByText } = renderCard();
+    /** The countdown ticks on an interval. `jest.getTimerCount()` cannot tell it apart from the
+     *  timers the async test renderer itself leaves scheduled, so watch for the interval. */
+    const setIntervalSpy = jest.spyOn(global, 'setInterval');
+    const { queryByText } = await renderCard();
 
     expect(queryByText('May Challenge!')).toBeNull();
-    expect(jest.getTimerCount()).toBe(0);
+    expect(setIntervalSpy).not.toHaveBeenCalled();
+    setIntervalSpy.mockRestore();
   });
 
-  it('appears by itself once the start time passes', () => {
+  it('appears by itself once the start time passes', async () => {
     // Hidden, but already ticking: the first tick after the start changes the
     // countdown, and that re-render is what brings the card in.
     jest.setSystemTime(MAY_1 - 1000);
-    const { queryByText, getByText } = renderCard();
+    const { queryByText, getByText } = await renderCard();
     expect(queryByText('May Challenge!')).toBeNull();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2000);
     });
 
     expect(getByText('May Challenge!')).toBeTruthy();
   });
 
-  it('shows the challenge with the time left until June 1', () => {
+  it('shows the challenge with the time left until June 1', async () => {
     // One day, two hours, three minutes and four seconds before the end.
     jest.setSystemTime(JUNE_1 - (86400 + 2 * 3600 + 3 * 60 + 4) * 1000);
-    const { getByText } = renderCard();
+    const { getByText } = await renderCard();
 
     expect(getByText('May Challenge!')).toBeTruthy();
     expect(
@@ -80,43 +84,43 @@ describe('MayChallengeCard', () => {
     expect(getByText('01:02:03:04')).toBeTruthy();
   });
 
-  it('counts down once a second', () => {
+  it('counts down once a second', async () => {
     jest.setSystemTime(JUNE_1 - 10_000);
-    const { getByText } = renderCard();
+    const { getByText } = await renderCard();
     expect(getByText('00:00:00:10')).toBeTruthy();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1000);
     });
     expect(getByText('00:00:00:09')).toBeTruthy();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(3000);
     });
     expect(getByText('00:00:00:06')).toBeTruthy();
   });
 
-  it('stops its timer when it goes away', () => {
+  it('stops its timer when it goes away', async () => {
     jest.setSystemTime(JUNE_1 - 10_000);
     const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-    const { unmount } = renderCard();
+    const { unmount } = await renderCard();
     expect(clearIntervalSpy).not.toHaveBeenCalled();
 
-    unmount();
+    await unmount();
 
     expect(clearIntervalSpy).toHaveBeenCalledTimes(1);
     clearIntervalSpy.mockRestore();
   });
 
-  it('opens the challenge dialog when tapped', () => {
+  it('opens the challenge dialog when tapped', async () => {
     jest.setSystemTime(MAY_1 + 1000);
-    const view = renderCard();
+    const view = await renderCard();
     expect(view.queryByText('challenge dialog open')).toBeNull();
 
     // The card reacts on release, after its press-in squeeze.
     const card = view.getByText('May Challenge!');
-    fireEvent(card, 'pressIn');
-    fireEvent(card, 'pressOut');
+    await fireEvent(card, 'pressIn');
+    await fireEvent(card, 'pressOut');
 
     expect(view.getByText('challenge dialog open')).toBeTruthy();
   });

@@ -35,7 +35,7 @@ import { UsdConvertAmountRows } from '@app/components/usd-convert-to-btc-modal/u
 loadLocale('en');
 const LL = i18nObject('en');
 
-const renderRows = () =>
+const renderRows = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -47,7 +47,7 @@ const renderRows = () =>
 describe('UsdConvertAmountRows', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('shows the dollar balance and its approximate bitcoin value', () => {
+  it('shows the dollar balance and its approximate bitcoin value', async () => {
     const convert = jest.fn((_amount: unknown, toCurrency: string) => ({
       amount: 129184,
       currency: toCurrency,
@@ -55,7 +55,7 @@ describe('UsdConvertAmountRows', () => {
     }));
     mockConvertMoneyAmount = convert;
 
-    const { getByText } = renderRows();
+    const { getByText } = await renderRows();
 
     expect(getByText(LL.ConvertDollarToBitcoinModal.body())).toBeTruthy();
     expect(getByText(LL.ConvertDollarToBitcoinModal.youHave())).toBeTruthy();
@@ -65,20 +65,20 @@ describe('UsdConvertAmountRows', () => {
     expect(convert).toHaveBeenCalledWith(toUsdMoneyAmount(10001), 'BTC');
   });
 
-  it('leaves the bitcoin value empty while no price conversion is available', () => {
+  it('leaves the bitcoin value empty while no price conversion is available', async () => {
     mockConvertMoneyAmount = undefined;
 
-    const { getByText, queryByText } = renderRows();
+    const { getByText, queryByText } = await renderRows();
 
     expect(getByText('USD:10001')).toBeTruthy();
     expect(queryByText(/BTC:/)).toBeNull();
     expect(mockFormatMoneyAmount).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves the bitcoin value empty when the conversion yields nothing', () => {
+  it('leaves the bitcoin value empty when the conversion yields nothing', async () => {
     mockConvertMoneyAmount = () => undefined;
 
-    const { queryByText } = renderRows();
+    const { queryByText } = await renderRows();
 
     expect(queryByText(/BTC:/)).toBeNull();
     expect(mockFormatMoneyAmount).toHaveBeenCalledTimes(1);

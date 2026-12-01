@@ -23,7 +23,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <ThemeScreen />
@@ -36,8 +36,8 @@ describe('ThemeScreen', () => {
     mockUseEffectiveTheme.mockReturnValue({ theme: 'system', setTheme: mockSetTheme });
   });
 
-  it('lists the three theme options and the info text', () => {
-    const { getByText } = renderScreen();
+  it('lists the three theme options and the info text', async () => {
+    const { getByText } = await renderScreen();
 
     expect(getByText('System setting')).toBeTruthy();
     expect(getByText('Light mode')).toBeTruthy();
@@ -46,10 +46,10 @@ describe('ThemeScreen', () => {
   });
 
   it('sets the chosen theme when an option is tapped', async () => {
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Dark mode'));
+      await fireEvent.press(getByText('Dark mode'));
     });
 
     expect(mockSetTheme).toHaveBeenCalledTimes(1);
@@ -58,16 +58,16 @@ describe('ThemeScreen', () => {
 
   it('does not set the theme again when the current option is tapped', async () => {
     mockUseEffectiveTheme.mockReturnValue({ theme: 'light', setTheme: mockSetTheme });
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Light mode'));
+      await fireEvent.press(getByText('Light mode'));
     });
 
     expect(mockSetTheme).not.toHaveBeenCalled();
 
     await act(async () => {
-      fireEvent.press(getByText('System setting'));
+      await fireEvent.press(getByText('System setting'));
     });
 
     expect(mockSetTheme).toHaveBeenCalledWith('system');

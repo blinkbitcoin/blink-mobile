@@ -3,9 +3,8 @@ import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type React from 'react';
-import { ActivityIndicator } from 'react-native';
 
 // The gesture-handler ScrollView sets state on a timer after mount, which only adds act() noise here
 jest.mock('react-native-gesture-handler', () => ({
@@ -81,6 +80,8 @@ const wrap = (ui: React.ReactElement, mode: 'light' | 'dark' = 'light') => (
   </ThemeProvider>
 );
 
+const spinners = () => screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+
 const walletsData = (wallets: { id: string; walletCurrency: string }[]) => ({
   me: {
     id: 'user-1',
@@ -104,8 +105,8 @@ describe('SetDefaultAccountModalUI', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the title, description and both balance options', () => {
-    const { getByText } = render(wrap(<SetDefaultAccountModalUI {...baseProps} />));
+  it('renders the title, description and both balance options', async () => {
+    const { getByText } = await render(wrap(<SetDefaultAccountModalUI {...baseProps} />));
 
     expect(getByText(LL.SetAccountModal.title())).toBeTruthy();
     expect(getByText(LL.SetAccountModal.description())).toBeTruthy();
@@ -113,28 +114,28 @@ describe('SetDefaultAccountModalUI', () => {
     expect(getByText(LL.SetAccountModal.stablesatsTag())).toBeTruthy();
   });
 
-  it('renders nothing when not visible', () => {
-    const { queryByTestId } = render(
+  it('renders nothing when not visible', async () => {
+    const { queryByTestId } = await render(
       wrap(<SetDefaultAccountModalUI {...baseProps} isVisible={false} />),
     );
 
     expect(queryByTestId('modal')).toBeNull();
   });
 
-  it('toggles the modal from the close icon, the backdrop and the back button', () => {
-    const { getByTestId } = render(wrap(<SetDefaultAccountModalUI {...baseProps} />));
+  it('toggles the modal from the close icon, the backdrop and the back button', async () => {
+    const { getByTestId } = await render(wrap(<SetDefaultAccountModalUI {...baseProps} />));
 
-    fireEvent.press(getByTestId('icon-close'));
+    await fireEvent.press(getByTestId('icon-close'));
     getByTestId('modal').props.onBackdropPress();
     getByTestId('modal').props.onBackButtonPress();
 
     expect(baseProps.toggleModal).toHaveBeenCalledTimes(3);
   });
 
-  it('calls the matching handler for each balance option', () => {
+  it('calls the matching handler for each balance option', async () => {
     const onPressBtcAccount = jest.fn();
     const onPressUsdAccount = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(
         <SetDefaultAccountModalUI
           {...baseProps}
@@ -144,44 +145,44 @@ describe('SetDefaultAccountModalUI', () => {
       ),
     );
 
-    fireEvent.press(getByText(LL.SetAccountModal.bitcoinTag()));
+    await fireEvent.press(getByText(LL.SetAccountModal.bitcoinTag()));
     expect(onPressBtcAccount).toHaveBeenCalledTimes(1);
     expect(onPressUsdAccount).not.toHaveBeenCalled();
 
-    fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
+    await fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
     expect(onPressUsdAccount).toHaveBeenCalledTimes(1);
   });
 
-  it('replaces the bitcoin option with a spinner while it is loading', () => {
-    const { queryByText, getByText } = render(
+  it('replaces the bitcoin option with a spinner while it is loading', async () => {
+    const { queryByText, getByText } = await render(
       wrap(<SetDefaultAccountModalUI {...baseProps} loadingBtcAccount={true} />),
     );
 
     expect(queryByText(LL.SetAccountModal.bitcoinTag())).toBeNull();
     expect(getByText(LL.SetAccountModal.stablesatsTag())).toBeTruthy();
-    expect(screen.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(1);
+    expect(spinners()).toHaveLength(1);
   });
 
-  it('replaces the dollar option with a spinner while it is loading', () => {
-    const { queryByText, getByText } = render(
+  it('replaces the dollar option with a spinner while it is loading', async () => {
+    const { queryByText, getByText } = await render(
       wrap(<SetDefaultAccountModalUI {...baseProps} loadingUsdAccount={true} />),
     );
 
     expect(queryByText(LL.SetAccountModal.stablesatsTag())).toBeNull();
     expect(getByText(LL.SetAccountModal.bitcoinTag())).toBeTruthy();
-    expect(screen.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(1);
+    expect(spinners()).toHaveLength(1);
   });
 
-  it('uses a white scroll indicator in dark mode and black in light mode', () => {
-    const light = render(wrap(<SetDefaultAccountModalUI {...baseProps} />, 'light'));
+  it('uses a white scroll indicator in dark mode and black in light mode', async () => {
+    const light = await render(wrap(<SetDefaultAccountModalUI {...baseProps} />, 'light'));
     expect(
-      light.UNSAFE_root.findAll((node) => node.props.indicatorStyle === 'black').length,
+      light.container.queryAll((node) => node.props.indicatorStyle === 'black').length,
     ).toBeGreaterThan(0);
-    light.unmount();
+    await light.unmount();
 
-    const dark = render(wrap(<SetDefaultAccountModalUI {...baseProps} />, 'dark'));
+    const dark = await render(wrap(<SetDefaultAccountModalUI {...baseProps} />, 'dark'));
     expect(
-      dark.UNSAFE_root.findAll((node) => node.props.indicatorStyle === 'white').length,
+      dark.container.queryAll((node) => node.props.indicatorStyle === 'white').length,
     ).toBeGreaterThan(0);
   });
 });
@@ -189,7 +190,7 @@ describe('SetDefaultAccountModalUI', () => {
 describe('SetDefaultAccountModal', () => {
   const toggleModal = jest.fn();
 
-  const renderModal = () =>
+  const renderModal = async () =>
     render(wrap(<SetDefaultAccountModal isVisible={true} toggleModal={toggleModal} />));
 
   beforeEach(() => {
@@ -199,17 +200,17 @@ describe('SetDefaultAccountModal', () => {
     mockUpdateDefaultWallet.mockResolvedValue({ data: {} });
   });
 
-  it('reads the wallets from the cache only', () => {
-    renderModal();
+  it('reads the wallets from the cache only', async () => {
+    await renderModal();
 
     expect(mockQueryOptions).toEqual({ fetchPolicy: 'cache-only' });
   });
 
   it('sets the BTC wallet as default, marks the modal shown and closes', async () => {
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.SetAccountModal.bitcoinTag()));
+      await fireEvent.press(getByText(LL.SetAccountModal.bitcoinTag()));
     });
 
     expect(mockUpdateDefaultWallet).toHaveBeenCalledWith({
@@ -221,10 +222,10 @@ describe('SetDefaultAccountModal', () => {
   });
 
   it('sets the USD wallet as default, marks the modal shown and closes', async () => {
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
+      await fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
     });
 
     expect(mockUpdateDefaultWallet).toHaveBeenCalledWith({
@@ -242,18 +243,18 @@ describe('SetDefaultAccountModal', () => {
         resolveMutation = resolve;
       }),
     );
-    const { getByText, queryByText } = renderModal();
+    const { getByText, queryByText } = await renderModal();
 
-    await act(async () => {
-      fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
-    });
+    /** Not awaited: the press settles only once the mutation does. */
+    const press = fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
 
+    await waitFor(() => expect(spinners()).toHaveLength(1));
     expect(queryByText(LL.SetAccountModal.stablesatsTag())).toBeNull();
-    expect(screen.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(1);
     expect(toggleModal).not.toHaveBeenCalled();
 
     await act(async () => {
       resolveMutation({ data: {} });
+      await press;
     });
 
     expect(getByText(LL.SetAccountModal.stablesatsTag())).toBeTruthy();
@@ -263,10 +264,10 @@ describe('SetDefaultAccountModal', () => {
   it('reports a failed BTC update and still closes as acknowledged', async () => {
     const failure = new Error('network down');
     mockUpdateDefaultWallet.mockRejectedValue(failure);
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.SetAccountModal.bitcoinTag()));
+      await fireEvent.press(getByText(LL.SetAccountModal.bitcoinTag()));
     });
 
     expect(mockReportError).toHaveBeenCalledWith('set-default-account-modal', failure);
@@ -277,10 +278,10 @@ describe('SetDefaultAccountModal', () => {
   it('reports a failed USD update and still closes as acknowledged', async () => {
     const failure = new Error('network down');
     mockUpdateDefaultWallet.mockRejectedValue(failure);
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
+      await fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
     });
 
     expect(mockReportError).toHaveBeenCalledWith('set-default-account-modal', failure);
@@ -290,13 +291,13 @@ describe('SetDefaultAccountModal', () => {
 
   it('skips the mutation but still closes when the cache has no wallets', async () => {
     mockQueryData = undefined;
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.SetAccountModal.bitcoinTag()));
+      await fireEvent.press(getByText(LL.SetAccountModal.bitcoinTag()));
     });
     await act(async () => {
-      fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
+      await fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
     });
 
     expect(mockUpdateDefaultWallet).not.toHaveBeenCalled();
@@ -306,15 +307,15 @@ describe('SetDefaultAccountModal', () => {
 
   it('only updates the wallet that exists in the cache', async () => {
     mockQueryData = walletsData([{ id: 'btc-wallet', walletCurrency: 'BTC' }]);
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
+      await fireEvent.press(getByText(LL.SetAccountModal.stablesatsTag()));
     });
     expect(mockUpdateDefaultWallet).not.toHaveBeenCalled();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.SetAccountModal.bitcoinTag()));
+      await fireEvent.press(getByText(LL.SetAccountModal.bitcoinTag()));
     });
     expect(mockUpdateDefaultWallet).toHaveBeenCalledWith({
       variables: { input: { walletId: 'btc-wallet' } },

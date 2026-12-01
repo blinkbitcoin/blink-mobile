@@ -28,7 +28,7 @@ jest.mock('@app/utils/run-when-idle', () => ({
   },
 }));
 
-const runIdleTasks = () =>
+const runIdleTasks = async () =>
   act(() => {
     for (const task of mockIdleTasks) task();
     mockIdleTasks.clear();
@@ -81,8 +81,10 @@ describe('useSelfCustodialTransactionFragments', () => {
     mockConvertMoneyAmount.mockReturnValue(undefined);
   });
 
-  it('maps self-custodial transactions to the shared fragment shape', () => {
-    const { result } = renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
+  it('maps self-custodial transactions to the shared fragment shape', async () => {
+    const { result } = await renderHook(() =>
+      useSelfCustodialTransactionFragments([makeTransaction()]),
+    );
 
     expect(result.current).toHaveLength(1);
     expect(result.current[0]).toMatchObject({
@@ -92,8 +94,8 @@ describe('useSelfCustodialTransactionFragments', () => {
     });
   });
 
-  it('drops failed payments so they never reach a history list', () => {
-    const { result } = renderHook(() =>
+  it('drops failed payments so they never reach a history list', async () => {
+    const { result } = await renderHook(() =>
       useSelfCustodialTransactionFragments([
         makeTransaction({ id: 'ok' }),
         makeTransaction({ id: 'failed', status: TransactionStatus.Failed }),
@@ -104,9 +106,9 @@ describe('useSelfCustodialTransactionFragments', () => {
   });
 
   it('primes the cache so the shared transaction item can read each fragment', async () => {
-    renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
+    await renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
     await flushEffects();
-    runIdleTasks();
+    await runIdleTasks();
 
     expect(mockBatch).toHaveBeenCalledTimes(1);
     expect(mockWriteFragment).toHaveBeenCalledWith(
@@ -115,39 +117,45 @@ describe('useSelfCustodialTransactionFragments', () => {
   });
 
   it('skips the cache write when there is nothing to prime', async () => {
-    renderHook(() => useSelfCustodialTransactionFragments([]));
+    await renderHook(() => useSelfCustodialTransactionFragments([]));
     await flushEffects();
-    runIdleTasks();
+    await runIdleTasks();
 
     expect(mockBatch).not.toHaveBeenCalled();
   });
 
-  it('still maps when no price conversion is available yet', () => {
+  it('still maps when no price conversion is available yet', async () => {
     mockConvertMoneyAmount.mockReturnValue(undefined);
 
-    const { result } = renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
+    const { result } = await renderHook(() =>
+      useSelfCustodialTransactionFragments([makeTransaction()]),
+    );
 
     expect(result.current).toHaveLength(1);
     expect(result.current[0].settlementDisplayCurrency).toBe('BTC');
   });
 
-  it('formats display amounts once the price conversion is ready', () => {
+  it('formats display amounts once the price conversion is ready', async () => {
     mockConvertMoneyAmount.mockReturnValue((amount: { amount: number }) => ({
       amount: amount.amount,
       currency: 'DisplayCurrency',
       currencyCode: 'USD',
     }));
 
-    const { result } = renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
+    const { result } = await renderHook(() =>
+      useSelfCustodialTransactionFragments([makeTransaction()]),
+    );
 
     expect(result.current[0].settlementDisplayCurrency).toBe('USD');
   });
 
   it('never writes to the cache once it has unmounted', async () => {
-    const { unmount } = renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
+    const { unmount } = await renderHook(() =>
+      useSelfCustodialTransactionFragments([makeTransaction()]),
+    );
     unmount();
     await flushEffects();
-    runIdleTasks();
+    await runIdleTasks();
 
     expect(mockBatch).not.toHaveBeenCalled();
   });

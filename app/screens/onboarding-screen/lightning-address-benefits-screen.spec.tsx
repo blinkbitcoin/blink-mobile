@@ -33,8 +33,8 @@ describe('LightningBenefitsScreen', () => {
     LL = i18nObject('en');
   });
 
-  it('renders title and description', () => {
-    const { getByText } = render(
+  it('renders title and description', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <LightningBenefitsScreen route={route} />
       </ContextForScreen>,
@@ -48,8 +48,8 @@ describe('LightningBenefitsScreen', () => {
     expect(getByText(LL.OnboardingScreen.lightningBenefits.blinkToolsDescription())).toBeTruthy();
   });
 
-  it('renders icon with testID', () => {
-    const { getByTestId } = render(
+  it('renders icon with testID', async () => {
+    const { getByTestId } = await render(
       <ContextForScreen>
         <LightningBenefitsScreen route={route} />
       </ContextForScreen>,
@@ -58,42 +58,42 @@ describe('LightningBenefitsScreen', () => {
     expect(getByTestId('icon-lightning-address')).toBeTruthy();
   });
 
-  it('navigates to setLightningAddress on primary button press', () => {
+  it('navigates to setLightningAddress on primary button press', async () => {
     const mockNavigate = jest.fn();
     (useNavigation as jest.Mock).mockReturnValue({
       navigate: mockNavigate,
       addListener: mockAddListener,
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <LightningBenefitsScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByText(LL.OnboardingScreen.lightningBenefits.primaryButton()));
+    await fireEvent.press(getByText(LL.OnboardingScreen.lightningBenefits.primaryButton()));
     expect(mockNavigate).toHaveBeenCalledWith('setLightningAddress', { onboarding: true });
   });
 
-  it('navigates to supportScreen on secondary button press', () => {
+  it('navigates to supportScreen on secondary button press', async () => {
     const mockNavigate = jest.fn();
     (useNavigation as jest.Mock).mockReturnValue({
       navigate: mockNavigate,
       addListener: mockAddListener,
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <LightningBenefitsScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByText(LL.common.notNow()));
+    await fireEvent.press(getByText(LL.common.notNow()));
     expect(mockNavigate).toHaveBeenCalledWith('onboarding', { screen: 'supportScreen' });
   });
 
-  it('renders both action buttons', () => {
-    const { getByText } = render(
+  it('renders both action buttons', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <LightningBenefitsScreen route={route} />
       </ContextForScreen>,
@@ -108,7 +108,7 @@ describe('LightningBenefitsScreen', () => {
       preventDefault: () => void;
     }) => void;
 
-    const renderAndCaptureHandler = () => {
+    const renderAndCaptureHandler = async () => {
       const unsubscribe = jest.fn();
       let handler: BeforeRemoveHandler | undefined;
       const addListener = jest.fn((event: string, listener: BeforeRemoveHandler) => {
@@ -117,7 +117,7 @@ describe('LightningBenefitsScreen', () => {
       });
       (useNavigation as jest.Mock).mockReturnValue({ navigate: jest.fn(), addListener });
 
-      const utils = render(
+      const utils = await render(
         <ContextForScreen>
           <LightningBenefitsScreen
             route={{ ...route, params: { onboarding: true, canGoBack: false } }}
@@ -134,8 +134,8 @@ describe('LightningBenefitsScreen', () => {
       return preventDefault;
     };
 
-    it('blocks POP and GO_BACK but allows other removals when canGoBack is false', () => {
-      const { addListener, getHandler } = renderAndCaptureHandler();
+    it('blocks POP and GO_BACK but allows other removals when canGoBack is false', async () => {
+      const { addListener, getHandler } = await renderAndCaptureHandler();
 
       expect(addListener).toHaveBeenCalledWith('beforeRemove', expect.any(Function));
       expect(fire(getHandler(), 'POP')).toHaveBeenCalledTimes(1);
@@ -143,20 +143,20 @@ describe('LightningBenefitsScreen', () => {
       expect(fire(getHandler(), 'NAVIGATE')).not.toHaveBeenCalled();
     });
 
-    it('removes the back-blocking listener on unmount when canGoBack is false', () => {
-      const { unmount, unsubscribe } = renderAndCaptureHandler();
+    it('removes the back-blocking listener on unmount when canGoBack is false', async () => {
+      const { unmount, unsubscribe } = await renderAndCaptureHandler();
 
       expect(unsubscribe).not.toHaveBeenCalled();
-      unmount();
+      await unmount();
       expect(unsubscribe).toHaveBeenCalledTimes(1);
     });
   });
 
-  it('does not block back navigation when canGoBack is true', () => {
+  it('does not block back navigation when canGoBack is true', async () => {
     const addListener = jest.fn(() => jest.fn());
     (useNavigation as jest.Mock).mockReturnValue({ navigate: jest.fn(), addListener });
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningBenefitsScreen
           route={{ ...route, params: { onboarding: true, canGoBack: true } }}
@@ -167,11 +167,11 @@ describe('LightningBenefitsScreen', () => {
     expect(addListener).not.toHaveBeenCalled();
   });
 
-  it('does not block back navigation when canGoBack is missing', () => {
+  it('does not block back navigation when canGoBack is missing', async () => {
     const addListener = jest.fn(() => jest.fn());
     (useNavigation as jest.Mock).mockReturnValue({ navigate: jest.fn(), addListener });
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningBenefitsScreen route={{ ...route, params: { onboarding: true } }} />
       </ContextForScreen>,

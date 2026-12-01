@@ -193,8 +193,8 @@ describe('AccountScreen', () => {
       mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
     });
 
-    it('renders Wallet identifier, Lightning address, and Backup status fields', () => {
-      const { getByText, getByTestId } = render(<AccountScreen />);
+    it('renders Wallet identifier, Lightning address, and Backup status fields', async () => {
+      const { getByText, getByTestId } = await render(<AccountScreen />);
 
       expect(getByText('Wallet identifier')).toBeTruthy();
       expect(getByText('Lightning address')).toBeTruthy();
@@ -202,31 +202,31 @@ describe('AccountScreen', () => {
       expect(getByTestId('account-info-backup-status').props.children).toBe('Backup complete');
     });
 
-    it('hides custodial-only rows', () => {
-      const { queryByTestId } = render(<AccountScreen />);
+    it('hides custodial-only rows', async () => {
+      const { queryByTestId } = await render(<AccountScreen />);
 
       expect(queryByTestId('upgrade-trial')).toBeNull();
       expect(queryByTestId('account-id')).toBeNull();
     });
 
-    it('still renders the Danger zone row', () => {
-      const { getByTestId } = render(<AccountScreen />);
+    it('still renders the Danger zone row', async () => {
+      const { getByTestId } = await render(<AccountScreen />);
 
       expect(getByTestId('danger-zone')).toBeTruthy();
     });
 
-    it('shows Backup not complete when backup is pending', () => {
+    it('shows Backup not complete when backup is pending', async () => {
       mockUseBackupState.mockReturnValue({
         backupState: { status: BackupStatus.Pending },
       });
 
-      const { getByTestId } = render(<AccountScreen />);
+      const { getByTestId } = await render(<AccountScreen />);
 
       expect(getByTestId('account-info-backup-status').props.children).toBe('Backup not complete');
     });
 
     it('pull-to-refresh refreshes the self-custodial wallets and never hits updateCurrentProfile', async () => {
-      render(<AccountScreen />);
+      await render(<AccountScreen />);
 
       await act(async () => {
         await captureRefreshControl.onRefresh?.();
@@ -239,7 +239,7 @@ describe('AccountScreen', () => {
     it('clears the refreshing flag even when the self-custodial refresh rejects', async () => {
       mockRefreshSelfCustodialWallets.mockRejectedValueOnce(new Error('offline'));
 
-      render(<AccountScreen />);
+      await render(<AccountScreen />);
 
       await act(async () => {
         try {
@@ -252,7 +252,7 @@ describe('AccountScreen', () => {
       expect(captureRefreshControl.refreshing).toBe(false);
     });
 
-    it('hides the Lightning address field when the wallet has no LN address yet', () => {
+    it('hides the Lightning address field when the wallet has no LN address yet', async () => {
       mockUseAccountInfo.mockReturnValue({
         identityPubkey: 'abc',
         lightningAddress: null,
@@ -260,7 +260,7 @@ describe('AccountScreen', () => {
         error: null,
       });
 
-      const { queryByText } = render(<AccountScreen />);
+      const { queryByText } = await render(<AccountScreen />);
 
       expect(queryByText('Lightning address')).toBeNull();
     });
@@ -272,7 +272,7 @@ describe('AccountScreen', () => {
     });
 
     it('pull-to-refresh calls updateCurrentProfile (custodial behavior unchanged)', async () => {
-      render(<AccountScreen />);
+      await render(<AccountScreen />);
 
       await act(async () => {
         await captureRefreshControl.onRefresh?.();
@@ -285,7 +285,7 @@ describe('AccountScreen', () => {
     it('clears the refreshing flag even when updateCurrentProfile rejects', async () => {
       mockUpdateCurrentProfile.mockRejectedValueOnce(new Error('offline'));
 
-      render(<AccountScreen />);
+      await render(<AccountScreen />);
 
       await act(async () => {
         try {
@@ -298,8 +298,8 @@ describe('AccountScreen', () => {
       expect(captureRefreshControl.refreshing).toBe(false);
     });
 
-    it('renders the existing custodial layout (AccountId + upgrade rows)', () => {
-      const { getByTestId, queryByText } = render(<AccountScreen />);
+    it('renders the existing custodial layout (AccountId + upgrade rows)', async () => {
+      const { getByTestId, queryByText } = await render(<AccountScreen />);
 
       expect(getByTestId('account-id')).toBeTruthy();
       expect(getByTestId('upgrade-trial')).toBeTruthy();
@@ -307,8 +307,8 @@ describe('AccountScreen', () => {
       expect(queryByText('Backup status')).toBeNull();
     });
 
-    it('still renders the Danger zone row', () => {
-      const { getByTestId } = render(<AccountScreen />);
+    it('still renders the Danger zone row', async () => {
+      const { getByTestId } = await render(<AccountScreen />);
 
       expect(getByTestId('danger-zone')).toBeTruthy();
     });

@@ -4,7 +4,7 @@ import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { ActivityIndicator, Text as ReactNativeText, View } from 'react-native';
+import { Text as ReactNativeText, View } from 'react-native';
 
 jest.mock('@app/components/screen', () => ({
   Screen: ({ children }: React.PropsWithChildren) => <View>{children}</View>,
@@ -15,6 +15,9 @@ jest.mock('@app/components/atomic/galoy-error-box', () => ({
     <ReactNativeText testID="error-box">{errorMessage}</ReactNativeText>
   ),
 }));
+
+// Host ActivityIndicator elements currently on screen.
+const spinners = () => screen.container.queryAll((node) => node.type === 'ActivityIndicator');
 
 // The spinner takes its color from the navigation theme, not the rn-vui one.
 const navigationTheme = {
@@ -28,10 +31,10 @@ const Wrapper = ({ children }: React.PropsWithChildren) => (
   </ThemeProvider>
 );
 
-const renderCodeInput = (props: Partial<React.ComponentProps<typeof CodeInput>> = {}) => {
+const renderCodeInput = async (props: Partial<React.ComponentProps<typeof CodeInput>> = {}) => {
   const send = jest.fn();
   const setErrorMessage = jest.fn();
-  const utils = render(
+  const utils = await render(
     <CodeInput
       send={send}
       header="Enter the code"
@@ -46,8 +49,8 @@ const renderCodeInput = (props: Partial<React.ComponentProps<typeof CodeInput>> 
 };
 
 describe('CodeInput', () => {
-  it('renders the header and an empty input with a six-zero placeholder', () => {
-    const { getByText, getByTestId } = renderCodeInput();
+  it('renders the header and an empty input with a six-zero placeholder', async () => {
+    const { getByText, getByTestId } = await renderCodeInput();
 
     expect(getByText('Enter the code')).toBeTruthy();
     const input = getByTestId('code-input');
@@ -57,54 +60,54 @@ describe('CodeInput', () => {
     expect(input.props.textContentType).toBe('oneTimeCode');
   });
 
-  it('clears the error and keeps a partial, trimmed code without sending it', () => {
-    const { getByTestId, send, setErrorMessage } = renderCodeInput();
+  it('clears the error and keeps a partial, trimmed code without sending it', async () => {
+    const { getByTestId, send, setErrorMessage } = await renderCodeInput();
 
-    fireEvent.changeText(getByTestId('code-input'), ' 123 ');
+    await fireEvent.changeText(getByTestId('code-input'), ' 123 ');
 
     expect(setErrorMessage).toHaveBeenCalledWith('');
     expect(getByTestId('code-input').props.value).toBe('123');
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('sends the code once six digits are entered', () => {
-    const { getByTestId, send } = renderCodeInput();
+  it('sends the code once six digits are entered', async () => {
+    const { getByTestId, send } = await renderCodeInput();
 
-    fireEvent.changeText(getByTestId('code-input'), '123456 ');
+    await fireEvent.changeText(getByTestId('code-input'), '123456 ');
 
     expect(send).toHaveBeenCalledWith('123456');
     expect(getByTestId('code-input').props.value).toBe('123456');
   });
 
-  it('ignores input longer than six characters', () => {
-    const { getByTestId, send, setErrorMessage } = renderCodeInput();
+  it('ignores input longer than six characters', async () => {
+    const { getByTestId, send, setErrorMessage } = await renderCodeInput();
 
-    fireEvent.changeText(getByTestId('code-input'), '12');
+    await fireEvent.changeText(getByTestId('code-input'), '12');
     setErrorMessage.mockClear();
-    fireEvent.changeText(getByTestId('code-input'), '1234567');
+    await fireEvent.changeText(getByTestId('code-input'), '1234567');
 
     expect(setErrorMessage).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
     expect(getByTestId('code-input').props.value).toBe('12');
   });
 
-  it('shows the error message when there is one', () => {
-    const { getByTestId } = renderCodeInput({ errorMessage: 'Wrong code' });
+  it('shows the error message when there is one', async () => {
+    const { getByTestId } = await renderCodeInput({ errorMessage: 'Wrong code' });
 
     expect(getByTestId('error-box')).toHaveTextContent('Wrong code');
   });
 
-  it('shows no error box for an empty error message', () => {
-    const { queryByTestId } = renderCodeInput({ errorMessage: '' });
+  it('shows no error box for an empty error message', async () => {
+    const { queryByTestId } = await renderCodeInput({ errorMessage: '' });
 
     expect(queryByTestId('error-box')).toBeNull();
   });
 
-  it('shows a spinner only while loading', () => {
-    const { rerender } = renderCodeInput();
-    expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+  it('shows a spinner only while loading', async () => {
+    const { rerender } = await renderCodeInput();
+    expect(spinners()).toHaveLength(0);
 
-    rerender(
+    await rerender(
       <CodeInput
         send={jest.fn()}
         header="Enter the code"
@@ -114,7 +117,8 @@ describe('CodeInput', () => {
       />,
     );
 
-    const spinner = screen.UNSAFE_queryByType(ActivityIndicator);
+    expect(spinners()).toHaveLength(1);
+    const [spinner] = spinners();
     expect(spinner?.props.size).toBe('large');
     expect(spinner?.props.color).toBe('#0a0b0c');
   });

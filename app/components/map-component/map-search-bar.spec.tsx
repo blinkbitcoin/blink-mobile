@@ -16,10 +16,10 @@ jest.mock('@app/components/atomic/galoy-icon', () => ({
   },
 }));
 
-const renderBar = (props: Partial<React.ComponentProps<typeof MapSearchBar>> = {}) => {
+const renderBar = async (props: Partial<React.ComponentProps<typeof MapSearchBar>> = {}) => {
   const onSearchPress = jest.fn();
   const onFilterPress = jest.fn();
-  const screen = render(
+  const screen = await render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
         <MapSearchBar
@@ -54,34 +54,34 @@ describe('searchBarBottom', () => {
 });
 
 describe('MapSearchBar', () => {
-  it('opens the search from a field labelled as one', () => {
-    const { getByTestId, getByText, onSearchPress, onFilterPress } = renderBar();
+  it('opens the search from a field labelled as one', async () => {
+    const { getByTestId, getByText, onSearchPress, onFilterPress } = await renderBar();
 
     const field = getByTestId('open-place-search');
     expect(field.props.accessibilityRole).toBe('search');
     expect(field.props.accessibilityLabel).toBe('Search');
     expect(getByText('Search')).toBeTruthy();
 
-    fireEvent.press(field);
+    await fireEvent.press(field);
 
     expect(onSearchPress).toHaveBeenCalledTimes(1);
     expect(onFilterPress).not.toHaveBeenCalled();
   });
 
-  it('opens the filter from its own button', () => {
-    const { getByTestId, onSearchPress, onFilterPress } = renderBar();
+  it('opens the filter from its own button', async () => {
+    const { getByTestId, onSearchPress, onFilterPress } = await renderBar();
 
     const filter = getByTestId('open-category-filter');
     expect(filter.props.accessibilityLabel).toBe('Filters');
 
-    fireEvent.press(filter);
+    await fireEvent.press(filter);
 
     expect(onFilterPress).toHaveBeenCalledTimes(1);
     expect(onSearchPress).not.toHaveBeenCalled();
   });
 
-  it('sits below the inset it is handed', () => {
-    const { getByTestId } = renderBar({ topInset: 30 });
+  it('sits below the inset it is handed', async () => {
+    const { getByTestId } = await renderBar({ topInset: 30 });
 
     // The bar is the container that lets presses through to the map around it.
     let bar = getByTestId('open-place-search').parent;
@@ -93,8 +93,8 @@ describe('MapSearchBar', () => {
     });
   });
 
-  it('draws the filter on the background, and the dots in the accent, while nothing is filtered', () => {
-    const { getByTestId } = renderBar({ isFiltered: false });
+  it('draws the filter on the background, and the dots in the accent, while nothing is filtered', async () => {
+    const { getByTestId } = await renderBar({ isFiltered: false });
 
     const filter = getByTestId('open-category-filter');
     expect(filter.props.accessibilityState).toMatchObject({ selected: false });
@@ -110,8 +110,8 @@ describe('MapSearchBar', () => {
     });
   });
 
-  it('fills the filter with the accent, and turns the dots white, once something is filtered', () => {
-    const { getByTestId } = renderBar({ isFiltered: true });
+  it('fills the filter with the accent, and turns the dots white, once something is filtered', async () => {
+    const { getByTestId } = await renderBar({ isFiltered: true });
 
     const filter = getByTestId('open-category-filter');
     expect(filter.props.accessibilityState).toMatchObject({ selected: true });

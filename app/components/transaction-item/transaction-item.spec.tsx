@@ -233,13 +233,13 @@ beforeEach(() => {
 
 describe('MemoizedTransactionItem', () => {
   describe('when hideAmount is false', () => {
-    it('shows the formatted display amount text', () => {
-      const { getByText } = render(<MemoizedTransactionItem txid="tx-1" />);
+    it('shows the formatted display amount text', async () => {
+      const { getByText } = await render(<MemoizedTransactionItem txid="tx-1" />);
       expect(getByText('$10.00')).toBeTruthy();
     });
 
-    it('does not render the HiddenBalancePlaceholder', () => {
-      const { queryByTestId } = render(<MemoizedTransactionItem txid="tx-1" />);
+    it('does not render the HiddenBalancePlaceholder', async () => {
+      const { queryByTestId } = await render(<MemoizedTransactionItem txid="tx-1" />);
       expect(queryByTestId('hidden-balance-placeholder')).toBeNull();
     });
   });
@@ -252,19 +252,19 @@ describe('MemoizedTransactionItem', () => {
       });
     });
 
-    it('does not show amount text', () => {
-      const { queryByText } = render(<MemoizedTransactionItem txid="tx-1" />);
+    it('does not show amount text', async () => {
+      const { queryByText } = await render(<MemoizedTransactionItem txid="tx-1" />);
       expect(queryByText('$10.00')).toBeNull();
     });
 
-    it('renders the HiddenBalancePlaceholder', () => {
-      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" />);
+    it('renders the HiddenBalancePlaceholder', async () => {
+      const { getByTestId } = await render(<MemoizedTransactionItem txid="tx-1" />);
       expect(getByTestId('hidden-balance-placeholder')).toBeTruthy();
     });
   });
 
   describe('pressing the row', () => {
-    it("pressing the amount area triggers the row's onPress, not the hide toggle", () => {
+    it("pressing the amount area triggers the row's onPress, not the hide toggle", async () => {
       const mockToggle = jest.fn();
       const mockOnPress = jest.fn();
       mockUseHideAmount.mockReturnValue({
@@ -272,99 +272,107 @@ describe('MemoizedTransactionItem', () => {
         toggleHideAmount: mockToggle,
       });
 
-      const { getByText } = render(<MemoizedTransactionItem txid="tx-1" onPress={mockOnPress} />);
-      fireEvent.press(getByText('$10.00'));
+      const { getByText } = await render(
+        <MemoizedTransactionItem txid="tx-1" onPress={mockOnPress} />,
+      );
+      await fireEvent.press(getByText('$10.00'));
 
       expect(mockOnPress).toHaveBeenCalledTimes(1);
       expect(mockToggle).not.toHaveBeenCalled();
     });
 
-    it('pressing the row navigates', () => {
+    it('pressing the row navigates', async () => {
       const mockOnPress = jest.fn();
 
-      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" onPress={mockOnPress} />);
-      fireEvent.press(getByTestId('transaction-item'));
+      const { getByTestId } = await render(
+        <MemoizedTransactionItem txid="tx-1" onPress={mockOnPress} />,
+      );
+      await fireEvent.press(getByTestId('transaction-item'));
 
       expect(mockOnPress).toHaveBeenCalledTimes(1);
     });
 
-    it('passes its own txid to onPress, so the list can share one callback', () => {
+    it('passes its own txid to onPress, so the list can share one callback', async () => {
       const mockOnPress = jest.fn();
 
-      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" onPress={mockOnPress} />);
-      fireEvent.press(getByTestId('transaction-item'));
+      const { getByTestId } = await render(
+        <MemoizedTransactionItem txid="tx-1" onPress={mockOnPress} />,
+      );
+      await fireEvent.press(getByTestId('transaction-item'));
 
       expect(mockOnPress).toHaveBeenCalledWith('tx-1');
     });
 
-    it('stays inert when no onPress is given', () => {
+    it('stays inert when no onPress is given', async () => {
       // The contact-transactions list renders rows without a handler, and they
       // must not look tappable: handlePress is always defined internally, so
       // only the guard at the call site keeps those rows from being pressable.
-      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" />);
+      const { getByTestId } = await render(<MemoizedTransactionItem txid="tx-1" />);
 
       expect(getByTestId('transaction-item').props.onPress).toBeUndefined();
     });
 
-    it('pressing the hidden placeholder does not toggle hide state', () => {
+    it('pressing the hidden placeholder does not toggle hide state', async () => {
       const mockToggle = jest.fn();
       mockUseHideAmount.mockReturnValue({
         hideAmount: true,
         toggleHideAmount: mockToggle,
       });
 
-      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" onPress={jest.fn()} />);
-      fireEvent.press(getByTestId('hidden-balance-placeholder'));
+      const { getByTestId } = await render(
+        <MemoizedTransactionItem txid="tx-1" onPress={jest.fn()} />,
+      );
+      await fireEvent.press(getByTestId('hidden-balance-placeholder'));
 
       expect(mockToggle).not.toHaveBeenCalled();
     });
   });
 
   describe('re-render cost', () => {
-    it('does not subscribe to navigation focus when not highlighted', () => {
-      render(<MemoizedTransactionItem txid="tx-1" />);
+    it('does not subscribe to navigation focus when not highlighted', async () => {
+      await render(<MemoizedTransactionItem txid="tx-1" />);
 
       expect(mockUseIsFocused).not.toHaveBeenCalled();
     });
 
-    it('subscribes to navigation focus when highlighted', () => {
-      render(<MemoizedTransactionItem txid="tx-1" highlight />);
+    it('subscribes to navigation focus when highlighted', async () => {
+      await render(<MemoizedTransactionItem txid="tx-1" highlight />);
 
       expect(mockUseIsFocused).toHaveBeenCalled();
     });
 
-    it('does not remount the row when the highlight clears', () => {
+    it('does not remount the row when the highlight clears', async () => {
       // Tapping an unseen transaction marks it seen, which flips highlight
       // true -> false. Swapping the element type at that position would throw
       // the whole row subtree away and rebuild it.
-      const { rerender } = render(<MemoizedTransactionItem txid="tx-1" highlight />);
+      const { rerender } = await render(<MemoizedTransactionItem txid="tx-1" highlight />);
       expect(mockIconMounts).toBe(1);
 
-      rerender(<MemoizedTransactionItem txid="tx-1" highlight={false} />);
+      await rerender(<MemoizedTransactionItem txid="tx-1" highlight={false} />);
 
       expect(mockIconMounts).toBe(1);
     });
 
-    it('does not remount the row when the highlight turns on', () => {
+    it('does not remount the row when the highlight turns on', async () => {
       // The screen's highlight baseline and last-seen ids both arrive after the
       // rows have mounted, so the row the user came to see mounts unhighlighted
       // and flips false -> true. That is the common direction, and it must not
       // rebuild the subtree either.
-      const { rerender } = render(<MemoizedTransactionItem txid="tx-1" highlight={false} />);
+      const { rerender } = await render(<MemoizedTransactionItem txid="tx-1" highlight={false} />);
       expect(mockIconMounts).toBe(1);
 
-      rerender(<MemoizedTransactionItem txid="tx-1" highlight />);
+      await rerender(<MemoizedTransactionItem txid="tx-1" highlight />);
 
       expect(mockIconMounts).toBe(1);
     });
 
-    it('stops the bounce when the highlight clears, without dropping the subscriber', () => {
-      const { rerender } = render(<MemoizedTransactionItem txid="tx-1" highlight />);
+    it('stops the bounce when the highlight clears, without dropping the subscriber', async () => {
+      const { rerender } = await render(<MemoizedTransactionItem txid="tx-1" highlight />);
       expect(mockUseBounceInAnimation).toHaveBeenLastCalledWith(
         expect.objectContaining({ visible: true }),
       );
 
-      rerender(<MemoizedTransactionItem txid="tx-1" highlight={false} />);
+      await rerender(<MemoizedTransactionItem txid="tx-1" highlight={false} />);
 
       expect(mockUseBounceInAnimation).toHaveBeenLastCalledWith(
         expect.objectContaining({ visible: false }),
@@ -373,13 +381,13 @@ describe('MemoizedTransactionItem', () => {
   });
 
   describe('bounce-in wiring', () => {
-    it("drives the bounce with the focus state and the row's timings", () => {
+    it("drives the bounce with the focus state and the row's timings", async () => {
       // Guards the move of the subscription into its own component: rendering
       // the subscriber without still calling the animation would leave every
       // other test in this file green while the bounce silently stopped.
       mockUseIsFocused.mockReturnValue(true);
 
-      render(<MemoizedTransactionItem txid="tx-1" highlight />);
+      await render(<MemoizedTransactionItem txid="tx-1" highlight />);
 
       expect(mockUseBounceInAnimation).toHaveBeenCalledWith({
         isFocused: true,
@@ -390,68 +398,70 @@ describe('MemoizedTransactionItem', () => {
       });
     });
 
-    it('passes the focus state through when the screen is not focused', () => {
+    it('passes the focus state through when the screen is not focused', async () => {
       mockUseIsFocused.mockReturnValue(false);
 
-      render(<MemoizedTransactionItem txid="tx-1" highlight />);
+      await render(<MemoizedTransactionItem txid="tx-1" highlight />);
 
       expect(mockUseBounceInAnimation).toHaveBeenLastCalledWith(
         expect.objectContaining({ isFocused: false }),
       );
     });
 
-    it('does not run the bounce for a row that was never highlighted', () => {
-      render(<MemoizedTransactionItem txid="tx-1" />);
+    it('does not run the bounce for a row that was never highlighted', async () => {
+      await render(<MemoizedTransactionItem txid="tx-1" />);
 
       expect(mockUseBounceInAnimation).not.toHaveBeenCalled();
     });
   });
 
   describe('returns null for incomplete transaction data', () => {
-    it('renders nothing when fragment data is empty', () => {
+    it('renders nothing when fragment data is empty', async () => {
       mockUseFragment.mockReturnValue({ data: {} });
-      const { toJSON } = render(<MemoizedTransactionItem txid="tx-1" />);
+      const { toJSON } = await render(<MemoizedTransactionItem txid="tx-1" />);
       expect(toJSON()).toBeNull();
     });
 
-    it('renders nothing when required fields are missing', () => {
+    it('renders nothing when required fields are missing', async () => {
       mockUseFragment.mockReturnValue({
         data: { id: 'tx-1', status: null, direction: 'SEND' },
       });
-      const { toJSON } = render(<MemoizedTransactionItem txid="tx-1" />);
+      const { toJSON } = await render(<MemoizedTransactionItem txid="tx-1" />);
       expect(toJSON()).toBeNull();
     });
   });
 
   describe('description', () => {
-    const descriptionFor = (overrides: Record<string, unknown>) => {
+    const descriptionFor = async (overrides: Record<string, unknown>) => {
       mockUseFragment.mockReturnValue({ data: makeTx(overrides) });
-      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" />);
+      const { getByTestId } = await render(<MemoizedTransactionItem txid="tx-1" />);
       return getByTestId('tx-description').props.children;
     };
 
-    it('prefers the memo over anything derived from the settlement', () => {
+    it('prefers the memo over anything derived from the settlement', async () => {
       expect(
-        descriptionFor({
+        await descriptionFor({
           memo: 'Coffee',
           settlementVia: { __typename: 'SettlementViaOnChain' },
         }),
       ).toBe('Coffee');
     });
 
-    it('labels an on-chain payment', () => {
-      expect(descriptionFor({ settlementVia: { __typename: 'SettlementViaOnChain' } })).toBe(
+    it('labels an on-chain payment', async () => {
+      expect(await descriptionFor({ settlementVia: { __typename: 'SettlementViaOnChain' } })).toBe(
         'OnChain Payment',
       );
     });
 
-    it('labels a lightning payment as an invoice', () => {
-      expect(descriptionFor({ settlementVia: { __typename: 'SettlementViaLn' } })).toBe('Invoice');
+    it('labels a lightning payment as an invoice', async () => {
+      expect(await descriptionFor({ settlementVia: { __typename: 'SettlementViaLn' } })).toBe(
+        'Invoice',
+      );
     });
 
-    it('names the sender of an intraledger receive', () => {
+    it('names the sender of an intraledger receive', async () => {
       expect(
-        descriptionFor({
+        await descriptionFor({
           direction: 'RECEIVE',
           settlementVia: {
             __typename: 'SettlementViaIntraLedger',
@@ -461,9 +471,9 @@ describe('MemoizedTransactionItem', () => {
       ).toBe('from alice');
     });
 
-    it("falls back to the bank's user for an intraledger receive without a username", () => {
+    it("falls back to the bank's user for an intraledger receive without a username", async () => {
       expect(
-        descriptionFor({
+        await descriptionFor({
           direction: 'RECEIVE',
           settlementVia: {
             __typename: 'SettlementViaIntraLedger',
@@ -473,9 +483,9 @@ describe('MemoizedTransactionItem', () => {
       ).toBe('from Blink User');
     });
 
-    it('names the recipient of an intraledger send', () => {
+    it('names the recipient of an intraledger send', async () => {
       expect(
-        descriptionFor({
+        await descriptionFor({
           direction: 'SEND',
           settlementVia: {
             __typename: 'SettlementViaIntraLedger',
@@ -485,9 +495,9 @@ describe('MemoizedTransactionItem', () => {
       ).toBe('to bob');
     });
 
-    it("falls back to the bank's user for an intraledger send without a username", () => {
+    it("falls back to the bank's user for an intraledger send without a username", async () => {
       expect(
-        descriptionFor({
+        await descriptionFor({
           direction: 'SEND',
           settlementVia: {
             __typename: 'SettlementViaIntraLedger',
@@ -497,18 +507,18 @@ describe('MemoizedTransactionItem', () => {
       ).toBe('to Blink User');
     });
 
-    it('leaves the title empty for an unknown or missing settlement type', () => {
-      expect(descriptionFor({ settlementVia: undefined })).toBeUndefined();
+    it('leaves the title empty for an unknown or missing settlement type', async () => {
+      expect(await descriptionFor({ settlementVia: undefined })).toBeUndefined();
     });
   });
 
   describe('amounts', () => {
-    it('shows the settlement amount beneath the display amount when the currencies differ', () => {
+    it('shows the settlement amount beneath the display amount when the currencies differ', async () => {
       const formatMoneyAmount = jest.fn(() => '1,000 sats');
       const formatCurrency = jest.fn(() => '$10.00');
       mockUseDisplayCurrency.mockReturnValue({ formatMoneyAmount, formatCurrency });
 
-      const { getByText } = render(<MemoizedTransactionItem txid="tx-1" />);
+      const { getByText } = await render(<MemoizedTransactionItem txid="tx-1" />);
 
       expect(getByText('$10.00')).toBeTruthy();
       expect(getByText('1,000 sats')).toBeTruthy();
@@ -521,67 +531,67 @@ describe('MemoizedTransactionItem', () => {
       });
     });
 
-    it('shows only the display amount when it is already in the settlement currency', () => {
+    it('shows only the display amount when it is already in the settlement currency', async () => {
       mockUseFragment.mockReturnValue({
         data: makeTx({ settlementCurrency: 'USD', settlementDisplayCurrency: 'USD' }),
       });
 
-      const { getByText, queryByText } = render(<MemoizedTransactionItem txid="tx-1" />);
+      const { getByText, queryByText } = await render(<MemoizedTransactionItem txid="tx-1" />);
 
       expect(getByText('$10.00')).toBeTruthy();
       expect(queryByText('1,000 sats')).toBeNull();
     });
 
-    it('colours a sent amount grey0', () => {
-      const { getByText } = render(<MemoizedTransactionItem txid="tx-1" />);
+    it('colours a sent amount grey0', async () => {
+      const { getByText } = await render(<MemoizedTransactionItem txid="tx-1" />);
 
       expect(getByText('$10.00')).toHaveStyle({ color: 'grey0' });
       expect(getByText('1,000 sats')).toHaveStyle({ color: 'grey0' });
     });
 
-    it('colours a received amount green', () => {
+    it('colours a received amount green', async () => {
       mockUseFragment.mockReturnValue({ data: makeTx({ direction: 'RECEIVE' }) });
 
-      const { getByText } = render(<MemoizedTransactionItem txid="tx-1" />);
+      const { getByText } = await render(<MemoizedTransactionItem txid="tx-1" />);
 
       expect(getByText('$10.00')).toHaveStyle({ color: 'green' });
     });
 
-    it('colours a pending amount grey1 whatever its direction', () => {
+    it('colours a pending amount grey1 whatever its direction', async () => {
       mockUseFragment.mockReturnValue({
         data: makeTx({ direction: 'RECEIVE', status: 'PENDING' }),
       });
 
-      const { getByText } = render(<MemoizedTransactionItem txid="tx-1" />);
+      const { getByText } = await render(<MemoizedTransactionItem txid="tx-1" />);
 
       expect(getByText('$10.00')).toHaveStyle({ color: 'grey1' });
     });
   });
 
   describe('subtitle', () => {
-    it('shows the date without the time when subtitle is on', () => {
-      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" subtitle />);
+    it('shows the date without the time when subtitle is on', async () => {
+      const { getByTestId } = await render(<MemoizedTransactionItem txid="tx-1" subtitle />);
 
       expect(getByTestId('transaction-date').props.children).toBe('1700000000 SUCCESS false');
     });
 
-    it('shows no date by default', () => {
-      const { queryByTestId } = render(<MemoizedTransactionItem txid="tx-1" />);
+    it('shows no date by default', async () => {
+      const { queryByTestId } = await render(<MemoizedTransactionItem txid="tx-1" />);
 
       expect(queryByTestId('transaction-date')).toBeNull();
     });
   });
 
   describe('row styling', () => {
-    const containerStyle = (
+    const containerStyle = async (
       props: Partial<React.ComponentProps<typeof MemoizedTransactionItem>>,
     ) => {
-      const { getByTestId } = render(<MemoizedTransactionItem txid="tx-1" {...props} />);
+      const { getByTestId } = await render(<MemoizedTransactionItem txid="tx-1" {...props} />);
       return getByTestId(props.testId ?? 'transaction-item').props.containerStyle;
     };
 
-    it('draws a top border and square corners for a middle row', () => {
-      expect(containerStyle({})).toEqual(
+    it('draws a top border and square corners for a middle row', async () => {
+      expect(await containerStyle({})).toEqual(
         expect.objectContaining({
           backgroundColor: 'grey5',
           borderTopWidth: 1,
@@ -591,26 +601,26 @@ describe('MemoizedTransactionItem', () => {
       );
     });
 
-    it('drops the top border on the first row outside the home screen', () => {
-      expect(containerStyle({ isFirst: true })).toEqual(
+    it('drops the top border on the first row outside the home screen', async () => {
+      expect(await containerStyle({ isFirst: true })).toEqual(
         expect.objectContaining({ borderTopWidth: 0 }),
       );
     });
 
-    it('keeps the top border on the first row of the home screen', () => {
-      expect(containerStyle({ isFirst: true, isOnHomeScreen: true })).toEqual(
+    it('keeps the top border on the first row of the home screen', async () => {
+      expect(await containerStyle({ isFirst: true, isOnHomeScreen: true })).toEqual(
         expect.objectContaining({ borderTopWidth: 1 }),
       );
     });
 
-    it('rounds the bottom corners of the last row only on the home screen', () => {
-      expect(containerStyle({ isLast: true, isOnHomeScreen: true })).toEqual(
+    it('rounds the bottom corners of the last row only on the home screen', async () => {
+      expect(await containerStyle({ isLast: true, isOnHomeScreen: true })).toEqual(
         expect.objectContaining({
           borderBottomLeftRadius: 12,
           borderBottomRightRadius: 12,
         }),
       );
-      expect(containerStyle({ isLast: true })).toEqual(
+      expect(await containerStyle({ isLast: true })).toEqual(
         expect.objectContaining({
           borderBottomLeftRadius: 0,
           borderBottomRightRadius: 0,
@@ -618,28 +628,28 @@ describe('MemoizedTransactionItem', () => {
       );
     });
 
-    it('tints a highlighted row', () => {
-      expect(containerStyle({ highlight: true })).toEqual(
+    it('tints a highlighted row', async () => {
+      expect(await containerStyle({ highlight: true })).toEqual(
         expect.objectContaining({ backgroundColor: 'grey4' }),
       );
     });
 
-    it('uses a caller-supplied test id', () => {
-      expect(containerStyle({ testId: 'custom-row' })).toBeDefined();
+    it('uses a caller-supplied test id', async () => {
+      expect(await containerStyle({ testId: 'custom-row' })).toBeDefined();
     });
 
-    it('scales the row through the shared value', () => {
-      const { root } = render(<MemoizedTransactionItem txid="tx-1" />);
+    it('scales the row through the shared value', async () => {
+      const { root } = await render(<MemoizedTransactionItem txid="tx-1" />);
 
       expect(root).toHaveStyle({ transform: [{ scale: 1 }] });
       expect(root).not.toHaveStyle({ transform: [{ scale: 2 }] });
     });
   });
 
-  it('renders nothing while the fragment has no data', () => {
+  it('renders nothing while the fragment has no data', async () => {
     mockUseFragment.mockReturnValue({ data: undefined });
 
-    const { toJSON } = render(<MemoizedTransactionItem txid="tx-1" />);
+    const { toJSON } = await render(<MemoizedTransactionItem txid="tx-1" />);
 
     expect(toJSON()).toBeNull();
   });

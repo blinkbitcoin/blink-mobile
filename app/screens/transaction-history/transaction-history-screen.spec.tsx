@@ -272,8 +272,8 @@ describe('TransactionHistoryScreen', () => {
     mockOnPressIdentities.length = 0;
   });
 
-  afterEach(() => {
-    cleanup();
+  afterEach(async () => {
+    await cleanup();
     currentMocks = [];
     currentTxLastSeen = { btcId: '', usdId: '' };
   });
@@ -289,7 +289,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,
@@ -301,7 +301,7 @@ describe('TransactionHistoryScreen', () => {
 
     // Force a screen re-render: a per-row closure would be rebuilt here.
     const dropdown = screen.getByTestId('wallet-filter-dropdown');
-    await act(() => fireEvent.press(dropdown));
+    await act(async () => fireEvent.press(dropdown));
 
     expect(mockOnPressIdentities.length).toBeGreaterThan(1);
     expect(new Set(mockOnPressIdentities).size).toBe(1);
@@ -318,7 +318,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const { findByTestId } = render(
+    const { findByTestId } = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,
@@ -338,7 +338,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,
@@ -350,11 +350,11 @@ describe('TransactionHistoryScreen', () => {
     await waitForStableRender(screen);
 
     const dropdown = screen.getByTestId('wallet-filter-dropdown');
-    await act(() => fireEvent.press(dropdown));
+    await act(async () => fireEvent.press(dropdown));
 
     const btcOption = await screen.findByText('Bitcoin');
 
-    await act(() => fireEvent.press(btcOption));
+    await act(async () => fireEvent.press(btcOption));
 
     // Wait for the refetched row, then settle: the dropped row is asserted by
     // absence, and `waitFor` alone would pass on any frame that has not
@@ -386,7 +386,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter('BTC')} />
       </ContextForScreen>,
@@ -411,7 +411,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter('BTC')} />
       </ContextForScreen>,
@@ -423,10 +423,10 @@ describe('TransactionHistoryScreen', () => {
     await waitForStableRender(screen);
 
     const dropdown = screen.getByTestId('wallet-filter-dropdown');
-    await act(() => fireEvent.press(dropdown));
+    await act(async () => fireEvent.press(dropdown));
 
     const usdOption = await screen.findByText('Dollar');
-    await act(() => fireEvent.press(usdOption));
+    await act(async () => fireEvent.press(usdOption));
 
     await waitFor(() => {
       expect(screen.getByTestId('transaction-by-index-0').props.children).toContain(
@@ -449,7 +449,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439012',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,
@@ -486,7 +486,7 @@ describe('TransactionHistoryScreen', () => {
       usdTxId: '507f1f77bcf86cd799439040',
     });
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,

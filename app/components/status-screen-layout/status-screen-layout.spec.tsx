@@ -19,7 +19,7 @@ beforeEach(() => {
 
 describe('StatusScreenLayout', () => {
   it('renders icon and children', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <StatusScreenLayout icon="clock" iconBackgroundColor="#FFF9E5">
           <Text>Loading message</Text>
@@ -33,7 +33,7 @@ describe('StatusScreenLayout', () => {
   });
 
   it('renders without icon background when not provided', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <StatusScreenLayout icon="payment-success">
           <Text>Success</Text>
@@ -46,7 +46,7 @@ describe('StatusScreenLayout', () => {
   });
 
   it('renders footer when provided', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <StatusScreenLayout icon="clock" iconBackgroundColor="#FFF9E5" footer={<Text>Footer</Text>}>
           <Text>Content</Text>
@@ -59,7 +59,7 @@ describe('StatusScreenLayout', () => {
   });
 
   it('forwards iconColor to the icon', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <StatusScreenLayout icon="clock" iconColor="#F59E0B">
           <Text>Content</Text>

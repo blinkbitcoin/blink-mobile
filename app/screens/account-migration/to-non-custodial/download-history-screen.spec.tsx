@@ -51,17 +51,17 @@ jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: unknown[]) => mockToastShow(...args),
 }));
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ContextForScreen>
       <MigrationDownloadHistoryScreen />
     </ContextForScreen>,
   );
 
-const pressDownload = () =>
+const pressDownload = async () =>
   fireEvent.press(screen.getByText(LL.AccountMigration.downloadHistoryDownloadCta()));
 
-const pressSecondary = () =>
+const pressSecondary = async () =>
   fireEvent.press(screen.getByTestId('migration-download-history-continue'));
 
 const isContinueDisabled = () =>
@@ -82,7 +82,7 @@ describe('MigrationDownloadHistoryScreen', () => {
   });
 
   it('renders the clock hero, title, body and both actions', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('icon-clock')).toBeTruthy();
@@ -93,23 +93,23 @@ describe('MigrationDownloadHistoryScreen', () => {
   });
 
   it('labels the secondary action Skip until the CSV is downloaded, then Continue', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(LL.common.skip())).toBeTruthy();
     expect(screen.queryByText(LL.common.continue())).toBeNull();
 
-    pressDownload();
+    await pressDownload();
 
     await waitFor(() => expect(screen.getByText(LL.common.continue())).toBeTruthy());
     expect(screen.queryByText(LL.common.skip())).toBeNull();
   });
 
   it('downloads the CSV without leaving the screen', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    pressDownload();
+    await pressDownload();
 
     await waitFor(() => expect(mockExportCsv).toHaveBeenCalledWith(['btc-1', 'usd-1']));
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -117,10 +117,10 @@ describe('MigrationDownloadHistoryScreen', () => {
 
   it('reports the error with a visible toast and stays on screen when the export fails', async () => {
     mockExportCsv.mockRejectedValue(new Error('export failed'));
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    pressDownload();
+    await pressDownload();
 
     await waitFor(() => expect(mockReportError).toHaveBeenCalled());
     expect(mockToastShow).toHaveBeenCalled();
@@ -130,10 +130,10 @@ describe('MigrationDownloadHistoryScreen', () => {
 
   it('keeps the secondary action on Skip when the user dismisses the share sheet', async () => {
     mockExportCsv.mockResolvedValue(false);
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    pressDownload();
+    await pressDownload();
 
     await waitFor(() => expect(mockExportCsv).toHaveBeenCalled());
     expect(mockToastShow).not.toHaveBeenCalled();
@@ -142,12 +142,12 @@ describe('MigrationDownloadHistoryScreen', () => {
   });
 
   it('allows downloading multiple times before continuing', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    pressDownload();
+    await pressDownload();
     await flushEffects();
-    pressDownload();
+    await pressDownload();
     await flushEffects();
 
     expect(mockExportCsv).toHaveBeenCalledTimes(2);
@@ -161,10 +161,10 @@ describe('MigrationDownloadHistoryScreen', () => {
         resolveExport = resolve;
       }),
     );
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    pressDownload();
+    await pressDownload();
     expect(isContinueDisabled()).toBe(true);
 
     await act(async () => {
@@ -181,7 +181,7 @@ describe('MigrationDownloadHistoryScreen', () => {
       error: undefined,
       refetch: jest.fn(),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(
@@ -197,7 +197,7 @@ describe('MigrationDownloadHistoryScreen', () => {
       error: new Error('wallets failed'),
       refetch: jest.fn(),
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(
@@ -211,7 +211,7 @@ describe('MigrationDownloadHistoryScreen', () => {
       navigateToCheckpoint: mockNavigateToCheckpoint,
       loading: true,
     });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(
@@ -221,10 +221,10 @@ describe('MigrationDownloadHistoryScreen', () => {
   });
 
   it('continues the migration flow when the secondary action is pressed', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    pressSecondary();
+    await pressSecondary();
 
     expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1);
   });

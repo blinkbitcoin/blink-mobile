@@ -4,18 +4,21 @@ import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, render, screen } from '@testing-library/react-native';
 import { Animated, type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
-import type { ReactTestRendererJSON, ReactTestRendererNode } from 'react-test-renderer';
+import type {
+  JsonElement as ReactTestRendererJSON,
+  JsonNode as ReactTestRendererNode,
+} from 'test-renderer';
 
 const FILL_COLOR = '#00A700';
 
-const renderBar = (total: number, filled: number) =>
+const renderBar = async (total: number, filled: number) =>
   render(
     <ThemeProvider theme={theme}>
       <SegmentedProgressBar total={total} filled={filled} fillColor={FILL_COLOR} />
     </ThemeProvider>,
   );
 
-const rerenderBar = (total: number, filled: number) =>
+const rerenderBar = async (total: number, filled: number) =>
   screen.rerender(
     <ThemeProvider theme={theme}>
       <SegmentedProgressBar total={total} filled={filled} fillColor={FILL_COLOR} />
@@ -58,8 +61,8 @@ const segmentTrackColors = () =>
   );
 
 /** The component animates for 120ms; 200ms drains every pending frame. */
-const settleAnimations = () => {
-  act(() => {
+const settleAnimations = async () => {
+  await act(() => {
     jest.advanceTimersByTime(200);
   });
 };
@@ -69,48 +72,48 @@ describe('SegmentedProgressBar', () => {
     jest.useFakeTimers();
   });
 
-  afterEach(() => {
-    settleAnimations();
+  afterEach(async () => {
+    await settleAnimations();
     jest.useRealTimers();
   });
 
-  it('fills exactly the leading segments the progress covers', () => {
-    renderBar(4, 2);
+  it('fills exactly the leading segments the progress covers', async () => {
+    await renderBar(4, 2);
 
     expect(fillWidths()).toEqual(['100%', '100%', '0%', '0%']);
   });
 
-  it('fills nothing at zero progress and every segment at full progress', () => {
-    const { unmount } = renderBar(3, 0);
+  it('fills nothing at zero progress and every segment at full progress', async () => {
+    const { unmount } = await renderBar(3, 0);
 
     expect(fillWidths()).toEqual(['0%', '0%', '0%']);
 
-    unmount();
-    renderBar(3, 3);
+    await unmount();
+    await renderBar(3, 3);
 
     expect(fillWidths()).toEqual(['100%', '100%', '100%']);
   });
 
-  it('clamps a progress that overshoots the total', () => {
-    renderBar(2, 5);
+  it('clamps a progress that overshoots the total', async () => {
+    await renderBar(2, 5);
 
     expect(fillWidths()).toEqual(['100%', '100%']);
   });
 
-  it('clamps a negative progress to empty', () => {
-    renderBar(2, -1);
+  it('clamps a negative progress to empty', async () => {
+    await renderBar(2, -1);
 
     expect(fillWidths()).toEqual(['0%', '0%']);
   });
 
-  it('renders no segments for an empty total', () => {
-    renderBar(0, 0);
+  it('renders no segments for an empty total', async () => {
+    await renderBar(0, 0);
 
     expect(fillWidths()).toEqual([]);
   });
 
-  it('paints the track behind every segment, filled or not', () => {
-    renderBar(2, 1);
+  it('paints the track behind every segment, filled or not', async () => {
+    await renderBar(2, 1);
 
     expect(segmentTrackColors()).toEqual([light.grey4, light.grey4]);
     expect(fillWidths()).toEqual(['100%', '0%']);
@@ -118,8 +121,8 @@ describe('SegmentedProgressBar', () => {
 
   /** Decorative by design: the score or step labels beside the bar already say
    *  what it shows, so it must not become an unnamed control. */
-  it('stays out of the accessibility tree', () => {
-    renderBar(4, 3);
+  it('stays out of the accessibility tree', async () => {
+    await renderBar(4, 3);
 
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
@@ -139,27 +142,27 @@ describe('SegmentedProgressBar', () => {
       timing.mockRestore();
     });
 
-    it('does not animate on mount: a segment renders at its final width', () => {
-      renderBar(2, 1);
+    it('does not animate on mount: a segment renders at its final width', async () => {
+      await renderBar(2, 1);
 
       expect(timing).not.toHaveBeenCalled();
     });
 
-    it('animates only the segment whose unit flips after mount', () => {
-      renderBar(3, 1);
+    it('animates only the segment whose unit flips after mount', async () => {
+      await renderBar(3, 1);
 
-      rerenderBar(3, 2);
-      settleAnimations();
+      await rerenderBar(3, 2);
+      await settleAnimations();
 
       expect(timing).toHaveBeenCalledTimes(1);
       expect(fillWidths()).toEqual(['100%', '100%', '0%']);
     });
 
-    it('animates a segment back out when progress falls away from it', () => {
-      renderBar(3, 2);
+    it('animates a segment back out when progress falls away from it', async () => {
+      await renderBar(3, 2);
 
-      rerenderBar(3, 1);
-      settleAnimations();
+      await rerenderBar(3, 1);
+      await settleAnimations();
 
       expect(timing).toHaveBeenCalledTimes(1);
       expect(fillWidths()).toEqual(['100%', '0%', '0%']);

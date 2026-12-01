@@ -28,7 +28,7 @@ import { WalletSummary } from '@app/components/wallet-summary';
 loadLocale('en');
 const LL = i18nObject('en');
 
-const renderSummary = (props: React.ComponentProps<typeof WalletSummary>) =>
+const renderSummary = async (props: React.ComponentProps<typeof WalletSummary>) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -40,9 +40,9 @@ const renderSummary = (props: React.ComponentProps<typeof WalletSummary>) =>
 describe('WalletSummary', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('names the bitcoin account and adds the settlement amount for a received payment', () => {
+  it('names the bitcoin account and adds the settlement amount for a received payment', async () => {
     const settlementAmount = toBtcMoneyAmount(1500);
-    const { getByText } = renderSummary({
+    const { getByText } = await renderSummary({
       settlementAmount,
       txDisplayAmount: '1.25',
       txDisplayCurrency: 'USD',
@@ -61,8 +61,8 @@ describe('WalletSummary', () => {
     expect(mockFormatMoneyAmount).toHaveBeenCalledWith({ moneyAmount: settlementAmount });
   });
 
-  it('shows only the display amount when the settlement is already in the display currency', () => {
-    const { getByText } = renderSummary({
+  it('shows only the display amount when the settlement is already in the display currency', async () => {
+    const { getByText } = await renderSummary({
       settlementAmount: toUsdMoneyAmount(250),
       txDisplayAmount: 2.5,
       txDisplayCurrency: WalletCurrency.Usd,
@@ -75,9 +75,9 @@ describe('WalletSummary', () => {
     expect(mockFormatMoneyAmount).not.toHaveBeenCalled();
   });
 
-  it('falls back to the display amount alone when the settlement formats as empty', () => {
+  it('falls back to the display amount alone when the settlement formats as empty', async () => {
     mockFormatMoneyAmount.mockReturnValueOnce('');
-    const { getByText } = renderSummary({
+    const { getByText } = await renderSummary({
       settlementAmount: toUsdMoneyAmount(100),
       txDisplayAmount: '0.90',
       txDisplayCurrency: 'EUR',

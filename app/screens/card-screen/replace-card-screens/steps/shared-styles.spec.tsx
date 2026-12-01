@@ -4,7 +4,7 @@ import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { renderHook } from '@testing-library/react-native';
 import type React from 'react';
 
-const renderStyles = (mode: 'light' | 'dark') =>
+const renderStyles = async (mode: 'light' | 'dark') =>
   renderHook(() => useSharedStepStyles(), {
     wrapper: ({ children }: { children: React.ReactNode }) => (
       <ThemeProvider theme={createTheme({ lightColors: light, darkColors: dark, mode })}>
@@ -14,8 +14,8 @@ const renderStyles = (mode: 'light' | 'dark') =>
   });
 
 describe('useSharedStepStyles', () => {
-  it('returns the section, title, group and divider styles', () => {
-    const { result } = renderStyles('light');
+  it('returns the section, title, group and divider styles', async () => {
+    const { result } = await renderStyles('light');
 
     expect(result.current.section).toEqual({ gap: 3 });
     expect(result.current.sectionTitle).toEqual({
@@ -32,8 +32,8 @@ describe('useSharedStepStyles', () => {
     expect(result.current.dividerStyle).toEqual({ marginHorizontal: 22 });
   });
 
-  it("colours the section title with the dark theme's black", () => {
-    const { result } = renderStyles('dark');
+  it("colours the section title with the dark theme's black", async () => {
+    const { result } = await renderStyles('dark');
 
     expect(result.current.sectionTitle.color).toBe(dark.black);
     expect(dark.black).not.toBe(light.black);

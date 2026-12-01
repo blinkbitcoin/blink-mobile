@@ -110,34 +110,36 @@ describe('DropdownComponent', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<DropdownComponent {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<DropdownComponent {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays placeholder when no selectedValue', () => {
-      const { getByText } = render(
+    it('displays placeholder when no selectedValue', async () => {
+      const { getByText } = await render(
         <DropdownComponent {...defaultProps} placeholder="Select a country" />,
       );
 
       expect(getByText('Select a country')).toBeTruthy();
     });
 
-    it('displays selected option label', () => {
-      const { getByText } = render(<DropdownComponent {...defaultProps} selectedValue="ca" />);
+    it('displays selected option label', async () => {
+      const { getByText } = await render(
+        <DropdownComponent {...defaultProps} selectedValue="ca" />,
+      );
 
       expect(getByText('Canada')).toBeTruthy();
     });
   });
 
   describe('modal interaction', () => {
-    it('opens modal on press and shows options', () => {
-      const { getByTestId, getByText } = render(
+    it('opens modal on press and shows options', async () => {
+      const { getByTestId, getByText } = await render(
         <DropdownComponent {...defaultProps} placeholder="Select a country" />,
       );
 
-      fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByTestId('dropdown'));
 
       expect(getByTestId('modal')).toBeTruthy();
       expect(getByText('United States')).toBeTruthy();
@@ -145,8 +147,8 @@ describe('DropdownComponent', () => {
       expect(getByText('Mexico')).toBeTruthy();
     });
 
-    it('calls onValueChange when option selected', () => {
-      const { getByTestId, getByText } = render(
+    it('calls onValueChange when option selected', async () => {
+      const { getByTestId, getByText } = await render(
         <DropdownComponent
           {...defaultProps}
           placeholder="Select a country"
@@ -154,38 +156,38 @@ describe('DropdownComponent', () => {
         />,
       );
 
-      fireEvent.press(getByTestId('dropdown'));
-      fireEvent.press(getByText('Canada'));
+      await fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByText('Canada'));
 
       expect(mockOnValueChange).toHaveBeenCalledWith('ca');
     });
   });
 
   describe('disabled state', () => {
-    it('disables interaction when disabled', () => {
-      const { getByTestId, queryByTestId } = render(
+    it('disables interaction when disabled', async () => {
+      const { getByTestId, queryByTestId } = await render(
         <DropdownComponent {...defaultProps} disabled={true} onValueChange={mockOnValueChange} />,
       );
 
-      fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByTestId('dropdown'));
 
       expect(queryByTestId('modal')).toBeNull();
     });
 
-    it('disables interaction when loading', () => {
-      const { getByTestId, queryByTestId } = render(
+    it('disables interaction when loading', async () => {
+      const { getByTestId, queryByTestId } = await render(
         <DropdownComponent {...defaultProps} loading={true} onValueChange={mockOnValueChange} />,
       );
 
-      fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByTestId('dropdown'));
 
       expect(queryByTestId('modal')).toBeNull();
     });
   });
 
   describe('option descriptions', () => {
-    it('shows option descriptions when provided', () => {
-      const { getByTestId, getByText } = render(
+    it('shows option descriptions when provided', async () => {
+      const { getByTestId, getByText } = await render(
         <DropdownComponent
           options={optionsWithDescriptions}
           testID="dropdown"
@@ -193,7 +195,7 @@ describe('DropdownComponent', () => {
         />,
       );
 
-      fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByTestId('dropdown'));
 
       expect(getByText('Standard')).toBeTruthy();
       expect(getByText('5-7 business days')).toBeTruthy();
@@ -203,8 +205,8 @@ describe('DropdownComponent', () => {
   });
 
   describe('selected option', () => {
-    it("shows the selected option's description under its label in the field", () => {
-      const { getByText, queryByTestId } = render(
+    it("shows the selected option's description under its label in the field", async () => {
+      const { getByText, queryByTestId } = await render(
         <DropdownComponent
           options={optionsWithDescriptions}
           selectedValue="express"
@@ -217,8 +219,8 @@ describe('DropdownComponent', () => {
       expect(queryByTestId('modal')).toBeNull();
     });
 
-    it('styles the field text as a placeholder only while nothing is selected', () => {
-      const { getByText, rerender } = render(
+    it('styles the field text as a placeholder only while nothing is selected', async () => {
+      const { getByText, rerender } = await render(
         <DropdownComponent {...defaultProps} placeholder="Select a country" />,
       );
 
@@ -226,25 +228,25 @@ describe('DropdownComponent', () => {
         color: '#CCCCCC',
       });
 
-      rerender(<DropdownComponent {...defaultProps} selectedValue="mx" />);
+      await rerender(<DropdownComponent {...defaultProps} selectedValue="mx" />);
 
       expect(StyleSheet.flatten(getByText('Mexico').props.style)).toEqual({});
     });
 
-    it('falls back to the placeholder when the selected value matches no option', () => {
-      const { getByText } = render(
+    it('falls back to the placeholder when the selected value matches no option', async () => {
+      const { getByText } = await render(
         <DropdownComponent {...defaultProps} selectedValue="zz" placeholder="Select a country" />,
       );
 
       expect(getByText('Select a country')).toBeTruthy();
     });
 
-    it('marks only the selected option with a checkmark and highlight', () => {
-      const { getByTestId, getAllByTestId, getAllByText } = render(
+    it('marks only the selected option with a checkmark and highlight', async () => {
+      const { getByTestId, getAllByTestId, getAllByText } = await render(
         <DropdownComponent {...defaultProps} selectedValue="ca" />,
       );
 
-      fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByTestId('dropdown'));
 
       expect(getAllByTestId('icon-checkmark')).toHaveLength(1);
       // The field and the open list both show "Canada"; the last one is the option row
@@ -259,50 +261,50 @@ describe('DropdownComponent', () => {
   });
 
   describe('closing without a choice', () => {
-    it('closes on backdrop press without reporting a value', () => {
-      const { getByTestId, queryByTestId } = render(
+    it('closes on backdrop press without reporting a value', async () => {
+      const { getByTestId, queryByTestId } = await render(
         <DropdownComponent {...defaultProps} onValueChange={mockOnValueChange} />,
       );
 
-      fireEvent.press(getByTestId('dropdown'));
-      fireEvent.press(getByTestId('modal-backdrop'));
+      await fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByTestId('modal-backdrop'));
 
       expect(queryByTestId('modal')).toBeNull();
       expect(mockOnValueChange).not.toHaveBeenCalled();
     });
 
-    it('closes on the hardware back button without reporting a value', () => {
-      const { getByTestId, queryByTestId } = render(
+    it('closes on the hardware back button without reporting a value', async () => {
+      const { getByTestId, queryByTestId } = await render(
         <DropdownComponent {...defaultProps} onValueChange={mockOnValueChange} />,
       );
 
-      fireEvent.press(getByTestId('dropdown'));
-      fireEvent.press(getByTestId('modal-back-button'));
+      await fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByTestId('modal-back-button'));
 
       expect(queryByTestId('modal')).toBeNull();
       expect(mockOnValueChange).not.toHaveBeenCalled();
     });
 
-    it('closes after a selection even without an onValueChange handler', () => {
-      const { getByTestId, getByText, queryByTestId } = render(
+    it('closes after a selection even without an onValueChange handler', async () => {
+      const { getByTestId, getByText, queryByTestId } = await render(
         <DropdownComponent {...defaultProps} />,
       );
 
-      fireEvent.press(getByTestId('dropdown'));
-      fireEvent.press(getByText('Mexico'));
+      await fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByText('Mexico'));
 
       expect(queryByTestId('modal')).toBeNull();
     });
 
-    it('reports a value only once, after the modal has hidden', () => {
-      const { getByTestId, getByText } = render(
+    it('reports a value only once, after the modal has hidden', async () => {
+      const { getByTestId, getByText } = await render(
         <DropdownComponent {...defaultProps} onValueChange={mockOnValueChange} />,
       );
 
-      fireEvent.press(getByTestId('dropdown'));
-      fireEvent.press(getByText('Mexico'));
-      fireEvent.press(getByTestId('dropdown'));
-      fireEvent.press(getByTestId('modal-backdrop'));
+      await fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByText('Mexico'));
+      await fireEvent.press(getByTestId('dropdown'));
+      await fireEvent.press(getByTestId('modal-backdrop'));
 
       expect(mockOnValueChange).toHaveBeenCalledTimes(1);
       expect(mockOnValueChange).toHaveBeenCalledWith('mx');
@@ -310,8 +312,8 @@ describe('DropdownComponent', () => {
   });
 
   describe('disabled styling', () => {
-    it('dims the field to half opacity while loading', () => {
-      const { getByTestId } = render(<DropdownComponent {...defaultProps} loading />);
+    it('dims the field to half opacity while loading', async () => {
+      const { getByTestId } = await render(<DropdownComponent {...defaultProps} loading />);
 
       const field = getByTestId('dropdown').children[0] as unknown as {
         props: { style: object };

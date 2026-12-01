@@ -43,10 +43,10 @@ describe('AccountLevelSetting', () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
   });
 
-  it('shows the account level for a custodial account', () => {
+  it('shows the account level for a custodial account', async () => {
     mockLevel = 'TWO';
 
-    render(<AccountLevelSetting />);
+    await render(<AccountLevelSetting />);
 
     expect(readRowProps()).toEqual(
       expect.objectContaining({
@@ -56,24 +56,24 @@ describe('AccountLevelSetting', () => {
     );
   });
 
-  it('shows the level when there is no active account', () => {
+  it('shows the level when there is no active account', async () => {
     mockActiveAccount.mockReturnValue(undefined);
 
-    render(<AccountLevelSetting />);
+    await render(<AccountLevelSetting />);
 
     expect(readRowProps().title).toBe('Your account: Level ONE');
   });
 
-  it('shows the self-custodial label instead of a level for a self-custodial account', () => {
+  it('shows the self-custodial label instead of a level for a self-custodial account', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
 
-    render(<AccountLevelSetting />);
+    await render(<AccountLevelSetting />);
 
     expect(readRowProps().title).toBe('Your account: Self-custodial');
   });
 
-  it('navigates to the account screen when pressed', () => {
-    render(<AccountLevelSetting />);
+  it('navigates to the account screen when pressed', async () => {
+    await render(<AccountLevelSetting />);
 
     readRowProps().action();
 

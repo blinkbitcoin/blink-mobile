@@ -36,7 +36,7 @@ const ThemeProbe: React.FC = () => {
   return null;
 };
 
-const renderModal = (onDismiss: () => void, isVisible = true) =>
+const renderModal = async (onDismiss: () => void, isVisible = true) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -51,8 +51,8 @@ describe('RestrictedRegionModal', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the fixed copy', () => {
-    const { getByText } = renderModal(jest.fn());
+  it('shows the fixed copy', async () => {
+    const { getByText } = await renderModal(jest.fn());
 
     expect(getByText(LL.RestrictedRegion.title())).toBeTruthy();
     expect(
@@ -60,25 +60,25 @@ describe('RestrictedRegionModal', () => {
     ).toBeTruthy();
   });
 
-  it('stays mounted but hidden after a dismiss', () => {
-    const { queryByText } = renderModal(jest.fn(), false);
+  it('stays mounted but hidden after a dismiss', async () => {
+    const { queryByText } = await renderModal(jest.fn(), false);
 
     expect(queryByText(LL.RestrictedRegion.title())).toBeNull();
   });
 
-  it('dismisses on Close', () => {
+  it('dismisses on Close', async () => {
     const onDismiss = jest.fn();
-    const { getByText } = renderModal(onDismiss);
+    const { getByText } = await renderModal(onDismiss);
 
-    fireEvent.press(getByText(LL.common.close()));
+    await fireEvent.press(getByText(LL.common.close()));
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
   /** The brand primary, matching the custodial full-screen block, so the two sanctions
    *  surfaces read as one feature. It must not fall back to the warning colour. */
-  it('tints the icon with the theme primary', () => {
-    renderModal(jest.fn());
+  it('tints the icon with the theme primary', async () => {
+    await renderModal(jest.fn());
 
     expect(mockGaloyIcon).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -90,11 +90,11 @@ describe('RestrictedRegionModal', () => {
 
   /** In-app browser, unlike the full-screen custodial block: this modal is a JS
    *  overlay, so a browser can present above it and the user keeps the session. */
-  it('opens the explanation link in the in-app browser on Learn more', () => {
+  it('opens the explanation link in the in-app browser on Learn more', async () => {
     const openSpy = jest.spyOn(InAppBrowser, 'open').mockResolvedValue(undefined as never);
-    const { getByText } = renderModal(jest.fn());
+    const { getByText } = await renderModal(jest.fn());
 
-    fireEvent.press(getByText(LL.RestrictedRegion.learnMore()));
+    await fireEvent.press(getByText(LL.RestrictedRegion.learnMore()));
 
     expect(openSpy).toHaveBeenCalledWith(BLOCKED_COUNTRIES_FAQ_LINK);
   });

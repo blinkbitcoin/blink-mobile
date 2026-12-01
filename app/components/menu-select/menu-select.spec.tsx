@@ -18,7 +18,7 @@ jest.mock('@app/components/atomic/galoy-icon', () => ({
 // Option labels arrive as expressions, as in the settings screens that use MenuSelect
 const label = { english: 'English', spanish: 'Spanish', german: 'German' };
 
-const renderWithTheme = (ui: React.ReactElement) =>
+const renderWithTheme = async (ui: React.ReactElement) =>
   render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 
 describe('MenuSelect', () => {
@@ -26,8 +26,8 @@ describe('MenuSelect', () => {
     mockGaloyIcon.mockClear();
   });
 
-  it('renders each option and marks only the one matching value as selected', () => {
-    renderWithTheme(
+  it('renders each option and marks only the one matching value as selected', async () => {
+    await renderWithTheme(
       <MenuSelect value="es" onChange={jest.fn()}>
         <MenuSelectItem value="en" testPropId="lang-en">
           {label.english}
@@ -49,8 +49,8 @@ describe('MenuSelect', () => {
     expect(mockGaloyIcon).toHaveBeenCalledWith(expect.objectContaining({ name: 'check-circle' }));
   });
 
-  it('accepts a single child', () => {
-    renderWithTheme(
+  it('accepts a single child', async () => {
+    await renderWithTheme(
       <MenuSelect value="en" onChange={jest.fn()}>
         <MenuSelectItem value="en">{label.english}</MenuSelectItem>
       </MenuSelect>,
@@ -62,7 +62,7 @@ describe('MenuSelect', () => {
 
   it("calls onChange with the pressed option's value", async () => {
     const onChange = jest.fn(() => Promise.resolve());
-    renderWithTheme(
+    await renderWithTheme(
       <MenuSelect value="en" onChange={onChange}>
         <MenuSelectItem value="en">{label.english}</MenuSelectItem>
         <MenuSelectItem value="es">{label.spanish}</MenuSelectItem>
@@ -79,7 +79,7 @@ describe('MenuSelect', () => {
 
   it('ignores presses on the selected option', async () => {
     const onChange = jest.fn(() => Promise.resolve());
-    renderWithTheme(
+    await renderWithTheme(
       <MenuSelect value="en" onChange={onChange}>
         <MenuSelectItem value="en">{label.english}</MenuSelectItem>
         <MenuSelectItem value="es">{label.spanish}</MenuSelectItem>
@@ -102,7 +102,7 @@ describe('MenuSelect', () => {
       .fn<Promise<void>, [string]>()
       .mockReturnValueOnce(firstChange)
       .mockResolvedValue(undefined);
-    renderWithTheme(
+    await renderWithTheme(
       <MenuSelect value="en" onChange={onChange}>
         <MenuSelectItem value="en">{label.english}</MenuSelectItem>
         <MenuSelectItem value="es">{label.spanish}</MenuSelectItem>
@@ -110,8 +110,11 @@ describe('MenuSelect', () => {
       </MenuSelect>,
     );
 
-    act(() => {
-      fireEvent.press(screen.getByText('Spanish'));
+    // The press resolves only once onChange does, which waits on finish(): start it
+    // without awaiting, and let its act() settle before pressing again.
+    const spanishPress = fireEvent.press(screen.getByText('Spanish'));
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
     });
     await act(async () => {
       await fireEvent.press(screen.getByText('German'));
@@ -123,6 +126,7 @@ describe('MenuSelect', () => {
     await act(async () => {
       finish();
       await firstChange;
+      await spanishPress;
     });
     await act(async () => {
       await fireEvent.press(screen.getByText('German'));

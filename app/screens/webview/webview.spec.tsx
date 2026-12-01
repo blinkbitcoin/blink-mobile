@@ -5,7 +5,7 @@ import { render, waitFor } from '@testing-library/react-native';
 import type React from 'react';
 import { Alert } from 'react-native';
 import { injectJs } from 'react-native-webln';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 type TestRoute = {
@@ -87,7 +87,7 @@ const mockRouteForMediaCapture: TestRoute = {
   },
 };
 
-const renderScreen = (route: TestRoute) =>
+const renderScreen = async (route: TestRoute) =>
   render(
     <ContextForScreen>
       <WebViewScreen route={route} />
@@ -95,7 +95,7 @@ const renderScreen = (route: TestRoute) =>
   );
 
 const getWebView = async (route: TestRoute) => {
-  const { getByTestId } = renderScreen(route);
+  const { getByTestId } = await renderScreen(route);
   await waitFor(() => expect(getByTestId('webview')).toBeTruthy());
   return getByTestId('webview');
 };
@@ -192,7 +192,7 @@ describe('WebViewScreen', () => {
     it('refuses an off-instance entry URL without mounting the WebView', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
 
-      const { queryByTestId } = renderScreen({
+      const { queryByTestId } = await renderScreen({
         ...mockRoute,
         params: { url: 'https://evil.example/phishing' },
       });
@@ -208,7 +208,7 @@ describe('WebViewScreen', () => {
     it('records which origin was refused and what was allowed', async () => {
       jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
-      renderScreen({
+      await renderScreen({
         ...mockRoute,
         params: { url: 'https://evil.example/phishing' },
       });
@@ -224,7 +224,7 @@ describe('WebViewScreen', () => {
     it('refuses unparseable entry URLs', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
 
-      const { queryByTestId } = renderScreen({
+      const { queryByTestId } = await renderScreen({
         ...mockRoute,
         params: { url: 'about:blank' },
       });

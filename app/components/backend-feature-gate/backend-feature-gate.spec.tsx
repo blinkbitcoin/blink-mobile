@@ -57,7 +57,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderGate = () =>
+const renderGate = async () =>
   render(
     <BackendFeatureGate featureName="Cards" icon={<Text>icon</Text>}>
       <Text testID="children">protected content</Text>
@@ -70,43 +70,43 @@ describe('BackendFeatureGate', () => {
     mockUseActiveWallet.mockReturnValue({ isSelfCustodial: false });
   });
 
-  it('renders the gated children when the user is authenticated and on a custodial account', () => {
+  it('renders the gated children when the user is authenticated and on a custodial account', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHasCustodialAccount.mockReturnValue(false);
 
-    const { getByTestId, queryByTestId } = renderGate();
+    const { getByTestId, queryByTestId } = await renderGate();
 
     expect(getByTestId('children')).toBeTruthy();
     expect(queryByTestId('backend-feature-gate')).toBeNull();
   });
 
-  it('renders the sign-in copy when the user has a custodial account but is signed out', () => {
+  it('renders the sign-in copy when the user has a custodial account but is signed out', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseHasCustodialAccount.mockReturnValue(true);
 
-    const { getByText, queryByTestId } = renderGate();
+    const { getByText, queryByTestId } = await renderGate();
 
     expect(queryByTestId('backend-feature-gate')).toBeTruthy();
     expect(getByText('Sign in to continue')).toBeTruthy();
     expect(getByText('Sign in to use Cards')).toBeTruthy();
   });
 
-  it('renders the create-account copy when the user has no custodial account', () => {
+  it('renders the create-account copy when the user has no custodial account', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseHasCustodialAccount.mockReturnValue(false);
 
-    const { getByText } = renderGate();
+    const { getByText } = await renderGate();
 
     expect(getByText('Create an account')).toBeTruthy();
     expect(getByText('Create an account to use Cards')).toBeTruthy();
   });
 
-  it('blocks the gated children when the active account is self-custodial, even with a saved custodial token', () => {
+  it('blocks the gated children when the active account is self-custodial, even with a saved custodial token', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHasCustodialAccount.mockReturnValue(true);
     mockUseActiveWallet.mockReturnValue({ isSelfCustodial: true });
 
-    const { queryByTestId, getByText } = renderGate();
+    const { queryByTestId, getByText } = await renderGate();
 
     expect(queryByTestId('children')).toBeNull();
     expect(queryByTestId('backend-feature-gate')).toBeTruthy();

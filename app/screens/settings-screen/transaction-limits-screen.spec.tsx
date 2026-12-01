@@ -7,7 +7,6 @@ import { TransactionLimitsScreen } from '@app/screens/settings-screen/transactio
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
-import { ActivityIndicator } from 'react-native';
 
 const mockNavigate = jest.fn();
 const mockUseFocusEffect = jest.fn();
@@ -128,7 +127,7 @@ const levelValue = (currentLevel: AccountLevel) => ({
   currentLevel,
 });
 
-const renderScreen = (currentLevel: AccountLevel = AccountLevel.Two) =>
+const renderScreen = async (currentLevel: AccountLevel = AccountLevel.Two) =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -139,9 +138,9 @@ const renderScreen = (currentLevel: AccountLevel = AccountLevel.Two) =>
     </ThemeProvider>,
   );
 
-const runFocusEffect = () => {
+const runFocusEffect = async () => {
   const callbacks = mockUseFocusEffect.mock.calls.map(([callback]) => callback);
-  act(() => {
+  await act(() => {
     callbacks[callbacks.length - 1]();
   });
 };
@@ -162,8 +161,8 @@ describe('TransactionLimitsScreen', () => {
   });
 
   describe('query', () => {
-    it('fetches limits without the cache when authed', () => {
-      renderScreen();
+    it('fetches limits without the cache when authed', async () => {
+      await renderScreen();
 
       expect(mockAccountLimitsQuery).toHaveBeenCalledWith({
         fetchPolicy: 'no-cache',
@@ -171,10 +170,10 @@ describe('TransactionLimitsScreen', () => {
       });
     });
 
-    it('skips the query when not authed', () => {
+    it('skips the query when not authed', async () => {
       mockIsAuthed.mockReturnValue(false);
 
-      renderScreen();
+      await renderScreen();
 
       expect(mockAccountLimitsQuery).toHaveBeenCalledWith({
         fetchPolicy: 'no-cache',
@@ -184,50 +183,50 @@ describe('TransactionLimitsScreen', () => {
   });
 
   describe('error state', () => {
-    it('shows the error message and a reload button that refetches', () => {
+    it('shows the error message and a reload button that refetches', async () => {
       setQuery({ error: new Error('boom') });
 
-      const { getByText, queryByText } = renderScreen();
+      const { getByText, queryByText } = await renderScreen();
 
       expect(getByText(LL.TransactionLimitsScreen.error())).toBeTruthy();
       expect(queryByText(LL.TransactionLimitsScreen.receive())).toBeNull();
 
-      fireEvent.press(getByText('reload'));
+      await fireEvent.press(getByText('reload'));
 
       expect(mockRefetch).toHaveBeenCalledTimes(1);
     });
 
-    it('disables the reload button while a refetch is loading', () => {
+    it('disables the reload button while a refetch is loading', async () => {
       setQuery({ error: new Error('boom'), loading: true });
 
-      const { getByRole } = renderScreen();
+      const { getByRole } = await renderScreen();
 
       expect(getByRole('button', { name: 'reload' })).toBeDisabled();
     });
 
-    it('enables the reload button when not loading', () => {
+    it('enables the reload button when not loading', async () => {
       setQuery({ error: new Error('boom') });
 
-      const { getByRole } = renderScreen();
+      const { getByRole } = await renderScreen();
 
       expect(getByRole('button', { name: 'reload' })).toBeEnabled();
     });
   });
 
-  it('shows only a spinner while loading', () => {
+  it('shows only a spinner while loading', async () => {
     setQuery({ loading: true });
 
-    const view = renderScreen();
+    const view = await renderScreen();
     const { queryByText, getByTestId } = view;
 
-    expect(view.UNSAFE_queryByType(ActivityIndicator)).not.toBeNull();
+    expect(view.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(1);
     expect(getByTestId('screen-default')).toBeTruthy();
     expect(queryByText(LL.TransactionLimitsScreen.receive())).toBeNull();
   });
 
   describe('limits', () => {
-    it('renders the section headings in a scrolling screen', () => {
-      const { getByText, getByTestId } = renderScreen();
+    it('renders the section headings in a scrolling screen', async () => {
+      const { getByText, getByTestId } = await renderScreen();
 
       expect(getByTestId('screen-scroll')).toBeTruthy();
       expect(getByText(LL.TransactionLimitsScreen.receive())).toBeTruthy();
@@ -239,26 +238,26 @@ describe('TransactionLimitsScreen', () => {
       expect(getByText(LL.TransactionLimitsScreen.stablesatTransfers())).toBeTruthy();
     });
 
-    it('renders the headings without rows when there is no data', () => {
+    it('renders the headings without rows when there is no data', async () => {
       setQuery({ data: undefined });
 
-      const { getByText, queryByText } = renderScreen();
+      const { getByText, queryByText } = await renderScreen();
 
       expect(getByText(LL.TransactionLimitsScreen.withdraw())).toBeTruthy();
       expect(queryByText(/DisplayCurrency:/)).toBeNull();
     });
 
-    it('renders rows without limits when the account has none', () => {
+    it('renders rows without limits when the account has none', async () => {
       setQuery({
         data: { me: { id: 'me', defaultAccount: { id: 'acc', limits: null } } },
       });
 
-      const { queryByText } = renderScreen();
+      const { queryByText } = await renderScreen();
 
       expect(queryByText(/DisplayCurrency:/)).toBeNull();
     });
 
-    it('converts each limit to the display currency and labels the period', () => {
+    it('converts each limit to the display currency and labels the period', async () => {
       setQuery({
         data: limitsData({
           withdrawal: [{ totalLimit: 100, remainingLimit: 40, interval: DAY }],
@@ -267,7 +266,7 @@ describe('TransactionLimitsScreen', () => {
         }),
       });
 
-      const { getByText } = renderScreen();
+      const { getByText } = await renderScreen();
 
       expect(getByText('DisplayCurrency:200 per day')).toBeTruthy();
       expect(getByText('DisplayCurrency:80 remaining')).toBeTruthy();
@@ -281,7 +280,7 @@ describe('TransactionLimitsScreen', () => {
       );
     });
 
-    it('renders one row per withdrawal limit', () => {
+    it('renders one row per withdrawal limit', async () => {
       setQuery({
         data: limitsData({
           withdrawal: [
@@ -291,19 +290,19 @@ describe('TransactionLimitsScreen', () => {
         }),
       });
 
-      const { getAllByText } = renderScreen();
+      const { getAllByText } = await renderScreen();
 
       expect(getAllByText(/remaining$/)).toHaveLength(2);
     });
 
-    it('leaves the remaining text empty when there is no remaining limit', () => {
+    it('leaves the remaining text empty when there is no remaining limit', async () => {
       setQuery({
         data: limitsData({
           withdrawal: [{ totalLimit: 100, remainingLimit: null, interval: DAY }],
         }),
       });
 
-      const { getByText, queryByText } = renderScreen();
+      const { getByText, queryByText } = await renderScreen();
 
       expect(getByText('DisplayCurrency:200 per day')).toBeTruthy();
       expect(queryByText(/remaining/)).toBeNull();
@@ -311,20 +310,20 @@ describe('TransactionLimitsScreen', () => {
     });
 
     // Looks off: an interval that is neither a day nor a week prints "null".
-    it('prints null for a period that is neither daily nor weekly', () => {
+    it('prints null for a period that is neither daily nor weekly', async () => {
       setQuery({
         data: limitsData({
           withdrawal: [{ totalLimit: 100, remainingLimit: 10, interval: 3600 }],
         }),
       });
 
-      const { getByText } = renderScreen();
+      const { getByText } = await renderScreen();
 
       expect(getByText('DisplayCurrency:200 null')).toBeTruthy();
     });
 
     // Looks off: a missing interval prints the raw falsy value after the amount.
-    it('prints the raw value when the interval is missing', () => {
+    it('prints the raw value when the interval is missing', async () => {
       setQuery({
         data: limitsData({
           withdrawal: [{ totalLimit: 100, remainingLimit: 10, interval: null }],
@@ -332,13 +331,13 @@ describe('TransactionLimitsScreen', () => {
         }),
       });
 
-      const { getByText } = renderScreen();
+      const { getByText } = await renderScreen();
 
       expect(getByText('DisplayCurrency:200 null')).toBeTruthy();
       expect(getByText('DisplayCurrency:100 0')).toBeTruthy();
     });
 
-    it('renders no limit rows when price conversion is unavailable', () => {
+    it('renders no limit rows when price conversion is unavailable', async () => {
       mockPriceConversion.mockReturnValue({ convertMoneyAmount: undefined });
       setQuery({
         data: limitsData({
@@ -346,7 +345,7 @@ describe('TransactionLimitsScreen', () => {
         }),
       });
 
-      const { getByText, queryByText } = renderScreen();
+      const { getByText, queryByText } = await renderScreen();
 
       expect(getByText(LL.TransactionLimitsScreen.withdraw())).toBeTruthy();
       expect(queryByText(/DisplayCurrency:/)).toBeNull();
@@ -354,35 +353,35 @@ describe('TransactionLimitsScreen', () => {
   });
 
   describe('increase limits', () => {
-    it('is hidden above level one', () => {
-      const { queryByText } = renderScreen(AccountLevel.Two);
+    it('is hidden above level one', async () => {
+      const { queryByText } = await renderScreen(AccountLevel.Two);
 
       expect(queryByText(LL.TransactionLimitsScreen.increaseLimits())).toBeNull();
     });
 
-    it('opens the upgrade modal at level zero', () => {
-      const { getByText } = renderScreen(AccountLevel.Zero);
+    it('opens the upgrade modal at level zero', async () => {
+      const { getByText } = await renderScreen(AccountLevel.Zero);
       expect(getByText('modal-visible:false')).toBeTruthy();
 
-      fireEvent.press(getByText(LL.TransactionLimitsScreen.increaseLimits()));
+      await fireEvent.press(getByText(LL.TransactionLimitsScreen.increaseLimits()));
 
       expect(getByText('modal-visible:true')).toBeTruthy();
       expect(mockNavigate).not.toHaveBeenCalled();
     });
 
-    it('closes the upgrade modal through its close callback', () => {
-      const { getByText, getByTestId } = renderScreen(AccountLevel.Zero);
-      fireEvent.press(getByText(LL.TransactionLimitsScreen.increaseLimits()));
+    it('closes the upgrade modal through its close callback', async () => {
+      const { getByText, getByTestId } = await renderScreen(AccountLevel.Zero);
+      await fireEvent.press(getByText(LL.TransactionLimitsScreen.increaseLimits()));
 
-      fireEvent.press(getByTestId('modal-close'));
+      await fireEvent.press(getByTestId('modal-close'));
 
       expect(getByText('modal-visible:false')).toBeTruthy();
     });
 
-    it('navigates to full onboarding at level one', () => {
-      const { getByText } = renderScreen(AccountLevel.One);
+    it('navigates to full onboarding at level one', async () => {
+      const { getByText } = await renderScreen(AccountLevel.One);
 
-      fireEvent.press(getByText(LL.TransactionLimitsScreen.increaseLimits()));
+      await fireEvent.press(getByText(LL.TransactionLimitsScreen.increaseLimits()));
 
       expect(mockNavigate).toHaveBeenCalledWith('fullOnboardingFlow');
       expect(getByText('modal-visible:false')).toBeTruthy();
@@ -390,26 +389,26 @@ describe('TransactionLimitsScreen', () => {
   });
 
   describe('returning to the screen', () => {
-    it('does not open the modal on focus by default', () => {
-      const { getByText } = renderScreen(AccountLevel.Zero);
+    it('does not open the modal on focus by default', async () => {
+      const { getByText } = await renderScreen(AccountLevel.Zero);
 
-      runFocusEffect();
+      await runFocusEffect();
 
       expect(getByText('modal-visible:false')).toBeTruthy();
     });
 
-    it('reopens the modal once on the next focus after the modal submits', () => {
-      const { getByText, getByTestId } = renderScreen(AccountLevel.Zero);
-      fireEvent.press(getByText(LL.TransactionLimitsScreen.increaseLimits()));
-      fireEvent.press(getByTestId('modal-before-submit'));
-      fireEvent.press(getByTestId('modal-close'));
+    it('reopens the modal once on the next focus after the modal submits', async () => {
+      const { getByText, getByTestId } = await renderScreen(AccountLevel.Zero);
+      await fireEvent.press(getByText(LL.TransactionLimitsScreen.increaseLimits()));
+      await fireEvent.press(getByTestId('modal-before-submit'));
+      await fireEvent.press(getByTestId('modal-close'));
       expect(getByText('modal-visible:false')).toBeTruthy();
 
-      runFocusEffect();
+      await runFocusEffect();
       expect(getByText('modal-visible:true')).toBeTruthy();
 
-      fireEvent.press(getByTestId('modal-close'));
-      runFocusEffect();
+      await fireEvent.press(getByTestId('modal-close'));
+      await runFocusEffect();
       expect(getByText('modal-visible:false')).toBeTruthy();
     });
   });

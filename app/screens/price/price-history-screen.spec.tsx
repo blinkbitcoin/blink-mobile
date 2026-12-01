@@ -59,7 +59,7 @@ jest.mock('@react-navigation/native', () => ({
 loadLocale('en');
 const LL = i18nObject('en');
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -77,48 +77,48 @@ describe('PriceHistoryScreen', () => {
     mockQueryResult = {};
   });
 
-  it('always renders the price history chart', () => {
+  it('always renders the price history chart', async () => {
     mockIsIos = true;
 
-    renderScreen();
+    await renderScreen();
 
     expect(screen.getByText('price-history-chart')).toBeTruthy();
   });
 
-  it('hides the buy and sell button on iOS below level two', () => {
+  it('hides the buy and sell button on iOS below level two', async () => {
     mockIsIos = true;
     mockIsAtLeastLevelTwo = false;
 
-    renderScreen();
+    await renderScreen();
 
     expect(screen.queryByText(LL.PriceHistoryScreen.buyAndSell())).toBeNull();
   });
 
-  it('shows the buy and sell button on iOS at level two', () => {
+  it('shows the buy and sell button on iOS at level two', async () => {
     mockIsIos = true;
     mockIsAtLeastLevelTwo = true;
 
-    renderScreen();
+    await renderScreen();
 
     expect(screen.getByText(LL.PriceHistoryScreen.buyAndSell())).toBeTruthy();
   });
 
-  it('shows the buy and sell button on Android at any level', () => {
+  it('shows the buy and sell button on Android at any level', async () => {
     mockIsIos = false;
     mockIsAtLeastLevelTwo = false;
 
-    renderScreen();
+    await renderScreen();
 
     expect(screen.getByText(LL.PriceHistoryScreen.buyAndSell())).toBeTruthy();
   });
 
-  it('opens the fiat web view with the account id appended', () => {
+  it('opens the fiat web view with the account id appended', async () => {
     mockQueryResult = {
       data: { me: { id: 'user-1', defaultAccount: { id: 'account-42' } } },
     };
 
-    renderScreen();
-    fireEvent.press(screen.getByText(LL.PriceHistoryScreen.buyAndSell()));
+    await renderScreen();
+    await fireEvent.press(screen.getByText(LL.PriceHistoryScreen.buyAndSell()));
 
     expect(mockNavigate).toHaveBeenCalledWith('webView', {
       url: 'https://fiat.test?accountId=account-42',
@@ -126,11 +126,11 @@ describe('PriceHistoryScreen', () => {
     });
   });
 
-  it('appends an undefined account id while the account is not loaded', () => {
+  it('appends an undefined account id while the account is not loaded', async () => {
     mockQueryResult = { data: { me: null } };
 
-    renderScreen();
-    fireEvent.press(screen.getByText(LL.PriceHistoryScreen.buyAndSell()));
+    await renderScreen();
+    await fireEvent.press(screen.getByText(LL.PriceHistoryScreen.buyAndSell()));
 
     // Looks off: the URL carries the literal "undefined" before the account loads
     expect(mockNavigate).toHaveBeenCalledWith('webView', {
@@ -139,13 +139,13 @@ describe('PriceHistoryScreen', () => {
     });
   });
 
-  it('updates the web view url once the account id arrives', () => {
-    const { rerender } = renderScreen();
+  it('updates the web view url once the account id arrives', async () => {
+    const { rerender } = await renderScreen();
 
     mockQueryResult = {
       data: { me: { id: 'user-1', defaultAccount: { id: 'account-7' } } },
     };
-    act(() => {
+    await act(() => {
       rerender(
         <ThemeProvider theme={theme}>
           <TypesafeI18n locale="en">
@@ -154,7 +154,7 @@ describe('PriceHistoryScreen', () => {
         </ThemeProvider>,
       );
     });
-    fireEvent.press(screen.getByText(LL.PriceHistoryScreen.buyAndSell()));
+    await fireEvent.press(screen.getByText(LL.PriceHistoryScreen.buyAndSell()));
 
     expect(mockNavigate).toHaveBeenCalledWith('webView', {
       url: 'https://fiat.test?accountId=account-7',

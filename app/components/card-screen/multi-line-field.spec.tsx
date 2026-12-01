@@ -41,28 +41,28 @@ describe('MultiLineField', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<MultiLineField {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<MultiLineField {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays all lines', () => {
-      const { getByText } = render(<MultiLineField {...defaultProps} />);
+    it('displays all lines', async () => {
+      const { getByText } = await render(<MultiLineField {...defaultProps} />);
 
       expect(getByText('Satoshi Nakamoto')).toBeTruthy();
       expect(getByText('123 Main Street')).toBeTruthy();
       expect(getByText('New York, NY 10001')).toBeTruthy();
     });
 
-    it('renders single line', () => {
-      const { getByText } = render(<MultiLineField lines={['Single line']} />);
+    it('renders single line', async () => {
+      const { getByText } = await render(<MultiLineField lines={['Single line']} />);
 
       expect(getByText('Single line')).toBeTruthy();
     });
 
-    it('renders multiple lines in order', () => {
-      const { getAllByText } = render(<MultiLineField {...defaultProps} />);
+    it('renders multiple lines in order', async () => {
+      const { getAllByText } = await render(<MultiLineField {...defaultProps} />);
 
       const textElements = getAllByText(/./i);
       expect(textElements.length).toBeGreaterThanOrEqual(3);
@@ -70,46 +70,48 @@ describe('MultiLineField', () => {
   });
 
   describe('left icon', () => {
-    it('renders without left icon by default', () => {
-      const { queryByTestId } = render(<MultiLineField {...defaultProps} />);
+    it('renders without left icon by default', async () => {
+      const { queryByTestId } = await render(<MultiLineField {...defaultProps} />);
 
       expect(queryByTestId('galoy-icon-map-pin')).toBeNull();
     });
 
-    it('renders with left icon when provided', () => {
-      const { getByTestId } = render(<MultiLineField {...defaultProps} leftIcon="map-pin" />);
+    it('renders with left icon when provided', async () => {
+      const { getByTestId } = await render(<MultiLineField {...defaultProps} leftIcon="map-pin" />);
 
       expect(getByTestId('galoy-icon-map-pin')).toBeTruthy();
     });
 
-    it('renders with different left icon', () => {
-      const { getByTestId } = render(<MultiLineField {...defaultProps} leftIcon="info" />);
+    it('renders with different left icon', async () => {
+      const { getByTestId } = await render(<MultiLineField {...defaultProps} leftIcon="info" />);
 
       expect(getByTestId('galoy-icon-info')).toBeTruthy();
     });
   });
 
   describe('right icon', () => {
-    it('renders without right icon by default', () => {
-      const { queryByTestId } = render(<MultiLineField {...defaultProps} />);
+    it('renders without right icon by default', async () => {
+      const { queryByTestId } = await render(<MultiLineField {...defaultProps} />);
 
       expect(queryByTestId('galoy-icon-pencil')).toBeNull();
     });
 
-    it('renders with right icon when provided', () => {
-      const { getByTestId } = render(<MultiLineField {...defaultProps} rightIcon="pencil" />);
+    it('renders with right icon when provided', async () => {
+      const { getByTestId } = await render(<MultiLineField {...defaultProps} rightIcon="pencil" />);
 
       expect(getByTestId('galoy-icon-pencil')).toBeTruthy();
     });
 
-    it('renders with different right icon', () => {
-      const { getByTestId } = render(<MultiLineField {...defaultProps} rightIcon="caret-right" />);
+    it('renders with different right icon', async () => {
+      const { getByTestId } = await render(
+        <MultiLineField {...defaultProps} rightIcon="caret-right" />,
+      );
 
       expect(getByTestId('galoy-icon-caret-right')).toBeTruthy();
     });
 
-    it('renders with primary color for right icon', () => {
-      const { getByTestId } = render(<MultiLineField {...defaultProps} rightIcon="pencil" />);
+    it('renders with primary color for right icon', async () => {
+      const { getByTestId } = await render(<MultiLineField {...defaultProps} rightIcon="pencil" />);
 
       const icon = getByTestId('galoy-icon-pencil');
       expect(icon.props.accessibilityHint).toBe('#F7931A');
@@ -117,8 +119,8 @@ describe('MultiLineField', () => {
   });
 
   describe('both icons', () => {
-    it('renders with both left and right icons', () => {
-      const { getByTestId } = render(
+    it('renders with both left and right icons', async () => {
+      const { getByTestId } = await render(
         <MultiLineField {...defaultProps} leftIcon="map-pin" rightIcon="pencil" />,
       );
 
@@ -128,68 +130,76 @@ describe('MultiLineField', () => {
   });
 
   describe('interactions', () => {
-    it('does not call onPress when not provided', () => {
-      const { getByText } = render(<MultiLineField {...defaultProps} />);
+    it('does not call onPress when not provided', async () => {
+      const { getByText } = await render(<MultiLineField {...defaultProps} />);
 
-      fireEvent.press(getByText('Satoshi Nakamoto'));
+      await fireEvent.press(getByText('Satoshi Nakamoto'));
 
       expect(mockOnPress).not.toHaveBeenCalled();
     });
 
-    it('calls onPress when pressed and handler is provided', () => {
-      const { getByRole } = render(<MultiLineField {...defaultProps} onPress={mockOnPress} />);
+    it('calls onPress when pressed and handler is provided', async () => {
+      const { getByRole } = await render(
+        <MultiLineField {...defaultProps} onPress={mockOnPress} />,
+      );
 
-      fireEvent.press(getByRole('button'));
+      await fireEvent.press(getByRole('button'));
 
       expect(mockOnPress).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onPress multiple times when pressed multiple times', () => {
-      const { getByRole } = render(<MultiLineField {...defaultProps} onPress={mockOnPress} />);
+    it('calls onPress multiple times when pressed multiple times', async () => {
+      const { getByRole } = await render(
+        <MultiLineField {...defaultProps} onPress={mockOnPress} />,
+      );
 
       const button = getByRole('button');
-      fireEvent.press(button);
-      fireEvent.press(button);
-      fireEvent.press(button);
+      await fireEvent.press(button);
+      await fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(mockOnPress).toHaveBeenCalledTimes(3);
     });
 
-    it('calls updated callback when reference changes', () => {
+    it('calls updated callback when reference changes', async () => {
       const firstOnPress = jest.fn();
       const secondOnPress = jest.fn();
 
-      const { getByRole, rerender } = render(
+      const { getByRole, rerender } = await render(
         <MultiLineField {...defaultProps} onPress={firstOnPress} />,
       );
 
-      fireEvent.press(getByRole('button'));
+      await fireEvent.press(getByRole('button'));
       expect(firstOnPress).toHaveBeenCalledTimes(1);
 
-      rerender(<MultiLineField {...defaultProps} onPress={secondOnPress} />);
+      await rerender(<MultiLineField {...defaultProps} onPress={secondOnPress} />);
 
-      fireEvent.press(getByRole('button'));
+      await fireEvent.press(getByRole('button'));
       expect(secondOnPress).toHaveBeenCalledTimes(1);
       expect(firstOnPress).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('accessibility', () => {
-    it('has button role when pressable', () => {
-      const { getByRole } = render(<MultiLineField {...defaultProps} onPress={mockOnPress} />);
+    it('has button role when pressable', async () => {
+      const { getByRole } = await render(
+        <MultiLineField {...defaultProps} onPress={mockOnPress} />,
+      );
 
       expect(getByRole('button')).toBeTruthy();
     });
 
-    it('has accessibility label with joined lines when pressable', () => {
-      const { getByLabelText } = render(<MultiLineField {...defaultProps} onPress={mockOnPress} />);
+    it('has accessibility label with joined lines when pressable', async () => {
+      const { getByLabelText } = await render(
+        <MultiLineField {...defaultProps} onPress={mockOnPress} />,
+      );
 
       expect(getByLabelText('Satoshi Nakamoto, 123 Main Street, New York, NY 10001')).toBeTruthy();
     });
   });
 
   describe('address content', () => {
-    it('renders full address', () => {
+    it('renders full address', async () => {
       const address = [
         'Satoshi Nakamoto',
         '123 Main Street',
@@ -198,7 +208,7 @@ describe('MultiLineField', () => {
         'United States',
       ];
 
-      const { getByText } = render(<MultiLineField lines={address} />);
+      const { getByText } = await render(<MultiLineField lines={address} />);
 
       expect(getByText('Satoshi Nakamoto')).toBeTruthy();
       expect(getByText('123 Main Street')).toBeTruthy();
@@ -207,10 +217,10 @@ describe('MultiLineField', () => {
       expect(getByText('United States')).toBeTruthy();
     });
 
-    it('renders registered address with icon', () => {
+    it('renders registered address with icon', async () => {
       const address = ['123 Main Street', 'New York, NY 10001'];
 
-      const { getByText, getByTestId } = render(
+      const { getByText, getByTestId } = await render(
         <MultiLineField lines={address} leftIcon="map-pin" />,
       );
 
@@ -218,10 +228,10 @@ describe('MultiLineField', () => {
       expect(getByTestId('galoy-icon-map-pin')).toBeTruthy();
     });
 
-    it('renders editable shipping address', () => {
+    it('renders editable shipping address', async () => {
       const address = ['456 Oak Street', 'Los Angeles, CA 90001'];
 
-      const { getByText, getByTestId, getByRole } = render(
+      const { getByText, getByTestId, getByRole } = await render(
         <MultiLineField
           lines={address}
           leftIcon="map-pin"
@@ -238,30 +248,30 @@ describe('MultiLineField', () => {
   });
 
   describe('rerender', () => {
-    it('updates lines when prop changes', () => {
-      const { getByText, queryByText, rerender } = render(
+    it('updates lines when prop changes', async () => {
+      const { getByText, queryByText, rerender } = await render(
         <MultiLineField lines={['Line 1', 'Line 2']} />,
       );
 
       expect(getByText('Line 1')).toBeTruthy();
       expect(getByText('Line 2')).toBeTruthy();
 
-      rerender(<MultiLineField lines={['New Line 1', 'New Line 2']} />);
+      await rerender(<MultiLineField lines={['New Line 1', 'New Line 2']} />);
 
       expect(getByText('New Line 1')).toBeTruthy();
       expect(getByText('New Line 2')).toBeTruthy();
       expect(queryByText('Line 1')).toBeNull();
     });
 
-    it('updates icons when props change', () => {
-      const { getByTestId, queryByTestId, rerender } = render(
+    it('updates icons when props change', async () => {
+      const { getByTestId, queryByTestId, rerender } = await render(
         <MultiLineField {...defaultProps} leftIcon="map-pin" />,
       );
 
       expect(getByTestId('galoy-icon-map-pin')).toBeTruthy();
       expect(queryByTestId('galoy-icon-pencil')).toBeNull();
 
-      rerender(<MultiLineField {...defaultProps} rightIcon="pencil" />);
+      await rerender(<MultiLineField {...defaultProps} rightIcon="pencil" />);
 
       expect(queryByTestId('galoy-icon-map-pin')).toBeNull();
       expect(getByTestId('galoy-icon-pencil')).toBeTruthy();

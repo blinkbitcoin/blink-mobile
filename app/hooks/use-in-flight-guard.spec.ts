@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react-native';
 
 describe('useInFlightGuard', () => {
   it("resolves to the operation's result on first call", async () => {
-    const { result } = renderHook(() => useInFlightGuard());
+    const { result } = await renderHook(() => useInFlightGuard());
 
     let value: string | undefined;
     await act(async () => {
@@ -14,7 +14,7 @@ describe('useInFlightGuard', () => {
   });
 
   it('returns undefined and never invokes the operation when a previous run is still in flight', async () => {
-    const { result } = renderHook(() => useInFlightGuard());
+    const { result } = await renderHook(() => useInFlightGuard());
 
     let resolveFirst: (() => void) | undefined;
     const firstOp = jest.fn(
@@ -26,7 +26,7 @@ describe('useInFlightGuard', () => {
     const secondOp = jest.fn(async () => 'second');
 
     let firstPromise: Promise<string | undefined> | undefined;
-    act(() => {
+    await act(() => {
       firstPromise = result.current.run(firstOp);
     });
 
@@ -47,7 +47,7 @@ describe('useInFlightGuard', () => {
   });
 
   it('flips isRunning() during the operation and resets it after resolution', async () => {
-    const { result } = renderHook(() => useInFlightGuard());
+    const { result } = await renderHook(() => useInFlightGuard());
 
     let resolveOp: (() => void) | undefined;
     const op = () =>
@@ -58,7 +58,7 @@ describe('useInFlightGuard', () => {
     expect(result.current.isRunning()).toBe(false);
 
     let runPromise: Promise<unknown> | undefined;
-    act(() => {
+    await act(() => {
       runPromise = result.current.run(op);
     });
 
@@ -74,7 +74,7 @@ describe('useInFlightGuard', () => {
   });
 
   it('releases the guard on rejection so a follow-up run() can proceed', async () => {
-    const { result } = renderHook(() => useInFlightGuard());
+    const { result } = await renderHook(() => useInFlightGuard());
 
     await act(async () => {
       await expect(
@@ -97,8 +97,8 @@ describe('useInFlightGuard', () => {
   });
 
   it('isolates the guard per hook instance (separate hooks do not share state)', async () => {
-    const first = renderHook(() => useInFlightGuard());
-    const second = renderHook(() => useInFlightGuard());
+    const first = await renderHook(() => useInFlightGuard());
+    const second = await renderHook(() => useInFlightGuard());
 
     let resolveA: (() => void) | undefined;
     const opA = () =>
@@ -107,7 +107,7 @@ describe('useInFlightGuard', () => {
       });
 
     let aPromise: Promise<string | undefined> | undefined;
-    act(() => {
+    await act(() => {
       aPromise = first.result.current.run(opA);
     });
 

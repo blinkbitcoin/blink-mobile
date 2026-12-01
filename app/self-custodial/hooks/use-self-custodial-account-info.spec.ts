@@ -24,7 +24,7 @@ describe('useSelfCustodialAccountInfo', () => {
   it('flips to loading=false with an unavailable-error when sdk is null (no infinite spinner offline)', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
 
-    const { result } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -42,13 +42,13 @@ describe('useSelfCustodialAccountInfo', () => {
       lightningAddress: 'user@spark.tips',
     });
 
-    const { result, rerender } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result, rerender } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.error).not.toBeNull();
 
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: mockSdk });
-    rerender(undefined);
+    await rerender(undefined);
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -62,7 +62,7 @@ describe('useSelfCustodialAccountInfo', () => {
     mockGetWalletInfo.mockResolvedValue({ identityPubkey: 'pubkey-1' });
     mockGetLightningAddress.mockResolvedValue({ lightningAddress: 'user@spark.tips' });
 
-    const { result } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -76,7 +76,7 @@ describe('useSelfCustodialAccountInfo', () => {
     mockGetWalletInfo.mockResolvedValue({ identityPubkey: 'pubkey-2' });
     mockGetLightningAddress.mockRejectedValue(new Error('not registered'));
 
-    const { result } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -90,7 +90,7 @@ describe('useSelfCustodialAccountInfo', () => {
     mockGetWalletInfo.mockRejectedValue(new Error('network down'));
     mockGetLightningAddress.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -104,7 +104,7 @@ describe('useSelfCustodialAccountInfo', () => {
     mockGetWalletInfo.mockRejectedValue('plain failure');
     mockGetLightningAddress.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -117,7 +117,7 @@ describe('useSelfCustodialAccountInfo', () => {
     mockGetWalletInfo.mockResolvedValue({ identityPubkey: 'pubkey-3' });
     mockGetLightningAddress.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -130,11 +130,11 @@ describe('useSelfCustodialAccountInfo', () => {
     const sdkA = { id: 'sdk-A' };
     const sdkB = { id: 'sdk-B' };
 
-    const renderSwitchingSdk = () => {
+    const renderSwitchingSdk = async () => {
       mockUseSelfCustodialWallet.mockReturnValue({ sdk: sdkA });
-      const hook = renderHook(() => useSelfCustodialAccountInfo());
+      const hook = await renderHook(() => useSelfCustodialAccountInfo());
       mockUseSelfCustodialWallet.mockReturnValue({ sdk: sdkB });
-      hook.rerender(undefined);
+      await hook.rerender(undefined);
       return hook;
     };
 
@@ -153,7 +153,7 @@ describe('useSelfCustodialAccountInfo', () => {
         }),
       );
 
-      const { result } = renderSwitchingSdk();
+      const { result } = await renderSwitchingSdk();
       await waitFor(() => expect(result.current.identityPubkey).toBe('b'));
 
       await act(async () => {
@@ -180,7 +180,7 @@ describe('useSelfCustodialAccountInfo', () => {
       );
       mockGetLightningAddress.mockResolvedValue(undefined);
 
-      const { result } = renderSwitchingSdk();
+      const { result } = await renderSwitchingSdk();
       await waitFor(() => expect(result.current.identityPubkey).toBe('b'));
 
       await act(async () => {

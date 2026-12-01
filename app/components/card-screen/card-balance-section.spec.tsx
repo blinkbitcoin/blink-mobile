@@ -30,7 +30,7 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-const renderWithProviders = (component: React.ReactElement) => {
+const renderWithProviders = async (component: React.ReactElement) => {
   return render(component);
 };
 
@@ -49,32 +49,32 @@ describe('CardBalanceSection', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = renderWithProviders(<CardBalanceSection {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await renderWithProviders(<CardBalanceSection {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the USD balance correctly', () => {
-      const { getByText } = renderWithProviders(<CardBalanceSection {...defaultProps} />);
+    it('displays the USD balance correctly', async () => {
+      const { getByText } = await renderWithProviders(<CardBalanceSection {...defaultProps} />);
 
       expect(getByText('$29.42')).toBeTruthy();
     });
 
-    it('displays the secondary balance correctly', () => {
-      const { getByText } = renderWithProviders(<CardBalanceSection {...defaultProps} />);
+    it('displays the secondary balance correctly', async () => {
+      const { getByText } = await renderWithProviders(<CardBalanceSection {...defaultProps} />);
 
       expect(getByText('~ Kč576.44')).toBeTruthy();
     });
 
-    it('displays the add funds button text', () => {
-      const { getByText } = renderWithProviders(<CardBalanceSection {...defaultProps} />);
+    it('displays the add funds button text', async () => {
+      const { getByText } = await renderWithProviders(<CardBalanceSection {...defaultProps} />);
 
       expect(getByText('Add funds')).toBeTruthy();
     });
 
-    it('renders with different balance values', () => {
-      const { getByText } = renderWithProviders(
+    it('renders with different balance values', async () => {
+      const { getByText } = await renderWithProviders(
         <CardBalanceSection
           {...defaultProps}
           balanceUsd="$1,234.56"
@@ -86,8 +86,8 @@ describe('CardBalanceSection', () => {
       expect(getByText('~ €1,100.00')).toBeTruthy();
     });
 
-    it('renders with zero balance', () => {
-      const { getByText } = renderWithProviders(
+    it('renders with zero balance', async () => {
+      const { getByText } = await renderWithProviders(
         <CardBalanceSection {...defaultProps} balanceUsd="$0.00" balanceSecondary="~ €0.00" />,
       );
 
@@ -97,49 +97,49 @@ describe('CardBalanceSection', () => {
   });
 
   describe('interactions', () => {
-    it('calls onAddFunds when button is pressed and not disabled', () => {
-      const { getByText } = renderWithProviders(<CardBalanceSection {...defaultProps} />);
+    it('calls onAddFunds when button is pressed and not disabled', async () => {
+      const { getByText } = await renderWithProviders(<CardBalanceSection {...defaultProps} />);
 
       const addFundsButton = getByText('Add funds');
-      fireEvent.press(addFundsButton);
+      await fireEvent.press(addFundsButton);
 
       expect(mockOnAddFunds).toHaveBeenCalledTimes(1);
     });
 
-    it('does not call onAddFunds when button is pressed and disabled', () => {
-      const { getByText } = renderWithProviders(
+    it('does not call onAddFunds when button is pressed and disabled', async () => {
+      const { getByText } = await renderWithProviders(
         <CardBalanceSection {...defaultProps} isDisabled={true} />,
       );
 
       const addFundsButton = getByText('Add funds');
-      fireEvent.press(addFundsButton);
+      await fireEvent.press(addFundsButton);
 
       expect(mockOnAddFunds).not.toHaveBeenCalled();
     });
 
-    it('calls onAddFunds multiple times on multiple presses', () => {
-      const { getByText } = renderWithProviders(<CardBalanceSection {...defaultProps} />);
+    it('calls onAddFunds multiple times on multiple presses', async () => {
+      const { getByText } = await renderWithProviders(<CardBalanceSection {...defaultProps} />);
 
       const addFundsButton = getByText('Add funds');
-      fireEvent.press(addFundsButton);
-      fireEvent.press(addFundsButton);
-      fireEvent.press(addFundsButton);
+      await fireEvent.press(addFundsButton);
+      await fireEvent.press(addFundsButton);
+      await fireEvent.press(addFundsButton);
 
       expect(mockOnAddFunds).toHaveBeenCalledTimes(3);
     });
   });
 
   describe('disabled state', () => {
-    it('renders in disabled state without crashing', () => {
-      const { toJSON } = renderWithProviders(
+    it('renders in disabled state without crashing', async () => {
+      const { toJSON } = await renderWithProviders(
         <CardBalanceSection {...defaultProps} isDisabled={true} />,
       );
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('still displays balances when disabled', () => {
-      const { getByText } = renderWithProviders(
+    it('still displays balances when disabled', async () => {
+      const { getByText } = await renderWithProviders(
         <CardBalanceSection {...defaultProps} isDisabled={true} />,
       );
 
@@ -147,8 +147,8 @@ describe('CardBalanceSection', () => {
       expect(getByText('~ Kč576.44')).toBeTruthy();
     });
 
-    it('still displays add funds button when disabled', () => {
-      const { getByText } = renderWithProviders(
+    it('still displays add funds button when disabled', async () => {
+      const { getByText } = await renderWithProviders(
         <CardBalanceSection {...defaultProps} isDisabled={true} />,
       );
 

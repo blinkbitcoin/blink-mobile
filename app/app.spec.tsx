@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react-native';
 import type * as React from 'react';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 // Every provider is replaced by a View that carries its name, and every leaf by
 // a Text, so the test can read back how App nests and orders them.
@@ -263,9 +263,9 @@ describe('App', () => {
     jest.restoreAllMocks();
   });
 
-  it('nests the providers in the order the screens depend on', () => {
+  it('nests the providers in the order the screens depend on', async () => {
     const { App } = loadApp();
-    const { getByTestId } = render(<App />);
+    const { getByTestId } = await render(<App />);
 
     expect(ancestorIds(getByTestId('RootStack'))).toEqual([
       ...PROVIDER_CHAIN,
@@ -275,36 +275,36 @@ describe('App', () => {
     ]);
   });
 
-  it('renders the screen-level mounts in order inside the notifications provider', () => {
+  it('renders the screen-level mounts in order inside the notifications provider', async () => {
     const { App } = loadApp();
-    const { getByTestId } = render(<App />);
+    const { getByTestId } = await render(<App />);
 
     const notifications = getByTestId('NotificationsProvider');
     const rendered = notifications
-      .findAll((node) => typeof node.type === 'string' && Boolean(node.props.testID))
+      .queryAll((node) => typeof node.type === 'string' && Boolean(node.props.testID))
       .map((node) => node.props.testID as string)
       .filter((id) => SCREEN_LEAVES.includes(id));
 
     expect(rendered.filter((id, index) => rendered.indexOf(id) === index)).toEqual(SCREEN_LEAVES);
   });
 
-  it('puts the toast beside the prompts, outside the notifications provider', () => {
+  it('puts the toast beside the prompts, outside the notifications provider', async () => {
     const { App } = loadApp();
-    const { getByTestId } = render(<App />);
+    const { getByTestId } = await render(<App />);
 
     expect(ancestorIds(getByTestId('GaloyToast'))).toEqual(PROVIDER_CHAIN);
   });
 
-  it('fills the screen with the gesture root', () => {
+  it('fills the screen with the gesture root', async () => {
     const { App } = loadApp();
-    const { getByTestId } = render(<App />);
+    const { getByTestId } = await render(<App />);
 
     expect(getByTestId('GestureHandlerRootView').props.style).toEqual({ flex: 1 });
   });
 
-  it('seeds the safe area with the window metrics known before the first frame', () => {
+  it('seeds the safe area with the window metrics known before the first frame', async () => {
     const { App } = loadApp();
-    const { getByTestId } = render(<App />);
+    const { getByTestId } = await render(<App />);
 
     expect(getByTestId('SafeAreaProvider').props.initialMetrics).toEqual({
       frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -312,16 +312,16 @@ describe('App', () => {
     });
   });
 
-  it('hands i18n the detected locale', () => {
+  it('hands i18n the detected locale', async () => {
     const { App } = loadApp();
-    const { getByTestId } = render(<App />);
+    const { getByTestId } = await render(<App />);
 
     expect(getByTestId('TypesafeI18n').props.locale).toBe('es');
   });
 
-  it('falls back to the error screen when a screen throws', () => {
+  it('falls back to the error screen when a screen throws', async () => {
     const { App, ErrorScreen } = loadApp();
-    const { getByTestId } = render(<App />);
+    const { getByTestId } = await render(<App />);
 
     expect(getByTestId('ErrorBoundary').props.FallbackComponent).toBe(ErrorScreen);
   });

@@ -25,7 +25,7 @@ describe('useBalanceMode', () => {
   });
 
   it('defaults to BTC when nothing has been persisted', async () => {
-    const { result } = renderHook(() => useBalanceMode());
+    const { result } = await renderHook(() => useBalanceMode());
 
     await waitFor(() => {
       expect(result.current.loaded).toBe(true);
@@ -36,7 +36,7 @@ describe('useBalanceMode', () => {
   it('restores a previously persisted USD mode on mount', async () => {
     mockGetItem.mockResolvedValue(BalanceMode.Usd);
 
-    const { result } = renderHook(() => useBalanceMode());
+    const { result } = await renderHook(() => useBalanceMode());
 
     await waitFor(() => {
       expect(result.current.mode).toBe(BalanceMode.Usd);
@@ -46,7 +46,7 @@ describe('useBalanceMode', () => {
   it('ignores corrupted storage values and keeps the default', async () => {
     mockGetItem.mockResolvedValue('garbage');
 
-    const { result } = renderHook(() => useBalanceMode());
+    const { result } = await renderHook(() => useBalanceMode());
 
     await waitFor(() => {
       expect(result.current.loaded).toBe(true);
@@ -55,10 +55,10 @@ describe('useBalanceMode', () => {
   });
 
   it('persists a mode change via setMode', async () => {
-    const { result } = renderHook(() => useBalanceMode());
+    const { result } = await renderHook(() => useBalanceMode());
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
-    act(() => {
+    await act(() => {
       result.current.setMode(BalanceMode.Usd);
     });
 
@@ -67,16 +67,16 @@ describe('useBalanceMode', () => {
   });
 
   it('toggleMode flips BTC → USD → BTC and persists each change', async () => {
-    const { result } = renderHook(() => useBalanceMode());
+    const { result } = await renderHook(() => useBalanceMode());
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
-    act(() => {
+    await act(() => {
       result.current.toggleMode();
     });
     expect(result.current.mode).toBe(BalanceMode.Usd);
     expect(mockSetItem).toHaveBeenLastCalledWith('selfCustodialBalanceMode', 'usd');
 
-    act(() => {
+    await act(() => {
       result.current.toggleMode();
     });
     expect(result.current.mode).toBe(BalanceMode.Btc);
@@ -86,7 +86,7 @@ describe('useBalanceMode', () => {
   it('survives an AsyncStorage read failure without crashing', async () => {
     mockGetItem.mockRejectedValue(new Error('storage down'));
 
-    const { result } = renderHook(() => useBalanceMode());
+    const { result } = await renderHook(() => useBalanceMode());
 
     await waitFor(() => expect(result.current.loaded).toBe(true));
     expect(result.current.mode).toBe(BalanceMode.Btc);
@@ -94,10 +94,10 @@ describe('useBalanceMode', () => {
   it('reports a failed write without reverting the chosen mode', async () => {
     const writeError = new Error('disk full');
     mockSetItem.mockRejectedValue(writeError);
-    const { result } = renderHook(() => useBalanceMode());
+    const { result } = await renderHook(() => useBalanceMode());
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
-    act(() => {
+    await act(() => {
       result.current.setMode(BalanceMode.Usd);
     });
 
@@ -111,7 +111,7 @@ describe('useBalanceMode', () => {
     const readError = new Error('storage down');
     mockGetItem.mockRejectedValue(readError);
 
-    const { result } = renderHook(() => useBalanceMode());
+    const { result } = await renderHook(() => useBalanceMode());
 
     await waitFor(() => expect(result.current.loaded).toBe(true));
     expect(mockReportError).toHaveBeenCalledWith('balance-mode', readError);

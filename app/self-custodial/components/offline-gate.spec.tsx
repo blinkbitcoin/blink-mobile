@@ -24,13 +24,13 @@ describe('OfflineGate', () => {
     jest.clearAllMocks();
   });
 
-  it('renders children when the active wallet is custodial (regardless of status)', () => {
+  it('renders children when the active wallet is custodial (regardless of status)', async () => {
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: false,
       status: ActiveWalletStatus.Offline,
     });
 
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = await render(
       <OfflineGate>
         <Child />
       </OfflineGate>,
@@ -40,13 +40,13 @@ describe('OfflineGate', () => {
     expect(queryByTestId('offline-notice')).toBeNull();
   });
 
-  it('renders the offline notice when self-custodial + status is Offline', () => {
+  it('renders the offline notice when self-custodial + status is Offline', async () => {
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       status: ActiveWalletStatus.Offline,
     });
 
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = await render(
       <OfflineGate>
         <Child />
       </OfflineGate>,
@@ -56,13 +56,13 @@ describe('OfflineGate', () => {
     expect(queryByTestId('child')).toBeNull();
   });
 
-  it('renders children when self-custodial + status is Ready', () => {
+  it('renders children when self-custodial + status is Ready', async () => {
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       status: ActiveWalletStatus.Ready,
     });
 
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = await render(
       <OfflineGate>
         <Child />
       </OfflineGate>,
@@ -72,13 +72,13 @@ describe('OfflineGate', () => {
     expect(queryByTestId('offline-notice')).toBeNull();
   });
 
-  it('renders children when self-custodial + status is Loading', () => {
+  it('renders children when self-custodial + status is Loading', async () => {
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       status: ActiveWalletStatus.Loading,
     });
 
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = await render(
       <OfflineGate>
         <Child />
       </OfflineGate>,

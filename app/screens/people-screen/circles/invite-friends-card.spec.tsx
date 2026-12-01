@@ -48,7 +48,7 @@ jest.mock('@app/components/atomic/galoy-icon-button', () => {
 
 loadLocale('en');
 
-const renderCard = () =>
+const renderCard = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -59,7 +59,7 @@ const renderCard = () =>
 
 const pressShare = async (getByTestId: (id: string) => unknown) => {
   await act(async () => {
-    fireEvent.press(getByTestId('icon-button-share') as never);
+    await fireEvent.press(getByTestId('icon-button-share') as never);
   });
 };
 
@@ -81,8 +81,8 @@ describe('InviteFriendsCard', () => {
     alertSpy.mockRestore();
   });
 
-  it('renders the invite label with the invite modal hidden', () => {
-    const { getByText, getByTestId } = renderCard();
+  it('renders the invite label with the invite modal hidden', async () => {
+    const { getByText, getByTestId } = await renderCard();
 
     expect(mockUseInviteQuery).toHaveBeenCalledWith();
     expect(getByText('Invite a friend')).toBeTruthy();
@@ -91,20 +91,20 @@ describe('InviteFriendsCard', () => {
     expect(getByTestId('icon-button-qr-code')).toBeTruthy();
   });
 
-  it('opens the invite modal from the QR code button and lets the modal close itself', () => {
-    const { getByText, getByTestId } = renderCard();
+  it('opens the invite modal from the QR code button and lets the modal close itself', async () => {
+    const { getByText, getByTestId } = await renderCard();
 
-    fireEvent.press(getByTestId('icon-button-qr-code'));
+    await fireEvent.press(getByTestId('icon-button-qr-code'));
     expect(getByText('invite modal visible: true')).toBeTruthy();
 
-    fireEvent.press(getByTestId('invite-modal'));
+    await fireEvent.press(getByTestId('invite-modal'));
     expect(getByText('invite modal visible: false')).toBeTruthy();
   });
 
-  it('opens the invite modal when the card is released', () => {
-    const { getByText } = renderCard();
+  it('opens the invite modal when the card is released', async () => {
+    const { getByText } = await renderCard();
 
-    fireEvent(getByText('Invite a friend'), 'pressOut');
+    await fireEvent(getByText('Invite a friend'), 'pressOut');
 
     expect(getByText('invite modal visible: true')).toBeTruthy();
   });
@@ -116,7 +116,7 @@ describe('InviteFriendsCard', () => {
     ['finished with another action', { action: 'unknownAction' }],
   ])("shares the user's invite link and stays quiet when the share is %s", async (_l, result) => {
     shareSpy.mockResolvedValue(result);
-    const { getByTestId } = renderCard();
+    const { getByTestId } = await renderCard();
 
     await pressShare(getByTestId);
 
@@ -127,7 +127,7 @@ describe('InviteFriendsCard', () => {
 
   it('shares the bare invite link when there is no username', async () => {
     mockUseInviteQuery.mockReturnValue({ data: undefined });
-    const { getByTestId } = renderCard();
+    const { getByTestId } = await renderCard();
 
     await pressShare(getByTestId);
 
@@ -137,7 +137,7 @@ describe('InviteFriendsCard', () => {
   it('reports and alerts the message when sharing throws an Error', async () => {
     const error = new Error('share failed');
     shareSpy.mockRejectedValue(error);
-    const { getByTestId } = renderCard();
+    const { getByTestId } = await renderCard();
 
     await pressShare(getByTestId);
 
@@ -147,7 +147,7 @@ describe('InviteFriendsCard', () => {
 
   it('ignores a thrown value that is not an Error', async () => {
     shareSpy.mockRejectedValue('not an error');
-    const { getByTestId } = renderCard();
+    const { getByTestId } = await renderCard();
 
     await pressShare(getByTestId);
 

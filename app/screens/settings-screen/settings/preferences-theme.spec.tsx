@@ -23,7 +23,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <ThemeSetting />
@@ -36,32 +36,32 @@ describe('ThemeSetting', () => {
     mockUseEffectiveTheme.mockReturnValue({ theme: 'system', setTheme: jest.fn() });
   });
 
-  it('labels the system preference as set by the OS', () => {
-    const { getByText } = renderRow();
+  it('labels the system preference as set by the OS', async () => {
+    const { getByText } = await renderRow();
 
     expect(getByText('Theme: Set by OS')).toBeTruthy();
   });
 
-  it('labels the light preference', () => {
+  it('labels the light preference', async () => {
     mockUseEffectiveTheme.mockReturnValue({ theme: 'light', setTheme: jest.fn() });
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     expect(getByText('Theme: Light mode')).toBeTruthy();
   });
 
-  it('labels the dark preference', () => {
+  it('labels the dark preference', async () => {
     mockUseEffectiveTheme.mockReturnValue({ theme: 'dark', setTheme: jest.fn() });
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     expect(getByText('Theme: Dark mode')).toBeTruthy();
   });
 
-  it('navigates to the theme screen when tapped', () => {
-    const { getByText } = renderRow();
+  it('navigates to the theme screen when tapped', async () => {
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('Theme: Set by OS'));
+    await fireEvent.press(getByText('Theme: Set by OS'));
 
     expect(mockNavigate).toHaveBeenCalledWith('theme');
   });

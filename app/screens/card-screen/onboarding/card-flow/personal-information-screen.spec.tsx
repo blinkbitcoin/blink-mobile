@@ -1,7 +1,6 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardPersonalInformationScreen } from '@app/screens/card-screen/onboarding/card-flow/personal-information-screen';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -13,6 +12,30 @@ jest.mock('react-native-linear-gradient', () => ({
 }));
 
 const mockNavigate = jest.fn();
+
+type PrimaryButtonProps = React.ComponentProps<
+  typeof import('@app/components/atomic/galoy-primary-button').GaloyPrimaryButton
+>;
+
+/** Records the props the screen hands its primary button, and still renders the real one. */
+const mockPrimaryButton = jest.fn<void, [PrimaryButtonProps]>();
+jest.mock('@app/components/atomic/galoy-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/galoy-primary-button');
+  return {
+    ...actual,
+    GaloyPrimaryButton: (props: PrimaryButtonProps) => {
+      mockPrimaryButton(props);
+      return <actual.GaloyPrimaryButton {...props} />;
+    },
+  };
+});
+
+/** The props of the button as last rendered. */
+const primaryButton = (): PrimaryButtonProps => {
+  const { calls } = mockPrimaryButton.mock;
+  if (calls.length === 0) throw new Error('GaloyPrimaryButton was never rendered');
+  return calls[calls.length - 1][0];
+};
 
 jest.mock('@react-navigation/native', () => {
   const actualNav = jest.requireActual('@react-navigation/native');
@@ -56,7 +79,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -68,7 +91,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('displays occupation label', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -80,7 +103,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('displays annual salary label', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -92,7 +115,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('displays account purpose label', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -104,7 +127,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('displays expected monthly spending label', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -116,7 +139,7 @@ describe('CardPersonalInformationScreen', () => {
   });
 
   it('button is disabled initially with no selections', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -126,14 +149,14 @@ describe('CardPersonalInformationScreen', () => {
 
     const button = getByText('Select');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('button text is select when not all fields are selected', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -147,7 +170,7 @@ describe('CardPersonalInformationScreen', () => {
   it('navigates to the acknowledgement screen once all fields are selected', async () => {
     jest.useFakeTimers();
 
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -156,14 +179,14 @@ describe('CardPersonalInformationScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByTestId('Select your occupation'));
-      fireEvent.press(getByTestId('Select your salary range'));
-      fireEvent.press(getByTestId('Select purpose'));
-      fireEvent.press(getByTestId('Select your spending range'));
+      await fireEvent.press(getByTestId('Select your occupation'));
+      await fireEvent.press(getByTestId('Select your salary range'));
+      await fireEvent.press(getByTestId('Select purpose'));
+      await fireEvent.press(getByTestId('Select your spending range'));
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Submit application'));
+      await fireEvent.press(getByText('Submit application'));
     });
 
     await act(async () => {
@@ -176,7 +199,7 @@ describe('CardPersonalInformationScreen', () => {
   it('ignores the submit handler while a field is still missing', async () => {
     jest.useFakeTimers();
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -185,31 +208,31 @@ describe('CardPersonalInformationScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByTestId('Select your occupation'));
-      fireEvent.press(getByTestId('Select your salary range'));
-      fireEvent.press(getByTestId('Select purpose'));
+      await fireEvent.press(getByTestId('Select your occupation'));
+      await fireEvent.press(getByTestId('Select your salary range'));
+      await fireEvent.press(getByTestId('Select purpose'));
     });
 
-    const button = screen.UNSAFE_getByType(GaloyPrimaryButton);
-    expect(button.props.disabled).toBe(true);
-    expect(button.props.title).toBe('Select');
+    const button = primaryButton();
+    expect(button.disabled).toBe(true);
+    expect(button.title).toBe('Select');
 
     // The button is disabled, so call its handler directly to reach the guard
     await act(async () => {
-      button.props.onPress();
+      (button.onPress as () => void)();
     });
     await act(async () => {
       jest.advanceTimersByTime(500);
     });
 
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false);
+    expect(primaryButton().loading).toBe(false);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('shows a loading button for 500ms before navigating', async () => {
     jest.useFakeTimers();
 
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId } = await render(
       <ContextForScreen>
         <CardPersonalInformationScreen />
       </ContextForScreen>,
@@ -218,21 +241,21 @@ describe('CardPersonalInformationScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByTestId('Select your occupation'));
-      fireEvent.press(getByTestId('Select your salary range'));
-      fireEvent.press(getByTestId('Select purpose'));
-      fireEvent.press(getByTestId('Select your spending range'));
+      await fireEvent.press(getByTestId('Select your occupation'));
+      await fireEvent.press(getByTestId('Select your salary range'));
+      await fireEvent.press(getByTestId('Select purpose'));
+      await fireEvent.press(getByTestId('Select your spending range'));
     });
 
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(false);
+    expect(primaryButton().disabled).toBe(false);
 
     await act(async () => {
-      fireEvent.press(getByText('Submit application'));
+      await fireEvent.press(getByText('Submit application'));
     });
 
-    const loadingButton = screen.UNSAFE_getByType(GaloyPrimaryButton);
-    expect(loadingButton.props.loading).toBe(true);
-    expect(loadingButton.props.disabled).toBe(true);
+    const loadingButton = primaryButton();
+    expect(loadingButton.loading).toBe(true);
+    expect(loadingButton.disabled).toBe(true);
 
     await act(async () => {
       jest.advanceTimersByTime(499);
@@ -244,6 +267,6 @@ describe('CardPersonalInformationScreen', () => {
     });
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false);
+    expect(primaryButton().loading).toBe(false);
   });
 });

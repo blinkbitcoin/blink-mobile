@@ -48,8 +48,8 @@ const options: OptionCard[] = [
 ];
 
 describe('OptionCardGroup', () => {
-  it("renders every option's title and description", () => {
-    const { getByText } = render(
+  it("renders every option's title and description", async () => {
+    const { getByText } = await render(
       <OptionCardGroup options={options} selectedKey={null} onSelect={jest.fn()} />,
     );
 
@@ -59,19 +59,19 @@ describe('OptionCardGroup', () => {
     expect(getByText('Second description')).toBeTruthy();
   });
 
-  it("calls onSelect with the tapped option's key", () => {
+  it("calls onSelect with the tapped option's key", async () => {
     const onSelect = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <OptionCardGroup options={options} selectedKey={null} onSelect={onSelect} />,
     );
 
-    fireEvent.press(getByTestId('second-option'));
+    await fireEvent.press(getByTestId('second-option'));
 
     expect(onSelect).toHaveBeenCalledWith('second');
   });
 
-  it('applies the default background to unselected cards', () => {
-    const { getByTestId } = render(
+  it('applies the default background to unselected cards', async () => {
+    const { getByTestId } = await render(
       <OptionCardGroup options={options} selectedKey={null} onSelect={jest.fn()} />,
     );
 
@@ -80,8 +80,8 @@ describe('OptionCardGroup', () => {
     );
   });
 
-  it('highlights the selected card with the primary border and selected background', () => {
-    const { getByTestId } = render(
+  it('highlights the selected card with the primary border and selected background', async () => {
+    const { getByTestId } = await render(
       <OptionCardGroup options={options} selectedKey="first" onSelect={jest.fn()} />,
     );
 
@@ -95,23 +95,23 @@ describe('OptionCardGroup', () => {
     );
   });
 
-  it('renders an option without a testID', () => {
+  it('renders an option without a testID', async () => {
     const untagged: OptionCard[] = [
       { key: 'only', icon: 'cloud', title: 'Only', description: 'No testID' },
     ];
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <OptionCardGroup options={untagged} selectedKey={null} onSelect={jest.fn()} />,
     );
 
     expect(getByText('Only')).toBeTruthy();
   });
 
-  it('renders icons at the 20px default size', () => {
+  it('renders icons at the 20px default size', async () => {
     const galoyIconMock = GaloyIcon as unknown as jest.Mock;
     galoyIconMock.mockClear();
 
-    render(<OptionCardGroup options={options} selectedKey={null} onSelect={jest.fn()} />);
+    await render(<OptionCardGroup options={options} selectedKey={null} onSelect={jest.fn()} />);
 
     const iconProps = galoyIconMock.mock.calls.map((call) => call[0]);
     expect(iconProps).toEqual([
@@ -120,12 +120,12 @@ describe('OptionCardGroup', () => {
     ]);
   });
 
-  it('honors a per-card icon size over the default', () => {
+  it('honors a per-card icon size over the default', async () => {
     const galoyIconMock = GaloyIcon as unknown as jest.Mock;
     galoyIconMock.mockClear();
 
     const sized: OptionCard[] = [{ ...options[0], iconSize: 32 }];
-    render(<OptionCardGroup options={sized} selectedKey={null} onSelect={jest.fn()} />);
+    await render(<OptionCardGroup options={sized} selectedKey={null} onSelect={jest.fn()} />);
 
     expect(galoyIconMock.mock.calls[0][0]).toEqual(
       expect.objectContaining({ name: 'cloud', size: 32 }),

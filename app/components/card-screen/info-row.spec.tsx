@@ -34,26 +34,26 @@ describe('InfoRow', () => {
   };
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<InfoRow {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<InfoRow {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the label correctly', () => {
-      const { getByText } = render(<InfoRow {...defaultProps} />);
+    it('displays the label correctly', async () => {
+      const { getByText } = await render(<InfoRow {...defaultProps} />);
 
       expect(getByText('Test Label')).toBeTruthy();
     });
 
-    it('displays the value correctly', () => {
-      const { getByText } = render(<InfoRow {...defaultProps} />);
+    it('displays the value correctly', async () => {
+      const { getByText } = await render(<InfoRow {...defaultProps} />);
 
       expect(getByText('Test Value')).toBeTruthy();
     });
 
-    it('displays both label and value', () => {
-      const { getByText } = render(<InfoRow label="Card Type" value="Virtual" />);
+    it('displays both label and value', async () => {
+      const { getByText } = await render(<InfoRow label="Card Type" value="Virtual" />);
 
       expect(getByText('Card Type')).toBeTruthy();
       expect(getByText('Virtual')).toBeTruthy();
@@ -61,73 +61,77 @@ describe('InfoRow', () => {
   });
 
   describe('with custom value color', () => {
-    it('paints the value with the given valueColor', () => {
-      const { getByText } = render(<InfoRow {...defaultProps} valueColor="#00C853" />);
+    it('paints the value with the given valueColor', async () => {
+      const { getByText } = await render(<InfoRow {...defaultProps} valueColor="#00C853" />);
 
       const style = StyleSheet.flatten(getByText('Test Value').props.style);
       expect(style.color).toBe('#00C853');
     });
 
-    it('uses success color for an active status', () => {
-      const { getByText } = render(<InfoRow label="Status" value="Active" valueColor="#00C853" />);
+    it('uses success color for an active status', async () => {
+      const { getByText } = await render(
+        <InfoRow label="Status" value="Active" valueColor="#00C853" />,
+      );
 
       expect(StyleSheet.flatten(getByText('Active').props.style).color).toBe('#00C853');
     });
 
-    it('uses error color for an inactive status', () => {
-      const { getByText } = render(<InfoRow label="Status" value="Frozen" valueColor="#FF1744" />);
+    it('uses error color for an inactive status', async () => {
+      const { getByText } = await render(
+        <InfoRow label="Status" value="Frozen" valueColor="#FF1744" />,
+      );
 
       expect(StyleSheet.flatten(getByText('Frozen').props.style).color).toBe('#FF1744');
     });
   });
 
   describe('different content types', () => {
-    it('renders with date format', () => {
-      const { getByText } = render(<InfoRow label="Issued" value="Jan 15, 2024" />);
+    it('renders with date format', async () => {
+      const { getByText } = await render(<InfoRow label="Issued" value="Jan 15, 2024" />);
 
       expect(getByText('Issued')).toBeTruthy();
       expect(getByText('Jan 15, 2024')).toBeTruthy();
     });
 
-    it('renders with network name', () => {
-      const { getByText } = render(<InfoRow label="Network" value="Mastercard" />);
+    it('renders with network name', async () => {
+      const { getByText } = await render(<InfoRow label="Network" value="Mastercard" />);
 
       expect(getByText('Network')).toBeTruthy();
       expect(getByText('Mastercard')).toBeTruthy();
     });
 
-    it('renders with card type', () => {
-      const { getByText } = render(<InfoRow label="Card Type" value="Virtual prepaid" />);
+    it('renders with card type', async () => {
+      const { getByText } = await render(<InfoRow label="Card Type" value="Virtual prepaid" />);
 
       expect(getByText('Card Type')).toBeTruthy();
       expect(getByText('Virtual prepaid')).toBeTruthy();
     });
 
-    it('renders with empty value', () => {
-      const { getByText } = render(<InfoRow label="Empty Field" value="" />);
+    it('renders with empty value', async () => {
+      const { getByText } = await render(<InfoRow label="Empty Field" value="" />);
 
       expect(getByText('Empty Field')).toBeTruthy();
     });
 
-    it('renders with long value', () => {
+    it('renders with long value', async () => {
       const longValue = 'This is a very long value that might need to wrap';
-      const { getByText } = render(<InfoRow label="Long" value={longValue} />);
+      const { getByText } = await render(<InfoRow label="Long" value={longValue} />);
 
       expect(getByText(longValue)).toBeTruthy();
     });
   });
 
   describe('without valueColor', () => {
-    it("falls back to the theme's default color", () => {
-      const { getByText } = render(<InfoRow {...defaultProps} />);
+    it("falls back to the theme's default color", async () => {
+      const { getByText } = await render(<InfoRow {...defaultProps} />);
 
       expect(StyleSheet.flatten(getByText('Test Value').props.style).color).toBe('#000000');
     });
   });
 
   describe('with isValueMuted', () => {
-    it('applies the muted value style and ignores valueColor', () => {
-      const { getByText } = render(
+    it('applies the muted value style and ignores valueColor', async () => {
+      const { getByText } = await render(
         <InfoRow
           label="New Dollar Balance"
           value="not available"
@@ -141,16 +145,16 @@ describe('InfoRow', () => {
       expect(style.fontWeight).toBe('400');
     });
 
-    it('keeps the bold value style when not muted', () => {
-      const { getByText } = render(<InfoRow {...defaultProps} />);
+    it('keeps the bold value style when not muted', async () => {
+      const { getByText } = await render(<InfoRow {...defaultProps} />);
 
       expect(StyleSheet.flatten(getByText('Test Value').props.style).fontWeight).toBe('700');
     });
   });
 
   describe('with isLabelRegular', () => {
-    it('renders the label at regular weight', () => {
-      const { getByText } = render(
+    it('renders the label at regular weight', async () => {
+      const { getByText } = await render(
         <InfoRow label="Current Bitcoin Balance" value="21,493 SAT" isLabelRegular />,
       );
 
@@ -159,16 +163,16 @@ describe('InfoRow', () => {
       );
     });
 
-    it('keeps the label bold by default', () => {
-      const { getByText } = render(<InfoRow {...defaultProps} />);
+    it('keeps the label bold by default', async () => {
+      const { getByText } = await render(<InfoRow {...defaultProps} />);
 
       expect(StyleSheet.flatten(getByText('Test Label').props.style).fontWeight).toBe('600');
     });
   });
 
   describe('with secondaryValue', () => {
-    it('renders the value together with its secondary part', () => {
-      const { getByText } = render(
+    it('renders the value together with its secondary part', async () => {
+      const { getByText } = await render(
         <InfoRow label="Current Bitcoin Balance" value="21,493 SAT" secondaryValue=" ($22.42)" />,
       );
 

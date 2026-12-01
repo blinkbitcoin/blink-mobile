@@ -1,6 +1,6 @@
 import { SuccessIconAnimation } from '@app/components/success-animation/success-icon-animation';
 import { render } from '@testing-library/react-native';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 type BuilderStep = [string, ...unknown[]];
 
@@ -36,8 +36,8 @@ jest.mock('react-native-reanimated', () => {
 });
 
 describe('SuccessIconAnimation', () => {
-  it('renders its children inside an animated view', () => {
-    const { getByText } = render(
+  it('renders its children inside an animated view', async () => {
+    const { getByText } = await render(
       <SuccessIconAnimation>
         <Text>Paid</Text>
       </SuccessIconAnimation>,
@@ -46,14 +46,16 @@ describe('SuccessIconAnimation', () => {
     expect(getByText('Paid')).toBeTruthy();
   });
 
-  it('enters with a 3s springy pinwheel that starts after 50ms', () => {
-    const screen = render(
+  it('enters with a 3s springy pinwheel that starts after 50ms', async () => {
+    const screen = await render(
       <SuccessIconAnimation>
         <Text>Paid</Text>
       </SuccessIconAnimation>,
     );
 
-    const entering = screen.UNSAFE_getByType(View).props.entering as MockBuilder;
+    const views = screen.container.queryAll((node) => node.type === 'View');
+    expect(views).toHaveLength(1);
+    const entering = views[0].props.entering as MockBuilder;
     expect(entering.animation).toBe('PinwheelIn');
     expect(entering.steps).toEqual([['duration', 3000], ['springify'], ['delay', 50]]);
   });

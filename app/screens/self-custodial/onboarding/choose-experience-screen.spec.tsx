@@ -160,7 +160,7 @@ const LL = i18nObject('en');
 const continueTestId = `primary-${LL.ChooseExperienceScreen.continueButton()}`;
 
 const renderScreen = async () => {
-  const utils = render(
+  const utils = await render(
     <ContextForScreen>
       <ChooseExperienceScreen />
     </ContextForScreen>,
@@ -220,7 +220,7 @@ describe('ChooseExperienceScreen', () => {
   it('defaults to Enhanced when the user continues without changing the selection', async () => {
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetAccountMode).toHaveBeenCalledWith('sc-account-1', AccountMode.Enhanced);
@@ -229,8 +229,8 @@ describe('ChooseExperienceScreen', () => {
   it('persists Anon when the user selects it before continuing', async () => {
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetAccountMode).toHaveBeenCalledWith('sc-account-1', AccountMode.Anon);
@@ -242,7 +242,7 @@ describe('ChooseExperienceScreen', () => {
     };
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupSuccess');
@@ -257,7 +257,7 @@ describe('ChooseExperienceScreen', () => {
     };
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationBalancesOverview');
@@ -273,7 +273,7 @@ describe('ChooseExperienceScreen', () => {
     };
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     /** The caller's account, not the active one, decides the preselection. */
@@ -285,7 +285,7 @@ describe('ChooseExperienceScreen', () => {
   it('preselects the stored mode so a re-entry does not overwrite a deliberate Anon', async () => {
     const { getByTestId } = await renderScreenWithStoredMode(AccountMode.Anon);
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetAccountMode).toHaveBeenCalledWith('sc-account-1', AccountMode.Anon);
@@ -294,8 +294,8 @@ describe('ChooseExperienceScreen', () => {
   it('still lets the user switch away from the stored mode', async () => {
     const { getByTestId } = await renderScreenWithStoredMode(AccountMode.Anon);
 
-    fireEvent.press(getByTestId('mode-enhanced'));
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId('mode-enhanced'));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetAccountMode).toHaveBeenCalledWith('sc-account-1', AccountMode.Enhanced);
@@ -305,7 +305,7 @@ describe('ChooseExperienceScreen', () => {
     mockStoredModes = {};
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetAccountMode).toHaveBeenCalledWith('sc-account-1', AccountMode.Enhanced);
@@ -315,7 +315,7 @@ describe('ChooseExperienceScreen', () => {
     mockRouteParams = { onContinue: { route: 'acceptTermsAndConditions' } };
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('acceptTermsAndConditions', {
@@ -329,8 +329,8 @@ describe('ChooseExperienceScreen', () => {
     mockRouteParams = { entry: 'settings' };
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-enhanced'));
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId('mode-enhanced'));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetActiveAccountMode).toHaveBeenCalledWith(AccountMode.Enhanced);
@@ -347,7 +347,7 @@ describe('ChooseExperienceScreen', () => {
     mockAccountMode = AccountMode.Anon;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetActiveAccountMode).not.toHaveBeenCalled();
@@ -358,7 +358,7 @@ describe('ChooseExperienceScreen', () => {
     mockAccountMode = AccountMode.Anon;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetAccountMode).toHaveBeenCalledWith('sc-account-1', AccountMode.Enhanced);
@@ -369,8 +369,8 @@ describe('ChooseExperienceScreen', () => {
     mockAccountMode = AccountMode.Enhanced;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetActiveAccountMode).toHaveBeenCalledWith(AccountMode.Anon);
@@ -383,7 +383,7 @@ describe('ChooseExperienceScreen', () => {
     mockStoredModes = { 'sc-account-1': AccountMode.Anon };
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetAccountMode).toHaveBeenCalledWith('sc-account-1', AccountMode.Anon);
@@ -395,8 +395,8 @@ describe('ChooseExperienceScreen', () => {
     mockUsdBalance = 5000;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockConvertModal).toHaveBeenLastCalledWith(expect.objectContaining({ isVisible: true }));
@@ -409,7 +409,7 @@ describe('ChooseExperienceScreen', () => {
     mockAccountMode = AccountMode.Enhanced;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetActiveAccountMode).toHaveBeenCalledWith(AccountMode.Anon);
@@ -446,13 +446,13 @@ describe('ChooseExperienceScreen', () => {
     mockUsdBalance = 5000;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     const { onTransfer } = lastCallProps(mockConvertModal);
     mockConvertModal.mockClear();
-    act(() => onTransfer());
+    await act(() => onTransfer());
 
     expect(mockArmModeSelectionConversion).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
@@ -466,13 +466,13 @@ describe('ChooseExperienceScreen', () => {
     mockUsdBalance = 5000;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     const { toggleModal } = lastCallProps(mockConvertModal);
     mockConvertModal.mockClear();
-    act(() => toggleModal());
+    await act(() => toggleModal());
 
     expect(mockConvertModal).not.toHaveBeenCalled();
     expect(mockSetActiveAccountMode).not.toHaveBeenCalled();
@@ -489,7 +489,7 @@ describe('ChooseExperienceScreen', () => {
 
     /** Only the Anon-bound switch reads the balance, so the wait is only owed once Anon is
      *  the selection. */
-    fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId('mode-anon'));
 
     expect(mockPrimaryButton).toHaveBeenLastCalledWith(
       expect.objectContaining({ disabled: true, loading: true }),
@@ -540,8 +540,8 @@ describe('ChooseExperienceScreen', () => {
     mockWalletReady = false;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockPrimaryButton).toHaveBeenLastCalledWith(
@@ -558,7 +558,7 @@ describe('ChooseExperienceScreen', () => {
     mockWalletReady = false;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId('mode-anon'));
     const { onPress } = lastCallProps(mockPrimaryButton);
     await act(async () => onPress());
 
@@ -579,7 +579,7 @@ describe('ChooseExperienceScreen', () => {
     mockWalletStatus = 'offline';
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId('mode-anon'));
 
     expect(mockPrimaryButton).toHaveBeenLastCalledWith(
       expect.objectContaining({ disabled: false, loading: false }),
@@ -601,7 +601,7 @@ describe('ChooseExperienceScreen', () => {
     mockWalletStatus = 'error';
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId('mode-anon'));
     const { onPress } = lastCallProps(mockPrimaryButton);
     await act(async () => {
       await onPress();
@@ -622,7 +622,7 @@ describe('ChooseExperienceScreen', () => {
     mockWalletStatus = 'offline';
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-enhanced'));
+    await fireEvent.press(getByTestId('mode-enhanced'));
 
     expect(mockPrimaryButton).toHaveBeenLastCalledWith(
       expect.objectContaining({ disabled: false, loading: false }),
@@ -643,7 +643,7 @@ describe('ChooseExperienceScreen', () => {
     mockWalletReady = false;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-enhanced'));
+    await fireEvent.press(getByTestId('mode-enhanced'));
 
     expect(mockPrimaryButton).toHaveBeenLastCalledWith(
       expect.objectContaining({ disabled: false, loading: false }),
@@ -654,7 +654,7 @@ describe('ChooseExperienceScreen', () => {
     mockWalletReady = false;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetAccountMode).toHaveBeenCalledWith('sc-account-1', AccountMode.Enhanced);
@@ -666,8 +666,8 @@ describe('ChooseExperienceScreen', () => {
     mockHasUsdWallet = false;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     // Nothing to convert means nothing to warn about.
@@ -680,8 +680,8 @@ describe('ChooseExperienceScreen', () => {
     mockUsdBalance = 0;
     const { getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('mode-anon'));
-    fireEvent.press(getByTestId(continueTestId));
+    await fireEvent.press(getByTestId('mode-anon'));
+    await fireEvent.press(getByTestId(continueTestId));
     await flushEffects();
 
     expect(mockSetActiveAccountMode).toHaveBeenCalledWith(AccountMode.Anon);
@@ -773,8 +773,8 @@ describe('ChooseExperienceScreen', () => {
     it('asks about the region once Enhanced is the chosen mode', async () => {
       const { getByTestId } = await renderCreation();
 
-      fireEvent.press(getByTestId('mode-enhanced'));
-      fireEvent.press(getByTestId(continueTestId));
+      await fireEvent.press(getByTestId('mode-enhanced'));
+      await fireEvent.press(getByTestId(continueTestId));
       await flushEffects();
 
       expect(mockCheckBlockReason).toHaveBeenCalledWith('selfCustodial');
@@ -783,8 +783,8 @@ describe('ChooseExperienceScreen', () => {
     it('never asks anything about an Anon user, the connection included', async () => {
       const { getByTestId } = await renderCreation();
 
-      fireEvent.press(getByTestId('mode-anon'));
-      fireEvent.press(getByTestId(continueTestId));
+      await fireEvent.press(getByTestId('mode-anon'));
+      await fireEvent.press(getByTestId(continueTestId));
       await flushEffects();
 
       expect(mockCheckBlockReason).not.toHaveBeenCalled();
@@ -798,7 +798,7 @@ describe('ChooseExperienceScreen', () => {
       mockCheckBlockReason.mockResolvedValue('region');
       const { getByTestId } = await renderCreation();
 
-      fireEvent.press(getByTestId(continueTestId));
+      await fireEvent.press(getByTestId(continueTestId));
       await flushEffects();
 
       expect(mockNavigate).toHaveBeenCalledWith('unsupportedRegion', { reason: 'region' });
@@ -815,14 +815,14 @@ describe('ChooseExperienceScreen', () => {
       mockCheckBlockReason.mockResolvedValue('region');
       const { getByTestId } = await renderCreation();
 
-      fireEvent.press(getByTestId(continueTestId));
+      await fireEvent.press(getByTestId(continueTestId));
       await flushEffects();
 
       expect(mockNavigate).toHaveBeenCalledWith('unsupportedRegion', { reason: 'region' });
 
       mockNavigate.mockClear();
-      fireEvent.press(getByTestId('mode-anon'));
-      fireEvent.press(getByTestId(continueTestId));
+      await fireEvent.press(getByTestId('mode-anon'));
+      await fireEvent.press(getByTestId(continueTestId));
       await flushEffects();
 
       expect(mockNavigate).toHaveBeenCalledWith('acceptTermsAndConditions', {
@@ -850,9 +850,16 @@ describe('ChooseExperienceScreen', () => {
       );
       const { getByTestId, unmount } = await renderCreation();
 
-      fireEvent.press(getByTestId(continueTestId));
-      unmount();
+      // The press resolves only once the region check does, which waits on
+      // resolveCheck: start it without awaiting, and let its act() settle first.
+      const pressed = fireEvent.press(getByTestId(continueTestId));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
+      expect(mockCheckBlockReason).toHaveBeenCalled();
+      await unmount();
       resolveCheck('region');
+      await pressed;
       await flushEffects();
 
       expect(mockNavigate).not.toHaveBeenCalled();
@@ -865,7 +872,7 @@ describe('ChooseExperienceScreen', () => {
       } as unknown as RouteParams;
       const { getByTestId } = await renderScreen();
 
-      fireEvent.press(getByTestId(continueTestId));
+      await fireEvent.press(getByTestId(continueTestId));
       await flushEffects();
 
       expect(mockNavigate).not.toHaveBeenCalled();
@@ -877,7 +884,7 @@ describe('ChooseExperienceScreen', () => {
       mockIsChecking.mockReturnValue(true);
       const { getByTestId } = await renderCreation();
 
-      fireEvent.press(getByTestId('mode-anon'));
+      await fireEvent.press(getByTestId('mode-anon'));
       const { onPress } = lastCallProps(mockPrimaryButton);
       await act(async () => onPress());
 
@@ -892,7 +899,7 @@ describe('ChooseExperienceScreen', () => {
       mockCheckBlockReason.mockResolvedValue('region');
       const { getByTestId } = await renderScreen();
 
-      fireEvent.press(getByTestId(continueTestId));
+      await fireEvent.press(getByTestId(continueTestId));
       await flushEffects();
 
       // A restore or a migration creates nothing, so no rule may refuse it.
@@ -941,7 +948,7 @@ describe('ChooseExperienceScreen settings refresh', () => {
         }),
     );
     mockCurrentRefreshWallets = nextRefreshWallets;
-    rerender(
+    await rerender(
       <ContextForScreen>
         <ChooseExperienceScreen />
       </ContextForScreen>,

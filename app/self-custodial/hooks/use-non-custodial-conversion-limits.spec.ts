@@ -28,7 +28,9 @@ describe('useNonCustodialConversionLimits', () => {
       minToAmount: 500,
     });
 
-    const { result } = renderHook(() => useNonCustodialConversionLimits(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() =>
+      useNonCustodialConversionLimits(ConvertDirection.BtcToUsd),
+    );
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -42,7 +44,9 @@ describe('useNonCustodialConversionLimits', () => {
   it('surfaces the error when fetchConversionLimits throws and clears limits', async () => {
     mockFetchConversionLimits.mockRejectedValue(new Error('network unreachable'));
 
-    const { result } = renderHook(() => useNonCustodialConversionLimits(ConvertDirection.UsdToBtc));
+    const { result } = await renderHook(() =>
+      useNonCustodialConversionLimits(ConvertDirection.UsdToBtc),
+    );
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -52,10 +56,12 @@ describe('useNonCustodialConversionLimits', () => {
     expect(result.current.error?.message).toBe('network unreachable');
   });
 
-  it('does not call the bridge when sdk is null', () => {
+  it('does not call the bridge when sdk is null', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
 
-    const { result } = renderHook(() => useNonCustodialConversionLimits(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() =>
+      useNonCustodialConversionLimits(ConvertDirection.BtcToUsd),
+    );
 
     expect(mockFetchConversionLimits).not.toHaveBeenCalled();
     expect(result.current.limits).toBeNull();
@@ -68,7 +74,7 @@ describe('useNonCustodialConversionLimits', () => {
       minToAmount: 1,
     });
 
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       (direction: ConvertDirection) => useNonCustodialConversionLimits(direction),
       { initialProps: ConvertDirection.BtcToUsd as ConvertDirection },
     );
@@ -77,7 +83,7 @@ describe('useNonCustodialConversionLimits', () => {
       expect(mockFetchConversionLimits).toHaveBeenCalledWith(fakeSdk, ConvertDirection.BtcToUsd);
     });
 
-    rerender(ConvertDirection.UsdToBtc);
+    await rerender(ConvertDirection.UsdToBtc);
 
     await waitFor(() => {
       expect(mockFetchConversionLimits).toHaveBeenCalledWith(fakeSdk, ConvertDirection.UsdToBtc);
@@ -106,7 +112,9 @@ describe('useNonCustodialConversionLimits — stale and odd results', () => {
   it('wraps a non-Error rejection into an Error carrying its string form', async () => {
     mockFetchConversionLimits.mockRejectedValue('pool offline');
 
-    const { result } = renderHook(() => useNonCustodialConversionLimits(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() =>
+      useNonCustodialConversionLimits(ConvertDirection.BtcToUsd),
+    );
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -121,13 +129,13 @@ describe('useNonCustodialConversionLimits — stale and odd results', () => {
     const pending = deferred();
     mockFetchConversionLimits.mockReturnValueOnce(pending.promise);
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (direction: ConvertDirection | undefined) => useNonCustodialConversionLimits(direction),
       { initialProps: ConvertDirection.BtcToUsd as ConvertDirection | undefined },
     );
     expect(result.current.loading).toBe(true);
 
-    rerender(undefined);
+    await rerender(undefined);
     await act(async () => {
       pending.resolve({ minFromAmount: 1, minToAmount: 2 });
     });
@@ -145,12 +153,12 @@ describe('useNonCustodialConversionLimits — stale and odd results', () => {
       .mockReturnValueOnce(first.promise)
       .mockReturnValueOnce(second.promise);
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (direction: ConvertDirection) => useNonCustodialConversionLimits(direction),
       { initialProps: ConvertDirection.BtcToUsd as ConvertDirection },
     );
 
-    rerender(ConvertDirection.UsdToBtc);
+    await rerender(ConvertDirection.UsdToBtc);
     await act(async () => {
       first.reject(new Error('stale failure'));
     });

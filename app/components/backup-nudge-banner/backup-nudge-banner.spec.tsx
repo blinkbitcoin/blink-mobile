@@ -65,32 +65,32 @@ describe('BackupNudgeBanner', () => {
     jest.clearAllMocks();
   });
 
-  it('renders title and description', () => {
-    const { getByText } = render(<BackupNudgeBanner onDismiss={jest.fn()} />);
+  it('renders title and description', async () => {
+    const { getByText } = await render(<BackupNudgeBanner onDismiss={jest.fn()} />);
 
     expect(getByText('Your funds are at risk')).toBeTruthy();
     expect(getByText('Secure your wallet now. It only takes a minute.')).toBeTruthy();
   });
 
-  it('renders CTA button with correct label', () => {
-    const { getByText } = render(<BackupNudgeBanner onDismiss={jest.fn()} />);
+  it('renders CTA button with correct label', async () => {
+    const { getByText } = await render(<BackupNudgeBanner onDismiss={jest.fn()} />);
 
     expect(getByText('Secure wallet')).toBeTruthy();
   });
 
-  it('calls onDismiss when dismiss button pressed', () => {
+  it('calls onDismiss when dismiss button pressed', async () => {
     const onDismiss = jest.fn();
-    const { getByTestId } = render(<BackupNudgeBanner onDismiss={onDismiss} />);
+    const { getByTestId } = await render(<BackupNudgeBanner onDismiss={onDismiss} />);
 
-    fireEvent.press(getByTestId('dismiss-button'));
+    await fireEvent.press(getByTestId('dismiss-button'));
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it('navigates to backup method screen on CTA press', () => {
-    const { getByTestId } = render(<BackupNudgeBanner onDismiss={jest.fn()} />);
+  it('navigates to backup method screen on CTA press', async () => {
+    const { getByTestId } = await render(<BackupNudgeBanner onDismiss={jest.fn()} />);
 
-    fireEvent.press(getByTestId('cta-button'));
+    await fireEvent.press(getByTestId('cta-button'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupMethod');
   });

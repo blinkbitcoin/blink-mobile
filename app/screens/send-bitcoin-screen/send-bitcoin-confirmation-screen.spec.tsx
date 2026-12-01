@@ -317,7 +317,7 @@ describe('SendBitcoinConfirmationScreen', () => {
   });
 
   it('Send Screen Confirmation - Intraledger Payment', async () => {
-    const { findByLabelText } = render(
+    const { findByLabelText } = await render(
       <ContextForScreen>
         <Intraledger route={route} />
       </ContextForScreen>,
@@ -350,7 +350,7 @@ describe('SendBitcoinConfirmationScreen', () => {
 
     const lnurl = 'lnurl1dp68gurn8ghj7mr...';
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningLnURL route={route} />
       </ContextForScreen>,
@@ -383,14 +383,14 @@ describe('SendBitcoinConfirmationScreen', () => {
       extraInfo: { preimage: 'preimagetest' },
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningLnURL route={routeLnurl} />
       </ContextForScreen>,
     );
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(sendPaymentMock).toHaveBeenCalledTimes(1);
@@ -416,14 +416,14 @@ describe('SendBitcoinConfirmationScreen', () => {
       extraInfo: {},
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningLnURL route={routeLnurl} />
       </ContextForScreen>,
     );
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(sendPaymentMock).toHaveBeenCalledTimes(1);
@@ -458,14 +458,14 @@ describe('SendBitcoinConfirmationScreen', () => {
       extraInfo: { preimage: 'preimagetest' },
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningLnURL route={routeLnurl} />
       </ContextForScreen>,
     );
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(sendPaymentMock).toHaveBeenCalledTimes(1);
@@ -496,14 +496,14 @@ describe('SendBitcoinConfirmationScreen', () => {
       extraInfo: { preimage: 'preimagetest' },
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningLnURL route={routeMerchant} />
       </ContextForScreen>,
     );
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(sendPaymentMock).toHaveBeenCalledTimes(1);
@@ -555,14 +555,14 @@ describe('SendBitcoinConfirmationScreen', () => {
         extraInfo: { preimage: 'p', successAction: extraInfoSuccessAction },
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <LightningLnURL route={routeLnurl} />
         </ContextForScreen>,
       );
 
       await act(async () => {
-        fireEvent.press(screen.getByTestId('slider'));
+        await fireEvent.press(screen.getByTestId('slider'));
       });
 
       const params = findCompletedRouteParams();
@@ -583,14 +583,14 @@ describe('SendBitcoinConfirmationScreen', () => {
         extraInfo: { preimage: 'p' },
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <LightningLnURL route={routeLnurl} />
         </ContextForScreen>,
       );
 
       await act(async () => {
-        fireEvent.press(screen.getByTestId('slider'));
+        await fireEvent.press(screen.getByTestId('slider'));
       });
 
       const params = findCompletedRouteParams();
@@ -615,14 +615,14 @@ describe('SendBitcoinConfirmationScreen', () => {
         extraInfo: { preimage: 'p' },
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <LightningLnURL route={routeWithMemo} />
         </ContextForScreen>,
       );
 
       await act(async () => {
-        fireEvent.press(screen.getByTestId('slider'));
+        await fireEvent.press(screen.getByTestId('slider'));
       });
 
       const params = findCompletedRouteParams();
@@ -720,7 +720,7 @@ describe('SendBitcoinConfirmationScreen — fee-currency conversion', () => {
       amount: { amount: 50, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(999)} />
       </ContextForScreen>,
@@ -743,7 +743,7 @@ describe('SendBitcoinConfirmationScreen — fee-currency conversion', () => {
       amount: { amount: 500, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(999)} />
       </ContextForScreen>,
@@ -785,7 +785,7 @@ describe('SendBitcoinConfirmationScreen — USD remainder sweep warning', () => 
       amountAdjustment: ConvertAmountAdjustment.IncreasedToAvoidDust,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(200)} />
       </ContextForScreen>,
@@ -804,7 +804,7 @@ describe('SendBitcoinConfirmationScreen — USD remainder sweep warning', () => 
       amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: 'USD' },
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(200)} />
       </ContextForScreen>,
@@ -822,7 +822,7 @@ describe('SendBitcoinConfirmationScreen — USD remainder sweep warning', () => 
       amountAdjustment: ConvertAmountAdjustment.IncreasedToAvoidDust,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(1000)} />
       </ContextForScreen>,
@@ -840,7 +840,7 @@ describe('SendBitcoinConfirmationScreen — USD remainder sweep warning', () => 
       amountAdjustment: ConvertAmountAdjustment.FlooredToMin,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(200)} />
       </ContextForScreen>,
@@ -870,7 +870,7 @@ describe('SendBitcoinConfirmationScreen — USD remainder sweep warning', () => 
       amountAdjustment: ConvertAmountAdjustment.IncreasedToAvoidDust,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildBtcSettlementRoute(200)} />
       </ContextForScreen>,
@@ -904,7 +904,7 @@ describe('SendBitcoinConfirmationScreen — skipBalanceCheck matrix', () => {
   });
 
   it('(isSendingMax=false, hasAttemptedSend=false) over balance — slider disabled + amountExceed shown', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(1100)} />
       </ContextForScreen>,
@@ -922,7 +922,7 @@ describe('SendBitcoinConfirmationScreen — skipBalanceCheck matrix', () => {
   });
 
   it('(isSendingMax=true, hasAttemptedSend=false) over balance — slider enabled + no error', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(1100, { isSendingMax: true })} />
       </ContextForScreen>,
@@ -950,7 +950,7 @@ describe('SendBitcoinConfirmationScreen — skipBalanceCheck matrix', () => {
       sendPayment: sendPaymentMock,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(1100)} />
       </ContextForScreen>,
@@ -975,7 +975,7 @@ describe('SendBitcoinConfirmationScreen — skipBalanceCheck matrix', () => {
       sendPayment: undefined,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(1100)} />
       </ContextForScreen>,
@@ -995,7 +995,7 @@ describe('SendBitcoinConfirmationScreen — skipBalanceCheck matrix', () => {
   it('disables the slider when the fee quote errors so the user cannot sweep unwarned (C1)', async () => {
     mockUseFee.mockReturnValue({ status: 'error' });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(200)} />
       </ContextForScreen>,
@@ -1009,7 +1009,7 @@ describe('SendBitcoinConfirmationScreen — skipBalanceCheck matrix', () => {
   it('disables the slider while the fee quote is loading', async () => {
     mockUseFee.mockReturnValue({ status: 'loading' });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(200)} />
       </ContextForScreen>,
@@ -1031,7 +1031,7 @@ describe('SendBitcoinConfirmationScreen — skipBalanceCheck matrix', () => {
       amount: { amount: 0, currency: WalletCurrency.Usd, currencyCode: 'USD' },
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(200)} />
       </ContextForScreen>,
@@ -1051,7 +1051,7 @@ describe('SendBitcoinConfirmationScreen — fee error messages', () => {
 
   const renderWithFee = async (fee: Record<string, unknown>) => {
     mockUseFee.mockReturnValue(fee);
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={buildUsdSettlementRoute(200)} />
       </ContextForScreen>,
@@ -1185,14 +1185,14 @@ describe('SendBitcoinConfirmationScreen — 409 idempotency conflict recovery', 
       createdAt: 1700000000,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningLnURL route={buildLnurlRoute()} />
       </ContextForScreen>,
     );
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(verifyPaymentSettledMock).toHaveBeenCalledWith({
@@ -1209,14 +1209,14 @@ describe('SendBitcoinConfirmationScreen — 409 idempotency conflict recovery', 
     sendPaymentMock.mockRejectedValueOnce(conflictError);
     verifyPaymentSettledMock.mockResolvedValueOnce(undefined);
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningLnURL route={buildLnurlRoute()} />
       </ContextForScreen>,
     );
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(verifyPaymentSettledMock).toHaveBeenCalledTimes(1);
@@ -1227,14 +1227,14 @@ describe('SendBitcoinConfirmationScreen — 409 idempotency conflict recovery', 
   it('does not attempt verification for an intraledger payment', async () => {
     sendPaymentMock.mockRejectedValueOnce(conflictError);
 
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={route} />
       </ContextForScreen>,
     );
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(verifyPaymentSettledMock).not.toHaveBeenCalled();
@@ -1245,14 +1245,14 @@ describe('SendBitcoinConfirmationScreen — 409 idempotency conflict recovery', 
   it('still surfaces non-conflict errors unchanged', async () => {
     sendPaymentMock.mockRejectedValueOnce(new Error('insufficient balance'));
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningLnURL route={buildLnurlRoute()} />
       </ContextForScreen>,
     );
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(verifyPaymentSettledMock).not.toHaveBeenCalled();
@@ -1264,14 +1264,14 @@ describe('SendBitcoinConfirmationScreen — 409 idempotency conflict recovery', 
     // translate it instead of showing the user "idempotency-key-unavailable".
     sendPaymentMock.mockRejectedValueOnce(new Error(IDEMPOTENCY_KEY_UNAVAILABLE));
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningLnURL route={buildLnurlRoute()} />
       </ContextForScreen>,
     );
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(screen.queryByText(IDEMPOTENCY_KEY_UNAVAILABLE)).toBeNull();
@@ -1287,14 +1287,14 @@ describe('SendBitcoinConfirmationScreen — 409 idempotency conflict recovery', 
       .mockRejectedValueOnce(new Error('network died'))
       .mockResolvedValueOnce({ status: 'SUCCESS', extraInfo: {} });
 
-    render(
+    await render(
       <ContextForScreen>
         <LightningLnURL route={buildLnurlRoute()} />
       </ContextForScreen>,
     );
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(screen.getByText('network died')).toBeTruthy();
@@ -1302,7 +1302,7 @@ describe('SendBitcoinConfirmationScreen — 409 idempotency conflict recovery', 
     expect(screen.getByTestId('slider').props.accessibilityState.disabled).toBe(false);
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
 
     expect(sendPaymentMock).toHaveBeenCalledTimes(2);
@@ -1313,7 +1313,7 @@ describe('SendBitcoinConfirmationScreen — 409 idempotency conflict recovery', 
 // has to be compared against a balance, so hide-balance applies here the way
 // it does on the home screen. The amount being authorised stays readable.
 describe('hide balance', () => {
-  const renderWithHideAmount = (hideAmount: boolean) =>
+  const renderWithHideAmount = async (hideAmount: boolean) =>
     render(
       <ContextForScreen>
         <HideAmountContextProvider value={{ hideAmount, toggleHideAmount: jest.fn() }}>
@@ -1323,7 +1323,7 @@ describe('hide balance', () => {
     );
 
   it('masks the From balance while hide-balance is on', async () => {
-    renderWithHideAmount(true);
+    await renderWithHideAmount(true);
     await flushEffects();
 
     // Exactly one placeholder: the From block. A second would mean the
@@ -1332,7 +1332,7 @@ describe('hide balance', () => {
   });
 
   it('leaves the amount being sent readable while hide-balance is on', async () => {
-    renderWithHideAmount(true);
+    await renderWithHideAmount(true);
     await flushEffects();
 
     // Wait for the settled text, not just the element: until the display
@@ -1344,7 +1344,7 @@ describe('hide balance', () => {
   });
 
   it('shows the From balance when balances are visible', async () => {
-    renderWithHideAmount(false);
+    await renderWithHideAmount(false);
     await flushEffects();
 
     expect(screen.queryAllByTestId('hidden-balance-placeholder')).toHaveLength(0);
@@ -1378,7 +1378,7 @@ describe('SendBitcoinConfirmationScreen — outcomes and labels', () => {
     }) as const;
 
   const renderDetail = async (paymentDetail: Detail) => {
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger route={routeFor(paymentDetail)} />
       </ContextForScreen>,
@@ -1388,7 +1388,7 @@ describe('SendBitcoinConfirmationScreen — outcomes and labels', () => {
 
   const swipe = async () => {
     await act(async () => {
-      fireEvent.press(screen.getByTestId('slider'));
+      await fireEvent.press(screen.getByTestId('slider'));
     });
   };
 
@@ -1449,7 +1449,7 @@ describe('SendBitcoinConfirmationScreen — outcomes and labels', () => {
   it('copies the destination to the clipboard', async () => {
     await renderDetail(intraledgerDetail());
 
-    fireEvent.press(screen.UNSAFE_getAllByProps({ name: 'copy-paste' })[0]);
+    await fireEvent.press(screen.getAllByTestId('icon-copy-paste')[0]);
 
     expect(Clipboard.setString).toHaveBeenCalledWith('bob');
   });

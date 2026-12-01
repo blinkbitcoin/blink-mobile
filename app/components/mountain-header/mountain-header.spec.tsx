@@ -9,7 +9,7 @@ import { StyleSheet } from 'react-native';
 
 loadLocale('en');
 
-const renderHeader = (ui: React.ReactElement) =>
+const renderHeader = async (ui: React.ReactElement) =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">{ui}</TypesafeI18n>
@@ -17,8 +17,8 @@ const renderHeader = (ui: React.ReactElement) =>
   );
 
 describe('MountainHeader', () => {
-  it('shows the earned amount in sats when it is available', () => {
-    const { getByText } = renderHeader(
+  it('shows the earned amount in sats when it is available', async () => {
+    const { getByText } = await renderHeader(
       <MountainHeader amount="1,000" color="#123456" isAvailable={true} />,
     );
 
@@ -26,8 +26,8 @@ describe('MountainHeader', () => {
     expect(getByText('1,000 sats')).toBeTruthy();
   });
 
-  it('hides the earned amount when it is not available', () => {
-    const { queryByText } = renderHeader(
+  it('hides the earned amount when it is not available', async () => {
+    const { queryByText } = await renderHeader(
       <MountainHeader amount="1,000" color="#123456" isAvailable={false} />,
     );
 
@@ -35,8 +35,8 @@ describe('MountainHeader', () => {
     expect(queryByText('1,000 sats')).toBeNull();
   });
 
-  it('paints the outer container with the given colour', () => {
-    const { toJSON } = renderHeader(
+  it('paints the outer container with the given colour', async () => {
+    const { toJSON } = await renderHeader(
       <MountainHeader amount="0" color="#123456" isAvailable={false} />,
     );
 

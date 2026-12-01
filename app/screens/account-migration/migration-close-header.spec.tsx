@@ -21,7 +21,7 @@ jest.mock('@app/components/atomic/galoy-icon-button', () => ({
   },
 }));
 
-const renderHeader = (props: React.ComponentProps<typeof MigrationCloseHeader>) =>
+const renderHeader = async (props: React.ComponentProps<typeof MigrationCloseHeader>) =>
   render(
     <ThemeProvider theme={theme}>
       <MigrationCloseHeader {...props} />
@@ -33,9 +33,9 @@ describe('MigrationCloseHeader', () => {
     jest.clearAllMocks();
   });
 
-  it('renders a medium close button in the grey5 colour that calls onClose', () => {
+  it('renders a medium close button in the grey5 colour that calls onClose', async () => {
     const onClose = jest.fn();
-    renderHeader({ onClose, testID: 'migration-close' });
+    await renderHeader({ onClose, testID: 'migration-close' });
 
     expect(mockIconButtonProps).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -48,13 +48,13 @@ describe('MigrationCloseHeader', () => {
       }),
     );
 
-    fireEvent.press(screen.getByTestId('migration-close'));
+    await fireEvent.press(screen.getByTestId('migration-close'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the fixed-height row but shows no button without onClose', () => {
-    const { toJSON } = renderHeader({ testID: 'migration-close' });
+  it('keeps the fixed-height row but shows no button without onClose', async () => {
+    const { toJSON } = await renderHeader({ testID: 'migration-close' });
 
     expect(mockIconButtonProps).not.toHaveBeenCalled();
     expect(screen.queryByTestId('migration-close')).toBeNull();
@@ -70,7 +70,7 @@ describe('MigrationCloseHeader', () => {
           paddingTop: 10,
         },
       },
-      children: null,
+      children: [],
     });
   });
 });

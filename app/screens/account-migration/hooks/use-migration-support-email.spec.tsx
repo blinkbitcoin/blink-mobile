@@ -82,7 +82,7 @@ describe('useMigrationSupportEmail', () => {
   });
 
   it('opens the structured support email with the full diagnostics', async () => {
-    const { result } = renderHook(
+    const { result } = await renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
       {
         wrapper,
@@ -116,7 +116,7 @@ describe('useMigrationSupportEmail', () => {
   it('skips the empty diagnostics and the country when they are unavailable', async () => {
     mockDetails = { ...mockDetails, username: '', email: '' };
     mockCountryCode = undefined;
-    const { result } = renderHook(
+    const { result } = await renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
       {
         wrapper,
@@ -148,7 +148,7 @@ describe('useMigrationSupportEmail', () => {
    *  cohort (#4070) — only the code string in the ticket identifies it, so it has to land
    *  verbatim in both the on-screen details and the email body. */
   it("carries the gate handover's locked-without-checkpoint reason verbatim", async () => {
-    const { result } = renderHook(
+    const { result } = await renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.LockedWithoutCheckpoint),
       { wrapper },
     );
@@ -175,9 +175,9 @@ describe('useMigrationSupportEmail', () => {
 
   /** The reason no longer travels with the account diagnostics, so it has to survive a
    *  device that can supply none of them. */
-  it('carries the reason even when every account detail is missing', () => {
+  it('carries the reason even when every account detail is missing', async () => {
     mockDetails = { accountId: '', pubKey: '', username: '', email: '', phone: '' };
-    const { result } = renderHook(
+    const { result } = await renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.StartRefused),
       { wrapper },
     );
@@ -191,7 +191,7 @@ describe('useMigrationSupportEmail', () => {
 
   it('labels the platform as Android on non-iOS devices', async () => {
     mockIsIos = false;
-    const { result } = renderHook(
+    const { result } = await renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
       {
         wrapper,
@@ -209,8 +209,8 @@ describe('useMigrationSupportEmail', () => {
 
   /** The card shows what failed then who the user is, and stops there: the environment
    *  metadata is only for the email and the clipboard. */
-  it('exposes the card details with the reason first and no environment metadata', () => {
-    const { result } = renderHook(
+  it('exposes the card details with the reason first and no environment metadata', async () => {
+    const { result } = await renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
       { wrapper },
     );
@@ -226,8 +226,8 @@ describe('useMigrationSupportEmail', () => {
   });
 
   /** The copyable block is the full support payload the email sends, so the two never drift. */
-  it('exposes the copyable block matching the email with the environment appended', () => {
-    const { result } = renderHook(
+  it('exposes the copyable block matching the email with the environment appended', async () => {
+    const { result } = await renderHook(
       () => useMigrationSupportEmail(MigrationSupportReason.TransferFailed),
       { wrapper },
     );

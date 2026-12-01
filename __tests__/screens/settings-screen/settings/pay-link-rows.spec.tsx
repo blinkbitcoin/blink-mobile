@@ -71,7 +71,7 @@ import { AccountWoocommerce } from '@app/screens/settings-screen/settings/accoun
 const lastRowProps = (): Record<string, unknown> =>
   (mockSettingsRow.mock.calls.at(-1)?.[0] ?? {}) as Record<string, unknown>;
 
-const pressRow = () => act(() => (lastRowProps().action as () => void)());
+const pressRow = async () => act(() => (lastRowProps().action as () => void)());
 
 const asCustodial = () => {
   mockUseAccountRegistry.mockReturnValue({
@@ -111,26 +111,26 @@ describe('ways to get paid rows', () => {
   describe('custodial links use the terminal and the account username', () => {
     beforeEach(asCustodial);
 
-    it('POS', () => {
-      render(<AccountPOS />);
-      pressRow();
+    it('POS', async () => {
+      await render(<AccountPOS />);
+      await pressRow();
       expect(Linking.openURL).toHaveBeenCalledWith('https://terminal.blinkbtc.com/bob?display=EUR');
     });
 
-    it('printable QR', () => {
-      render(<AccountStaticQR />);
-      pressRow();
+    it('printable QR', async () => {
+      await render(<AccountStaticQR />);
+      await pressRow();
       expect(Linking.openURL).toHaveBeenCalledWith('https://terminal.blinkbtc.com/bob/print');
     });
 
-    it('donation button', () => {
-      render(<AccountDonationButton />);
-      pressRow();
+    it('donation button', async () => {
+      await render(<AccountDonationButton />);
+      await pressRow();
       expect(Linking.openURL).toHaveBeenCalledWith('https://donation-button.blink.sv/bob');
     });
 
-    it('donation button row is labelled with the donate copy', () => {
-      render(<AccountDonationButton />);
+    it('donation button row is labelled with the donate copy', async () => {
+      await render(<AccountDonationButton />);
       expect(lastRowProps().title).toBe('Donate Button');
     });
   });
@@ -138,34 +138,34 @@ describe('ways to get paid rows', () => {
   describe('self-custodial links use the terminal and the lightning address username', () => {
     beforeEach(asSelfCustodial);
 
-    it('POS', () => {
-      render(<AccountPOS />);
-      pressRow();
+    it('POS', async () => {
+      await render(<AccountPOS />);
+      await pressRow();
       expect(Linking.openURL).toHaveBeenCalledWith(
         'https://terminal.blinkbtc.com/alice?display=EUR',
       );
     });
 
-    it('printable QR', () => {
-      render(<AccountStaticQR />);
-      pressRow();
+    it('printable QR', async () => {
+      await render(<AccountStaticQR />);
+      await pressRow();
       expect(Linking.openURL).toHaveBeenCalledWith('https://terminal.blinkbtc.com/alice/print');
     });
 
-    it('donation button', () => {
-      render(<AccountDonationButton />);
-      pressRow();
+    it('donation button', async () => {
+      await render(<AccountDonationButton />);
+      await pressRow();
       expect(Linking.openURL).toHaveBeenCalledWith('https://donation-button.blink.sv/alice');
     });
 
-    it('does not fall back to the custodial username when no address is registered', () => {
+    it('does not fall back to the custodial username when no address is registered', async () => {
       mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null });
       mockSettingsScreenQuery.mockReturnValue({
         data: { me: { username: 'bob' } },
         loading: false,
       });
 
-      render(
+      await render(
         <>
           <AccountPOS />
           <AccountStaticQR />
@@ -183,26 +183,26 @@ describe('ways to get paid rows', () => {
   describe('the POS link waits for the display currency', () => {
     beforeEach(asCustodial);
 
-    it('keeps the row loading while the currency is resolving', () => {
+    it('keeps the row loading while the currency is resolving', async () => {
       mockUseEffectiveDisplayCurrency.mockReturnValue({
         displayCurrency: 'USD',
         loading: true,
       });
 
-      render(<AccountPOS />);
+      await render(<AccountPOS />);
 
       expect(lastRowProps().loading).toBe(true);
     });
 
     // A guard against the gate spreading: the printable QR link has no currency in it,
     // so it has no reason to wait for one.
-    it('leaves the printable QR row tappable meanwhile', () => {
+    it('leaves the printable QR row tappable meanwhile', async () => {
       mockUseEffectiveDisplayCurrency.mockReturnValue({
         displayCurrency: 'USD',
         loading: true,
       });
 
-      render(<AccountStaticQR />);
+      await render(<AccountStaticQR />);
 
       expect(lastRowProps().loading).toBe(false);
     });
@@ -220,25 +220,25 @@ describe('ways to get paid rows', () => {
         make: () => <AccountWoocommerce />,
         url: 'https://www.blink.sv/en/woocommerce',
       },
-    ])('$name', ({ make, url }) => {
+    ])('$name', async ({ make, url }) => {
       asCustodial();
-      render(make());
-      pressRow();
+      await render(make());
+      await pressRow();
       expect(Linking.openURL).toHaveBeenCalledWith(url);
 
       jest.clearAllMocks();
       jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
 
       asSelfCustodial();
-      render(make());
-      pressRow();
+      await render(make());
+      await pressRow();
       expect(Linking.openURL).toHaveBeenCalledWith(url);
     });
 
     it.each([
       { name: 'BTCPay Server', make: () => <AccountBtcpay /> },
       { name: 'Woocommerce', make: () => <AccountWoocommerce /> },
-    ])('$name stays hidden until the account has a username', ({ make }) => {
+    ])('$name stays hidden until the account has a username', async ({ make }) => {
       mockUseAccountRegistry.mockReturnValue({
         activeAccount: { id: 'cust-1', type: AccountType.Custodial },
         selfCustodialEntries: [],
@@ -248,7 +248,7 @@ describe('ways to get paid rows', () => {
         loading: false,
       });
 
-      render(make());
+      await render(make());
 
       expect(mockSettingsRow).not.toHaveBeenCalled();
     });

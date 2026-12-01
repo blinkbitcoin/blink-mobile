@@ -96,94 +96,104 @@ describe('QRCarousel', () => {
   /** The page holding the code is square, so the window's shorter edge bounds it. Taking
    *  the width instead overflowed the viewport once the screen could rotate. */
   describe('sizing against the window', () => {
-    const renderedHeight = (): number | undefined => {
-      render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
+    const renderedHeight = async (): Promise<number | undefined> => {
+      await render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
       return mockCarouselProps.height;
     };
 
-    it('keeps the portrait height in landscape rather than following the long edge', () => {
-      const portrait = renderedHeight();
+    it('keeps the portrait height in landscape rather than following the long edge', async () => {
+      const portrait = await renderedHeight();
 
       mockWindow.width = 800;
       mockWindow.height = 360;
 
-      expect(renderedHeight()).toBe(portrait);
+      expect(await renderedHeight()).toBe(portrait);
     });
 
-    it('stays within the shorter edge in landscape', () => {
+    it('stays within the shorter edge in landscape', async () => {
       mockWindow.width = 800;
       mockWindow.height = 360;
 
-      expect(renderedHeight()).toBeLessThanOrEqual(360);
+      expect(await renderedHeight()).toBeLessThanOrEqual(360);
     });
 
-    it('still spans the full width for paging', () => {
+    it('still spans the full width for paging', async () => {
       mockWindow.width = 800;
       mockWindow.height = 360;
-      render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
+      await render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
 
       expect(mockCarouselProps.width).toBe(800);
     });
   });
 
-  it('renders without crashing', () => {
-    const { toJSON } = render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
+  it('renders without crashing', async () => {
+    const { toJSON } = await render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
 
     expect(toJSON()).toBeTruthy();
   });
 
-  it('renders both pages', () => {
-    const { getByText } = render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
+  it('renders both pages', async () => {
+    const { getByText } = await render(
+      <QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />,
+    );
 
     expect(getByText('Lightning QR')).toBeTruthy();
     expect(getByText('OnChain QR')).toBeTruthy();
   });
 
-  it('renders the carousel container', () => {
-    const { getByTestId } = render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
+  it('renders the carousel container', async () => {
+    const { getByTestId } = await render(
+      <QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />,
+    );
 
     expect(getByTestId('carousel')).toBeTruthy();
   });
 
-  it('renders two carousel items', () => {
-    const { getByTestId } = render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
+  it('renders two carousel items', async () => {
+    const { getByTestId } = await render(
+      <QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />,
+    );
 
     expect(getByTestId('carousel-item-0')).toBeTruthy();
     expect(getByTestId('carousel-item-1')).toBeTruthy();
   });
 
-  it('hands the snap callback to the carousel unchanged', () => {
-    render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
+  it('hands the snap callback to the carousel unchanged', async () => {
+    await render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
 
     mockCarouselProps.onSnapToItem?.(1);
 
     expect(mockOnSnap).toHaveBeenCalledWith(1);
   });
 
-  it('forwards its ref to the carousel', () => {
+  it('forwards its ref to the carousel', async () => {
     const ref = React.createRef<never>();
-    render(<QRCarousel ref={ref} page0={page0} page1={page1} onSnap={mockOnSnap} />);
+    await render(<QRCarousel ref={ref} page0={page0} page1={page1} onSnap={mockOnSnap} />);
 
     expect(mockCarouselProps.ref).toBe(ref);
   });
 
-  it('sizes each page as a square of 250/360 of the shorter edge', () => {
-    const { getByTestId } = render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
+  it('sizes each page as a square of 250/360 of the shorter edge', async () => {
+    const { getByTestId } = await render(
+      <QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />,
+    );
 
-    const [page] = getByTestId('carousel-item-0').findAll(
+    const [page] = getByTestId('carousel-item-0').queryAll(
       (node) => typeof node.type === 'string' && Array.isArray(node.props.style),
     );
     expect(page.props.style).toEqual([{ alignSelf: 'center' }, { width: 250, height: 250 }]);
   });
 
-  it('dims the off-centre page with an overlay faded by its distance from centre', () => {
-    const { getByTestId } = render(<QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />);
+  it('dims the off-centre page with an overlay faded by its distance from centre', async () => {
+    const { getByTestId } = await render(
+      <QRCarousel page0={page0} page1={page1} onSnap={mockOnSnap} />,
+    );
 
     expect(mockInterpolate).toHaveBeenCalledWith(0, [-1, 0, 1], [0.5, 0, 0.5]);
     expect(mockInterpolate).toHaveBeenCalledWith(1, [-1, 0, 1], [0.5, 0, 0.5]);
 
     const overlayOf = (index: number) =>
-      getByTestId(`carousel-item-${index}`).findAll(
+      getByTestId(`carousel-item-${index}`).queryAll(
         (node) => typeof node.type === 'string' && node.props.pointerEvents === 'none',
       )[0];
     expect(overlayOf(0)).toHaveStyle({

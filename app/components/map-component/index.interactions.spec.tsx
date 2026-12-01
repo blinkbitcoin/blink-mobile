@@ -186,10 +186,10 @@ const place = (id: number): BtcMapPlace => ({
 
 type MapProps = React.ComponentProps<typeof MapComponent>;
 
-const renderMap = (props: Partial<MapProps> = {}, mode: 'light' | 'dark' = 'light') => {
+const renderMap = async (props: Partial<MapProps> = {}, mode: 'light' | 'dark' = 'light') => {
   const setPermissionsStatus = jest.fn();
   const alertOnLocationError = jest.fn();
-  const screen = render(
+  const screen = await render(
     <ContextForScreenWithTheme mode={mode}>
       <MapComponent
         userLocation={REGION}
@@ -226,10 +226,10 @@ beforeEach(() => {
   } as unknown as ReturnType<typeof usePlaceClusters>);
 });
 
-const pressLocation = async (screen: ReturnType<typeof renderMap>) => {
+const pressLocation = async (screen: Awaited<ReturnType<typeof renderMap>>) => {
   await waitFor(() => expect(screen.getByTestId('location-button')).toBeTruthy());
   await act(async () => {
-    fireEvent.press(screen.getByTestId('location-button'));
+    await fireEvent.press(screen.getByTestId('location-button'));
   });
 };
 
@@ -237,7 +237,7 @@ describe('MapComponent location', () => {
   it('flies to the user once they grant location', async () => {
     mockedRequest.mockResolvedValue('granted');
     mockedGetUserRegion.mockImplementation((callback) => callback(REGION));
-    const screen = renderMap();
+    const screen = await renderMap();
 
     await pressLocation(screen);
 
@@ -249,7 +249,7 @@ describe('MapComponent location', () => {
 
   it('goes straight to the user without asking when location is already granted', async () => {
     mockedGetUserRegion.mockImplementation((callback) => callback(REGION));
-    const screen = renderMap({ permissionsStatus: 'granted' });
+    const screen = await renderMap({ permissionsStatus: 'granted' });
 
     await pressLocation(screen);
 
@@ -259,7 +259,7 @@ describe('MapComponent location', () => {
   });
 
   it("does not draw the user's dot before location is granted", async () => {
-    renderMap({ permissionsStatus: 'denied' });
+    await renderMap({ permissionsStatus: 'denied' });
 
     await waitFor(() => expect(capturedMapProps?.showsUserLocation).toBe(false));
   });
@@ -267,7 +267,7 @@ describe('MapComponent location', () => {
   it('remembers the fix even when the map is not there to fly', async () => {
     mockMapHasHandle = false;
     mockedGetUserRegion.mockImplementation((callback) => callback(REGION));
-    const screen = renderMap({ permissionsStatus: 'granted' });
+    const screen = await renderMap({ permissionsStatus: 'granted' });
 
     await pressLocation(screen);
 
@@ -283,7 +283,7 @@ describe('MapComponent location', () => {
 
   it('alerts when the phone cannot say where it is', async () => {
     mockedGetUserRegion.mockImplementation((callback) => callback(undefined));
-    const screen = renderMap({ permissionsStatus: 'granted', userCoords: undefined });
+    const screen = await renderMap({ permissionsStatus: 'granted', userCoords: undefined });
 
     await pressLocation(screen);
 
@@ -294,7 +294,7 @@ describe('MapComponent location', () => {
 
   it('alerts when the permission prompt itself fails', async () => {
     mockedRequest.mockRejectedValue(new Error('no prompt'));
-    const screen = renderMap();
+    const screen = await renderMap();
 
     await pressLocation(screen);
 
@@ -304,7 +304,7 @@ describe('MapComponent location', () => {
 
   it('records a refusal without flying or sending the user to settings', async () => {
     mockedRequest.mockResolvedValue('denied');
-    const screen = renderMap();
+    const screen = await renderMap();
 
     await pressLocation(screen);
 
@@ -314,12 +314,12 @@ describe('MapComponent location', () => {
   });
 
   it('leaves the location button off when location cannot be had at all', async () => {
-    const unavailable = renderMap({ permissionsStatus: 'unavailable' });
+    const unavailable = await renderMap({ permissionsStatus: 'unavailable' });
     await waitFor(() => expect(capturedMapProps).toBeDefined());
     expect(unavailable.queryByTestId('location-button')).toBeNull();
-    unavailable.unmount();
+    await unavailable.unmount();
 
-    const limited = renderMap({ permissionsStatus: 'limited' });
+    const limited = await renderMap({ permissionsStatus: 'limited' });
     await waitFor(() => expect(capturedMapProps).toBeDefined());
     expect(limited.queryByTestId('location-button')).toBeNull();
   });
@@ -328,7 +328,7 @@ describe('MapComponent location', () => {
 describe('MapComponent blocked location on iOS', () => {
   it('sends the user to settings once iOS has refused for good', async () => {
     mockedRequest.mockResolvedValue('blocked');
-    const screen = renderMap({ permissionsStatus: 'blocked' });
+    const screen = await renderMap({ permissionsStatus: 'blocked' });
 
     // Already blocked, so the button asks again rather than centring.
     await pressLocation(screen);
@@ -340,7 +340,7 @@ describe('MapComponent blocked location on iOS', () => {
   it('does not send the user to settings the first time iOS answers blocked', async () => {
     // iOS only ever prompts once; a first "blocked" is that prompt's answer.
     mockedRequest.mockResolvedValue('blocked');
-    const screen = renderMap({ permissionsStatus: 'denied' });
+    const screen = await renderMap({ permissionsStatus: 'denied' });
 
     await pressLocation(screen);
 
@@ -351,7 +351,7 @@ describe('MapComponent blocked location on iOS', () => {
   it('survives the settings prompt not being mounted', async () => {
     mockSettingsHasHandle = false;
     mockedRequest.mockResolvedValue('blocked');
-    const screen = renderMap({ permissionsStatus: 'blocked' });
+    const screen = await renderMap({ permissionsStatus: 'blocked' });
 
     await pressLocation(screen);
 
@@ -367,7 +367,7 @@ describe('MapComponent blocked location on Android', () => {
 
   it('sends the user to settings when Android blocks without showing a prompt', async () => {
     mockedRequest.mockResolvedValue('blocked');
-    const screen = renderMap();
+    const screen = await renderMap();
 
     await pressLocation(screen);
 
@@ -382,7 +382,7 @@ describe('MapComponent blocked location on Android', () => {
       await (rationale as () => Promise<boolean>)();
       return 'blocked';
     });
-    const screen = renderMap();
+    const screen = await renderMap();
 
     await pressLocation(screen);
 
@@ -396,7 +396,7 @@ describe('MapComponent blocked location on Android', () => {
       return 'blocked';
     });
     mockedRequest.mockResolvedValueOnce('blocked');
-    const screen = renderMap();
+    const screen = await renderMap();
 
     await pressLocation(screen);
     await waitFor(() => expect(screen.setPermissionsStatus).toHaveBeenCalledTimes(1));
@@ -410,11 +410,11 @@ describe('MapComponent blocked location on Android', () => {
 
 describe('MapComponent camera', () => {
   it('follows the camera once it settles and saves where it came to rest', async () => {
-    renderMap();
+    await renderMap();
     await waitFor(() => expect(capturedMapProps?.onRegionChangeComplete).toBeDefined());
     const next: Region = { ...REGION, latitude: 40.4, longitude: -3.7 };
 
-    act(() => {
+    await act(() => {
       handler<(r: Region) => void>(capturedMapProps, 'onRegionChangeComplete')(next);
     });
 
@@ -427,10 +427,10 @@ describe('MapComponent camera', () => {
   });
 
   it('drops a pending save when the map goes away', async () => {
-    const { unmount } = renderMap();
+    const { unmount } = await renderMap();
     await waitFor(() => expect(capturedMapProps).toBeDefined());
 
-    unmount();
+    await unmount();
 
     expect(mockDebounceCancel).toHaveBeenCalled();
   });
@@ -443,12 +443,12 @@ describe('MapComponent camera', () => {
       regionForCluster: mockRegionForCluster,
     } as unknown as ReturnType<typeof usePlaceClusters>);
     mockedNames.mockReturnValue(new Map([[shop.id, 'Engen']]));
-    const { getByTestId, queryByTestId } = renderMap();
+    const { getByTestId, queryByTestId } = await renderMap();
     await waitFor(() => expect(capturedMapProps?.onLayout).toBeDefined());
 
     expect(queryByTestId('btcmap-label-1')).toBeNull();
 
-    const layOut = (width: number, height: number) =>
+    const layOut = async (width: number, height: number) =>
       act(() => {
         handler<(event: unknown) => void>(
           capturedMapProps,
@@ -460,7 +460,7 @@ describe('MapComponent camera', () => {
 
     expect(mockPlaceLabels).not.toHaveBeenCalled();
 
-    layOut(384, 720);
+    await layOut(384, 720);
     await waitFor(() => expect(getByTestId('btcmap-label-1')).toBeTruthy());
     const callsAfterFirstLayout = mockPlaceLabels.mock.calls.length;
     expect(callsAfterFirstLayout).toBeGreaterThan(0);
@@ -470,11 +470,11 @@ describe('MapComponent camera', () => {
       expect.objectContaining({ viewport: { width: 384, height: 720 } }),
     );
 
-    layOut(384, 720);
+    await layOut(384, 720);
     expect(mockPlaceLabels).toHaveBeenCalledTimes(callsAfterFirstLayout);
     expect(getByTestId('btcmap-label-1')).toBeTruthy();
 
-    layOut(400, 700);
+    await layOut(400, 700);
     expect(mockPlaceLabels).toHaveBeenCalledTimes(callsAfterFirstLayout + 1);
     expect(mockPlaceLabels).toHaveBeenLastCalledWith(
       [shop],
@@ -485,13 +485,13 @@ describe('MapComponent camera', () => {
   });
 
   it('draws the dark basemap in dark mode', async () => {
-    renderMap({}, 'dark');
+    await renderMap({}, 'dark');
 
     await waitFor(() => expect(capturedMapProps?.customMapStyle).toBe(MapStyles.dark));
   });
 
   it('draws the light basemap in light mode', async () => {
-    renderMap({}, 'light');
+    await renderMap({}, 'light');
 
     await waitFor(() => expect(capturedMapProps?.customMapStyle).toBe(MapStyles.light));
   });
@@ -509,21 +509,21 @@ describe('MapComponent clusters', () => {
   });
 
   it('draws each cluster with its count', async () => {
-    const { getByTestId, getByText } = renderMap();
+    const { getByTestId, getByText } = await renderMap();
 
     await waitFor(() => expect(getByTestId('btcmap-cluster-7')).toBeTruthy());
     expect(getByText('12')).toBeTruthy();
   });
 
   it('flies into a cluster that is pressed, from wherever the camera last settled', async () => {
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
     await waitFor(() => expect(getByTestId('btcmap-cluster-7')).toBeTruthy());
     const settled: Region = { ...REGION, latitude: 51.51 };
-    act(() => {
+    await act(() => {
       handler<(r: Region) => void>(capturedMapProps, 'onRegionChangeComplete')(settled);
     });
 
-    fireEvent.press(getByTestId('btcmap-cluster-7'));
+    await fireEvent.press(getByTestId('btcmap-cluster-7'));
 
     expect(mockRegionForCluster).toHaveBeenCalledWith(CLUSTER, settled);
     expect(mockAnimateToRegion).toHaveBeenCalledWith(CLUSTER_TARGET, 350);
@@ -531,10 +531,10 @@ describe('MapComponent clusters', () => {
 
   it('does nothing on a cluster press while the map has no handle', async () => {
     mockMapHasHandle = false;
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
     await waitFor(() => expect(getByTestId('btcmap-cluster-7')).toBeTruthy());
 
-    fireEvent.press(getByTestId('btcmap-cluster-7'));
+    await fireEvent.press(getByTestId('btcmap-cluster-7'));
 
     expect(mockAnimateToRegion).not.toHaveBeenCalled();
   });
@@ -545,13 +545,13 @@ describe('MapComponent search result', () => {
 
   const pick = async () => {
     await waitFor(() => expect(capturedSearchProps).toBeDefined());
-    act(() => {
+    await act(() => {
       handler<(p: BtcMapPlace) => void>(capturedSearchProps, 'onSelect')(picked);
     });
   };
 
   it("flies to the result at street zoom, keeping the map's aspect", async () => {
-    renderMap();
+    await renderMap();
 
     await pick();
 
@@ -569,7 +569,7 @@ describe('MapComponent search result', () => {
 
   it('opens the sheet on the result straight away on Android', async () => {
     mockIsIOS = false;
-    renderMap();
+    await renderMap();
 
     await pick();
 
@@ -579,11 +579,11 @@ describe('MapComponent search result', () => {
 
   it('closes the sheet it opened', async () => {
     mockIsIOS = false;
-    renderMap();
+    await renderMap();
     await pick();
     await waitFor(() => expect((capturedSheetProps?.place as BtcMapPlace)?.id).toBe(7));
 
-    act(() => {
+    await act(() => {
       handler<() => void>(capturedSheetProps, 'onClose')();
     });
 
@@ -593,12 +593,12 @@ describe('MapComponent search result', () => {
 
 describe('MapComponent filter sheet', () => {
   it('closes when it asks to', async () => {
-    const { getByTestId } = renderMap();
+    const { getByTestId } = await renderMap();
     await waitFor(() => expect(capturedFilterProps).toBeDefined());
-    fireEvent.press(getByTestId('open-category-filter'));
+    await fireEvent.press(getByTestId('open-category-filter'));
     await waitFor(() => expect(capturedFilterProps?.isVisible).toBe(true));
 
-    act(() => {
+    await act(() => {
       handler<() => void>(capturedFilterProps, 'onClose')();
     });
 

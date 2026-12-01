@@ -58,14 +58,14 @@ const wrap = (
 describe('TrialAccountLimitsModal', () => {
   beforeEach(() => mockNavigate.mockClear());
 
-  it('sends the upgrade CTA to phone login as an account creation', () => {
+  it('sends the upgrade CTA to phone login as an account creation', async () => {
     // The route type is asserted as the literal wire value, not as
     // PhoneLoginInitiateType.CreateAccount: reading the constant the component
     // reads makes the assertion move with any change to its value, so only a
     // rename would fail — and tsc already catches that.
     const beforeSubmit = jest.fn();
     const closeModal = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(
         <TrialAccountLimitsModal
           isVisible={true}
@@ -75,7 +75,7 @@ describe('TrialAccountLimitsModal', () => {
       ),
     );
 
-    fireEvent.press(getByText(LL.UpgradeAccountModal.upgradeToLevel({ level: 1 })));
+    await fireEvent.press(getByText(LL.UpgradeAccountModal.upgradeToLevel({ level: 1 })));
 
     expect(beforeSubmit).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith(
@@ -86,7 +86,7 @@ describe('TrialAccountLimitsModal', () => {
   });
 
   it('renders the level 1 benefit items', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(<TrialAccountLimitsModal isVisible={true} closeModal={jest.fn()} />, [
         accountLimitsMock(99900),
       ]),
@@ -108,7 +108,7 @@ describe('TrialAccountLimitsModal', () => {
 
   it('shows the daily limit served by the backend, not a hardcoded value', async () => {
     // blink#750 exposes the enforced limits on globals; the copy must follow it
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(<TrialAccountLimitsModal isVisible={true} closeModal={jest.fn()} />, [
         accountLimitsMock(150000),
       ]),
@@ -127,7 +127,7 @@ describe('TrialAccountLimitsModal', () => {
       request: { query: AccountLimitsByLevelDocument },
       error: new Error("cannot query field 'accountLimitsByLevel' on type 'Globals'"),
     };
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(<TrialAccountLimitsModal isVisible={true} closeModal={jest.fn()} />, [errorMock]),
     );
 
@@ -140,7 +140,7 @@ describe('TrialAccountLimitsModal', () => {
     // Every other assertion here runs in `en`, so a locale that drops the
     // placeholder — or reverts to the pre-audit hardcoded string — renders
     // untested. Spanish stands in for the other 29.
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(
         <TrialAccountLimitsModal isVisible={true} closeModal={jest.fn()} />,
         [accountLimitsMock(150000)],
@@ -161,7 +161,7 @@ describe('TrialAccountLimitsModal', () => {
     // German's thousands separator is the character English uses as a decimal
     // point, so an en-US-formatted "1,500" does not merely look foreign there —
     // it reads as one and a half.
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(
         <TrialAccountLimitsModal isVisible={true} closeModal={jest.fn()} />,
         [accountLimitsMock(150000)],
@@ -182,13 +182,13 @@ describe('TrialAccountLimitsModal', () => {
     );
   });
 
-  it('navigates and closes without a beforeSubmit callback', () => {
+  it('navigates and closes without a beforeSubmit callback', async () => {
     const closeModal = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(<TrialAccountLimitsModal isVisible={true} closeModal={closeModal} />),
     );
 
-    fireEvent.press(getByText(LL.UpgradeAccountModal.upgradeToLevel({ level: 1 })));
+    await fireEvent.press(getByText(LL.UpgradeAccountModal.upgradeToLevel({ level: 1 })));
 
     expect(mockNavigate).toHaveBeenCalledWith('login', {
       type: 'CreateAccount',
@@ -198,13 +198,13 @@ describe('TrialAccountLimitsModal', () => {
     expect(closeModal).toHaveBeenCalledTimes(1);
   });
 
-  it('closes without navigating when the reader picks not now', () => {
+  it('closes without navigating when the reader picks not now', async () => {
     const closeModal = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(<TrialAccountLimitsModal isVisible={true} closeModal={closeModal} />),
     );
 
-    fireEvent.press(getByText(LL.common.notNow()));
+    await fireEvent.press(getByText(LL.common.notNow()));
 
     expect(closeModal).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();

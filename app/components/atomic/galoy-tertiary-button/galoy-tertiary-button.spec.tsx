@@ -8,7 +8,7 @@ import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text, type TextStyle } from 'react-native';
 
-const renderButton = (props: Partial<GaloyTertiaryButtonProps> = {}) =>
+const renderButton = async (props: Partial<GaloyTertiaryButtonProps> = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <GaloyTertiaryButton title="Copy" {...props} />
@@ -17,10 +17,22 @@ const renderButton = (props: Partial<GaloyTertiaryButtonProps> = {}) =>
 
 const titleStyle = () => StyleSheet.flatten(screen.getByText('Copy').props.style) as TextStyle;
 
-// The pressable's style is a function of its pressed state; Pressable is a memo'd
-// component, so it is found by that function rather than by type.
-const pressable = () =>
-  screen.UNSAFE_root.findAll((node) => typeof node.props.style === 'function')[0];
+// The pressable's style is a function of its pressed state, which never reaches the
+// host view, so the real Pressable is wrapped to record the props it is handed.
+const mockPressableProps = jest.fn();
+jest.mock('react-native/Libraries/Components/Pressable/Pressable', () => {
+  const ReactActual = jest.requireActual('react');
+  const ActualPressable = jest.requireActual(
+    'react-native/Libraries/Components/Pressable/Pressable',
+  ).default;
+  const Pressable = ReactActual.forwardRef((props: object, ref: unknown) => {
+    mockPressableProps(props);
+    return ReactActual.createElement(ActualPressable, { ...props, ref });
+  });
+  return { __esModule: true, default: Pressable };
+});
+
+const pressable = () => ({ props: mockPressableProps.mock.lastCall?.[0] });
 
 const pressableStyle = (pressed: boolean) => pressable().props.style({ pressed });
 
@@ -28,27 +40,29 @@ const padded = { paddingHorizontal: 16, paddingVertical: 4, borderRadius: 50 };
 const unpadded = { paddingHorizontal: 0, paddingVertical: 0, borderRadius: 50 };
 
 describe('GaloyTertiaryButton', () => {
-  it('renders the title and calls onPress', () => {
-    const onPress = jest.fn();
-    renderButton({ onPress });
+  beforeEach(() => mockPressableProps.mockClear());
 
-    fireEvent.press(screen.getByText('Copy'));
+  it('renders the title and calls onPress', async () => {
+    const onPress = jest.fn();
+    await renderButton({ onPress });
+
+    await fireEvent.press(screen.getByText('Copy'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('does not call onPress when disabled', () => {
+  it('does not call onPress when disabled', async () => {
     const onPress = jest.fn();
-    renderButton({ onPress, disabled: true });
+    await renderButton({ onPress, disabled: true });
 
-    fireEvent.press(screen.getByText('Copy'));
+    await fireEvent.press(screen.getByText('Copy'));
     expect(onPress).not.toHaveBeenCalled();
     expect(pressable().props.disabled).toBe(true);
   });
 
   describe('filled (default)', () => {
-    it('draws white semibold text on the primary colour, pressed or not', () => {
+    it('draws white semibold text on the primary colour, pressed or not', async () => {
       const containerStyle = { margin: 2 };
-      renderButton({ containerStyle });
+      await renderButton({ containerStyle });
 
       expect(titleStyle()).toMatchObject({
         color: light.white,
@@ -70,16 +84,16 @@ describe('GaloyTertiaryButton', () => {
       ]);
     });
 
-    it('dims the title when disabled', () => {
-      renderButton({ disabled: true });
+    it('dims the title when disabled', async () => {
+      await renderButton({ disabled: true });
 
       expect(titleStyle().opacity).toBe(0.7);
     });
   });
 
   describe('outline', () => {
-    it('draws black text on a transparent, bordered background', () => {
-      renderButton({ outline: true });
+    it('draws black text on a transparent, bordered background', async () => {
+      await renderButton({ outline: true });
 
       expect(titleStyle().color).toBe(light.black);
       expect(pressableStyle(false)).toEqual([
@@ -94,8 +108,8 @@ describe('GaloyTertiaryButton', () => {
       ]);
     });
 
-    it('fills with the primary colour while pressed', () => {
-      renderButton({ outline: true });
+    it('fills with the primary colour while pressed', async () => {
+      await renderButton({ outline: true });
 
       expect(pressableStyle(true)[0]).toEqual({
         borderColor: light.primary,
@@ -104,16 +118,16 @@ describe('GaloyTertiaryButton', () => {
       });
     });
 
-    it('dims the outline when disabled', () => {
-      renderButton({ outline: true, disabled: true });
+    it('dims the outline when disabled', async () => {
+      await renderButton({ outline: true, disabled: true });
 
       expect(pressableStyle(false)[0].opacity).toBe(0.7);
     });
   });
 
   describe('clear', () => {
-    it('draws bold primary text on a transparent, unpadded background', () => {
-      renderButton({ clear: true });
+    it('draws bold primary text on a transparent, unpadded background', async () => {
+      await renderButton({ clear: true });
 
       expect(titleStyle()).toMatchObject({ color: light.primary, fontWeight: 'bold' });
       expect(pressableStyle(false)).toEqual([
@@ -123,15 +137,15 @@ describe('GaloyTertiaryButton', () => {
       ]);
     });
 
-    it('fades while pressed', () => {
-      renderButton({ clear: true });
+    it('fades while pressed', async () => {
+      await renderButton({ clear: true });
 
       expect(pressableStyle(true)[0]).toEqual({ opacity: 0.7 });
     });
   });
 
-  it('lets outline win the pressed style and clear win the text colour when both are set', () => {
-    renderButton({ outline: true, clear: true });
+  it('lets outline win the pressed style and clear win the text colour when both are set', async () => {
+    await renderButton({ outline: true, clear: true });
 
     expect(titleStyle().color).toBe(light.primary);
     expect(pressableStyle(true)[0]).toEqual({
@@ -142,14 +156,14 @@ describe('GaloyTertiaryButton', () => {
     expect(pressableStyle(false)[0].borderWidth).toBe(1.5);
   });
 
-  it('renders an icon after the title when given one', () => {
-    renderButton({ icon: <Text>icon</Text> });
+  it('renders an icon after the title when given one', async () => {
+    await renderButton({ icon: <Text>icon</Text> });
 
     expect(screen.getByText('icon')).toBeTruthy();
   });
 
-  it('renders no icon without one', () => {
-    renderButton();
+  it('renders no icon without one', async () => {
+    await renderButton();
 
     expect(screen.queryByText('icon')).toBeNull();
   });

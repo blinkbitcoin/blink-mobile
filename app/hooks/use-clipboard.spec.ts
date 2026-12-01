@@ -1,5 +1,5 @@
 import { useClipboard } from '@app/hooks/use-clipboard';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockSetString = jest.fn();
 const mockGetString = jest.fn(() => Promise.resolve(''));
@@ -42,20 +42,20 @@ describe('useClipboard', () => {
   });
 
   describe('copyToClipboard', () => {
-    it('copies content to clipboard', () => {
-      const { result } = renderHook(() => useClipboard());
+    it('copies content to clipboard', async () => {
+      const { result } = await renderHook(() => useClipboard());
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'test content' });
       });
 
       expect(mockSetString).toHaveBeenCalledWith('test content');
     });
 
-    it('shows default toast message when no custom message provided', () => {
-      const { result } = renderHook(() => useClipboard());
+    it('shows default toast message when no custom message provided', async () => {
+      const { result } = await renderHook(() => useClipboard());
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'test content' });
       });
 
@@ -67,10 +67,10 @@ describe('useClipboard', () => {
       );
     });
 
-    it('shows custom toast message when provided', () => {
-      const { result } = renderHook(() => useClipboard());
+    it('shows custom toast message when provided', async () => {
+      const { result } = await renderHook(() => useClipboard());
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({
           content: 'test content',
           message: 'Custom message',
@@ -85,14 +85,14 @@ describe('useClipboard', () => {
       );
     });
 
-    it('copies different content values correctly', () => {
-      const { result } = renderHook(() => useClipboard());
+    it('copies different content values correctly', async () => {
+      const { result } = await renderHook(() => useClipboard());
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'first' });
       });
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'second' });
       });
 
@@ -100,10 +100,10 @@ describe('useClipboard', () => {
       expect(mockSetString).toHaveBeenNthCalledWith(2, 'second');
     });
 
-    it('handles empty string content', () => {
-      const { result } = renderHook(() => useClipboard());
+    it('handles empty string content', async () => {
+      const { result } = await renderHook(() => useClipboard());
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: '' });
       });
 
@@ -111,11 +111,11 @@ describe('useClipboard', () => {
       expect(mockToastShow).toHaveBeenCalled();
     });
 
-    it('handles content with special characters', () => {
-      const { result } = renderHook(() => useClipboard());
+    it('handles content with special characters', async () => {
+      const { result } = await renderHook(() => useClipboard());
       const specialContent = 'test@#$%^&*()_+={}[]|\\:";<>?,./';
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: specialContent });
       });
 
@@ -126,16 +126,16 @@ describe('useClipboard', () => {
   describe('auto-clear', () => {
     it('clears clipboard after specified delay when it still holds the copied content', async () => {
       mockGetString.mockResolvedValue('secret');
-      const { result } = renderHook(() => useClipboard(5000));
+      const { result } = await renderHook(() => useClipboard(5000));
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'secret' });
       });
 
       expect(mockSetString).toHaveBeenCalledWith('secret');
       mockSetString.mockClear();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(5000);
       });
       await flushMicrotasks();
@@ -145,14 +145,14 @@ describe('useClipboard', () => {
 
     it('leaves the clipboard alone when the user has since copied something else', async () => {
       mockGetString.mockResolvedValue('something else entirely');
-      const { result } = renderHook(() => useClipboard(5000));
+      const { result } = await renderHook(() => useClipboard(5000));
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'secret' });
       });
       mockSetString.mockClear();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(5000);
       });
       await flushMicrotasks();
@@ -160,16 +160,16 @@ describe('useClipboard', () => {
       expect(mockSetString).not.toHaveBeenCalled();
     });
 
-    it('does not clear clipboard when clearAfterMs is not provided', () => {
-      const { result } = renderHook(() => useClipboard());
+    it('does not clear clipboard when clearAfterMs is not provided', async () => {
+      const { result } = await renderHook(() => useClipboard());
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'persistent' });
       });
 
       mockSetString.mockClear();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(120_000);
       });
 
@@ -178,30 +178,30 @@ describe('useClipboard', () => {
 
     it('resets timer on subsequent copy', async () => {
       mockGetString.mockResolvedValue('second');
-      const { result } = renderHook(() => useClipboard(5000));
+      const { result } = await renderHook(() => useClipboard(5000));
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'first' });
       });
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(3000);
       });
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'second' });
       });
 
       mockSetString.mockClear();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(3000);
       });
       await flushMicrotasks();
 
       expect(mockSetString).not.toHaveBeenCalled();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2000);
       });
       await flushMicrotasks();
@@ -211,14 +211,14 @@ describe('useClipboard', () => {
 
     it('clears a pending secret immediately when the consumer unmounts', async () => {
       mockGetString.mockResolvedValue('test');
-      const { result, unmount } = renderHook(() => useClipboard(5000));
+      const { result, unmount } = await renderHook(() => useClipboard(5000));
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'test' });
       });
 
       mockSetString.mockClear();
-      unmount();
+      await unmount();
       await flushMicrotasks();
 
       expect(mockSetString).toHaveBeenCalledWith('');
@@ -226,17 +226,17 @@ describe('useClipboard', () => {
 
     it('does not clear again after the delay when unmount already cleared', async () => {
       mockGetString.mockResolvedValue('test');
-      const { result, unmount } = renderHook(() => useClipboard(5000));
+      const { result, unmount } = await renderHook(() => useClipboard(5000));
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'test' });
       });
 
-      unmount();
+      await unmount();
       await flushMicrotasks();
       mockSetString.mockClear();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(10_000);
       });
       await flushMicrotasks();
@@ -246,14 +246,14 @@ describe('useClipboard', () => {
 
     it('does not touch the clipboard on unmount when no timed copy is pending', async () => {
       mockGetString.mockResolvedValue('persistent');
-      const { result, unmount } = renderHook(() => useClipboard());
+      const { result, unmount } = await renderHook(() => useClipboard());
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'persistent' });
       });
 
       mockSetString.mockClear();
-      unmount();
+      await unmount();
       await flushMicrotasks();
 
       expect(mockSetString).not.toHaveBeenCalled();
@@ -262,14 +262,14 @@ describe('useClipboard', () => {
   describe('clipboard read failures', () => {
     it('swallows a failed clipboard read when the timed clear fires', async () => {
       mockGetString.mockRejectedValue(new Error('clipboard unavailable'));
-      const { result } = renderHook(() => useClipboard(5000));
+      const { result } = await renderHook(() => useClipboard(5000));
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'secret' });
       });
       mockSetString.mockClear();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(5000);
       });
       await flushMicrotasks();
@@ -280,14 +280,14 @@ describe('useClipboard', () => {
 
     it('swallows a failed clipboard read during the unmount clear', async () => {
       mockGetString.mockRejectedValue(new Error('clipboard unavailable'));
-      const { result, unmount } = renderHook(() => useClipboard(5000));
+      const { result, unmount } = await renderHook(() => useClipboard(5000));
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard({ content: 'secret' });
       });
       mockSetString.mockClear();
 
-      unmount();
+      await unmount();
       await flushMicrotasks();
 
       expect(mockGetString).toHaveBeenCalledTimes(1);

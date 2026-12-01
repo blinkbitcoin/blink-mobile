@@ -30,8 +30,8 @@ jest.mock('@app/screens/people-screen/circles/invite-friends-card', () => ({
 }));
 
 describe('PeopleScreen', () => {
-  it('excludes the bottom safe-area edge the tab bar already reserves', () => {
-    const { getByTestId } = render(<PeopleScreen />);
+  it('excludes the bottom safe-area edge the tab bar already reserves', async () => {
+    const { getByTestId } = await render(<PeopleScreen />);
 
     expect(getByTestId('safe-area').props.edges).toEqual(['top', 'left', 'right']);
   });

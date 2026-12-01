@@ -5,7 +5,6 @@ import type { Contact, ContactListResult } from '@app/types/contact';
 import { AccountType } from '@app/types/wallet';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { ActivityIndicator } from 'react-native';
 
 const mockNavigate = jest.fn();
 const mockUseContactsQuery = jest.fn();
@@ -76,13 +75,13 @@ jest.mock('@react-navigation/native', () => ({
   },
 }));
 
-const blur = () =>
+const blur = async () =>
   act(() => {
     mockFocus.cleanup?.();
     mockFocus.cleanup = undefined;
   });
 
-const focus = () =>
+const focus = async () =>
   act(() => {
     mockFocus.cleanup = mockFocus.callback?.() ?? undefined;
   });
@@ -124,7 +123,7 @@ const deferred = <T,>() => {
   return { promise, resolve };
 };
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <AllContactsScreen />
@@ -132,6 +131,9 @@ const renderScreen = () =>
   );
 
 const searchInput = () => screen.getByPlaceholderText('Search');
+
+/** The rendered ActivityIndicator host elements. */
+const spinners = () => screen.container.queryAll((node) => node.type === 'ActivityIndicator');
 
 describe('AllContactsScreen', () => {
   beforeEach(() => {
@@ -142,8 +144,8 @@ describe('AllContactsScreen', () => {
   });
 
   describe('custodial account', () => {
-    it('fetches contacts from the backend with cache-and-network when authed', () => {
-      renderScreen();
+    it('fetches contacts from the backend with cache-and-network when authed', async () => {
+      await renderScreen();
 
       expect(mockUseContactsQuery).toHaveBeenCalledWith({
         skip: false,
@@ -152,10 +154,10 @@ describe('AllContactsScreen', () => {
       expect(mockList).not.toHaveBeenCalled();
     });
 
-    it('skips the backend query when not authed', () => {
+    it('skips the backend query when not authed', async () => {
       mockUseIsAuthed.mockReturnValue(false);
 
-      renderScreen();
+      await renderScreen();
 
       expect(mockUseContactsQuery).toHaveBeenCalledWith({
         skip: true,
@@ -163,10 +165,10 @@ describe('AllContactsScreen', () => {
       });
     });
 
-    it('treats a missing active account as custodial', () => {
+    it('treats a missing active account as custodial', async () => {
       mockActiveAccount.mockReturnValue(undefined);
 
-      renderScreen();
+      await renderScreen();
 
       expect(mockUseContactsQuery).toHaveBeenCalledWith({
         skip: false,
@@ -175,18 +177,19 @@ describe('AllContactsScreen', () => {
       expect(mockList).not.toHaveBeenCalled();
     });
 
-    it('shows a spinner while loading with no contacts yet', () => {
+    it('shows a spinner while loading with no contacts yet', async () => {
       mockUseContactsQuery.mockReturnValue(custodialQuery({ loading: true }));
 
-      renderScreen();
+      await renderScreen();
 
-      expect(screen.UNSAFE_getByType(ActivityIndicator).props.size).toBe('large');
+      expect(spinners()).toHaveLength(1);
+      expect(spinners()[0].props.size).toBe('large');
       expect(screen.queryByText('No Contacts Found')).toBeNull();
       expect(screen.queryByPlaceholderText('Search')).toBeNull();
     });
 
-    it('shows the no-contacts message and no search bar when the list is empty', () => {
-      renderScreen();
+    it('shows the no-contacts message and no search bar when the list is empty', async () => {
+      await renderScreen();
 
       expect(screen.getByTestId('No Contacts Found')).toBeTruthy();
       expect(screen.getByText('No Contacts Found')).toBeTruthy();
@@ -196,21 +199,21 @@ describe('AllContactsScreen', () => {
         ),
       ).toBeTruthy();
       expect(screen.queryByPlaceholderText('Search')).toBeNull();
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+      expect(spinners()).toHaveLength(0);
     });
 
-    it('treats a response without a user as no contacts', () => {
+    it('treats a response without a user as no contacts', async () => {
       mockUseContactsQuery.mockReturnValue(custodialQuery({ data: { me: null } }));
 
-      renderScreen();
+      await renderScreen();
 
       expect(screen.getByText('No Contacts Found')).toBeTruthy();
     });
 
-    it('toasts the query error message', () => {
+    it('toasts the query error message', async () => {
       mockUseContactsQuery.mockReturnValue(custodialQuery({ error: new Error('network down') }));
 
-      renderScreen();
+      await renderScreen();
 
       expect(mockToastShow).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'network down' }),
@@ -218,7 +221,7 @@ describe('AllContactsScreen', () => {
       expect(mockToastShow.mock.calls[0][0].LL).toBeDefined();
     });
 
-    it('lists each contact, completing a bare handle with the instance hostname', () => {
+    it('lists each contact, completing a bare handle with the instance hostname', async () => {
       mockUseContactsQuery.mockReturnValue(
         withContacts([
           makeUserContact({ id: '1', handle: ' alice ' }),
@@ -226,7 +229,7 @@ describe('AllContactsScreen', () => {
         ]),
       );
 
-      renderScreen();
+      await renderScreen();
 
       expect(screen.getByText('alice@blink.sv')).toBeTruthy();
       expect(screen.getByText('bob@other.com')).toBeTruthy();
@@ -234,31 +237,31 @@ describe('AllContactsScreen', () => {
       expect(screen.getByTestId('Search')).toBeTruthy();
     });
 
-    it('shows a blank handle as nothing rather than a bare domain', () => {
+    it('shows a blank handle as nothing rather than a bare domain', async () => {
       mockUseContactsQuery.mockReturnValue(withContacts([makeUserContact({ handle: '   ' })]));
 
-      renderScreen();
+      await renderScreen();
 
       expect(screen.queryByText(/@/)).toBeNull();
     });
 
-    it('shows a contact with no handle at all as nothing', () => {
+    it('shows a contact with no handle at all as nothing', async () => {
       mockUseContactsQuery.mockReturnValue(
         withContacts([makeUserContact({ handle: undefined as unknown as string })]),
       );
 
-      renderScreen();
+      await renderScreen();
 
       expect(screen.queryByText(/@/)).toBeNull();
       expect(screen.queryByText('No Contacts Found')).toBeNull();
     });
 
-    it('opens the contact detail when a contact is pressed', () => {
+    it('opens the contact detail when a contact is pressed', async () => {
       const contact = makeUserContact({ handle: 'alice' });
       mockUseContactsQuery.mockReturnValue(withContacts([contact]));
 
-      renderScreen();
-      fireEvent.press(screen.getByText('alice@blink.sv'));
+      await renderScreen();
+      await fireEvent.press(screen.getByText('alice@blink.sv'));
 
       expect(mockNavigate).toHaveBeenCalledWith('contactDetail', { contact });
     });
@@ -275,10 +278,10 @@ describe('AllContactsScreen', () => {
       mockUseContactsQuery.mockReturnValue(withContacts(contacts));
     });
 
-    it('matches the handle case-insensitively', () => {
-      renderScreen();
+    it('matches the handle case-insensitively', async () => {
+      await renderScreen();
 
-      fireEvent.changeText(searchInput(), 'BO');
+      await fireEvent.changeText(searchInput(), 'BO');
 
       expect(screen.getByText('bob@blink.sv')).toBeTruthy();
       expect(screen.queryByText('alice@blink.sv')).toBeNull();
@@ -286,52 +289,52 @@ describe('AllContactsScreen', () => {
       expect(searchInput().props.value).toBe('BO');
     });
 
-    it('matches the alias case-insensitively', () => {
-      renderScreen();
+    it('matches the alias case-insensitively', async () => {
+      await renderScreen();
 
-      fireEvent.changeText(searchInput(), 'wonder');
+      await fireEvent.changeText(searchInput(), 'wonder');
 
       expect(screen.getByText('alice@blink.sv')).toBeTruthy();
       expect(screen.queryByText('bob@blink.sv')).toBeNull();
     });
 
-    it('keeps contacts matching any of several space-separated words', () => {
-      renderScreen();
+    it('keeps contacts matching any of several space-separated words', async () => {
+      await renderScreen();
 
-      fireEvent.changeText(searchInput(), '  singer   bob ');
+      await fireEvent.changeText(searchInput(), '  singer   bob ');
 
       expect(screen.getByText('bob@blink.sv')).toBeTruthy();
       expect(screen.getByText('carol@blink.sv')).toBeTruthy();
       expect(screen.queryByText('alice@blink.sv')).toBeNull();
     });
 
-    it('shows the no-matching message when nothing matches', () => {
-      renderScreen();
+    it('shows the no-matching message when nothing matches', async () => {
+      await renderScreen();
 
-      fireEvent.changeText(searchInput(), 'zzz');
+      await fireEvent.changeText(searchInput(), 'zzz');
 
       expect(screen.getByText('No contacts matching your search were found.')).toBeTruthy();
       expect(screen.queryByText('alice@blink.sv')).toBeNull();
     });
 
-    it('restores every contact when the search text is emptied', () => {
-      renderScreen();
+    it('restores every contact when the search text is emptied', async () => {
+      await renderScreen();
 
-      fireEvent.changeText(searchInput(), 'zzz');
-      fireEvent.changeText(searchInput(), '');
+      await fireEvent.changeText(searchInput(), 'zzz');
+      await fireEvent.changeText(searchInput(), '');
 
       expect(screen.getByText('alice@blink.sv')).toBeTruthy();
       expect(screen.getByText('bob@blink.sv')).toBeTruthy();
       expect(screen.getByText('carol@blink.sv')).toBeTruthy();
     });
 
-    it('clears the search and restores every contact from the clear icon', () => {
-      renderScreen();
+    it('clears the search and restores every contact from the clear icon', async () => {
+      await renderScreen();
 
-      fireEvent.changeText(searchInput(), 'bob');
+      await fireEvent.changeText(searchInput(), 'bob');
       expect(screen.queryByText('alice@blink.sv')).toBeNull();
 
-      fireEvent.press(screen.getByTestId('icon-close'));
+      await fireEvent.press(screen.getByTestId('icon-close'));
 
       expect(searchInput().props.value).toBe('');
       expect(screen.getByText('alice@blink.sv')).toBeTruthy();
@@ -349,7 +352,7 @@ describe('AllContactsScreen', () => {
         contacts: [makeContact({ paymentIdentifier: 'satoshi' })],
       });
 
-      renderScreen();
+      await renderScreen();
 
       expect(mockUseContactsQuery).toHaveBeenCalledWith({
         skip: true,
@@ -365,23 +368,23 @@ describe('AllContactsScreen', () => {
       const pending = deferred<ContactListResult>();
       mockList.mockReturnValue(pending.promise);
 
-      renderScreen();
+      await renderScreen();
 
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      expect(spinners()).toHaveLength(1);
 
       await act(async () => {
         pending.resolve({ contacts: [] });
       });
 
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+      expect(spinners()).toHaveLength(0);
       expect(screen.getByText('No Contacts Found')).toBeTruthy();
     });
 
-    it('does not toast a query error', () => {
+    it('does not toast a query error', async () => {
       mockList.mockReturnValue(deferred<ContactListResult>().promise);
       mockUseContactsQuery.mockReturnValue(custodialQuery({ error: new Error('ignored') }));
 
-      renderScreen();
+      await renderScreen();
 
       expect(mockToastShow).not.toHaveBeenCalled();
     });
@@ -391,8 +394,8 @@ describe('AllContactsScreen', () => {
         contacts: [makeContact({ id: 'sc-9', paymentIdentifier: 'nak@moto.com' })],
       });
 
-      renderScreen();
-      fireEvent.press(await screen.findByText('nak@moto.com'));
+      await renderScreen();
+      await fireEvent.press(await screen.findByText('nak@moto.com'));
 
       expect(mockNavigate).toHaveBeenCalledWith('contactDetail', {
         contact: {
@@ -411,9 +414,9 @@ describe('AllContactsScreen', () => {
       const second = deferred<ContactListResult>();
       mockList.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
 
-      renderScreen();
-      blur();
-      focus();
+      await renderScreen();
+      await blur();
+      await focus();
 
       expect(mockList).toHaveBeenCalledTimes(2);
 
@@ -425,7 +428,7 @@ describe('AllContactsScreen', () => {
       });
 
       expect(screen.queryByText('stale@old.com')).toBeNull();
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      expect(spinners()).toHaveLength(1);
 
       await act(async () => {
         second.resolve({
@@ -435,7 +438,7 @@ describe('AllContactsScreen', () => {
 
       expect(screen.getByText('fresh@new.com')).toBeTruthy();
       expect(screen.queryByText('stale@old.com')).toBeNull();
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+      expect(spinners()).toHaveLength(0);
     });
 
     it('ignores a stale answer that arrives after the fresh one', async () => {
@@ -443,9 +446,9 @@ describe('AllContactsScreen', () => {
       const second = deferred<ContactListResult>();
       mockList.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
 
-      renderScreen();
-      blur();
-      focus();
+      await renderScreen();
+      await blur();
+      await focus();
 
       await act(async () => {
         second.resolve({
@@ -460,7 +463,7 @@ describe('AllContactsScreen', () => {
 
       expect(screen.getByText('fresh@new.com')).toBeTruthy();
       expect(screen.queryByText('stale@old.com')).toBeNull();
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+      expect(spinners()).toHaveLength(0);
     });
   });
 });

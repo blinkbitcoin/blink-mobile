@@ -75,7 +75,7 @@ jest.mock('@app/hooks/use-price-conversion', () => ({
   }),
 }));
 
-const renderScreen = (mode: MigrationMode, onClose?: () => void) =>
+const renderScreen = async (mode: MigrationMode, onClose?: () => void) =>
   render(
     <ContextForScreen>
       <MigrationRequiredScreen mode={mode} onClose={onClose} />
@@ -97,7 +97,7 @@ describe('MigrationRequiredScreen', () => {
 
   describe('voluntary mode', () => {
     it('renders the upgrade hero, voluntary copy and a close button', async () => {
-      renderScreen('voluntary');
+      await renderScreen('voluntary');
       await flushEffects();
 
       expect(screen.getByTestId('icon-upgrade')).toBeTruthy();
@@ -107,7 +107,7 @@ describe('MigrationRequiredScreen', () => {
     });
 
     it('does not show balances', async () => {
-      renderScreen('voluntary');
+      await renderScreen('voluntary');
       await flushEffects();
 
       expect(screen.queryByText(LL.AccountMigration.bitcoinBalance())).toBeNull();
@@ -117,7 +117,7 @@ describe('MigrationRequiredScreen', () => {
 
   describe('forced pre-deadline mode', () => {
     it('renders the upgrade hero, regulatory copy and a close button', async () => {
-      renderScreen('forcedPreDeadline');
+      await renderScreen('forcedPreDeadline');
       await flushEffects();
 
       expect(screen.getByTestId('icon-upgrade')).toBeTruthy();
@@ -128,7 +128,7 @@ describe('MigrationRequiredScreen', () => {
 
   describe('gate mode', () => {
     it('renders the warning hero, gate title, balances and no close button', async () => {
-      renderScreen('gate');
+      await renderScreen('gate');
       await flushEffects();
 
       expect(screen.getByTestId('icon-warning')).toBeTruthy();
@@ -139,17 +139,17 @@ describe('MigrationRequiredScreen', () => {
     });
 
     it('opens the support email when the address link is pressed', async () => {
-      renderScreen('gate');
+      await renderScreen('gate');
       await flushEffects();
 
-      fireEvent.press(screen.getByText(CONTACT_EMAIL));
+      await fireEvent.press(screen.getByText(CONTACT_EMAIL));
 
       await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(`mailto:${CONTACT_EMAIL}`));
     });
 
     it('hides the balance rows when wallet data is unavailable', async () => {
       mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined });
-      renderScreen('gate');
+      await renderScreen('gate');
       await flushEffects();
 
       expect(screen.queryByText('BTC 0 (display)')).toBeNull();
@@ -158,7 +158,7 @@ describe('MigrationRequiredScreen', () => {
 
     it('hides the balance rows while the wallet query loads', async () => {
       mockUseWalletOverviewScreenQuery.mockReturnValue({ data: undefined, loading: true });
-      renderScreen('gate');
+      await renderScreen('gate');
       await flushEffects();
 
       expect(screen.queryByText('Bitcoin balance')).toBeNull();
@@ -167,7 +167,7 @@ describe('MigrationRequiredScreen', () => {
 
     it('shows the plain bitcoin balance when price conversion is unavailable', async () => {
       mockConvertReady = false;
-      renderScreen('gate');
+      await renderScreen('gate');
       await flushEffects();
 
       expect(screen.getByText('BTC 1000')).toBeTruthy();
@@ -177,20 +177,20 @@ describe('MigrationRequiredScreen', () => {
   describe('closing', () => {
     it('calls onClose when provided (forced blocker)', async () => {
       const onClose = jest.fn();
-      renderScreen('forcedPreDeadline', onClose);
+      await renderScreen('forcedPreDeadline', onClose);
       await flushEffects();
 
-      fireEvent.press(screen.getByTestId('migration-close'));
+      await fireEvent.press(screen.getByTestId('migration-close'));
 
       expect(onClose).toHaveBeenCalledTimes(1);
       expect(mockGoBack).not.toHaveBeenCalled();
     });
 
     it('navigates back when no onClose is provided (voluntary route)', async () => {
-      renderScreen('voluntary');
+      await renderScreen('voluntary');
       await flushEffects();
 
-      fireEvent.press(screen.getByTestId('migration-close'));
+      await fireEvent.press(screen.getByTestId('migration-close'));
 
       expect(mockGoBack).toHaveBeenCalledTimes(1);
     });
@@ -198,10 +198,10 @@ describe('MigrationRequiredScreen', () => {
 
   describe('continue', () => {
     it("hands off to the flow's next step when there is no lightning address", async () => {
-      renderScreen('voluntary');
+      await renderScreen('voluntary');
       await flushEffects();
 
-      fireEvent.press(screen.getByText(LL.common.continue()));
+      await fireEvent.press(screen.getByText(LL.common.continue()));
 
       expect(mockGoToNextStep).toHaveBeenCalledTimes(1);
       expect(mockNavigate).not.toHaveBeenCalledWith(KEEP_RECEIVING_ROUTE);
@@ -211,10 +211,10 @@ describe('MigrationRequiredScreen', () => {
       mockUseAddressScreenQuery.mockReturnValue({
         data: { me: { username: 'satoshin21' } },
       });
-      renderScreen('voluntary');
+      await renderScreen('voluntary');
       await flushEffects();
 
-      fireEvent.press(screen.getByText(LL.common.continue()));
+      await fireEvent.press(screen.getByText(LL.common.continue()));
 
       expect(mockNavigate).toHaveBeenCalledWith(KEEP_RECEIVING_ROUTE);
       expect(mockGoToNextStep).not.toHaveBeenCalled();
@@ -226,10 +226,10 @@ describe('MigrationRequiredScreen', () => {
         loading: false,
         error: new Error('offline'),
       });
-      renderScreen('voluntary');
+      await renderScreen('voluntary');
       await flushEffects();
 
-      fireEvent.press(screen.getByText(LL.common.continue()));
+      await fireEvent.press(screen.getByText(LL.common.continue()));
 
       expect(mockNavigate).toHaveBeenCalledWith(KEEP_RECEIVING_ROUTE);
       expect(mockGoToNextStep).not.toHaveBeenCalled();
@@ -237,7 +237,7 @@ describe('MigrationRequiredScreen', () => {
 
     it('marks the CTA as loading while the next-step checks load', async () => {
       mockNextStepLoading = true;
-      renderScreen('voluntary');
+      await renderScreen('voluntary');
       await flushEffects();
 
       expect(screen.getByTestId('migration-required-cta').props.accessibilityState?.busy).toBe(
@@ -247,7 +247,7 @@ describe('MigrationRequiredScreen', () => {
 
     it("holds the CTA until the lightning-address query settles, so a fast tap can't misroute", async () => {
       mockUseAddressScreenQuery.mockReturnValue({ data: undefined, loading: true });
-      renderScreen('voluntary');
+      await renderScreen('voluntary');
       await flushEffects();
 
       expect(screen.getByTestId('migration-required-cta').props.accessibilityState?.busy).toBe(

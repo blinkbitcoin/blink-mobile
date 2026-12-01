@@ -134,7 +134,7 @@ describe('onchain address rotation', () => {
       depositMarker: null,
     });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -151,14 +151,14 @@ describe('onchain address rotation', () => {
       .mockResolvedValueOnce({ address: 'bc1qfirst...' })
       .mockResolvedValueOnce({ address: 'bc1qrotated...' });
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qfirst...');
     });
 
     mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qrotated...');
@@ -181,7 +181,7 @@ describe('onchain address rotation', () => {
       depositMarker: 'deposit-1',
     });
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -195,7 +195,7 @@ describe('onchain address rotation', () => {
 
     // The snapshot lands and confirms the marker we already held: still nothing new.
     mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockReceiveOnchain).not.toHaveBeenCalledWith({ newAddress: true });
@@ -211,7 +211,7 @@ describe('onchain address rotation', () => {
     mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
     mockReceiveOnchain.mockResolvedValue({ address: 'bc1qrotated...' });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qrotated...');
@@ -225,7 +225,7 @@ describe('onchain address rotation', () => {
       depositMarker: null,
     });
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qtest...');
     });
@@ -233,7 +233,7 @@ describe('onchain address rotation', () => {
     mockSelfCustodialWallet.mockReturnValue(
       walletWith([{ ...onchainReceipt('ln-1'), paymentType: 'lightning' }]),
     );
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockReceiveOnchain).not.toHaveBeenCalledWith({ newAddress: true });
@@ -247,7 +247,7 @@ describe('onchain address rotation', () => {
     mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
     mockReceiveOnchain.mockResolvedValue({ address: 'bc1qrotated...' });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qrotated...');
@@ -263,7 +263,7 @@ describe('onchain address rotation', () => {
   it("adopts the SDK's existing address for a wallet that has never been paid", async () => {
     mockLoadIssuedOnchainAddress.mockResolvedValue(null);
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -288,13 +288,13 @@ describe('onchain address rotation', () => {
       .mockResolvedValueOnce({ address: 'bc1qfirst...' })
       .mockResolvedValueOnce({ errors: [{ message: 'sdk offline' }] });
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qfirst...');
     });
 
     mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockReceiveOnchain).toHaveBeenLastCalledWith({ newAddress: true });
@@ -315,13 +315,13 @@ describe('onchain address rotation', () => {
       .mockResolvedValueOnce({ address: 'bc1qfirst...' })
       .mockRejectedValueOnce(new Error('rotation boom'));
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qfirst...');
     });
 
     mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(result.current?.onchainAddress).toBe('bc1qfirst...');
@@ -333,7 +333,7 @@ describe('onchain address rotation', () => {
   it('reports the failure when the automatic fetch rejects', async () => {
     mockReceiveOnchain.mockRejectedValue(new Error('fetch boom'));
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(mockRecordAppError).toHaveBeenCalledWith(
@@ -346,7 +346,7 @@ describe('onchain address rotation', () => {
   it('describes a non-Error rejection from the automatic fetch', async () => {
     mockReceiveOnchain.mockRejectedValue('string blowup');
 
-    renderHook(() => usePaymentRequest());
+    await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(mockRecordAppError).toHaveBeenCalledWith(
@@ -365,7 +365,7 @@ describe('onchain address rotation', () => {
     mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
     mockReceiveOnchain.mockResolvedValue({ address: 'bc1qfirst...' });
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qfirst...');
     });
@@ -376,7 +376,7 @@ describe('onchain address rotation', () => {
     mockSelfCustodialWallet.mockReturnValue(
       walletWith([onchainReceipt('deposit-2'), onchainReceipt('deposit-1')]),
     );
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(result.current?.onchainAddress).toBe('bc1qsecond...');
@@ -402,12 +402,12 @@ describe('onchain address rotation', () => {
       )
       .mockResolvedValueOnce({ address: 'bc1qrotated...' });
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await flushEffects();
     expect(result.current?.onchainAddress).toBeUndefined();
 
     mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
-    rerender({});
+    await rerender({});
     await flushEffects();
     expect(result.current?.onchainAddress).toBe('bc1qrotated...');
 
@@ -438,7 +438,7 @@ describe('onchain address rotation', () => {
         .mockResolvedValueOnce({ address: 'bc1qfirst...' })
         .mockResolvedValueOnce({ address: 'bc1qrotated...' });
 
-      const { result, rerender } = renderHook(() => usePaymentRequest());
+      const { result, rerender } = await renderHook(() => usePaymentRequest());
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qfirst...');
       });
@@ -447,7 +447,7 @@ describe('onchain address rotation', () => {
         deposits: [pendingDeposit('txid-1')],
         refetch: jest.fn(),
       });
-      rerender({});
+      await rerender({});
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qrotated...');
@@ -471,7 +471,7 @@ describe('onchain address rotation', () => {
         refetch: jest.fn(),
       });
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -489,7 +489,7 @@ describe('onchain address rotation', () => {
         seenPendingDepositIds: ['txid-1:0'],
       });
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -507,7 +507,7 @@ describe('onchain address rotation', () => {
     it('still shows an address but neither reads nor writes the record', async () => {
       mockAccountRegistry.mockReturnValue({ activeAccount: undefined });
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -522,7 +522,7 @@ describe('onchain address rotation', () => {
         activeAccount: { id: 'custodial-1', type: 'custodial' },
       });
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -536,13 +536,13 @@ describe('onchain address rotation', () => {
       // again: a fresh address every render, and still no reuse tracking to show for it.
       mockAccountRegistry.mockReturnValue({ activeAccount: undefined });
 
-      const { result, rerender } = renderHook(() => usePaymentRequest());
+      const { result, rerender } = await renderHook(() => usePaymentRequest());
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');
       });
 
       mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
-      rerender({});
+      await rerender({});
       await flushEffects();
 
       expect(mockReceiveOnchain).not.toHaveBeenCalledWith({ newAddress: true });
@@ -555,7 +555,7 @@ describe('onchain address rotation', () => {
       mockAccountRegistry.mockReturnValue({ activeAccount: undefined });
       mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
 
-      const { result, rerender } = renderHook(() => usePaymentRequest());
+      const { result, rerender } = await renderHook(() => usePaymentRequest());
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');
       });
@@ -565,7 +565,7 @@ describe('onchain address rotation', () => {
         activeAccount: { id: 'sc-account-1', type: 'self-custodial' },
       });
       mockReceiveOnchain.mockResolvedValue({ address: 'bc1qrotated...' });
-      rerender({});
+      await rerender({});
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qrotated...');
@@ -597,7 +597,7 @@ describe('onchain address rotation', () => {
       mockFindLatestOnchainReceiptId.mockResolvedValue('deposit-1');
       mockReceiveOnchain.mockResolvedValue({ address: 'bc1qrotated...' });
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qrotated...');
@@ -619,7 +619,7 @@ describe('onchain address rotation', () => {
       });
       mockFindLatestOnchainReceiptId.mockResolvedValue('deposit-1');
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -635,7 +635,7 @@ describe('onchain address rotation', () => {
       });
       mockSelfCustodialWallet.mockReturnValue(walletWith([onchainReceipt('deposit-1')]));
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -650,7 +650,7 @@ describe('onchain address rotation', () => {
       });
       mockFindLatestOnchainReceiptId.mockResolvedValue(null);
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -672,7 +672,7 @@ describe('onchain address rotation', () => {
       });
       mockFindLatestOnchainReceiptId.mockRejectedValue(new Error('sdk offline'));
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');
@@ -691,7 +691,7 @@ describe('onchain address rotation', () => {
     it('describes a non-Error lookback rejection', async () => {
       mockFindLatestOnchainReceiptId.mockRejectedValue('string blowup');
 
-      const { result } = renderHook(() => usePaymentRequest());
+      const { result } = await renderHook(() => usePaymentRequest());
 
       await waitFor(() => {
         expect(result.current?.onchainAddress).toBe('bc1qtest...');

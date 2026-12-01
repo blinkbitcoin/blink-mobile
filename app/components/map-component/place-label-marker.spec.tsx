@@ -17,7 +17,7 @@ import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 let mockMarkerProps: Record<string, unknown> | undefined;
 const mockRedraw = jest.fn();
@@ -51,7 +51,7 @@ const themed = (node: React.ReactElement, mode: 'light' | 'dark' = 'light') => (
   </ThemeProvider>
 );
 
-const renderLabel = ({
+const renderLabel = async ({
   name = 'Satoshi Coffee',
   mode = 'light',
   onPress = jest.fn(),
@@ -61,7 +61,7 @@ const renderLabel = ({
   onPress?: jest.Mock;
 } = {}) => render(themed(<PlaceLabelMarker place={PLACE} name={name} onPress={onPress} />, mode));
 
-const labelStyle = (view: ReturnType<typeof render>) =>
+const labelStyle = (view: Awaited<ReturnType<typeof render>>) =>
   StyleSheet.flatten(view.getByText('Satoshi Coffee').props.style);
 
 beforeEach(() => {
@@ -75,8 +75,8 @@ afterEach(() => {
 });
 
 describe('PlaceLabelMarker', () => {
-  it("stands its own marker on the place's coordinate, keyed by the place's id", () => {
-    renderLabel();
+  it("stands its own marker on the place's coordinate, keyed by the place's id", async () => {
+    await renderLabel();
 
     expect(mockMarkerProps).toMatchObject({
       identifier: 'btcmap-label-7',
@@ -86,8 +86,8 @@ describe('PlaceLabelMarker', () => {
     });
   });
 
-  it('draws the name on one line, cut with an ellipsis and never font-scaled', () => {
-    const view = renderLabel();
+  it('draws the name on one line, cut with an ellipsis and never font-scaled', async () => {
+    const view = await renderLabel();
     const text = view.getByText('Satoshi Coffee');
 
     expect(text.props).toMatchObject({
@@ -97,8 +97,8 @@ describe('PlaceLabelMarker', () => {
     });
   });
 
-  it('puts the name beside the pin with padding, leaving the anchor corner where it is', () => {
-    const view = renderLabel();
+  it('puts the name beside the pin with padding, leaving the anchor corner where it is', async () => {
+    const view = await renderLabel();
 
     const row = view.getByTestId('btcmap-label-7').children[0] as ReactTestInstance;
     expect(StyleSheet.flatten(row.props.style)).toEqual({
@@ -109,8 +109,8 @@ describe('PlaceLabelMarker', () => {
     });
   });
 
-  it('holds the text to the size the collision pass measured', () => {
-    expect(labelStyle(renderLabel())).toMatchObject({
+  it('holds the text to the size the collision pass measured', async () => {
+    expect(labelStyle(await renderLabel())).toMatchObject({
       height: LABEL_LINE_HEIGHT,
       maxWidth: LABEL_MAX_WIDTH,
       fontSize: LABEL_FONT_SIZE,
@@ -122,41 +122,43 @@ describe('PlaceLabelMarker', () => {
     });
   });
 
-  it('draws dark text on a darkened halo in light mode', () => {
-    expect(labelStyle(renderLabel())).toMatchObject({
+  it('draws dark text on a darkened halo in light mode', async () => {
+    expect(labelStyle(await renderLabel())).toMatchObject({
       color: light.black,
       textShadowColor: LABEL_HALO_COLOR_LIGHT,
     });
     expect(LABEL_HALO_COLOR_LIGHT).toBe('#666666');
   });
 
-  it('draws light text on a black halo in dark mode', () => {
-    expect(labelStyle(renderLabel({ mode: 'dark' }))).toMatchObject({
+  it('draws light text on a black halo in dark mode', async () => {
+    expect(labelStyle(await renderLabel({ mode: 'dark' }))).toMatchObject({
       color: dark.black,
       textShadowColor: dark.white,
     });
   });
 
-  it('opens the place when the name is tapped', () => {
+  it('opens the place when the name is tapped', async () => {
     const onPress = jest.fn();
-    const view = renderLabel({ onPress });
+    const view = await renderLabel({ onPress });
 
-    fireEvent.press(view.getByTestId('btcmap-label-7'));
+    await fireEvent.press(view.getByTestId('btcmap-label-7'));
 
     expect(onPress).toHaveBeenCalledWith(PLACE);
   });
 
-  it('settles once the name has painted, and tracks again for a new name', () => {
-    const view = renderLabel();
+  it('settles once the name has painted, and tracks again for a new name', async () => {
+    const view = await renderLabel();
     expect(mockMarkerProps?.tracksViewChanges).toBe(true);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(400);
     });
     expect(mockMarkerProps?.tracksViewChanges).toBe(false);
     expect(mockRedraw).toHaveBeenCalledTimes(1);
 
-    view.rerender(themed(<PlaceLabelMarker place={PLACE} name="Pick n Pay" onPress={jest.fn()} />));
+    await view.rerender(
+      themed(<PlaceLabelMarker place={PLACE} name="Pick n Pay" onPress={jest.fn()} />),
+    );
 
     expect(view.getByText('Pick n Pay')).toBeTruthy();
     expect(mockMarkerProps?.tracksViewChanges).toBe(true);

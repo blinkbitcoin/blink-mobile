@@ -73,7 +73,7 @@ describe('CardShippingAddressScreen', () => {
         loading: true,
       });
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -90,7 +90,7 @@ describe('CardShippingAddressScreen', () => {
         loading: true,
       });
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -109,7 +109,7 @@ describe('CardShippingAddressScreen', () => {
         loading: false,
       });
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -124,7 +124,7 @@ describe('CardShippingAddressScreen', () => {
 
   describe('rendering', () => {
     it('renders without crashing', async () => {
-      const { toJSON } = render(
+      const { toJSON } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -136,7 +136,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays first name field', async () => {
-      const { getByText, getByDisplayValue } = render(
+      const { getByText, getByDisplayValue } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -149,7 +149,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays last name field', async () => {
-      const { getByText, getByDisplayValue } = render(
+      const { getByText, getByDisplayValue } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -162,7 +162,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays address line 1 field', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -174,7 +174,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays address line 2 field', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -186,7 +186,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays city field', async () => {
-      const { getByText, getByDisplayValue } = render(
+      const { getByText, getByDisplayValue } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -199,7 +199,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays state field', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -212,7 +212,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays postal code field', async () => {
-      const { getByText, getByDisplayValue } = render(
+      const { getByText, getByDisplayValue } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -225,7 +225,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays country field', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -240,7 +240,7 @@ describe('CardShippingAddressScreen', () => {
 
   describe('info card section', () => {
     it('displays important info card', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -252,7 +252,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays important description', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -264,7 +264,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays no P.O. boxes bullet', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -276,7 +276,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays signature required bullet', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -288,7 +288,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('displays supported regions bullet', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -302,7 +302,7 @@ describe('CardShippingAddressScreen', () => {
 
   describe('interactions', () => {
     it('renders editable name fields', async () => {
-      const { getByDisplayValue } = render(
+      const { getByDisplayValue } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -315,7 +315,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('navigates to selection screen for state field', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -325,7 +325,7 @@ describe('CardShippingAddressScreen', () => {
 
       const stateValue = getByText('NY');
       await act(async () => {
-        fireEvent.press(stateValue);
+        await fireEvent.press(stateValue);
       });
 
       expect(mockNavigate).toHaveBeenCalledWith(
@@ -338,7 +338,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('navigates to selection screen for country field', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -348,7 +348,7 @@ describe('CardShippingAddressScreen', () => {
 
       const countryValue = getByText('United States');
       await act(async () => {
-        fireEvent.press(countryValue);
+        await fireEvent.press(countryValue);
       });
 
       expect(mockNavigate).toHaveBeenCalledWith(
@@ -363,7 +363,7 @@ describe('CardShippingAddressScreen', () => {
 
   describe('complete user flow', () => {
     it('displays all screen sections', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -383,7 +383,7 @@ describe('CardShippingAddressScreen', () => {
 
   describe('discard changes', () => {
     it('registers beforeRemove listener on mount', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -395,7 +395,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('does not show alert when navigating back without changes', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -419,7 +419,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('shows discard alert when navigating back with unsaved changes', async () => {
-      const { getByDisplayValue } = render(
+      const { getByDisplayValue } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -428,7 +428,7 @@ describe('CardShippingAddressScreen', () => {
       await act(async () => {});
 
       await act(async () => {
-        fireEvent.changeText(getByDisplayValue('Joe'), 'Jane');
+        await fireEvent.changeText(getByDisplayValue('Joe'), 'Jane');
       });
 
       const beforeRemoveCalls = mockAddListener.mock.calls.filter(
@@ -454,7 +454,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('dispatches navigation action when pressing Discard', async () => {
-      const { getByDisplayValue } = render(
+      const { getByDisplayValue } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -463,7 +463,7 @@ describe('CardShippingAddressScreen', () => {
       await act(async () => {});
 
       await act(async () => {
-        fireEvent.changeText(getByDisplayValue('Joe'), 'Jane');
+        await fireEvent.changeText(getByDisplayValue('Joe'), 'Jane');
       });
 
       const beforeRemoveCalls = mockAddListener.mock.calls.filter(
@@ -486,7 +486,7 @@ describe('CardShippingAddressScreen', () => {
     });
 
     it('does not dispatch navigation action when pressing Cancel', async () => {
-      const { getByDisplayValue } = render(
+      const { getByDisplayValue } = await render(
         <ContextForScreen>
           <CardShippingAddressScreen />
         </ContextForScreen>,
@@ -495,7 +495,7 @@ describe('CardShippingAddressScreen', () => {
       await act(async () => {});
 
       await act(async () => {
-        fireEvent.changeText(getByDisplayValue('Joe'), 'Jane');
+        await fireEvent.changeText(getByDisplayValue('Joe'), 'Jane');
       });
 
       const beforeRemoveCalls = mockAddListener.mock.calls.filter(

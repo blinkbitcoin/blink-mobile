@@ -19,7 +19,7 @@ const LL = i18nObject('en');
 
 const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
-const renderAtLevel = (currentLevel: AccountLevel) =>
+const renderAtLevel = async (currentLevel: AccountLevel) =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -43,19 +43,19 @@ describe('UpgradeAccountLevelOne', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the identity verification row at level one and opens onboarding on press', () => {
-    renderAtLevel(AccountLevel.One);
+  it('shows the identity verification row at level one and opens onboarding on press', async () => {
+    await renderAtLevel(AccountLevel.One);
 
     expect(screen.getByText(LL.AccountScreen.identityVerification())).toBeTruthy();
 
-    fireEvent.press(screen.getByTestId(LL.AccountScreen.identityVerification()));
+    await fireEvent.press(screen.getByTestId(LL.AccountScreen.identityVerification()));
     expect(mockNavigate).toHaveBeenCalledWith('fullOnboardingFlow');
   });
 
   it.each([AccountLevel.Zero, AccountLevel.Two, AccountLevel.Three, AccountLevel.NonAuth])(
     'renders nothing at level %s',
-    (level) => {
-      renderAtLevel(level);
+    async (level) => {
+      await renderAtLevel(level);
 
       expect(screen.queryByText(LL.AccountScreen.identityVerification())).toBeNull();
       expect(screen.toJSON()).toBeNull();

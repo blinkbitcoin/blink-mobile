@@ -40,82 +40,86 @@ jest.mock('@rn-vui/themed', () => ({
 
 describe('StatusBadge', () => {
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<StatusBadge status={TransactionStatus.Pending} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<StatusBadge status={TransactionStatus.Pending} />);
 
       expect(toJSON()).toBeTruthy();
     });
   });
 
   describe('pending status', () => {
-    it('displays pending text', () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Pending} />);
+    it('displays pending text', async () => {
+      const { getByText } = await render(<StatusBadge status={TransactionStatus.Pending} />);
 
       expect(getByText('Pending')).toBeTruthy();
     });
 
-    it('renders pending badge', () => {
-      const { toJSON } = render(<StatusBadge status={TransactionStatus.Pending} />);
+    it('renders pending badge', async () => {
+      const { toJSON } = await render(<StatusBadge status={TransactionStatus.Pending} />);
 
       expect(toJSON()).toBeTruthy();
     });
   });
 
   describe('completed status', () => {
-    it('displays completed text', () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Completed} />);
+    it('displays completed text', async () => {
+      const { getByText } = await render(<StatusBadge status={TransactionStatus.Completed} />);
 
       expect(getByText('Completed')).toBeTruthy();
     });
 
-    it('renders completed badge', () => {
-      const { toJSON } = render(<StatusBadge status={TransactionStatus.Completed} />);
+    it('renders completed badge', async () => {
+      const { toJSON } = await render(<StatusBadge status={TransactionStatus.Completed} />);
 
       expect(toJSON()).toBeTruthy();
     });
   });
 
   describe('declined status', () => {
-    it('displays declined text', () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Declined} />);
+    it('displays declined text', async () => {
+      const { getByText } = await render(<StatusBadge status={TransactionStatus.Declined} />);
 
       expect(getByText('Declined')).toBeTruthy();
     });
   });
 
   describe('reversed status', () => {
-    it('displays reversed text', () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Reversed} />);
+    it('displays reversed text', async () => {
+      const { getByText } = await render(<StatusBadge status={TransactionStatus.Reversed} />);
 
       expect(getByText('Reversed')).toBeTruthy();
     });
   });
 
   describe('status changes', () => {
-    it('updates text when status changes from pending to completed', () => {
-      const { getByText, rerender } = render(<StatusBadge status={TransactionStatus.Pending} />);
+    it('updates text when status changes from pending to completed', async () => {
+      const { getByText, rerender } = await render(
+        <StatusBadge status={TransactionStatus.Pending} />,
+      );
 
       expect(getByText('Pending')).toBeTruthy();
 
-      rerender(<StatusBadge status={TransactionStatus.Completed} />);
+      await rerender(<StatusBadge status={TransactionStatus.Completed} />);
 
       expect(getByText('Completed')).toBeTruthy();
     });
 
-    it('updates text when status changes from completed to pending', () => {
-      const { getByText, rerender } = render(<StatusBadge status={TransactionStatus.Completed} />);
+    it('updates text when status changes from completed to pending', async () => {
+      const { getByText, rerender } = await render(
+        <StatusBadge status={TransactionStatus.Completed} />,
+      );
 
       expect(getByText('Completed')).toBeTruthy();
 
-      rerender(<StatusBadge status={TransactionStatus.Pending} />);
+      await rerender(<StatusBadge status={TransactionStatus.Pending} />);
 
       expect(getByText('Pending')).toBeTruthy();
     });
   });
 
   describe('multiple badges', () => {
-    it('renders multiple badges with different statuses', () => {
-      const { getAllByText } = render(
+    it('renders multiple badges with different statuses', async () => {
+      const { getAllByText } = await render(
         <>
           <StatusBadge status={TransactionStatus.Pending} />
           <StatusBadge status={TransactionStatus.Completed} />
@@ -126,8 +130,8 @@ describe('StatusBadge', () => {
       expect(getAllByText('Completed')).toHaveLength(1);
     });
 
-    it('renders multiple badges with same status', () => {
-      const { getAllByText } = render(
+    it('renders multiple badges with same status', async () => {
+      const { getAllByText } = await render(
         <>
           <StatusBadge status={TransactionStatus.Pending} />
           <StatusBadge status={TransactionStatus.Pending} />
@@ -139,22 +143,22 @@ describe('StatusBadge', () => {
   });
 
   describe('text content', () => {
-    it('displays localized pending text', () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Pending} />);
+    it('displays localized pending text', async () => {
+      const { getByText } = await render(<StatusBadge status={TransactionStatus.Pending} />);
 
       expect(getByText('Pending')).toBeTruthy();
     });
 
-    it('displays localized completed text', () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Completed} />);
+    it('displays localized completed text', async () => {
+      const { getByText } = await render(<StatusBadge status={TransactionStatus.Completed} />);
 
       expect(getByText('Completed')).toBeTruthy();
     });
   });
 
   describe('colours and labels per status', () => {
-    const badgeOf = (status: TransactionStatus) => {
-      const { getByText, toJSON } = render(<StatusBadge status={status} />);
+    const badgeOf = async (status: TransactionStatus) => {
+      const { getByText, toJSON } = await render(<StatusBadge status={status} />);
       const tree = toJSON() as unknown as { props: { style: object } };
       return {
         background: (StyleSheet.flatten(tree.props.style) as { backgroundColor: string })
@@ -171,22 +175,22 @@ describe('StatusBadge', () => {
       // Refunded deliberately reuses the "reversed" label
       [TransactionStatus.Refunded, 'Reversed', '#FFA726'],
       [TransactionStatus.Unknown, 'UNKNOWN', '#CCCCCC'],
-    ])('renders %s as %s on %s', (status, label, colour) => {
-      const { background, getByText } = badgeOf(status);
+    ])('renders %s as %s on %s', async (status, label, colour) => {
+      const { background, getByText } = await badgeOf(status);
 
       expect(getByText(label)).toBeTruthy();
       expect(background).toBe(colour);
     });
 
-    it('falls back to the raw status on grey for a status it does not know', () => {
-      const { background, getByText } = badgeOf('CHARGEBACK' as TransactionStatus);
+    it('falls back to the raw status on grey for a status it does not know', async () => {
+      const { background, getByText } = await badgeOf('CHARGEBACK' as TransactionStatus);
 
       expect(getByText('CHARGEBACK')).toBeTruthy();
       expect(background).toBe('#CCCCCC');
     });
 
-    it('draws the label in small bold black text', () => {
-      const { getByText } = render(<StatusBadge status={TransactionStatus.Pending} />);
+    it('draws the label in small bold black text', async () => {
+      const { getByText } = await render(<StatusBadge status={TransactionStatus.Pending} />);
 
       expect(StyleSheet.flatten(getByText('Pending').props.style)).toMatchObject({
         color: '#000000',

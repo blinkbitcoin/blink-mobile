@@ -18,7 +18,7 @@ const entries = [
   { id: 'sc-3' },
 ];
 
-const renderAddressHook = () => renderHook(() => useSelfCustodialLightningAddress());
+const renderAddressHook = async () => renderHook(() => useSelfCustodialLightningAddress());
 
 describe('useSelfCustodialLightningAddress', () => {
   beforeEach(() => {
@@ -30,57 +30,57 @@ describe('useSelfCustodialLightningAddress', () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null });
   });
 
-  it('prefers the live SDK address over the persisted one', () => {
+  it('prefers the live SDK address over the persisted one', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: 'live@breez.tips' });
 
-    const { result } = renderAddressHook();
+    const { result } = await renderAddressHook();
 
     expect(result.current).toBe('live@breez.tips');
   });
 
-  it('falls back to the persisted address of the active account', () => {
-    const { result } = renderAddressHook();
+  it('falls back to the persisted address of the active account', async () => {
+    const { result } = await renderAddressHook();
 
     expect(result.current).toBe('bob@breez.tips');
   });
 
-  it('falls back when the live address is undefined', () => {
+  it('falls back when the live address is undefined', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: undefined });
 
-    const { result } = renderAddressHook();
+    const { result } = await renderAddressHook();
 
     expect(result.current).toBe('bob@breez.tips');
   });
 
-  it('returns null when the active entry has no persisted address', () => {
+  it('returns null when the active entry has no persisted address', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'sc-3' },
       selfCustodialEntries: entries,
     });
 
-    const { result } = renderAddressHook();
+    const { result } = await renderAddressHook();
 
     expect(result.current).toBeNull();
   });
 
-  it('returns null when no entry matches the active account', () => {
+  it('returns null when no entry matches the active account', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'custodial' },
       selfCustodialEntries: entries,
     });
 
-    const { result } = renderAddressHook();
+    const { result } = await renderAddressHook();
 
     expect(result.current).toBeNull();
   });
 
-  it('returns null when there is no active account', () => {
+  it('returns null when there is no active account', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: undefined,
       selfCustodialEntries: entries,
     });
 
-    const { result } = renderAddressHook();
+    const { result } = await renderAddressHook();
 
     expect(result.current).toBeNull();
   });

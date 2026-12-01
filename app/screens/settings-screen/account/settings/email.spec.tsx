@@ -2,7 +2,7 @@ import { dark, light } from '@app/rne-theme/colors';
 import { EmailSetting } from '@app/screens/settings-screen/account/settings/email';
 import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { ActivityIndicator, Alert, type AlertButton } from 'react-native';
+import { Alert, type AlertButton } from 'react-native';
 
 type LoginMethods = {
   loading: boolean;
@@ -70,7 +70,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 
 const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
-const renderEmail = () =>
+const renderEmail = async () =>
   render(
     <ThemeProvider theme={theme}>
       <EmailSetting />
@@ -110,27 +110,27 @@ describe('EmailSetting', () => {
     alertSpy.mockRestore();
   });
 
-  it('renders a skeleton instead of the row while login methods load', () => {
+  it('renders a skeleton instead of the row while login methods load', async () => {
     mockLoginMethods = { ...verifiedBoth, loading: true };
-    renderEmail();
+    await renderEmail();
 
     expect(screen.queryByText('a@b.com')).toBeNull();
     expect(screen.queryByTestId('a@b.com')).toBeNull();
   });
 
-  it('renders a spinner while the email is being deleted', () => {
+  it('renders a spinner while the email is being deleted', async () => {
     mockDeleteLoading = true;
-    renderEmail();
+    await renderEmail();
 
-    expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+    expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(1);
     expect(screen.queryByText('a@b.com')).toBeNull();
   });
 
-  it('renders a spinner while reverification is in progress', () => {
+  it('renders a spinner while reverification is in progress', async () => {
     mockReverifying = true;
-    renderEmail();
+    await renderEmail();
 
-    expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+    expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(1);
     expect(screen.queryByText('a@b.com')).toBeNull();
   });
 
@@ -144,24 +144,24 @@ describe('EmailSetting', () => {
       };
     });
 
-    it('invites the user to add one, with the email icon and a caret', () => {
-      renderEmail();
+    it('invites the user to add one, with the email icon and a caret', async () => {
+      await renderEmail();
 
       expect(screen.getByText('Tap to add email')).toBeTruthy();
       expect(screen.getByTestId('icon-email-add')).toBeTruthy();
       expect(screen.getByTestId('icon-caret-right')).toBeTruthy();
     });
 
-    it('navigates to email registration when the row is pressed', () => {
-      renderEmail();
-      fireEvent.press(screen.getByTestId('Tap to add email'));
+    it('navigates to email registration when the row is pressed', async () => {
+      await renderEmail();
+      await fireEvent.press(screen.getByTestId('Tap to add email'));
 
       expect(mockNavigate).toHaveBeenCalledWith('emailRegistrationInitiate');
     });
 
-    it('navigates to email registration when the caret is pressed', () => {
-      renderEmail();
-      fireEvent.press(screen.getByTestId('Tap to add email-right'));
+    it('navigates to email registration when the caret is pressed', async () => {
+      await renderEmail();
+      await fireEvent.press(screen.getByTestId('Tap to add email-right'));
 
       expect(mockNavigate).toHaveBeenCalledWith('emailRegistrationInitiate');
       expect(mockPromptReverification).not.toHaveBeenCalled();
@@ -178,8 +178,8 @@ describe('EmailSetting', () => {
       };
     });
 
-    it('shows the unverified label and a refresh icon', () => {
-      renderEmail();
+    it('shows the unverified label and a refresh icon', async () => {
+      await renderEmail();
 
       expect(screen.getByText('Unverified email')).toBeTruthy();
       expect(screen.queryByText('a@b.com')).toBeNull();
@@ -187,17 +187,17 @@ describe('EmailSetting', () => {
       expect(screen.queryByTestId('icon-close')).toBeNull();
     });
 
-    it('does nothing when the row itself is pressed', () => {
-      renderEmail();
-      fireEvent.press(screen.getByTestId('Unverified email'));
+    it('does nothing when the row itself is pressed', async () => {
+      await renderEmail();
+      await fireEvent.press(screen.getByTestId('Unverified email'));
 
       expect(mockNavigate).not.toHaveBeenCalled();
       expect(mockPromptReverification).not.toHaveBeenCalled();
     });
 
-    it('prompts reverification of that email when the refresh icon is pressed', () => {
-      renderEmail();
-      fireEvent.press(screen.getByTestId('Unverified email-right'));
+    it('prompts reverification of that email when the refresh icon is pressed', async () => {
+      await renderEmail();
+      await fireEvent.press(screen.getByTestId('Unverified email-right'));
 
       expect(mockPromptReverification).toHaveBeenCalledWith('a@b.com');
       expect(alertSpy).not.toHaveBeenCalled();
@@ -209,8 +209,8 @@ describe('EmailSetting', () => {
       mockLoginMethods = { ...verifiedBoth, bothEmailAndPhoneVerified: false };
     });
 
-    it('shows the address with no right icon', () => {
-      renderEmail();
+    it('shows the address with no right icon', async () => {
+      await renderEmail();
 
       expect(screen.getByText('a@b.com')).toBeTruthy();
       expect(screen.queryByTestId('icon-close')).toBeNull();
@@ -218,9 +218,9 @@ describe('EmailSetting', () => {
       expect(screen.queryByTestId('icon-caret-right')).toBeNull();
     });
 
-    it('does nothing when the right side is pressed, since the email is the only login', () => {
-      renderEmail();
-      fireEvent.press(screen.getByTestId('a@b.com-right'));
+    it('does nothing when the right side is pressed, since the email is the only login', async () => {
+      await renderEmail();
+      await fireEvent.press(screen.getByTestId('a@b.com-right'));
 
       expect(alertSpy).not.toHaveBeenCalled();
       expect(mockPromptReverification).not.toHaveBeenCalled();
@@ -228,16 +228,16 @@ describe('EmailSetting', () => {
   });
 
   describe('with both a verified email and phone', () => {
-    it('shows the address with a close icon', () => {
-      renderEmail();
+    it('shows the address with a close icon', async () => {
+      await renderEmail();
 
       expect(screen.getByText('a@b.com')).toBeTruthy();
       expect(screen.getByTestId('icon-close')).toBeTruthy();
     });
 
-    it('asks for confirmation before deleting the email', () => {
-      renderEmail();
-      fireEvent.press(screen.getByTestId('a@b.com-right'));
+    it('asks for confirmation before deleting the email', async () => {
+      await renderEmail();
+      await fireEvent.press(screen.getByTestId('a@b.com-right'));
 
       const alert = lastAlert(alertSpy);
       expect(alert.title).toBe('Delete email?');
@@ -246,17 +246,17 @@ describe('EmailSetting', () => {
       expect(mockEmailDelete).not.toHaveBeenCalled();
     });
 
-    it('does not delete when the user cancels', () => {
-      renderEmail();
-      fireEvent.press(screen.getByTestId('a@b.com-right'));
+    it('does not delete when the user cancels', async () => {
+      await renderEmail();
+      await fireEvent.press(screen.getByTestId('a@b.com-right'));
 
       expect(lastAlert(alertSpy).buttons?.[0].onPress?.()).toBeUndefined();
       expect(mockEmailDelete).not.toHaveBeenCalled();
     });
 
     it('deletes the email, refreshes the profile and shows a success toast on confirm', async () => {
-      renderEmail();
-      fireEvent.press(screen.getByTestId('a@b.com-right'));
+      await renderEmail();
+      await fireEvent.press(screen.getByTestId('a@b.com-right'));
 
       await act(async () => {
         await lastAlert(alertSpy).buttons?.[1].onPress?.();
@@ -274,8 +274,8 @@ describe('EmailSetting', () => {
 
     it('shows the error message in an alert when deleting fails', async () => {
       mockEmailDelete.mockRejectedValue(new Error('network down'));
-      renderEmail();
-      fireEvent.press(screen.getByTestId('a@b.com-right'));
+      await renderEmail();
+      await fireEvent.press(screen.getByTestId('a@b.com-right'));
 
       await act(async () => {
         await lastAlert(alertSpy).buttons?.[1].onPress?.();
@@ -289,8 +289,8 @@ describe('EmailSetting', () => {
     it('shows an empty error message when the failure is not an Error', async () => {
       mockEmailDelete.mockResolvedValue({});
       mockUpdateCurrentProfile.mockRejectedValue('nope');
-      renderEmail();
-      fireEvent.press(screen.getByTestId('a@b.com-right'));
+      await renderEmail();
+      await fireEvent.press(screen.getByTestId('a@b.com-right'));
 
       await act(async () => {
         await lastAlert(alertSpy).buttons?.[1].onPress?.();

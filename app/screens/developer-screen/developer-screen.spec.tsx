@@ -208,12 +208,9 @@ jest.mock('react-native-device-info', () => ({
 
 /** Text nodes mocked as host "Text" elements: their children joined into one string. */
 const hasText = (text: string) =>
-  screen.UNSAFE_root.findAll((node) => node.type === ('Text' as unknown as typeof node.type)).some(
-    (node) => {
-      const children = ([] as unknown[]).concat(node.props.children);
-      return children.join('') === text;
-    },
-  );
+  screen.container
+    .queryAll((node) => node.type === 'Text')
+    .some((node) => node.children.join('') === text);
 
 const isDisabled = (testID: string) =>
   screen.getByTestId(testID).props.accessibilityState?.disabled;
@@ -237,22 +234,22 @@ afterEach(() => {
 });
 
 describe('DeveloperScreen custom instance save', () => {
-  const fillCustomInstanceAndSave = () => {
-    render(<DeveloperScreen />);
+  const fillCustomInstanceAndSave = async () => {
+    await render(<DeveloperScreen />);
 
-    fireEvent.press(screen.getByTestId('Custom Button'));
-    fireEvent.changeText(screen.getByTestId('Graphql Uri'), 'https://api.custom.com/graphql');
-    fireEvent.changeText(screen.getByTestId('Graphql Ws Uri'), 'wss://ws.custom.com/graphql');
-    fireEvent.changeText(screen.getByTestId('POS Url'), 'https://pay.custom.com');
-    fireEvent.changeText(screen.getByTestId('Kyc Url'), 'https://kyc.custom.com');
-    fireEvent.changeText(screen.getByTestId('Fiat Url'), 'https://fiat.custom.com');
-    fireEvent.changeText(screen.getByTestId('Rest Url'), 'https://api.custom.com');
-    fireEvent.changeText(screen.getByTestId('LN Address Hostname'), 'custom.com');
-    fireEvent.press(screen.getByTestId('Save Changes'));
+    await fireEvent.press(screen.getByTestId('Custom Button'));
+    await fireEvent.changeText(screen.getByTestId('Graphql Uri'), 'https://api.custom.com/graphql');
+    await fireEvent.changeText(screen.getByTestId('Graphql Ws Uri'), 'wss://ws.custom.com/graphql');
+    await fireEvent.changeText(screen.getByTestId('POS Url'), 'https://pay.custom.com');
+    await fireEvent.changeText(screen.getByTestId('Kyc Url'), 'https://kyc.custom.com');
+    await fireEvent.changeText(screen.getByTestId('Fiat Url'), 'https://fiat.custom.com');
+    await fireEvent.changeText(screen.getByTestId('Rest Url'), 'https://api.custom.com');
+    await fireEvent.changeText(screen.getByTestId('LN Address Hostname'), 'custom.com');
+    await fireEvent.press(screen.getByTestId('Save Changes'));
   };
 
   it('saves a Custom instance with the spark explorer preset', async () => {
-    fillCustomInstanceAndSave();
+    await fillCustomInstanceAndSave();
 
     await waitFor(() => {
       expect(mockSaveTokenAndInstance).toHaveBeenCalledTimes(1);
@@ -283,16 +280,16 @@ describe('DeveloperScreen custom instance save', () => {
   });
 
   it('saves a Custom instance with the token typed after switching', async () => {
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
-    fireEvent.press(screen.getByTestId('Custom Button'));
+    await fireEvent.press(screen.getByTestId('Custom Button'));
     expect(screen.getByTestId('Access Token').props.value).toBe('');
-    fireEvent.changeText(screen.getByTestId('Graphql Uri'), 'https://g');
-    fireEvent.changeText(screen.getByTestId('Graphql Ws Uri'), 'wss://w');
-    fireEvent.changeText(screen.getByTestId('POS Url'), 'https://p');
-    fireEvent.changeText(screen.getByTestId('Rest Url'), 'https://r');
-    fireEvent.changeText(screen.getByTestId('Access Token'), 'custom-token');
-    fireEvent.press(screen.getByTestId('Save Changes'));
+    await fireEvent.changeText(screen.getByTestId('Graphql Uri'), 'https://g');
+    await fireEvent.changeText(screen.getByTestId('Graphql Ws Uri'), 'wss://w');
+    await fireEvent.changeText(screen.getByTestId('POS Url'), 'https://p');
+    await fireEvent.changeText(screen.getByTestId('Rest Url'), 'https://r');
+    await fireEvent.changeText(screen.getByTestId('Access Token'), 'custom-token');
+    await fireEvent.press(screen.getByTestId('Save Changes'));
 
     await waitFor(() => expect(mockSaveProfile).toHaveBeenCalledTimes(2));
     expect(mockSaveTokenAndInstance).toHaveBeenCalledWith(
@@ -305,10 +302,10 @@ describe('DeveloperScreen custom instance save', () => {
   });
 
   it('saves a standard instance straight from GALOY_INSTANCES', async () => {
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
-    fireEvent.press(screen.getByTestId('Staging Button'));
-    fireEvent.press(screen.getByTestId('Save Changes'));
+    await fireEvent.press(screen.getByTestId('Staging Button'));
+    await fireEvent.press(screen.getByTestId('Save Changes'));
 
     await waitFor(() => {
       expect(mockSaveTokenAndInstance).toHaveBeenCalledTimes(1);
@@ -323,10 +320,10 @@ describe('DeveloperScreen custom instance save', () => {
   });
 
   it('saves a new token for the current instance', async () => {
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
-    fireEvent.changeText(screen.getByTestId('Access Token'), 'fresh-token');
-    fireEvent.press(screen.getByTestId('Save Changes'));
+    await fireEvent.changeText(screen.getByTestId('Access Token'), 'fresh-token');
+    await fireEvent.press(screen.getByTestId('Save Changes'));
 
     await waitFor(() => expect(mockSaveProfile).toHaveBeenCalledTimes(1));
     expect(mockSaveTokenAndInstance).toHaveBeenCalledWith({
@@ -338,39 +335,39 @@ describe('DeveloperScreen custom instance save', () => {
 });
 
 describe('DeveloperScreen save button state', () => {
-  it('is disabled until something changes', () => {
-    render(<DeveloperScreen />);
+  it('is disabled until something changes', async () => {
+    await render(<DeveloperScreen />);
 
     expect(isDisabled('Save Changes')).toBe(true);
     expect(screen.getByTestId('Access Token').props.value).toBe('current-token');
   });
 
-  it('enables when another standard instance is picked and restores the token on switching back', () => {
-    render(<DeveloperScreen />);
+  it('enables when another standard instance is picked and restores the token on switching back', async () => {
+    await render(<DeveloperScreen />);
 
-    fireEvent.press(screen.getByTestId('Local Button'));
+    await fireEvent.press(screen.getByTestId('Local Button'));
     expect(isDisabled('Save Changes')).toBe(false);
     expect(screen.getByTestId('Access Token').props.value).toBe('');
 
-    fireEvent.press(screen.getByTestId('Main Button'));
+    await fireEvent.press(screen.getByTestId('Main Button'));
     expect(isDisabled('Save Changes')).toBe(true);
     expect(screen.getByTestId('Access Token').props.value).toBe('current-token');
   });
 
-  it('stays disabled for Custom until every required URL is filled', () => {
+  it('stays disabled for Custom until every required URL is filled', async () => {
     mockAppConfig = { token: '', galoyInstance: mainInstance };
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
-    fireEvent.press(screen.getByTestId('Custom Button'));
+    await fireEvent.press(screen.getByTestId('Custom Button'));
     expect(isDisabled('Save Changes')).toBe(true);
 
-    fireEvent.changeText(screen.getByTestId('Graphql Uri'), 'https://g');
+    await fireEvent.changeText(screen.getByTestId('Graphql Uri'), 'https://g');
     expect(isDisabled('Save Changes')).toBe(true);
-    fireEvent.changeText(screen.getByTestId('Graphql Ws Uri'), 'wss://w');
+    await fireEvent.changeText(screen.getByTestId('Graphql Ws Uri'), 'wss://w');
     expect(isDisabled('Save Changes')).toBe(true);
-    fireEvent.changeText(screen.getByTestId('POS Url'), 'https://p');
+    await fireEvent.changeText(screen.getByTestId('POS Url'), 'https://p');
     expect(isDisabled('Save Changes')).toBe(true);
-    fireEvent.changeText(screen.getByTestId('Rest Url'), 'https://r');
+    await fireEvent.changeText(screen.getByTestId('Rest Url'), 'https://r');
     expect(isDisabled('Save Changes')).toBe(false);
   });
 
@@ -379,8 +376,8 @@ describe('DeveloperScreen save button state', () => {
       mockAppConfig = { token: '', galoyInstance: customInstance };
     });
 
-    it('prefills the custom fields from the current instance', () => {
-      render(<DeveloperScreen />);
+    it('prefills the custom fields from the current instance', async () => {
+      await render(<DeveloperScreen />);
 
       expect(screen.getByTestId('Graphql Uri').props.value).toBe(customInstance.graphqlUri);
       expect(screen.getByTestId('Graphql Ws Uri').props.value).toBe(customInstance.graphqlWsUri);
@@ -402,27 +399,27 @@ describe('DeveloperScreen save button state', () => {
       'Fiat Url',
       'Rest Url',
       'LN Address Hostname',
-    ])('enables saving once %s differs from the current instance', (field) => {
-      render(<DeveloperScreen />);
+    ])('enables saving once %s differs from the current instance', async (field) => {
+      await render(<DeveloperScreen />);
 
-      fireEvent.changeText(screen.getByTestId(field), 'https://changed');
+      await fireEvent.changeText(screen.getByTestId(field), 'https://changed');
 
       expect(isDisabled('Save Changes')).toBe(false);
     });
 
-    it('stays disabled when a required URL is cleared', () => {
-      render(<DeveloperScreen />);
+    it('stays disabled when a required URL is cleared', async () => {
+      await render(<DeveloperScreen />);
 
-      fireEvent.changeText(screen.getByTestId('Kyc Url'), 'https://changed');
-      fireEvent.changeText(screen.getByTestId('POS Url'), '');
+      await fireEvent.changeText(screen.getByTestId('Kyc Url'), 'https://changed');
+      await fireEvent.changeText(screen.getByTestId('POS Url'), '');
 
       expect(isDisabled('Save Changes')).toBe(true);
     });
 
-    it('enables saving when switching away to a standard instance', () => {
-      render(<DeveloperScreen />);
+    it('enables saving when switching away to a standard instance', async () => {
+      await render(<DeveloperScreen />);
 
-      fireEvent.press(screen.getByTestId('Main Button'));
+      await fireEvent.press(screen.getByTestId('Main Button'));
 
       expect(isDisabled('Save Changes')).toBe(false);
       expect(screen.queryByTestId('Graphql Uri')).toBeNull();
@@ -431,7 +428,7 @@ describe('DeveloperScreen save button state', () => {
 });
 
 describe('DeveloperScreen account info', () => {
-  it('shows the account, level, token, environment and price details', () => {
+  it('shows the account, level, token, environment and price details', async () => {
     mockDebugQuery.mockReturnValue({
       data: { me: { id: 'u', defaultAccount: { id: 'acct-1' } } },
     });
@@ -440,7 +437,7 @@ describe('DeveloperScreen account info', () => {
     });
     mockUsdPerSat = '0.0005';
 
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     expect(mockLevelQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-only' });
     expect(hasText('9.9.9.123')).toBe(true);
@@ -463,10 +460,10 @@ describe('DeveloperScreen account info', () => {
     );
   });
 
-  it('shows placeholders when there is no account, level, token or price', () => {
+  it('shows placeholders when there is no account, level, token or price', async () => {
     mockAppConfig = { token: '', galoyInstance: mainInstance };
 
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     expect(hasText('Level: undefined')).toBe(true);
     expect(hasText('Token Present: false')).toBe(true);
@@ -479,10 +476,10 @@ describe('DeveloperScreen account info', () => {
 
 describe('DeveloperScreen actions', () => {
   it('logs out and tells the user to restart', async () => {
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('logout button'));
+      await fireEvent.press(screen.getByTestId('logout button'));
     });
 
     expect(mockLogout).toHaveBeenCalledWith();
@@ -490,27 +487,27 @@ describe('DeveloperScreen actions', () => {
   });
 
   it('sends the device token only when a token is present', async () => {
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Send device token'));
+      await fireEvent.press(screen.getByTestId('Send device token'));
     });
     expect(mockAddDeviceToken).toHaveBeenCalledWith(mockClient);
 
     mockAddDeviceToken.mockClear();
     mockAppConfig = { token: '', galoyInstance: mainInstance };
-    screen.rerender(<DeveloperScreen />);
+    await screen.rerender(<DeveloperScreen />);
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Send device token'));
+      await fireEvent.press(screen.getByTestId('Send device token'));
     });
     expect(mockAddDeviceToken).not.toHaveBeenCalled();
   });
 
   it('toggles beta features off to on', async () => {
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     expect(mockBetaQuery).toHaveBeenCalledWith({ skip: false });
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Beta features: false'));
+      await fireEvent.press(screen.getByTestId('Beta features: false'));
     });
 
     expect(mockActivateBeta).toHaveBeenCalledWith(mockClient, true);
@@ -518,31 +515,31 @@ describe('DeveloperScreen actions', () => {
 
   it('toggles beta features on to off', async () => {
     mockBetaQuery.mockReturnValue({ data: { beta: true } });
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Beta features: true'));
+      await fireEvent.press(screen.getByTestId('Beta features: true'));
     });
 
     expect(mockActivateBeta).toHaveBeenCalledWith(mockClient, false);
   });
 
-  it('skips the beta query and treats beta as off when signed out', () => {
+  it('skips the beta query and treats beta as off when signed out', async () => {
     mockIsAuthed = false;
     mockBetaQuery.mockReturnValue({ data: undefined });
 
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     expect(mockBetaQuery).toHaveBeenCalledWith({ skip: true });
     expect(screen.getByTestId('Beta features: false')).toBeTruthy();
   });
 
-  it('reloads the app and triggers a test crash in dev builds', () => {
+  it('reloads the app and triggers a test crash in dev builds', async () => {
     const reloadSpy = jest.spyOn(DevSettings, 'reload').mockImplementation(() => {});
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
-    fireEvent.press(screen.getByTestId('Reload'));
-    fireEvent.press(screen.getByTestId('Crash test'));
+    await fireEvent.press(screen.getByTestId('Reload'));
+    await fireEvent.press(screen.getByTestId('Crash test'));
 
     expect(reloadSpy).toHaveBeenCalledTimes(1);
     expect(mockCrashlyticsLog).toHaveBeenCalledWith('Testing crash');
@@ -550,12 +547,12 @@ describe('DeveloperScreen actions', () => {
     reloadSpy.mockRestore();
   });
 
-  it('hides the dev-only buttons outside dev builds', () => {
+  it('hides the dev-only buttons outside dev builds', async () => {
     const globalWithDev = global as unknown as { __DEV__: boolean };
     const previous = globalWithDev.__DEV__;
     globalWithDev.__DEV__ = false;
     try {
-      render(<DeveloperScreen />);
+      await render(<DeveloperScreen />);
 
       expect(screen.queryByTestId('Reload')).toBeNull();
       expect(screen.queryByTestId('Crash test')).toBeNull();
@@ -564,11 +561,11 @@ describe('DeveloperScreen actions', () => {
     }
   });
 
-  it('navigates to the webview with the edited url', () => {
-    render(<DeveloperScreen />);
+  it('navigates to the webview with the edited url', async () => {
+    await render(<DeveloperScreen />);
 
-    fireEvent.changeText(screen.getByTestId('Url webview'), 'https://example.com');
-    fireEvent.press(screen.getByTestId('Navigate to webview'));
+    await fireEvent.changeText(screen.getByTestId('Url webview'), 'https://example.com');
+    await fireEvent.press(screen.getByTestId('Navigate to webview'));
 
     expect(mockNavigate).toHaveBeenCalledWith('webView', {
       url: 'https://example.com',
@@ -576,11 +573,11 @@ describe('DeveloperScreen actions', () => {
     });
   });
 
-  it('adds a KYC onboarding test bulletin', () => {
+  it('adds a KYC onboarding test bulletin', async () => {
     const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1234);
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
-    fireEvent.press(screen.getByTestId('Onboarding Phase 1: KYC'));
+    await fireEvent.press(screen.getByTestId('Onboarding Phase 1: KYC'));
 
     expect(mockBulletinsAdd).toHaveBeenCalledWith({
       id: 'test-deeplink-1234',
@@ -592,13 +589,13 @@ describe('DeveloperScreen actions', () => {
     nowSpy.mockRestore();
   });
 
-  it('offers to clear test bulletins only when some exist', () => {
-    render(<DeveloperScreen />);
+  it('offers to clear test bulletins only when some exist', async () => {
+    await render(<DeveloperScreen />);
     expect(screen.queryByTestId('Clear All Test Notifications')).toBeNull();
 
     mockTestBulletins = [{ id: 'b1' }];
-    screen.rerender(<DeveloperScreen />);
-    fireEvent.press(screen.getByTestId('Clear All Test Notifications'));
+    await screen.rerender(<DeveloperScreen />);
+    await fireEvent.press(screen.getByTestId('Clear All Test Notifications'));
 
     expect(mockBulletinsClear).toHaveBeenCalledTimes(1);
   });
@@ -607,11 +604,11 @@ describe('DeveloperScreen actions', () => {
     const shareSpy = jest
       .spyOn(Share, 'share')
       .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Copy access token'));
-      fireEvent.press(screen.getByTestId('Share access token'));
+      await fireEvent.press(screen.getByTestId('Copy access token'));
+      await fireEvent.press(screen.getByTestId('Share access token'));
     });
 
     expect(mockSetString).toHaveBeenCalledWith('current-token');
@@ -620,9 +617,9 @@ describe('DeveloperScreen actions', () => {
     shareSpy.mockRestore();
   });
 
-  it('disables copying and sharing when there is no token', () => {
+  it('disables copying and sharing when there is no token', async () => {
     mockAppConfig = { token: undefined, galoyInstance: mainInstance };
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     expect(isDisabled('Copy access token')).toBe(true);
     expect(isDisabled('Share access token')).toBe(true);
@@ -632,16 +629,16 @@ describe('DeveloperScreen actions', () => {
 describe('DeveloperScreen in-app browser', () => {
   const pressOpen = async () => {
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Open in app browser'));
+      await fireEvent.press(screen.getByTestId('Open in app browser'));
     });
   };
 
   it('opens the edited url in the in-app browser and shows the result', async () => {
     mockIsAvailable.mockResolvedValue(true);
     mockOpen.mockResolvedValue({ type: 'cancel' });
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
-    fireEvent.changeText(screen.getByTestId('Url in app browser'), 'https://kyc.test');
+    await fireEvent.changeText(screen.getByTestId('Url in app browser'), 'https://kyc.test');
     await pressOpen();
 
     expect(mockOpen).toHaveBeenCalledWith(
@@ -660,7 +657,7 @@ describe('DeveloperScreen in-app browser', () => {
   it('falls back to the system browser when the in-app browser is unavailable', async () => {
     mockIsAvailable.mockResolvedValue(false);
     const openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     await pressOpen();
 
@@ -671,7 +668,7 @@ describe('DeveloperScreen in-app browser', () => {
 
   it('alerts the error message when opening fails', async () => {
     mockIsAvailable.mockRejectedValue(new Error('browser broke'));
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     await pressOpen();
 
@@ -680,7 +677,7 @@ describe('DeveloperScreen in-app browser', () => {
 
   it('stays silent when something other than an Error is thrown', async () => {
     mockIsAvailable.mockRejectedValue('not an error');
-    render(<DeveloperScreen />);
+    await render(<DeveloperScreen />);
 
     await pressOpen();
 

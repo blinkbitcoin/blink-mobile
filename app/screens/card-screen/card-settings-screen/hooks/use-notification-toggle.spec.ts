@@ -3,7 +3,7 @@ import {
   NotificationCategory,
   useNotificationToggle,
 } from '@app/screens/card-screen/card-settings-screen/hooks';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockEnableMutate = jest.fn();
 const mockDisableMutate = jest.fn();
@@ -78,8 +78,8 @@ describe('useNotificationToggle', () => {
     mockUseNotificationSettingsQuery.mockReturnValue({ data: settingsData });
   });
 
-  it('reads notification settings cache-first while authenticated', () => {
-    renderHook(() => useNotificationToggle());
+  it('reads notification settings cache-first while authenticated', async () => {
+    await renderHook(() => useNotificationToggle());
 
     expect(mockUseNotificationSettingsQuery).toHaveBeenCalledWith({
       fetchPolicy: 'cache-first',
@@ -87,10 +87,10 @@ describe('useNotificationToggle', () => {
     });
   });
 
-  it('skips the settings query when not authenticated', () => {
+  it('skips the settings query when not authenticated', async () => {
     mockIsAuthed.mockReturnValue(false);
 
-    renderHook(() => useNotificationToggle());
+    await renderHook(() => useNotificationToggle());
 
     expect(mockUseNotificationSettingsQuery).toHaveBeenCalledWith({
       fetchPolicy: 'cache-first',
@@ -98,37 +98,37 @@ describe('useNotificationToggle', () => {
     });
   });
 
-  it('reports every category as disabled when settings are not loaded', () => {
+  it('reports every category as disabled when settings are not loaded', async () => {
     mockUseNotificationSettingsQuery.mockReturnValue({ data: undefined });
 
-    const { result } = renderHook(() => useNotificationToggle());
+    const { result } = await renderHook(() => useNotificationToggle());
 
     expect(result.current.isCategoryEnabled(NotificationCategory.Payments)).toBe(false);
     expect(result.current.isCategoryEnabled(NotificationCategory.Marketing)).toBe(false);
   });
 
-  it('passes no optimistic response when settings are not loaded', () => {
+  it('passes no optimistic response when settings are not loaded', async () => {
     mockUseNotificationSettingsQuery.mockReturnValue({ data: undefined });
 
-    renderHook(() => useNotificationToggle());
+    await renderHook(() => useNotificationToggle());
 
     expect(enableOptions()).toEqual({ optimisticResponse: undefined });
     expect(disableOptions()).toEqual({ optimisticResponse: undefined });
   });
 
-  it('passes no optimistic response when the account has no notification settings', () => {
+  it('passes no optimistic response when the account has no notification settings', async () => {
     mockUseNotificationSettingsQuery.mockReturnValue({
       data: { me: { defaultAccount: { id: 'account-1', notificationSettings: null } } },
     });
 
-    renderHook(() => useNotificationToggle());
+    await renderHook(() => useNotificationToggle());
 
     expect(enableOptions().optimisticResponse).toBeUndefined();
     expect(disableOptions().optimisticResponse).toBeUndefined();
   });
 
-  it('builds an optimistic enable response that removes the category from disabled', () => {
-    renderHook(() => useNotificationToggle());
+  it('builds an optimistic enable response that removes the category from disabled', async () => {
+    await renderHook(() => useNotificationToggle());
 
     const response = optimisticResponseOf(enableOptions())({
       input: { category: 'Marketing' },
@@ -155,8 +155,8 @@ describe('useNotificationToggle', () => {
     });
   });
 
-  it('builds an optimistic disable response that appends the category to disabled', () => {
-    renderHook(() => useNotificationToggle());
+  it('builds an optimistic disable response that appends the category to disabled', async () => {
+    await renderHook(() => useNotificationToggle());
 
     const response = optimisticResponseOf(disableOptions())({
       input: { category: 'Payments' },
@@ -183,8 +183,8 @@ describe('useNotificationToggle', () => {
     });
   });
 
-  it('does not mutate the cached disabled categories when building a response', () => {
-    renderHook(() => useNotificationToggle());
+  it('does not mutate the cached disabled categories when building a response', async () => {
+    await renderHook(() => useNotificationToggle());
 
     optimisticResponseOf(disableOptions())({ input: { category: 'Payments' } });
 
@@ -193,27 +193,27 @@ describe('useNotificationToggle', () => {
     ]);
   });
 
-  it('returns isCategoryEnabled and toggleCategory', () => {
-    const { result } = renderHook(() => useNotificationToggle());
+  it('returns isCategoryEnabled and toggleCategory', async () => {
+    const { result } = await renderHook(() => useNotificationToggle());
 
     expect(typeof result.current.isCategoryEnabled).toBe('function');
     expect(typeof result.current.toggleCategory).toBe('function');
   });
 
-  it('isCategoryEnabled returns true for Payments (not in disabledCategories)', () => {
-    const { result } = renderHook(() => useNotificationToggle());
+  it('isCategoryEnabled returns true for Payments (not in disabledCategories)', async () => {
+    const { result } = await renderHook(() => useNotificationToggle());
 
     expect(result.current.isCategoryEnabled(NotificationCategory.Payments)).toBe(true);
   });
 
-  it('isCategoryEnabled returns false for Marketing (in disabledCategories)', () => {
-    const { result } = renderHook(() => useNotificationToggle());
+  it('isCategoryEnabled returns false for Marketing (in disabledCategories)', async () => {
+    const { result } = await renderHook(() => useNotificationToggle());
 
     expect(result.current.isCategoryEnabled(NotificationCategory.Marketing)).toBe(false);
   });
 
   it('calls enable mutation when toggling on', async () => {
-    const { result } = renderHook(() => useNotificationToggle());
+    const { result } = await renderHook(() => useNotificationToggle());
 
     await act(async () => {
       await result.current.toggleCategory(NotificationCategory.Marketing, true);
@@ -228,7 +228,7 @@ describe('useNotificationToggle', () => {
   });
 
   it('calls disable mutation when toggling off', async () => {
-    const { result } = renderHook(() => useNotificationToggle());
+    const { result } = await renderHook(() => useNotificationToggle());
 
     await act(async () => {
       await result.current.toggleCategory(NotificationCategory.Payments, false);
@@ -245,7 +245,7 @@ describe('useNotificationToggle', () => {
   it('shows warning toast on mutation error', async () => {
     mockEnableMutate.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useNotificationToggle());
+    const { result } = await renderHook(() => useNotificationToggle());
 
     await act(async () => {
       await result.current.toggleCategory(NotificationCategory.Marketing, true);
@@ -262,7 +262,7 @@ describe('useNotificationToggle', () => {
   it('shows warning toast when the disable mutation fails', async () => {
     mockDisableMutate.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useNotificationToggle());
+    const { result } = await renderHook(() => useNotificationToggle());
 
     await act(async () => {
       await result.current.toggleCategory(NotificationCategory.Payments, false);
@@ -280,7 +280,7 @@ describe('useNotificationToggle', () => {
   it('shows no toast when the mutation succeeds', async () => {
     mockEnableMutate.mockResolvedValue({ data: {} });
 
-    const { result } = renderHook(() => useNotificationToggle());
+    const { result } = await renderHook(() => useNotificationToggle());
 
     await act(async () => {
       await result.current.toggleCategory(NotificationCategory.Marketing, true);

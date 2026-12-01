@@ -68,7 +68,7 @@ const CooldownProbe: React.FC = () => {
 
 // Returns this render's own queries. Querying the global `screen` instead lets a
 // previous test's still-mounted provider answer, which hid a real failure here.
-const renderWithRemoteCooldown = (value: number) => {
+const renderWithRemoteCooldown = async (value: number) => {
   mockAsNumber.mockImplementation((key: string) => {
     if (key === COOLDOWN_KEY) return value;
     if (key === SENTINEL_KEY) return SENTINEL_VALUE;
@@ -90,7 +90,7 @@ const renderWithRemoteCooldown = (value: number) => {
  * cooldown assertion mean the fallback actually chose the default.
  */
 const expectCooldownAfterCommit = async (
-  view: ReturnType<typeof render>,
+  view: Awaited<ReturnType<typeof render>>,
   expected: number,
 ): Promise<void> => {
   await waitFor(() => {
@@ -108,19 +108,19 @@ describe('backupNudgeModalCooldownMs remote config', () => {
   // fallback assertions below would also pass if the provider silently kept its
   // defaults, so this case is what makes the rest of the suite meaningful.
   it('uses a positive remote value', async () => {
-    await expectCooldownAfterCommit(renderWithRemoteCooldown(60_000), 60_000);
+    await expectCooldownAfterCommit(await renderWithRemoteCooldown(60_000), 60_000);
   });
 
   it('falls back to the shipped default when the remote value is 0', async () => {
     await expectCooldownAfterCommit(
-      renderWithRemoteCooldown(0),
+      await renderWithRemoteCooldown(0),
       defaultRemoteConfig.backupNudgeModalCooldownMs,
     );
   });
 
   it('falls back to the shipped default when the remote value is negative', async () => {
     await expectCooldownAfterCommit(
-      renderWithRemoteCooldown(-1),
+      await renderWithRemoteCooldown(-1),
       defaultRemoteConfig.backupNudgeModalCooldownMs,
     );
   });

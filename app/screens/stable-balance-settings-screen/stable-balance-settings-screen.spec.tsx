@@ -122,7 +122,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <StableBalanceSettingsScreen />
@@ -165,29 +165,29 @@ describe('StableBalanceSettingsScreen', () => {
     mockIsRegionPending.mockReturnValue(false);
   });
 
-  it('renders the settings title and description', () => {
-    const { getByText } = renderScreen();
+  it('renders the settings title and description', async () => {
+    const { getByText } = await renderScreen();
 
     expect(getByText('Stable Balance')).toBeTruthy();
     expect(getByText('Stable Balance description.')).toBeTruthy();
   });
 
-  it('shows inactive hint when Stable Balance is off', () => {
-    const { getByText } = renderScreen();
+  it('shows inactive hint when Stable Balance is off', async () => {
+    const { getByText } = await renderScreen();
 
     expect(getByText('Holding BTC only')).toBeTruthy();
   });
 
-  it('shows active hint when Stable Balance is on', () => {
+  it('shows active hint when Stable Balance is on', async () => {
     mockWallet.mockReturnValue({ ...baseContext, isStableBalanceActive: true });
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
 
     expect(getByText('Holding USD')).toBeTruthy();
   });
 
-  it('renders without crashing when isStableBalanceActive is undefined (boot-window)', () => {
+  it('renders without crashing when isStableBalanceActive is undefined (boot-window)', async () => {
     mockWallet.mockReturnValue({ ...baseContext, isStableBalanceActive: undefined });
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
 
     expect(getByText('Stable Balance')).toBeTruthy();
   });
@@ -197,24 +197,24 @@ describe('StableBalanceSettingsScreen', () => {
    * it never accuses a user the region may yet clear. Disabling the control is what makes
    * that wait legible: otherwise the switch flips on and snaps back with no explanation.
    */
-  it('disables the switch while the region is still resolving', () => {
+  it('disables the switch while the region is still resolving', async () => {
     mockIsRegionPending.mockReturnValue(true);
 
-    const { getByTestId } = renderScreen();
+    const { getByTestId } = await renderScreen();
 
     expect(getByTestId('stable-balance-switch').props.accessibilityState.disabled).toBe(true);
   });
 
-  it('enables the switch once the region resolves', () => {
-    const { getByTestId } = renderScreen();
+  it('enables the switch once the region resolves', async () => {
+    const { getByTestId } = await renderScreen();
 
     expect(getByTestId('stable-balance-switch').props.accessibilityState.disabled).toBe(false);
   });
 
   it('activates directly when BTC balance is zero (no conversion needed)', async () => {
-    const { getByTestId, queryByTestId } = renderScreen();
+    const { getByTestId, queryByTestId } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
 
     await waitFor(() => {
       expect(mockActivate).toHaveBeenCalledWith(baseContext.sdk, 'USDB');
@@ -226,9 +226,9 @@ describe('StableBalanceSettingsScreen', () => {
 
   it('deactivates directly when USD balance is zero (no conversion needed)', async () => {
     mockWallet.mockReturnValue({ ...baseContext, isStableBalanceActive: true });
-    const { getByTestId, queryByTestId } = renderScreen();
+    const { getByTestId, queryByTestId } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
 
     await waitFor(() => {
       expect(mockDeactivate).toHaveBeenCalledWith(baseContext.sdk);
@@ -246,9 +246,9 @@ describe('StableBalanceSettingsScreen', () => {
         { walletCurrency: WalletCurrency.Usd, balance: { amount: 0 } },
       ],
     });
-    const { getByTestId, getByText } = renderScreen();
+    const { getByTestId, getByText } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
 
     expect(getByTestId('stable-balance-confirm-modal')).toBeTruthy();
     expect(getByText('Activate Stable Balance')).toBeTruthy();
@@ -267,9 +267,9 @@ describe('StableBalanceSettingsScreen', () => {
         { walletCurrency: WalletCurrency.Usd, balance: { amount: 500 } },
       ],
     });
-    const { getByTestId, getByText } = renderScreen();
+    const { getByTestId, getByText } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
 
     expect(getByTestId('stable-balance-confirm-modal')).toBeTruthy();
     expect(getByText('Deactivate Stable Balance')).toBeTruthy();
@@ -288,10 +288,10 @@ describe('StableBalanceSettingsScreen', () => {
         { walletCurrency: WalletCurrency.Usd, balance: { amount: 0 } },
       ],
     });
-    const { getByTestId, getByText } = renderScreen();
+    const { getByTestId, getByText } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
-    fireEvent.press(getByText('Activate'));
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent.press(getByText('Activate'));
 
     await waitFor(() => {
       expect(mockActivate).toHaveBeenCalledWith(baseContext.sdk, 'USDB');
@@ -309,12 +309,12 @@ describe('StableBalanceSettingsScreen', () => {
         { walletCurrency: WalletCurrency.Usd, balance: { amount: 500 } },
       ],
     });
-    const { getByTestId, getAllByText } = renderScreen();
+    const { getByTestId, getAllByText } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
     // Two "Deactivate" strings: hint text and modal button — press the last (button)
     const deactivateButtons = getAllByText('Deactivate');
-    fireEvent.press(deactivateButtons[deactivateButtons.length - 1]);
+    await fireEvent.press(deactivateButtons[deactivateButtons.length - 1]);
 
     await waitFor(() => {
       expect(mockDeactivate).toHaveBeenCalledWith(baseContext.sdk);
@@ -331,10 +331,10 @@ describe('StableBalanceSettingsScreen', () => {
         { walletCurrency: WalletCurrency.Usd, balance: { amount: 0 } },
       ],
     });
-    const { getByTestId, getByText } = renderScreen();
+    const { getByTestId, getByText } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
-    fireEvent.press(getByText('Cancel'));
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent.press(getByText('Cancel'));
 
     expect(mockActivate).not.toHaveBeenCalled();
     expect(mockDeactivate).not.toHaveBeenCalled();
@@ -345,9 +345,9 @@ describe('StableBalanceSettingsScreen', () => {
   it('does not invoke the SDK when it is null (inactive wallet)', async () => {
     mockWallet.mockReturnValue({ ...baseContext, sdk: null });
 
-    const { getByTestId } = renderScreen();
+    const { getByTestId } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
 
     await flushEffects();
 
@@ -356,9 +356,9 @@ describe('StableBalanceSettingsScreen', () => {
   });
 
   it('calls refreshStableBalanceActive before refreshWallets after activating', async () => {
-    const { getByTestId } = renderScreen();
+    const { getByTestId } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
 
     await waitFor(() => {
       expect(mockRefreshStableBalanceActive).toHaveBeenCalledTimes(1);
@@ -374,9 +374,9 @@ describe('StableBalanceSettingsScreen', () => {
   it('records to crashlytics and shows error toast when activation rejects', async () => {
     const failure = new Error('update failed');
     mockActivate.mockRejectedValueOnce(failure);
-    const { getByTestId } = renderScreen();
+    const { getByTestId } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
 
     await waitFor(() => {
       expect(mockRecordError).toHaveBeenCalledWith(failure);
@@ -391,9 +391,9 @@ describe('StableBalanceSettingsScreen', () => {
 
   it('treats missing BTC and USD wallets as zero balances and toggles directly', async () => {
     mockWallet.mockReturnValue({ ...baseContext, wallets: [] });
-    const { getByTestId, queryByTestId } = renderScreen();
+    const { getByTestId, queryByTestId } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
 
     await waitFor(() => {
       expect(mockActivate).toHaveBeenCalledWith(baseContext.sdk, 'USDB');
@@ -412,9 +412,9 @@ describe('StableBalanceSettingsScreen', () => {
     const failure = new Error('deactivate failed');
     mockDeactivate.mockRejectedValueOnce(failure);
     mockWallet.mockReturnValue({ ...baseContext, isStableBalanceActive: true });
-    const { getByTestId } = renderScreen();
+    const { getByTestId } = await renderScreen();
 
-    fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
 
     await waitFor(() => {
       expect(mockRecordError).toHaveBeenCalledWith(failure);

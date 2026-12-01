@@ -103,38 +103,44 @@ describe('StableSatsModal', () => {
     jest.clearAllMocks();
   });
 
-  it('does not render when invisible', () => {
-    const { queryByTestId } = render(
+  it('does not render when invisible', async () => {
+    const { queryByTestId } = await render(
       <StableSatsModal isVisible={false} setIsVisible={jest.fn()} />,
     );
     expect(queryByTestId('modal')).toBeNull();
   });
 
   describe('custodial variant (default)', () => {
-    it('renders the Stablesats header and body', () => {
-      const { getByText } = render(<StableSatsModal isVisible={true} setIsVisible={jest.fn()} />);
+    it('renders the Stablesats header and body', async () => {
+      const { getByText } = await render(
+        <StableSatsModal isVisible={true} setIsVisible={jest.fn()} />,
+      );
 
       expect(getByText(LL.StablesatsModal.header())).toBeTruthy();
       expect(getByText(LL.StablesatsModal.body(), { exact: false })).toBeTruthy();
     });
 
-    it('renders the Stablesats Learn-more label', () => {
-      const { getByText } = render(<StableSatsModal isVisible={true} setIsVisible={jest.fn()} />);
+    it('renders the Stablesats Learn-more label', async () => {
+      const { getByText } = await render(
+        <StableSatsModal isVisible={true} setIsVisible={jest.fn()} />,
+      );
 
       expect(getByText(LL.StablesatsModal.learnMore())).toBeTruthy();
     });
 
-    it('opens stablesats.com when Learn more is pressed', () => {
-      const { getByText } = render(<StableSatsModal isVisible={true} setIsVisible={jest.fn()} />);
+    it('opens stablesats.com when Learn more is pressed', async () => {
+      const { getByText } = await render(
+        <StableSatsModal isVisible={true} setIsVisible={jest.fn()} />,
+      );
 
-      fireEvent.press(getByText(LL.StablesatsModal.learnMore()));
+      await fireEvent.press(getByText(LL.StablesatsModal.learnMore()));
       expect(mockLinkingOpenURL).toHaveBeenCalledWith('https://www.stablesats.com');
     });
   });
 
   describe('self-custodial variant', () => {
-    it('renders the stablecoins header and body', () => {
-      const { getByText, queryByText } = render(
+    it('renders the stablecoins header and body', async () => {
+      const { getByText, queryByText } = await render(
         <StableSatsModal isVisible={true} setIsVisible={jest.fn()} variant="selfCustodial" />,
       );
 
@@ -144,8 +150,8 @@ describe('StableSatsModal', () => {
       expect(queryByText(LL.StablesatsModal.body())).toBeNull();
     });
 
-    it('renders the self-custodial Learn-more label', () => {
-      const { getByText, queryByText } = render(
+    it('renders the self-custodial Learn-more label', async () => {
+      const { getByText, queryByText } = await render(
         <StableSatsModal isVisible={true} setIsVisible={jest.fn()} variant="selfCustodial" />,
       );
 
@@ -153,36 +159,36 @@ describe('StableSatsModal', () => {
       expect(queryByText(LL.StablesatsModal.learnMore())).toBeNull();
     });
 
-    it('opens the dollar-account page when Learn more is pressed', () => {
-      const { getByText } = render(
+    it('opens the dollar-account page when Learn more is pressed', async () => {
+      const { getByText } = await render(
         <StableSatsModal isVisible={true} setIsVisible={jest.fn()} variant="selfCustodial" />,
       );
 
-      fireEvent.press(getByText(LL.StablesatsModal.learnMoreSelfCustodial()));
+      await fireEvent.press(getByText(LL.StablesatsModal.learnMoreSelfCustodial()));
       expect(mockLinkingOpenURL).toHaveBeenCalledWith('https://www.blink.sv/en/dollar-account');
     });
 
-    it('opens Terms & Conditions on inline link press', () => {
-      const { getByText } = render(
+    it('opens Terms & Conditions on inline link press', async () => {
+      const { getByText } = await render(
         <StableSatsModal isVisible={true} setIsVisible={jest.fn()} variant="selfCustodial" />,
       );
 
-      fireEvent.press(getByText(LL.StablesatsModal.termsAndConditions()));
+      await fireEvent.press(getByText(LL.StablesatsModal.termsAndConditions()));
       expect(mockLinkingOpenURL).toHaveBeenCalledWith('https://www.blink.sv/en/terms-conditions');
     });
 
-    it('calls setIsVisible(false) when Back home is pressed', () => {
+    it('calls setIsVisible(false) when Back home is pressed', async () => {
       const setIsVisible = jest.fn();
-      const { getByText } = render(
+      const { getByText } = await render(
         <StableSatsModal isVisible={true} setIsVisible={setIsVisible} variant="selfCustodial" />,
       );
 
-      fireEvent.press(getByText(LL.common.backHome()));
+      await fireEvent.press(getByText(LL.common.backHome()));
       expect(setIsVisible).toHaveBeenCalledWith(false);
     });
 
-    it('renders the Dollar pill', () => {
-      const { getByText } = render(
+    it('renders the Dollar pill', async () => {
+      const { getByText } = await render(
         <StableSatsModal isVisible={true} setIsVisible={jest.fn()} variant="selfCustodial" />,
       );
 
@@ -191,20 +197,22 @@ describe('StableSatsModal', () => {
   });
 
   describe('shared behaviour', () => {
-    it('opens Terms & Conditions on inline link press', () => {
-      const { getByText } = render(<StableSatsModal isVisible={true} setIsVisible={jest.fn()} />);
+    it('opens Terms & Conditions on inline link press', async () => {
+      const { getByText } = await render(
+        <StableSatsModal isVisible={true} setIsVisible={jest.fn()} />,
+      );
 
-      fireEvent.press(getByText(LL.StablesatsModal.termsAndConditions()));
+      await fireEvent.press(getByText(LL.StablesatsModal.termsAndConditions()));
       expect(mockLinkingOpenURL).toHaveBeenCalledWith('https://www.blink.sv/en/terms-conditions');
     });
 
-    it('calls setIsVisible(false) when Back home is pressed', () => {
+    it('calls setIsVisible(false) when Back home is pressed', async () => {
       const setIsVisible = jest.fn();
-      const { getByText } = render(
+      const { getByText } = await render(
         <StableSatsModal isVisible={true} setIsVisible={setIsVisible} />,
       );
 
-      fireEvent.press(getByText(LL.common.backHome()));
+      await fireEvent.press(getByText(LL.common.backHome()));
       expect(setIsVisible).toHaveBeenCalledWith(false);
     });
   });

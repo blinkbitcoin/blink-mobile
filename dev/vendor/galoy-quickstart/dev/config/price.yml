@@ -1,7 +1,7 @@
 exchanges:
-  - provider: "dev-mock"
-    base: "BTC"
-    quote: "*"
+  - provider: 'dev-mock'
+    base: 'BTC'
+    quote: '*'
     enabled: true
     config:
       devMockPrice:
@@ -9,5 +9,5 @@ exchanges:
           EUR: 17500
           USD: 20000
     # Following require dummy values
-    name: ""
-    cron: "*/5 * * * * *"
+    name: ''
+    cron: '*/5 * * * * *'

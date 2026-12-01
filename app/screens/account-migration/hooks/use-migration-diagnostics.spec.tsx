@@ -26,12 +26,13 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   <TypesafeI18n locale="en">{children}</TypesafeI18n>
 );
 
-const diagnose = (custodialAccountId?: string) =>
-  renderHook(() => useMigrationDiagnostics(custodialAccountId), { wrapper }).result.current;
+const diagnose = async (custodialAccountId?: string) =>
+  (await renderHook(() => useMigrationDiagnostics(custodialAccountId), { wrapper })).result.current;
 
-const accountIdValue = (custodialAccountId?: string) =>
-  diagnose(custodialAccountId).find((diagnostic) => diagnostic.label === LLSupport.accountIdLabel())
-    ?.value;
+const accountIdValue = async (custodialAccountId?: string) =>
+  (await diagnose(custodialAccountId)).find(
+    (diagnostic) => diagnostic.label === LLSupport.accountIdLabel(),
+  )?.value;
 
 describe('useMigrationDiagnostics', () => {
   beforeEach(() => {
@@ -46,36 +47,36 @@ describe('useMigrationDiagnostics', () => {
     };
   });
 
-  it('names the queried account when the handover carries no id', () => {
-    expect(accountIdValue()).toBe('queried-account');
+  it('names the queried account when the handover carries no id', async () => {
+    expect(await accountIdValue()).toBe('queried-account');
   });
 
   /** The caller passes the id of the account the ticket is about; a live query can still
    *  answer for another session and would name an account support must not touch. */
-  it('prefers the id the handover was raised with', () => {
-    expect(accountIdValue('handover-account')).toBe('handover-account');
+  it('prefers the id the handover was raised with', async () => {
+    expect(await accountIdValue('handover-account')).toBe('handover-account');
   });
 
-  it('falls back to the queried account when the handover id is empty', () => {
-    expect(accountIdValue('')).toBe('queried-account');
+  it('falls back to the queried account when the handover id is empty', async () => {
+    expect(await accountIdValue('')).toBe('queried-account');
   });
 
   /** The `me` query is skipped once the session is gone, so the passed id is all that is
    *  left to identify the account. */
-  it('names the handover account when the session is already discarded', () => {
+  it('names the handover account when the session is already discarded', async () => {
     mockDetails = { ...EMPTY_DETAILS };
 
-    expect(accountIdValue('handover-account')).toBe('handover-account');
+    expect(await accountIdValue('handover-account')).toBe('handover-account');
   });
 
-  it('drops the account row when neither source has an id', () => {
+  it('drops the account row when neither source has an id', async () => {
     mockDetails = { ...EMPTY_DETAILS };
 
-    expect(accountIdValue()).toBeUndefined();
+    expect(await accountIdValue()).toBeUndefined();
   });
 
-  it('keeps the remaining identity rows', () => {
-    const labels = diagnose().map((diagnostic) => diagnostic.label);
+  it('keeps the remaining identity rows', async () => {
+    const labels = (await diagnose()).map((diagnostic) => diagnostic.label);
 
     expect(labels).toEqual([
       LLSupport.accountIdLabel(),
@@ -86,8 +87,8 @@ describe('useMigrationDiagnostics', () => {
     ]);
   });
 
-  it('marks the identifiers so the screen renders them complete', () => {
-    const identifiers = diagnose()
+  it('marks the identifiers so the screen renders them complete', async () => {
+    const identifiers = (await diagnose())
       .filter((diagnostic) => diagnostic.isIdentifier)
       .map((diagnostic) => diagnostic.label);
 

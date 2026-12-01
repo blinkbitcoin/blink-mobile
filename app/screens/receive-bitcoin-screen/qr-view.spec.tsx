@@ -44,10 +44,17 @@ jest.mock('@app/components/atomic/galoy-icon', () => ({
   GaloyIcon: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-tertiary-button', () => ({
-  GaloyTertiaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
-    React.createElement('Button', { testID: 'tertiary-button', onPress }, title),
-}));
+jest.mock('@app/components/atomic/galoy-tertiary-button', () => {
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    GaloyTertiaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
+      React.createElement(
+        'Button',
+        { testID: 'tertiary-button', onPress },
+        React.createElement(Text, null, title),
+      ),
+  };
+});
 
 jest.mock('@app/components/success-animation', () => ({
   SuccessIconAnimation: ({ children }: { children: React.ReactNode }) => children,
@@ -133,35 +140,35 @@ describe('QRView', () => {
       return findQrSize(node.children ?? null);
     };
 
-    const renderedQrSize = (): number | undefined => {
-      const { toJSON } = render(<QRView {...defaultProps} />);
+    const renderedQrSize = async (): Promise<number | undefined> => {
+      const { toJSON } = await render(<QRView {...defaultProps} />);
       return findQrSize(toJSON() as RenderedNode | RenderedNode[] | null);
     };
 
-    it('fills the width in portrait', () => {
-      expect(renderedQrSize()).toBe(194);
+    it('fills the width in portrait', async () => {
+      expect(await renderedQrSize()).toBe(194);
     });
 
-    it('keeps the portrait size in landscape rather than following the long edge', () => {
-      const portrait = renderedQrSize();
+    it('keeps the portrait size in landscape rather than following the long edge', async () => {
+      const portrait = await renderedQrSize();
 
       mockWindow.width = 800;
       mockWindow.height = 360;
 
-      expect(renderedQrSize()).toBe(portrait);
+      expect(await renderedQrSize()).toBe(portrait);
     });
 
-    it('never asks for more than the shorter edge leaves', () => {
+    it('never asks for more than the shorter edge leaves', async () => {
       mockWindow.width = 800;
       mockWindow.height = 360;
 
-      expect(renderedQrSize()).toBeLessThanOrEqual(360);
+      expect(await renderedQrSize()).toBeLessThanOrEqual(360);
     });
   });
 
   describe('tap to copy', () => {
-    it('copies the payment request when the QR is tapped, with press feedback', () => {
-      render(<QRView {...defaultProps} />);
+    it('copies the payment request when the QR is tapped, with press feedback', async () => {
+      await render(<QRView {...defaultProps} />);
 
       expect(mockTapConfig?.enabled).toBe(true);
       mockTapConfig?.onBegin?.();
@@ -173,29 +180,29 @@ describe('QRView', () => {
       expect(mockPressOut).toHaveBeenCalledTimes(1);
     });
 
-    it('cannot be tapped while there is no QR to copy', () => {
-      render(<QRView {...defaultProps} loading={true} getFullUri={undefined} />);
+    it('cannot be tapped while there is no QR to copy', async () => {
+      await render(<QRView {...defaultProps} loading={true} getFullUri={undefined} />);
       expect(mockTapConfig?.enabled).toBe(false);
 
-      render(<QRView {...defaultProps} completed={true} />);
+      await render(<QRView {...defaultProps} completed={true} />);
       expect(mockTapConfig?.enabled).toBe(false);
     });
   });
 
-  it('renders QR code when ready with getFullUri', () => {
-    const { getByTestId } = render(<QRView {...defaultProps} />);
+  it('renders QR code when ready with getFullUri', async () => {
+    const { getByTestId } = await render(<QRView {...defaultProps} />);
 
     expect(getByTestId('QR-Code')).toBeTruthy();
   });
 
-  it('renders success icon when completed', () => {
-    const { getByTestId } = render(<QRView {...defaultProps} completed={true} />);
+  it('renders success icon when completed', async () => {
+    const { getByTestId } = await render(<QRView {...defaultProps} completed={true} />);
 
     expect(getByTestId('Success Icon')).toBeTruthy();
   });
 
-  it('renders loading indicator when loading', () => {
-    const { queryByTestId } = render(
+  it('renders loading indicator when loading', async () => {
+    const { queryByTestId } = await render(
       <QRView {...defaultProps} loading={true} getFullUri={undefined} />,
     );
 
@@ -203,32 +210,32 @@ describe('QRView', () => {
     expect(queryByTestId('Success Icon')).toBeNull();
   });
 
-  it('renders error message when err is provided', () => {
-    const { queryByTestId } = render(
+  it('renders error message when err is provided', async () => {
+    const { queryByTestId } = await render(
       <QRView {...defaultProps} err="Something went wrong" loading={false} />,
     );
 
     expect(queryByTestId('QR-Code')).toBeNull();
   });
 
-  it('renders expired state with regenerate button', () => {
-    const { getByTestId } = render(
+  it('renders expired state with regenerate button', async () => {
+    const { getByTestId } = await render(
       <QRView {...defaultProps} expired={true} getFullUri={undefined} />,
     );
 
     expect(getByTestId('tertiary-button')).toBeTruthy();
   });
 
-  it('renders set username prompt for paycode without username', () => {
-    const { getByTestId } = render(
+  it('renders set username prompt for paycode without username', async () => {
+    const { getByTestId } = await render(
       <QRView {...defaultProps} isPayCode={true} canUsePayCode={false} getFullUri={undefined} />,
     );
 
     expect(getByTestId('tertiary-button')).toBeTruthy();
   });
 
-  it('renders QR code for paycode with canUsePayCode', () => {
-    const { getByTestId } = render(
+  it('renders QR code for paycode with canUsePayCode', async () => {
+    const { getByTestId } = await render(
       <QRView
         {...defaultProps}
         type={Invoice.PayCode}
@@ -241,15 +248,15 @@ describe('QRView', () => {
     expect(getByTestId('QR-Code')).toBeTruthy();
   });
 
-  it('calls getFullUri with uppercase true', () => {
+  it('calls getFullUri with uppercase true', async () => {
     const getFullUri = jest.fn(() => 'LNBC1TEST');
-    render(<QRView {...defaultProps} getFullUri={getFullUri} />);
+    await render(<QRView {...defaultProps} getFullUri={getFullUri} />);
 
     expect(getFullUri).toHaveBeenCalledWith({ uppercase: true });
   });
 
-  it('renders without crashing for OnChain type', () => {
-    const { getByTestId } = render(
+  it('renders without crashing for OnChain type', async () => {
+    const { getByTestId } = await render(
       <QRView
         {...defaultProps}
         type={Invoice.OnChain}
@@ -261,8 +268,8 @@ describe('QRView', () => {
   });
 
   describe('states without a scannable code', () => {
-    it('shows the conversion wait instead of the QR while converting', () => {
-      const { getByTestId, getByText, queryByTestId } = render(
+    it('shows the conversion wait instead of the QR while converting', async () => {
+      const { getByTestId, getByText, queryByTestId } = await render(
         <QRView {...defaultProps} converting={true} />,
       );
 
@@ -272,8 +279,8 @@ describe('QRView', () => {
       expect(mockTapConfig?.enabled).toBe(false);
     });
 
-    it('prefers the success state over the conversion wait', () => {
-      const { getByTestId, queryByTestId } = render(
+    it('prefers the success state over the conversion wait', async () => {
+      const { getByTestId, queryByTestId } = await render(
         <QRView {...defaultProps} completed={true} converting={true} />,
       );
 
@@ -281,14 +288,14 @@ describe('QRView', () => {
       expect(queryByTestId('Converting')).toBeNull();
     });
 
-    it('shows the error text when the invoice failed', () => {
-      const { getByText } = render(<QRView {...defaultProps} err="Something went wrong" />);
+    it('shows the error text when the invoice failed', async () => {
+      const { getByText } = await render(<QRView {...defaultProps} err="Something went wrong" />);
 
       expect(getByText('Something went wrong')).toBeTruthy();
     });
 
-    it('shows the expiry notice and regenerates on press, even with a uri available', () => {
-      const { getByText, getByTestId, queryByTestId } = render(
+    it('shows the expiry notice and regenerates on press, even with a uri available', async () => {
+      const { getByText, getByTestId, queryByTestId } = await render(
         <QRView {...defaultProps} expired={true} />,
       );
 
@@ -297,8 +304,8 @@ describe('QRView', () => {
       expect(getByTestId('tertiary-button').props.onPress).toBe(defaultProps.regenerateInvoiceFn);
     });
 
-    it('opens the username prompt from the paycode notice', () => {
-      const { getByText, getByTestId } = render(
+    it('opens the username prompt from the paycode notice', async () => {
+      const { getByText, getByTestId } = await render(
         <QRView {...defaultProps} isPayCode={true} canUsePayCode={false} getFullUri={undefined} />,
       );
 
@@ -308,8 +315,8 @@ describe('QRView', () => {
       );
     });
 
-    it('waits on a paycode the user can use until its uri arrives', () => {
-      const { queryByTestId, queryByText } = render(
+    it('waits on a paycode the user can use until its uri arrives', async () => {
+      const { queryByTestId, queryByText } = await render(
         <QRView {...defaultProps} isPayCode={true} canUsePayCode={true} getFullUri={undefined} />,
       );
 
@@ -318,8 +325,8 @@ describe('QRView', () => {
       expect(mockTapConfig?.enabled).toBe(false);
     });
 
-    it('renders an empty frame when a ready invoice has no uri yet', () => {
-      const { queryByTestId, queryByText } = render(
+    it('renders an empty frame when a ready invoice has no uri yet', async () => {
+      const { queryByTestId, queryByText } = await render(
         <QRView {...defaultProps} getFullUri={undefined} />,
       );
 
@@ -343,15 +350,15 @@ describe('QRView', () => {
       if (node.type === 'QRCode') return node;
       return findQr(node.children ?? null);
     };
-    const renderedQr = (element: React.ReactElement) =>
-      findQr(render(element).toJSON() as QrNode | QrNode[] | null)?.props;
+    const renderedQr = async (element: React.ReactElement) =>
+      findQr((await render(element)).toJSON() as QrNode | QrNode[] | null)?.props;
 
     it.each([
       [Invoice.Lightning, 'L'],
       [Invoice.OnChain, 'M'],
       [Invoice.PayCode, 'M'],
-    ])('encodes a %s invoice with error correction %s', (type, ecl) => {
-      expect(renderedQr(<QRView {...defaultProps} type={type} />)).toEqual(
+    ])('encodes a %s invoice with error correction %s', async (type, ecl) => {
+      expect(await renderedQr(<QRView {...defaultProps} type={type} />)).toEqual(
         expect.objectContaining({ ecl, value: 'lnbc1test' }),
       );
     });
@@ -367,24 +374,24 @@ describe('QRView', () => {
         Object.defineProperty(Platform, 'OS', { configurable: true, value: originalOS });
       });
 
-      it('caps the size on high-density screens', () => {
+      it('caps the size on high-density screens', async () => {
         mockWindow.width = 600;
         mockWindow.height = 1200;
         mockWindow.scale = 3.5;
 
-        expect(renderedQr(<QRView {...defaultProps} />)?.size).toBe(240);
+        expect((await renderedQr(<QRView {...defaultProps} />))?.size).toBe(240);
       });
 
-      it('keeps the width-based size at ordinary densities', () => {
+      it('keeps the width-based size at ordinary densities', async () => {
         mockWindow.scale = 3;
 
-        expect(renderedQr(<QRView {...defaultProps} />)?.size).toBe(194);
+        expect((await renderedQr(<QRView {...defaultProps} />))?.size).toBe(194);
       });
     });
   });
 
-  it('gives press feedback without copying when no copy handler is set', () => {
-    render(<QRView {...defaultProps} copyToClipboard={undefined} />);
+  it('gives press feedback without copying when no copy handler is set', async () => {
+    await render(<QRView {...defaultProps} copyToClipboard={undefined} />);
 
     mockTapConfig?.onBegin?.();
     mockTapConfig?.onDeactivate?.();

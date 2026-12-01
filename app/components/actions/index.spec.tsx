@@ -50,7 +50,7 @@ const Opener = () => {
   );
 };
 
-const renderActions = () =>
+const renderActions = async () =>
   render(
     <ActionsProvider>
       <Opener />
@@ -69,66 +69,66 @@ describe('Action', () => {
 });
 
 describe('useActionsContext', () => {
-  it('falls back to an inert context outside the provider', () => {
-    const { result } = renderHook(() => useActionsContext());
+  it('falls back to an inert context outside the provider', async () => {
+    const { result } = await renderHook(() => useActionsContext());
 
     expect(result.current.activeAction).toBeNull();
     expect(() => result.current.setActiveAction(Action.SetLnAddress)).not.toThrow();
     expect(result.current.activeAction).toBeNull();
   });
 
-  it('starts with no action active inside the provider', () => {
-    const { result } = renderHook(() => useActionsContext(), {
+  it('starts with no action active inside the provider', async () => {
+    const { result } = await renderHook(() => useActionsContext(), {
       wrapper: ActionsProvider,
     });
 
     expect(result.current.activeAction).toBeNull();
   });
 
-  it('records the action a screen asks for', () => {
-    const { result } = renderHook(() => useActionsContext(), {
+  it('records the action a screen asks for', async () => {
+    const { result } = await renderHook(() => useActionsContext(), {
       wrapper: ActionsProvider,
     });
 
-    act(() => result.current.setActiveAction(Action.UpgradeAccount));
+    await act(() => result.current.setActiveAction(Action.UpgradeAccount));
 
     expect(result.current.activeAction).toBe(Action.UpgradeAccount);
   });
 });
 
 describe('ActionModals', () => {
-  it('keeps every modal hidden while no action is active', () => {
-    const { getByText } = renderActions();
+  it('keeps every modal hidden while no action is active', async () => {
+    const { getByText } = await renderActions();
 
     expect(getByText('ln-address:hidden')).toBeTruthy();
     expect(getByText('default-account:hidden')).toBeTruthy();
     expect(getByText('upgrade:hidden')).toBeTruthy();
   });
 
-  it('shows only the lightning address modal for SetLnAddress', () => {
-    const { getByText, getByTestId } = renderActions();
+  it('shows only the lightning address modal for SetLnAddress', async () => {
+    const { getByText, getByTestId } = await renderActions();
 
-    fireEvent.press(getByTestId('open-SetLnAddress'));
+    await fireEvent.press(getByTestId('open-SetLnAddress'));
 
     expect(getByText('ln-address:visible')).toBeTruthy();
     expect(getByText('default-account:hidden')).toBeTruthy();
     expect(getByText('upgrade:hidden')).toBeTruthy();
   });
 
-  it('shows only the default account modal for SetDefaultAccount', () => {
-    const { getByText, getByTestId } = renderActions();
+  it('shows only the default account modal for SetDefaultAccount', async () => {
+    const { getByText, getByTestId } = await renderActions();
 
-    fireEvent.press(getByTestId('open-SetDefaultAccount'));
+    await fireEvent.press(getByTestId('open-SetDefaultAccount'));
 
     expect(getByText('ln-address:hidden')).toBeTruthy();
     expect(getByText('default-account:visible')).toBeTruthy();
     expect(getByText('upgrade:hidden')).toBeTruthy();
   });
 
-  it('shows only the upgrade modal for UpgradeAccount', () => {
-    const { getByText, getByTestId } = renderActions();
+  it('shows only the upgrade modal for UpgradeAccount', async () => {
+    const { getByText, getByTestId } = await renderActions();
 
-    fireEvent.press(getByTestId('open-UpgradeAccount'));
+    await fireEvent.press(getByTestId('open-UpgradeAccount'));
 
     expect(getByText('ln-address:hidden')).toBeTruthy();
     expect(getByText('default-account:hidden')).toBeTruthy();
@@ -139,15 +139,18 @@ describe('ActionModals', () => {
     ['SetLnAddress', 'ln-address-modal', 'ln-address'],
     ['SetDefaultAccount', 'default-account-modal', 'default-account'],
     ['UpgradeAccount', 'upgrade-modal', 'upgrade'],
-  ])('clears the active action when the %s modal closes itself', (action, modalTestId, label) => {
-    const { getByText, getByTestId } = renderActions();
+  ])(
+    'clears the active action when the %s modal closes itself',
+    async (action, modalTestId, label) => {
+      const { getByText, getByTestId } = await renderActions();
 
-    fireEvent.press(getByTestId(`open-${action}`));
-    expect(getByText(`${label}:visible`)).toBeTruthy();
+      await fireEvent.press(getByTestId(`open-${action}`));
+      expect(getByText(`${label}:visible`)).toBeTruthy();
 
-    fireEvent.press(getByTestId(modalTestId));
+      await fireEvent.press(getByTestId(modalTestId));
 
-    expect(getByText(`${label}:hidden`)).toBeTruthy();
-    expect(getByTestId('active')).toHaveTextContent('none');
-  });
+      expect(getByText(`${label}:hidden`)).toBeTruthy();
+      expect(getByTestId('active')).toHaveTextContent('none');
+    },
+  );
 });

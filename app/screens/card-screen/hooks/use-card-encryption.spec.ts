@@ -11,8 +11,8 @@ describe('useCardEncryption', () => {
     jest.clearAllMocks();
   });
 
-  it('returns fetchPublicKey and loading', () => {
-    const { result } = renderHook(() => useCardEncryption());
+  it('returns fetchPublicKey and loading', async () => {
+    const { result } = await renderHook(() => useCardEncryption());
 
     expect(result.current.fetchPublicKey).toBeDefined();
     expect(result.current.loading).toBe(false);
@@ -25,7 +25,7 @@ describe('useCardEncryption', () => {
       },
     });
 
-    const { result } = renderHook(() => useCardEncryption());
+    const { result } = await renderHook(() => useCardEncryption());
 
     let response: ReturnType<typeof mockLazyQuery> | undefined;
     await act(async () => {

@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react-native';
 
 jest.mock('@apollo/client/react', () => {
   const actual = jest.requireActual('@apollo/client/react');
@@ -35,7 +35,7 @@ const buildTx = (overrides: Partial<TransactionFragment>): TransactionFragment =
 describe('useAccountTransactions', () => {
   let mockClient: { readQuery: jest.Mock };
 
-  const renderAccountTransactions = (params: Parameters<typeof useAccountTransactions>[0]) =>
+  const renderAccountTransactions = async (params: Parameters<typeof useAccountTransactions>[0]) =>
     renderHook(() => useAccountTransactions(params));
 
   beforeEach(() => {
@@ -43,10 +43,10 @@ describe('useAccountTransactions', () => {
     mockUseApolloClient.mockReturnValue(mockClient as never);
   });
 
-  it('returns the provided transactions without touching the cache', () => {
+  it('returns the provided transactions without touching the cache', async () => {
     const provided = [buildTx({ id: 'provided' })];
 
-    const { result } = renderAccountTransactions({
+    const { result } = await renderAccountTransactions({
       isSelfCustodial: false,
       transactions: provided,
     });
@@ -56,7 +56,7 @@ describe('useAccountTransactions', () => {
   });
 
   describe('custodial fallback', () => {
-    it('merges the pending and settled transactions the home query cached', () => {
+    it('merges the pending and settled transactions the home query cached', async () => {
       const pending = buildTx({ id: 'pending', status: TxStatus.Pending });
       const settled = buildTx({ id: 'settled' });
 
@@ -69,12 +69,12 @@ describe('useAccountTransactions', () => {
         },
       });
 
-      const { result } = renderAccountTransactions({ isSelfCustodial: false });
+      const { result } = await renderAccountTransactions({ isSelfCustodial: false });
 
       expect(result.current.map((tx) => tx.id)).toEqual(['pending', 'settled']);
     });
 
-    it('drops an incoming transaction that has not settled yet', () => {
+    it('drops an incoming transaction that has not settled yet', async () => {
       mockClient.readQuery.mockReturnValue({
         me: {
           defaultAccount: {
@@ -91,12 +91,12 @@ describe('useAccountTransactions', () => {
         },
       });
 
-      const { result } = renderAccountTransactions({ isSelfCustodial: false });
+      const { result } = await renderAccountTransactions({ isSelfCustodial: false });
 
       expect(result.current.map((tx) => tx.id)).toEqual(['settled']);
     });
 
-    it('keeps an outgoing transaction that has not settled yet', () => {
+    it('keeps an outgoing transaction that has not settled yet', async () => {
       mockClient.readQuery.mockReturnValue({
         me: {
           defaultAccount: {
@@ -116,12 +116,12 @@ describe('useAccountTransactions', () => {
         },
       });
 
-      const { result } = renderAccountTransactions({ isSelfCustodial: false });
+      const { result } = await renderAccountTransactions({ isSelfCustodial: false });
 
       expect(result.current.map((tx) => tx.id)).toEqual(['pending-send']);
     });
 
-    it('returns only the pending transactions when the cache has no edges', () => {
+    it('returns only the pending transactions when the cache has no edges', async () => {
       mockClient.readQuery.mockReturnValue({
         me: {
           defaultAccount: {
@@ -131,20 +131,20 @@ describe('useAccountTransactions', () => {
         },
       });
 
-      const { result } = renderAccountTransactions({ isSelfCustodial: false });
+      const { result } = await renderAccountTransactions({ isSelfCustodial: false });
 
       expect(result.current.map((tx) => tx.id)).toEqual(['pending-only']);
     });
 
-    it('returns nothing when the home query was never cached', () => {
+    it('returns nothing when the home query was never cached', async () => {
       mockClient.readQuery.mockReturnValue(null);
 
-      const { result } = renderAccountTransactions({ isSelfCustodial: false });
+      const { result } = await renderAccountTransactions({ isSelfCustodial: false });
 
       expect(result.current).toEqual([]);
     });
 
-    it('falls back when an empty array is provided', () => {
+    it('falls back when an empty array is provided', async () => {
       mockClient.readQuery.mockReturnValue({
         me: {
           defaultAccount: {
@@ -154,7 +154,7 @@ describe('useAccountTransactions', () => {
         },
       });
 
-      const { result } = renderAccountTransactions({
+      const { result } = await renderAccountTransactions({
         isSelfCustodial: false,
         transactions: [],
       });
@@ -164,7 +164,7 @@ describe('useAccountTransactions', () => {
   });
 
   describe('self-custodial account', () => {
-    it('never falls back to the custodial cache', () => {
+    it('never falls back to the custodial cache', async () => {
       mockClient.readQuery.mockReturnValue({
         me: {
           defaultAccount: {
@@ -174,16 +174,16 @@ describe('useAccountTransactions', () => {
         },
       });
 
-      const { result } = renderAccountTransactions({ isSelfCustodial: true });
+      const { result } = await renderAccountTransactions({ isSelfCustodial: true });
 
       expect(mockClient.readQuery).not.toHaveBeenCalled();
       expect(result.current).toEqual([]);
     });
 
-    it('returns the wallet transactions it was handed', () => {
+    it('returns the wallet transactions it was handed', async () => {
       const provided = [buildTx({ id: 'sc-tx' })];
 
-      const { result } = renderAccountTransactions({
+      const { result } = await renderAccountTransactions({
         isSelfCustodial: true,
         transactions: provided,
       });

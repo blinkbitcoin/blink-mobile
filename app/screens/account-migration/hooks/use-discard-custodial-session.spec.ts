@@ -23,7 +23,7 @@ jest.mock('@app/store/persistent-state', () => ({
 import { useDiscardCustodialSession } from '@app/screens/account-migration/hooks/use-discard-custodial-session';
 
 const discard = async (isSessionAlive = true): Promise<void> => {
-  const { result } = renderHook(() => useDiscardCustodialSession());
+  const { result } = await renderHook(() => useDiscardCustodialSession());
   await act(async () => {
     await result.current.discardCustodialSession({ isSessionAlive });
   });

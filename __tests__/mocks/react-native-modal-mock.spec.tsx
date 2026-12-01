@@ -6,8 +6,8 @@ import { Text } from 'react-native';
 // invalid" far from the cause if the default export or the visibility contract
 // changes. Assert the contract here so that failure lands on one file.
 describe('react-native-modal mock', () => {
-  it('renders children while visible', () => {
-    const { getByText } = render(
+  it('renders children while visible', async () => {
+    const { getByText } = await render(
       <ModalMock isVisible={true}>
         <Text>inside</Text>
       </ModalMock>,
@@ -16,8 +16,8 @@ describe('react-native-modal mock', () => {
     expect(getByText('inside')).toBeTruthy();
   });
 
-  it('renders nothing while hidden', () => {
-    const { queryByText } = render(
+  it('renders nothing while hidden', async () => {
+    const { queryByText } = await render(
       <ModalMock isVisible={false}>
         <Text>inside</Text>
       </ModalMock>,
@@ -26,13 +26,13 @@ describe('react-native-modal mock', () => {
     expect(queryByText('inside')).toBeNull();
   });
 
-  it('exposes both dismissal handlers the app wires up', () => {
+  it('exposes both dismissal handlers the app wires up', async () => {
     // custom-modal.tsx routes onBackdropPress and onBackButtonPress to
     // toggleModal; a stand-in that dropped them would delete that coverage from
     // every spec that adopts it, silently and while staying green.
     const onBackdropPress = jest.fn();
     const onBackButtonPress = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ModalMock
         isVisible={true}
         onBackdropPress={onBackdropPress}
@@ -42,8 +42,8 @@ describe('react-native-modal mock', () => {
       </ModalMock>,
     );
 
-    fireEvent.press(getByTestId('backdrop'));
-    fireEvent.press(getByTestId('back-button'));
+    await fireEvent.press(getByTestId('backdrop'));
+    await fireEvent.press(getByTestId('back-button'));
 
     expect(onBackdropPress).toHaveBeenCalledTimes(1);
     expect(onBackButtonPress).toHaveBeenCalledTimes(1);

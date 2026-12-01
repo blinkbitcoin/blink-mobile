@@ -64,7 +64,7 @@ describe('BackupSuccessScreen', () => {
   });
 
   it('renders success message', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
@@ -77,7 +77,7 @@ describe('BackupSuccessScreen', () => {
   it('renders generic success copy when reBackup param is true', async () => {
     mockRouteParams.mockReturnValue({ reBackup: true });
 
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
@@ -94,7 +94,7 @@ describe('BackupSuccessScreen', () => {
       message: LL.BackupScreen.ManualBackup.Success.testSuccess(),
     });
 
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
@@ -108,7 +108,7 @@ describe('BackupSuccessScreen', () => {
   it('falls back to onboarding copy when neither reBackup nor message are set', async () => {
     mockRouteParams.mockReturnValue({});
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
@@ -119,7 +119,7 @@ describe('BackupSuccessScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
@@ -131,19 +131,19 @@ describe('BackupSuccessScreen', () => {
 
   it('holds the screen after the animation and then navigates home', async () => {
     jest.useFakeTimers({ doNotFake: ['setImmediate'] });
-    render(
+    await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(0);
     });
     expect(mockDispatch).not.toHaveBeenCalled();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2000);
     });
     jest.useRealTimers();
@@ -158,14 +158,14 @@ describe('BackupSuccessScreen', () => {
 
   it('leaves any pending migration checkpoint untouched', async () => {
     jest.useFakeTimers({ doNotFake: ['setImmediate'] });
-    render(
+    await render(
       <ContextForScreen>
         <BackupSuccessScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2000);
     });
     jest.useRealTimers();

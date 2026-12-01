@@ -1,6 +1,6 @@
 import { CardStatus } from '@app/graphql/generated';
 import { useCloseCardAccount } from '@app/screens/card-screen/card-settings-screen/hooks';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
 const mockCardUpdateMutation = jest.fn();
@@ -80,8 +80,8 @@ describe('useCloseCardAccount', () => {
   });
 
   describe('balance query', () => {
-    it('queries the card balance cache-first for the current card', () => {
-      renderHook(() => useCloseCardAccount());
+    it('queries the card balance cache-first for the current card', async () => {
+      await renderHook(() => useCloseCardAccount());
 
       expect(mockUseCardBalanceQuery).toHaveBeenCalledWith({
         variables: { cardId: 'card-123' },
@@ -90,10 +90,10 @@ describe('useCloseCardAccount', () => {
       });
     });
 
-    it('skips the query with an empty card id when there is no card', () => {
+    it('skips the query with an empty card id when there is no card', async () => {
       mockUseCardData.mockReturnValue({ card: undefined, hasPhysicalCard: false });
 
-      renderHook(() => useCloseCardAccount());
+      await renderHook(() => useCloseCardAccount());
 
       expect(mockUseCardBalanceQuery).toHaveBeenCalledWith({
         variables: { cardId: '' },
@@ -102,16 +102,16 @@ describe('useCloseCardAccount', () => {
       });
     });
 
-    it('skips the query when the user is not authenticated', () => {
+    it('skips the query when the user is not authenticated', async () => {
       mockIsAuthed.mockReturnValue(false);
 
-      renderHook(() => useCloseCardAccount());
+      await renderHook(() => useCloseCardAccount());
 
       expect(mockUseCardBalanceQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
     });
 
-    it('formats the available balance as an approximate BTC amount', () => {
-      renderHook(() => useCloseCardAccount());
+    it('formats the available balance as an approximate BTC amount', async () => {
+      await renderHook(() => useCloseCardAccount());
 
       expect(mockDisplayString).toHaveBeenCalledWith({
         moneyAmount: { amount: 50000, currency: 'BTC' },
@@ -119,10 +119,10 @@ describe('useCloseCardAccount', () => {
       });
     });
 
-    it('treats a missing balance as zero pending and zero available', () => {
+    it('treats a missing balance as zero pending and zero available', async () => {
       mockUseCardBalanceQuery.mockReturnValue({ data: undefined });
 
-      const { result } = renderHook(() => useCloseCardAccount());
+      const { result } = await renderHook(() => useCloseCardAccount());
 
       expect(result.current.hasPendingTransactions).toBe(false);
       expect(result.current.hasPositiveBalance).toBe(false);
@@ -132,28 +132,28 @@ describe('useCloseCardAccount', () => {
       });
     });
 
-    it('detects pending transactions when pending sats are positive', () => {
+    it('detects pending transactions when pending sats are positive', async () => {
       mockUseCardBalanceQuery.mockReturnValue({
         data: { cardBalance: { pending: 1200, available: 0 } },
       });
 
-      const { result } = renderHook(() => useCloseCardAccount());
+      const { result } = await renderHook(() => useCloseCardAccount());
 
       expect(result.current.hasPendingTransactions).toBe(true);
       expect(result.current.hasPositiveBalance).toBe(false);
     });
 
-    it('falls back to an empty balance string when the amount cannot be formatted', () => {
+    it('falls back to an empty balance string when the amount cannot be formatted', async () => {
       mockDisplayString.mockReturnValue(null);
 
-      const { result } = renderHook(() => useCloseCardAccount());
+      const { result } = await renderHook(() => useCloseCardAccount());
 
       expect(result.current.balanceDisplay).toBe('');
     });
   });
 
-  it('returns expected shape', () => {
-    const { result } = renderHook(() => useCloseCardAccount());
+  it('returns expected shape', async () => {
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     expect(typeof result.current.closeCard).toBe('function');
     expect(typeof result.current.loading).toBe('boolean');
@@ -162,15 +162,15 @@ describe('useCloseCardAccount', () => {
     expect(typeof result.current.balanceDisplay).toBe('string');
   });
 
-  it('detects positive balance from available sats', () => {
-    const { result } = renderHook(() => useCloseCardAccount());
+  it('detects positive balance from available sats', async () => {
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     expect(result.current.hasPositiveBalance).toBe(true);
     expect(result.current.balanceDisplay).toBe('~$15.00');
   });
 
-  it('detects no pending transactions when pending is 0', () => {
-    const { result } = renderHook(() => useCloseCardAccount());
+  it('detects no pending transactions when pending is 0', async () => {
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     expect(result.current.hasPendingTransactions).toBe(false);
   });
@@ -178,7 +178,7 @@ describe('useCloseCardAccount', () => {
   it('does nothing when card is not available', async () => {
     mockUseCardData.mockReturnValue({ card: null, hasPhysicalCard: false });
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -196,7 +196,7 @@ describe('useCloseCardAccount', () => {
   it('warns instead of mutating while a close is already in flight', async () => {
     mockLoading = true;
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -217,7 +217,7 @@ describe('useCloseCardAccount', () => {
       data: { cardUpdate: { id: 'card-123', status: CardStatus.Canceled } },
     });
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -233,7 +233,7 @@ describe('useCloseCardAccount', () => {
       data: { cardUpdate: { id: 'card-123', status: CardStatus.Canceled } },
     });
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -257,7 +257,7 @@ describe('useCloseCardAccount', () => {
       error: graphQLErrors('Card not found'),
     });
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -274,7 +274,7 @@ describe('useCloseCardAccount', () => {
       data: { cardUpdate: null },
     });
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -292,7 +292,7 @@ describe('useCloseCardAccount', () => {
   it('shows toast on thrown error', async () => {
     mockCardUpdateMutation.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();
@@ -308,7 +308,7 @@ describe('useCloseCardAccount', () => {
     // Looks off: a non-Error rejection gives the user no feedback at all.
     mockCardUpdateMutation.mockRejectedValue('boom');
 
-    const { result } = renderHook(() => useCloseCardAccount());
+    const { result } = await renderHook(() => useCloseCardAccount());
 
     await act(async () => {
       await result.current.closeCard();

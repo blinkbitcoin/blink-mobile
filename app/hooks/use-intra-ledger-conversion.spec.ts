@@ -54,7 +54,7 @@ const usdToBtcParams: ConversionParams = {
 };
 
 const runExecute = async (request: ConversionParams, onSuccess: jest.Mock) => {
-  const { result } = renderHook(() => useIntraLedgerConversion({ onSuccess }));
+  const { result } = await renderHook(() => useIntraLedgerConversion({ onSuccess }));
   await act(async () => {
     await result.current.execute(request);
   });
@@ -212,10 +212,10 @@ describe('useIntraLedgerConversion', () => {
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
-  it('exposes the mutation loading state', () => {
+  it('exposes the mutation loading state', async () => {
     mockLoadingState.usd = true;
 
-    const { result } = renderHook(() => useIntraLedgerConversion({ onSuccess: jest.fn() }));
+    const { result } = await renderHook(() => useIntraLedgerConversion({ onSuccess: jest.fn() }));
 
     expect(result.current.loading).toBe(true);
   });

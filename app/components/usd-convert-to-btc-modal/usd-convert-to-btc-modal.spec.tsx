@@ -51,7 +51,7 @@ const wrap = (ui: React.ReactElement) => (
   </ThemeProvider>
 );
 
-const renderModal = (props?: { toggleModal?: () => void; isVisible?: boolean }) =>
+const renderModal = async (props?: { toggleModal?: () => void; isVisible?: boolean }) =>
   render(
     wrap(
       <UsdConvertToBtcModal
@@ -74,10 +74,10 @@ describe('UsdConvertToBtcModal', () => {
     });
   });
 
-  it("converts the full balance between the account's own wallets on Transfer", () => {
-    const { getByText } = renderModal();
+  it("converts the full balance between the account's own wallets on Transfer", async () => {
+    const { getByText } = await renderModal();
 
-    fireEvent.press(getByText('Transfer'));
+    await fireEvent.press(getByText('Transfer'));
 
     expect(mockExecute).toHaveBeenCalledWith({
       fromWallet: { id: 'usd-wallet-id', currency: WalletCurrency.Usd },
@@ -86,27 +86,27 @@ describe('UsdConvertToBtcModal', () => {
     });
   });
 
-  it('renders the error box when the conversion reports an error', () => {
+  it('renders the error box when the conversion reports an error', async () => {
     mockUseIntraLedgerConversion.mockReturnValue({
       execute: mockExecute,
       loading: false,
       errorMessage: 'Insufficient balance',
     });
 
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     expect(getByText('Insufficient balance')).toBeTruthy();
   });
 
-  it('cannot be dismissed: it renders no close icon', () => {
-    const { queryByTestId } = renderModal();
+  it('cannot be dismissed: it renders no close icon', async () => {
+    const { queryByTestId } = await renderModal();
 
     expect(queryByTestId('icon-close')).toBeNull();
   });
 
-  it('closes only on success: the conversion onSuccess handler is wired to toggleModal', () => {
+  it('closes only on success: the conversion onSuccess handler is wired to toggleModal', async () => {
     const toggleModal = jest.fn();
-    renderModal({ toggleModal });
+    await renderModal({ toggleModal });
 
     const { onSuccess } = mockUseIntraLedgerConversion.mock.calls[0][0] as {
       onSuccess: () => void;

@@ -1,5 +1,5 @@
 import { AccountTypeSelectionScreen } from '@app/screens/account-type-selection';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
@@ -120,21 +120,21 @@ describe('AccountTypeSelectionScreen', () => {
     });
   });
 
-  it('renders title and description', () => {
-    const { getByText } = render(<AccountTypeSelectionScreen />);
+  it('renders title and description', async () => {
+    const { getByText } = await render(<AccountTypeSelectionScreen />);
 
     expect(getByText('Please choose your preferred type of Blink.')).toBeTruthy();
   });
 
-  it('renders both account options', () => {
-    const { getByText } = render(<AccountTypeSelectionScreen />);
+  it('renders both account options', async () => {
+    const { getByText } = await render(<AccountTypeSelectionScreen />);
 
     expect(getByText('Custodial')).toBeTruthy();
     expect(getByText('Non-custodial')).toBeTruthy();
   });
 
-  it('renders choose method button when nothing selected', () => {
-    const { getByText } = render(<AccountTypeSelectionScreen />);
+  it('renders choose method button when nothing selected', async () => {
+    const { getByText } = await render(<AccountTypeSelectionScreen />);
 
     expect(getByText('Choose method')).toBeTruthy();
   });
@@ -142,10 +142,10 @@ describe('AccountTypeSelectionScreen', () => {
   it('hands self-custodial to the mode choice without locating anyone', async () => {
     mockCheckBlockReason.mockResolvedValue('region');
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
-    fireEvent.press(getByTestId('self-custodial-option'));
-    fireEvent.press(getByTestId('continue-button'));
+    await fireEvent.press(getByTestId('self-custodial-option'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     // Anon must read nothing, and the mode is only chosen on the next screen.
@@ -156,10 +156,10 @@ describe('AccountTypeSelectionScreen', () => {
   });
 
   it('navigates to T&C with trial flow when custodial selected in create mode', async () => {
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
-    fireEvent.press(getByTestId('custodial-option'));
-    fireEvent.press(getByTestId('continue-button'));
+    await fireEvent.press(getByTestId('custodial-option'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('acceptTermsAndConditions', {
@@ -170,10 +170,10 @@ describe('AccountTypeSelectionScreen', () => {
   it('redirects to Unsupported region when custodial is refused in create mode', async () => {
     mockCheckBlockReason.mockResolvedValue('region');
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
-    fireEvent.press(getByTestId('custodial-option'));
-    fireEvent.press(getByTestId('continue-button'));
+    await fireEvent.press(getByTestId('custodial-option'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('unsupportedRegion', { reason: 'region' });
@@ -185,10 +185,10 @@ describe('AccountTypeSelectionScreen', () => {
   it('asks only about the option the user picked', async () => {
     mockCheckBlockReason.mockResolvedValue(null);
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
-    fireEvent.press(getByTestId('custodial-option'));
-    fireEvent.press(getByTestId('continue-button'));
+    await fireEvent.press(getByTestId('custodial-option'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     expect(mockCheckBlockReason).toHaveBeenCalledTimes(1);
@@ -199,10 +199,10 @@ describe('AccountTypeSelectionScreen', () => {
     mockCheckBlockReason.mockResolvedValue('region');
     mockMode.mockReturnValue('restore');
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
-    fireEvent.press(getByTestId('custodial-option'));
-    fireEvent.press(getByTestId('continue-button'));
+    await fireEvent.press(getByTestId('custodial-option'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalledWith('unsupportedRegion', expect.anything());
@@ -216,10 +216,10 @@ describe('AccountTypeSelectionScreen', () => {
   it('navigates to login when custodial selected in restore mode', async () => {
     mockMode.mockReturnValue('restore');
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
-    fireEvent.press(getByTestId('custodial-option'));
-    fireEvent.press(getByTestId('continue-button'));
+    await fireEvent.press(getByTestId('custodial-option'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('login', {
@@ -232,26 +232,26 @@ describe('AccountTypeSelectionScreen', () => {
   it('navigates to restore method screen for self-custodial restore', async () => {
     mockMode.mockReturnValue('restore');
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
-    fireEvent.press(getByTestId('self-custodial-option'));
-    fireEvent.press(getByTestId('continue-button'));
+    await fireEvent.press(getByTestId('self-custodial-option'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialRestoreMethod');
   });
 
   it('does not navigate when nothing selected', async () => {
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
-    fireEvent.press(getByTestId('continue-button'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('uses grey5 as default card background and grey6 when selected', () => {
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+  it('uses grey5 as default card background and grey6 when selected', async () => {
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
     const custodialCard = getByTestId('custodial-option');
     const selfCustodialCard = getByTestId('self-custodial-option');
@@ -263,7 +263,7 @@ describe('AccountTypeSelectionScreen', () => {
       expect.arrayContaining([expect.objectContaining({ backgroundColor: mockCardDefaultBg })]),
     );
 
-    fireEvent.press(custodialCard);
+    await fireEvent.press(custodialCard);
 
     expect(custodialCard.props.style).toEqual(
       expect.arrayContaining([
@@ -276,7 +276,7 @@ describe('AccountTypeSelectionScreen', () => {
   });
 
   it('preselects the survivor when an option stops being offered', async () => {
-    const { getByTestId, rerender } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId, rerender } = await render(<AccountTypeSelectionScreen />);
 
     // Remote config can turn self-custodial off after the screen is already up.
     mockUseAccountTypeOptions.mockReturnValue({
@@ -284,30 +284,30 @@ describe('AccountTypeSelectionScreen', () => {
       defaultSelected: 'custodial',
       selfCustodialTemporarilyDisabled: true,
     });
-    rerender(<AccountTypeSelectionScreen />);
+    await rerender(<AccountTypeSelectionScreen />);
 
-    fireEvent.press(getByTestId('continue-button'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     expect(mockCheckBlockReason).toHaveBeenCalledWith('custodial');
   });
 
-  it('holds the cards still while a check is running', () => {
+  it('holds the cards still while a check is running', async () => {
     mockIsChecking.mockReturnValue(true);
 
-    const { getByTestId, getByText } = render(<AccountTypeSelectionScreen />);
-    fireEvent.press(getByTestId('custodial-option'));
+    const { getByTestId, getByText } = await render(<AccountTypeSelectionScreen />);
+    await fireEvent.press(getByTestId('custodial-option'));
 
     // A selection changed mid-check would leave the answer describing the other option,
     // so the button still asks the user to choose rather than offering to continue.
     expect(getByText('Choose method')).toBeTruthy();
   });
 
-  it('waits for the account count before it can refuse a first signup', () => {
+  it('waits for the account count before it can refuse a first signup', async () => {
     mockIsFirstSignupRuleReady.mockReturnValue(false);
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
-    fireEvent.press(getByTestId('custodial-option'));
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
+    await fireEvent.press(getByTestId('custodial-option'));
 
     expect(getByTestId('continue-button').props.disabled).toBe(true);
   });
@@ -319,45 +319,45 @@ describe('AccountTypeSelectionScreen', () => {
    * registry also re-hydrates when the active account changes, which could bring the wait
    * back mid-session and swallow a press.
    */
-  it('does not wait for the account count in restore mode', () => {
+  it('does not wait for the account count in restore mode', async () => {
     mockIsFirstSignupRuleReady.mockReturnValue(false);
     mockMode.mockReturnValue('restore');
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
-    fireEvent.press(getByTestId('custodial-option'));
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
+    await fireEvent.press(getByTestId('custodial-option'));
 
     expect(getByTestId('continue-button').props.disabled).toBe(false);
   });
 
-  it('does not wait for the account count when restoring self-custodial', () => {
+  it('does not wait for the account count when restoring self-custodial', async () => {
     mockIsFirstSignupRuleReady.mockReturnValue(false);
     mockMode.mockReturnValue('restore');
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
-    fireEvent.press(getByTestId('self-custodial-option'));
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
+    await fireEvent.press(getByTestId('self-custodial-option'));
 
     expect(getByTestId('continue-button').props.disabled).toBe(false);
   });
 
   /** A self-custodial creation is refused after the mode screen, if at all, so this screen
    *  has nothing to hold it for. */
-  it('does not wait for the account count when creating self-custodial', () => {
+  it('does not wait for the account count when creating self-custodial', async () => {
     mockIsFirstSignupRuleReady.mockReturnValue(false);
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
-    fireEvent.press(getByTestId('self-custodial-option'));
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
+    await fireEvent.press(getByTestId('self-custodial-option'));
 
     expect(getByTestId('continue-button').props.disabled).toBe(false);
   });
 
-  it('renders only the cards the offered options name', () => {
+  it('renders only the cards the offered options name', async () => {
     mockUseAccountTypeOptions.mockReturnValue({
       options: ['selfCustodial'],
       defaultSelected: 'selfCustodial',
       selfCustodialTemporarilyDisabled: false,
     });
 
-    const { queryByTestId } = render(<AccountTypeSelectionScreen />);
+    const { queryByTestId } = await render(<AccountTypeSelectionScreen />);
 
     expect(queryByTestId('custodial-option')).toBeNull();
     expect(queryByTestId('self-custodial-option')).toBeTruthy();
@@ -370,23 +370,23 @@ describe('AccountTypeSelectionScreen', () => {
       selfCustodialTemporarilyDisabled: false,
     });
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
-    fireEvent.press(getByTestId('continue-button'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialChooseExperience', {
       onContinue: { route: 'acceptTermsAndConditions' },
     });
   });
 
-  it('hides self-custodial card and shows the disabled banner when feature flag is off', () => {
+  it('hides self-custodial card and shows the disabled banner when feature flag is off', async () => {
     mockUseAccountTypeOptions.mockReturnValue({
       options: ['custodial'],
       defaultSelected: 'custodial',
       selfCustodialTemporarilyDisabled: true,
     });
 
-    const { queryByTestId, getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { queryByTestId, getByTestId } = await render(<AccountTypeSelectionScreen />);
 
     expect(queryByTestId('self-custodial-option')).toBeNull();
     expect(queryByTestId('custodial-option')).toBeTruthy();
@@ -401,12 +401,15 @@ describe('AccountTypeSelectionScreen', () => {
       }),
     );
 
-    const { getByTestId, unmount } = render(<AccountTypeSelectionScreen />);
-    fireEvent.press(getByTestId('custodial-option'));
-    fireEvent.press(getByTestId('continue-button'));
-    unmount();
+    const { getByTestId, unmount } = await render(<AccountTypeSelectionScreen />);
+    await fireEvent.press(getByTestId('custodial-option'));
+    /** Not awaited: the press settles only once the check answers, which is after unmount. */
+    const pressContinue = fireEvent.press(getByTestId('continue-button'));
+    await waitFor(() => expect(mockCheckBlockReason).toHaveBeenCalledTimes(1));
+    await unmount();
 
     resolveCheck('region');
+    await pressContinue;
     await flushEffects();
 
     // Pushing a screen onto whatever the user moved to would be a jump they never asked for.
@@ -416,8 +419,8 @@ describe('AccountTypeSelectionScreen', () => {
   it('holds the continue button while the check runs', async () => {
     mockIsChecking.mockReturnValue(true);
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
-    fireEvent.press(getByTestId('continue-button'));
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     expect(mockCheckBlockReason).not.toHaveBeenCalled();
@@ -428,9 +431,9 @@ describe('AccountTypeSelectionScreen', () => {
     mockMode.mockReturnValue('restore');
     mockCheckBlockReason.mockResolvedValue('region');
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
-    fireEvent.press(getByTestId('custodial-option'));
-    fireEvent.press(getByTestId('continue-button'));
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
+    await fireEvent.press(getByTestId('custodial-option'));
+    await fireEvent.press(getByTestId('continue-button'));
     await flushEffects();
 
     // A restore opens no account, so it never reads the connection nor is refused for it.
@@ -438,7 +441,7 @@ describe('AccountTypeSelectionScreen', () => {
     expect(mockNavigate).not.toHaveBeenCalledWith('unsupportedRegion', expect.anything());
   });
 
-  it('renders both options on restore even when running from a country blocked for custodial creation', () => {
+  it('renders both options on restore even when running from a country blocked for custodial creation', async () => {
     mockMode.mockReturnValue('restore');
     mockUseAccountTypeOptions.mockReturnValue({
       options: ['selfCustodial', 'custodial'],
@@ -446,7 +449,7 @@ describe('AccountTypeSelectionScreen', () => {
       selfCustodialTemporarilyDisabled: false,
     });
 
-    const { getByTestId } = render(<AccountTypeSelectionScreen />);
+    const { getByTestId } = await render(<AccountTypeSelectionScreen />);
 
     expect(getByTestId('custodial-option')).toBeTruthy();
     expect(getByTestId('self-custodial-option')).toBeTruthy();

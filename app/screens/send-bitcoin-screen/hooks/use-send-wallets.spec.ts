@@ -70,7 +70,7 @@ describe('useSendWallets', () => {
     mockIsRegionPending.mockReturnValue(false);
   });
 
-  it('returns wallets when self-custodial', () => {
+  it('returns wallets when self-custodial', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       isReady: true,
@@ -79,7 +79,7 @@ describe('useSendWallets', () => {
     mockIsAuthed.mockReturnValue(false);
     mockDetailsQuery.mockReturnValue({ data: undefined, loading: false });
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.wallets).toHaveLength(2);
     expect(result.current.defaultWallet?.id).toBe('btc-w1');
@@ -88,7 +88,7 @@ describe('useSendWallets', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it('returns custodial wallets when authenticated', () => {
+  it('returns custodial wallets when authenticated', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: false,
       isReady: false,
@@ -111,7 +111,7 @@ describe('useSendWallets', () => {
       loading: false,
     });
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.defaultWallet?.id).toBe('cust-btc');
     expect(result.current.btcWallet?.id).toBe('cust-btc');
@@ -119,7 +119,7 @@ describe('useSendWallets', () => {
     expect(result.current.network).toBe('mainnet');
   });
 
-  it('returns loading true when self-custodial wallet not ready', () => {
+  it('returns loading true when self-custodial wallet not ready', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       isReady: false,
@@ -128,12 +128,12 @@ describe('useSendWallets', () => {
     mockIsAuthed.mockReturnValue(false);
     mockDetailsQuery.mockReturnValue({ data: undefined, loading: false });
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.loading).toBe(true);
   });
 
-  it('defaults self-custodial wallet to BTC', () => {
+  it('defaults self-custodial wallet to BTC', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       isReady: true,
@@ -142,12 +142,12 @@ describe('useSendWallets', () => {
     mockIsAuthed.mockReturnValue(false);
     mockDetailsQuery.mockReturnValue({ data: undefined, loading: false });
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.defaultWallet?.walletCurrency).toBe(WalletCurrency.Btc);
   });
 
-  it('honors the per-account self-custodial default currency from persistent state', () => {
+  it('honors the per-account self-custodial default currency from persistent state', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       isReady: true,
@@ -160,12 +160,12 @@ describe('useSendWallets', () => {
       selfCustodialDefaultWalletCurrencyByAccountId: { 'self-custodial-id': 'USD' },
     });
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.defaultWallet?.id).toBe('usd-w1');
   });
 
-  it('falls back to BTC when preferred USD wallet is missing', () => {
+  it('falls back to BTC when preferred USD wallet is missing', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       isReady: true,
@@ -178,12 +178,12 @@ describe('useSendWallets', () => {
       selfCustodialDefaultWalletCurrencyByAccountId: { 'self-custodial-id': 'USD' },
     });
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.defaultWallet?.id).toBe('btc-w1');
   });
 
-  it('restricts a self-custodial send to Bitcoin only when the dollar balance is restricted', () => {
+  it('restricts a self-custodial send to Bitcoin only when the dollar balance is restricted', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       isReady: true,
@@ -193,7 +193,7 @@ describe('useSendWallets', () => {
     mockDetailsQuery.mockReturnValue({ data: undefined, loading: false });
     mockUseDollarBalanceRestricted.mockReturnValue(true);
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.wallets).toHaveLength(1);
     expect(result.current.wallets?.[0]?.walletCurrency).toBe(WalletCurrency.Btc);
@@ -201,7 +201,7 @@ describe('useSendWallets', () => {
     expect(result.current.usdWallet).toBeUndefined();
   });
 
-  it('restricts a custodial send to Bitcoin only when the dollar balance is restricted', () => {
+  it('restricts a custodial send to Bitcoin only when the dollar balance is restricted', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: false,
       isReady: false,
@@ -225,7 +225,7 @@ describe('useSendWallets', () => {
     });
     mockUseDollarBalanceRestricted.mockReturnValue(true);
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.wallets).toHaveLength(1);
     expect(result.current.defaultWallet?.id).toBe('cust-btc');
@@ -233,7 +233,7 @@ describe('useSendWallets', () => {
     expect(result.current.network).toBe('mainnet');
   });
 
-  it('holds the self-custodial send list while the region is pending', () => {
+  it('holds the self-custodial send list while the region is pending', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       isReady: true,
@@ -244,12 +244,12 @@ describe('useSendWallets', () => {
     mockUseDollarBalanceRestricted.mockReturnValue(false);
     mockIsRegionPending.mockReturnValue(true);
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.loading).toBe(true);
   });
 
-  it('holds the custodial send list while the region is pending', () => {
+  it('holds the custodial send list while the region is pending', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: false,
       isReady: false,
@@ -273,12 +273,12 @@ describe('useSendWallets', () => {
     mockUseDollarBalanceRestricted.mockReturnValue(false);
     mockIsRegionPending.mockReturnValue(true);
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.loading).toBe(true);
   });
 
-  it('releases the send list once the region settles unrestricted', () => {
+  it('releases the send list once the region settles unrestricted', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       isReady: true,
@@ -289,13 +289,13 @@ describe('useSendWallets', () => {
     mockUseDollarBalanceRestricted.mockReturnValue(false);
     mockIsRegionPending.mockReturnValue(false);
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.loading).toBe(false);
     expect(result.current.usdWallet?.id).toBe('usd-w1');
   });
 
-  it('leaves wallets untouched when restricted but no Bitcoin wallet exists', () => {
+  it('leaves wallets untouched when restricted but no Bitcoin wallet exists', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       isReady: true,
@@ -305,7 +305,7 @@ describe('useSendWallets', () => {
     mockDetailsQuery.mockReturnValue({ data: undefined, loading: false });
     mockUseDollarBalanceRestricted.mockReturnValue(true);
 
-    const { result } = renderHook(() => useSendWallets());
+    const { result } = await renderHook(() => useSendWallets());
 
     expect(result.current.wallets).toHaveLength(1);
     expect(result.current.usdWallet?.id).toBe('usd-w1');
@@ -317,7 +317,7 @@ describe('useSendBalances', () => {
     jest.clearAllMocks();
   });
 
-  it('returns wallet balances when self-custodial', () => {
+  it('returns wallet balances when self-custodial', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       wallets: [btcWallet, usdWallet],
@@ -325,13 +325,13 @@ describe('useSendBalances', () => {
     mockIsAuthed.mockReturnValue(false);
     mockConfirmationQuery.mockReturnValue({ data: undefined });
 
-    const { result } = renderHook(() => useSendBalances());
+    const { result } = await renderHook(() => useSendBalances());
 
     expect(result.current.btcWallet?.balance).toBe(5000);
     expect(result.current.usdWallet?.balance).toBe(100);
   });
 
-  it('returns custodial balances when authenticated', () => {
+  it('returns custodial balances when authenticated', async () => {
     mockActiveWallet.mockReturnValue({
       isSelfCustodial: false,
       wallets: [],
@@ -350,7 +350,7 @@ describe('useSendBalances', () => {
       },
     });
 
-    const { result } = renderHook(() => useSendBalances());
+    const { result } = await renderHook(() => useSendBalances());
 
     expect(result.current.btcWallet?.balance).toBe(10000);
     expect(result.current.usdWallet?.balance).toBe(500);

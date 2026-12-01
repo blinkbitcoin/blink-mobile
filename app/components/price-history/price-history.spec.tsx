@@ -199,7 +199,7 @@ describe('PriceHistory', () => {
     );
   });
 
-  it('renders the latest price as the visible price text', () => {
+  it('renders the latest price as the visible price text', async () => {
     mockUseBtcPriceListQuery.mockReturnValue({
       loading: false,
       data: {
@@ -210,7 +210,7 @@ describe('PriceHistory', () => {
       },
     });
 
-    const { getByTestId, getAllByDisplayValue } = render(<PriceHistory />);
+    const { getByTestId, getAllByDisplayValue } = await render(<PriceHistory />);
 
     // The wrapping View carries the satPrice testID; the AnimatedText sits inside.
     expect(getByTestId('sat-price')).toBeTruthy();
@@ -219,15 +219,15 @@ describe('PriceHistory', () => {
     expect(getAllByDisplayValue('$100000.00').length).toBeGreaterThan(0);
   });
 
-  it('renders an empty price string while loading', () => {
+  it('renders an empty price string while loading', async () => {
     mockUseBtcPriceListQuery.mockReturnValue({ loading: true, data: undefined });
 
-    const { getAllByDisplayValue } = render(<PriceHistory />);
+    const { getAllByDisplayValue } = await render(<PriceHistory />);
 
     expect(getAllByDisplayValue('').length).toBeGreaterThan(0);
   });
 
-  it('still surfaces the latest price even when intermediate prices are null', () => {
+  it('still surfaces the latest price even when intermediate prices are null', async () => {
     mockUseBtcPriceListQuery.mockReturnValue({
       loading: false,
       data: {
@@ -239,7 +239,7 @@ describe('PriceHistory', () => {
       },
     });
 
-    const { getAllByDisplayValue } = render(<PriceHistory />);
+    const { getAllByDisplayValue } = await render(<PriceHistory />);
 
     // 1_200_000_000 / 10^4 = 120000
     expect(getAllByDisplayValue('$120000.00').length).toBeGreaterThan(0);
@@ -252,10 +252,10 @@ describe('PriceHistory', () => {
     },
   });
 
-  it("asks for the last day's prices, uncached, by default", () => {
+  it("asks for the last day's prices, uncached, by default", async () => {
     mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-    const { getByTestId } = render(<PriceHistory />);
+    const { getByTestId } = await render(<PriceHistory />);
 
     expect(mockUseBtcPriceListQuery).toHaveBeenCalledWith({
       fetchPolicy: 'no-cache',
@@ -264,71 +264,71 @@ describe('PriceHistory', () => {
     expect(getByTestId('range')).toHaveTextContent('25.00% Last 24 hours');
   });
 
-  it('shows a rise over the range as a green percentage', () => {
+  it('shows a rise over the range as a green percentage', async () => {
     mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-    const { getByText } = render(<PriceHistory />);
+    const { getByText } = await render(<PriceHistory />);
 
     expect(getByText(/^25\.00%/)).toHaveStyle({ color: '#0f0', fontWeight: 'bold' });
   });
 
-  it('shows a fall over the range as a red percentage', () => {
+  it('shows a fall over the range as a red percentage', async () => {
     mockUseBtcPriceListQuery.mockReturnValue(twoPoints(1_000_000_000, 800_000_000));
 
-    const { getByText } = render(<PriceHistory />);
+    const { getByText } = await render(<PriceHistory />);
 
     expect(getByText(/^-20\.00%/)).toHaveStyle({ color: '#f00' });
   });
 
-  it('shows a flat 0.00% in red when there are no prices to compare', () => {
+  it('shows a flat 0.00% in red when there are no prices to compare', async () => {
     mockUseBtcPriceListQuery.mockReturnValue({
       loading: false,
       data: { btcPriceList: [] },
     });
 
-    const { getByText } = render(<PriceHistory />);
+    const { getByText } = await render(<PriceHistory />);
 
     // A flat price reads as red: only a strict rise is coloured green.
     expect(getByText(/^0\.00%/)).toHaveStyle({ color: '#f00' });
   });
 
-  it('shows a spinner instead of the chart while loading', () => {
+  it('shows a spinner instead of the chart while loading', async () => {
     mockUseBtcPriceListQuery.mockReturnValue({ loading: true, data: undefined });
 
-    const { queryByTestId } = render(<PriceHistory />);
+    const { queryByTestId } = await render(<PriceHistory />);
 
     expect(queryByTestId('cartesian-chart')).toBeNull();
     expect(queryByTestId('range')).toBeNull();
   });
 
-  it('keeps the spinner while a refetch is loading over old data', () => {
+  it('keeps the spinner while a refetch is loading over old data', async () => {
     mockUseBtcPriceListQuery.mockReturnValue({
       ...twoPoints(800_000_000, 1_000_000_000),
       loading: true,
     });
 
-    const { queryByTestId } = render(<PriceHistory />);
+    const { queryByTestId } = await render(<PriceHistory />);
 
     expect(queryByTestId('cartesian-chart')).toBeNull();
   });
 
-  it('draws the chart once prices have loaded, with no tooltip while idle', () => {
+  it('draws the chart once prices have loaded, with no tooltip while idle', async () => {
     mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-    const { getByTestId } = render(<PriceHistory />);
+    const { getByTestId } = await render(<PriceHistory />);
 
     expect(getByTestId('cartesian-chart')).toBeTruthy();
     expect(mockCircle).not.toHaveBeenCalled();
   });
 
-  it("shows the query's error message", () => {
+  it("shows the query's error message", async () => {
     mockUseBtcPriceListQuery.mockReturnValue({
       loading: false,
       data: undefined,
       error: new Error('price service down'),
     });
 
-    const { getByTestId } = render(<PriceHistory />);
+    const { getByTestId } = await render(<PriceHistory />);
 
     expect(getByTestId('error-box')).toHaveTextContent('price service down');
   });
@@ -339,13 +339,13 @@ describe('PriceHistory', () => {
     ['1Y', 'ONE_YEAR', 'Last year'],
     ['5Y', 'FIVE_YEARS', 'Last 5 years'],
     ['1D', 'ONE_DAY', 'Last 24 hours'],
-  ])('switches to the %s range and labels it', (button, range, label) => {
+  ])('switches to the %s range and labels it', async (button, range, label) => {
     mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
-    const { getByTestId } = render(<PriceHistory />);
+    const { getByTestId } = await render(<PriceHistory />);
 
     // Start from another range so pressing 1D is a real change too.
-    fireEvent.press(getByTestId(button === '1D' ? 'range-1W' : 'range-1D'));
-    fireEvent.press(getByTestId(`range-${button}`));
+    await fireEvent.press(getByTestId(button === '1D' ? 'range-1W' : 'range-1D'));
+    await fireEvent.press(getByTestId(`range-${button}`));
 
     expect(mockUseBtcPriceListQuery).toHaveBeenLastCalledWith({
       fetchPolicy: 'no-cache',
@@ -354,11 +354,11 @@ describe('PriceHistory', () => {
     expect(getByTestId('range')).toHaveTextContent(`25.00% ${label}`);
   });
 
-  it('highlights only the selected range button', () => {
+  it('highlights only the selected range button', async () => {
     mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
-    const { getByTestId, getByText } = render(<PriceHistory />);
+    const { getByTestId, getByText } = await render(<PriceHistory />);
 
-    fireEvent.press(getByTestId('range-1M'));
+    await fireEvent.press(getByTestId('range-1M'));
 
     expect(getByTestId('range-1M')).toHaveStyle({ backgroundColor: '#fc5805' });
     expect(getByTestId('range-1D')).toHaveStyle({ backgroundColor: 'transparent' });
@@ -371,11 +371,11 @@ describe('PriceHistory', () => {
       mockChartPress.isActive = true;
     });
 
-    it('shows the price and time under the finger instead of the range summary', () => {
+    it('shows the price and time under the finger instead of the range summary', async () => {
       mockChartPress.y = 80_000;
       mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-      const { getAllByDisplayValue, queryByTestId } = render(<PriceHistory />);
+      const { getAllByDisplayValue, queryByTestId } = await render(<PriceHistory />);
 
       const expectedTime = new Date(1700000000 * 1000).toLocaleString(undefined, {
         year: 'numeric',
@@ -389,10 +389,10 @@ describe('PriceHistory', () => {
       expect(queryByTestId('range')).toBeNull();
     });
 
-    it('marks the pressed point with a primary-coloured dot', () => {
+    it('marks the pressed point with a primary-coloured dot', async () => {
       mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-      render(<PriceHistory />);
+      await render(<PriceHistory />);
 
       expect(mockCircle).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -404,11 +404,11 @@ describe('PriceHistory', () => {
       );
     });
 
-    it('shows blank price and time when no point matches the finger', () => {
+    it('shows blank price and time when no point matches the finger', async () => {
       mockChartPress.y = 12345;
       mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-      const { getAllByDisplayValue, queryByDisplayValue } = render(<PriceHistory />);
+      const { getAllByDisplayValue, queryByDisplayValue } = await render(<PriceHistory />);
 
       expect(getAllByDisplayValue('')).toHaveLength(2);
       expect(queryByDisplayValue('$100000.00')).toBeNull();

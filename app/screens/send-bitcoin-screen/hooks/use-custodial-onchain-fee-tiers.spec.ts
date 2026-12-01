@@ -1,7 +1,7 @@
 import { FeeTierOption, FeeUnit } from '@app/screens/send-bitcoin-screen/hooks/fee-tiers.types';
 import { useCustodialOnchainFeeTiers } from '@app/screens/send-bitcoin-screen/hooks/use-custodial-onchain-fee-tiers';
 import { OnchainFeeQuote } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { graphQLErrors, networkFailure } from '../../../../__tests__/helpers/apollo-errors';
 
 const mockFetchBtcFees = jest.fn();
@@ -49,8 +49,8 @@ describe('useCustodialOnchainFeeTiers', () => {
     jest.clearAllMocks();
   });
 
-  it('returns zeroed tiers and no error before an amount is set', () => {
-    const { result } = renderHook(() =>
+  it('returns zeroed tiers and no error before an amount is set', async () => {
+    const { result } = await renderHook(() =>
       useCustodialOnchainFeeTiers({ ...btcParams, amount: undefined }),
     );
 
@@ -61,16 +61,16 @@ describe('useCustodialOnchainFeeTiers', () => {
     expect(mockFetchBtcFees).not.toHaveBeenCalled();
   });
 
-  it('does not quote without a wallet, an address or a quote variant', () => {
-    renderHook(() => useCustodialOnchainFeeTiers({ ...btcParams, walletId: undefined }));
-    renderHook(() => useCustodialOnchainFeeTiers({ ...btcParams, address: undefined }));
-    renderHook(() => useCustodialOnchainFeeTiers({ ...btcParams, quote: undefined }));
+  it('does not quote without a wallet, an address or a quote variant', async () => {
+    await renderHook(() => useCustodialOnchainFeeTiers({ ...btcParams, walletId: undefined }));
+    await renderHook(() => useCustodialOnchainFeeTiers({ ...btcParams, address: undefined }));
+    await renderHook(() => useCustodialOnchainFeeTiers({ ...btcParams, quote: undefined }));
 
     expect(mockFetchBtcFees).not.toHaveBeenCalled();
   });
 
-  it('carries the backend payout windows as each tier eta', () => {
-    const { result } = renderHook(() =>
+  it('carries the backend payout windows as each tier eta', async () => {
+    const { result } = await renderHook(() =>
       useCustodialOnchainFeeTiers({ ...btcParams, amount: undefined }),
     );
 
@@ -82,7 +82,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('quotes a btc wallet through the sats query and maps every tier', async () => {
     mockFetchBtcFees.mockResolvedValue(feeResponse(900, 600, 300));
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(900);
@@ -101,7 +101,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('quotes a usd wallet through the cents query', async () => {
     mockFetchUsdFees.mockResolvedValue(feeResponse(50, 30, 20));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCustodialOnchainFeeTiers({
         walletId: 'usd-wallet',
         address: 'bc1qtest',
@@ -123,7 +123,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('quotes a usd wallet as-btc-denominated when the destination fixed the amount', async () => {
     mockFetchUsdAsBtcFees.mockResolvedValue(feeResponse(70, 40, 25));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCustodialOnchainFeeTiers({
         walletId: 'usd-wallet',
         address: 'bc1qtest',
@@ -145,7 +145,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('marks a cents quote as cents and a sats quote as sats', async () => {
     mockFetchUsdFees.mockResolvedValue(feeResponse(50, 30, 20));
 
-    const { result: usd } = renderHook(() =>
+    const { result: usd } = await renderHook(() =>
       useCustodialOnchainFeeTiers({
         walletId: 'usd-wallet',
         address: 'bc1qtest',
@@ -163,7 +163,7 @@ describe('useCustodialOnchainFeeTiers', () => {
 
     mockFetchBtcFees.mockResolvedValue(feeResponse(900, 600, 300));
 
-    const { result: btc } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result: btc } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(btc.current.tiers[FeeTierOption.Fast].feeAmount).toBe(900);
@@ -174,7 +174,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('marks a usd wallet quoting a fixed btc amount as cents', async () => {
     mockFetchUsdAsBtcFees.mockResolvedValue(feeResponse(70, 40, 25));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCustodialOnchainFeeTiers({
         walletId: 'usd-wallet',
         address: 'bc1qtest',
@@ -193,7 +193,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('flags an error and zeroes the tiers when the quote rejects', async () => {
     mockFetchBtcFees.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -206,7 +206,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('flags an error when the response carries no data', async () => {
     mockFetchBtcFees.mockResolvedValue({ data: undefined });
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -216,7 +216,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('leaves a quoted fee unreported', async () => {
     mockFetchBtcFees.mockResolvedValue(feeResponse(900, 600, 300));
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(false);
@@ -233,7 +233,7 @@ describe('useCustodialOnchainFeeTiers', () => {
     const rejection = graphQLErrors('Amount is too small to send onchain');
     mockFetchBtcFees.mockResolvedValue({ data: undefined, error: rejection });
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -249,7 +249,7 @@ describe('useCustodialOnchainFeeTiers', () => {
     const outage = networkFailure();
     mockFetchBtcFees.mockResolvedValue({ data: undefined, error: outage });
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -262,7 +262,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('records an empty response that carries no cause', async () => {
     mockFetchBtcFees.mockResolvedValue({ data: undefined });
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -279,7 +279,7 @@ describe('useCustodialOnchainFeeTiers', () => {
     const thrown = new Error('execute threw');
     mockFetchBtcFees.mockRejectedValue(thrown);
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -292,7 +292,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('clears a previous error once a later quote succeeds', async () => {
     mockFetchBtcFees.mockRejectedValueOnce(new Error('network down'));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useCustodialOnchainFeeTiers>[0]) =>
         useCustodialOnchainFeeTiers(props),
       { initialProps: btcParams },
@@ -303,7 +303,7 @@ describe('useCustodialOnchainFeeTiers', () => {
     });
 
     mockFetchBtcFees.mockResolvedValue(feeResponse(900, 600, 300));
-    rerender({ ...btcParams, amount: 60_000 });
+    await rerender({ ...btcParams, amount: 60_000 });
 
     await waitFor(() => {
       expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(900);
@@ -314,7 +314,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it("drops the previous amount's fees while the next quote is in flight", async () => {
     mockFetchBtcFees.mockResolvedValueOnce(feeResponse(900, 600, 300));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useCustodialOnchainFeeTiers>[0]) =>
         useCustodialOnchainFeeTiers(props),
       { initialProps: btcParams },
@@ -332,7 +332,7 @@ describe('useCustodialOnchainFeeTiers', () => {
           // deliberately never resolves
         }),
     );
-    rerender({ ...btcParams, amount: 99_000 });
+    await rerender({ ...btcParams, amount: 99_000 });
 
     await waitFor(() => {
       expect(result.current.isQuoting).toBe(true);
@@ -344,7 +344,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('stops quoting once the response lands', async () => {
     mockFetchBtcFees.mockResolvedValue(feeResponse(900, 600, 300));
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(900);
@@ -355,7 +355,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('stops quoting when the request fails', async () => {
     mockFetchBtcFees.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -363,7 +363,7 @@ describe('useCustodialOnchainFeeTiers', () => {
     expect(result.current.isQuoting).toBe(false);
   });
 
-  it('quotes on the very render the params arrive, not a render later', () => {
+  it('quotes on the very render the params arrive, not a render later', async () => {
     mockFetchBtcFees.mockImplementation(
       () =>
         new Promise(() => {
@@ -377,7 +377,7 @@ describe('useCustodialOnchainFeeTiers', () => {
      * already in hand. Read before any effect flush, a flag set from an effect would still
      * be false here and paint bare tier names with no spinner.
      */
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useCustodialOnchainFeeTiers>[0]) =>
         useCustodialOnchainFeeTiers(props),
       { initialProps: { ...btcParams, amount: undefined } },
@@ -385,21 +385,21 @@ describe('useCustodialOnchainFeeTiers', () => {
 
     expect(result.current.isQuoting).toBe(false);
 
-    rerender(btcParams);
+    await rerender(btcParams);
 
     expect(result.current.isQuoting).toBe(true);
   });
 
-  it('is not quoting on first render when a param is missing', () => {
-    const { result } = renderHook(() =>
+  it('is not quoting on first render when a param is missing', async () => {
+    const { result } = await renderHook(() =>
       useCustodialOnchainFeeTiers({ ...btcParams, amount: undefined }),
     );
 
     expect(result.current.isQuoting).toBe(false);
   });
 
-  it('has no quote before an amount is set', () => {
-    const { result } = renderHook(() =>
+  it('has no quote before an amount is set', async () => {
+    const { result } = await renderHook(() =>
       useCustodialOnchainFeeTiers({ ...btcParams, amount: undefined }),
     );
 
@@ -408,12 +408,22 @@ describe('useCustodialOnchainFeeTiers', () => {
   });
 
   it('has a quote only once the response lands', async () => {
-    mockFetchBtcFees.mockResolvedValue(feeResponse(900, 600, 300));
+    // The response is held back: the awaited render would otherwise already have
+    // flushed a response that resolved straight away.
+    let landResponse: (value: unknown) => void = () => {};
+    mockFetchBtcFees.mockReturnValue(
+      new Promise((resolve) => {
+        landResponse = resolve;
+      }),
+    );
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     expect(result.current.hasQuote).toBe(false);
 
+    await act(async () => {
+      landResponse(feeResponse(900, 600, 300));
+    });
     await waitFor(() => {
       expect(result.current.hasQuote).toBe(true);
     });
@@ -422,7 +432,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('has no quote when the request fails', async () => {
     mockFetchBtcFees.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() => useCustodialOnchainFeeTiers(btcParams));
+    const { result } = await renderHook(() => useCustodialOnchainFeeTiers(btcParams));
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(true);
@@ -433,7 +443,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('drops the quote on the very render the amount changes', async () => {
     mockFetchBtcFees.mockResolvedValueOnce(feeResponse(900, 600, 300));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useCustodialOnchainFeeTiers>[0]) =>
         useCustodialOnchainFeeTiers(props),
       { initialProps: btcParams },
@@ -449,14 +459,14 @@ describe('useCustodialOnchainFeeTiers', () => {
           // deliberately never resolves
         }),
     );
-    rerender({ ...btcParams, amount: 99_000 });
+    await rerender({ ...btcParams, amount: 99_000 });
 
     // Read before the effect fires: the fee on hand was quoted for the previous amount.
     expect(result.current.hasQuote).toBe(false);
   });
 
   it('never quotes without the params it needs', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCustodialOnchainFeeTiers({ ...btcParams, amount: undefined }),
     );
 
@@ -468,7 +478,7 @@ describe('useCustodialOnchainFeeTiers', () => {
   it('drops a previous failure as soon as the next quote starts, not when it lands', async () => {
     mockFetchBtcFees.mockRejectedValueOnce(new Error('network down'));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useCustodialOnchainFeeTiers>[0]) =>
         useCustodialOnchainFeeTiers(props),
       { initialProps: btcParams },
@@ -485,7 +495,7 @@ describe('useCustodialOnchainFeeTiers', () => {
           // deliberately never resolves
         }),
     );
-    rerender({ ...btcParams, amount: 60_000 });
+    await rerender({ ...btcParams, amount: 60_000 });
 
     await waitFor(() => {
       expect(result.current.hasError).toBe(false);
@@ -502,13 +512,13 @@ describe('useCustodialOnchainFeeTiers', () => {
     );
     mockFetchBtcFees.mockResolvedValue(feeResponse(111, 222, 333));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useCustodialOnchainFeeTiers>[0]) =>
         useCustodialOnchainFeeTiers(props),
       { initialProps: btcParams },
     );
 
-    rerender({ ...btcParams, amount: 99_000 });
+    await rerender({ ...btcParams, amount: 99_000 });
 
     await waitFor(() => {
       expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(111);
@@ -532,13 +542,13 @@ describe('useCustodialOnchainFeeTiers', () => {
     );
     mockFetchBtcFees.mockResolvedValue(feeResponse(111, 222, 333));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: Parameters<typeof useCustodialOnchainFeeTiers>[0]) =>
         useCustodialOnchainFeeTiers(props),
       { initialProps: btcParams },
     );
 
-    rerender({ ...btcParams, amount: 99_000 });
+    await rerender({ ...btcParams, amount: 99_000 });
 
     await waitFor(() => {
       expect(result.current.tiers[FeeTierOption.Fast].feeAmount).toBe(111);

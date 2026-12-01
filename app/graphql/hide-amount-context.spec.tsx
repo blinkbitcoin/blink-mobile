@@ -19,24 +19,24 @@ beforeEach(() => {
 });
 
 describe('useHideAmount', () => {
-  it('defaults to showing amounts outside a provider', () => {
-    render(<Consumer />);
+  it('defaults to showing amounts outside a provider', async () => {
+    await render(<Consumer />);
 
     expect(screen.getByText('shown')).toBeTruthy();
     expect(captured?.hideAmount).toBe(false);
   });
 
-  it('defaults to a toggle that does nothing', () => {
-    render(<Consumer />);
+  it('defaults to a toggle that does nothing', async () => {
+    await render(<Consumer />);
 
     expect(captured?.toggleHideAmount()).toBeUndefined();
     expect(screen.getByText('shown')).toBeTruthy();
   });
 
-  it('returns the value given by the provider', () => {
+  it('returns the value given by the provider', async () => {
     const toggleHideAmount = jest.fn();
 
-    render(
+    await render(
       <HideAmountContextProvider value={{ hideAmount: true, toggleHideAmount }}>
         <Consumer />
       </HideAmountContextProvider>,

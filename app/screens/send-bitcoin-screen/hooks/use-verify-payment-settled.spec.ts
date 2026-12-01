@@ -137,7 +137,7 @@ describe('useVerifyPaymentSettled', () => {
       withTransactions([sendTx(TxStatus.Success)]),
     );
 
-    const { result } = renderHook(() => useVerifyPaymentSettled());
+    const { result } = await renderHook(() => useVerifyPaymentSettled());
     await expect(
       result.current({ walletId: 'wallet-1', paymentRequest: MAINNET_INVOICE }),
     ).resolves.toEqual({ status: 'SUCCESS', createdAt: 1700000000 });
@@ -148,7 +148,7 @@ describe('useVerifyPaymentSettled', () => {
   });
 
   it('resolves undefined without querying when the invoice is undecodable', async () => {
-    const { result } = renderHook(() => useVerifyPaymentSettled());
+    const { result } = await renderHook(() => useVerifyPaymentSettled());
     await expect(
       result.current({ walletId: 'wallet-1', paymentRequest: 'not-an-invoice' }),
     ).resolves.toBeUndefined();
@@ -158,7 +158,7 @@ describe('useVerifyPaymentSettled', () => {
   it('resolves undefined without querying when the network is unknown', async () => {
     mockUnauthedQuery.mockReturnValue({ data: undefined });
 
-    const { result } = renderHook(() => useVerifyPaymentSettled());
+    const { result } = await renderHook(() => useVerifyPaymentSettled());
     await expect(
       result.current({ walletId: 'wallet-1', paymentRequest: MAINNET_INVOICE }),
     ).resolves.toBeUndefined();
@@ -170,7 +170,7 @@ describe('useVerifyPaymentSettled', () => {
     try {
       mockExecuteTransactionsByPaymentHash.mockResolvedValue(withTransactions([]));
 
-      const { result } = renderHook(() => useVerifyPaymentSettled());
+      const { result } = await renderHook(() => useVerifyPaymentSettled());
       const outcome = result.current({
         walletId: 'wallet-1',
         paymentRequest: MAINNET_INVOICE,

@@ -88,7 +88,7 @@ describe('RestoreMethodScreen', () => {
   });
 
   it('renders the hero icon with the green color', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <RestoreMethodScreen />
       </ContextForScreen>,
@@ -103,26 +103,26 @@ describe('RestoreMethodScreen', () => {
   });
 
   it('navigates to the cloud restore screen when the cloud button is pressed', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <RestoreMethodScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(getByTestId(`primary-${LL.BackupScreen.BackupMethod.appleICloud()}`));
+    await fireEvent.press(getByTestId(`primary-${LL.BackupScreen.BackupMethod.appleICloud()}`));
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialCloudRestore');
   });
 
   it('navigates to the manual restore screen when the manual button is pressed', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <RestoreMethodScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(getByTestId(`secondary-${LL.BackupScreen.BackupMethod.manualBackup()}`));
+    await fireEvent.press(getByTestId(`secondary-${LL.BackupScreen.BackupMethod.manualBackup()}`));
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialRestorePhrase', {
       step: 1,
     });
@@ -131,7 +131,7 @@ describe('RestoreMethodScreen', () => {
   it('hides the password manager button on iOS', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <RestoreMethodScreen />
       </ContextForScreen>,
@@ -157,7 +157,7 @@ describe('RestoreMethodScreen', () => {
       });
       mockRestore.mockResolvedValue(undefined);
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <RestoreMethodScreen />
         </ContextForScreen>,
@@ -165,7 +165,7 @@ describe('RestoreMethodScreen', () => {
       await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByTestId(passwordManagerTestId()));
+        await fireEvent.press(getByTestId(passwordManagerTestId()));
       });
 
       expect(mockRestore).toHaveBeenCalledWith('word1 word2 word3');
@@ -182,7 +182,7 @@ describe('RestoreMethodScreen', () => {
       });
       mockRestore.mockRejectedValue(new Error('restore failed'));
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <RestoreMethodScreen />
         </ContextForScreen>,
@@ -190,7 +190,7 @@ describe('RestoreMethodScreen', () => {
       await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByTestId(passwordManagerTestId()));
+        await fireEvent.press(getByTestId(passwordManagerTestId()));
       });
 
       expect(mockRestore).toHaveBeenCalledWith('word1 word2 word3');
@@ -201,7 +201,7 @@ describe('RestoreMethodScreen', () => {
     it('stays silent when the user cancels', async () => {
       mockRead.mockResolvedValue({ success: false, error: 'user-cancelled' });
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <RestoreMethodScreen />
         </ContextForScreen>,
@@ -209,7 +209,7 @@ describe('RestoreMethodScreen', () => {
       await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByTestId(passwordManagerTestId()));
+        await fireEvent.press(getByTestId(passwordManagerTestId()));
       });
 
       expect(mockRestore).not.toHaveBeenCalled();
@@ -219,7 +219,7 @@ describe('RestoreMethodScreen', () => {
     it('shows the noBackupFound toast when no provider is configured', async () => {
       mockRead.mockResolvedValue({ success: false, error: 'no-provider' });
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <RestoreMethodScreen />
         </ContextForScreen>,
@@ -227,7 +227,7 @@ describe('RestoreMethodScreen', () => {
       await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByTestId(passwordManagerTestId()));
+        await fireEvent.press(getByTestId(passwordManagerTestId()));
       });
 
       expect(mockToastShow).toHaveBeenCalledWith(
@@ -239,7 +239,7 @@ describe('RestoreMethodScreen', () => {
     it('shows the noBackupFound toast on unsupported platform', async () => {
       mockRead.mockResolvedValue({ success: false, error: 'unsupported' });
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <RestoreMethodScreen />
         </ContextForScreen>,
@@ -247,7 +247,7 @@ describe('RestoreMethodScreen', () => {
       await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByTestId(passwordManagerTestId()));
+        await fireEvent.press(getByTestId(passwordManagerTestId()));
       });
 
       expect(mockToastShow).toHaveBeenCalledWith(
@@ -261,7 +261,7 @@ describe('RestoreMethodScreen', () => {
     it('reports and toasts an unmodelled credential error instead of throwing', async () => {
       mockRead.mockResolvedValue({ success: false, error: 'bogus-new-error' });
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <RestoreMethodScreen />
         </ContextForScreen>,
@@ -269,7 +269,7 @@ describe('RestoreMethodScreen', () => {
       await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByTestId(passwordManagerTestId()));
+        await fireEvent.press(getByTestId(passwordManagerTestId()));
       });
 
       expect(mockReportError).toHaveBeenCalledWith(
@@ -288,7 +288,7 @@ describe('RestoreMethodScreen', () => {
     it('reports and toasts a rejecting credential read', async () => {
       mockRead.mockRejectedValue(new Error('keystore unavailable'));
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <RestoreMethodScreen />
         </ContextForScreen>,
@@ -296,7 +296,7 @@ describe('RestoreMethodScreen', () => {
       await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByTestId(passwordManagerTestId()));
+        await fireEvent.press(getByTestId(passwordManagerTestId()));
       });
 
       expect(mockReportError).toHaveBeenCalledWith('Restore credential read', expect.any(Error));
@@ -309,7 +309,7 @@ describe('RestoreMethodScreen', () => {
     it('shows the restoreFailed toast on unknown errors', async () => {
       mockRead.mockResolvedValue({ success: false, error: 'unknown' });
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <RestoreMethodScreen />
         </ContextForScreen>,
@@ -317,7 +317,7 @@ describe('RestoreMethodScreen', () => {
       await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByTestId(passwordManagerTestId()));
+        await fireEvent.press(getByTestId(passwordManagerTestId()));
       });
 
       expect(mockToastShow).toHaveBeenCalledWith(

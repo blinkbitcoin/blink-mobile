@@ -101,7 +101,7 @@ const Consumer = () => {
   );
 };
 
-const renderWithProvider = () =>
+const renderWithProvider = async () =>
   render(
     <RestrictedRegionProvider>
       <Consumer />
@@ -118,50 +118,50 @@ describe('RestrictedRegionProvider', () => {
     mockRemoteConfigReady = true;
   });
 
-  it('resolves unrestricted when the session country is clean', () => {
+  it('resolves unrestricted when the session country is clean', async () => {
     mockIpCountry = 'SV';
 
-    const { getByTestId, queryByTestId } = renderWithProvider();
+    const { getByTestId, queryByTestId } = await renderWithProvider();
 
     expect(getByTestId('restricted-value').props.children).toBe('false');
     expect(queryByTestId('restricted-modal')).toBeNull();
     expect(queryByTestId('restricted-screen')).toBeNull();
   });
 
-  it('reads the self-custodial list for a self-custodial account', () => {
+  it('reads the self-custodial list for a self-custodial account', async () => {
     mockIpCountry = 'KP';
 
-    const { getByTestId, queryByTestId } = renderWithProvider();
+    const { getByTestId, queryByTestId } = await renderWithProvider();
 
     expect(getByTestId('restricted-value').props.children).toBe('true');
     expect(getByTestId('restricted-modal')).toBeTruthy();
     expect(queryByTestId('restricted-screen')).toBeNull();
   });
 
-  it('does not restrict a self-custodial account from a custodial-only country', () => {
+  it('does not restrict a self-custodial account from a custodial-only country', async () => {
     mockIpCountry = 'CU';
 
-    const { getByTestId } = renderWithProvider();
+    const { getByTestId } = await renderWithProvider();
 
     expect(getByTestId('restricted-value').props.children).toBe('false');
   });
 
-  it('blocks a custodial account with the full screen while children stay mounted', () => {
+  it('blocks a custodial account with the full screen while children stay mounted', async () => {
     mockActiveAccountType = AccountType.Custodial;
     mockIpCountry = 'CU';
 
-    const { getByTestId, queryByTestId } = renderWithProvider();
+    const { getByTestId, queryByTestId } = await renderWithProvider();
 
     expect(getByTestId('restricted-screen')).toBeTruthy();
     expect(queryByTestId('restricted-modal')).toBeNull();
     expect(getByTestId('restricted-value')).toBeTruthy();
   });
 
-  it('evaluates nothing without an active account', () => {
+  it('evaluates nothing without an active account', async () => {
     mockActiveAccountType = undefined;
     mockIpCountry = 'CU';
 
-    const { getByTestId } = renderWithProvider();
+    const { getByTestId } = await renderWithProvider();
 
     expect(getByTestId('restricted-value').props.children).toBe('false');
     expect(mockUseRegionCheckQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
@@ -169,22 +169,22 @@ describe('RestrictedRegionProvider', () => {
     expect(mockGateHold).not.toHaveBeenCalled();
   });
 
-  it('holds the splash while the account type is still unknown', () => {
+  it('holds the splash while the account type is still unknown', async () => {
     mockActiveAccountType = undefined;
     mockRegistryHydrating = true;
 
-    const { getByTestId } = renderWithProvider();
+    const { getByTestId } = await renderWithProvider();
 
     expect(mockGateHold).toHaveBeenCalledWith(2000);
     expect(mockGateRelease).not.toHaveBeenCalled();
     expect(getByTestId('restricted-value')).toBeTruthy();
   });
 
-  it('holds the splash while a custodial evaluation is pending, children mounted', () => {
+  it('holds the splash while a custodial evaluation is pending, children mounted', async () => {
     mockActiveAccountType = AccountType.Custodial;
     mockIpSettled = false;
 
-    const { getByTestId } = renderWithProvider();
+    const { getByTestId } = await renderWithProvider();
 
     expect(mockGateHold).toHaveBeenCalledWith(2000);
     expect(mockGateRelease).not.toHaveBeenCalled();
@@ -192,48 +192,48 @@ describe('RestrictedRegionProvider', () => {
     expect(getByTestId('pending-value').props.children).toBe('true');
   });
 
-  it('releases the splash for a custodial account before remote config resolves', () => {
+  it('releases the splash for a custodial account before remote config resolves', async () => {
     // Its verdict is the server's now, and reads no compiled-in list to wait on.
     mockActiveAccountType = AccountType.Custodial;
     mockRemoteConfigReady = false;
 
-    renderWithProvider();
+    await renderWithProvider();
 
     expect(mockGateRelease).toHaveBeenCalled();
   });
 
-  it('holds a self-custodial verdict until its own list has been fetched', () => {
+  it('holds a self-custodial verdict until its own list has been fetched', async () => {
     // A list still in flight would have the verdict read off the compiled-in defaults,
     // so the evaluation stays pending and no consumer may act on it yet.
     mockActiveAccountType = AccountType.SelfCustodial;
     mockRemoteConfigReady = false;
     mockIpCountry = 'KP';
 
-    const { getByTestId } = renderWithProvider();
+    const { getByTestId } = await renderWithProvider();
 
     expect(getByTestId('pending-value').props.children).toBe('true');
   });
 
-  it('never holds the splash for a known self-custodial account', () => {
+  it('never holds the splash for a known self-custodial account', async () => {
     mockIpSettled = false;
 
-    const { getByTestId } = renderWithProvider();
+    const { getByTestId } = await renderWithProvider();
 
     expect(mockGateHold).not.toHaveBeenCalled();
     expect(mockGateRelease).toHaveBeenCalled();
     expect(getByTestId('pending-value').props.children).toBe('true');
   });
 
-  it('releases the splash once the custodial evaluation settles', () => {
+  it('releases the splash once the custodial evaluation settles', async () => {
     mockActiveAccountType = AccountType.Custodial;
     mockIpSettled = false;
-    const { getByTestId, rerender } = renderWithProvider();
+    const { getByTestId, rerender } = await renderWithProvider();
 
     expect(mockGateRelease).not.toHaveBeenCalled();
 
     mockIpCountry = 'CU';
     mockIpSettled = true;
-    rerender(
+    await rerender(
       <RestrictedRegionProvider>
         <Consumer />
       </RestrictedRegionProvider>,
@@ -244,26 +244,26 @@ describe('RestrictedRegionProvider', () => {
     expect(getByTestId('pending-value').props.children).toBe('false');
   });
 
-  it('presents the modal once per restricted session', () => {
+  it('presents the modal once per restricted session', async () => {
     mockIpCountry = 'KP';
 
-    const { getByTestId, queryByTestId } = renderWithProvider();
+    const { getByTestId, queryByTestId } = await renderWithProvider();
 
-    fireEvent.press(getByTestId('restricted-modal'));
+    await fireEvent.press(getByTestId('restricted-modal'));
     expect(queryByTestId('restricted-modal')).toBeNull();
 
-    act(() => {});
+    await act(() => {});
     expect(queryByTestId('restricted-modal')).toBeNull();
   });
 
-  it('re-arms the automatic presentation after the region clears', () => {
+  it('re-arms the automatic presentation after the region clears', async () => {
     mockIpCountry = 'KP';
-    const { getByTestId, queryByTestId, rerender } = renderWithProvider();
+    const { getByTestId, queryByTestId, rerender } = await renderWithProvider();
 
-    fireEvent.press(getByTestId('restricted-modal'));
+    await fireEvent.press(getByTestId('restricted-modal'));
 
     mockIpCountry = undefined;
-    rerender(
+    await rerender(
       <RestrictedRegionProvider>
         <Consumer />
       </RestrictedRegionProvider>,
@@ -271,7 +271,7 @@ describe('RestrictedRegionProvider', () => {
     expect(queryByTestId('restricted-modal')).toBeNull();
 
     mockIpCountry = 'KP';
-    rerender(
+    await rerender(
       <RestrictedRegionProvider>
         <Consumer />
       </RestrictedRegionProvider>,
@@ -279,21 +279,21 @@ describe('RestrictedRegionProvider', () => {
     expect(getByTestId('restricted-modal')).toBeTruthy();
   });
 
-  it('reopens the modal from a consumer after a dismiss', () => {
+  it('reopens the modal from a consumer after a dismiss', async () => {
     mockIpCountry = 'KP';
-    const { getByTestId } = renderWithProvider();
+    const { getByTestId } = await renderWithProvider();
 
-    fireEvent.press(getByTestId('restricted-modal'));
-    fireEvent.press(getByTestId('present'));
+    await fireEvent.press(getByTestId('restricted-modal'));
+    await fireEvent.press(getByTestId('present'));
 
     expect(getByTestId('restricted-modal')).toBeTruthy();
   });
 
-  it('defaults to a no-op outside the provider', () => {
-    const { getByTestId } = render(<Consumer />);
+  it('defaults to a no-op outside the provider', async () => {
+    const { getByTestId } = await render(<Consumer />);
 
     expect(getByTestId('restricted-value').props.children).toBe('false');
     expect(getByTestId('pending-value').props.children).toBe('false');
-    expect(() => fireEvent.press(getByTestId('present'))).not.toThrow();
+    await expect(fireEvent.press(getByTestId('present'))).resolves.not.toThrow();
   });
 });

@@ -9,7 +9,7 @@ import { PayCodeExplainerModal } from '@app/screens/galoy-address-screen/paycode
 
 loadLocale('en');
 
-const renderModal = (modalVisible: boolean, toggleModal: () => void) =>
+const renderModal = async (modalVisible: boolean, toggleModal: () => void) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -19,15 +19,15 @@ const renderModal = (modalVisible: boolean, toggleModal: () => void) =>
   );
 
 describe('PayCodeExplainerModal', () => {
-  it('renders nothing while hidden', () => {
-    renderModal(false, jest.fn());
+  it('renders nothing while hidden', async () => {
+    await renderModal(false, jest.fn());
 
     expect(screen.queryByTestId('modal')).toBeNull();
     expect(screen.queryByText('How to use your Paycode')).toBeNull();
   });
 
-  it('shows the title, explainer and the wallets that cannot scan a Paycode', () => {
-    renderModal(true, jest.fn());
+  it('shows the title, explainer and the wallets that cannot scan a Paycode', async () => {
+    await renderModal(true, jest.fn());
 
     expect(screen.getByText('How to use your Paycode')).toBeTruthy();
     expect(screen.getByText(/You can print your Paycode .* such as:$/s)).toBeTruthy();
@@ -36,12 +36,12 @@ describe('PayCodeExplainerModal', () => {
     }
   });
 
-  it('calls toggleModal from the close icon and the backdrop', () => {
+  it('calls toggleModal from the close icon and the backdrop', async () => {
     const toggleModal = jest.fn();
-    renderModal(true, toggleModal);
+    await renderModal(true, toggleModal);
 
-    fireEvent.press(screen.getByTestId('icon-close'));
-    fireEvent.press(screen.getByTestId('backdrop'));
+    await fireEvent.press(screen.getByTestId('icon-close'));
+    await fireEvent.press(screen.getByTestId('backdrop'));
 
     expect(toggleModal).toHaveBeenCalledTimes(2);
   });

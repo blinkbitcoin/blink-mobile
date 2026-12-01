@@ -7,7 +7,6 @@ import { PhoneLoginInitiateType } from '@app/screens/phone-auth-screen/phone-log
 import type { RouteProp } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { ActivityIndicator } from 'react-native';
 
 const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
@@ -123,7 +122,7 @@ const levelValue = (currentLevel: AccountLevel) => ({
   currentLevel,
 });
 
-const renderScreen = ({
+const renderScreen = async ({
   level = AccountLevel.NonAuth,
   params,
 }: {
@@ -142,7 +141,7 @@ const renderScreen = ({
 
 const typeCode = async (code: string) => {
   await act(async () => {
-    fireEvent.changeText(screen.getByTestId('oneTimeCode'), code);
+    await fireEvent.changeText(screen.getByTestId('oneTimeCode'), code);
   });
 };
 
@@ -159,8 +158,8 @@ describe('PhoneLoginValidationScreen', () => {
   });
 
   describe('initial render', () => {
-    it('shows the header naming the channel and phone, and a 2:30 resend countdown', () => {
-      renderScreen();
+    it('shows the header naming the channel and phone, and a 2:30 resend countdown', async () => {
+      await renderScreen();
 
       expect(
         screen.getByText(
@@ -172,8 +171,8 @@ describe('PhoneLoginValidationScreen', () => {
       expect(screen.getByPlaceholderText('000000')).toBeTruthy();
     });
 
-    it('names the WhatsApp channel in the header when the code went by WhatsApp', () => {
-      renderScreen({ params: { channel: PhoneCodeChannelType.Whatsapp } });
+    it('names the WhatsApp channel in the header when the code went by WhatsApp', async () => {
+      await renderScreen({ params: { channel: PhoneCodeChannelType.Whatsapp } });
 
       expect(
         screen.getByText(
@@ -182,8 +181,8 @@ describe('PhoneLoginValidationScreen', () => {
       ).toBeTruthy();
     });
 
-    it('asks both login mutations not to touch the cache', () => {
-      renderScreen();
+    it('asks both login mutations not to touch the cache', async () => {
+      await renderScreen();
 
       expect(mockUseUserLoginMutation).toHaveBeenCalledWith({ fetchPolicy: 'no-cache' });
       expect(mockUseUserLoginUpgradeMutation).toHaveBeenCalledWith({
@@ -194,7 +193,7 @@ describe('PhoneLoginValidationScreen', () => {
 
   describe('typing the code', () => {
     it('keeps a partial code without sending it', async () => {
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123');
 
@@ -204,7 +203,7 @@ describe('PhoneLoginValidationScreen', () => {
     });
 
     it('ignores input longer than six digits', async () => {
-      renderScreen();
+      await renderScreen();
 
       await typeCode('12');
       await typeCode('1234567');
@@ -217,7 +216,7 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLogin.mockResolvedValue({
         data: { userLogin: { errors: [{ code: 'PHONE_CODE_ERROR', message: 'bad' }] } },
       });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('111111');
       expect(screen.getByText(ERRORS.invalidCode)).toBeTruthy();
@@ -231,7 +230,7 @@ describe('PhoneLoginValidationScreen', () => {
   describe('login flow (not a level zero account)', () => {
     it('sends the six digit code with the phone number', async () => {
       mockUserLogin.mockResolvedValue({ data: { userLogin: { authToken: 'tok' } } });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -246,7 +245,7 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLogin.mockResolvedValue({
         data: { userLogin: { authToken: 'tok', totpRequired: false } },
       });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -260,7 +259,7 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLogin.mockResolvedValue({
         data: { userLogin: { authToken: 'tok', totpRequired: true } },
       });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -277,11 +276,13 @@ describe('PhoneLoginValidationScreen', () => {
           resolveLogin = resolve;
         }),
       );
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(
+        1,
+      );
       expect(screen.queryByText(/Send Again/)).toBeNull();
 
       await typeCode('654321');
@@ -305,7 +306,7 @@ describe('PhoneLoginValidationScreen', () => {
           },
         },
       });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -322,7 +323,7 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLogin.mockResolvedValue({
         data: { userLogin: { errors: [{ code: 'PHONE_CODE_ERROR', message: 'x' }] } },
       });
-      renderScreen({ params: { channel: PhoneCodeChannelType.Whatsapp } });
+      await renderScreen({ params: { channel: PhoneCodeChannelType.Whatsapp } });
 
       await typeCode('123456');
 
@@ -333,7 +334,7 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLogin.mockResolvedValue({
         data: { userLogin: { errors: [{ code: 'PHONE_CODE_ERROR', message: 'x' }] } },
       });
-      renderScreen({ params: { channel: PhoneCodeChannelType.Telegram } });
+      await renderScreen({ params: { channel: PhoneCodeChannelType.Telegram } });
 
       await typeCode('123456');
 
@@ -348,7 +349,7 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLogin.mockResolvedValue({
         data: { userLogin: { errors: [{ code, message: 'server text' }] } },
       });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -368,7 +369,7 @@ describe('PhoneLoginValidationScreen', () => {
           },
         },
       });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -388,7 +389,7 @@ describe('PhoneLoginValidationScreen', () => {
           },
         },
       });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -400,7 +401,7 @@ describe('PhoneLoginValidationScreen', () => {
 
     it('shows the bare generic error when the server sends neither a token nor errors', async () => {
       mockUserLogin.mockResolvedValue({ data: { userLogin: { authToken: null } } });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -412,7 +413,7 @@ describe('PhoneLoginValidationScreen', () => {
 
     it('shows the bare generic error when the server returns an empty errors list', async () => {
       mockUserLogin.mockResolvedValue({ data: { userLogin: { errors: [] } } });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -421,7 +422,7 @@ describe('PhoneLoginValidationScreen', () => {
 
     it('treats a response without data as an unknown error', async () => {
       mockUserLogin.mockResolvedValue({ data: undefined });
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -433,7 +434,7 @@ describe('PhoneLoginValidationScreen', () => {
       const debugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
       const failure = new Error('network down');
       mockUserLogin.mockRejectedValue(failure);
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -448,7 +449,7 @@ describe('PhoneLoginValidationScreen', () => {
 
     it('shows the generic error without reporting when something other than an Error is thrown', async () => {
       mockUserLogin.mockRejectedValue('plain string');
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
 
@@ -460,10 +461,10 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLogin.mockResolvedValue({
         data: { userLogin: { errors: [{ code: 'PHONE_CODE_ERROR', message: 'x' }] } },
       });
-      renderScreen();
+      await renderScreen();
       await typeCode('123456');
 
-      fireEvent.press(screen.getByText('Send Again'));
+      await fireEvent.press(screen.getByText('Send Again'));
 
       expect(mockGoBack).toHaveBeenCalledTimes(1);
     });
@@ -474,7 +475,7 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLoginUpgrade.mockResolvedValue({
         data: { userLoginUpgrade: { success: true, authToken: 'upgraded' } },
       });
-      renderScreen({ level: AccountLevel.Zero });
+      await renderScreen({ level: AccountLevel.Zero });
 
       await typeCode('123456');
 
@@ -489,7 +490,7 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLoginUpgrade.mockResolvedValue({
         data: { userLoginUpgrade: { success: true, authToken: 'upgraded' } },
       });
-      renderScreen({ level: AccountLevel.Zero });
+      await renderScreen({ level: AccountLevel.Zero });
 
       await typeCode('123456');
 
@@ -503,7 +504,7 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLoginUpgrade.mockResolvedValue({
         data: { userLoginUpgrade: { success: true, authToken: null } },
       });
-      renderScreen({ level: AccountLevel.Zero });
+      await renderScreen({ level: AccountLevel.Zero });
 
       await typeCode('123456');
 
@@ -515,7 +516,7 @@ describe('PhoneLoginValidationScreen', () => {
       mockUserLoginUpgrade.mockResolvedValue({
         data: { userLoginUpgrade: { success: true, authToken: 'upgraded' } },
       });
-      renderScreen({ level: AccountLevel.Zero, params: { onboarding: true } });
+      await renderScreen({ level: AccountLevel.Zero, params: { onboarding: true } });
 
       await typeCode('123456');
 
@@ -538,7 +539,7 @@ describe('PhoneLoginValidationScreen', () => {
             userLoginUpgrade: { success: false, errors: [{ code, message: 'x' }] },
           },
         });
-        renderScreen({ level: AccountLevel.Zero });
+        await renderScreen({ level: AccountLevel.Zero });
 
         await typeCode('123456');
 
@@ -554,7 +555,7 @@ describe('PhoneLoginValidationScreen', () => {
 
     it('treats an upgrade response without data as an unknown error', async () => {
       mockUserLoginUpgrade.mockResolvedValue({ data: null });
-      renderScreen({ level: AccountLevel.Zero });
+      await renderScreen({ level: AccountLevel.Zero });
 
       await typeCode('123456');
 
@@ -570,7 +571,7 @@ describe('PhoneLoginValidationScreen', () => {
     it('submits 000000 on its own when the app points at a Local instance', async () => {
       mockAppConfig = { galoyInstance: { id: 'Local' } };
       mockUserLogin.mockResolvedValue({ data: { userLogin: { authToken: 'dev' } } });
-      renderScreen();
+      await renderScreen();
 
       await act(async () => {});
 
@@ -582,7 +583,7 @@ describe('PhoneLoginValidationScreen', () => {
 
     it("waits for the user's code on any other instance", async () => {
       mockAppConfig = { galoyInstance: { id: 'Main' } };
-      renderScreen();
+      await renderScreen();
 
       await act(async () => {});
 
@@ -592,27 +593,27 @@ describe('PhoneLoginValidationScreen', () => {
   });
 
   describe('resend countdown', () => {
-    it('counts down one second at a time', () => {
+    it('counts down one second at a time', async () => {
       jest.useFakeTimers();
-      renderScreen();
+      await renderScreen();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1000);
       });
       expect(screen.getByText('Send Again 02:29')).toBeTruthy();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1000);
       });
       expect(screen.getByText('Send Again 02:28')).toBeTruthy();
     });
 
-    it('offers Send Again and the other channel, without an error, once time runs out', () => {
+    it('offers Send Again and the other channel, without an error, once time runs out', async () => {
       jest.useFakeTimers();
-      renderScreen();
+      await renderScreen();
 
       for (let i = 0; i < 151; i += 1) {
-        act(() => {
+        await act(() => {
           jest.advanceTimersByTime(1000);
         });
       }
@@ -626,16 +627,18 @@ describe('PhoneLoginValidationScreen', () => {
     it('keeps the spinner when time runs out while a code is still being checked', async () => {
       jest.useFakeTimers();
       mockUserLogin.mockReturnValue(new Promise(() => {}));
-      renderScreen();
+      await renderScreen();
 
       await typeCode('123456');
       for (let i = 0; i < 152; i += 1) {
-        act(() => {
+        await act(() => {
           jest.advanceTimersByTime(1000);
         });
       }
 
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(
+        1,
+      );
       expect(screen.queryByText('Send Again')).toBeNull();
     });
   });

@@ -1,6 +1,7 @@
 import { AmountInputModal } from '@app/components/amount-input/amount-input-modal';
 import { WalletCurrency } from '@app/graphql/generated';
 import { fireEvent, render } from '@testing-library/react-native';
+import type * as React from 'react';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 34, left: 0, right: 0 }),
@@ -14,6 +15,16 @@ jest.mock('@rn-vui/themed', () => ({
       factory({ colors: { white: 'white', grey3: 'grey3', grey4: 'grey4' } }, props),
 }));
 
+// The preset's Modal mock renders nothing while hidden, so there would be no host
+// element left to read the visibility from. This one keeps the host `Modal` (and
+// its props) in the tree and only drops the content while hidden.
+jest.mock('react-native/Libraries/Modal/Modal', () => {
+  const ReactActual = jest.requireActual('react');
+  const Modal = ({ children, ...props }: { children?: React.ReactNode; visible?: boolean }) =>
+    ReactActual.createElement('Modal', props, props.visible === false ? null : children);
+  return { __esModule: true, default: Modal };
+});
+
 let capturedAmountInputScreenProps: Record<string, unknown> = {};
 
 jest.mock('@app/components/amount-input-screen', () => ({
@@ -24,16 +35,24 @@ jest.mock('@app/components/amount-input-screen', () => ({
   },
 }));
 
-type Node = ReturnType<ReturnType<typeof render>['getByTestId']>;
+type Node = ReturnType<Awaited<ReturnType<typeof render>>['getByTestId']>;
 
-/** The sheet and the backdrop are bare Pressables, found by walking up from the screen. */
+/** The sheet and the backdrop are bare Pressables, found by walking up from the screen
+ *  to the host views that take the touch responder. */
 const pressablesAround = (screen: Node) => {
   const pressables: Node[] = [];
   for (let node: Node | null = screen; node; node = node.parent) {
-    if (typeof node.type !== 'string' && node.props.onPress) pressables.push(node);
+    if (typeof node.props.onResponderRelease === 'function') pressables.push(node);
   }
   const [sheet, overlay] = pressables;
   return { sheet, overlay };
+};
+
+/** The one host native modal in the tree. */
+const getModal = (container: Node) => {
+  const modals = container.queryAll((node) => node.type === 'Modal');
+  expect(modals).toHaveLength(1);
+  return modals[0];
 };
 
 describe('AmountInputModal', () => {
@@ -53,36 +72,33 @@ describe('AmountInputModal', () => {
     capturedAmountInputScreenProps = {};
   });
 
-  it('renders AmountInputScreen inside the modal when open', () => {
-    const { getByTestId } = render(<AmountInputModal {...defaultProps} />);
+  it('renders AmountInputScreen inside the modal when open', async () => {
+    const { getByTestId } = await render(<AmountInputModal {...defaultProps} />);
 
     expect(getByTestId('amount-input-screen')).toBeTruthy();
   });
 
-  it('calls close on Android back dismiss (onRequestClose)', () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = render(<AmountInputModal {...defaultProps} />);
-    const Modal = jest.requireActual('react-native').Modal;
+  it('calls close on Android back dismiss (onRequestClose)', async () => {
+    const { container } = await render(<AmountInputModal {...defaultProps} />);
 
-    // eslint-disable-next-line camelcase
-    fireEvent(UNSAFE_getByType(Modal), 'requestClose');
+    await fireEvent(getModal(container), 'requestClose');
 
     expect(mockClose).toHaveBeenCalledTimes(1);
   });
 
-  it('passes moneyAmount as initialAmount', () => {
+  it('passes moneyAmount as initialAmount', async () => {
     const moneyAmount = {
       amount: 500,
       currency: WalletCurrency.Btc,
       currencyCode: 'SAT',
     };
 
-    render(<AmountInputModal {...defaultProps} moneyAmount={moneyAmount} />);
+    await render(<AmountInputModal {...defaultProps} moneyAmount={moneyAmount} />);
 
     expect(capturedAmountInputScreenProps.initialAmount).toBe(moneyAmount);
   });
 
-  it('passes maxAmount and minAmount through', () => {
+  it('passes maxAmount and minAmount through', async () => {
     const maxAmount = {
       amount: 10000,
       currency: 'DisplayCurrency' as const,
@@ -94,7 +110,7 @@ describe('AmountInputModal', () => {
       currencyCode: 'USD',
     };
 
-    render(
+    await render(
       <AmountInputModal
         {...defaultProps}
         maxAmount={maxAmount}
@@ -108,8 +124,8 @@ describe('AmountInputModal', () => {
     expect(capturedAmountInputScreenProps.minAmount).toBe(minAmount);
   });
 
-  it('calls onSetAmount and close when AmountInputScreen submits an amount', () => {
-    render(<AmountInputModal {...defaultProps} onSetAmount={mockOnSetAmount} />);
+  it('calls onSetAmount and close when AmountInputScreen submits an amount', async () => {
+    await render(<AmountInputModal {...defaultProps} onSetAmount={mockOnSetAmount} />);
 
     const setAmountFn = capturedAmountInputScreenProps.setAmount as (
       amount: Record<string, unknown>,
@@ -123,44 +139,44 @@ describe('AmountInputModal', () => {
     expect(mockOnSetAmount).toHaveBeenCalledWith(amount);
   });
 
-  it('does not pass setAmount when onSetAmount is undefined', () => {
-    render(<AmountInputModal {...defaultProps} />);
+  it('does not pass setAmount when onSetAmount is undefined', async () => {
+    await render(<AmountInputModal {...defaultProps} />);
 
     expect(capturedAmountInputScreenProps.setAmount).toBeUndefined();
   });
-  it('closes when the backdrop is tapped', () => {
-    const { getByTestId } = render(<AmountInputModal {...defaultProps} />);
+  it('closes when the backdrop is tapped', async () => {
+    const { getByTestId } = await render(<AmountInputModal {...defaultProps} />);
     const overlay = pressablesAround(getByTestId('amount-input-screen')).overlay;
 
-    fireEvent.press(overlay);
+    await fireEvent.press(overlay);
 
     expect(mockClose).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a tap on the sheet from reaching the backdrop', () => {
-    const { getByTestId } = render(<AmountInputModal {...defaultProps} />);
+  it('keeps a tap on the sheet from reaching the backdrop', async () => {
+    const { getByTestId } = await render(<AmountInputModal {...defaultProps} />);
     const sheet = pressablesAround(getByTestId('amount-input-screen')).sheet;
     const stopPropagation = jest.fn();
 
-    fireEvent.press(sheet, { stopPropagation });
+    await fireEvent.press(sheet, { stopPropagation });
 
     expect(stopPropagation).toHaveBeenCalledTimes(1);
     expect(mockClose).not.toHaveBeenCalled();
   });
 
-  it('only closes on dismiss when no amount was submitted', () => {
-    const { getByTestId } = render(
+  it('only closes on dismiss when no amount was submitted', async () => {
+    const { getByTestId } = await render(
       <AmountInputModal {...defaultProps} onSetAmount={mockOnSetAmount} />,
     );
 
-    fireEvent.press(pressablesAround(getByTestId('amount-input-screen')).overlay);
+    await fireEvent.press(pressablesAround(getByTestId('amount-input-screen')).overlay);
 
     expect(mockClose).toHaveBeenCalledTimes(1);
     expect(mockOnSetAmount).not.toHaveBeenCalled();
   });
 
-  it('hands a submitted amount over only once', () => {
-    const { getByTestId } = render(
+  it('hands a submitted amount over only once', async () => {
+    const { getByTestId } = await render(
       <AmountInputModal {...defaultProps} onSetAmount={mockOnSetAmount} />,
     );
     const setAmountFn = capturedAmountInputScreenProps.setAmount as (
@@ -168,32 +184,29 @@ describe('AmountInputModal', () => {
     ) => void;
 
     setAmountFn({ amount: 100, currency: 'BTC', currencyCode: 'SAT' });
-    fireEvent.press(pressablesAround(getByTestId('amount-input-screen')).overlay);
+    await fireEvent.press(pressablesAround(getByTestId('amount-input-screen')).overlay);
 
     expect(mockClose).toHaveBeenCalledTimes(2);
     expect(mockOnSetAmount).toHaveBeenCalledTimes(1);
   });
 
-  it('passes the visibility through to the native modal', () => {
-    // eslint-disable-next-line camelcase
-    const { UNSAFE_getByType } = render(<AmountInputModal {...defaultProps} isOpen={false} />);
-    const Modal = jest.requireActual('react-native').Modal;
+  it('passes the visibility through to the native modal', async () => {
+    const { container } = await render(<AmountInputModal {...defaultProps} isOpen={false} />);
 
-    // eslint-disable-next-line camelcase
-    const modal = UNSAFE_getByType(Modal);
+    const modal = getModal(container);
     expect(modal.props.visible).toBe(false);
     expect(modal.props.transparent).toBe(true);
     expect(modal.props.animationType).toBe('slide');
   });
 
-  it('passes the wallet currency and converter to the input screen', () => {
-    render(<AmountInputModal {...defaultProps} />);
+  it('passes the wallet currency and converter to the input screen', async () => {
+    await render(<AmountInputModal {...defaultProps} />);
 
     expect(capturedAmountInputScreenProps.walletCurrency).toBe(WalletCurrency.Btc);
     expect(capturedAmountInputScreenProps.convertMoneyAmount).toBe(mockConvertMoneyAmount);
   });
-  it('pads the sheet by the bottom safe-area inset', () => {
-    const { getByTestId } = render(<AmountInputModal {...defaultProps} />);
+  it('pads the sheet by the bottom safe-area inset', async () => {
+    const { getByTestId } = await render(<AmountInputModal {...defaultProps} />);
     const { sheet, overlay } = pressablesAround(getByTestId('amount-input-screen'));
 
     expect(sheet.props.style).toMatchObject({

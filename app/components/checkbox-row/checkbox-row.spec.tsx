@@ -35,33 +35,33 @@ describe('CheckboxRow', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<CheckboxRow {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<CheckboxRow {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays label', () => {
-      const { getByText } = render(<CheckboxRow {...defaultProps} />);
+    it('displays label', async () => {
+      const { getByText } = await render(<CheckboxRow {...defaultProps} />);
 
       expect(getByText('I agree to the terms and conditions')).toBeTruthy();
     });
 
-    it('has accessibility role checkbox', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} />);
+    it('has accessibility role checkbox', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} />);
 
       expect(getByRole('checkbox')).toBeTruthy();
     });
 
-    it('has correct accessibility state when unchecked', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} isChecked={false} />);
+    it('has correct accessibility state when unchecked', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} isChecked={false} />);
 
       const checkbox = getByRole('checkbox');
       expect(checkbox.props.accessibilityState).toEqual({ checked: false });
     });
 
-    it('has correct accessibility state when checked', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} isChecked={true} />);
+    it('has correct accessibility state when checked', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} isChecked={true} />);
 
       const checkbox = getByRole('checkbox');
       expect(checkbox.props.accessibilityState).toEqual({ checked: true });
@@ -69,27 +69,27 @@ describe('CheckboxRow', () => {
   });
 
   describe('interactions', () => {
-    it('calls onPress when pressed', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} />);
+    it('calls onPress when pressed', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} />);
 
-      fireEvent.press(getByRole('checkbox'));
+      await fireEvent.press(getByRole('checkbox'));
 
       expect(defaultProps.onPress).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onPress on each press', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} />);
+    it('calls onPress on each press', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} />);
 
-      fireEvent.press(getByRole('checkbox'));
-      fireEvent.press(getByRole('checkbox'));
+      await fireEvent.press(getByRole('checkbox'));
+      await fireEvent.press(getByRole('checkbox'));
 
       expect(defaultProps.onPress).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('centered prop', () => {
-    it('applies centered styles when centered is true', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} centered />);
+    it('applies centered styles when centered is true', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} centered />);
 
       const checkbox = getByRole('checkbox');
       const containerStyles = checkbox.props.style;
@@ -98,8 +98,8 @@ describe('CheckboxRow', () => {
       );
     });
 
-    it('does not apply centered styles by default', () => {
-      const { getByRole } = render(<CheckboxRow {...defaultProps} />);
+    it('does not apply centered styles by default', async () => {
+      const { getByRole } = await render(<CheckboxRow {...defaultProps} />);
 
       const checkbox = getByRole('checkbox');
       const containerStyles = checkbox.props.style;
@@ -110,11 +110,11 @@ describe('CheckboxRow', () => {
   });
 
   describe('edge cases', () => {
-    it('renders with long label text', () => {
+    it('renders with long label text', async () => {
       const longLabel =
         'This is a very long label text that should still render correctly even when it spans multiple lines in the component layout';
 
-      const { getByText } = render(<CheckboxRow {...defaultProps} label={longLabel} />);
+      const { getByText } = await render(<CheckboxRow {...defaultProps} label={longLabel} />);
 
       expect(getByText(longLabel)).toBeTruthy();
     });

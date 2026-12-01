@@ -82,16 +82,16 @@ describe('usePendingReceiveAmount', () => {
   });
 
   describe('custodial', () => {
-    it('formats the amount of a single pending incoming transaction', () => {
-      const { result } = renderHook(() =>
+    it('formats the amount of a single pending incoming transaction', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({ pendingIncomingTransactions: [pendingReceiveTx()] }),
       );
 
       expect(result.current.pendingReceiveAmountText).toBe('$123.45');
     });
 
-    it('sums pending transactions across BTC and USD wallets', () => {
-      const { result } = renderHook(() =>
+    it('sums pending transactions across BTC and USD wallets', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [
             pendingReceiveTx({ id: 'tx-btc', settlementAmount: 10_000 }),
@@ -112,24 +112,24 @@ describe('usePendingReceiveAmount', () => {
       );
     });
 
-    it('returns null when there are no pending transactions', () => {
-      const { result } = renderHook(() =>
+    it('returns null when there are no pending transactions', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({ pendingIncomingTransactions: [] }),
       );
 
       expect(result.current.pendingReceiveAmountText).toBeNull();
     });
 
-    it('returns null when transactions are undefined (query still loading)', () => {
-      const { result } = renderHook(() =>
+    it('returns null when transactions are undefined (query still loading)', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({ pendingIncomingTransactions: undefined }),
       );
 
       expect(result.current.pendingReceiveAmountText).toBeNull();
     });
 
-    it('ignores outgoing and zero-amount transactions', () => {
-      const { result } = renderHook(() =>
+    it('ignores outgoing and zero-amount transactions', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [
             pendingReceiveTx({ id: 'tx-out', direction: TxDirection.Send }),
@@ -141,18 +141,18 @@ describe('usePendingReceiveAmount', () => {
       expect(result.current.pendingReceiveAmountText).toBeNull();
     });
 
-    it('returns null while price conversion is bootstrapping', () => {
+    it('returns null while price conversion is bootstrapping', async () => {
       mockConvertMoneyAmount.mockReturnValue(undefined);
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({ pendingIncomingTransactions: [pendingReceiveTx()] }),
       );
 
       expect(result.current.pendingReceiveAmountText).toBeNull();
     });
 
-    it('ignores negative-amount transactions (defensive: pending receives are positive)', () => {
-      const { result } = renderHook(() =>
+    it('ignores negative-amount transactions (defensive: pending receives are positive)', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [pendingReceiveTx({ id: 'tx-neg', settlementAmount: -500 })],
         }),
@@ -161,22 +161,22 @@ describe('usePendingReceiveAmount', () => {
       expect(result.current.pendingReceiveAmountText).toBeNull();
     });
 
-    it('returns null when conversion rounds the total to zero', () => {
+    it('returns null when conversion rounds the total to zero', async () => {
       mockConvertMoneyAmount.mockReturnValue(() => ({
         amount: 0,
         currency: 'DisplayCurrency',
         currencyCode: 'USD',
       }));
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({ pendingIncomingTransactions: [pendingReceiveTx()] }),
       );
 
       expect(result.current.pendingReceiveAmountText).toBeNull();
     });
 
-    it('sums server-locked settlementDisplayAmounts — the same source the unseen-tx badge formats', () => {
-      const { result } = renderHook(() =>
+    it('sums server-locked settlementDisplayAmounts — the same source the unseen-tx badge formats', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [
             pendingReceiveTx({
@@ -201,13 +201,13 @@ describe('usePendingReceiveAmount', () => {
       expect(mockConverter).not.toHaveBeenCalled();
     });
 
-    it('matches the unseen-tx badge amount for a single pending receive', () => {
+    it('matches the unseen-tx badge amount for a single pending receive', async () => {
       const tx = pendingReceiveTx({
         settlementDisplayAmount: '500.00',
         settlementDisplayCurrency: 'USD',
       });
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({ pendingIncomingTransactions: [tx] }),
       );
 
@@ -219,10 +219,10 @@ describe('usePendingReceiveAmount', () => {
       expect(result.current.pendingReceiveAmountText).toBe(badgeText);
     });
 
-    it('renders from display amounts even while price conversion is bootstrapping', () => {
+    it('renders from display amounts even while price conversion is bootstrapping', async () => {
       mockConvertMoneyAmount.mockReturnValue(undefined);
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [
             pendingReceiveTx({
@@ -236,8 +236,8 @@ describe('usePendingReceiveAmount', () => {
       expect(result.current.pendingReceiveAmountText).toBe('EUR 12.34');
     });
 
-    it('falls back to live-rate conversion when a display amount is missing', () => {
-      const { result } = renderHook(() =>
+    it('falls back to live-rate conversion when a display amount is missing', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [
             pendingReceiveTx({
@@ -255,8 +255,8 @@ describe('usePendingReceiveAmount', () => {
       expect(mockFormatCurrency).not.toHaveBeenCalled();
     });
 
-    it('falls back to live-rate conversion when display currencies disagree', () => {
-      const { result } = renderHook(() =>
+    it('falls back to live-rate conversion when display currencies disagree', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [
             pendingReceiveTx({
@@ -278,8 +278,8 @@ describe('usePendingReceiveAmount', () => {
       expect(result.current.pendingReceiveAmountText).toBe('$123.45');
     });
 
-    it('falls back to live-rate conversion when a display amount is not numeric', () => {
-      const { result } = renderHook(() =>
+    it('falls back to live-rate conversion when a display amount is not numeric', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [
             pendingReceiveTx({
@@ -295,8 +295,8 @@ describe('usePendingReceiveAmount', () => {
       expect(mockFormatCurrency).not.toHaveBeenCalled();
     });
 
-    it('falls through to conversion when the locked display total is zero (dust)', () => {
-      const { result } = renderHook(() =>
+    it('falls through to conversion when the locked display total is zero (dust)', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [
             pendingReceiveTx({
@@ -312,7 +312,7 @@ describe('usePendingReceiveAmount', () => {
       expect(mockFormatCurrency).not.toHaveBeenCalled();
     });
 
-    it('sums before converting so several sub-display-unit receives keep the pill nonzero', () => {
+    it('sums before converting so several sub-display-unit receives keep the pill nonzero', async () => {
       // 0.001 display-minor-units per sat with per-call rounding: each 400-sat
       // receive alone rounds to 0; only a pre-conversion sum survives.
       mockConvertMoneyAmount.mockReturnValue(({ amount }: { amount: number }) => ({
@@ -321,7 +321,7 @@ describe('usePendingReceiveAmount', () => {
         currencyCode: 'USD',
       }));
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [
             pendingReceiveTx({ id: 'a', settlementAmount: 400 }),
@@ -334,11 +334,11 @@ describe('usePendingReceiveAmount', () => {
       expect(result.current.pendingReceiveAmountText).toBe('$0.01');
     });
 
-    it('suppresses the conversion-fallback pill until the display currency has loaded', () => {
+    it('suppresses the conversion-fallback pill until the display currency has loaded', async () => {
       mockDisplayCurrency = 'EUR';
       mockLoadedCurrencyCode = 'USD'; // currency list not loaded yet
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({ pendingIncomingTransactions: [pendingReceiveTx()] }),
       );
 
@@ -354,8 +354,8 @@ describe('usePendingReceiveAmount', () => {
       });
     });
 
-    it('sums immature (unconfirmed) deposits', () => {
-      const { result } = renderHook(() =>
+    it('sums immature (unconfirmed) deposits', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           deposits: [
             deposit({
@@ -381,8 +381,8 @@ describe('usePendingReceiveAmount', () => {
       expect(result.current.pendingReceiveAmountText).toBe('$100.00');
     });
 
-    it("excludes non-immature deposits (claimable, error, refunded are the banner's job)", () => {
-      const { result } = renderHook(() =>
+    it("excludes non-immature deposits (claimable, error, refunded are the banner's job)", async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           deposits: [
             deposit({ id: 'a:0', status: DepositStatus.Claimable }),
@@ -396,14 +396,14 @@ describe('usePendingReceiveAmount', () => {
       expect(result.current.pendingReceiveAmountText).toBeNull();
     });
 
-    it('returns null when there are no deposits', () => {
-      const { result } = renderHook(() => usePendingReceiveAmount({}));
+    it('returns null when there are no deposits', async () => {
+      const { result } = await renderHook(() => usePendingReceiveAmount({}));
 
       expect(result.current.pendingReceiveAmountText).toBeNull();
     });
 
-    it('returns null when the only immature deposit has a zero amount', () => {
-      const { result } = renderHook(() =>
+    it('returns null when the only immature deposit has a zero amount', async () => {
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           deposits: [
             deposit({
@@ -417,11 +417,11 @@ describe('usePendingReceiveAmount', () => {
       expect(result.current.pendingReceiveAmountText).toBeNull();
     });
 
-    it('ignores custodial pending transactions even while the SDK is still connecting', () => {
+    it('ignores custodial pending transactions even while the SDK is still connecting', async () => {
       // The account registry says self-custodial; wallet status is irrelevant —
       // the old `useActiveWallet().isSelfCustodial` predicate flipped false
       // while the Spark SDK connected and leaked custodial data in here.
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePendingReceiveAmount({
           pendingIncomingTransactions: [
             pendingReceiveTx({
@@ -436,11 +436,11 @@ describe('usePendingReceiveAmount', () => {
       expect(mockFormatCurrency).not.toHaveBeenCalled();
     });
 
-    it('suppresses the pill until the display currency has loaded (no degraded string)', () => {
+    it('suppresses the pill until the display currency has loaded (no degraded string)', async () => {
       mockDisplayCurrency = 'EUR';
       mockLoadedCurrencyCode = 'USD';
 
-      const { result } = renderHook(() => usePendingReceiveAmount({ deposits: [deposit()] }));
+      const { result } = await renderHook(() => usePendingReceiveAmount({ deposits: [deposit()] }));
 
       expect(result.current.pendingReceiveAmountText).toBeNull();
       expect(mockFormatMoneyAmount).not.toHaveBeenCalled();

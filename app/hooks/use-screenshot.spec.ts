@@ -1,5 +1,5 @@
 import { useScreenshot } from '@app/hooks/use-screenshot';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 import type { RefObject } from 'react';
 import type { View } from 'react-native';
 import Share from 'react-native-share';
@@ -30,7 +30,7 @@ describe('useScreenshot', () => {
   it('captures and shares a screenshot', async () => {
     const viewRef = { current: {} } as RefObject<View>;
 
-    const { result } = renderHook(() => useScreenshot(viewRef));
+    const { result } = await renderHook(() => useScreenshot(viewRef));
 
     await act(async () => {
       const pending = result.current.captureAndShare();
@@ -53,7 +53,7 @@ describe('useScreenshot', () => {
     mockedCaptureRef.mockRejectedValueOnce(new Error('capture failed'));
     const viewRef = { current: {} } as RefObject<View>;
 
-    const { result } = renderHook(() => useScreenshot(viewRef));
+    const { result } = await renderHook(() => useScreenshot(viewRef));
 
     await act(async () => {
       const pending = result.current.captureAndShare();

@@ -1,5 +1,5 @@
 import { useCardBalance } from '@app/screens/card-screen/card-dashboard-screen/hooks/use-card-balance';
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUseIsAuthed = jest.fn();
 jest.mock('@app/graphql/is-authed-context', () => ({
@@ -37,20 +37,20 @@ describe('useCardBalance', () => {
     mockFormatMoneyAmount.mockReturnValue('0.0015 BTC');
   });
 
-  it('returns formatted balance strings', () => {
+  it('returns formatted balance strings', async () => {
     mockUseCardBalanceQuery.mockReturnValue({
       data: { cardBalance: { available: 15000, pending: 0, posted: 15000 } },
       loading: false,
       error: undefined,
     });
 
-    const { result } = renderHook(() => useCardBalance('card-1'));
+    const { result } = await renderHook(() => useCardBalance('card-1'));
 
     expect(result.current.balancePrimary).toBe('~ $100.00');
     expect(result.current.balanceSecondary).toBe('0.0015 BTC');
   });
 
-  it('returns empty strings when display functions return null', () => {
+  it('returns empty strings when display functions return null', async () => {
     mockMoneyAmountToDisplayCurrencyString.mockReturnValue(null);
     mockFormatMoneyAmount.mockReturnValue(null);
     mockUseCardBalanceQuery.mockReturnValue({
@@ -59,25 +59,25 @@ describe('useCardBalance', () => {
       error: undefined,
     });
 
-    const { result } = renderHook(() => useCardBalance('card-1'));
+    const { result } = await renderHook(() => useCardBalance('card-1'));
 
     expect(result.current.balancePrimary).toBe('');
     expect(result.current.balanceSecondary).toBe('');
   });
 
-  it('returns loading state', () => {
+  it('returns loading state', async () => {
     mockUseCardBalanceQuery.mockReturnValue({
       data: undefined,
       loading: true,
       error: undefined,
     });
 
-    const { result } = renderHook(() => useCardBalance('card-1'));
+    const { result } = await renderHook(() => useCardBalance('card-1'));
 
     expect(result.current.loading).toBe(true);
   });
 
-  it('returns error', () => {
+  it('returns error', async () => {
     const mockError = new Error('Balance error');
     mockUseCardBalanceQuery.mockReturnValue({
       data: undefined,
@@ -85,12 +85,12 @@ describe('useCardBalance', () => {
       error: mockError,
     });
 
-    const { result } = renderHook(() => useCardBalance('card-1'));
+    const { result } = await renderHook(() => useCardBalance('card-1'));
 
     expect(result.current.error).toBe(mockError);
   });
 
-  it('skips query when not authenticated', () => {
+  it('skips query when not authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseCardBalanceQuery.mockReturnValue({
       data: undefined,
@@ -98,31 +98,31 @@ describe('useCardBalance', () => {
       error: undefined,
     });
 
-    renderHook(() => useCardBalance('card-1'));
+    await renderHook(() => useCardBalance('card-1'));
 
     expect(mockUseCardBalanceQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
   });
 
-  it('skips query when cardId is undefined', () => {
+  it('skips query when cardId is undefined', async () => {
     mockUseCardBalanceQuery.mockReturnValue({
       data: undefined,
       loading: false,
       error: undefined,
     });
 
-    renderHook(() => useCardBalance(undefined));
+    await renderHook(() => useCardBalance(undefined));
 
     expect(mockUseCardBalanceQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
   });
 
-  it('uses network-only fetch policy with poll interval', () => {
+  it('uses network-only fetch policy with poll interval', async () => {
     mockUseCardBalanceQuery.mockReturnValue({
       data: undefined,
       loading: true,
       error: undefined,
     });
 
-    renderHook(() => useCardBalance('card-1'));
+    await renderHook(() => useCardBalance('card-1'));
 
     expect(mockUseCardBalanceQuery).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -132,14 +132,14 @@ describe('useCardBalance', () => {
     );
   });
 
-  it('defaults available to 0 when data is null', () => {
+  it('defaults available to 0 when data is null', async () => {
     mockUseCardBalanceQuery.mockReturnValue({
       data: { cardBalance: null },
       loading: false,
       error: undefined,
     });
 
-    renderHook(() => useCardBalance('card-1'));
+    await renderHook(() => useCardBalance('card-1'));
 
     expect(mockMoneyAmountToDisplayCurrencyString).toHaveBeenCalledWith(
       expect.objectContaining({

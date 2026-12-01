@@ -1,7 +1,5 @@
 import type { BtcMapPlace, BtcMapPlaceDetails } from '@app/btcmap';
 import { useBtcMapPlaceDetails } from '@app/btcmap/use-place-details';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
 import { PlaceSheet } from '@app/components/map-component/place-sheet';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { openExternalUrl } from '@app/utils/external';
@@ -9,7 +7,7 @@ import { act, fireEvent, render, waitFor, within } from '@testing-library/react-
 import type React from 'react';
 import { Linking, Share, StyleSheet } from 'react-native';
 import { getAnimatedStyle as getAnimatedStyleUntyped } from 'react-native-reanimated';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -18,6 +16,35 @@ jest.mock('@app/btcmap/use-place-details', () => ({
 }));
 
 jest.mock('@app/utils/external', () => ({ openExternalUrl: jest.fn() }));
+
+/** The shared buttons record the props the sheet hands them and still render for real. */
+const mockPrimaryButtonProps = jest.fn<void, [{ title?: string }]>();
+jest.mock('@app/components/atomic/galoy-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/galoy-primary-button');
+  return {
+    ...actual,
+    GaloyPrimaryButton: (props: { title?: string }) => {
+      mockPrimaryButtonProps(props);
+      return <actual.GaloyPrimaryButton {...props} />;
+    },
+  };
+});
+const mockSecondaryButtonProps = jest.fn<void, [{ title?: string }]>();
+jest.mock('@app/components/atomic/galoy-secondary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/galoy-secondary-button');
+  return {
+    ...actual,
+    GaloySecondaryButton: (props: { title?: string }) => {
+      mockSecondaryButtonProps(props);
+      return <actual.GaloySecondaryButton {...props} />;
+    },
+  };
+});
+
+/** Every title a recorded button was rendered with, each once. */
+const renderedTitles = (button: jest.Mock<void, [{ title?: string }]>) => [
+  ...new Set(button.mock.calls.map(([props]) => props.title)),
+];
 
 // Read lazily so a test can raise the home-indicator inset before rendering.
 let mockBottomInset = 0;
@@ -71,7 +98,7 @@ const getAnimatedStyle = getAnimatedStyleUntyped as unknown as (
 const animatedHeightOf = (sheet: ReactTestInstance) =>
   (StyleSheet.flatten(sheet.props.style).height as number) - BOTTOM_OVERHANG;
 
-const renderSheet = (props: Partial<React.ComponentProps<typeof PlaceSheet>> = {}) =>
+const renderSheet = async (props: Partial<React.ComponentProps<typeof PlaceSheet>> = {}) =>
   render(
     <ContextForScreen>
       <PlaceSheet place={LONDON_PLACE} onClose={jest.fn()} {...props} />
@@ -89,13 +116,13 @@ beforeEach(() => {
 });
 
 describe('PlaceSheet', () => {
-  it('renders nothing until a place is selected', () => {
-    const { queryByText } = renderSheet({ place: null });
+  it('renders nothing until a place is selected', async () => {
+    const { queryByText } = await renderSheet({ place: null });
     expect(queryByText('Satoshi Coffee')).toBeNull();
   });
 
   it("shows the place's name and address", async () => {
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Satoshi Coffee')).toBeTruthy());
     expect(getByText('1 Bishopsgate, London')).toBeTruthy();
@@ -103,7 +130,7 @@ describe('PlaceSheet', () => {
 
   it('shows the raw opening hours whether or not it can judge them', async () => {
     setDetails(details({ openingHours: 'by appointment only' }));
-    const { getByText } = renderSheet({ userLocation: NEARBY_USER });
+    const { getByText } = await renderSheet({ userLocation: NEARBY_USER });
 
     await waitFor(() => expect(getByText('by appointment only')).toBeTruthy());
     expect(() => getByText('Open now')).toThrow();
@@ -112,7 +139,7 @@ describe('PlaceSheet', () => {
 
   it("judges opening hours for a place in the user's own timezone", async () => {
     setDetails(details({ openingHours: '24/7' }));
-    const { getByText } = renderSheet({ userLocation: NEARBY_USER });
+    const { getByText } = await renderSheet({ userLocation: NEARBY_USER });
 
     await waitFor(() => expect(getByText('Open now')).toBeTruthy());
   });
@@ -121,7 +148,7 @@ describe('PlaceSheet', () => {
     // The device clock is not the merchant's clock, and we have no way to know
     // theirs — so no badge rather than a confidently wrong one.
     setDetails(details({ openingHours: '24/7' }));
-    const { getByText, queryByText } = renderSheet({ userLocation: TOKYO_USER });
+    const { getByText, queryByText } = await renderSheet({ userLocation: TOKYO_USER });
 
     await waitFor(() => expect(getByText('Satoshi Coffee')).toBeTruthy());
     expect(queryByText('Open now')).toBeNull();
@@ -129,7 +156,7 @@ describe('PlaceSheet', () => {
 
   it("stays quiet about opening hours when the user's location is unknown", async () => {
     setDetails(details({ openingHours: '24/7' }));
-    const { getByText, queryByText } = renderSheet();
+    const { getByText, queryByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Satoshi Coffee')).toBeTruthy());
     expect(queryByText('Open now')).toBeNull();
@@ -139,25 +166,25 @@ describe('PlaceSheet', () => {
     const thisYear = new Date();
     thisYear.setMonth(thisYear.getMonth() - 1);
     setDetails(details({ verifiedAt: thisYear.toISOString().slice(0, 10) }));
-    const fresh = renderSheet();
+    const fresh = await renderSheet();
     await waitFor(() => expect(fresh.getByText(/^Verified /)).toBeTruthy());
 
     setDetails(details({ verifiedAt: '2019-03-13' }));
-    const stale = renderSheet();
+    const stale = await renderSheet();
     await waitFor(() => expect(stale.getByText(/^Last verified /)).toBeTruthy());
 
     setDetails(details());
-    const never = renderSheet();
+    const never = await renderSheet();
     await waitFor(() => expect(never.getByText('This location needs to be surveyed')).toBeTruthy());
   });
 
   it("shares the place's page on btcmap.org, keyed by its OSM id", async () => {
     setDetails(details({ osmId: 'node:12607455734' }));
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     // Share is an icon beside the name now, so it is reached by its label.
     await waitFor(() => expect(getByTestId('share-place')).toBeTruthy());
-    fireEvent.press(getByTestId('share-place'));
+    await fireEvent.press(getByTestId('share-place'));
 
     expect(Share.share).toHaveBeenCalledWith({
       message: 'https://btcmap.org/merchant/node:12607455734',
@@ -166,10 +193,10 @@ describe('PlaceSheet', () => {
 
   it('opens a bare domain as https rather than handing the OS a schemeless string', async () => {
     setDetails(details({ website: 'www.satoshicoffee.example/menu' }));
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('satoshicoffee.example')).toBeTruthy());
-    fireEvent.press(getByText('satoshicoffee.example'));
+    await fireEvent.press(getByText('satoshicoffee.example'));
 
     // Web links use the in-app browser the rest of the app uses.
     expect(mockedOpenExternal).toHaveBeenCalledWith('https://www.satoshicoffee.example/menu');
@@ -178,7 +205,7 @@ describe('PlaceSheet', () => {
   it('opens at the lower rest position, with Navigate already showing', async () => {
     // The point of the two-stop sheet: the action most people came for is under
     // their thumb before they have read anything or dragged anywhere.
-    const { getByTestId, getByText } = renderSheet();
+    const { getByTestId, getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Satoshi Coffee')).toBeTruthy());
 
@@ -192,21 +219,19 @@ describe('PlaceSheet', () => {
     // pill radius, the on-primary title colour, the disabled and loading states
     // and the press feedback all arrive from the theme. A local copy of any of
     // that is a copy that drifts.
-    const tree = renderSheet();
+    const tree = await renderSheet();
 
     await waitFor(() => expect(tree.getByText('Satoshi Coffee')).toBeTruthy());
 
-    // eslint-disable-next-line camelcase -- testing-library exposes this verbatim
-    expect(tree.UNSAFE_getByType(GaloyPrimaryButton).props.title).toBe('Navigate');
-    // eslint-disable-next-line camelcase -- testing-library exposes this verbatim
-    expect(tree.UNSAFE_getByType(GaloySecondaryButton).props.title).toBe('Close');
+    expect(renderedTitles(mockPrimaryButtonProps)).toEqual(['Navigate']);
+    expect(renderedTitles(mockSecondaryButtonProps)).toEqual(['Close']);
   });
 
   it('stays off screen until the peek has been measured, rather than guessing', async () => {
     // No layout event has fired yet, so there is nothing to derive the snap
     // point from — the sheet waits below the screen instead of opening to a
     // made-up height and hopping once the real one lands.
-    const { getByTestId, getByText } = renderSheet();
+    const { getByTestId, getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Satoshi Coffee')).toBeTruthy());
 
@@ -220,7 +245,7 @@ describe('PlaceSheet', () => {
     jest.useFakeTimers();
     try {
       mockBottomInset = 34;
-      const { getByTestId } = renderSheet();
+      const { getByTestId } = await renderSheet();
       const sheet = getByTestId('place-sheet');
       const sheetHeight = animatedHeightOf(sheet);
 
@@ -231,7 +256,7 @@ describe('PlaceSheet', () => {
       const peek = getByTestId('place-sheet-peek');
       expect(StyleSheet.flatten(peek.props.style).paddingBottom).toBe(14 + 34);
 
-      fireEvent(peek, 'layout', {
+      await fireEvent(peek, 'layout', {
         nativeEvent: { layout: { x: 0, y: 24, width: 375, height: 200 } },
       });
       // Run the opening spring to rest.
@@ -248,7 +273,7 @@ describe('PlaceSheet', () => {
 
       // A peek measured taller than the sheet can show stops at fully open
       // rather than pushing the sheet's top edge off the screen's.
-      fireEvent(getByTestId('place-sheet-peek'), 'layout', {
+      await fireEvent(getByTestId('place-sheet-peek'), 'layout', {
         nativeEvent: { layout: { x: 0, y: 24, width: 375, height: sheetHeight * 2 } },
       });
       await act(async () => {
@@ -266,7 +291,7 @@ describe('PlaceSheet', () => {
     // every edge including the straight bottom one. Three of those edges hide
     // the half-lit pixel under a border; the bottom has none, and what showed
     // through it was a hairline of scrim between the sheet and the screen.
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
     const sheet = getByTestId('place-sheet');
     const style = StyleSheet.flatten(sheet.props.style);
 
@@ -285,22 +310,22 @@ describe('PlaceSheet', () => {
   it("credits BTC Map and OpenStreetMap, which the data's licence requires", async () => {
     // The credit moved here off the map, where the system's largest font size
     // grew it over the streets it was crediting.
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('place-sheet-attribution')).toBeTruthy());
     const credit = within(getByTestId('place-sheet-attribution'));
 
-    fireEvent.press(credit.getByText('BTC Map'));
+    await fireEvent.press(credit.getByText('BTC Map'));
     expect(mockedOpenExternal).toHaveBeenCalledWith('https://btcmap.org');
 
-    fireEvent.press(credit.getByText('OpenStreetMap'));
+    await fireEvent.press(credit.getByText('OpenStreetMap'));
     expect(mockedOpenExternal).toHaveBeenCalledWith('https://www.openstreetmap.org/copyright');
   });
 
   it('locks the list until the sheet is dragged up', async () => {
     // Below full height a drag has to resize the sheet. A scroll view that took
     // it instead would swallow the gesture on a list with nowhere to go.
-    const { getByTestId, getByText } = renderSheet();
+    const { getByTestId, getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Satoshi Coffee')).toBeTruthy());
     expect(getByTestId('place-sheet-scroll').props.scrollEnabled).toBe(false);
@@ -317,7 +342,7 @@ describe('PlaceSheet', () => {
         address: '1 Bishopsgate',
       }),
     );
-    const { getByTestId, getByText } = renderSheet();
+    const { getByTestId, getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Satoshi Coffee')).toBeTruthy());
 
@@ -331,7 +356,7 @@ describe('PlaceSheet', () => {
     // Dragging down closes it too, but that is a gesture you have to know
     // about — this is the same thing spelled out, past the last of the detail.
     const onClose = jest.fn();
-    const { getByTestId, getByText } = renderSheet({ onClose });
+    const { getByTestId, getByText } = await renderSheet({ onClose });
 
     await waitFor(() => expect(getByText('Satoshi Coffee')).toBeTruthy());
 
@@ -339,17 +364,17 @@ describe('PlaceSheet', () => {
     // the detail, not next to Navigate.
     expect(within(getByTestId('place-sheet-peek')).queryByText('Close')).toBeNull();
 
-    fireEvent.press(getByTestId('close-place-sheet'));
+    await fireEvent.press(getByTestId('close-place-sheet'));
     expect(onClose).toHaveBeenCalled();
   });
 
   it('offers a retry when the details request failed', async () => {
     const retry = jest.fn();
     setDetails(null, { hasError: true, retry });
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText("Couldn't load this place")).toBeTruthy());
-    fireEvent.press(getByText('Try Again'));
+    await fireEvent.press(getByText('Try Again'));
 
     expect(retry).toHaveBeenCalled();
   });
@@ -360,11 +385,11 @@ describe('PlaceSheet fallbacks', () => {
     // The skeleton is a loading state; a loaded place with no name and a failed
     // fetch are both terminal, and neither should animate indefinitely.
     setDetails(details({ name: undefined }));
-    const loaded = renderSheet();
+    const loaded = await renderSheet();
     await waitFor(() => expect(loaded.getByText('Unnamed place')).toBeTruthy());
 
     setDetails(null, { hasError: true });
-    const failed = renderSheet();
+    const failed = await renderSheet();
     await waitFor(() => expect(failed.getByText('Unnamed place')).toBeTruthy());
   });
 
@@ -372,22 +397,22 @@ describe('PlaceSheet fallbacks', () => {
     // OSM stores contact:instagram as a handle about half the time; prefixing
     // https:// to "@name" yields a URL that resolves to nothing.
     setDetails(details({ instagram: '@satoshicoffee', facebook: 'satoshi.coffee' }));
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Instagram')).toBeTruthy());
-    fireEvent.press(getByText('Instagram'));
+    await fireEvent.press(getByText('Instagram'));
     expect(mockedOpenExternal).toHaveBeenCalledWith('https://instagram.com/satoshicoffee');
 
-    fireEvent.press(getByText('Facebook'));
+    await fireEvent.press(getByText('Facebook'));
     expect(mockedOpenExternal).toHaveBeenCalledWith('https://satoshi.coffee');
   });
 
   it('passes a social value that is already a URL through untouched', async () => {
     setDetails(details({ twitter: 'https://x.com/satoshicoffee' }));
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('X')).toBeTruthy());
-    fireEvent.press(getByText('X'));
+    await fireEvent.press(getByText('X'));
 
     expect(mockedOpenExternal).toHaveBeenCalledWith('https://x.com/satoshicoffee');
   });
@@ -395,10 +420,10 @@ describe('PlaceSheet fallbacks', () => {
   it('navigates by coordinate when the place has no name to label the pin with', async () => {
     // An empty label turns the maps: URL into a text search that finds nothing.
     setDetails(details({ name: undefined }));
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Navigate')).toBeTruthy());
-    fireEvent.press(getByText('Navigate'));
+    await fireEvent.press(getByText('Navigate'));
 
     // geo:/maps: must reach the OS — the in-app browser cannot open them.
     const url = (Linking.openURL as jest.Mock).mock.calls[0][0] as string;
@@ -413,13 +438,13 @@ describe('PlaceSheet contact and payment rows', () => {
     // InAppBrowser cannot open tel:, mailto: or lightning: — those have to
     // reach the platform handler.
     setDetails(details({ phone: '+44 20 7946 0100', email: 'hi@satoshi.example' }));
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('+44 20 7946 0100')).toBeTruthy());
-    fireEvent.press(getByText('+44 20 7946 0100'));
+    await fireEvent.press(getByText('+44 20 7946 0100'));
     expect(Linking.openURL).toHaveBeenCalledWith('tel:+44 20 7946 0100');
 
-    fireEvent.press(getByText('hi@satoshi.example'));
+    await fireEvent.press(getByText('hi@satoshi.example'));
     expect(Linking.openURL).toHaveBeenCalledWith('mailto:hi@satoshi.example');
   });
 
@@ -435,7 +460,7 @@ describe('PlaceSheet contact and payment rows', () => {
         instagram: 'javascript:alert(1)',
       }),
     );
-    const { getByText, queryByText } = renderSheet();
+    const { getByText, queryByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Satoshi Coffee')).toBeTruthy());
 
@@ -452,10 +477,10 @@ describe('PlaceSheet contact and payment rows', () => {
     // "*21*<number>#" forwards every call. The number is worth reading; putting
     // it one tap from the dialer is not.
     setDetails(details({ phone: '*21*15550100#' }));
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('*21*15550100#')).toBeTruthy());
-    fireEvent.press(getByText('*21*15550100#'));
+    await fireEvent.press(getByText('*21*15550100#'));
 
     expect(Linking.openURL).not.toHaveBeenCalled();
   });
@@ -468,31 +493,31 @@ describe('PlaceSheet contact and payment rows', () => {
         instagram: '@satoshi',
       }),
     );
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('satoshi.example')).toBeTruthy());
-    fireEvent.press(getByText('satoshi.example'));
+    await fireEvent.press(getByText('satoshi.example'));
     expect(mockedOpenExternal).toHaveBeenCalledWith('https://satoshi.example/menu');
 
     // On the companion-app card the sentence is prose; the URL under it is the
     // part that opens.
-    fireEvent.press(getByText('wallet.example'));
+    await fireEvent.press(getByText('wallet.example'));
     expect(mockedOpenExternal).toHaveBeenCalledWith('https://wallet.example');
 
-    fireEvent.press(getByText('Instagram'));
+    await fireEvent.press(getByText('Instagram'));
     expect(mockedOpenExternal).toHaveBeenCalledWith('https://instagram.com/satoshi');
   });
 
   it('offers the pay row only when the place published a payment URI', async () => {
-    const without = renderSheet();
+    const without = await renderSheet();
     await waitFor(() => expect(without.getByText('Satoshi Coffee')).toBeTruthy());
     expect(without.queryByText('Pay this merchant')).toBeNull();
 
     setDetails(details({ paymentUrl: 'lightning:lnurl1abc' }));
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Pay this merchant')).toBeTruthy());
-    fireEvent.press(getByText('Pay this merchant'));
+    await fireEvent.press(getByText('Pay this merchant'));
 
     // Handed to the OS verbatim — the allowlist in api.ts is what vets it.
     expect(Linking.openURL).toHaveBeenCalledWith('lightning:lnurl1abc');
@@ -503,7 +528,7 @@ describe('PlaceSheet contact and payment rows', () => {
     // off, so the card sits in the block the lower rest position shows rather
     // than down among the contact rows.
     setDetails(details({ requiredAppUrl: 'www.moneybadger.co.za/pay' }));
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('requires-app-card')).toBeTruthy());
 
@@ -516,7 +541,7 @@ describe('PlaceSheet contact and payment rows', () => {
 
     expect(within(getByTestId('place-sheet-peek')).getByTestId('requires-app-card')).toBeTruthy();
 
-    fireEvent.press(card.getByText('www.moneybadger.co.za/pay'));
+    await fireEvent.press(card.getByText('www.moneybadger.co.za/pay'));
     expect(mockedOpenExternal).toHaveBeenCalledWith('https://www.moneybadger.co.za/pay');
   });
 
@@ -524,10 +549,10 @@ describe('PlaceSheet contact and payment rows', () => {
     // The OSM id comes with the details; sharing before then still has to
     // produce a link that resolves, which the place's own id does.
     setDetails(null, { isLoading: true });
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('share-place')).toBeTruthy());
-    fireEvent.press(getByTestId('share-place'));
+    await fireEvent.press(getByTestId('share-place'));
 
     expect(Share.share).toHaveBeenCalledWith({
       message: 'https://btcmap.org/merchant/42',
@@ -540,7 +565,7 @@ describe('PlaceSheet contact and payment rows', () => {
       // Open until 18:00; start at 17:59 and cross the boundary.
       jest.setSystemTime(new Date(2026, 7, 12, 17, 59));
       setDetails(details({ openingHours: 'Mo-Su 09:00-18:00' }));
-      const { getByText, queryByText } = renderSheet({ userLocation: NEARBY_USER });
+      const { getByText, queryByText } = await renderSheet({ userLocation: NEARBY_USER });
 
       await waitFor(() => expect(getByText('Open now')).toBeTruthy());
 

@@ -173,96 +173,98 @@ describe('DeliveryStep', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<DeliveryStep {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<DeliveryStep {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays delivery options', () => {
-      const { getByText } = render(<DeliveryStep {...defaultProps} />);
+    it('displays delivery options', async () => {
+      const { getByText } = await render(<DeliveryStep {...defaultProps} />);
 
       expect(getByText('Standard delivery')).toBeTruthy();
       expect(getByText('Express delivery')).toBeTruthy();
     });
 
-    it('displays shipping address section', () => {
-      const { getByText } = render(<DeliveryStep {...defaultProps} />);
+    it('displays shipping address section', async () => {
+      const { getByText } = await render(<DeliveryStep {...defaultProps} />);
 
       expect(getByText('Shipping address')).toBeTruthy();
     });
 
-    it('displays use registered address checkbox', () => {
-      const { getByText } = render(<DeliveryStep {...defaultProps} />);
+    it('displays use registered address checkbox', async () => {
+      const { getByText } = await render(<DeliveryStep {...defaultProps} />);
 
       expect(getByText('Use registered address as shipping address')).toBeTruthy();
     });
   });
 
   describe('delivery options', () => {
-    it('displays standard delivery with business days', () => {
-      const { getByText } = render(<DeliveryStep {...defaultProps} />);
+    it('displays standard delivery with business days', async () => {
+      const { getByText } = await render(<DeliveryStep {...defaultProps} />);
 
       expect(getByText('7-10 business days')).toBeTruthy();
     });
 
-    it('displays standard delivery as free', () => {
-      const { getByTestId } = render(<DeliveryStep {...defaultProps} />);
+    it('displays standard delivery as free', async () => {
+      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
       expect(getByTestId('value-Standard delivery')).toBeTruthy();
       expect(getByTestId('value-Standard delivery').props.children).toBe('FREE');
     });
 
-    it('displays express delivery with business days', () => {
-      const { getByText } = render(<DeliveryStep {...defaultProps} />);
+    it('displays express delivery with business days', async () => {
+      const { getByText } = await render(<DeliveryStep {...defaultProps} />);
 
       expect(getByText('1-2 business days')).toBeTruthy();
     });
 
-    it('displays express delivery price', () => {
-      const { getByTestId } = render(<DeliveryStep {...defaultProps} />);
+    it('displays express delivery price', async () => {
+      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
       expect(getByTestId('value-Express delivery').props.children).toBe('$15.00');
     });
   });
 
   describe('checkbox toggle', () => {
-    it('hides shipping address form when using registered address', () => {
-      const { queryByTestId } = render(
+    it('hides shipping address form when using registered address', async () => {
+      const { queryByTestId } = await render(
         <DeliveryStep {...defaultProps} useRegisteredAddress={true} />,
       );
 
       expect(queryByTestId('shipping-address-form')).toBeNull();
     });
 
-    it('shows shipping address form when not using registered address', () => {
-      const { getByTestId } = render(
+    it('shows shipping address form when not using registered address', async () => {
+      const { getByTestId } = await render(
         <DeliveryStep {...defaultProps} useRegisteredAddress={false} />,
       );
 
       expect(getByTestId('shipping-address-form')).toBeTruthy();
     });
 
-    it('calls onToggleUseRegisteredAddress when checkbox pressed', () => {
-      const { getByTestId } = render(<DeliveryStep {...defaultProps} />);
+    it('calls onToggleUseRegisteredAddress when checkbox pressed', async () => {
+      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      fireEvent(getByTestId('checkbox-row'), 'touchEnd');
+      await fireEvent(getByTestId('checkbox-row'), 'touchEnd');
 
       expect(defaultProps.onToggleUseRegisteredAddress).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('address display', () => {
-    it('displays registered address when checkbox checked', () => {
-      const { getByText } = render(<DeliveryStep {...defaultProps} useRegisteredAddress={true} />);
+    it('displays registered address when checkbox checked', async () => {
+      const { getByText } = await render(
+        <DeliveryStep {...defaultProps} useRegisteredAddress={true} />,
+      );
 
       expect(getByText('123 Main Street')).toBeTruthy();
       expect(getByText('New York, NY, 10001')).toBeTruthy();
       expect(getByText('United States')).toBeTruthy();
     });
 
-    it('hides address preview and shows form when checkbox unchecked', () => {
-      const { queryByTestId, getByTestId } = render(
+    it('hides address preview and shows form when checkbox unchecked', async () => {
+      const { queryByTestId, getByTestId } = await render(
         <DeliveryStep {...defaultProps} useRegisteredAddress={false} />,
       );
 
@@ -272,26 +274,26 @@ describe('DeliveryStep', () => {
   });
 
   describe('interactions', () => {
-    it('calls onSelectDelivery with standard when pressed', () => {
-      const { getByTestId } = render(<DeliveryStep {...defaultProps} />);
+    it('calls onSelectDelivery with standard when pressed', async () => {
+      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      fireEvent(getByTestId('option-Standard delivery'), 'touchEnd');
+      await fireEvent(getByTestId('option-Standard delivery'), 'touchEnd');
 
       expect(defaultProps.onSelectDelivery).toHaveBeenCalledWith('standard');
     });
 
-    it('calls onSelectDelivery with express when pressed', () => {
-      const { getByTestId } = render(<DeliveryStep {...defaultProps} />);
+    it('calls onSelectDelivery with express when pressed', async () => {
+      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      fireEvent(getByTestId('option-Express delivery'), 'touchEnd');
+      await fireEvent(getByTestId('option-Express delivery'), 'touchEnd');
 
       expect(defaultProps.onSelectDelivery).toHaveBeenCalledWith('express');
     });
   });
 
   describe('selection state', () => {
-    it('highlights standard delivery when selected', () => {
-      const { getByTestId } = render(
+    it('highlights standard delivery when selected', async () => {
+      const { getByTestId } = await render(
         <DeliveryStep {...defaultProps} selectedDelivery="standard" />,
       );
 
@@ -299,8 +301,10 @@ describe('DeliveryStep', () => {
       expect(option.props.accessibilityState).toEqual({ selected: true });
     });
 
-    it('highlights express delivery when selected', () => {
-      const { getByTestId } = render(<DeliveryStep {...defaultProps} selectedDelivery="express" />);
+    it('highlights express delivery when selected', async () => {
+      const { getByTestId } = await render(
+        <DeliveryStep {...defaultProps} selectedDelivery="express" />,
+      );
 
       const option = getByTestId('option-Express delivery');
       expect(option.props.accessibilityState).toEqual({ selected: true });
@@ -308,8 +312,8 @@ describe('DeliveryStep', () => {
   });
 
   describe('no registered address', () => {
-    it('hides checkbox when hasRegisteredAddress is false', () => {
-      const { queryByTestId } = render(
+    it('hides checkbox when hasRegisteredAddress is false', async () => {
+      const { queryByTestId } = await render(
         <DeliveryStep
           {...defaultProps}
           hasRegisteredAddress={false}
@@ -320,8 +324,8 @@ describe('DeliveryStep', () => {
       expect(queryByTestId('checkbox-row')).toBeNull();
     });
 
-    it('shows form when hasRegisteredAddress is false', () => {
-      const { getByTestId } = render(
+    it('shows form when hasRegisteredAddress is false', async () => {
+      const { getByTestId } = await render(
         <DeliveryStep
           {...defaultProps}
           hasRegisteredAddress={false}
@@ -332,8 +336,8 @@ describe('DeliveryStep', () => {
       expect(getByTestId('shipping-address-form')).toBeTruthy();
     });
 
-    it('shows checkbox when hasRegisteredAddress is true', () => {
-      const { getByTestId } = render(
+    it('shows checkbox when hasRegisteredAddress is true', async () => {
+      const { getByTestId } = await render(
         <DeliveryStep {...defaultProps} hasRegisteredAddress={true} />,
       );
 

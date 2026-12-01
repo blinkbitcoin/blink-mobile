@@ -61,7 +61,7 @@ const stored = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const renderLoaded = async () => {
-  const hook = renderHook(() => useMigrationCheckpointState());
+  const hook = await renderHook(() => useMigrationCheckpointState());
   await waitFor(() => expect(hook.result.current.loading).toBe(false));
   return hook;
 };
@@ -80,11 +80,20 @@ describe('useMigrationCheckpointState', () => {
   });
 
   it('starts loading with nothing stored, then settles empty', async () => {
-    const { result } = renderHook(() => useMigrationCheckpointState());
+    let settle: (value: null) => void = () => undefined;
+    mockLoadCheckpoint.mockReturnValue(
+      new Promise((resolve) => {
+        settle = resolve;
+      }),
+    );
+    const { result } = await renderHook(() => useMigrationCheckpointState());
 
     expect(result.current.loading).toBe(true);
     expect(result.current.checkpoint).toBeNull();
 
+    await act(async () => {
+      settle(null);
+    });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(mockLoadCheckpoint).toHaveBeenCalledWith(STORAGE_KEY);
@@ -110,7 +119,7 @@ describe('useMigrationCheckpointState', () => {
   it('stays loading while the owner query is still loading', async () => {
     mockOwnerLoading = true;
 
-    const { result } = renderHook(() => useMigrationCheckpointState());
+    const { result } = await renderHook(() => useMigrationCheckpointState());
     await waitFor(() => expect(mockLoadCheckpoint).toHaveBeenCalled());
     await act(async () => undefined);
 
@@ -227,8 +236,8 @@ describe('useMigrationCheckpointState', () => {
       }),
     );
 
-    const { result } = renderHook(() => useMigrationCheckpointState());
-    act(() => mockFocusCleanup?.());
+    const { result } = await renderHook(() => useMigrationCheckpointState());
+    await act(() => mockFocusCleanup?.());
 
     await act(async () => {
       settle(stored({ custodialAccountId: 'custodial-1' }));
@@ -246,8 +255,8 @@ describe('useMigrationCheckpointState', () => {
       }),
     );
 
-    const { result } = renderHook(() => useMigrationCheckpointState());
-    act(() => mockFocusCleanup?.());
+    const { result } = await renderHook(() => useMigrationCheckpointState());
+    await act(() => mockFocusCleanup?.());
 
     const failure = new Error('disk');
     await act(async () => {
@@ -264,7 +273,7 @@ describe('useMigrationCheckpointState', () => {
     expect(mockLoadCheckpoint).toHaveBeenCalledTimes(1);
 
     mockLoadCheckpoint.mockResolvedValue(stored({ custodialAccountId: 'custodial-1' }));
-    act(() => {
+    await act(() => {
       mockFocusCleanup?.();
       mockFocusCallback?.();
     });

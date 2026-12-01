@@ -62,7 +62,7 @@ describe('useSwitchToNextProfile', () => {
   it("deactivates the old token before saving the next profile's token", async () => {
     storeProfiles([profileA, profileB]);
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
+    const { result } = await renderHook(() => useSwitchToNextProfile());
     let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
       switchResult = await result.current.switchToNextProfile('tok-a');
@@ -88,7 +88,7 @@ describe('useSwitchToNextProfile', () => {
   it('still deactivates the old session when there is no next profile, but saves nothing', async () => {
     storeProfiles([profileA]);
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
+    const { result } = await renderHook(() => useSwitchToNextProfile());
     let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
       switchResult = await result.current.switchToNextProfile('tok-a');
@@ -113,7 +113,7 @@ describe('useSwitchToNextProfile', () => {
       err: new Error('keystore locked'),
     });
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
+    const { result } = await renderHook(() => useSwitchToNextProfile());
     let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
       switchResult = await result.current.switchToNextProfile('tok-a');
@@ -134,7 +134,7 @@ describe('useSwitchToNextProfile', () => {
   it('treats an empty store as no next profile', async () => {
     mockReadSessionProfiles.mockResolvedValue({ status: 'absent' });
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
+    const { result } = await renderHook(() => useSwitchToNextProfile());
     let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
       switchResult = await result.current.switchToNextProfile('tok-a');

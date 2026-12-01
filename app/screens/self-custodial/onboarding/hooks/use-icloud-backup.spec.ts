@@ -38,8 +38,8 @@ const { ICloudError } = jest.requireActual(
 
 describe('useICloudBackup', () => {
   describe('resolveErrorMessage', () => {
-    const resolve = (reason: CloudBackupErrorReason) => {
-      const { result } = renderHook(() => useICloudBackup());
+    const resolve = async (reason: CloudBackupErrorReason) => {
+      const { result } = await renderHook(() => useICloudBackup());
       return result.current.resolveErrorMessage(reason, LL);
     };
 
@@ -49,23 +49,23 @@ describe('useICloudBackup', () => {
 
     /** iOS has no storageAccessRequired analogue, so a withheld permission intentionally lands
      *  on the generic sign-in message rather than a Drive-specific one. */
-    it('falls back to the generic sign-in message for a permission-denied reason', () => {
-      expect(resolve(CloudBackupErrorReason.PermissionDenied)).toBe(genericMessage);
+    it('falls back to the generic sign-in message for a permission-denied reason', async () => {
+      expect(await resolve(CloudBackupErrorReason.PermissionDenied)).toBe(genericMessage);
     });
 
     /** Cancellation is the user's own action; the generic message is the intended catch-all. */
-    it('falls back to the generic sign-in message for a cancelled reason', () => {
-      expect(resolve(CloudBackupErrorReason.Cancelled)).toBe(genericMessage);
+    it('falls back to the generic sign-in message for a cancelled reason', async () => {
+      expect(await resolve(CloudBackupErrorReason.Cancelled)).toBe(genericMessage);
     });
 
-    it('tells the user iCloud is not available for an auth reason', () => {
-      expect(resolve(CloudBackupErrorReason.Auth)).toBe(
+    it('tells the user iCloud is not available for an auth reason', async () => {
+      expect(await resolve(CloudBackupErrorReason.Auth)).toBe(
         LL.BackupScreen.CloudBackup.cloudNotAvailable(),
       );
     });
 
-    it('shows the network error for a transient reason', () => {
-      expect(resolve(CloudBackupErrorReason.Transient)).toBe(
+    it('shows the network error for a transient reason', async () => {
+      expect(await resolve(CloudBackupErrorReason.Transient)).toBe(
         LL.BackupScreen.CloudBackup.networkError(),
       );
     });
@@ -82,7 +82,7 @@ describe('useICloudBackup', () => {
       mockAssertICloudAvailable.mockResolvedValueOnce(undefined);
       mockFindAppDataFile.mockResolvedValueOnce('backup.json');
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
 
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
@@ -104,11 +104,11 @@ describe('useICloudBackup', () => {
         }),
       );
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
       expect(result.current.loading).toBe(false);
 
       let pending: ReturnType<typeof result.current.upload> | undefined;
-      act(() => {
+      await act(() => {
         pending = result.current.upload('{"a":1}', 'backup.json', session);
       });
       expect(result.current.loading).toBe(true);
@@ -130,7 +130,7 @@ describe('useICloudBackup', () => {
     it('downloads a file by id and returns its content', async () => {
       mockDownloadAppDataFile.mockResolvedValueOnce('encrypted-content');
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
 
       let downloadResult: Awaited<ReturnType<typeof result.current.downloadById>> | undefined;
       await act(async () => {
@@ -147,7 +147,7 @@ describe('useICloudBackup', () => {
       mockAssertICloudAvailable.mockResolvedValueOnce(undefined);
       mockListAppDataFiles.mockResolvedValueOnce(entries);
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
 
       let listResult: Awaited<ReturnType<typeof result.current.listBackups>> | undefined;
       await act(async () => {
@@ -171,7 +171,7 @@ describe('useICloudBackup', () => {
         new ICloudError(CloudBackupErrorReason.Auth, 'iCloud is not available'),
       );
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
 
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
@@ -191,7 +191,7 @@ describe('useICloudBackup', () => {
         new ICloudError(CloudBackupErrorReason.Transient, 'iCloud request rate limited'),
       );
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
 
       let uploadResult: Awaited<ReturnType<typeof result.current.upload>> | undefined;
       await act(async () => {
@@ -212,7 +212,7 @@ describe('useICloudBackup', () => {
       );
       mockUploadAppDataFile.mockRejectedValueOnce(original);
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
 
       await act(async () => {
         await result.current.upload('{}', 'backup.json', session);
@@ -224,7 +224,7 @@ describe('useICloudBackup', () => {
     it('wraps non-ICloudError failures with operation context', async () => {
       mockDownloadAppDataFile.mockRejectedValueOnce(new Error('plain JS error'));
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
 
       await act(async () => {
         await result.current.downloadById('file-1', 'icloud');
@@ -238,7 +238,7 @@ describe('useICloudBackup', () => {
     it('reports a failed download of a plain error with an unknown reason', async () => {
       mockDownloadAppDataFile.mockRejectedValueOnce(new Error('plain JS error'));
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
 
       let downloadResult: Awaited<ReturnType<typeof result.current.downloadById>> | undefined;
       await act(async () => {
@@ -256,7 +256,7 @@ describe('useICloudBackup', () => {
       mockAssertICloudAvailable.mockResolvedValueOnce(undefined);
       mockListAppDataFiles.mockRejectedValueOnce('query exploded');
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
 
       let listResult: Awaited<ReturnType<typeof result.current.listBackups>> | undefined;
       await act(async () => {
@@ -277,7 +277,7 @@ describe('useICloudBackup', () => {
         new ICloudError(CloudBackupErrorReason.Auth, 'iCloud is not available'),
       );
 
-      const { result } = renderHook(() => useICloudBackup());
+      const { result } = await renderHook(() => useICloudBackup());
 
       let listResult: Awaited<ReturnType<typeof result.current.listBackups>> | undefined;
       await act(async () => {

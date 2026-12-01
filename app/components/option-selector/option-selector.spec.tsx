@@ -1,4 +1,3 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 import { type Option, OptionSelector } from '@app/components/option-selector';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { fireEvent, render } from '@testing-library/react-native';
@@ -6,11 +5,23 @@ import type React from 'react';
 import { StyleSheet } from 'react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
+// Host stand-in for GaloyIcon carrying the props the selector hands it: the name
+// as its accessibility label and the colour as its accessibility hint.
+jest.mock('@app/components/atomic/galoy-icon', () => {
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    ...jest.requireActual<object>('@app/components/atomic/galoy-icon'),
+    GaloyIcon: ({ name, color }: { name: string; color: string }) => (
+      <View testID="galoy-icon" accessibilityLabel={name} accessibilityHint={color} />
+    ),
+  };
+});
+
 loadLocale('en');
 
-const renderSelector = (props: Partial<React.ComponentProps<typeof OptionSelector>>) => {
+const renderSelector = async (props: Partial<React.ComponentProps<typeof OptionSelector>>) => {
   const onSelect = props.onSelect ?? jest.fn();
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <OptionSelector options={[]} {...props} onSelect={onSelect} />
     </ContextForScreen>,
@@ -24,8 +35,8 @@ const cheap: Option = { label: 'Cheap', value: 'cheap', recommended: true };
 const hidden: Option = { label: 'Hidden', value: 'hidden', active: false };
 
 describe('OptionSelector', () => {
-  it('renders only the active options', () => {
-    const { getByText, queryByText } = renderSelector({
+  it('renders only the active options', async () => {
+    const { getByText, queryByText } = await renderSelector({
       options: [fast, hidden, { ...slow, active: true }],
       selected: 'fast',
     });
@@ -35,8 +46,8 @@ describe('OptionSelector', () => {
     expect(queryByText('Hidden')).toBeNull();
   });
 
-  it('marks a recommended option with a localized suffix', () => {
-    const { getByText, getAllByText } = renderSelector({
+  it('marks a recommended option with a localized suffix', async () => {
+    const { getByText, getAllByText } = await renderSelector({
       options: [fast, cheap],
       selected: 'fast',
     });
@@ -46,27 +57,27 @@ describe('OptionSelector', () => {
     expect(getByText('(Recommended)')).toBeTruthy();
   });
 
-  it("calls onSelect with the pressed option's value", () => {
-    const { getByText, onSelect } = renderSelector({
+  it("calls onSelect with the pressed option's value", async () => {
+    const { getByText, onSelect } = await renderSelector({
       options: [fast, slow],
       selected: 'fast',
     });
 
-    fireEvent.press(getByText('Slow'));
+    await fireEvent.press(getByText('Slow'));
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith('slow');
   });
 
-  it('auto-selects the recommended active option when nothing is selected', () => {
-    const { onSelect } = renderSelector({ options: [fast, slow, cheap] });
+  it('auto-selects the recommended active option when nothing is selected', async () => {
+    const { onSelect } = await renderSelector({ options: [fast, slow, cheap] });
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith('cheap');
   });
 
-  it('ignores an inactive recommended option when auto-selecting', () => {
-    const { onSelect } = renderSelector({
+  it('ignores an inactive recommended option when auto-selecting', async () => {
+    const { onSelect } = await renderSelector({
       options: [{ ...cheap, active: false }, slow, fast],
     });
 
@@ -74,33 +85,33 @@ describe('OptionSelector', () => {
     expect(onSelect).toHaveBeenCalledWith('slow');
   });
 
-  it('auto-selects the first active option when none is recommended', () => {
-    const { onSelect } = renderSelector({ options: [hidden, fast, slow] });
+  it('auto-selects the first active option when none is recommended', async () => {
+    const { onSelect } = await renderSelector({ options: [hidden, fast, slow] });
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith('fast');
   });
 
-  it('selects nothing when there are no active options', () => {
-    const { onSelect } = renderSelector({ options: [hidden] });
+  it('selects nothing when there are no active options', async () => {
+    const { onSelect } = await renderSelector({ options: [hidden] });
 
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('does not auto-select while loading', () => {
-    const { onSelect } = renderSelector({ options: [fast, cheap], loading: true });
+  it('does not auto-select while loading', async () => {
+    const { onSelect } = await renderSelector({ options: [fast, cheap], loading: true });
 
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('does not auto-select when a value is already selected', () => {
-    const { onSelect } = renderSelector({ options: [fast, cheap], selected: 'fast' });
+  it('does not auto-select when a value is already selected', async () => {
+    const { onSelect } = await renderSelector({ options: [fast, cheap], selected: 'fast' });
 
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("highlights the selected option's label, suffix and icon", () => {
-    const { getByText, UNSAFE_getByType: getByType } = renderSelector({
+  it("highlights the selected option's label, suffix and icon", async () => {
+    const { getByText, getByTestId } = await renderSelector({
       options: [{ ...fast, recommended: true }, slow],
       selected: 'fast',
     });
@@ -108,39 +119,39 @@ describe('OptionSelector', () => {
     const label = StyleSheet.flatten(getByText('Fast').props.style);
     const suffix = StyleSheet.flatten(getByText('(Recommended)').props.style);
     const unselectedLabel = StyleSheet.flatten(getByText('Slow').props.style);
-    const icon = getByType(GaloyIcon);
+    const icon = getByTestId('galoy-icon');
 
     expect(label.color).toBe(suffix.color);
-    expect(label.color).toBe(icon.props.color);
+    expect(label.color).toBe(icon.props.accessibilityHint);
     expect(unselectedLabel.color).not.toBe(label.color);
   });
 
-  it('greys the icon and suffix of an unselected option', () => {
-    const { getByText, UNSAFE_getByType: getByType } = renderSelector({
+  it('greys the icon and suffix of an unselected option', async () => {
+    const { getByText, getByTestId } = await renderSelector({
       options: [slow, { ...fast, recommended: true }],
       selected: 'slow',
     });
 
     const selectedColor = StyleSheet.flatten(getByText('Slow').props.style).color;
     const suffix = StyleSheet.flatten(getByText('(Recommended)').props.style);
-    const icon = getByType(GaloyIcon);
+    const icon = getByTestId('galoy-icon');
 
     expect(suffix.color).not.toBe(selectedColor);
-    expect(icon.props.color).not.toBe(selectedColor);
-    expect(icon.props.name).toBe('lightning');
+    expect(icon.props.accessibilityHint).not.toBe(selectedColor);
+    expect(icon.props.accessibilityLabel).toBe('lightning');
   });
 
-  it('renders no icon for an option without one', () => {
-    const { UNSAFE_queryByType: queryByType } = renderSelector({
+  it('renders no icon for an option without one', async () => {
+    const { queryByTestId } = await renderSelector({
       options: [slow],
       selected: 'slow',
     });
 
-    expect(queryByType(GaloyIcon)).toBeNull();
+    expect(queryByTestId('galoy-icon')).toBeNull();
   });
 
-  it('applies the given container style', () => {
-    const { toJSON } = renderSelector({
+  it('applies the given container style', async () => {
+    const { toJSON } = await renderSelector({
       options: [slow],
       selected: 'slow',
       style: { marginTop: 42 },

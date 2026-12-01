@@ -49,7 +49,7 @@ const network = (innerCircleAllTimeCount: number | undefined) => ({
       : { me: { defaultAccount: { welcomeProfile: { innerCircleAllTimeCount } } } },
 });
 
-const renderIcon = (focused = false, color = '#123456') =>
+const renderIcon = async (focused = false, color = '#123456') =>
   render(
     <ThemeProvider theme={theme}>
       <PeopleTabIcon color={color} focused={focused} />
@@ -59,7 +59,7 @@ const renderIcon = (focused = false, color = '#123456') =>
 type HostNode = { props: { style?: unknown; testID?: string } };
 
 /** The badge is the dot and ring drawn before the icon inside the wrapper view. */
-const badgeViews = (view: ReturnType<typeof renderIcon>) => {
+const badgeViews = (view: Awaited<ReturnType<typeof renderIcon>>) => {
   const root = view.toJSON() as { children: HostNode[] };
   const children = root.children;
   expect(children[children.length - 1].props.testID).toBe('People');
@@ -73,79 +73,79 @@ describe('PeopleTabIcon', () => {
     mockUseCirclesQuery.mockReturnValue(network(undefined));
   });
 
-  it('draws the people icon in the given color with the screen title as its test id', () => {
-    const { getByTestId } = renderIcon(false, '#abcdef');
+  it('draws the people icon in the given color with the screen title as its test id', async () => {
+    const { getByTestId } = await renderIcon(false, '#abcdef');
 
     const icon = getByTestId('People');
     expect(icon.props.color).toBe('#abcdef');
     expect(icon.props.accessibilityLabel).toBe('People');
   });
 
-  it('reads the circles query from the cache first', () => {
-    renderIcon();
+  it('reads the circles query from the cache first', async () => {
+    await renderIcon();
 
     expect(mockUseCirclesQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-first' });
   });
 
-  it('shows the badge and seeds the cache with 0 when neither value is known', () => {
-    const view = renderIcon();
+  it('shows the badge and seeds the cache with 0 when neither value is known', async () => {
+    const view = await renderIcon();
 
     expect(badgeViews(view)).toHaveLength(2);
     expect(mockSetInnerCircleCachedValue).toHaveBeenCalledWith(mockClient, 0);
   });
 
-  it('treats a cached 0 and a network 0 as unknown', () => {
+  it('treats a cached 0 and a network 0 as unknown', async () => {
     mockUseInnerCircleValueQuery.mockReturnValue(cached(0));
     mockUseCirclesQuery.mockReturnValue(network(0));
 
-    const view = renderIcon();
+    const view = await renderIcon();
 
     // A cached 0 coerces to -1, so the badge keeps showing for users with no inner circle.
     expect(badgeViews(view)).toHaveLength(2);
     expect(mockSetInnerCircleCachedValue).toHaveBeenLastCalledWith(mockClient, 0);
   });
 
-  it('treats a network response without a welcome profile as unknown', () => {
+  it('treats a network response without a welcome profile as unknown', async () => {
     mockUseCirclesQuery.mockReturnValue({ data: { me: { defaultAccount: null } } });
 
-    const view = renderIcon();
+    const view = await renderIcon();
 
     expect(badgeViews(view)).toHaveLength(2);
     expect(mockSetInnerCircleCachedValue).toHaveBeenCalledWith(mockClient, 0);
   });
 
-  it('hides the badge when the network count matches the cached count', () => {
+  it('hides the badge when the network count matches the cached count', async () => {
     mockUseInnerCircleValueQuery.mockReturnValue(cached(4));
     mockUseCirclesQuery.mockReturnValue(network(4));
 
-    const view = renderIcon();
+    const view = await renderIcon();
 
     expect(badgeViews(view)).toHaveLength(0);
     expect(mockSetInnerCircleCachedValue).toHaveBeenCalledWith(mockClient, 4);
   });
 
-  it('shows the badge and caches the new count when the inner circle grew', () => {
+  it('shows the badge and caches the new count when the inner circle grew', async () => {
     mockUseInnerCircleValueQuery.mockReturnValue(cached(4));
     mockUseCirclesQuery.mockReturnValue(network(6));
 
-    const view = renderIcon();
+    const view = await renderIcon();
 
     expect(badgeViews(view)).toHaveLength(2);
     expect(mockSetInnerCircleCachedValue).toHaveBeenCalledWith(mockClient, 6);
   });
 
-  it('caches -1 when only the cached count is known', () => {
+  it('caches -1 when only the cached count is known', async () => {
     mockUseInnerCircleValueQuery.mockReturnValue(cached(3));
 
-    const view = renderIcon();
+    const view = await renderIcon();
 
     // The unknown network count overwrites a known cached count with -1.
     expect(badgeViews(view)).toHaveLength(2);
     expect(mockSetInnerCircleCachedValue).toHaveBeenCalledWith(mockClient, -1);
   });
 
-  it('draws the badge in grey when the tab is not focused', () => {
-    const [dot, ring] = badgeViews(renderIcon(false));
+  it('draws the badge in grey when the tab is not focused', async () => {
+    const [dot, ring] = badgeViews(await renderIcon(false));
 
     expect(dot.props.style).toEqual([
       expect.objectContaining({ backgroundColor: theme.lightColors?.grey2 }),
@@ -157,8 +157,8 @@ describe('PeopleTabIcon', () => {
     ]);
   });
 
-  it('draws the badge in the primary color when the tab is focused', () => {
-    const [dot, ring] = badgeViews(renderIcon(true));
+  it('draws the badge in the primary color when the tab is focused', async () => {
+    const [dot, ring] = badgeViews(await renderIcon(true));
 
     expect(dot.props.style[1]).toEqual({ backgroundColor: theme.lightColors?.primary });
     expect(ring.props.style[1]).toEqual({ borderColor: theme.lightColors?.primary });

@@ -39,14 +39,14 @@ describe('NumericKeypad', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<NumericKeypad {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<NumericKeypad {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('renders all numeric keys 0-9', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('renders all numeric keys 0-9', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
       const numericKeys = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
       numericKeys.forEach((key) => {
@@ -54,26 +54,26 @@ describe('NumericKeypad', () => {
       });
     });
 
-    it('renders decimal key', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('renders decimal key', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
       expect(getByTestId('NumericKey-.')).toBeTruthy();
     });
 
-    it('renders backspace key', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('renders backspace key', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
       expect(getByTestId('NumericKey-⌫')).toBeTruthy();
     });
 
-    it('renders backspace icon', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('renders backspace icon', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
       expect(getByTestId('galoy-icon-back-space')).toBeTruthy();
     });
 
-    it('displays numeric values on keys', () => {
-      const { getByText } = render(<NumericKeypad {...defaultProps} />);
+    it('displays numeric values on keys', async () => {
+      const { getByText } = await render(<NumericKeypad {...defaultProps} />);
 
       const numericValues = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
       numericValues.forEach((value) => {
@@ -81,52 +81,52 @@ describe('NumericKeypad', () => {
       });
     });
 
-    it('displays decimal point', () => {
-      const { getByText } = render(<NumericKeypad {...defaultProps} />);
+    it('displays decimal point', async () => {
+      const { getByText } = await render(<NumericKeypad {...defaultProps} />);
 
       expect(getByText('.')).toBeTruthy();
     });
   });
 
   describe('key press interactions', () => {
-    it('calls onKeyPress with correct value when key 1 is pressed', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('calls onKeyPress with correct value when key 1 is pressed', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
-      fireEvent.press(getByTestId('NumericKey-1'));
+      await fireEvent.press(getByTestId('NumericKey-1'));
 
       expect(mockOnKeyPress).toHaveBeenCalledWith('1');
     });
 
-    it('calls onKeyPress with correct value when key 0 is pressed', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('calls onKeyPress with correct value when key 0 is pressed', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
-      fireEvent.press(getByTestId('NumericKey-0'));
+      await fireEvent.press(getByTestId('NumericKey-0'));
 
       expect(mockOnKeyPress).toHaveBeenCalledWith('0');
     });
 
-    it('calls onKeyPress with correct value when decimal is pressed', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('calls onKeyPress with correct value when decimal is pressed', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
-      fireEvent.press(getByTestId('NumericKey-.'));
+      await fireEvent.press(getByTestId('NumericKey-.'));
 
       expect(mockOnKeyPress).toHaveBeenCalledWith('.');
     });
 
-    it('calls onKeyPress with correct value when backspace is pressed', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('calls onKeyPress with correct value when backspace is pressed', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
-      fireEvent.press(getByTestId('NumericKey-⌫'));
+      await fireEvent.press(getByTestId('NumericKey-⌫'));
 
       expect(mockOnKeyPress).toHaveBeenCalledWith('⌫');
     });
 
-    it('calls onKeyPress for each key press', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('calls onKeyPress for each key press', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
-      fireEvent.press(getByTestId('NumericKey-1'));
-      fireEvent.press(getByTestId('NumericKey-2'));
-      fireEvent.press(getByTestId('NumericKey-3'));
+      await fireEvent.press(getByTestId('NumericKey-1'));
+      await fireEvent.press(getByTestId('NumericKey-2'));
+      await fireEvent.press(getByTestId('NumericKey-3'));
 
       expect(mockOnKeyPress).toHaveBeenCalledTimes(3);
       expect(mockOnKeyPress).toHaveBeenNthCalledWith(1, '1');
@@ -136,82 +136,82 @@ describe('NumericKeypad', () => {
   });
 
   describe('disabled state', () => {
-    it('does not call onKeyPress when disabled', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} disabled={true} />);
+    it('does not call onKeyPress when disabled', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} disabled={true} />);
 
-      fireEvent.press(getByTestId('NumericKey-1'));
+      await fireEvent.press(getByTestId('NumericKey-1'));
 
       expect(mockOnKeyPress).not.toHaveBeenCalled();
     });
 
-    it('does not call onKeyPress on any key when disabled', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} disabled={true} />);
+    it('does not call onKeyPress on any key when disabled', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} disabled={true} />);
 
-      fireEvent.press(getByTestId('NumericKey-5'));
-      fireEvent.press(getByTestId('NumericKey-.'));
-      fireEvent.press(getByTestId('NumericKey-⌫'));
+      await fireEvent.press(getByTestId('NumericKey-5'));
+      await fireEvent.press(getByTestId('NumericKey-.'));
+      await fireEvent.press(getByTestId('NumericKey-⌫'));
 
       expect(mockOnKeyPress).not.toHaveBeenCalled();
     });
   });
 
   describe('disabled keys', () => {
-    it('does not call onKeyPress for disabled decimal key', () => {
-      const { getByTestId } = render(
+    it('does not call onKeyPress for disabled decimal key', async () => {
+      const { getByTestId } = await render(
         <NumericKeypad {...defaultProps} disabledKeys={[NumericKey.Decimal]} />,
       );
 
-      fireEvent.press(getByTestId('NumericKey-.'));
+      await fireEvent.press(getByTestId('NumericKey-.'));
 
       expect(mockOnKeyPress).not.toHaveBeenCalled();
     });
 
-    it('does not call onKeyPress for disabled backspace key', () => {
-      const { getByTestId } = render(
+    it('does not call onKeyPress for disabled backspace key', async () => {
+      const { getByTestId } = await render(
         <NumericKeypad {...defaultProps} disabledKeys={[NumericKey.Backspace]} />,
       );
 
-      fireEvent.press(getByTestId('NumericKey-⌫'));
+      await fireEvent.press(getByTestId('NumericKey-⌫'));
 
       expect(mockOnKeyPress).not.toHaveBeenCalled();
     });
 
-    it('does not call onKeyPress for disabled numeric key', () => {
-      const { getByTestId } = render(
+    it('does not call onKeyPress for disabled numeric key', async () => {
+      const { getByTestId } = await render(
         <NumericKeypad {...defaultProps} disabledKeys={[NumericKey[5]]} />,
       );
 
-      fireEvent.press(getByTestId('NumericKey-5'));
+      await fireEvent.press(getByTestId('NumericKey-5'));
 
       expect(mockOnKeyPress).not.toHaveBeenCalled();
     });
 
-    it('allows pressing non-disabled keys when some keys are disabled', () => {
-      const { getByTestId } = render(
+    it('allows pressing non-disabled keys when some keys are disabled', async () => {
+      const { getByTestId } = await render(
         <NumericKeypad {...defaultProps} disabledKeys={[NumericKey.Decimal]} />,
       );
 
-      fireEvent.press(getByTestId('NumericKey-1'));
-      fireEvent.press(getByTestId('NumericKey-2'));
+      await fireEvent.press(getByTestId('NumericKey-1'));
+      await fireEvent.press(getByTestId('NumericKey-2'));
 
       expect(mockOnKeyPress).toHaveBeenCalledTimes(2);
     });
 
-    it('handles multiple disabled keys', () => {
-      const { getByTestId } = render(
+    it('handles multiple disabled keys', async () => {
+      const { getByTestId } = await render(
         <NumericKeypad
           {...defaultProps}
           disabledKeys={[NumericKey.Decimal, NumericKey.Backspace, NumericKey[0]]}
         />,
       );
 
-      fireEvent.press(getByTestId('NumericKey-.'));
-      fireEvent.press(getByTestId('NumericKey-⌫'));
-      fireEvent.press(getByTestId('NumericKey-0'));
+      await fireEvent.press(getByTestId('NumericKey-.'));
+      await fireEvent.press(getByTestId('NumericKey-⌫'));
+      await fireEvent.press(getByTestId('NumericKey-0'));
 
       expect(mockOnKeyPress).not.toHaveBeenCalled();
 
-      fireEvent.press(getByTestId('NumericKey-1'));
+      await fireEvent.press(getByTestId('NumericKey-1'));
 
       expect(mockOnKeyPress).toHaveBeenCalledWith('1');
     });
@@ -231,8 +231,8 @@ describe('NumericKeypad', () => {
   });
 
   describe('key layout', () => {
-    it('renders 12 keys total', () => {
-      const { getAllByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('renders 12 keys total', async () => {
+      const { getAllByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
       const keys = getAllByTestId(/^NumericKey-/);
       expect(keys).toHaveLength(12);
@@ -240,22 +240,22 @@ describe('NumericKeypad', () => {
   });
 
   describe('backspace icon color', () => {
-    it('renders backspace icon with primary color when not disabled', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('renders backspace icon with primary color when not disabled', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
       const icon = getByTestId('galoy-icon-back-space');
       expect(icon.props.accessibilityHint).toBe('#F7931A');
     });
 
-    it('renders backspace icon with grey color when disabled', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} disabled={true} />);
+    it('renders backspace icon with grey color when disabled', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} disabled={true} />);
 
       const icon = getByTestId('galoy-icon-back-space');
       expect(icon.props.accessibilityHint).toBe('#999999');
     });
 
-    it('renders backspace icon with grey color when in disabledKeys', () => {
-      const { getByTestId } = render(
+    it('renders backspace icon with grey color when in disabledKeys', async () => {
+      const { getByTestId } = await render(
         <NumericKeypad {...defaultProps} disabledKeys={[NumericKey.Backspace]} />,
       );
 
@@ -265,40 +265,40 @@ describe('NumericKeypad', () => {
   });
 
   describe('rerender', () => {
-    it('handles onKeyPress callback change', () => {
+    it('handles onKeyPress callback change', async () => {
       const newMockOnKeyPress = jest.fn();
-      const { getByTestId, rerender } = render(<NumericKeypad {...defaultProps} />);
+      const { getByTestId, rerender } = await render(<NumericKeypad {...defaultProps} />);
 
-      fireEvent.press(getByTestId('NumericKey-1'));
+      await fireEvent.press(getByTestId('NumericKey-1'));
       expect(mockOnKeyPress).toHaveBeenCalledTimes(1);
 
-      rerender(<NumericKeypad onKeyPress={newMockOnKeyPress} />);
+      await rerender(<NumericKeypad onKeyPress={newMockOnKeyPress} />);
 
-      fireEvent.press(getByTestId('NumericKey-2'));
+      await fireEvent.press(getByTestId('NumericKey-2'));
       expect(newMockOnKeyPress).toHaveBeenCalledWith('2');
     });
 
-    it('handles disabled state change', () => {
-      const { getByTestId, rerender } = render(<NumericKeypad {...defaultProps} />);
+    it('handles disabled state change', async () => {
+      const { getByTestId, rerender } = await render(<NumericKeypad {...defaultProps} />);
 
-      fireEvent.press(getByTestId('NumericKey-1'));
+      await fireEvent.press(getByTestId('NumericKey-1'));
       expect(mockOnKeyPress).toHaveBeenCalledTimes(1);
 
-      rerender(<NumericKeypad {...defaultProps} disabled={true} />);
+      await rerender(<NumericKeypad {...defaultProps} disabled={true} />);
 
-      fireEvent.press(getByTestId('NumericKey-2'));
+      await fireEvent.press(getByTestId('NumericKey-2'));
       expect(mockOnKeyPress).toHaveBeenCalledTimes(1);
     });
 
-    it('handles disabledKeys change', () => {
-      const { getByTestId, rerender } = render(<NumericKeypad {...defaultProps} />);
+    it('handles disabledKeys change', async () => {
+      const { getByTestId, rerender } = await render(<NumericKeypad {...defaultProps} />);
 
-      fireEvent.press(getByTestId('NumericKey-.'));
+      await fireEvent.press(getByTestId('NumericKey-.'));
       expect(mockOnKeyPress).toHaveBeenCalledTimes(1);
 
-      rerender(<NumericKeypad {...defaultProps} disabledKeys={[NumericKey.Decimal]} />);
+      await rerender(<NumericKeypad {...defaultProps} disabledKeys={[NumericKey.Decimal]} />);
 
-      fireEvent.press(getByTestId('NumericKey-.'));
+      await fireEvent.press(getByTestId('NumericKey-.'));
       expect(mockOnKeyPress).toHaveBeenCalledTimes(1);
     });
   });
@@ -315,41 +315,56 @@ describe('NumericKeypad', () => {
       paddingVertical: 10,
     };
 
-    // The Pressable's style callback lives on the composite element above the host view
-    type StyleFn = (state: { pressed: boolean }) => unknown;
-    type Node = { props: { style?: unknown }; parent: Node | null };
-    const styleCallbackFor = (hostKey: Node): StyleFn => {
-      let node: Node | null = hostKey;
-      while (node && typeof node.props.style !== 'function') node = node.parent;
-      if (!node) throw new Error('No Pressable style callback found');
-      return node.props.style as StyleFn;
-    };
+    // The host view carries the style Pressable resolved for its current pressed
+    // state; a responder grant puts Pressability into the pressed state.
+    const holdDown = async (hostKey: Parameters<typeof fireEvent>[0]) =>
+      fireEvent(hostKey, 'responderGrant', {
+        nativeEvent: {
+          changedTouches: [],
+          identifier: 0,
+          locationX: 0,
+          locationY: 0,
+          pageX: 0,
+          pageY: 0,
+          target: 0,
+          timestamp: Date.now(),
+          touches: [],
+        },
+        currentTarget: { measure: () => {} },
+        persist: () => {},
+        dispatchConfig: { registrationName: 'onResponderGrant' },
+      });
 
-    it('uses the plain key style when enabled and not pressed', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('uses the plain key style when enabled and not pressed', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
-      const style = styleCallbackFor(getByTestId('NumericKey-1'));
-      expect(style({ pressed: false })).toEqual(keyStyle);
+      expect(getByTestId('NumericKey-1').props.style).toEqual(keyStyle);
     });
 
-    it('adds the pressed background while an enabled key is pressed', () => {
-      const { getByTestId } = render(<NumericKeypad {...defaultProps} />);
+    it('adds the pressed background while an enabled key is pressed', async () => {
+      const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
-      const style = styleCallbackFor(getByTestId('NumericKey-1'));
-      expect(style({ pressed: true })).toEqual([keyStyle, { backgroundColor: '#CCCCCC' }]);
+      await holdDown(getByTestId('NumericKey-1'));
+
+      expect(getByTestId('NumericKey-1').props.style).toEqual([
+        keyStyle,
+        { backgroundColor: '#CCCCCC' },
+      ]);
     });
 
-    it('uses the dimmed style for a disabled key even while pressed', () => {
-      const { getByTestId } = render(
+    it('uses the dimmed style for a disabled key even while pressed', async () => {
+      const { getByTestId } = await render(
         <NumericKeypad {...defaultProps} disabledKeys={[NumericKey[1]]} />,
       );
 
-      const style = styleCallbackFor(getByTestId('NumericKey-1'));
-      expect(style({ pressed: true })).toEqual([keyStyle, { opacity: 0.5 }]);
+      expect(getByTestId('NumericKey-1').props.style).toEqual([keyStyle, { opacity: 0.5 }]);
+      await holdDown(getByTestId('NumericKey-1'));
+
+      expect(getByTestId('NumericKey-1').props.style).toEqual([keyStyle, { opacity: 0.5 }]);
     });
 
-    it('greys out the digit text of a disabled key', () => {
-      const { getByText } = render(
+    it('greys out the digit text of a disabled key', async () => {
+      const { getByText } = await render(
         <NumericKeypad {...defaultProps} disabledKeys={[NumericKey[7]]} />,
       );
 

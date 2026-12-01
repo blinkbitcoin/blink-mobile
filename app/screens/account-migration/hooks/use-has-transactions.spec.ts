@@ -23,29 +23,29 @@ describe('useHasTransactions', () => {
     jest.clearAllMocks();
   });
 
-  it('reports history when the account has at least one transaction', () => {
+  it('reports history when the account has at least one transaction', async () => {
     mockUseMigrationTransactionsPresenceQuery.mockReturnValue(presence([{ cursor: 'tx-1' }]));
 
-    const { result } = renderHook(() => useHasTransactions());
+    const { result } = await renderHook(() => useHasTransactions());
 
     expect(result.current).toEqual({ hasTransactions: true, loading: false });
   });
 
-  it('reports no history for an account without transactions', () => {
+  it('reports no history for an account without transactions', async () => {
     mockUseMigrationTransactionsPresenceQuery.mockReturnValue(presence([]));
 
-    const { result } = renderHook(() => useHasTransactions());
+    const { result } = await renderHook(() => useHasTransactions());
 
     expect(result.current).toEqual({ hasTransactions: false, loading: false });
   });
 
-  it('reports no history while the data is unavailable', () => {
+  it('reports no history while the data is unavailable', async () => {
     mockUseMigrationTransactionsPresenceQuery.mockReturnValue({
       loading: true,
       data: undefined,
     });
 
-    const { result } = renderHook(() => useHasTransactions());
+    const { result } = await renderHook(() => useHasTransactions());
 
     expect(result.current).toEqual({ hasTransactions: false, loading: true });
   });

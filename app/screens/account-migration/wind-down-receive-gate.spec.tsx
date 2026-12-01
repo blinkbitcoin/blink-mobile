@@ -31,8 +31,8 @@ describe('WindDownReceiveGate', () => {
     mockCanGoBack = true;
   });
 
-  it('renders children while receiving stays open, without navigating', () => {
-    const { getByTestId } = render(
+  it('renders children while receiving stays open, without navigating', async () => {
+    const { getByTestId } = await render(
       <WindDownReceiveGate>
         <Child />
       </WindDownReceiveGate>,
@@ -43,10 +43,10 @@ describe('WindDownReceiveGate', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('never mounts the screen and bounces back once receiving is blocked', () => {
+  it('never mounts the screen and bounces back once receiving is blocked', async () => {
     mockReceiveBlocked = true;
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <WindDownReceiveGate>
         <Child />
       </WindDownReceiveGate>,
@@ -57,11 +57,11 @@ describe('WindDownReceiveGate', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('falls back to the primary stack when there is no screen to go back to', () => {
+  it('falls back to the primary stack when there is no screen to go back to', async () => {
     mockReceiveBlocked = true;
     mockCanGoBack = false;
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <WindDownReceiveGate>
         <Child />
       </WindDownReceiveGate>,

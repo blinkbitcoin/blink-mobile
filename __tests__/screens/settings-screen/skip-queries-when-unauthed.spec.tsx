@@ -144,7 +144,7 @@ import { AccountWoocommerce } from '@app/screens/settings-screen/settings/accoun
 import { ExportCsvSetting } from '@app/screens/settings-screen/settings/advanced-export-csv';
 import { LanguageSetting } from '@app/screens/settings-screen/settings/preferences-language';
 
-const renderWithAuth = (component: React.ReactElement, isAuthed: boolean) =>
+const renderWithAuth = async (component: React.ReactElement, isAuthed: boolean) =>
   render(
     <ThemeProvider theme={theme}>
       <IsAuthedContextProvider value={isAuthed}>{component}</IsAuthedContextProvider>
@@ -183,16 +183,16 @@ describe('settings skips graphql queries when unauthenticated', () => {
       { name: 'ExportCsvSetting', make: () => <ExportCsvSetting /> },
     ];
 
-    it.each(consumers)('$name passes skip: true when unauthed', ({ make }) => {
-      renderWithAuth(make(), false);
+    it.each(consumers)('$name passes skip: true when unauthed', async ({ make }) => {
+      await renderWithAuth(make(), false);
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: true }),
       );
     });
 
-    it.each(consumers)('$name passes skip: false when authed', ({ make }) => {
-      renderWithAuth(make(), true);
+    it.each(consumers)('$name passes skip: false when authed', async ({ make }) => {
+      await renderWithAuth(make(), true);
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: false }),
@@ -201,22 +201,22 @@ describe('settings skips graphql queries when unauthenticated', () => {
   });
 
   describe('LanguageSetting (uses useLanguageQuery via the effective-language adapter)', () => {
-    it('passes skip: true when unauthed', () => {
-      renderWithAuth(<LanguageSetting />, false);
+    it('passes skip: true when unauthed', async () => {
+      await renderWithAuth(<LanguageSetting />, false);
 
       expect(mockUseLanguageQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
     });
 
-    it('passes skip: false when authed', () => {
-      renderWithAuth(<LanguageSetting />, true);
+    it('passes skip: false when authed', async () => {
+      await renderWithAuth(<LanguageSetting />, true);
 
       expect(mockUseLanguageQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: false }));
     });
   });
 
   describe('AccountBanner', () => {
-    it('applies skip: !isAuthed while preserving fetchPolicy: cache-first', () => {
-      renderWithAuth(<AccountBanner />, false);
+    it('applies skip: !isAuthed while preserving fetchPolicy: cache-first', async () => {
+      await renderWithAuth(<AccountBanner />, false);
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: true,
@@ -224,8 +224,8 @@ describe('settings skips graphql queries when unauthenticated', () => {
       });
     });
 
-    it('does not skip when authed and keeps fetchPolicy: cache-first', () => {
-      renderWithAuth(<AccountBanner />, true);
+    it('does not skip when authed and keeps fetchPolicy: cache-first', async () => {
+      await renderWithAuth(<AccountBanner />, true);
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: false,
@@ -235,8 +235,8 @@ describe('settings skips graphql queries when unauthenticated', () => {
   });
 
   describe('useLoginMethods', () => {
-    it('applies skip: !isAuthed while preserving fetchPolicy: cache-and-network', () => {
-      renderHook(() => useLoginMethods(), { wrapper: wrap(false) });
+    it('applies skip: !isAuthed while preserving fetchPolicy: cache-and-network', async () => {
+      await renderHook(() => useLoginMethods(), { wrapper: wrap(false) });
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: true,
@@ -244,8 +244,8 @@ describe('settings skips graphql queries when unauthenticated', () => {
       });
     });
 
-    it('does not skip when authed and keeps fetchPolicy: cache-and-network', () => {
-      renderHook(() => useLoginMethods(), { wrapper: wrap(true) });
+    it('does not skip when authed and keeps fetchPolicy: cache-and-network', async () => {
+      await renderHook(() => useLoginMethods(), { wrapper: wrap(true) });
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: false,
@@ -255,8 +255,8 @@ describe('settings skips graphql queries when unauthenticated', () => {
   });
 
   describe('useCustodialSecuritySignals', () => {
-    it('applies skip: !isAuthed while preserving fetchPolicy: cache-and-network', () => {
-      renderHook(() => useCustodialSecuritySignals(), { wrapper: wrap(false) });
+    it('applies skip: !isAuthed while preserving fetchPolicy: cache-and-network', async () => {
+      await renderHook(() => useCustodialSecuritySignals(), { wrapper: wrap(false) });
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: true,
@@ -264,8 +264,8 @@ describe('settings skips graphql queries when unauthenticated', () => {
       });
     });
 
-    it('does not skip when authed and keeps fetchPolicy: cache-and-network', () => {
-      renderHook(() => useCustodialSecuritySignals(), { wrapper: wrap(true) });
+    it('does not skip when authed and keeps fetchPolicy: cache-and-network', async () => {
+      await renderHook(() => useCustodialSecuritySignals(), { wrapper: wrap(true) });
 
       expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
         skip: false,

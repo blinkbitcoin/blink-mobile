@@ -21,14 +21,14 @@ describe('useContactSupport', () => {
     jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   });
 
-  it('exposes the configured support email address', () => {
-    const { result } = renderHook(() => useContactSupport());
+  it('exposes the configured support email address', async () => {
+    const { result } = await renderHook(() => useContactSupport());
 
     expect(result.current.supportEmailAddress).toBe(SUPPORT_EMAIL);
   });
 
   it('opens a mailto link to the support email address', async () => {
-    const { result } = renderHook(() => useContactSupport());
+    const { result } = await renderHook(() => useContactSupport());
 
     await result.current.openSupport();
 
@@ -37,7 +37,7 @@ describe('useContactSupport', () => {
   });
 
   it('opens a pre-filled mailto link with the encoded subject and body', async () => {
-    const { result } = renderHook(() => useContactSupport());
+    const { result } = await renderHook(() => useContactSupport());
 
     await result.current.composeSupport({
       subject: 'Case 42',
@@ -51,7 +51,7 @@ describe('useContactSupport', () => {
 
   it('copies the support address when opening the mailto link rejects (no mail app)', async () => {
     jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no activity found'));
-    const { result } = renderHook(() => useContactSupport());
+    const { result } = await renderHook(() => useContactSupport());
 
     await result.current.openSupport();
 
@@ -61,7 +61,7 @@ describe('useContactSupport', () => {
 
   it('copies the support address when a pre-filled mailto rejects too', async () => {
     jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no activity found'));
-    const { result } = renderHook(() => useContactSupport());
+    const { result } = await renderHook(() => useContactSupport());
 
     await result.current.composeSupport({ subject: 's', body: 'b' });
 

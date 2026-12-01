@@ -1,4 +1,3 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -20,6 +19,22 @@ jest.mock('@app/graphql/generated', () => ({
   useUserEmailRegistrationInitiateMutation: () => [mockSetEmail, { loading: false }],
 }));
 
+/** The primary button is composite, so it is wrapped in a host element that carries the
+ *  props the screen hands it; the real button still renders inside and takes the presses. */
+jest.mock('@app/components/atomic/galoy-primary-button', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual('@app/components/atomic/galoy-primary-button');
+  return {
+    ...actual,
+    GaloyPrimaryButton: (props: Record<string, unknown>) =>
+      ReactActual.createElement(
+        'View',
+        { testID: 'mock-galoy-primary-button', buttonProps: props },
+        ReactActual.createElement(actual.GaloyPrimaryButton, props),
+      ),
+  };
+});
+
 import { EmailRegistrationInitiateScreen } from '@app/screens/email-registration-screen/email-registration-initiate';
 
 loadLocale('en');
@@ -36,7 +51,7 @@ const makeRoute = (params: Params): RouteProp<RootStackParamList, 'emailRegistra
   params,
 });
 
-const renderScreen = (params: Params) =>
+const renderScreen = async (params: Params) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -45,15 +60,17 @@ const renderScreen = (params: Params) =>
     </ThemeProvider>,
   );
 
-const primaryButton = () => screen.UNSAFE_getByType(GaloyPrimaryButton);
+const primaryButton = () => ({
+  props: screen.getByTestId('mock-galoy-primary-button').props.buttonProps,
+});
 
-const typeEmail = (email: string) => {
-  fireEvent.changeText(screen.getByPlaceholderText(PLACEHOLDER), email);
+const typeEmail = async (email: string) => {
+  await fireEvent.changeText(screen.getByPlaceholderText(PLACEHOLDER), email);
 };
 
 const pressSend = async () => {
   await act(async () => {
-    fireEvent.press(screen.getByText(SEND));
+    await fireEvent.press(screen.getByText(SEND));
   });
 };
 
@@ -73,8 +90,8 @@ describe('EmailRegistrationInitiateScreen', () => {
   });
 
   describe('rendering', () => {
-    it('shows the header, the email input and a disabled send button', () => {
-      renderScreen(undefined);
+    it('shows the header, the email input and a disabled send button', async () => {
+      await renderScreen(undefined);
 
       expect(
         screen.getByText("Enter your email address, and we'll send you an access code."),
@@ -85,19 +102,19 @@ describe('EmailRegistrationInitiateScreen', () => {
       expect(screen.queryByText(NOT_NOW)).toBeNull();
     });
 
-    it('enables the send button only once the input is a valid email', () => {
-      renderScreen({});
+    it('enables the send button only once the input is a valid email', async () => {
+      await renderScreen({});
 
-      typeEmail('not-an-email');
+      await typeEmail('not-an-email');
       expect(primaryButton().props.disabled).toBe(true);
 
-      typeEmail('hal@finney.org');
+      await typeEmail('hal@finney.org');
       expect(screen.getByDisplayValue('hal@finney.org')).toBeTruthy();
       expect(primaryButton().props.disabled).toBe(false);
     });
 
-    it('shows the not now button during onboarding', () => {
-      renderScreen({ onboarding: true });
+    it('shows the not now button during onboarding', async () => {
+      await renderScreen({ onboarding: true });
 
       expect(screen.getByText(NOT_NOW)).toBeTruthy();
     });
@@ -105,8 +122,8 @@ describe('EmailRegistrationInitiateScreen', () => {
 
   describe('submitting', () => {
     it('shows an invalid-email error and sends nothing when submit runs with a bad email', async () => {
-      renderScreen({});
-      typeEmail('nope');
+      await renderScreen({});
+      await typeEmail('nope');
 
       // The button is disabled for bad input, so invoke its handler directly.
       await act(async () => {
@@ -121,8 +138,8 @@ describe('EmailRegistrationInitiateScreen', () => {
 
     it('sends the email and navigates to validation with default flags', async () => {
       mockSetEmail.mockResolvedValue(successResponse('reg-1'));
-      renderScreen(undefined);
-      typeEmail('hal@finney.org');
+      await renderScreen(undefined);
+      await typeEmail('hal@finney.org');
 
       await pressSend();
 
@@ -145,8 +162,8 @@ describe('EmailRegistrationInitiateScreen', () => {
           resolveMutation = resolve;
         }),
       );
-      renderScreen({});
-      typeEmail('hal@finney.org');
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
       expect(primaryButton().props.loading).toBe(false);
 
       await pressSend();
@@ -167,8 +184,8 @@ describe('EmailRegistrationInitiateScreen', () => {
 
     it('forwards the onboarding and username flags to the validation screen', async () => {
       mockSetEmail.mockResolvedValue(successResponse('reg-2'));
-      renderScreen({ onboarding: true, hasUsername: true });
-      typeEmail('hal@finney.org');
+      await renderScreen({ onboarding: true, hasUsername: true });
+      await typeEmail('hal@finney.org');
 
       await pressSend();
 
@@ -192,8 +209,8 @@ describe('EmailRegistrationInitiateScreen', () => {
           },
         },
       });
-      renderScreen({});
-      typeEmail('hal@finney.org');
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
 
       await pressSend();
 
@@ -206,8 +223,8 @@ describe('EmailRegistrationInitiateScreen', () => {
 
     it('shows a missing-id error when the server returns no registration id', async () => {
       mockSetEmail.mockResolvedValue(successResponse(null));
-      renderScreen({});
-      typeEmail('hal@finney.org');
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
 
       await pressSend();
 
@@ -217,8 +234,8 @@ describe('EmailRegistrationInitiateScreen', () => {
 
     it('shows a missing-id error when the mutation returns no data', async () => {
       mockSetEmail.mockResolvedValue({ data: undefined });
-      renderScreen({});
-      typeEmail('hal@finney.org');
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
 
       await pressSend();
 
@@ -230,8 +247,8 @@ describe('EmailRegistrationInitiateScreen', () => {
       const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const failure = new Error('network down');
       mockSetEmail.mockRejectedValue(failure);
-      renderScreen({});
-      typeEmail('hal@finney.org');
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
 
       await pressSend();
 
@@ -246,8 +263,8 @@ describe('EmailRegistrationInitiateScreen', () => {
       const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
       const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       mockSetEmail.mockRejectedValue('plain string');
-      renderScreen({});
-      typeEmail('hal@finney.org');
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
 
       await pressSend();
 
@@ -259,20 +276,20 @@ describe('EmailRegistrationInitiateScreen', () => {
   });
 
   describe('not now during onboarding', () => {
-    it('goes to the support screen when the user already has a username', () => {
-      renderScreen({ onboarding: true, hasUsername: true });
+    it('goes to the support screen when the user already has a username', async () => {
+      await renderScreen({ onboarding: true, hasUsername: true });
 
-      fireEvent.press(screen.getByText(NOT_NOW));
+      await fireEvent.press(screen.getByText(NOT_NOW));
 
       expect(mockNavigate).toHaveBeenCalledWith('onboarding', {
         screen: 'supportScreen',
       });
     });
 
-    it('goes to the lightning benefits screen when the user has no username', () => {
-      renderScreen({ onboarding: true });
+    it('goes to the lightning benefits screen when the user has no username', async () => {
+      await renderScreen({ onboarding: true });
 
-      fireEvent.press(screen.getByText(NOT_NOW));
+      await fireEvent.press(screen.getByText(NOT_NOW));
 
       expect(mockNavigate).toHaveBeenCalledWith('onboarding', {
         screen: 'lightningBenefits',

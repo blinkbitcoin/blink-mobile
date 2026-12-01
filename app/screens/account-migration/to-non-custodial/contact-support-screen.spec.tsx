@@ -99,7 +99,7 @@ const mockUseMigrationSupportEmail = jest.fn((reason: string, _id?: string) => (
   sendSupportEmail: mockSendSupportEmail,
 }));
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ContextForScreen>
       <MigrationContactSupportScreen />
@@ -128,7 +128,7 @@ describe('MigrationContactSupportScreen', () => {
    *  prove it is still open, so the copy asks support to check rather than asserting. */
   it('tells a refused close that the migration worked and only the old account is left', async () => {
     mockReason = MigrationSupportReason.CustodialAccountCloseRefused;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(LLSupport.closeRefusedBody())).toBeTruthy();
@@ -136,7 +136,7 @@ describe('MigrationContactSupportScreen', () => {
   });
 
   it('keeps the generic body for every other reason', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(
@@ -151,7 +151,7 @@ describe('MigrationContactSupportScreen', () => {
   it('passes the custodial account id through to the ticket details', async () => {
     mockReason = MigrationSupportReason.CustodialAccountCloseRefused;
     mockCustodialAccountId = 'custodial-1';
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseMigrationSupportEmail).toHaveBeenCalledWith(
@@ -163,7 +163,7 @@ describe('MigrationContactSupportScreen', () => {
   it('redirects the hardware back to the commit point instead of exiting', async () => {
     const { BackHandler } = jest.requireActual<typeof import('react-native')>('react-native');
     const addListenerSpy = jest.spyOn(BackHandler, 'addEventListener');
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const handler = addListenerSpy.mock.calls[0][1] as () => boolean;
@@ -175,7 +175,7 @@ describe('MigrationContactSupportScreen', () => {
   /** The navigator's back control pops, which from a commit-time failure would land on the
    *  back-swallowing transfer screen, so the removal is intercepted and redirected. */
   it('redirects a removal to the commit point when opened mid-migration', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const [event, listener] = mockAddListener.mock.calls.at(-1) ?? [];
@@ -190,7 +190,7 @@ describe('MigrationContactSupportScreen', () => {
   /** The redirect removes this screen too; intercepting that second pass as well would
    *  loop on it instead of ending the handover. */
   it("lets the redirect's own removal through instead of looping", async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const listener = mockAddListener.mock.calls.at(-1)?.[1];
@@ -207,7 +207,7 @@ describe('MigrationContactSupportScreen', () => {
    *  different hook count on Android and crashes the screen outright, so the control is
    *  left to the navigator and only plain option values are set from here. */
   it('never sets a headerLeft through setOptions', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     for (const [options] of mockSetOptions.mock.calls) {
@@ -216,7 +216,7 @@ describe('MigrationContactSupportScreen', () => {
   });
 
   it("hides the native back control so the navigator's own is not doubled", async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const options = mockSetOptions.mock.calls.at(-1)?.[0];
@@ -232,7 +232,7 @@ describe('MigrationContactSupportScreen', () => {
     mockOrigin = MigrationSupportOrigin.Resume;
     const { BackHandler } = jest.requireActual<typeof import('react-native')>('react-native');
     const addListenerSpy = jest.spyOn(BackHandler, 'addEventListener');
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const handler = addListenerSpy.mock.calls[0][1] as () => boolean;
@@ -244,7 +244,7 @@ describe('MigrationContactSupportScreen', () => {
 
   it('leaves a removal alone when opened from the resume handover', async () => {
     mockOrigin = MigrationSupportOrigin.Resume;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockAddListener).not.toHaveBeenCalled();
@@ -257,7 +257,7 @@ describe('MigrationContactSupportScreen', () => {
     mockOrigin = MigrationSupportOrigin.ReceiveDelayed;
     const { BackHandler } = jest.requireActual<typeof import('react-native')>('react-native');
     const addListenerSpy = jest.spyOn(BackHandler, 'addEventListener');
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const handler = addListenerSpy.mock.calls[0][1] as () => boolean;
@@ -269,7 +269,7 @@ describe('MigrationContactSupportScreen', () => {
 
   it('leaves a removal alone when opened from the delayed-receive handover', async () => {
     mockOrigin = MigrationSupportOrigin.ReceiveDelayed;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockAddListener).not.toHaveBeenCalled();
@@ -281,7 +281,7 @@ describe('MigrationContactSupportScreen', () => {
     mockOrigin = MigrationSupportOrigin.CloseRefused;
     const { BackHandler } = jest.requireActual<typeof import('react-native')>('react-native');
     const addListenerSpy = jest.spyOn(BackHandler, 'addEventListener');
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const handler = addListenerSpy.mock.calls[0][1] as () => boolean;
@@ -299,7 +299,7 @@ describe('MigrationContactSupportScreen', () => {
     mockOrigin = MigrationSupportOrigin.Gate;
     const { BackHandler } = jest.requireActual<typeof import('react-native')>('react-native');
     const addListenerSpy = jest.spyOn(BackHandler, 'addEventListener');
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const handler = addListenerSpy.mock.calls[0][1] as () => boolean;
@@ -313,7 +313,7 @@ describe('MigrationContactSupportScreen', () => {
    *  handover without any back control. */
   it('hides the header entirely when opened from the gate handover', async () => {
     mockOrigin = MigrationSupportOrigin.Gate;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const options = mockSetOptions.mock.calls.at(-1)?.[0];
@@ -324,7 +324,7 @@ describe('MigrationContactSupportScreen', () => {
 
   it('leaves a removal alone when opened from the gate handover', async () => {
     mockOrigin = MigrationSupportOrigin.Gate;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockAddListener).not.toHaveBeenCalled();
@@ -336,7 +336,7 @@ describe('MigrationContactSupportScreen', () => {
   it("shows the gate handover's reason code verbatim", async () => {
     mockReason = MigrationSupportReason.LockedWithoutCheckpoint;
     mockOrigin = MigrationSupportOrigin.Gate;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(LLSupport.reasonLabel())).toBeTruthy();
@@ -348,7 +348,7 @@ describe('MigrationContactSupportScreen', () => {
   });
 
   it('renders the hero, every diagnostics row and the contact action', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('icon-headset')).toBeTruthy();
@@ -376,7 +376,7 @@ describe('MigrationContactSupportScreen', () => {
    *  support still needs the reason code and identity if the retry does not help. */
   it('shows the self-help copy for a refused start', async () => {
     mockReason = MigrationSupportReason.StartRefused;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('icon-refresh')).toBeTruthy();
@@ -405,10 +405,10 @@ describe('MigrationContactSupportScreen', () => {
    */
   it('restarts the migration from the entry dispatcher', async () => {
     mockReason = MigrationSupportReason.StartRefused;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-contact-support-retry'));
+    await fireEvent.press(screen.getByTestId('migration-contact-support-retry'));
 
     expect(mockReset).toHaveBeenCalledWith({
       index: 1,
@@ -426,10 +426,10 @@ describe('MigrationContactSupportScreen', () => {
   it('is not hijacked by the commit-origin back interception', async () => {
     mockReason = MigrationSupportReason.StartRefused;
     mockOrigin = MigrationSupportOrigin.Commit;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-contact-support-retry'));
+    await fireEvent.press(screen.getByTestId('migration-contact-support-retry'));
 
     const preventDefault = jest.fn();
     mockAddListener.mock.calls.at(-1)?.[1]?.({ preventDefault });
@@ -442,10 +442,10 @@ describe('MigrationContactSupportScreen', () => {
   /** Support is demoted, not removed: the secondary still reaches the same pre-filled email. */
   it('reaches support from the demoted self-help contact action', async () => {
     mockReason = MigrationSupportReason.StartRefused;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LLSupport.selfHelp.contactSupportCta()));
+    await fireEvent.press(screen.getByText(LLSupport.selfHelp.contactSupportCta()));
 
     expect(mockSendSupportEmail).toHaveBeenCalledTimes(1);
     expect(mockReset).not.toHaveBeenCalled();
@@ -456,7 +456,7 @@ describe('MigrationContactSupportScreen', () => {
    *  keeps. The full block is still copyable from the card's own control. */
   it('drops the address copy control in the self-help variant', async () => {
     mockReason = MigrationSupportReason.StartRefused;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByTestId('migration-contact-support-copy')).toBeNull();
@@ -467,7 +467,7 @@ describe('MigrationContactSupportScreen', () => {
   /** The support-first footer is unchanged: contact primary, address secondary, no retry. */
   it('keeps the established footer for a support-first reason', async () => {
     mockReason = MigrationSupportReason.LockedWithoutCheckpoint;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('migration-contact-support-cta')).toBeTruthy();
@@ -479,7 +479,7 @@ describe('MigrationContactSupportScreen', () => {
    *  the self-help variant is scoped to the restart-resolvable set alone. */
   it('keeps the support-first copy for a terminal reason', async () => {
     mockReason = MigrationSupportReason.LockedWithoutCheckpoint;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('icon-headset')).toBeTruthy();
@@ -515,7 +515,7 @@ describe('MigrationContactSupportScreen', () => {
 
       it(`gives ${reason} the ${variant} copy`, async () => {
         mockReason = reason;
-        renderScreen();
+        await renderScreen();
         await flushEffects();
 
         expect(screen.getByTestId(expectsSelfHelp ? 'icon-refresh' : 'icon-headset')).toBeTruthy();
@@ -532,10 +532,10 @@ describe('MigrationContactSupportScreen', () => {
    *  ones who need the block on their clipboard. */
   it('copies the full support block from the self-help variant', async () => {
     mockReason = MigrationSupportReason.StartRefused;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LLSupport.copy()));
+    await fireEvent.press(screen.getByText(LLSupport.copy()));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: MOCK_SUPPORT_DETAILS_TEXT,
@@ -547,7 +547,7 @@ describe('MigrationContactSupportScreen', () => {
   it('renders the account id and the pubKey complete, never truncated', async () => {
     const longAccountId = '0aa9dd75-4eaa-4bcd-9139-bb957c7c05e';
     mockDetails = { ...mockDetails, accountId: longAccountId, pubKey: LONG_PUBKEY };
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(longAccountId)).toBeTruthy();
@@ -558,7 +558,7 @@ describe('MigrationContactSupportScreen', () => {
 
   it('hides the rows whose value is missing', async () => {
     mockDetails = { ...mockDetails, username: '', email: '' };
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.queryByText(LLSupport.usernameLabel())).toBeNull();
@@ -570,7 +570,7 @@ describe('MigrationContactSupportScreen', () => {
    *  the route rather than being guessed on this screen. */
   it("passes the route's reason through to the support email", async () => {
     mockReason = MigrationSupportReason.StartRefused;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseMigrationSupportEmail).toHaveBeenCalledWith('start-refused', undefined);
@@ -580,7 +580,7 @@ describe('MigrationContactSupportScreen', () => {
    *  the reason code included, not just in the email. */
   it('shows the reason code on the screen', async () => {
     mockReason = MigrationSupportReason.SelfCustodialAccountMissing;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByText(LLSupport.reasonLabel())).toBeTruthy();
@@ -591,7 +591,7 @@ describe('MigrationContactSupportScreen', () => {
    *  ticket meaningful instead of crashing on the screen a stranded user was handed. */
   it('falls back to an unknown reason when the screen is reached without params', async () => {
     mockHasParams = false;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockUseMigrationSupportEmail).toHaveBeenCalledWith('unknown', undefined);
@@ -602,10 +602,10 @@ describe('MigrationContactSupportScreen', () => {
   });
 
   it('sends the support email from the contact action', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LLSupport.contactUsCta()));
+    await fireEvent.press(screen.getByText(LLSupport.contactUsCta()));
 
     expect(mockSendSupportEmail).toHaveBeenCalledTimes(1);
   });
@@ -613,10 +613,10 @@ describe('MigrationContactSupportScreen', () => {
   /** Tapping the support address copies it, so a user whose mail app the Contact us button
    *  cannot open can still paste the address into their own. */
   it('copies the support address to the clipboard', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-contact-support-copy'));
+    await fireEvent.press(screen.getByTestId('migration-contact-support-copy'));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({ content: mockSupportEmail });
   });
@@ -624,10 +624,10 @@ describe('MigrationContactSupportScreen', () => {
   /** The copy control puts the full support block (what the email sends) on the clipboard,
    *  so a user can paste it into their own message to support. */
   it('copies the full support block to the clipboard', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LLSupport.copy()));
+    await fireEvent.press(screen.getByText(LLSupport.copy()));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: MOCK_SUPPORT_DETAILS_TEXT,

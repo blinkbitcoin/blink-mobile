@@ -71,7 +71,7 @@ describe('useConversionQuote', () => {
   });
 
   it('stays idle when params are null', async () => {
-    const { result } = renderHook(() => useHookUnderTest(null));
+    const { result } = await renderHook(() => useHookUnderTest(null));
 
     await waitFor(() => expect(result.current.isQuoting).toBe(false));
     expect(result.current.quote).toBeNull();
@@ -83,7 +83,7 @@ describe('useConversionQuote', () => {
     const quote = buildQuote();
     mockGetQuote.mockResolvedValue(quote);
 
-    const { result } = renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
 
     await waitFor(() => expect(result.current.quote).toBe(quote));
     expect(result.current.feeText).toBe('$0.05');
@@ -95,7 +95,7 @@ describe('useConversionQuote', () => {
     const quote = buildQuote();
     mockGetQuote.mockResolvedValue(quote);
 
-    const { result } = renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
 
     await waitFor(() => expect(result.current.quote).toBe(quote));
     expect(mockConvertMoneyAmount).toHaveBeenCalledWith(quote.feeAmount, 'DisplayCurrency');
@@ -108,7 +108,7 @@ describe('useConversionQuote', () => {
     const usePriceConversionMock = jest.requireMock('@app/hooks/use-price-conversion');
     usePriceConversionMock.usePriceConversion = () => ({ convertMoneyAmount: undefined });
 
-    const { result } = renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
 
     await waitFor(() => expect(result.current.quote).toBe(quote));
     // formatUsdInDisplay falls back to formatting the raw USD amount so the UI
@@ -123,7 +123,7 @@ describe('useConversionQuote', () => {
   it('transitions to Error when the quote is null', async () => {
     mockGetQuote.mockResolvedValue(null);
 
-    const { result } = renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
 
     await waitFor(() => expect(result.current.hasQuoteError).toBe(true));
     expect(result.current.quote).toBeNull();
@@ -133,7 +133,7 @@ describe('useConversionQuote', () => {
   it('transitions to Error when getConversionQuote rejects', async () => {
     mockGetQuote.mockRejectedValue(new Error('boom'));
 
-    const { result } = renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
 
     await waitFor(() => expect(result.current.hasQuoteError).toBe(true));
   });
@@ -141,7 +141,7 @@ describe('useConversionQuote', () => {
   it('forwards FlooredToMin adjustment from the quote', async () => {
     mockGetQuote.mockResolvedValue(buildQuote(ConvertAmountAdjustment.FlooredToMin));
 
-    const { result } = renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
 
     await waitFor(() =>
       expect(result.current.amountAdjustment).toBe(ConvertAmountAdjustment.FlooredToMin),
@@ -151,7 +151,7 @@ describe('useConversionQuote', () => {
   it('forwards IncreasedToAvoidDust adjustment from the quote', async () => {
     mockGetQuote.mockResolvedValue(buildQuote(ConvertAmountAdjustment.IncreasedToAvoidDust));
 
-    const { result } = renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
 
     await waitFor(() =>
       expect(result.current.amountAdjustment).toBe(ConvertAmountAdjustment.IncreasedToAvoidDust),
@@ -161,7 +161,7 @@ describe('useConversionQuote', () => {
   it('returns null amountAdjustment when the SDK reports none', async () => {
     mockGetQuote.mockResolvedValue(buildQuote());
 
-    const { result } = renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
+    const { result } = await renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
 
     await waitFor(() => expect(result.current.quote).not.toBeNull());
     expect(result.current.amountAdjustment).toBeNull();
@@ -181,7 +181,7 @@ describe('useConversionQuote', () => {
     const initialProps: { direction: ConvertDirection } = {
       direction: ConvertDirection.BtcToUsd,
     };
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ direction }: { direction: ConvertDirection }) => useHookUnderTest(direction),
       { initialProps },
     );
@@ -207,7 +207,7 @@ describe('useConversionQuote', () => {
     const second = buildQuote();
     mockGetQuote.mockResolvedValueOnce(second);
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ direction }: { direction: ConvertDirection }) => useHookUnderTest(direction),
       { initialProps: { direction: ConvertDirection.BtcToUsd } },
     );
@@ -226,7 +226,7 @@ describe('useConversionQuote', () => {
   it('reports Loading while the quote is in flight and returns to Idle when params clear', async () => {
     mockGetQuote.mockImplementationOnce(() => new Promise<ConvertQuote>(() => {}));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ direction }: { direction: ConvertDirection | null }) => useHookUnderTest(direction),
       {
         initialProps: { direction: ConvertDirection.BtcToUsd } as {
@@ -251,7 +251,7 @@ describe('useConversionQuote', () => {
     usePaymentsMock.usePayments = () => ({ getConversionQuote: undefined });
 
     try {
-      const { result } = renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
+      const { result } = await renderHook(() => useHookUnderTest(ConvertDirection.BtcToUsd));
 
       await waitFor(() => expect(result.current.isQuoting).toBe(false));
       expect(result.current.quote).toBeNull();

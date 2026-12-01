@@ -30,7 +30,7 @@ describe('CardProcessingScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardProcessingScreen />
       </ContextForScreen>,
@@ -42,7 +42,7 @@ describe('CardProcessingScreen', () => {
   });
 
   it('displays processing title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardProcessingScreen />
       </ContextForScreen>,
@@ -54,7 +54,7 @@ describe('CardProcessingScreen', () => {
   });
 
   it('displays subtitle', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardProcessingScreen />
       </ContextForScreen>,
@@ -66,7 +66,7 @@ describe('CardProcessingScreen', () => {
   });
 
   it('displays close button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardProcessingScreen />
       </ContextForScreen>,
@@ -78,7 +78,7 @@ describe('CardProcessingScreen', () => {
   });
 
   it('navigates to Primary on button press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardProcessingScreen />
       </ContextForScreen>,
@@ -88,7 +88,7 @@ describe('CardProcessingScreen', () => {
 
     const button = getByText('Close');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('Primary');

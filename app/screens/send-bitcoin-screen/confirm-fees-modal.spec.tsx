@@ -10,7 +10,7 @@ jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-mo
 const renderModal = async (isVisible = true) => {
   const action = jest.fn();
   const cancel = jest.fn();
-  render(
+  await render(
     <ContextForScreen>
       <ConfirmFeesModal isVisible={isVisible} action={action} cancel={cancel} />
     </ContextForScreen>,
@@ -47,7 +47,7 @@ describe('ConfirmFeesModal', () => {
   it('cancels from the primary button', async () => {
     const { action, cancel } = await renderModal();
 
-    fireEvent.press(screen.getByText('Cancel'));
+    await fireEvent.press(screen.getByText('Cancel'));
 
     expect(cancel).toHaveBeenCalledTimes(1);
     expect(action).not.toHaveBeenCalled();
@@ -56,7 +56,7 @@ describe('ConfirmFeesModal', () => {
   it('runs the action from the confirm button', async () => {
     const { action, cancel } = await renderModal();
 
-    fireEvent.press(screen.getByText("I'm 100% sure"));
+    await fireEvent.press(screen.getByText("I'm 100% sure"));
 
     expect(action).toHaveBeenCalledTimes(1);
     expect(cancel).not.toHaveBeenCalled();
@@ -65,7 +65,7 @@ describe('ConfirmFeesModal', () => {
   it('cancels when the modal is dismissed', async () => {
     const { action, cancel } = await renderModal();
 
-    fireEvent.press(screen.getByTestId('backdrop'));
+    await fireEvent.press(screen.getByTestId('backdrop'));
 
     expect(cancel).toHaveBeenCalledTimes(1);
     expect(action).not.toHaveBeenCalled();

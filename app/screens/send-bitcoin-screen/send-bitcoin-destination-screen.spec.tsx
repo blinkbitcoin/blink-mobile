@@ -18,11 +18,8 @@ import {
 } from '@blinkbitcoin/blink-client';
 import { it } from '@jest/globals';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { ListItem } from '@rn-vui/themed';
-import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import type { LnUrlPayServiceResponse, Satoshis } from 'lnurl-pay';
-import type React from 'react';
-import { ActivityIndicator, View } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -210,10 +207,14 @@ const sendBitcoinDestination = {
   },
 } as const;
 
+/** The rendered ActivityIndicator host elements. */
+const activityIndicators = () =>
+  screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+
 const getResponderByLabel = (label: string) => {
-  const responders = screen
-    .UNSAFE_getAllByType(View)
-    .filter((node) => typeof node.props.onResponderRelease === 'function');
+  const responders = screen.container.queryAll(
+    (node) => node.type === 'View' && typeof node.props.onResponderRelease === 'function',
+  );
   const match = responders.find((node) => within(node).queryByLabelText(label));
   if (!match) {
     throw new Error(`Responder not found for label: ${label}`);
@@ -345,15 +346,15 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText('telephoneNumber'), '70000000');
+    await fireEvent.changeText(screen.getByLabelText('telephoneNumber'), '70000000');
     await flushAsync();
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
     await flushAsync();
 
     const modalTitle = LL.SendBitcoinDestinationScreen.confirmUsernameModal.title();
@@ -382,15 +383,15 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText('telephoneNumber'), '70000000');
+    await fireEvent.changeText(screen.getByLabelText('telephoneNumber'), '70000000');
     await flushAsync();
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
     await flushAsync();
 
     expect(
@@ -437,15 +438,15 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText('telephoneNumber'), input);
+    await fireEvent.changeText(screen.getByLabelText('telephoneNumber'), input);
     await flushAsync();
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
 
@@ -504,14 +505,14 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), input);
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), input);
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
 
@@ -558,14 +559,14 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
     await flushAsync();
 
-    fireEvent.press(screen.getByText('+50370000000@blink.sv'));
+    await fireEvent.press(screen.getByText('+50370000000@blink.sv'));
     await flushAsync();
 
     // the phone contact is validated as its international phone number,
@@ -604,14 +605,14 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
     await flushAsync();
 
-    fireEvent.press(screen.getByText('70000000@bitzed.xyz'));
+    await fireEvent.press(screen.getByText('70000000@bitzed.xyz'));
     await flushAsync();
 
     // the phone-valid local part must not divert the contact into the phone flow
@@ -634,7 +635,7 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    const { rerender } = render(
+    const { rerender } = await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
@@ -643,7 +644,7 @@ describe('SendBitcoinDestinationScreen', () => {
     // mirroring a QR scan handoff on a fully mounted screen
     await flushAsync();
 
-    rerender(
+    await rerender(
       <ContextForScreen>
         <SendBitcoinDestinationScreen
           route={{
@@ -661,14 +662,14 @@ describe('SendBitcoinDestinationScreen', () => {
   });
 
   it('routes a phone number handed over via route params to the phone input', async () => {
-    const { rerender } = render(
+    const { rerender } = await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
     await flushAsync();
 
-    rerender(
+    await rerender(
       <ContextForScreen>
         <SendBitcoinDestinationScreen
           route={{
@@ -706,14 +707,14 @@ describe('SendBitcoinDestinationScreen', () => {
   ])('$name', async ({ input, result, expectedText }) => {
     parseDestinationMock.mockResolvedValue(result);
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), input);
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), input);
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
 
@@ -733,7 +734,7 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
@@ -741,7 +742,7 @@ describe('SendBitcoinDestinationScreen', () => {
 
     const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder());
     const pasteButton = within(searchResponder).getByText(LL.common.paste());
-    fireEvent.press(pasteButton);
+    await fireEvent.press(pasteButton);
 
     await flushAsync();
     await flushAsync();
@@ -769,7 +770,7 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
@@ -777,7 +778,7 @@ describe('SendBitcoinDestinationScreen', () => {
 
     const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder());
     const pasteButton = within(searchResponder).getByText(LL.common.paste());
-    fireEvent.press(pasteButton);
+    await fireEvent.press(pasteButton);
 
     await flushAsync();
     await flushAsync();
@@ -807,14 +808,17 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), '  alice  ');
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.changeText(
+      screen.getByLabelText(LL.SendBitcoinScreen.placeholder()),
+      '  alice  ',
+    );
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
     await flushAsync();
@@ -863,17 +867,17 @@ describe('SendBitcoinDestinationScreen', () => {
       },
     } as ParseDestinationResult);
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(
+    await fireEvent.changeText(
       screen.getByLabelText(LL.SendBitcoinScreen.placeholder()),
       '0x52908400098527886E0F7030069857D2E4169EE7',
     );
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
 
@@ -898,7 +902,7 @@ describe('SendBitcoinDestinationScreen', () => {
       expectedClearedLabel: 'phone',
     },
   ])('$name', async ({ triggerLabel, initialInputLabel, initialValue, expectedClearedLabel }) => {
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
@@ -908,10 +912,10 @@ describe('SendBitcoinDestinationScreen', () => {
     const phoneInput = screen.getByLabelText('telephoneNumber');
 
     if (initialInputLabel === 'search') {
-      fireEvent.changeText(searchInput, initialValue);
+      await fireEvent.changeText(searchInput, initialValue);
     }
     if (initialInputLabel === 'phone') {
-      fireEvent.changeText(phoneInput, initialValue);
+      await fireEvent.changeText(phoneInput, initialValue);
     }
 
     await flushAsync();
@@ -920,7 +924,7 @@ describe('SendBitcoinDestinationScreen', () => {
       triggerLabel === 'search' ? LL.SendBitcoinScreen.placeholder() : 'telephoneNumber';
     const responder = getResponderByLabel(responderLabel);
 
-    fireEvent(responder, 'onResponderRelease');
+    await fireEvent(responder, 'onResponderRelease');
 
     await flushAsync();
 
@@ -947,14 +951,14 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), handle);
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), handle);
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
 
@@ -962,20 +966,20 @@ describe('SendBitcoinDestinationScreen', () => {
       await screen.findByText(LL.SendBitcoinDestinationScreen.confirmUsernameModal.title()),
     ).toBeTruthy();
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByLabelText(
         LL.SendBitcoinDestinationScreen.confirmUsernameModal.checkBox({
           lnAddress,
         }),
       ),
     );
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByLabelText(LL.SendBitcoinDestinationScreen.confirmUsernameModal.confirmButton()),
     );
 
     await flushAsync();
 
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
 
@@ -1004,30 +1008,36 @@ describe('SendBitcoinDestinationScreen', () => {
       }),
     );
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), firstHandle);
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.changeText(
+      screen.getByLabelText(LL.SendBitcoinScreen.placeholder()),
+      firstHandle,
+    );
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByLabelText(
         LL.SendBitcoinDestinationScreen.confirmUsernameModal.checkBox({
           lnAddress: `${firstHandle}@blink.sv`,
         }),
       ),
     );
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByLabelText(LL.SendBitcoinDestinationScreen.confirmUsernameModal.confirmButton()),
     );
 
-    fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), secondHandle);
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.changeText(
+      screen.getByLabelText(LL.SendBitcoinScreen.placeholder()),
+      secondHandle,
+    );
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
 
@@ -1067,14 +1077,17 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), knownHandle);
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.changeText(
+      screen.getByLabelText(LL.SendBitcoinScreen.placeholder()),
+      knownHandle,
+    );
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
 
@@ -1099,18 +1112,18 @@ describe('SendBitcoinDestinationScreen', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), handle);
-    fireEvent.press(screen.getByLabelText(LL.common.next()));
+    await fireEvent.changeText(screen.getByLabelText(LL.SendBitcoinScreen.placeholder()), handle);
+    await fireEvent.press(screen.getByLabelText(LL.common.next()));
 
     await flushAsync();
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByLabelText(LL.SendBitcoinDestinationScreen.confirmUsernameModal.confirmButton()),
     );
 
@@ -1118,7 +1131,7 @@ describe('SendBitcoinDestinationScreen', () => {
       await screen.findByText(LL.SendBitcoinDestinationScreen.confirmUsernameModal.title()),
     ).toBeTruthy();
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByLabelText(
         LL.SendBitcoinDestinationScreen.confirmUsernameModal.checkBox({
           lnAddress,
@@ -1126,7 +1139,7 @@ describe('SendBitcoinDestinationScreen', () => {
       ),
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByLabelText(LL.SendBitcoinDestinationScreen.confirmUsernameModal.confirmButton()),
     );
 
@@ -1166,7 +1179,7 @@ describe('SendBitcoinDestinationScreen', () => {
 
       const route = createRouteWithPayment('lnurl1testpayment123');
 
-      render(
+      await render(
         <ContextForScreen>
           <SendBitcoinDestinationScreen route={route} />
         </ContextForScreen>,
@@ -1189,7 +1202,7 @@ describe('SendBitcoinDestinationScreen', () => {
         '0x52908400098527886E0F7030069857D2E4169EE7+USDC+Arbitrum@swap.blink.sv';
       const unresolvedInput = '0x52908400098527886E0F7030069857D2E4169EE7';
 
-      render(
+      await render(
         <ContextForScreen>
           <SendBitcoinDestinationScreen route={createRouteWithPayment(selectedLnurl)} />
         </ContextForScreen>,
@@ -1212,7 +1225,7 @@ describe('SendBitcoinDestinationScreen', () => {
 
       const route = createRouteWithPayment('lnurl1testpayment123');
 
-      const { rerender } = render(
+      const { rerender } = await render(
         <ContextForScreen>
           <SendBitcoinDestinationScreen route={route} />
         </ContextForScreen>,
@@ -1225,7 +1238,7 @@ describe('SendBitcoinDestinationScreen', () => {
       parseDestinationMock.mockClear();
 
       // Re-render with the exact same payment value
-      rerender(
+      await rerender(
         <ContextForScreen>
           <SendBitcoinDestinationScreen route={createRouteWithPayment('lnurl1testpayment123')} />
         </ContextForScreen>,
@@ -1244,7 +1257,7 @@ describe('SendBitcoinDestinationScreen', () => {
 
       const route = createRouteWithPayment('lnurl1first');
 
-      const { rerender } = render(
+      const { rerender } = await render(
         <ContextForScreen>
           <SendBitcoinDestinationScreen route={route} />
         </ContextForScreen>,
@@ -1260,7 +1273,7 @@ describe('SendBitcoinDestinationScreen', () => {
       parseDestinationMock.mockClear();
 
       // Re-render with a DIFFERENT payment value
-      rerender(
+      await rerender(
         <ContextForScreen>
           <SendBitcoinDestinationScreen route={createRouteWithPayment('lnurl1second')} />
         </ContextForScreen>,
@@ -1301,18 +1314,18 @@ describe('SendBitcoinDestinationScreen paste buttons', () => {
       createPaymentDetail: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByLabelText('telephoneNumber'), '70000000');
+    await fireEvent.changeText(screen.getByLabelText('telephoneNumber'), '70000000');
     await flushAsync();
 
     const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder());
     const pasteButton = within(searchResponder).getByText(LL.common.paste());
-    fireEvent.press(pasteButton);
+    await fireEvent.press(pasteButton);
     await flushAsync();
     await flushAsync();
 
@@ -1326,7 +1339,7 @@ describe('SendBitcoinDestinationScreen paste buttons', () => {
   it('phone paste button works when search input is active', async () => {
     jest.mocked(Clipboard.getString).mockResolvedValueOnce('+50370000000');
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
       </ContextForScreen>,
@@ -1335,7 +1348,7 @@ describe('SendBitcoinDestinationScreen paste buttons', () => {
     const pasteButtons = screen.getAllByText(LL.common.paste());
     const phonePasteButton = pasteButtons[1];
 
-    fireEvent.press(phonePasteButton);
+    await fireEvent.press(phonePasteButton);
     await flushAsync();
     await flushAsync();
 
@@ -1367,7 +1380,7 @@ describe('SendBitcoinDestinationScreen paste buttons', () => {
       jest.mocked(Clipboard.getString).mockResolvedValueOnce('alice@example.com');
       const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder());
       const pasteButton = within(searchResponder).getByText(LL.common.paste());
-      fireEvent.press(pasteButton);
+      await fireEvent.press(pasteButton);
       await flushAsync();
       await flushAsync();
     };
@@ -1397,7 +1410,7 @@ describe('SendBitcoinDestinationScreen paste buttons', () => {
         },
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
         </ContextForScreen>,
@@ -1421,7 +1434,7 @@ describe('SendBitcoinDestinationScreen paste buttons', () => {
         },
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <SendBitcoinDestinationScreen route={sendBitcoinDestination} />
         </ContextForScreen>,
@@ -1500,7 +1513,7 @@ const lnurlResult = (identifier: string): ParseDestinationResult => ({
   createPaymentDetail: jest.fn(),
 });
 
-const renderScreen = (route: typeof sendBitcoinDestination = sendBitcoinDestination) =>
+const renderScreen = async (route: typeof sendBitcoinDestination = sendBitcoinDestination) =>
   render(
     <ContextForScreen>
       <SendBitcoinDestinationScreen route={route} />
@@ -1544,12 +1557,12 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
 
   const searchInput = () => screen.getByLabelText(LL.SendBitcoinScreen.placeholder());
   const phoneInput = () => screen.getByLabelText('telephoneNumber');
-  const pressNext = () => fireEvent.press(screen.getByLabelText(LL.common.next()));
-  const pressSearchPaste = () =>
+  const pressNext = async () => fireEvent.press(screen.getByLabelText(LL.common.next()));
+  const pressSearchPaste = async () =>
     fireEvent.press(
       within(getResponderByLabel(LL.SendBitcoinScreen.placeholder())).getByText(LL.common.paste()),
     );
-  const pressPhonePaste = () =>
+  const pressPhonePaste = async () =>
     fireEvent.press(within(getResponderByLabel('telephoneNumber')).getByText(LL.common.paste()));
 
   describe('self-custodial wallet that is not ready', () => {
@@ -1563,12 +1576,12 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
           status,
         });
 
-        renderScreen();
+        await renderScreen();
         await flushEffects();
 
         expect(screen.getByText(LL.SendBitcoinScreen.walletOffline())).toBeTruthy();
         expect(screen.queryByLabelText(LL.SendBitcoinScreen.placeholder())).toBeNull();
-        expect(screen.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(0);
+        expect(activityIndicators()).toHaveLength(0);
       },
     );
 
@@ -1580,11 +1593,11 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
         status: 'loading',
       });
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(screen.queryByText(LL.SendBitcoinScreen.walletOffline())).toBeNull();
-      expect(screen.UNSAFE_getAllByType(ActivityIndicator)).toHaveLength(1);
+      expect(activityIndicators()).toHaveLength(1);
     });
   });
 
@@ -1593,10 +1606,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       destinationQueryMock.mockReturnValueOnce({ loading: true, data: undefined });
       destinationQueryMock.mockReturnValue({ loading: true, data: undefined });
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      expect(screen.UNSAFE_getAllByType(ActivityIndicator).length).toBeGreaterThan(0);
+      expect(activityIndicators().length).toBeGreaterThan(0);
       expect(screen.queryByText(LL.SendBitcoinScreen.orSaved())).toBeNull();
 
       destinationQueryMock.mockImplementation(() => ({
@@ -1612,7 +1625,7 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
         makeContact('3', 'sometimes', 4),
       ];
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       const shown = screen.getAllByText(/@blink\.sv$/).map((node) => node.props.children as string);
@@ -1627,16 +1640,16 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
         makeContact('3', '', 0),
       ];
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), 'ALI  zed');
+      await fireEvent.changeText(searchInput(), 'ALI  zed');
       await flushEffects();
 
       expect(screen.getByText('alice@blink.sv')).toBeTruthy();
       expect(screen.queryByText('bob@blink.sv')).toBeNull();
 
-      fireEvent.changeText(searchInput(), '');
+      await fireEvent.changeText(searchInput(), '');
       await flushEffects();
 
       expect(screen.getByText('bob@blink.sv')).toBeTruthy();
@@ -1654,10 +1667,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       'someone@domain.com',
       'plainname',
     ])('keeps the screen usable while typing %s', async (typed) => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), typed);
+      await fireEvent.changeText(searchInput(), typed);
       await flushEffects();
 
       expect(searchInput().props.value).toBe(typed);
@@ -1668,15 +1681,15 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       mockedDestinationData.me.contacts = [makeContact('1', 'alice', 1)];
       parseDestinationMock.mockImplementation(() => new Promise(() => {}));
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), 'ali');
-      pressNext();
+      await fireEvent.changeText(searchInput(), 'ali');
+      await pressNext();
       await flushAsync();
       expect(parseDestinationMock).toHaveBeenCalledTimes(1);
 
-      fireEvent.press(screen.getByText('alice@blink.sv'));
+      await fireEvent.press(screen.getByText('alice@blink.sv'));
       await flushAsync();
 
       expect(parseDestinationMock).toHaveBeenCalledTimes(1);
@@ -1687,10 +1700,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       mockedDestinationData.me.contacts = [makeContact('1', 'alice', 1)];
       parseDestinationMock.mockResolvedValue(intraledgerResult('alice'));
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.press(screen.getByText('alice@blink.sv'));
+      await fireEvent.press(screen.getByText('alice@blink.sv'));
       await flushAsync();
       await flushAsync();
 
@@ -1711,13 +1724,13 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       mockedDestinationData.me.contacts = [makeContact('1', 'alice', 1)];
       parseDestinationMock.mockResolvedValue(intraledgerResult('alice'));
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.press(screen.getByText('alice@blink.sv'));
+      await fireEvent.press(screen.getByText('alice@blink.sv'));
       await flushAsync();
       await flushAsync();
-      fireEvent.press(screen.getByText('alice@blink.sv'));
+      await fireEvent.press(screen.getByText('alice@blink.sv'));
       await flushAsync();
       await flushAsync();
 
@@ -1737,10 +1750,11 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       ];
       parseDestinationMock.mockResolvedValue(intraledgerResult('nobody'));
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.press(screen.UNSAFE_getAllByType(ListItem as React.ComponentType)[0]);
+      // The contact row's user icon; the press reaches the ListItem's handler.
+      await fireEvent.press(screen.getAllByTestId('icon-user')[0]);
       await flushAsync();
 
       expect(parseDestinationMock).toHaveBeenCalledWith(expect.objectContaining({ rawInput: '' }));
@@ -1752,15 +1766,15 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
         makeContact('1', '+50370000000', 2),
         makeContact('2', 'alice', 1),
       ];
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      fireEvent(phoneInput(), 'focus');
+      await fireEvent(phoneInput(), 'focus');
       await flushAsync();
       // the phone input only lists phone-number contacts
       expect(screen.queryByText('alice@blink.sv')).toBeNull();
 
-      fireEvent.press(screen.getByText('+50370000000@blink.sv'));
+      await fireEvent.press(screen.getByText('+50370000000@blink.sv'));
       await flushAsync();
       await waitMs(150);
 
@@ -1775,10 +1789,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       mockedDestinationData.me.contacts = [makeContact('1', '+50370000000', 1)];
       parseDestinationMock.mockResolvedValue(lnurlResult('+50370000000'));
 
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      fireEvent.press(screen.getByText('+50370000000@blink.sv'));
+      await fireEvent.press(screen.getByText('+50370000000@blink.sv'));
       await flushAsync();
       await waitMs(150);
 
@@ -1799,11 +1813,11 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
         lnurlDomains: [],
       });
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), 'alice');
-      pressNext();
+      await fireEvent.changeText(searchInput(), 'alice');
+      await pressNext();
       await flushAsync();
 
       expect(parseDestinationMock).not.toHaveBeenCalled();
@@ -1813,11 +1827,11 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
     it('does not start validating when no wallets are known yet', async () => {
       destinationQueryMock.mockReturnValue({ loading: false, data: undefined });
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), 'alice');
-      pressNext();
+      await fireEvent.changeText(searchInput(), 'alice');
+      await pressNext();
       await flushAsync();
 
       expect(parseDestinationMock).not.toHaveBeenCalled();
@@ -1840,11 +1854,11 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
         },
       } as ParseDestinationResult);
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), 'me');
-      pressNext();
+      await fireEvent.changeText(searchInput(), 'me');
+      await pressNext();
       await flushAsync();
 
       expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
@@ -1869,11 +1883,11 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       } as ParseDestinationResult;
       parseDestinationMock.mockResolvedValue(receiveDestination);
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), 'lnurl1withdraw');
-      pressNext();
+      await fireEvent.changeText(searchInput(), 'lnurl1withdraw');
+      await pressNext();
       await flushAsync();
       await flushAsync();
 
@@ -1890,11 +1904,11 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
         validDestination: { valid: true, paymentType: PaymentType.Onchain },
       } as unknown as ParseDestinationResult);
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), 'odd');
-      pressNext();
+      await fireEvent.changeText(searchInput(), 'odd');
+      await pressNext();
       await flushAsync();
       await flushAsync();
 
@@ -1905,28 +1919,28 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
     it('skips the confirmation for a phone recipient already confirmed for the same number', async () => {
       parseDestinationMock.mockResolvedValue(lnurlResult('+50370000000'));
 
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      fireEvent.changeText(phoneInput(), '70000000');
+      await fireEvent.changeText(phoneInput(), '70000000');
       await flushAsync();
-      pressNext();
+      await pressNext();
       await flushAsync();
 
-      fireEvent.press(
+      await fireEvent.press(
         screen.getByLabelText(
           LL.SendBitcoinDestinationScreen.confirmUsernameModal.checkBox({
             lnAddress: '+50370000000@blink.sv',
           }),
         ),
       );
-      fireEvent.press(
+      await fireEvent.press(
         screen.getByLabelText(LL.SendBitcoinDestinationScreen.confirmUsernameModal.confirmButton()),
       );
       await flushAsync();
       expect(mockNavigate).toHaveBeenCalledWith('sendBitcoinDetails', expect.anything());
 
-      pressNext();
+      await pressNext();
       await flushAsync();
 
       expect(parseDestinationMock).toHaveBeenCalledTimes(2);
@@ -1940,11 +1954,11 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
     it('marks a valid destination without moving on when submitted from the keyboard', async () => {
       parseDestinationMock.mockResolvedValue(lnurlResult('someone@example.com'));
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), 'someone@example.com');
-      fireEvent(searchInput(), 'submitEditing');
+      await fireEvent.changeText(searchInput(), 'someone@example.com');
+      await fireEvent(searchInput(), 'submitEditing');
       await flushAsync();
       await flushAsync();
 
@@ -1963,11 +1977,11 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
         lnurlDomains: [],
       });
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), 'alice');
-      fireEvent(searchInput(), 'submitEditing');
+      await fireEvent.changeText(searchInput(), 'alice');
+      await fireEvent(searchInput(), 'submitEditing');
       await flushAsync();
 
       expect(parseDestinationMock).not.toHaveBeenCalled();
@@ -1976,12 +1990,12 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
     it('asks to confirm a new phone recipient whose lnurl identifier has no domain', async () => {
       parseDestinationMock.mockResolvedValue(lnurlResult('+50370000000'));
 
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      fireEvent.changeText(phoneInput(), '70000000');
+      await fireEvent.changeText(phoneInput(), '70000000');
       await flushAsync();
-      fireEvent(phoneInput(), 'submitEditing');
+      await fireEvent(phoneInput(), 'submitEditing');
       await flushAsync();
       await flushAsync();
 
@@ -2001,12 +2015,12 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
         lnurlDomains: [],
       });
 
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      fireEvent.changeText(phoneInput(), '70000000');
+      await fireEvent.changeText(phoneInput(), '70000000');
       await flushAsync();
-      fireEvent(phoneInput(), 'submitEditing');
+      await fireEvent(phoneInput(), 'submitEditing');
       await flushAsync();
 
       expect(parseDestinationMock).not.toHaveBeenCalled();
@@ -2015,10 +2029,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
 
   describe('route params', () => {
     it('puts a scanned username into the search input without validating it', async () => {
-      const { rerender } = renderScreen();
+      const { rerender } = await renderScreen();
       await flushAsync();
 
-      rerender(
+      await rerender(
         <ContextForScreen>
           <SendBitcoinDestinationScreen route={withParams({ username: 'alice' })} />
         </ContextForScreen>,
@@ -2031,10 +2045,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
 
     it('bounces a scanned phone-number username back into the search input', async () => {
       mockPhoneInfoOnce = true;
-      const { rerender } = renderScreen();
+      const { rerender } = await renderScreen();
       await flushAsync();
 
-      rerender(
+      await rerender(
         <ContextForScreen>
           <SendBitcoinDestinationScreen route={withParams({ username: '+50370000000' })} />
         </ContextForScreen>,
@@ -2050,7 +2064,7 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
     });
 
     it('opens the scanner when the scan button was pressed', async () => {
-      renderScreen(withParams({ scanPressed: true as unknown as string }));
+      await renderScreen(withParams({ scanPressed: true as unknown as string }));
       await flushEffects();
 
       expect(mockSetParams).toHaveBeenCalledWith({ scanPressed: undefined });
@@ -2064,10 +2078,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       const failure = new Error('clipboard denied');
       jest.mocked(Clipboard.getString).mockRejectedValueOnce(failure);
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      pressSearchPaste();
+      await pressSearchPaste();
       await flushAsync();
 
       expect(reportError).toHaveBeenCalledWith('send-bitcoin-destination', failure);
@@ -2083,10 +2097,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       const failure = new Error('clipboard denied');
       jest.mocked(Clipboard.getString).mockRejectedValueOnce(failure);
 
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      pressPhonePaste();
+      await pressPhonePaste();
       await flushAsync();
 
       expect(reportError).toHaveBeenCalledWith('send-bitcoin-destination', failure);
@@ -2104,10 +2118,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       });
       jest.mocked(Clipboard.getString).mockResolvedValueOnce('12');
 
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      pressPhonePaste();
+      await pressPhonePaste();
       await flushAsync();
       await waitMs(150);
 
@@ -2120,10 +2134,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       jest.mocked(Clipboard.getString).mockResolvedValueOnce('+503 7000 0000');
       parseDestinationMock.mockResolvedValue(lnurlResult('+50370000000'));
 
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      pressPhonePaste();
+      await pressPhonePaste();
       await flushAsync();
       await waitMs(150);
 
@@ -2137,16 +2151,16 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
     it('ignores the search paste button while a phone destination is validating', async () => {
       parseDestinationMock.mockImplementation(() => new Promise(() => {}));
 
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      fireEvent.changeText(phoneInput(), '70000000');
+      await fireEvent.changeText(phoneInput(), '70000000');
       await flushAsync();
-      pressNext();
+      await pressNext();
       await flushAsync();
       expect(parseDestinationMock).toHaveBeenCalledTimes(1);
 
-      pressSearchPaste();
+      await pressSearchPaste();
       await flushAsync();
 
       expect(Clipboard.getString).not.toHaveBeenCalled();
@@ -2156,15 +2170,15 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
     it('ignores the phone paste button while a search destination is validating', async () => {
       parseDestinationMock.mockImplementation(() => new Promise(() => {}));
 
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      fireEvent.changeText(searchInput(), 'alice');
-      pressNext();
+      await fireEvent.changeText(searchInput(), 'alice');
+      await pressNext();
       await flushAsync();
       expect(parseDestinationMock).toHaveBeenCalledTimes(1);
 
-      pressPhonePaste();
+      await pressPhonePaste();
       await flushAsync();
 
       expect(Clipboard.getString).not.toHaveBeenCalled();
@@ -2179,10 +2193,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       });
       jest.mocked(Clipboard.getString).mockResolvedValueOnce('alice');
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      pressSearchPaste();
+      await pressSearchPaste();
       await flushAsync();
 
       expect(searchInput().props.value).toBe('alice');
@@ -2197,16 +2211,19 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
             resolveClipboard = resolve;
           }),
       );
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      pressPhonePaste();
+      // Not awaited: the press resolves only once the pending clipboard read has.
+      const paste = pressPhonePaste();
+      await waitFor(() => expect(Clipboard.getString).toHaveBeenCalledTimes(1));
       await flushAsync();
-      fireEvent(searchInput(), 'focus');
+      await fireEvent(searchInput(), 'focus');
       await flushAsync();
 
       await act(async () => {
         resolveClipboard('+50370000000');
+        await paste;
       });
       await waitMs(150);
 
@@ -2218,10 +2235,10 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
     });
 
     it('clears the search input with its close icon', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
-      fireEvent.changeText(searchInput(), 'alice');
+      await fireEvent.changeText(searchInput(), 'alice');
       await flushEffects();
       expect(
         within(getResponderByLabel(LL.SendBitcoinScreen.placeholder())).queryByText(
@@ -2231,8 +2248,8 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
 
       const closeButton = within(
         getResponderByLabel(LL.SendBitcoinScreen.placeholder()),
-      ).UNSAFE_getAllByProps({ name: 'close' })[0];
-      fireEvent.press(closeButton);
+      ).getAllByTestId('icon-close')[0];
+      await fireEvent.press(closeButton);
       await flushEffects();
 
       expect(searchInput().props.value).toBe('');
@@ -2241,34 +2258,34 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
 
   describe('switching between inputs', () => {
     it('clears the phone number when the search input gains focus', async () => {
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      fireEvent.changeText(phoneInput(), '70000000');
+      await fireEvent.changeText(phoneInput(), '70000000');
       await flushAsync();
       expect(phoneInput().props.value).toBe('70000000');
 
-      fireEvent(searchInput(), 'focus');
+      await fireEvent(searchInput(), 'focus');
       await flushAsync();
 
       expect(phoneInput().props.value).toBe('');
     });
 
     it('clears the search text when the phone input gains focus', async () => {
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
-      fireEvent.changeText(searchInput(), 'alice');
+      await fireEvent.changeText(searchInput(), 'alice');
       await flushAsync();
 
-      fireEvent(phoneInput(), 'focus');
+      await fireEvent(phoneInput(), 'focus');
       await flushAsync();
 
       expect(searchInput().props.value).toBe('');
     });
 
     it('lets only the inactive input claim touches to take focus', async () => {
-      renderScreen();
+      await renderScreen();
       await flushAsync();
 
       const searchResponder = getResponderByLabel(LL.SendBitcoinScreen.placeholder());
@@ -2276,7 +2293,7 @@ describe('SendBitcoinDestinationScreen remaining behaviour', () => {
       expect(searchResponder.props.onStartShouldSetResponder()).toBe(false);
       expect(phoneResponder.props.onStartShouldSetResponder()).toBe(true);
 
-      fireEvent.changeText(phoneInput(), '70000000');
+      await fireEvent.changeText(phoneInput(), '70000000');
       await flushAsync();
 
       expect(

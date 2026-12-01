@@ -117,16 +117,16 @@ describe('useSendPayment idempotency key', () => {
     randomUUIDMock.mockReturnValueOnce(KEY_A).mockReturnValueOnce(KEY_B).mockReturnValue(KEY_C);
   });
 
-  it('does not touch the CSPRNG while rendering', () => {
-    renderHook(() => useSendPayment(sendAllMutations(), {}));
+  it('does not touch the CSPRNG while rendering', async () => {
+    await renderHook(() => useSendPayment(sendAllMutations(), {}));
 
     // Minting during render would put a native Nitro call in the render phase, where a
     // throw escapes into the app-wide ErrorBoundary instead of the screen's catch.
     expect(randomUUIDMock).not.toHaveBeenCalled();
   });
 
-  it('asks the home query to refetch on every mutation', () => {
-    renderHook(() => useSendPayment(sendAllMutations(), {}));
+  it('asks the home query to refetch on every mutation', async () => {
+    await renderHook(() => useSendPayment(sendAllMutations(), {}));
 
     expect(mockHookOptions).toHaveLength(MUTATION_NAMES.length);
     mockHookOptions.forEach((options) => {
@@ -135,7 +135,7 @@ describe('useSendPayment idempotency key', () => {
   });
 
   it('stamps one CSPRNG-minted key on every payment mutation', async () => {
-    const { result } = renderHook(() => useSendPayment(sendAllMutations(), {}));
+    const { result } = await renderHook(() => useSendPayment(sendAllMutations(), {}));
     await invoke(result.current.sendPayment);
 
     expect(randomUUIDMock).toHaveBeenCalledTimes(1);
@@ -145,7 +145,7 @@ describe('useSendPayment idempotency key', () => {
   });
 
   it('passes the header where the transport-retry gate can see it', async () => {
-    const { result } = renderHook(() => useSendPayment(sendAllMutations(), {}));
+    const { result } = await renderHook(() => useSendPayment(sendAllMutations(), {}));
     await invoke(result.current.sendPayment);
 
     // The real predicate that keeps RetryLink from resending a payment: if the header is
@@ -163,11 +163,11 @@ describe('useSendPayment idempotency key', () => {
     // is the back-out-and-retry path that used to mint a second key and pay twice.
     const idempotencyKeyRef: IdempotencyKeyRef = {};
 
-    const first = renderHook(() => useSendPayment(sendAllMutations(), idempotencyKeyRef));
+    const first = await renderHook(() => useSendPayment(sendAllMutations(), idempotencyKeyRef));
     await invoke(first.result.current.sendPayment);
-    first.unmount();
+    await first.unmount();
 
-    const second = renderHook(() => useSendPayment(sendAllMutations(), idempotencyKeyRef));
+    const second = await renderHook(() => useSendPayment(sendAllMutations(), idempotencyKeyRef));
     await invoke(second.result.current.sendPayment);
 
     expect(randomUUIDMock).toHaveBeenCalledTimes(1);
@@ -175,12 +175,12 @@ describe('useSendPayment idempotency key', () => {
   });
 
   it('mints a fresh key for a different intent, so two payments never share one', async () => {
-    const first = renderHook(() => useSendPayment(sendAllMutations(), {}));
+    const first = await renderHook(() => useSendPayment(sendAllMutations(), {}));
     await invoke(first.result.current.sendPayment);
-    first.unmount();
+    await first.unmount();
 
     // A new ref is what setAmount/setSendingWalletDescriptor hand back.
-    const second = renderHook(() => useSendPayment(sendAllMutations(), {}));
+    const second = await renderHook(() => useSendPayment(sendAllMutations(), {}));
     await invoke(second.result.current.sendPayment);
 
     expect(randomUUIDMock).toHaveBeenCalledTimes(2);
@@ -189,11 +189,11 @@ describe('useSendPayment idempotency key', () => {
 
   it('keeps one key across a re-render', async () => {
     const idempotencyKeyRef: IdempotencyKeyRef = {};
-    const { result, rerender } = renderHook(() =>
+    const { result, rerender } = await renderHook(() =>
       useSendPayment(sendAllMutations(), idempotencyKeyRef),
     );
     await invoke(result.current.sendPayment);
-    rerender({});
+    await rerender({});
     await invoke(result.current.sendPayment);
 
     expect(randomUUIDMock).toHaveBeenCalledTimes(1);
@@ -219,7 +219,7 @@ describe('useSendPayment attempt gating', () => {
 
   terminalStatuses.forEach(([label, status]) => {
     it(`withholds a second send after ${label}`, async () => {
-      const { result } = renderHook(() => useSendPayment(sendAllMutations(status), {}));
+      const { result } = await renderHook(() => useSendPayment(sendAllMutations(status), {}));
       await invoke(result.current.sendPayment);
 
       expect(result.current.hasAttemptedSend).toBe(true);
@@ -229,7 +229,7 @@ describe('useSendPayment attempt gating', () => {
 
   it('reopens the send after a Failure and retries under the same key', async () => {
     const idempotencyKeyRef: IdempotencyKeyRef = {};
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSendPayment(sendAllMutations(PaymentSendResult.Failure), idempotencyKeyRef),
     );
 
@@ -260,7 +260,9 @@ describe('useSendPayment attempt gating', () => {
         return { status: PaymentSendResult.Success };
       });
 
-    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, idempotencyKeyRef));
+    const { result } = await renderHook(() =>
+      useSendPayment(sendPaymentMutation, idempotencyKeyRef),
+    );
 
     await act(async () => {
       await expect(result.current.sendPayment?.()).rejects.toThrow('network died');
@@ -282,7 +284,7 @@ describe('useSendPayment attempt gating', () => {
     });
 
     const sendPaymentMutation = jest.fn();
-    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, {}));
+    const { result } = await renderHook(() => useSendPayment(sendPaymentMutation, {}));
 
     await act(async () => {
       await expect(result.current.sendPayment?.()).rejects.toThrow(IDEMPOTENCY_KEY_UNAVAILABLE);
@@ -309,7 +311,9 @@ describe('useSendPayment attempt gating', () => {
       return { status: PaymentSendResult.Success };
     };
 
-    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, idempotencyKeyRef));
+    const { result } = await renderHook(() =>
+      useSendPayment(sendPaymentMutation, idempotencyKeyRef),
+    );
     const sendResult = await invoke(result.current.sendPayment);
 
     expect(sdkSend).toHaveBeenCalledTimes(1);
@@ -331,8 +335,8 @@ describe('useSendPayment edge cases', () => {
     randomUUIDMock.mockReturnValueOnce(KEY_A).mockReturnValueOnce(KEY_B).mockReturnValue(KEY_C);
   });
 
-  it('offers no send when there is no payment mutation', () => {
-    const { result } = renderHook(() => useSendPayment(null));
+  it('offers no send when there is no payment mutation', async () => {
+    const { result } = await renderHook(() => useSendPayment(null));
 
     expect(result.current.sendPayment).toBeUndefined();
     expect(result.current.loading).toBe(false);
@@ -344,7 +348,7 @@ describe('useSendPayment edge cases', () => {
       status: PaymentSendResult.Failure,
       errors: [{ message: 'first' }, { message: 'second' }],
     });
-    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, {}));
+    const { result } = await renderHook(() => useSendPayment(sendPaymentMutation, {}));
 
     const sendResult = await invoke(result.current.sendPayment);
 
@@ -364,7 +368,7 @@ describe('useSendPayment edge cases', () => {
       transaction,
       extraInfo,
     });
-    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, {}));
+    const { result } = await renderHook(() => useSendPayment(sendPaymentMutation, {}));
 
     const sendResult = await invoke(result.current.sendPayment);
 
@@ -377,7 +381,7 @@ describe('useSendPayment edge cases', () => {
   });
 
   it('mints a fresh key per send when no intent ref is passed', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSendPayment(sendAllMutations(PaymentSendResult.Failure)),
     );
 
@@ -393,7 +397,7 @@ describe('useSendPayment edge cases', () => {
       await (fns.intraLedgerPaymentSend as unknown as () => Promise<unknown>)();
       return { status: PaymentSendResult.Success };
     };
-    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, {}));
+    const { result } = await renderHook(() => useSendPayment(sendPaymentMutation, {}));
 
     await invoke(result.current.sendPayment);
 
@@ -410,7 +414,7 @@ describe('useSendPayment edge cases', () => {
       });
       return { status: PaymentSendResult.Success };
     };
-    const { result } = renderHook(() => useSendPayment(sendPaymentMutation, {}));
+    const { result } = await renderHook(() => useSendPayment(sendPaymentMutation, {}));
 
     await invoke(result.current.sendPayment);
 
@@ -427,7 +431,7 @@ describe('useSendPayment edge cases', () => {
     randomUUIDMock.mockImplementation(() => {
       throw failure;
     });
-    const { result } = renderHook(() => useSendPayment(jest.fn(), {}));
+    const { result } = await renderHook(() => useSendPayment(jest.fn(), {}));
 
     await act(async () => {
       await expect(result.current.sendPayment?.()).rejects.toThrow(IDEMPOTENCY_KEY_UNAVAILABLE);

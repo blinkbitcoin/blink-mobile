@@ -6,7 +6,6 @@ import type { OnboardingStackParamList } from '@app/navigation/stack-param-lists
 import { WelcomeLevel1Screen } from '@app/screens/onboarding-screen';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { ActivityIndicator } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -59,7 +58,7 @@ describe('WelcomeLevel1Screen', () => {
   });
 
   it('Renders localized title and description lines', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeLevel1Screen route={route} />
       </ContextForScreen>,
@@ -75,10 +74,10 @@ describe('WelcomeLevel1Screen', () => {
     expect(getByText(LL.OnboardingScreen.welcomeLevel1.onchainDescription())).toBeTruthy();
   });
 
-  it('Renders the daily limit provided by the backend hook', () => {
+  it('Renders the daily limit provided by the backend hook', async () => {
     (useLevel1DailyLimit as jest.Mock).mockReturnValue({ limit: '1,500' });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeLevel1Screen route={route} />
       </ContextForScreen>,
@@ -97,7 +96,7 @@ describe('WelcomeLevel1Screen', () => {
       navigate: mockReplace,
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeLevel1Screen route={route} />
       </ContextForScreen>,
@@ -105,7 +104,7 @@ describe('WelcomeLevel1Screen', () => {
     await flushEffects();
 
     const primaryBtn = getByText(LL.common.next());
-    fireEvent.press(primaryBtn);
+    await fireEvent.press(primaryBtn);
     expect(mockReplace).toHaveBeenCalledWith('onboarding', {
       screen: 'emailBenefits',
       params: {
@@ -120,7 +119,7 @@ describe('WelcomeLevel1Screen', () => {
       preventDefault: () => void;
     }) => void;
 
-    const renderAndCaptureHandler = () => {
+    const renderAndCaptureHandler = async () => {
       const unsubscribe = jest.fn();
       let handler: BeforeRemoveHandler | undefined;
       const addListener = jest.fn((event: string, listener: BeforeRemoveHandler) => {
@@ -129,7 +128,7 @@ describe('WelcomeLevel1Screen', () => {
       });
       (useNavigation as jest.Mock).mockReturnValue({ navigate: jest.fn(), addListener });
 
-      const utils = render(
+      const utils = await render(
         <ContextForScreen>
           <WelcomeLevel1Screen route={route} />
         </ContextForScreen>,
@@ -144,8 +143,8 @@ describe('WelcomeLevel1Screen', () => {
       return preventDefault;
     };
 
-    it('blocks POP and GO_BACK but allows other removals', () => {
-      const { addListener, getHandler } = renderAndCaptureHandler();
+    it('blocks POP and GO_BACK but allows other removals', async () => {
+      const { addListener, getHandler } = await renderAndCaptureHandler();
 
       expect(addListener).toHaveBeenCalledWith('beforeRemove', expect.any(Function));
       expect(fire(getHandler(), 'POP')).toHaveBeenCalledTimes(1);
@@ -153,16 +152,16 @@ describe('WelcomeLevel1Screen', () => {
       expect(fire(getHandler(), 'NAVIGATE')).not.toHaveBeenCalled();
     });
 
-    it('removes the back-blocking listener on unmount', () => {
-      const { unmount, unsubscribe } = renderAndCaptureHandler();
+    it('removes the back-blocking listener on unmount', async () => {
+      const { unmount, unsubscribe } = await renderAndCaptureHandler();
 
       expect(unsubscribe).not.toHaveBeenCalled();
-      unmount();
+      await unmount();
       expect(unsubscribe).toHaveBeenCalledTimes(1);
     });
   });
 
-  it('Passes hasUsername false when the user has no username', () => {
+  it('Passes hasUsername false when the user has no username', async () => {
     const mockNavigate = jest.fn();
     (useSettingsScreenQuery as jest.Mock).mockReturnValue({
       loading: false,
@@ -173,20 +172,20 @@ describe('WelcomeLevel1Screen', () => {
       addListener: mockAddListener,
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeLevel1Screen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByText(LL.common.next()));
+    await fireEvent.press(getByText(LL.common.next()));
     expect(mockNavigate).toHaveBeenCalledWith('onboarding', {
       screen: 'emailBenefits',
       params: { onboarding: true, hasUsername: false },
     });
   });
 
-  it('Passes hasUsername false while settings data is missing', () => {
+  it('Passes hasUsername false while settings data is missing', async () => {
     const mockNavigate = jest.fn();
     (useSettingsScreenQuery as jest.Mock).mockReturnValue({
       loading: false,
@@ -197,43 +196,43 @@ describe('WelcomeLevel1Screen', () => {
       addListener: mockAddListener,
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeLevel1Screen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByText(LL.common.next()));
+    await fireEvent.press(getByText(LL.common.next()));
     expect(mockNavigate).toHaveBeenCalledWith('onboarding', {
       screen: 'emailBenefits',
       params: { onboarding: true, hasUsername: false },
     });
   });
 
-  it('Shows a spinner instead of the Next label while settings are loading', () => {
+  it('Shows a spinner instead of the Next label while settings are loading', async () => {
     (useSettingsScreenQuery as jest.Mock).mockReturnValue({
       loading: true,
       data: undefined,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <WelcomeLevel1Screen route={route} />
       </ContextForScreen>,
     );
 
     expect(screen.queryByText(LL.common.next())).toBeNull();
-    expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+    expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(1);
   });
 
-  it('Shows the Next label without a spinner once settings have loaded', () => {
-    const { getByText } = render(
+  it('Shows the Next label without a spinner once settings have loaded', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeLevel1Screen route={route} />
       </ContextForScreen>,
     );
 
     expect(getByText(LL.common.next())).toBeTruthy();
-    expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(0);
   });
 });

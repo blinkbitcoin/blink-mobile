@@ -12,64 +12,64 @@ describe('useAccountSessionDismissal', () => {
     mockOwnerId = 'custodial-1';
   });
 
-  it('starts undismissed', () => {
-    const { result } = renderHook(() => useAccountSessionDismissal());
+  it('starts undismissed', async () => {
+    const { result } = await renderHook(() => useAccountSessionDismissal());
 
     expect(result.current.isDismissedForSession).toBe(false);
   });
 
-  it('dismisses for the active account', () => {
-    const { result } = renderHook(() => useAccountSessionDismissal());
+  it('dismisses for the active account', async () => {
+    const { result } = await renderHook(() => useAccountSessionDismissal());
 
-    act(() => {
+    await act(() => {
       result.current.dismissForSession();
     });
 
     expect(result.current.isDismissedForSession).toBe(true);
   });
 
-  it('reopens after a dismissal', () => {
-    const { result } = renderHook(() => useAccountSessionDismissal());
+  it('reopens after a dismissal', async () => {
+    const { result } = await renderHook(() => useAccountSessionDismissal());
 
-    act(() => {
+    await act(() => {
       result.current.dismissForSession();
     });
-    act(() => {
+    await act(() => {
       result.current.reopen();
     });
 
     expect(result.current.isDismissedForSession).toBe(false);
   });
 
-  it("keeps each account's dismissal isolated across switches", () => {
-    const { result, rerender } = renderHook(() => useAccountSessionDismissal());
+  it("keeps each account's dismissal isolated across switches", async () => {
+    const { result, rerender } = await renderHook(() => useAccountSessionDismissal());
 
-    act(() => {
+    await act(() => {
       result.current.dismissForSession();
     });
 
     mockOwnerId = 'custodial-2';
-    rerender({});
+    await rerender({});
     expect(result.current.isDismissedForSession).toBe(false);
 
     mockOwnerId = 'custodial-1';
-    rerender({});
+    await rerender({});
     expect(result.current.isDismissedForSession).toBe(true);
   });
 
-  it('falls back to a session-global dismissal while the owner id has not resolved', () => {
+  it('falls back to a session-global dismissal while the owner id has not resolved', async () => {
     mockOwnerId = null;
 
-    const { result } = renderHook(() => useAccountSessionDismissal());
+    const { result } = await renderHook(() => useAccountSessionDismissal());
 
     /** Before the fix a null owner made dismiss a no-op, so the prompt could never be
      *  closed for the session; now it dismisses against the session-global key. */
-    act(() => {
+    await act(() => {
       result.current.dismissForSession();
     });
     expect(result.current.isDismissedForSession).toBe(true);
 
-    act(() => {
+    await act(() => {
       result.current.reopen();
     });
     expect(result.current.isDismissedForSession).toBe(false);

@@ -1,6 +1,6 @@
 import { usePaymentActions } from '@app/screens/receive-bitcoin-screen/hooks/use-payment-actions';
 import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 import { Alert, Share } from 'react-native';
 
 const mockLL = {
@@ -45,12 +45,12 @@ describe('usePaymentActions', () => {
   });
 
   describe('copyToClipboard', () => {
-    it('does nothing when copyableContent is undefined', () => {
-      const { result } = renderHook(() =>
+    it('does nothing when copyableContent is undefined', async () => {
+      const { result } = await renderHook(() =>
         usePaymentActions({ copyableContent: undefined, invoiceType: Invoice.Lightning }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard();
       });
 
@@ -58,15 +58,15 @@ describe('usePaymentActions', () => {
       expect(mockToastShow).not.toHaveBeenCalled();
     });
 
-    it('copies content and shows lightning toast', () => {
-      const { result } = renderHook(() =>
+    it('copies content and shows lightning toast', async () => {
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
         }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard();
       });
 
@@ -80,15 +80,15 @@ describe('usePaymentActions', () => {
       expect(toastMessage()).toBe('Copied lightning invoice');
     });
 
-    it('copies content and shows onchain toast', () => {
-      const { result } = renderHook(() =>
+    it('copies content and shows onchain toast', async () => {
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'bc1qtest',
           invoiceType: Invoice.OnChain,
         }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard();
       });
 
@@ -97,15 +97,15 @@ describe('usePaymentActions', () => {
       expect(toastMessage()).toBe('Copied bitcoin address');
     });
 
-    it('copies content and shows paycode toast', () => {
-      const { result } = renderHook(() =>
+    it('copies content and shows paycode toast', async () => {
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'user@blink.sv',
           invoiceType: Invoice.PayCode,
         }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.copyToClipboard();
       });
 
@@ -118,7 +118,7 @@ describe('usePaymentActions', () => {
   describe('share', () => {
     it('does nothing when copyableContent is undefined', async () => {
       const shareSpy = jest.spyOn(Share, 'share');
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePaymentActions({ copyableContent: undefined, invoiceType: Invoice.Lightning }),
       );
 
@@ -135,7 +135,7 @@ describe('usePaymentActions', () => {
         activityType: undefined,
       });
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
@@ -154,7 +154,7 @@ describe('usePaymentActions', () => {
       jest.spyOn(Share, 'share').mockRejectedValue(error);
       const alertSpy = jest.spyOn(Alert, 'alert');
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,
@@ -172,7 +172,7 @@ describe('usePaymentActions', () => {
     it('ignores non-Error rejection', async () => {
       jest.spyOn(Share, 'share').mockRejectedValue('string error');
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         usePaymentActions({
           copyableContent: 'lnbc1invoice',
           invoiceType: Invoice.Lightning,

@@ -107,9 +107,9 @@ describe('CardLimitsScreen', () => {
   });
 
   describe('loading state', () => {
-    it('renders loading indicator when card data is loading', () => {
+    it('renders loading indicator when card data is loading', async () => {
       setupMocks({ cardData: { loading: true, card: undefined } });
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -119,9 +119,9 @@ describe('CardLimitsScreen', () => {
   });
 
   describe('no card', () => {
-    it('navigates back when no card is available', () => {
+    it('navigates back when no card is available', async () => {
       setupMocks({ cardData: { card: undefined } });
-      render(
+      await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -131,8 +131,8 @@ describe('CardLimitsScreen', () => {
   });
 
   describe('current limits display', () => {
-    it('displays daily spending limit formatted from cents', () => {
-      const { getByText, getAllByText } = render(
+    it('displays daily spending limit formatted from cents', async () => {
+      const { getByText, getAllByText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -141,8 +141,8 @@ describe('CardLimitsScreen', () => {
       expect(getAllByText('$1,000').length).toBeGreaterThanOrEqual(1);
     });
 
-    it('displays monthly spending limit formatted from cents', () => {
-      const { getAllByText } = render(
+    it('displays monthly spending limit formatted from cents', async () => {
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -150,11 +150,11 @@ describe('CardLimitsScreen', () => {
       expect(getAllByText('$5,000').length).toBeGreaterThanOrEqual(1);
     });
 
-    it("displays 'No limit' when daily limit is null", () => {
+    it("displays 'No limit' when daily limit is null", async () => {
       setupMocks({
         cardData: { card: { ...activeCard, dailyLimitCents: null } },
       });
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -162,11 +162,11 @@ describe('CardLimitsScreen', () => {
       expect(getAllByText('No limit').length).toBeGreaterThanOrEqual(1);
     });
 
-    it("displays 'No limit' when monthly limit is null", () => {
+    it("displays 'No limit' when monthly limit is null", async () => {
       setupMocks({
         cardData: { card: { ...activeCard, monthlyLimitCents: null } },
       });
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -176,8 +176,8 @@ describe('CardLimitsScreen', () => {
   });
 
   describe('spending limits section', () => {
-    it('renders spending limits section', () => {
-      const { getByText } = render(
+    it('renders spending limits section', async () => {
+      const { getByText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -185,8 +185,8 @@ describe('CardLimitsScreen', () => {
       expect(getByText('Spending limits')).toBeTruthy();
     });
 
-    it('renders daily and monthly limit inputs', () => {
-      const { getAllByText } = render(
+    it('renders daily and monthly limit inputs', async () => {
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -197,57 +197,57 @@ describe('CardLimitsScreen', () => {
   });
 
   describe('spending limits interaction', () => {
-    it('calls handleUpdateDailyLimit when daily field loses focus with a new value', () => {
-      const { getByLabelText } = render(
+    it('calls handleUpdateDailyLimit when daily field loses focus with a new value', async () => {
+      const { getByLabelText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
       );
       const dailyField = getByLabelText('Daily spending');
-      fireEvent.changeText(dailyField, '2000');
-      fireEvent(dailyField, 'blur');
+      await fireEvent.changeText(dailyField, '2000');
+      await fireEvent(dailyField, 'blur');
       expect(mockHandleUpdateDailyLimit).toHaveBeenCalledWith('2000');
     });
 
-    it('does not call handleUpdateDailyLimit when value is unchanged on blur', () => {
-      const { getByLabelText } = render(
+    it('does not call handleUpdateDailyLimit when value is unchanged on blur', async () => {
+      const { getByLabelText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
       );
-      fireEvent(getByLabelText('Daily spending'), 'blur');
+      await fireEvent(getByLabelText('Daily spending'), 'blur');
       expect(mockHandleUpdateDailyLimit).not.toHaveBeenCalled();
     });
 
-    it('calls handleUpdateMonthlyLimit when monthly field loses focus with a new value', () => {
-      const { getByLabelText } = render(
+    it('calls handleUpdateMonthlyLimit when monthly field loses focus with a new value', async () => {
+      const { getByLabelText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
       );
       const monthlyField = getByLabelText('Monthly spending limits');
-      fireEvent.changeText(monthlyField, '8000');
-      fireEvent(monthlyField, 'blur');
+      await fireEvent.changeText(monthlyField, '8000');
+      await fireEvent(monthlyField, 'blur');
       expect(mockHandleUpdateMonthlyLimit).toHaveBeenCalledWith('8000');
     });
 
-    it('does not call handleUpdateMonthlyLimit when value is unchanged on blur', () => {
-      const { getByLabelText } = render(
+    it('does not call handleUpdateMonthlyLimit when value is unchanged on blur', async () => {
+      const { getByLabelText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
       );
-      fireEvent(getByLabelText('Monthly spending limits'), 'blur');
+      await fireEvent(getByLabelText('Monthly spending limits'), 'blur');
       expect(mockHandleUpdateMonthlyLimit).not.toHaveBeenCalled();
     });
 
-    it('treats a missing limit as zero when deciding whether a blur changed it', () => {
+    it('treats a missing limit as zero when deciding whether a blur changed it', async () => {
       setupMocks({
         cardData: {
           card: { ...activeCard, dailyLimitCents: null, monthlyLimitCents: null },
         },
       });
-      const { getByLabelText } = render(
+      const { getByLabelText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -255,21 +255,21 @@ describe('CardLimitsScreen', () => {
       const dailyField = getByLabelText('Daily spending');
       const monthlyField = getByLabelText('Monthly spending limits');
 
-      fireEvent(dailyField, 'blur');
-      fireEvent(monthlyField, 'blur');
+      await fireEvent(dailyField, 'blur');
+      await fireEvent(monthlyField, 'blur');
       expect(mockHandleUpdateDailyLimit).not.toHaveBeenCalled();
       expect(mockHandleUpdateMonthlyLimit).not.toHaveBeenCalled();
 
-      fireEvent.changeText(dailyField, '50');
-      fireEvent(dailyField, 'blur');
-      fireEvent.changeText(monthlyField, '75');
-      fireEvent(monthlyField, 'blur');
+      await fireEvent.changeText(dailyField, '50');
+      await fireEvent(dailyField, 'blur');
+      await fireEvent.changeText(monthlyField, '75');
+      await fireEvent(monthlyField, 'blur');
       expect(mockHandleUpdateDailyLimit).toHaveBeenCalledWith('50');
       expect(mockHandleUpdateMonthlyLimit).toHaveBeenCalledWith('75');
     });
 
-    it('displays helper texts for limit inputs', () => {
-      const { getByText } = render(
+    it('displays helper texts for limit inputs', async () => {
+      const { getByText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -280,8 +280,8 @@ describe('CardLimitsScreen', () => {
   });
 
   describe('coming soon sections', () => {
-    it('renders ATM limits and transaction types as disabled', () => {
-      const { getByText } = render(
+    it('renders ATM limits and transaction types as disabled', async () => {
+      const { getByText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -293,8 +293,8 @@ describe('CardLimitsScreen', () => {
       expect(getByText('Contactless payments')).toBeTruthy();
     });
 
-    it('renders ATM limit inputs with helper texts', () => {
-      const { getByText } = render(
+    it('renders ATM limit inputs with helper texts', async () => {
+      const { getByText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -305,8 +305,8 @@ describe('CardLimitsScreen', () => {
       expect(getByText('Maximum ATM withdrawal per month')).toBeTruthy();
     });
 
-    it('renders transaction type switches', () => {
-      const { getByText } = render(
+    it('renders transaction type switches', async () => {
+      const { getByText } = await render(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,

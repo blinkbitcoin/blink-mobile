@@ -9,7 +9,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { createRef } from 'react';
 import { StyleSheet } from 'react-native';
-import type { ReactTestRendererJSON } from 'react-test-renderer';
+import type { JsonElement as ReactTestRendererJSON } from 'test-renderer';
 
 const defaultProps = {
   index: 0,
@@ -19,7 +19,7 @@ const defaultProps = {
   onFocus: jest.fn(),
 };
 
-const renderInput = (props: Partial<React.ComponentProps<typeof MnemonicWordInput>>) =>
+const renderInput = async (props: Partial<React.ComponentProps<typeof MnemonicWordInput>>) =>
   render(
     <ThemeProvider theme={theme}>
       <MnemonicWordInput {...defaultProps} {...props} />
@@ -33,56 +33,56 @@ describe('MnemonicWordInput', () => {
 
   /** The number slot is always mounted with a fixed width so the row cannot reflow on
    *  the first keystroke; empty inputs hide it with opacity only. */
-  it('keeps the number invisible but mounted while the input is empty', () => {
-    const { getByText } = renderInput({ value: '' });
+  it('keeps the number invisible but mounted while the input is empty', async () => {
+    const { getByText } = await renderInput({ value: '' });
 
     const number = getByText('1.');
     expect(StyleSheet.flatten(number.props.style).opacity).toBe(0);
   });
 
-  it('shows the number once the input has content', () => {
-    const { getByText } = renderInput({ value: 'abandon', index: 4 });
+  it('shows the number once the input has content', async () => {
+    const { getByText } = await renderInput({ value: 'abandon', index: 4 });
 
     const number = getByText('5.');
     expect(StyleSheet.flatten(number.props.style).opacity).toBeUndefined();
   });
 
-  it('treats whitespace-only content as empty for the number', () => {
-    const { getByText } = renderInput({ value: '   ' });
+  it('treats whitespace-only content as empty for the number', async () => {
+    const { getByText } = await renderInput({ value: '   ' });
 
     expect(StyleSheet.flatten(getByText('1.').props.style).opacity).toBe(0);
   });
 
-  it('forwards text changes and focus to the callbacks', () => {
+  it('forwards text changes and focus to the callbacks', async () => {
     const onChangeText = jest.fn();
     const onFocus = jest.fn();
-    const { getByTestId } = renderInput({ onChangeText, onFocus, testID: 'my-input' });
+    const { getByTestId } = await renderInput({ onChangeText, onFocus, testID: 'my-input' });
 
-    fireEvent.changeText(getByTestId('my-input'), 'able');
-    fireEvent(getByTestId('my-input'), 'focus');
+    await fireEvent.changeText(getByTestId('my-input'), 'able');
+    await fireEvent(getByTestId('my-input'), 'focus');
 
     expect(onChangeText).toHaveBeenCalledWith('able');
     expect(onFocus).toHaveBeenCalledTimes(1);
   });
 
-  it('falls back to an index-derived testID', () => {
-    const { getByTestId } = renderInput({ index: 3 });
+  it('falls back to an index-derived testID', async () => {
+    const { getByTestId } = await renderInput({ index: 3 });
 
     expect(getByTestId('word-input-3')).toBeTruthy();
   });
 
-  it('marks the border for correct and wrong states', () => {
-    const correct = renderInput({ correct: true }).toJSON() as ReactTestRendererJSON;
-    const wrong = renderInput({ wrong: true }).toJSON() as ReactTestRendererJSON;
+  it('marks the border for correct and wrong states', async () => {
+    const correct = (await renderInput({ correct: true })).toJSON() as ReactTestRendererJSON;
+    const wrong = (await renderInput({ wrong: true })).toJSON() as ReactTestRendererJSON;
 
     expect(StyleSheet.flatten(correct.props.style).borderColor).toBe(theme.lightColors?._green);
     expect(StyleSheet.flatten(wrong.props.style).borderColor).toBe(theme.lightColors?.error);
   });
 
-  it('focuses the native input through the imperative handle', () => {
+  it('focuses the native input through the imperative handle', async () => {
     const ref = createRef<MnemonicWordInputHandle>();
-    const { getByTestId } = renderInput({ testID: 'focus-me' });
-    render(
+    const { getByTestId } = await renderInput({ testID: 'focus-me' });
+    await render(
       <ThemeProvider theme={theme}>
         <MnemonicWordInput {...defaultProps} testID="focus-me-2" ref={ref} />
       </ThemeProvider>,

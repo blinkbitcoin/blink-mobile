@@ -78,7 +78,7 @@ let emitAppStateWithoutSettling: (state: AppStateStatus) => void;
 const START_TIME_MS = 1_790_000_000_000;
 const GRACE_PERIOD_SECONDS = 60;
 
-const renderWrapper = () => render(<AppStateWrapper />);
+const renderWrapper = async () => render(<AppStateWrapper />);
 
 const setLock = ({ pin, biometrics }: { pin: boolean; biometrics: boolean }) => {
   mockedKeyStore.readIsPinEnabled.mockResolvedValue(enablement(pin));
@@ -132,7 +132,7 @@ describe('AppStateWrapper', () => {
 
   describe('re-locking on resume', () => {
     it('locks when the app returns after the grace period', async () => {
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(GRACE_PERIOD_SECONDS + 1);
@@ -144,7 +144,7 @@ describe('AppStateWrapper', () => {
     });
 
     it('stays unlocked when the app returns within the grace period', async () => {
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(GRACE_PERIOD_SECONDS - 1);
@@ -155,7 +155,7 @@ describe('AppStateWrapper', () => {
 
     it('locks on biometrics alone, without a PIN', async () => {
       setLock({ pin: false, biometrics: true });
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(GRACE_PERIOD_SECONDS + 1);
@@ -165,7 +165,7 @@ describe('AppStateWrapper', () => {
 
     it('leaves an unprotected account alone, however long it was away', async () => {
       setLock({ pin: false, biometrics: false });
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(GRACE_PERIOD_SECONDS * 100);
@@ -186,7 +186,7 @@ describe('AppStateWrapper', () => {
         status: 'failed',
         err: new Error('keystore locked'),
       });
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(GRACE_PERIOD_SECONDS * 2);
@@ -199,7 +199,7 @@ describe('AppStateWrapper', () => {
 
     it('honors a grace period served by the remote config', async () => {
       mockGracePeriodSeconds = 300;
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(120);
@@ -211,7 +211,7 @@ describe('AppStateWrapper', () => {
       /** The trip is measured against the wall clock for want of a monotonic one, so winding
        *  the clock back would otherwise report a negative stay and slip under the grace
        *  period. A clock that moved backwards is not trusted, and locks. */
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await emitAppState('background');
@@ -228,7 +228,7 @@ describe('AppStateWrapper', () => {
        *  when they do. Locking in this tick would cover them first, so the await before the
        *  navigate is a contract those screens depend on rather than an implementation
        *  detail free to change. */
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await emitAppState('background');
@@ -246,7 +246,7 @@ describe('AppStateWrapper', () => {
     });
 
     it('locks across the ios sequence, which reaches the background through inactive', async () => {
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await emitAppState('inactive');
@@ -260,7 +260,7 @@ describe('AppStateWrapper', () => {
 
   describe('transitions that must not lock', () => {
     it('ignores a return the app never left for, such as a dismissed call', async () => {
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await emitAppState('inactive');
@@ -277,7 +277,7 @@ describe('AppStateWrapper', () => {
         configurable: true,
         value: 'background',
       });
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await emitAppState('active');
@@ -290,7 +290,7 @@ describe('AppStateWrapper', () => {
       /** The lock is already up and the user has yet to answer it. Raising it again would
        *  stack a second unlock screen over the first, costing the user two PIN entries. */
       mockIsAppLocked = true;
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(GRACE_PERIOD_SECONDS + 1);
@@ -299,7 +299,7 @@ describe('AppStateWrapper', () => {
     });
 
     it('does not lock twice for a single trip to the background', async () => {
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(GRACE_PERIOD_SECONDS + 1);
@@ -323,7 +323,7 @@ describe('AppStateWrapper', () => {
       );
 
     it('refetches the home query when the app returns', async () => {
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(1);
@@ -334,7 +334,7 @@ describe('AppStateWrapper', () => {
     /** Sanctions ride the live connection and are evaluated at every session start, so
      *  the verdict is re-asked for on return regardless of who is signed in. */
     it('re-asks for the region verdict when the app returns', async () => {
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(1);
@@ -345,7 +345,7 @@ describe('AppStateWrapper', () => {
     /** The self-custodial half resolves its own country through a lookup shared for the
      *  whole JS process; keeping it across a session start is the latch this removes. */
     it('drops the shared country lookup when the app returns', async () => {
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(1);
@@ -357,7 +357,7 @@ describe('AppStateWrapper', () => {
      *  guard is asserted here rather than left to the query's own skip. */
     it('asks for no region verdict in Anon mode', async () => {
       mockIsAnonMode = true;
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(1);
@@ -367,7 +367,7 @@ describe('AppStateWrapper', () => {
 
     it('refetches nothing account-bound for a signed-out user', async () => {
       mockIsAuthed = false;
-      renderWrapper();
+      await renderWrapper();
       await flushEffects();
 
       await leaveAndReturn(1);

@@ -181,7 +181,7 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => (
   </SafeAreaProvider>
 );
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <Wrapper>
       <SendBitcoinDetailsScreen route={route} />
@@ -206,26 +206,26 @@ describe('SendBitcoinDetailsScreen region gate', () => {
    * region has answered is what left a restricted user sending from the dollar wallet the
    * verdict had just withdrawn.
    */
-  it('does not choose a sending wallet while the region is still resolving', () => {
+  it('does not choose a sending wallet while the region is still resolving', async () => {
     mockSendWallets.mockReturnValue(PENDING_WALLETS);
 
-    renderScreen();
+    await renderScreen();
 
     expect(mockCreatePaymentDetail).not.toHaveBeenCalled();
   });
 
   /** Holding is not blanking: the wait has to be visible, or the user stares at an empty
    *  screen for as long as the country takes. */
-  it('shows a loader while the region is still resolving', () => {
+  it('shows a loader while the region is still resolving', async () => {
     mockSendWallets.mockReturnValue(PENDING_WALLETS);
 
-    const { getByTestId } = renderScreen();
+    const { getByTestId } = await renderScreen();
 
     expect(getByTestId(PENDING_TEST_ID)).toBeTruthy();
   });
 
-  it('chooses the sending wallet once the region resolves', () => {
-    renderScreen();
+  it('chooses the sending wallet once the region resolves', async () => {
+    await renderScreen();
 
     expect(mockCreatePaymentDetail).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -236,12 +236,12 @@ describe('SendBitcoinDetailsScreen region gate', () => {
 
   /** The whole point of the hold: the wallet the screen commits to is the one that survived
    *  the verdict, not the one that was on offer before it. */
-  it('never seeds from the dollar wallet the restriction withdrew', () => {
+  it('never seeds from the dollar wallet the restriction withdrew', async () => {
     mockSendWallets.mockReturnValue(PENDING_WALLETS);
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
 
     mockSendWallets.mockReturnValue(RESTRICTED_WALLETS);
-    rerender(
+    await rerender(
       <Wrapper>
         <SendBitcoinDetailsScreen route={route} />
       </Wrapper>,
@@ -255,8 +255,8 @@ describe('SendBitcoinDetailsScreen region gate', () => {
     );
   });
 
-  it('stops showing the loader once the region resolves', () => {
-    const { queryByTestId } = renderScreen();
+  it('stops showing the loader once the region resolves', async () => {
+    const { queryByTestId } = await renderScreen();
 
     expect(queryByTestId(PENDING_TEST_ID)).toBeNull();
   });

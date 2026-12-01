@@ -1,7 +1,7 @@
 import { ContactType } from '@app/graphql/generated';
 import { useSaveLnAddressContact } from '@app/screens/send-bitcoin-screen/use-save-lnaddress-contact';
 import { PaymentType } from '@blinkbitcoin/blink-client';
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react-native';
 
 const mockContactCreate = jest.fn();
 const mockBridgeFindOrCreateContact = jest.fn();
@@ -39,7 +39,7 @@ describe('useSaveLnAddressContact', () => {
   });
 
   it('should save contact for valid lnurl payment (non-merchant)', async () => {
-    const { result } = renderHook(() => useSaveLnAddressContact());
+    const { result } = await renderHook(() => useSaveLnAddressContact());
 
     const response = await result.current({
       paymentType: PaymentType.Lnurl,
@@ -60,7 +60,7 @@ describe('useSaveLnAddressContact', () => {
   });
 
   it('should not save contact when isMerchant is true', async () => {
-    const { result } = renderHook(() => useSaveLnAddressContact());
+    const { result } = await renderHook(() => useSaveLnAddressContact());
 
     const response = await result.current({
       paymentType: PaymentType.Lnurl,
@@ -74,7 +74,7 @@ describe('useSaveLnAddressContact', () => {
   });
 
   it('should not save contact when payment type is not lnurl', async () => {
-    const { result } = renderHook(() => useSaveLnAddressContact());
+    const { result } = await renderHook(() => useSaveLnAddressContact());
 
     const response = await result.current({
       paymentType: PaymentType.Lightning,
@@ -87,7 +87,7 @@ describe('useSaveLnAddressContact', () => {
   });
 
   it('should not save contact when destination is not a valid lightning address', async () => {
-    const { result } = renderHook(() => useSaveLnAddressContact());
+    const { result } = await renderHook(() => useSaveLnAddressContact());
 
     const response = await result.current({
       paymentType: PaymentType.Lnurl,
@@ -105,7 +105,7 @@ describe('useSaveLnAddressContact', () => {
       mockSdk = { id: 'sdk' };
       mockBridgeFindOrCreateContact.mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useSaveLnAddressContact());
+      const { result } = await renderHook(() => useSaveLnAddressContact());
 
       const response = await result.current({
         paymentType: PaymentType.Lnurl,
@@ -127,7 +127,7 @@ describe('useSaveLnAddressContact', () => {
       mockSdk = { id: 'sdk' };
       mockBridgeFindOrCreateContact.mockRejectedValue(new Error('contact upsert failed'));
 
-      const { result } = renderHook(() => useSaveLnAddressContact());
+      const { result } = await renderHook(() => useSaveLnAddressContact());
 
       const response = await result.current({
         paymentType: PaymentType.Lnurl,
@@ -144,7 +144,7 @@ describe('useSaveLnAddressContact', () => {
       mockIsSelfCustodial = true;
       mockSdk = null;
 
-      const { result } = renderHook(() => useSaveLnAddressContact());
+      const { result } = await renderHook(() => useSaveLnAddressContact());
 
       const response = await result.current({
         paymentType: PaymentType.Lnurl,
@@ -162,7 +162,7 @@ describe('useSaveLnAddressContact', () => {
       mockSdk = { id: 'sdk' };
       mockBridgeFindOrCreateContact.mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useSaveLnAddressContact());
+      const { result } = await renderHook(() => useSaveLnAddressContact());
 
       await result.current({
         paymentType: PaymentType.Lnurl,

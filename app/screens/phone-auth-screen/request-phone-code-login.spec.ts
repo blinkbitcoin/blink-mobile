@@ -97,7 +97,7 @@ const US_NUMBER = '6502530000';
 const US_E164 = '+16502530000';
 
 const renderReady = async () => {
-  const hook = renderHook(() => useRequestPhoneCodeLogin());
+  const hook = await renderHook(() => useRequestPhoneCodeLogin());
   await waitFor(() => {
     expect(hook.result.current.status).toBe(RequestPhoneCodeStatus.InputtingPhoneNumber);
   });
@@ -141,10 +141,10 @@ describe('PhoneCodeChannelToFriendlyName', () => {
 });
 
 describe('useRequestPhoneCodeLogin — country detection settle', () => {
-  it('stays loading while detection is in flight', () => {
+  it('stays loading while detection is in flight', async () => {
     mockDeviceLocation = { countryCode: undefined, loading: true };
 
-    const { result } = renderHook(() => useRequestPhoneCodeLogin());
+    const { result } = await renderHook(() => useRequestPhoneCodeLogin());
 
     expect(result.current.status).toBe(RequestPhoneCodeStatus.LoadingCountryCode);
     expect(result.current.loadingSupportedCountries).toBe(true);
@@ -165,8 +165,8 @@ describe('useRequestPhoneCodeLogin — country detection settle', () => {
     expect(result.current.loadingSupportedCountries).toBe(false);
   });
 
-  it('detects as a custodial flow so an active Anon account does not block it', () => {
-    renderHook(() => useRequestPhoneCodeLogin());
+  it('detects as a custodial flow so an active Anon account does not block it', async () => {
+    await renderHook(() => useRequestPhoneCodeLogin());
 
     expect(mockUseDeviceLocation).toHaveBeenCalledWith({ isCustodialFlow: true });
   });
@@ -182,7 +182,7 @@ describe('useRequestPhoneCodeLogin — country detection settle', () => {
 
     const { result, rerender } = await renderReady();
 
-    act(() => {
+    await act(() => {
       result.current.setStatus(RequestPhoneCodeStatus.RequestingCode);
     });
     mockDeviceLocation = { countryCode: 'US', loading: false };
@@ -257,7 +257,7 @@ describe('useRequestPhoneCodeLogin — supported countries and channels', () => 
   it('lets the caller pick a country', async () => {
     const { result } = await renderReady();
 
-    act(() => result.current.setCountryCode('SV'));
+    await act(() => result.current.setCountryCode('SV'));
 
     expect(result.current.phoneInputInfo?.countryCallingCode).toBe('503');
   });
@@ -268,7 +268,7 @@ describe('useRequestPhoneCodeLogin — setPhoneNumber', () => {
     mockDeviceLocation = { countryCode: 'US', loading: false };
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber(US_NUMBER));
+    await act(() => result.current.setPhoneNumber(US_NUMBER));
 
     expect(result.current.phoneInputInfo).toEqual({
       countryCode: 'US',
@@ -282,7 +282,7 @@ describe('useRequestPhoneCodeLogin — setPhoneNumber', () => {
     mockDeviceLocation = { countryCode: 'US', loading: false };
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber('+447400123456'));
+    await act(() => result.current.setPhoneNumber('+447400123456'));
 
     expect(result.current.phoneInputInfo?.countryCode).toBe('GB');
   });
@@ -291,7 +291,7 @@ describe('useRequestPhoneCodeLogin — setPhoneNumber', () => {
     mockDeviceLocation = { countryCode: 'US', loading: false };
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber('abc'));
+    await act(() => result.current.setPhoneNumber('abc'));
 
     expect(result.current.phoneInputInfo?.countryCode).toBe('US');
     expect(result.current.phoneInputInfo?.rawPhoneNumber).toBe('abc');
@@ -301,10 +301,10 @@ describe('useRequestPhoneCodeLogin — setPhoneNumber', () => {
     mockDeviceLocation = { countryCode: 'US', loading: false };
     const { result } = await renderReady();
 
-    act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
     expect(result.current.error).toBe(ErrorType.InvalidPhoneNumberError);
 
-    act(() => result.current.setPhoneNumber('650'));
+    await act(() => result.current.setPhoneNumber('650'));
 
     expect(result.current.error).toBeUndefined();
     expect(result.current.status).toBe(RequestPhoneCodeStatus.InputtingPhoneNumber);
@@ -314,8 +314,8 @@ describe('useRequestPhoneCodeLogin — setPhoneNumber', () => {
     mockDeviceLocation = { countryCode: 'US', loading: false };
     const { result } = await renderReady();
 
-    act(() => result.current.setStatus(RequestPhoneCodeStatus.RequestingCode));
-    act(() => result.current.setPhoneNumber(US_NUMBER));
+    await act(() => result.current.setStatus(RequestPhoneCodeStatus.RequestingCode));
+    await act(() => result.current.setPhoneNumber(US_NUMBER));
 
     expect(result.current.phoneInputInfo?.rawPhoneNumber).toBe('');
     expect(result.current.status).toBe(RequestPhoneCodeStatus.RequestingCode);
@@ -323,11 +323,11 @@ describe('useRequestPhoneCodeLogin — setPhoneNumber', () => {
 });
 
 describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => {
-  it('does nothing while the country is still loading', () => {
+  it('does nothing while the country is still loading', async () => {
     mockDeviceLocation = { countryCode: undefined, loading: true };
-    const { result } = renderHook(() => useRequestPhoneCodeLogin());
+    const { result } = await renderHook(() => useRequestPhoneCodeLogin());
 
-    act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Whatsapp));
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Whatsapp));
 
     expect(result.current.status).toBe(RequestPhoneCodeStatus.LoadingCountryCode);
     expect(result.current.phoneCodeChannel).toBe(PhoneCodeChannelType.Sms);
@@ -337,8 +337,8 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
     mockDeviceLocation = { countryCode: 'US', loading: false };
     const { result } = await renderReady();
 
-    act(() => result.current.setStatus(RequestPhoneCodeStatus.RequestingCode));
-    act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Whatsapp));
+    await act(() => result.current.setStatus(RequestPhoneCodeStatus.RequestingCode));
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Whatsapp));
 
     expect(result.current.status).toBe(RequestPhoneCodeStatus.RequestingCode);
     expect(result.current.phoneCodeChannel).toBe(PhoneCodeChannelType.Sms);
@@ -348,8 +348,8 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
     mockDeviceLocation = { countryCode: 'US', loading: false };
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber('123'));
-    act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
+    await act(() => result.current.setPhoneNumber('123'));
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
 
     expect(result.current.status).toBe(RequestPhoneCodeStatus.Error);
     expect(result.current.error).toBe(ErrorType.InvalidPhoneNumberError);
@@ -359,8 +359,8 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
   it('flags an input that cannot be parsed as invalid', async () => {
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber('abc'));
-    act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
+    await act(() => result.current.setPhoneNumber('abc'));
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
 
     expect(result.current.error).toBe(ErrorType.InvalidPhoneNumberError);
   });
@@ -368,8 +368,8 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
   it('rejects a valid number that belongs to no country', async () => {
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber('+80012345678'));
-    act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
+    await act(() => result.current.setPhoneNumber('+80012345678'));
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
 
     expect(result.current.status).toBe(RequestPhoneCodeStatus.Error);
     expect(result.current.error).toBe(ErrorType.UnsupportedCountryError);
@@ -378,8 +378,8 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
   it('rejects SMS where the country does not support it', async () => {
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber('+447400123456'));
-    act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
+    await act(() => result.current.setPhoneNumber('+447400123456'));
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
 
     expect(result.current.error).toBe(ErrorType.UnsupportedCountryError);
     expect(result.current.phoneCodeChannel).toBe(PhoneCodeChannelType.Sms);
@@ -388,8 +388,8 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
   it('rejects WhatsApp where the country does not support it', async () => {
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber('+50370123456'));
-    act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Whatsapp));
+    await act(() => result.current.setPhoneNumber('+50370123456'));
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Whatsapp));
 
     expect(result.current.error).toBe(ErrorType.UnsupportedCountryError);
     expect(result.current.phoneCodeChannel).toBe(PhoneCodeChannelType.Whatsapp);
@@ -398,8 +398,8 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
   it('rejects Telegram where the country does not support it', async () => {
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber('+50370123456'));
-    act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Telegram));
+    await act(() => result.current.setPhoneNumber('+50370123456'));
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Telegram));
 
     expect(result.current.error).toBe(ErrorType.UnsupportedCountryError);
   });
@@ -408,8 +408,8 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
     mockDeviceLocation = { countryCode: 'US', loading: false };
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber(US_NUMBER));
-    act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Telegram));
+    await act(() => result.current.setPhoneNumber(US_NUMBER));
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Telegram));
 
     expect(result.current.status).toBe(RequestPhoneCodeStatus.SuccessRequestingCode);
     expect(result.current.validatedPhoneNumber).toBe(US_E164);
@@ -423,8 +423,10 @@ describe('useRequestPhoneCodeLogin — userSubmitPhoneNumber validation', () => 
     mockInstanceName = 'Local';
     const { result } = await renderReady();
 
-    act(() => result.current.setPhoneNumber(US_NUMBER));
-    act(() => result.current.userSubmitPhoneNumber(undefined as unknown as PhoneCodeChannelType));
+    await act(() => result.current.setPhoneNumber(US_NUMBER));
+    await act(() =>
+      result.current.userSubmitPhoneNumber(undefined as unknown as PhoneCodeChannelType),
+    );
 
     expect(result.current.phoneCodeChannel).toBe(PhoneCodeChannelType.Sms);
     expect(result.current.validatedPhoneNumber).toBe(US_E164);
@@ -436,7 +438,7 @@ describe('useRequestPhoneCodeLogin — requesting the code', () => {
   const submitUsNumber = async (channel: PhoneCodeChannelType = PhoneCodeChannelType.Sms) => {
     mockDeviceLocation = { countryCode: 'US', loading: false };
     const hook = await renderReady();
-    act(() => hook.result.current.setPhoneNumber(US_NUMBER));
+    await act(() => hook.result.current.setPhoneNumber(US_NUMBER));
     await act(async () => hook.result.current.userSubmitPhoneNumber(channel));
     return hook;
   };
@@ -649,7 +651,7 @@ describe('useRequestPhoneCodeLogin — requesting the code', () => {
       mockGeetest = { loadingRegisterCaptcha: false, geetestValidationData: validation };
       const { result } = await renderReady();
 
-      act(() => result.current.setStatus(RequestPhoneCodeStatus.CompletingCaptchaOrAppcheck));
+      await act(() => result.current.setStatus(RequestPhoneCodeStatus.CompletingCaptchaOrAppcheck));
 
       await waitFor(() => expect(mockRegisterCaptcha).toHaveBeenCalledTimes(1));
       expect(mockCaptchaRequestAuthCode).not.toHaveBeenCalled();

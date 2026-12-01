@@ -8,8 +8,6 @@ import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
 import type * as React from 'react';
 
-import { findPressableParent } from '../../../../__tests__/screens/helper';
-
 const mockNavigate = jest.fn();
 const mockLnAddressHostname = jest.fn();
 
@@ -53,7 +51,7 @@ const makeContact = (overrides: Partial<UserContact> = {}): UserContact => ({
   ...overrides,
 });
 
-const renderContactsDetail = (contact: UserContact) =>
+const renderContactsDetail = async (contact: UserContact) =>
   render(
     <ThemeProvider theme={theme}>
       <ContactsDetailScreenJSX contact={contact} />
@@ -66,58 +64,58 @@ describe('ContactsDetailScreen', () => {
     mockLnAddressHostname.mockReturnValue('blink.sv');
   });
 
-  it("heads the screen with the contact's lightning address", () => {
-    const { getByText } = renderContactsDetail(makeContact());
+  it("heads the screen with the contact's lightning address", async () => {
+    const { getByText } = await renderContactsDetail(makeContact());
 
     expect(getByText('alice@blink.sv')).toBeTruthy();
   });
 
-  it('keeps a long address on one line rather than breaking it in two', () => {
-    const { getByText } = renderContactsDetail(
+  it('keeps a long address on one line rather than breaking it in two', async () => {
+    const { getByText } = await renderContactsDetail(
       makeContact({ handle: 'deepbassoon958@walletofsatoshi.com' }),
     );
 
     expect(getByText('deepbassoon958@walletofsatoshi.com').props.numberOfLines).toBe(1);
   });
 
-  it('completes a bare handle with the instance hostname', () => {
-    const { getByText } = renderContactsDetail(makeContact({ handle: ' alice ' }));
+  it('completes a bare handle with the instance hostname', async () => {
+    const { getByText } = await renderContactsDetail(makeContact({ handle: ' alice ' }));
 
     expect(getByText('alice@blink.sv')).toBeTruthy();
   });
 
-  it('heads the screen with nothing rather than a bare domain', () => {
+  it('heads the screen with nothing rather than a bare domain', async () => {
     // A contact with no handle has no address to show, and "@blink.sv" would read
     // like one belonging to nobody.
-    const { queryByText } = renderContactsDetail(makeContact({ handle: '  ' }));
+    const { queryByText } = await renderContactsDetail(makeContact({ handle: '  ' }));
 
     expect(queryByText(/@/)).toBeNull();
   });
 
-  it('hands the contact to the transactions list', () => {
-    const { getByTestId } = renderContactsDetail(makeContact());
+  it('hands the contact to the transactions list', async () => {
+    const { getByTestId } = await renderContactsDetail(makeContact());
 
     expect(getByTestId('contact-transactions-contact-1')).toBeTruthy();
   });
 
-  it('opens the send flow for the contact', () => {
+  it('opens the send flow for the contact', async () => {
     const contact = makeContact();
-    const { getByText } = renderContactsDetail(contact);
+    const { getByText } = await renderContactsDetail(contact);
 
-    fireEvent.press(findPressableParent(getByText('Send')));
+    await fireEvent.press(getByText('Send'));
 
     expect(mockNavigate).toHaveBeenCalledWith('sendBitcoinDestination', {
       username: contact.username,
     });
   });
 
-  it('reads the contact off the route it was navigated with', () => {
+  it('reads the contact off the route it was navigated with', async () => {
     const contact = makeContact({ id: 'contact-2', handle: 'bob@blink.sv' });
     const route = { params: { contact } } as React.ComponentProps<
       typeof ContactsDetailScreen
     >['route'];
 
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId } = await render(
       <ThemeProvider theme={theme}>
         <ContactsDetailScreen route={route} />
       </ThemeProvider>,

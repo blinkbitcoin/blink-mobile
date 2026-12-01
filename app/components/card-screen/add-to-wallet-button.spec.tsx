@@ -55,6 +55,20 @@ jest.mock('@app/components/atomic/galoy-icon', () => ({
   ),
 }));
 
+/** Records the props AddToWalletButton hands React Native's Pressable, which still renders. */
+const mockPressableProps = jest.fn();
+jest.mock('react-native/Libraries/Components/Pressable/Pressable', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual(
+    'react-native/Libraries/Components/Pressable/Pressable',
+  ).default;
+  const PressableMock = (props: Record<string, unknown>) => {
+    mockPressableProps(props);
+    return ReactActual.createElement(actual, props);
+  };
+  return { __esModule: true, default: PressableMock };
+});
+
 describe('AddToWalletButton', () => {
   const mockOnPress = jest.fn();
 
@@ -68,46 +82,46 @@ describe('AddToWalletButton', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<AddToWalletButton {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<AddToWalletButton {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays add to text', () => {
-      const { getByText } = render(<AddToWalletButton {...defaultProps} />);
+    it('displays add to text', async () => {
+      const { getByText } = await render(<AddToWalletButton {...defaultProps} />);
 
       expect(getByText('Add to')).toBeTruthy();
     });
 
-    it('renders google pay icon on android', () => {
+    it('renders google pay icon on android', async () => {
       mockIsIos = false;
-      const { getByTestId } = render(<AddToWalletButton {...defaultProps} />);
+      const { getByTestId } = await render(<AddToWalletButton {...defaultProps} />);
 
       expect(getByTestId('galoy-icon-google-pay')).toBeTruthy();
     });
 
-    it('renders apple pay icon on ios', () => {
+    it('renders apple pay icon on ios', async () => {
       mockIsIos = true;
-      const { getByTestId } = render(<AddToWalletButton {...defaultProps} />);
+      const { getByTestId } = await render(<AddToWalletButton {...defaultProps} />);
 
       expect(getByTestId('galoy-icon-apple-pay')).toBeTruthy();
     });
   });
 
   describe('icon sizing', () => {
-    it('uses correct dimensions for google pay icon', () => {
+    it('uses correct dimensions for google pay icon', async () => {
       mockIsIos = false;
-      const { getByTestId } = render(<AddToWalletButton {...defaultProps} />);
+      const { getByTestId } = await render(<AddToWalletButton {...defaultProps} />);
 
       const icon = getByTestId('galoy-icon-google-pay');
       expect(icon.props.accessibilityHint).toContain('62');
       expect(icon.props.accessibilityHint).toContain('24');
     });
 
-    it('uses correct dimensions for apple pay icon', () => {
+    it('uses correct dimensions for apple pay icon', async () => {
       mockIsIos = true;
-      const { getByTestId } = render(<AddToWalletButton {...defaultProps} />);
+      const { getByTestId } = await render(<AddToWalletButton {...defaultProps} />);
 
       const icon = getByTestId('galoy-icon-apple-pay');
       expect(icon.props.accessibilityHint).toContain('55');
@@ -116,127 +130,127 @@ describe('AddToWalletButton', () => {
   });
 
   describe('interactions', () => {
-    it('calls onPress when pressed', () => {
-      const { getByRole } = render(<AddToWalletButton {...defaultProps} />);
+    it('calls onPress when pressed', async () => {
+      const { getByRole } = await render(<AddToWalletButton {...defaultProps} />);
 
-      fireEvent.press(getByRole('button'));
+      await fireEvent.press(getByRole('button'));
 
       expect(mockOnPress).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onPress multiple times when pressed multiple times', () => {
-      const { getByRole } = render(<AddToWalletButton {...defaultProps} />);
+    it('calls onPress multiple times when pressed multiple times', async () => {
+      const { getByRole } = await render(<AddToWalletButton {...defaultProps} />);
 
       const button = getByRole('button');
-      fireEvent.press(button);
-      fireEvent.press(button);
-      fireEvent.press(button);
+      await fireEvent.press(button);
+      await fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(mockOnPress).toHaveBeenCalledTimes(3);
     });
 
-    it('does not call onPress when disabled', () => {
-      const { getByRole } = render(<AddToWalletButton {...defaultProps} disabled={true} />);
+    it('does not call onPress when disabled', async () => {
+      const { getByRole } = await render(<AddToWalletButton {...defaultProps} disabled={true} />);
 
-      fireEvent.press(getByRole('button'));
+      await fireEvent.press(getByRole('button'));
 
       expect(mockOnPress).not.toHaveBeenCalled();
     });
   });
 
   describe('disabled state', () => {
-    it('renders in disabled state', () => {
-      const { getByRole } = render(<AddToWalletButton {...defaultProps} disabled={true} />);
+    it('renders in disabled state', async () => {
+      const { getByRole } = await render(<AddToWalletButton {...defaultProps} disabled={true} />);
 
       const button = getByRole('button');
       expect(button.props.accessibilityState.disabled).toBe(true);
     });
 
-    it('renders in enabled state by default', () => {
-      const { getByRole } = render(<AddToWalletButton {...defaultProps} />);
+    it('renders in enabled state by default', async () => {
+      const { getByRole } = await render(<AddToWalletButton {...defaultProps} />);
 
       const button = getByRole('button');
       expect(button.props.accessibilityState.disabled).toBe(false);
     });
 
-    it('does not respond to press when disabled', () => {
-      const { getByRole } = render(<AddToWalletButton {...defaultProps} disabled={true} />);
+    it('does not respond to press when disabled', async () => {
+      const { getByRole } = await render(<AddToWalletButton {...defaultProps} disabled={true} />);
 
       const button = getByRole('button');
-      fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(mockOnPress).not.toHaveBeenCalled();
     });
   });
 
   describe('accessibility', () => {
-    it('has button role', () => {
-      const { getByRole } = render(<AddToWalletButton {...defaultProps} />);
+    it('has button role', async () => {
+      const { getByRole } = await render(<AddToWalletButton {...defaultProps} />);
 
       expect(getByRole('button')).toBeTruthy();
     });
 
-    it('has correct accessibility label for android', () => {
+    it('has correct accessibility label for android', async () => {
       mockIsIos = false;
-      const { getByLabelText } = render(<AddToWalletButton {...defaultProps} />);
+      const { getByLabelText } = await render(<AddToWalletButton {...defaultProps} />);
 
       expect(getByLabelText('Add to Google Pay')).toBeTruthy();
     });
 
-    it('has correct accessibility label for ios', () => {
+    it('has correct accessibility label for ios', async () => {
       mockIsIos = true;
-      const { getByLabelText } = render(<AddToWalletButton {...defaultProps} />);
+      const { getByLabelText } = await render(<AddToWalletButton {...defaultProps} />);
 
       expect(getByLabelText('Add to Apple Wallet')).toBeTruthy();
     });
   });
 
   describe('callback references', () => {
-    it('calls updated callback when reference changes', () => {
+    it('calls updated callback when reference changes', async () => {
       const firstOnPress = jest.fn();
       const secondOnPress = jest.fn();
 
-      const { getByRole, rerender } = render(<AddToWalletButton onPress={firstOnPress} />);
+      const { getByRole, rerender } = await render(<AddToWalletButton onPress={firstOnPress} />);
 
-      fireEvent.press(getByRole('button'));
+      await fireEvent.press(getByRole('button'));
       expect(firstOnPress).toHaveBeenCalledTimes(1);
 
-      rerender(<AddToWalletButton onPress={secondOnPress} />);
+      await rerender(<AddToWalletButton onPress={secondOnPress} />);
 
-      fireEvent.press(getByRole('button'));
+      await fireEvent.press(getByRole('button'));
       expect(secondOnPress).toHaveBeenCalledTimes(1);
       expect(firstOnPress).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('rerender', () => {
-    it('updates disabled state on rerender', () => {
-      const { getByRole, rerender } = render(<AddToWalletButton {...defaultProps} />);
+    it('updates disabled state on rerender', async () => {
+      const { getByRole, rerender } = await render(<AddToWalletButton {...defaultProps} />);
 
       expect(getByRole('button').props.accessibilityState.disabled).toBe(false);
 
-      rerender(<AddToWalletButton {...defaultProps} disabled={true} />);
+      await rerender(<AddToWalletButton {...defaultProps} disabled={true} />);
 
       expect(getByRole('button').props.accessibilityState.disabled).toBe(true);
     });
 
-    it('enables button on rerender', () => {
-      const { getByRole, rerender } = render(
+    it('enables button on rerender', async () => {
+      const { getByRole, rerender } = await render(
         <AddToWalletButton {...defaultProps} disabled={true} />,
       );
 
       expect(getByRole('button').props.accessibilityState.disabled).toBe(true);
 
-      rerender(<AddToWalletButton {...defaultProps} disabled={false} />);
+      await rerender(<AddToWalletButton {...defaultProps} disabled={false} />);
 
       expect(getByRole('button').props.accessibilityState.disabled).toBe(false);
     });
   });
 
   describe('platform switching', () => {
-    it('shows correct icon when platform changes', () => {
+    it('shows correct icon when platform changes', async () => {
       mockIsIos = false;
-      const { getByTestId, queryByTestId, rerender } = render(
+      const { getByTestId, queryByTestId, rerender } = await render(
         <AddToWalletButton {...defaultProps} />,
       );
 
@@ -244,7 +258,7 @@ describe('AddToWalletButton', () => {
       expect(queryByTestId('galoy-icon-apple-pay')).toBeNull();
 
       mockIsIos = true;
-      rerender(<AddToWalletButton {...defaultProps} />);
+      await rerender(<AddToWalletButton {...defaultProps} />);
 
       expect(getByTestId('galoy-icon-apple-pay')).toBeTruthy();
       expect(queryByTestId('galoy-icon-google-pay')).toBeNull();
@@ -254,19 +268,23 @@ describe('AddToWalletButton', () => {
   describe('styles', () => {
     type StyleFn = (state: { pressed: boolean }) => object;
 
-    const styleFor = (ui: ReturnType<typeof render>, pressed: boolean): Record<string, unknown> =>
-      StyleSheet.flatten(
-        // Pressable is memoised, so find it by its function-valued style prop
-        (
-          ui.UNSAFE_root.findAll((node) => typeof node.props.style === 'function')[0].props
-            .style as StyleFn
-        )({ pressed }),
-      ) as Record<string, unknown>;
+    const lastPressableProps = () => {
+      const call = mockPressableProps.mock.lastCall;
+      if (!call) throw new Error('Pressable was never rendered');
+      return call[0];
+    };
 
-    it('uses the outlined white pill when idle', () => {
-      const ui = render(<AddToWalletButton {...defaultProps} />);
+    // The style function the Pressable was last rendered with, called for the given state
+    const styleFor = (pressed: boolean): Record<string, unknown> =>
+      StyleSheet.flatten((lastPressableProps().style as StyleFn)({ pressed })) as Record<
+        string,
+        unknown
+      >;
 
-      const style = styleFor(ui, false);
+    it('uses the outlined white pill when idle', async () => {
+      await render(<AddToWalletButton {...defaultProps} />);
+
+      const style = styleFor(false);
       expect(style).toMatchObject({
         backgroundColor: '#FFFFFF',
         borderColor: '#1d1d1d',
@@ -277,23 +295,23 @@ describe('AddToWalletButton', () => {
       expect(style.transform).toBeUndefined();
     });
 
-    it('dims and shrinks the button while pressed', () => {
-      const ui = render(<AddToWalletButton {...defaultProps} />);
+    it('dims and shrinks the button while pressed', async () => {
+      await render(<AddToWalletButton {...defaultProps} />);
 
-      expect(styleFor(ui, true)).toMatchObject({
+      expect(styleFor(true)).toMatchObject({
         opacity: 0.7,
         transform: [{ scale: 0.98 }],
       });
     });
 
-    it('dims the button to half opacity when disabled', () => {
-      const ui = render(<AddToWalletButton {...defaultProps} disabled={true} />);
+    it('dims the button to half opacity when disabled', async () => {
+      await render(<AddToWalletButton {...defaultProps} disabled={true} />);
 
-      expect(styleFor(ui, false).opacity).toBe(0.5);
+      expect(styleFor(false).opacity).toBe(0.5);
     });
 
-    it('draws the label and icon in dark grey', () => {
-      const { getByText, getByTestId } = render(<AddToWalletButton {...defaultProps} />);
+    it('draws the label and icon in dark grey', async () => {
+      const { getByText, getByTestId } = await render(<AddToWalletButton {...defaultProps} />);
 
       expect(StyleSheet.flatten(getByText('Add to').props.style)).toMatchObject({
         color: '#1d1d1d',

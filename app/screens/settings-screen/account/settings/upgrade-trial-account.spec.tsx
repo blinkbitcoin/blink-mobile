@@ -55,7 +55,7 @@ const LL = i18nObject('en');
 
 const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
-const renderAtLevel = (currentLevel: AccountLevel) =>
+const renderAtLevel = async (currentLevel: AccountLevel) =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -84,16 +84,16 @@ describe('UpgradeTrialAccount', () => {
 
   it.each([AccountLevel.One, AccountLevel.Two, AccountLevel.NonAuth])(
     'renders nothing at level %s',
-    (level) => {
-      renderAtLevel(level);
+    async (level) => {
+      await renderAtLevel(level);
 
       expect(screen.queryByText(LL.common.trialAccount())).toBeNull();
       expect(screen.queryByTestId('limits-modal')).toBeNull();
     },
   );
 
-  it('shows the trial account card with the modal hidden at level zero', () => {
-    renderAtLevel(AccountLevel.Zero);
+  it('shows the trial account card with the modal hidden at level zero', async () => {
+    await renderAtLevel(AccountLevel.Zero);
 
     expect(screen.getByText(LL.common.trialAccount())).toBeTruthy();
     expect(screen.getByText(LL.AccountScreen.itsATrialAccount())).toBeTruthy();
@@ -102,40 +102,40 @@ describe('UpgradeTrialAccount', () => {
     expect(modalVisible()).toBe('false');
   });
 
-  it('warns about funds over $5 when the account holds a balance', () => {
+  it('warns about funds over $5 when the account holds a balance', async () => {
     mockHasBalance = true;
-    renderAtLevel(AccountLevel.Zero);
+    await renderAtLevel(AccountLevel.Zero);
 
     expect(screen.getByText(`⚠️ ${LL.AccountScreen.fundsMoreThan5Dollars()}`)).toBeTruthy();
   });
 
-  it('opens the limits modal from the backup button and closes it again', () => {
-    renderAtLevel(AccountLevel.Zero);
+  it('opens the limits modal from the backup button and closes it again', async () => {
+    await renderAtLevel(AccountLevel.Zero);
 
-    fireEvent.press(screen.getByText(LL.common.backupAccount()));
+    await fireEvent.press(screen.getByText(LL.common.backupAccount()));
     expect(modalVisible()).toBe('true');
 
-    fireEvent.press(screen.getByTestId('limits-modal-close'));
+    await fireEvent.press(screen.getByTestId('limits-modal-close'));
     expect(modalVisible()).toBe('false');
   });
 
-  it('does not reopen the modal on refocus unless the user went on to upgrade', () => {
-    renderAtLevel(AccountLevel.Zero);
+  it('does not reopen the modal on refocus unless the user went on to upgrade', async () => {
+    await renderAtLevel(AccountLevel.Zero);
 
-    act(() => mockFocusCallback?.());
+    await act(() => mockFocusCallback?.());
 
     expect(modalVisible()).toBe('false');
   });
 
-  it('reopens the modal once when the screen regains focus after starting the upgrade', () => {
-    renderAtLevel(AccountLevel.Zero);
+  it('reopens the modal once when the screen regains focus after starting the upgrade', async () => {
+    await renderAtLevel(AccountLevel.Zero);
 
-    fireEvent.press(screen.getByTestId('limits-modal-submit'));
-    act(() => mockFocusCallback?.());
+    await fireEvent.press(screen.getByTestId('limits-modal-submit'));
+    await act(() => mockFocusCallback?.());
     expect(modalVisible()).toBe('true');
 
-    fireEvent.press(screen.getByTestId('limits-modal-close'));
-    act(() => mockFocusCallback?.());
+    await fireEvent.press(screen.getByTestId('limits-modal-close'));
+    await act(() => mockFocusCallback?.());
     expect(modalVisible()).toBe('false');
   });
 });

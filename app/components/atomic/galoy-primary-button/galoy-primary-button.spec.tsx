@@ -1,9 +1,9 @@
 import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
 import { render, screen } from '@testing-library/react-native';
-import { ActivityIndicator, StyleSheet, Text, type TextStyle } from 'react-native';
+import { StyleSheet, Text, type TextStyle } from 'react-native';
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
-const renderButton = (props: { disabled?: boolean; loading?: boolean } = {}) =>
+const renderButton = async (props: { disabled?: boolean; loading?: boolean } = {}) =>
   render(
     <ContextForScreen>
       <GaloyPrimaryButton title="Continue" onPress={() => {}} {...props} />
@@ -13,24 +13,28 @@ const renderButton = (props: { disabled?: boolean; loading?: boolean } = {}) =>
 const getTitleColor = () =>
   (StyleSheet.flatten(screen.getByText('Continue').props.style) as TextStyle).color;
 
-const getSpinnerColor = () => screen.UNSAFE_getByType(ActivityIndicator).props.color as string;
+// The jest preset mocks ActivityIndicator as an "ActivityIndicator" host element carrying its props.
+const getSpinnerColor = () => {
+  const [spinner] = screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+  return spinner.props.color as string;
+};
 
 describe('GaloyPrimaryButton', () => {
-  it('draws the spinner in the same colour as the title', () => {
+  it('draws the spinner in the same colour as the title', async () => {
     // The title is replaced by the spinner while loading, so read it from the
     // idle render. Dark theme inverts `white`, and the library's literal
     // 'white' spinner would drift from the title it stands in for.
-    renderButton();
+    await renderButton();
     const titleColor = getTitleColor();
-    screen.unmount();
+    await screen.unmount();
 
-    renderButton({ loading: true });
+    await renderButton({ loading: true });
 
     expect(getSpinnerColor()).toBe(titleColor);
   });
 
-  it('lets callers override the spinner colour', () => {
-    render(
+  it('lets callers override the spinner colour', async () => {
+    await render(
       <ContextForScreen>
         <GaloyPrimaryButton
           title="Continue"
@@ -44,14 +48,14 @@ describe('GaloyPrimaryButton', () => {
     expect(getSpinnerColor()).toBe('#123456');
   });
 
-  it('takes its testID from a string title, and skips it for a rendered one', () => {
-    renderButton();
+  it('takes its testID from a string title, and skips it for a rendered one', async () => {
+    await renderButton();
     expect(screen.getByTestId('Continue')).toBeTruthy();
-    screen.unmount();
+    await screen.unmount();
 
     // A node title has no string to name the button by, so the automatic
     // testProps are skipped rather than stringified into a useless id.
-    render(
+    await render(
       <ContextForScreen>
         <GaloyPrimaryButton title={<Text>Continue</Text>} onPress={() => {}} />
       </ContextForScreen>,

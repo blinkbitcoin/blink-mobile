@@ -8,7 +8,6 @@ import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet } from 'react-native';
-import { Circle } from 'react-native-svg';
 
 const mockRedraw = jest.fn();
 let capturedMarkerProps: Record<string, unknown> | undefined;
@@ -30,6 +29,15 @@ jest.mock('react-native-maps', () => {
   return { __esModule: true, default: RN.View, Marker };
 });
 
+jest.mock('react-native-svg', () => {
+  const ReactActual = jest.requireActual<typeof React>('react');
+  const RN = jest.requireActual<typeof import('react-native')>('react-native');
+  const actual = jest.requireActual<typeof import('react-native-svg')>('react-native-svg');
+  const Circle = (props: Record<string, unknown>) =>
+    ReactActual.createElement(RN.View, { ...props, testID: 'svg-circle' });
+  return { ...actual, __esModule: true, default: actual.default, Circle };
+});
+
 const CLUSTER: ClusterMarkerData = {
   id: 'c-42',
   latitude: 13.4956,
@@ -37,7 +45,7 @@ const CLUSTER: ClusterMarkerData = {
   count: 128,
 };
 
-const renderCluster = (onPress = jest.fn(), cluster = CLUSTER) =>
+const renderCluster = async (onPress = jest.fn(), cluster = CLUSTER) =>
   render(
     <ThemeProvider theme={theme}>
       <ClusterMarker cluster={cluster} onPress={onPress} />
@@ -54,14 +62,14 @@ afterEach(() => {
 });
 
 describe('ClusterMarker', () => {
-  it('prints how many places the cluster stands for', () => {
-    const { getByText } = renderCluster();
+  it('prints how many places the cluster stands for', async () => {
+    const { getByText } = await renderCluster();
 
     expect(getByText('128')).toBeTruthy();
   });
 
-  it("centres a marker named after the cluster on the cluster's coordinate", () => {
-    const { getByTestId } = renderCluster();
+  it("centres a marker named after the cluster on the cluster's coordinate", async () => {
+    const { getByTestId } = await renderCluster();
 
     expect(getByTestId('btcmap-cluster-c-42')).toBeTruthy();
     expect(capturedMarkerProps?.identifier).toBe('btcmap-cluster-c-42');
@@ -72,19 +80,19 @@ describe('ClusterMarker', () => {
     expect(capturedMarkerProps?.anchor).toEqual({ x: 0.5, y: 0.5 });
   });
 
-  it('hands the pressed cluster back to whoever is listening', () => {
+  it('hands the pressed cluster back to whoever is listening', async () => {
     const onPress = jest.fn();
-    const { getByTestId } = renderCluster(onPress);
+    const { getByTestId } = await renderCluster(onPress);
 
-    fireEvent.press(getByTestId('btcmap-cluster-c-42'));
+    await fireEvent.press(getByTestId('btcmap-cluster-c-42'));
 
     expect(onPress).toHaveBeenCalledWith(CLUSTER);
   });
 
-  it("draws two concentric discs in the theme's green, the inner one more opaque", () => {
-    const view = renderCluster();
+  it("draws two concentric discs in the theme's green, the inner one more opaque", async () => {
+    const view = await renderCluster();
 
-    const discs = view.UNSAFE_getAllByType(Circle).map(({ props }) => ({
+    const discs = view.getAllByTestId('svg-circle').map(({ props }) => ({
       r: props.r,
       cx: props.cx,
       cy: props.cy,
@@ -98,42 +106,42 @@ describe('ClusterMarker', () => {
     ]);
   });
 
-  it('pins the count white, whatever the theme', () => {
-    const { getByText } = renderCluster();
+  it('pins the count white, whatever the theme', async () => {
+    const { getByText } = await renderCluster();
 
     const style = StyleSheet.flatten(getByText('128').props.style);
     expect(style).toMatchObject({ color: light._white, fontSize: 14, fontWeight: 'bold' });
   });
 
-  it('stops tracking its view once it has had time to paint, and redraws itself', () => {
+  it('stops tracking its view once it has had time to paint, and redraws itself', async () => {
     jest.useFakeTimers();
-    renderCluster();
+    await renderCluster();
 
     expect(capturedMarkerProps?.tracksViewChanges).toBe(true);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(400);
     });
 
     expect(capturedMarkerProps?.tracksViewChanges).toBe(false);
     expect(mockRedraw).toHaveBeenCalledTimes(1);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(800);
     });
 
     expect(mockRedraw).toHaveBeenCalledTimes(2);
   });
 
-  it('tracks its view again when the count changes', () => {
+  it('tracks its view again when the count changes', async () => {
     jest.useFakeTimers();
-    const { rerender } = renderCluster();
-    act(() => {
+    const { rerender } = await renderCluster();
+    await act(() => {
       jest.advanceTimersByTime(400);
     });
     expect(capturedMarkerProps?.tracksViewChanges).toBe(false);
 
-    rerender(
+    await rerender(
       <ThemeProvider theme={theme}>
         <ClusterMarker cluster={{ ...CLUSTER, count: 129 }} onPress={jest.fn()} />
       </ThemeProvider>,

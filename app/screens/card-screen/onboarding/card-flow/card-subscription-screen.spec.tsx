@@ -84,7 +84,7 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -96,7 +96,7 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
   });
 
   it('displays first year free status', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -108,7 +108,7 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
   });
 
   it('displays the special offer label', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -120,7 +120,7 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
   });
 
   it('displays renew checkbox text', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -134,7 +134,7 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
   });
 
   it('displays the fee schedule checkbox text and link', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -147,7 +147,7 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
   });
 
   it('navigates to the fee schedule screen when the link is pressed', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -156,14 +156,14 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Blink Card Fee Schedule'));
+      await fireEvent.press(getByText('Blink Card Fee Schedule'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardFeeScheduleScreen');
   });
 
   it('keeps the button disabled when only the renew checkbox is checked', async () => {
-    const { getByText, getAllByTestId } = render(
+    const { getByText, getAllByTestId } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -173,19 +173,19 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
 
     const uncheckedBoxes = getAllByTestId('checkbox-unchecked');
     await act(async () => {
-      fireEvent.press(uncheckedBoxes[0]);
+      await fireEvent.press(uncheckedBoxes[0]);
     });
 
     const button = getByText('Accept');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockStartKyc).not.toHaveBeenCalled();
   });
 
   it('displays accept button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -197,7 +197,7 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
   });
 
   it('button is disabled when no checkbox is checked', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -207,14 +207,14 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
 
     const button = getByText('Accept');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockStartKyc).not.toHaveBeenCalled();
   });
 
   it('keeps the button disabled when only the fee schedule checkbox is checked', async () => {
-    const { getByText, getAllByTestId } = render(
+    const { getByText, getAllByTestId } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -223,18 +223,18 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getAllByTestId('checkbox-unchecked')[FEE_SCHEDULE_CHECKBOX_INDEX]);
+      await fireEvent.press(getAllByTestId('checkbox-unchecked')[FEE_SCHEDULE_CHECKBOX_INDEX]);
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
 
     expect(mockStartKyc).not.toHaveBeenCalled();
   });
 
   it('keeps the button disabled when the terms are not accepted', async () => {
-    const { getByText, getAllByTestId } = render(
+    const { getByText, getAllByTestId } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -244,19 +244,19 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
 
     const uncheckedBoxes = getAllByTestId('checkbox-unchecked');
     await act(async () => {
-      fireEvent.press(uncheckedBoxes[RENEW_CHECKBOX_INDEX]);
-      fireEvent.press(uncheckedBoxes[FEE_SCHEDULE_CHECKBOX_INDEX]);
+      await fireEvent.press(uncheckedBoxes[RENEW_CHECKBOX_INDEX]);
+      await fireEvent.press(uncheckedBoxes[FEE_SCHEDULE_CHECKBOX_INDEX]);
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
 
     expect(mockStartKyc).not.toHaveBeenCalled();
   });
 
   it('calls startKyc when renew, fee schedule, and terms are all accepted', async () => {
-    const { getByText, getAllByTestId } = render(
+    const { getByText, getAllByTestId } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -267,12 +267,12 @@ describe('CardSubscriptionScreen - subscribe variant', () => {
     const uncheckedBoxes = getAllByTestId('checkbox-unchecked');
     await act(async () => {
       for (const checkbox of uncheckedBoxes) {
-        fireEvent.press(checkbox);
+        await fireEvent.press(checkbox);
       }
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
 
     expect(mockStartKyc).toHaveBeenCalled();
@@ -287,7 +287,7 @@ describe('CardSubscriptionScreen - payment variant', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -299,7 +299,7 @@ describe('CardSubscriptionScreen - payment variant', () => {
   });
 
   it('displays payment pending status', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -311,7 +311,7 @@ describe('CardSubscriptionScreen - payment variant', () => {
   });
 
   it('displays the status label', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -323,7 +323,7 @@ describe('CardSubscriptionScreen - payment variant', () => {
   });
 
   it('does not display renew checkbox', async () => {
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -337,7 +337,7 @@ describe('CardSubscriptionScreen - payment variant', () => {
   });
 
   it('displays continue and pay button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -349,7 +349,7 @@ describe('CardSubscriptionScreen - payment variant', () => {
   });
 
   it('does not call startKyc in payment variant', async () => {
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -360,19 +360,19 @@ describe('CardSubscriptionScreen - payment variant', () => {
     const agreementCheckbox = getByTestId('checkbox-unchecked');
 
     await act(async () => {
-      fireEvent.press(agreementCheckbox);
+      await fireEvent.press(agreementCheckbox);
     });
 
     const button = getByText('Continue & Pay');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockStartKyc).not.toHaveBeenCalled();
   });
 
   it('opens the agreement links when pressed', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardSubscriptionScreen />
       </ContextForScreen>,
@@ -381,9 +381,9 @@ describe('CardSubscriptionScreen - payment variant', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Terms of Service'));
-      fireEvent.press(getByText('Privacy Policy'));
-      fireEvent.press(getByText('Cardholder Agreement'));
+      await fireEvent.press(getByText('Terms of Service'));
+      await fireEvent.press(getByText('Privacy Policy'));
+      await fireEvent.press(getByText('Cardholder Agreement'));
     });
 
     expect(InAppBrowser.open).toHaveBeenCalledTimes(3);

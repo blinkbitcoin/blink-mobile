@@ -208,8 +208,8 @@ describe('ProfileRow', () => {
     });
   });
 
-  it('renders the lightning username without the domain as the row title when one is set', () => {
-    const { getByText, queryByText } = render(
+  it('renders the lightning username without the domain as the row title when one is set', async () => {
+    const { getByText, queryByText } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'alice@staging.blink.sv' }} />,
     );
 
@@ -217,20 +217,20 @@ describe('ProfileRow', () => {
     expect(queryByText('alice@staging.blink.sv')).toBeNull();
   });
 
-  it('falls back to anonymous user label when no lightning address is set', () => {
-    const { getByText } = render(
+  it('falls back to anonymous user label when no lightning address is set', async () => {
+    const { getByText } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
 
     expect(getByText('Anon user')).toBeTruthy();
   });
 
-  it("switches to the entry's account id when the row is pressed", () => {
-    const { getByTestId } = render(
+  it("switches to the entry's account id when the row is pressed", async () => {
+    const { getByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
 
-    fireEvent.press(getByTestId(`profile-row-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`profile-row-${TEST_ENTRY_ID}`));
 
     expect(setActiveAccountId).toHaveBeenCalledWith(TEST_ENTRY_ID);
     expect(mockToastShow).toHaveBeenCalledWith(
@@ -239,7 +239,7 @@ describe('ProfileRow', () => {
     expect(mockNavigate).toHaveBeenCalledWith('Primary');
   });
 
-  it('does not switch when the entry is the active self-custodial account', () => {
+  it('does not switch when the entry is the active self-custodial account', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: {
         id: TEST_ENTRY_ID,
@@ -251,11 +251,11 @@ describe('ProfileRow', () => {
       setActiveAccountId,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
 
-    fireEvent.press(getByTestId(`profile-row-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`profile-row-${TEST_ENTRY_ID}`));
 
     expect(setActiveAccountId).not.toHaveBeenCalled();
     expect(mockToastShow).not.toHaveBeenCalled();
@@ -264,13 +264,13 @@ describe('ProfileRow', () => {
   it('opens the confirm-removal modal when the probe returns no funds', async () => {
     mockProbeWallets.mockResolvedValue({ status: 'ok', wallets: [] });
 
-    const { getByTestId, queryByTestId, findByTestId } = render(
+    const { getByTestId, queryByTestId, findByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
 
     expect(queryByTestId('delete-modal')).toBeNull();
 
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
     expect(await findByTestId('delete-modal')).toBeTruthy();
     expect(mockProbeWallets).toHaveBeenCalledWith(TEST_ENTRY_ID, mockSparkNetwork.Mainnet, 5);
@@ -280,16 +280,16 @@ describe('ProfileRow', () => {
   it('calls deleteWallet with the entry id and closes the modal when the user confirms', async () => {
     mockProbeWallets.mockResolvedValue({ status: 'ok', wallets: [] });
     const entry = { id: TEST_ENTRY_ID, lightningAddress: null };
-    const { getByTestId, queryByTestId, findByTestId, rerender } = render(
+    const { getByTestId, queryByTestId, findByTestId, rerender } = await render(
       <ProfileRow entry={entry} />,
     );
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
     await findByTestId('delete-modal');
 
     await act(async () => {
       await lastConfirmModalProps.onConfirm?.();
     });
-    rerender(<ProfileRow entry={entry} />);
+    await rerender(<ProfileRow entry={entry} />);
 
     expect(mockDeleteWallet).toHaveBeenCalledTimes(1);
     expect(mockDeleteWallet).toHaveBeenCalledWith(TEST_ENTRY_ID);
@@ -309,10 +309,10 @@ describe('ProfileRow', () => {
       ],
     });
 
-    const { getByTestId, queryByTestId, findByTestId } = render(
+    const { getByTestId, queryByTestId, findByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
     expect(await findByTestId('warning-modal')).toBeTruthy();
     expect(queryByTestId('delete-modal')).toBeNull();
@@ -322,10 +322,10 @@ describe('ProfileRow', () => {
   it('skips the probe and the funds warning on regtest, opening the confirm modal directly', async () => {
     mockNetwork = mockSparkNetwork.Regtest;
 
-    const { getByTestId, queryByTestId, findByTestId } = render(
+    const { getByTestId, queryByTestId, findByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
     expect(await findByTestId('delete-modal')).toBeTruthy();
     expect(queryByTestId('warning-modal')).toBeNull();
@@ -345,10 +345,10 @@ describe('ProfileRow', () => {
       ],
     });
 
-    const { getByTestId, queryByTestId, findByTestId } = render(
+    const { getByTestId, queryByTestId, findByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
     expect(await findByTestId('delete-modal')).toBeTruthy();
     expect(queryByTestId('warning-modal')).toBeNull();
@@ -360,10 +360,10 @@ describe('ProfileRow', () => {
       error: new Error('probe failed'),
     });
 
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
     await flushEffects();
 
@@ -380,10 +380,10 @@ describe('ProfileRow', () => {
   it('opens the confirm modal directly when the probe reports no-mnemonic (defensive)', async () => {
     mockProbeWallets.mockResolvedValue({ status: 'no-mnemonic' });
 
-    const { getByTestId, findByTestId } = render(
+    const { getByTestId, findByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
     expect(await findByTestId('delete-modal')).toBeTruthy();
   });
@@ -411,10 +411,10 @@ describe('ProfileRow', () => {
       ],
     });
 
-    const { getByTestId, findByTestId } = render(
+    const { getByTestId, findByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
     expect(await findByTestId('warning-modal')).toBeTruthy();
     expect(mockProbeWallets).not.toHaveBeenCalled();
@@ -445,10 +445,10 @@ describe('ProfileRow', () => {
       ],
     });
 
-    const { getByTestId, queryByTestId, findByTestId } = render(
+    const { getByTestId, queryByTestId, findByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
     expect(await findByTestId('delete-modal')).toBeTruthy();
     expect(queryByTestId('warning-modal')).toBeNull();
@@ -478,10 +478,10 @@ describe('ProfileRow', () => {
       ],
     });
 
-    const { getByTestId, findByTestId } = render(
+    const { getByTestId, findByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
     expect(await findByTestId('delete-modal')).toBeTruthy();
     expect(mockProbeWallets).not.toHaveBeenCalled();
@@ -496,33 +496,37 @@ describe('ProfileRow', () => {
         }),
     );
 
-    const { getByTestId, queryByTestId, findByTestId } = render(
+    const { getByTestId, queryByTestId, findByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
-    fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+    // Not awaited yet: the press's act settles only once the probe does.
+    const pressing = fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
-    expect(getByTestId(`probe-spinner-${TEST_ENTRY_ID}`)).toBeTruthy();
+    expect(await findByTestId(`probe-spinner-${TEST_ENTRY_ID}`)).toBeTruthy();
     expect(queryByTestId(`delete-button-${TEST_ENTRY_ID}`)).toBeNull();
 
-    resolveProbe({ status: 'ok', wallets: [] });
+    await act(async () => {
+      resolveProbe({ status: 'ok', wallets: [] });
+      await pressing;
+    });
     await findByTestId('delete-modal');
     expect(queryByTestId(`probe-spinner-${TEST_ENTRY_ID}`)).toBeNull();
   });
 
-  it('renders the deleting overlay when the delete hook is in deleting state', () => {
+  it('renders the deleting overlay when the delete hook is in deleting state', async () => {
     mockUseDeleteAccount.mockReturnValue({
       state: 'deleting',
       deleteWallet: mockDeleteWallet,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
     );
 
     expect(getByTestId('delete-overlay')).toBeTruthy();
   });
 
-  it('prefers the live lightning address from the SDK when the row is active', () => {
+  it('prefers the live lightning address from the SDK when the row is active', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: {
         id: TEST_ENTRY_ID,
@@ -538,20 +542,20 @@ describe('ProfileRow', () => {
       wallets: [],
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'stale@example.com' }} />,
     );
 
     expect(getByText('magentamouse1845')).toBeTruthy();
   });
 
-  it('ignores the live lightning address for inactive rows and uses the persisted entry value', () => {
+  it('ignores the live lightning address for inactive rows and uses the persisted entry value', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({
       lightningAddress: 'magentamouse1845@breez.tips',
       wallets: [],
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'stored@example.com' }} />,
     );
 
@@ -571,10 +575,10 @@ describe('ProfileRow', () => {
         setActiveAccountId,
       });
 
-    it('falls back to the persisted address when the active row has no live address yet', () => {
+    it('falls back to the persisted address when the active row has no live address yet', async () => {
       activeSelfCustodial();
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: 'kept@example.com' }} />,
       );
 
@@ -588,10 +592,10 @@ describe('ProfileRow', () => {
         wallets: undefined,
       });
 
-      const { getByTestId, findByTestId } = render(
+      const { getByTestId, findByTestId } = await render(
         <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
       );
-      fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+      await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
 
       expect(await findByTestId('delete-modal')).toBeTruthy();
       expect(mockProbeWallets).not.toHaveBeenCalled();
@@ -599,10 +603,10 @@ describe('ProfileRow', () => {
 
     it('navigates according to the delete outcome once the wallet is deleted', async () => {
       mockDeleteWallet.mockResolvedValueOnce('switched-to-self-custodial');
-      const { getByTestId, findByTestId } = render(
+      const { getByTestId, findByTestId } = await render(
         <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
       );
-      fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+      await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
       await findByTestId('delete-modal');
 
       await act(async () => {
@@ -614,10 +618,10 @@ describe('ProfileRow', () => {
     });
 
     it('does not navigate when the delete reports no outcome', async () => {
-      const { getByTestId, findByTestId } = render(
+      const { getByTestId, findByTestId } = await render(
         <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
       );
-      fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+      await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
       await findByTestId('delete-modal');
 
       await act(async () => {
@@ -628,13 +632,13 @@ describe('ProfileRow', () => {
     });
 
     it('closes the confirm modal on cancel without deleting', async () => {
-      const { getByTestId, findByTestId, queryByTestId } = render(
+      const { getByTestId, findByTestId, queryByTestId } = await render(
         <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
       );
-      fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+      await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
       await findByTestId('delete-modal');
 
-      act(() => {
+      await act(() => {
         lastConfirmModalProps.onClose?.();
       });
 
@@ -654,13 +658,13 @@ describe('ProfileRow', () => {
           },
         ],
       });
-      const { getByTestId, findByTestId, queryByTestId } = render(
+      const { getByTestId, findByTestId, queryByTestId } = await render(
         <ProfileRow entry={{ id: TEST_ENTRY_ID, lightningAddress: null }} />,
       );
-      fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
+      await fireEvent.press(getByTestId(`delete-button-${TEST_ENTRY_ID}`));
       await findByTestId('warning-modal');
 
-      act(() => {
+      await act(() => {
         lastWarningModalProps.onClose?.();
       });
 
@@ -669,23 +673,24 @@ describe('ProfileRow', () => {
       expect(queryByTestId('delete-modal')).toBeNull();
     });
 
-    it('adds the top border style only to the first row', () => {
-      const listStyle = (isFirstItem?: boolean) => {
-        const rendered = render(
+    it('adds the top border style only to the first row', async () => {
+      const listStyle = async (isFirstItem?: boolean) => {
+        const rendered = await render(
           <ProfileRow
             entry={{ id: TEST_ENTRY_ID, lightningAddress: null }}
             isFirstItem={isFirstItem}
           />,
         );
-        const style = rendered.UNSAFE_getByType('ListItem' as unknown as React.ComponentType).props
-          .containerStyle;
-        rendered.unmount();
+        const listItems = rendered.container.queryAll((node) => node.type === 'ListItem');
+        expect(listItems).toHaveLength(1);
+        const style = listItems[0].props.containerStyle;
+        await rendered.unmount();
         return style;
       };
 
-      expect(listStyle(true)[1]).toEqual({ marginTop: 0, borderTopWidth: 2 });
-      expect(listStyle(false)[1]).toBe(false);
-      expect(listStyle()[1]).toBeUndefined();
+      expect((await listStyle(true))[1]).toEqual({ marginTop: 0, borderTopWidth: 2 });
+      expect((await listStyle(false))[1]).toBe(false);
+      expect((await listStyle())[1]).toBeUndefined();
     });
   });
 });

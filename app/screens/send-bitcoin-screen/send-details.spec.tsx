@@ -180,7 +180,7 @@ jest.mock('react-native-config', () => {
   };
 });
 
-const flushAsync = () =>
+const flushAsync = async () =>
   act(
     () =>
       new Promise<void>((resolve) => {
@@ -264,7 +264,7 @@ const onchainRoute = {
 const Onchain = () => <SendBitcoinDetailsScreen route={onchainRoute} />;
 
 it('SendScreen Details', async () => {
-  render(
+  await render(
     <ContextForScreen>
       <Intraledger />
     </ContextForScreen>,
@@ -276,7 +276,7 @@ it('applies send amount when Set Amount is pressed', async () => {
   loadLocale('en');
   const LL = i18nObject('en');
 
-  render(
+  await render(
     <ContextForScreen>
       <Intraledger />
     </ContextForScreen>,
@@ -288,14 +288,14 @@ it('applies send amount when Set Amount is pressed', async () => {
   await flushAsync();
   await flushAsync();
 
-  fireEvent.press(screen.getByTestId('Amount Input Button'));
+  await fireEvent.press(screen.getByTestId('Amount Input Button'));
   await flushAsync();
 
-  fireEvent.press(screen.getByTestId('Key 1'));
+  await fireEvent.press(screen.getByTestId('Key 1'));
   await flushAsync();
 
   const setAmountButtons = screen.getAllByText(LL.AmountInputScreen.setAmount());
-  fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
+  await fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
 
   await waitFor(() => {
     expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(false);
@@ -396,7 +396,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
     const detail = buildLnurlPaymentDetail({ withSendMutation: true });
     const LL = i18nObject('en');
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDetailsScreen route={buildRoute(detail)} />
       </ContextForScreen>,
@@ -405,7 +405,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
     await flushAsync();
     await flushAsync();
 
-    fireEvent.press(screen.getByText(LL.common.next()));
+    await fireEvent.press(screen.getByText(LL.common.next()));
     await flushAsync();
 
     expect(mockRequestInvoice).not.toHaveBeenCalled();
@@ -424,7 +424,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
       successAction: undefined,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDetailsScreen route={buildRoute(detail)} />
       </ContextForScreen>,
@@ -433,7 +433,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
     await flushAsync();
     await flushAsync();
 
-    fireEvent.press(screen.getByText(LL.common.next()));
+    await fireEvent.press(screen.getByText(LL.common.next()));
     await flushAsync();
 
     expect(mockRequestInvoiceWithServiceParams).toHaveBeenCalledTimes(1);
@@ -453,7 +453,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
       successAction: undefined,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <SendBitcoinDetailsScreen route={buildRoute(detail)} />
       </ContextForScreen>,
@@ -462,7 +462,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
     await flushAsync();
     await flushAsync();
 
-    fireEvent.press(screen.getByText(LL.common.next()));
+    await fireEvent.press(screen.getByText(LL.common.next()));
     await flushAsync();
 
     const args = mockRequestInvoiceWithServiceParams.mock.calls[0][0];
@@ -474,7 +474,7 @@ describe('SendBitcoinDetailsScreen — LNURL requestInvoice gate', () => {
 
 describe('onchain fee tier gating', () => {
   it('renders the speed selector for a custodial onchain send', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -485,7 +485,7 @@ describe('onchain fee tier gating', () => {
   });
 
   it('keeps the speed selector off an intraledger send', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <Intraledger />
       </ContextForScreen>,
@@ -499,7 +499,7 @@ describe('onchain fee tier gating', () => {
     loadLocale('en');
     const LL = i18nObject('en');
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -516,7 +516,7 @@ describe('onchain fee tier gating', () => {
     loadLocale('en');
     const LL = i18nObject('en');
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -524,8 +524,8 @@ describe('onchain fee tier gating', () => {
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
 
-    fireEvent.press(screen.getByTestId('fee-tier-dropdown'));
-    fireEvent.press(screen.getByTestId('fee-tier-slow'));
+    await fireEvent.press(screen.getByTestId('fee-tier-dropdown'));
+    await fireEvent.press(screen.getByTestId('fee-tier-slow'));
     await flushAsync();
 
     expect(screen.getAllByText(LL.SendBitcoinScreen.slow()).length).toBeGreaterThan(0);
@@ -535,7 +535,7 @@ describe('onchain fee tier gating', () => {
     loadLocale('en');
     const LL = i18nObject('en');
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -543,12 +543,12 @@ describe('onchain fee tier gating', () => {
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
 
-    fireEvent.press(screen.getByTestId('Amount Input Button'));
+    await fireEvent.press(screen.getByTestId('Amount Input Button'));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
     const setAmountButtons = screen.getAllByText(LL.AmountInputScreen.setAmount());
-    fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
+    await fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
     await flushAsync();
 
     // The fee itself is formatted in the display currency, so only its presence is asserted.
@@ -564,7 +564,7 @@ describe('onchain fee tier gating', () => {
     const LL = i18nObject('en');
     mockQuoteFees.mockResolvedValue(failedQuote);
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -572,12 +572,12 @@ describe('onchain fee tier gating', () => {
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
 
-    fireEvent.press(screen.getByTestId('Amount Input Button'));
+    await fireEvent.press(screen.getByTestId('Amount Input Button'));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
     const setAmountButtons = screen.getAllByText(LL.AmountInputScreen.setAmount());
-    fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
+    await fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
     await flushAsync();
 
     /**
@@ -600,7 +600,7 @@ describe('onchain fee tier gating', () => {
     const LL = i18nObject('en');
     mockQuoteFees.mockResolvedValue(failedQuote);
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -608,16 +608,28 @@ describe('onchain fee tier gating', () => {
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
 
-    fireEvent.press(screen.getByTestId('Amount Input Button'));
+    await fireEvent.press(screen.getByTestId('Amount Input Button'));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
+    // Held open: the async press would otherwise settle an already-resolved quote first.
+    const pendingQuotes: ((value: unknown) => void)[] = [];
+    mockQuoteFees.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          pendingQuotes.push(resolve);
+        }),
+    );
     const setAmountButtons = screen.getAllByText(LL.AmountInputScreen.setAmount());
-    fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
+    await fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
 
-    // Asserted before flushing: the quote goes out on this render and nothing is back yet.
+    // Asserted before the quote lands: it goes out on this render and nothing is back yet.
+    expect(pendingQuotes.length).toBeGreaterThan(0);
     expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(true);
 
+    await act(async () => {
+      for (const resolve of pendingQuotes) resolve(failedQuote);
+    });
     await waitFor(() => {
       expect(screen.getByText(LL.common.feeError())).toBeTruthy();
     });
@@ -635,7 +647,7 @@ describe('onchain fee tier gating', () => {
     mockWithdrawalAllowance.remaining = 500;
     mockQuoteFees.mockResolvedValue(failedQuote);
 
-    render(
+    await render(
       <ContextForScreen>
         <Onchain />
       </ContextForScreen>,
@@ -643,16 +655,16 @@ describe('onchain fee tier gating', () => {
     await screen.findByTestId('fee-tier-dropdown');
     await flushAsync();
 
-    fireEvent.press(screen.getByTestId('Amount Input Button'));
+    await fireEvent.press(screen.getByTestId('Amount Input Button'));
     await flushAsync();
     // Against the mocked price 9,999 NGN is $99.99, well past the $5 left on the limit.
-    fireEvent.press(screen.getByTestId('Key 9'));
-    fireEvent.press(screen.getByTestId('Key 9'));
-    fireEvent.press(screen.getByTestId('Key 9'));
-    fireEvent.press(screen.getByTestId('Key 9'));
+    await fireEvent.press(screen.getByTestId('Key 9'));
+    await fireEvent.press(screen.getByTestId('Key 9'));
+    await fireEvent.press(screen.getByTestId('Key 9'));
+    await fireEvent.press(screen.getByTestId('Key 9'));
     await flushAsync();
     const setAmountButtons = screen.getAllByText(LL.AmountInputScreen.setAmount());
-    fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
+    await fireEvent.press(setAmountButtons[setAmountButtons.length - 1]);
     await flushAsync();
 
     // Matched by its opening words, since the allowance is formatted into the rest of it.

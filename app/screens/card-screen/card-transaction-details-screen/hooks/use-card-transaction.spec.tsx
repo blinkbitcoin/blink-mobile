@@ -38,29 +38,29 @@ const writeTransaction = (client: ApolloClient, data: Record<string, unknown>) =
   });
 
 describe('useCardTransaction', () => {
-  it('returns the cached transaction when all of its fields are present', () => {
+  it('returns the cached transaction when all of its fields are present', async () => {
     const client = createClient();
     writeTransaction(client, TRANSACTION);
 
-    const { result } = renderHook(() => useCardTransaction('txn-001'), {
+    const { result } = await renderHook(() => useCardTransaction('txn-001'), {
       wrapper: wrapperFor(client),
     });
 
     expect(result.current.transaction).toEqual(TRANSACTION);
   });
 
-  it('returns null when the transaction is not in the cache', () => {
+  it('returns null when the transaction is not in the cache', async () => {
     const client = createClient();
     writeTransaction(client, TRANSACTION);
 
-    const { result } = renderHook(() => useCardTransaction('txn-unknown'), {
+    const { result } = await renderHook(() => useCardTransaction('txn-unknown'), {
       wrapper: wrapperFor(client),
     });
 
     expect(result.current.transaction).toBeNull();
   });
 
-  it('returns null when the cached transaction is missing a fragment field', () => {
+  it('returns null when the cached transaction is missing a fragment field', async () => {
     const client = createClient();
     const { merchantName: _merchantName, ...partial } = TRANSACTION;
     // Silence Apollo's missing-field warning for the deliberately partial write.
@@ -72,7 +72,7 @@ describe('useCardTransaction', () => {
     });
     warnSpy.mockRestore();
 
-    const { result } = renderHook(() => useCardTransaction('txn-001'), {
+    const { result } = await renderHook(() => useCardTransaction('txn-001'), {
       wrapper: wrapperFor(client),
     });
 
@@ -82,7 +82,7 @@ describe('useCardTransaction', () => {
   it('picks up the transaction once it is written to the cache', async () => {
     const client = createClient();
 
-    const { result } = renderHook(() => useCardTransaction('txn-001'), {
+    const { result } = await renderHook(() => useCardTransaction('txn-001'), {
       wrapper: wrapperFor(client),
     });
 

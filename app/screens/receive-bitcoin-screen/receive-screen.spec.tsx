@@ -182,7 +182,7 @@ jest.mock('@app/i18n/i18n-react', () => {
 
 import ReceiveScreen from '@app/screens/receive-bitcoin-screen/receive-screen';
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <ReceiveScreen />
@@ -201,53 +201,53 @@ describe('ReceiveScreen — routing', () => {
     mockUseSelfCustodialPaymentRequest.mockReturnValue({ state: 'ready' });
   });
 
-  it('renders a loader while price conversion is bootstrapping after an account switch', () => {
+  it('renders a loader while price conversion is bootstrapping after an account switch', async () => {
     mockPriceConversionOverride = { convertMoneyAmount: undefined };
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: false,
       status: ActiveWalletStatus.Ready,
     });
 
-    const { getByTestId } = renderScreen();
+    const { getByTestId } = await renderScreen();
 
     expect(getByTestId('receive-loading')).toBeTruthy();
   });
 
-  it('renders nothing when self-custodial wallet is in Error status', () => {
+  it('renders nothing when self-custodial wallet is in Error status', async () => {
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       status: ActiveWalletStatus.Error,
     });
 
-    const { toJSON } = renderScreen();
+    const { toJSON } = await renderScreen();
 
     expect(toJSON()).toBeNull();
   });
 
-  it('renders nothing when self-custodial wallet is in Unavailable status', () => {
+  it('renders nothing when self-custodial wallet is in Unavailable status', async () => {
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       status: ActiveWalletStatus.Unavailable,
     });
 
-    const { toJSON } = renderScreen();
+    const { toJSON } = await renderScreen();
 
     expect(toJSON()).toBeNull();
   });
 
-  it('renders nothing when the picked request returns null/undefined', () => {
+  it('renders nothing when the picked request returns null/undefined', async () => {
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: false,
       status: ActiveWalletStatus.Ready,
     });
     mockUsePaymentRequest.mockReturnValue(null);
 
-    const { toJSON } = renderScreen();
+    const { toJSON } = await renderScreen();
 
     expect(toJSON()).toBeNull();
   });
 
-  it('invokes BOTH custodial and self-custodial payment-request hooks regardless of mode (current behaviour, related to)', () => {
+  it('invokes BOTH custodial and self-custodial payment-request hooks regardless of mode (current behaviour, related to)', async () => {
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: true,
       status: ActiveWalletStatus.Ready,
@@ -257,13 +257,13 @@ describe('ReceiveScreen — routing', () => {
     mockUsePaymentRequest.mockReturnValue(null);
     mockUseSelfCustodialPaymentRequest.mockReturnValue(null);
 
-    renderScreen();
+    await renderScreen();
 
     expect(mockUsePaymentRequest).toHaveBeenCalled();
     expect(mockUseSelfCustodialPaymentRequest).toHaveBeenCalled();
   });
 
-  it('invokes both hooks even when running as custodial', () => {
+  it('invokes both hooks even when running as custodial', async () => {
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: false,
       status: ActiveWalletStatus.Ready,
@@ -271,7 +271,7 @@ describe('ReceiveScreen — routing', () => {
     mockUsePaymentRequest.mockReturnValue(null);
     mockUseSelfCustodialPaymentRequest.mockReturnValue(null);
 
-    renderScreen();
+    await renderScreen();
 
     expect(mockUsePaymentRequest).toHaveBeenCalled();
     expect(mockUseSelfCustodialPaymentRequest).toHaveBeenCalled();
@@ -360,8 +360,8 @@ describe('ReceiveScreen — content', () => {
     jest.useRealTimers();
   });
 
-  it('feeds the lightning page and the onchain page their own requests', () => {
-    renderScreen();
+  it('feeds the lightning page and the onchain page their own requests', async () => {
+    await renderScreen();
 
     const { page0, page1 } = qrPages();
     expect(page0).toEqual(
@@ -391,25 +391,25 @@ describe('ReceiveScreen — content', () => {
     );
   });
 
-  it('titles the screen after the active invoice type', () => {
-    renderScreen();
+  it('titles the screen after the active invoice type', async () => {
+    await renderScreen();
 
     expect(mockNavigation.setOptions).toHaveBeenCalledWith({
       title: 'ReceiveScreen.lightningInvoice',
     });
   });
 
-  it('copies when the readable payment request is pressed', () => {
-    const { getByTestId, getByText } = renderScreen();
+  it('copies when the readable payment request is pressed', async () => {
+    const { getByTestId, getByText } = await renderScreen();
 
     expect(getByText('lnbc1...xyz')).toBeTruthy();
-    fireEvent.press(getByTestId('readable-payment-request'));
+    await fireEvent.press(getByTestId('readable-payment-request'));
 
     expect(mockHandleCopy).toHaveBeenCalledTimes(1);
   });
 
-  it('wires the copy and share actions to the flow', () => {
-    renderScreen();
+  it('wires the copy and share actions to the flow', async () => {
+    await renderScreen();
 
     expect(mockActionButton).toHaveBeenCalledWith(
       expect.objectContaining({ icon: 'copy-paste', onPress: mockHandleCopy }),
@@ -422,34 +422,34 @@ describe('ReceiveScreen — content', () => {
     );
   });
 
-  it('hides the copy and share actions when the flow says so', () => {
+  it('hides the copy and share actions when the flow says so', async () => {
     mockUseDisplayPaymentRequest.mockReturnValue({
       displayPaymentRequest: '',
       showActions: false,
     });
 
-    renderScreen();
+    await renderScreen();
 
     expect(mockActionButton).not.toHaveBeenCalled();
   });
 
-  it('locks the wallet toggle for a custodial account whose dollar balance is gated', () => {
+  it('locks the wallet toggle for a custodial account whose dollar balance is gated', async () => {
     mockDollarBalanceGated = true;
 
-    renderScreen();
+    await renderScreen();
 
     expect(lastProps<{ canToggleWallet: boolean }>(mockReceiveAmountRow).canToggleWallet).toBe(
       false,
     );
   });
 
-  it('disables the amount row on the custodial onchain page of the dollar wallet', () => {
+  it('disables the amount row on the custodial onchain page of the dollar wallet', async () => {
     mockUseReceiveCarousel.mockReturnValue({
       isOnChainPage: true,
       onchainWalletCurrency: WalletCurrency.Usd,
     });
 
-    renderScreen();
+    await renderScreen();
 
     expect(lastProps<object>(mockReceiveAmountRow)).toEqual(
       expect.objectContaining({ walletCurrency: WalletCurrency.Usd, disabled: true }),
@@ -462,13 +462,13 @@ describe('ReceiveScreen — content', () => {
     );
   });
 
-  it('reports the error and the expiry to the lightning page', () => {
+  it('reports the error and the expiry to the lightning page', async () => {
     mockUsePaymentRequest.mockReturnValue(buildRequest({ state: PaymentRequestState.Error }));
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     expect(qrPages().page0.err).toBe('ReceiveScreen.error');
 
     mockUsePaymentRequest.mockReturnValue(buildRequest({ state: PaymentRequestState.Expired }));
-    rerender(
+    await rerender(
       <ThemeProvider theme={theme}>
         <ReceiveScreen />
       </ThemeProvider>,
@@ -476,22 +476,22 @@ describe('ReceiveScreen — content', () => {
     expect(qrPages().page0).toEqual(expect.objectContaining({ err: '', expired: true }));
   });
 
-  it('shows the conversion on both pages while converting', () => {
+  it('shows the conversion on both pages while converting', async () => {
     mockUsePaymentRequest.mockReturnValue(buildRequest({ state: PaymentRequestState.Converting }));
 
-    renderScreen();
+    await renderScreen();
 
     const { page0, page1 } = qrPages();
     expect(page0.converting).toBe(true);
     expect(page1.converting).toBe(true);
   });
 
-  it('toggles the lightning address modal from the paycode prompt', () => {
+  it('toggles the lightning address modal from the paycode prompt', async () => {
     mockUsePaymentRequest.mockReturnValue(
       buildRequest({ type: Invoice.PayCode, info: undefined, canUsePaycode: false }),
     );
 
-    renderScreen();
+    await renderScreen();
 
     const { page0 } = qrPages();
     expect(page0).toEqual(
@@ -503,75 +503,77 @@ describe('ReceiveScreen — content', () => {
     );
     expect(lastProps<{ isVisible: boolean }>(mockLightningAddressModal).isVisible).toBe(false);
 
-    act(() => page0.toggleIsSetLightningAddressModalVisible());
+    await act(() => page0.toggleIsSetLightningAddressModalVisible());
     expect(lastProps<{ isVisible: boolean }>(mockLightningAddressModal).isVisible).toBe(true);
 
-    act(() => lastProps<{ toggleModal: () => void }>(mockLightningAddressModal).toggleModal());
+    await act(() =>
+      lastProps<{ toggleModal: () => void }>(mockLightningAddressModal).toggleModal(),
+    );
     expect(lastProps<{ isVisible: boolean }>(mockLightningAddressModal).isVisible).toBe(false);
   });
 
   describe('trial limits modal', () => {
     /** The carousel hook is handed the modal opener as its second argument. */
-    const openTrialModal = () => {
+    const openTrialModal = async () => {
       const openTrial = mockUseReceiveCarousel.mock.calls[0][1] as () => void;
-      act(() => openTrial());
+      await act(() => openTrial());
     };
 
-    it('does nothing on focus when no upgrade was started', () => {
-      renderScreen();
+    it('does nothing on focus when no upgrade was started', async () => {
+      await renderScreen();
 
-      act(() => mockFocusEffect?.());
+      await act(() => mockFocusEffect?.());
 
       expect(trialModalVisible()).toBe(false);
     });
 
-    it('reopens once on the next focus after the user went to upgrade', () => {
-      renderScreen();
-      openTrialModal();
+    it('reopens once on the next focus after the user went to upgrade', async () => {
+      await renderScreen();
+      await openTrialModal();
       expect(trialModalVisible()).toBe(true);
 
-      act(() => {
+      await act(() => {
         lastProps<{ beforeSubmit: () => void }>(mockTrialModal).beforeSubmit();
         lastProps<{ closeModal: () => void }>(mockTrialModal).closeModal();
       });
       expect(trialModalVisible()).toBe(false);
 
-      act(() => mockFocusEffect?.());
+      await act(() => mockFocusEffect?.());
       expect(trialModalVisible()).toBe(true);
 
-      act(() => lastProps<{ closeModal: () => void }>(mockTrialModal).closeModal());
-      act(() => mockFocusEffect?.());
+      await act(() => lastProps<{ closeModal: () => void }>(mockTrialModal).closeModal());
+      await act(() => mockFocusEffect?.());
       expect(trialModalVisible()).toBe(false);
     });
   });
 
-  it('goes back five seconds after the payment lands', () => {
+  it('goes back five seconds after the payment lands', async () => {
     mockUsePaymentRequest.mockReturnValue(buildRequest({ state: PaymentRequestState.Paid }));
 
-    renderScreen();
+    await renderScreen();
     expect(qrPages().page0.completed).toBe(true);
 
-    act(() => jest.advanceTimersByTime(4999));
+    await act(() => jest.advanceTimersByTime(4999));
     expect(mockNavigation.goBack).not.toHaveBeenCalled();
 
-    act(() => jest.advanceTimersByTime(1));
+    await act(() => jest.advanceTimersByTime(1));
     expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
   });
 
-  it('cancels the pending dismissal when the screen unmounts', () => {
+  it('cancels the pending dismissal when the screen unmounts', async () => {
     mockUsePaymentRequest.mockReturnValue(buildRequest({ state: PaymentRequestState.Paid }));
 
-    const { unmount } = renderScreen();
-    unmount();
-    act(() => jest.advanceTimersByTime(5000));
+    const { unmount } = await renderScreen();
+    await unmount();
+    await act(() => jest.advanceTimersByTime(5000));
 
     expect(mockNavigation.goBack).not.toHaveBeenCalled();
   });
 
-  it('does not auto-dismiss an unpaid request', () => {
-    renderScreen();
+  it('does not auto-dismiss an unpaid request', async () => {
+    await renderScreen();
 
-    act(() => jest.advanceTimersByTime(10_000));
+    await act(() => jest.advanceTimersByTime(10_000));
 
     expect(mockNavigation.goBack).not.toHaveBeenCalled();
   });
@@ -580,14 +582,14 @@ describe('ReceiveScreen — content', () => {
     [Invoice.PayCode, false, 'ReceiveScreen.lightningAddress'],
     [undefined, false, 'ReceiveScreen.lightningInvoice'],
     [Invoice.Lightning, true, 'ReceiveScreen.bitcoinOnchain'],
-  ])('titles a %s request with onchain page %s as %s', (type, isOnChainPage, title) => {
+  ])('titles a %s request with onchain page %s as %s', async (type, isOnChainPage, title) => {
     mockUseReceiveCarousel.mockReturnValue({
       isOnChainPage,
       onchainWalletCurrency: WalletCurrency.Btc,
     });
     mockUsePaymentRequest.mockReturnValue(buildRequest({ type }));
 
-    renderScreen();
+    await renderScreen();
 
     expect(mockNavigation.setOptions).toHaveBeenLastCalledWith({ title });
   });
@@ -609,10 +611,10 @@ describe('ReceiveScreen — content', () => {
       });
     });
 
-    it('drives the screen from the self-custodial request and its auto-convert warning', () => {
+    it('drives the screen from the self-custodial request and its auto-convert warning', async () => {
       mockUseSelfCustodialPaymentRequest.mockReturnValue(selfCustodialRequest());
 
-      renderScreen();
+      await renderScreen();
 
       expect(lastProps<object>(mockReceiveAmountRow)).toEqual(
         expect.objectContaining({ canToggleWallet: true, disabled: false }),
@@ -626,19 +628,19 @@ describe('ReceiveScreen — content', () => {
       );
     });
 
-    it('locks the toggle when the request disables the asset toggle', () => {
+    it('locks the toggle when the request disables the asset toggle', async () => {
       mockUseSelfCustodialPaymentRequest.mockReturnValue(
         selfCustodialRequest({ isAssetToggleDisabled: true }),
       );
 
-      renderScreen();
+      await renderScreen();
 
       expect(lastProps<{ canToggleWallet: boolean }>(mockReceiveAmountRow).canToggleWallet).toBe(
         false,
       );
     });
 
-    it('keeps bitcoin on the onchain page, never disables it, and locks the toggle there', () => {
+    it('keeps bitcoin on the onchain page, never disables it, and locks the toggle there', async () => {
       mockDollarBalanceGated = true;
       mockUseReceiveCarousel.mockReturnValue({
         isOnChainPage: true,
@@ -646,7 +648,7 @@ describe('ReceiveScreen — content', () => {
       });
       mockUseSelfCustodialPaymentRequest.mockReturnValue(selfCustodialRequest());
 
-      renderScreen();
+      await renderScreen();
 
       expect(lastProps<object>(mockReceiveAmountRow)).toEqual(
         expect.objectContaining({

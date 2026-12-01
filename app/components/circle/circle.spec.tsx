@@ -24,7 +24,7 @@ const baseProps: CircleProps = {
   subtitle: 'Top 10%',
 };
 
-const renderCircle = (props: Partial<CircleProps> = {}) =>
+const renderCircle = async (props: Partial<CircleProps> = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <Circle {...baseProps} {...props} />
@@ -76,8 +76,8 @@ describe('Circle', () => {
     mockCountUpValue = 7;
   });
 
-  it('renders the heading, the counted value, the description and the subtitle', () => {
-    const { getByText, getByTestId } = renderCircle();
+  it('renders the heading, the counted value, the description and the subtitle', async () => {
+    const { getByText, getByTestId } = await renderCircle();
 
     expect(getByText('Inner circle')).toBeTruthy();
     expect(getByTestId('Inner circle-value').props.children).toBe(7);
@@ -86,35 +86,35 @@ describe('Circle', () => {
     expect(getByText('Top 10%')).toBeTruthy();
   });
 
-  it('counts up to the value with no duration by default', () => {
-    renderCircle();
+  it('counts up to the value with no duration by default', async () => {
+    await renderCircle();
 
     expect(useCountUp).toHaveBeenCalledWith({ isCounting: true, end: 7, duration: 0 });
   });
 
-  it('uses no duration when the range is not given, whatever countUpDuration says', () => {
-    renderCircle({ countUpDuration: 4 });
+  it('uses no duration when the range is not given, whatever countUpDuration says', async () => {
+    await renderCircle({ countUpDuration: 4 });
 
     expect(useCountUp).toHaveBeenCalledWith({ isCounting: true, end: 7, duration: 0 });
   });
 
-  it('eases the count-up duration between half and the full countUpDuration', () => {
-    renderCircle({ countUpDuration: 2, minValue: 0, maxValue: 10 });
+  it('eases the count-up duration between half and the full countUpDuration', async () => {
+    await renderCircle({ countUpDuration: 2, minValue: 0, maxValue: 10 });
 
     // getcBackValue(2, 0, 10, 1, 2): xNorm 0.2, mapped 2 * 1.4096 → 1 + 0.28192
     const { duration } = useCountUp.mock.calls[0][0] as { duration: number };
     expect(duration).toBeCloseTo(1.28192);
   });
 
-  it('renders no bubble unless asked to', () => {
-    const { toJSON } = renderCircle({ minValue: 0, maxValue: 10 });
+  it('renders no bubble unless asked to', async () => {
+    const { toJSON } = await renderCircle({ minValue: 0, maxValue: 10 });
 
     expect(JSON.stringify(toJSON())).not.toContain('rgba(0, 0, 0, 0.12)');
   });
 
-  it('sizes the bubble from the counted value and centres it on the number', () => {
+  it('sizes the bubble from the counted value and centres it on the number', async () => {
     mockCountUpValue = '5';
-    const { toJSON } = renderCircle({ bubble: true, minValue: 0, maxValue: 10 });
+    const { toJSON } = await renderCircle({ bubble: true, minValue: 0, maxValue: 10 });
 
     const tree = JSON.stringify(toJSON());
     const size = getcBackValue(5, 0, 10);
@@ -126,34 +126,34 @@ describe('Circle', () => {
     expect(tree).toContain(`"backgroundColor":"rgba(0, 0, 0, 0.12)"`);
   });
 
-  it('renders a zero-sized bubble when no range is given', () => {
-    const { toJSON } = renderCircle({ bubble: true });
+  it('renders a zero-sized bubble when no range is given', async () => {
+    const { toJSON } = await renderCircle({ bubble: true });
 
     const tree = JSON.stringify(toJSON());
     expect(tree).toContain(`"height":0,"width":0,"borderRadius":0`);
   });
 
-  it('draws the subtitle on black by default and on green when subtitleGreen is set', () => {
-    const { getByText, unmount } = renderCircle();
+  it('draws the subtitle on black by default and on green when subtitleGreen is set', async () => {
+    const { getByText, unmount } = await renderCircle();
     expect(flat(getByText('Top 10%').props.style).backgroundColor).toBe('#000000');
-    unmount();
+    await unmount();
 
-    const green = renderCircle({ subtitleGreen: true });
+    const green = await renderCircle({ subtitleGreen: true });
     expect(flat(green.getByText('Top 10%').props.style).backgroundColor).toBe('#00A700');
   });
 
-  it('omits the subtitle when it is empty', () => {
-    const { queryByText, toJSON } = renderCircle({ subtitle: '' });
+  it('omits the subtitle when it is empty', async () => {
+    const { queryByText, toJSON } = await renderCircle({ subtitle: '' });
 
     expect(queryByText('Top 10%')).toBeNull();
     expect(JSON.stringify(toJSON())).not.toContain('borderRadius":10');
   });
 
-  it('renders the extra subtitle line only when given', () => {
-    const { queryByText, rerender } = renderCircle();
+  it('renders the extra subtitle line only when given', async () => {
+    const { queryByText, rerender } = await renderCircle();
     expect(queryByText('Keep inviting')).toBeNull();
 
-    rerender(
+    await rerender(
       <ThemeProvider theme={theme}>
         <Circle {...baseProps} extraSubtitleLine="Keep inviting" />
       </ThemeProvider>,
@@ -162,35 +162,35 @@ describe('Circle', () => {
     expect(queryByText('Keep inviting')).toBeTruthy();
   });
 
-  it('renders no help button without a help modal', () => {
-    const { queryByTestId } = renderCircle({ helpBtnModalEnable: jest.fn() });
+  it('renders no help button without a help modal', async () => {
+    const { queryByTestId } = await renderCircle({ helpBtnModalEnable: jest.fn() });
 
     expect(queryByTestId('icon-question')).toBeNull();
   });
 
-  it('renders the help modal and a question button that opens it', () => {
+  it('renders the help modal and a question button that opens it', async () => {
     const helpBtnModalEnable = jest.fn();
-    const { getByText, getByTestId } = renderCircle({
+    const { getByText, getByTestId } = await renderCircle({
       helpBtnModal: <Text>Help modal</Text>,
       helpBtnModalEnable,
     });
 
     expect(getByText('Help modal')).toBeTruthy();
 
-    fireEvent.press(getByTestId('icon-question'));
+    await fireEvent.press(getByTestId('icon-question'));
 
     expect(helpBtnModalEnable).toHaveBeenCalledTimes(1);
   });
 
-  it('exposes the count-up reset through its ref', () => {
+  it('exposes the count-up reset through its ref', async () => {
     const ref = createRef<CircleRef>();
-    render(
+    await render(
       <ThemeProvider theme={theme}>
         <Circle {...baseProps} ref={ref} />
       </ThemeProvider>,
     );
 
-    act(() => ref.current?.reset());
+    await act(() => ref.current?.reset());
 
     expect(mockReset).toHaveBeenCalledTimes(1);
   });

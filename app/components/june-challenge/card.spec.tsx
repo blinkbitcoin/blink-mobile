@@ -37,7 +37,7 @@ const LL = i18nObject('en');
 
 const DAY_MS = 86_400_000;
 
-const renderCard = () =>
+const renderCard = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -45,6 +45,13 @@ const renderCard = () =>
       </TypesafeI18n>
     </ThemeProvider>,
   );
+
+/** The async render (and act) leave zero-delay timers of their own behind; running
+ *  them leaves only what the card scheduled, which is what the timer counts below are
+ *  about. Not wrapped in act, which would schedule another one. */
+const flushRenderTimers = () => {
+  jest.advanceTimersByTime(0);
+};
 
 describe('JuneChallengeCard', () => {
   beforeEach(() => {
@@ -61,8 +68,8 @@ describe('JuneChallengeCard', () => {
       jest.setSystemTime(JULY_1_2024_12_AM_UTC_MINUS_6 - 10 * DAY_MS);
     });
 
-    it('shows the title, description and time left', () => {
-      const { getByText } = renderCard();
+    it('shows the title, description and time left', async () => {
+      const { getByText } = await renderCard();
 
       expect(getByText(LL.Circles.juneChallenge.title())).toBeTruthy();
       expect(getByText(LL.Circles.juneChallenge.description())).toBeTruthy();
@@ -70,67 +77,71 @@ describe('JuneChallengeCard', () => {
       expect(getByText('modal-closed')).toBeTruthy();
     });
 
-    it('counts down every second', () => {
-      const { getByText } = renderCard();
+    it('counts down every second', async () => {
+      const { getByText } = await renderCard();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1000);
       });
       expect(getByText('09:23:59:59')).toBeTruthy();
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(61_000);
       });
       expect(getByText('09:23:58:58')).toBeTruthy();
     });
 
-    it('stops the countdown when unmounted', () => {
+    it('stops the countdown when unmounted', async () => {
       const setSpy = jest.spyOn(global, 'setInterval');
       const clearSpy = jest.spyOn(global, 'clearInterval');
-      const { unmount } = renderCard();
+      const { unmount } = await renderCard();
       const intervalId = setSpy.mock.results[0].value;
+      flushRenderTimers();
       expect(jest.getTimerCount()).toBe(1);
 
-      unmount();
+      await unmount();
       // Unmounting leaves a one-off timer behind; once it has run, a live interval
       // would still be counted
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(5000);
       });
 
       expect(clearSpy).toHaveBeenCalledWith(intervalId);
+      flushRenderTimers();
       expect(jest.getTimerCount()).toBe(0);
       setSpy.mockRestore();
       clearSpy.mockRestore();
     });
 
-    it('opens the challenge modal when pressed and lets it close again', () => {
-      const { getByText, getByTestId } = renderCard();
+    it('opens the challenge modal when pressed and lets it close again', async () => {
+      const { getByText, getByTestId } = await renderCard();
 
-      fireEvent(getByText(LL.Circles.juneChallenge.title()), 'pressOut');
+      await fireEvent(getByText(LL.Circles.juneChallenge.title()), 'pressOut');
       expect(getByText('modal-open')).toBeTruthy();
 
-      fireEvent.press(getByTestId('june-modal'));
+      await fireEvent.press(getByTestId('june-modal'));
       expect(getByText('modal-closed')).toBeTruthy();
     });
   });
 
-  it('renders nothing before June 2024 even though the countdown ticks', () => {
+  it('renders nothing before June 2024 even though the countdown ticks', async () => {
     jest.setSystemTime(JUNE_1_2024_12_AM_UTC_MINUS_6 - 1);
 
-    const { toJSON } = renderCard();
+    const { toJSON } = await renderCard();
 
     expect(toJSON()).toBeNull();
+    flushRenderTimers();
     // The interval is still scheduled because only the post-challenge case returns early
     expect(jest.getTimerCount()).toBe(1);
   });
 
-  it('renders nothing and schedules no countdown after the challenge ended', () => {
+  it('renders nothing and schedules no countdown after the challenge ended', async () => {
     jest.setSystemTime(JULY_1_2024_12_AM_UTC_MINUS_6 + 1);
 
-    const { toJSON } = renderCard();
+    const { toJSON } = await renderCard();
 
     expect(toJSON()).toBeNull();
+    flushRenderTimers();
     expect(jest.getTimerCount()).toBe(0);
   });
 });

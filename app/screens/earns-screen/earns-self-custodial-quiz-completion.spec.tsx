@@ -7,7 +7,7 @@ import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import type React from 'react';
 
-import { ContextForScreen, findPressableParent } from '../../../__tests__/screens/helper';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 jest.mock('@react-navigation/native', () => {
   const actual = jest.requireActual('@react-navigation/native');
@@ -69,7 +69,7 @@ describe('EarnQuiz completion through the real persistent-state provider', () =>
   });
 
   it('persists a correct answer and re-renders as completed without claiming', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <PersistentStateProvider>
           <EarnQuiz route={buildQuizRoute({ id: quizId, isAvailable: false })} />
@@ -80,14 +80,16 @@ describe('EarnQuiz completion through the real persistent-state provider', () =>
     const continueButton = await waitFor(() => getByText(LL.common.continue()));
 
     await act(async () => {
-      fireEvent.press(continueButton);
+      await fireEvent.press(continueButton);
     });
 
     const correctAnswer =
       LL.EarnScreen.earnSections.bitcoinWhatIsIt.questions.whatIsBitcoin.answers[0]();
 
+    /** Host elements carry no onPress: the press bubbles from the answer text to the
+     *  pressable that wraps it. */
     await act(async () => {
-      fireEvent.press(findPressableParent(getByText(correctAnswer)));
+      await fireEvent.press(getByText(correctAnswer));
     });
 
     await waitFor(() => {

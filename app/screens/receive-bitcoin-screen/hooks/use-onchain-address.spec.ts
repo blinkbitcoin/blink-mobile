@@ -1,5 +1,5 @@
 import { useOnChainAddress } from '@app/screens/receive-bitcoin-screen/hooks/use-onchain-address';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 
 const mockMutationFn = jest.fn();
@@ -24,14 +24,21 @@ describe('useOnChainAddress', () => {
   });
 
   it('returns loading true initially', async () => {
-    mockMutationFn.mockResolvedValue({
-      data: { onChainAddressCurrent: { address: 'bc1qtest' } },
-    });
+    // Held open: the async render would otherwise settle an already-resolved fetch first.
+    let resolveFetch: (value: unknown) => void = () => {};
+    mockMutationFn.mockReturnValue(
+      new Promise((resolve) => {
+        resolveFetch = resolve;
+      }),
+    );
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     expect(result.current.loading).toBe(true);
     expect(result.current.address).toBeNull();
+    await act(async () => {
+      resolveFetch({ data: { onChainAddressCurrent: { address: 'bc1qtest' } } });
+    });
     await flushEffects();
   });
 
@@ -40,7 +47,7 @@ describe('useOnChainAddress', () => {
       data: { onChainAddressCurrent: { address: 'bc1qtest123' } },
     });
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     await waitFor(() => {
       expect(result.current.address).toBe('bc1qtest123');
@@ -52,29 +59,36 @@ describe('useOnChainAddress', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it('does not fetch when walletId is undefined', () => {
-    const { result } = renderHook(() => useOnChainAddress(undefined));
+  it('does not fetch when walletId is undefined', async () => {
+    const { result } = await renderHook(() => useOnChainAddress(undefined));
 
     expect(mockMutationFn).not.toHaveBeenCalled();
     expect(result.current.address).toBeNull();
   });
 
   it('sets loading to false after fetch completes', async () => {
-    mockMutationFn.mockResolvedValue({
-      data: { onChainAddressCurrent: { address: 'bc1qaddr' } },
-    });
+    // Held open: the async render would otherwise settle an already-resolved fetch first.
+    let resolveFetch: (value: unknown) => void = () => {};
+    mockMutationFn.mockReturnValue(
+      new Promise((resolve) => {
+        resolveFetch = resolve;
+      }),
+    );
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     expect(result.current.loading).toBe(true);
 
+    await act(async () => {
+      resolveFetch({ data: { onChainAddressCurrent: { address: 'bc1qaddr' } } });
+    });
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
     });
   });
 
-  it('returns undefined getFullUriFn when no address', () => {
-    const { result } = renderHook(() => useOnChainAddress(undefined));
+  it('returns undefined getFullUriFn when no address', async () => {
+    const { result } = await renderHook(() => useOnChainAddress(undefined));
 
     expect(result.current.getFullUriFn).toBeUndefined();
   });
@@ -84,7 +98,7 @@ describe('useOnChainAddress', () => {
       data: { onChainAddressCurrent: { address: 'bc1qtest' } },
     });
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     await waitFor(() => {
       expect(result.current.getFullUriFn).toBeDefined();
@@ -96,7 +110,7 @@ describe('useOnChainAddress', () => {
       data: { onChainAddressCurrent: { address: 'bc1qtest' } },
     });
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     await waitFor(() => {
       expect(result.current.address).toBe('bc1qtest');
@@ -112,7 +126,7 @@ describe('useOnChainAddress', () => {
       data: { onChainAddressCurrent: { address: 'bc1qtest' } },
     });
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123', { amount: 100000 }));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123', { amount: 100000 }));
 
     await waitFor(() => {
       expect(result.current.address).toBe('bc1qtest');
@@ -128,7 +142,7 @@ describe('useOnChainAddress', () => {
       data: { onChainAddressCurrent: { address: 'bc1qfirst' } },
     });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ walletId }: { walletId: string }) => useOnChainAddress(walletId),
       { initialProps: { walletId: 'wallet-1' } },
     );
@@ -141,7 +155,7 @@ describe('useOnChainAddress', () => {
       data: { onChainAddressCurrent: { address: 'bc1qsecond' } },
     });
 
-    rerender({ walletId: 'wallet-2' });
+    await rerender({ walletId: 'wallet-2' });
 
     await waitFor(() => {
       expect(result.current.address).toBe('bc1qsecond');
@@ -155,7 +169,7 @@ describe('useOnChainAddress', () => {
       data: { onChainAddressCurrent: { address: null } },
     });
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -169,7 +183,7 @@ describe('useOnChainAddress', () => {
       data: { onChainAddressCurrent: { address: 'bc1qtest' } },
     });
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     await waitFor(() => {
       expect(result.current.address).toBe('bc1qtest');
@@ -181,7 +195,7 @@ describe('useOnChainAddress', () => {
   it('exposes error when mutation rejects', async () => {
     mockMutationFn.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     await waitFor(() => {
       expect(result.current.error).toBe('Network failure');
@@ -196,7 +210,7 @@ describe('useOnChainAddress', () => {
   it('resets error when walletId changes', async () => {
     mockMutationFn.mockRejectedValueOnce(new Error('First error'));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ walletId }: { walletId: string }) => useOnChainAddress(walletId),
       { initialProps: { walletId: 'wallet-1' } },
     );
@@ -209,7 +223,7 @@ describe('useOnChainAddress', () => {
       data: { onChainAddressCurrent: { address: 'bc1qnew' } },
     });
 
-    rerender({ walletId: 'wallet-2' });
+    await rerender({ walletId: 'wallet-2' });
 
     await waitFor(() => {
       expect(result.current.address).toBe('bc1qnew');
@@ -221,7 +235,7 @@ describe('useOnChainAddress', () => {
   it('leaves the address unset when the payload has no onchain field', async () => {
     mockMutationFn.mockResolvedValue({ data: {} });
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -235,7 +249,7 @@ describe('useOnChainAddress', () => {
   it('leaves the address unset when the result has no data', async () => {
     mockMutationFn.mockResolvedValue({});
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -247,7 +261,7 @@ describe('useOnChainAddress', () => {
   it('reports an unknown error when the rejection has no message', async () => {
     mockMutationFn.mockRejectedValue({});
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     await waitFor(() => {
       expect(result.current.error).toBe('Unknown error');
@@ -263,7 +277,7 @@ describe('useOnChainAddress', () => {
   it('reports an unknown error when the mutation rejects with nothing', async () => {
     mockMutationFn.mockRejectedValue(undefined);
 
-    const { result } = renderHook(() => useOnChainAddress('wallet-123'));
+    const { result } = await renderHook(() => useOnChainAddress('wallet-123'));
 
     await waitFor(() => {
       expect(result.current.error).toBe('Unknown error');
@@ -271,8 +285,8 @@ describe('useOnChainAddress', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it('is not loading when there is no wallet', () => {
-    const { result } = renderHook(() => useOnChainAddress(undefined));
+  it('is not loading when there is no wallet', async () => {
+    const { result } = await renderHook(() => useOnChainAddress(undefined));
 
     expect(result.current.loading).toBe(false);
     expect(result.current.error).toBeNull();
@@ -283,7 +297,7 @@ describe('useOnChainAddress', () => {
       data: { onChainAddressCurrent: { address: 'bc1qmemo' } },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnChainAddress('wallet-123', { amount: 1000, memo: 'hi there' }),
     );
 

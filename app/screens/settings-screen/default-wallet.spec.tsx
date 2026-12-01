@@ -64,6 +64,18 @@ jest.mock('@app/components/screen', () => {
   };
 });
 
+// Icons are composite; stand one in as a host element named after its glyph so the
+// selected-option checkmark can be found among host elements.
+jest.mock('@rn-vui/themed', () => {
+  const ReactActual = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  return {
+    ...jest.requireActual('@rn-vui/themed'),
+    Icon: ({ name }: { name: string }) =>
+      ReactActual.createElement(View, { testID: `icon-${name}` }),
+  };
+});
+
 const PENDING_TEST_ID = 'default-wallet-region-pending';
 
 const WALLETS = [
@@ -75,15 +87,15 @@ const accountData = (defaultWalletId: string | undefined, wallets = WALLETS) => 
   me: { id: 'me', defaultAccount: { id: 'acc', defaultWalletId, wallets } },
 });
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <DefaultWalletScreen />
     </ThemeProvider>,
   );
 
-const isSelected = (screen: ReturnType<typeof renderScreen>, name: string) =>
-  within(screen.getByTestId(name)).UNSAFE_queryAllByProps({ name: 'checkmark-circle' }).length > 0;
+const isSelected = (screen: Awaited<ReturnType<typeof renderScreen>>, name: string) =>
+  within(screen.getByTestId(name)).queryAllByTestId('icon-checkmark-circle').length > 0;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -101,10 +113,10 @@ describe('DefaultWalletScreen region gate', () => {
    * A wait is not a refusal. Reading the two as one boolean returned null here, which is a
    * blank screen under the header for as long as the region takes to resolve.
    */
-  it('renders a loader while the region is still resolving', () => {
+  it('renders a loader while the region is still resolving', async () => {
     mockGuard.mockReturnValue({ isGated: false, isRegionPending: true });
 
-    const { getByTestId, queryByTestId } = renderScreen();
+    const { getByTestId, queryByTestId } = await renderScreen();
 
     expect(getByTestId(PENDING_TEST_ID)).toBeTruthy();
     expect(queryByTestId('Bitcoin')).toBeNull();
@@ -112,17 +124,17 @@ describe('DefaultWalletScreen region gate', () => {
 
   /** A resolved restriction is already resetting to Primary, so a loader would promise a
    *  screen the user is being taken off. */
-  it('renders nothing once the region resolves to a restriction', () => {
+  it('renders nothing once the region resolves to a restriction', async () => {
     mockGuard.mockReturnValue({ isGated: true, isRegionPending: false });
 
-    const { queryByTestId } = renderScreen();
+    const { queryByTestId } = await renderScreen();
 
     expect(queryByTestId(PENDING_TEST_ID)).toBeNull();
     expect(queryByTestId('screen')).toBeNull();
   });
 
-  it('renders the picker once the region resolves to allowed', () => {
-    const { getByTestId, queryByTestId } = renderScreen();
+  it('renders the picker once the region resolves to allowed', async () => {
+    const { getByTestId, queryByTestId } = await renderScreen();
 
     expect(getByTestId('screen')).toBeTruthy();
     expect(queryByTestId(PENDING_TEST_ID)).toBeNull();
@@ -130,24 +142,24 @@ describe('DefaultWalletScreen region gate', () => {
 });
 
 describe('DefaultWalletScreen custodial picker', () => {
-  it('queries the account from the cache and skips the query when signed out', () => {
+  it('queries the account from the cache and skips the query when signed out', async () => {
     mockIsAuthed = false;
 
-    renderScreen();
+    await renderScreen();
 
     expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-first', skip: true });
   });
 
-  it('runs the query when signed in', () => {
-    renderScreen();
+  it('runs the query when signed in', async () => {
+    await renderScreen();
 
     expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-first', skip: false });
   });
 
-  it('uses the custodial picker when no account is active', () => {
+  it('uses the custodial picker when no account is active', async () => {
     mockActiveAccount = undefined;
 
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
 
     expect(getByText('missing walletIds')).toBeTruthy();
   });
@@ -159,19 +171,19 @@ describe('DefaultWalletScreen custodial picker', () => {
     ['the account has no wallets', accountData('btc-wallet', [])],
     ['the dollar wallet is missing', accountData('btc-wallet', [WALLETS[0]])],
     ['the bitcoin wallet is missing', accountData('usd-wallet', [WALLETS[1]])],
-  ])('reports missing wallet ids when %s', (_label, data) => {
+  ])('reports missing wallet ids when %s', async (_label, data) => {
     mockQuery.mockReturnValue({ data, loading: false });
 
-    const { getByText, queryByTestId } = renderScreen();
+    const { getByText, queryByTestId } = await renderScreen();
 
     expect(getByText('missing walletIds')).toBeTruthy();
     expect(queryByTestId('Bitcoin')).toBeNull();
   });
 
-  it('marks the bitcoin wallet and shows its description when it is the default', () => {
+  it('marks the bitcoin wallet and shows its description when it is the default', async () => {
     mockQuery.mockReturnValue({ data: accountData('btc-wallet'), loading: false });
 
-    const screen = renderScreen();
+    const screen = await renderScreen();
 
     expect(screen.getByText('Bitcoin')).toBeTruthy();
     expect(screen.getByText('Dollar Stablesats')).toBeTruthy();
@@ -180,20 +192,20 @@ describe('DefaultWalletScreen custodial picker', () => {
     expect(screen.getByText('info btc')).toBeTruthy();
   });
 
-  it('marks the dollar wallet and shows its description when it is the default', () => {
+  it('marks the dollar wallet and shows its description when it is the default', async () => {
     mockQuery.mockReturnValue({ data: accountData('usd-wallet'), loading: false });
 
-    const screen = renderScreen();
+    const screen = await renderScreen();
 
     expect(isSelected(screen, 'Bitcoin')).toBe(false);
     expect(isSelected(screen, 'Dollar Stablesats')).toBe(true);
     expect(screen.getByText('info usd custodial')).toBeTruthy();
   });
 
-  it('marks neither wallet and falls back to the bitcoin description without a default', () => {
+  it('marks neither wallet and falls back to the bitcoin description without a default', async () => {
     mockQuery.mockReturnValue({ data: accountData(undefined), loading: false });
 
-    const screen = renderScreen();
+    const screen = await renderScreen();
 
     expect(isSelected(screen, 'Bitcoin')).toBe(false);
     expect(isSelected(screen, 'Dollar Stablesats')).toBe(false);
@@ -203,10 +215,10 @@ describe('DefaultWalletScreen custodial picker', () => {
   it('updates the default wallet and selects it once the mutation resolves', async () => {
     mockQuery.mockReturnValue({ data: accountData('btc-wallet'), loading: false });
 
-    const screen = renderScreen();
+    const screen = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Dollar Stablesats'));
+      await fireEvent.press(screen.getByTestId('Dollar Stablesats'));
     });
 
     expect(mockMutate).toHaveBeenCalledTimes(1);
@@ -221,10 +233,10 @@ describe('DefaultWalletScreen custodial picker', () => {
   it('sets bitcoin as the default when tapped', async () => {
     mockQuery.mockReturnValue({ data: accountData('usd-wallet'), loading: false });
 
-    const screen = renderScreen();
+    const screen = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Bitcoin'));
+      await fireEvent.press(screen.getByTestId('Bitcoin'));
     });
 
     expect(mockMutate).toHaveBeenCalledWith({
@@ -237,10 +249,10 @@ describe('DefaultWalletScreen custodial picker', () => {
   it('does nothing when the tapped wallet is already the default', async () => {
     mockQuery.mockReturnValue({ data: accountData('btc-wallet'), loading: false });
 
-    const screen = renderScreen();
+    const screen = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Bitcoin'));
+      await fireEvent.press(screen.getByTestId('Bitcoin'));
     });
 
     expect(mockMutate).not.toHaveBeenCalled();
@@ -250,10 +262,10 @@ describe('DefaultWalletScreen custodial picker', () => {
     mockQuery.mockReturnValue({ data: accountData('btc-wallet'), loading: false });
     mockMutationLoading = true;
 
-    const screen = renderScreen();
+    const screen = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('Dollar Stablesats'));
+      await fireEvent.press(screen.getByTestId('Dollar Stablesats'));
     });
 
     expect(mockMutate).not.toHaveBeenCalled();
@@ -269,8 +281,8 @@ describe('DefaultWalletScreen self-custodial picker', () => {
     mockPersistentState = { activeAccountId: SELF_CUSTODIAL_ID };
   });
 
-  it('offers bitcoin and a dollar stablecoin, with bitcoin as the default', () => {
-    const screen = renderScreen();
+  it('offers bitcoin and a dollar stablecoin, with bitcoin as the default', async () => {
+    const screen = await renderScreen();
 
     expect(screen.getByText('Bitcoin')).toBeTruthy();
     expect(screen.getByText('Dollar Stablecoin')).toBeTruthy();
@@ -280,34 +292,34 @@ describe('DefaultWalletScreen self-custodial picker', () => {
     expect(mockQuery).not.toHaveBeenCalled();
   });
 
-  it('shows the dollar option as selected when the stored default is USD', () => {
+  it('shows the dollar option as selected when the stored default is USD', async () => {
     mockPersistentState = {
       activeAccountId: SELF_CUSTODIAL_ID,
       selfCustodialDefaultWalletCurrencyByAccountId: { [SELF_CUSTODIAL_ID]: 'USD' },
     };
 
-    const screen = renderScreen();
+    const screen = await renderScreen();
 
     expect(isSelected(screen, 'Dollar Stablecoin')).toBe(true);
     expect(isSelected(screen, 'Bitcoin')).toBe(false);
     expect(screen.getByText('info usd self-custodial')).toBeTruthy();
   });
 
-  it('only swaps the description when the dollar option is tapped', () => {
-    const screen = renderScreen();
+  it('only swaps the description when the dollar option is tapped', async () => {
+    const screen = await renderScreen();
 
-    fireEvent.press(screen.getByTestId('Dollar Stablecoin'));
+    await fireEvent.press(screen.getByTestId('Dollar Stablecoin'));
 
     expect(screen.getByText('info usd self-custodial')).toBeTruthy();
     expect(mockUpdateState).not.toHaveBeenCalled();
     expect(isSelected(screen, 'Bitcoin')).toBe(true);
   });
 
-  it("stores bitcoin as the account's default and restores its description when tapped", () => {
-    const screen = renderScreen();
+  it("stores bitcoin as the account's default and restores its description when tapped", async () => {
+    const screen = await renderScreen();
 
-    fireEvent.press(screen.getByTestId('Dollar Stablecoin'));
-    fireEvent.press(screen.getByTestId('Bitcoin'));
+    await fireEvent.press(screen.getByTestId('Dollar Stablecoin'));
+    await fireEvent.press(screen.getByTestId('Bitcoin'));
 
     expect(screen.getByText('info btc')).toBeTruthy();
     expect(mockUpdateState).toHaveBeenCalledTimes(1);

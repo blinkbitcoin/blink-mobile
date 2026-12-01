@@ -5,7 +5,14 @@ import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import type { TestInstance } from 'test-renderer';
+
+/** A TouchableOpacity renders as a touchable host view carrying its animated opacity, which
+ *  sets it apart from the modal mock's pressables. */
+const isTouchableOpacity = (node: TestInstance) =>
+  typeof node.props.onResponderRelease === 'function' &&
+  StyleSheet.flatten(node.props.style)?.opacity !== undefined;
 
 jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
 
@@ -30,7 +37,7 @@ import { ModalTooltip } from '@app/components/modal-tooltip/modal-tooltip';
 
 loadLocale('en');
 
-const renderTooltip = (ui: React.ReactElement) =>
+const renderTooltip = async (ui: React.ReactElement) =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">{ui}</TypesafeI18n>
@@ -38,8 +45,8 @@ const renderTooltip = (ui: React.ReactElement) =>
   );
 
 describe('ModalTooltip', () => {
-  it('shows only the trigger icon until it is pressed', () => {
-    const { getAllByTestId, queryByTestId, queryByText } = renderTooltip(
+  it('shows only the trigger icon until it is pressed', async () => {
+    const { getAllByTestId, queryByTestId, queryByText } = await renderTooltip(
       <ModalTooltip type="info" text="Body text" />,
     );
 
@@ -48,16 +55,16 @@ describe('ModalTooltip', () => {
     expect(queryByText('Body text')).toBeNull();
   });
 
-  it('renders the info trigger at the default size in black', () => {
-    const { getByTestId } = renderTooltip(<ModalTooltip type="info" text="Body text" />);
+  it('renders the info trigger at the default size in black', async () => {
+    const { getByTestId } = await renderTooltip(<ModalTooltip type="info" text="Body text" />);
 
     const icon = getByTestId('galoy-icon-info');
     expect(icon.props.size).toBe(24);
     expect(icon.props.color).toBe(light.black);
   });
 
-  it('renders the advice trigger as a lightbulb in the error colour at a custom size', () => {
-    const { getByTestId } = renderTooltip(
+  it('renders the advice trigger as a lightbulb in the error colour at a custom size', async () => {
+    const { getByTestId } = await renderTooltip(
       <ModalTooltip type="advice" size={40} text="Body text" />,
     );
 
@@ -66,12 +73,12 @@ describe('ModalTooltip', () => {
     expect(icon.props.color).toBe(light.error);
   });
 
-  it('opens with the bank info title and the text when the info icon is pressed', () => {
-    const { getAllByTestId, getByTestId, getByText } = renderTooltip(
+  it('opens with the bank info title and the text when the info icon is pressed', async () => {
+    const { getAllByTestId, getByTestId, getByText } = await renderTooltip(
       <ModalTooltip type="info" text="Body text" />,
     );
 
-    fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
+    await fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
 
     expect(getByTestId('modal')).toBeTruthy();
     expect(getByText('Blink Info')).toBeTruthy();
@@ -80,67 +87,67 @@ describe('ModalTooltip', () => {
     expect(getAllByTestId('galoy-icon-info')).toHaveLength(2);
   });
 
-  it('opens with the bank advice title for the advice type', () => {
-    const { getAllByTestId, getByText } = renderTooltip(
+  it('opens with the bank advice title for the advice type', async () => {
+    const { getAllByTestId, getByText } = await renderTooltip(
       <ModalTooltip type="advice" text="Advice body" />,
     );
 
-    fireEvent.press(getAllByTestId('galoy-icon-lightbulb')[0]);
+    await fireEvent.press(getAllByTestId('galoy-icon-lightbulb')[0]);
 
     expect(getByText('Blink Advice')).toBeTruthy();
     expect(getByText('Advice body')).toBeTruthy();
   });
 
-  it('prefers a given title over the default one', () => {
-    const { getAllByTestId, getByText, queryByText } = renderTooltip(
+  it('prefers a given title over the default one', async () => {
+    const { getAllByTestId, getByText, queryByText } = await renderTooltip(
       <ModalTooltip type="info" title="Custom title" text="Body text" />,
     );
 
-    fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
+    await fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
 
     expect(getByText('Custom title')).toBeTruthy();
     expect(queryByText('Blink Info')).toBeNull();
   });
 
-  it('falls back to the default title when the given title is empty', () => {
-    const { getAllByTestId, getByText } = renderTooltip(
+  it('falls back to the default title when the given title is empty', async () => {
+    const { getAllByTestId, getByText } = await renderTooltip(
       <ModalTooltip type="info" title="" text="Body text" />,
     );
 
-    fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
+    await fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
 
     expect(getByText('Blink Info')).toBeTruthy();
   });
 
-  it('closes when the backdrop is pressed', () => {
-    const { getAllByTestId, getByTestId, queryByTestId } = renderTooltip(
+  it('closes when the backdrop is pressed', async () => {
+    const { getAllByTestId, getByTestId, queryByTestId } = await renderTooltip(
       <ModalTooltip type="info" text="Body text" />,
     );
 
-    fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
-    fireEvent.press(getByTestId('backdrop'));
+    await fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
+    await fireEvent.press(getByTestId('backdrop'));
 
     expect(queryByTestId('modal')).toBeNull();
   });
 
-  it('closes when the filler area above the card is pressed', () => {
-    const view = renderTooltip(<ModalTooltip type="info" text="Body text" />);
+  it('closes when the filler area above the card is pressed', async () => {
+    const view = await renderTooltip(<ModalTooltip type="info" text="Body text" />);
 
-    fireEvent.press(view.getAllByTestId('galoy-icon-info')[0]);
+    await fireEvent.press(view.getAllByTestId('galoy-icon-info')[0]);
     // the trigger comes first, then the filler that sits above the card in the modal
-    const [, filler] = view.UNSAFE_getAllByType(TouchableOpacity);
-    fireEvent.press(filler);
+    const [, filler] = view.container.queryAll(isTouchableOpacity);
+    await fireEvent.press(filler);
 
     expect(view.queryByTestId('modal')).toBeNull();
   });
 
-  it('closes again when the trigger icon is pressed a second time', () => {
-    const { getAllByTestId, queryByTestId } = renderTooltip(
+  it('closes again when the trigger icon is pressed a second time', async () => {
+    const { getAllByTestId, queryByTestId } = await renderTooltip(
       <ModalTooltip type="info" text="Body text" />,
     );
 
-    fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
-    fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
+    await fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
+    await fireEvent.press(getAllByTestId('galoy-icon-info')[0]);
 
     expect(queryByTestId('modal')).toBeNull();
   });

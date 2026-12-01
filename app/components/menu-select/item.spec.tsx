@@ -1,7 +1,6 @@
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { ActivityIndicator } from 'react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { Item, type ItemProps } from './item';
 
@@ -14,6 +13,8 @@ jest.mock('@app/components/atomic/galoy-icon', () => ({
   },
 }));
 
+const spinners = () => screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+
 const deferred = () => {
   let resolve!: () => void;
   let reject!: (error: Error) => void;
@@ -24,7 +25,7 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 
-const renderItem = (overrides: Partial<ItemProps> = {}) => {
+const renderItem = async (overrides: Partial<ItemProps> = {}) => {
   const props: ItemProps = {
     children: 'English',
     value: 'en',
@@ -34,7 +35,7 @@ const renderItem = (overrides: Partial<ItemProps> = {}) => {
     setLoading: jest.fn(),
     ...overrides,
   };
-  render(
+  await render(
     <ThemeProvider theme={theme}>
       <Item {...props} />
     </ThemeProvider>,
@@ -47,16 +48,16 @@ describe('Item', () => {
     mockGaloyIcon.mockClear();
   });
 
-  it('renders its label without a check mark or spinner when not selected', () => {
-    renderItem();
+  it('renders its label without a check mark or spinner when not selected', async () => {
+    await renderItem();
 
     expect(screen.getByText('English')).toBeTruthy();
     expect(mockGaloyIcon).not.toHaveBeenCalled();
-    expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(spinners()).toHaveLength(0);
   });
 
-  it('shows a green check-circle when selected', () => {
-    renderItem({ selected: true });
+  it('shows a green check-circle when selected', async () => {
+    await renderItem({ selected: true });
 
     expect(mockGaloyIcon).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -67,22 +68,22 @@ describe('Item', () => {
     );
   });
 
-  it('applies test props to the title when a testPropId is given', () => {
-    renderItem({ testPropId: 'language-en' });
+  it('applies test props to the title when a testPropId is given', async () => {
+    await renderItem({ testPropId: 'language-en' });
 
     const title = screen.getByTestId('language-en');
     expect(title.props.accessibilityLabel).toBe('language-en');
     expect(title.props.accessible).toBe(true);
   });
 
-  it('leaves the library default test id on the title without a testPropId', () => {
-    renderItem();
+  it('leaves the library default test id on the title without a testPropId', async () => {
+    await renderItem();
 
     expect(screen.getByText('English').props.testID).toBe('listItemTitle');
   });
 
   it('does nothing when pressed while already selected', async () => {
-    const props = renderItem({ selected: true });
+    const props = await renderItem({ selected: true });
 
     await act(async () => {
       await fireEvent.press(screen.getByText('English'));
@@ -93,7 +94,7 @@ describe('Item', () => {
   });
 
   it('does nothing when pressed while another option is loading', async () => {
-    const props = renderItem({ loading: true });
+    const props = await renderItem({ loading: true });
 
     await act(async () => {
       await fireEvent.press(screen.getByText('English'));
@@ -107,37 +108,35 @@ describe('Item', () => {
     const pending = deferred();
     const onChange = jest.fn(() => pending.promise);
     const setLoading = jest.fn();
-    renderItem({ onChange, setLoading });
+    await renderItem({ onChange, setLoading });
 
-    act(() => {
-      fireEvent.press(screen.getByText('English'));
-    });
+    /** Not awaited: the press settles only once onChange does, and the spinner is the state
+     *  while it is still running. */
+    const press = fireEvent.press(screen.getByText('English'));
 
     expect(onChange).toHaveBeenCalledWith('en');
     expect(setLoading).toHaveBeenLastCalledWith(true);
-    expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+    await waitFor(() => expect(spinners()).toHaveLength(1));
 
     await act(async () => {
       pending.resolve();
-      await pending.promise;
+      await press;
     });
 
     expect(setLoading).toHaveBeenLastCalledWith(false);
     expect(setLoading).toHaveBeenCalledTimes(2);
-    expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(spinners()).toHaveLength(0);
   });
 
   it('clears loading and the spinner even when onChange rejects', async () => {
     const pending = deferred();
     const onChange = jest.fn(() => pending.promise);
     const setLoading = jest.fn();
-    renderItem({ onChange, setLoading });
+    await renderItem({ onChange, setLoading });
 
-    let pressResult: Promise<void> | undefined;
-    act(() => {
-      pressResult = fireEvent.press(screen.getByText('English'));
-    });
-    expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+    /** Not awaited: the press settles (here, rejects) only once onChange does. */
+    const pressResult = fireEvent.press(screen.getByText('English'));
+    await waitFor(() => expect(spinners()).toHaveLength(1));
 
     await act(async () => {
       pending.reject(new Error('network down'));
@@ -145,6 +144,6 @@ describe('Item', () => {
     });
 
     expect(setLoading).toHaveBeenLastCalledWith(false);
-    expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(spinners()).toHaveLength(0);
   });
 });

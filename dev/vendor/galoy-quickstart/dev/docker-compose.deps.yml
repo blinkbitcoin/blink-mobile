@@ -1,6 +1,6 @@
 #@data/values
 ---
-version: "3"
+version: '3'
 services:
   price:
     image: us.gcr.io/galoy-org/price:edge
@@ -47,7 +47,7 @@ services:
       - POSTGRES_PASSWORD=galoy-price-pwd
       - POSTGRES_DB=galoy-price-history
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready"]
+      test: ['CMD-SHELL', 'pg_isready']
       interval: 5s
       timeout: 30s
       retries: 5
@@ -58,7 +58,7 @@ services:
       - POSTGRES_PASSWORD=password
       - POSTGRES_DB=pg
     ports:
-      - "5431:5432"
+      - '5431:5432'
   notifications-pg:
     image: postgres:14.1
     environment:
@@ -66,19 +66,19 @@ services:
       - POSTGRES_PASSWORD=password
       - POSTGRES_DB=pg
     ports:
-      - "5433:5432"
+      - '5433:5432'
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready"]
+      test: ['CMD-SHELL', 'pg_isready']
       interval: 5s
       timeout: 30s
       retries: 5
   oathkeeper:
     image: oryd/oathkeeper:v0.40.6-distroless
     ports:
-      - "4455:4455"
-      - "4456:4456"
+      - '4455:4455'
+      - '4456:4456'
     extra_hosts:
-      - "bats-tests:host-gateway"
+      - 'bats-tests:host-gateway'
     command: serve -c /home/ory/oathkeeper.yml --sqa-opt-out
     volumes:
       - ${HOST_PROJECT_PATH:-.}/config/ory:/home/ory
@@ -90,8 +90,8 @@ services:
   hydra:
     image: oryd/hydra:v2.1.2
     ports:
-      - "4444:4444" #! Public port
-      - "4445:4445" #! Admin port
+      - '4444:4444' #! Public port
+      - '4445:4445' #! Admin port
     command: serve -c /home/ory/hydra.yml all --dev
     volumes:
       - ${HOST_PROJECT_PATH:-.}/config/ory:/home/ory
@@ -123,10 +123,10 @@ services:
   kratos:
     image: oryd/kratos:v1.0.0
     extra_hosts:
-      - "bats-tests:host-gateway"
+      - 'bats-tests:host-gateway'
     ports:
-      - "4433:4433" #! public
-      - "4434:4434" #! admin
+      - '4433:4433' #! public
+      - '4434:4434' #! admin
     entrypoint: sh -c
     command: '"kratos migrate sql up -y -e && kratos serve -c /home/ory/kratos.yml --watch-courier --sqa-opt-out"'
     environment:
@@ -138,7 +138,7 @@ services:
   kratos-pg:
     image: postgres:14.1
     ports:
-      - "5432:5432"
+      - '5432:5432'
     environment:
       - POSTGRES_USER=dbuser
       - POSTGRES_PASSWORD=secret
@@ -148,7 +148,7 @@ services:
     ports:
       - 4004:4004
     extra_hosts:
-      - "bats-tests:host-gateway"
+      - 'bats-tests:host-gateway'
     environment:
       - APOLLO_ROUTER_SUPERGRAPH_PATH=/repo/dev/supergraph.graphql
       - APOLLO_ROUTER_CONFIG_PATH=/repo/dev/router.yaml
@@ -159,20 +159,20 @@ services:
   redis:
     image: redis:7.0.8
     ports:
-      - "6379:6379"
+      - '6379:6379'
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
       - REDIS_DISABLE_COMMANDS=FLUSHDB,FLUSHALL
   mongodb:
     image: mongo:7.0.6
     ports:
-      - "27017:27017"
+      - '27017:27017'
     environment:
       - MONGO_INITDB_DATABASE=galoy
   lnd1:
     image: lightninglabs/lnd:v0.17.4-beta
     ports:
-      - "10009:10009"
+      - '10009:10009'
     volumes:
       - ${HOST_PROJECT_PATH:-.}/config/lnd/lnd.conf:/root/.lnd/lnd.conf
       - ${HOST_PROJECT_PATH:-.}/config/lnd/tls.key:/root/.lnd/tls.key
@@ -181,7 +181,7 @@ services:
       - ${HOST_PROJECT_PATH:-.}/config/lnd/regtest/lnd1.macaroons.db:/root/.lnd/macaroons.db
       - ${HOST_PROJECT_PATH:-.}/config/lnd/regtest/lnd1.admin.macaroon:/root/.lnd/admin.macaroon
     depends_on: [bitcoind]
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint: ['/bin/sh', '-c']
     command:
       - |
         mkdir -p /root/.lnd/data/chain/bitcoin/regtest/
@@ -192,7 +192,7 @@ services:
   lnd2:
     image: lightninglabs/lnd:v0.17.4-beta
     ports:
-      - "10010:10009"
+      - '10010:10009'
     volumes:
       - ${HOST_PROJECT_PATH:-.}/config/lnd/lnd.conf:/root/.lnd/lnd.conf
       - ${HOST_PROJECT_PATH:-.}/config/lnd/tls.key:/root/.lnd/tls.key
@@ -201,7 +201,7 @@ services:
       - ${HOST_PROJECT_PATH:-.}/config/lnd/regtest/lnd2.macaroons.db:/root/.lnd/macaroons.db
       - ${HOST_PROJECT_PATH:-.}/config/lnd/regtest/lnd2.admin.macaroon:/root/.lnd/admin.macaroon
     depends_on: [bitcoind]
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint: ['/bin/sh', '-c']
     command:
       - |
         mkdir -p /root/.lnd/data/chain/bitcoin/regtest/
@@ -212,7 +212,7 @@ services:
   lnd-outside-1:
     image: lightninglabs/lnd:v0.17.4-beta
     ports:
-      - "10012:10009"
+      - '10012:10009'
     volumes:
       - ${HOST_PROJECT_PATH:-.}/config/lnd/lnd.conf:/root/.lnd/lnd.conf
       - ${HOST_PROJECT_PATH:-.}/config/lnd/tls.key:/root/.lnd/tls.key
@@ -220,7 +220,7 @@ services:
       - ${HOST_PROJECT_PATH:-.}/config/lnd/regtest/lnd-outside-1.wallet.db:/root/.lnd/wallet.db
       - ${HOST_PROJECT_PATH:-.}/config/lnd/regtest/lnd-outside-1.macaroons.db:/root/.lnd/macaroons.db
       - ${HOST_PROJECT_PATH:-.}/config/lnd/regtest/lnd-outside-1.admin.macaroon:/root/.lnd/admin.macaroon
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint: ['/bin/sh', '-c']
     command:
       - |
         mkdir -p /root/.lnd/data/chain/bitcoin/regtest/
@@ -232,7 +232,7 @@ services:
   lnd-outside-2:
     image: lightninglabs/lnd:v0.17.4-beta
     ports:
-      - "10013:10009"
+      - '10013:10009'
     volumes:
       - ${HOST_PROJECT_PATH:-.}/config/lnd/lnd.conf:/root/.lnd/lnd.conf
       - ${HOST_PROJECT_PATH:-.}/config/lnd/tls.key:/root/.lnd/tls.key
@@ -240,7 +240,7 @@ services:
       - ${HOST_PROJECT_PATH:-.}/config/lnd/regtest/lnd-outside-2.wallet.db:/root/.lnd/wallet.db
       - ${HOST_PROJECT_PATH:-.}/config/lnd/regtest/lnd-outside-2.macaroons.db:/root/.lnd/macaroons.db
       - ${HOST_PROJECT_PATH:-.}/config/lnd/regtest/lnd-outside-2.admin.macaroon:/root/.lnd/admin.macaroon
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint: ['/bin/sh', '-c']
     command:
       - |
         mkdir -p /root/.lnd/data/chain/bitcoin/regtest/
@@ -252,8 +252,8 @@ services:
   bria:
     image: us.gcr.io/galoy-org/bria:latest
     ports:
-      - "2743:2743"
-      - "2742:2742"
+      - '2743:2743'
+      - '2742:2742'
     environment:
       - PG_CON=postgres://user:password@bria-pg:5432/pg
       - BITCOIND_SIGNER_ENDPOINT=https://bitcoind-signer:18443
@@ -285,14 +285,14 @@ services:
       - POSTGRES_PASSWORD=password
       - POSTGRES_DB=pg
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready"]
+      test: ['CMD-SHELL', 'pg_isready']
       interval: 5s
       timeout: 30s
       retries: 5
   fulcrum:
     image: cculianu/fulcrum:latest
     ports:
-      - "50001:50001"
+      - '50001:50001'
     depends_on: [bitcoind]
     volumes:
       - ${HOST_PROJECT_PATH:-.}/config/fulcrum/fulcrum.conf:/fulcrum.conf
@@ -302,11 +302,11 @@ services:
       - DATA_DIR=/db
       - SSL_CERTFILE=/tls.cert
       - SSL_KEYFILE=/tls.key
-    command: ["Fulcrum", "/fulcrum.conf"]
+    command: ['Fulcrum', '/fulcrum.conf']
   bitcoind:
     image: lncm/bitcoind:v25.1
     ports:
-      - "18443:18443"
+      - '18443:18443'
     volumes:
       - ${HOST_PROJECT_PATH:-.}/config/bitcoind/bitcoin.conf:/data/.bitcoin/bitcoin.conf
   bitcoind-signer:
@@ -315,16 +315,16 @@ services:
     volumes:
       - ${HOST_PROJECT_PATH:-.}/config/bitcoind/bitcoin.conf:/data/.bitcoin/bitcoin.conf
     depends_on: [bitcoind]
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint: ['/bin/sh', '-c']
     command:
       - |
         bitcoind -connect=bitcoind:18444
   otel-agent:
     ports:
-      - "4318:4318" #! http receiver
-      - "4317:4317" #! grpc receiver
+      - '4318:4318' #! http receiver
+      - '4317:4317' #! grpc receiver
     image: otel/opentelemetry-collector-contrib:0.84.0
-    command: ["--config=/etc/otel-agent-config.yaml"]
+    command: ['--config=/etc/otel-agent-config.yaml']
     environment:
       - HONEYCOMB_DATASET=${HONEYCOMB_DATASET}
       - HONEYCOMB_API_KEY=${HONEYCOMB_API_KEY}
@@ -334,10 +334,10 @@ services:
     image: svix/svix-server:v1.11
     platform: linux/amd64
     environment:
-      WAIT_FOR: "true"
+      WAIT_FOR: 'true'
       SVIX_DB_DSN: postgresql://postgres:postgres@svix-pg/postgres
       SVIX_JWT_SECRET: 8KjzRXrKkd9YFcNyqLSIY8JwiaCeRc6WK4UkMnSW
-      SVIX_WHITELIST_SUBNETS: "[0.0.0.0/0]"
+      SVIX_WHITELIST_SUBNETS: '[0.0.0.0/0]'
       SVIX_QUEUE_TYPE: memory
     depends_on:
       - svix-pg
@@ -353,8 +353,8 @@ services:
   stablesats:
     image: us.gcr.io/galoy-org/stablesats-rs:latest
     ports:
-      - "3325:3325"
-    command: ["stablesats", "run"]
+      - '3325:3325'
+    command: ['stablesats', 'run']
     working_dir: /repo/config
     depends_on:
       - otel-agent

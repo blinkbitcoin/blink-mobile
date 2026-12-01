@@ -47,8 +47,8 @@ describe('SupportOnboardingScreen', () => {
     LL = i18nObject('en');
   });
 
-  it('renders title and description', () => {
-    const { getByText } = render(
+  it('renders title and description', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <SupportOnboardingScreen route={route} />
       </ContextForScreen>,
@@ -61,8 +61,8 @@ describe('SupportOnboardingScreen', () => {
     expect(getByText(FEEDBACK_EMAIL_ADDRESS)).toBeTruthy();
   });
 
-  it('renders icon with correct testID', () => {
-    const { getByTestId } = render(
+  it('renders icon with correct testID', async () => {
+    const { getByTestId } = await render(
       <ContextForScreen>
         <SupportOnboardingScreen route={route} />
       </ContextForScreen>,
@@ -71,7 +71,7 @@ describe('SupportOnboardingScreen', () => {
     expect(getByTestId('icon-support')).toBeTruthy();
   });
 
-  it('calls navigation.replace when primary action is pressed', () => {
+  it('calls navigation.replace when primary action is pressed', async () => {
     const mockReplace = jest.fn();
     (useNavigation as jest.Mock).mockReturnValue({
       replace: mockReplace,
@@ -79,13 +79,13 @@ describe('SupportOnboardingScreen', () => {
       navigate: mockReplace,
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <SupportOnboardingScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByText(LL.OnboardingScreen.supportScreen.primaryButton()));
+    await fireEvent.press(getByText(LL.OnboardingScreen.supportScreen.primaryButton()));
     expect(mockReplace).toHaveBeenCalledWith('Primary');
   });
   describe('back navigation', () => {
@@ -94,7 +94,7 @@ describe('SupportOnboardingScreen', () => {
       preventDefault: () => void;
     }) => void;
 
-    const renderAndCaptureHandler = () => {
+    const renderAndCaptureHandler = async () => {
       const unsubscribe = jest.fn();
       let handler: BeforeRemoveHandler | undefined;
       const addListener = jest.fn((event: string, listener: BeforeRemoveHandler) => {
@@ -103,7 +103,7 @@ describe('SupportOnboardingScreen', () => {
       });
       (useNavigation as jest.Mock).mockReturnValue({ navigate: jest.fn(), addListener });
 
-      const utils = render(
+      const utils = await render(
         <ContextForScreen>
           <SupportOnboardingScreen route={{ ...route, params: { canGoBack: false } }} />
         </ContextForScreen>,
@@ -118,8 +118,8 @@ describe('SupportOnboardingScreen', () => {
       return preventDefault;
     };
 
-    it('blocks POP and GO_BACK but allows other removals when canGoBack is false', () => {
-      const { addListener, getHandler } = renderAndCaptureHandler();
+    it('blocks POP and GO_BACK but allows other removals when canGoBack is false', async () => {
+      const { addListener, getHandler } = await renderAndCaptureHandler();
 
       expect(addListener).toHaveBeenCalledWith('beforeRemove', expect.any(Function));
       expect(fire(getHandler(), 'POP')).toHaveBeenCalledTimes(1);
@@ -127,11 +127,11 @@ describe('SupportOnboardingScreen', () => {
       expect(fire(getHandler(), 'NAVIGATE')).not.toHaveBeenCalled();
     });
 
-    it('removes the back-blocking listener on unmount when canGoBack is false', () => {
-      const { unmount, unsubscribe } = renderAndCaptureHandler();
+    it('removes the back-blocking listener on unmount when canGoBack is false', async () => {
+      const { unmount, unsubscribe } = await renderAndCaptureHandler();
 
       expect(unsubscribe).not.toHaveBeenCalled();
-      unmount();
+      await unmount();
       expect(unsubscribe).toHaveBeenCalledTimes(1);
     });
   });
@@ -140,11 +140,11 @@ describe('SupportOnboardingScreen', () => {
     ['canGoBack is true', route],
     ['there are no params', { key: 'test-key', name: 'supportScreen' as const }],
     ['canGoBack is missing', { ...route, params: {} }],
-  ])('does not block back navigation when %s', (_label, testRoute) => {
+  ])('does not block back navigation when %s', async (_label, testRoute) => {
     const addListener = jest.fn(() => jest.fn());
     (useNavigation as jest.Mock).mockReturnValue({ navigate: jest.fn(), addListener });
 
-    render(
+    await render(
       <ContextForScreen>
         <SupportOnboardingScreen route={testRoute} />
       </ContextForScreen>,

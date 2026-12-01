@@ -76,8 +76,8 @@ describe('useMigrationBalancesPreview', () => {
     mockUseCustodialWalletBalances.mockReturnValue(balancesSource(true));
   });
 
-  it("reports the server's raw receive figure once both sources are ready", () => {
-    const { result } = renderHook(() =>
+  it("reports the server's raw receive figure once both sources are ready", async () => {
+    const { result } = await renderHook(() =>
       useMigrationBalancesPreview({
         provisionedAccountId: 'sc-account-1',
         isProvisionedAccountLoading: false,
@@ -90,10 +90,10 @@ describe('useMigrationBalancesPreview', () => {
 
   /** The receive gate reads a zero as "nothing will ever arrive" and opens without waiting,
    *  so the placeholder preview's own zero must never reach a caller as a figure. */
-  it('reports no expectation while the server has not answered with a preview', () => {
+  it('reports no expectation while the server has not answered with a preview', async () => {
     mockUseMigrationPreview.mockReturnValue(previewSource(null));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useMigrationBalancesPreview({
         provisionedAccountId: 'sc-account-1',
         isProvisionedAccountLoading: false,
@@ -104,10 +104,10 @@ describe('useMigrationBalancesPreview', () => {
     expect(result.current.expectedReceiveSats).toBeNull();
   });
 
-  it('reports no expectation while the custodial balances are still loading', () => {
+  it('reports no expectation while the custodial balances are still loading', async () => {
     mockUseCustodialWalletBalances.mockReturnValue(balancesSource(false));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useMigrationBalancesPreview({
         provisionedAccountId: 'sc-account-1',
         isProvisionedAccountLoading: false,
@@ -120,10 +120,10 @@ describe('useMigrationBalancesPreview', () => {
 
   /** A zero the server actually answered is a real zero-receive migration, not the unknown
    *  the placeholder stands for, and the two must stay distinguishable. */
-  it('reports a server-answered zero as a figure, not as unknown', () => {
+  it('reports a server-answered zero as a figure, not as unknown', async () => {
     mockUseMigrationPreview.mockReturnValue(previewSource(previewOf(0)));
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useMigrationBalancesPreview({
         provisionedAccountId: 'sc-account-1',
         isProvisionedAccountLoading: false,

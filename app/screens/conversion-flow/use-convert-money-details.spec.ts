@@ -75,8 +75,8 @@ describe('useConvertMoneyDetails', () => {
   });
 
   describe('without usable inputs', () => {
-    it('returns an inert result when no wallets are given', () => {
-      const { result } = renderHook(() => useConvertMoneyDetails());
+    it('returns an inert result when no wallets are given', async () => {
+      const { result } = await renderHook(() => useConvertMoneyDetails());
 
       expect(result.current).toEqual({
         moneyAmount: zeroDisplayAmount,
@@ -95,13 +95,13 @@ describe('useConvertMoneyDetails', () => {
       });
     });
 
-    it('returns an inert result while prices are not loaded', () => {
+    it('returns an inert result while prices are not loaded', async () => {
       mockPriceConversion.mockReturnValue({
         convertMoneyAmount: undefined,
         convertMoneyAmountWithRounding: undefined,
       });
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
@@ -112,13 +112,13 @@ describe('useConvertMoneyDetails', () => {
       expect(result.current.isValidAmount).toBe(false);
     });
 
-    it('returns an inert result when only the rounding converter is missing', () => {
+    it('returns an inert result when only the rounding converter is missing', async () => {
       mockPriceConversion.mockReturnValue({
         convertMoneyAmount: jest.fn(),
         convertMoneyAmountWithRounding: undefined,
       });
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
@@ -129,10 +129,10 @@ describe('useConvertMoneyDetails', () => {
       expect(result.current.canToggleWallet).toBe(false);
     });
 
-    it('becomes active once wallets are set later', () => {
-      const { result } = renderHook(() => useConvertMoneyDetails());
+    it('becomes active once wallets are set later', async () => {
+      const { result } = await renderHook(() => useConvertMoneyDetails());
 
-      act(() => result.current.setWallets({ fromWallet: usdWallet, toWallet: btcWallet }));
+      await act(() => result.current.setWallets({ fromWallet: usdWallet, toWallet: btcWallet }));
 
       expect(result.current.fromWallet).toBe(usdWallet);
       expect(result.current.toWallet).toBe(btcWallet);
@@ -141,8 +141,8 @@ describe('useConvertMoneyDetails', () => {
   });
 
   describe('initial wallets', () => {
-    it('keeps the given order when the from wallet has a balance', () => {
-      const { result } = renderHook(() =>
+    it('keeps the given order when the from wallet has a balance', async () => {
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
@@ -153,9 +153,9 @@ describe('useConvertMoneyDetails', () => {
       expect(result.current.toWallet).toBe(usdWallet);
     });
 
-    it('swaps the wallets when the from wallet is empty', () => {
+    it('swaps the wallets when the from wallet is empty', async () => {
       const emptyBtc = { ...btcWallet, balance: 0 };
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: emptyBtc,
           initialToWallet: usdWallet,
@@ -168,15 +168,15 @@ describe('useConvertMoneyDetails', () => {
   });
 
   describe('amounts', () => {
-    it('derives display, send and receive amounts from the entered amount', () => {
-      const { result } = renderHook(() =>
+    it('derives display, send and receive amounts from the entered amount', async () => {
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
         }),
       );
 
-      act(() => result.current.setMoneyAmount(btc(150)));
+      await act(() => result.current.setMoneyAmount(btc(150)));
 
       expect(result.current.moneyAmount).toEqual(btc(150));
       expect(result.current.displayAmount).toEqual(display(15));
@@ -185,8 +185,8 @@ describe('useConvertMoneyDetails', () => {
       expect(result.current.isValidAmount).toBe(true);
     });
 
-    it('is invalid for a zero amount', () => {
-      const { result } = renderHook(() =>
+    it('is invalid for a zero amount', async () => {
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
@@ -197,34 +197,34 @@ describe('useConvertMoneyDetails', () => {
       expect(result.current.isValidAmount).toBe(false);
     });
 
-    it('is invalid when the amount exceeds the from wallet balance', () => {
-      const { result } = renderHook(() =>
+    it('is invalid when the amount exceeds the from wallet balance', async () => {
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
         }),
       );
 
-      act(() => result.current.setMoneyAmount(btc(1001)));
+      await act(() => result.current.setMoneyAmount(btc(1001)));
 
       expect(result.current.isValidAmount).toBe(false);
     });
 
-    it('is valid when the amount equals the from wallet balance', () => {
-      const { result } = renderHook(() =>
+    it('is valid when the amount equals the from wallet balance', async () => {
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
         }),
       );
 
-      act(() => result.current.setMoneyAmount(btc(1000)));
+      await act(() => result.current.setMoneyAmount(btc(1000)));
 
       expect(result.current.isValidAmount).toBe(true);
     });
 
-    it('is invalid when the received amount rounds down to zero', () => {
-      const { result } = renderHook(() =>
+    it('is invalid when the received amount rounds down to zero', async () => {
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
@@ -232,14 +232,14 @@ describe('useConvertMoneyDetails', () => {
       );
 
       // 6 sats is 0.6 cents: rounds to 1 for display but floors to 0 on receipt
-      act(() => result.current.setMoneyAmount(btc(6)));
+      await act(() => result.current.setMoneyAmount(btc(6)));
 
       expect(result.current.settlementReceiveAmount).toEqual(usd(1));
       expect(result.current.isValidAmount).toBe(false);
     });
 
-    it('exposes the price converter', () => {
-      const { result } = renderHook(() =>
+    it('exposes the price converter', async () => {
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
@@ -251,46 +251,46 @@ describe('useConvertMoneyDetails', () => {
   });
 
   describe('toggleAmountCurrency', () => {
-    it('converts a display amount into the from wallet currency', () => {
-      const { result } = renderHook(() =>
+    it('converts a display amount into the from wallet currency', async () => {
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
         }),
       );
 
-      act(() => result.current.setMoneyAmount(display(7)));
-      act(() => result.current.toggleAmountCurrency?.());
+      await act(() => result.current.setMoneyAmount(display(7)));
+      await act(() => result.current.toggleAmountCurrency?.());
 
       expect(result.current.moneyAmount).toEqual(btc(70));
     });
 
-    it('converts a wallet amount back into the display currency', () => {
-      const { result } = renderHook(() =>
+    it('converts a wallet amount back into the display currency', async () => {
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
         }),
       );
 
-      act(() => result.current.setMoneyAmount(btc(70)));
-      act(() => result.current.toggleAmountCurrency?.());
+      await act(() => result.current.setMoneyAmount(btc(70)));
+      await act(() => result.current.toggleAmountCurrency?.());
 
       expect(result.current.moneyAmount).toEqual(display(7));
     });
   });
 
   describe('toggleWallet', () => {
-    it('swaps the wallets and resets the amount to the display currency', () => {
-      const { result } = renderHook(() =>
+    it('swaps the wallets and resets the amount to the display currency', async () => {
+      const { result } = await renderHook(() =>
         useConvertMoneyDetails({
           initialFromWallet: btcWallet,
           initialToWallet: usdWallet,
         }),
       );
 
-      act(() => result.current.setMoneyAmount(btc(200)));
-      act(() => result.current.toggleWallet?.());
+      await act(() => result.current.setMoneyAmount(btc(200)));
+      await act(() => result.current.toggleWallet?.());
 
       expect(result.current.fromWallet).toBe(usdWallet);
       expect(result.current.toWallet).toBe(btcWallet);
@@ -300,8 +300,8 @@ describe('useConvertMoneyDetails', () => {
     });
   });
 
-  it('keeps setWallets stable across renders', () => {
-    const { result, rerender } = renderHook(() => useConvertMoneyDetails());
+  it('keeps setWallets stable across renders', async () => {
+    const { result, rerender } = await renderHook(() => useConvertMoneyDetails());
     const first = result.current.setWallets;
 
     rerender({});

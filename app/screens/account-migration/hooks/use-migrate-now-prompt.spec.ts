@@ -45,8 +45,8 @@ describe('useMigrateNowPrompt', () => {
     mockFeatureFlags = { nonCustodialEnabled: true, remoteConfigReady: true };
   });
 
-  it('prompts a custodial account once the server disables receiving', () => {
-    const { result } = renderHook(() => useMigrateNowPrompt());
+  it('prompts a custodial account once the server disables receiving', async () => {
+    const { result } = await renderHook(() => useMigrateNowPrompt());
 
     expect(result.current.isVisible).toBe(true);
     expect(result.current.canReopen).toBe(true);
@@ -54,44 +54,44 @@ describe('useMigrateNowPrompt', () => {
     expect(result.current.timezone).toBe(affectedWindDown.timezone);
   });
 
-  it('stays quiet before the receive cutoff', () => {
+  it('stays quiet before the receive cutoff', async () => {
     mockStatus = WindDownStatus.PreCutoff;
 
-    const { result } = renderHook(() => useMigrateNowPrompt());
+    const { result } = await renderHook(() => useMigrateNowPrompt());
 
     expect(result.current.isVisible).toBe(false);
     expect(result.current.canReopen).toBe(false);
   });
 
-  it('stays quiet once the gate closes, where the blocker takes over', () => {
+  it('stays quiet once the gate closes, where the blocker takes over', async () => {
     mockStatus = WindDownStatus.GatedClosed;
 
-    const { result } = renderHook(() => useMigrateNowPrompt());
+    const { result } = await renderHook(() => useMigrateNowPrompt());
 
     expect(result.current.isVisible).toBe(false);
   });
 
-  it('stays quiet for an account the wind-down does not affect', () => {
+  it('stays quiet for an account the wind-down does not affect', async () => {
     mockStatus = null;
 
-    const { result } = renderHook(() => useMigrateNowPrompt());
+    const { result } = await renderHook(() => useMigrateNowPrompt());
 
     expect(result.current.isVisible).toBe(false);
     expect(result.current.canReopen).toBe(false);
   });
 
-  it('never prompts a self-custodial account', () => {
+  it('never prompts a self-custodial account', async () => {
     mockActiveAccount = { id: 'sc-1', type: AccountType.SelfCustodial };
 
-    const { result } = renderHook(() => useMigrateNowPrompt());
+    const { result } = await renderHook(() => useMigrateNowPrompt());
 
     expect(result.current.isVisible).toBe(false);
   });
 
-  it('hides for the session once dismissed', () => {
-    const { result } = renderHook(() => useMigrateNowPrompt());
+  it('hides for the session once dismissed', async () => {
+    const { result } = await renderHook(() => useMigrateNowPrompt());
 
-    act(() => {
+    await act(() => {
       result.current.dismissForSession();
     });
 
@@ -99,38 +99,38 @@ describe('useMigrateNowPrompt', () => {
     expect(result.current.canReopen).toBe(true);
   });
 
-  it('prompts again when reopened after a dismissal', () => {
-    const { result } = renderHook(() => useMigrateNowPrompt());
+  it('prompts again when reopened after a dismissal', async () => {
+    const { result } = await renderHook(() => useMigrateNowPrompt());
 
-    act(() => {
+    await act(() => {
       result.current.dismissForSession();
     });
-    act(() => {
+    await act(() => {
       result.current.reopen();
     });
 
     expect(result.current.isVisible).toBe(true);
   });
 
-  it('does not carry a dismissal across an account switch', () => {
-    const { result, rerender } = renderHook(() => useMigrateNowPrompt());
+  it('does not carry a dismissal across an account switch', async () => {
+    const { result, rerender } = await renderHook(() => useMigrateNowPrompt());
 
-    act(() => {
+    await act(() => {
       result.current.dismissForSession();
     });
     expect(result.current.isVisible).toBe(false);
 
     mockActiveAccount = { id: 'custodial-2', type: 'custodial' };
     mockOwnerId = 'custodial-2';
-    rerender({});
+    await rerender({});
 
     expect(result.current.isVisible).toBe(true);
   });
 
-  it('cannot reopen while the self-custodial flag is off, so the home falls back to a toast', () => {
+  it('cannot reopen while the self-custodial flag is off, so the home falls back to a toast', async () => {
     mockFeatureFlags = { nonCustodialEnabled: false, remoteConfigReady: true };
 
-    const { result } = renderHook(() => useMigrateNowPrompt());
+    const { result } = await renderHook(() => useMigrateNowPrompt());
 
     expect(result.current.isVisible).toBe(false);
     expect(result.current.canReopen).toBe(false);

@@ -24,8 +24,8 @@ describe('i18n-react', () => {
     loadLocale('en');
   });
 
-  it('provides the active locale and its translations through useI18nContext', () => {
-    render(
+  it('provides the active locale and its translations through useI18nContext', async () => {
+    await render(
       <TypesafeI18n locale="en">
         <Consumer />
       </TypesafeI18n>,
@@ -35,8 +35,8 @@ describe('i18n-react', () => {
     expect(screen.getByText('en: Earn 1 sat / Earn 21 sats')).toBeTruthy();
   });
 
-  it('exposes the same context object that useI18nContext reads', () => {
-    render(
+  it('exposes the same context object that useI18nContext reads', async () => {
+    await render(
       <TypesafeI18n locale="en">
         <ContextReader />
       </TypesafeI18n>,

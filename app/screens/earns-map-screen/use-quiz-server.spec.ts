@@ -39,26 +39,26 @@ describe('useQuizServer', () => {
       mockUseIsSelfCustodialAccount.mockReturnValue(true);
     });
 
-    it('skips the backend query', () => {
-      renderHook(() => useQuizServer());
+    it('skips the backend query', async () => {
+      await renderHook(() => useQuizServer());
 
       expect(mockUseMyQuizQuestionsQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: true }),
       );
     });
 
-    it('exposes every locally bundled quiz so the full map is walkable', () => {
-      const { result } = renderHook(() => useQuizServer());
+    it('exposes every locally bundled quiz so the full map is walkable', async () => {
+      const { result } = await renderHook(() => useQuizServer());
 
       expect(result.current.quizServerData.map((quiz) => quiz.id)).toEqual(allQuizIds);
     });
 
-    it('marks the device-recorded quizzes as completed and the rest as pending', () => {
+    it('marks the device-recorded quizzes as completed and the rest as pending', async () => {
       mockUseQuizCompletions.mockReturnValue({
         completedQuizIds: ['whatIsBitcoin', 'sat'],
       });
 
-      const { result } = renderHook(() => useQuizServer());
+      const { result } = await renderHook(() => useQuizServer());
 
       const completed = result.current.quizServerData
         .filter((quiz) => quiz.completed)
@@ -67,26 +67,26 @@ describe('useQuizServer', () => {
       expect(completed).toEqual(['whatIsBitcoin', 'sat']);
     });
 
-    it('reports no rewards, since sats are paid by the custodial backend', () => {
+    it('reports no rewards, since sats are paid by the custodial backend', async () => {
       mockUseQuizCompletions.mockReturnValue({
         completedQuizIds: ['whatIsBitcoin', 'sat'],
       });
 
-      const { result } = renderHook(() => useQuizServer());
+      const { result } = await renderHook(() => useQuizServer());
 
       expect(result.current.earnedSats).toBe(0);
       expect(result.current.quizServerData.every((quiz) => quiz.amount === 0)).toBe(true);
     });
 
-    it('never withholds a section behind a notBefore date', () => {
-      const { result } = renderHook(() => useQuizServer());
+    it('never withholds a section behind a notBefore date', async () => {
+      const { result } = await renderHook(() => useQuizServer());
 
       expect(result.current.quizServerData.every((quiz) => quiz.notBefore === undefined)).toBe(
         true,
       );
     });
 
-    it('ignores a stale custodial token on the device', () => {
+    it('ignores a stale custodial token on the device', async () => {
       mockUseIsAuthed.mockReturnValue(true);
       mockUseMyQuizQuestionsQuery.mockReturnValue({
         data: {
@@ -107,7 +107,7 @@ describe('useQuizServer', () => {
         loading: false,
       });
 
-      const { result } = renderHook(() => useQuizServer());
+      const { result } = await renderHook(() => useQuizServer());
 
       expect(result.current.earnedSats).toBe(0);
       expect(result.current.quizServerData).toHaveLength(allQuizIds.length);
@@ -115,7 +115,7 @@ describe('useQuizServer', () => {
   });
 
   describe('custodial', () => {
-    it('still reads quiz progress and rewards from the backend', () => {
+    it('still reads quiz progress and rewards from the backend', async () => {
       mockUseMyQuizQuestionsQuery.mockReturnValue({
         data: {
           me: {
@@ -135,7 +135,7 @@ describe('useQuizServer', () => {
         loading: false,
       });
 
-      const { result } = renderHook(() => useQuizServer());
+      const { result } = await renderHook(() => useQuizServer());
 
       expect(mockUseMyQuizQuestionsQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: false }),
@@ -144,10 +144,10 @@ describe('useQuizServer', () => {
       expect(result.current.earnedSats).toBe(5);
     });
 
-    it('keeps the signed-out preview list', () => {
+    it('keeps the signed-out preview list', async () => {
       mockUseIsAuthed.mockReturnValue(false);
 
-      const { result } = renderHook(() => useQuizServer());
+      const { result } = await renderHook(() => useQuizServer());
 
       expect(result.current.quizServerData.map((quiz) => quiz.id)).toEqual([
         'whatIsBitcoin',

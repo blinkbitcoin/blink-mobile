@@ -53,40 +53,40 @@ describe('MoveToNonCustodialSetting', () => {
     mockFeatureFlags = { nonCustodialEnabled: true, remoteConfigReady: true };
   });
 
-  it('renders for custodial accounts', () => {
-    render(<MoveToNonCustodialSetting />);
+  it('renders for custodial accounts', async () => {
+    await render(<MoveToNonCustodialSetting />);
 
     expect(screen.getByTestId('settings-row')).toBeTruthy();
   });
 
-  it('does not render for self-custodial accounts', () => {
+  it('does not render for self-custodial accounts', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
 
-    render(<MoveToNonCustodialSetting />);
+    await render(<MoveToNonCustodialSetting />);
 
     expect(screen.queryByTestId('settings-row')).toBeNull();
   });
 
-  it('renders when no active account', () => {
+  it('renders when no active account', async () => {
     mockActiveAccount.mockReturnValue(undefined);
 
-    render(<MoveToNonCustodialSetting />);
+    await render(<MoveToNonCustodialSetting />);
 
     expect(screen.getByTestId('settings-row')).toBeTruthy();
   });
 
-  it('routes every entry through the migration dispatcher instead of deciding resume here', () => {
-    render(<MoveToNonCustodialSetting />);
+  it('routes every entry through the migration dispatcher instead of deciding resume here', async () => {
+    await render(<MoveToNonCustodialSetting />);
 
-    fireEvent.press(screen.getByTestId('settings-row'));
+    await fireEvent.press(screen.getByTestId('settings-row'));
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationEntry');
   });
 
-  it('hides the entry while the self-custodial kill-switch is off', () => {
+  it('hides the entry while the self-custodial kill-switch is off', async () => {
     mockFeatureFlags = { nonCustodialEnabled: false, remoteConfigReady: true };
 
-    render(<MoveToNonCustodialSetting />);
+    await render(<MoveToNonCustodialSetting />);
 
     expect(screen.queryByTestId('settings-row')).toBeNull();
   });

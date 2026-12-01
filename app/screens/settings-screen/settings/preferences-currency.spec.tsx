@@ -20,7 +20,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <CurrencySetting />
@@ -33,24 +33,24 @@ describe('CurrencySetting', () => {
     mockUseDisplayCurrency.mockReturnValue({ displayCurrency: 'EUR' });
   });
 
-  it('shows the current display currency in the title', () => {
-    const { getByText } = renderRow();
+  it('shows the current display currency in the title', async () => {
+    const { getByText } = await renderRow();
 
     expect(getByText('Display currency: EUR')).toBeTruthy();
   });
 
-  it('reflects a different display currency', () => {
+  it('reflects a different display currency', async () => {
     mockUseDisplayCurrency.mockReturnValue({ displayCurrency: 'USD' });
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     expect(getByText('Display currency: USD')).toBeTruthy();
   });
 
-  it('navigates to the currency screen when tapped', () => {
-    const { getByText } = renderRow();
+  it('navigates to the currency screen when tapped', async () => {
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('Display currency: EUR'));
+    await fireEvent.press(getByText('Display currency: EUR'));
 
     expect(mockNavigate).toHaveBeenCalledWith('currency');
   });

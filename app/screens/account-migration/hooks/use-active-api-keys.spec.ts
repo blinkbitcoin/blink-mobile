@@ -31,7 +31,7 @@ describe('useActiveApiKeys', () => {
     jest.clearAllMocks();
   });
 
-  it('reports active keys when at least one is neither revoked nor expired', () => {
+  it('reports active keys when at least one is neither revoked nor expired', async () => {
     mockUseMigrationApiKeysQuery.mockReturnValue(
       queryResult([
         { id: '1', revoked: true, expired: false },
@@ -39,13 +39,13 @@ describe('useActiveApiKeys', () => {
       ]),
     );
 
-    const { result } = renderHook(() => useActiveApiKeys());
+    const { result } = await renderHook(() => useActiveApiKeys());
 
     expect(result.current.hasActiveApiKeys).toBe(true);
     expect(result.current.loading).toBe(false);
   });
 
-  it('reports no active keys when all are revoked or expired', () => {
+  it('reports no active keys when all are revoked or expired', async () => {
     mockUseMigrationApiKeysQuery.mockReturnValue(
       queryResult([
         { id: '1', revoked: true, expired: false },
@@ -53,23 +53,23 @@ describe('useActiveApiKeys', () => {
       ]),
     );
 
-    const { result } = renderHook(() => useActiveApiKeys());
+    const { result } = await renderHook(() => useActiveApiKeys());
 
     expect(result.current.hasActiveApiKeys).toBe(false);
   });
 
-  it('reports no active keys when the account has none', () => {
+  it('reports no active keys when the account has none', async () => {
     mockUseMigrationApiKeysQuery.mockReturnValue(queryResult([]));
 
-    const { result } = renderHook(() => useActiveApiKeys());
+    const { result } = await renderHook(() => useActiveApiKeys());
 
     expect(result.current.hasActiveApiKeys).toBe(false);
   });
 
-  it('reports no active keys and stays loading while the query is in flight', () => {
+  it('reports no active keys and stays loading while the query is in flight', async () => {
     mockUseMigrationApiKeysQuery.mockReturnValue(queryResult(undefined, true));
 
-    const { result } = renderHook(() => useActiveApiKeys());
+    const { result } = await renderHook(() => useActiveApiKeys());
 
     expect(result.current.hasActiveApiKeys).toBe(false);
     expect(result.current.loading).toBe(true);
@@ -77,31 +77,31 @@ describe('useActiveApiKeys', () => {
     expect(result.current.hasError).toBe(false);
   });
 
-  it('is ready once the query settles with data', () => {
+  it('is ready once the query settles with data', async () => {
     mockUseMigrationApiKeysQuery.mockReturnValue(queryResult([]));
 
-    const { result } = renderHook(() => useActiveApiKeys());
+    const { result } = await renderHook(() => useActiveApiKeys());
 
     expect(result.current.isReady).toBe(true);
     expect(result.current.hasError).toBe(false);
   });
 
-  it('flags an error and never reports ready when the query fails', () => {
+  it('flags an error and never reports ready when the query fails', async () => {
     mockUseMigrationApiKeysQuery.mockReturnValue(
       queryResult(undefined, false, new Error('network')),
     );
 
-    const { result } = renderHook(() => useActiveApiKeys());
+    const { result } = await renderHook(() => useActiveApiKeys());
 
     expect(result.current.hasError).toBe(true);
     expect(result.current.isReady).toBe(false);
     expect(result.current.hasActiveApiKeys).toBe(false);
   });
 
-  it("exposes the query's refetch for a manual retry", () => {
+  it("exposes the query's refetch for a manual retry", async () => {
     mockUseMigrationApiKeysQuery.mockReturnValue(queryResult([]));
 
-    const { result } = renderHook(() => useActiveApiKeys());
+    const { result } = await renderHook(() => useActiveApiKeys());
 
     expect(typeof result.current.refetch).toBe('function');
   });

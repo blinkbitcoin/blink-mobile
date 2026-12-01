@@ -43,7 +43,7 @@ describe('useBiometricGate', () => {
     mockIsSensorAvailable.mockResolvedValue(true);
 
     const onFailure = jest.fn();
-    renderHook(() =>
+    await renderHook(() =>
       useBiometricGate({
         description: 'test',
         onFailure,
@@ -68,7 +68,7 @@ describe('useBiometricGate', () => {
     mockIsSensorAvailable.mockResolvedValue(false);
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useBiometricGate({
         description: 'test',
         onFailure,
@@ -89,7 +89,7 @@ describe('useBiometricGate', () => {
     mockIsSensorAvailable.mockResolvedValue(false);
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useBiometricGate({
         description: 'test',
         onFailure,
@@ -107,7 +107,7 @@ describe('useBiometricGate', () => {
     mockIsSensorAvailable.mockResolvedValue(false);
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() => useBiometricGate({ description: 'test', onFailure }));
+    const { result } = await renderHook(() => useBiometricGate({ description: 'test', onFailure }));
 
     await act(async () => {});
 
@@ -119,7 +119,7 @@ describe('useBiometricGate', () => {
     mockIsSensorAvailable.mockResolvedValue(false);
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useBiometricGate({ description: 'test', onFailure, required: true }),
     );
 
@@ -136,7 +136,7 @@ describe('useBiometricGate', () => {
     });
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() => useBiometricGate({ description: 'test', onFailure }));
+    const { result } = await renderHook(() => useBiometricGate({ description: 'test', onFailure }));
 
     await act(async () => {});
 
@@ -148,7 +148,7 @@ describe('useBiometricGate', () => {
     mockIsSensorAvailable.mockRejectedValue(new Error('Permission denied'));
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() => useBiometricGate({ description: 'test', onFailure }));
+    const { result } = await renderHook(() => useBiometricGate({ description: 'test', onFailure }));
 
     await act(async () => {});
 
@@ -165,7 +165,7 @@ describe('useBiometricGate', () => {
     );
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() => useBiometricGate({ description: 'test', onFailure }));
+    const { result } = await renderHook(() => useBiometricGate({ description: 'test', onFailure }));
 
     await act(async () => {});
 
@@ -180,7 +180,7 @@ describe('useBiometricGate', () => {
     });
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() => useBiometricGate({ description: 'test', onFailure }));
+    const { result } = await renderHook(() => useBiometricGate({ description: 'test', onFailure }));
 
     await act(async () => {});
 
@@ -192,7 +192,7 @@ describe('useBiometricGate', () => {
     mockReadIsBiometricsEnabled.mockResolvedValue(biometricsSetting(false));
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useBiometricGate({ description: 'test', onFailure, onlyIfBiometricsEnabled: true }),
     );
 
@@ -212,7 +212,7 @@ describe('useBiometricGate', () => {
     });
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useBiometricGate({ description: 'test', onFailure, onlyIfBiometricsEnabled: true }),
     );
 
@@ -233,7 +233,7 @@ describe('useBiometricGate', () => {
     );
 
     const onFailure = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useBiometricGate({ description: 'test', onFailure, onlyIfBiometricsEnabled: true }),
     );
 

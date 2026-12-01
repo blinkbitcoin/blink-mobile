@@ -19,7 +19,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderWith = (deposit: PendingDeposit) =>
+const renderWith = async (deposit: PendingDeposit) =>
   render(
     <ThemeProvider theme={theme}>
       <DepositErrorMessage deposit={deposit} />
@@ -36,14 +36,14 @@ const baseDeposit: PendingDeposit = {
 };
 
 describe('DepositErrorMessage', () => {
-  it('renders nothing when there is no errorReason', () => {
-    const { toJSON } = renderWith({ ...baseDeposit, errorReason: null });
+  it('renders nothing when there is no errorReason', async () => {
+    const { toJSON } = await renderWith({ ...baseDeposit, errorReason: null });
 
     expect(toJSON()).toBeNull();
   });
 
-  it('shows the fee-exceeded warning with the required fee', () => {
-    const { getByText } = renderWith({
+  it('shows the fee-exceeded warning with the required fee', async () => {
+    const { getByText } = await renderWith({
       ...baseDeposit,
       errorReason: DepositErrorReason.FeeExceeded,
       requiredFeeSats: 420,
@@ -52,8 +52,8 @@ describe('DepositErrorMessage', () => {
     expect(getByText('Network fee too high (need 420 sats)')).toBeTruthy();
   });
 
-  it('falls back to 0 sats when requiredFeeSats is missing', () => {
-    const { getByText } = renderWith({
+  it('falls back to 0 sats when requiredFeeSats is missing', async () => {
+    const { getByText } = await renderWith({
       ...baseDeposit,
       errorReason: DepositErrorReason.FeeExceeded,
     });
@@ -61,8 +61,8 @@ describe('DepositErrorMessage', () => {
     expect(getByText('Network fee too high (need 0 sats)')).toBeTruthy();
   });
 
-  it('shows the below-dust warning', () => {
-    const { getByText } = renderWith({
+  it('shows the below-dust warning', async () => {
+    const { getByText } = await renderWith({
       ...baseDeposit,
       errorReason: DepositErrorReason.BelowDust,
     });
@@ -70,8 +70,8 @@ describe('DepositErrorMessage', () => {
     expect(getByText('Deposit too small after fees')).toBeTruthy();
   });
 
-  it('shows the missing-utxo error', () => {
-    const { getByText } = renderWith({
+  it('shows the missing-utxo error', async () => {
+    const { getByText } = await renderWith({
       ...baseDeposit,
       errorReason: DepositErrorReason.MissingUtxo,
     });
@@ -79,8 +79,8 @@ describe('DepositErrorMessage', () => {
     expect(getByText('Deposit no longer available on network')).toBeTruthy();
   });
 
-  it('shows the generic error with the SDK-provided message when present', () => {
-    const { getByText } = renderWith({
+  it('shows the generic error with the SDK-provided message when present', async () => {
+    const { getByText } = await renderWith({
       ...baseDeposit,
       errorReason: DepositErrorReason.Generic,
       errorMessage: 'sdk bang',
@@ -89,8 +89,8 @@ describe('DepositErrorMessage', () => {
     expect(getByText('Unable to claim: sdk bang')).toBeTruthy();
   });
 
-  it('falls back to the default error copy when no SDK message is provided', () => {
-    const { getByText } = renderWith({
+  it('falls back to the default error copy when no SDK message is provided', async () => {
+    const { getByText } = await renderWith({
       ...baseDeposit,
       errorReason: DepositErrorReason.Generic,
     });

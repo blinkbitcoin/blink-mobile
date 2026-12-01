@@ -76,7 +76,7 @@ describe('useDepositActions', () => {
 
   describe('handleRefund — fee rate validation', () => {
     it('rejects when feeRateSatPerVb is 0 (regression)', async () => {
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const deposit = buildDeposit();
 
       let returned: boolean | undefined;
@@ -92,7 +92,7 @@ describe('useDepositActions', () => {
     });
 
     it('rejects when feeRateSatPerVb is negative', async () => {
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const deposit = buildDeposit();
 
       let returned: boolean | undefined;
@@ -105,7 +105,7 @@ describe('useDepositActions', () => {
     });
 
     it('does not reach SDK when address is empty', async () => {
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const deposit = buildDeposit();
 
       await act(async () => {
@@ -116,7 +116,7 @@ describe('useDepositActions', () => {
     });
 
     it('forwards positive fee rate and trimmed address to SDK', async () => {
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const deposit = buildDeposit();
 
       await act(async () => {
@@ -136,7 +136,7 @@ describe('useDepositActions', () => {
         errors: [{ message: 'rejected' }],
       });
 
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const deposit = buildDeposit({ errorReason: DepositErrorReason.Generic });
 
       let returned: boolean | undefined;
@@ -151,7 +151,7 @@ describe('useDepositActions', () => {
     });
 
     it('toasts success and returns true when SDK accepts', async () => {
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const deposit = buildDeposit();
 
       let returned: boolean | undefined;
@@ -171,7 +171,7 @@ describe('useDepositActions', () => {
 
   describe('handleClaim — max fee override', () => {
     it('overrides the auto-claim cap with the SDK-reported required fee', async () => {
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const deposit = buildDeposit({
         errorReason: DepositErrorReason.FeeExceeded,
         requiredFeeSats: 198,
@@ -188,7 +188,7 @@ describe('useDepositActions', () => {
     });
 
     it('claims without a fee override when no required fee is known', async () => {
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const deposit = buildDeposit();
 
       await act(async () => {
@@ -202,7 +202,7 @@ describe('useDepositActions', () => {
     });
 
     it('toasts success when the claim is accepted', async () => {
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const deposit = buildDeposit();
 
       await act(async () => {
@@ -220,7 +220,7 @@ describe('useDepositActions', () => {
         errors: [{ message: 'MaxDepositClaimFeeExceeded' }],
       });
 
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const deposit = buildDeposit({
         errorReason: DepositErrorReason.FeeExceeded,
         requiredFeeSats: 198,
@@ -245,7 +245,7 @@ describe('useDepositActions', () => {
         ],
       });
 
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
 
       await waitFor(() => expect(result.current.deposits).toHaveLength(1));
       expect(result.current.deposits[0].id).toBe('1');
@@ -256,7 +256,7 @@ describe('useDepositActions', () => {
     it('keeps the list empty and never lists deposits without listPendingDeposits', async () => {
       mockPayments.listPendingDeposits = undefined;
 
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       await act(async () => {});
 
       expect(result.current.deposits).toEqual([]);
@@ -266,7 +266,7 @@ describe('useDepositActions', () => {
     it('shows the generic error toast when claiming without claimDeposit', async () => {
       mockPayments.claimDeposit = undefined;
 
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       await act(async () => {
         await result.current.handleClaim(buildDeposit());
       });
@@ -279,7 +279,7 @@ describe('useDepositActions', () => {
     it('returns undefined without toasting when refunding without claimDeposit', async () => {
       mockPayments.claimDeposit = undefined;
 
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       let returned: boolean | undefined = true;
       await act(async () => {
         returned = await result.current.handleRefund(buildDeposit(), 'bc1qaddr', 5);
@@ -293,7 +293,7 @@ describe('useDepositActions', () => {
   describe('handleClaim — failure messages', () => {
     const claimFailing = async (deposit: PendingDeposit, errors?: { message: string }[]) => {
       mockClaimDeposit.mockResolvedValue({ status: PaymentResultStatus.Failed, errors });
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       await act(async () => {
         await result.current.handleClaim(deposit);
       });
@@ -344,7 +344,7 @@ describe('useDepositActions', () => {
 
     it('clears the busy state when the SDK throws', async () => {
       mockClaimDeposit.mockRejectedValue(new Error('boom'));
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
 
       await act(async () => {
         await expect(result.current.handleClaim(buildDeposit())).rejects.toThrow('boom');
@@ -358,7 +358,7 @@ describe('useDepositActions', () => {
   describe('handleRefund — failure messages', () => {
     const refundFailing = async (deposit: PendingDeposit, errors?: { message: string }[]) => {
       mockRefundDeposit.mockResolvedValue({ status: PaymentResultStatus.Failed, errors });
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       await act(async () => {
         await result.current.handleRefund(deposit, 'bc1qaddr', 5);
       });
@@ -404,14 +404,14 @@ describe('useDepositActions', () => {
           resolveClaim = resolve;
         }),
       );
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       const { DepositActionType } = result.current;
 
       expect(result.current.isBusy).toBe(false);
       expect(result.current.isProcessing('deposit-1', DepositActionType.Claim)).toBe(false);
 
       let pending: Promise<void> = Promise.resolve();
-      act(() => {
+      await act(() => {
         pending = result.current.handleClaim(buildDeposit());
       });
 
@@ -429,7 +429,7 @@ describe('useDepositActions', () => {
     });
 
     it('refreshes the list after a successful claim and refund', async () => {
-      const { result } = renderHook(() => useDepositActions());
+      const { result } = await renderHook(() => useDepositActions());
       await act(async () => {});
       expect(mockListPendingDeposits).toHaveBeenCalledTimes(1);
 

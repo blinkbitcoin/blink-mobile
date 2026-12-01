@@ -34,16 +34,16 @@ describe('FeatureItem', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(
         <FeatureItem feature={{ icon: 'check-badge', title: 'Free ATM withdrawals' }} />,
       );
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the feature title', () => {
-      const { getByText } = render(
+    it('displays the feature title', async () => {
+      const { getByText } = await render(
         <FeatureItem feature={{ icon: 'check-badge', title: 'Free ATM withdrawals' }} />,
       );
 
@@ -52,24 +52,24 @@ describe('FeatureItem', () => {
   });
 
   describe('icon variations', () => {
-    it('renders with check-badge icon', () => {
-      const { getByTestId } = render(
+    it('renders with check-badge icon', async () => {
+      const { getByTestId } = await render(
         <FeatureItem feature={{ icon: 'check-badge', title: 'Feature A' }} />,
       );
 
       expect(getByTestId('galoy-icon-check-badge')).toBeTruthy();
     });
 
-    it('renders with btc-hand icon', () => {
-      const { getByTestId } = render(
+    it('renders with btc-hand icon', async () => {
+      const { getByTestId } = await render(
         <FeatureItem feature={{ icon: 'btc-hand', title: 'Feature B' }} />,
       );
 
       expect(getByTestId('galoy-icon-btc-hand')).toBeTruthy();
     });
 
-    it('renders with heart-outline icon', () => {
-      const { getByTestId } = render(
+    it('renders with heart-outline icon', async () => {
+      const { getByTestId } = await render(
         <FeatureItem feature={{ icon: 'heart-outline', title: 'Feature C' }} />,
       );
 
@@ -78,11 +78,11 @@ describe('FeatureItem', () => {
   });
 
   describe('title variations', () => {
-    it('renders with long title text', () => {
+    it('renders with long title text', async () => {
       const longTitle =
         'This is a very long feature title that should still render correctly without any layout issues in the component';
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <FeatureItem feature={{ icon: 'check-badge', title: longTitle }} />,
       );
 

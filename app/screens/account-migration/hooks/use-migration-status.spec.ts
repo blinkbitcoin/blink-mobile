@@ -29,19 +29,19 @@ describe('useMigrationStatus', () => {
     mockIsAuthed = true;
   });
 
-  it('serves the phase the server reported', () => {
+  it('serves the phase the server reported', async () => {
     mockUseMigrationStatusQuery.mockReturnValue(migrationWith(MigrationStatus.InProgress));
 
-    const { result } = renderHook(() => useMigrationStatus());
+    const { result } = await renderHook(() => useMigrationStatus());
 
     expect(result.current.status).toBe(MigrationStatus.InProgress);
     expect(result.current.loading).toBe(false);
   });
 
-  it('reports loading while the query is in flight, with no status yet', () => {
+  it('reports loading while the query is in flight, with no status yet', async () => {
     mockUseMigrationStatusQuery.mockReturnValue({ data: undefined, loading: true });
 
-    const { result } = renderHook(() => useMigrationStatus());
+    const { result } = await renderHook(() => useMigrationStatus());
 
     expect(result.current.status).toBeNull();
     expect(result.current.loading).toBe(true);
@@ -49,22 +49,22 @@ describe('useMigrationStatus', () => {
 
   /** A null status is "the server has not said", and the hook must not turn that into
    *  NOT_STARTED: only the server decides how far this account has gone. */
-  it('stays without a status when the server reports no migration node', () => {
+  it('stays without a status when the server reports no migration node', async () => {
     mockUseMigrationStatusQuery.mockReturnValue({
       data: { migration: null },
       loading: false,
     });
 
-    const { result } = renderHook(() => useMigrationStatus());
+    const { result } = await renderHook(() => useMigrationStatus());
 
     expect(result.current.status).toBeNull();
   });
 
-  it('skips the query while the user is not authenticated', () => {
+  it('skips the query while the user is not authenticated', async () => {
     mockIsAuthed = false;
     mockUseMigrationStatusQuery.mockReturnValue({ data: undefined, loading: false });
 
-    const { result } = renderHook(() => useMigrationStatus());
+    const { result } = await renderHook(() => useMigrationStatus());
 
     expect(mockUseMigrationStatusQuery).toHaveBeenCalledWith({
       skip: true,
@@ -75,10 +75,10 @@ describe('useMigrationStatus', () => {
   });
 
   /** Readers who cannot act on the answer should not be asking for it on every launch. */
-  it('skips the query when the caller says the question does not apply', () => {
+  it('skips the query when the caller says the question does not apply', async () => {
     mockUseMigrationStatusQuery.mockReturnValue({ data: undefined, loading: false });
 
-    const { result } = renderHook(() => useMigrationStatus({ skip: true }));
+    const { result } = await renderHook(() => useMigrationStatus({ skip: true }));
 
     expect(mockUseMigrationStatusQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
@@ -88,30 +88,30 @@ describe('useMigrationStatus', () => {
 
   /** The transfer screen watches a phase it expects to move; every other reader wants
    *  one read per mount. */
-  it('re-reads on the interval a caller asks for', () => {
+  it('re-reads on the interval a caller asks for', async () => {
     mockUseMigrationStatusQuery.mockReturnValue(migrationWith(MigrationStatus.Transferring));
 
-    renderHook(() => useMigrationStatus({ pollInterval: 2000 }));
+    await renderHook(() => useMigrationStatus({ pollInterval: 2000 }));
 
     expect(mockUseMigrationStatusQuery).toHaveBeenCalledWith(
       expect.objectContaining({ pollInterval: 2000 }),
     );
   });
 
-  it('reads once per mount when no interval is asked for', () => {
+  it('reads once per mount when no interval is asked for', async () => {
     mockUseMigrationStatusQuery.mockReturnValue(migrationWith(MigrationStatus.NotStarted));
 
-    renderHook(() => useMigrationStatus());
+    await renderHook(() => useMigrationStatus());
 
     expect(mockUseMigrationStatusQuery).toHaveBeenCalledWith(
       expect.objectContaining({ pollInterval: undefined }),
     );
   });
 
-  it("fetches without touching the cache so one account's phase never locks another", () => {
+  it("fetches without touching the cache so one account's phase never locks another", async () => {
     mockUseMigrationStatusQuery.mockReturnValue(migrationWith(MigrationStatus.NotStarted));
 
-    renderHook(() => useMigrationStatus());
+    await renderHook(() => useMigrationStatus());
 
     expect(mockUseMigrationStatusQuery).toHaveBeenCalledWith({
       skip: false,
@@ -133,7 +133,7 @@ describe('useMigrationStatus', () => {
       refetch,
     });
 
-    const { result } = renderHook(() => useMigrationStatus());
+    const { result } = await renderHook(() => useMigrationStatus());
 
     expect(result.current.status).toBeNull();
     expect(result.current.error).toBe(error);
@@ -148,7 +148,7 @@ describe('useMigrationStatus', () => {
       refetch,
     });
 
-    const { result } = renderHook(() => useMigrationStatus());
+    const { result } = await renderHook(() => useMigrationStatus());
 
     await expect(result.current.refetch()).resolves.toBeNull();
     expect(refetch).toHaveBeenCalledTimes(1);

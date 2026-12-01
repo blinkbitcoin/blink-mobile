@@ -1,7 +1,6 @@
 import { BackupNudgeModal } from '@app/components/backup-nudge-modal';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
-import { TouchableOpacity } from 'react-native';
 
 const mockNavigate = jest.fn();
 
@@ -84,20 +83,22 @@ describe('BackupNudgeModal', () => {
     jest.clearAllMocks();
   });
 
-  it('renders when visible', () => {
-    const { getByTestId } = render(<BackupNudgeModal isVisible={true} onClose={jest.fn()} />);
+  it('renders when visible', async () => {
+    const { getByTestId } = await render(<BackupNudgeModal isVisible={true} onClose={jest.fn()} />);
 
     expect(getByTestId('modal')).toBeTruthy();
   });
 
-  it('does not render when not visible', () => {
-    const { queryByTestId } = render(<BackupNudgeModal isVisible={false} onClose={jest.fn()} />);
+  it('does not render when not visible', async () => {
+    const { queryByTestId } = await render(
+      <BackupNudgeModal isVisible={false} onClose={jest.fn()} />,
+    );
 
     expect(queryByTestId('modal')).toBeNull();
   });
 
-  it('renders title and description', () => {
-    const { getByText } = render(<BackupNudgeModal isVisible={true} onClose={jest.fn()} />);
+  it('renders title and description', async () => {
+    const { getByText } = await render(<BackupNudgeModal isVisible={true} onClose={jest.fn()} />);
 
     expect(getByText('Secure your funds')).toBeTruthy();
     expect(
@@ -107,17 +108,17 @@ describe('BackupNudgeModal', () => {
     ).toBeTruthy();
   });
 
-  it('renders secure wallet button', () => {
-    const { getByText } = render(<BackupNudgeModal isVisible={true} onClose={jest.fn()} />);
+  it('renders secure wallet button', async () => {
+    const { getByText } = await render(<BackupNudgeModal isVisible={true} onClose={jest.fn()} />);
 
     expect(getByText('Secure wallet')).toBeTruthy();
   });
 
-  it('navigates to the backup method screen without dismissing on button press', () => {
+  it('navigates to the backup method screen without dismissing on button press', async () => {
     const onClose = jest.fn();
-    const { getByTestId } = render(<BackupNudgeModal isVisible={true} onClose={onClose} />);
+    const { getByTestId } = await render(<BackupNudgeModal isVisible={true} onClose={onClose} />);
 
-    fireEvent.press(getByTestId('secure-button'));
+    await fireEvent.press(getByTestId('secure-button'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupMethod');
     // Starting the backup flow is not finishing it: a user who backs out of the
@@ -126,20 +127,27 @@ describe('BackupNudgeModal', () => {
   });
 
   // The close affordance is CustomModal's own TouchableOpacity around a "close"
-  // GaloyIcon, which this suite mocks away - hence matching by type. This is the
-  // path the original bug report could not escape, so it stays covered here.
-  it('dismisses on close button press', () => {
+  // GaloyIcon, which this suite mocks away - hence matching the touchable's host
+  // View (accessible, with an onClick handler). This is the path the original bug
+  // report could not escape, so it stays covered here.
+  it('dismisses on close button press', async () => {
     const onClose = jest.fn();
-    const view = render(<BackupNudgeModal isVisible={true} onClose={onClose} />);
+    const view = await render(<BackupNudgeModal isVisible={true} onClose={onClose} />);
 
-    fireEvent.press(view.UNSAFE_getAllByType(TouchableOpacity)[0]);
+    const [closeTouchable] = view.container.queryAll(
+      (node) =>
+        node.type === 'View' &&
+        node.props.accessible === true &&
+        typeof node.props.onClick === 'function',
+    );
+    await fireEvent.press(closeTouchable);
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('uses primary color for warning icon', () => {
-    render(<BackupNudgeModal isVisible={true} onClose={jest.fn()} />);
+  it('uses primary color for warning icon', async () => {
+    await render(<BackupNudgeModal isVisible={true} onClose={jest.fn()} />);
 
     expect(mockGaloyIcon).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -98,7 +98,7 @@ jest.mock('@app/components/map-component', () => {
 const mockedCheck = check as jest.MockedFunction<typeof check>;
 const mockedGetUserRegion = getUserRegion as jest.MockedFunction<typeof getUserRegion>;
 
-const waitForMap = () =>
+const waitForMap = async () =>
   waitFor(() => {
     if (!capturedMapProps) throw new Error('MapComponent not yet mounted');
   });
@@ -115,14 +115,14 @@ describe('MapScreen', () => {
   });
 
   it('excludes the bottom safe-area edge the tab bar already reserves', async () => {
-    render(<MapScreen />);
+    await render(<MapScreen />);
     await waitForMap();
 
     expect(capturedScreenProps?.edges).toEqual(['left', 'right']);
   });
 
   it('falls back to the last viewed region when location is denied', async () => {
-    render(<MapScreen />);
+    await render(<MapScreen />);
     await waitForMap();
 
     expect(capturedMapProps?.userLocation).toEqual({
@@ -136,7 +136,7 @@ describe('MapScreen', () => {
   it("withholds the user's coordinates when location was never granted", async () => {
     // The place sheet only trusts the device clock for nearby places, so an
     // absent fix has to stay absent rather than default to the map centre.
-    render(<MapScreen />);
+    await render(<MapScreen />);
     await waitForMap();
 
     expect(capturedMapProps?.userCoords).toBeUndefined();
@@ -154,7 +154,7 @@ describe('MapScreen', () => {
       }),
     );
 
-    render(<MapScreen />);
+    await render(<MapScreen />);
     await waitForMap();
 
     expect(capturedMapProps?.userCoords).toEqual({ latitude: 51.5, longitude: -0.12 });
@@ -162,7 +162,7 @@ describe('MapScreen', () => {
 
   describe('initial region', () => {
     const renderMap = async () => {
-      render(<MapScreen />);
+      await render(<MapScreen />);
       await waitForMap();
     };
 
@@ -207,7 +207,7 @@ describe('MapScreen', () => {
     mockedCheck.mockResolvedValue(RESULTS.GRANTED);
     mockedGetUserRegion.mockImplementation((callback) => callback(undefined));
 
-    render(<MapScreen />);
+    await render(<MapScreen />);
     await waitForMap();
 
     expect(mockedGetUserRegion).toHaveBeenCalledTimes(1);
@@ -217,7 +217,7 @@ describe('MapScreen', () => {
   });
 
   it('does not look up the device position while permission is not granted', async () => {
-    render(<MapScreen />);
+    await render(<MapScreen />);
     await waitForMap();
 
     expect(mockedCheck).toHaveBeenCalledWith('LOCATION');
@@ -235,7 +235,7 @@ describe('MapScreen', () => {
       }),
     );
 
-    render(<MapScreen />);
+    await render(<MapScreen />);
     await waitForMap();
 
     expect(capturedMapProps?.userLocation).toEqual(EL_ZONTE_COORDS);
@@ -245,10 +245,10 @@ describe('MapScreen', () => {
 
   it('hands the map an alert for location errors', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-    render(<MapScreen />);
+    await render(<MapScreen />);
     await waitForMap();
 
-    act(() => {
+    await act(() => {
       (capturedMapProps?.alertOnLocationError as (() => void) | undefined)?.();
     });
 
@@ -257,10 +257,10 @@ describe('MapScreen', () => {
   });
 
   it('lets the map update the permission status it was handed', async () => {
-    render(<MapScreen />);
+    await render(<MapScreen />);
     await waitForMap();
 
-    act(() => {
+    await act(() => {
       (capturedMapProps?.setPermissionsStatus as ((s: PermissionStatus) => void) | undefined)?.(
         RESULTS.GRANTED,
       );

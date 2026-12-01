@@ -22,7 +22,7 @@ jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: readonly unknown[]) => mockReportError(...args),
 }));
 
-const renderHeaderRight = () => {
+const renderHeaderRight = async () => {
   const calls = mockSetOptions.mock.calls;
   const lastOptions = calls[calls.length - 1]?.[0];
   if (!lastOptions?.headerRight) throw new Error('headerRight was not set');
@@ -90,7 +90,7 @@ describe('BackupPhraseScreen', () => {
     it('falls back to step 1 when the route delivers no params', async () => {
       mockHasParams = false;
 
-      const { getByText, queryByText } = render(
+      const { getByText, queryByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -113,7 +113,7 @@ describe('BackupPhraseScreen', () => {
     it('falls back to step 1 when the route delivers an out-of-range step', async () => {
       mockStep = 7;
 
-      const { getByText, queryByText } = render(
+      const { getByText, queryByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -126,7 +126,7 @@ describe('BackupPhraseScreen', () => {
     });
 
     it('does not report valid params', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -139,7 +139,7 @@ describe('BackupPhraseScreen', () => {
 
   describe('step 1', () => {
     it('renders first 6 words', async () => {
-      const { getByText, queryByText } = render(
+      const { getByText, queryByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -152,7 +152,7 @@ describe('BackupPhraseScreen', () => {
     });
 
     it('shows Continue button when timer expired', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -163,21 +163,21 @@ describe('BackupPhraseScreen', () => {
     });
 
     it('navigates to step 2 on continue press', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
       );
       await flushEffects();
 
-      fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.continueButton()));
+      await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.continueButton()));
       expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupPhrase', { step: 2 });
     });
 
     it('shows countdown in button when timer is active', async () => {
       mockCountdown = { remainingSeconds: 5, isExpired: false };
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -190,14 +190,14 @@ describe('BackupPhraseScreen', () => {
     it('disables button during countdown', async () => {
       mockCountdown = { remainingSeconds: 5, isExpired: false };
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
       );
       await flushEffects();
 
-      fireEvent.press(getByText(new RegExp(LL.BackupScreen.ManualBackup.Phrase.saveItNow())));
+      await fireEvent.press(getByText(new RegExp(LL.BackupScreen.ManualBackup.Phrase.saveItNow())));
       expect(mockNavigate).not.toHaveBeenCalled();
     });
   });
@@ -208,7 +208,7 @@ describe('BackupPhraseScreen', () => {
     });
 
     it('renders last 6 words', async () => {
-      const { getByText, queryByText } = render(
+      const { getByText, queryByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -221,7 +221,7 @@ describe('BackupPhraseScreen', () => {
     });
 
     it('shows I have saved it button', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -232,7 +232,7 @@ describe('BackupPhraseScreen', () => {
     });
 
     it('navigates to confirm screen on button press', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -240,7 +240,7 @@ describe('BackupPhraseScreen', () => {
       await flushEffects();
 
       await waitFor(() => expect(getByText('ritual')).toBeTruthy());
-      fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.savedConfirm()));
+      await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.savedConfirm()));
       expect(mockNavigate).toHaveBeenCalledWith(
         'selfCustodialBackupPhraseConfirm',
         expect.objectContaining({
@@ -257,19 +257,19 @@ describe('BackupPhraseScreen', () => {
 
   describe('shared', () => {
     it('renders copy button in the header', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
       );
       await flushEffects();
 
-      const { getByText } = renderHeaderRight();
+      const { getByText } = await renderHeaderRight();
       expect(getByText(LL.BackupScreen.ManualBackup.Phrase.copy())).toBeTruthy();
     });
 
     it('calls copyToClipboard when copy button is pressed', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -277,8 +277,8 @@ describe('BackupPhraseScreen', () => {
       await flushEffects();
 
       await waitFor(() => expect(getByText('youth')).toBeTruthy());
-      const { getByText: getHeaderText } = renderHeaderRight();
-      fireEvent.press(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy()));
+      const { getByText: getHeaderText } = await renderHeaderRight();
+      await fireEvent.press(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy()));
       expect(mockCopyToClipboard).toHaveBeenCalledWith(
         expect.objectContaining({
           content: expect.stringContaining('youth'),
@@ -288,14 +288,14 @@ describe('BackupPhraseScreen', () => {
     });
 
     it('announces the Copy button by its visible label, not the test id', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
       );
       await flushEffects();
 
-      const { getByTestId } = renderHeaderRight();
+      const { getByTestId } = await renderHeaderRight();
       const button = getByTestId('backup-phrase-copy');
       // `testProps` sets accessibilityLabel to the test id; the explicit
       // accessibilityLabel after the spread must win.
@@ -304,7 +304,7 @@ describe('BackupPhraseScreen', () => {
     });
 
     it('renders spark compatible link', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
@@ -314,20 +314,20 @@ describe('BackupPhraseScreen', () => {
       expect(getByText(LL.BackupScreen.ManualBackup.Phrase.sparkCompatibleLink())).toBeTruthy();
     });
 
-    it('opens the spark-compatible link from the info banner', () => {
-      const { getByText } = render(
+    it('opens the spark-compatible link from the info banner', async () => {
+      const { getByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,
       );
 
-      fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.sparkCompatibleLink()));
+      await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.sparkCompatibleLink()));
 
       expect(mockOpenExternalUrl).toHaveBeenCalledWith('https://example.com');
     });
 
-    it('renders the do-not-share warning card', () => {
-      const { getByText } = render(
+    it('renders the do-not-share warning card', async () => {
+      const { getByText } = await render(
         <ContextForScreen>
           <BackupPhraseScreen />
         </ContextForScreen>,

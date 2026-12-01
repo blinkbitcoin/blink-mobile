@@ -3,8 +3,6 @@ import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { EarnMapScreen } from '@app/screens/earns-map-screen';
 import { useQuizServer } from '@app/screens/earns-map-screen/use-quiz-server';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { ReactTestInstance } from 'react-test-renderer';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -26,16 +24,16 @@ jest.mock('@react-navigation/native', () => {
 jest.mock('@app/screens/earns-map-screen/use-quiz-server', () => ({
   useQuizServer: jest.fn(),
 }));
-const findPressableParent = (node: ReactTestInstance | null): ReactTestInstance => {
-  let current: ReactTestInstance | null = node;
-  while (current && !current.props?.onPress) {
-    current = current.parent;
-  }
-  if (!current) {
-    throw new Error('Pressable parent not found');
-  }
-  return current;
-};
+// SafeAreaView stands in as a host element carrying the props Screen hands it,
+// since the native host only receives the edges already converted to a mode map.
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual('react-native-safe-area-context');
+  const ReactNs = jest.requireActual<typeof import('react')>('react');
+  return {
+    ...actual,
+    SafeAreaView: (props: Record<string, unknown>) => ReactNs.createElement('SafeAreaView', props),
+  };
+});
 describe('EarnMapScreen', () => {
   const mockedUseQuizServer = useQuizServer as jest.MockedFunction<typeof useQuizServer>;
   let LL: ReturnType<typeof i18nObject>;
@@ -44,20 +42,21 @@ describe('EarnMapScreen', () => {
     LL = i18nObject('en');
     mockNavigate.mockClear();
   });
-  it('excludes the bottom safe-area edge on the loading screen', () => {
+  it('excludes the bottom safe-area edge on the loading screen', async () => {
     mockedUseQuizServer.mockReturnValue({
       loading: true,
       earnedSats: 0,
       quizServerData: [],
     });
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getAllByType } = render(
+    const { container } = await render(
       <ContextForScreen>
         <EarnMapScreen />
       </ContextForScreen>,
     );
 
-    const edges = UNSAFE_getAllByType(SafeAreaView).map((view) => view.props.edges);
+    const edges = container
+      .queryAll((node) => node.type === 'SafeAreaView')
+      .map((view) => view.props.edges);
     expect(edges).toContainEqual(['left', 'right']);
   });
   it('closes the one-section-per-day modal when continuing without rewards', async () => {
@@ -145,7 +144,7 @@ describe('EarnMapScreen', () => {
         },
       ],
     });
-    render(
+    await render(
       <ContextForScreen>
         <EarnMapScreen />
       </ContextForScreen>,
@@ -156,11 +155,12 @@ describe('EarnMapScreen', () => {
       expect(screen.getByText(sectionTitle)).toBeTruthy();
     });
     const sectionTitleNode = screen.getByText(sectionTitle);
-    fireEvent.press(findPressableParent(sectionTitleNode));
+    // The press bubbles from the title up to the section's onPress handler
+    await fireEvent.press(sectionTitleNode);
     await waitFor(() => {
       expect(screen.getByText(oneSectionTitle)).toBeTruthy();
     });
-    fireEvent.press(screen.getByText(LL.EarnScreen.continueNoRewards()));
+    await fireEvent.press(screen.getByText(LL.EarnScreen.continueNoRewards()));
     await waitFor(
       () => {
         expect(screen.queryByText(oneSectionTitle)).toBeNull();

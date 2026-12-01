@@ -17,8 +17,8 @@ describe('PressableCard', () => {
     timing.mockRestore();
   });
 
-  it('renders its children', () => {
-    const { getByText } = render(
+  it('renders its children', async () => {
+    const { getByText } = await render(
       <PressableCard onPress={jest.fn()}>
         <Text>Card content</Text>
       </PressableCard>,
@@ -27,15 +27,15 @@ describe('PressableCard', () => {
     expect(getByText('Card content')).toBeTruthy();
   });
 
-  it('shrinks the card to 95% over 200ms when pressed in, without firing onPress', () => {
+  it('shrinks the card to 95% over 200ms when pressed in, without firing onPress', async () => {
     const onPress = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       <PressableCard onPress={onPress}>
         <Text>Card content</Text>
       </PressableCard>,
     );
 
-    fireEvent(getByText('Card content'), 'pressIn');
+    await fireEvent(getByText('Card content'), 'pressIn');
 
     expect(onPress).not.toHaveBeenCalled();
     expect(timing).toHaveBeenCalledTimes(1);
@@ -46,15 +46,15 @@ describe('PressableCard', () => {
     expect(start).toHaveBeenCalledTimes(1);
   });
 
-  it('fires onPress on release and springs back to full size over 100ms', () => {
+  it('fires onPress on release and springs back to full size over 100ms', async () => {
     const onPress = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       <PressableCard onPress={onPress}>
         <Text>Card content</Text>
       </PressableCard>,
     );
 
-    fireEvent(getByText('Card content'), 'pressOut');
+    await fireEvent(getByText('Card content'), 'pressOut');
 
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(timing).toHaveBeenCalledWith(
@@ -64,15 +64,15 @@ describe('PressableCard', () => {
     expect(start).toHaveBeenCalledTimes(1);
   });
 
-  it('animates the same scale value it renders with', () => {
-    const { getByText } = render(
+  it('animates the same scale value it renders with', async () => {
+    const { getByText } = await render(
       <PressableCard onPress={jest.fn()}>
         <Text>Card content</Text>
       </PressableCard>,
     );
 
-    fireEvent(getByText('Card content'), 'pressIn');
-    fireEvent(getByText('Card content'), 'pressOut');
+    await fireEvent(getByText('Card content'), 'pressIn');
+    await fireEvent(getByText('Card content'), 'pressOut');
 
     const [[inValue], [outValue]] = timing.mock.calls;
     expect(inValue).toBe(outValue);

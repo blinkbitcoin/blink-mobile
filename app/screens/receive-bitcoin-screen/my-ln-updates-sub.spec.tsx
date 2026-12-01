@@ -39,10 +39,10 @@ describe('MyLnUpdateSub', () => {
     jest.clearAllMocks();
   });
 
-  it('provides an empty hash while the subscription has no data', () => {
+  it('provides an empty hash while the subscription has no data', async () => {
     mockUseMyLnUpdatesSubscription.mockReturnValue({ data: undefined });
 
-    render(
+    await render(
       <MyLnUpdateSub>
         <PaidHash />
       </MyLnUpdateSub>,
@@ -52,7 +52,7 @@ describe('MyLnUpdateSub', () => {
     expect(mockRefetchQueries).not.toHaveBeenCalled();
   });
 
-  it('ignores updates that are not lightning updates', () => {
+  it('ignores updates that are not lightning updates', async () => {
     mockUseMyLnUpdatesSubscription.mockReturnValue({
       data: {
         myUpdates: {
@@ -62,7 +62,7 @@ describe('MyLnUpdateSub', () => {
       },
     });
 
-    render(
+    await render(
       <MyLnUpdateSub>
         <PaidHash />
       </MyLnUpdateSub>,
@@ -72,12 +72,12 @@ describe('MyLnUpdateSub', () => {
     expect(mockRefetchQueries).not.toHaveBeenCalled();
   });
 
-  it('ignores a payload with no update', () => {
+  it('ignores a payload with no update', async () => {
     mockUseMyLnUpdatesSubscription.mockReturnValue({
       data: { myUpdates: { errors: [], update: null } },
     });
 
-    render(
+    await render(
       <MyLnUpdateSub>
         <PaidHash />
       </MyLnUpdateSub>,
@@ -87,10 +87,10 @@ describe('MyLnUpdateSub', () => {
     expect(mockRefetchQueries).not.toHaveBeenCalled();
   });
 
-  it('ignores lightning updates that are not paid', () => {
+  it('ignores lightning updates that are not paid', async () => {
     mockUseMyLnUpdatesSubscription.mockReturnValue(lnUpdate('PENDING', 'hash-pending'));
 
-    render(
+    await render(
       <MyLnUpdateSub>
         <PaidHash />
       </MyLnUpdateSub>,
@@ -100,10 +100,10 @@ describe('MyLnUpdateSub', () => {
     expect(mockRefetchQueries).not.toHaveBeenCalled();
   });
 
-  it('refetches the home screen and provides the hash when a lightning invoice is paid', () => {
+  it('refetches the home screen and provides the hash when a lightning invoice is paid', async () => {
     mockUseMyLnUpdatesSubscription.mockReturnValue(lnUpdate('PAID', 'hash-paid'));
 
-    render(
+    await render(
       <MyLnUpdateSub>
         <PaidHash />
       </MyLnUpdateSub>,
@@ -114,10 +114,10 @@ describe('MyLnUpdateSub', () => {
     expect(mockRefetchQueries).toHaveBeenCalledWith({ include: [HomeAuthedDocument] });
   });
 
-  it('keeps the last paid hash when a later update is not paid', () => {
+  it('keeps the last paid hash when a later update is not paid', async () => {
     mockUseMyLnUpdatesSubscription.mockReturnValue(lnUpdate('PAID', 'hash-first'));
 
-    const { rerender } = render(
+    const { rerender } = await render(
       <MyLnUpdateSub>
         <PaidHash />
       </MyLnUpdateSub>,
@@ -140,11 +140,11 @@ describe('withMyLnUpdateSub', () => {
     jest.clearAllMocks();
   });
 
-  it('wraps a component so it renders with its props inside the subscription provider', () => {
+  it('wraps a component so it renders with its props inside the subscription provider', async () => {
     mockUseMyLnUpdatesSubscription.mockReturnValue(lnUpdate('PAID', 'hash-wrapped'));
     const Wrapped = withMyLnUpdateSub(PaidHash);
 
-    render(<Wrapped label="wrapped" />);
+    await render(<Wrapped label="wrapped" />);
 
     expect(screen.getByTestId('hash')).toHaveTextContent('wrapped:[hash-wrapped]');
     expect(mockRefetchQueries).toHaveBeenCalledWith({ include: [HomeAuthedDocument] });

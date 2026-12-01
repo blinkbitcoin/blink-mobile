@@ -40,8 +40,8 @@ describe('FieldWithEvent', () => {
     openURL.mockRestore();
   });
 
-  it('renders the title and a plain value without a link or sub value', () => {
-    render(<FieldWithEvent title="Message" value="Thanks for your payment" />);
+  it('renders the title and a plain value without a link or sub value', async () => {
+    await render(<FieldWithEvent title="Message" value="Thanks for your payment" />);
 
     expect(screen.getByText('Message')).toBeTruthy();
     const value = screen.getByText('Thanks for your payment');
@@ -50,8 +50,8 @@ describe('FieldWithEvent', () => {
     expect(screen.queryByText(/^\(/)).toBeNull();
   });
 
-  it('splits a URL out of the value into a pressable link', () => {
-    render(<FieldWithEvent title="Url" value="Your receipt: https://example.com/r/1" />);
+  it('splits a URL out of the value into a pressable link', async () => {
+    await render(<FieldWithEvent title="Url" value="Your receipt: https://example.com/r/1" />);
 
     expect(screen.getByText('Your receipt:')).toBeTruthy();
     const link = screen.getByTestId(LINK_TEST_ID);
@@ -59,43 +59,45 @@ describe('FieldWithEvent', () => {
     expect(link.props.accessibilityLabel).toBe(LINK_TEST_ID);
     expect(flatStyle(link.props.style)).toMatchObject({ color: '#fc5805' });
 
-    fireEvent.press(link);
+    await fireEvent.press(link);
 
     expect(openURL).toHaveBeenCalledWith('https://example.com/r/1');
   });
 
-  it('keeps the inner double space when the URL sits mid-sentence', () => {
-    render(<FieldWithEvent title="Url" value="Open https://example.com now" />);
+  it('keeps the inner double space when the URL sits mid-sentence', async () => {
+    await render(<FieldWithEvent title="Url" value="Open https://example.com now" />);
 
     // Only the ends are trimmed, so the gap left by the URL stays doubled
     expect(screen.getByText('Open  now')).toBeTruthy();
     expect(screen.getByTestId(LINK_TEST_ID).props.children).toBe('https://example.com');
   });
 
-  it('matches http and upper-case schemes and only links the first URL', () => {
-    render(<FieldWithEvent title="Url" value="HTTP://first.example and http://second.example" />);
+  it('matches http and upper-case schemes and only links the first URL', async () => {
+    await render(
+      <FieldWithEvent title="Url" value="HTTP://first.example and http://second.example" />,
+    );
 
     expect(screen.getByTestId(LINK_TEST_ID).props.children).toBe('HTTP://first.example');
     expect(screen.getByText('and http://second.example')).toBeTruthy();
   });
 
-  it('renders only the link when the value is just a URL', () => {
-    const { toJSON } = render(<FieldWithEvent title="Url" value="https://example.com" />);
+  it('renders only the link when the value is just a URL', async () => {
+    const { toJSON } = await render(<FieldWithEvent title="Url" value="https://example.com" />);
 
     expect(screen.getByTestId(LINK_TEST_ID).props.children).toBe('https://example.com');
     // Title and link are the only Text nodes; the empty remainder renders no Text
     expect(JSON.stringify(toJSON()).match(/"type":"Text"/g)).toHaveLength(2);
   });
 
-  it('renders the sub value in parentheses', () => {
-    render(<FieldWithEvent title="Amount" value="1,000 sats" subValue="$0.50" />);
+  it('renders the sub value in parentheses', async () => {
+    await render(<FieldWithEvent title="Amount" value="1,000 sats" subValue="$0.50" />);
 
     const subValue = screen.getByText('($0.50)');
     expect(flatStyle(subValue.props.style)).toMatchObject({ marginTop: 2 });
   });
 
-  it('does not render an empty sub value', () => {
-    render(<FieldWithEvent title="Amount" value="1,000 sats" subValue="" />);
+  it('does not render an empty sub value', async () => {
+    await render(<FieldWithEvent title="Amount" value="1,000 sats" subValue="" />);
 
     expect(screen.queryByText('()')).toBeNull();
   });

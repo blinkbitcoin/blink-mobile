@@ -184,7 +184,7 @@ describe('MigrationGate pending-wallet integration', () => {
     });
     mockRegistryAccounts = [{ id: 'custodial-1' }, { id: 'sc-account-1' }];
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     await waitFor(() => expect(mockNavigateToCheckpoint).toHaveBeenCalledTimes(1));
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe('MigrationGate pending-wallet integration', () => {
     mockActiveAccount = { id: 'sc-wallet-1', type: 'selfCustodial' };
     mockRegistryAccounts = [{ id: 'custodial-1' }, { id: 'sc-wallet-1' }];
 
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     await waitFor(() =>
       expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -218,7 +218,7 @@ describe('MigrationGate pending-wallet integration', () => {
   /** The wiped-device signature end to end: an empty store (fresh reinstall) with the
    *  lock still set must end at support, never at another provisioned orphan. */
   it('hands over when the store holds no pending record at all', async () => {
-    render(<MigrationGate />);
+    await render(<MigrationGate />);
 
     await waitFor(() =>
       expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {

@@ -70,11 +70,22 @@ describe('useMigrationCheckpoint', () => {
   beforeEach(resetCheckpointMocks);
 
   it('starts with null checkpoint and loading true', async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    // The storage read is held open: the awaited render flushes a read that has
+    // already resolved, which would skip the loading state entirely.
+    let resolveLoad: (value: null) => void = () => {};
+    mockLoadCheckpoint.mockReturnValue(
+      new Promise<null>((resolve) => {
+        resolveLoad = resolve;
+      }),
+    );
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     expect(result.current.loading).toBe(true);
     expect(result.current.checkpoint).toBeNull();
 
+    await act(async () => {
+      resolveLoad(null);
+    });
     await waitFor(() => expect(result.current.loading).toBe(false));
   });
 
@@ -84,7 +95,7 @@ describe('useMigrationCheckpoint', () => {
       savedAt: Date.now(),
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -93,7 +104,7 @@ describe('useMigrationCheckpoint', () => {
   });
 
   it('sets loading false when no checkpoint found', async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -102,11 +113,11 @@ describe('useMigrationCheckpoint', () => {
   });
 
   it('saves checkpoint to storage', async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod);
     });
 
@@ -119,11 +130,11 @@ describe('useMigrationCheckpoint', () => {
   });
 
   it('persists and exposes the provisioned account id', async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.saveCheckpoint(MigrationCheckpoint.BackupMethod, {
         provisionedAccountId: 'sc-account-1',
       });
@@ -144,7 +155,7 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-2',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -152,11 +163,11 @@ describe('useMigrationCheckpoint', () => {
   });
 
   it('persists and exposes the expected receive figure', async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.saveCheckpoint(MigrationCheckpoint.BalancesOverview, {
         provisionedAccountId: 'sc-1',
         expectedReceiveSats: 21000,
@@ -180,7 +191,7 @@ describe('useMigrationCheckpoint', () => {
       expectedReceiveSats: 500,
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -198,11 +209,11 @@ describe('useMigrationCheckpoint', () => {
       expectedReceiveSats: 0,
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.saveCheckpoint(MigrationCheckpoint.BalancesOverview);
     });
 
@@ -217,7 +228,7 @@ describe('useMigrationCheckpoint', () => {
   it('reports the error and finishes loading when loadCheckpoint rejects', async () => {
     mockLoadCheckpoint.mockRejectedValue(new Error('corrupt'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(mockReportError).toHaveBeenCalledWith('Checkpoint load', expect.any(Error));
@@ -235,7 +246,7 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-2',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
     await waitFor(() => expect(result.current.hasError).toBe(true));
 
     await act(async () => {
@@ -253,7 +264,7 @@ describe('useMigrationCheckpoint', () => {
   it('keeps hasError raised while a refetch is still in flight', async () => {
     mockLoadCheckpoint.mockRejectedValueOnce(new Error('corrupt'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
     await waitFor(() => expect(result.current.hasError).toBe(true));
 
     let resolveReload: (stored: unknown) => void = () => {};
@@ -265,7 +276,7 @@ describe('useMigrationCheckpoint', () => {
     );
 
     let refetchDone: Promise<void> | undefined;
-    act(() => {
+    await act(() => {
       refetchDone = result.current.refetch();
     });
     expect(result.current.hasError).toBe(true);
@@ -280,7 +291,7 @@ describe('useMigrationCheckpoint', () => {
   it('resolves instead of rejecting when the refetched load fails again', async () => {
     mockLoadCheckpoint.mockRejectedValue(new Error('corrupt'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
     await waitFor(() => expect(result.current.hasError).toBe(true));
 
     /** The gate's retry runs Promise.all over every refetch; a rejection there would double-report
@@ -292,7 +303,7 @@ describe('useMigrationCheckpoint', () => {
   });
 
   it('resolves true when the storage write succeeds', async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     let saved: boolean | undefined;
@@ -306,7 +317,7 @@ describe('useMigrationCheckpoint', () => {
   it('reports the error and resolves false when saveCheckpointToStorage rejects', async () => {
     mockSaveCheckpointToStorage.mockRejectedValue(new Error('disk full'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     let saved: boolean | undefined;
@@ -321,7 +332,7 @@ describe('useMigrationCheckpoint', () => {
   it('refuses to save (resolves false) when the owner id has not resolved', async () => {
     mockOwnerId = null;
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     let saved: boolean | undefined;
@@ -343,7 +354,7 @@ describe('useMigrationCheckpoint', () => {
       custodialAccountId: 'custodial-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
@@ -363,11 +374,11 @@ describe('useMigrationCheckpoint', () => {
       savedAt: Date.now(),
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.clearCheckpoint();
     });
 
@@ -382,7 +393,7 @@ describe('useMigrationCheckpoint', () => {
     });
     mockClearCheckpointFromStorage.mockRejectedValue(new Error('remove failed'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -395,11 +406,11 @@ describe('useMigrationCheckpoint', () => {
   });
 
   it('navigates to the explainer when no checkpoint exists', async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.navigateToCheckpoint();
     });
 
@@ -413,11 +424,11 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.navigateToCheckpoint();
     });
 
@@ -431,11 +442,11 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.navigateToCheckpoint();
     });
 
@@ -449,11 +460,11 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.replaceToCheckpoint();
     });
 
@@ -468,11 +479,11 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.replaceToCheckpoint();
     });
 
@@ -485,11 +496,11 @@ describe('useMigrationCheckpoint', () => {
       savedAt: Date.now(),
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.navigateToCheckpoint();
     });
 
@@ -503,7 +514,7 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -513,7 +524,7 @@ describe('useMigrationCheckpoint', () => {
   it('has no resumable checkpoint when none is stored', async () => {
     mockLoadCheckpoint.mockResolvedValue(null);
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -526,7 +537,7 @@ describe('useMigrationCheckpoint', () => {
       savedAt: Date.now(),
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -540,7 +551,7 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -556,7 +567,7 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -570,7 +581,7 @@ describe('useMigrationCheckpoint', () => {
       savedAt: Date.now(),
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -585,7 +596,7 @@ describe('useMigrationCheckpoint', () => {
       custodialAccountId: 'custodial-2',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -593,7 +604,7 @@ describe('useMigrationCheckpoint', () => {
     expect(result.current.accountId).toBeNull();
     expect(result.current.hasResumableCheckpoint).toBe(false);
 
-    act(() => {
+    await act(() => {
       result.current.navigateToCheckpoint();
     });
 
@@ -608,7 +619,7 @@ describe('useMigrationCheckpoint', () => {
       custodialAccountId: 'custodial-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -626,7 +637,7 @@ describe('useMigrationCheckpoint', () => {
       custodialAccountId: 'custodial-2',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -640,7 +651,7 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -655,7 +666,7 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -663,7 +674,7 @@ describe('useMigrationCheckpoint', () => {
   });
 
   it('picks up a checkpoint saved elsewhere when the screen regains focus', async () => {
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.hasResumableCheckpoint).toBe(false);
@@ -691,7 +702,7 @@ describe('useMigrationCheckpoint', () => {
       custodialAccountId: 'custodial-1',
     });
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.hasResumableCheckpoint).toBe(true));
 
@@ -708,11 +719,11 @@ describe('useMigrationCheckpoint', () => {
   it('resumes from checkpoint after unmount and remount', async () => {
     mockLoadCheckpoint.mockResolvedValue(null);
 
-    const { result, unmount } = renderHook(() => useMigrationCheckpoint());
+    const { result, unmount } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.saveCheckpoint(MigrationCheckpoint.BackupAlerts);
     });
 
@@ -723,7 +734,7 @@ describe('useMigrationCheckpoint', () => {
       custodialAccountId: 'custodial-1',
     });
 
-    unmount();
+    await unmount();
 
     mockLoadCheckpoint.mockResolvedValue({
       step: MigrationCheckpoint.BackupAlerts,
@@ -731,13 +742,13 @@ describe('useMigrationCheckpoint', () => {
       accountId: 'sc-account-1',
     });
 
-    const { result: result2 } = renderHook(() => useMigrationCheckpoint());
+    const { result: result2 } = await renderHook(() => useMigrationCheckpoint());
 
     await waitFor(() => expect(result2.current.loading).toBe(false));
 
     expect(result2.current.checkpoint).toBe(MigrationCheckpoint.BackupAlerts);
 
-    act(() => {
+    await act(() => {
       result2.current.navigateToCheckpoint();
     });
 
@@ -752,8 +763,8 @@ describe('useMigrationCheckpoint', () => {
       }),
     );
 
-    const { unmount } = renderHook(() => useMigrationCheckpoint());
-    unmount();
+    const { unmount } = await renderHook(() => useMigrationCheckpoint());
+    await unmount();
 
     await act(async () => {
       rejectLoad(new Error('load failed'));
@@ -770,10 +781,10 @@ describe('useMigrationCheckpoint', () => {
       }),
     );
 
-    const { result, unmount } = renderHook(() => useMigrationCheckpoint());
+    const { result, unmount } = await renderHook(() => useMigrationCheckpoint());
 
     expect(result.current.loading).toBe(true);
-    unmount();
+    await unmount();
 
     await act(async () => {
       resolveLoad(null);
@@ -801,7 +812,7 @@ describe('useMigrationCheckpoint owner recovery', () => {
       }),
     );
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.accountId).toBeNull();
 
@@ -825,7 +836,7 @@ describe('useMigrationCheckpoint owner recovery', () => {
     mockOwnerId = null;
     mockRefetchOwnerId.mockRejectedValue(new Error('offline'));
 
-    const { result } = renderHook(() => useMigrationCheckpoint());
+    const { result } = await renderHook(() => useMigrationCheckpoint());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {

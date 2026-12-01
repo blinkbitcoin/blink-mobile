@@ -1,6 +1,6 @@
 import { useLnurlWithdraw } from '@app/screens/receive-bitcoin-screen/hooks/use-lnurl-withdraw';
 import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
 const mockLL = {
@@ -51,8 +51,8 @@ describe('useLnurlWithdraw', () => {
     jest.clearAllMocks();
   });
 
-  it('returns a function', () => {
-    const { result } = renderHook(() =>
+  it('returns a function', async () => {
+    const { result } = await renderHook(() =>
       useLnurlWithdraw(validPr as Parameters<typeof useLnurlWithdraw>[0]),
     );
 
@@ -63,7 +63,7 @@ describe('useLnurlWithdraw', () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
     const prNoData: MockPaymentRequest = { info: { data: null } };
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useLnurlWithdraw(prNoData as Parameters<typeof useLnurlWithdraw>[0]),
     );
 
@@ -78,7 +78,7 @@ describe('useLnurlWithdraw', () => {
   it('shows error when pr is null', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
 
-    const { result } = renderHook(() => useLnurlWithdraw(null));
+    const { result } = await renderHook(() => useLnurlWithdraw(null));
 
     await act(async () => {
       await result.current(validDestination as Parameters<ReturnType<typeof useLnurlWithdraw>>[0]);
@@ -98,7 +98,7 @@ describe('useLnurlWithdraw', () => {
       },
     };
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useLnurlWithdraw(prOnChain as Parameters<typeof useLnurlWithdraw>[0]),
     );
 
@@ -115,7 +115,7 @@ describe('useLnurlWithdraw', () => {
       json: () => Promise.resolve({ status: 'OK' }),
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useLnurlWithdraw(validPr as Parameters<typeof useLnurlWithdraw>[0]),
     );
 
@@ -132,7 +132,7 @@ describe('useLnurlWithdraw', () => {
   it('refuses a non-https callback without fetching it', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useLnurlWithdraw(validPr as Parameters<typeof useLnurlWithdraw>[0]),
     );
 
@@ -159,7 +159,7 @@ describe('useLnurlWithdraw', () => {
       text: () => Promise.resolve('server error'),
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useLnurlWithdraw(validPr as Parameters<typeof useLnurlWithdraw>[0]),
     );
 
@@ -185,7 +185,7 @@ describe('useLnurlWithdraw', () => {
       json: () => Promise.resolve({ status: 'ERROR', reason: 'Invalid k1' }),
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useLnurlWithdraw(validPr as Parameters<typeof useLnurlWithdraw>[0]),
     );
 
@@ -208,7 +208,7 @@ describe('useLnurlWithdraw', () => {
       json: () => Promise.resolve({ status: 'OK' }),
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useLnurlWithdraw(validPr as Parameters<typeof useLnurlWithdraw>[0]),
     );
 

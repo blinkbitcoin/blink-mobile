@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 
 jest.mock('@apollo/client', () => {
   const actual = jest.requireActual('@apollo/client');
@@ -114,7 +114,7 @@ describe('useTransactionSeenState', () => {
     };
   });
 
-  it('derives latest ids from provided transactions', () => {
+  it('derives latest ids from provided transactions', async () => {
     mockUseTxLastSeenQuery.mockReturnValue({
       data: { txLastSeen: { btcId: 'btc-old', usdId: 'usd-old' } },
     } as never);
@@ -125,7 +125,7 @@ describe('useTransactionSeenState', () => {
       buildTx({ id: 'usd-new', createdAt: 3, settlementCurrency: WalletCurrency.Usd }),
     ];
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useTransactionSeenState({
         accountId,
         isSelfCustodial: mockIsSelfCustodial,
@@ -140,7 +140,7 @@ describe('useTransactionSeenState', () => {
     expect(result.current.hasUnseenUsdTx).toBe(true);
   });
 
-  it('falls back to cached transactions when empty array is provided', () => {
+  it('falls back to cached transactions when empty array is provided', async () => {
     const pendingBtc = buildTx({
       id: 'pending-btc',
       createdAt: 10,
@@ -172,7 +172,7 @@ describe('useTransactionSeenState', () => {
       },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useTransactionSeenState({ accountId, isSelfCustodial: mockIsSelfCustodial }),
     );
 
@@ -181,7 +181,7 @@ describe('useTransactionSeenState', () => {
     expect(result.current.latestUsdTxId).toBe('settled-usd');
   });
 
-  it('falls back to only the pending transactions when the cache has no edges', () => {
+  it('falls back to only the pending transactions when the cache has no edges', async () => {
     mockClient.readQuery.mockReturnValue({
       me: {
         defaultAccount: {
@@ -191,14 +191,14 @@ describe('useTransactionSeenState', () => {
       },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useTransactionSeenState({ accountId, isSelfCustodial: mockIsSelfCustodial }),
     );
 
     expect(result.current.latestBtcTxId).toBe('pending-only');
   });
 
-  it('falls back to only the settled transactions when nothing is pending', () => {
+  it('falls back to only the settled transactions when nothing is pending', async () => {
     mockClient.readQuery.mockReturnValue({
       me: {
         defaultAccount: {
@@ -210,20 +210,20 @@ describe('useTransactionSeenState', () => {
       },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useTransactionSeenState({ accountId, isSelfCustodial: mockIsSelfCustodial }),
     );
 
     expect(result.current.latestBtcTxId).toBe('settled-only');
   });
 
-  it('handles transaction arrays', () => {
+  it('handles transaction arrays', async () => {
     const transactions = [
       buildTx({ id: 'btc-array', createdAt: 2, settlementCurrency: WalletCurrency.Btc }),
       buildTx({ id: 'usd-array', createdAt: 3, settlementCurrency: WalletCurrency.Usd }),
     ];
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useTransactionSeenState({
         accountId,
         isSelfCustodial: mockIsSelfCustodial,
@@ -235,15 +235,17 @@ describe('useTransactionSeenState', () => {
     expect(result.current.latestUsdTxId).toBe('usd-array');
   });
 
-  it('runs the last-seen query for the custodial account it is keyed by', () => {
-    renderHook(() => useTransactionSeenState({ accountId, isSelfCustodial: mockIsSelfCustodial }));
+  it('runs the last-seen query for the custodial account it is keyed by', async () => {
+    await renderHook(() =>
+      useTransactionSeenState({ accountId, isSelfCustodial: mockIsSelfCustodial }),
+    );
 
     expect(mockUseTxLastSeenQuery).toHaveBeenCalledWith(
       expect.objectContaining({ variables: { accountId }, skip: false }),
     );
   });
 
-  it('marks the latest transaction as seen for the requested currency', () => {
+  it('marks the latest transaction as seen for the requested currency', async () => {
     const transactions = [
       buildTx({
         id: 'btc-to-mark',
@@ -252,7 +254,7 @@ describe('useTransactionSeenState', () => {
       }),
     ];
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useTransactionSeenState({
         accountId,
         isSelfCustodial: mockIsSelfCustodial,
@@ -260,7 +262,7 @@ describe('useTransactionSeenState', () => {
       }),
     );
 
-    act(() => {
+    await act(() => {
       result.current.markTxSeen(WalletCurrency.Btc);
     });
 
@@ -288,7 +290,7 @@ describe('useTransactionSeenState', () => {
       mockIsSelfCustodial = true;
     });
 
-    it('reads the seen state from the device, not the Apollo cache', () => {
+    it('reads the seen state from the device, not the Apollo cache', async () => {
       mockUseTxLastSeenQuery.mockReturnValue({
         data: { txLastSeen: { btcId: 'sc-btc', usdId: 'sc-usd' } },
       } as never);
@@ -300,7 +302,7 @@ describe('useTransactionSeenState', () => {
         },
       };
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useTransactionSeenState({
           accountId,
           isSelfCustodial: mockIsSelfCustodial,
@@ -312,8 +314,8 @@ describe('useTransactionSeenState', () => {
       expect(result.current.hasUnseenUsdTx).toBe(true);
     });
 
-    it('skips the last-seen query instead of watching a cache nothing reads', () => {
-      renderHook(() =>
+    it('skips the last-seen query instead of watching a cache nothing reads', async () => {
+      await renderHook(() =>
         useTransactionSeenState({
           accountId,
           isSelfCustodial: mockIsSelfCustodial,
@@ -324,7 +326,7 @@ describe('useTransactionSeenState', () => {
       expect(mockUseTxLastSeenQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
     });
 
-    it('treats a stored transaction as already seen across a cold start', () => {
+    it('treats a stored transaction as already seen across a cold start', async () => {
       mockPersistentState = {
         ...defaultPersistentState,
         activeAccountId: SELF_CUSTODIAL_ACCOUNT_ID,
@@ -333,7 +335,7 @@ describe('useTransactionSeenState', () => {
         },
       };
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useTransactionSeenState({
           accountId,
           isSelfCustodial: mockIsSelfCustodial,
@@ -345,8 +347,8 @@ describe('useTransactionSeenState', () => {
       expect(result.current.hasUnseenUsdTx).toBe(false);
     });
 
-    it('treats an empty device store as nothing seen yet', () => {
-      const { result } = renderHook(() =>
+    it('treats an empty device store as nothing seen yet', async () => {
+      const { result } = await renderHook(() =>
         useTransactionSeenState({
           accountId,
           isSelfCustodial: mockIsSelfCustodial,
@@ -358,7 +360,7 @@ describe('useTransactionSeenState', () => {
       expect(result.current.hasUnseenBtcTx).toBe(true);
     });
 
-    it('never falls back to cached custodial transactions', () => {
+    it('never falls back to cached custodial transactions', async () => {
       mockClient.readQuery.mockReturnValue({
         me: {
           defaultAccount: {
@@ -368,7 +370,7 @@ describe('useTransactionSeenState', () => {
         },
       });
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useTransactionSeenState({ accountId, isSelfCustodial: mockIsSelfCustodial }),
       );
 
@@ -377,8 +379,8 @@ describe('useTransactionSeenState', () => {
       expect(result.current.hasUnseenBtcTx).toBe(false);
     });
 
-    it('marks seen on device instead of the Apollo cache', () => {
-      const { result } = renderHook(() =>
+    it('marks seen on device instead of the Apollo cache', async () => {
+      const { result } = await renderHook(() =>
         useTransactionSeenState({
           accountId,
           isSelfCustodial: mockIsSelfCustodial,
@@ -386,7 +388,7 @@ describe('useTransactionSeenState', () => {
         }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.markTxSeen(WalletCurrency.Btc);
       });
 
@@ -399,8 +401,8 @@ describe('useTransactionSeenState', () => {
       });
     });
 
-    it('does not mark anything when there is no transaction for the currency', () => {
-      const { result } = renderHook(() =>
+    it('does not mark anything when there is no transaction for the currency', async () => {
+      const { result } = await renderHook(() =>
         useTransactionSeenState({
           accountId,
           isSelfCustodial: mockIsSelfCustodial,
@@ -408,7 +410,7 @@ describe('useTransactionSeenState', () => {
         }),
       );
 
-      act(() => {
+      await act(() => {
         result.current.markTxSeen(WalletCurrency.Usd);
       });
 

@@ -1,5 +1,5 @@
 import { useHasTransitioned } from '@app/hooks/use-has-transitioned';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 
 let transitionEndListener: ((event: { data: { closing: boolean } }) => void) | undefined;
 const mockUnsubscribe = jest.fn();
@@ -22,32 +22,32 @@ describe('useHasTransitioned', () => {
     mockUnsubscribe.mockClear();
   });
 
-  it('starts false before the enter transition finishes', () => {
-    const { result } = renderHook(() => useHasTransitioned());
+  it('starts false before the enter transition finishes', async () => {
+    const { result } = await renderHook(() => useHasTransitioned());
 
     expect(result.current).toBe(false);
   });
 
-  it('becomes true when the enter transition finishes', () => {
-    const { result } = renderHook(() => useHasTransitioned());
+  it('becomes true when the enter transition finishes', async () => {
+    const { result } = await renderHook(() => useHasTransitioned());
 
-    act(() => transitionEndListener?.({ data: { closing: false } }));
+    await act(() => transitionEndListener?.({ data: { closing: false } }));
 
     expect(result.current).toBe(true);
   });
 
-  it('stays false on the closing transition', () => {
-    const { result } = renderHook(() => useHasTransitioned());
+  it('stays false on the closing transition', async () => {
+    const { result } = await renderHook(() => useHasTransitioned());
 
-    act(() => transitionEndListener?.({ data: { closing: true } }));
+    await act(() => transitionEndListener?.({ data: { closing: true } }));
 
     expect(result.current).toBe(false);
   });
 
-  it('unsubscribes from the listener on unmount', () => {
-    const { unmount } = renderHook(() => useHasTransitioned());
+  it('unsubscribes from the listener on unmount', async () => {
+    const { unmount } = await renderHook(() => useHasTransitioned());
 
-    unmount();
+    await unmount();
 
     expect(mockUnsubscribe).toHaveBeenCalledTimes(1);
   });

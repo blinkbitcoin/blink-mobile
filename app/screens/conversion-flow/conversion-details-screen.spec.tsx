@@ -108,10 +108,10 @@ jest.mock('@app/hooks/use-device-location', () => ({
 /** Both gates default to "allowed" so the rest of this file exercises the screen itself;
  *  the region-gate suite at the bottom is the one that varies them. */
 const mockDollarBalanceGuard = jest.fn(() => ({
-  isRestricted: false,
+  isGated: false,
   isRegionPending: false,
 }));
-const mockTransferGuard = jest.fn(() => ({ isBlocked: false, isRegionPending: false }));
+const mockTransferGuard = jest.fn(() => ({ isGated: false, isRegionPending: false }));
 
 jest.mock('@app/hooks/use-dollar-balance-restriction-guard', () => ({
   useDollarBalanceRestrictionGuard: () => mockDollarBalanceGuard(),
@@ -445,15 +445,15 @@ const createTestWrapper = (mocks: MockedResponse[]) => {
   return withMocks;
 };
 
-type GetByTestIdFn = ReturnType<typeof render>['getByTestId'];
+type GetByTestIdFn = Awaited<ReturnType<typeof render>>['getByTestId'];
 
-const pressKey = (getByTestId: GetByTestIdFn, key: string) => {
+const pressKey = async (getByTestId: GetByTestIdFn, key: string) => {
   const keyButton = getByTestId(`Key ${key}`);
-  fireEvent.press(keyButton);
+  await fireEvent.press(keyButton);
 };
 
-const pressKeys = (getByTestId: GetByTestIdFn, keys: string[]) => {
-  for (const key of keys) pressKey(getByTestId, key);
+const pressKeys = async (getByTestId: GetByTestIdFn, keys: string[]) => {
+  for (const key of keys) await pressKey(getByTestId, key);
 };
 
 type Field = 'from' | 'to' | 'currency';
@@ -580,17 +580,17 @@ const getInitialFromCurrency = (btcBalance: number, usdBalance: number) => {
 };
 
 const getFromInput = (
-  getByPlaceholderText: ReturnType<typeof render>['getByPlaceholderText'],
+  getByPlaceholderText: Awaited<ReturnType<typeof render>>['getByPlaceholderText'],
   fromCurrency: WalletCurrency,
 ) => getByPlaceholderText(fromCurrency === WalletCurrency.Btc ? '0 SAT' : '$0');
 
 const getToInput = (
-  getByPlaceholderText: ReturnType<typeof render>['getByPlaceholderText'],
+  getByPlaceholderText: Awaited<ReturnType<typeof render>>['getByPlaceholderText'],
   toCurrency: WalletCurrency,
 ) => getByPlaceholderText(toCurrency === WalletCurrency.Btc ? '0 SAT' : '$0');
 
 const getCurrencyInput = (
-  getByPlaceholderText: ReturnType<typeof render>['getByPlaceholderText'],
+  getByPlaceholderText: Awaited<ReturnType<typeof render>>['getByPlaceholderText'],
   displayCurrency: string,
 ) => getByPlaceholderText(`${getDisplaySymbol(displayCurrency)}0`);
 
@@ -602,7 +602,7 @@ const assertConversionValues = async ({
   displayCurrency,
   focusedField,
 }: {
-  getByPlaceholderText: ReturnType<typeof render>['getByPlaceholderText'];
+  getByPlaceholderText: Awaited<ReturnType<typeof render>>['getByPlaceholderText'];
   primary: PrimaryAmount;
   fromCurrency: WalletCurrency;
   toCurrency: WalletCurrency;
@@ -690,7 +690,7 @@ describe('Initial render with both wallets having balance', () => {
   it('renders with BTC as from wallet when both have balance', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId, getByPlaceholderText } = render(
+    const { getByTestId, getByPlaceholderText } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -707,7 +707,7 @@ describe('Initial render with both wallets having balance', () => {
   it('toggle button is enabled', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -724,7 +724,7 @@ describe('Initial render with both wallets having balance', () => {
   it('next button is disabled when no amount entered', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -741,7 +741,7 @@ describe('Initial render with both wallets having balance', () => {
   it('percentage buttons are rendered', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -767,7 +767,7 @@ describe('Initial render based on wallet balance', () => {
       }),
     );
 
-    const { getByTestId, getByPlaceholderText } = render(
+    const { getByTestId, getByPlaceholderText } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -788,7 +788,7 @@ describe('Initial render based on wallet balance', () => {
       }),
     );
 
-    const { getByTestId, getByPlaceholderText } = render(
+    const { getByTestId, getByPlaceholderText } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -820,7 +820,7 @@ describe('Toggle without amount - Critical bug test', () => {
   it('swaps placeholders correctly after toggle', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId, getByPlaceholderText } = render(
+    const { getByTestId, getByPlaceholderText } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -836,10 +836,10 @@ describe('Toggle without amount - Critical bug test', () => {
     const toggleButton = getByTestId('wallet-toggle-button');
 
     await act(async () => {
-      fireEvent.press(toggleButton);
+      await fireEvent.press(toggleButton);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(200);
     });
 
@@ -852,7 +852,7 @@ describe('Toggle without amount - Critical bug test', () => {
   it('toggle button remains enabled after toggle without amount', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -866,10 +866,10 @@ describe('Toggle without amount - Critical bug test', () => {
     expect(toggleButton.props.accessibilityState?.disabled).toBe(false);
 
     await act(async () => {
-      fireEvent.press(toggleButton);
+      await fireEvent.press(toggleButton);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(200);
     });
 
@@ -882,7 +882,7 @@ describe('Toggle without amount - Critical bug test', () => {
   it('next button remains disabled after toggle without amount', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -898,10 +898,10 @@ describe('Toggle without amount - Critical bug test', () => {
     const toggleButton = getByTestId('wallet-toggle-button');
 
     await act(async () => {
-      fireEvent.press(toggleButton);
+      await fireEvent.press(toggleButton);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(200);
     });
 
@@ -914,7 +914,7 @@ describe('Toggle without amount - Critical bug test', () => {
   it('handles multiple consecutive toggles without crashing', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -928,10 +928,10 @@ describe('Toggle without amount - Critical bug test', () => {
 
     for (let i = 0; i < 3; i += 1) {
       await act(async () => {
-        fireEvent.press(toggleButton);
+        await fireEvent.press(toggleButton);
       });
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(200);
       });
 
@@ -962,7 +962,7 @@ describe('Keyboard input and conversion verification', () => {
   it('keyboard keys are rendered and pressable', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -986,7 +986,7 @@ describe('Keyboard input and conversion verification', () => {
   it('entering amount via keyboard enables next button after debounce', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -997,10 +997,10 @@ describe('Keyboard input and conversion verification', () => {
     });
 
     await act(async () => {
-      pressKeys(getByTestId, ['1', '0', '0', '0', '0', '0']);
+      await pressKeys(getByTestId, ['1', '0', '0', '0', '0', '0']);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -1016,7 +1016,7 @@ describe('Keyboard input and conversion verification', () => {
   it('converts sats to USD when typing in BTC input', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId, getByPlaceholderText } = render(
+    const { getByTestId, getByPlaceholderText } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1029,15 +1029,15 @@ describe('Keyboard input and conversion verification', () => {
     const btcInput = getByPlaceholderText('0 SAT');
     const usdInput = getByPlaceholderText('$0');
 
-    act(() => {
-      fireEvent(btcInput, 'focus');
+    await act(async () => {
+      await fireEvent(btcInput, 'focus');
     });
 
     await act(async () => {
-      pressKeys(getByTestId, ['1', '0', '0', '0', '0', '0']);
+      await pressKeys(getByTestId, ['1', '0', '0', '0', '0', '0']);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -1068,7 +1068,7 @@ describe('Toggle then enter amount - Original bug scenario', () => {
   it('toggle without amount, then enter amount - conversion should work', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId, getByPlaceholderText } = render(
+    const { getByTestId, getByPlaceholderText } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1078,30 +1078,30 @@ describe('Toggle then enter amount - Original bug scenario', () => {
       expect(getByTestId('wallet-toggle-button')).toBeTruthy();
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(100);
     });
 
     const toggleButton = getByTestId('wallet-toggle-button');
 
     await act(async () => {
-      fireEvent.press(toggleButton);
+      await fireEvent.press(toggleButton);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(200);
     });
 
     const btcInput = getByPlaceholderText('0 SAT');
-    act(() => {
-      fireEvent(btcInput, 'focus');
+    await act(async () => {
+      await fireEvent(btcInput, 'focus');
     });
 
     await act(async () => {
-      pressKeys(getByTestId, ['1', '0', '0', '0', '0', '0']);
+      await pressKeys(getByTestId, ['1', '0', '0', '0', '0', '0']);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -1139,7 +1139,7 @@ describe('USD input converts to SAT', () => {
   it('converts USD to sats when typing in USD input', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId, getByPlaceholderText } = render(
+    const { getByTestId, getByPlaceholderText } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1152,15 +1152,15 @@ describe('USD input converts to SAT', () => {
     const usdInput = getByPlaceholderText('$0');
     const btcInput = getByPlaceholderText('0 SAT');
 
-    act(() => {
-      fireEvent(usdInput, 'focus');
+    await act(async () => {
+      await fireEvent(usdInput, 'focus');
     });
 
     await act(async () => {
-      pressKeys(getByTestId, ['0', '.', '0', '1']);
+      await pressKeys(getByTestId, ['0', '.', '0', '1']);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -1191,7 +1191,7 @@ describe('Percentage selector functionality', () => {
   it('pressing 100% sets the full balance', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1204,10 +1204,10 @@ describe('Percentage selector functionality', () => {
     const fullBalanceButton = getByTestId('convert-100%');
 
     await act(async () => {
-      fireEvent.press(fullBalanceButton);
+      await fireEvent.press(fullBalanceButton);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -1223,7 +1223,7 @@ describe('Percentage selector functionality', () => {
   it('pressing 50% sets half the balance', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1236,10 +1236,10 @@ describe('Percentage selector functionality', () => {
     const halfBalanceButton = getByTestId('convert-50%');
 
     await act(async () => {
-      fireEvent.press(halfBalanceButton);
+      await fireEvent.press(halfBalanceButton);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -1253,13 +1253,13 @@ describe('Percentage selector functionality', () => {
   });
 
   const pressChipAndSettle = async (
-    getByTestId: ReturnType<typeof render>['getByTestId'],
+    getByTestId: Awaited<ReturnType<typeof render>>['getByTestId'],
     percent: number,
   ) => {
     await act(async () => {
-      fireEvent.press(getByTestId(`convert-${percent}%`));
+      await fireEvent.press(getByTestId(`convert-${percent}%`));
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
     await waitFor(() => {
@@ -1270,7 +1270,7 @@ describe('Percentage selector functionality', () => {
   it('draws the pressed chip and leaves the others unpressed', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1288,7 +1288,7 @@ describe('Percentage selector functionality', () => {
   it('clears the pressed chip when a wallet toggle recalculates the amount', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1301,7 +1301,7 @@ describe('Percentage selector functionality', () => {
     await pressChipAndSettle(getByTestId, 100);
 
     await act(async () => {
-      fireEvent.press(getByTestId('wallet-toggle-button'));
+      await fireEvent.press(getByTestId('wallet-toggle-button'));
     });
 
     await waitFor(() => {
@@ -1312,7 +1312,7 @@ describe('Percentage selector functionality', () => {
   it('clears the pressed chip when the amount is typed by hand', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1325,7 +1325,7 @@ describe('Percentage selector functionality', () => {
     await pressChipAndSettle(getByTestId, 100);
 
     await act(async () => {
-      pressKeys(getByTestId, ['5']);
+      await pressKeys(getByTestId, ['5']);
     });
 
     await waitFor(() => {
@@ -1361,7 +1361,7 @@ describe('Migration conversion prefill', () => {
     armMigrationConversion();
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1371,7 +1371,7 @@ describe('Migration conversion prefill', () => {
       expect(getByTestId('next-button')).toBeTruthy();
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -1391,7 +1391,7 @@ describe('Migration conversion prefill', () => {
     armMigrationConversion();
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1401,7 +1401,7 @@ describe('Migration conversion prefill', () => {
       expect(getByTestId('next-button')).toBeTruthy();
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -1438,7 +1438,7 @@ describe('Navigation', () => {
   it('navigates to confirmation screen with correct params when next is pressed', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1451,10 +1451,10 @@ describe('Navigation', () => {
     const fullBalanceButton = getByTestId('convert-100%');
 
     await act(async () => {
-      fireEvent.press(fullBalanceButton);
+      await fireEvent.press(fullBalanceButton);
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -1469,7 +1469,7 @@ describe('Navigation', () => {
     const nextButton = getByTestId('next-button');
 
     await act(async () => {
-      fireEvent.press(nextButton);
+      await fireEvent.press(nextButton);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith(
@@ -1497,13 +1497,13 @@ describe('Empty state handling', () => {
   it('renders nothing when wallet data is missing', async () => {
     const Wrapper = createTestWrapper(createEmptyMocks());
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(100);
     });
 
@@ -1976,7 +1976,7 @@ describe('Comprehensive conversion scenarios', () => {
     const displayCurrency = scenario.options.displayCurrency ?? 'USD';
     const Wrapper = createTestWrapper(createGraphQLMocks(scenario.options));
 
-    const { getByTestId, getByPlaceholderText, queryByText } = render(
+    const { getByTestId, getByPlaceholderText, queryByText } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -1994,8 +1994,8 @@ describe('Comprehensive conversion scenarios', () => {
     let primary: PrimaryAmount | null = null;
     const expectedFocusedField = computeFocusedField(scenario.actions);
 
-    const advanceTimers = (ms: number) => {
-      act(() => {
+    const advanceTimers = async (ms: number) => {
+      await act(() => {
         jest.advanceTimersByTime(ms);
         jest.runAllTimers();
       });
@@ -2004,12 +2004,12 @@ describe('Comprehensive conversion scenarios', () => {
     const clearInput = async (field?: Field) => {
       if (field) await focusField(field);
       await act(async () => {
-        pressKeys(
+        await pressKeys(
           getByTestId,
           Array.from({ length: 10 }, () => '⌫'),
         );
       });
-      advanceTimers(1500);
+      await advanceTimers(1500);
     };
 
     const focusField = async (field: Field) => {
@@ -2019,7 +2019,7 @@ describe('Comprehensive conversion scenarios', () => {
           : field === 'to'
             ? getToInput(getByPlaceholderText, toCurrency)
             : await waitFor(() => getCurrencyInput(getByPlaceholderText, displayCurrency));
-      fireEvent(input, 'focus');
+      await fireEvent(input, 'focus');
       await act(async () => {});
     };
 
@@ -2027,9 +2027,9 @@ describe('Comprehensive conversion scenarios', () => {
       if (action.type === 'toggle') {
         const shouldWaitRecalc = Boolean(primary && primary.amount > 0);
         await act(async () => {
-          fireEvent.press(getByTestId('wallet-toggle-button'));
+          await fireEvent.press(getByTestId('wallet-toggle-button'));
         });
-        advanceTimers(shouldWaitRecalc ? 1500 : 200);
+        await advanceTimers(shouldWaitRecalc ? 1500 : 200);
         [fromCurrency, toCurrency] = [toCurrency, fromCurrency];
         if (primary) {
           primary = {
@@ -2043,9 +2043,9 @@ describe('Comprehensive conversion scenarios', () => {
         for (let i = 0; i < action.count; i += 1) {
           const shouldWaitRecalc = Boolean(primary && primary.amount > 0);
           await act(async () => {
-            fireEvent.press(getByTestId('wallet-toggle-button'));
+            await fireEvent.press(getByTestId('wallet-toggle-button'));
           });
-          advanceTimers(shouldWaitRecalc ? 1500 : 200);
+          await advanceTimers(shouldWaitRecalc ? 1500 : 200);
           [fromCurrency, toCurrency] = [toCurrency, fromCurrency];
           if (primary) {
             primary = {
@@ -2071,9 +2071,9 @@ describe('Comprehensive conversion scenarios', () => {
         await clearInput();
         const digits = digitsForCurrency(fieldCurrency, displayCurrency);
         await act(async () => {
-          pressKeys(getByTestId, digits);
+          await pressKeys(getByTestId, digits);
         });
-        advanceTimers(1500);
+        await advanceTimers(1500);
         primary = {
           currency: fieldCurrency,
           amount: amountFromDigits(fieldCurrency, digits, displayCurrency),
@@ -2090,9 +2090,9 @@ describe('Comprehensive conversion scenarios', () => {
         await focusField(action.field);
         await clearInput();
         await act(async () => {
-          pressKeys(getByTestId, action.digits);
+          await pressKeys(getByTestId, action.digits);
         });
-        advanceTimers(1500);
+        await advanceTimers(1500);
         primary = {
           currency: fieldCurrency,
           amount: amountFromDigits(fieldCurrency, action.digits, displayCurrency),
@@ -2106,9 +2106,9 @@ describe('Comprehensive conversion scenarios', () => {
 
       if (action.type === 'percent') {
         await act(async () => {
-          fireEvent.press(getByTestId(`convert-${action.value}%`));
+          await fireEvent.press(getByTestId(`convert-${action.value}%`));
         });
-        advanceTimers(1500);
+        await advanceTimers(1500);
         const balance =
           fromCurrency === WalletCurrency.Btc
             ? scenario.options.btcBalance
@@ -2125,7 +2125,7 @@ describe('Comprehensive conversion scenarios', () => {
           expect(nextButton.props.accessibilityState?.disabled).toBe(false);
         });
         await act(async () => {
-          fireEvent.press(getByTestId('next-button'));
+          await fireEvent.press(getByTestId('next-button'));
         });
       }
     }
@@ -2227,7 +2227,7 @@ describe('Self-custodial conversion limits gating', () => {
     });
 
     const Wrapper = createTestWrapper(buildMocks());
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -2254,7 +2254,7 @@ describe('Self-custodial conversion limits gating', () => {
     });
 
     const Wrapper = createTestWrapper(buildMocks());
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -2281,7 +2281,7 @@ describe('Self-custodial conversion limits gating', () => {
     });
 
     const Wrapper = createTestWrapper(buildMocks());
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -2302,7 +2302,7 @@ describe('Self-custodial conversion limits gating', () => {
     });
 
     const Wrapper = createTestWrapper(buildMocks());
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -2358,7 +2358,7 @@ describe('Self-custodial percentage chip happy-path', () => {
   it('enables Next and carries the chip amount into nav params after a percent press', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -2369,10 +2369,10 @@ describe('Self-custodial percentage chip happy-path', () => {
     });
 
     await act(async () => {
-      fireEvent.press(getByTestId('convert-25%'));
+      await fireEvent.press(getByTestId('convert-25%'));
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
 
@@ -2384,7 +2384,7 @@ describe('Self-custodial percentage chip happy-path', () => {
     );
 
     await act(async () => {
-      fireEvent.press(getByTestId('next-button'));
+      await fireEvent.press(getByTestId('next-button'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith(
@@ -2437,7 +2437,7 @@ describe('Device locale', () => {
           createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 }),
         );
 
-        const { getByTestId, getByPlaceholderText } = render(
+        const { getByTestId, getByPlaceholderText } = await render(
           <Wrapper>
             <ConversionDetailsScreen />
           </Wrapper>,
@@ -2450,15 +2450,15 @@ describe('Device locale', () => {
         const btcInput = getByPlaceholderText('0 SAT');
         const usdInput = getByPlaceholderText('$0');
 
-        act(() => {
-          fireEvent(btcInput, 'focus');
+        await act(async () => {
+          await fireEvent(btcInput, 'focus');
         });
 
         await act(async () => {
-          pressKeys(getByTestId, ['1', '0', '0', '0', '0', '0']);
+          await pressKeys(getByTestId, ['1', '0', '0', '0', '0', '0']);
         });
 
-        act(() => {
+        await act(() => {
           jest.advanceTimersByTime(1500);
         });
 
@@ -2487,17 +2487,17 @@ describe('ConversionDetailsScreen region gate', () => {
 
   beforeEach(() => {
     mockDollarBalanceGuard.mockReturnValue({
-      isRestricted: false,
+      isGated: false,
       isRegionPending: false,
     });
-    mockTransferGuard.mockReturnValue({ isBlocked: false, isRegionPending: false });
+    mockTransferGuard.mockReturnValue({ isGated: false, isRegionPending: false });
   });
 
   it('renders a loader while the dollar region is still resolving', async () => {
-    mockDollarBalanceGuard.mockReturnValue({ isRestricted: false, isRegionPending: true });
+    mockDollarBalanceGuard.mockReturnValue({ isGated: false, isRegionPending: true });
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -2508,10 +2508,10 @@ describe('ConversionDetailsScreen region gate', () => {
   });
 
   it('renders a loader while the transfer region is still resolving', async () => {
-    mockTransferGuard.mockReturnValue({ isBlocked: false, isRegionPending: true });
+    mockTransferGuard.mockReturnValue({ isGated: false, isRegionPending: true });
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -2523,10 +2523,10 @@ describe('ConversionDetailsScreen region gate', () => {
   /** A resolved refusal is already resetting to Primary, so a loader would promise a screen
    *  the user is being taken off. */
   it('renders nothing once the region resolves to a restriction', async () => {
-    mockDollarBalanceGuard.mockReturnValue({ isRestricted: true, isRegionPending: false });
+    mockDollarBalanceGuard.mockReturnValue({ isGated: true, isRegionPending: false });
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -2537,10 +2537,10 @@ describe('ConversionDetailsScreen region gate', () => {
   });
 
   it('renders nothing once the region resolves to a transfer block', async () => {
-    mockTransferGuard.mockReturnValue({ isBlocked: true, isRegionPending: false });
+    mockTransferGuard.mockReturnValue({ isGated: true, isRegionPending: false });
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -2553,7 +2553,7 @@ describe('ConversionDetailsScreen region gate', () => {
   it('renders the screen once the region resolves to allowed', async () => {
     const Wrapper = createTestWrapper(buildMocks());
 
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = await render(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,

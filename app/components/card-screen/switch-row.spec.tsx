@@ -20,7 +20,7 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
-const renderWithTheme = (component: React.ReactElement) => {
+const renderWithTheme = async (component: React.ReactElement) => {
   return render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">{component}</TypesafeI18n>
@@ -43,65 +43,65 @@ describe('SwitchRow', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = renderWithTheme(<SwitchRow {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await renderWithTheme(<SwitchRow {...defaultProps} />);
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays title correctly', () => {
-      const { getByText } = renderWithTheme(<SwitchRow {...defaultProps} />);
+    it('displays title correctly', async () => {
+      const { getByText } = await renderWithTheme(<SwitchRow {...defaultProps} />);
       expect(getByText('E-commerce')).toBeTruthy();
     });
 
-    it('displays description correctly', () => {
-      const { getByText } = renderWithTheme(<SwitchRow {...defaultProps} />);
+    it('displays description correctly', async () => {
+      const { getByText } = await renderWithTheme(<SwitchRow {...defaultProps} />);
       expect(getByText('Online purchases')).toBeTruthy();
     });
 
-    it('renders with value true', () => {
-      const { toJSON } = renderWithTheme(<SwitchRow {...defaultProps} value={true} />);
+    it('renders with value true', async () => {
+      const { toJSON } = await renderWithTheme(<SwitchRow {...defaultProps} value={true} />);
       expect(toJSON()).toBeTruthy();
     });
 
-    it('renders with value false', () => {
-      const { toJSON } = renderWithTheme(<SwitchRow {...defaultProps} value={false} />);
+    it('renders with value false', async () => {
+      const { toJSON } = await renderWithTheme(<SwitchRow {...defaultProps} value={false} />);
       expect(toJSON()).toBeTruthy();
     });
   });
 
   describe('interaction', () => {
-    it('calls onValueChange when switch is toggled', () => {
-      const { getByRole } = renderWithTheme(<SwitchRow {...defaultProps} />);
+    it('calls onValueChange when switch is toggled', async () => {
+      const { getByRole } = await renderWithTheme(<SwitchRow {...defaultProps} />);
 
       const switchElement = getByRole('switch');
-      fireEvent(switchElement, 'pressIn');
+      await fireEvent(switchElement, 'pressIn');
 
       expect(mockOnValueChange).toHaveBeenCalled();
     });
   });
 
   describe('optional props', () => {
-    it('renders with only title', () => {
-      const { getByText } = renderWithTheme(<SwitchRow title="Toggle" />);
+    it('renders with only title', async () => {
+      const { getByText } = await renderWithTheme(<SwitchRow title="Toggle" />);
       expect(getByText('Toggle')).toBeTruthy();
     });
 
-    it('defaults value to false', () => {
-      const { getByRole } = renderWithTheme(<SwitchRow title="Toggle" />);
+    it('defaults value to false', async () => {
+      const { getByRole } = await renderWithTheme(<SwitchRow title="Toggle" />);
       const switchElement = getByRole('switch');
       expect(switchElement.props.accessibilityState.checked).toBe(false);
     });
 
-    it('renders without description', () => {
-      const { getByText, queryByText } = renderWithTheme(<SwitchRow title="Toggle" />);
+    it('renders without description', async () => {
+      const { getByText, queryByText } = await renderWithTheme(<SwitchRow title="Toggle" />);
       expect(getByText('Toggle')).toBeTruthy();
       expect(queryByText('Online purchases')).toBeNull();
     });
 
-    it('handles toggle without onValueChange prop', () => {
-      const { getByRole } = renderWithTheme(<SwitchRow title="Toggle" />);
+    it('handles toggle without onValueChange prop', async () => {
+      const { getByRole } = await renderWithTheme(<SwitchRow title="Toggle" />);
       const switchElement = getByRole('switch');
-      fireEvent(switchElement, 'pressIn');
+      await fireEvent(switchElement, 'pressIn');
     });
   });
 });

@@ -30,20 +30,20 @@ const extraStyle = { marginTop: 4 };
 
 describe('WarningCard', () => {
   describe('rendering', () => {
-    it('renders the title', () => {
-      const { getByText } = render(<WarningCard title="Do not share this" />);
+    it('renders the title', async () => {
+      const { getByText } = await render(<WarningCard title="Do not share this" />);
 
       expect(getByText('Do not share this')).toBeTruthy();
     });
 
-    it('renders body children', () => {
-      const { getByText } = render(<WarningCard>Some helpful body text</WarningCard>);
+    it('renders body children', async () => {
+      const { getByText } = await render(<WarningCard>Some helpful body text</WarningCard>);
 
       expect(getByText('Some helpful body text')).toBeTruthy();
     });
 
-    it('renders both title and body', () => {
-      const { getByText } = render(<WarningCard title="Heading">Body</WarningCard>);
+    it('renders both title and body', async () => {
+      const { getByText } = await render(<WarningCard title="Heading">Body</WarningCard>);
 
       expect(getByText('Heading')).toBeTruthy();
       expect(getByText('Body')).toBeTruthy();
@@ -51,49 +51,49 @@ describe('WarningCard', () => {
   });
 
   describe('warning affordance', () => {
-    it('shows the warning icon next to the title', () => {
-      const { getByTestId } = render(<WarningCard title="Warning title" />);
+    it('shows the warning icon next to the title', async () => {
+      const { getByTestId } = await render(<WarningCard title="Warning title" />);
 
       expect(getByTestId('galoy-icon-warning')).toBeTruthy();
     });
 
-    it('shows the warning icon next to the body when there is no title', () => {
-      const { getByTestId } = render(<WarningCard>Body only</WarningCard>);
+    it('shows the warning icon next to the body when there is no title', async () => {
+      const { getByTestId } = await render(<WarningCard>Body only</WarningCard>);
 
       expect(getByTestId('galoy-icon-warning')).toBeTruthy();
     });
 
-    it('shows a single warning icon when both title and body are present', () => {
-      const { getAllByTestId } = render(<WarningCard title="Heading">Body</WarningCard>);
+    it('shows a single warning icon when both title and body are present', async () => {
+      const { getAllByTestId } = await render(<WarningCard title="Heading">Body</WarningCard>);
 
       expect(getAllByTestId('galoy-icon-warning')).toHaveLength(1);
     });
   });
 
   describe('press behavior', () => {
-    it('calls onPress when pressed', () => {
+    it('calls onPress when pressed', async () => {
       const onPress = jest.fn();
-      const { getByText } = render(<WarningCard onPress={onPress}>Tap me</WarningCard>);
+      const { getByText } = await render(<WarningCard onPress={onPress}>Tap me</WarningCard>);
 
-      fireEvent.press(getByText('Tap me'));
+      await fireEvent.press(getByText('Tap me'));
 
       expect(onPress).toHaveBeenCalledTimes(1);
     });
 
-    it('does not crash when rendered without onPress', () => {
-      const { toJSON } = render(<WarningCard title="Static card" />);
+    it('does not crash when rendered without onPress', async () => {
+      const { toJSON } = await render(<WarningCard title="Static card" />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('shrinks the card while pressed and restores it on release', () => {
+    it('shrinks the card while pressed and restores it on release', async () => {
       const start = jest.fn();
       const timingSpy = jest
         .spyOn(Animated, 'timing')
         .mockReturnValue({ start } as unknown as Animated.CompositeAnimation);
-      const { getByText } = render(<WarningCard onPress={jest.fn()}>Tap me</WarningCard>);
+      const { getByText } = await render(<WarningCard onPress={jest.fn()}>Tap me</WarningCard>);
 
-      fireEvent(getByText('Tap me'), 'pressIn');
+      await fireEvent(getByText('Tap me'), 'pressIn');
 
       expect(timingSpy).toHaveBeenLastCalledWith(
         expect.any(Animated.Value),
@@ -101,7 +101,7 @@ describe('WarningCard', () => {
       );
       expect(start).toHaveBeenCalledTimes(1);
 
-      fireEvent(getByText('Tap me'), 'pressOut');
+      await fireEvent(getByText('Tap me'), 'pressOut');
 
       expect(timingSpy).toHaveBeenLastCalledWith(
         expect.any(Animated.Value),
@@ -113,8 +113,8 @@ describe('WarningCard', () => {
   });
 
   describe('card surface', () => {
-    it('uses the static background and a warning border when not pressable', () => {
-      const { toJSON } = render(<WarningCard style={extraStyle}>Body</WarningCard>);
+    it('uses the static background and a warning border when not pressable', async () => {
+      const { toJSON } = await render(<WarningCard style={extraStyle}>Body</WarningCard>);
       const root = toJSON() as unknown as { props: { style: object } };
 
       expect(root.props.style).toEqual([
@@ -124,8 +124,8 @@ describe('WarningCard', () => {
       ]);
     });
 
-    it('uses the active background when pressable', () => {
-      const { getByText, toJSON } = render(
+    it('uses the active background when pressable', async () => {
+      const { getByText, toJSON } = await render(
         <WarningCard onPress={jest.fn()} style={extraStyle}>
           Tap me
         </WarningCard>,
@@ -138,16 +138,16 @@ describe('WarningCard', () => {
   });
 
   describe('empty content', () => {
-    it('renders neither title nor body when both are missing', () => {
-      const { queryByTestId } = render(<WarningCard />);
+    it('renders neither title nor body when both are missing', async () => {
+      const { queryByTestId } = await render(<WarningCard />);
 
       expect(queryByTestId('galoy-icon-warning')).toBeNull();
     });
   });
 
   describe('body text', () => {
-    it('passes numberOfLines to the body and ellipsizes at the tail', () => {
-      const { getByText } = render(<WarningCard numberOfLines={3}>Long body</WarningCard>);
+    it('passes numberOfLines to the body and ellipsizes at the tail', async () => {
+      const { getByText } = await render(<WarningCard numberOfLines={3}>Long body</WarningCard>);
 
       expect(getByText('Long body').props.numberOfLines).toBe(3);
       expect(getByText('Long body').props.ellipsizeMode).toBe('tail');

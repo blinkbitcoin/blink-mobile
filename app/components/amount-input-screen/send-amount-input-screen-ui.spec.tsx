@@ -5,6 +5,14 @@ import {
 import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as ReactNativeText } from 'react-native';
+import type { TestInstance } from 'test-renderer';
+
+/** The hidden paste field is hidden from accessibility, so it is found by its host type. */
+const theOnlyTextInput = (container: TestInstance): TestInstance => {
+  const inputs = container.queryAll((node) => node.type === 'TextInput');
+  expect(inputs).toHaveLength(1);
+  return inputs[0];
+};
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
@@ -112,8 +120,8 @@ describe('AmountInputScreenUI', () => {
     jest.clearAllMocks();
   });
 
-  it('renders primary currency with symbol and amount', () => {
-    const { getByText } = render(
+  it('renders primary currency with symbol and amount', async () => {
+    const { getByText } = await render(
       <AmountInputScreenUI
         {...defaultProps}
         primaryCurrencySymbol="$"
@@ -124,20 +132,20 @@ describe('AmountInputScreenUI', () => {
     expect(getByText('$42.50')).toBeTruthy();
   });
 
-  it("renders default '0' when no formatted amount", () => {
-    const { getByText } = render(<AmountInputScreenUI {...defaultProps} />);
+  it("renders default '0' when no formatted amount", async () => {
+    const { getByText } = await render(<AmountInputScreenUI {...defaultProps} />);
 
     expect(getByText('0')).toBeTruthy();
   });
 
-  it('renders single row when no secondary currency', () => {
-    const { queryByTestId } = render(<AmountInputScreenUI {...defaultProps} />);
+  it('renders single row when no secondary currency', async () => {
+    const { queryByTestId } = await render(<AmountInputScreenUI {...defaultProps} />);
 
     expect(queryByTestId('galoy-icon-transfer')).toBeNull();
   });
 
-  it('renders dual rows when secondary exists', () => {
-    const { getByTestId } = render(
+  it('renders dual rows when secondary exists', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreenUI
         {...defaultProps}
         secondaryCurrencyFormattedAmount="1,500"
@@ -150,8 +158,8 @@ describe('AmountInputScreenUI', () => {
     expect(getByTestId('galoy-icon-transfer')).toBeTruthy();
   });
 
-  it('toggle button calls onToggleCurrency on press', () => {
-    const { getByTestId } = render(
+  it('toggle button calls onToggleCurrency on press', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreenUI
         {...defaultProps}
         secondaryCurrencyFormattedAmount="1,500"
@@ -160,32 +168,32 @@ describe('AmountInputScreenUI', () => {
       />,
     );
 
-    fireEvent.press(getByTestId('galoy-icon-transfer'));
+    await fireEvent.press(getByTestId('galoy-icon-transfer'));
     expect(mockOnToggleCurrency).toHaveBeenCalledTimes(1);
   });
 
-  it('does not render error text when no error message', () => {
-    const { getByTestId } = render(<AmountInputScreenUI {...defaultProps} />);
+  it('does not render error text when no error message', async () => {
+    const { getByTestId } = await render(<AmountInputScreenUI {...defaultProps} />);
 
     expect(getByTestId('galoy-icon-warning')).toBeTruthy();
   });
 
-  it('renders error message text', () => {
-    const { getByText } = render(
+  it('renders error message text', async () => {
+    const { getByText } = await render(
       <AmountInputScreenUI {...defaultProps} errorMessage="Maximum exceeded" />,
     );
 
     expect(getByText('Maximum exceeded')).toBeTruthy();
   });
 
-  it('renders CurrencyKeyboard', () => {
-    const { getByTestId } = render(<AmountInputScreenUI {...defaultProps} />);
+  it('renders CurrencyKeyboard', async () => {
+    const { getByTestId } = await render(<AmountInputScreenUI {...defaultProps} />);
 
     expect(getByTestId('currency-keyboard')).toBeTruthy();
   });
 
-  it('renders Set Amount button enabled', () => {
-    const { getByTestId } = render(
+  it('renders Set Amount button enabled', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreenUI {...defaultProps} onSetAmountPress={mockOnSetAmountPress} />,
     );
 
@@ -194,8 +202,8 @@ describe('AmountInputScreenUI', () => {
     expect(button.props.accessibilityState.disabled).toBeFalsy();
   });
 
-  it('Set Amount button disabled when setAmountDisabled=true', () => {
-    const { getByTestId } = render(
+  it('Set Amount button disabled when setAmountDisabled=true', async () => {
+    const { getByTestId } = await render(
       <AmountInputScreenUI
         {...defaultProps}
         onSetAmountPress={mockOnSetAmountPress}
@@ -206,30 +214,26 @@ describe('AmountInputScreenUI', () => {
     expect(getByTestId('set-amount-button').props.accessibilityState.disabled).toBe(true);
   });
 
-  it('Set Amount button disabled when onSetAmountPress undefined', () => {
-    const { getByTestId } = render(<AmountInputScreenUI {...defaultProps} />);
+  it('Set Amount button disabled when onSetAmountPress undefined', async () => {
+    const { getByTestId } = await render(<AmountInputScreenUI {...defaultProps} />);
 
     expect(getByTestId('set-amount-button').props.accessibilityState.disabled).toBe(true);
   });
 
-  it('hidden TextInput paste strips non-numeric and calls onPaste', () => {
-    // eslint-disable-next-line camelcase
-    const { UNSAFE_getByType } = render(<AmountInputScreenUI {...defaultProps} />);
-    const { TextInput } = jest.requireActual('react-native');
+  it('hidden TextInput paste strips non-numeric and calls onPaste', async () => {
+    const { container } = await render(<AmountInputScreenUI {...defaultProps} />);
 
-    const hiddenInput = UNSAFE_getByType(TextInput);
-    fireEvent.changeText(hiddenInput, 'abc42.50xyz');
+    const hiddenInput = theOnlyTextInput(container);
+    await fireEvent.changeText(hiddenInput, 'abc42.50xyz');
 
     expect(mockOnPaste).toHaveBeenCalledWith(42.5);
   });
 
-  it('invalid paste with double decimal does NOT call onPaste', () => {
-    // eslint-disable-next-line camelcase
-    const { UNSAFE_getByType } = render(<AmountInputScreenUI {...defaultProps} />);
-    const { TextInput } = jest.requireActual('react-native');
+  it('invalid paste with double decimal does NOT call onPaste', async () => {
+    const { container } = await render(<AmountInputScreenUI {...defaultProps} />);
 
-    const hiddenInput = UNSAFE_getByType(TextInput);
-    fireEvent.changeText(hiddenInput, '42..50');
+    const hiddenInput = theOnlyTextInput(container);
+    await fireEvent.changeText(hiddenInput, '42..50');
 
     expect(mockOnPaste).not.toHaveBeenCalled();
   });

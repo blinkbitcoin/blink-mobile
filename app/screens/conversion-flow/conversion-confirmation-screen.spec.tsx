@@ -190,7 +190,7 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
@@ -224,7 +224,7 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
@@ -254,7 +254,7 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
@@ -277,7 +277,7 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
@@ -300,13 +300,13 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.bitcoin(),
@@ -350,13 +350,13 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.dollar(),
@@ -396,13 +396,13 @@ describe('conversion-confirmation-screen', () => {
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.dollar(),
@@ -442,7 +442,7 @@ describe('conversion-confirmation-screen — prices not loaded', () => {
     });
   });
 
-  it('renders nothing while no price converter is available', () => {
+  it('renders nothing while no price converter is available', async () => {
     const defaultPriceConversion = priceConversionMock();
     priceConversionMock.mockReturnValue({
       ...defaultPriceConversion,
@@ -463,7 +463,7 @@ describe('conversion-confirmation-screen — prices not loaded', () => {
     } as const;
 
     try {
-      render(
+      await render(
         <ContextForScreen>
           <ConversionConfirmationScreen route={route} />
         </ContextForScreen>,
@@ -516,7 +516,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
     });
   });
 
-  it('renders the self-custodial fee row with the feeText returned by useSelfCustodialConversion', () => {
+  it('renders the self-custodial fee row with the feeText returned by useSelfCustodialConversion', async () => {
     mockSelfCustodialConversion.mockReturnValue({
       isQuoting: false,
       hasQuoteError: false,
@@ -540,7 +540,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
@@ -580,13 +580,13 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.bitcoin(),
@@ -631,13 +631,13 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.dollar(),
@@ -679,13 +679,13 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.bitcoin(),
@@ -700,7 +700,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
     expect(executeMock).not.toHaveBeenCalled();
   });
 
-  it('keeps the slider disabled while the quote is still pending', () => {
+  it('keeps the slider disabled while the quote is still pending', async () => {
     const executeMock = jest.fn();
     const requoteMock = jest.fn();
     mockSelfCustodialConversion.mockReturnValue({
@@ -727,13 +727,13 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         LL.ConversionConfirmationScreen.transferButtonText({
           fromWallet: LL.common.bitcoin(),
@@ -746,7 +746,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
     expect(requoteMock).not.toHaveBeenCalled();
   });
 
-  it('renders nothing while the wallets are unavailable', () => {
+  it('renders nothing while the wallets are unavailable', async () => {
     mockUseActiveWallet.mockReturnValue({ isSelfCustodial: true, wallets: [] });
 
     const route = {
@@ -762,7 +762,7 @@ describe('conversion-confirmation-screen — self-custodial submit path', () => 
       },
     } as const;
 
-    render(
+    await render(
       <ContextForScreen>
         <ConversionConfirmationScreen route={route} />
       </ContextForScreen>,

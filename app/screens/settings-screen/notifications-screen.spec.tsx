@@ -75,14 +75,14 @@ const settingsData = (disabledCategories: string[]) => ({
   },
 });
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <NotificationSettingsScreen />
     </ThemeProvider>,
   );
 
-const switches = () => screen.UNSAFE_getAllByType('Switch' as unknown as React.ComponentType);
+const switches = () => screen.container.queryAll((node) => node.type === 'Switch');
 
 const switchValues = () => switches().map((node) => node.props.value);
 
@@ -112,11 +112,11 @@ describe('NotificationSettingsScreen', () => {
     ]);
   });
 
-  it('lists one row per category with its icon and title, in order', () => {
-    renderScreen();
+  it('lists one row per category with its icon and title, in order', async () => {
+    await renderScreen();
 
-    const iconNames = screen
-      .UNSAFE_getAllByType('GaloyIcon' as unknown as React.ComponentType)
+    const iconNames = screen.container
+      .queryAll((node) => node.type === 'GaloyIcon')
       .map((icon) => icon.props.name);
     expect(iconNames).toEqual(['receive', 'people', 'graph', 'upgrade']);
     expect(screen.getByText('Payments')).toBeTruthy();
@@ -125,17 +125,17 @@ describe('NotificationSettingsScreen', () => {
     expect(screen.getByText('Features and updates')).toBeTruthy();
   });
 
-  it('reads the settings from the cache first while signed in', () => {
-    renderScreen();
+  it('reads the settings from the cache first while signed in', async () => {
+    await renderScreen();
 
     expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-first', skip: false });
   });
 
-  it('skips the query while signed out and shows every category as on', () => {
+  it('skips the query while signed out and shows every category as on', async () => {
     mockIsAuthed.mockReturnValue(false);
     mockQuery.mockReturnValue({ data: undefined });
 
-    renderScreen();
+    await renderScreen();
 
     expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-first', skip: true });
     expect(switchValues()).toEqual([true, true, true, true]);
@@ -144,17 +144,17 @@ describe('NotificationSettingsScreen', () => {
     expect(mutationOptions.disable?.optimisticResponse).toBeUndefined();
   });
 
-  it('shows disabled categories as off', () => {
+  it('shows disabled categories as off', async () => {
     mockQuery.mockReturnValue({ data: settingsData(['Circles', 'Marketing']) });
 
-    renderScreen();
+    await renderScreen();
 
     expect(switchValues()).toEqual([true, false, true, false]);
   });
 
   it('enables a category on the push channel when its switch is turned on', async () => {
     mockQuery.mockReturnValue({ data: settingsData(['Price']) });
-    renderScreen();
+    await renderScreen();
 
     await toggle(2, true);
 
@@ -165,7 +165,7 @@ describe('NotificationSettingsScreen', () => {
   });
 
   it('disables a category on the push channel when its switch is turned off', async () => {
-    renderScreen();
+    await renderScreen();
 
     await toggle(0, false);
 
@@ -175,9 +175,9 @@ describe('NotificationSettingsScreen', () => {
     expect(mockEnable).not.toHaveBeenCalled();
   });
 
-  it('answers an enable optimistically by dropping the category from the disabled list', () => {
+  it('answers an enable optimistically by dropping the category from the disabled list', async () => {
     mockQuery.mockReturnValue({ data: settingsData(['Price', 'Circles']) });
-    renderScreen();
+    await renderScreen();
 
     const response = mutationOptions.enable?.optimisticResponse?.({
       input: { category: 'Price', channel: NotificationChannel.Push },
@@ -204,9 +204,9 @@ describe('NotificationSettingsScreen', () => {
     });
   });
 
-  it('answers a disable optimistically by appending the category to the disabled list', () => {
+  it('answers a disable optimistically by appending the category to the disabled list', async () => {
     mockQuery.mockReturnValue({ data: settingsData(['Circles']) });
-    renderScreen();
+    await renderScreen();
 
     const response = mutationOptions.disable?.optimisticResponse?.({
       input: { category: 'Payments', channel: NotificationChannel.Push },
@@ -234,7 +234,7 @@ describe('NotificationSettingsScreen', () => {
     });
   });
 
-  it('has no optimistic answer when the account id is missing', () => {
+  it('has no optimistic answer when the account id is missing', async () => {
     mockQuery.mockReturnValue({
       data: {
         me: {
@@ -247,7 +247,7 @@ describe('NotificationSettingsScreen', () => {
       },
     });
 
-    renderScreen();
+    await renderScreen();
 
     expect(mutationOptions.enable?.optimisticResponse).toBeUndefined();
     expect(mutationOptions.disable?.optimisticResponse).toBeUndefined();

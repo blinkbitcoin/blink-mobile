@@ -33,7 +33,7 @@ describe('useProvisionSelfCustodialAccount', () => {
   });
 
   it('creates the wallet, refreshes the registry, and returns the new account id', async () => {
-    const { result } = renderHook(() => useProvisionSelfCustodialAccount());
+    const { result } = await renderHook(() => useProvisionSelfCustodialAccount());
 
     const accountId = await result.current.provision();
 
@@ -51,7 +51,7 @@ describe('useProvisionSelfCustodialAccount', () => {
       order.push('reload');
     });
 
-    const { result } = renderHook(() => useProvisionSelfCustodialAccount());
+    const { result } = await renderHook(() => useProvisionSelfCustodialAccount());
     await result.current.provision();
 
     expect(order).toEqual(['create', 'reload']);
@@ -60,7 +60,7 @@ describe('useProvisionSelfCustodialAccount', () => {
   it('propagates a creation failure without refreshing the registry', async () => {
     mockCreateWallet.mockRejectedValue(new Error('create failed'));
 
-    const { result } = renderHook(() => useProvisionSelfCustodialAccount());
+    const { result } = await renderHook(() => useProvisionSelfCustodialAccount());
 
     await expect(result.current.provision()).rejects.toThrow('create failed');
     expect(mockReloadSelfCustodialAccounts).not.toHaveBeenCalled();
@@ -75,7 +75,7 @@ describe('useProvisionSelfCustodialAccount', () => {
       order.push('create');
     });
 
-    const { result } = renderHook(() => useProvisionSelfCustodialAccount());
+    const { result } = await renderHook(() => useProvisionSelfCustodialAccount());
     await result.current.provision(beforeCreate);
 
     expect(beforeCreate).toHaveBeenCalledWith('provisioned-account-id');

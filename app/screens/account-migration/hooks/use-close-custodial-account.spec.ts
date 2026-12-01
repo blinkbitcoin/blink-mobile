@@ -34,7 +34,7 @@ const networkError = () => networkFailure('offline');
 const close = async (
   custodialAccountId: string | null = 'custodial-1',
 ): Promise<AccountCloseOutcome> => {
-  const { result } = renderHook(() => useCloseCustodialAccount());
+  const { result } = await renderHook(() => useCloseCustodialAccount());
   return result.current.closeCustodialAccount(custodialAccountId);
 };
 

@@ -22,8 +22,8 @@ const ModeProbe: React.FC = () => {
   );
 };
 
-const renderedMode = () => {
-  const { getByTestId } = render(
+const renderedMode = async () => {
+  const { getByTestId } = await render(
     <GaloyThemeProvider>
       <ModeProbe />
     </GaloyThemeProvider>,
@@ -42,9 +42,9 @@ describe('GaloyThemeProvider', () => {
     colorScheme.mockRestore();
   });
 
-  it('renders its children', () => {
+  it('renders its children', async () => {
     mockThemePreference.mockReturnValue('light');
-    const { getByText } = render(
+    const { getByText } = await render(
       <GaloyThemeProvider>
         <Text>child</Text>
       </GaloyThemeProvider>,
@@ -53,52 +53,52 @@ describe('GaloyThemeProvider', () => {
     expect(getByText('child')).toBeTruthy();
   });
 
-  it('uses the explicit light preference without asking the system', () => {
+  it('uses the explicit light preference without asking the system', async () => {
     mockThemePreference.mockReturnValue('light');
 
-    expect(renderedMode()).toBe('light');
+    expect(await renderedMode()).toBe('light');
     expect(colorScheme).not.toHaveBeenCalled();
   });
 
-  it('uses the explicit dark preference without asking the system', () => {
+  it('uses the explicit dark preference without asking the system', async () => {
     mockThemePreference.mockReturnValue('dark');
     colorScheme.mockReturnValue('light');
 
-    expect(renderedMode()).toBe('dark');
+    expect(await renderedMode()).toBe('dark');
     expect(colorScheme).not.toHaveBeenCalled();
   });
 
-  it('follows a dark system scheme when the preference is system', () => {
+  it('follows a dark system scheme when the preference is system', async () => {
     mockThemePreference.mockReturnValue('system');
     colorScheme.mockReturnValue('dark');
 
-    expect(renderedMode()).toBe('dark');
+    expect(await renderedMode()).toBe('dark');
   });
 
-  it('follows a light system scheme when the preference is system', () => {
+  it('follows a light system scheme when the preference is system', async () => {
     mockThemePreference.mockReturnValue('system');
     colorScheme.mockReturnValue('light');
 
-    expect(renderedMode()).toBe('light');
+    expect(await renderedMode()).toBe('light');
   });
 
-  it('falls back to light when the system reports no scheme', () => {
+  it('falls back to light when the system reports no scheme', async () => {
     mockThemePreference.mockReturnValue('system');
     colorScheme.mockReturnValue(null);
 
-    expect(renderedMode()).toBe('light');
+    expect(await renderedMode()).toBe('light');
   });
 
-  it('falls back to light when the system reports an unknown scheme', () => {
+  it('falls back to light when the system reports an unknown scheme', async () => {
     mockThemePreference.mockReturnValue('system');
     colorScheme.mockReturnValue('unspecified' as never);
 
-    expect(renderedMode()).toBe('light');
+    expect(await renderedMode()).toBe('light');
   });
 
-  it('applies the app palette for the chosen mode', () => {
+  it('applies the app palette for the chosen mode', async () => {
     mockThemePreference.mockReturnValue('dark');
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <GaloyThemeProvider>
         <ModeProbe />
       </GaloyThemeProvider>,

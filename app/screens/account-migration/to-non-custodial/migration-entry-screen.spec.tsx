@@ -66,18 +66,18 @@ describe('MigrationEntryScreen', () => {
     mockRegistryLoading = false;
   });
 
-  it('renders nothing and starts the flow for a fresh migration', () => {
-    const { toJSON } = render(<MigrationEntryScreen />);
+  it('renders nothing and starts the flow for a fresh migration', async () => {
+    const { toJSON } = await render(<MigrationEntryScreen />);
 
     expect(toJSON()).toBeNull();
     expect(mockReplace).toHaveBeenCalledWith('accountMigrationStart');
   });
 
-  it('resumes at the stored checkpoint once the flow reached the commit point', () => {
+  it('resumes at the stored checkpoint once the flow reached the commit point', async () => {
     mockIsAtCommitPoint = true;
     mockHasResumableCheckpoint = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplaceToCheckpoint).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
@@ -85,68 +85,68 @@ describe('MigrationEntryScreen', () => {
 
   /** The flow reopens at its first step, not at the backup screen the user walked away
    *  from, so a provisioned account alone no longer earns a resume (#4109). */
-  it('restarts at the gate when the flow was left before the commit point', () => {
+  it('restarts at the gate when the flow was left before the commit point', async () => {
     mockHasResumableCheckpoint = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).toHaveBeenCalledWith('accountMigrationStart');
     expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('routes to the gate instead of resuming when the kill-switch is off', () => {
+  it('routes to the gate instead of resuming when the kill-switch is off', async () => {
     mockSelfCustodialDisabled = true;
     mockIsAtCommitPoint = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).toHaveBeenCalledWith('accountMigrationStart');
     expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('waits for the remote config to resolve before dispatching', () => {
+  it('waits for the remote config to resolve before dispatching', async () => {
     mockRemoteConfigReady = false;
     mockIsAtCommitPoint = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).not.toHaveBeenCalled();
     expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('waits for the account registry to hydrate before dispatching', () => {
+  it('waits for the account registry to hydrate before dispatching', async () => {
     mockRegistryLoading = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).not.toHaveBeenCalled();
     expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('waits for the checkpoint to load before dispatching', () => {
+  it('waits for the checkpoint to load before dispatching', async () => {
     mockCheckpointLoading = true;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).not.toHaveBeenCalled();
     expect(mockReplaceToCheckpoint).not.toHaveBeenCalled();
     expect(mockGoBack).not.toHaveBeenCalled();
   });
 
-  it('bounces a self-custodial account back to the previous screen', () => {
+  it('bounces a self-custodial account back to the previous screen', async () => {
     mockActiveAccountType = AccountType.SelfCustodial;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockGoBack).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('bounces a self-custodial account home when there is nothing to go back to', () => {
+  it('bounces a self-custodial account home when there is nothing to go back to', async () => {
     mockActiveAccountType = AccountType.SelfCustodial;
     mockCanGoBack = false;
 
-    render(<MigrationEntryScreen />);
+    await render(<MigrationEntryScreen />);
 
     expect(mockReplace).toHaveBeenCalledWith('Primary');
     expect(mockGoBack).not.toHaveBeenCalled();

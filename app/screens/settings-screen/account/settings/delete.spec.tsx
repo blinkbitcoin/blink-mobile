@@ -101,7 +101,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
  *  Button, Skeleton and Text, and stubbing the module would take those with it. */
 const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
-const renderDelete = () =>
+const renderDelete = async () =>
   render(
     <ThemeProvider theme={theme}>
       <Delete />
@@ -135,16 +135,16 @@ const pressAlertButton = async (call: number, label: string) => {
 };
 
 const openDeletionModal = async () => {
-  renderDelete();
+  await renderDelete();
   await act(async () => {
-    fireEvent.press(screen.getByText('Delete account'));
+    await fireEvent.press(screen.getByText('Delete account'));
   });
 };
 
 const confirmDeletion = async () => {
-  fireEvent.changeText(screen.getByPlaceholderText('delete'), 'delete');
+  await fireEvent.changeText(screen.getByPlaceholderText('delete'), 'delete');
   await act(async () => {
-    fireEvent.press(screen.getByText('Confirm'));
+    await fireEvent.press(screen.getByText('Confirm'));
   });
   await pressAlertButton(alertCalls.length - 1, 'OK');
 };
@@ -168,9 +168,9 @@ describe('Delete', () => {
     jest.restoreAllMocks();
   });
 
-  it('shows a skeleton instead of the button while the balances load', () => {
+  it('shows a skeleton instead of the button while the balances load', async () => {
     mockSettingsLoading = true;
-    renderDelete();
+    await renderDelete();
 
     expect(screen.queryByText('Delete account')).toBeNull();
   });
@@ -208,12 +208,12 @@ describe('Delete', () => {
   it('keeps the confirm button disabled until the keyword is typed', async () => {
     await openDeletionModal();
 
-    fireEvent.press(screen.getByText('Confirm'));
+    await fireEvent.press(screen.getByText('Confirm'));
     expect(alertCalls).toHaveLength(0);
 
-    fireEvent.changeText(screen.getByPlaceholderText('delete'), 'delete');
+    await fireEvent.changeText(screen.getByPlaceholderText('delete'), 'delete');
     await act(async () => {
-      fireEvent.press(screen.getByText('Confirm'));
+      await fireEvent.press(screen.getByText('Confirm'));
     });
 
     expect(alertCalls[0]?.title).toBe('Are you sure?');
@@ -221,9 +221,9 @@ describe('Delete', () => {
 
   it('closes the modal and empties the field when it is cancelled', async () => {
     await openDeletionModal();
-    fireEvent.changeText(screen.getByPlaceholderText('delete'), 'delete');
+    await fireEvent.changeText(screen.getByPlaceholderText('delete'), 'delete');
     await act(async () => {
-      fireEvent.press(screen.getByText('Cancel'));
+      await fireEvent.press(screen.getByText('Cancel'));
     });
 
     expect(screen.queryByTestId('delete-modal')).toBeNull();
@@ -232,9 +232,9 @@ describe('Delete', () => {
 
   it('does not delete when the final confirmation is cancelled', async () => {
     await openDeletionModal();
-    fireEvent.changeText(screen.getByPlaceholderText('delete'), 'delete');
+    await fireEvent.changeText(screen.getByPlaceholderText('delete'), 'delete');
     await act(async () => {
-      fireEvent.press(screen.getByText('Confirm'));
+      await fireEvent.press(screen.getByText('Confirm'));
     });
     await pressAlertButton(0, 'Cancel');
 

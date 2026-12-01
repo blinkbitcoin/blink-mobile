@@ -34,7 +34,7 @@ describe('useExportTransactionsCsv', () => {
   });
 
   it('fetches the CSV for the given wallets and shares the encoded payload', async () => {
-    const { result } = renderHook(() => useExportTransactionsCsv());
+    const { result } = await renderHook(() => useExportTransactionsCsv());
 
     await act(async () => {
       await result.current.exportCsv(['btc-1', 'usd-1']);
@@ -54,7 +54,7 @@ describe('useExportTransactionsCsv', () => {
   });
 
   it('resolves true when the share sheet completes', async () => {
-    const { result } = renderHook(() => useExportTransactionsCsv());
+    const { result } = await renderHook(() => useExportTransactionsCsv());
 
     let hasShared: boolean | undefined;
     await act(async () => {
@@ -66,7 +66,7 @@ describe('useExportTransactionsCsv', () => {
 
   it('resolves false without rejecting when the user dismisses the share sheet', async () => {
     mockShareOpen.mockResolvedValue({ success: false, dismissedAction: true });
-    const { result } = renderHook(() => useExportTransactionsCsv());
+    const { result } = await renderHook(() => useExportTransactionsCsv());
 
     let hasShared: boolean | undefined;
     await act(async () => {
@@ -78,7 +78,7 @@ describe('useExportTransactionsCsv', () => {
 
   it('names the file with a single .csv extension on iOS', async () => {
     Platform.OS = 'ios';
-    const { result } = renderHook(() => useExportTransactionsCsv());
+    const { result } = await renderHook(() => useExportTransactionsCsv());
 
     await act(async () => {
       await result.current.exportCsv(['btc-1']);
@@ -91,7 +91,7 @@ describe('useExportTransactionsCsv', () => {
 
   it('avoids a duplicate .csv extension on Android', async () => {
     Platform.OS = 'android';
-    const { result } = renderHook(() => useExportTransactionsCsv());
+    const { result } = await renderHook(() => useExportTransactionsCsv());
 
     await act(async () => {
       await result.current.exportCsv(['btc-1']);
@@ -104,7 +104,7 @@ describe('useExportTransactionsCsv', () => {
 
   it('throws and does not share when the CSV field is missing from the response', async () => {
     mockFetchCsvTransactions.mockResolvedValue({ data: undefined });
-    const { result } = renderHook(() => useExportTransactionsCsv());
+    const { result } = await renderHook(() => useExportTransactionsCsv());
 
     await expect(result.current.exportCsv([])).rejects.toThrow();
     expect(mockShareOpen).not.toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe('useExportTransactionsCsv', () => {
     mockFetchCsvTransactions.mockResolvedValue({
       data: { me: { defaultAccount: { csvTransactions: '' } } },
     });
-    const { result } = renderHook(() => useExportTransactionsCsv());
+    const { result } = await renderHook(() => useExportTransactionsCsv());
 
     let hasShared: boolean | undefined;
     await act(async () => {
@@ -125,8 +125,8 @@ describe('useExportTransactionsCsv', () => {
     expect(mockShareOpen).not.toHaveBeenCalled();
   });
 
-  it('exposes the query loading state', () => {
-    const { result } = renderHook(() => useExportTransactionsCsv());
+  it('exposes the query loading state', async () => {
+    const { result } = await renderHook(() => useExportTransactionsCsv());
 
     expect(result.current.loading).toBe(false);
   });

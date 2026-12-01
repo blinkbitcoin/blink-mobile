@@ -52,7 +52,7 @@ jest.mock('@app/components/mnemonic-word-input', () => {
   return { MnemonicWordInput: Mock };
 });
 
-const renderHeaderRight = () => {
+const renderHeaderRight = async () => {
   const calls = mockSetOptions.mock.calls;
   const lastOptions = calls[calls.length - 1]?.[0];
   if (!lastOptions?.headerRight) throw new Error('headerRight was not set');
@@ -105,7 +105,7 @@ const defaultHookReturn = {
   activeIndex: 0,
 };
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ContextForScreen>
       <RestorePhraseScreen />
@@ -126,7 +126,7 @@ describe('RestorePhraseScreen', () => {
     it('falls back to step 1 when the route delivers no params', async () => {
       mockRouteParams = undefined;
 
-      const { getByText } = renderScreen();
+      const { getByText } = await renderScreen();
       await flushEffects();
 
       expect(getByText(LL.RestoreScreen.phraseSubtitleStep1())).toBeTruthy();
@@ -139,7 +139,7 @@ describe('RestorePhraseScreen', () => {
     it('falls back to step 1 when the route delivers an out-of-range step', async () => {
       mockRouteParams = { step: 5 };
 
-      const { getByText } = renderScreen();
+      const { getByText } = await renderScreen();
       await flushEffects();
 
       expect(getByText(LL.RestoreScreen.phraseSubtitleStep1())).toBeTruthy();
@@ -151,7 +151,7 @@ describe('RestorePhraseScreen', () => {
     it('falls back to step 1 and reports when step 2 arrives with malformed words', async () => {
       mockRouteParams = { step: 2, words: 'not-an-array' };
 
-      const { getByText } = renderScreen();
+      const { getByText } = await renderScreen();
       await flushEffects();
 
       expect(getByText(LL.RestoreScreen.phraseSubtitleStep1())).toBeTruthy();
@@ -173,7 +173,7 @@ describe('RestorePhraseScreen', () => {
     it('falls back to step 1 and reports when step 2 arrives with a truncated words array', async () => {
       mockRouteParams = { step: 2, words: ['abandon', 'ability'] };
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockUseRestorePhrase).toHaveBeenCalledWith({
@@ -186,7 +186,7 @@ describe('RestorePhraseScreen', () => {
     it('falls back to step 1 and reports when step 2 arrives with its leading words empty', async () => {
       mockRouteParams = { step: 2, words: Array(12).fill('') };
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockUseRestorePhrase).toHaveBeenCalledWith({
@@ -197,7 +197,7 @@ describe('RestorePhraseScreen', () => {
     });
 
     it('stays on step 2 and seeds the words when they are usable', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockUseRestorePhrase).toHaveBeenCalledWith({
@@ -210,7 +210,7 @@ describe('RestorePhraseScreen', () => {
     it('reports the malformed params once', async () => {
       mockRouteParams = undefined;
 
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockReportError).toHaveBeenCalledTimes(1);
@@ -225,7 +225,7 @@ describe('RestorePhraseScreen', () => {
     });
 
     it('does not report valid params', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockReportError).not.toHaveBeenCalled();
@@ -239,7 +239,7 @@ describe('RestorePhraseScreen', () => {
       isValid: false,
     });
 
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
     await flushEffects();
 
     expect(getByText(LL.RestoreScreen.invalidMnemonic())).toBeTruthy();
@@ -252,7 +252,7 @@ describe('RestorePhraseScreen', () => {
       isValid: false,
     });
 
-    const { queryByText } = renderScreen();
+    const { queryByText } = await renderScreen();
     await flushEffects();
 
     expect(queryByText(LL.RestoreScreen.invalidMnemonic())).toBeNull();
@@ -265,7 +265,7 @@ describe('RestorePhraseScreen', () => {
       isValid: false,
     });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockMnemonicWordInput).toHaveBeenCalled();
@@ -281,7 +281,7 @@ describe('RestorePhraseScreen', () => {
       validationError: null,
     });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const lastCall = mockMnemonicWordInput.mock.calls[mockMnemonicWordInput.mock.calls.length - 1];
@@ -294,7 +294,7 @@ describe('RestorePhraseScreen', () => {
       status: 'restoring',
     });
 
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
     await flushEffects();
 
     expect(getByText(LL.RestoreScreen.restoring())).toBeTruthy();
@@ -306,7 +306,7 @@ describe('RestorePhraseScreen', () => {
       status: 'error',
     });
 
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
     await flushEffects();
 
     expect(getByText(LL.RestoreScreen.restoreFailed())).toBeTruthy();
@@ -319,7 +319,7 @@ describe('RestorePhraseScreen', () => {
       validationError: 'Custom validation error',
     });
 
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
     await flushEffects();
 
     expect(getByText('Custom validation error')).toBeTruthy();
@@ -333,7 +333,7 @@ describe('RestorePhraseScreen', () => {
       clearFocusRequest,
     });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockInputFocus).toHaveBeenCalledWith(7);
@@ -350,7 +350,7 @@ describe('RestorePhraseScreen', () => {
       handlePasteFromClipboard,
     });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const { headerRight } = mockSetOptions.mock.calls[0][0];
@@ -367,7 +367,7 @@ describe('RestorePhraseScreen', () => {
       setActiveIndex,
     });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     mockMnemonicWordInput.mock.calls[0][0].onFocus?.();
@@ -382,7 +382,7 @@ describe('RestorePhraseScreen', () => {
       updateWord,
     });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     mockMnemonicWordInput.mock.calls[0][0].onChangeText?.('apple');
@@ -402,7 +402,7 @@ describe('RestorePhraseScreen', () => {
       updateWord,
     });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     mockMnemonicWordInput.mock.calls[0][0].onChangeText?.('abandon ability able');
@@ -423,7 +423,7 @@ describe('RestorePhraseScreen', () => {
       updateWord,
     });
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     mockMnemonicWordInput.mock.calls[0][0].onChangeText?.('aba');
@@ -431,30 +431,30 @@ describe('RestorePhraseScreen', () => {
     expect(updateWord).toHaveBeenCalledWith(0, 'aba');
   });
 
-  it('renders the recognize-phrase warning card on step 1', () => {
+  it('renders the recognize-phrase warning card on step 1', async () => {
     mockUseRestorePhrase.mockReturnValue({
       ...defaultHookReturn,
       isStep1: true,
     });
 
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
 
     expect(getByText(LL.RestoreScreen.recognizePhraseTitle())).toBeTruthy();
     expect(getByText(LL.RestoreScreen.recognizePhraseBody())).toBeTruthy();
   });
 
-  it('does not render the recognize-phrase warning card on step 2', () => {
+  it('does not render the recognize-phrase warning card on step 2', async () => {
     mockUseRestorePhrase.mockReturnValue({
       ...defaultHookReturn,
       isStep1: false,
     });
 
-    const { queryByText } = renderScreen();
+    const { queryByText } = await renderScreen();
 
     expect(queryByText(LL.RestoreScreen.recognizePhraseTitle())).toBeNull();
   });
 
-  it('installs the header Paste button on step 1 and wires it to the clipboard', () => {
+  it('installs the header Paste button on step 1 and wires it to the clipboard', async () => {
     const handlePasteFromClipboard = jest.fn();
     mockUseRestorePhrase.mockReturnValue({
       ...defaultHookReturn,
@@ -462,35 +462,35 @@ describe('RestorePhraseScreen', () => {
       handlePasteFromClipboard,
     });
 
-    renderScreen();
+    await renderScreen();
 
-    const { getByText } = renderHeaderRight();
-    fireEvent.press(getByText(LL.RestoreScreen.paste()));
+    const { getByText } = await renderHeaderRight();
+    await fireEvent.press(getByText(LL.RestoreScreen.paste()));
 
     expect(handlePasteFromClipboard).toHaveBeenCalledTimes(1);
   });
 
-  it('announces the Paste button by its visible label, not the test id', () => {
+  it('announces the Paste button by its visible label, not the test id', async () => {
     mockUseRestorePhrase.mockReturnValue({
       ...defaultHookReturn,
       isStep1: true,
     });
 
-    renderScreen();
+    await renderScreen();
 
-    const { getByTestId } = renderHeaderRight();
+    const { getByTestId } = await renderHeaderRight();
     const button = getByTestId('restore-paste-button');
     expect(button.props.accessibilityLabel).toBe(LL.RestoreScreen.paste());
     expect(button.props.hitSlop).toEqual({ top: 12, bottom: 12, left: 12, right: 12 });
   });
 
-  it('clears the header Paste button when step 1 advances to step 2', () => {
+  it('clears the header Paste button when step 1 advances to step 2', async () => {
     mockUseRestorePhrase.mockReturnValue({
       ...defaultHookReturn,
       isStep1: true,
     });
 
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
     expect(headerRightWasInstalled()).toBe(true);
 
     // Step 1 -> step 2 updates params on the same mounted screen, so the header
@@ -499,7 +499,7 @@ describe('RestorePhraseScreen', () => {
       ...defaultHookReturn,
       isStep1: false,
     });
-    rerender(
+    await rerender(
       <ContextForScreen>
         <RestorePhraseScreen />
       </ContextForScreen>,
@@ -512,13 +512,13 @@ describe('RestorePhraseScreen', () => {
     });
   });
 
-  it('never installs the header Paste button when rendered on step 2', () => {
+  it('never installs the header Paste button when rendered on step 2', async () => {
     mockUseRestorePhrase.mockReturnValue({
       ...defaultHookReturn,
       isStep1: false,
     });
 
-    renderScreen();
+    await renderScreen();
 
     expect(headerRightWasInstalled()).toBe(false);
     expect(lastSetOptions()).toEqual({

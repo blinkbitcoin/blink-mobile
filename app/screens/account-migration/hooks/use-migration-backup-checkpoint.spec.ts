@@ -27,29 +27,29 @@ describe('useMigrationBackupCheckpoint', () => {
     mockLoading = false;
   });
 
-  it('advances the checkpoint when the backup belongs to the migration', () => {
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
+  it('advances the checkpoint when the backup belongs to the migration', async () => {
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
 
     expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.CloudBackup);
   });
 
-  it('waits for the checkpoint to load before saving', () => {
+  it('waits for the checkpoint to load before saving', async () => {
     mockLoading = true;
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup));
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('does not touch the checkpoint when a self-custodial account is being backed up', () => {
+  it('does not touch the checkpoint when a self-custodial account is being backed up', async () => {
     mockIsSelfCustodial = true;
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.BackupMethod));
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.BackupMethod));
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('does not touch the checkpoint without a resumable migration', () => {
+  it('does not touch the checkpoint without a resumable migration', async () => {
     mockHasResumableCheckpoint = false;
-    renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.BackupAlerts));
+    await renderHook(() => useMigrationBackupCheckpoint(MigrationCheckpoint.BackupAlerts));
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
   });

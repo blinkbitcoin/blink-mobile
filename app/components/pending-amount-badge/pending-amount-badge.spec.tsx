@@ -1,15 +1,28 @@
-import { AmountBadge } from '@app/components/amount-badge';
 import { PendingAmountBadge } from '@app/components/pending-amount-badge';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
+// The real AmountBadge still renders; the wrapper only records the props it is handed.
+const mockAmountBadgeProps = jest.fn();
+jest.mock('@app/components/amount-badge', () => {
+  const ReactActual = jest.requireActual('react');
+  const actual = jest.requireActual('@app/components/amount-badge');
+  return {
+    ...actual,
+    AmountBadge: (props: object) => {
+      mockAmountBadgeProps(props);
+      return ReactActual.createElement(actual.AmountBadge, props);
+    },
+  };
+});
+
+const amountBadgeProps = () => mockAmountBadgeProps.mock.lastCall?.[0];
+
 describe('PendingAmountBadge', () => {
-  it('renders a visible pending badge with the chain icon', () => {
-    const {
-      getByText,
-      getByTestId,
-      UNSAFE_getByType: getByType,
-    } = render(
+  beforeEach(() => mockAmountBadgeProps.mockClear());
+
+  it('renders a visible pending badge with the chain icon', async () => {
+    const { getByText, getByTestId } = await render(
       <ContextForScreen>
         <PendingAmountBadge amountText="+$5.00" />
       </ContextForScreen>,
@@ -17,7 +30,7 @@ describe('PendingAmountBadge', () => {
 
     expect(getByText('+$5.00')).toBeTruthy();
     expect(getByTestId('pending-receive-badge')).toBeTruthy();
-    expect(getByType(AmountBadge).props).toEqual({
+    expect(amountBadgeProps()).toEqual({
       amountText: '+$5.00',
       variant: 'pending',
       iconName: 'chain',
@@ -28,9 +41,9 @@ describe('PendingAmountBadge', () => {
     });
   });
 
-  it('passes visibility, press handler and accessibility label through', () => {
+  it('passes visibility, press handler and accessibility label through', async () => {
     const onPress = jest.fn();
-    const { getByLabelText, UNSAFE_getByType: getByType } = render(
+    const { getByLabelText } = await render(
       <ContextForScreen>
         <PendingAmountBadge
           amountText="+$5.00"
@@ -41,19 +54,19 @@ describe('PendingAmountBadge', () => {
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByLabelText('Pending deposit'));
+    await fireEvent.press(getByLabelText('Pending deposit'));
 
     expect(onPress).toHaveBeenCalledTimes(1);
-    expect(getByType(AmountBadge).props.onPress).toBe(onPress);
+    expect(amountBadgeProps().onPress).toBe(onPress);
   });
 
-  it('hands visible=false to the badge so it hides', () => {
-    const { UNSAFE_getByType: getByType } = render(
+  it('hands visible=false to the badge so it hides', async () => {
+    await render(
       <ContextForScreen>
         <PendingAmountBadge amountText="+$5.00" visible={false} />
       </ContextForScreen>,
     );
 
-    expect(getByType(AmountBadge).props.visible).toBe(false);
+    expect(amountBadgeProps().visible).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import { CategoryFilterSheet } from '@app/components/map-component/category-filt
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import type React from 'react';
-import { Dimensions, Modal, StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -31,7 +31,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-const renderSheet = (props: Partial<React.ComponentProps<typeof CategoryFilterSheet>> = {}) =>
+const renderSheet = async (props: Partial<React.ComponentProps<typeof CategoryFilterSheet>> = {}) =>
   render(
     <ContextForScreen>
       <CategoryFilterSheet
@@ -51,7 +51,7 @@ beforeEach(() => {
 
 describe('CategoryFilterSheet', () => {
   it('offers every category, so nothing on the map is unfilterable', async () => {
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('category-restaurants')).toBeTruthy());
     PLACE_CATEGORIES.forEach((category) => {
@@ -61,46 +61,46 @@ describe('CategoryFilterSheet', () => {
 
   it('switches a category on', async () => {
     const onChange = jest.fn();
-    const { getByTestId } = renderSheet({ onChange });
+    const { getByTestId } = await renderSheet({ onChange });
 
     await waitFor(() => expect(getByTestId('category-groceries')).toBeTruthy());
-    fireEvent(getByTestId('category-groceries'), 'pressIn');
+    await fireEvent(getByTestId('category-groceries'), 'pressIn');
 
     expect(onChange).toHaveBeenCalledWith(new Set(['groceries']));
   });
 
   it('switches one back off without disturbing the rest', async () => {
     const onChange = jest.fn();
-    const { getByTestId } = renderSheet({
+    const { getByTestId } = await renderSheet({
       selected: new Set<PlaceCategory>(['groceries', 'bars']),
       onChange,
     });
 
     await waitFor(() => expect(getByTestId('category-bars')).toBeTruthy());
-    fireEvent(getByTestId('category-bars'), 'pressIn');
+    await fireEvent(getByTestId('category-bars'), 'pressIn');
 
     expect(onChange).toHaveBeenCalledWith(new Set(['groceries']));
   });
 
   it('selects the lot in one press', async () => {
     const onChange = jest.fn();
-    const { getByText } = renderSheet({ onChange });
+    const { getByText } = await renderSheet({ onChange });
 
     await waitFor(() => expect(getByText('Select all')).toBeTruthy());
-    fireEvent.press(getByText('Select all'));
+    await fireEvent.press(getByText('Select all'));
 
     expect(onChange).toHaveBeenCalledWith(new Set(PLACE_CATEGORIES));
   });
 
   it('turns into a way back to the whole map once everything is on', async () => {
     const onChange = jest.fn();
-    const { getByText } = renderSheet({
+    const { getByText } = await renderSheet({
       selected: new Set(PLACE_CATEGORIES),
       onChange,
     });
 
     await waitFor(() => expect(getByText('Clear all')).toBeTruthy());
-    fireEvent.press(getByText('Clear all'));
+    await fireEvent.press(getByText('Clear all'));
 
     // Empty is "show everything", so this is the same map — arrived at without
     // fifteen presses.
@@ -109,27 +109,29 @@ describe('CategoryFilterSheet', () => {
 
   it('closes when the scrim behind it is pressed', async () => {
     const onClose = jest.fn();
-    const { getByLabelText } = renderSheet({ onClose });
+    const { getByLabelText } = await renderSheet({ onClose });
 
     await waitFor(() => expect(getByLabelText('Close')).toBeTruthy());
-    fireEvent.press(getByLabelText('Close'));
+    await fireEvent.press(getByLabelText('Close'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('closes on the system back gesture', async () => {
     const onClose = jest.fn();
-    const view = renderSheet({ onClose });
+    const view = await renderSheet({ onClose });
 
-    await waitFor(() => expect(view.UNSAFE_getByType(Modal)).toBeTruthy());
-    view.UNSAFE_getByType(Modal).props.onRequestClose();
+    // Modal is a host element in the React Native Jest preset's Modal mock.
+    const modalHosts = () => view.container.queryAll((node) => node.type === 'Modal');
+    await waitFor(() => expect(modalHosts()).toHaveLength(1));
+    modalHosts()[0].props.onRequestClose();
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('is sized to six tenths of the window and slides up from below it', async () => {
     const sheetHeight = Math.round(Dimensions.get('window').height * 0.6);
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('category-filter-sheet')).toBeTruthy());
     const style = StyleSheet.flatten(getByTestId('category-filter-sheet').props.style);
@@ -142,11 +144,11 @@ describe('CategoryFilterSheet', () => {
 
   it('slides back down when it is hidden', async () => {
     const sheetHeight = Math.round(Dimensions.get('window').height * 0.6);
-    const { queryByTestId, rerender } = renderSheet();
+    const { queryByTestId, rerender } = await renderSheet();
     await waitFor(() => expect(mockWithTiming).toHaveBeenCalledWith(0, { duration: 220 }));
     mockWithTiming.mockClear();
 
-    rerender(
+    await rerender(
       <ContextForScreen>
         <CategoryFilterSheet
           isVisible={false}

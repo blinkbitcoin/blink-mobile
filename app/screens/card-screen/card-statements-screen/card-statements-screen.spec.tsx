@@ -1,4 +1,3 @@
-import { YearSelector } from '@app/components/year-selector';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardStatementsScreen } from '@app/screens/card-screen/card-statements-screen';
 import { act, fireEvent, render } from '@testing-library/react-native';
@@ -31,6 +30,26 @@ jest.mock('@app/config/feature-flags-context', () => ({
     feedbackEmailAddress: 'support@test.com',
   }),
 }));
+
+// What the screen hands the year selector is the contract under test: record the props of
+// each render, then render the real selector with them.
+const mockYearSelector = jest.fn();
+jest.mock('@app/components/year-selector', () => {
+  const actual = jest.requireActual('@app/components/year-selector');
+  return {
+    ...actual,
+    YearSelector: (props: Record<string, unknown>) => {
+      mockYearSelector(props);
+      return jest.requireActual('react').createElement(actual.YearSelector, props);
+    },
+  };
+});
+
+/** The props of the most recent YearSelector render. */
+const yearSelector = () => {
+  expect(mockYearSelector).toHaveBeenCalled();
+  return { props: mockYearSelector.mock.lastCall?.[0] };
+};
 
 const mockUseStatementsData = jest.fn();
 jest.mock('@app/screens/card-screen/card-statements-screen/hooks/use-statements-data', () => ({
@@ -92,7 +111,7 @@ describe('CardStatementsScreen', () => {
         loading: true,
       });
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -106,7 +125,7 @@ describe('CardStatementsScreen', () => {
 
   describe('rendering', () => {
     it('renders without crashing', async () => {
-      const { toJSON } = render(
+      const { toJSON } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -118,7 +137,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays year selector section', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -130,7 +149,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays selected year', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -143,7 +162,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays current statement section', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -155,7 +174,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays statement period label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -167,7 +186,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays total spent label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -179,7 +198,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays current statement period value', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -191,7 +210,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays current statement total spent value', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -203,7 +222,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays monthly statements section', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -215,7 +234,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays statement items', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -229,7 +248,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays about statements section', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -241,7 +260,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays support section', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -253,7 +272,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays contact support text', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -265,7 +284,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays support email from remote config', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -282,7 +301,7 @@ describe('CardStatementsScreen', () => {
         statements: loadedReturn.statements.filter((s) => !s.isCurrent),
       });
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -296,7 +315,7 @@ describe('CardStatementsScreen', () => {
 
   describe('interaction', () => {
     it('allows pressing contact support button', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -306,7 +325,7 @@ describe('CardStatementsScreen', () => {
 
       const contactSupportButton = getByText('Contact Support');
       await act(async () => {
-        fireEvent.press(contactSupportButton);
+        await fireEvent.press(contactSupportButton);
       });
 
       expect(contactSupportButton).toBeTruthy();
@@ -315,7 +334,7 @@ describe('CardStatementsScreen', () => {
 
   describe('statement items', () => {
     it('displays current statement with spent amount', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -328,7 +347,7 @@ describe('CardStatementsScreen', () => {
     });
 
     it('displays past statements with period and transactions', async () => {
-      const { getByText, getAllByText } = render(
+      const { getByText, getAllByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -344,8 +363,12 @@ describe('CardStatementsScreen', () => {
   });
 
   describe('year selector', () => {
+    beforeEach(() => {
+      mockYearSelector.mockClear();
+    });
+
     it('labels each year with its statement count, or no statements for zero', async () => {
-      const { UNSAFE_getByType: getByType } = render(
+      await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -353,7 +376,7 @@ describe('CardStatementsScreen', () => {
 
       await act(async () => {});
 
-      const selector = getByType(YearSelector);
+      const selector = yearSelector();
       expect(selector.props.years).toBe(mockYearOptions);
       expect(selector.props.selectedYear).toBe(2025);
       expect(selector.props.itemLabel(0)).toBe('No statements');
@@ -378,11 +401,7 @@ describe('CardStatementsScreen', () => {
         yearOptions: [...mockYearOptions, { year: 2024, itemCount: 1 }],
       });
 
-      const {
-        UNSAFE_getByType: getByType,
-        getByText,
-        queryByText,
-      } = render(
+      const { getByText, queryByText } = await render(
         <ContextForScreen>
           <CardStatementsScreen />
         </ContextForScreen>,
@@ -393,7 +412,7 @@ describe('CardStatementsScreen', () => {
       expect(queryByText('December 2024')).toBeNull();
 
       await act(async () => {
-        getByType(YearSelector).props.onYearChange(2024);
+        yearSelector().props.onYearChange(2024);
       });
 
       expect(getByText('December 2024')).toBeTruthy();

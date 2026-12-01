@@ -460,9 +460,9 @@ const LL = i18nObject('en');
 type HeaderLeft = (() => null) & { config?: { canGoBack?: boolean } };
 type Options = Record<string, unknown> & { headerLeft?: HeaderLeft };
 
-const navigatorFor = (element: React.ReactElement): RecordedNavigator => {
+const navigatorFor = async (element: React.ReactElement): Promise<RecordedNavigator> => {
   mockLastNavigator = undefined;
-  render(element);
+  await render(element);
   if (!mockLastNavigator) throw new Error('no navigator rendered');
   return mockLastNavigator;
 };
@@ -514,48 +514,48 @@ describe('module-level header controls', () => {
 });
 
 describe('RootStack', () => {
-  it('renders the temporarily unavailable screen instead of any navigator when self-custodial is unavailable', () => {
+  it('renders the temporarily unavailable screen instead of any navigator when self-custodial is unavailable', async () => {
     mockUnavailable = true;
     mockLastNavigator = undefined;
 
-    render(<RootStack />);
+    await render(<RootStack />);
 
     expect(screen.getByText('TemporarilyUnavailableScreen')).toBeTruthy();
     expect(mockLastNavigator).toBeUndefined();
   });
 
-  it('starts at get started when there is neither a session nor a stored account', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('starts at get started when there is neither a session nor a stored account', async () => {
+    const nav = await navigatorFor(<RootStack />);
 
     expect(nav.props.initialRouteName).toBe('getStarted');
   });
 
-  it('starts at the authentication check when signed in', () => {
+  it('starts at the authentication check when signed in', async () => {
     mockIsAuthed = true;
 
-    const nav = navigatorFor(<RootStack />);
+    const nav = await navigatorFor(<RootStack />);
 
     expect(nav.props.initialRouteName).toBe('authenticationCheck');
   });
 
-  it('starts at the authentication check when only a stored account id exists', () => {
+  it('starts at the authentication check when only a stored account id exists', async () => {
     mockActiveAccountId = 'account-1';
 
-    const nav = navigatorFor(<RootStack />);
+    const nav = await navigatorFor(<RootStack />);
 
     expect(nav.props.initialRouteName).toBe('authenticationCheck');
   });
 
-  it('hands every screen the shared header options with the default back control', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('hands every screen the shared header options with the default back control', async () => {
+    const nav = await navigatorFor(<RootStack />);
     const screenOptions = nav.props.screenOptions as Options;
 
     expect(screenOptions).toMatchObject(sharedHeaderOptions);
     expect(screenOptions.headerLeft?.config).toBeUndefined();
   });
 
-  it('registers the developer screen while __DEV__ is on', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('registers the developer screen while __DEV__ is on', async () => {
+    const nav = await navigatorFor(<RootStack />);
 
     expect(optionsFor(nav, 'developerScreen')).toEqual({ gestureEnabled: false });
     expect(registration(nav, 'developerScreen').component).toBe(
@@ -563,7 +563,7 @@ describe('RootStack', () => {
     );
   });
 
-  it('leaves the developer screen out when the module loads without __DEV__', () => {
+  it('leaves the developer screen out when the module loads without __DEV__', async () => {
     const g = global as unknown as { __DEV__: boolean };
     const previous = g.__DEV__;
     g.__DEV__ = false;
@@ -576,7 +576,7 @@ describe('RootStack', () => {
       });
       if (!IsolatedRootStack) throw new Error('module did not load');
 
-      const nav = navigatorFor(<IsolatedRootStack />);
+      const nav = await navigatorFor(<IsolatedRootStack />);
 
       expect(nav.screens.map((s) => s.name)).not.toContain('developerScreen');
       expect(nav.screens.map((s) => s.name)).toContain('security');
@@ -585,8 +585,8 @@ describe('RootStack', () => {
     }
   });
 
-  it('registers the routes in order, starting with get started and ending with cloud restore', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('registers the routes in order, starting with get started and ending with cloud restore', async () => {
+    const nav = await navigatorFor(<RootStack />);
     const names = nav.screens.map((s) => s.name);
 
     expect(names[0]).toBe('getStarted');
@@ -595,8 +595,8 @@ describe('RootStack', () => {
     expect(names).toHaveLength(109);
   });
 
-  it('titles static screens from the English copy', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('titles static screens from the English copy', async () => {
+    const nav = await navigatorFor(<RootStack />);
 
     const expectations: Record<string, Options> = {
       getStarted: { headerShown: false, title: '' },
@@ -719,16 +719,16 @@ describe('RootStack', () => {
     });
   });
 
-  it('uses the unlock screen options for the unlock routes', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('uses the unlock screen options for the unlock routes', async () => {
+    const nav = await navigatorFor(<RootStack />);
 
     ['authenticationCheck', 'authentication', 'pin'].forEach((name) => {
       expect(registration(nav, name).options).toBe('unlock-screen-options');
     });
   });
 
-  it('adds the close control to the card onboarding steps that offer one', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('adds the close control to the card onboarding steps that offer one', async () => {
+    const nav = await navigatorFor(<RootStack />);
 
     expect(optionsFor(nav, 'cardOnboardingIntroducingScreen')).toEqual({
       title: LL.CardFlow.Onboarding.CardIntroducing.title(),
@@ -771,16 +771,16 @@ describe('RootStack', () => {
     });
   });
 
-  it('reuses the subscription screen for both subscribe and payment steps', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('reuses the subscription screen for both subscribe and payment steps', async () => {
+    const nav = await navigatorFor(<RootStack />);
 
     expect(registration(nav, 'cardOnboardingSubscribeScreen').component).toBe(
       registration(nav, 'cardOnboardingPaymentScreen').component,
     );
   });
 
-  it('hides the header right control on the restore phrase screen', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('hides the header right control on the restore phrase screen', async () => {
+    const nav = await navigatorFor(<RootStack />);
     const options = optionsFor(nav, 'selfCustodialRestorePhrase');
 
     expect(options.title).toBe(LL.RestoreScreen.phraseTitle());
@@ -788,24 +788,24 @@ describe('RootStack', () => {
   });
 
   describe('login title', () => {
-    it('prefers the title passed in params', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('prefers the title passed in params', async () => {
+      const nav = await navigatorFor(<RootStack />);
 
       expect(optionsFor(nav, 'login', { title: 'Custom', type: 'Login' })).toEqual({
         title: 'Custom',
       });
     });
 
-    it('falls back to the login copy for a login', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('falls back to the login copy for a login', async () => {
+      const nav = await navigatorFor(<RootStack />);
 
       expect(optionsFor(nav, 'login', { type: 'Login' })).toEqual({
         title: LL.GetStartedScreen.login(),
       });
     });
 
-    it('falls back to the create account copy for anything else', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('falls back to the create account copy for anything else', async () => {
+      const nav = await navigatorFor(<RootStack />);
 
       expect(optionsFor(nav, 'login', { type: 'CreateAccount' })).toEqual({
         title: LL.GetStartedScreen.createAccount(),
@@ -814,16 +814,16 @@ describe('RootStack', () => {
   });
 
   describe('email registration title', () => {
-    it('uses the onboarding button copy when reached from onboarding', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('uses the onboarding button copy when reached from onboarding', async () => {
+      const nav = await navigatorFor(<RootStack />);
 
       expect(optionsFor(nav, 'emailRegistrationInitiate', { onboarding: true })).toEqual({
         title: LL.OnboardingScreen.emailBenefits.primaryButton(),
       });
     });
 
-    it("uses the screen's own title otherwise, including without params", () => {
-      const nav = navigatorFor(<RootStack />);
+    it("uses the screen's own title otherwise, including without params", async () => {
+      const nav = await navigatorFor(<RootStack />);
 
       expect(optionsFor(nav, 'emailRegistrationInitiate', { onboarding: false })).toEqual({
         title: LL.EmailRegistrationInitiateScreen.title(),
@@ -834,8 +834,8 @@ describe('RootStack', () => {
     });
   });
 
-  it('titles the selection screen from its params', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('titles the selection screen from its params', async () => {
+    const nav = await navigatorFor(<RootStack />);
 
     expect(optionsFor(nav, 'selectionScreen', { title: 'Pick one' })).toEqual({
       title: 'Pick one',
@@ -843,8 +843,8 @@ describe('RootStack', () => {
   });
 
   describe('choose experience header', () => {
-    it('keeps the default back control for the settings entry, which carries no onward step', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('keeps the default back control for the settings entry, which carries no onward step', async () => {
+      const nav = await navigatorFor(<RootStack />);
       const screenOptions = nav.props.screenOptions as Options;
 
       const options = optionsFor(nav, 'selfCustodialChooseExperience', {
@@ -855,8 +855,8 @@ describe('RootStack', () => {
       expect(options.headerLeft).toBe(screenOptions.headerLeft);
     });
 
-    it('keeps the default back control when continuing to the terms', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('keeps the default back control when continuing to the terms', async () => {
+      const nav = await navigatorFor(<RootStack />);
 
       const options = optionsFor(nav, 'selfCustodialChooseExperience', {
         onContinue: { route: ChooseExperienceContinueRoute.AcceptTerms },
@@ -866,8 +866,8 @@ describe('RootStack', () => {
       expect(options.gestureEnabled).toBe(false);
     });
 
-    it('suppresses the back control when continuing anywhere else', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('suppresses the back control when continuing anywhere else', async () => {
+      const nav = await navigatorFor(<RootStack />);
 
       const options = optionsFor(nav, 'selfCustodialChooseExperience', {
         onContinue: {
@@ -882,25 +882,25 @@ describe('RootStack', () => {
   });
 
   describe('send destination scan button', () => {
-    it("renders a scan icon in the header's no-glass right slot", () => {
-      const nav = navigatorFor(<RootStack />);
+    it("renders a scan icon in the header's no-glass right slot", async () => {
+      const nav = await navigatorFor(<RootStack />);
       const options = optionsFor(nav, 'sendBitcoinDestination');
 
       expect(options.title).toBe(LL.SendBitcoinScreen.destinationScreenTitle());
       expect(options.noGlassMarker).toBe('no-glass');
 
-      render((options.headerRight as () => React.ReactElement)());
+      await render((options.headerRight as () => React.ReactElement)());
 
       expect(screen.getByTestId('scan-icon').props.fill).toBe(mockColors.black);
     });
 
-    it('asks the destination screen to scan by stamping the current time into its params', () => {
+    it('asks the destination screen to scan by stamping the current time into its params', async () => {
       const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1234);
-      const nav = navigatorFor(<RootStack />);
+      const nav = await navigatorFor(<RootStack />);
       const options = optionsFor(nav, 'sendBitcoinDestination');
-      render((options.headerRight as () => React.ReactElement)());
+      await render((options.headerRight as () => React.ReactElement)());
 
-      fireEvent.press(screen.getByTestId('scan-icon'));
+      await fireEvent.press(screen.getByTestId('scan-icon'));
 
       expect(mockSetParams).toHaveBeenCalledWith({ scanPressed: 1234 });
       nowSpy.mockRestore();
@@ -919,19 +919,19 @@ describe('RootStack', () => {
       ['unclaimedDepositsScreen', 'UnclaimedDepositsScreen'],
     ];
 
-    it.each(gated)('wraps %s in the offline gate and forwards its props', (route, inner) => {
-      const nav = navigatorFor(<RootStack />);
+    it.each(gated)('wraps %s in the offline gate and forwards its props', async (route, inner) => {
+      const nav = await navigatorFor(<RootStack />);
       const Component = registration(nav, route).component;
 
-      render(<Component marker={route} />);
+      await render(<Component marker={route} />);
 
       expect(screen.getByTestId('offline-gate')).toHaveTextContent(inner);
       expect(screen.queryByTestId('wind-down-receive-gate')).toBeNull();
       expect(mockScreenProps[inner]).toEqual({ marker: route });
     });
 
-    it("names each gate after the screen's displayName, else its function name, else Screen", () => {
-      const nav = navigatorFor(<RootStack />);
+    it("names each gate after the screen's displayName, else its function name, else Screen", async () => {
+      const nav = await navigatorFor(<RootStack />);
       const displayNameOf = (route: string) =>
         (registration(nav, route).component as { displayName?: string }).displayName;
 
@@ -940,11 +940,11 @@ describe('RootStack', () => {
       expect(displayNameOf('unclaimedDepositsScreen')).toBe('OfflineGated(Screen)');
     });
 
-    it('puts receive behind both the wind-down gate and the offline gate', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('puts receive behind both the wind-down gate and the offline gate', async () => {
+      const nav = await navigatorFor(<RootStack />);
       const Component = registration(nav, 'receiveBitcoin').component;
 
-      render(<Component />);
+      await render(<Component />);
 
       const windDown = screen.getByTestId('wind-down-receive-gate');
       expect(windDown).toHaveTextContent('ReceiveScreen');
@@ -952,11 +952,11 @@ describe('RootStack', () => {
       expect(mockScreenProps.ReceiveScreen).toEqual({});
     });
 
-    it('puts redeem detail behind both gates and forwards its props', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('puts redeem detail behind both gates and forwards its props', async () => {
+      const nav = await navigatorFor(<RootStack />);
       const Component = registration(nav, 'redeemBitcoinDetail').component;
 
-      render(<Component marker="redeem" />);
+      await render(<Component marker="redeem" />);
 
       expect(screen.getByTestId('wind-down-receive-gate')).toHaveTextContent(
         'RedeemBitcoinDetailScreen',
@@ -966,8 +966,8 @@ describe('RootStack', () => {
     });
   });
 
-  it('mounts the nested navigators as screens', () => {
-    const nav = navigatorFor(<RootStack />);
+  it('mounts the nested navigators as screens', async () => {
+    const nav = await navigatorFor(<RootStack />);
 
     expect(registration(nav, 'Primary').component).toBe(PrimaryNavigator);
     expect(registration(nav, 'phoneFlow').component).toBe(PhoneLoginNavigator);
@@ -976,8 +976,8 @@ describe('RootStack', () => {
 });
 
 describe('OnboardingNavigator', () => {
-  it('uses the shared header options without a navigator-wide back control', () => {
-    const nav = navigatorFor(<OnboardingNavigator />);
+  it('uses the shared header options without a navigator-wide back control', async () => {
+    const nav = await navigatorFor(<OnboardingNavigator />);
 
     expect(nav.props.screenOptions).toEqual(sharedHeaderOptions);
     expect(nav.screens.map((s) => s.name)).toEqual([
@@ -988,16 +988,16 @@ describe('OnboardingNavigator', () => {
     ]);
   });
 
-  it('never lets the first welcome screen go back', () => {
-    const nav = navigatorFor(<OnboardingNavigator />);
+  it('never lets the first welcome screen go back', async () => {
+    const nav = await navigatorFor(<OnboardingNavigator />);
     const options = optionsFor(nav, 'welcomeLevel1');
 
     expect(options.title).toBe(LL.OnboardingScreen.welcomeLevel1.mainTitle());
     expect(options.headerLeft?.config).toEqual({ canGoBack: false });
   });
 
-  it('titles the email benefits screen', () => {
-    const nav = navigatorFor(<OnboardingNavigator />);
+  it('titles the email benefits screen', async () => {
+    const nav = await navigatorFor(<OnboardingNavigator />);
 
     expect(optionsFor(nav, 'emailBenefits')).toEqual({
       title: LL.OnboardingScreen.emailBenefits.mainTitle(),
@@ -1007,8 +1007,8 @@ describe('OnboardingNavigator', () => {
   it.each([
     ['lightningBenefits', LL.OnboardingScreen.lightningBenefits.mainTitle()],
     ['supportScreen', LL.OnboardingScreen.supportScreen.mainTitle()],
-  ])('lets %s go back only as its params say', (route, title) => {
-    const nav = navigatorFor(<OnboardingNavigator />);
+  ])('lets %s go back only as its params say', async (route, title) => {
+    const nav = await navigatorFor(<OnboardingNavigator />);
 
     const allowed = optionsFor(nav, route, { canGoBack: true });
     const refused = optionsFor(nav, route, { canGoBack: false });
@@ -1022,8 +1022,8 @@ describe('OnboardingNavigator', () => {
 });
 
 describe('ContactNavigator', () => {
-  it('starts at people home with the shared header options', () => {
-    const nav = navigatorFor(<ContactNavigator />);
+  it('starts at people home with the shared header options', async () => {
+    const nav = await navigatorFor(<ContactNavigator />);
     const screenOptions = nav.props.screenOptions as Options;
 
     expect(nav.props.initialRouteName).toBe('peopleHome');
@@ -1031,8 +1031,8 @@ describe('ContactNavigator', () => {
     expect(screenOptions.headerLeft?.config).toBeUndefined();
   });
 
-  it('titles the people screens', () => {
-    const nav = navigatorFor(<ContactNavigator />);
+  it('titles the people screens', async () => {
+    const nav = await navigatorFor(<ContactNavigator />);
 
     expect(optionsFor(nav, 'peopleHome')).toEqual({
       title: LL.PeopleScreen.title(),
@@ -1047,8 +1047,8 @@ describe('ContactNavigator', () => {
 });
 
 describe('PhoneLoginNavigator', () => {
-  it('uses the shared header options with the default back control', () => {
-    const nav = navigatorFor(<PhoneLoginNavigator />);
+  it('uses the shared header options with the default back control', async () => {
+    const nav = await navigatorFor(<PhoneLoginNavigator />);
     const screenOptions = nav.props.screenOptions as Options;
 
     expect(screenOptions).toMatchObject(sharedHeaderOptions);
@@ -1060,16 +1060,16 @@ describe('PhoneLoginNavigator', () => {
     ]);
   });
 
-  it('titles the initiate screen from its params', () => {
-    const nav = navigatorFor(<PhoneLoginNavigator />);
+  it('titles the initiate screen from its params', async () => {
+    const nav = await navigatorFor(<PhoneLoginNavigator />);
 
     expect(optionsFor(nav, 'phoneLoginInitiate', { title: 'Log in' })).toEqual({
       title: 'Log in',
     });
   });
 
-  it('titles the validation screen by login type', () => {
-    const nav = navigatorFor(<PhoneLoginNavigator />);
+  it('titles the validation screen by login type', async () => {
+    const nav = await navigatorFor(<PhoneLoginNavigator />);
 
     expect(optionsFor(nav, 'phoneLoginValidate', { type: 'CreateAccount' })).toEqual({
       title: LL.PhoneLoginInitiateScreen.title(),
@@ -1079,8 +1079,8 @@ describe('PhoneLoginNavigator', () => {
     });
   });
 
-  it('titles the telegram screen', () => {
-    const nav = navigatorFor(<PhoneLoginNavigator />);
+  it('titles the telegram screen', async () => {
+    const nav = await navigatorFor(<PhoneLoginNavigator />);
 
     expect(optionsFor(nav, 'telegramLoginValidate')).toEqual({
       title: LL.PhoneLoginInitiateScreen.telegram(),
@@ -1089,25 +1089,25 @@ describe('PhoneLoginNavigator', () => {
 });
 
 describe('PrimaryNavigator', () => {
-  it('resumes a completed migration on every render', () => {
-    navigatorFor(<PrimaryNavigator />);
+  it('resumes a completed migration on every render', async () => {
+    await navigatorFor(<PrimaryNavigator />);
 
     expect(mockResumeCompletedMigration).toHaveBeenCalled();
   });
 
-  it('shows the migration gate instead of the tabs while the blocker is up', () => {
+  it('shows the migration gate instead of the tabs while the blocker is up', async () => {
     mockBlockerVisible = true;
     mockLastNavigator = undefined;
 
-    render(<PrimaryNavigator />);
+    await render(<PrimaryNavigator />);
 
     expect(screen.getByText('MigrationGate')).toBeTruthy();
     expect(mockLastNavigator).toBeUndefined();
     expect(mockResumeCompletedMigration).toHaveBeenCalled();
   });
 
-  it('starts on Home with a tab bar padded for the bottom inset', () => {
-    const nav = navigatorFor(<PrimaryNavigator />);
+  it('starts on Home with a tab bar padded for the bottom inset', async () => {
+    const nav = await navigatorFor(<PrimaryNavigator />);
 
     expect(nav.props.initialRouteName).toBe('Home');
     expect(nav.props.screenOptions).toEqual({
@@ -1138,8 +1138,8 @@ describe('PrimaryNavigator', () => {
     ['People', LL.PeopleScreen.title()],
     ['Map', LL.MapScreen.title()],
     ['Earn', LL.EarnScreen.title()],
-  ])('labels the %s tab for accessibility and tests', (route, title) => {
-    const nav = navigatorFor(<PrimaryNavigator />);
+  ])('labels the %s tab for accessibility and tests', async (route, title) => {
+    const nav = await navigatorFor(<PrimaryNavigator />);
 
     expect(optionsFor(nav, route)).toMatchObject({
       title,
@@ -1149,11 +1149,11 @@ describe('PrimaryNavigator', () => {
     });
   });
 
-  it('draws the Home icon in the tab colour', () => {
-    const nav = navigatorFor(<PrimaryNavigator />);
+  it('draws the Home icon in the tab colour', async () => {
+    const nav = await navigatorFor(<PrimaryNavigator />);
     const icon = optionsFor(nav, 'Home').tabBarIcon as (p: object) => React.ReactElement;
 
-    render(icon({ color: '#123456', focused: true }));
+    await render(icon({ color: '#123456', focused: true }));
 
     const home = screen.getByTestId('Home');
     expect(home.props.fill).toBe('#123456');
@@ -1161,22 +1161,22 @@ describe('PrimaryNavigator', () => {
     expect(home.props.accessibilityLabel).toBe('Home');
   });
 
-  it('hands the People icon both the colour and the focus state', () => {
-    const nav = navigatorFor(<PrimaryNavigator />);
+  it('hands the People icon both the colour and the focus state', async () => {
+    const nav = await navigatorFor(<PrimaryNavigator />);
     const icon = optionsFor(nav, 'People').tabBarIcon as (p: object) => React.ReactElement;
 
-    render(icon({ color: '#abcdef', focused: true }));
+    await render(icon({ color: '#abcdef', focused: true }));
 
     expect(screen.getByText('PeopleTabIcon')).toBeTruthy();
     expect(mockScreenProps.PeopleTabIcon).toEqual({ color: '#abcdef', focused: true });
   });
 
-  it('draws the Map and Earn icons in the tab colour', () => {
-    const nav = navigatorFor(<PrimaryNavigator />);
+  it('draws the Map and Earn icons in the tab colour', async () => {
+    const nav = await navigatorFor(<PrimaryNavigator />);
     const mapIcon = optionsFor(nav, 'Map').tabBarIcon as (p: object) => React.ReactElement;
     const earnIcon = optionsFor(nav, 'Earn').tabBarIcon as (p: object) => React.ReactElement;
 
-    render(
+    await render(
       <View>
         {mapIcon({ color: '#111111' })}
         {earnIcon({ color: '#222222' })}
@@ -1499,19 +1499,19 @@ describe('route wiring', () => {
   };
 
   describe('RootStack', () => {
-    it.each(rootWiring)('mounts %s from %s (%s)', (...wiring) => {
-      expectWired(navigatorFor(<RootStack />), wiring);
+    it.each(rootWiring)('mounts %s from %s (%s)', async (...wiring) => {
+      expectWired(await navigatorFor(<RootStack />), wiring);
     });
 
-    it('leaves no RootStack route out of the wiring checks', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('leaves no RootStack route out of the wiring checks', async () => {
+      const nav = await navigatorFor(<RootStack />);
       const covered = [...rootWiring.map(([route]) => route), ...rootWrapped];
 
       expect([...nav.screens.map((s) => s.name)].sort()).toEqual([...covered].sort());
     });
 
-    it('mounts the card-screen details on cardDetailsScreen and the onboarding details on cardOnboardingDetailsScreen', () => {
-      const nav = navigatorFor(<RootStack />);
+    it('mounts the card-screen details on cardDetailsScreen and the onboarding details on cardOnboardingDetailsScreen', async () => {
+      const nav = await navigatorFor(<RootStack />);
       const cardScreen = jest.requireMock('@app/screens/card-screen').CardDetailsScreen;
       const onboarding = jest.requireMock('@app/screens/card-screen/onboarding').CardDetailsScreen;
 
@@ -1522,51 +1522,51 @@ describe('route wiring', () => {
   });
 
   describe('OnboardingNavigator', () => {
-    it.each(onboardingWiring)('mounts %s from %s (%s)', (...wiring) => {
-      expectWired(navigatorFor(<OnboardingNavigator />), wiring);
+    it.each(onboardingWiring)('mounts %s from %s (%s)', async (...wiring) => {
+      expectWired(await navigatorFor(<OnboardingNavigator />), wiring);
     });
 
-    it('leaves no onboarding route out of the wiring checks', () => {
-      const nav = navigatorFor(<OnboardingNavigator />);
+    it('leaves no onboarding route out of the wiring checks', async () => {
+      const nav = await navigatorFor(<OnboardingNavigator />);
 
       expect(nav.screens.map((s) => s.name)).toEqual(onboardingWiring.map(([r]) => r));
     });
   });
 
   describe('ContactNavigator', () => {
-    it.each(contactWiring)('mounts %s from %s (%s)', (...wiring) => {
-      expectWired(navigatorFor(<ContactNavigator />), wiring);
+    it.each(contactWiring)('mounts %s from %s (%s)', async (...wiring) => {
+      expectWired(await navigatorFor(<ContactNavigator />), wiring);
     });
 
-    it('leaves no contact route out of the wiring checks', () => {
-      const nav = navigatorFor(<ContactNavigator />);
+    it('leaves no contact route out of the wiring checks', async () => {
+      const nav = await navigatorFor(<ContactNavigator />);
 
       expect(nav.screens.map((s) => s.name)).toEqual(contactWiring.map(([r]) => r));
     });
   });
 
   describe('PhoneLoginNavigator', () => {
-    it.each(phoneLoginWiring)('mounts %s from %s (%s)', (...wiring) => {
-      expectWired(navigatorFor(<PhoneLoginNavigator />), wiring);
+    it.each(phoneLoginWiring)('mounts %s from %s (%s)', async (...wiring) => {
+      expectWired(await navigatorFor(<PhoneLoginNavigator />), wiring);
     });
 
-    it('leaves no phone login route out of the wiring checks', () => {
-      const nav = navigatorFor(<PhoneLoginNavigator />);
+    it('leaves no phone login route out of the wiring checks', async () => {
+      const nav = await navigatorFor(<PhoneLoginNavigator />);
 
       expect(nav.screens.map((s) => s.name)).toEqual(phoneLoginWiring.map(([r]) => r));
     });
   });
 
   describe('PrimaryNavigator', () => {
-    it.each(primaryWiring)('mounts the %s tab from %s (%s)', (...wiring) => {
-      expectWired(navigatorFor(<PrimaryNavigator />), wiring);
+    it.each(primaryWiring)('mounts the %s tab from %s (%s)', async (...wiring) => {
+      expectWired(await navigatorFor(<PrimaryNavigator />), wiring);
     });
 
-    it('renders the mounted Home screen stub', () => {
-      const nav = navigatorFor(<PrimaryNavigator />);
+    it('renders the mounted Home screen stub', async () => {
+      const nav = await navigatorFor(<PrimaryNavigator />);
       const Home = registration(nav, 'Home').component;
 
-      render(<Home />);
+      await render(<Home />);
 
       expect(screen.getByText('HomeScreen')).toBeTruthy();
     });

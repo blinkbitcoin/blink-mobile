@@ -1,7 +1,7 @@
 import { useUnseenTxAmountBadge } from '@app/components/unseen-tx-amount-badge';
 
 import { type TransactionFragment, TxDirection } from '@app/graphql/generated';
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react-native';
 
 const mockNavigate = jest.fn();
 
@@ -94,7 +94,7 @@ describe('useUnseenTxAmountBadge', () => {
     jest.clearAllMocks();
   });
 
-  it('falls back to the cached custodial transactions when none are provided', () => {
+  it('falls back to the cached custodial transactions when none are provided', async () => {
     mockReadQuery.mockReturnValue({
       me: {
         defaultAccount: {
@@ -104,7 +104,7 @@ describe('useUnseenTxAmountBadge', () => {
       },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [],
         hasUnseenBtcTx: true,
@@ -115,7 +115,7 @@ describe('useUnseenTxAmountBadge', () => {
     expect(result.current.latestUnseenTx?.id).toBe('cached');
   });
 
-  it('never reads the custodial cache for a self-custodial account', () => {
+  it('never reads the custodial cache for a self-custodial account', async () => {
     mockReadQuery.mockReturnValue({
       me: {
         defaultAccount: {
@@ -125,7 +125,7 @@ describe('useUnseenTxAmountBadge', () => {
       },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [],
         isSelfCustodial: true,
@@ -138,8 +138,8 @@ describe('useUnseenTxAmountBadge', () => {
     expect(result.current.latestUnseenTx).toBeUndefined();
   });
 
-  it('returns null when nothing unseen', () => {
-    const { result } = renderHook(() =>
+  it('returns null when nothing unseen', async () => {
+    const { result } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [tx({ id: 'a', createdAt: 1 })],
         hasUnseenBtcTx: false,
@@ -154,8 +154,8 @@ describe('useUnseenTxAmountBadge', () => {
   /** The badge and the seen state share one eligibility predicate, so a transaction the
    *  seen state never counts must not be the one the badge announces: a zero settlement
    *  has no amount to show, and a fee reimbursement echoes a send already announced. */
-  it('announces nothing when the only unseen transactions are not announceable', () => {
-    const { result } = renderHook(() =>
+  it('announces nothing when the only unseen transactions are not announceable', async () => {
+    const { result } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [
           tx({ id: 'zero', createdAt: 1, settlementAmount: 0 }),
@@ -170,8 +170,8 @@ describe('useUnseenTxAmountBadge', () => {
     expect(result.current.unseenAmountText).toBeNull();
   });
 
-  it('picks most recent by createdAt', () => {
-    const { result } = renderHook(() =>
+  it('picks most recent by createdAt', async () => {
+    const { result } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [tx({ id: 'old', createdAt: 1 }), tx({ id: 'new', createdAt: 2 })],
         hasUnseenBtcTx: true,
@@ -182,8 +182,8 @@ describe('useUnseenTxAmountBadge', () => {
     expect(result.current.latestUnseenTx?.id).toBe('new');
   });
 
-  it('keeps the most recent when the newest is not the last in the list', () => {
-    const { result } = renderHook(() =>
+  it('keeps the most recent when the newest is not the last in the list', async () => {
+    const { result } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [tx({ id: 'new', createdAt: 2 }), tx({ id: 'old', createdAt: 1 })],
         hasUnseenBtcTx: true,
@@ -196,8 +196,8 @@ describe('useUnseenTxAmountBadge', () => {
 
   /** A transaction can be announceable and still have nothing printable: the badge shows a
    *  figure, so without one there is no badge to show. */
-  it('announces no text when neither the display nor the raw amount can be formatted', () => {
-    const { result } = renderHook(() =>
+  it('announces no text when neither the display nor the raw amount can be formatted', async () => {
+    const { result } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [
           tx({
@@ -217,8 +217,8 @@ describe('useUnseenTxAmountBadge', () => {
     expect(result.current.unseenAmountText).toBeNull();
   });
 
-  it('ignores currencies without unseen txs', () => {
-    const { result } = renderHook(() =>
+  it('ignores currencies without unseen txs', async () => {
+    const { result } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [
           tx({ id: 'btc-latest', createdAt: 2, settlementCurrency: 'BTC' }),
@@ -232,8 +232,8 @@ describe('useUnseenTxAmountBadge', () => {
     expect(result.current.latestUnseenTx?.id).toBe('btc-latest');
   });
 
-  it('prefixes + for receive and not for send', () => {
-    const { result: receiveResult } = renderHook(() =>
+  it('prefixes + for receive and not for send', async () => {
+    const { result: receiveResult } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [
           tx({
@@ -252,7 +252,7 @@ describe('useUnseenTxAmountBadge', () => {
 
     expect(receiveResult.current.unseenAmountText).toBe('+USD 5');
 
-    const { result: sendResult } = renderHook(() =>
+    const { result: sendResult } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [
           tx({
@@ -271,8 +271,8 @@ describe('useUnseenTxAmountBadge', () => {
     expect(sendResult.current.unseenAmountText).toBe('BTC 10');
   });
 
-  it('navigates to transactionDetail for the transaction it is given', () => {
-    const { result } = renderHook(() =>
+  it('navigates to transactionDetail for the transaction it is given', async () => {
+    const { result } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [tx({ id: 'navigate-me', createdAt: 10 })],
         hasUnseenBtcTx: true,
@@ -287,8 +287,8 @@ describe('useUnseenTxAmountBadge', () => {
     });
   });
 
-  it('does not navigate without a transaction to open', () => {
-    const { result } = renderHook(() =>
+  it('does not navigate without a transaction to open', async () => {
+    const { result } = await renderHook(() =>
       useUnseenTxAmountBadge({
         transactions: [],
         hasUnseenBtcTx: false,

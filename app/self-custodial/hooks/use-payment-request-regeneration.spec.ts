@@ -98,23 +98,26 @@ describe('usePaymentRequest invoice regeneration', () => {
   });
 
   /** Mirrors the screen: type into the note field, then blur it. */
-  const setMemoTo = (result: { current: ReturnType<typeof usePaymentRequest> }, memo: string) => {
-    act(() => {
+  const setMemoTo = async (
+    result: { current: ReturnType<typeof usePaymentRequest> },
+    memo: string,
+  ) => {
+    await act(() => {
       result.current?.setMemoChangeText(memo);
     });
-    act(() => {
+    await act(() => {
       result.current?.setMemo();
     });
   };
 
   it('regenerates the invoice with the new memo', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
     mockReceiveLightning.mockResolvedValue({ invoice: 'lnbc1withmemo...' });
 
-    setMemoTo(result, 'dinner');
+    await setMemoTo(result, 'dinner');
 
     await waitFor(() => {
       expect(mockReceiveLightning).toHaveBeenCalledTimes(2);
@@ -138,12 +141,12 @@ describe('usePaymentRequest invoice regeneration', () => {
       )
       .mockResolvedValue({ invoice: 'lnbc1second...' });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Loading');
     });
 
-    setMemoTo(result, 'dinner');
+    await setMemoTo(result, 'dinner');
     expect(mockReceiveLightning).toHaveBeenCalledTimes(1);
 
     await act(async () => {
@@ -175,17 +178,17 @@ describe('usePaymentRequest invoice regeneration', () => {
       )
       .mockResolvedValue({ invoice: 'lnbc1third...' });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Error');
     });
 
-    setMemoTo(result, 'din');
+    await setMemoTo(result, 'din');
     await waitFor(() => {
       expect(mockReceiveLightning).toHaveBeenCalledTimes(2);
     });
 
-    setMemoTo(result, 'dinner');
+    await setMemoTo(result, 'dinner');
     await act(async () => {
       rejectSecond(new Error('still down'));
     });
@@ -199,7 +202,7 @@ describe('usePaymentRequest invoice regeneration', () => {
   });
 
   it('regenerates the invoice when the asset mode is toggled', async () => {
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
@@ -212,7 +215,7 @@ describe('usePaymentRequest invoice regeneration', () => {
       loading: false,
     });
     mockReceiveLightning.mockResolvedValue({ invoice: 'lnbc1dollar...' });
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(mockReceiveLightning).toHaveBeenCalledTimes(2);
@@ -225,18 +228,18 @@ describe('usePaymentRequest invoice regeneration', () => {
   // The existing invoice is still the one the PayCode screen falls back to, so coming back
   // to an unchanged Lightning tab must not burn a second invoice.
   it('does not regenerate when the type leaves and returns to Lightning', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.setType(Invoice.PayCode);
     });
     await flushEffects();
     expect(mockReceiveLightning).toHaveBeenCalledTimes(1);
 
-    act(() => {
+    await act(() => {
       result.current?.setType(Invoice.Lightning);
     });
     await flushEffects();
@@ -244,12 +247,12 @@ describe('usePaymentRequest invoice regeneration', () => {
   });
 
   it('regenerates the invoice when the amount changes', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.setAmount(btcAmount(5000));
     });
 
@@ -270,12 +273,12 @@ describe('usePaymentRequest invoice regeneration', () => {
       )
       .mockResolvedValue({ invoice: 'lnbc1withamount...' });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Loading');
     });
 
-    act(() => {
+    await act(() => {
       result.current?.setAmount(btcAmount(5000));
     });
     expect(mockReceiveLightning).toHaveBeenCalledTimes(1);
@@ -291,7 +294,7 @@ describe('usePaymentRequest invoice regeneration', () => {
   });
 
   it('regenerates when the sdk instance is replaced', async () => {
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
@@ -302,7 +305,7 @@ describe('usePaymentRequest invoice regeneration', () => {
       allTransactions: [],
     });
     mockReceiveLightning.mockResolvedValue({ invoice: 'lnbc1newsession...' });
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(mockReceiveLightning).toHaveBeenCalledTimes(2);
@@ -320,7 +323,7 @@ describe('usePaymentRequest invoice regeneration', () => {
       loading: false,
     });
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
@@ -329,12 +332,12 @@ describe('usePaymentRequest invoice regeneration', () => {
       lastReceivedPaymentId: 'payment-abc-123',
       allTransactions: [],
     });
-    rerender({});
+    await rerender({});
     await waitFor(() => {
       expect(result.current?.state).toBe('Converting');
     });
 
-    setMemoTo(result, 'too late');
+    await setMemoTo(result, 'too late');
     await flushEffects();
 
     expect(mockReceiveLightning).toHaveBeenCalledTimes(1);
@@ -342,19 +345,19 @@ describe('usePaymentRequest invoice regeneration', () => {
   });
 
   it('does not regenerate when nothing changed', async () => {
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
 
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockReceiveLightning).toHaveBeenCalledTimes(1);
   });
 
   it('does not regenerate once the invoice is paid', async () => {
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });
@@ -363,12 +366,12 @@ describe('usePaymentRequest invoice regeneration', () => {
       lastReceivedPaymentId: 'payment-abc-123',
       allTransactions: [],
     });
-    rerender({});
+    await rerender({});
     await waitFor(() => {
       expect(result.current?.state).toBe('Paid');
     });
 
-    setMemoTo(result, 'too late');
+    await setMemoTo(result, 'too late');
     await flushEffects();
 
     expect(mockReceiveLightning).toHaveBeenCalledTimes(1);
@@ -378,7 +381,7 @@ describe('usePaymentRequest invoice regeneration', () => {
   it('does not retry in a loop when generation fails', async () => {
     mockReceiveLightning.mockRejectedValue(new Error('sdk down'));
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Error');
     });
@@ -388,7 +391,7 @@ describe('usePaymentRequest invoice regeneration', () => {
   });
 
   it('regenerateInvoice re-runs generation even when nothing changed', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
     });

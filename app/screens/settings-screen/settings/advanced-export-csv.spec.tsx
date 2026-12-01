@@ -100,7 +100,7 @@ describe('ExportCsvSetting', () => {
       activeAccount: { id: 'c-1', type: AccountType.Custodial },
     });
 
-    render(<ExportCsvSetting />);
+    await render(<ExportCsvSetting />);
     await pressRow();
 
     expect(lastRowProps().title).toBe('Export all transactions');
@@ -113,7 +113,7 @@ describe('ExportCsvSetting', () => {
       activeAccount: { id: 'sc-1', type: AccountType.SelfCustodial },
     });
 
-    render(<ExportCsvSetting />);
+    await render(<ExportCsvSetting />);
     await pressRow();
 
     expect(lastRowProps().title).toBe('Export all transactions');
@@ -121,13 +121,13 @@ describe('ExportCsvSetting', () => {
     expect(mockCustodialExportCsv).not.toHaveBeenCalled();
   });
 
-  it('marks the self-custodial row as loading until the SDK is connected', () => {
+  it('marks the self-custodial row as loading until the SDK is connected', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'sc-1', type: AccountType.SelfCustodial },
     });
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
 
-    render(<ExportCsvSetting />);
+    await render(<ExportCsvSetting />);
 
     expect(lastRowProps().loading).toBe(true);
   });
@@ -138,7 +138,7 @@ describe('ExportCsvSetting', () => {
     });
     mockCustodialExportCsv.mockRejectedValue(new Error('boom'));
 
-    render(<ExportCsvSetting />);
+    await render(<ExportCsvSetting />);
     await pressRow();
 
     expect(mockReportError).toHaveBeenCalledWith('export-csv', expect.any(Error));
@@ -153,7 +153,7 @@ describe('ExportCsvSetting', () => {
     });
     mockSelfCustodialExportCsv.mockRejectedValue(new Error('boom'));
 
-    render(<ExportCsvSetting />);
+    await render(<ExportCsvSetting />);
     await pressRow();
 
     expect(mockReportError).toHaveBeenCalledWith('self-custodial-export-csv', expect.any(Error));

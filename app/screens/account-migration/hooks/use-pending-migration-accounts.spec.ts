@@ -61,7 +61,7 @@ describe('usePendingMigrationAccounts', () => {
       'custodial-2': 'sc-pending-2',
     });
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -75,7 +75,7 @@ describe('usePendingMigrationAccounts', () => {
       'custodial-2': 'sc-pending-2',
     });
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -91,7 +91,7 @@ describe('usePendingMigrationAccounts', () => {
     });
     mockOwnerId = 'custodial-2';
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.pendingForActiveAccount).toBe('sc-pending-2');
@@ -103,7 +103,7 @@ describe('usePendingMigrationAccounts', () => {
     mockLoadPendingProvisionedAccounts.mockResolvedValue({ 'custodial-1': 'sc-wallet-1' });
     mockActiveAccount = { id: 'sc-wallet-1', type: 'selfCustodial' };
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.pendingAccountIds.has('sc-wallet-1')).toBe(false);
@@ -114,7 +114,7 @@ describe('usePendingMigrationAccounts', () => {
   });
 
   it('persists a newly provisioned wallet under the active custodial owner', async () => {
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
@@ -131,7 +131,7 @@ describe('usePendingMigrationAccounts', () => {
   it('throws instead of persisting when there is no owner, so provision aborts', async () => {
     mockActiveAccount = undefined;
     mockOwnerId = null;
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await expect(result.current.savePendingAccount('sc-new-1')).rejects.toThrow();
@@ -143,7 +143,7 @@ describe('usePendingMigrationAccounts', () => {
       'custodial-1': 'sc-pending-1',
     });
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
@@ -160,7 +160,7 @@ describe('usePendingMigrationAccounts', () => {
   it('stops loading and reports when the pending map fails to load', async () => {
     mockLoadPendingProvisionedAccounts.mockRejectedValue(new Error('read failed'));
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.pendingForActiveAccount).toBeNull();
@@ -179,7 +179,7 @@ describe('usePendingMigrationAccounts', () => {
       'custodial-1': 'sc-pending-1',
     });
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.hasError).toBe(true));
 
     await act(async () => {
@@ -196,7 +196,7 @@ describe('usePendingMigrationAccounts', () => {
   it('keeps hasError raised while a refetch is still in flight', async () => {
     mockLoadPendingProvisionedAccounts.mockRejectedValueOnce(new Error('read failed'));
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.hasError).toBe(true));
 
     let resolveReload: (pending: Record<string, string>) => void = () => {};
@@ -208,7 +208,7 @@ describe('usePendingMigrationAccounts', () => {
     );
 
     let refetchDone: Promise<void> | undefined;
-    act(() => {
+    await act(() => {
       refetchDone = result.current.refetch();
     });
     expect(result.current.hasError).toBe(true);
@@ -223,7 +223,7 @@ describe('usePendingMigrationAccounts', () => {
   it('resolves instead of rejecting when the refetched load fails again', async () => {
     mockLoadPendingProvisionedAccounts.mockRejectedValue(new Error('read failed'));
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.hasError).toBe(true));
 
     /** The gate's retry runs Promise.all over every refetch; a rejection there would double-report
@@ -243,7 +243,7 @@ describe('usePendingMigrationAccounts', () => {
     });
     mockActiveAccount = { id: 'sc-wallet-1', type: 'selfCustodial' };
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.hasError).toBe(true));
 
     await act(async () => {
@@ -259,7 +259,7 @@ describe('usePendingMigrationAccounts', () => {
     mockActiveAccount = { id: 'sc-wallet-1', type: 'selfCustodial' };
     mockClearPendingProvisionedAccount.mockRejectedValue(new Error('clear failed'));
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await waitFor(() =>
@@ -273,7 +273,7 @@ describe('usePendingMigrationAccounts', () => {
   it('propagates a failed write and records nothing, so provision aborts before creating the wallet', async () => {
     mockSavePendingProvisionedAccount.mockRejectedValue(new Error('save failed'));
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await expect(result.current.savePendingAccount('sc-new-1')).rejects.toThrow('save failed');
@@ -283,7 +283,7 @@ describe('usePendingMigrationAccounts', () => {
   it('reports when clearing a pending wallet fails', async () => {
     mockClearPendingProvisionedAccount.mockRejectedValue(new Error('clear failed'));
 
-    const { result } = renderHook(() => usePendingMigrationAccounts());
+    const { result } = await renderHook(() => usePendingMigrationAccounts());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
@@ -305,8 +305,8 @@ describe('usePendingMigrationAccounts', () => {
     );
     mockActiveAccount = { id: 'sc-wallet-1', type: 'selfCustodial' };
 
-    const { unmount } = renderHook(() => usePendingMigrationAccounts());
-    unmount();
+    const { unmount } = await renderHook(() => usePendingMigrationAccounts());
+    await unmount();
 
     await act(async () => {
       resolveLoad({ owner: 'sc-wallet-1' });
@@ -323,8 +323,8 @@ describe('usePendingMigrationAccounts', () => {
       }),
     );
 
-    const { unmount } = renderHook(() => usePendingMigrationAccounts());
-    unmount();
+    const { unmount } = await renderHook(() => usePendingMigrationAccounts());
+    await unmount();
 
     await act(async () => {
       rejectLoad(new Error('read failed'));

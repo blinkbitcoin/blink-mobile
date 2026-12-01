@@ -1,6 +1,6 @@
 import { ShippingStep } from '@app/screens/card-screen/order-card-screens/steps/shipping-step';
 import type { ShippingAddress } from '@app/screens/card-screen/types';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
 import { Text as RNText, View } from 'react-native';
 
@@ -178,42 +178,42 @@ describe('ShippingStep', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<ShippingStep {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<ShippingStep {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays registered address section title', () => {
-      const { getByText } = render(<ShippingStep {...defaultProps} />);
+    it('displays registered address section title', async () => {
+      const { getByText } = await render(<ShippingStep {...defaultProps} />);
 
       expect(getByText('Registered address')).toBeTruthy();
     });
 
-    it('displays registered address', () => {
-      const { getByText } = render(<ShippingStep {...defaultProps} />);
+    it('displays registered address', async () => {
+      const { getByText } = await render(<ShippingStep {...defaultProps} />);
 
       expect(getByText('123 Main Street')).toBeTruthy();
       expect(getByText('New York, NY, 10001')).toBeTruthy();
       expect(getByText('United States')).toBeTruthy();
     });
 
-    it('displays checkbox', () => {
-      const { getByText } = render(<ShippingStep {...defaultProps} />);
+    it('displays checkbox', async () => {
+      const { getByText } = await render(<ShippingStep {...defaultProps} />);
 
       expect(getByText('Use registered address as shipping address')).toBeTruthy();
     });
 
-    it('displays standard delivery OptionRow with business days and FREE', () => {
-      const { getByText, getByTestId } = render(<ShippingStep {...defaultProps} />);
+    it('displays standard delivery OptionRow with business days and FREE', async () => {
+      const { getByText, getByTestId } = await render(<ShippingStep {...defaultProps} />);
 
       expect(getByText('Standard delivery')).toBeTruthy();
       expect(getByText('7-10 business days')).toBeTruthy();
       expect(getByTestId('option-value').props.children).toBe('FREE');
     });
 
-    it('displays delivery information card', () => {
-      const { getByText } = render(<ShippingStep {...defaultProps} />);
+    it('displays delivery information card', async () => {
+      const { getByText } = await render(<ShippingStep {...defaultProps} />);
 
       expect(getByText('Delivery information')).toBeTruthy();
       expect(getByText('Delivery bullet 1')).toBeTruthy();
@@ -222,8 +222,8 @@ describe('ShippingStep', () => {
       expect(getByText('Delivery bullet 4')).toBeTruthy();
     });
 
-    it('displays card features card', () => {
-      const { getByText } = render(<ShippingStep {...defaultProps} />);
+    it('displays card features card', async () => {
+      const { getByText } = await render(<ShippingStep {...defaultProps} />);
 
       expect(getByText('Card features')).toBeTruthy();
       expect(getByText('Feature 1')).toBeTruthy();
@@ -234,34 +234,36 @@ describe('ShippingStep', () => {
   });
 
   describe('checkbox toggle', () => {
-    it('hides form when checked', () => {
-      const { queryByTestId } = render(
+    it('hides form when checked', async () => {
+      const { queryByTestId } = await render(
         <ShippingStep {...defaultProps} useRegisteredAddress={true} />,
       );
 
       expect(queryByTestId('shipping-address-form')).toBeNull();
     });
 
-    it('shows form when unchecked', () => {
-      const { getByTestId } = render(
+    it('shows form when unchecked', async () => {
+      const { getByTestId } = await render(
         <ShippingStep {...defaultProps} useRegisteredAddress={false} />,
       );
 
       expect(getByTestId('shipping-address-form')).toBeTruthy();
     });
 
-    it('calls onToggleUseRegisteredAddress when pressed', () => {
-      const { getByTestId } = render(<ShippingStep {...defaultProps} />);
+    it('calls onToggleUseRegisteredAddress when pressed', async () => {
+      const { getByTestId } = await render(<ShippingStep {...defaultProps} />);
 
-      fireEvent(getByTestId('checkbox-row'), 'touchEnd');
+      await fireEvent(getByTestId('checkbox-row'), 'touchEnd');
 
       expect(defaultProps.onToggleUseRegisteredAddress).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('address display', () => {
-    it('shows registered address when checked', () => {
-      const { getByText } = render(<ShippingStep {...defaultProps} useRegisteredAddress={true} />);
+    it('shows registered address when checked', async () => {
+      const { getByText } = await render(
+        <ShippingStep {...defaultProps} useRegisteredAddress={true} />,
+      );
 
       expect(getByText('123 Main Street')).toBeTruthy();
       expect(getByText('Apt 4B')).toBeTruthy();
@@ -269,7 +271,7 @@ describe('ShippingStep', () => {
       expect(getByText('United States')).toBeTruthy();
     });
 
-    it('shows address form with custom address when unchecked', () => {
+    it('shows address form with custom address when unchecked', async () => {
       const customAddr: ShippingAddress = {
         firstName: 'Joe',
         lastName: 'Nakamoto',
@@ -281,7 +283,7 @@ describe('ShippingStep', () => {
         countryCode: 'US',
       };
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ShippingStep {...defaultProps} useRegisteredAddress={false} customAddress={customAddr} />,
       );
 
@@ -290,16 +292,18 @@ describe('ShippingStep', () => {
   });
 
   describe('shipping form', () => {
-    it('shows ShippingAddressForm when unchecked', () => {
-      const { getByTestId } = render(
+    it('shows ShippingAddressForm when unchecked', async () => {
+      const { getByTestId } = await render(
         <ShippingStep {...defaultProps} useRegisteredAddress={false} />,
       );
 
       expect(getByTestId('shipping-address-form')).toBeTruthy();
     });
 
-    it('shows Important InfoCard when unchecked', () => {
-      const { getByText } = render(<ShippingStep {...defaultProps} useRegisteredAddress={false} />);
+    it('shows Important InfoCard when unchecked', async () => {
+      const { getByText } = await render(
+        <ShippingStep {...defaultProps} useRegisteredAddress={false} />,
+      );
 
       expect(getByText('Important')).toBeTruthy();
       expect(getByText('No PO Boxes')).toBeTruthy();
@@ -315,30 +319,30 @@ describe('ShippingStep', () => {
       useRegisteredAddress: false,
     };
 
-    it('hides registered address section', () => {
-      const { queryByText } = render(<ShippingStep {...noAddressProps} />);
+    it('hides registered address section', async () => {
+      const { queryByText } = await render(<ShippingStep {...noAddressProps} />);
 
       expect(queryByText('Registered address')).toBeNull();
     });
 
-    it('hides checkbox', () => {
-      const { queryByTestId } = render(<ShippingStep {...noAddressProps} />);
+    it('hides checkbox', async () => {
+      const { queryByTestId } = await render(<ShippingStep {...noAddressProps} />);
 
       expect(queryByTestId('checkbox-row')).toBeNull();
     });
 
-    it('shows shipping form', () => {
-      const { getByTestId } = render(<ShippingStep {...noAddressProps} />);
+    it('shows shipping form', async () => {
+      const { getByTestId } = await render(<ShippingStep {...noAddressProps} />);
 
       expect(getByTestId('shipping-address-form')).toBeTruthy();
     });
   });
 
   describe('standard delivery price', () => {
-    it('shows the formatted USD price when standard delivery is not free', () => {
+    it('shows the formatted USD price when standard delivery is not free', async () => {
       mockStandardPriceUsd = 4.5;
 
-      const { getByTestId, queryByText } = render(<ShippingStep {...defaultProps} />);
+      const { getByTestId, queryByText } = await render(<ShippingStep {...defaultProps} />);
 
       expect(getByTestId('option-value').props.children).toBe('$4.50');
       expect(queryByText('FREE')).toBeNull();
@@ -346,8 +350,8 @@ describe('ShippingStep', () => {
   });
 
   describe('registered address chosen but not available', () => {
-    it('shows neither the registered address, the checkbox nor the form', () => {
-      const { queryByText, queryByTestId, getByText } = render(
+    it('shows neither the registered address, the checkbox nor the form', async () => {
+      const { queryByText, queryByTestId, getByText } = await render(
         <ShippingStep {...defaultProps} hasRegisteredAddress={false} useRegisteredAddress={true} />,
       );
 
@@ -359,10 +363,10 @@ describe('ShippingStep', () => {
   });
 
   describe('form validity', () => {
-    it('passes the validity callback through to the address form', () => {
+    it('passes the validity callback through to the address form', async () => {
       const onFormValidityChange = jest.fn();
 
-      render(
+      await render(
         <ShippingStep
           {...defaultProps}
           useRegisteredAddress={false}
@@ -375,28 +379,31 @@ describe('ShippingStep', () => {
   });
 
   describe('layout styles', () => {
-    it('styles the section titles with the theme black', () => {
-      const { getByText } = render(<ShippingStep {...defaultProps} />);
+    it('styles the section titles with the theme black', async () => {
+      const { getByText } = await render(<ShippingStep {...defaultProps} />);
 
       expect(getByText('Delivery').props.style).toEqual(
         expect.objectContaining({ color: '#000000', fontSize: 14 }),
       );
     });
 
-    it('rounds the delivery card and spaces the checkbox group', () => {
-      render(<ShippingStep {...defaultProps} />);
+    it('rounds the delivery card and spaces the checkbox group', async () => {
+      await render(<ShippingStep {...defaultProps} />);
 
-      const viewWithStyle = (style: object) =>
-        screen.UNSAFE_root.find(
+      const viewWithStyle = (style: object) => {
+        const matches = screen.container.queryAll(
           (node) =>
-            node.type === View && JSON.stringify(node.props.style) === JSON.stringify(style),
+            node.type === 'View' && JSON.stringify(node.props.style) === JSON.stringify(style),
         );
+        expect(matches).toHaveLength(1);
+        return matches[0];
+      };
 
       const deliveryCard = viewWithStyle({ borderRadius: 8, overflow: 'hidden' });
-      expect(deliveryCard.findByProps({ testID: 'option-row' })).toBeTruthy();
+      expect(within(deliveryCard).getByTestId('option-row')).toBeTruthy();
 
       const checkboxGroup = viewWithStyle({ gap: 17 });
-      expect(checkboxGroup.findByProps({ testID: 'checkbox-row' })).toBeTruthy();
+      expect(within(checkboxGroup).getByTestId('checkbox-row')).toBeTruthy();
     });
   });
 });

@@ -7,7 +7,23 @@ import { ContactTransactions } from '@app/screens/people-screen/contacts/contact
 import { AccountType } from '@app/types/wallet';
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
-import { SectionList, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+
+// Only host elements reach the rendered tree, so the real SectionList is wrapped to
+// record the props (render callbacks, window size) the screen hands it.
+const mockSectionListProps = jest.fn();
+jest.mock('react-native/Libraries/Lists/SectionList', () => {
+  const ReactActual = jest.requireActual('react');
+  const ActualSectionList = jest.requireActual('react-native/Libraries/Lists/SectionList').default;
+  const SectionList = ReactActual.forwardRef((props: object, ref: unknown) => {
+    mockSectionListProps(props);
+    return ReactActual.createElement(ActualSectionList, { ...props, ref });
+  });
+  return { __esModule: true, default: SectionList };
+});
+
+/** The props of the latest SectionList render. */
+const sectionListProps = () => mockSectionListProps.mock.lastCall?.[0];
 
 const mockUseQuery = jest.fn();
 const mockUseIsAuthed = jest.fn();
@@ -135,7 +151,7 @@ const contactTransactionsScreen = () => (
   </ThemeProvider>
 );
 
-const renderContactTransactions = () => render(contactTransactionsScreen());
+const renderContactTransactions = async () => render(contactTransactionsScreen());
 
 describe('ContactTransactions', () => {
   beforeEach(() => {
@@ -154,7 +170,7 @@ describe('ContactTransactions', () => {
         custodialQuery({ edges: [{ node: makeFragment('custodial-tx') }] }),
       );
 
-      const { getByTestId } = renderContactTransactions();
+      const { getByTestId } = await renderContactTransactions();
 
       expect(getByTestId('transaction-custodial-tx')).toBeTruthy();
       expect(mockUseQuery).toHaveBeenCalledWith(
@@ -165,41 +181,41 @@ describe('ContactTransactions', () => {
       );
     });
 
-    it('shows the empty state instead of a blank area when there is nothing', () => {
-      const { getByTestId } = renderContactTransactions();
+    it('shows the empty state instead of a blank area when there is nothing', async () => {
+      const { getByTestId } = await renderContactTransactions();
 
       expect(getByTestId('contact-no-transactions')).toBeTruthy();
     });
 
-    it('spins while the query is still in flight', () => {
+    it('spins while the query is still in flight', async () => {
       mockUseQuery.mockReturnValue(custodialQuery({ loading: true }));
 
-      const { getByTestId, queryByTestId } = renderContactTransactions();
+      const { getByTestId, queryByTestId } = await renderContactTransactions();
 
       expect(getByTestId('contact-transactions-loading')).toBeTruthy();
       expect(queryByTestId('contact-no-transactions')).toBeNull();
     });
 
-    it('does not claim a contact has no transactions before the query answers', () => {
+    it('does not claim a contact has no transactions before the query answers', async () => {
       mockUseQuery.mockReturnValue(custodialQuery({ data: undefined }));
 
-      const { getByTestId, queryByTestId } = renderContactTransactions();
+      const { getByTestId, queryByTestId } = await renderContactTransactions();
 
       expect(getByTestId('contact-transactions-loading')).toBeTruthy();
       expect(queryByTestId('contact-no-transactions')).toBeNull();
     });
 
-    it('does not spin forever on a query it never ran', () => {
+    it('does not spin forever on a query it never ran', async () => {
       mockUseIsAuthed.mockReturnValue(false);
       mockUseQuery.mockReturnValue(custodialQuery({ data: undefined }));
 
-      const { getByTestId, queryByTestId } = renderContactTransactions();
+      const { getByTestId, queryByTestId } = await renderContactTransactions();
 
       expect(getByTestId('contact-no-transactions')).toBeTruthy();
       expect(queryByTestId('contact-transactions-loading')).toBeNull();
     });
 
-    it('still holds its space when the history cannot be read', () => {
+    it('still holds its space when the history cannot be read', async () => {
       // The toast carries the failure; the layout must not move under it, or the send
       // button climbs the screen on exactly the contact whose list is missing.
       mockUseQuery.mockReturnValue({
@@ -208,7 +224,7 @@ describe('ContactTransactions', () => {
         fetchMore: jest.fn(),
       });
 
-      const { getByTestId, queryByTestId } = renderContactTransactions();
+      const { getByTestId, queryByTestId } = await renderContactTransactions();
 
       expect(
         StyleSheet.flatten(getByTestId('contact-transactions-unavailable').props.style),
@@ -216,14 +232,14 @@ describe('ContactTransactions', () => {
       expect(queryByTestId('contact-transactions-list')).toBeNull();
     });
 
-    it('reports a failed query through a toast', () => {
+    it('reports a failed query through a toast', async () => {
       mockUseQuery.mockReturnValue({
         error: new Error('network'),
         data: undefined,
         fetchMore: jest.fn(),
       });
 
-      renderContactTransactions();
+      await renderContactTransactions();
 
       expect(mockToastShow).toHaveBeenCalledTimes(1);
 
@@ -242,8 +258,8 @@ describe('ContactTransactions', () => {
         }),
       );
 
-      const { getByTestId } = renderContactTransactions();
-      fireEvent(getByTestId('contact-transactions-list'), 'endReached');
+      const { getByTestId } = await renderContactTransactions();
+      await fireEvent(getByTestId('contact-transactions-list'), 'endReached');
 
       expect(fetchMore).toHaveBeenCalledWith({
         variables: { username: contact.username, after: 'cursor-1' },
@@ -251,20 +267,20 @@ describe('ContactTransactions', () => {
       expect(mockLoadMore).not.toHaveBeenCalled();
     });
 
-    it('does not page past the last cursor', () => {
+    it('does not page past the last cursor', async () => {
       const fetchMore = jest.fn();
       mockUseQuery.mockReturnValue(
         custodialQuery({ fetchMore, edges: [{ node: makeFragment('custodial-tx') }] }),
       );
 
-      const { getByTestId } = renderContactTransactions();
-      fireEvent(getByTestId('contact-transactions-list'), 'endReached');
+      const { getByTestId } = await renderContactTransactions();
+      await fireEvent(getByTestId('contact-transactions-list'), 'endReached');
 
       expect(fetchMore).not.toHaveBeenCalled();
     });
 
-    it('leaves the contact adapter switched off', () => {
-      renderContactTransactions();
+    it('leaves the contact adapter switched off', async () => {
+      await renderContactTransactions();
 
       expect(mockUseContactTransactions).toHaveBeenCalledWith(contact.handle, false);
     });
@@ -275,19 +291,19 @@ describe('ContactTransactions', () => {
       mockActiveAccountType.mockReturnValue(AccountType.SelfCustodial);
     });
 
-    it('skips the custodial query, which has no session to resolve through', () => {
-      renderContactTransactions();
+    it('skips the custodial query, which has no session to resolve through', async () => {
+      await renderContactTransactions();
 
       expect(mockUseQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
     });
 
-    it('drives the adapter for this contact', () => {
-      renderContactTransactions();
+    it('drives the adapter for this contact', async () => {
+      await renderContactTransactions();
 
       expect(mockUseContactTransactions).toHaveBeenCalledWith(contact.handle, true);
     });
 
-    it('lists the transactions the adapter returns', () => {
+    it('lists the transactions the adapter returns', async () => {
       mockUseContactTransactions.mockReturnValue(
         contactTransactions({ transactions: [{ id: 'sc-tx' }] }),
       );
@@ -295,30 +311,30 @@ describe('ContactTransactions', () => {
         txs.length ? [makeFragment('sc-tx')] : [],
       );
 
-      const { getByTestId } = renderContactTransactions();
+      const { getByTestId } = await renderContactTransactions();
 
       expect(getByTestId('transaction-sc-tx')).toBeTruthy();
     });
 
-    it('shows the empty state when the contact has no matching payments', () => {
-      const { getByTestId } = renderContactTransactions();
+    it('shows the empty state when the contact has no matching payments', async () => {
+      const { getByTestId } = await renderContactTransactions();
 
       expect(getByTestId('contact-no-transactions')).toBeTruthy();
     });
 
-    it('spins instead of claiming the contact has no payments', () => {
+    it('spins instead of claiming the contact has no payments', async () => {
       mockUseContactTransactions.mockReturnValue(contactTransactions({ isLoading: true }));
 
-      const { getByTestId, queryByTestId } = renderContactTransactions();
+      const { getByTestId, queryByTestId } = await renderContactTransactions();
 
       expect(getByTestId('contact-transactions-loading')).toBeTruthy();
       expect(queryByTestId('contact-no-transactions')).toBeNull();
     });
 
-    it('reports a failed adapter call through a toast', () => {
+    it('reports a failed adapter call through a toast', async () => {
       mockUseContactTransactions.mockReturnValue(contactTransactions({ hasError: true }));
 
-      const { queryByTestId } = renderContactTransactions();
+      const { queryByTestId } = await renderContactTransactions();
 
       expect(mockToastShow).toHaveBeenCalledTimes(1);
       expect(queryByTestId('contact-transactions-list')).toBeNull();
@@ -328,29 +344,29 @@ describe('ContactTransactions', () => {
       expect(message(i18nObject('en'))).toBe('Error loading transactions');
     });
 
-    it('does not toast again when the screen re-renders with the error still up', () => {
+    it('does not toast again when the screen re-renders with the error still up', async () => {
       mockUseContactTransactions.mockReturnValue(contactTransactions({ hasError: true }));
 
-      const { rerender } = renderContactTransactions();
-      rerender(contactTransactionsScreen());
-      rerender(contactTransactionsScreen());
+      const { rerender } = await renderContactTransactions();
+      await rerender(contactTransactionsScreen());
+      await rerender(contactTransactionsScreen());
 
       expect(mockToastShow).toHaveBeenCalledTimes(1);
     });
 
-    it('asks the adapter for the next page when the list reaches its end', () => {
-      const { getByTestId } = renderContactTransactions();
-      fireEvent(getByTestId('contact-transactions-list'), 'endReached');
+    it('asks the adapter for the next page when the list reaches its end', async () => {
+      const { getByTestId } = await renderContactTransactions();
+      await fireEvent(getByTestId('contact-transactions-list'), 'endReached');
 
       expect(mockLoadMore).toHaveBeenCalledTimes(1);
     });
 
-    it('never pages the custodial query, which has no session to resolve through', () => {
+    it('never pages the custodial query, which has no session to resolve through', async () => {
       const fetchMore = jest.fn();
       mockUseQuery.mockReturnValue({ error: undefined, data: undefined, fetchMore });
 
-      const { getByTestId } = renderContactTransactions();
-      fireEvent(getByTestId('contact-transactions-list'), 'endReached');
+      const { getByTestId } = await renderContactTransactions();
+      await fireEvent(getByTestId('contact-transactions-list'), 'endReached');
 
       expect(fetchMore).not.toHaveBeenCalled();
     });
@@ -363,62 +379,62 @@ describe('ContactTransactions', () => {
       );
     });
 
-    it('leaves its rows non-pressable', () => {
+    it('leaves its rows non-pressable', async () => {
       /**
        * This list only shows the history with one contact; it does not navigate into a
        * transaction, and a row handed a handler here would look tappable and go nowhere.
        */
-      renderContactTransactions();
+      await renderContactTransactions();
 
       expect(mockRowProps.length).toBeGreaterThan(0);
       expect(mockRowProps.every((props) => props.onPress === undefined)).toBe(true);
     });
 
-    it('hands the list the same render callbacks across re-renders', () => {
+    it('hands the list the same render callbacks across re-renders', async () => {
       /**
        * A fresh arrow per render defeats the row's React.memo, which is the whole point of
        * the memoization: every mounted row would re-render with it.
        */
-      const screen = renderContactTransactions();
-      const first = screen.UNSAFE_getByType(SectionList).props;
+      const screen = await renderContactTransactions();
+      const first = sectionListProps();
+      const renderCount = mockSectionListProps.mock.calls.length;
 
-      screen.rerender(contactTransactionsScreen());
+      await screen.rerender(contactTransactionsScreen());
 
-      const second = screen.UNSAFE_getByType(SectionList).props;
+      expect(mockSectionListProps.mock.calls.length).toBeGreaterThan(renderCount);
+      const second = sectionListProps();
 
       expect(second.renderItem).toBe(first.renderItem);
       expect(second.keyExtractor).toBe(first.keyExtractor);
       expect(second.renderSectionHeader).toBe(first.renderSectionHeader);
     });
 
-    it('bounds the mounted row set with the shared window size', () => {
-      const screen = renderContactTransactions();
+    it('bounds the mounted row set with the shared window size', async () => {
+      await renderContactTransactions();
 
-      expect(screen.UNSAFE_getByType(SectionList).props.windowSize).toBe(
-        TRANSACTION_LIST_WINDOW_SIZE,
-      );
+      expect(sectionListProps().windowSize).toBe(TRANSACTION_LIST_WINDOW_SIZE);
     });
 
-    it('holds the space below it, so what follows keeps its place', () => {
+    it('holds the space below it, so what follows keeps its place', async () => {
       // Whatever the contact's history holds, the list fills the room between the header
       // and the send button: a short one must not pull that button up the screen.
-      const screen = renderContactTransactions();
-      const list = screen.UNSAFE_getByType(SectionList);
+      const screen = await renderContactTransactions();
+      const list = screen.getByTestId('contact-transactions-list');
 
-      let container = list.parent;
-      while (container && typeof container.type !== 'string') container = container.parent;
+      // The nearest host element around the list's own scroll view.
+      const container = list.parent;
 
       expect(StyleSheet.flatten(container?.props.style)).toMatchObject({ flex: 1 });
     });
 
-    it('dates every row, so a payment is placed within its day', () => {
-      renderContactTransactions();
+    it('dates every row, so a payment is placed within its day', async () => {
+      await renderContactTransactions();
 
       expect(mockRowProps.length).toBeGreaterThan(0);
       expect(mockRowProps.every((props) => props.subtitle)).toBe(true);
     });
 
-    it('marks the ends of a date group, which carry its card edges', () => {
+    it('marks the ends of a date group, which carry its card edges', async () => {
       mockUseQuery.mockReturnValue(
         custodialQuery({
           edges: [
@@ -429,7 +445,7 @@ describe('ContactTransactions', () => {
         }),
       );
 
-      renderContactTransactions();
+      await renderContactTransactions();
 
       expect(mockRowProps.map(({ txid, isFirst, isLast }) => ({ txid, isFirst, isLast }))).toEqual([
         { txid: 'first-tx', isFirst: true, isLast: false },
@@ -438,7 +454,7 @@ describe('ContactTransactions', () => {
       ]);
     });
 
-    it("rounds the group's outer corners and nothing in between", () => {
+    it("rounds the group's outer corners and nothing in between", async () => {
       mockUseQuery.mockReturnValue(
         custodialQuery({
           edges: [
@@ -449,7 +465,7 @@ describe('ContactTransactions', () => {
         }),
       );
 
-      const { getByTestId } = renderContactTransactions();
+      const { getByTestId } = await renderContactTransactions();
 
       /** The row wraps in the view that carries the corners, past the row component. */
       const cornersOf = (txid: string) => {

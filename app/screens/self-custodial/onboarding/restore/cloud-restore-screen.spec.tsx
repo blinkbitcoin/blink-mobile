@@ -66,7 +66,7 @@ jest.mock('@app/screens/self-custodial/onboarding/restore/hooks/use-cloud-restor
 
 const renderScreen = async (state: Partial<RestoreState>) => {
   restoreState = { ...idleState, ...state };
-  const utils = render(
+  const utils = await render(
     <ContextForScreen>
       <CloudRestoreScreen />
     </ContextForScreen>,
@@ -117,7 +117,7 @@ describe('CloudRestoreScreen', () => {
   it('retries the download from the failure step', async () => {
     const { getByTestId } = await renderScreen({ hasError: true });
 
-    fireEvent.press(getByTestId('retry-download-button'));
+    await fireEvent.press(getByTestId('retry-download-button'));
 
     expect(mockLoadCloudBackups).toHaveBeenCalled();
   });
@@ -125,7 +125,7 @@ describe('CloudRestoreScreen', () => {
   it('routes to the manual phrase flow from the failure step', async () => {
     const { getByTestId } = await renderScreen({ hasError: true });
 
-    fireEvent.press(getByTestId('try-manual-button'));
+    await fireEvent.press(getByTestId('try-manual-button'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialRestorePhrase', expect.anything());
   });
@@ -148,7 +148,7 @@ describe('CloudRestoreScreen', () => {
   it('decrypts once a password is present', async () => {
     const { getByTestId } = await renderScreen({ isPassword: true, password: 'hunter2' });
 
-    fireEvent.press(getByTestId('restore-decrypt-button'));
+    await fireEvent.press(getByTestId('restore-decrypt-button'));
 
     expect(mockHandleDecrypt).toHaveBeenCalled();
   });

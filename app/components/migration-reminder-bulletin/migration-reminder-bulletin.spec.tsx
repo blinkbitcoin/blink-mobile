@@ -17,7 +17,7 @@ const wrap = (ui: React.ReactElement) => (
   </ThemeProvider>
 );
 
-const renderBulletin = (
+const renderBulletin = async (
   overrides?: Partial<React.ComponentProps<typeof MigrationReminderBulletin>>,
 ) =>
   render(
@@ -34,8 +34,8 @@ const renderBulletin = (
   );
 
 describe('MigrationReminderBulletin', () => {
-  it('renders the title, the body with both formatted dates, and the migrate CTA', () => {
-    const { getByText } = renderBulletin();
+  it('renders the title, the body with both formatted dates, and the migrate CTA', async () => {
+    const { getByText } = await renderBulletin();
 
     expect(getByText('Important')).toBeTruthy();
     expect(getByText(/before August 31/)).toBeTruthy();
@@ -45,8 +45,8 @@ describe('MigrationReminderBulletin', () => {
 
   /** The pre-cutoff body announces the receive cutoff as a future event; past it that
    *  sentence would be dated before the day it is read. */
-  it('drops the receive-cutoff sentence once receiving has stopped', () => {
-    const { getByText, queryByText } = renderBulletin({
+  it('drops the receive-cutoff sentence once receiving has stopped', async () => {
+    const { getByText, queryByText } = await renderBulletin({
       phase: WindDownStatus.ReceiveDisabled,
     });
 
@@ -55,24 +55,24 @@ describe('MigrationReminderBulletin', () => {
     expect(queryByText(/Receiving stops August 10/)).toBeNull();
   });
 
-  it('keeps the title and the migrate CTA across both phases', () => {
-    const { getByText } = renderBulletin({ phase: WindDownStatus.ReceiveDisabled });
+  it('keeps the title and the migrate CTA across both phases', async () => {
+    const { getByText } = await renderBulletin({ phase: WindDownStatus.ReceiveDisabled });
 
     expect(getByText('Important')).toBeTruthy();
     expect(getByText('Migrate')).toBeTruthy();
   });
 
-  it('starts the migration from the CTA', () => {
+  it('starts the migration from the CTA', async () => {
     const onMigrate = jest.fn();
-    const { getByText } = renderBulletin({ onMigrate });
+    const { getByText } = await renderBulletin({ onMigrate });
 
-    fireEvent.press(getByText('Migrate'));
+    await fireEvent.press(getByText('Migrate'));
 
     expect(onMigrate).toHaveBeenCalledTimes(1);
   });
 
-  it('is non-dismissible: renders no close control', () => {
-    const { queryByTestId } = renderBulletin();
+  it('is non-dismissible: renders no close control', async () => {
+    const { queryByTestId } = await renderBulletin();
 
     expect(queryByTestId('close')).toBeNull();
   });

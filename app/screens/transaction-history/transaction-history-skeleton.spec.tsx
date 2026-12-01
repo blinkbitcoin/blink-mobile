@@ -19,7 +19,7 @@ jest.mock('react-content-loader/native', () => {
   return { __esModule: true, default: ContentLoader, Rect };
 });
 
-const renderSkeleton = () =>
+const renderSkeleton = async () =>
   render(
     <ThemeProvider theme={theme}>
       <TransactionHistorySkeleton />
@@ -27,9 +27,9 @@ const renderSkeleton = () =>
   );
 
 describe('TransactionHistorySkeleton', () => {
-  it("fills the window height, full width, at speed 1.2 with the theme's loader colours", () => {
+  it("fills the window height, full width, at speed 1.2 with the theme's loader colours", async () => {
     const { height } = jest.requireActual('react-native').Dimensions.get('window');
-    const { getByTestId } = renderSkeleton();
+    const { getByTestId } = await renderSkeleton();
 
     expect(getByTestId('content-loader').props.loader).toEqual({
       height,
@@ -40,8 +40,8 @@ describe('TransactionHistorySkeleton', () => {
     });
   });
 
-  it('draws six 60-high rounded rows stacked 62 apart from y=40', () => {
-    const { getAllByTestId } = renderSkeleton();
+  it('draws six 60-high rounded rows stacked 62 apart from y=40', async () => {
+    const { getAllByTestId } = await renderSkeleton();
 
     const rects = getAllByTestId('content-loader-rect').map((node) => node.props.rect);
     expect(rects).toEqual(
@@ -56,8 +56,8 @@ describe('TransactionHistorySkeleton', () => {
     );
   });
 
-  it('stretches its container to fill the space it is given', () => {
-    const { toJSON } = renderSkeleton();
+  it('stretches its container to fill the space it is given', async () => {
+    const { toJSON } = await renderSkeleton();
 
     const tree = toJSON();
     expect(!Array.isArray(tree) && tree?.props.style).toEqual({

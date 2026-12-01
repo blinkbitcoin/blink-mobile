@@ -50,7 +50,7 @@ describe('useSelfCustodialNetworkMismatchToast', () => {
   });
 
   it("shows the network-mismatch toast naming the wallet's network when it differs from the current network", async () => {
-    renderHook(() => useSelfCustodialNetworkMismatchToast());
+    await renderHook(() => useSelfCustodialNetworkMismatchToast());
     await flushEffects();
 
     expect(mockGetMnemonicNetwork).toHaveBeenCalledWith('acct-1');
@@ -64,7 +64,7 @@ describe('useSelfCustodialNetworkMismatchToast', () => {
   it('does not toast when the stored network matches the current network', async () => {
     mockGetMnemonicNetwork.mockResolvedValue('regtest');
 
-    renderHook(() => useSelfCustodialNetworkMismatchToast());
+    await renderHook(() => useSelfCustodialNetworkMismatchToast());
     await flushEffects();
 
     expect(mockToastShow).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe('useSelfCustodialNetworkMismatchToast', () => {
   it('does not toast when the account has no stored network label', async () => {
     mockGetMnemonicNetwork.mockResolvedValue(null);
 
-    renderHook(() => useSelfCustodialNetworkMismatchToast());
+    await renderHook(() => useSelfCustodialNetworkMismatchToast());
     await flushEffects();
 
     expect(mockToastShow).not.toHaveBeenCalled();
@@ -84,7 +84,7 @@ describe('useSelfCustodialNetworkMismatchToast', () => {
       activeAccount: { id: 'cust-1', type: AccountType.Custodial },
     });
 
-    renderHook(() => useSelfCustodialNetworkMismatchToast());
+    await renderHook(() => useSelfCustodialNetworkMismatchToast());
     await flushEffects();
 
     expect(mockGetMnemonicNetwork).not.toHaveBeenCalled();
@@ -94,7 +94,7 @@ describe('useSelfCustodialNetworkMismatchToast', () => {
   it('does not toast when there is no active account', async () => {
     mockUseAccountRegistry.mockReturnValue({ activeAccount: undefined });
 
-    renderHook(() => useSelfCustodialNetworkMismatchToast());
+    await renderHook(() => useSelfCustodialNetworkMismatchToast());
     await flushEffects();
 
     expect(mockGetMnemonicNetwork).not.toHaveBeenCalled();
@@ -102,29 +102,29 @@ describe('useSelfCustodialNetworkMismatchToast', () => {
   });
 
   it('toasts only once across re-renders for the same mismatch', async () => {
-    const { rerender } = renderHook(() => useSelfCustodialNetworkMismatchToast());
+    const { rerender } = await renderHook(() => useSelfCustodialNetworkMismatchToast());
     await flushEffects();
 
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockToastShow).toHaveBeenCalledTimes(1);
   });
 
   it('re-warns after a custodial round-trip when the mismatched account is reselected', async () => {
-    const { rerender } = renderHook(() => useSelfCustodialNetworkMismatchToast());
+    const { rerender } = await renderHook(() => useSelfCustodialNetworkMismatchToast());
     await flushEffects();
     expect(mockToastShow).toHaveBeenCalledTimes(1);
 
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'cust-1', type: AccountType.Custodial },
     });
-    rerender({});
+    await rerender({});
     await flushEffects();
     expect(mockToastShow).toHaveBeenCalledTimes(1);
 
     mockUseAccountRegistry.mockReturnValue({ activeAccount: SC_ACCOUNT });
-    rerender({});
+    await rerender({});
     await flushEffects();
     expect(mockToastShow).toHaveBeenCalledTimes(2);
   });
@@ -137,8 +137,8 @@ describe('useSelfCustodialNetworkMismatchToast', () => {
       }),
     );
 
-    const { unmount } = renderHook(() => useSelfCustodialNetworkMismatchToast());
-    unmount();
+    const { unmount } = await renderHook(() => useSelfCustodialNetworkMismatchToast());
+    await unmount();
 
     await act(async () => {
       resolveLookup('mainnet');

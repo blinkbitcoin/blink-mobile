@@ -5,7 +5,6 @@ import { AuthenticationScreenPurpose, PinScreenPurpose } from '@app/utils/enum';
 import type { SecureExists } from '@app/utils/storage/secure-store';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { render, screen } from '@testing-library/react-native';
-import type React from 'react';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen, ContextForScreenWithTheme } from '../../../__tests__/screens/helper';
 
@@ -47,8 +46,9 @@ jest.mock('@app/utils/storage/secureStorage', () => ({
 jest.mock('@app/assets/logo/app-logo-dark.svg', () => 'AppLogoDark');
 jest.mock('@app/assets/logo/blink-logo-light.svg', () => 'AppLogoLight');
 
-const AppLogoDark = 'AppLogoDark' as unknown as React.ComponentType;
-const AppLogoLight = 'AppLogoLight' as unknown as React.ComponentType;
+/** The logos are mocked to host elements named after them. */
+const logos = (name: 'AppLogoDark' | 'AppLogoLight') =>
+  screen.container.queryAll((node) => node.type === name);
 
 const mockedKeyStore = jest.mocked(KeyStoreWrapper);
 const mockedBiometrics = jest.mocked(BiometricWrapper);
@@ -57,7 +57,7 @@ const mockedBiometrics = jest.mocked(BiometricWrapper);
 const enablement = (isEnabled: boolean): SecureExists =>
   isEnabled ? { status: 'yes' } : { status: 'no' };
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ContextForScreen>
       <AuthenticationCheckScreen />
@@ -98,7 +98,7 @@ describe('AuthenticationCheckScreen', () => {
     });
     mockedBiometrics.isSensorAvailable.mockResolvedValue(false);
 
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     // Never the bare keypad: it would compare against a secret it cannot read
@@ -113,7 +113,7 @@ describe('AuthenticationCheckScreen', () => {
     it('marks the biometric screen as a resume', async () => {
       setLock({ pin: true, biometrics: true });
       mockRouteParams = { isResume: true };
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockReplace).toHaveBeenCalledWith('authentication', {
@@ -125,7 +125,7 @@ describe('AuthenticationCheckScreen', () => {
 
     it('marks the pin screen as a resume', async () => {
       mockRouteParams = { isResume: true };
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockReplace).toHaveBeenCalledWith('pin', {
@@ -135,7 +135,7 @@ describe('AuthenticationCheckScreen', () => {
     });
 
     it('leaves a cold start unmarked', async () => {
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockReplace).toHaveBeenCalledWith('pin', {
@@ -148,7 +148,7 @@ describe('AuthenticationCheckScreen', () => {
   describe('with no lock configured', () => {
     it('opens the home screen and counts the session on a cold start', async () => {
       setLock({ pin: false, biometrics: false });
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1);
@@ -159,7 +159,7 @@ describe('AuthenticationCheckScreen', () => {
     it('steps back on a resume whose lock was turned off, opening no session', async () => {
       setLock({ pin: false, biometrics: false });
       mockRouteParams = { isResume: true };
-      renderScreen();
+      await renderScreen();
       await flushEffects();
 
       expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1);
@@ -170,28 +170,28 @@ describe('AuthenticationCheckScreen', () => {
   });
 
   it('shows the light logo under the default theme', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeTruthy();
-    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeNull();
+    expect(logos('AppLogoLight')).toHaveLength(1);
+    expect(logos('AppLogoDark')).toHaveLength(0);
   });
 
   it('swaps in the dark logo when the theme is dark', async () => {
-    render(
+    await render(
       <ContextForScreenWithTheme mode="dark">
         <AuthenticationCheckScreen />
       </ContextForScreenWithTheme>,
     );
     await flushEffects();
 
-    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeTruthy();
-    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeNull();
+    expect(logos('AppLogoDark')).toHaveLength(1);
+    expect(logos('AppLogoLight')).toHaveLength(0);
   });
 
   it('keeps the pin screen when the sensor is unavailable, even with biometrics on', async () => {
     setLock({ pin: true, biometrics: true, sensor: false });
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(mockReplace).toHaveBeenCalledWith('pin', {

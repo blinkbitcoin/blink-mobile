@@ -1,7 +1,4 @@
 import type { MockedResponse } from '@apollo/client/testing';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { BalanceHeader } from '@app/components/balance-header';
-import WalletOverview from '@app/components/wallet-overview/wallet-overview';
 import {
   AccountLevel,
   CardStatus,
@@ -29,9 +26,9 @@ import {
 import { WindDownStatus } from '@app/types/wind-down';
 import { it } from '@jest/globals';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import { Alert, RefreshControl, StyleSheet } from 'react-native';
-import { ReactNativeModal } from 'react-native-modal';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import type React from 'react';
+import { Alert, RefreshControl, type RefreshControlProps, StyleSheet } from 'react-native';
+import type { TestInstance } from 'test-renderer';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 import { mockCurrencyList } from '../../../__tests__/support/graphql-mocks';
@@ -43,6 +40,71 @@ const SHARED_USER_ID = '70df9822-efe0-419c-b864-c9efa99872ea';
 const SHARED_ACCOUNT_ID = '84b26b88-89b0-5c6f-9d3d-fbead08f79d8';
 
 let currentMocks: MockedResponse[] = [];
+
+/** Test Renderer only exposes host elements, so the props a component receives never
+ *  show up in the tree. This keeps the real component rendering, inside a host element
+ *  that carries those props for the helpers below to read. A function declaration so the
+ *  hoisted jest.mock factories can use it. */
+function mockPropsProbe<P extends object>(Component: React.ComponentType<P>, name: string) {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  return (props: P) =>
+    ReactActual.createElement(
+      'PropsProbe',
+      { probe: name, probedProps: props },
+      ReactActual.createElement(Component, props),
+    );
+}
+
+/** The props of every mounted instance of the probed component, in render order. */
+const probedProps = (container: TestInstance, name: string) =>
+  container
+    .queryAll((node) => node.type === 'PropsProbe' && node.props.probe === name)
+    .map((node) => node.props.probedProps);
+
+/** The props of the one mounted instance of the probed component. */
+const probedPropsOfOne = (container: TestInstance, name: string) => {
+  const all = probedProps(container, name);
+  if (all.length !== 1) throw new Error(`expected one ${name}, found ${all.length}`);
+  return all[0];
+};
+
+/** The RefreshControl element the screen hands its scroll view; the host scroll view
+ *  carries it as a prop. */
+const refreshControl = (container: TestInstance) => {
+  const scrollViews = container.queryAll(
+    (node) => node.type === 'RCTScrollView' && node.props.refreshControl !== undefined,
+  );
+  if (scrollViews.length !== 1) {
+    throw new Error(`expected one scroll view with a refresh control, found ${scrollViews.length}`);
+  }
+  // The screen hands it an async handler, which the tests await.
+  const element = scrollViews[0].props.refreshControl as React.ReactElement<
+    Omit<RefreshControlProps, 'onRefresh'> & { onRefresh: () => Promise<void> }
+  >;
+  if (element.type !== RefreshControl) throw new Error('refreshControl is not a RefreshControl');
+  return element;
+};
+
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual('react-native-safe-area-context');
+  return { ...actual, SafeAreaView: mockPropsProbe(actual.SafeAreaView, 'SafeAreaView') };
+});
+
+jest.mock('react-native-modal', () => {
+  const actual = jest.requireActual('react-native-modal');
+  const Modal = mockPropsProbe(actual.default, 'ReactNativeModal');
+  return { __esModule: true, ...actual, default: Modal, ReactNativeModal: Modal };
+});
+
+jest.mock('@app/components/wallet-overview/wallet-overview', () => {
+  const actual = jest.requireActual('@app/components/wallet-overview/wallet-overview');
+  return { __esModule: true, ...actual, default: mockPropsProbe(actual.default, 'WalletOverview') };
+});
+
+jest.mock('@app/components/balance-header', () => {
+  const actual = jest.requireActual('@app/components/balance-header');
+  return { ...actual, BalanceHeader: mockPropsProbe(actual.BalanceHeader, 'BalanceHeader') };
+});
 
 jest.mock('@app/utils/ip-country-lookup');
 
@@ -424,9 +486,13 @@ jest.mock('@app/hooks/use-balance-mode', () => {
   };
 });
 
+/** Read on every render, so a test can switch platforms without reloading the screen. */
+let mockIsIos = true;
 jest.mock('@app/utils/helper', () => ({
   ...jest.requireActual('@app/utils/helper'),
-  isIos: true,
+  get isIos() {
+    return mockIsIos;
+  },
 }));
 
 jest.mock('@app/hooks', () => {
@@ -974,7 +1040,7 @@ const runRestrictionInvariantCase = async ({
     usdBalance: 0,
   });
 
-  const { getByTestId } = render(
+  const { getByTestId } = await render(
     <ContextForScreen>
       <HomeScreen />
     </ContextForScreen>,
@@ -995,7 +1061,7 @@ const runRestrictionInvariantCase = async ({
 
   await waitFor(() => expect(findTransfer()).toBeTruthy());
   await flushEffects();
-  fireEvent.press(findTransfer());
+  await fireEvent.press(findTransfer());
 
   if (expectButton === 'disabled') {
     expect(mockDollarBalanceModalVisible).toBe(true);
@@ -1047,7 +1113,7 @@ describe('HomeScreen', () => {
   beforeEach(resetHomeScreenMocks);
 
   it('renders home screen for custodial user', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1068,7 +1134,7 @@ describe('HomeScreen', () => {
       defaultAccountMissing: true,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1079,15 +1145,14 @@ describe('HomeScreen', () => {
   });
 
   it('excludes the bottom safe-area edge the tab bar already reserves', async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getAllByType } = render(
+    const { container } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    const edges = UNSAFE_getAllByType(SafeAreaView).map((view) => view.props.edges);
+    const edges = probedProps(container, 'SafeAreaView').map((props) => props.edges);
     expect(edges).toContainEqual(['top', 'left', 'right']);
     expect(edges).not.toContainEqual(expect.arrayContaining(['bottom']));
   });
@@ -1095,28 +1160,28 @@ describe('HomeScreen', () => {
   it.each([...iosCases, ...androidCases] satisfies ConvertButtonCase[])(
     '%s',
     async ({ isIos, level, network, btcBalance, usdBalance, expectConvertButton }) => {
-      jest.doMock('@app/utils/helper', () => ({
-        ...jest.requireActual('@app/utils/helper'),
-        isIos,
-      }));
+      mockIsIos = isIos;
+      try {
+        currentMocks = generateHomeMock({ level, network, btcBalance, usdBalance });
 
-      currentMocks = generateHomeMock({ level, network, btcBalance, usdBalance });
+        const { getByTestId } = await render(
+          <ContextForScreen>
+            <HomeScreen />
+          </ContextForScreen>,
+        );
 
-      const { getByTestId } = render(
-        <ContextForScreen>
-          <HomeScreen />
-        </ContextForScreen>,
-      );
+        if (expectConvertButton) {
+          await waitFor(() => expect(getByTestId('transfer')).toBeTruthy());
+          await flushEffects();
+          return;
+        }
 
-      if (expectConvertButton) {
-        await waitFor(() => expect(getByTestId('transfer')).toBeTruthy());
+        await waitFor(() => expect(() => getByTestId('transfer')).toThrow());
+
         await flushEffects();
-        return;
+      } finally {
+        mockIsIos = true;
       }
-
-      await waitFor(() => expect(() => getByTestId('transfer')).toThrow());
-
-      await flushEffects();
     },
   );
 
@@ -1129,7 +1194,7 @@ describe('HomeScreen', () => {
       usdBalance: 0,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1150,7 +1215,7 @@ describe('HomeScreen', () => {
       usdBalance: 5000,
     });
 
-    const { findByTestId, getByText, queryByTestId } = render(
+    const { findByTestId, getByText, queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1172,7 +1237,7 @@ describe('HomeScreen', () => {
       usdBalance: 0,
     });
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1213,7 +1278,7 @@ describe('HomeScreen', () => {
       usdBalance: 5000,
     });
 
-    const { findByTestId, getByTestId, getByText, queryByTestId } = render(
+    const { findByTestId, getByTestId, getByText, queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1259,7 +1324,7 @@ describe('HomeScreen', () => {
       usdBalance: 0,
     });
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1292,7 +1357,7 @@ describe('HomeScreen', () => {
       usdBalance: 5000,
     });
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1321,7 +1386,7 @@ describe('HomeScreen', () => {
       usdBalance: 5000,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1348,7 +1413,7 @@ describe('HomeScreen', () => {
       usdBalance: 5000,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1392,7 +1457,7 @@ describe('HomeScreen', () => {
       usdBalance: 5000,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1404,7 +1469,7 @@ describe('HomeScreen', () => {
     expect(getByTestId('transfer', { includeHiddenElements: true })).toBeTruthy();
     expect(mockDollarBalanceModalVisible).toBe(false);
 
-    fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
+    await fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
 
     expect(mockDollarBalanceModalVisible).toBe(true);
 
@@ -1421,7 +1486,7 @@ describe('HomeScreen', () => {
       usdBalance: 5000,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1431,7 +1496,7 @@ describe('HomeScreen', () => {
 
     expect(getByTestId('transfer', { includeHiddenElements: true })).toBeTruthy();
 
-    fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
+    await fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
 
     expect(mockPromptEnhancedMode).toHaveBeenCalledTimes(1);
     expect(mockDollarBalanceModalVisible).toBe(false);
@@ -1449,7 +1514,7 @@ describe('HomeScreen', () => {
       usdBalance: 5000,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1457,7 +1522,7 @@ describe('HomeScreen', () => {
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
+    await fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
 
     expect(mockNavigate).not.toHaveBeenCalledWith('conversionDetails');
     expect(mockDollarBalanceModalVisible).toBe(false);
@@ -1482,7 +1547,7 @@ describe('HomeScreen', () => {
       usdBalance: 5000,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1506,7 +1571,7 @@ describe('HomeScreen', () => {
       usdBalance: 5000,
     });
 
-    const { getByTestId, rerender } = render(
+    const { getByTestId, rerender } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1515,14 +1580,14 @@ describe('HomeScreen', () => {
     await flushEffects();
 
     mockRegionPendingOverride = false;
-    rerender(
+    await rerender(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(getByTestId('transfer'));
+    await fireEvent.press(getByTestId('transfer'));
 
     expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
 
@@ -1532,13 +1597,13 @@ describe('HomeScreen', () => {
   it('Slide-up handle triggers navigation to transaction history', async () => {
     mockNavigate.mockClear();
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
 
-    fireEvent.press(getByTestId('slide-up-handle'));
+    await fireEvent.press(getByTestId('slide-up-handle'));
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('transactionHistory'));
 
@@ -1568,7 +1633,7 @@ describe('HomeScreen', () => {
       needsBackendAuth: false,
     };
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1605,7 +1670,7 @@ describe('HomeScreen', () => {
       usdBalance: 0,
     });
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1682,7 +1747,7 @@ describe('HomeScreen', () => {
         allTransactions: [receivedTransaction],
       };
 
-      const { findByLabelText } = render(
+      const { findByLabelText } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -1694,7 +1759,7 @@ describe('HomeScreen', () => {
     });
 
     it('shows no unseen badge when the self-custodial wallet has no transactions', async () => {
-      const { queryByLabelText } = render(
+      const { queryByLabelText } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -1711,7 +1776,7 @@ describe('HomeScreen', () => {
         stableBalanceEnabled: true,
       };
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -1728,7 +1793,7 @@ describe('HomeScreen', () => {
         stableBalanceEnabled: false,
       };
 
-      const { queryByTestId } = render(
+      const { queryByTestId } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -1748,7 +1813,7 @@ describe('HomeScreen', () => {
         isStableBalanceActive: false,
       };
 
-      const { queryByTestId } = render(
+      const { queryByTestId } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -1764,14 +1829,14 @@ describe('HomeScreen', () => {
         stableBalanceEnabled: true,
       };
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
       );
 
       const toggle = await waitFor(() => getByTestId('balance-mode-toggle'));
-      fireEvent.press(toggle);
+      await fireEvent.press(toggle);
 
       expect(mockToggleBalanceMode).toHaveBeenCalledTimes(1);
 
@@ -1803,7 +1868,7 @@ describe('HomeScreen', () => {
       mockBackupNudgeState.shouldShowModal = true;
       mockIsFocused = true;
 
-      render(
+      await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -1817,7 +1882,7 @@ describe('HomeScreen', () => {
       mockBackupNudgeState.shouldShowModal = true;
       mockIsFocused = false;
 
-      render(
+      await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -1831,7 +1896,7 @@ describe('HomeScreen', () => {
       mockBackupNudgeState.shouldShowModal = false;
       mockIsFocused = true;
 
-      render(
+      await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -1845,7 +1910,7 @@ describe('HomeScreen', () => {
       mockBackupNudgeState.shouldShowModal = false;
       mockIsFocused = false;
 
-      render(
+      await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -1861,7 +1926,7 @@ describe('HomeScreen', () => {
       mockBackupNudgeState.shouldShowModal = true;
       mockIsFocused = true;
 
-      render(
+      await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -1891,7 +1956,7 @@ describe('HomeScreen transfer-region gating', () => {
     mockTransferRegionPendingOverride = true;
     currentMocks = transferButtonMocks();
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1907,7 +1972,7 @@ describe('HomeScreen transfer-region gating', () => {
     mockTransferRegionPendingOverride = true;
     currentMocks = transferButtonMocks();
 
-    const { getByTestId, rerender } = render(
+    const { getByTestId, rerender } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1917,7 +1982,7 @@ describe('HomeScreen transfer-region gating', () => {
 
     mockTransferRegionPendingOverride = false;
     mockTransferBlockedOverride = true;
-    rerender(
+    await rerender(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1931,7 +1996,7 @@ describe('HomeScreen transfer-region gating', () => {
     mockTransferRegionPendingOverride = true;
     currentMocks = transferButtonMocks();
 
-    const { getByTestId, rerender } = render(
+    const { getByTestId, rerender } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1940,7 +2005,7 @@ describe('HomeScreen transfer-region gating', () => {
     await waitFor(() => expect(() => getByTestId('transfer')).toThrow());
 
     mockTransferRegionPendingOverride = false;
-    rerender(
+    await rerender(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1964,7 +2029,7 @@ describe('HomeScreen self-custodial balance loading (#3852)', () => {
       needsBackendAuth: false,
     };
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -1997,7 +2062,7 @@ describe('HomeScreen self-custodial balance loading (#3852)', () => {
       needsBackendAuth: false,
     };
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2017,7 +2082,7 @@ describe('HomeScreen self-custodial balance loading (#3852)', () => {
       needsBackendAuth: false,
     };
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2037,7 +2102,7 @@ describe('HomeScreen self-custodial balance loading (#3852)', () => {
       needsBackendAuth: false,
     };
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2066,7 +2131,7 @@ describe('SelfCustodialInfoBulletin gating', () => {
     mockActiveWalletOverride = null;
   });
 
-  const renderForSelfCustodial = () => {
+  const renderForSelfCustodial = async () => {
     mockActiveWalletOverride = {
       wallets: [],
       status: 'ready',
@@ -2085,14 +2150,14 @@ describe('SelfCustodialInfoBulletin gating', () => {
   it('renders the bulletin when the hook says it should show', async () => {
     mockSelfCustodialInfoBulletinState.shouldShow = true;
 
-    renderForSelfCustodial();
+    await renderForSelfCustodial();
     await flushEffects();
 
     expect(mockSelfCustodialInfoBulletin).toHaveBeenCalled();
   });
 
   it('does not render the bulletin when the hook says it should not show', async () => {
-    renderForSelfCustodial();
+    await renderForSelfCustodial();
     await flushEffects();
 
     expect(mockSelfCustodialInfoBulletin).not.toHaveBeenCalled();
@@ -2122,7 +2187,7 @@ describe('HomeScreen wind-down states', () => {
   it('pushes the migrate-now prompt when receiving is disabled', async () => {
     mockMigratePromptVisible = true;
 
-    const { findByTestId } = render(
+    const { findByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2134,7 +2199,7 @@ describe('HomeScreen wind-down states', () => {
   });
 
   it('keeps the migrate-now prompt hidden while nothing disables receiving', async () => {
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2151,7 +2216,7 @@ describe('HomeScreen wind-down states', () => {
     mockMigratePromptVisible = true;
     mockEnhancedModePromptVisible = true;
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2166,7 +2231,7 @@ describe('HomeScreen wind-down states', () => {
     mockMigratePromptVisible = true;
     mockEnhancedModePromptVisible = false;
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2187,7 +2252,7 @@ describe('HomeScreen wind-down states', () => {
       usdBalance: 5000,
     });
 
-    const { findByTestId, queryByTestId } = render(
+    const { findByTestId, queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2202,7 +2267,7 @@ describe('HomeScreen wind-down states', () => {
   it('enters the migration flow from the migrate-now prompt, dismissing it first', async () => {
     mockMigratePromptVisible = true;
 
-    render(
+    await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2223,7 +2288,7 @@ describe('HomeScreen wind-down states', () => {
   it('dismisses the prompt for the session from the modal close action', async () => {
     mockMigratePromptVisible = true;
 
-    render(
+    await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2272,7 +2337,7 @@ describe('HomeScreen wind-down states', () => {
       usdBalance: 0,
     });
 
-    const { getByTestId, queryByTestId, findByTestId } = render(
+    const { getByTestId, queryByTestId, findByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2282,7 +2347,7 @@ describe('HomeScreen wind-down states', () => {
 
     expect(await findByTestId('migrate-now-modal')).toBeTruthy();
 
-    fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
+    await fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
 
     expect(mockDollarBalanceModalVisible).toBe(true);
     expect(queryByTestId('migrate-now-modal')).toBeNull();
@@ -2295,7 +2360,7 @@ describe('HomeScreen wind-down states', () => {
     mockReceiveBlocked = true;
     mockNavigate.mockClear();
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2303,7 +2368,7 @@ describe('HomeScreen wind-down states', () => {
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('receive', { includeHiddenElements: true }));
+    await fireEvent.press(getByTestId('receive', { includeHiddenElements: true }));
 
     expect(mockReopenMigratePrompt).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalledWith('receiveBitcoin');
@@ -2327,7 +2392,7 @@ describe('HomeScreen wind-down states', () => {
       needsBackendAuth: false,
     };
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2335,7 +2400,7 @@ describe('HomeScreen wind-down states', () => {
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('receive'));
+    await fireEvent.press(getByTestId('receive'));
 
     expect(mockNavigate).toHaveBeenCalledWith('receiveBitcoin');
     expect(mockReopenMigratePrompt).not.toHaveBeenCalled();
@@ -2353,7 +2418,7 @@ describe('HomeScreen wind-down states', () => {
       usdBalance: 0,
     });
 
-    const view = render(
+    const view = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2373,7 +2438,7 @@ describe('HomeScreen wind-down states', () => {
 
     const { getByTestId } = await renderWithGatedDollarBalance();
 
-    fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
+    await fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
 
     expect(mockReopenMigratePrompt).toHaveBeenCalledTimes(1);
     expect(mockDollarBalanceModalVisible).toBe(false);
@@ -2387,7 +2452,7 @@ describe('HomeScreen wind-down states', () => {
 
     const { getByTestId } = await renderWithGatedDollarBalance();
 
-    fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
+    await fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
 
     expect(mockDollarBalanceModalVisible).toBe(true);
     expect(mockReopenMigratePrompt).not.toHaveBeenCalled();
@@ -2396,7 +2461,7 @@ describe('HomeScreen wind-down states', () => {
   it('shows the migration reminder bulletin in the pre-cutoff phase', async () => {
     mockReminderBulletinVisible = true;
 
-    const { findByTestId } = render(
+    const { findByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2412,7 +2477,7 @@ describe('HomeScreen wind-down states', () => {
     mockReminderBulletinVisible = true;
     mockReminderBulletinPhase = WindDownStatus.ReceiveDisabled;
 
-    const { findByTestId } = render(
+    const { findByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2427,7 +2492,7 @@ describe('HomeScreen wind-down states', () => {
     mockReminderBulletinVisible = true;
     mockReminderBulletinPhase = WindDownStatus.ReceiveDisabled;
 
-    render(
+    await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2440,7 +2505,7 @@ describe('HomeScreen wind-down states', () => {
   });
 
   it('keeps the reminder bulletin hidden in a phase that does not call for it', async () => {
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2454,7 +2519,7 @@ describe('HomeScreen wind-down states', () => {
   it('enters the migration flow from the reminder bulletin', async () => {
     mockReminderBulletinVisible = true;
 
-    render(
+    await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2494,7 +2559,7 @@ describe('HomeScreen pending receive badge', () => {
   it('yields the badge slot to the unseen-tx badge as the receive arrives', async () => {
     currentMocks = mocksWithPendingDeposit();
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2513,7 +2578,7 @@ describe('HomeScreen pending receive badge', () => {
       usdBalance: 0,
     });
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2572,7 +2637,7 @@ describe('HomeScreen pending receive badge', () => {
       mockActiveWalletOverride = selfCustodialWallet;
       mockPendingDepositsOverride = { deposits: [sparkDeposit('immature')] };
 
-      const { queryByTestId } = render(
+      const { queryByTestId } = await render(
         <HideAmountContextProvider value={{ hideAmount: true, toggleHideAmount: jest.fn() }}>
           <ContextForScreen>
             <HomeScreen />
@@ -2589,7 +2654,7 @@ describe('HomeScreen pending receive badge', () => {
       mockActiveWalletOverride = selfCustodialWallet;
       mockPendingDepositsOverride = { deposits: [sparkDeposit('immature')] };
 
-      const { findByTestId } = render(
+      const { findByTestId } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -2609,7 +2674,7 @@ describe('HomeScreen pending receive badge', () => {
         mockActiveWalletOverride = selfCustodialWallet;
         mockPendingDepositsOverride = { deposits: [sparkDeposit('immature')] };
 
-        const { findByTestId, getByTestId } = render(
+        const { findByTestId, getByTestId } = await render(
           <ContextForScreen>
             <HomeScreen />
           </ContextForScreen>,
@@ -2618,7 +2683,7 @@ describe('HomeScreen pending receive badge', () => {
         expect(await findByTestId('pending-receive-badge')).toBeTruthy();
 
         // 5s auto-seen delay + 180ms hide-to-mark gap + slack
-        act(() => {
+        await act(() => {
           jest.advanceTimersByTime(30_000);
         });
 
@@ -2645,7 +2710,7 @@ describe('HomeScreen pending receive badge', () => {
       };
       currentMocks = mocksWithPendingDeposit();
 
-      const { queryByTestId } = render(
+      const { queryByTestId } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -2662,13 +2727,13 @@ describe('HomeScreen pending receive badge', () => {
       mockActiveWalletOverride = selfCustodialWallet;
       mockPendingDepositsOverride = { deposits: [sparkDeposit('immature')] };
 
-      const { findByTestId } = render(
+      const { findByTestId } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
       );
 
-      fireEvent.press(await findByTestId('pending-receive-badge'));
+      await fireEvent.press(await findByTestId('pending-receive-badge'));
 
       expect(mockNavigate).toHaveBeenCalledWith('unclaimedDepositsScreen');
 
@@ -2679,7 +2744,7 @@ describe('HomeScreen pending receive badge', () => {
       mockActiveWalletOverride = selfCustodialWallet;
       mockPendingDepositsOverride = { deposits: [sparkDeposit('claimable')] };
 
-      const { queryByTestId } = render(
+      const { queryByTestId } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -2701,36 +2766,56 @@ describe('HomeScreen pull-to-refresh', () => {
    *  binding it to `loading` pinned a dead spinner on every mount and forever
    *  while a self-custodial wallet connects. */
   it('does not pin the refresh spinner while queries load in the background', async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = render(
+    const { container } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
 
-    expect(UNSAFE_getByType(RefreshControl).props.refreshing).toBe(false);
+    expect(refreshControl(container).props.refreshing).toBe(false);
 
     await flushEffects();
 
-    expect(UNSAFE_getByType(RefreshControl).props.refreshing).toBe(false);
+    expect(refreshControl(container).props.refreshing).toBe(false);
   });
 
   it('spins only for the duration of a user-initiated refresh', async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = render(
-      <ContextForScreen>
-        <HomeScreen />
-      </ContextForScreen>,
-    );
-    await flushEffects();
-
-    act(() => {
-      UNSAFE_getByType(RefreshControl).props.onRefresh();
+    /** The awaited act settles the whole refresh before returning, so hold the
+     *  bulletins refetch open to see the spinner while the refresh is in flight. */
+    const mockUseBulletinsQuery = useBulletinsQuery as jest.Mock;
+    const actualUseBulletinsQuery = jest.requireActual('@app/graphql/generated').useBulletinsQuery;
+    let releaseBulletinsRefetch: (value: unknown) => void = () => undefined;
+    const bulletinsRefetch = new Promise((resolve) => {
+      releaseBulletinsRefetch = resolve;
     });
+    mockUseBulletinsQuery.mockImplementation((opts: unknown) => ({
+      ...actualUseBulletinsQuery(opts),
+      refetch: () => bulletinsRefetch,
+    }));
+    try {
+      const { container } = await render(
+        <ContextForScreen>
+          <HomeScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
 
-    expect(UNSAFE_getByType(RefreshControl).props.refreshing).toBe(true);
+      let refreshing: Promise<void> = Promise.resolve();
+      await act(() => {
+        refreshing = refreshControl(container).props.onRefresh();
+      });
 
-    await waitFor(() => expect(UNSAFE_getByType(RefreshControl).props.refreshing).toBe(false));
+      expect(refreshControl(container).props.refreshing).toBe(true);
+
+      await act(async () => {
+        releaseBulletinsRefetch(undefined);
+        await refreshing;
+      });
+
+      await waitFor(() => expect(refreshControl(container).props.refreshing).toBe(false));
+    } finally {
+      mockUseBulletinsQuery.mockImplementation((opts: unknown) => actualUseBulletinsQuery(opts));
+    }
   });
 
   /** A failed pull (offline is routine) must unpin the spinner and must not
@@ -2759,8 +2844,7 @@ describe('HomeScreen pull-to-refresh', () => {
       retry: jest.fn(),
     };
     try {
-      // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-      const { UNSAFE_getByType } = render(
+      const { container } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -2768,10 +2852,10 @@ describe('HomeScreen pull-to-refresh', () => {
       await flushEffects();
 
       await act(async () => {
-        await expect(UNSAFE_getByType(RefreshControl).props.onRefresh()).resolves.toBeUndefined();
+        await expect(refreshControl(container).props.onRefresh()).resolves.toBeUndefined();
       });
 
-      expect(UNSAFE_getByType(RefreshControl).props.refreshing).toBe(false);
+      expect(refreshControl(container).props.refreshing).toBe(false);
     } finally {
       mockActiveWalletOverride = null;
       mockSelfCustodialWalletOverride = null;
@@ -2790,8 +2874,7 @@ describe('HomeScreen pull-to-refresh', () => {
     };
     mockPendingDepositsOverride = { deposits: [], refetch: refetchDeposits };
     try {
-      // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-      const { UNSAFE_getByType } = render(
+      const { container } = await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -2799,7 +2882,7 @@ describe('HomeScreen pull-to-refresh', () => {
       await flushEffects();
 
       await act(async () => {
-        await UNSAFE_getByType(RefreshControl).props.onRefresh();
+        await refreshControl(container).props.onRefresh();
       });
 
       expect(refetchDeposits).toHaveBeenCalledTimes(1);
@@ -2824,7 +2907,7 @@ describe('bulletins auth gating', () => {
   });
 
   it('requests bulletins when authed', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2841,7 +2924,7 @@ describe('bulletins auth gating', () => {
    *  sessions — delivery is gated on auth alone, never on account state such as
    *  a lightning address. */
   it('skips bulletins query when not authed', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <IsAuthedContextProvider value={false}>
           <HomeScreen />
@@ -2868,7 +2951,7 @@ describe('HomeScreen layout under font scaling (blink-wip#931)', () => {
   });
 
   it('pads the scroll content so the last bulletin clears the slide-up handle', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2883,7 +2966,7 @@ describe('HomeScreen layout under font scaling (blink-wip#931)', () => {
   });
 
   it('lets the header area grow with content instead of clipping at a fixed height', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2898,7 +2981,7 @@ describe('HomeScreen layout under font scaling (blink-wip#931)', () => {
   });
 
   it('sizes the header row to its content so it cannot collapse under the min height', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2913,7 +2996,7 @@ describe('HomeScreen layout under font scaling (blink-wip#931)', () => {
   });
 
   it('keeps the settings menu button wired in the header', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2921,13 +3004,13 @@ describe('HomeScreen layout under font scaling (blink-wip#931)', () => {
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('home-settings-button'));
+    await fireEvent.press(getByTestId('home-settings-button'));
 
     expect(mockNavigate).toHaveBeenCalledWith('settings');
   });
 
   it('caps username font scaling so the header controls stay reachable', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2969,7 +3052,7 @@ describe('HomeScreen restricted region', () => {
       usdBalance: 5000,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -2979,7 +3062,7 @@ describe('HomeScreen restricted region', () => {
 
     expect(getByTestId('transfer', { includeHiddenElements: true })).toBeTruthy();
 
-    fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
+    await fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
 
     expect(mockPresentRestrictedRegionModal).toHaveBeenCalledTimes(1);
     expect(mockPromptEnhancedMode).not.toHaveBeenCalled();
@@ -2998,7 +3081,7 @@ describe('HomeScreen restricted region', () => {
       usdBalance: 0,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -3006,7 +3089,7 @@ describe('HomeScreen restricted region', () => {
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
+    await fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
 
     expect(mockPresentRestrictedRegionModal).toHaveBeenCalledTimes(1);
     expect(mockReopenMigratePrompt).not.toHaveBeenCalled();
@@ -3023,7 +3106,7 @@ describe('HomeScreen restricted region', () => {
       usdBalance: 5000,
     });
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -3031,7 +3114,7 @@ describe('HomeScreen restricted region', () => {
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
+    await fireEvent.press(getByTestId('transfer', { includeHiddenElements: true }));
 
     expect(mockPromptEnhancedMode).toHaveBeenCalledTimes(1);
     expect(mockPresentRestrictedRegionModal).not.toHaveBeenCalled();
@@ -3050,7 +3133,7 @@ describe('HomeScreen restricted region', () => {
       usdBalance: 5000,
     });
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -3076,7 +3159,7 @@ describe('HomeScreen sanctioned session', () => {
     });
 
   const renderAndSettleUpgradeDelay = async () => {
-    const view = render(
+    const view = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -3174,7 +3257,7 @@ describe('HomeScreen signed-out session', () => {
 
   beforeEach(resetHomeScreenMocks);
 
-  const renderSignedOut = () =>
+  const renderSignedOut = async () =>
     render(
       <ContextForScreen>
         <IsAuthedContextProvider value={false}>
@@ -3183,83 +3266,83 @@ describe('HomeScreen signed-out session', () => {
       </ContextForScreen>,
     );
 
-  const accountCreationModal = (
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    getAll: ReturnType<typeof render>['UNSAFE_getAllByType'],
-  ) => {
-    const modal = getAll(ReactNativeModal).find((m) => m.props.swipeThreshold === 50);
-    if (!modal) throw new Error('account creation modal not rendered');
-    return modal;
+  const accountCreationModalProbe = (container: TestInstance) => {
+    const probe = container
+      .queryAll((node) => node.type === 'PropsProbe' && node.props.probe === 'ReactNativeModal')
+      .find((node) => node.props.probedProps.swipeThreshold === 50);
+    if (!probe) throw new Error('account creation modal not rendered');
+    return probe;
   };
 
-  it('asks for an account instead of opening a home action', async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { getByTestId, UNSAFE_getAllByType } = renderSignedOut();
-    await flushEffects();
-    expect(accountCreationModal(UNSAFE_getAllByType).props.isVisible).toBe(false);
-    expect(accountCreationModal(UNSAFE_getAllByType).props.swipeDirection).toEqual(['up']);
+  const accountCreationModal = (container: TestInstance) => ({
+    props: accountCreationModalProbe(container).props.probedProps,
+  });
 
-    fireEvent.press(getByTestId(strings.LL.HomeScreen.send()));
+  it('asks for an account instead of opening a home action', async () => {
+    const { getByTestId, container } = await renderSignedOut();
+    await flushEffects();
+    expect(accountCreationModal(container).props.isVisible).toBe(false);
+    expect(accountCreationModal(container).props.swipeDirection).toEqual(['up']);
+
+    await fireEvent.press(getByTestId(strings.LL.HomeScreen.send()));
 
     expect(mockNavigate).not.toHaveBeenCalledWith('sendBitcoinDestination');
-    expect(accountCreationModal(UNSAFE_getAllByType).props.isVisible).toBe(true);
-    expect(accountCreationModal(UNSAFE_getAllByType).props.swipeDirection).toEqual(['down']);
+    expect(accountCreationModal(container).props.isVisible).toBe(true);
+    expect(accountCreationModal(container).props.swipeDirection).toEqual(['down']);
   });
 
   it('sends the user to the terms screen from the account creation sheet', async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { getByTestId, findByText, getByText, UNSAFE_getAllByType } = renderSignedOut();
+    const { getByTestId, findByText, getByText, container } = await renderSignedOut();
     await flushEffects();
-    fireEvent.press(getByTestId(strings.LL.HomeScreen.receive()));
+    await fireEvent.press(getByTestId(strings.LL.HomeScreen.receive()));
 
     expect(await findByText(strings.LL.common.needWallet())).toBeTruthy();
-    fireEvent.press(getByText(strings.LL.GetStartedScreen.logInCreateAccount()));
+    await fireEvent.press(getByText(strings.LL.GetStartedScreen.logInCreateAccount()));
 
     expect(mockNavigate).toHaveBeenCalledWith('acceptTermsAndConditions', {
       flow: 'phone',
     });
-    expect(accountCreationModal(UNSAFE_getAllByType).props.isVisible).toBe(false);
+    expect(accountCreationModal(container).props.isVisible).toBe(false);
   });
 
   it('closes the account creation sheet on a swipe', async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { getByTestId, UNSAFE_getAllByType } = renderSignedOut();
+    const { getByTestId, container } = await renderSignedOut();
     await flushEffects();
-    fireEvent.press(getByTestId(strings.LL.HomeScreen.send()));
+    await fireEvent.press(getByTestId(strings.LL.HomeScreen.send()));
 
-    act(() => {
-      accountCreationModal(UNSAFE_getAllByType).props.onSwipeComplete();
+    await act(() => {
+      accountCreationModal(container).props.onSwipeComplete();
     });
 
-    expect(accountCreationModal(UNSAFE_getAllByType).props.isVisible).toBe(false);
+    expect(accountCreationModal(container).props.isVisible).toBe(false);
   });
 
   it('closes the account creation sheet when the area above it is tapped', async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { getByTestId, UNSAFE_getAllByType } = renderSignedOut();
+    const { getByTestId, container } = await renderSignedOut();
     await flushEffects();
-    fireEvent.press(getByTestId(strings.LL.HomeScreen.send()));
+    await fireEvent.press(getByTestId(strings.LL.HomeScreen.send()));
 
-    // The React Native preset swaps Pressable for its own stand-in, so match by name.
-    const [cover] = accountCreationModal(UNSAFE_getAllByType).findAll((node) => {
-      const type = node.type as { displayName?: string; name?: string };
-      return (type.displayName || type.name) === 'Pressable';
-    });
-    fireEvent.press(cover);
+    // The first pressable in the sheet's content (the swipeable view, past the
+    // modal's own backdrop) is the cover above it; a pressable's host View carries
+    // its click handler.
+    const [sheet] = accountCreationModalProbe(container).queryAll(
+      (node) => node.type === 'View' && typeof node.props.onSwipeComplete === 'function',
+    );
+    const [cover] = sheet.queryAll((node) => typeof node.props.onClick === 'function');
+    await fireEvent.press(cover);
 
-    expect(accountCreationModal(UNSAFE_getAllByType).props.isVisible).toBe(false);
+    expect(accountCreationModal(container).props.isVisible).toBe(false);
   });
 
   it('settles a signed-out pull-to-refresh without arming the upgrade modal', async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = renderSignedOut();
+    const { container } = await renderSignedOut();
     await flushEffects();
 
     await act(async () => {
-      await expect(UNSAFE_getByType(RefreshControl).props.onRefresh()).resolves.toBe(undefined);
+      await expect(refreshControl(container).props.onRefresh()).resolves.toBe(undefined);
     });
 
-    expect(UNSAFE_getByType(RefreshControl).props.refreshing).toBe(false);
+    expect(refreshControl(container).props.refreshing).toBe(false);
     expect(mockTrialAccountLimitsModal).not.toHaveBeenCalledWith(
       expect.objectContaining({ isVisible: true }),
     );
@@ -3280,20 +3363,18 @@ describe('HomeScreen header and actions', () => {
     });
 
   it('opens the price history from the graph button', async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getAllByType } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    const graph = UNSAFE_getAllByType(GaloyIconButton).find(
-      (button) => button.props.name === 'graph',
-    );
+    // GaloyIconButton takes its testID from its icon name.
+    const graph = queryByTestId('graph') ?? undefined;
     expect(graph).toBeDefined();
     if (!graph) return;
-    fireEvent.press(graph);
+    await fireEvent.press(graph);
 
     expect(mockNavigate).toHaveBeenCalledWith('priceHistory');
   });
@@ -3308,7 +3389,7 @@ describe('HomeScreen header and actions', () => {
       currentLevel: AccountLevel.One,
     };
 
-    const { findByTestId } = render(
+    const { findByTestId } = await render(
       <ContextForScreen>
         <LevelContextProvider value={levelOne}>
           <HomeScreen />
@@ -3317,7 +3398,7 @@ describe('HomeScreen header and actions', () => {
     );
     await flushEffects();
 
-    fireEvent.press(await findByTestId('home-username'));
+    await fireEvent.press(await findByTestId('home-username'));
 
     expect(mockNavigate).toHaveBeenCalledWith('profileScreen');
   });
@@ -3329,7 +3410,7 @@ describe('HomeScreen header and actions', () => {
       { id: 'account-2', type: 'custodial' },
     ];
 
-    const { findByTestId } = render(
+    const { findByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -3339,7 +3420,7 @@ describe('HomeScreen header and actions', () => {
     const title = await findByTestId('home-username');
     expect(title).toHaveTextContent(strings.LL.common.anonymousUser());
 
-    fireEvent.press(title);
+    await fireEvent.press(title);
     expect(mockNavigate).toHaveBeenCalledWith('profileScreen');
   });
 
@@ -3347,20 +3428,20 @@ describe('HomeScreen header and actions', () => {
     currentMocks = levelOneMocks();
     mockUnseenTxBadgeStateOverride = { transactionCount: 1 };
 
-    const { getByTestId, findByTestId, queryByTestId } = render(
+    const { getByTestId, findByTestId, queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(getByTestId(strings.LL.HomeScreen.receive()));
+    await fireEvent.press(getByTestId(strings.LL.HomeScreen.receive()));
 
     expect(await findByTestId('set-default-account-modal')).toBeTruthy();
     expect(mockNavigate).not.toHaveBeenCalledWith('receiveBitcoin');
 
     const { toggleModal } = mockSetDefaultAccountModal.mock.lastCall[0];
-    act(() => {
+    await act(() => {
       toggleModal();
     });
 
@@ -3384,7 +3465,7 @@ describe('HomeScreen header and actions', () => {
     });
 
     try {
-      render(
+      await render(
         <ContextForScreen>
           <HomeScreen />
         </ContextForScreen>,
@@ -3402,15 +3483,14 @@ describe('HomeScreen header and actions', () => {
   it('passes a usable card and its last four digits to the wallet overview', async () => {
     mockCardDataOverride = { card: { status: CardStatus.Active, lastFour: '4242' } };
 
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = render(
+    const { container } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    expect(UNSAFE_getByType(WalletOverview).props).toEqual(
+    expect(probedPropsOfOne(container, 'WalletOverview')).toEqual(
       expect.objectContaining({ hasCard: true, cardLastFour: '4242' }),
     );
   });
@@ -3418,15 +3498,14 @@ describe('HomeScreen header and actions', () => {
   it('does not count a canceled card, but still forwards its last four digits', async () => {
     mockCardDataOverride = { card: { status: CardStatus.Canceled, lastFour: '4242' } };
 
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = render(
+    const { container } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    expect(UNSAFE_getByType(WalletOverview).props).toEqual(
+    expect(probedPropsOfOne(container, 'WalletOverview')).toEqual(
       expect.objectContaining({ hasCard: false, cardLastFour: '4242' }),
     );
   });
@@ -3439,20 +3518,20 @@ describe('HomeScreen header and actions', () => {
       btcBalance: 1000,
       usdBalance: 0,
     });
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
     await flushEffects();
-    fireEvent.press(
+    await fireEvent.press(
       getByTestId(strings.LL.ConversionDetailsScreen.transfer(), {
         includeHiddenElements: true,
       }),
     );
     expect(mockDollarBalanceModalVisible).toBe(true);
 
-    act(() => {
+    await act(() => {
       mockDollarBalanceModalToggle?.();
     });
 
@@ -3467,7 +3546,7 @@ describe('HomeScreen header and actions', () => {
       latestUnseenTxId: 'tx-without-amount',
     };
 
-    render(
+    await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -3483,7 +3562,7 @@ describe('HomeScreen header and actions', () => {
     mockOffboardBulletinVisible = true;
     mockReminderBulletinVisible = true;
 
-    const { findByTestId, queryByTestId } = render(
+    const { findByTestId, queryByTestId } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -3523,15 +3602,14 @@ describe('HomeScreen Stable Balance in bitcoin mode', () => {
   });
 
   const renderedBalance = async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType, unmount } = render(
+    const { container, unmount } = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
     );
     await flushEffects();
-    const { formattedBalance, mode } = UNSAFE_getByType(BalanceHeader).props;
-    unmount();
+    const { formattedBalance, mode } = probedPropsOfOne(container, 'BalanceHeader');
+    await unmount();
     return { formattedBalance, mode };
   };
 
@@ -3563,7 +3641,7 @@ describe('HomeScreen trial upgrade modal', () => {
   });
 
   const renderAndSettle = async () => {
-    const view = render(
+    const view = await render(
       <ContextForScreen>
         <HomeScreen />
       </ContextForScreen>,
@@ -3599,7 +3677,7 @@ describe('HomeScreen trial upgrade modal', () => {
     const { queryByTestId } = await renderAndSettle();
     expect(queryByTestId('trial-account-limits-modal')).toBeTruthy();
 
-    act(() => {
+    await act(() => {
       lastTrialModalProps().closeModal();
     });
 
@@ -3614,7 +3692,7 @@ describe('HomeScreen trial upgrade modal', () => {
     // The cooldown now blocks the timer path, so only the reopen flag can bring it back.
     mockCanShowUpgradeModal = false;
     lastTrialModalProps().beforeSubmit();
-    act(() => {
+    await act(() => {
       lastTrialModalProps().closeModal();
     });
 

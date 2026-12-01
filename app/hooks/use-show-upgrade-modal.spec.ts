@@ -54,10 +54,10 @@ describe('useAutoShowUpgradeModal', () => {
     jest.useRealTimers();
   });
 
-  it('queries the last-shown date from the cache and the session count', () => {
+  it('queries the last-shown date from the cache and the session count', async () => {
     givenQueries({ lastShownAt: null, sessions: 3 });
 
-    renderHook(() => useAutoShowUpgradeModal());
+    await renderHook(() => useAutoShowUpgradeModal());
 
     expect(mockLastShownQuery).toHaveBeenCalledWith({
       fetchPolicy: 'cache-first',
@@ -66,74 +66,74 @@ describe('useAutoShowUpgradeModal', () => {
     expect(mockSessionCountQuery).toHaveBeenCalledWith({ skip: false });
   });
 
-  it('can show when it was never shown and enough sessions have passed', () => {
+  it('can show when it was never shown and enough sessions have passed', async () => {
     givenQueries({ lastShownAt: null, sessions: 1 });
 
-    const { result } = renderHook(() => useAutoShowUpgradeModal());
+    const { result } = await renderHook(() => useAutoShowUpgradeModal());
 
     expect(result.current.canShowUpgradeModal).toBe(true);
     expect(result.current.lastShownUpgradeModalAt).toBeNull();
   });
 
-  it('cannot show before the remote-configured session number is reached', () => {
+  it('cannot show before the remote-configured session number is reached', async () => {
     mockShowAtSession = 5;
     givenQueries({ lastShownAt: null, sessions: 4 });
 
-    const { result } = renderHook(() => useAutoShowUpgradeModal());
+    const { result } = await renderHook(() => useAutoShowUpgradeModal());
 
     expect(result.current.canShowUpgradeModal).toBe(false);
   });
 
-  it('treats missing query data as zero sessions and never shown', () => {
+  it('treats missing query data as zero sessions and never shown', async () => {
     givenQueries({});
 
-    const { result } = renderHook(() => useAutoShowUpgradeModal());
+    const { result } = await renderHook(() => useAutoShowUpgradeModal());
 
     expect(result.current.canShowUpgradeModal).toBe(false);
     expect(result.current.lastShownUpgradeModalAt).toBeNull();
   });
 
-  it('holds back within the default seven-day cooldown', () => {
+  it('holds back within the default seven-day cooldown', async () => {
     givenQueries({ lastShownAt: daysAgo(6), sessions: 10 });
 
-    const { result } = renderHook(() => useAutoShowUpgradeModal());
+    const { result } = await renderHook(() => useAutoShowUpgradeModal());
 
     expect(result.current.canShowUpgradeModal).toBe(false);
     expect(result.current.lastShownUpgradeModalAt).toBe(daysAgo(6));
   });
 
-  it('can show again once exactly seven days have passed', () => {
+  it('can show again once exactly seven days have passed', async () => {
     givenQueries({ lastShownAt: daysAgo(7), sessions: 10 });
 
-    const { result } = renderHook(() => useAutoShowUpgradeModal());
+    const { result } = await renderHook(() => useAutoShowUpgradeModal());
 
     expect(result.current.canShowUpgradeModal).toBe(true);
   });
 
-  it('honours a custom cooldown', () => {
+  it('honours a custom cooldown', async () => {
     givenQueries({ lastShownAt: daysAgo(2), sessions: 10 });
 
-    const { result } = renderHook(() => useAutoShowUpgradeModal({ cooldownDays: 1 }));
+    const { result } = await renderHook(() => useAutoShowUpgradeModal({ cooldownDays: 1 }));
 
     expect(result.current.canShowUpgradeModal).toBe(true);
   });
 
-  it('marks the modal as shown now', () => {
+  it('marks the modal as shown now', async () => {
     givenQueries({ lastShownAt: null, sessions: 1 });
-    const { result } = renderHook(() => useAutoShowUpgradeModal());
+    const { result } = await renderHook(() => useAutoShowUpgradeModal());
 
-    act(() => {
+    await act(() => {
       result.current.markShownUpgradeModal();
     });
 
     expect(mockSetLastShownAt).toHaveBeenCalledWith(mockClient, NOW.toISOString());
   });
 
-  it('resets the last-shown date', () => {
+  it('resets the last-shown date', async () => {
     givenQueries({ lastShownAt: daysAgo(1), sessions: 1 });
-    const { result } = renderHook(() => useAutoShowUpgradeModal());
+    const { result } = await renderHook(() => useAutoShowUpgradeModal());
 
-    act(() => {
+    await act(() => {
       result.current.resetUpgradeModal();
     });
 
@@ -141,10 +141,10 @@ describe('useAutoShowUpgradeModal', () => {
   });
 
   describe('when disabled', () => {
-    it('skips both queries and never shows', () => {
+    it('skips both queries and never shows', async () => {
       givenQueries({ lastShownAt: null, sessions: 10 });
 
-      const { result } = renderHook(() => useAutoShowUpgradeModal({ enabled: false }));
+      const { result } = await renderHook(() => useAutoShowUpgradeModal({ enabled: false }));
 
       expect(mockLastShownQuery).toHaveBeenCalledWith({
         fetchPolicy: 'cache-first',
@@ -154,11 +154,11 @@ describe('useAutoShowUpgradeModal', () => {
       expect(result.current.canShowUpgradeModal).toBe(false);
     });
 
-    it('neither marks nor resets the last-shown date', () => {
+    it('neither marks nor resets the last-shown date', async () => {
       givenQueries({});
-      const { result } = renderHook(() => useAutoShowUpgradeModal({ enabled: false }));
+      const { result } = await renderHook(() => useAutoShowUpgradeModal({ enabled: false }));
 
-      act(() => {
+      await act(() => {
         result.current.markShownUpgradeModal();
         result.current.resetUpgradeModal();
       });

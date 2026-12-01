@@ -12,8 +12,8 @@ import type { RouteProp } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { StyleSheet, View } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
+import { StyleSheet } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 const mockGoBack = jest.fn();
 const mockPopTo = jest.fn();
@@ -137,7 +137,7 @@ const buildRoute = (
   params,
 });
 
-const renderQuiz = ({ id = quizId, isAvailable = true } = {}) =>
+const renderQuiz = async ({ id = quizId, isAvailable = true } = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -154,25 +154,28 @@ const lastCustomModalProps = () =>
 
 const openQuiz = async (label: string) => {
   await act(async () => {
-    fireEvent.press(screen.getByText(label));
+    await fireEvent.press(screen.getByText(label));
   });
 };
 
 const answer = async (index: number) => {
   await act(async () => {
-    fireEvent.press(screen.getByText(answers[index]));
+    await fireEvent.press(screen.getByText(answers[index]));
   });
 };
+
+// A touchable renders as a host view that answers the responder system; the onPress it was
+// given stays on the touchable itself.
+const isTouchableHost = (node: ReactTestInstance) =>
+  typeof node.props.onResponderRelease === 'function';
 
 // The texts of each answer row (its letter and its answer), in the order shown.
 const answerRows = () =>
   screen.getAllByText(/^[ABC]$/).map((letter) => {
     let row: ReactTestInstance | null = letter;
-    while (row && !row.props.onPress) row = row.parent;
+    while (row && !isTouchableHost(row)) row = row.parent;
     return (
-      row?.findAll(
-        (node) => (node.type as unknown) === 'Text' && typeof node.props.children === 'string',
-      ) ?? []
+      row?.queryAll((node) => node.type === 'Text' && typeof node.props.children === 'string') ?? []
     ).map((node) => node.props.children as string);
   });
 
@@ -190,16 +193,16 @@ const contentWithCardChanged = (id: string, changes: object) => (args: unknown) 
 
 // The first pressable without any text is the backdrop above the quiz sheet.
 const sheetBackdrop = () =>
-  screen.UNSAFE_root.findAll(
+  screen.container.queryAll(
     (node) =>
-      typeof node.props.onPress === 'function' &&
-      !node.findAll((child) => typeof child.props.children === 'string').length,
+      isTouchableHost(node) &&
+      !node.queryAll((child) => typeof child.props.children === 'string').length,
   )[0];
 
 // The coloured circle holding the answer letter.
 const letterBadgeColor = (letter: string) => {
   let node: ReactTestInstance | null = screen.getByText(letter).parent;
-  while (node && node.type !== View) node = node.parent;
+  while (node && node.type !== 'View') node = node.parent;
   return StyleSheet.flatten(node?.props.style).backgroundColor;
 };
 
@@ -218,8 +221,8 @@ describe('EarnQuiz flows', () => {
   });
 
   describe('lesson', () => {
-    it('shows the dark illustration, title and text with an earn button', () => {
-      renderQuiz();
+    it('shows the dark illustration, title and text with an earn button', async () => {
+      await renderQuiz();
 
       expect(screen.getByText('svg sat dark')).toBeTruthy();
       expect(screen.getByText(strings.title())).toBeTruthy();
@@ -229,8 +232,8 @@ describe('EarnQuiz flows', () => {
       expect(lastQuizModalProps().swipeDirection).toEqual(['up']);
     });
 
-    it('offers to continue when rewards are not available', () => {
-      renderQuiz({ isAvailable: false });
+    it('offers to continue when rewards are not available', async () => {
+      await renderQuiz({ isAvailable: false });
 
       expect(screen.getByText(LL.common.continue())).toBeTruthy();
       expect(screen.queryByText(LL.EarnScreen.earnSats({ formattedNumber: 2 }))).toBeNull();
@@ -240,7 +243,7 @@ describe('EarnQuiz flows', () => {
       mockUseQuizServer.mockReturnValue({
         quizServerData: [serverQuiz({ completed: true })],
       });
-      renderQuiz();
+      await renderQuiz();
 
       expect(screen.getByText(LL.EarnScreen.quizComplete({ formattedNumber: 2 }))).toBeTruthy();
 
@@ -251,28 +254,28 @@ describe('EarnQuiz flows', () => {
       expect(mockQuizClaim).not.toHaveBeenCalled();
     });
 
-    it('says the lesson is completed when rewards are not available', () => {
+    it('says the lesson is completed when rewards are not available', async () => {
       mockUseQuizServer.mockReturnValue({
         quizServerData: [serverQuiz({ completed: true })],
       });
-      renderQuiz({ isAvailable: false });
+      await renderQuiz({ isAvailable: false });
 
       expect(screen.getByText(LL.EarnScreen.sectionsCompleted())).toBeTruthy();
       expect(screen.getByText(LL.EarnScreen.reviewQuiz())).toBeTruthy();
     });
 
-    it('throws for a quiz id that has no content', () => {
+    it('throws for a quiz id that has no content', async () => {
       const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-      expect(() => renderQuiz({ id: 'noSuchQuiz' })).toThrow('card not found');
+      await expect(renderQuiz({ id: 'noSuchQuiz' })).rejects.toThrow('card not found');
       errorSpy.mockRestore();
     });
 
     it('goes back from the close cross without waiting when the quiz is closed', async () => {
-      renderQuiz();
+      await renderQuiz();
 
       await act(async () => {
-        fireEvent.press(screen.getByTestId('galoy-icon-close'));
+        await fireEvent.press(screen.getByTestId('galoy-icon-close'));
       });
 
       expect(mockGoBack).toHaveBeenCalledTimes(1);
@@ -283,7 +286,7 @@ describe('EarnQuiz flows', () => {
   describe('quiz sheet', () => {
     it('labels the shuffled answers A to C in the order shown', async () => {
       mockShuffle.mockImplementation(() => [2, 0, 1]);
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
 
       expect(mockShuffle).toHaveBeenCalledWith([0, 1, 2]);
@@ -298,7 +301,7 @@ describe('EarnQuiz flows', () => {
       mockGetQuizQuestionsContent.mockImplementation(
         contentWithCardChanged(quizId, { title: 'Mocked title', question: undefined }),
       );
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
 
       // The lesson title plus the sheet heading.
@@ -306,7 +309,7 @@ describe('EarnQuiz flows', () => {
     });
 
     it('marks a wrong answer red with its feedback and does not claim', async () => {
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
 
       expect(lastQuizModalProps().swipeDirection).toEqual(['down']);
@@ -321,7 +324,7 @@ describe('EarnQuiz flows', () => {
     });
 
     it('marks the right answer green, shows only its feedback and claims the reward', async () => {
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(2);
       await answer(0);
@@ -341,7 +344,7 @@ describe('EarnQuiz flows', () => {
     });
 
     it('claims only once however often the right answer is pressed', async () => {
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(0);
       await answer(0);
@@ -351,7 +354,7 @@ describe('EarnQuiz flows', () => {
 
     it('does not claim while a claim is already loading', async () => {
       mockClaimLoading.mockReturnValue(true);
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(0);
 
@@ -360,7 +363,7 @@ describe('EarnQuiz flows', () => {
 
     it('records a self-custodial completion on the device instead of claiming', async () => {
       mockUseIsSelfCustodialAccount.mockReturnValue(true);
-      renderQuiz({ isAvailable: false });
+      await renderQuiz({ isAvailable: false });
       await openQuiz(LL.common.continue());
       await answer(0);
 
@@ -373,7 +376,7 @@ describe('EarnQuiz flows', () => {
       ['no quizClaim payload', { data: { quizClaim: null } }],
     ])('does nothing more when the claim returns %s', async (_label, result) => {
       mockQuizClaim.mockResolvedValue(result);
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(0);
 
@@ -389,7 +392,7 @@ describe('EarnQuiz flows', () => {
           { code: null, message: 'bang' },
         ]),
       );
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(0);
 
@@ -401,7 +404,7 @@ describe('EarnQuiz flows', () => {
 
     it('goes back with a toast for an error without a code', async () => {
       mockQuizClaim.mockResolvedValue(claimResult([{ message: 'no code' }]));
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(0);
 
@@ -412,7 +415,7 @@ describe('EarnQuiz flows', () => {
       mockQuizClaim.mockResolvedValue(
         claimResult([{ code: 'NOT_ENOUGH_BALANCE_FOR_QUIZ', message: 'empty' }]),
       );
-      renderQuiz({ isAvailable: false });
+      await renderQuiz({ isAvailable: false });
       await openQuiz(LL.common.continue());
       await answer(0);
 
@@ -427,11 +430,11 @@ describe('EarnQuiz flows', () => {
     });
 
     it('closes the sheet when its backdrop is pressed', async () => {
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
 
       await act(async () => {
-        fireEvent.press(sheetBackdrop());
+        await fireEvent.press(sheetBackdrop());
       });
 
       expect(lastQuizModalProps().isVisible).toBe(false);
@@ -439,7 +442,7 @@ describe('EarnQuiz flows', () => {
     });
 
     it('closes the sheet when it is swiped down', async () => {
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
 
       await act(async () => {
@@ -450,12 +453,12 @@ describe('EarnQuiz flows', () => {
     });
 
     it('closes the sheet, waits for it to slide away, then goes back on keep digging', async () => {
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(0);
 
       await act(async () => {
-        fireEvent.press(screen.getByText(LL.EarnScreen.keepDigging()));
+        await fireEvent.press(screen.getByText(LL.EarnScreen.keepDigging()));
       });
 
       expect(lastQuizModalProps().isVisible).toBe(false);
@@ -467,8 +470,8 @@ describe('EarnQuiz flows', () => {
   describe('no-rewards modal', () => {
     // Looks off: the server-message fallback stored for this default case is never
     // shown, since only the five codes with their own copy ever open the modal.
-    it('titles the closed modal with the generic error before any claim', () => {
-      renderQuiz();
+    it('titles the closed modal with the generic error before any claim', async () => {
+      await renderQuiz();
 
       expect(lastCustomModalProps()).toEqual(
         expect.objectContaining({
@@ -491,7 +494,7 @@ describe('EarnQuiz flows', () => {
       ['INVALID_QUIZ_QUESTION_ID', LL.EarnScreen.customMessages.invalidQuizQuestionId],
     ])('explains %s and offers to continue without rewards', async (code, messages) => {
       mockQuizClaim.mockResolvedValue(claimResult([{ code, message: 'server says no' }]));
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(0);
 
@@ -506,12 +509,12 @@ describe('EarnQuiz flows', () => {
       mockQuizClaim.mockResolvedValue(
         claimResult([{ code: 'INVALID_IP_METADATA', message: 'ip' }]),
       );
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(0);
 
       await act(async () => {
-        fireEvent.press(screen.getByText(LL.common.close()));
+        await fireEvent.press(screen.getByText(LL.common.close()));
       });
 
       expect(mockPopTo).toHaveBeenCalledWith('Primary');
@@ -523,13 +526,13 @@ describe('EarnQuiz flows', () => {
       mockQuizClaim.mockResolvedValue(
         claimResult([{ code: 'QUIZ_CLAIMED_TOO_EARLY', message: 'too early' }]),
       );
-      const firstVisit = renderQuiz();
+      const firstVisit = await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(0);
       expect(errorCodeAlertAlreadyShown('QUIZ_CLAIMED_TOO_EARLY')).toBe(false);
 
       await act(async () => {
-        fireEvent.press(screen.getByText(LL.EarnScreen.continueNoRewards()));
+        await fireEvent.press(screen.getByText(LL.EarnScreen.continueNoRewards()));
       });
 
       expect(mockQuizClaim).toHaveBeenLastCalledWith({
@@ -538,10 +541,10 @@ describe('EarnQuiz flows', () => {
       expect(errorCodeAlertAlreadyShown('QUIZ_CLAIMED_TOO_EARLY')).toBe(true);
       expect(lastCustomModalProps().isVisible).toBe(false);
       expect(mockGoBack).not.toHaveBeenCalled();
-      firstVisit.unmount();
+      await firstVisit.unmount();
 
       mockQuizClaim.mockClear();
-      renderQuiz();
+      await renderQuiz();
       await openQuiz(LL.EarnScreen.earnSats({ formattedNumber: 2 }));
       await answer(0);
 

@@ -65,8 +65,8 @@ describe('useKycFlow', () => {
     mockLocale = 'en';
   });
 
-  it('returns loading false initially', () => {
-    const { result } = renderHook(() => useKycFlow());
+  it('returns loading false initially', async () => {
+    const { result } = await renderHook(() => useKycFlow());
 
     expect(result.current.loading).toBe(false);
   });
@@ -81,7 +81,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -108,7 +108,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useKycFlow({ firstName: 'John', lastName: 'Doe', type: KycFlowType.Card }),
     );
 
@@ -133,7 +133,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -156,7 +156,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -178,7 +178,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow({ headerTitle: 'Custom Title' }));
+    const { result } = await renderHook(() => useKycFlow({ headerTitle: 'Custom Title' }));
 
     await act(async () => {
       await result.current.startKyc();
@@ -196,7 +196,7 @@ describe('useKycFlow', () => {
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     mockKycFlowStart.mockRejectedValue(new Error('Request canceled by user'));
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -217,7 +217,7 @@ describe('useKycFlow', () => {
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     mockKycFlowStart.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -246,7 +246,7 @@ describe('useKycFlow', () => {
         }),
     );
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     expect(result.current.loading).toBe(false);
 
@@ -276,7 +276,7 @@ describe('useKycFlow', () => {
   it('builds the exact URL with an empty token and no run id when the mutation returns no data', async () => {
     mockKycFlowStart.mockResolvedValue({ data: null });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -295,7 +295,7 @@ describe('useKycFlow', () => {
       data: { kycFlowStart: { tokenWeb: 'tok', workflowRunId: 'wf-9' } },
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -311,7 +311,7 @@ describe('useKycFlow', () => {
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     mockKycFlowStart.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -333,7 +333,7 @@ describe('useKycFlow', () => {
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     mockKycFlowStart.mockRejectedValue('canceled');
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();

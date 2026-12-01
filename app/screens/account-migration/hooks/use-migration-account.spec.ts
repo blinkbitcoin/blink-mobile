@@ -83,7 +83,7 @@ describe('useMigrationAccount', () => {
 
   it('returns the already provisioned account without provisioning again', async () => {
     mockAccountId = 'sc-account-1';
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = null;
     await act(async () => {
@@ -96,7 +96,7 @@ describe('useMigrationAccount', () => {
   });
 
   it('provisions the account and checkpoints the terms step with its id', async () => {
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = null;
     await act(async () => {
@@ -111,7 +111,7 @@ describe('useMigrationAccount', () => {
 
   it('returns null while another provisioning run is in flight', async () => {
     mockGuardBlocked = true;
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = 'unset';
     await act(async () => {
@@ -124,7 +124,7 @@ describe('useMigrationAccount', () => {
 
   it('stops the flow with the failure toast when the checkpoint write fails', async () => {
     mockSaveCheckpoint.mockResolvedValue(false);
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = 'unset';
     await act(async () => {
@@ -138,7 +138,7 @@ describe('useMigrationAccount', () => {
 
   it('reports the error and returns null when provisioning fails', async () => {
     mockProvision.mockRejectedValue(new Error('provision failed'));
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = 'unset';
     await act(async () => {
@@ -152,7 +152,7 @@ describe('useMigrationAccount', () => {
 
   it('aborts provisioning with the failure toast when the pending-record save throws', async () => {
     mockSavePendingAccount.mockRejectedValue(new Error('record write failed'));
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = 'unset';
     await act(async () => {
@@ -165,7 +165,7 @@ describe('useMigrationAccount', () => {
   });
 
   it('records the freshly provisioned wallet as pending for reuse', async () => {
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     await act(async () => {
       await result.current.ensureAccount();
@@ -178,7 +178,7 @@ describe('useMigrationAccount', () => {
     mockPendingForActiveAccount = 'sc-pending-1';
     mockRegistryAccounts = [{ id: 'sc-pending-1' }];
 
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = null;
     await act(async () => {
@@ -197,7 +197,7 @@ describe('useMigrationAccount', () => {
     mockPendingForActiveAccount = 'sc-gone-1';
     mockRegistryAccounts = [];
 
-    const { result } = renderHook(() => useMigrationAccount());
+    const { result } = await renderHook(() => useMigrationAccount());
 
     let ensured: string | null = null;
     await act(async () => {

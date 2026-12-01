@@ -7,10 +7,10 @@ import {
 import { ScanningQRCodeScreen } from '@app/screens/send-bitcoin-screen/scanning-qrcode-screen';
 import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { act, fireEvent, type RenderAPI, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, type RenderResult, render, waitFor } from '@testing-library/react-native';
 import { Alert, Linking, Platform } from 'react-native';
 import { check, request } from 'react-native-permissions';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -117,7 +117,7 @@ beforeAll(() => {
 });
 
 const renderScreen = async () => {
-  const result = render(
+  const result = await render(
     <ContextForScreen>
       <ScanningQRCodeScreen />
     </ContextForScreen>,
@@ -422,10 +422,9 @@ describe('ScanningQRCodeScreen', () => {
 
     it('offsets the close button by the top inset', async () => {
       const screen = await renderScreen();
-      const closeIcon = screen.UNSAFE_getAllByProps({ name: 'close' })[0];
-      const closeContainer = closeIcon.parent?.parent;
+      const closeIcon = screen.getByTestId('icon-close');
 
-      expect(flattenedStyle(closeContainer as never).marginTop).toBe(24 + 16);
+      expect(styleOfAncestorWith(closeIcon, 'marginTop').marginTop).toBe(24 + 16);
     });
   });
 
@@ -499,9 +498,9 @@ describe('ScanningQRCodeScreen', () => {
   });
 
   describe('picking a QR from the gallery', () => {
-    const openGallery = async (screen: RenderAPI) => {
+    const openGallery = async (screen: RenderResult) => {
       await act(async () => {
-        fireEvent.press(screen.getByTestId('open-gallery'));
+        await fireEvent.press(screen.getByTestId('open-gallery'));
       });
     };
 
@@ -648,7 +647,7 @@ describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
 
   describe('camera permission', () => {
     const renderWithoutCamera = async () => {
-      const screen = render(
+      const screen = await render(
         <ContextForScreen>
           <ScanningQRCodeScreen />
         </ContextForScreen>,
@@ -694,7 +693,7 @@ describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
 
       expect(screen.getByText('We need permission to use your camera')).toBeTruthy();
       expect(lastReadCode).toBeNull();
-      fireEvent.press(screen.getByText('Open Settings'));
+      await fireEvent.press(screen.getByText('Open Settings'));
       await act(async () => {});
       expect(openSettings).toHaveBeenCalled();
       expect(alertSpy).not.toHaveBeenCalled();
@@ -706,7 +705,7 @@ describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
       jest.spyOn(Linking, 'openSettings').mockRejectedValueOnce(new Error('no settings'));
 
       const screen = await renderWithoutCamera();
-      fireEvent.press(screen.getByText('Open Settings'));
+      await fireEvent.press(screen.getByText('Open Settings'));
 
       await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Unable to open settings'));
     });
@@ -738,15 +737,15 @@ describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
     });
 
     mockIsFocused.mockReturnValue(false);
-    screen.rerender(
+    await screen.rerender(
       <ContextForScreen>
         <ScanningQRCodeScreen />
       </ContextForScreen>,
     );
-    expect(screen.UNSAFE_queryAllByType('Camera' as never)).toHaveLength(0);
+    expect(screen.container.queryAll((node) => node.type === 'Camera')).toHaveLength(0);
 
     mockIsFocused.mockReturnValue(true);
-    screen.rerender(
+    await screen.rerender(
       <ContextForScreen>
         <ScanningQRCodeScreen />
       </ContextForScreen>,
@@ -775,7 +774,7 @@ describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
 
   it('goes back when the close button is pressed', async () => {
     const screen = await renderScreen();
-    fireEvent.press(screen.UNSAFE_getAllByProps({ name: 'close' })[0]);
+    await fireEvent.press(screen.getByTestId('icon-close'));
 
     expect(mockGoBack).toHaveBeenCalled();
   });
@@ -909,9 +908,9 @@ describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
   });
 
   describe('pasting from the clipboard', () => {
-    const pressPaste = async (screen: RenderAPI) => {
+    const pressPaste = async (screen: RenderResult) => {
       await act(async () => {
-        fireEvent.press(screen.UNSAFE_getAllByProps({ name: 'clipboard' })[0]);
+        await fireEvent.press(screen.getByTestId('icon-clipboard'));
       });
     };
 
@@ -948,9 +947,9 @@ describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
   });
 
   describe('gallery edge cases', () => {
-    const openGallery = async (screen: RenderAPI) => {
+    const openGallery = async (screen: RenderResult) => {
       await act(async () => {
-        fireEvent.press(screen.getByTestId('open-gallery'));
+        await fireEvent.press(screen.getByTestId('open-gallery'));
       });
     };
 

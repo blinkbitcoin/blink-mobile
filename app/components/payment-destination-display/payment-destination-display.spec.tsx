@@ -1,43 +1,49 @@
 import { PaymentDestinationDisplay } from '@app/components/payment-destination-display';
 import { render } from '@testing-library/react-native';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-const renderDisplay = (props: { destination?: string; paymentType?: string }) =>
+const renderDisplay = async (props: { destination?: string; paymentType?: string }) =>
   render(
     <ContextForScreen>
       <PaymentDestinationDisplay {...props} />
     </ContextForScreen>,
   );
 
-describe('PaymentDestinationDisplay', () => {
-  it('shows a spinner while the destination is not known', () => {
-    const { UNSAFE_getByType: getByType, toJSON } = renderDisplay({});
+// Host ActivityIndicator elements in the rendered output.
+const spinners = (view: Awaited<ReturnType<typeof renderDisplay>>) =>
+  view.container.queryAll((node) => node.type === 'ActivityIndicator');
 
-    expect(getByType(ActivityIndicator)).toBeTruthy();
+describe('PaymentDestinationDisplay', () => {
+  it('shows a spinner while the destination is not known', async () => {
+    const view = await renderDisplay({});
+    const { toJSON } = view;
+
+    expect(spinners(view)).toHaveLength(1);
     expect(JSON.stringify(toJSON())).not.toContain('"Text"');
   });
 
-  it('shows a spinner for an empty destination', () => {
-    const { UNSAFE_getByType: getByType } = renderDisplay({ destination: '' });
+  it('shows a spinner for an empty destination', async () => {
+    const view = await renderDisplay({ destination: '' });
 
-    expect(getByType(ActivityIndicator)).toBeTruthy();
+    expect(spinners(view)).toHaveLength(1);
   });
 
-  it('appends the lightning address domain to an intraledger username', () => {
-    const { getByText, UNSAFE_queryByType: queryByType } = renderDisplay({
+  it('appends the lightning address domain to an intraledger username', async () => {
+    const view = await renderDisplay({
       destination: 'alice',
       paymentType: 'intraledger',
     });
+    const { getByText } = view;
 
     const text = getByText('alice@blink.sv');
     expect(text.props.numberOfLines).toBe(1);
     expect(text.props.ellipsizeMode).toBe('middle');
-    expect(queryByType(ActivityIndicator)).toBeNull();
+    expect(spinners(view)).toHaveLength(0);
   });
 
-  it('shows a short destination as is for other payment types', () => {
-    const { getByText, queryByText } = renderDisplay({
+  it('shows a short destination as is for other payment types', async () => {
+    const { getByText, queryByText } = await renderDisplay({
       destination: 'alice',
       paymentType: 'lightning',
     });
@@ -46,16 +52,16 @@ describe('PaymentDestinationDisplay', () => {
     expect(queryByText(/@blink\.sv/)).toBeNull();
   });
 
-  it('does not shorten a destination of 39 characters', () => {
+  it('does not shorten a destination of 39 characters', async () => {
     const destination = 'a'.repeat(39);
-    const { getByText } = renderDisplay({ destination });
+    const { getByText } = await renderDisplay({ destination });
 
     expect(getByText(destination)).toBeTruthy();
   });
 
-  it('highlights the first and last six characters of a long destination', () => {
+  it('highlights the first and last six characters of a long destination', async () => {
     const destination = `lnbc12${'x'.repeat(30)}end999`;
-    const { getByText } = renderDisplay({ destination, paymentType: 'intraledger' });
+    const { getByText } = await renderDisplay({ destination, paymentType: 'intraledger' });
 
     const first = getByText('lnbc12');
     const last = getByText('end999');

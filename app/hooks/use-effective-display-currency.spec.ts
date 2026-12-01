@@ -67,25 +67,25 @@ describe('useEffectiveDisplayCurrency', () => {
       });
     });
 
-    it('reads displayCurrency from the GraphQL query', () => {
+    it('reads displayCurrency from the GraphQL query', async () => {
       mockUseDisplayCurrencyQuery.mockReturnValue({
         data: { me: { defaultAccount: { displayCurrency: 'EUR' } } },
         loading: false,
       });
 
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(result.current.displayCurrency).toBe('EUR');
     });
 
-    it('falls back to USD when query data is missing', () => {
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+    it('falls back to USD when query data is missing', async () => {
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(result.current.displayCurrency).toBe('USD');
     });
 
-    it('does not skip the query when authed and custodial', () => {
-      renderHook(() => useEffectiveDisplayCurrency());
+    it('does not skip the query when authed and custodial', async () => {
+      await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(mockUseDisplayCurrencyQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: false }),
@@ -93,7 +93,7 @@ describe('useEffectiveDisplayCurrency', () => {
     });
 
     it('setDisplayCurrency runs the mutation with RealtimePrice refetch', async () => {
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       await act(async () => {
         await result.current.setDisplayCurrency('GBP');
@@ -108,7 +108,7 @@ describe('useEffectiveDisplayCurrency', () => {
     });
 
     it('setDisplayCurrency does not write to persistent state', async () => {
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       await act(async () => {
         await result.current.setDisplayCurrency('GBP');
@@ -117,8 +117,8 @@ describe('useEffectiveDisplayCurrency', () => {
       expect(mockUpdateState).not.toHaveBeenCalled();
     });
 
-    it('uses cache-first fetchPolicy when authed', () => {
-      renderHook(() => useEffectiveDisplayCurrency());
+    it('uses cache-first fetchPolicy when authed', async () => {
+      await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(mockUseDisplayCurrencyQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: false, fetchPolicy: 'cache-first' }),
@@ -134,27 +134,27 @@ describe('useEffectiveDisplayCurrency', () => {
       });
     });
 
-    it('does NOT skip the query — reads the cached preference instead of falling to USD', () => {
-      renderHook(() => useEffectiveDisplayCurrency());
+    it('does NOT skip the query — reads the cached preference instead of falling to USD', async () => {
+      await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(mockUseDisplayCurrencyQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: false, fetchPolicy: 'cache-only' }),
       );
     });
 
-    it('returns the cached preference when Apollo has it on disk after logout', () => {
+    it('returns the cached preference when Apollo has it on disk after logout', async () => {
       mockUseDisplayCurrencyQuery.mockReturnValue({
         data: { me: { defaultAccount: { displayCurrency: 'EUR' } } },
         loading: false,
       });
 
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(result.current.displayCurrency).toBe('EUR');
     });
 
-    it('falls back to USD only when the Apollo cache is empty', () => {
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+    it('falls back to USD only when the Apollo cache is empty', async () => {
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(result.current.displayCurrency).toBe('USD');
     });
@@ -172,24 +172,24 @@ describe('useEffectiveDisplayCurrency', () => {
       };
     });
 
-    it('reads displayCurrency from the per-account persistent map', () => {
+    it('reads displayCurrency from the per-account persistent map', async () => {
       mockPersistentState.selfCustodialDisplayCurrencyByAccountId = {
         'self-custodial-1': 'JPY',
       };
 
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(result.current.displayCurrency).toBe('JPY');
     });
 
-    it('falls back to USD when no per-account value is set', () => {
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+    it('falls back to USD when no per-account value is set', async () => {
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(result.current.displayCurrency).toBe('USD');
     });
 
-    it('skips the GraphQL query in self-custodial mode', () => {
-      renderHook(() => useEffectiveDisplayCurrency());
+    it('skips the GraphQL query in self-custodial mode', async () => {
+      await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(mockUseDisplayCurrencyQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: true }),
@@ -197,7 +197,7 @@ describe('useEffectiveDisplayCurrency', () => {
     });
 
     it('setDisplayCurrency writes to persistent state under the active id', async () => {
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       await act(async () => {
         await result.current.setDisplayCurrency('JPY');
@@ -212,7 +212,7 @@ describe('useEffectiveDisplayCurrency', () => {
     });
 
     it('setDisplayCurrency does not call the GraphQL mutation', async () => {
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       await act(async () => {
         await result.current.setDisplayCurrency('JPY');
@@ -221,16 +221,16 @@ describe('useEffectiveDisplayCurrency', () => {
       expect(mockUpdateDisplayCurrencyMutation).not.toHaveBeenCalled();
     });
 
-    it('loading is false even while custodial query reports loading', () => {
+    it('loading is false even while custodial query reports loading', async () => {
       mockUseDisplayCurrencyQuery.mockReturnValue({ data: undefined, loading: true });
 
-      const { result } = renderHook(() => useEffectiveDisplayCurrency());
+      const { result } = await renderHook(() => useEffectiveDisplayCurrency());
 
       expect(result.current.loading).toBe(false);
     });
   });
 
-  it('isolates per-account currency when switching active self-custodial accounts', () => {
+  it('isolates per-account currency when switching active self-custodial accounts', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'self-custodial-1', type: AccountType.SelfCustodial },
@@ -244,7 +244,7 @@ describe('useEffectiveDisplayCurrency', () => {
       },
     };
 
-    const { result: a } = renderHook(() => useEffectiveDisplayCurrency());
+    const { result: a } = await renderHook(() => useEffectiveDisplayCurrency());
     expect(a.current.displayCurrency).toBe('EUR');
 
     mockUseAccountRegistry.mockReturnValue({
@@ -252,7 +252,7 @@ describe('useEffectiveDisplayCurrency', () => {
     });
     mockPersistentState = { ...mockPersistentState, activeAccountId: 'self-custodial-2' };
 
-    const { result: b } = renderHook(() => useEffectiveDisplayCurrency());
+    const { result: b } = await renderHook(() => useEffectiveDisplayCurrency());
     expect(b.current.displayCurrency).toBe('JPY');
   });
 });

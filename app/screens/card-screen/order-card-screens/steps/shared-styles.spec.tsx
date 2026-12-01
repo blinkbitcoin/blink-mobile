@@ -20,8 +20,8 @@ const wrapperFor = (mode: 'light' | 'dark') =>
   mode === 'light' ? LightThemeWrapper : DarkThemeWrapper;
 
 describe('useSharedStepStyles', () => {
-  it('returns the shared step layout styles', () => {
-    const { result } = renderHook(() => useSharedStepStyles(), {
+  it('returns the shared step layout styles', async () => {
+    const { result } = await renderHook(() => useSharedStepStyles(), {
       wrapper: wrapperFor('light'),
     });
 
@@ -33,8 +33,8 @@ describe('useSharedStepStyles', () => {
     expect(result.current.dividerStyle).toEqual({ marginHorizontal: 22 });
   });
 
-  it('uses the light theme black for section titles in light mode', () => {
-    const { result } = renderHook(() => useSharedStepStyles(), {
+  it('uses the light theme black for section titles in light mode', async () => {
+    const { result } = await renderHook(() => useSharedStepStyles(), {
       wrapper: wrapperFor('light'),
     });
 
@@ -48,8 +48,8 @@ describe('useSharedStepStyles', () => {
     expect(result.current.sectionTitle.color).toBe('#000000');
   });
 
-  it('uses the dark theme black for section titles in dark mode', () => {
-    const { result } = renderHook(() => useSharedStepStyles(), {
+  it('uses the dark theme black for section titles in dark mode', async () => {
+    const { result } = await renderHook(() => useSharedStepStyles(), {
       wrapper: wrapperFor('dark'),
     });
 

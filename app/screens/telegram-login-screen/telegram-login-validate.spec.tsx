@@ -57,7 +57,7 @@ describe('Telegram Login Screen', () => {
   });
 
   it('renders login button', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <TelegramLogin mockRoute={mockRoute} />
       </ContextForScreen>,
@@ -69,7 +69,7 @@ describe('Telegram Login Screen', () => {
   });
 
   it('renders screen title and description', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <TelegramLogin mockRoute={mockRoute} />
       </ContextForScreen>,
@@ -89,7 +89,7 @@ describe('Telegram Login Screen', () => {
       handleTelegramLogin: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <TelegramLogin mockRoute={mockRoute} />
       </ContextForScreen>,
@@ -108,7 +108,7 @@ describe('Telegram Login Screen', () => {
       handleTelegramLogin: jest.fn(),
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <TelegramLogin mockRoute={mockRoute} />
       </ContextForScreen>,
@@ -119,7 +119,7 @@ describe('Telegram Login Screen', () => {
     });
   });
 
-  const renderWithHook = (
+  const renderWithHook = async (
     hookValue: Partial<ReturnType<typeof useTelegramLogin>> | Record<string, unknown>,
     route = mockRoute,
   ) => {
@@ -131,7 +131,7 @@ describe('Telegram Login Screen', () => {
       handleTelegramLogin,
       ...hookValue,
     });
-    render(
+    await render(
       <ContextForScreen>
         <TelegramLogin mockRoute={route} />
       </ContextForScreen>,
@@ -145,19 +145,19 @@ describe('Telegram Login Screen', () => {
     [ErrorType.TimeoutError, () => LL.TelegramValidationScreen.errorAuthTimeout()],
     [ErrorType.OpenAppError, () => LL.TelegramValidationScreen.errorOpenAppError()],
   ])('translates the %s error', async (error, expected) => {
-    renderWithHook({ error });
+    await renderWithHook({ error });
 
     expect(await screen.findByText(expected())).toBeTruthy();
   });
 
   it('shows an unknown error message as it is', async () => {
-    renderWithHook({ error: 'Phone already used' });
+    await renderWithHook({ error: 'Phone already used' });
 
     expect(await screen.findByText('Phone already used')).toBeTruthy();
   });
 
   it('shows no error box when the error is not a string', async () => {
-    renderWithHook({ error: { code: 42 } });
+    await renderWithHook({ error: { code: 42 } });
 
     await waitFor(() => {
       expect(screen.getByText(LL.TelegramValidationScreen.text())).toBeTruthy();
@@ -173,7 +173,7 @@ describe('Telegram Login Screen', () => {
   });
 
   it('shows no polling info when not polling', async () => {
-    renderWithHook({});
+    await renderWithHook({});
 
     await waitFor(() => {
       expect(screen.getByText(LL.TelegramValidationScreen.text())).toBeTruthy();
@@ -182,7 +182,7 @@ describe('Telegram Login Screen', () => {
   });
 
   it('passes the phone and onboarding flag to the hook and starts the login on mount', async () => {
-    const handleTelegramLogin = renderWithHook(
+    const handleTelegramLogin = await renderWithHook(
       {},
       { ...mockRoute, params: { ...mockRoute.params, onboarding: true } },
     );
@@ -194,12 +194,12 @@ describe('Telegram Login Screen', () => {
   });
 
   it('starts the login again when the button is pressed', async () => {
-    const handleTelegramLogin = renderWithHook({});
+    const handleTelegramLogin = await renderWithHook({});
     await waitFor(() => {
       expect(handleTelegramLogin).toHaveBeenCalledTimes(1);
     });
 
-    fireEvent.press(screen.getByText(LL.TelegramValidationScreen.loginWithTelegram()));
+    await fireEvent.press(screen.getByText(LL.TelegramValidationScreen.loginWithTelegram()));
 
     expect(handleTelegramLogin).toHaveBeenCalledTimes(2);
   });
@@ -208,7 +208,7 @@ describe('Telegram Login Screen', () => {
     ['loading', { loading: true }],
     ['polling', { isPollingForAuth: true }],
   ])('shows the button as busy while %s', async (_label, hookValue) => {
-    renderWithHook(hookValue);
+    await renderWithHook(hookValue);
 
     await waitFor(() => {
       expect(screen.getByText(LL.TelegramValidationScreen.text())).toBeTruthy();

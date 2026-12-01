@@ -57,7 +57,7 @@ const UNRESTRICTED: ServerRestrictions = { dollarBalance: false, transfer: false
 
 /** null stands for "the query answered nothing", which `undefined` cannot: it would take
  *  the parameter default instead. */
-const renderRestrictions = ({
+const renderRestrictions = async ({
   accountType = AccountType.Custodial,
   accountTypeOverride,
   countryCode,
@@ -105,8 +105,8 @@ const renderRestrictions = ({
 
 /** The reading a test asserts on. Retry tests keep the render instead, since they have to
  *  advance time and re-read. */
-const setUp = (options: Parameters<typeof renderRestrictions>[0]) =>
-  renderRestrictions(options).result.current;
+const setUp = async (options: Parameters<typeof renderRestrictions>[0]) =>
+  (await renderRestrictions(options)).result.current;
 
 /** What the query hook was told, so the skip decision can be read directly. */
 const lastQueryOptions = () => mockUseCustodialRestrictionsQuery.mock.calls.at(-1)?.[0];
@@ -115,8 +115,8 @@ describe('useAccountRestrictions', () => {
   beforeEach(() => jest.clearAllMocks());
 
   describe('who answers for the account', () => {
-    it("takes the server's verdict for a custodial account", () => {
-      const restrictions = setUp({
+    it("takes the server's verdict for a custodial account", async () => {
+      const restrictions = await setUp({
         custodialRestrictions: { dollarBalance: true, transfer: true },
       });
 
@@ -124,10 +124,10 @@ describe('useAccountRestrictions', () => {
       expect(restrictions.transfer).toBe(true);
     });
 
-    it('reads the self-custodial lists for a self-custodial account', () => {
+    it('reads the self-custodial lists for a self-custodial account', async () => {
       // A self-custodial wallet has no Blink account behind it, so no server verdict
       // covers it and its own lists answer.
-      const restrictions = setUp({
+      const restrictions = await setUp({
         accountType: AccountType.SelfCustodial,
         countryCode: 'FR',
       });
@@ -136,33 +136,33 @@ describe('useAccountRestrictions', () => {
       expect(restrictions.transfer).toBe(false);
     });
 
-    it('asks the server nothing on behalf of a self-custodial account', () => {
-      setUp({ accountType: AccountType.SelfCustodial, countryCode: 'FR' });
+    it('asks the server nothing on behalf of a self-custodial account', async () => {
+      await setUp({ accountType: AccountType.SelfCustodial, countryCode: 'FR' });
 
       expect(lastQueryOptions()).toMatchObject({ skip: true });
     });
 
-    it('asks the server nothing without an account to ask about', () => {
-      setUp({ isAuthed: false });
+    it('asks the server nothing without an account to ask about', async () => {
+      await setUp({ isAuthed: false });
 
       expect(lastQueryOptions()).toMatchObject({ skip: true });
     });
 
-    it('asks the server for an authed custodial account', () => {
-      setUp({ isAuthed: true });
+    it('asks the server for an authed custodial account', async () => {
+      await setUp({ isAuthed: true });
 
       expect(lastQueryOptions()).toMatchObject({ skip: false });
     });
 
-    it('never reads a cached verdict, which would outlive the session that earned it', () => {
-      setUp({});
+    it('never reads a cached verdict, which would outlive the session that earned it', async () => {
+      await setUp({});
 
       expect(lastQueryOptions()).toMatchObject({ fetchPolicy: 'no-cache' });
     });
 
-    it('reads each field the server answers on its own', () => {
+    it('reads each field the server answers on its own', async () => {
       // A dollar-balance block does not imply a transfer block, and the reverse.
-      const restrictions = setUp({
+      const restrictions = await setUp({
         custodialRestrictions: { dollarBalance: true, transfer: false },
       });
 
@@ -172,32 +172,32 @@ describe('useAccountRestrictions', () => {
   });
 
   describe('an unanswered query', () => {
-    it('gates every feature when the server gave no verdict', () => {
+    it('gates every feature when the server gave no verdict', async () => {
       // No region determined, no gated feature — UnknownRegionPolicy = FAIL_CLOSED.
-      const restrictions = setUp({ custodialRestrictions: null });
+      const restrictions = await setUp({ custodialRestrictions: null });
 
       expect(restrictions.dollarBalance).toBe(true);
       expect(restrictions.transfer).toBe(true);
     });
 
-    it('still settles, so no surface waits on an answer that is not coming', () => {
+    it('still settles, so no surface waits on an answer that is not coming', async () => {
       // The server enforces its own rules per request regardless, and it serves every
       // other custodial feature, so an unreachable one leaves nothing to protect.
-      expect(setUp({ custodialRestrictions: null }).isSettled).toBe(true);
+      expect((await setUp({ custodialRestrictions: null })).isSettled).toBe(true);
     });
 
     /** `useActiveWallet` answers Custodial while the registry hydrates, so a self-custodial
      *  device reads as custodial-unauthed for those first renders. Settling there would
      *  offer the dollar balance and then withdraw it. */
-    it('stays unsettled while the registry has not named the account', () => {
-      const restrictions = setUp({ isAuthed: false, isRegistryHydrating: true });
+    it('stays unsettled while the registry has not named the account', async () => {
+      const restrictions = await setUp({ isAuthed: false, isRegistryHydrating: true });
 
       expect(restrictions.isSettled).toBe(false);
       expect(restrictions.dollarBalance).toBe(false);
     });
 
-    it('restricts nothing for a session with no account', () => {
-      const restrictions = setUp({ isAuthed: false, custodialRestrictions: null });
+    it('restricts nothing for a session with no account', async () => {
+      const restrictions = await setUp({ isAuthed: false, custodialRestrictions: null });
 
       expect(restrictions.dollarBalance).toBe(false);
       expect(restrictions.transfer).toBe(false);
@@ -223,10 +223,10 @@ describe('useAccountRestrictions', () => {
       jest.useRealTimers();
     });
 
-    it('asks again instead of taking the failure for a verdict', () => {
-      renderRestrictions({ custodialRestrictions: null, queryError: transportFailure });
+    it('asks again instead of taking the failure for a verdict', async () => {
+      await renderRestrictions({ custodialRestrictions: null, queryError: transportFailure });
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1000);
       });
 
@@ -234,8 +234,8 @@ describe('useAccountRestrictions', () => {
     });
 
     /** Gating on a lost packet is the latch; waiting is what a slow answer already gets. */
-    it('gates nothing while a retry is still owed', () => {
-      const { result } = renderRestrictions({
+    it('gates nothing while a retry is still owed', async () => {
+      const { result } = await renderRestrictions({
         custodialRestrictions: null,
         queryError: transportFailure,
       });
@@ -245,8 +245,8 @@ describe('useAccountRestrictions', () => {
       expect(result.current.isSettled).toBe(false);
     });
 
-    it('takes the verdict a retry finally brings', () => {
-      const { result, rerender } = renderRestrictions({
+    it('takes the verdict a retry finally brings', async () => {
+      const { result, rerender } = await renderRestrictions({
         custodialRestrictions: null,
         queryError: transportFailure,
       });
@@ -257,7 +257,7 @@ describe('useAccountRestrictions', () => {
         error: undefined,
         refetch: mockRefetch,
       });
-      rerender(undefined);
+      await rerender(undefined);
 
       expect(result.current).toEqual({
         dollarBalance: false,
@@ -268,24 +268,24 @@ describe('useAccountRestrictions', () => {
 
     /** Asking has stopped working, which is a determined absence of region rather than a
      *  moment of one, so FAIL_CLOSED governs from here. */
-    it('gates every feature once the retries are spent', () => {
-      const { result } = renderRestrictions({
+    it('gates every feature once the retries are spent', async () => {
+      const { result } = await renderRestrictions({
         custodialRestrictions: null,
         queryError: transportFailure,
       });
 
       /** One per commit: each retry is scheduled by the render that follows the last one,
        *  and the delay doubles. */
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1000);
       });
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(2000);
       });
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(4000);
       });
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(60_000);
       });
 
@@ -299,30 +299,30 @@ describe('useAccountRestrictions', () => {
 
     /** Every mounted consumer runs this hook, so an unbacked-off retry would turn one
      *  unreachable server into a burst of requests per screen. */
-    it('backs off rather than asking again at once', () => {
-      renderRestrictions({ custodialRestrictions: null, queryError: transportFailure });
+    it('backs off rather than asking again at once', async () => {
+      await renderRestrictions({ custodialRestrictions: null, queryError: transportFailure });
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1000);
       });
       expect(mockRefetch).toHaveBeenCalledTimes(1);
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1000);
       });
       expect(mockRefetch).toHaveBeenCalledTimes(1);
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(1000);
       });
       expect(mockRefetch).toHaveBeenCalledTimes(2);
     });
 
     /** The server answering "no verdict" is an answer, and the PRD gates on it. */
-    it('never asks again about a verdict the server actually served', () => {
-      const { result } = renderRestrictions({ custodialRestrictions: null });
+    it('never asks again about a verdict the server actually served', async () => {
+      const { result } = await renderRestrictions({ custodialRestrictions: null });
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(60_000);
       });
 
@@ -336,9 +336,9 @@ describe('useAccountRestrictions', () => {
   });
 
   describe('the self-custodial prediction', () => {
-    it('evaluates the overridden type rather than the active one', () => {
+    it('evaluates the overridden type rather than the active one', async () => {
       // A still-custodial session predicting the self-custodial policy during migration.
-      const restrictions = setUp({
+      const restrictions = await setUp({
         accountType: AccountType.Custodial,
         accountTypeOverride: AccountType.SelfCustodial,
         ipCountryCode: 'FR',
@@ -347,8 +347,8 @@ describe('useAccountRestrictions', () => {
       expect(restrictions.dollarBalance).toBe(true);
     });
 
-    it('resolves by IP, since the predicted account has no phone', () => {
-      setUp({
+    it('resolves by IP, since the predicted account has no phone', async () => {
+      await setUp({
         accountTypeOverride: AccountType.SelfCustodial,
         ipCountryCode: 'FR',
       });
@@ -356,10 +356,10 @@ describe('useAccountRestrictions', () => {
       expect(mockUseIpCountryLookup).toHaveBeenCalledWith(true);
     });
 
-    it('falls back to the session country when the IP does not resolve', () => {
+    it('falls back to the session country when the IP does not resolve', async () => {
       // A failed lookup must not read as unrestricted and preview a dollar balance the
       // account cannot hold.
-      const restrictions = setUp({
+      const restrictions = await setUp({
         accountTypeOverride: AccountType.SelfCustodial,
         countryCode: 'FR',
         ipCountryCode: undefined,
@@ -368,8 +368,8 @@ describe('useAccountRestrictions', () => {
       expect(restrictions.dollarBalance).toBe(true);
     });
 
-    it('prefers the IP over the session country when both resolve', () => {
-      const restrictions = setUp({
+    it('prefers the IP over the session country when both resolve', async () => {
+      const restrictions = await setUp({
         accountTypeOverride: AccountType.SelfCustodial,
         countryCode: 'FR',
         ipCountryCode: 'SV',
@@ -378,14 +378,14 @@ describe('useAccountRestrictions', () => {
       expect(restrictions.dollarBalance).toBe(false);
     });
 
-    it('runs no IP lookup when no prediction was asked for', () => {
-      setUp({ accountType: AccountType.SelfCustodial });
+    it('runs no IP lookup when no prediction was asked for', async () => {
+      await setUp({ accountType: AccountType.SelfCustodial });
 
       expect(mockUseIpCountryLookup).toHaveBeenCalledWith(false);
     });
 
-    it("takes the server's verdict when the override names the custodial type", () => {
-      const restrictions = setUp({
+    it("takes the server's verdict when the override names the custodial type", async () => {
+      const restrictions = await setUp({
         accountType: AccountType.SelfCustodial,
         accountTypeOverride: AccountType.Custodial,
         custodialRestrictions: { dollarBalance: true, transfer: false },
@@ -396,61 +396,69 @@ describe('useAccountRestrictions', () => {
   });
 
   describe('isSettled', () => {
-    it('is false while the server has not answered', () => {
-      expect(setUp({ isQueryLoading: true }).isSettled).toBe(false);
+    it('is false while the server has not answered', async () => {
+      expect((await setUp({ isQueryLoading: true })).isSettled).toBe(false);
     });
 
-    it('is true once the server has answered', () => {
-      expect(setUp({ isQueryLoading: false }).isSettled).toBe(true);
+    it('is true once the server has answered', async () => {
+      expect((await setUp({ isQueryLoading: false })).isSettled).toBe(true);
     });
 
-    it('is true for a session with no account, which has nothing to wait for', () => {
-      expect(setUp({ isAuthed: false, isQueryLoading: true }).isSettled).toBe(true);
+    it('is true for a session with no account, which has nothing to wait for', async () => {
+      expect((await setUp({ isAuthed: false, isQueryLoading: true })).isSettled).toBe(true);
     });
 
-    it('holds a self-custodial account while its device location resolves', () => {
+    it('holds a self-custodial account while its device location resolves', async () => {
       expect(
-        setUp({
-          accountType: AccountType.SelfCustodial,
-          isLocationPending: true,
-        }).isSettled,
+        (
+          await setUp({
+            accountType: AccountType.SelfCustodial,
+            isLocationPending: true,
+          })
+        ).isSettled,
       ).toBe(false);
     });
 
-    it('settles a self-custodial account on a country, even mid-lookup', () => {
+    it('settles a self-custodial account on a country, even mid-lookup', async () => {
       expect(
-        setUp({
-          accountType: AccountType.SelfCustodial,
-          countryCode: 'FR',
-          isLocationPending: true,
-        }).isSettled,
+        (
+          await setUp({
+            accountType: AccountType.SelfCustodial,
+            countryCode: 'FR',
+            isLocationPending: true,
+          })
+        ).isSettled,
       ).toBe(true);
     });
 
-    it('holds a self-custodial account until its lists have been fetched', () => {
+    it('holds a self-custodial account until its lists have been fetched', async () => {
       // An empty list mid-fetch would read as a country nothing restricts.
       expect(
-        setUp({
-          accountType: AccountType.SelfCustodial,
-          countryCode: 'FR',
-          remoteConfigReady: false,
-        }).isSettled,
+        (
+          await setUp({
+            accountType: AccountType.SelfCustodial,
+            countryCode: 'FR',
+            remoteConfigReady: false,
+          })
+        ).isSettled,
       ).toBe(false);
     });
 
-    it('holds the prediction until the IP lookup settles', () => {
+    it('holds the prediction until the IP lookup settles', async () => {
       // A fast phone parse would otherwise report settled-unrestricted and then flip.
       expect(
-        setUp({
-          accountTypeOverride: AccountType.SelfCustodial,
-          countryCode: 'FR',
-          isIpLookupSettled: false,
-        }).isSettled,
+        (
+          await setUp({
+            accountTypeOverride: AccountType.SelfCustodial,
+            countryCode: 'FR',
+            isIpLookupSettled: false,
+          })
+        ).isSettled,
       ).toBe(false);
     });
 
-    it('ignores remote config for a custodial account, whose lists are gone', () => {
-      expect(setUp({ remoteConfigReady: false }).isSettled).toBe(true);
+    it('ignores remote config for a custodial account, whose lists are gone', async () => {
+      expect((await setUp({ remoteConfigReady: false })).isSettled).toBe(true);
     });
   });
 });

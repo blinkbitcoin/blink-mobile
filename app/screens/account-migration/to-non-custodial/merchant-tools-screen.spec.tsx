@@ -33,14 +33,14 @@ jest.mock('@app/screens/account-migration/hooks', () => ({
   }),
 }));
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ContextForScreen>
       <MigrationMerchantToolsScreen />
     </ContextForScreen>,
   );
 
-const renderScreenInTheme = (mode: 'light' | 'dark') =>
+const renderScreenInTheme = async (mode: 'light' | 'dark') =>
   render(
     <ContextForScreenWithTheme mode={mode}>
       <MigrationMerchantToolsScreen />
@@ -55,7 +55,7 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('renders the receive hero with the title and subtitle', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('icon-receive')).toBeTruthy();
@@ -64,7 +64,7 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('lists the four tools that keep working with their descriptions', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const tools = [
@@ -81,7 +81,7 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('shows each tool with the icon its Settings row uses', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     expect(screen.getByTestId('icon-calculator')).toBeTruthy();
@@ -91,15 +91,15 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('groups the tools on the grouped-list surface in both themes', async () => {
-    renderScreenInTheme('light');
+    await renderScreenInTheme('light');
     await flushEffects();
 
     expect(screen.getByTestId('migration-merchant-tools-card')).toHaveStyle({
       backgroundColor: light.grey5,
     });
 
-    screen.unmount();
-    renderScreenInTheme('dark');
+    await screen.unmount();
+    await renderScreenInTheme('dark');
     await flushEffects();
 
     expect(screen.getByTestId('migration-merchant-tools-card')).toHaveStyle({
@@ -108,7 +108,7 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('separates the tools with a 1pt grey4 rule between each pair', async () => {
-    renderScreenInTheme('dark');
+    await renderScreenInTheme('dark');
     await flushEffects();
 
     const dividers = screen.getAllByTestId('RNE__Divider');
@@ -124,7 +124,7 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('sizes every tool icon alike', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     TOOL_ICON_TEST_IDS.forEach((testID) => {
@@ -134,7 +134,7 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('draws the tool icons black in the light theme', async () => {
-    renderScreenInTheme('light');
+    await renderScreenInTheme('light');
     await flushEffects();
 
     TOOL_ICON_TEST_IDS.forEach((testID) => {
@@ -143,7 +143,7 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('draws the tool icons white in the dark theme', async () => {
-    renderScreenInTheme('dark');
+    await renderScreenInTheme('dark');
     await flushEffects();
 
     TOOL_ICON_TEST_IDS.forEach((testID) => {
@@ -152,7 +152,7 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('keeps the hero accent green while the rows follow the foreground', async () => {
-    renderScreenInTheme('dark');
+    await renderScreenInTheme('dark');
     await flushEffects();
 
     expect(screen.getByTestId('icon-receive').props.color).toBe(dark._green);
@@ -160,7 +160,7 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('offers a single action, with no way to tap into a tool', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
     const [onlyButton, ...extraButtons] = screen.getAllByRole('button');
@@ -170,10 +170,10 @@ describe('MigrationMerchantToolsScreen', () => {
   });
 
   it('walks on to the next migration step when Got it is pressed', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(merchantToolsLL.cta()));
+    await fireEvent.press(screen.getByText(merchantToolsLL.cta()));
 
     expect(mockGoToNextStep).toHaveBeenCalledTimes(1);
   });
@@ -183,20 +183,20 @@ describe('MigrationMerchantToolsScreen', () => {
    *  to the re-provision entry rather than back to the step they left off at. */
   it('refuses the tap until the next step is known', async () => {
     mockNextStepLoading = true;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-merchant-tools-cta'));
+    await fireEvent.press(screen.getByTestId('migration-merchant-tools-cta'));
 
     expect(mockGoToNextStep).not.toHaveBeenCalled();
   });
 
   it('accepts the tap once the next step has settled', async () => {
     mockNextStepLoading = false;
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    fireEvent.press(screen.getByTestId('migration-merchant-tools-cta'));
+    await fireEvent.press(screen.getByTestId('migration-merchant-tools-cta'));
 
     expect(mockGoToNextStep).toHaveBeenCalledTimes(1);
   });

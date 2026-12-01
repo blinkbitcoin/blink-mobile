@@ -47,7 +47,7 @@ const deposit = (overrides: Partial<PendingDeposit> = {}): PendingDeposit => ({
   ...overrides,
 });
 
-const flush = () =>
+const flush = async () =>
   act(async () => {
     await Promise.resolve();
   });
@@ -63,7 +63,7 @@ describe('usePendingDeposits', () => {
   it('returns the fetched deposits', async () => {
     mockListPendingDeposits.mockResolvedValue({ deposits: [deposit()] });
 
-    const { result } = renderHook(() => usePendingDeposits());
+    const { result } = await renderHook(() => usePendingDeposits());
     await flush();
 
     expect(result.current.deposits).toEqual([deposit()]);
@@ -72,7 +72,7 @@ describe('usePendingDeposits', () => {
   it('no-ops without a listPendingDeposits adapter (custodial / loading)', async () => {
     mockListPendingDepositsImpl = undefined;
 
-    const { result } = renderHook(() => usePendingDeposits());
+    const { result } = await renderHook(() => usePendingDeposits());
     await flush();
 
     expect(result.current.deposits).toEqual([]);
@@ -84,7 +84,7 @@ describe('usePendingDeposits', () => {
   it('keeps the known deposits when the listing comes back with errors', async () => {
     mockListPendingDeposits.mockResolvedValue({ deposits: [deposit()] });
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
     await flush();
     expect(result.current.deposits).toEqual([deposit()]);
 
@@ -93,7 +93,7 @@ describe('usePendingDeposits', () => {
       errors: [{ message: 'offline' }],
     });
     mockWallets = [{ id: 'refreshed' }];
-    rerender({});
+    await rerender({});
     await flush();
 
     expect(result.current.deposits).toEqual([deposit()]);
@@ -102,12 +102,12 @@ describe('usePendingDeposits', () => {
   it('commits an empty list when the listing succeeds with no deposits', async () => {
     mockListPendingDeposits.mockResolvedValue({ deposits: [deposit()] });
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
     await flush();
 
     mockListPendingDeposits.mockResolvedValue({ deposits: [], errors: [] });
     mockWallets = [{ id: 'refreshed' }];
-    rerender({});
+    await rerender({});
     await flush();
 
     expect(result.current.deposits).toEqual([]);
@@ -119,12 +119,12 @@ describe('usePendingDeposits', () => {
       Promise.resolve({ deposits: [deposit()] }),
     );
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
     await flush();
     const first = result.current.deposits;
 
     mockWallets = [{ id: 'refreshed' }]; // wallet refresh triggers a refetch
-    rerender({});
+    await rerender({});
     await flush();
 
     expect(result.current.deposits).toEqual([deposit()]);
@@ -136,7 +136,7 @@ describe('usePendingDeposits', () => {
       deposits: [deposit({ status: DepositStatus.Immature })],
     });
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
     await flush();
     expect(result.current.deposits[0].status).toBe(DepositStatus.Immature);
 
@@ -144,7 +144,7 @@ describe('usePendingDeposits', () => {
       deposits: [deposit({ status: DepositStatus.Claimable })],
     });
     mockWallets = [{ id: 'refreshed' }];
-    rerender({});
+    await rerender({});
     await flush();
 
     expect(result.current.deposits[0].status).toBe(DepositStatus.Claimable);
@@ -153,7 +153,7 @@ describe('usePendingDeposits', () => {
   it('fetches once on mount (the focus effect owns the mount fetch)', async () => {
     mockListPendingDeposits.mockResolvedValue({ deposits: [] });
 
-    renderHook(() => usePendingDeposits());
+    await renderHook(() => usePendingDeposits());
     await flush();
 
     expect(mockListPendingDeposits).toHaveBeenCalledTimes(1);
@@ -162,7 +162,7 @@ describe('usePendingDeposits', () => {
   it('keeps the deposits through a same-account SDK teardown (transient adapter loss)', async () => {
     mockListPendingDeposits.mockResolvedValue({ deposits: [deposit()] });
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
     await flush();
     expect(result.current.deposits).toEqual([deposit()]);
 
@@ -170,7 +170,7 @@ describe('usePendingDeposits', () => {
     // empties the wallets while the SAME account reconnects.
     mockListPendingDepositsImpl = undefined;
     mockWallets = [];
-    rerender({});
+    await rerender({});
     await flush();
 
     expect(result.current.deposits).toEqual([deposit()]);
@@ -179,13 +179,13 @@ describe('usePendingDeposits', () => {
   it('clears the deposits when the active account changes', async () => {
     mockListPendingDeposits.mockResolvedValue({ deposits: [deposit()] });
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
     await flush();
     expect(result.current.deposits).toEqual([deposit()]);
 
     mockActiveAccount = { id: 'acct-2' };
     mockListPendingDepositsImpl = undefined;
-    rerender({});
+    await rerender({});
     await flush();
 
     expect(result.current.deposits).toEqual([]);
@@ -199,14 +199,14 @@ describe('usePendingDeposits', () => {
       }),
     );
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
 
     mockListPendingDepositsImpl = undefined;
-    rerender({});
+    await rerender({});
     await flush();
     expect(result.current.deposits).toEqual([]);
 
-    act(() => {
+    await act(() => {
       resolveListing({ deposits: [deposit()] });
     });
     await flush();
@@ -217,7 +217,7 @@ describe('usePendingDeposits', () => {
   it('exposes refetch, resolving after the fresh listing is committed', async () => {
     mockListPendingDeposits.mockResolvedValue({ deposits: [] });
 
-    const { result } = renderHook(() => usePendingDeposits());
+    const { result } = await renderHook(() => usePendingDeposits());
     await flush();
 
     mockListPendingDeposits.mockResolvedValue({ deposits: [deposit()] });
@@ -231,12 +231,12 @@ describe('usePendingDeposits', () => {
   it("keeps the empty list's identity across an account change (no redundant commit)", async () => {
     mockListPendingDeposits.mockResolvedValue({ deposits: [] });
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
     await flush();
     const empty = result.current.deposits;
 
     mockActiveAccount = { id: 'acct-2' };
-    rerender({});
+    await rerender({});
     await flush();
 
     expect(result.current.deposits).toBe(empty);
@@ -245,7 +245,7 @@ describe('usePendingDeposits', () => {
   it('refetch converges on a superseding listing before resolving', async () => {
     mockListPendingDeposits.mockResolvedValue({ deposits: [] });
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
     await flush();
 
     // First explicit refetch listing, deferred.
@@ -265,7 +265,7 @@ describe('usePendingDeposits', () => {
 
     let refetchSettled = false;
     let refetchPromise: Promise<void> = Promise.resolve();
-    act(() => {
+    await act(() => {
       refetchPromise = result.current.refetch().then(() => {
         refetchSettled = true;
       });
@@ -273,10 +273,10 @@ describe('usePendingDeposits', () => {
 
     // A wallet refresh lands mid-listing and supersedes the refetch's fetch.
     mockWallets = [{ id: 'refreshed' }];
-    rerender({});
+    await rerender({});
     await flush();
 
-    act(() => {
+    await act(() => {
       resolveFirst({ deposits: [deposit({ id: 'stale:0', txid: 'stale' })] });
     });
     await flush();
@@ -284,7 +284,7 @@ describe('usePendingDeposits', () => {
     expect(refetchSettled).toBe(false);
     expect(result.current.deposits).toEqual([]);
 
-    act(() => {
+    await act(() => {
       resolveSecond({ deposits: [deposit()] });
     });
     await act(async () => {
@@ -302,17 +302,17 @@ describe('usePendingDeposits', () => {
     });
     mockListPendingDeposits.mockReturnValue(stale);
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
 
     mockListPendingDeposits.mockResolvedValue({
       deposits: [deposit({ id: 'fresh:0', txid: 'fresh' })],
     });
     mockWallets = [{ id: 'refreshed' }];
-    rerender({});
+    await rerender({});
     await flush();
     expect(result.current.deposits[0]?.id).toBe('fresh:0');
 
-    act(() => {
+    await act(() => {
       resolveStale({ deposits: [deposit({ id: 'stale:0', txid: 'stale' })] });
     });
     await flush();
@@ -323,7 +323,7 @@ describe('usePendingDeposits', () => {
   it('refetch keeps waiting when another listing supersedes the one it was converging on', async () => {
     mockListPendingDeposits.mockResolvedValue({ deposits: [] });
 
-    const { result, rerender } = renderHook(() => usePendingDeposits());
+    const { result, rerender } = await renderHook(() => usePendingDeposits());
     await flush();
 
     const resolvers: ((value: { deposits: PendingDeposit[] }) => void)[] = [];
@@ -338,7 +338,7 @@ describe('usePendingDeposits', () => {
 
     let refetchSettled = false;
     let refetchPromise: Promise<void> = Promise.resolve();
-    act(() => {
+    await act(() => {
       refetchPromise = result.current.refetch().then(() => {
         refetchSettled = true;
       });
@@ -346,11 +346,11 @@ describe('usePendingDeposits', () => {
 
     // Second listing supersedes the refetch's own listing.
     mockWallets = [{ id: 'refresh-1' }];
-    rerender({});
+    await rerender({});
     await flush();
 
     // Refetch's own listing settles; refetch now converges on the second one.
-    act(() => {
+    await act(() => {
       resolvers[0]({ deposits: [] });
     });
     await flush();
@@ -358,17 +358,17 @@ describe('usePendingDeposits', () => {
 
     // A third listing lands while refetch is awaiting the second.
     mockWallets = [{ id: 'refresh-2' }];
-    rerender({});
+    await rerender({});
     await flush();
 
-    act(() => {
+    await act(() => {
       resolvers[1]({ deposits: [deposit({ id: 'second:0', txid: 'second' })] });
     });
     await flush();
     expect(refetchSettled).toBe(false);
     expect(result.current.deposits).toEqual([]);
 
-    act(() => {
+    await act(() => {
       resolvers[2]({ deposits: [deposit()] });
     });
     await act(async () => {

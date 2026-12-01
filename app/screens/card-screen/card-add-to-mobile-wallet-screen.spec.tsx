@@ -37,7 +37,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('rendering', () => {
     it('renders without crashing', async () => {
-      const { toJSON } = render(
+      const { toJSON } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -49,7 +49,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays add your card title', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -61,7 +61,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays add your card description', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -77,7 +77,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('card display', () => {
     it('displays the card holder name on the card', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -90,7 +90,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays the masked card number', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -104,7 +104,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('add to wallet button', () => {
     it('displays add to wallet button', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -118,7 +118,7 @@ describe('CardAddToMobileWalletScreen', () => {
     it('allows pressing add to wallet button', async () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -128,7 +128,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
       const button = getByText('Add to');
       await act(async () => {
-        fireEvent.press(button);
+        await fireEvent.press(button);
       });
 
       expect(consoleSpy).toHaveBeenCalledWith('Add to wallet pressed');
@@ -138,7 +138,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('benefits section', () => {
     it('displays benefits title', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -150,7 +150,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays contactless payments benefit', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -162,7 +162,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays security benefit', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -174,7 +174,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays no physical card benefit', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -186,7 +186,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays works when locked benefit', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -198,7 +198,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays all four benefits', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -215,7 +215,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('hero section', () => {
     it('displays hero section with icon', async () => {
-      const { toJSON } = render(
+      const { toJSON } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -230,7 +230,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('complete user flow', () => {
     it('displays all screen sections', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -249,7 +249,7 @@ describe('CardAddToMobileWalletScreen', () => {
     it('user can interact with add to wallet button', async () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -258,7 +258,7 @@ describe('CardAddToMobileWalletScreen', () => {
       await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByText('Add to'));
+        await fireEvent.press(getByText('Add to'));
       });
 
       expect(consoleSpy).toHaveBeenCalledWith('Add to wallet pressed');
@@ -270,7 +270,7 @@ describe('CardAddToMobileWalletScreen', () => {
     it('button becomes disabled during loading', async () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -280,7 +280,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
       const button = getByText('Add to');
       await act(async () => {
-        fireEvent.press(button);
+        await fireEvent.press(button);
       });
 
       expect(consoleSpy).toHaveBeenCalled();

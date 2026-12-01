@@ -75,7 +75,7 @@ const PropFlipper = () => {
 
 describe('waitForStableRender', () => {
   it('returns only once the tree has stopped changing', async () => {
-    const screen = render(<Flipper flips={2} />);
+    const screen = await render(<Flipper flips={2} />);
 
     await waitForStableRender(screen);
 
@@ -84,7 +84,7 @@ describe('waitForStableRender', () => {
   });
 
   it('waits past an intermediate frame that carries the expected value', async () => {
-    const screen = render(<Flipper flips={2} />);
+    const screen = await render(<Flipper flips={2} />);
 
     // The trap this helper exists for: the settled value is also the value of
     // the very first frame, so `waitFor` on it returns before the flip and the
@@ -103,13 +103,13 @@ describe('waitForStableRender', () => {
   });
 
   it('does not count a re-rendered callback identity as a change', async () => {
-    const screen = render(<ChurningCallback />);
+    const screen = await render(<ChurningCallback />);
 
     await expect(waitForStableRender(screen, { maxFlushes: 6 })).resolves.toBeUndefined();
   });
 
   it('waits for a primitive prop to settle', async () => {
-    const screen = render(<PropFlipper />);
+    const screen = await render(<PropFlipper />);
 
     await waitForStableRender(screen);
 
@@ -117,12 +117,12 @@ describe('waitForStableRender', () => {
   });
 
   it('throws instead of hanging when the tree never settles', async () => {
-    const screen = render(<Flipper flips={Number.POSITIVE_INFINITY} />);
+    const screen = await render(<Flipper flips={Number.POSITIVE_INFINITY} />);
 
     await expect(waitForStableRender(screen, { maxFlushes: 6 })).rejects.toThrow(
       'still changed after 6 flushes',
     );
 
-    screen.unmount();
+    await screen.unmount();
   });
 });

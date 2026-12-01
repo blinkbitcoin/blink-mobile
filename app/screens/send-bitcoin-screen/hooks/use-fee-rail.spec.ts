@@ -55,8 +55,8 @@ describe('useSelfCustodialFeeRail', () => {
     mockUseOnchainFeeTiers.mockReturnValue({ tiers: TIERS, error: null, hasQuote: true });
   });
 
-  it('quotes the destination and settlement amount through the sdk while active', () => {
-    const { result } = renderHook(() =>
+  it('quotes the destination and settlement amount through the sdk while active', async () => {
+    const { result } = await renderHook(() =>
       useSelfCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: true }),
     );
 
@@ -69,15 +69,17 @@ describe('useSelfCustodialFeeRail', () => {
     });
   });
 
-  it('passes no address or amount while inactive', () => {
-    renderHook(() => useSelfCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: false }));
+  it('passes no address or amount while inactive', async () => {
+    await renderHook(() =>
+      useSelfCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: false }),
+    );
 
     expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith({ id: 'sdk' }, undefined, undefined);
   });
 
-  it('passes a null sdk and no amount when there is no sdk or no amount', () => {
+  it('passes a null sdk and no amount when there is no sdk or no amount', async () => {
     mockSdk = undefined;
-    renderHook(() =>
+    await renderHook(() =>
       useSelfCustodialFeeRail({
         paymentDetail: paymentDetail({
           settlementAmount: { amount: 0, currency: WalletCurrency.Btc },
@@ -89,8 +91,8 @@ describe('useSelfCustodialFeeRail', () => {
     expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith(null, 'bc1qaddress', undefined);
   });
 
-  it('passes nothing when there is no payment detail', () => {
-    renderHook(() => useSelfCustodialFeeRail({ paymentDetail: null, isActive: true }));
+  it('passes nothing when there is no payment detail', async () => {
+    await renderHook(() => useSelfCustodialFeeRail({ paymentDetail: null, isActive: true }));
 
     expect(mockUseOnchainFeeTiers).toHaveBeenCalledWith({ id: 'sdk' }, undefined, undefined);
   });
@@ -100,10 +102,10 @@ describe('useSelfCustodialFeeRail', () => {
     [SdkFeeError.InvalidInput, 'Amount is too low for an on-chain transaction.'],
     [SdkFeeError.NetworkError, 'Network error. Please check your connection and try again.'],
     [SdkFeeError.Generic, 'Unable to estimate fees. Please try a different amount.'],
-  ])('maps the %s sdk error to a blocking message', (error, message) => {
+  ])('maps the %s sdk error to a blocking message', async (error, message) => {
     mockUseOnchainFeeTiers.mockReturnValue({ tiers: TIERS, error, hasQuote: false });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: true }),
     );
 
@@ -127,8 +129,8 @@ describe('useCustodialFeeRail', () => {
     });
   });
 
-  it('quotes the settlement amount from the sending wallet while active', () => {
-    const { result } = renderHook(() =>
+  it('quotes the settlement amount from the sending wallet while active', async () => {
+    const { result } = await renderHook(() =>
       useCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: true }),
     );
 
@@ -147,8 +149,8 @@ describe('useCustodialFeeRail', () => {
     });
   });
 
-  it('prefers the amount the destination specifies', () => {
-    renderHook(() =>
+  it('prefers the amount the destination specifies', async () => {
+    await renderHook(() =>
       useCustodialFeeRail({
         paymentDetail: paymentDetail({
           destinationSpecifiedAmount: { amount: 777, currency: WalletCurrency.Btc },
@@ -162,8 +164,10 @@ describe('useCustodialFeeRail', () => {
     );
   });
 
-  it('passes nothing to quote while inactive', () => {
-    renderHook(() => useCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: false }));
+  it('passes nothing to quote while inactive', async () => {
+    await renderHook(() =>
+      useCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: false }),
+    );
 
     expect(mockUseCustodialOnchainFeeTiers).toHaveBeenCalledWith({
       walletId: undefined,
@@ -173,8 +177,8 @@ describe('useCustodialFeeRail', () => {
     });
   });
 
-  it('passes nothing to quote when there is no payment detail', () => {
-    renderHook(() => useCustodialFeeRail({ paymentDetail: null, isActive: true }));
+  it('passes nothing to quote when there is no payment detail', async () => {
+    await renderHook(() => useCustodialFeeRail({ paymentDetail: null, isActive: true }));
 
     expect(mockUseCustodialOnchainFeeTiers).toHaveBeenCalledWith({
       walletId: undefined,
@@ -184,7 +188,7 @@ describe('useCustodialFeeRail', () => {
     });
   });
 
-  it('reports a quote failure as a non-blocking fee error while quoting', () => {
+  it('reports a quote failure as a non-blocking fee error while quoting', async () => {
     mockUseCustodialOnchainFeeTiers.mockReturnValue({
       tiers: TIERS,
       hasError: true,
@@ -192,7 +196,7 @@ describe('useCustodialFeeRail', () => {
       isQuoting: true,
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCustodialFeeRail({ paymentDetail: paymentDetail(), isActive: true }),
     );
 

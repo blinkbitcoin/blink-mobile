@@ -60,8 +60,8 @@ describe('JoinCommunitySetting', () => {
     mockIsIos = false;
   });
 
-  it('renders the community row and a hidden contact modal for Telegram and Mattermost', () => {
-    render(<JoinCommunitySetting />);
+  it('renders the community row and a hidden contact modal for Telegram and Mattermost', async () => {
+    await render(<JoinCommunitySetting />);
 
     expect(lastRowProps()).toEqual(
       expect.objectContaining({ title: 'Join the community', leftGaloyIcon: 'people' }),
@@ -77,10 +77,10 @@ describe('JoinCommunitySetting', () => {
     expect(mockEmailSubject).toHaveBeenCalledWith({ bankName: 'Blink' });
   });
 
-  it('names iOS in the support message on iOS', () => {
+  it('names iOS in the support message on iOS', async () => {
     mockIsIos = true;
 
-    render(<JoinCommunitySetting />);
+    await render(<JoinCommunitySetting />);
 
     expect(mockSupportMessage).toHaveBeenCalledWith({
       os: 'iOS',
@@ -92,16 +92,16 @@ describe('JoinCommunitySetting', () => {
     );
   });
 
-  it('opens the modal from the row and closes it from the modal', () => {
-    render(<JoinCommunitySetting />);
+  it('opens the modal from the row and closes it from the modal', async () => {
+    await render(<JoinCommunitySetting />);
 
-    act(() => lastRowProps().action());
+    await act(() => lastRowProps().action());
     expect(mockContactModal).toHaveBeenLastCalledWith(expect.objectContaining({ isVisible: true }));
 
     const { toggleModal } = mockContactModal.mock.calls[
       mockContactModal.mock.calls.length - 1
     ][0] as { toggleModal: () => void };
-    act(() => toggleModal());
+    await act(() => toggleModal());
     expect(mockContactModal).toHaveBeenLastCalledWith(
       expect.objectContaining({ isVisible: false }),
     );

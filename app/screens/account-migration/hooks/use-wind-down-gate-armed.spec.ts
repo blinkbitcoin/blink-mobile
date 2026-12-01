@@ -21,33 +21,33 @@ describe('useWindDownGateArmed', () => {
     mockStatus = WindDownStatus.PreCutoff;
   });
 
-  it('arms for a custodial account once the server reports the closure', () => {
+  it('arms for a custodial account once the server reports the closure', async () => {
     mockStatus = WindDownStatus.GatedClosed;
 
-    const { result } = renderHook(() => useWindDownGateArmed());
+    const { result } = await renderHook(() => useWindDownGateArmed());
 
     expect(result.current).toBe(true);
   });
 
-  it('stays unarmed before the closure', () => {
-    const { result } = renderHook(() => useWindDownGateArmed());
+  it('stays unarmed before the closure', async () => {
+    const { result } = await renderHook(() => useWindDownGateArmed());
 
     expect(result.current).toBe(false);
   });
 
-  it('stays unarmed for an account the wind-down does not affect', () => {
+  it('stays unarmed for an account the wind-down does not affect', async () => {
     mockStatus = null;
 
-    const { result } = renderHook(() => useWindDownGateArmed());
+    const { result } = await renderHook(() => useWindDownGateArmed());
 
     expect(result.current).toBe(false);
   });
 
-  it('never arms for a self-custodial account', () => {
+  it('never arms for a self-custodial account', async () => {
     mockAccountType = AccountType.SelfCustodial;
     mockStatus = WindDownStatus.GatedClosed;
 
-    const { result } = renderHook(() => useWindDownGateArmed());
+    const { result } = await renderHook(() => useWindDownGateArmed());
 
     expect(result.current).toBe(false);
   });

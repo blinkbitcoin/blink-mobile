@@ -186,43 +186,43 @@ describe('TransactionDate', () => {
     mockedIsYesterday.mockReset();
   });
 
-  const renderDate = (status: TxStatus, includeTime = false) =>
+  const renderDate = async (status: TxStatus, includeTime = false) =>
     render(
       <TypesafeI18n locale="en">
         <TransactionDate createdAt={1620849600} status={status} includeTime={includeTime} />
       </TypesafeI18n>,
     );
 
-  it('shows PENDING instead of a date for a pending transaction', () => {
-    const { getByText, queryByText } = renderDate(TxStatus.Pending);
+  it('shows PENDING instead of a date for a pending transaction', async () => {
+    const { getByText, queryByText } = await renderDate(TxStatus.Pending);
 
     expect(getByText('PENDING')).toBeTruthy();
     expect(queryByText(/2021/)).toBeNull();
   });
 
-  it('shows the short date of a settled transaction from an earlier day', () => {
+  it('shows the short date of a settled transaction from an earlier day', async () => {
     mockedIsToday.mockReturnValue(false);
     mockedIsYesterday.mockReturnValue(false);
 
     // 20:00 UTC; the device timezone decides whether that is 12 or 13 May
-    expect(renderDate(TxStatus.Success).getByText(/^2021-05-1[23]$/)).toBeTruthy();
+    expect((await renderDate(TxStatus.Success)).getByText(/^2021-05-1[23]$/)).toBeTruthy();
   });
 
-  it('shows how long ago a settled transaction from today happened, in the app locale', () => {
+  it('shows how long ago a settled transaction from today happened, in the app locale', async () => {
     jest.useFakeTimers({ now: (1620849600 + 60 * 60 * 2) * 1000 });
     mockedIsToday.mockReturnValue(true);
     mockedIsYesterday.mockReturnValue(false);
 
     try {
-      expect(renderDate(TxStatus.Success).getByText('2 hours ago')).toBeTruthy();
+      expect((await renderDate(TxStatus.Success)).getByText('2 hours ago')).toBeTruthy();
     } finally {
       jest.useRealTimers();
     }
   });
 
-  it('shows the full date and time when asked to include the time', () => {
+  it('shows the full date and time when asked to include the time', async () => {
     expect(
-      renderDate(TxStatus.Failure, true).getByText(/^Wednesday, May 1[23], 2021 at /),
+      (await renderDate(TxStatus.Failure, true)).getByText(/^Wednesday, May 1[23], 2021 at /),
     ).toBeTruthy();
   });
 });

@@ -31,7 +31,7 @@ jest.mock('@app/hooks/use-price-conversion', () => ({
   usePriceConversion: () => ({ convertMoneyAmount: mockConvertMoneyAmount }),
 }));
 
-const renderBalances = () =>
+const renderBalances = async () =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -71,22 +71,22 @@ describe('GateBalances', () => {
     });
   });
 
-  it('renders nothing until the balances query settles with data', () => {
+  it('renders nothing until the balances query settles with data', async () => {
     mockUseCustodialWalletBalances.mockReturnValue({
       btcBalanceSats: 0,
       usdBalanceCents: 0,
       isReady: false,
     });
 
-    renderBalances();
+    await renderBalances();
 
     expect(screen.queryByText(LL.AccountMigration.bitcoinBalance())).toBeNull();
     expect(screen.queryByText(LL.AccountMigration.dollarBalance())).toBeNull();
     expect(mockFormatMoneyAmount).not.toHaveBeenCalled();
   });
 
-  it('shows the bitcoin balance with its display equivalent when prices are known', () => {
-    renderBalances();
+  it('shows the bitcoin balance with its display equivalent when prices are known', async () => {
+    await renderBalances();
 
     expect(screen.getByText(LL.AccountMigration.bitcoinBalance())).toBeTruthy();
     expect(screen.getByText('$5.00 (21,000 SAT)')).toBeTruthy();
@@ -98,18 +98,18 @@ describe('GateBalances', () => {
     });
   });
 
-  it('shows the dollar balance formatted from its cents', () => {
-    renderBalances();
+  it('shows the dollar balance formatted from its cents', async () => {
+    await renderBalances();
 
     expect(screen.getByText(LL.AccountMigration.dollarBalance())).toBeTruthy();
     expect(screen.getByText('USD:1234')).toBeTruthy();
     expect(mockFormatMoneyAmount).toHaveBeenCalledWith({ moneyAmount: usdAmount(1234) });
   });
 
-  it('falls back to the bare bitcoin amount when no price conversion is available', () => {
+  it('falls back to the bare bitcoin amount when no price conversion is available', async () => {
     mockConvertMoneyAmount = undefined;
 
-    renderBalances();
+    await renderBalances();
 
     expect(screen.getByText('BTC:21000')).toBeTruthy();
     expect(mockFormatDisplayAndWalletAmount).not.toHaveBeenCalled();

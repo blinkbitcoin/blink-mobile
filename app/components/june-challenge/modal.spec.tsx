@@ -40,7 +40,7 @@ const LL = i18nObject('en');
 
 const LEARN_MORE_PAGE_URL = 'https://sv24.adoptingbitcoin.org/';
 
-const renderModal = (setIsVisible = jest.fn(), isVisible = true) =>
+const renderModal = async (setIsVisible = jest.fn(), isVisible = true) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -61,14 +61,14 @@ describe('JuneChallengeModal', () => {
     openURLSpy.mockRestore();
   });
 
-  it('renders nothing while hidden', () => {
-    const { queryByText } = renderModal(jest.fn(), false);
+  it('renders nothing while hidden', async () => {
+    const { queryByText } = await renderModal(jest.fn(), false);
 
     expect(queryByText(LL.Circles.juneChallenge.title())).toBeNull();
   });
 
-  it('shows the challenge details, the circles share image and the learn-more link', () => {
-    const { getByText } = renderModal();
+  it('shows the challenge details, the circles share image and the learn-more link', async () => {
+    const { getByText } = await renderModal();
 
     expect(getByText(LL.Circles.juneChallenge.title())).toBeTruthy();
     expect(getByText(LL.Circles.juneChallenge.details())).toBeTruthy();
@@ -78,24 +78,24 @@ describe('JuneChallengeModal', () => {
     expect(mockGaloyIcon).toHaveBeenCalledWith(expect.objectContaining({ name: 'rank', size: 40 }));
   });
 
-  it('prefixes the learn-more link with the learn more copy', () => {
-    const { getByText } = renderModal();
+  it('prefixes the learn-more link with the learn more copy', async () => {
+    const { getByText } = await renderModal();
 
     expect(getByText(`${LL.Circles.learnMore()}${LEARN_MORE_PAGE_URL}`)).toBeTruthy();
   });
 
-  it('shares the circles card from the share button', () => {
-    const { getByText } = renderModal();
+  it('shares the circles card from the share button', async () => {
+    const { getByText } = await renderModal();
 
-    fireEvent.press(getByText(LL.Circles.shareCircles()));
+    await fireEvent.press(getByText(LL.Circles.shareCircles()));
 
     expect(mockShare).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the learn-more page when its link is pressed', () => {
-    const { getByText } = renderModal();
+  it('opens the learn-more page when its link is pressed', async () => {
+    const { getByText } = await renderModal();
 
-    fireEvent.press(getByText(LEARN_MORE_PAGE_URL));
+    await fireEvent.press(getByText(LEARN_MORE_PAGE_URL));
 
     expect(openURLSpy).toHaveBeenCalledWith(LEARN_MORE_PAGE_URL);
   });
@@ -103,11 +103,11 @@ describe('JuneChallengeModal', () => {
   it.each([
     ['the close button', 'close'],
     ['the backdrop', 'backdrop'],
-  ])('closes when %s is pressed', (_label, testID) => {
+  ])('closes when %s is pressed', async (_label, testID) => {
     const setIsVisible = jest.fn();
-    const { getByTestId } = renderModal(setIsVisible);
+    const { getByTestId } = await renderModal(setIsVisible);
 
-    fireEvent.press(getByTestId(testID));
+    await fireEvent.press(getByTestId(testID));
 
     expect(setIsVisible).toHaveBeenCalledTimes(1);
     expect(setIsVisible).toHaveBeenCalledWith(false);

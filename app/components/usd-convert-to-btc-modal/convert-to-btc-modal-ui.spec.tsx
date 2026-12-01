@@ -65,7 +65,7 @@ type OptionalProps = {
   errorMessage?: string;
 };
 
-const renderUI = (props?: OptionalProps) =>
+const renderUI = async (props?: OptionalProps) =>
   render(
     wrap(
       <ConvertToBtcModalUI
@@ -86,8 +86,8 @@ describe('ConvertToBtcModalUI', () => {
     mockConvertReady = true;
   });
 
-  it('renders the title, body and both amount rows', () => {
-    const { getByText } = renderUI();
+  it('renders the title, body and both amount rows', async () => {
+    const { getByText } = await renderUI();
 
     expect(getByText('Dollar Balance is not available in your region')).toBeTruthy();
     expect(getByText('Transfer from Dollar Balance to Bitcoin Balance')).toBeTruthy();
@@ -95,67 +95,67 @@ describe('ConvertToBtcModalUI', () => {
     expect(getByText('You get')).toBeTruthy();
   });
 
-  it('shows the exact balance and the approximate bitcoin estimate', () => {
-    const { getByText } = renderUI();
+  it('shows the exact balance and the approximate bitcoin estimate', async () => {
+    const { getByText } = await renderUI();
 
     expect(mockFormatMoneyAmount).toHaveBeenCalledWith({ moneyAmount: usdBalance });
     expect(getByText('USD:10001')).toBeTruthy();
     expect(getByText('~ BTC:129184')).toBeTruthy();
   });
 
-  it('hides the bitcoin estimate while the price conversion is unavailable', () => {
+  it('hides the bitcoin estimate while the price conversion is unavailable', async () => {
     mockConvertReady = false;
-    const { getByText, queryByText } = renderUI();
+    const { getByText, queryByText } = await renderUI();
 
     expect(getByText('You get')).toBeTruthy();
     expect(queryByText('~ BTC:129184')).toBeNull();
   });
 
-  it('shows the warning icon', () => {
-    const { getByTestId } = renderUI();
+  it('shows the warning icon', async () => {
+    const { getByTestId } = await renderUI();
 
     expect(getByTestId('icon-warning')).toBeTruthy();
   });
 
-  it('forwards the visibility to the modal', () => {
-    renderUI({ isVisible: false });
+  it('forwards the visibility to the modal', async () => {
+    await renderUI({ isVisible: false });
 
     expect(mockModalRender).toHaveBeenCalledWith(expect.objectContaining({ isVisible: false }));
   });
 
-  it('calls onConvert when Transfer is pressed', () => {
+  it('calls onConvert when Transfer is pressed', async () => {
     const onConvert = jest.fn();
-    const { getByText } = renderUI({ onConvert });
+    const { getByText } = await renderUI({ onConvert });
 
-    fireEvent.press(getByText('Transfer'));
+    await fireEvent.press(getByText('Transfer'));
 
     expect(onConvert).toHaveBeenCalledTimes(1);
   });
 
-  it('disables Transfer while loading', () => {
-    const { queryByText, getByRole } = renderUI({ loading: true });
+  it('disables Transfer while loading', async () => {
+    const { queryByText, getByRole } = await renderUI({ loading: true });
 
     expect(queryByText('Transfer')).toBeNull();
     expect(getByRole('button', { disabled: true })).toBeTruthy();
   });
 
-  it('renders the error box when an error message is provided', () => {
-    const { getByText } = renderUI({ errorMessage: 'Insufficient balance' });
+  it('renders the error box when an error message is provided', async () => {
+    const { getByText } = await renderUI({ errorMessage: 'Insufficient balance' });
 
     expect(getByText('Insufficient balance')).toBeTruthy();
   });
 
-  it('is locked by default: no close icon', () => {
-    const { queryByTestId } = renderUI();
+  it('is locked by default: no close icon', async () => {
+    const { queryByTestId } = await renderUI();
 
     expect(queryByTestId('icon-close')).toBeNull();
   });
 
-  it('shows the close icon and closes through it when dismissable', () => {
+  it('shows the close icon and closes through it when dismissable', async () => {
     const toggleModal = jest.fn();
-    const { getByTestId } = renderUI({ dismissable: true, toggleModal });
+    const { getByTestId } = await renderUI({ dismissable: true, toggleModal });
 
-    fireEvent.press(getByTestId('icon-close'));
+    await fireEvent.press(getByTestId('icon-close'));
 
     expect(toggleModal).toHaveBeenCalledTimes(1);
   });

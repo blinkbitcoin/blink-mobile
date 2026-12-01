@@ -58,7 +58,7 @@ describe('useSendPayment — idempotency header on the wire', () => {
       return { status: undefined };
     };
 
-    const { result } = renderHook(
+    const { result } = await renderHook(
       () => useSendPayment(sendPaymentMutation as unknown as SendPaymentMutation, {}),
       { wrapper },
     );

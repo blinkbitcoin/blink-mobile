@@ -1,5 +1,5 @@
 import { useShippingAddressData } from '@app/screens/card-screen/card-shipping-address-screen/hooks/use-shipping-address-data';
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUseIsAuthed = jest.fn();
 jest.mock('@app/graphql/is-authed-context', () => ({
@@ -55,27 +55,27 @@ describe('useShippingAddressData', () => {
     mockUseIsAuthed.mockReturnValue(true);
   });
 
-  it('returns loading state', () => {
+  it('returns loading state', async () => {
     mockUsePersonalDetailsQuery.mockReturnValue({
       data: undefined,
       loading: true,
       error: undefined,
     });
 
-    const { result } = renderHook(() => useShippingAddressData());
+    const { result } = await renderHook(() => useShippingAddressData());
 
     expect(result.current.initialAddress).toBeNull();
     expect(result.current.loading).toBe(true);
   });
 
-  it('maps GQL fields to form ShippingAddress', () => {
+  it('maps GQL fields to form ShippingAddress', async () => {
     mockUsePersonalDetailsQuery.mockReturnValue({
       data: mockData,
       loading: false,
       error: undefined,
     });
 
-    const { result } = renderHook(() => useShippingAddressData());
+    const { result } = await renderHook(() => useShippingAddressData());
 
     expect(result.current.initialAddress).toEqual({
       firstName: 'Joe',
@@ -89,7 +89,7 @@ describe('useShippingAddressData', () => {
     });
   });
 
-  it('maps nullable fields to empty strings', () => {
+  it('maps nullable fields to empty strings', async () => {
     mockUsePersonalDetailsQuery.mockReturnValue({
       data: {
         me: {
@@ -114,14 +114,14 @@ describe('useShippingAddressData', () => {
       error: undefined,
     });
 
-    const { result } = renderHook(() => useShippingAddressData());
+    const { result } = await renderHook(() => useShippingAddressData());
 
     expect(result.current.initialAddress?.firstName).toBe('');
     expect(result.current.initialAddress?.lastName).toBe('');
     expect(result.current.initialAddress?.line2).toBe('');
   });
 
-  it('returns null when no shipping address exists', () => {
+  it('returns null when no shipping address exists', async () => {
     mockUsePersonalDetailsQuery.mockReturnValue({
       data: {
         me: {
@@ -136,12 +136,12 @@ describe('useShippingAddressData', () => {
       error: undefined,
     });
 
-    const { result } = renderHook(() => useShippingAddressData());
+    const { result } = await renderHook(() => useShippingAddressData());
 
     expect(result.current.initialAddress).toBeNull();
   });
 
-  it('returns null when no cards exist', () => {
+  it('returns null when no cards exist', async () => {
     mockUsePersonalDetailsQuery.mockReturnValue({
       data: {
         me: {
@@ -153,12 +153,12 @@ describe('useShippingAddressData', () => {
       error: undefined,
     });
 
-    const { result } = renderHook(() => useShippingAddressData());
+    const { result } = await renderHook(() => useShippingAddressData());
 
     expect(result.current.initialAddress).toBeNull();
   });
 
-  it('skips query when not authenticated', () => {
+  it('skips query when not authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUsePersonalDetailsQuery.mockReturnValue({
       data: undefined,
@@ -166,28 +166,28 @@ describe('useShippingAddressData', () => {
       error: undefined,
     });
 
-    renderHook(() => useShippingAddressData());
+    await renderHook(() => useShippingAddressData());
 
     expect(mockUsePersonalDetailsQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
     );
   });
 
-  it('uses cache-first fetch policy', () => {
+  it('uses cache-first fetch policy', async () => {
     mockUsePersonalDetailsQuery.mockReturnValue({
       data: undefined,
       loading: true,
       error: undefined,
     });
 
-    renderHook(() => useShippingAddressData());
+    await renderHook(() => useShippingAddressData());
 
     expect(mockUsePersonalDetailsQuery).toHaveBeenCalledWith(
       expect.objectContaining({ fetchPolicy: 'cache-first' }),
     );
   });
 
-  it('shows error toast on query error', () => {
+  it('shows error toast on query error', async () => {
     const mockError = new Error('Network error');
     mockUsePersonalDetailsQuery.mockReturnValue({
       data: undefined,
@@ -195,7 +195,7 @@ describe('useShippingAddressData', () => {
       error: mockError,
     });
 
-    renderHook(() => useShippingAddressData());
+    await renderHook(() => useShippingAddressData());
 
     expect(mockToastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'Network error', type: 'warning' }),

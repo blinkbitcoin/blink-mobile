@@ -8,8 +8,8 @@ import { EarnMapScreen } from '@app/screens/earns-map-screen';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
+import { StyleSheet } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
@@ -85,6 +85,25 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
+
+/**
+ * The map's Pressable and ScrollView are stood in by host elements carrying the props the
+ * screen hands them, so a section's press handler, disabled flag and style function can be
+ * read from the tree. The ScrollView stand-in exposes the scrollToEnd the screen calls
+ * through its ref.
+ */
+const mockScrollToEnd = jest.fn();
+jest.mock('react-native-gesture-handler', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual('react-native-gesture-handler');
+  const ScrollView = ReactActual.forwardRef((props: Record<string, unknown>, ref) => {
+    ReactActual.useImperativeHandle(ref, () => ({ scrollToEnd: mockScrollToEnd }));
+    return ReactActual.createElement('ScrollView', props);
+  });
+  const Pressable = (props: Record<string, unknown>) =>
+    ReactActual.createElement('Pressable', props);
+  return { ...actual, ScrollView, Pressable };
+});
 
 jest.mock('@app/components/backend-feature-gate', () => {
   const { Text, View } = jest.requireActual<typeof import('react-native')>('react-native');
@@ -171,7 +190,7 @@ const serve = (quizServerData: Quiz[], { loading = false, earnedSats = 7 } = {})
 
 // The gesture-handler ScrollView sets state on the next tick after mounting.
 const renderMap = async () => {
-  const view = render(
+  const view = await render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
         <EarnMapScreen />
@@ -184,15 +203,14 @@ const renderMap = async () => {
 
 // Sections are drawn last-first; return the tiles in section order.
 const tilesInSectionOrder = () =>
-  screen.UNSAFE_root.findAll(
-    (node) => typeof node.type === 'string' && tileIds.includes(node.props.testID),
-  )
+  screen.container
+    .queryAll((node) => tileIds.includes(node.props.testID))
     .map((node) => node.props.testID as string)
     .reverse();
 
 const sectionPressable = (index: number): ReactTestInstance => {
   let node: ReactTestInstance | null = screen.getByText(sectionTitle(index));
-  while (node && typeof node.props.style !== 'function') node = node.parent;
+  while (node && node.type !== 'Pressable') node = node.parent;
   if (!node) throw new Error('section pressable not found');
   return node;
 };
@@ -208,20 +226,18 @@ const sectionBoxStyle = (index: number) => {
 
 const sectionProgressWidth = (index: number) =>
   sectionPressable(index)
-    .findAll(
-      (node) => typeof node.type === 'string' && StyleSheet.flatten(node.props.style)?.height === 3,
-    )
+    .queryAll((node) => StyleSheet.flatten(node.props.style)?.height === 3)
     .map((node) => StyleSheet.flatten(node.props.style).width)[0];
 
 const press = async (node: ReactTestInstance) => {
   await act(async () => {
-    fireEvent.press(node);
+    await fireEvent.press(node);
   });
 };
 
 const pressSection = async (index: number) => {
   await act(async () => {
-    fireEvent.press(sectionPressable(index));
+    await fireEvent.press(sectionPressable(index));
   });
 };
 
@@ -240,7 +256,9 @@ describe('EarnMapScreen flows', () => {
       await renderMap();
 
       expect(mockUseQuizServer).toHaveBeenCalledWith({ fetchPolicy: 'network-only' });
-      expect(screen.UNSAFE_getByType(ActivityIndicator).props).toEqual(
+      const spinners = screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+      expect(spinners).toHaveLength(1);
+      expect(spinners[0].props).toEqual(
         expect.objectContaining({ size: 'large', color: light._blue }),
       );
       expect(screen.queryByText(sectionTitle(0))).toBeNull();
@@ -397,22 +415,19 @@ describe('EarnMapScreen flows', () => {
     it('scrolls to the bottom, where the map starts, whenever its content resizes', async () => {
       const view = await renderMap();
 
-      const [scrollView] = screen.UNSAFE_root.findAll(
+      const [scrollView] = screen.container.queryAll(
         (node) => typeof node.props.onContentSizeChange === 'function',
       );
-      const [scrollable] = screen.UNSAFE_root.findAll(
-        (node) => typeof node.instance?.scrollToEnd === 'function',
-      );
-      const scrollToEnd = jest.spyOn(scrollable.instance, 'scrollToEnd');
+      const scrollToEnd = mockScrollToEnd;
       const onContentSizeChange = scrollView.props.onContentSizeChange;
 
-      act(() => onContentSizeChange());
+      await act(() => onContentSizeChange());
       const callsWhileMounted = scrollToEnd.mock.calls.length;
       expect(callsWhileMounted).toBeGreaterThan(0);
 
       // Once unmounted the ref is cleared and a late resize is ignored.
-      view.unmount();
-      act(() => onContentSizeChange());
+      await view.unmount();
+      await act(() => onContentSizeChange());
       expect(scrollToEnd).toHaveBeenCalledTimes(callsWhileMounted);
     });
   });

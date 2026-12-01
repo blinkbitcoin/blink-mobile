@@ -85,7 +85,7 @@ describe('useSaveSessionProfile', () => {
 
   describe('saveProfile', () => {
     it('returns without writing when token is empty', async () => {
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('');
 
@@ -97,7 +97,7 @@ describe('useSaveSessionProfile', () => {
     it('writes activeAccountId = DefaultAccountId.Custodial after saving the token', async () => {
       setUserMe({ id: 'u1', username: 'alice', defaultAccount: { id: 'acct-1' } });
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('new-token');
 
@@ -115,7 +115,7 @@ describe('useSaveSessionProfile', () => {
     it('flips activeAccountId to Custodial even when the previously-active was a self-custodial account', async () => {
       setUserMe({ id: 'u1', username: 'alice', defaultAccount: { id: 'acct-1' } });
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('new-token');
 
@@ -130,7 +130,7 @@ describe('useSaveSessionProfile', () => {
     it('calls saveToken BEFORE updateState so the auth context propagates first', async () => {
       setUserMe({ id: 'u1', username: 'alice', defaultAccount: { id: 'acct-1' } });
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('new-token');
 
@@ -143,7 +143,7 @@ describe('useSaveSessionProfile', () => {
     it('calls updateState BEFORE the profile fetch so an self-custodial-active user lands on Custodial even if /me fails', async () => {
       mockFetchUsername.mockRejectedValue(new Error('network down'));
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('new-token');
 
@@ -155,7 +155,7 @@ describe('useSaveSessionProfile', () => {
     it('returns early without saving the new profile when the token is already stored', async () => {
       storeProfiles([{ token: 'existing-token', accountId: 'acct-1', selected: true }]);
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('existing-token');
 
@@ -169,7 +169,7 @@ describe('useSaveSessionProfile', () => {
       // falls back to the defaultAccount id — which can lag right after creation
       setUserMe({ id: 'u1', defaultAccount: null });
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('new-token');
 
@@ -188,7 +188,7 @@ describe('useSaveSessionProfile', () => {
       setUserMe({ id: 'u1', username: 'alice', defaultAccount: { id: 'acct-1' } });
       storeProfiles([{ token: 'new-token', identifier: 'Blink user', selected: true }]);
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('new-token');
 
@@ -204,7 +204,7 @@ describe('useSaveSessionProfile', () => {
       setUserMe({ id: 'u1', username: 'alice', defaultAccount: { id: 'acct-new' } });
       storeProfiles([{ token: 'old-token', accountId: 'acct-old', selected: true }]);
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('new-token');
 
@@ -224,7 +224,7 @@ describe('useSaveSessionProfile', () => {
         { token: 'other-token', accountId: 'acct-other', selected: true },
       ]);
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('fresh-token');
 
@@ -244,7 +244,7 @@ describe('useSaveSessionProfile', () => {
         err: new Error('keystore locked'),
       });
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('new-token');
 
@@ -262,7 +262,7 @@ describe('useSaveSessionProfile', () => {
     it('writes nothing when /me resolves without a user', async () => {
       mockFetchUsername.mockResolvedValue({ data: { me: null } });
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('new-token');
 
@@ -273,7 +273,7 @@ describe('useSaveSessionProfile', () => {
       setUserMe({ id: 'u1', username: 'alice', defaultAccount: { id: 'acct-new' } });
       mockReadSessionProfiles.mockResolvedValue({ status: 'absent' });
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.saveProfile('new-token');
 
@@ -289,7 +289,7 @@ describe('useSaveSessionProfile', () => {
       setUserMe({ id: 'u1', username: 'alice', defaultAccount: { id: 'acct-1' } });
       storeProfiles([{ token: 'current-token', identifier: 'Blink user', selected: true }]);
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.updateCurrentProfile();
 
@@ -305,7 +305,7 @@ describe('useSaveSessionProfile', () => {
       const other = { token: 'other-token', accountId: 'acct-other', selected: false };
       storeProfiles([other]);
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.updateCurrentProfile();
 
@@ -316,7 +316,7 @@ describe('useSaveSessionProfile', () => {
       mockFetchUsername.mockResolvedValue({ data: { me: null } });
       storeProfiles([{ token: 'current-token', accountId: 'acct-1', selected: true }]);
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.updateCurrentProfile();
 
@@ -330,7 +330,7 @@ describe('useSaveSessionProfile', () => {
         err: new Error('keystore locked'),
       });
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.updateCurrentProfile();
 
@@ -344,7 +344,7 @@ describe('useSaveSessionProfile', () => {
       setUserMe({ id: 'u1', username: 'alice', defaultAccount: { id: 'acct-1' } });
       mockReadSessionProfiles.mockResolvedValue({ status: 'absent' });
 
-      const { result } = renderHook(() => useSaveSessionProfile());
+      const { result } = await renderHook(() => useSaveSessionProfile());
 
       await result.current.updateCurrentProfile();
 

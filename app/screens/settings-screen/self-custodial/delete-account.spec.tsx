@@ -172,53 +172,53 @@ describe('DeleteAccount', () => {
     mockDeleteWallet.mockResolvedValue(undefined);
   });
 
-  it('opens the confirm modal when both wallets are empty', () => {
+  it('opens the confirm modal when both wallets are empty', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({
       wallets: [emptyWallet('btc', 'BTC'), emptyWallet('usd', 'USD')],
     });
 
-    const { getByTestId, queryByTestId } = render(<DeleteAccount />);
-    fireEvent.press(getByTestId('danger-zone-delete-button'));
+    const { getByTestId, queryByTestId } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
 
     expect(getByTestId('confirm-modal')).toBeTruthy();
     expect(queryByTestId('warning-modal')).toBeNull();
   });
 
-  it('opens the warning modal (not confirm) when the BTC wallet has a balance', () => {
+  it('opens the warning modal (not confirm) when the BTC wallet has a balance', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({
       wallets: [fundedWallet('btc', 'BTC', 21000), emptyWallet('usd', 'USD')],
     });
 
-    const { getByTestId, queryByTestId } = render(<DeleteAccount />);
-    fireEvent.press(getByTestId('danger-zone-delete-button'));
+    const { getByTestId, queryByTestId } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
 
     expect(getByTestId('warning-modal')).toBeTruthy();
     expect(queryByTestId('confirm-modal')).toBeNull();
     expect(mockDeleteWallet).not.toHaveBeenCalled();
   });
 
-  it('opens the warning modal when only the USD wallet has a balance', () => {
+  it('opens the warning modal when only the USD wallet has a balance', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({
       wallets: [emptyWallet('btc', 'BTC'), fundedWallet('usd', 'USD', 500)],
     });
 
-    const { getByTestId, queryByTestId } = render(<DeleteAccount />);
-    fireEvent.press(getByTestId('danger-zone-delete-button'));
+    const { getByTestId, queryByTestId } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
 
     expect(getByTestId('warning-modal')).toBeTruthy();
     expect(queryByTestId('confirm-modal')).toBeNull();
   });
 
-  it('warning onClose hides the warning without calling deleteWallet', () => {
+  it('warning onClose hides the warning without calling deleteWallet', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({
       wallets: [fundedWallet('btc', 'BTC', 1), emptyWallet('usd', 'USD')],
     });
 
-    const { getByTestId, queryByTestId, rerender } = render(<DeleteAccount />);
-    fireEvent.press(getByTestId('danger-zone-delete-button'));
+    const { getByTestId, queryByTestId, rerender } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
     expect(getByTestId('warning-modal')).toBeTruthy();
 
-    act(() => {
+    await act(() => {
       lastWarningProps.onClose?.();
     });
     rerender(<DeleteAccount />);
@@ -227,14 +227,14 @@ describe('DeleteAccount', () => {
     expect(mockDeleteWallet).not.toHaveBeenCalled();
   });
 
-  it('skips the warning on regtest and opens the confirm modal even with a funded wallet', () => {
+  it('skips the warning on regtest and opens the confirm modal even with a funded wallet', async () => {
     mockNetwork = mockSparkNetwork.Regtest;
     mockUseSelfCustodialWallet.mockReturnValue({
       wallets: [fundedWallet('btc', 'BTC', 21000), emptyWallet('usd', 'USD')],
     });
 
-    const { getByTestId, queryByTestId } = render(<DeleteAccount />);
-    fireEvent.press(getByTestId('danger-zone-delete-button'));
+    const { getByTestId, queryByTestId } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
 
     expect(getByTestId('confirm-modal')).toBeTruthy();
     expect(queryByTestId('warning-modal')).toBeNull();
@@ -245,8 +245,8 @@ describe('DeleteAccount', () => {
       wallets: [emptyWallet('btc', 'BTC'), emptyWallet('usd', 'USD')],
     });
 
-    const { getByTestId, queryByTestId, rerender } = render(<DeleteAccount />);
-    fireEvent.press(getByTestId('danger-zone-delete-button'));
+    const { getByTestId, queryByTestId, rerender } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
 
     await act(async () => {
       await lastConfirmProps.onConfirm?.();
@@ -263,8 +263,8 @@ describe('DeleteAccount', () => {
       wallets: [emptyWallet('btc', 'BTC'), emptyWallet('usd', 'USD')],
     });
 
-    const { getByTestId } = render(<DeleteAccount />);
-    fireEvent.press(getByTestId('danger-zone-delete-button'));
+    const { getByTestId } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
     await act(async () => {
       await lastConfirmProps.onConfirm?.();
     });
@@ -279,8 +279,8 @@ describe('DeleteAccount', () => {
       wallets: [emptyWallet('btc', 'BTC'), emptyWallet('usd', 'USD')],
     });
 
-    const { getByTestId } = render(<DeleteAccount />);
-    fireEvent.press(getByTestId('danger-zone-delete-button'));
+    const { getByTestId } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
     await act(async () => {
       await lastConfirmProps.onConfirm?.();
     });
@@ -298,8 +298,8 @@ describe('DeleteAccount', () => {
       wallets: [emptyWallet('btc', 'BTC'), emptyWallet('usd', 'USD')],
     });
 
-    const { getByTestId } = render(<DeleteAccount />);
-    fireEvent.press(getByTestId('danger-zone-delete-button'));
+    const { getByTestId } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
     await act(async () => {
       await lastConfirmProps.onConfirm?.();
     });
@@ -309,16 +309,16 @@ describe('DeleteAccount', () => {
     expect(getByTestId('confirm-modal')).toBeTruthy();
   });
 
-  it('closes the confirm modal on cancel without deleting', () => {
+  it('closes the confirm modal on cancel without deleting', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({
       wallets: [emptyWallet('btc', 'BTC'), emptyWallet('usd', 'USD')],
     });
 
-    const { getByTestId, queryByTestId } = render(<DeleteAccount />);
-    fireEvent.press(getByTestId('danger-zone-delete-button'));
+    const { getByTestId, queryByTestId } = await render(<DeleteAccount />);
+    await fireEvent.press(getByTestId('danger-zone-delete-button'));
     expect(getByTestId('confirm-modal')).toBeTruthy();
 
-    act(() => {
+    await act(() => {
       lastConfirmProps.onClose?.();
     });
 
@@ -326,23 +326,23 @@ describe('DeleteAccount', () => {
     expect(mockDeleteWallet).not.toHaveBeenCalled();
   });
 
-  it('shows the please-wait overlay only while the account is being deleted', () => {
+  it('shows the please-wait overlay only while the account is being deleted', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ wallets: [] });
 
-    const idle = render(<DeleteAccount />);
+    const idle = await render(<DeleteAccount />);
     expect(idle.queryByTestId('deleting-overlay')).toBeNull();
-    idle.unmount();
+    await idle.unmount();
 
     mockDeleteState = 'deleting';
-    const deleting = render(<DeleteAccount />);
+    const deleting = await render(<DeleteAccount />);
     expect(deleting.getByTestId('deleting-overlay')).toBeTruthy();
     expect(deleting.getByText('Please wait')).toBeTruthy();
   });
 
-  it('renders the danger-zone card with its title and delete button label', () => {
+  it('renders the danger-zone card with its title and delete button label', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ wallets: [] });
 
-    const { getByTestId, getByText } = render(<DeleteAccount />);
+    const { getByTestId, getByText } = await render(<DeleteAccount />);
 
     expect(getByTestId('info-card').props.children).toBe('Important');
     expect(getByText('Delete account and data')).toBeTruthy();

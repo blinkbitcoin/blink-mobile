@@ -58,19 +58,19 @@ describe('useBackupPhrase', () => {
     mockMnemonic = MNEMONIC;
   });
 
-  it('returns empty cards while the mnemonic has not loaded', () => {
+  it('returns empty cards while the mnemonic has not loaded', async () => {
     mockMnemonic = '';
 
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.First));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
 
     expect(result.current.firstCard).toEqual([]);
     expect(result.current.secondCard).toEqual([]);
   });
 
-  it('copies all twelve words with the copied toast message', () => {
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.Second));
+  it('copies all twelve words with the copied toast message', async () => {
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
 
-    act(() => result.current.handleCopy());
+    await act(() => result.current.handleCopy());
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: MNEMONIC,
@@ -78,28 +78,28 @@ describe('useBackupPhrase', () => {
     });
   });
 
-  it('shows the remaining seconds and disables the button while the step 1 countdown runs', () => {
+  it('shows the remaining seconds and disables the button while the step 1 countdown runs', async () => {
     mockCountdown.remainingSeconds = 7;
     mockCountdown.isExpired = false;
 
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.First));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
 
     expect(result.current.buttonTitle).toBe('Save it now 7s');
     expect(result.current.isButtonDisabled).toBe(true);
   });
 
-  it('ignores the countdown on step 2', () => {
+  it('ignores the countdown on step 2', async () => {
     mockCountdown.remainingSeconds = 7;
     mockCountdown.isExpired = false;
 
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.Second));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
 
     expect(result.current.buttonTitle).toBe('I have saved it');
     expect(result.current.isButtonDisabled).toBe(false);
   });
 
   it('returns first 6 words split into two cards for step 1', async () => {
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.First));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
 
     await waitFor(() => {
       expect(result.current.firstCard).toHaveLength(3);
@@ -109,7 +109,7 @@ describe('useBackupPhrase', () => {
   });
 
   it('returns last 6 words split into two cards for step 2', async () => {
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.Second));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
 
     await waitFor(() => {
       expect(result.current.firstCard).toHaveLength(3);
@@ -119,10 +119,10 @@ describe('useBackupPhrase', () => {
   });
 
   it('navigates to step 2 on continue from step 1', async () => {
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.First));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
 
     await waitFor(() => expect(result.current.firstCard.length).toBeGreaterThan(0));
-    act(() => result.current.handleContinue());
+    await act(() => result.current.handleContinue());
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupPhrase', {
       step: PhraseStep.Second,
@@ -130,10 +130,10 @@ describe('useBackupPhrase', () => {
   });
 
   it('navigates to confirm screen on continue from step 2', async () => {
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.Second));
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
 
     await waitFor(() => expect(result.current.firstCard.length).toBeGreaterThan(0));
-    act(() => result.current.handleContinue());
+    await act(() => result.current.handleContinue());
 
     expect(mockNavigate).toHaveBeenCalledWith(
       'selfCustodialBackupPhraseConfirm',
@@ -141,23 +141,23 @@ describe('useBackupPhrase', () => {
     );
   });
 
-  it("returns 'Continue' as button title for step 1 when expired", () => {
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.First));
+  it("returns 'Continue' as button title for step 1 when expired", async () => {
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
     expect(result.current.buttonTitle).toBe('Continue');
   });
 
-  it("returns 'I have saved it' as button title for step 2", () => {
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.Second));
+  it("returns 'I have saved it' as button title for step 2", async () => {
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
     expect(result.current.buttonTitle).toBe('I have saved it');
   });
 
-  it('button is not disabled for step 1 when expired', () => {
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.First));
+  it('button is not disabled for step 1 when expired', async () => {
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.First));
     expect(result.current.isButtonDisabled).toBe(false);
   });
 
-  it('button is not disabled for step 2', () => {
-    const { result } = renderHook(() => useBackupPhrase(PhraseStep.Second));
+  it('button is not disabled for step 2', async () => {
+    const { result } = await renderHook(() => useBackupPhrase(PhraseStep.Second));
     expect(result.current.isButtonDisabled).toBe(false);
   });
 });

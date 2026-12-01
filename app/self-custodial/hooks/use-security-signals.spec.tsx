@@ -41,26 +41,26 @@ describe('useSelfCustodialSecuritySignals', () => {
     mockBackupState.mockReturnValue({ status: 'none', method: null });
   });
 
-  it('returns null for a custodial account — it contributes nothing there', () => {
+  it('returns null for a custodial account — it contributes nothing there', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
 
-    const { result } = renderHook(() => useSelfCustodialSecuritySignals());
+    const { result } = await renderHook(() => useSelfCustodialSecuritySignals());
 
     expect(result.current).toBeNull();
   });
 
-  it('returns null when there is no active account', () => {
+  it('returns null when there is no active account', async () => {
     mockActiveAccount.mockReturnValue(undefined);
 
-    const { result } = renderHook(() => useSelfCustodialSecuritySignals());
+    const { result } = await renderHook(() => useSelfCustodialSecuritySignals());
 
     expect(result.current).toBeNull();
   });
 
-  it('derives backup signals from legacy single-method state', () => {
+  it('derives backup signals from legacy single-method state', async () => {
     mockBackupState.mockReturnValue({ status: 'completed', method: 'manual' });
 
-    const { result } = renderHook(() => useSelfCustodialSecuritySignals());
+    const { result } = await renderHook(() => useSelfCustodialSecuritySignals());
 
     expect(result.current?.find((s) => s.key === 'manualBackup')?.done).toBe(true);
     expect(result.current?.find((s) => s.key === 'cloudBackup')?.done).toBe(false);

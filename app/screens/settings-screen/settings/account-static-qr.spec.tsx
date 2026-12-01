@@ -25,7 +25,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 const rowMock = SettingsRow as unknown as jest.Mock;
 const readRowProps = () => rowMock.mock.calls[0][0];
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <AccountStaticQR />
@@ -45,16 +45,16 @@ describe('AccountStaticQR', () => {
     openUrl.mockRestore();
   });
 
-  it('renders nothing while there is no username', () => {
+  it('renders nothing while there is no username', async () => {
     mockUsePayLinks.mockReturnValue({ username: null, loading: false });
 
-    renderRow();
+    await renderRow();
 
     expect(rowMock).not.toHaveBeenCalled();
   });
 
-  it('renders the static QR row with a QR icon and an external-link icon', () => {
-    renderRow();
+  it('renders the static QR row with a QR icon and an external-link icon', async () => {
+    await renderRow();
 
     const props = readRowProps();
     expect(props).toEqual(
@@ -71,16 +71,16 @@ describe('AccountStaticQR', () => {
     );
   });
 
-  it('passes the pay-links loading state through to the row', () => {
+  it('passes the pay-links loading state through to the row', async () => {
     mockUsePayLinks.mockReturnValue({ username: 'alice', loading: true });
 
-    renderRow();
+    await renderRow();
 
     expect(readRowProps().loading).toBe(true);
   });
 
-  it('opens the printable QR page for the username when pressed', () => {
-    renderRow();
+  it('opens the printable QR page for the username when pressed', async () => {
+    await renderRow();
 
     readRowProps().action();
 

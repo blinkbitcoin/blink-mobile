@@ -43,8 +43,8 @@ jest.mock('@app/i18n/i18n-react', () => ({
 }));
 
 describe('TemporarilyUnavailableScreen', () => {
-  it('renders the title and description from i18n', () => {
-    const { getByText, getByTestId } = render(<TemporarilyUnavailableScreen />);
+  it('renders the title and description from i18n', async () => {
+    const { getByText, getByTestId } = await render(<TemporarilyUnavailableScreen />);
 
     expect(getByTestId('temporarily-unavailable-screen')).toBeTruthy();
     expect(getByText('Temporarily unavailable')).toBeTruthy();

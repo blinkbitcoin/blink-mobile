@@ -57,9 +57,9 @@ describe('useShowWarningSecureAccount with a price conversion', () => {
     mockData = undefined;
   });
 
-  it('queries cache-and-network and skips the query when not authenticated', () => {
+  it('queries cache-and-network and skips the query when not authenticated', async () => {
     mockIsAuthed = false;
-    const { result } = renderHook(() => useShowWarningSecureAccount());
+    const { result } = await renderHook(() => useShowWarningSecureAccount());
 
     expect(mockUseQuery).toHaveBeenCalledWith({
       fetchPolicy: 'cache-and-network',
@@ -68,8 +68,8 @@ describe('useShowWarningSecureAccount with a price conversion', () => {
     expect(result.current).toBe(false);
   });
 
-  it('returns false while there is no data', () => {
-    const { result } = renderHook(() => useShowWarningSecureAccount());
+  it('returns false while there is no data', async () => {
+    const { result } = await renderHook(() => useShowWarningSecureAccount());
 
     expect(mockUseQuery).toHaveBeenCalledWith({
       fetchPolicy: 'cache-and-network',
@@ -78,40 +78,40 @@ describe('useShowWarningSecureAccount with a price conversion', () => {
     expect(result.current).toBe(false);
   });
 
-  it('counts the BTC balance converted to USD towards the $5 threshold', () => {
+  it('counts the BTC balance converted to USD towards the $5 threshold', async () => {
     mockData = accountWith('ZERO', 8000, 100);
-    const { result } = renderHook(() => useShowWarningSecureAccount());
+    const { result } = await renderHook(() => useShowWarningSecureAccount());
 
     // 8000 sats -> 400 cents, plus 100 cents = exactly $5
     expect(result.current).toBe(true);
   });
 
-  it('returns false when the converted total stays below $5', () => {
+  it('returns false when the converted total stays below $5', async () => {
     mockData = accountWith('ZERO', 7980, 100);
-    const { result } = renderHook(() => useShowWarningSecureAccount());
+    const { result } = await renderHook(() => useShowWarningSecureAccount());
 
     expect(result.current).toBe(false);
   });
 
-  it('ignores the BTC balance when no price is available', () => {
+  it('ignores the BTC balance when no price is available', async () => {
     mockConvertMoneyAmount = undefined;
     mockData = accountWith('ZERO', 1_000_000, 100);
-    const { result } = renderHook(() => useShowWarningSecureAccount());
+    const { result } = await renderHook(() => useShowWarningSecureAccount());
 
     expect(result.current).toBe(false);
   });
 
-  it('ignores the BTC balance when the conversion yields nothing', () => {
+  it('ignores the BTC balance when the conversion yields nothing', async () => {
     mockConvertMoneyAmount = () => undefined;
     mockData = accountWith('ZERO', 1_000_000, 500);
-    const { result } = renderHook(() => useShowWarningSecureAccount());
+    const { result } = await renderHook(() => useShowWarningSecureAccount());
 
     expect(result.current).toBe(true);
   });
 
-  it('returns false for a level one account regardless of balance', () => {
+  it('returns false for a level one account regardless of balance', async () => {
     mockData = accountWith('ONE', 1_000_000, 100_000);
-    const { result } = renderHook(() => useShowWarningSecureAccount());
+    const { result } = await renderHook(() => useShowWarningSecureAccount());
 
     expect(result.current).toBe(false);
   });

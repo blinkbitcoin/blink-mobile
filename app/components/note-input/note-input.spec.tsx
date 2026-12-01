@@ -17,14 +17,14 @@ import { NoteInput } from '@app/components/note-input/note-input';
 
 loadLocale('en');
 
-const renderNote = (ui: React.ReactElement) =>
+const renderNote = async (ui: React.ReactElement) =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">{ui}</TypesafeI18n>
     </ThemeProvider>,
   );
 
-const outerStyle = (root: ReturnType<ReturnType<typeof render>['toJSON']>) => {
+const outerStyle = (root: ReturnType<Awaited<ReturnType<typeof render>>['toJSON']>) => {
   if (!root || Array.isArray(root)) throw new Error('expected a single root node');
   return StyleSheet.flatten(root.props.style);
 };
@@ -32,8 +32,8 @@ const outerStyle = (root: ReturnType<ReturnType<typeof render>['toJSON']>) => {
 const customStyle = { marginTop: 7 };
 
 describe('NoteInput', () => {
-  it('renders an empty input with the add-note placeholder and the default sizes', () => {
-    const { getByTestId } = renderNote(<NoteInput />);
+  it('renders an empty input with the add-note placeholder and the default sizes', async () => {
+    const { getByTestId } = await renderNote(<NoteInput />);
 
     const input = getByTestId('add-note');
     expect(input.props.placeholder).toBe('Add note');
@@ -48,8 +48,8 @@ describe('NoteInput', () => {
     expect(icon.props.color).toBe(light.primary);
   });
 
-  it('is dimmed and tall by default because editable is not set', () => {
-    const { toJSON, getByTestId } = renderNote(<NoteInput />);
+  it('is dimmed and tall by default because editable is not set', async () => {
+    const { toJSON, getByTestId } = await renderNote(<NoteInput />);
 
     const style = outerStyle(toJSON());
     expect(style.opacity).toBe(0.5);
@@ -57,8 +57,8 @@ describe('NoteInput', () => {
     expect(getByTestId('add-note').props.editable).toBeUndefined();
   });
 
-  it('is fully opaque when editable and shorter when not big', () => {
-    const { toJSON, getByTestId } = renderNote(<NoteInput editable big={false} />);
+  it('is fully opaque when editable and shorter when not big', async () => {
+    const { toJSON, getByTestId } = await renderNote(<NoteInput editable big={false} />);
 
     const style = outerStyle(toJSON());
     expect(style.opacity).toBe(1);
@@ -66,8 +66,8 @@ describe('NoteInput', () => {
     expect(getByTestId('add-note').props.editable).toBe(true);
   });
 
-  it('applies the custom style, font size and icon size', () => {
-    const { toJSON, getByTestId } = renderNote(
+  it('applies the custom style, font size and icon size', async () => {
+    const { toJSON, getByTestId } = await renderNote(
       <NoteInput style={customStyle} fontSize={20} iconSize={30} />,
     );
 
@@ -76,27 +76,27 @@ describe('NoteInput', () => {
     expect(getByTestId('galoy-icon-note').props.size).toBe(30);
   });
 
-  it('shows the value and forwards text changes and blur', () => {
+  it('shows the value and forwards text changes and blur', async () => {
     const onChangeText = jest.fn();
     const onBlur = jest.fn();
-    const { getByTestId, getByDisplayValue } = renderNote(
+    const { getByTestId, getByDisplayValue } = await renderNote(
       <NoteInput editable value="Lunch" onChangeText={onChangeText} onBlur={onBlur} />,
     );
 
     expect(getByDisplayValue('Lunch')).toBeTruthy();
 
-    fireEvent.changeText(getByTestId('add-note'), 'Dinner');
+    await fireEvent.changeText(getByTestId('add-note'), 'Dinner');
     expect(onChangeText).toHaveBeenCalledWith('Dinner');
 
-    fireEvent(getByTestId('add-note'), 'blur');
+    await fireEvent(getByTestId('add-note'), 'blur');
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 
-  it('focuses the input when the note icon is pressed', () => {
+  it('focuses the input when the note icon is pressed', async () => {
     const focus = jest.spyOn(TextInput.prototype, 'focus');
-    const { getByTestId } = renderNote(<NoteInput editable />);
+    const { getByTestId } = await renderNote(<NoteInput editable />);
 
-    fireEvent.press(getByTestId('galoy-icon-note'));
+    await fireEvent.press(getByTestId('galoy-icon-note'));
 
     expect(focus).toHaveBeenCalledTimes(1);
     focus.mockRestore();

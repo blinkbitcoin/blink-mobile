@@ -44,7 +44,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <AccountModeSetting />
@@ -59,30 +59,30 @@ describe('AccountModeSetting', () => {
     mockIsRestrictedRegion = false;
   });
 
-  it('renders nothing for a custodial account', () => {
+  it('renders nothing for a custodial account', async () => {
     mockActiveAccountType = AccountType.Custodial;
 
-    const { toJSON } = renderRow();
+    const { toJSON } = await renderRow();
 
     expect(toJSON()).toBeNull();
   });
 
-  it('reads the Enhanced default for an account that has not chosen a mode', () => {
-    const { getByText } = renderRow();
+  it('reads the Enhanced default for an account that has not chosen a mode', async () => {
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('Mode: Enhanced'));
+    await fireEvent.press(getByText('Mode: Enhanced'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialChooseExperience', {
       entry: 'settings',
     });
   });
 
-  it('opens the mode selection screen from the Enhanced row', () => {
+  it('opens the mode selection screen from the Enhanced row', async () => {
     mockAccountMode = AccountMode.Enhanced;
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('Mode: Enhanced'));
+    await fireEvent.press(getByText('Mode: Enhanced'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialChooseExperience', {
       entry: 'settings',
@@ -90,26 +90,26 @@ describe('AccountModeSetting', () => {
   });
 
   /** The stored value stays `anon`; only the label the user reads is Incognito. */
-  it('opens the mode selection screen from the Incognito row', () => {
+  it('opens the mode selection screen from the Incognito row', async () => {
     mockAccountMode = AccountMode.Anon;
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('Mode: Incognito'));
+    await fireEvent.press(getByText('Mode: Incognito'));
 
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialChooseExperience', {
       entry: 'settings',
     });
   });
 
-  it('blocks the mode switch behind the restricted-region modal while restricted', () => {
+  it('blocks the mode switch behind the restricted-region modal while restricted', async () => {
     mockIsRestrictedRegion = true;
     mockAccountMode = AccountMode.Enhanced;
 
-    const { getByLabelText } = renderRow();
+    const { getByLabelText } = await renderRow();
 
     /** The gated row leaves the accessibility tree; the gate stands in for it. */
-    fireEvent.press(getByLabelText('Mode: Enhanced'));
+    await fireEvent.press(getByLabelText('Mode: Enhanced'));
 
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockPresentRestrictedRegionModal).toHaveBeenCalledTimes(1);

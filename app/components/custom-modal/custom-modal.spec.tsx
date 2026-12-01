@@ -1,5 +1,5 @@
 import CustomModal from '@app/components/custom-modal/custom-modal';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import React from 'react';
 import { Platform, StyleSheet, Text } from 'react-native';
 
@@ -74,74 +74,74 @@ const baseProps = {
 };
 
 describe('CustomModal', () => {
-  it('does not render when invisible', () => {
-    const { queryByTestId } = render(
+  it('does not render when invisible', async () => {
+    const { queryByTestId } = await render(
       <CustomModal {...baseProps} isVisible={false} toggleModal={jest.fn()} />,
     );
     expect(queryByTestId('modal')).toBeNull();
   });
 
-  it('closes on backdrop press by default', () => {
+  it('closes on backdrop press by default', async () => {
     const toggleModal = jest.fn();
-    const { getByTestId } = render(<CustomModal {...baseProps} toggleModal={toggleModal} />);
+    const { getByTestId } = await render(<CustomModal {...baseProps} toggleModal={toggleModal} />);
 
-    fireEvent.press(getByTestId('backdrop'));
+    await fireEvent.press(getByTestId('backdrop'));
 
     expect(toggleModal).toHaveBeenCalledTimes(1);
   });
 
-  it('does not close on backdrop press when not dismissable', () => {
+  it('does not close on backdrop press when not dismissable', async () => {
     const toggleModal = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <CustomModal {...baseProps} toggleModal={toggleModal} dismissable={false} />,
     );
 
-    fireEvent.press(getByTestId('backdrop'));
+    await fireEvent.press(getByTestId('backdrop'));
 
     expect(toggleModal).not.toHaveBeenCalled();
   });
 
-  it('closes on the Android back button by default', () => {
+  it('closes on the Android back button by default', async () => {
     const toggleModal = jest.fn();
-    const { getByTestId } = render(<CustomModal {...baseProps} toggleModal={toggleModal} />);
+    const { getByTestId } = await render(<CustomModal {...baseProps} toggleModal={toggleModal} />);
 
-    fireEvent.press(getByTestId('back-button'));
+    await fireEvent.press(getByTestId('back-button'));
 
     expect(toggleModal).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores the Android back button when not dismissable', () => {
+  it('ignores the Android back button when not dismissable', async () => {
     const toggleModal = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <CustomModal {...baseProps} toggleModal={toggleModal} dismissable={false} />,
     );
 
-    fireEvent.press(getByTestId('back-button'));
+    await fireEvent.press(getByTestId('back-button'));
 
     expect(toggleModal).not.toHaveBeenCalled();
   });
 
-  it('shows the close icon by default', () => {
-    const { queryByTestId } = render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
+  it('shows the close icon by default', async () => {
+    const { queryByTestId } = await render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
 
     expect(queryByTestId('icon-close')).toBeTruthy();
   });
 
-  it('hides the close icon when showCloseIconButton is false', () => {
-    const { queryByTestId } = render(
+  it('hides the close icon when showCloseIconButton is false', async () => {
+    const { queryByTestId } = await render(
       <CustomModal {...baseProps} toggleModal={jest.fn()} showCloseIconButton={false} />,
     );
 
     expect(queryByTestId('icon-close')).toBeNull();
   });
 
-  it('presses the close icon to toggle the modal', () => {
+  it('presses the close icon to toggle the modal', async () => {
     const toggleModal = jest.fn();
-    const { getByTestId } = render(<CustomModal {...baseProps} toggleModal={toggleModal} />);
+    const { getByTestId } = await render(<CustomModal {...baseProps} toggleModal={toggleModal} />);
 
     const closeButton = getByTestId('icon-close').parent;
     expect(closeButton).not.toBeNull();
-    fireEvent.press(closeButton as NonNullable<typeof closeButton>);
+    await fireEvent.press(closeButton as NonNullable<typeof closeButton>);
 
     expect(toggleModal).toHaveBeenCalledTimes(1);
   });
@@ -168,11 +168,18 @@ describe('CustomModal content', () => {
   };
 
   // The card is the modal mock's third child, after the backdrop and back-button.
+  /** The gesture-handler ScrollView is mocked as a host View here; it is the one
+   *  host element carrying the scroll-only persistentScrollbar prop. */
+  const scrollViewOf = (view: Awaited<ReturnType<typeof render>>) => {
+    const [scroll] = view.container.queryAll((n) => n.props.persistentScrollbar === true);
+    return scroll;
+  };
+
   const cardStyle = (getByTestId: (id: string) => { children: unknown[] }) =>
     styleOf(getByTestId('modal').children[2] as { props: { style?: unknown } });
 
-  it('renders the body, title and image inside the scrolling area', () => {
-    const { getByText, getByTestId } = render(
+  it('renders the body, title and image inside the scrolling area', async () => {
+    const { getByText, getByTestId } = await render(
       <CustomModal
         {...baseProps}
         toggleModal={jest.fn()}
@@ -187,22 +194,18 @@ describe('CustomModal content', () => {
     expect(getByTestId('image')).toBeTruthy();
   });
 
-  it('omits the title and image when not given', () => {
-    const view = render(
+  it('omits the title and image when not given', async () => {
+    const view = await render(
       <CustomModal {...baseProps} toggleModal={jest.fn()} body={<Text>Body</Text>} />,
     );
 
     expect(view.queryByTestId('image')).toBeNull();
     // Only the body container remains in the scroll view.
-    expect(view.UNSAFE_getByProps({ persistentScrollbar: true }).props.children).toEqual([
-      undefined,
-      undefined,
-      expect.anything(),
-    ]);
+    expect(scrollViewOf(view).props.children).toEqual([undefined, undefined, expect.anything()]);
   });
 
-  it('shows the header title as a single h1 line by default', () => {
-    const { getByText } = render(
+  it('shows the header title as a single h1 line by default', async () => {
+    const { getByText } = await render(
       <CustomModal {...baseProps} toggleModal={jest.fn()} headerTitle="Header" />,
     );
 
@@ -212,8 +215,8 @@ describe('CustomModal content', () => {
     expect(header.props.ellipsizeMode).toBe('tail');
   });
 
-  it('uses the given header title size', () => {
-    const { getByText } = render(
+  it('uses the given header title size', async () => {
+    const { getByText } = await render(
       <CustomModal
         {...baseProps}
         toggleModal={jest.fn()}
@@ -225,8 +228,8 @@ describe('CustomModal content', () => {
     expect(getByText('Header').props.type).toBe('h2');
   });
 
-  it("shows the text above the primary button and drops the actions' top margin", () => {
-    const { getByText, getByTestId } = render(
+  it("shows the text above the primary button and drops the actions' top margin", async () => {
+    const { getByText, getByTestId } = await render(
       <CustomModal
         {...baseProps}
         toggleModal={jest.fn()}
@@ -241,17 +244,17 @@ describe('CustomModal content', () => {
     );
   });
 
-  it('keeps a top margin on the actions without text above the button', () => {
-    const { getByTestId } = render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
+  it('keeps a top margin on the actions without text above the button', async () => {
+    const { getByTestId } = await render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
 
     expect(ancestorStyleWith(getByTestId('primary-OK'), 'marginTop')).toEqual(
       expect.objectContaining({ rowGap: 12, marginTop: 20 }),
     );
   });
 
-  it("passes the primary button's title, handler, loading and disabled state", () => {
+  it("passes the primary button's title, handler, loading and disabled state", async () => {
     const primaryButtonOnPress = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <CustomModal
         {...baseProps}
         toggleModal={jest.fn()}
@@ -264,13 +267,13 @@ describe('CustomModal content', () => {
     const primary = getByTestId('primary-OK');
     expect(primary.props.loading).toBe(true);
     expect(primary.props.disabled).toBe(true);
-    fireEvent.press(primary);
+    await fireEvent.press(primary);
     expect(primaryButtonOnPress).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the secondary button when given both a title and a handler', () => {
+  it('shows the secondary button when given both a title and a handler', async () => {
     const secondaryButtonOnPress = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <CustomModal
         {...baseProps}
         toggleModal={jest.fn()}
@@ -282,30 +285,30 @@ describe('CustomModal content', () => {
 
     const secondary = getByTestId('secondary-Cancel');
     expect(secondary.props.loading).toBe(true);
-    fireEvent.press(secondary);
+    await fireEvent.press(secondary);
     expect(secondaryButtonOnPress).toHaveBeenCalledTimes(1);
   });
 
-  it('hides the secondary button without a handler', () => {
-    const { queryByTestId } = render(
+  it('hides the secondary button without a handler', async () => {
+    const { queryByTestId } = await render(
       <CustomModal {...baseProps} toggleModal={jest.fn()} secondaryButtonTitle="Cancel" />,
     );
 
     expect(queryByTestId('secondary-Cancel')).toBeNull();
   });
 
-  it('hides the secondary button without a title', () => {
-    const view = render(
+  it('hides the secondary button without a title', async () => {
+    const view = await render(
       <CustomModal {...baseProps} toggleModal={jest.fn()} secondaryButtonOnPress={jest.fn()} />,
     );
 
     expect(
-      view.UNSAFE_root.findAll((n) => String(n.props.testID ?? '').startsWith('secondary-')),
+      view.container.queryAll((n) => String(n.props.testID ?? '').startsWith('secondary-')),
     ).toHaveLength(0);
   });
 
-  it('renders non-scrolling content outside the scroll view', () => {
-    const view = render(
+  it('renders non-scrolling content outside the scroll view', async () => {
+    const view = await render(
       <CustomModal
         {...baseProps}
         toggleModal={jest.fn()}
@@ -313,38 +316,34 @@ describe('CustomModal content', () => {
       />,
     );
 
-    const scroll = view.UNSAFE_getByProps({ persistentScrollbar: true });
-    expect(scroll.findAll((n) => n.props.children === 'Pinned')).toHaveLength(0);
+    const scroll = scrollViewOf(view);
+    expect(within(scroll).queryAllByText('Pinned')).toHaveLength(0);
     expect(view.getByText('Pinned')).toBeTruthy();
   });
 
-  it('uses a black scroll indicator in light mode', () => {
-    const view = render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
+  it('uses a black scroll indicator in light mode', async () => {
+    const view = await render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
 
-    expect(view.UNSAFE_getByProps({ persistentScrollbar: true }).props.indicatorStyle).toBe(
-      'black',
-    );
+    expect(scrollViewOf(view).props.indicatorStyle).toBe('black');
   });
 
-  it('uses a white scroll indicator in dark mode', () => {
+  it('uses a white scroll indicator in dark mode', async () => {
     mockThemeMode = 'dark';
-    const view = render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
+    const view = await render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
 
-    expect(view.UNSAFE_getByProps({ persistentScrollbar: true }).props.indicatorStyle).toBe(
-      'white',
-    );
+    expect(scrollViewOf(view).props.indicatorStyle).toBe('white');
   });
 
-  it('styles the card with the default background and automatic minimum height', () => {
-    const { getByTestId } = render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
+  it('styles the card with the default background and automatic minimum height', async () => {
+    const { getByTestId } = await render(<CustomModal {...baseProps} toggleModal={jest.fn()} />);
 
     expect(cardStyle(getByTestId)).toEqual(
       expect.objectContaining({ backgroundColor: '#f5f5f5', minHeight: 'auto' }),
     );
   });
 
-  it('styles the card with a custom background and minimum height', () => {
-    const { getByTestId } = render(
+  it('styles the card with a custom background and minimum height', async () => {
+    const { getByTestId } = await render(
       <CustomModal
         {...baseProps}
         toggleModal={jest.fn()}
@@ -358,9 +357,9 @@ describe('CustomModal content', () => {
     );
   });
 
-  it('styles the title with the default size, width and alignment on iOS', () => {
+  it('styles the title with the default size, width and alignment on iOS', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
-    const { getByText } = render(
+    const { getByText } = await render(
       <CustomModal {...baseProps} toggleModal={jest.fn()} title="Title" />,
     );
 
@@ -374,9 +373,9 @@ describe('CustomModal content', () => {
     });
   });
 
-  it('styles the title with custom size, width and alignment and a bolder weight on Android', () => {
+  it('styles the title with custom size, width and alignment and a bolder weight on Android', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
-    const { getByText } = render(
+    const { getByText } = await render(
       <CustomModal
         {...baseProps}
         toggleModal={jest.fn()}
@@ -397,15 +396,17 @@ describe('CustomModal content', () => {
     );
   });
 
-  it('adds top padding to the image only when the close icon is hidden', () => {
+  it('adds top padding to the image only when the close icon is hidden', async () => {
     const image = <Text testID="image">img</Text>;
-    const withClose = render(<CustomModal {...baseProps} toggleModal={jest.fn()} image={image} />);
+    const withClose = await render(
+      <CustomModal {...baseProps} toggleModal={jest.fn()} image={image} />,
+    );
     expect(ancestorStyleWith(withClose.getByTestId('image'), 'paddingTop')).toEqual(
       expect.objectContaining({ paddingTop: 0, paddingBottom: 20 }),
     );
-    withClose.unmount();
+    await withClose.unmount();
 
-    const withoutClose = render(
+    const withoutClose = await render(
       <CustomModal
         {...baseProps}
         toggleModal={jest.fn()}

@@ -38,7 +38,7 @@ const baseState: PersistentState = {
 };
 
 const seed = async (accountId = 'sc-migrated-1') => {
-  const { result } = renderHook(() => useSeedMigratedAccountSettings());
+  const { result } = await renderHook(() => useSeedMigratedAccountSettings());
   await act(async () => {
     await result.current.seedMigratedSettings(accountId);
   });
@@ -131,7 +131,7 @@ describe('useSeedMigratedAccountSettings', () => {
     mockFetchLanguage.mockReturnValue(new Promise(() => {}));
     cacheHolds({ displayCurrency: 'EUR', language: 'es' });
 
-    const { result } = renderHook(() => useSeedMigratedAccountSettings());
+    const { result } = await renderHook(() => useSeedMigratedAccountSettings());
     await act(async () => {
       const seeding = result.current.seedMigratedSettings('sc-migrated-1');
       jest.advanceTimersByTime(2000);
@@ -204,7 +204,7 @@ describe('useSeedMigratedAccountSettings', () => {
     mockFetchDisplayCurrency.mockRejectedValue(new Error('offline'));
     mockFetchLanguage.mockRejectedValue(new Error('offline'));
 
-    const { result } = renderHook(() => useSeedMigratedAccountSettings());
+    const { result } = await renderHook(() => useSeedMigratedAccountSettings());
     await act(async () => {
       await expect(result.current.seedMigratedSettings('sc-migrated-1')).resolves.toBeUndefined();
     });

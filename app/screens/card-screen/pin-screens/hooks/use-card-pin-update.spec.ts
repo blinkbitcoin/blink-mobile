@@ -75,7 +75,7 @@ describe('useCardPinUpdate', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useCardPinUpdate());
+    const { result } = await renderHook(() => useCardPinUpdate());
 
     let success = false;
     await act(async () => {
@@ -101,7 +101,7 @@ describe('useCardPinUpdate', () => {
       data: { cardEncryptionPublicKey: null },
     });
 
-    const { result } = renderHook(() => useCardPinUpdate());
+    const { result } = await renderHook(() => useCardPinUpdate());
 
     let success = true;
     await act(async () => {
@@ -123,7 +123,7 @@ describe('useCardPinUpdate', () => {
       error: graphQLErrors('server error'),
     });
 
-    const { result } = renderHook(() => useCardPinUpdate());
+    const { result } = await renderHook(() => useCardPinUpdate());
 
     let success = true;
     await act(async () => {
@@ -140,7 +140,7 @@ describe('useCardPinUpdate', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useCardPinUpdate());
+    const { result } = await renderHook(() => useCardPinUpdate());
 
     let success = true;
     await act(async () => {
@@ -158,7 +158,7 @@ describe('useCardPinUpdate', () => {
   it('returns false and shows toast when no card id', async () => {
     mockCard = undefined;
 
-    const { result } = renderHook(() => useCardPinUpdate());
+    const { result } = await renderHook(() => useCardPinUpdate());
 
     let success = true;
     await act(async () => {
@@ -177,7 +177,7 @@ describe('useCardPinUpdate', () => {
   it('returns false on network error', async () => {
     mockMutate.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHook(() => useCardPinUpdate());
+    const { result } = await renderHook(() => useCardPinUpdate());
 
     let success = true;
     await act(async () => {
@@ -191,7 +191,7 @@ describe('useCardPinUpdate', () => {
   it('returns false without a toast when something other than an Error is thrown', async () => {
     mockMutate.mockRejectedValue('boom');
 
-    const { result } = renderHook(() => useCardPinUpdate());
+    const { result } = await renderHook(() => useCardPinUpdate());
 
     let success = true;
     await act(async () => {
@@ -205,7 +205,7 @@ describe('useCardPinUpdate', () => {
   it('returns false and shows toast when fetching the public key returns no data', async () => {
     mockFetchPublicKey.mockResolvedValue({ data: undefined });
 
-    const { result } = renderHook(() => useCardPinUpdate());
+    const { result } = await renderHook(() => useCardPinUpdate());
 
     let success = true;
     await act(async () => {
@@ -222,7 +222,7 @@ describe('useCardPinUpdate', () => {
   it('returns false and shows toast when the mutation returns no data', async () => {
     mockMutate.mockResolvedValue({ data: undefined });
 
-    const { result } = renderHook(() => useCardPinUpdate());
+    const { result } = await renderHook(() => useCardPinUpdate());
 
     let success = true;
     await act(async () => {
@@ -236,24 +236,24 @@ describe('useCardPinUpdate', () => {
   });
 
   describe('loading', () => {
-    it('is false when neither request is in flight', () => {
-      const { result } = renderHook(() => useCardPinUpdate());
+    it('is false when neither request is in flight', async () => {
+      const { result } = await renderHook(() => useCardPinUpdate());
 
       expect(result.current.loading).toBe(false);
     });
 
-    it('is true while the mutation is in flight', () => {
+    it('is true while the mutation is in flight', async () => {
       mockMutationLoading = true;
 
-      const { result } = renderHook(() => useCardPinUpdate());
+      const { result } = await renderHook(() => useCardPinUpdate());
 
       expect(result.current.loading).toBe(true);
     });
 
-    it('is true while the public key is being fetched', () => {
+    it('is true while the public key is being fetched', async () => {
       mockPublicKeyLoading = true;
 
-      const { result } = renderHook(() => useCardPinUpdate());
+      const { result } = await renderHook(() => useCardPinUpdate());
 
       expect(result.current.loading).toBe(true);
     });

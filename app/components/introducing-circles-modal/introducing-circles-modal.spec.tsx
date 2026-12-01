@@ -39,7 +39,7 @@ const ClientProbe: React.FC = () => {
   return null;
 };
 
-const renderModal = (isVisible: boolean, setIsVisible: (v: boolean) => void) =>
+const renderModal = async (isVisible: boolean, setIsVisible: (v: boolean) => void) =>
   render(
     <MockedProvider>
       <ThemeProvider>
@@ -56,11 +56,11 @@ describe('IntroducingCirclesModal', () => {
     jest.clearAllMocks();
   });
 
-  it('opens itself and marks the modal as shown when it has not been shown yet', () => {
+  it('opens itself and marks the modal as shown when it has not been shown yet', async () => {
     mockUseShownQuery.mockReturnValue({ data: { introducingCirclesModalShown: false } });
     const setIsVisible = jest.fn();
 
-    renderModal(false, setIsVisible);
+    await renderModal(false, setIsVisible);
 
     expect(setIsVisible).toHaveBeenCalledWith(true);
     expect(mockSetShown).toHaveBeenCalledTimes(1);
@@ -68,31 +68,31 @@ describe('IntroducingCirclesModal', () => {
     expect(mockSetShown).toHaveBeenCalledWith(mockProbeClient.mock.lastCall?.[0]);
   });
 
-  it('also opens itself while the query has no data yet', () => {
+  it('also opens itself while the query has no data yet', async () => {
     mockUseShownQuery.mockReturnValue({ data: undefined });
     const setIsVisible = jest.fn();
 
-    renderModal(false, setIsVisible);
+    await renderModal(false, setIsVisible);
 
     expect(setIsVisible).toHaveBeenCalledWith(true);
     expect(mockSetShown).toHaveBeenCalledTimes(1);
   });
 
-  it('stays closed and leaves the flag alone once it has been shown', () => {
+  it('stays closed and leaves the flag alone once it has been shown', async () => {
     mockUseShownQuery.mockReturnValue({ data: { introducingCirclesModalShown: true } });
     const setIsVisible = jest.fn();
 
-    const { queryByText } = renderModal(false, setIsVisible);
+    const { queryByText } = await renderModal(false, setIsVisible);
 
     expect(setIsVisible).not.toHaveBeenCalled();
     expect(mockSetShown).not.toHaveBeenCalled();
     expect(queryByText(LL.Circles.introducingCircles())).toBeNull();
   });
 
-  it('shows the circles introduction with a people icon when visible', () => {
+  it('shows the circles introduction with a people icon when visible', async () => {
     mockUseShownQuery.mockReturnValue({ data: { introducingCirclesModalShown: true } });
 
-    const { getByText } = renderModal(true, jest.fn());
+    const { getByText } = await renderModal(true, jest.fn());
 
     expect(getByText(LL.Circles.introducingCircles())).toBeTruthy();
     expect(getByText(LL.Circles.circlesExplainer())).toBeTruthy();
@@ -105,23 +105,23 @@ describe('IntroducingCirclesModal', () => {
   it.each([
     ['the close button', 'close'],
     ['the backdrop', 'backdrop'],
-  ])('closes when %s is pressed', (_label, testID) => {
+  ])('closes when %s is pressed', async (_label, testID) => {
     mockUseShownQuery.mockReturnValue({ data: { introducingCirclesModalShown: true } });
     const setIsVisible = jest.fn();
 
-    const { getByTestId } = renderModal(true, setIsVisible);
-    fireEvent.press(getByTestId(testID));
+    const { getByTestId } = await renderModal(true, setIsVisible);
+    await fireEvent.press(getByTestId(testID));
 
     expect(setIsVisible).toHaveBeenCalledTimes(1);
     expect(setIsVisible).toHaveBeenCalledWith(false);
   });
 
-  it('closes when View my circles is pressed', () => {
+  it('closes when View my circles is pressed', async () => {
     mockUseShownQuery.mockReturnValue({ data: { introducingCirclesModalShown: true } });
     const setIsVisible = jest.fn();
 
-    const { getByText } = renderModal(true, setIsVisible);
-    fireEvent.press(getByText(LL.Circles.viewMyCircles()));
+    const { getByText } = await renderModal(true, setIsVisible);
+    await fireEvent.press(getByText(LL.Circles.viewMyCircles()));
 
     expect(setIsVisible).toHaveBeenCalledWith(false);
   });

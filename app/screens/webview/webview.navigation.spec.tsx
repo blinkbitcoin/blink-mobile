@@ -100,7 +100,7 @@ const buildRoute = (params: RootStackParamList['webView']): TestRoute => ({
 
 const fiatRoute = buildRoute({ url: 'https://fiat.blink.sv/buy' });
 
-const renderScreen = (route: TestRoute) =>
+const renderScreen = async (route: TestRoute) =>
   render(
     <ThemeProvider theme={theme}>
       <WebViewScreen route={route} />
@@ -120,15 +120,20 @@ const latestHeaderLeft = (): HeaderOptions => {
   return withHeader[withHeader.length - 1];
 };
 
-const pressBack = () => {
+const pressBack = async () => {
   const { headerLeft } = latestHeaderLeft();
-  const header = render(<ThemeProvider theme={theme}>{headerLeft?.()}</ThemeProvider>);
-  fireEvent.press(header.UNSAFE_getByType(jest.requireActual('react-native').TouchableOpacity));
-  header.unmount();
+  const header = await render(<ThemeProvider theme={theme}>{headerLeft?.()}</ThemeProvider>);
+  // The header's one touchable: the host view that takes the touch responder.
+  const touchables = header.container.queryAll(
+    (node) => typeof node.props.onResponderRelease === 'function',
+  );
+  expect(touchables).toHaveLength(1);
+  await fireEvent.press(touchables[0]);
+  await header.unmount();
 };
 
 // The bridge handler is built when a bridge-origin message arrives, so deliver one first.
-const deliverBridgeMessage = (screen: ReturnType<typeof renderScreen>) => {
+const deliverBridgeMessage = (screen: Awaited<ReturnType<typeof renderScreen>>) => {
   screen.getByTestId('webview').props.onMessage({
     nativeEvent: { url: 'https://fiat.blink.sv/buy', data: '{}' },
   });
@@ -148,8 +153,8 @@ describe('WebViewScreen navigation and header', () => {
   });
 
   describe('title', () => {
-    it('uses headerTitle and ignores the initial title', () => {
-      renderScreen(
+    it('uses headerTitle and ignores the initial title', async () => {
+      await renderScreen(
         buildRoute({
           url: 'https://fiat.blink.sv/buy',
           headerTitle: 'Buy',
@@ -160,28 +165,28 @@ describe('WebViewScreen navigation and header', () => {
       expect(titlesSet()).toEqual(['Buy']);
     });
 
-    it('falls back to the initial title', () => {
-      renderScreen(buildRoute({ url: 'https://fiat.blink.sv/buy', initialTitle: 'Initial' }));
+    it('falls back to the initial title', async () => {
+      await renderScreen(buildRoute({ url: 'https://fiat.blink.sv/buy', initialTitle: 'Initial' }));
 
       expect(titlesSet()).toEqual(['Initial']);
     });
 
-    it('sets no title when neither is given', () => {
-      renderScreen(fiatRoute);
+    it('sets no title when neither is given', async () => {
+      await renderScreen(fiatRoute);
 
       expect(titlesSet()).toEqual([]);
     });
 
-    it('follows the page title when there is no headerTitle', () => {
-      const { getByTestId } = renderScreen(fiatRoute);
+    it('follows the page title when there is no headerTitle', async () => {
+      const { getByTestId } = await renderScreen(fiatRoute);
 
-      act(() => {
+      await act(() => {
         getByTestId('webview').props.onNavigationStateChange({
           canGoBack: false,
           title: 'Checkout',
         });
       });
-      act(() => {
+      await act(() => {
         getByTestId('webview').props.onNavigationStateChange({
           canGoBack: false,
           title: '',
@@ -191,12 +196,12 @@ describe('WebViewScreen navigation and header', () => {
       expect(titlesSet()).toEqual(['Checkout']);
     });
 
-    it('keeps headerTitle when the page reports its own title', () => {
-      const { getByTestId } = renderScreen(
+    it('keeps headerTitle when the page reports its own title', async () => {
+      const { getByTestId } = await renderScreen(
         buildRoute({ url: 'https://fiat.blink.sv/buy', headerTitle: 'Buy' }),
       );
 
-      act(() => {
+      await act(() => {
         getByTestId('webview').props.onNavigationStateChange({
           canGoBack: false,
           title: 'Checkout',
@@ -208,8 +213,8 @@ describe('WebViewScreen navigation and header', () => {
   });
 
   describe('back button', () => {
-    it('installs a glass-free header-left item', () => {
-      renderScreen(fiatRoute);
+    it('installs a glass-free header-left item', async () => {
+      await renderScreen(fiatRoute);
 
       const options = latestHeaderLeft();
       expect(options.headerLeft).toEqual(expect.any(Function));
@@ -218,35 +223,35 @@ describe('WebViewScreen navigation and header', () => {
       ]);
     });
 
-    it('leaves the screen when the page has no history', () => {
-      renderScreen(fiatRoute);
+    it('leaves the screen when the page has no history', async () => {
+      await renderScreen(fiatRoute);
 
-      pressBack();
+      await pressBack();
 
       expect(mockGoBack).toHaveBeenCalledTimes(1);
       expect(mockWebViewGoBack).not.toHaveBeenCalled();
     });
 
-    it('goes back inside the page once it reports history', () => {
-      const { getByTestId } = renderScreen(fiatRoute);
+    it('goes back inside the page once it reports history', async () => {
+      const { getByTestId } = await renderScreen(fiatRoute);
 
-      act(() => {
+      await act(() => {
         getByTestId('webview').props.onNavigationStateChange({ canGoBack: true });
       });
-      pressBack();
+      await pressBack();
 
       expect(mockWebViewGoBack).toHaveBeenCalledTimes(1);
       expect(mockGoBack).not.toHaveBeenCalled();
     });
 
-    it('leaves the screen when the page has history but the WebView ref is unset', () => {
+    it('leaves the screen when the page has history but the WebView ref is unset', async () => {
       mockAttachRef = false;
-      const { getByTestId } = renderScreen(fiatRoute);
+      const { getByTestId } = await renderScreen(fiatRoute);
 
-      act(() => {
+      await act(() => {
         getByTestId('webview').props.onNavigationStateChange({ canGoBack: true });
       });
-      pressBack();
+      await pressBack();
 
       expect(mockGoBack).toHaveBeenCalledTimes(1);
       expect(mockWebViewGoBack).not.toHaveBeenCalled();
@@ -254,9 +259,9 @@ describe('WebViewScreen navigation and header', () => {
   });
 
   describe('refused entry', () => {
-    it('goes back when the user dismisses the error alert', () => {
+    it('goes back when the user dismisses the error alert', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-      renderScreen(buildRoute({ url: 'https://evil.example/' }));
+      await renderScreen(buildRoute({ url: 'https://evil.example/' }));
 
       expect(alertSpy).toHaveBeenCalledWith('Error', 'Something went wrong', [
         { text: 'OK', onPress: expect.any(Function) },
@@ -266,12 +271,12 @@ describe('WebViewScreen navigation and header', () => {
       expect(mockGoBack).toHaveBeenCalledTimes(1);
     });
 
-    it('reports an empty allowlist as none when the instance urls are unparseable', () => {
+    it('reports an empty allowlist as none when the instance urls are unparseable', async () => {
       jest.spyOn(Alert, 'alert').mockImplementation(() => {});
       mockKycUrl = 'not a url';
       mockFiatUrl = '';
 
-      renderScreen(fiatRoute);
+      await renderScreen(fiatRoute);
 
       expect(getLogError()).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -283,10 +288,10 @@ describe('WebViewScreen navigation and header', () => {
   });
 
   describe('page load', () => {
-    it('alerts and injects nothing when the WebView is not ready', () => {
+    it('alerts and injects nothing when the WebView is not ready', async () => {
       mockAttachRef = false;
       const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-      const { getByTestId } = renderScreen(fiatRoute);
+      const { getByTestId } = await renderScreen(fiatRoute);
 
       getByTestId('webview').props.onLoadProgress({
         nativeEvent: { progress: 0.9, url: 'https://fiat.blink.sv/buy' },
@@ -296,8 +301,8 @@ describe('WebViewScreen navigation and header', () => {
       expect(mockInjectJavaScript).not.toHaveBeenCalled();
     });
 
-    it('injects the theme mode into the page', () => {
-      const { getByTestId } = renderScreen(fiatRoute);
+    it('injects the theme mode into the page', async () => {
+      const { getByTestId } = await renderScreen(fiatRoute);
 
       getByTestId('webview').props.onLoadProgress({
         nativeEvent: { progress: 0.9, url: 'https://fiat.blink.sv/buy' },
@@ -308,8 +313,8 @@ describe('WebViewScreen navigation and header', () => {
       );
     });
 
-    it('labels an unparseable page url when the bridge is withheld', () => {
-      const { getByTestId } = renderScreen(fiatRoute);
+    it('labels an unparseable page url when the bridge is withheld', async () => {
+      const { getByTestId } = await renderScreen(fiatRoute);
 
       getByTestId('webview').props.onLoadProgress({
         nativeEvent: { progress: 0.9, url: 'about:blank' },
@@ -325,8 +330,8 @@ describe('WebViewScreen navigation and header', () => {
   });
 
   describe('WebLN provider', () => {
-    it('hands the bridge the WebView ref', () => {
-      deliverBridgeMessage(renderScreen(fiatRoute));
+    it('hands the bridge the WebView ref', async () => {
+      deliverBridgeMessage(await renderScreen(fiatRoute));
 
       const [ref] = mockOnMessageHandler.mock.calls[0];
       expect(ref).toEqual({
@@ -335,7 +340,7 @@ describe('WebViewScreen navigation and header', () => {
     });
 
     it('opens the send flow for sendPayment and returns a placeholder preimage', async () => {
-      deliverBridgeMessage(renderScreen(fiatRoute));
+      deliverBridgeMessage(await renderScreen(fiatRoute));
 
       const result = await latestWeblnRequests().sendPayment('lnbc1invoice');
 
@@ -346,7 +351,7 @@ describe('WebViewScreen navigation and header', () => {
     });
 
     it('answers the remaining WebLN calls with placeholder values', async () => {
-      deliverBridgeMessage(renderScreen(fiatRoute));
+      deliverBridgeMessage(await renderScreen(fiatRoute));
       const requests = latestWeblnRequests();
 
       // Stubs: none of these talk to the wallet yet

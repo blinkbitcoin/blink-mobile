@@ -15,10 +15,10 @@ jest.mock('react-native-permissions', () => ({
   },
 }));
 
-const renderButton = (permissionStatus?: 'granted' | 'denied' | 'blocked') => {
+const renderButton = async (permissionStatus?: 'granted' | 'denied' | 'blocked') => {
   const centerOnUser = jest.fn();
   const requestPermissions = jest.fn();
-  const screen = render(
+  const screen = await render(
     <ThemeProvider theme={theme}>
       <LocationButtonCopy
         permissionStatus={permissionStatus}
@@ -31,35 +31,35 @@ const renderButton = (permissionStatus?: 'granted' | 'denied' | 'blocked') => {
 };
 
 describe('LocationButtonCopy', () => {
-  it('centres on the user once location is granted', () => {
-    const { getByTestId, centerOnUser, requestPermissions } = renderButton('granted');
+  it('centres on the user once location is granted', async () => {
+    const { getByTestId, centerOnUser, requestPermissions } = await renderButton('granted');
 
-    fireEvent.press(getByTestId('location-button'));
+    await fireEvent.press(getByTestId('location-button'));
 
     expect(centerOnUser).toHaveBeenCalledTimes(1);
     expect(requestPermissions).not.toHaveBeenCalled();
   });
 
-  it('asks for location while it has not been granted', () => {
-    const { getByTestId, centerOnUser, requestPermissions } = renderButton('denied');
+  it('asks for location while it has not been granted', async () => {
+    const { getByTestId, centerOnUser, requestPermissions } = await renderButton('denied');
 
-    fireEvent.press(getByTestId('location-button'));
-
-    expect(requestPermissions).toHaveBeenCalledTimes(1);
-    expect(centerOnUser).not.toHaveBeenCalled();
-  });
-
-  it('asks for location before any status is known', () => {
-    const { getByTestId, centerOnUser, requestPermissions } = renderButton();
-
-    fireEvent.press(getByTestId('location-button'));
+    await fireEvent.press(getByTestId('location-button'));
 
     expect(requestPermissions).toHaveBeenCalledTimes(1);
     expect(centerOnUser).not.toHaveBeenCalled();
   });
 
-  it('is a round button on the background colour', () => {
-    const { getByTestId } = renderButton('granted');
+  it('asks for location before any status is known', async () => {
+    const { getByTestId, centerOnUser, requestPermissions } = await renderButton();
+
+    await fireEvent.press(getByTestId('location-button'));
+
+    expect(requestPermissions).toHaveBeenCalledTimes(1);
+    expect(centerOnUser).not.toHaveBeenCalled();
+  });
+
+  it('is a round button on the background colour', async () => {
+    const { getByTestId } = await renderButton('granted');
 
     expect(StyleSheet.flatten(getByTestId('location-button').props.style)).toMatchObject({
       width: 44,

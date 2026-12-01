@@ -82,39 +82,39 @@ describe('DefaultWallet', () => {
     });
   });
 
-  it('holds the row on its loader while the region is pending', () => {
+  it('holds the row on its loader while the region is pending', async () => {
     mockIsRegionPending.mockReturnValue(true);
 
-    render(<DefaultWallet />);
+    await render(<DefaultWallet />);
 
     expect(readRowLoading()).toBe(true);
   });
 
-  it('renders the settled row once the region resolves unrestricted', () => {
-    render(<DefaultWallet />);
+  it('renders the settled row once the region resolves unrestricted', async () => {
+    await render(<DefaultWallet />);
 
     expect(readRowLoading()).toBe(false);
   });
 
-  it('renders nothing once the region resolves restricted', () => {
+  it('renders nothing once the region resolves restricted', async () => {
     mockIsRestricted.mockReturnValue(true);
 
-    render(<DefaultWallet />);
+    await render(<DefaultWallet />);
 
     expect(rowMock).not.toHaveBeenCalled();
   });
 
-  it('holds a self-custodial row on the pending region too', () => {
+  it('holds a self-custodial row on the pending region too', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
     mockIsRegionPending.mockReturnValue(true);
 
-    render(<DefaultWallet />);
+    await render(<DefaultWallet />);
 
     expect(readRowLoading()).toBe(true);
   });
 
-  it('titles the custodial row with Bitcoin when the default wallet is the BTC wallet', () => {
-    render(<DefaultWallet />);
+  it('titles the custodial row with Bitcoin when the default wallet is the BTC wallet', async () => {
+    await render(<DefaultWallet />);
 
     expect(readRowProps()).toEqual(
       expect.objectContaining({
@@ -126,7 +126,7 @@ describe('DefaultWallet', () => {
     expect(mockSettingsQuery).toHaveBeenCalledWith({ skip: false });
   });
 
-  it('titles the custodial row with Dollar when the default wallet is not the BTC wallet', () => {
+  it('titles the custodial row with Dollar when the default wallet is not the BTC wallet', async () => {
     mockSettingsQuery.mockReturnValue({
       data: {
         me: {
@@ -142,54 +142,54 @@ describe('DefaultWallet', () => {
       loading: false,
     });
 
-    render(<DefaultWallet />);
+    await render(<DefaultWallet />);
 
     expect(readRowProps().title).toBe('Default wallet: Dollar');
   });
 
-  it('titles the custodial row with Bitcoin while the query has no data yet', () => {
+  it('titles the custodial row with Bitcoin while the query has no data yet', async () => {
     // Both ids are undefined, so they compare equal and the label reads Bitcoin.
     mockSettingsQuery.mockReturnValue({ data: undefined, loading: true });
 
-    render(<DefaultWallet />);
+    await render(<DefaultWallet />);
 
     expect(readRowProps().title).toBe('Default wallet: Bitcoin');
     expect(readRowLoading()).toBe(true);
   });
 
-  it('skips the settings query when the user is not authed', () => {
+  it('skips the settings query when the user is not authed', async () => {
     mockIsAuthed = false;
 
-    render(<DefaultWallet />);
+    await render(<DefaultWallet />);
 
     expect(mockSettingsQuery).toHaveBeenCalledWith({ skip: true });
   });
 
-  it('skips the settings query and ignores its loading for a self-custodial account', () => {
+  it('skips the settings query and ignores its loading for a self-custodial account', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
     mockSettingsQuery.mockReturnValue({ data: undefined, loading: true });
 
-    render(<DefaultWallet />);
+    await render(<DefaultWallet />);
 
     expect(mockSettingsQuery).toHaveBeenCalledWith({ skip: true });
     expect(readRowLoading()).toBe(false);
     expect(readRowProps().title).toBe('Default asset: Bitcoin');
   });
 
-  it('titles a self-custodial row with the currency stored for the active account', () => {
+  it('titles a self-custodial row with the currency stored for the active account', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
     mockPersistentState = {
       activeAccountId: 'sc-1',
       selfCustodialDefaultWalletCurrencyByAccountId: { 'sc-1': 'USD' },
     };
 
-    render(<DefaultWallet />);
+    await render(<DefaultWallet />);
 
     expect(readRowProps().title).toBe('Default asset: Dollar');
   });
 
-  it('navigates to the default wallet screen when the row is pressed', () => {
-    render(<DefaultWallet />);
+  it('navigates to the default wallet screen when the row is pressed', async () => {
+    await render(<DefaultWallet />);
 
     readRowProps().action();
 

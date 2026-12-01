@@ -38,8 +38,8 @@ describe('AmountInputScreenUI', () => {
     jest.clearAllMocks();
   });
 
-  it('renders without error message', () => {
-    const { queryByText, getByTestId } = render(
+  it('renders without error message', async () => {
+    const { queryByText, getByTestId } = await render(
       <AmountInputScreenUI onKeyPress={mockOnKeyPress} />,
     );
 
@@ -47,23 +47,23 @@ describe('AmountInputScreenUI', () => {
     expect(getByTestId('currency-keyboard')).toBeTruthy();
   });
 
-  it('renders with error message', () => {
+  it('renders with error message', async () => {
     const errorMessage = 'Invalid amount';
-    const { getByText } = render(
+    const { getByText } = await render(
       <AmountInputScreenUI errorMessage={errorMessage} onKeyPress={mockOnKeyPress} />,
     );
 
     expect(getByText(errorMessage)).toBeTruthy();
   });
 
-  it('renders CurrencyKeyboard', () => {
-    const { getByTestId } = render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} />);
+  it('renders CurrencyKeyboard', async () => {
+    const { getByTestId } = await render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} />);
 
     expect(getByTestId('currency-keyboard')).toBeTruthy();
   });
 
-  it('passes the disabled flag through to the keyboard', () => {
-    render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} disabled />);
+  it('passes the disabled flag through to the keyboard', async () => {
+    await render(<AmountInputScreenUI onKeyPress={mockOnKeyPress} disabled />);
 
     expect(mockCurrencyKeyboard).toHaveBeenCalledWith(expect.objectContaining({ disabled: true }));
   });

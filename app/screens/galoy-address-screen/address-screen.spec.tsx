@@ -38,7 +38,7 @@ import { GaloyAddressScreen } from '@app/screens/galoy-address-screen';
 
 loadLocale('en');
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -58,9 +58,9 @@ describe('GaloyAddressScreen', () => {
     mockIsAuthed = true;
   });
 
-  it('queries the username from cache first while authed', () => {
+  it('queries the username from cache first while authed', async () => {
     withUsername('alice');
-    renderScreen();
+    await renderScreen();
 
     expect(mockUseAddressScreenQuery).toHaveBeenCalledWith({
       fetchPolicy: 'cache-first',
@@ -68,10 +68,10 @@ describe('GaloyAddressScreen', () => {
     });
   });
 
-  it('skips the query and shows no addresses when not authed', () => {
+  it('skips the query and shows no addresses when not authed', async () => {
     mockIsAuthed = false;
     mockUseAddressScreenQuery.mockReturnValue({ data: undefined });
-    renderScreen();
+    await renderScreen();
 
     expect(mockUseAddressScreenQuery).toHaveBeenCalledWith({
       fetchPolicy: 'cache-first',
@@ -81,17 +81,17 @@ describe('GaloyAddressScreen', () => {
     expect(screen.queryByText('How to use it?')).toBeNull();
   });
 
-  it('shows no addresses when the account has no username', () => {
+  it('shows no addresses when the account has no username', async () => {
     withUsername(null);
-    renderScreen();
+    await renderScreen();
 
     expect(screen.queryByText('Receive payment by using:')).toBeNull();
     expect(screen.queryByText('Your Lightning address')).toBeNull();
   });
 
-  it('lists the lightning address, cash register and paycode for the username', () => {
+  it('lists the lightning address, cash register and paycode for the username', async () => {
     withUsername('alice');
-    renderScreen();
+    await renderScreen();
 
     expect(screen.getByText('Receive payment by using:')).toBeTruthy();
     expect(screen.getByText('Your Lightning address')).toBeTruthy();
@@ -104,13 +104,13 @@ describe('GaloyAddressScreen', () => {
     expect(screen.getAllByTestId('icon-globe')).toHaveLength(2);
   });
 
-  it('passes each address type to its copy action', () => {
+  it('passes each address type to its copy action', async () => {
     withUsername('alice');
-    renderScreen();
+    await renderScreen();
 
     const copyIcons = screen.getAllByTestId('icon-copy-paste');
     for (const icon of copyIcons) {
-      fireEvent.press(icon);
+      await fireEvent.press(icon);
     }
 
     expect(mockCopyToClipboard.mock.calls).toEqual([
@@ -134,17 +134,17 @@ describe('GaloyAddressScreen', () => {
     [0, 'How to use a Lightning address'],
     [1, 'How to use your Cash Register'],
     [2, 'How to use your Paycode'],
-  ])('opens and closes explainer %i from its help link', (index, modalTitle) => {
+  ])('opens and closes explainer %i from its help link', async (index, modalTitle) => {
     withUsername('alice');
-    renderScreen();
+    await renderScreen();
 
     expect(screen.queryByText(modalTitle)).toBeNull();
 
-    fireEvent.press(screen.getAllByText('How to use it?')[index]);
+    await fireEvent.press(screen.getAllByText('How to use it?')[index]);
     expect(screen.getByText(modalTitle)).toBeTruthy();
     expect(screen.getAllByTestId('modal')).toHaveLength(1);
 
-    fireEvent.press(screen.getByTestId('icon-close'));
+    await fireEvent.press(screen.getByTestId('icon-close'));
     expect(screen.queryByText(modalTitle)).toBeNull();
     expect(screen.queryByTestId('modal')).toBeNull();
   });

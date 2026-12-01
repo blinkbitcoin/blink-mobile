@@ -100,7 +100,7 @@ const createMockDetails = (): TransactionDetails => ({
   conversionFee: '$0.00',
 });
 
-const renderWithProviders = (component: React.ReactElement) => {
+const renderWithProviders = async (component: React.ReactElement) => {
   return render(component);
 };
 
@@ -143,24 +143,24 @@ describe('CardTransactionsSection', () => {
   ];
 
   describe('rendering with transactions', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = renderWithProviders(
+    it('renders without crashing', async () => {
+      const { toJSON } = await renderWithProviders(
         <CardTransactionsSection groups={mockTransactionGroups} />,
       );
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the transactions title', () => {
-      const { getByText } = renderWithProviders(
+    it('displays the transactions title', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionsSection groups={mockTransactionGroups} />,
       );
 
       expect(getByText('Transactions')).toBeTruthy();
     });
 
-    it('displays date group labels', () => {
-      const { getByText } = renderWithProviders(
+    it('displays date group labels', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionsSection groups={mockTransactionGroups} />,
       );
 
@@ -168,8 +168,8 @@ describe('CardTransactionsSection', () => {
       expect(getByText('Yesterday')).toBeTruthy();
     });
 
-    it('displays all transaction merchant names', () => {
-      const { getByText } = renderWithProviders(
+    it('displays all transaction merchant names', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionsSection groups={mockTransactionGroups} />,
       );
 
@@ -178,8 +178,8 @@ describe('CardTransactionsSection', () => {
       expect(getByText('Netflix')).toBeTruthy();
     });
 
-    it('displays all transaction amounts', () => {
-      const { getByText } = renderWithProviders(
+    it('displays all transaction amounts', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionsSection groups={mockTransactionGroups} />,
       );
 
@@ -188,8 +188,8 @@ describe('CardTransactionsSection', () => {
       expect(getByText('-$15.99')).toBeTruthy();
     });
 
-    it('displays all transaction time ago values', () => {
-      const { getByText } = renderWithProviders(
+    it('displays all transaction time ago values', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionsSection groups={mockTransactionGroups} />,
       );
 
@@ -198,8 +198,8 @@ describe('CardTransactionsSection', () => {
       expect(getByText('18 hours ago')).toBeTruthy();
     });
 
-    it('displays transaction statuses', () => {
-      const { getAllByText, getByText } = renderWithProviders(
+    it('displays transaction statuses', async () => {
+      const { getAllByText, getByText } = await renderWithProviders(
         <CardTransactionsSection groups={mockTransactionGroups} />,
       );
 
@@ -209,26 +209,26 @@ describe('CardTransactionsSection', () => {
   });
 
   describe('rendering with empty transactions', () => {
-    it('renders without crashing when groups array is empty', () => {
-      const { toJSON } = renderWithProviders(<CardTransactionsSection groups={[]} />);
+    it('renders without crashing when groups array is empty', async () => {
+      const { toJSON } = await renderWithProviders(<CardTransactionsSection groups={[]} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the transactions title when empty', () => {
-      const { getByText } = renderWithProviders(<CardTransactionsSection groups={[]} />);
+    it('displays the transactions title when empty', async () => {
+      const { getByText } = await renderWithProviders(<CardTransactionsSection groups={[]} />);
 
       expect(getByText('Transactions')).toBeTruthy();
     });
 
-    it('displays empty state message when no transactions', () => {
-      const { getByText } = renderWithProviders(<CardTransactionsSection groups={[]} />);
+    it('displays empty state message when no transactions', async () => {
+      const { getByText } = await renderWithProviders(<CardTransactionsSection groups={[]} />);
 
       expect(getByText('No transactions yet')).toBeTruthy();
     });
 
-    it('does not display date labels when empty', () => {
-      const { queryByText } = renderWithProviders(<CardTransactionsSection groups={[]} />);
+    it('does not display date labels when empty', async () => {
+      const { queryByText } = await renderWithProviders(<CardTransactionsSection groups={[]} />);
 
       expect(queryByText('Today')).toBeNull();
       expect(queryByText('Yesterday')).toBeNull();
@@ -252,8 +252,8 @@ describe('CardTransactionsSection', () => {
       },
     ];
 
-    it('renders single group correctly', () => {
-      const { getByText, queryByText } = renderWithProviders(
+    it('renders single group correctly', async () => {
+      const { getByText, queryByText } = await renderWithProviders(
         <CardTransactionsSection groups={singleGroupTransactions} />,
       );
 
@@ -304,8 +304,8 @@ describe('CardTransactionsSection', () => {
       },
     ];
 
-    it('renders all transactions in a single group', () => {
-      const { getByText } = renderWithProviders(
+    it('renders all transactions in a single group', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionsSection groups={multipleTransactionsGroup} />,
       );
 
@@ -315,8 +315,8 @@ describe('CardTransactionsSection', () => {
       expect(getByText('Store D')).toBeTruthy();
     });
 
-    it('displays correct amounts for all transactions', () => {
-      const { getByText } = renderWithProviders(
+    it('displays correct amounts for all transactions', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionsSection groups={multipleTransactionsGroup} />,
       );
 
@@ -357,8 +357,8 @@ describe('CardTransactionsSection', () => {
       },
     ];
 
-    it('displays custom date formats correctly', () => {
-      const { getByText } = renderWithProviders(
+    it('displays custom date formats correctly', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionsSection groups={differentDatesGroups} />,
       );
 

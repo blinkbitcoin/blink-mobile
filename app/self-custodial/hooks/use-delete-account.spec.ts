@@ -107,15 +107,15 @@ describe('useDeleteAccount', () => {
     mockReloadSelfCustodialAccounts.mockResolvedValue(undefined);
   });
 
-  it('starts in idle state with no error', () => {
-    const { result } = renderHook(() => useDeleteAccount());
+  it('starts in idle state with no error', async () => {
+    const { result } = await renderHook(() => useDeleteAccount());
 
     expect(result.current.state).toBe('idle');
     expect(result.current.error).toBeNull();
   });
 
   it("disconnects SDK, wipes mnemonic, and returns 'logged-out' when no fallback account exists", async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let outcome: string | undefined;
     await act(async () => {
@@ -133,7 +133,7 @@ describe('useDeleteAccount', () => {
 
   it("wipes the active network's storage directory, not a hardcoded one, when deleting on mainnet", async () => {
     mockNetwork = mockSparkNetwork.Mainnet;
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -144,7 +144,7 @@ describe('useDeleteAccount', () => {
 
   it("switches to the custodial account and returns 'switched-to-custodial' when a custodial account exists", async () => {
     mockUseHasCustodialAccount.mockReturnValue(true);
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let outcome: string | undefined;
     await act(async () => {
@@ -168,7 +168,7 @@ describe('useDeleteAccount', () => {
       reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
     });
 
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let outcome: string | undefined;
     await act(async () => {
@@ -191,7 +191,7 @@ describe('useDeleteAccount', () => {
       reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
     });
 
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let outcome: string | undefined;
     await act(async () => {
@@ -205,7 +205,7 @@ describe('useDeleteAccount', () => {
 
   it('skips disconnect when sdk is null but still wipes the mnemonic and returns an outcome', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let outcome: string | undefined;
     await act(async () => {
@@ -219,7 +219,7 @@ describe('useDeleteAccount', () => {
 
   it('does not abort the flow when disconnectSdk rejects (logs and continues)', async () => {
     mockDisconnectSdk.mockRejectedValue(new Error('disconnect failed'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let outcome: string | undefined;
     await act(async () => {
@@ -234,7 +234,7 @@ describe('useDeleteAccount', () => {
 
   it('captures the error and returns undefined when deleteMnemonicForAccount fails', async () => {
     mockDeleteMnemonicForAccount.mockRejectedValue(new Error('storage error'));
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     let outcome: string | undefined;
     await act(async () => {
@@ -260,7 +260,7 @@ describe('useDeleteAccount', () => {
       reloadSelfCustodialAccounts: mockReloadSelfCustodialAccounts,
     });
 
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -278,7 +278,7 @@ describe('useDeleteAccount', () => {
   });
 
   it('clears activeAccountId BEFORE disconnecting when no fallback exists (logged-out path)', async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -295,7 +295,7 @@ describe('useDeleteAccount', () => {
 
   it('switches to the custodial account BEFORE disconnecting (custodial-fallback path)', async () => {
     mockUseHasCustodialAccount.mockReturnValue(true);
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
 
     await act(async () => {
       await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);
@@ -332,7 +332,7 @@ describe('useDeleteAccount — persistent state, storage and odd errors', () => 
   });
 
   const deleteActive = async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
     let outcome: string | undefined;
     await act(async () => {
       outcome = await result.current.deleteWallet(TEST_SC_ACCOUNT_ID);

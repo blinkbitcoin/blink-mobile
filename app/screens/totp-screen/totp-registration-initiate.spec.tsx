@@ -40,7 +40,7 @@ import { TotpRegistrationInitiateScreen } from '@app/screens/totp-screen/totp-re
 loadLocale('en');
 
 const renderScreen = async () => {
-  const utils = render(
+  const utils = await render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
         <TotpRegistrationInitiateScreen />
@@ -68,9 +68,9 @@ describe('TotpRegistrationInitiateScreen', () => {
     alertSpy.mockRestore();
   });
 
-  it('shows a spinner and none of the secret while the registration is starting', () => {
+  it('shows a spinner and none of the secret while the registration is starting', async () => {
     mockInitiate.mockReturnValue(new Promise(() => {}));
-    render(
+    await render(
       <ThemeProvider>
         <TypesafeI18n locale="en">
           <TotpRegistrationInitiateScreen />
@@ -114,7 +114,7 @@ describe('TotpRegistrationInitiateScreen', () => {
     );
     await renderScreen();
 
-    fireEvent.press(screen.getByText('Next'));
+    await fireEvent.press(screen.getByText('Next'));
 
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationValidate', {
       totpRegistrationId: 'reg-1',

@@ -7,8 +7,7 @@ import {
 } from '@app/store/persistent-state/state-migrations';
 import { getTxLastSeenIds } from '@app/store/persistent-state/tx-last-seen';
 import { type NormalizedTransaction, PaymentType } from '@app/types/transaction';
-import { renderHook } from '@testing-library/react-hooks';
-import { render } from '@testing-library/react-native';
+import { render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 jest.mock('@rn-vui/themed', () => {
@@ -190,7 +189,7 @@ const SELF_CUSTODIAL_ACCOUNT_ID = 'self-custodial-account';
 const buildWalletTransaction = (id: string): NormalizedTransaction =>
   ({ id, paymentType: PaymentType.Spark }) as NormalizedTransaction;
 
-const renderDetail = (txid: string) => {
+const renderDetail = async (txid: string) => {
   mockUseFragment.mockReturnValue({
     data: {
       __typename: 'Transaction',
@@ -245,14 +244,14 @@ describe('TransactionDetailScreen seen state', () => {
       mockSelfCustodialFragments.mockReturnValue(SELF_CUSTODIAL_FRAGMENTS);
     });
 
-    it('maps the same wallet list home reads, so both resolve the same newest tx', () => {
-      renderDetail('sc-btc-new');
+    it('maps the same wallet list home reads, so both resolve the same newest tx', async () => {
+      await renderDetail('sc-btc-new');
 
       expect(mockSelfCustodialFragments).toHaveBeenCalledWith(walletTransactions);
     });
 
-    it('marks the newest transaction as seen on device when it is the one opened', () => {
-      renderDetail('sc-btc-new');
+    it('marks the newest transaction as seen on device when it is the one opened', async () => {
+      await renderDetail('sc-btc-new');
 
       expect(getTxLastSeenIds(mockPersistentState)).toEqual({
         btcId: 'sc-btc-new',
@@ -261,10 +260,10 @@ describe('TransactionDetailScreen seen state', () => {
       expect(markTxLastSeenId).not.toHaveBeenCalled();
     });
 
-    it('clears the home badge for the same account once the detail marked it seen', () => {
-      renderDetail('sc-btc-new');
+    it('clears the home badge for the same account once the detail marked it seen', async () => {
+      await renderDetail('sc-btc-new');
 
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useTransactionSeenState({
           accountId: '',
           isSelfCustodial: true,
@@ -276,15 +275,15 @@ describe('TransactionDetailScreen seen state', () => {
       expect(result.current.hasUnseenUsdTx).toBe(true);
     });
 
-    it('leaves an older transaction unseen so the badge keeps pointing at the newest', () => {
-      renderDetail('sc-btc-old');
+    it('leaves an older transaction unseen so the badge keeps pointing at the newest', async () => {
+      await renderDetail('sc-btc-old');
 
       expect(mockUpdateState).not.toHaveBeenCalled();
       expect(getTxLastSeenIds(mockPersistentState)).toEqual({ btcId: '', usdId: '' });
     });
 
-    it('marks the currency of the transaction that was opened', () => {
-      renderDetail('sc-usd-new');
+    it('marks the currency of the transaction that was opened', async () => {
+      await renderDetail('sc-usd-new');
 
       expect(getTxLastSeenIds(mockPersistentState)).toEqual({
         btcId: '',
@@ -312,14 +311,14 @@ describe('TransactionDetailScreen seen state', () => {
       });
     });
 
-    it('never maps wallet transactions', () => {
-      renderDetail('sc-btc-new');
+    it('never maps wallet transactions', async () => {
+      await renderDetail('sc-btc-new');
 
       expect(mockSelfCustodialFragments).toHaveBeenCalledWith([]);
     });
 
-    it('marks seen through the Apollo cache instead of the device store', () => {
-      renderDetail('sc-btc-new');
+    it('marks seen through the Apollo cache instead of the device store', async () => {
+      await renderDetail('sc-btc-new');
 
       expect(markTxLastSeenId).toHaveBeenCalledWith({
         client: mockApolloClient,

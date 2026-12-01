@@ -105,7 +105,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
     );
   });
 
-  it('surfaces a wallet-not-connected error after the bounded wait when the SDK never connects (C1)', () => {
+  it('surfaces a wallet-not-connected error after the bounded wait when the SDK never connects (C1)', async () => {
     jest.useFakeTimers();
     try {
       mockUsePayments.mockReturnValue({
@@ -113,11 +113,11 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
         lnurlWithdraw: undefined,
       });
 
-      const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+      const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
       expect(result.current.errorMessage).toBe('');
 
-      act(() => {
+      await act(() => {
         jest.advanceTimersByTime(10_000);
       });
 
@@ -132,7 +132,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
   it('sets paid=true when the self-custodial adapter resolves with Success', async () => {
     mockLnurlWithdraw.mockResolvedValue({ status: PaymentResultStatus.Success });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -143,7 +143,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
   it('forwards sats limits as msats (sats * 1000) plus passes through callback / k1 / description / amount and an AbortSignal', async () => {
     mockLnurlWithdraw.mockResolvedValue({ status: PaymentResultStatus.Success });
 
-    renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -164,7 +164,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
       errors: [{ message: 'sc_insufficient_funds' }],
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -179,7 +179,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
       errors: [{ message: 'unknown_code' }],
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -195,12 +195,12 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
         }),
     );
 
-    const { unmount } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { unmount } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
     expect(observedSignal?.aborted).toBe(false);
-    unmount();
+    await unmount();
     expect(observedSignal?.aborted).toBe(true);
   });
 
@@ -219,10 +219,10 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
         }),
     );
 
-    const { unmount } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { unmount } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
     await flushEffects();
 
-    unmount();
+    await unmount();
 
     await act(async () => {
       resolveAdapter({
@@ -239,7 +239,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
   it('sets pending=true (no error) when the self-custodial adapter resolves Pending (C2)', async () => {
     mockLnurlWithdraw.mockResolvedValue({ status: PaymentResultStatus.Pending });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -254,7 +254,7 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
       errors: [{ message: 'sc_invalid_input', reason: 'Voucher already claimed' }],
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -275,13 +275,13 @@ describe('useLnurlWithdrawRedemption — self-custodial branch', () => {
       )
       .mockResolvedValueOnce({ status: PaymentResultStatus.Success });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: typeof defaultParams) => useLnurlWithdrawRedemption(props),
       { initialProps: defaultParams },
     );
     await flushEffects();
 
-    rerender({ ...defaultParams, amountSats: 3000 });
+    await rerender({ ...defaultParams, amountSats: 3000 });
     await flushEffects();
 
     await act(async () => {
@@ -313,7 +313,7 @@ describe('useLnurlWithdrawRedemption — self-custodial failures', () => {
   it('falls back to the redeeming error when the adapter rejects', async () => {
     mockLnurlWithdraw.mockRejectedValue(new Error('bridge crashed'));
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -331,9 +331,9 @@ describe('useLnurlWithdrawRedemption — self-custodial failures', () => {
         }),
     );
 
-    const { unmount } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { unmount } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
     await flushEffects();
-    unmount();
+    await unmount();
 
     await act(async () => {
       rejectAdapter(new Error('aborted'));
@@ -346,7 +346,7 @@ describe('useLnurlWithdrawRedemption — self-custodial failures', () => {
   it('translates an undefined code and leaves the reason empty when the failure carries no errors', async () => {
     mockLnurlWithdraw.mockResolvedValue({ status: PaymentResultStatus.Failed });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -377,7 +377,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
   });
 
   it('does not attempt the custodial mutation when walletId is missing', async () => {
-    renderHook(() => useLnurlWithdrawRedemption({ ...defaultParams, walletId: undefined }));
+    await renderHook(() => useLnurlWithdrawRedemption({ ...defaultParams, walletId: undefined }));
 
     await flushEffects();
 
@@ -385,7 +385,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
   });
 
   it('dispatches the custodial lnInvoiceCreate mutation with walletId, amountSats and the description as memo', async () => {
-    renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -414,7 +414,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       json: async () => ({ status: 'OK' }),
     });
 
-    renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -434,7 +434,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       data: { lnInvoiceCreate: { invoice, errors: [] } },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useLnurlWithdrawRedemption({
         ...defaultParams,
         callback: 'http://example.com/lnurl/withdraw',
@@ -457,7 +457,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'OK' }) });
     mockUseLnUpdateHashPaid.mockReturnValue('hash-A');
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -471,7 +471,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       data: { lnInvoiceCreate: { invoice: null, errors: [{ message: 'boom' }] } },
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -489,7 +489,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       json: async () => ({ status: 'ERROR', reason: 'voucher already used' }),
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -508,7 +508,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       text: async () => '500',
     });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -521,7 +521,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
       data: { lnInvoiceCreate: { invoice: null, errors: [{ message: 'boom' }] } },
     });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: typeof defaultParams) => useLnurlWithdrawRedemption(props),
       { initialProps: defaultParams },
     );
@@ -535,7 +535,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'OK' }) });
     mockUseLnUpdateHashPaid.mockReturnValue('hash-B');
 
-    rerender({ ...defaultParams, amountSats: 3000 });
+    await rerender({ ...defaultParams, amountSats: 3000 });
     await flushEffects();
     await flushEffects();
 
@@ -551,7 +551,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'OK' }) });
     mockUseLnUpdateHashPaid.mockReturnValue('different-hash');
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -564,7 +564,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
   it('reports the missing data when the mutation resolves without any', async () => {
     mockLnInvoiceCreate.mockResolvedValueOnce({ data: undefined });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -576,7 +576,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
   it('shows the stringified error when the mutation rejects', async () => {
     mockLnInvoiceCreate.mockRejectedValueOnce(new Error('network down'));
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
 
@@ -591,7 +591,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
     });
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'ok' }) });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -603,7 +603,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
   });
 
   it('does not submit anything when the mutation returns neither invoice nor errors', async () => {
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();
@@ -623,7 +623,7 @@ describe('useLnurlWithdrawRedemption — custodial branch', () => {
     });
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => body });
 
-    const { result } = renderHook(() => useLnurlWithdrawRedemption(defaultParams));
+    const { result } = await renderHook(() => useLnurlWithdrawRedemption(defaultParams));
 
     await flushEffects();
     await flushEffects();

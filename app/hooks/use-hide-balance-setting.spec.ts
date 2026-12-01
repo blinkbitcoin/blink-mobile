@@ -20,24 +20,24 @@ describe('useHideBalanceSetting', () => {
     mockPersistentState = {};
   });
 
-  it('reads the setting as off when it was never stored', () => {
-    const { result } = renderHook(() => useHideBalanceSetting());
+  it('reads the setting as off when it was never stored', async () => {
+    const { result } = await renderHook(() => useHideBalanceSetting());
 
     expect(result.current.alwaysHideBalance).toBe(false);
   });
 
-  it('reads the stored setting', () => {
+  it('reads the stored setting', async () => {
     mockPersistentState = { alwaysHideBalance: true };
 
-    const { result } = renderHook(() => useHideBalanceSetting());
+    const { result } = await renderHook(() => useHideBalanceSetting());
 
     expect(result.current.alwaysHideBalance).toBe(true);
   });
 
-  it('writes the setting onto the previous state and keeps the rest', () => {
-    const { result } = renderHook(() => useHideBalanceSetting());
+  it('writes the setting onto the previous state and keeps the rest', async () => {
+    const { result } = await renderHook(() => useHideBalanceSetting());
 
-    act(() => {
+    await act(() => {
       result.current.setAlwaysHideBalance(true);
     });
 
@@ -49,10 +49,10 @@ describe('useHideBalanceSetting', () => {
     expect(prev.alwaysHideBalance).toBe(false);
   });
 
-  it('leaves a missing state missing', () => {
-    const { result } = renderHook(() => useHideBalanceSetting());
+  it('leaves a missing state missing', async () => {
+    const { result } = await renderHook(() => useHideBalanceSetting());
 
-    act(() => {
+    await act(() => {
       result.current.setAlwaysHideBalance(false);
     });
 
@@ -60,8 +60,8 @@ describe('useHideBalanceSetting', () => {
     expect(updater(undefined)).toBeUndefined();
   });
 
-  it('keeps the setter stable across renders', () => {
-    const { result, rerender } = renderHook(() => useHideBalanceSetting());
+  it('keeps the setter stable across renders', async () => {
+    const { result, rerender } = await renderHook(() => useHideBalanceSetting());
     const first = result.current.setAlwaysHideBalance;
 
     rerender({});

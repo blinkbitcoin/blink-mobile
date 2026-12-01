@@ -164,11 +164,11 @@ describe('useAutoConvertListener — live trigger', () => {
     jest.clearAllMocks();
   });
 
-  it('does nothing when there is no lastReceivedPaymentId', () => {
+  it('does nothing when there is no lastReceivedPaymentId', async () => {
     const sdk = makeSdk();
     setupDefaults(sdk);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     expect(sdk.getPayment).not.toHaveBeenCalled();
   });
@@ -189,7 +189,7 @@ describe('useAutoConvertListener — live trigger', () => {
     const record = makeRecord({ paymentRequest: 'lnbc1dollar' });
     mockFindPendingAutoConvert.mockResolvedValue(record);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
@@ -220,7 +220,7 @@ describe('useAutoConvertListener — live trigger', () => {
     });
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1dollar' }));
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
     await Promise.resolve();
 
     expect(sdk.getPayment).not.toHaveBeenCalled();
@@ -243,12 +243,12 @@ describe('useAutoConvertListener — live trigger', () => {
     });
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1dollar' }));
 
-    const { rerender } = renderHook(() => useAutoConvertListener());
+    const { rerender } = await renderHook(() => useAutoConvertListener());
     await Promise.resolve();
     expect(mockExecuteAutoConvert).not.toHaveBeenCalled();
 
     mockIsAnonMode = false;
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
@@ -269,7 +269,7 @@ describe('useAutoConvertListener — live trigger', () => {
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1' }));
     mockExecuteAutoConvert.mockResolvedValue({ status: AutoConvertStatus.Failed });
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalled();
@@ -291,7 +291,7 @@ describe('useAutoConvertListener — live trigger', () => {
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1' }));
     mockWaitForPaymentCompleted.mockResolvedValue(false);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockWaitForPaymentCompleted).toHaveBeenCalled();
@@ -313,7 +313,7 @@ describe('useAutoConvertListener — live trigger', () => {
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1' }));
     mockExecuteAutoConvert.mockResolvedValue({ status: AutoConvertStatus.Failed });
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalled();
@@ -334,7 +334,7 @@ describe('useAutoConvertListener — live trigger', () => {
     });
     mockFindPendingAutoConvert.mockResolvedValue(undefined);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockFindPendingAutoConvert).toHaveBeenCalled();
@@ -358,7 +358,7 @@ describe('useAutoConvertListener — live trigger', () => {
       makeRecord({ paymentRequest: 'lnbc1', attempts: 3 }),
     );
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockRemovePendingAutoConvert).toHaveBeenCalledWith('lnbc1');
@@ -383,7 +383,7 @@ describe('useAutoConvertListener — live trigger', () => {
       .mockResolvedValueOnce(makeRecord({ paymentRequest: 'lnbc1', attempts: 2 }))
       .mockResolvedValueOnce(makeRecord({ paymentRequest: 'lnbc1', attempts: 3 }));
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockRemovePendingAutoConvert).toHaveBeenCalledWith('lnbc1');
@@ -405,7 +405,7 @@ describe('useAutoConvertListener — live trigger', () => {
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1' }));
     mockExecuteAutoConvert.mockResolvedValue({ status: AutoConvertStatus.Failed });
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalled();
@@ -429,7 +429,7 @@ describe('useAutoConvertListener — live trigger', () => {
       status: AutoConvertStatus.AlreadyConverted,
     });
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockRemovePendingAutoConvert).toHaveBeenCalledWith('lnbc1');
@@ -451,7 +451,7 @@ describe('useAutoConvertListener — live trigger', () => {
       status: AutoConvertStatus.SkippedStableBalanceActive,
     });
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalled();
@@ -473,7 +473,7 @@ describe('useAutoConvertListener — live trigger', () => {
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1' }));
     mockWaitForPaymentCompleted.mockResolvedValue(false);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockWaitForPaymentCompleted).toHaveBeenCalled();
@@ -495,7 +495,7 @@ describe('useAutoConvertListener — live trigger', () => {
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1' }));
     mockWaitForPaymentCompleted.mockResolvedValue(false);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockWaitForPaymentCompleted).toHaveBeenCalled();
@@ -516,14 +516,14 @@ describe('useAutoConvertListener — live trigger', () => {
     });
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1' }));
 
-    const { rerender } = renderHook(() => useAutoConvertListener());
+    const { rerender } = await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
     });
 
-    rerender({});
-    rerender({});
+    await rerender({});
+    await rerender({});
 
     expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
   });
@@ -546,7 +546,7 @@ describe('useAutoConvertListener — live trigger', () => {
     });
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1' }));
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockWaitForPaymentCompleted).toHaveBeenCalled();
@@ -571,7 +571,7 @@ describe('useAutoConvertListener — live trigger', () => {
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1B' }));
     mockFindRecentConversionId.mockResolvedValue('conv-pid-B');
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockMarkAutoConvertPairing).toHaveBeenCalledTimes(1);
@@ -603,7 +603,7 @@ describe('useAutoConvertListener — live trigger', () => {
       },
     ]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
@@ -633,7 +633,7 @@ describe('useAutoConvertListener — live trigger', () => {
       },
     ]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockRemovePendingAutoConvert).toHaveBeenCalledWith('lnbc1B');
@@ -655,7 +655,7 @@ describe('useAutoConvertListener — live trigger', () => {
     });
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1boot' }));
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
@@ -681,7 +681,7 @@ describe('useAutoConvertListener — mount replay', () => {
     setupDefaults(sdk);
     mockListPendingAutoConverts.mockResolvedValue([makeRecord({ paymentRequest: 'lnbc1pending' })]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
@@ -699,12 +699,12 @@ describe('useAutoConvertListener — mount replay', () => {
     mockIsAnonMode = true;
     mockListPendingAutoConverts.mockResolvedValue([makeRecord({ paymentRequest: 'lnbc1pending' })]);
 
-    const { rerender } = renderHook(() => useAutoConvertListener());
+    const { rerender } = await renderHook(() => useAutoConvertListener());
     await Promise.resolve();
     expect(mockListPendingAutoConverts).not.toHaveBeenCalled();
 
     mockIsAnonMode = false;
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
@@ -720,17 +720,17 @@ describe('useAutoConvertListener — mount replay', () => {
     setupDefaults(sdk);
     mockListPendingAutoConverts.mockResolvedValue([]);
 
-    const { rerender } = renderHook(() => useAutoConvertListener());
+    const { rerender } = await renderHook(() => useAutoConvertListener());
     await waitFor(() => {
       expect(mockListPendingAutoConverts).toHaveBeenCalledTimes(1);
     });
 
     mockIsAnonMode = true;
-    rerender({});
+    await rerender({});
 
     mockIsAnonMode = false;
     mockListPendingAutoConverts.mockResolvedValue([makeRecord({ paymentRequest: 'lnbc1pending' })]);
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
@@ -742,7 +742,7 @@ describe('useAutoConvertListener — mount replay', () => {
     setupDefaults(sdk);
     mockListPendingAutoConverts.mockResolvedValue([makeRecord({ paymentRequest: 'lnbc1unseen' })]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockListPendingAutoConverts).toHaveBeenCalled();
@@ -770,7 +770,7 @@ describe('useAutoConvertListener — mount replay', () => {
     setupDefaults(sdk);
     mockListPendingAutoConverts.mockResolvedValue([makeRecord({ paymentRequest: recordInvoice })]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalled();
@@ -784,7 +784,7 @@ describe('useAutoConvertListener — mount replay', () => {
       makeRecord({ paymentRequest: 'lnbc1unseen', attempts: 0 }),
     ]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockRecordAutoConvertAttempt).toHaveBeenCalledWith('lnbc1unseen', expect.any(Number));
@@ -800,7 +800,7 @@ describe('useAutoConvertListener — mount replay', () => {
       makeRecord({ paymentRequest: 'lnbc1capped', attempts: 2 }),
     ]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockRemovePendingAutoConvert).toHaveBeenCalledWith('lnbc1capped');
@@ -813,7 +813,7 @@ describe('useAutoConvertListener — mount replay', () => {
     setupDefaults(sdk);
     mockListPendingAutoConverts.mockResolvedValue([]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockListPendingAutoConverts).toHaveBeenCalled();
@@ -846,7 +846,7 @@ describe('useAutoConvertListener — mount replay', () => {
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc1' }));
     mockListPendingAutoConverts.mockResolvedValue([makeRecord({ paymentRequest: 'lnbc1' })]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalled();
@@ -889,7 +889,7 @@ describe('useAutoConvertListener — mount replay', () => {
       .mockImplementationOnce(() => firstSettled)
       .mockResolvedValueOnce(true);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     // The reduce chain awaits the first record's processing before starting
     // the second; until we resolve the first, the second must not have started.
@@ -923,7 +923,7 @@ describe('useAutoConvertListener — mount replay', () => {
       status: AutoConvertStatus.SkippedBelowMin,
     });
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockRemovePendingAutoConvert).toHaveBeenCalledWith('lnbc1low');
@@ -962,7 +962,7 @@ describe('useAutoConvertListener — isRetryableNow gate', () => {
       }),
     );
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockFindPendingAutoConvert).toHaveBeenCalled();
@@ -991,7 +991,7 @@ describe('useAutoConvertListener — isRetryableNow gate', () => {
       }),
     );
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
@@ -1016,7 +1016,7 @@ describe('useAutoConvertListener — isRetryableNow gate', () => {
       }),
     );
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
@@ -1038,7 +1038,7 @@ describe('useAutoConvertListener — isRetryableNow gate', () => {
       }),
     ]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockListPendingAutoConverts).toHaveBeenCalled();
@@ -1063,7 +1063,7 @@ describe('useAutoConvertListener — isRetryableNow gate', () => {
       }),
     ]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockExecuteAutoConvert).toHaveBeenCalledTimes(1);
@@ -1089,7 +1089,7 @@ describe('useAutoConvertListener — bounded Sets', () => {
     });
     mockFindPendingAutoConvert.mockResolvedValue(undefined);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockAddBounded).toHaveBeenCalledWith(expect.any(Set), 'pid-lnbc1', 200);
@@ -1111,7 +1111,7 @@ describe('useAutoConvertListener — bounded Sets', () => {
     });
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc-bounded' }));
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockAddBounded).toHaveBeenCalledWith(expect.any(Set), 'lnbc-bounded', 50);
@@ -1139,7 +1139,7 @@ describe('useAutoConvertListener — guards and error reporting', () => {
     setupDefaults(makeSdk());
     withReceived(null);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
     await Promise.resolve();
 
     expect(mockListPendingAutoConverts).not.toHaveBeenCalled();
@@ -1153,7 +1153,7 @@ describe('useAutoConvertListener — guards and error reporting', () => {
     withReceived(sdk);
     mockUsePriceConversion.mockReturnValue({ convertMoneyAmount: undefined });
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
     await Promise.resolve();
 
     expect(sdk.getPayment).not.toHaveBeenCalled();
@@ -1167,7 +1167,7 @@ describe('useAutoConvertListener — guards and error reporting', () => {
     setupDefaults(sdk);
     withReceived(sdk);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(reportedMessages()).toContain('getPayment exploded');
@@ -1188,7 +1188,7 @@ describe('useAutoConvertListener — guards and error reporting', () => {
     setupDefaults(sdk);
     withReceived(sdk);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(sdk.getPayment).toHaveBeenCalledTimes(1);
@@ -1205,7 +1205,7 @@ describe('useAutoConvertListener — guards and error reporting', () => {
     setupDefaults(sdk);
     withReceived(sdk, 'pid-once');
 
-    const { rerender } = renderHook(() => useAutoConvertListener());
+    const { rerender } = await renderHook(() => useAutoConvertListener());
     await waitFor(() => {
       expect(mockFindPendingAutoConvert).toHaveBeenCalledWith('lnbc-once');
     });
@@ -1218,7 +1218,7 @@ describe('useAutoConvertListener — guards and error reporting', () => {
       ...baseRemoteConfig,
       autoConvertMaxAttempts: 9,
     });
-    rerender({});
+    await rerender({});
     await Promise.resolve();
 
     expect(sdk.getPayment).toHaveBeenCalledTimes(1);
@@ -1234,7 +1234,7 @@ describe('useAutoConvertListener — guards and error reporting', () => {
     mockFindPendingAutoConvert.mockResolvedValue(makeRecord({ paymentRequest: 'lnbc-refresh' }));
     mockRefreshWallets.mockRejectedValue(new Error('refresh exploded'));
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(reportedMessages()).toContain('refresh exploded');
@@ -1251,7 +1251,7 @@ describe('useAutoConvertListener — guards and error reporting', () => {
       makeRecord({ paymentRequest: 'lnbc-replay', attempts: 0 }),
     ]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockRecordAutoConvertAttempt).toHaveBeenCalledWith('lnbc-replay', expect.any(Number));
@@ -1273,7 +1273,7 @@ describe('useAutoConvertListener — guards and error reporting', () => {
       { receivePaymentId: 'pid-lnbc-paired', conversionPaymentId: 'conv-1' },
     ]);
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(mockRemovePendingAutoConvert).toHaveBeenCalledWith('lnbc-paired');
@@ -1287,7 +1287,7 @@ describe('useAutoConvertListener — guards and error reporting', () => {
     setupDefaults(sdk);
     mockPruneExpiredAutoConverts.mockRejectedValue(new Error('prune exploded'));
 
-    renderHook(() => useAutoConvertListener());
+    await renderHook(() => useAutoConvertListener());
 
     await waitFor(() => {
       expect(reportedMessages()).toContain('prune exploded');

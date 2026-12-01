@@ -4,7 +4,6 @@ import theme from '@app/rne-theme/theme';
 
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
-import { TouchableOpacity } from 'react-native';
 
 // A TextInput that never attaches its ref leaves textInputRef.current null, the
 // only way to reach the guard in focusTextInput.
@@ -25,8 +24,8 @@ import { NoteInput } from '@app/components/note-input/note-input';
 loadLocale('en');
 
 describe('NoteInput without a mounted text input', () => {
-  it('does nothing when the note icon is pressed and there is no input to focus', () => {
-    const view = render(
+  it('does nothing when the note icon is pressed and there is no input to focus', async () => {
+    const view = await render(
       <ThemeProvider theme={theme}>
         <TypesafeI18n locale="en">
           <NoteInput editable />
@@ -34,7 +33,15 @@ describe('NoteInput without a mounted text input', () => {
       </ThemeProvider>,
     );
 
-    expect(() => fireEvent.press(view.UNSAFE_getByType(TouchableOpacity))).not.toThrow();
+    // The note icon's TouchableOpacity renders as an accessible host View with onClick.
+    const touchables = view.container.queryAll(
+      (node) =>
+        node.type === 'View' &&
+        node.props.accessible === true &&
+        typeof node.props.onClick === 'function',
+    );
+    expect(touchables).toHaveLength(1);
+    await expect(fireEvent.press(touchables[0])).resolves.not.toThrow();
     expect(view.getByTestId('add-note')).toBeTruthy();
   });
 });

@@ -22,16 +22,16 @@ describe('useScreenSecurity', () => {
     mockDisableScreenSecurity.mockResolvedValue(undefined);
   });
 
-  it('enables screen security on mount', () => {
-    renderHook(() => useScreenSecurity());
+  it('enables screen security on mount', async () => {
+    await renderHook(() => useScreenSecurity());
 
     expect(mockEnableScreenSecurity).toHaveBeenCalledWith('#000000');
   });
 
-  it('disables screen security on unmount', () => {
-    const { unmount } = renderHook(() => useScreenSecurity());
+  it('disables screen security on unmount', async () => {
+    const { unmount } = await renderHook(() => useScreenSecurity());
 
-    unmount();
+    await unmount();
 
     expect(mockDisableScreenSecurity).toHaveBeenCalled();
   });

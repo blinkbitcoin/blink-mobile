@@ -143,48 +143,48 @@ describe('AppUpdate', () => {
     jest.restoreAllMocks();
   });
 
-  it('queries the supported versions without caching', () => {
+  it('queries the supported versions without caching', async () => {
     mockUseMobileUpdateQuery.mockReturnValue({ data: undefined });
 
-    render(wrap(<AppUpdate />));
+    await render(wrap(<AppUpdate />));
 
     expect(mockUseMobileUpdateQuery).toHaveBeenCalledWith({ fetchPolicy: 'no-cache' });
   });
 
-  it('renders nothing while the versions are unknown', () => {
+  it('renders nothing while the versions are unknown', async () => {
     mockUseMobileUpdateQuery.mockReturnValue({ data: undefined });
 
-    const { queryByText, queryByTestId } = render(wrap(<AppUpdate />));
+    const { queryByText, queryByTestId } = await render(wrap(<AppUpdate />));
 
     expect(queryByText(LL.HomeScreen.updateAvailable())).toBeNull();
     expect(queryByTestId('modal')).toBeNull();
   });
 
-  it('renders nothing when the build is current', () => {
+  it('renders nothing when the build is current', async () => {
     mockUseMobileUpdateQuery.mockReturnValue(versionsFor(1234, 100));
 
-    const { queryByText, queryByTestId } = render(wrap(<AppUpdate />));
+    const { queryByText, queryByTestId } = await render(wrap(<AppUpdate />));
 
     expect(queryByText(LL.HomeScreen.updateAvailable())).toBeNull();
     expect(queryByTestId('modal')).toBeNull();
   });
 
-  it('offers an optional update that opens the App Store on iOS', () => {
+  it('offers an optional update that opens the App Store on iOS', async () => {
     mockUseMobileUpdateQuery.mockReturnValue(versionsFor(2000, 100));
 
-    const { getByText, queryByTestId } = render(wrap(<AppUpdate />));
-    fireEvent.press(getByText(LL.HomeScreen.updateAvailable()));
+    const { getByText, queryByTestId } = await render(wrap(<AppUpdate />));
+    await fireEvent.press(getByText(LL.HomeScreen.updateAvailable()));
 
     expect(queryByTestId('modal')).toBeNull();
     expect(openURL).toHaveBeenCalledWith(APP_STORE_LINK);
   });
 
-  it('opens the Play Store on Android', () => {
+  it('opens the Play Store on Android', async () => {
     mockIsIos = false;
     mockUseMobileUpdateQuery.mockReturnValue(versionsFor(2000, 100));
 
-    const { getByText } = render(wrap(<AppUpdate />));
-    fireEvent.press(getByText(LL.HomeScreen.updateAvailable()));
+    const { getByText } = await render(wrap(<AppUpdate />));
+    await fireEvent.press(getByText(LL.HomeScreen.updateAvailable()));
 
     expect(openURL).toHaveBeenCalledWith(PLAY_STORE_LINK);
   });
@@ -197,31 +197,31 @@ describe('AppUpdate', () => {
     });
     const log = jest.spyOn(console, 'log').mockImplementation(() => undefined);
 
-    const { getByText } = render(wrap(<AppUpdate />));
-    fireEvent.press(getByText(LL.HomeScreen.updateAvailable()));
+    const { getByText } = await render(wrap(<AppUpdate />));
+    await fireEvent.press(getByText(LL.HomeScreen.updateAvailable()));
     await Promise.resolve();
 
     expect(log).toHaveBeenCalledWith({ err: failure }, 'error app link on link');
   });
 
-  it('shows the mandatory update modal when the build is below the minimum', () => {
+  it('shows the mandatory update modal when the build is below the minimum', async () => {
     // Only reachable when minSupported exceeds currentSupported; otherwise the
     // optional banner wins because it is checked first.
     mockUseMobileUpdateQuery.mockReturnValue(versionsFor(1000, 2000));
 
-    const { getByText, getByTestId } = render(wrap(<AppUpdate />));
+    const { getByText, getByTestId } = await render(wrap(<AppUpdate />));
 
     expect(getByTestId('modal')).toBeTruthy();
-    fireEvent.press(getByText(LL.AppUpdate.tapHereUpdate()));
+    await fireEvent.press(getByText(LL.AppUpdate.tapHereUpdate()));
     expect(openURL).toHaveBeenCalledWith(APP_STORE_LINK);
   });
 });
 
 describe('AppUpdateModal', () => {
-  it('renders the mandatory update copy, button and version when visible', () => {
+  it('renders the mandatory update copy, button and version when visible', async () => {
     const linkUpgrade = jest.fn();
 
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(<AppUpdateModal isVisible={true} linkUpgrade={linkUpgrade} />),
     );
 
@@ -229,12 +229,12 @@ describe('AppUpdateModal', () => {
     expect(getByText(LL.AppUpdate.updateMandatory())).toBeTruthy();
     expect(getByText('version-component')).toBeTruthy();
 
-    fireEvent.press(getByText(LL.AppUpdate.tapHereUpdate()));
+    await fireEvent.press(getByText(LL.AppUpdate.tapHereUpdate()));
     expect(linkUpgrade).toHaveBeenCalledTimes(1);
   });
 
-  it('renders nothing when hidden', () => {
-    const { queryByText } = render(
+  it('renders nothing when hidden', async () => {
+    const { queryByText } = await render(
       wrap(<AppUpdateModal isVisible={false} linkUpgrade={jest.fn()} />),
     );
 

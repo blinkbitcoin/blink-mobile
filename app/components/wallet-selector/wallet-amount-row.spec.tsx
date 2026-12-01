@@ -94,8 +94,8 @@ describe('WalletAmountRow', () => {
     jest.clearAllMocks();
   });
 
-  it('renders with BTC currency and balances', () => {
-    const { getByText } = render(
+  it('renders with BTC currency and balances', async () => {
+    const { getByText } = await render(
       <WalletAmountRow
         inputRef={mockInputRef}
         value="1000"
@@ -114,8 +114,8 @@ describe('WalletAmountRow', () => {
     expect(getByText('1,000 sats')).toBeTruthy();
   });
 
-  it('renders with USD currency and balances', () => {
-    const { getByText } = render(
+  it('renders with USD currency and balances', async () => {
+    const { getByText } = await render(
       <WalletAmountRow
         inputRef={mockInputRef}
         value="100"
@@ -134,8 +134,8 @@ describe('WalletAmountRow', () => {
     expect(getByText('$100.00')).toBeTruthy();
   });
 
-  it('renders balanceSecondary with approximate prefix', () => {
-    const { getByText } = render(
+  it('renders balanceSecondary with approximate prefix', async () => {
+    const { getByText } = await render(
       <WalletAmountRow
         inputRef={mockInputRef}
         value="50"
@@ -153,8 +153,8 @@ describe('WalletAmountRow', () => {
     expect(getByText('~ 5,000 sats')).toBeTruthy();
   });
 
-  it('does not render balanceSecondary when null', () => {
-    const { queryByText } = render(
+  it('does not render balanceSecondary when null', async () => {
+    const { queryByText } = await render(
       <WalletAmountRow
         inputRef={mockInputRef}
         value="100"
@@ -172,8 +172,8 @@ describe('WalletAmountRow', () => {
     expect(queryByText(/~/)).toBeNull();
   });
 
-  it('renders placeholder when value is empty', () => {
-    const { getByText } = render(
+  it('renders placeholder when value is empty', async () => {
+    const { getByText } = await render(
       <WalletAmountRow
         inputRef={mockInputRef}
         value=""
@@ -190,7 +190,7 @@ describe('WalletAmountRow', () => {
     expect(getByText('Enter amount')).toBeTruthy();
   });
 
-  const renderRow = (overrides: Partial<React.ComponentProps<typeof WalletAmountRow>> = {}) =>
+  const renderRow = async (overrides: Partial<React.ComponentProps<typeof WalletAmountRow>> = {}) =>
     render(
       <WalletAmountRow
         inputRef={mockInputRef}
@@ -206,43 +206,44 @@ describe('WalletAmountRow', () => {
       />,
     );
 
-  it('keeps the soft keyboard away and ignores typed text', () => {
-    const { getByTestId, getByText } = renderRow();
+  it('keeps the soft keyboard away and ignores typed text', async () => {
+    const { getByTestId, getByText } = await renderRow();
     const input = getByTestId('amount-input');
 
     expect(input.props.showSoftInputOnFocus).toBe(false);
     expect(input.props.pointerEvents).toBe('none');
     expect(input.props.selection).toEqual({ start: 1, end: 2 });
 
-    fireEvent.changeText(input, '999');
+    await fireEvent.changeText(input, '999');
     expect(getByText('100')).toBeTruthy();
   });
 
-  it('forwards focus from the input', () => {
-    const { getByTestId } = renderRow();
+  it('forwards focus from the input', async () => {
+    const { getByTestId } = await renderRow();
 
-    fireEvent(getByTestId('amount-input'), 'focus');
+    await fireEvent(getByTestId('amount-input'), 'focus');
 
     expect(mockOnFocus).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onOverlayPress when the overlay over the input is pressed', () => {
-    const { root } = renderRow();
+  it('calls onOverlayPress when the overlay over the input is pressed', async () => {
+    const { root } = await renderRow();
+    if (!root) throw new Error('no root');
     // The overlay is the row's last child, laid over the input
     const overlay = root.children.at(-1);
     if (typeof overlay !== 'object' || overlay === undefined) throw new Error('no overlay');
 
-    fireEvent.press(overlay);
+    await fireEvent.press(overlay);
 
     expect(mockOnOverlayPress).toHaveBeenCalledTimes(1);
   });
 
-  it('dims the row while locked and not otherwise', () => {
-    const locked = renderRow({ isLocked: true, containerStyle: { margin: 3 } });
+  it('dims the row while locked and not otherwise', async () => {
+    const locked = await renderRow({ isLocked: true, containerStyle: { margin: 3 } });
     expect(locked.root).toHaveStyle({ opacity: 0.5, margin: 3 });
-    locked.unmount();
+    await locked.unmount();
 
-    const unlocked = renderRow();
+    const unlocked = await renderRow();
     expect(unlocked.root).not.toHaveStyle({ opacity: 0.5 });
     expect(unlocked.root).toHaveStyle({ flexDirection: 'row' });
   });

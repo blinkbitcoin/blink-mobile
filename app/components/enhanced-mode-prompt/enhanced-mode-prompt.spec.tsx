@@ -47,7 +47,7 @@ const Opener = () => {
   );
 };
 
-const renderWithProvider = () =>
+const renderWithProvider = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -64,16 +64,16 @@ describe('EnhancedModePrompt', () => {
     mockIsAnonMode = true;
   });
 
-  it('stays hidden until a consumer asks for it', () => {
-    const { queryByText } = renderWithProvider();
+  it('stays hidden until a consumer asks for it', async () => {
+    const { queryByText } = await renderWithProvider();
 
     expect(queryByText(LL.EnhancedModePrompt.title())).toBeNull();
   });
 
-  it('shows the prompt with its copy and both actions when requested', () => {
-    const { getByTestId, getByText } = renderWithProvider();
+  it('shows the prompt with its copy and both actions when requested', async () => {
+    const { getByTestId, getByText } = await renderWithProvider();
 
-    fireEvent.press(getByTestId('open-prompt'));
+    await fireEvent.press(getByTestId('open-prompt'));
 
     expect(getByText(LL.EnhancedModePrompt.title())).toBeTruthy();
     expect(getByText(LL.EnhancedModePrompt.body())).toBeTruthy();
@@ -81,21 +81,21 @@ describe('EnhancedModePrompt', () => {
     expect(getByText(LL.common.notNow())).toBeTruthy();
   });
 
-  it('dismisses without switching on Not now', () => {
-    const { getByTestId, getByText, queryByText } = renderWithProvider();
+  it('dismisses without switching on Not now', async () => {
+    const { getByTestId, getByText, queryByText } = await renderWithProvider();
 
-    fireEvent.press(getByTestId('open-prompt'));
-    fireEvent.press(getByText(LL.common.notNow()));
+    await fireEvent.press(getByTestId('open-prompt'));
+    await fireEvent.press(getByText(LL.common.notNow()));
 
     expect(queryByText(LL.EnhancedModePrompt.title())).toBeNull();
     expect(mockSetActiveAccountMode).not.toHaveBeenCalled();
   });
 
-  it('switches to Enhanced, closes, and hands off to the success screen', () => {
-    const { getByTestId, getByText, queryByText } = renderWithProvider();
+  it('switches to Enhanced, closes, and hands off to the success screen', async () => {
+    const { getByTestId, getByText, queryByText } = await renderWithProvider();
 
-    fireEvent.press(getByTestId('open-prompt'));
-    fireEvent.press(getByText(LL.EnhancedModePrompt.switchButton()));
+    await fireEvent.press(getByTestId('open-prompt'));
+    await fireEvent.press(getByText(LL.EnhancedModePrompt.switchButton()));
 
     expect(mockSetActiveAccountMode).toHaveBeenCalledWith(AccountMode.Enhanced);
     expect(queryByText(LL.EnhancedModePrompt.title())).toBeNull();
@@ -104,21 +104,21 @@ describe('EnhancedModePrompt', () => {
     });
   });
 
-  it('closes without writing or navigating when the active account can no longer switch', () => {
+  it('closes without writing or navigating when the active account can no longer switch', async () => {
     mockIsAnonMode = false;
 
-    const { getByTestId, getByText, queryByText } = renderWithProvider();
+    const { getByTestId, getByText, queryByText } = await renderWithProvider();
 
-    fireEvent.press(getByTestId('open-prompt'));
-    fireEvent.press(getByText(LL.EnhancedModePrompt.switchButton()));
+    await fireEvent.press(getByTestId('open-prompt'));
+    await fireEvent.press(getByText(LL.EnhancedModePrompt.switchButton()));
 
     expect(mockSetActiveAccountMode).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(queryByText(LL.EnhancedModePrompt.title())).toBeNull();
   });
 
-  it('no-ops when used outside the provider', () => {
-    const { getByTestId } = render(
+  it('no-ops when used outside the provider', async () => {
+    const { getByTestId } = await render(
       <ThemeProvider>
         <TypesafeI18n locale="en">
           <Opener />
@@ -126,6 +126,6 @@ describe('EnhancedModePrompt', () => {
       </ThemeProvider>,
     );
 
-    expect(() => fireEvent.press(getByTestId('open-prompt'))).not.toThrow();
+    await expect(fireEvent.press(getByTestId('open-prompt'))).resolves.not.toThrow();
   });
 });

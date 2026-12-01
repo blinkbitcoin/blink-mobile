@@ -72,8 +72,8 @@ describe('useCreateDeviceAccount', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it('starts idle with no error', () => {
-    const { result } = renderHook(() => useCreateDeviceAccount());
+  it('starts idle with no error', async () => {
+    const { result } = await renderHook(() => useCreateDeviceAccount());
 
     expect(result.current.loading).toBe(false);
     expect(result.current.hasError).toBe(false);
@@ -86,7 +86,7 @@ describe('useCreateDeviceAccount', () => {
     } as never);
     mockFetch.mockResolvedValue(jsonResponse({ result: 'session-token' }));
     const onClose = jest.fn();
-    const { result } = renderHook(() => useCreateDeviceAccount());
+    const { result } = await renderHook(() => useCreateDeviceAccount());
 
     await act(async () => {
       await result.current.createDeviceAccountAndLogin('app-check-token', onClose);
@@ -116,7 +116,7 @@ describe('useCreateDeviceAccount', () => {
   it('creates and saves random credentials when none are stored', async () => {
     mockGenerateSecureRandom.mockResolvedValueOnce(bytes(0x11)).mockResolvedValueOnce(bytes(0x22));
     mockFetch.mockResolvedValue(jsonResponse({ result: 'session-token' }));
-    const { result } = renderHook(() => useCreateDeviceAccount());
+    const { result } = await renderHook(() => useCreateDeviceAccount());
 
     await act(async () => {
       await result.current.createDeviceAccountAndLogin('app-check-token');
@@ -142,7 +142,7 @@ describe('useCreateDeviceAccount', () => {
       password: 'p',
     } as never);
     mockFetch.mockResolvedValue(jsonResponse({ result: 'session-token' }));
-    const { result } = renderHook(() => useCreateDeviceAccount());
+    const { result } = await renderHook(() => useCreateDeviceAccount());
 
     await act(async () => {
       await result.current.createDeviceAccountAndLogin('');
@@ -162,7 +162,7 @@ describe('useCreateDeviceAccount', () => {
         respond = resolve;
       }),
     );
-    const { result } = renderHook(() => useCreateDeviceAccount());
+    const { result } = await renderHook(() => useCreateDeviceAccount());
 
     let call!: Promise<void>;
     await act(async () => {
@@ -184,7 +184,7 @@ describe('useCreateDeviceAccount', () => {
     } as never);
     mockFetch.mockResolvedValue(jsonResponse({ error: 'nope' }));
     const onClose = jest.fn();
-    const { result } = renderHook(() => useCreateDeviceAccount());
+    const { result } = await renderHook(() => useCreateDeviceAccount());
 
     let thrown: unknown;
     await act(async () => {
@@ -209,7 +209,7 @@ describe('useCreateDeviceAccount', () => {
   it('fails before calling the server when the new credentials cannot be saved', async () => {
     mockGenerateSecureRandom.mockResolvedValue(bytes(0x33));
     mockedKeychain.setInternetCredentials.mockResolvedValue(false);
-    const { result } = renderHook(() => useCreateDeviceAccount());
+    const { result } = await renderHook(() => useCreateDeviceAccount());
 
     let thrown: unknown;
     await act(async () => {
@@ -233,7 +233,7 @@ describe('useCreateDeviceAccount', () => {
     } as never);
     const networkError = new TypeError('Network request failed');
     mockFetch.mockRejectedValue(networkError);
-    const { result } = renderHook(() => useCreateDeviceAccount());
+    const { result } = await renderHook(() => useCreateDeviceAccount());
 
     await act(async () => {
       await expect(result.current.createDeviceAccountAndLogin('token')).rejects.toBe(networkError);
@@ -249,14 +249,14 @@ describe('useCreateDeviceAccount', () => {
       password: 'p',
     } as never);
     mockFetch.mockResolvedValue(jsonResponse({}));
-    const { result } = renderHook(() => useCreateDeviceAccount());
+    const { result } = await renderHook(() => useCreateDeviceAccount());
 
     await act(async () => {
       await result.current.createDeviceAccountAndLogin('token').catch(() => {});
     });
     expect(result.current.hasError).toBe(true);
 
-    act(() => {
+    await act(() => {
       result.current.resetError();
     });
     expect(result.current.hasError).toBe(false);

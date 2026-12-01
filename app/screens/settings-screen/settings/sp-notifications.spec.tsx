@@ -53,10 +53,10 @@ describe('NotificationSetting', () => {
     mockedQueryResult = buildQueryResult([]);
   });
 
-  it("shows 'All' when no categories are disabled", () => {
+  it("shows 'All' when no categories are disabled", async () => {
     mockedQueryResult = buildQueryResult([]);
 
-    render(
+    await render(
       <ContextForScreen>
         <NotificationSetting />
       </ContextForScreen>,
@@ -69,10 +69,10 @@ describe('NotificationSetting', () => {
     ).toBeTruthy();
   });
 
-  it("shows 'None' when all categories are disabled", () => {
+  it("shows 'None' when all categories are disabled", async () => {
     mockedQueryResult = buildQueryResult(['Payments', 'Circles', 'Price', 'Marketing']);
 
-    render(
+    await render(
       <ContextForScreen>
         <NotificationSetting />
       </ContextForScreen>,
@@ -85,10 +85,10 @@ describe('NotificationSetting', () => {
     ).toBeTruthy();
   });
 
-  it("shows 'Some' when only some categories are disabled", () => {
+  it("shows 'Some' when only some categories are disabled", async () => {
     mockedQueryResult = buildQueryResult(['Marketing']);
 
-    render(
+    await render(
       <ContextForScreen>
         <NotificationSetting />
       </ContextForScreen>,
@@ -101,10 +101,10 @@ describe('NotificationSetting', () => {
     ).toBeTruthy();
   });
 
-  it("shows 'All' when query data is unavailable", () => {
+  it("shows 'All' when query data is unavailable", async () => {
     mockedQueryResult = { data: undefined };
 
-    render(
+    await render(
       <ContextForScreen>
         <NotificationSetting />
       </ContextForScreen>,
@@ -117,16 +117,16 @@ describe('NotificationSetting', () => {
     ).toBeTruthy();
   });
 
-  it('navigates to notificationSettingsScreen on press', () => {
+  it('navigates to notificationSettingsScreen on press', async () => {
     mockedQueryResult = buildQueryResult([]);
 
-    render(
+    await render(
       <ContextForScreen>
         <NotificationSetting />
       </ContextForScreen>,
     );
 
-    fireEvent.press(
+    await fireEvent.press(
       screen.getByText(
         `${LL.common.notifications()}: ${LL.NotificationSettingsScreen.statusAll()}`,
       ),

@@ -78,17 +78,17 @@ jest.mock('@app/utils/screen-security', () => ({
 loadLocale('en');
 const LL = i18nObject('en');
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ContextForScreen>
       <ApiKeyCreateScreen />
     </ContextForScreen>,
   );
 
-const typeName = (name: string) =>
+const typeName = async (name: string) =>
   fireEvent.changeText(screen.getByPlaceholderText(LL.ApiScreen.keyNamePlaceholder()), name);
 
-const pressCreate = () => fireEvent.press(screen.getByTestId(LL.ApiScreen.createKey()));
+const pressCreate = async () => fireEvent.press(screen.getByTestId(LL.ApiScreen.createKey()));
 
 describe('ApiKeyCreateScreen', () => {
   beforeEach(() => {
@@ -96,33 +96,33 @@ describe('ApiKeyCreateScreen', () => {
   });
 
   it('does not submit while the name is empty', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    pressCreate();
+    await pressCreate();
     expect(apiKeyCreateMock).not.toHaveBeenCalled();
   });
 
   it('does not submit when both scopes are toggled off', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
 
-    typeName('CI bot');
-    fireEvent(screen.getByTestId('scope-read-switch'), 'pressIn');
-    fireEvent(screen.getByTestId('scope-receive-switch'), 'pressIn');
+    await typeName('CI bot');
+    await fireEvent(screen.getByTestId('scope-read-switch'), 'pressIn');
+    await fireEvent(screen.getByTestId('scope-receive-switch'), 'pressIn');
 
-    pressCreate();
+    await pressCreate();
     expect(apiKeyCreateMock).not.toHaveBeenCalled();
   });
 
   it('creates a key with the selected scopes and expiry', async () => {
-    renderScreen();
+    await renderScreen();
 
-    typeName('CI bot');
-    fireEvent(screen.getByTestId('scope-receive-switch'), 'pressIn');
-    fireEvent.press(screen.getByTestId(LL.ApiScreen.expiryNever()));
+    await typeName('CI bot');
+    await fireEvent(screen.getByTestId('scope-receive-switch'), 'pressIn');
+    await fireEvent.press(screen.getByTestId(LL.ApiScreen.expiryNever()));
 
-    pressCreate();
+    await pressCreate();
 
     await waitFor(() =>
       expect(apiKeyCreateMock).toHaveBeenCalledWith({
@@ -134,13 +134,13 @@ describe('ApiKeyCreateScreen', () => {
   });
 
   it('creates a receive-only key with a 30 day expiry', async () => {
-    renderScreen();
+    await renderScreen();
 
-    typeName('  POS  ');
-    fireEvent(screen.getByTestId('scope-read-switch'), 'pressIn');
-    fireEvent.press(screen.getByTestId(LL.ApiScreen.expiry30Days()));
+    await typeName('  POS  ');
+    await fireEvent(screen.getByTestId('scope-read-switch'), 'pressIn');
+    await fireEvent.press(screen.getByTestId(LL.ApiScreen.expiry30Days()));
 
-    pressCreate();
+    await pressCreate();
 
     await waitFor(() =>
       expect(apiKeyCreateMock).toHaveBeenCalledWith({
@@ -152,10 +152,10 @@ describe('ApiKeyCreateScreen', () => {
   });
 
   it('defaults to both scopes and 90 days expiry', async () => {
-    renderScreen();
+    await renderScreen();
 
-    typeName('CI bot');
-    pressCreate();
+    await typeName('CI bot');
+    await pressCreate();
 
     await waitFor(() =>
       expect(apiKeyCreateMock).toHaveBeenCalledWith({
@@ -175,29 +175,29 @@ describe('ApiKeyCreateScreen', () => {
       .spyOn(Share, 'share')
       .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
 
-    renderScreen();
+    await renderScreen();
 
-    typeName('CI bot');
-    pressCreate();
+    await typeName('CI bot');
+    await pressCreate();
 
     expect(await screen.findByText(API_KEY_SECRET)).toBeTruthy();
     expect(screen.getByText(LL.ApiScreen.secretWarning())).toBeTruthy();
     expect(enableScreenSecurity).toHaveBeenCalled();
 
-    fireEvent.press(screen.getByTestId('api-key-secret'));
+    await fireEvent.press(screen.getByTestId('api-key-secret'));
     expect(Clipboard.setString).toHaveBeenCalledWith(API_KEY_SECRET);
 
-    fireEvent.press(screen.getByTestId(LL.common.share()));
+    await fireEvent.press(screen.getByTestId(LL.common.share()));
     await waitFor(() => expect(shareSpy).toHaveBeenCalledWith({ message: API_KEY_SECRET }));
   });
 
   it('shows an error and stays on the form when the mutation fails', async () => {
     apiKeyCreateMock.mockRejectedValueOnce(new Error('boom'));
 
-    renderScreen();
+    await renderScreen();
 
-    typeName('CI bot');
-    pressCreate();
+    await typeName('CI bot');
+    await pressCreate();
 
     expect(await screen.findByText(LL.ApiScreen.createError())).toBeTruthy();
     expect(screen.queryByText(LL.ApiScreen.secretWarning())).toBeNull();
@@ -224,10 +224,10 @@ describe('ApiKeyCreateScreen', () => {
       },
     });
 
-    renderScreen();
+    await renderScreen();
 
-    typeName('CI bot');
-    pressCreate();
+    await typeName('CI bot');
+    await pressCreate();
 
     expect(await screen.findByText(LL.ApiScreen.createError())).toBeTruthy();
     expect(screen.queryByText(LL.ApiScreen.secretWarning())).toBeNull();

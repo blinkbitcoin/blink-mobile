@@ -37,7 +37,7 @@ describe('useCustodialContactAdapter', () => {
   });
 
   it('falls back to username when alias is empty or missing', async () => {
-    const { result } = renderHook(() => useCustodialContactAdapter());
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     const { contacts } = await result.current.list();
 
@@ -66,8 +66,8 @@ describe('useCustodialContactAdapter', () => {
     ]);
   });
 
-  it('exposes capabilities reflecting that custodial is read-only for write operations', () => {
-    const { result } = renderHook(() => useCustodialContactAdapter());
+  it('exposes capabilities reflecting that custodial is read-only for write operations', async () => {
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     expect(result.current.capabilities).toEqual({
       canAdd: false,
@@ -77,19 +77,19 @@ describe('useCustodialContactAdapter', () => {
   });
 
   it('rejects adding a contact', async () => {
-    const { result } = renderHook(() => useCustodialContactAdapter());
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     await expect(result.current.add({} as never)).rejects.toThrow(/do not support adding/);
   });
 
   it('rejects deleting a contact', async () => {
-    const { result } = renderHook(() => useCustodialContactAdapter());
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     await expect(result.current.delete('c1')).rejects.toThrow(/do not support deleting/);
   });
 
   it('rejects editing the payment identifier', async () => {
-    const { result } = renderHook(() => useCustodialContactAdapter());
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     await expect(result.current.update('c1', { paymentIdentifier: 'new' })).rejects.toThrow(
       /do not support editing the payment identifier/,
@@ -97,7 +97,7 @@ describe('useCustodialContactAdapter', () => {
   });
 
   it('returns the same contacts list when update has no displayName change', async () => {
-    const { result } = renderHook(() => useCustodialContactAdapter());
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     const updated = await result.current.update('c1', {});
 
@@ -107,7 +107,7 @@ describe('useCustodialContactAdapter', () => {
 
   it('calls the alias mutation and refetches when displayName changes', async () => {
     mockRefetch.mockResolvedValue({ data: { me: { contacts: rawContacts } } });
-    const { result } = renderHook(() => useCustodialContactAdapter());
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     await act(async () => {
       await result.current.update('c1', { displayName: 'New Alice' });
@@ -123,7 +123,7 @@ describe('useCustodialContactAdapter', () => {
     // A rename whose refetch answers with nothing leaves the caller an empty list to
     // render rather than reading `contacts` off undefined data.
     mockRefetch.mockResolvedValue({ data: undefined });
-    const { result } = renderHook(() => useCustodialContactAdapter());
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     let updated: Awaited<ReturnType<typeof result.current.update>> | undefined;
     await act(async () => {
@@ -134,7 +134,7 @@ describe('useCustodialContactAdapter', () => {
   });
 
   it('rejects updating an unknown contact id', async () => {
-    const { result } = renderHook(() => useCustodialContactAdapter());
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     await expect(result.current.update('missing', { displayName: 'x' })).rejects.toThrow(
       /Contact missing not found/,
@@ -142,20 +142,20 @@ describe('useCustodialContactAdapter', () => {
   });
 
   it('returns an exhausted empty page (the contact query backs this instead)', async () => {
-    const { result } = renderHook(() => useCustodialContactAdapter());
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     const page = await result.current.getTransactions('c1');
 
     expect(page).toEqual({ transactions: [], nextCursor: null });
   });
 
-  it('propagates the loading flag from the underlying query', () => {
+  it('propagates the loading flag from the underlying query', async () => {
     mockUseContactsQuery.mockReturnValue({
       data: undefined,
       loading: true,
       refetch: mockRefetch,
     });
-    const { result } = renderHook(() => useCustodialContactAdapter());
+    const { result } = await renderHook(() => useCustodialContactAdapter());
 
     expect(result.current.loading).toBe(true);
   });

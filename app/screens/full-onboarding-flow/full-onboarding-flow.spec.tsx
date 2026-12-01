@@ -1,5 +1,4 @@
 import type { MockedResponse } from '@apollo/client/testing';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
 import {
   FullOnboardingScreenDocument,
   KycFlowStartDocument,
@@ -9,7 +8,7 @@ import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { FullOnboardingFlowScreen } from '@app/screens/full-onboarding-flow/full-onboarding-flow';
 import { it } from '@jest/globals';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { ActivityIndicator, Alert, type AlertButton } from 'react-native';
+import { Alert, type AlertButton } from 'react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 let currentMocks: MockedResponse[] = [];
@@ -109,7 +108,7 @@ describe('FullOnboardingFlowScreen', () => {
         onboardingStatus: OnboardingStatus.AwaitingInput,
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
@@ -134,7 +133,7 @@ describe('FullOnboardingFlowScreen', () => {
         onboardingStatus: OnboardingStatus.AwaitingInput,
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
@@ -155,7 +154,7 @@ describe('FullOnboardingFlowScreen', () => {
         onboardingStatus: OnboardingStatus.Approved,
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
@@ -171,7 +170,7 @@ describe('FullOnboardingFlowScreen', () => {
         onboardingStatus: OnboardingStatus.Processing,
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
@@ -187,7 +186,7 @@ describe('FullOnboardingFlowScreen', () => {
         onboardingStatus: OnboardingStatus.NotStarted,
       });
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
@@ -201,22 +200,25 @@ describe('FullOnboardingFlowScreen', () => {
 
   describe('Loading state', () => {
     it('shows a spinner and no name inputs while the query is pending', async () => {
+      // The async render flushes an immediate mocked response before it returns, so hold
+      // the response back long enough for the pending state to be observed.
       currentMocks = generateFullOnboardingMock({
         onboardingStatus: OnboardingStatus.NotStarted,
-      });
+      }).map((mock) => ({ ...mock, delay: 100 }));
 
-      render(
+      await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
       );
 
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      const spinners = () => screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+      expect(spinners()).toHaveLength(1);
       expect(screen.queryByPlaceholderText('First name')).toBeNull();
       expect(screen.queryByPlaceholderText('Last name')).toBeNull();
 
       expect(await screen.findByPlaceholderText('First name')).toBeTruthy();
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+      expect(spinners()).toHaveLength(0);
     });
   });
 
@@ -226,25 +228,25 @@ describe('FullOnboardingFlowScreen', () => {
         onboardingStatus: OnboardingStatus.NotStarted,
       });
 
-      render(
+      await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
       );
 
-      const nextButton = () => screen.UNSAFE_getByType(GaloyPrimaryButton);
+      const nextButton = () => screen.getByRole('button', { name: 'Next' });
 
       const firstNameInput = await screen.findByPlaceholderText('First name');
-      expect(nextButton().props.disabled).toBe(true);
+      expect(nextButton()).toBeDisabled();
 
-      fireEvent.changeText(firstNameInput, 'Satoshi');
-      expect(nextButton().props.disabled).toBe(true);
+      await fireEvent.changeText(firstNameInput, 'Satoshi');
+      expect(nextButton()).toBeDisabled();
 
-      fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Nakamoto');
-      expect(nextButton().props.disabled).toBe(false);
+      await fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Nakamoto');
+      expect(nextButton()).toBeEnabled();
 
-      fireEvent.changeText(screen.getByPlaceholderText('First name'), '');
-      expect(nextButton().props.disabled).toBe(true);
+      await fireEvent.changeText(screen.getByPlaceholderText('First name'), '');
+      expect(nextButton()).toBeDisabled();
     });
   });
 
@@ -259,7 +261,7 @@ describe('FullOnboardingFlowScreen', () => {
     ])('shows the %s status sentence instead of the name form', async (status, label) => {
       currentMocks = generateFullOnboardingMock({ onboardingStatus: status });
 
-      render(
+      await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
@@ -278,7 +280,7 @@ describe('FullOnboardingFlowScreen', () => {
         },
       ];
 
-      render(
+      await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
@@ -307,17 +309,17 @@ describe('FullOnboardingFlowScreen', () => {
     };
 
     const fillNamesAndPressNext = async () => {
-      render(
+      await render(
         <ContextForScreen>
           <FullOnboardingFlowScreen />
         </ContextForScreen>,
       );
-      fireEvent.changeText(await screen.findByPlaceholderText('First name'), 'Satoshi');
-      fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Nakamoto');
+      await fireEvent.changeText(await screen.findByPlaceholderText('First name'), 'Satoshi');
+      await fireEvent.changeText(screen.getByPlaceholderText('Last name'), 'Nakamoto');
       expect(screen.getByDisplayValue('Satoshi')).toBeTruthy();
       expect(screen.getByDisplayValue('Nakamoto')).toBeTruthy();
       await act(async () => {
-        fireEvent.press(screen.getByText('Next'));
+        await fireEvent.press(screen.getByText('Next'));
       });
     };
 

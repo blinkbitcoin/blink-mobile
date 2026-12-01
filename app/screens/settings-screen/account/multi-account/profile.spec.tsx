@@ -65,7 +65,7 @@ const baseProps: ProfileProps = {
   lnAddressHostname: 'blink.sv',
 };
 
-const renderProfile = (props: Partial<ProfileProps> = {}) =>
+const renderProfile = async (props: Partial<ProfileProps> = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -86,9 +86,9 @@ describe('ProfileScreen', () => {
   let LL: ReturnType<typeof i18nObject>;
 
   const confirmLogout = async () => {
-    fireEvent.press(screen.getByTestId('close'));
+    await fireEvent.press(screen.getByTestId('close'));
     await act(async () => {
-      fireEvent.press(screen.getByText(LL.common.confirm()));
+      await fireEvent.press(screen.getByText(LL.common.confirm()));
     });
   };
 
@@ -103,83 +103,83 @@ describe('ProfileScreen', () => {
   });
 
   describe('rendering', () => {
-    it('shows the bare identifier and the custodial label', () => {
-      renderProfile();
+    it('shows the bare identifier and the custodial label', async () => {
+      await renderProfile();
 
       expect(screen.getByText('alice')).toBeTruthy();
       expect(screen.getByText(LL.AccountTypeSelectionScreen.custodialLabel())).toBeTruthy();
       expect(screen.getByTestId(LL.AccountScreen.switchAccount())).toBeTruthy();
     });
 
-    it('shows the lightning address when the profile has a username', () => {
-      renderProfile({ hasUsername: true });
+    it('shows the lightning address when the profile has a username', async () => {
+      await renderProfile({ hasUsername: true });
 
       expect(screen.getByText('alice@blink.sv')).toBeTruthy();
     });
 
-    it('marks the profile with a check icon when selected and custodial is active', () => {
-      renderProfile({ isFirstItem: true });
+    it('marks the profile with a check icon when selected and custodial is active', async () => {
+      await renderProfile({ isFirstItem: true });
 
       expect(screen.getByTestId('icon-check-circle')).toBeTruthy();
     });
 
-    it('shows no check icon for a profile that is not selected', () => {
-      renderProfile({ selected: false });
+    it('shows no check icon for a profile that is not selected', async () => {
+      await renderProfile({ selected: false });
 
       expect(screen.queryByTestId('icon-check-circle')).toBeNull();
     });
 
-    it('does not mark a selected profile active while a self-custodial account is active', () => {
+    it('does not mark a selected profile active while a self-custodial account is active', async () => {
       mockActiveAccount = selfCustodial;
 
-      renderProfile();
+      await renderProfile();
 
       expect(screen.queryByTestId('icon-check-circle')).toBeNull();
     });
 
-    it('does not mark a selected profile active when there is no active account', () => {
+    it('does not mark a selected profile active when there is no active account', async () => {
       mockActiveAccount = undefined;
 
-      renderProfile();
+      await renderProfile();
 
       expect(screen.queryByTestId('icon-check-circle')).toBeNull();
     });
 
-    it('keeps the logout modal hidden until the close button is pressed', () => {
-      renderProfile();
+    it('keeps the logout modal hidden until the close button is pressed', async () => {
+      await renderProfile();
 
       expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull();
 
-      fireEvent.press(screen.getByTestId('close'));
+      await fireEvent.press(screen.getByTestId('close'));
 
       expect(screen.getByText(LL.common.logout())).toBeTruthy();
       expect(screen.getByText(LL.ProfileScreen.fromThisDevice())).toBeTruthy();
       expect(screen.getAllByText('alice')).toHaveLength(2);
     });
 
-    it('shows the lightning address in the logout modal when the profile has a username', () => {
-      renderProfile({ hasUsername: true });
+    it('shows the lightning address in the logout modal when the profile has a username', async () => {
+      await renderProfile({ hasUsername: true });
 
-      fireEvent.press(screen.getByTestId('close'));
+      await fireEvent.press(screen.getByTestId('close'));
 
       expect(screen.getAllByText('alice@blink.sv')).toHaveLength(2);
     });
 
-    it('closes the logout modal on cancel', () => {
-      renderProfile();
-      fireEvent.press(screen.getByTestId('close'));
+    it('closes the logout modal on cancel', async () => {
+      await renderProfile();
+      await fireEvent.press(screen.getByTestId('close'));
 
-      fireEvent.press(screen.getByText(LL.common.cancel()));
+      await fireEvent.press(screen.getByText(LL.common.cancel()));
 
       expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull();
       expect(mockLogout).not.toHaveBeenCalled();
     });
 
-    it('closes the logout modal on backdrop press', () => {
-      renderProfile();
-      fireEvent.press(screen.getByTestId('close'));
+    it('closes the logout modal on backdrop press', async () => {
+      await renderProfile();
+      await fireEvent.press(screen.getByTestId('close'));
 
-      fireEvent.press(screen.getByTestId('backdrop'));
+      await fireEvent.press(screen.getByTestId('backdrop'));
 
       expect(screen.queryByText(LL.ProfileScreen.fromThisDevice())).toBeNull();
     });
@@ -187,10 +187,10 @@ describe('ProfileScreen', () => {
 
   describe('switching profile', () => {
     it("saves this profile's token, activates custodial, toasts and navigates home", async () => {
-      renderProfile({ selected: false, token: 'token-b' });
+      await renderProfile({ selected: false, token: 'token-b' });
 
       await act(async () => {
-        fireEvent.press(screen.getByTestId(LL.AccountScreen.switchAccount()));
+        await fireEvent.press(screen.getByTestId(LL.AccountScreen.switchAccount()));
       });
 
       expect(mockSaveToken).toHaveBeenCalledWith('token-b');
@@ -207,15 +207,21 @@ describe('ProfileScreen', () => {
     it('shows the please-wait overlay while the token is being saved', async () => {
       const save = deferred();
       mockSaveToken.mockReturnValue(save.promise);
-      renderProfile();
+      await renderProfile();
 
-      fireEvent.press(screen.getByTestId(LL.AccountScreen.switchAccount()));
+      // The press resolves only once the switch does, which waits on the save:
+      // start it without awaiting, and let its act() settle before asserting.
+      const pressed = fireEvent.press(screen.getByTestId(LL.AccountScreen.switchAccount()));
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
 
       expect(screen.getByText(LL.AccountScreen.pleaseWait())).toBeTruthy();
       expect(mockSetActiveAccountId).not.toHaveBeenCalled();
 
       await act(async () => {
         save.resolve();
+        await pressed;
       });
 
       await waitFor(() => expect(screen.queryByText(LL.AccountScreen.pleaseWait())).toBeNull());
@@ -224,7 +230,7 @@ describe('ProfileScreen', () => {
 
   describe('logging out', () => {
     it('removes an inactive profile without changing the active account', async () => {
-      renderProfile({ selected: false, nextProfileToken: 'token-b' });
+      await renderProfile({ selected: false, nextProfileToken: 'token-b' });
 
       await confirmLogout();
 
@@ -236,7 +242,7 @@ describe('ProfileScreen', () => {
     });
 
     it('switches to the next custodial profile when the active one is removed', async () => {
-      renderProfile({ nextProfileToken: 'token-b', identifier: 'alice' });
+      await renderProfile({ nextProfileToken: 'token-b', identifier: 'alice' });
 
       await confirmLogout();
 
@@ -259,7 +265,7 @@ describe('ProfileScreen', () => {
 
     it('falls back to the self-custodial account when no other custodial profile exists', async () => {
       mockAccounts = [custodialActive, selfCustodial];
-      renderProfile();
+      await renderProfile();
 
       await confirmLogout();
 
@@ -275,7 +281,7 @@ describe('ProfileScreen', () => {
     it('swallows a failing background logout after falling back to self-custodial', async () => {
       mockAccounts = [custodialActive, selfCustodial];
       mockLogout.mockRejectedValue(new Error('network down'));
-      renderProfile();
+      await renderProfile();
 
       await confirmLogout();
 
@@ -284,7 +290,7 @@ describe('ProfileScreen', () => {
     });
 
     it('fully logs out and resets to getStarted when it was the only account', async () => {
-      renderProfile();
+      await renderProfile();
 
       await confirmLogout();
 
@@ -299,10 +305,10 @@ describe('ProfileScreen', () => {
     it('shows a spinner instead of the close button while logout is in flight', async () => {
       const logout = deferred();
       mockLogout.mockReturnValue(logout.promise);
-      renderProfile({ selected: false });
+      await renderProfile({ selected: false });
 
-      fireEvent.press(screen.getByTestId('close'));
-      fireEvent.press(screen.getByText(LL.common.confirm()));
+      await fireEvent.press(screen.getByTestId('close'));
+      await fireEvent.press(screen.getByText(LL.common.confirm()));
 
       await waitFor(() => expect(screen.queryByTestId('close')).toBeNull());
 

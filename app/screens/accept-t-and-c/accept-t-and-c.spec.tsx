@@ -79,7 +79,7 @@ jest.mock('react-native-inappbrowser-reborn', () => ({
 }));
 
 const renderScreen = async () => {
-  render(
+  await render(
     <ContextForScreen>
       <AcceptTermsAndConditionsScreen />
     </ContextForScreen>,
@@ -87,7 +87,7 @@ const renderScreen = async () => {
   await flushEffects();
 };
 
-const pressAccept = () =>
+const pressAccept = async () =>
   fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
 
 describe('AcceptTermsAndConditionsScreen', () => {
@@ -105,35 +105,35 @@ describe('AcceptTermsAndConditionsScreen', () => {
   });
 
   it('continues the migration flow to the backup method on accept', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupMethod'));
   });
 
   it('does not advance past the terms when the checkpoint write fails', async () => {
     mockSaveCheckpoint.mockResolvedValue(false);
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('checkpoints past the terms only when Accept is pressed', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
@@ -142,7 +142,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
 
     expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.BackupMethod);
   });
@@ -150,14 +150,14 @@ describe('AcceptTermsAndConditionsScreen', () => {
   it('routes the self-custodial creation flow to wallet creation, forwarding the mode', async () => {
     mockFlow = 'selfCustodial';
     mockMode = AccountMode.Enhanced;
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
 
     await waitFor(() =>
       expect(mockNavigate).toHaveBeenCalledWith('selfCustodialWalletCreation', {
@@ -176,7 +176,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
   it('opens the terms page in the in-app browser', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.termsAndConditions()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.termsAndConditions()));
 
     expect(mockInAppBrowserOpen).toHaveBeenCalledWith('https://www.blink.sv/en/terms-conditions');
   });
@@ -184,7 +184,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
   it('opens the prohibited countries FAQ in the in-app browser', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.prohibitedCountry()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.prohibitedCountry()));
 
     expect(mockInAppBrowserOpen).toHaveBeenCalledWith(BLOCKED_COUNTRIES_FAQ_LINK);
   });
@@ -207,7 +207,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
     mockAppCheckToken = 'token';
     await renderScreen();
 
-    pressAccept();
+    await pressAccept();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('login', {
@@ -220,7 +220,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
     mockHasParams = false;
     await renderScreen();
 
-    pressAccept();
+    await pressAccept();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('login', {
@@ -232,7 +232,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
     mockFlow = 'trial';
     await renderScreen();
 
-    pressAccept();
+    await pressAccept();
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('login', {
@@ -246,7 +246,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
     mockAppCheckToken = 'token';
     await renderScreen();
 
-    pressAccept();
+    await pressAccept();
     await flushEffects();
 
     expect(mockCreateDeviceAccountAndLogin).toHaveBeenCalledWith('token');
@@ -259,7 +259,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
     mockCreateDeviceAccountAndLogin.mockRejectedValue(new Error('boom'));
     await renderScreen();
 
-    pressAccept();
+    await pressAccept();
 
     await waitFor(() =>
       expect(mockNavigate).toHaveBeenCalledWith('login', {
@@ -274,7 +274,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
     mockAppCheckToken = 'token';
     await renderScreen();
 
-    pressAccept();
+    await pressAccept();
     await flushEffects();
 
     expect(alertSpy).toHaveBeenCalledWith('unknown flow');

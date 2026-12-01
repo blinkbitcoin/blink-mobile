@@ -102,28 +102,28 @@ describe('ReportIssueStep', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<ReportIssueStep {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<ReportIssueStep {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays card management section title', () => {
-      const { getByText } = render(<ReportIssueStep {...defaultProps} />);
+    it('displays card management section title', async () => {
+      const { getByText } = await render(<ReportIssueStep {...defaultProps} />);
 
       expect(getByText('Card management')).toBeTruthy();
     });
 
-    it('displays three issue options', () => {
-      const { getByText } = render(<ReportIssueStep {...defaultProps} />);
+    it('displays three issue options', async () => {
+      const { getByText } = await render(<ReportIssueStep {...defaultProps} />);
 
       expect(getByText('Lost card')).toBeTruthy();
       expect(getByText('Stolen card')).toBeTruthy();
       expect(getByText('Damaged card')).toBeTruthy();
     });
 
-    it('displays what happens next bullet list', () => {
-      const { getByText } = render(<ReportIssueStep {...defaultProps} />);
+    it('displays what happens next bullet list', async () => {
+      const { getByText } = await render(<ReportIssueStep {...defaultProps} />);
 
       expect(getByText('What happens next?')).toBeTruthy();
       expect(getByText('Your current card will be frozen for security')).toBeTruthy();
@@ -133,55 +133,63 @@ describe('ReportIssueStep', () => {
   });
 
   describe('interactions', () => {
-    it('calls onSelectIssue with lost when lost card pressed', () => {
-      const { getByTestId } = render(<ReportIssueStep {...defaultProps} />);
+    it('calls onSelectIssue with lost when lost card pressed', async () => {
+      const { getByTestId } = await render(<ReportIssueStep {...defaultProps} />);
 
-      fireEvent(getByTestId('option-Lost card'), 'touchEnd');
+      await fireEvent(getByTestId('option-Lost card'), 'touchEnd');
 
       expect(defaultProps.onSelectIssue).toHaveBeenCalledWith('lost');
     });
 
-    it('calls onSelectIssue with stolen when stolen card pressed', () => {
-      const { getByTestId } = render(<ReportIssueStep {...defaultProps} />);
+    it('calls onSelectIssue with stolen when stolen card pressed', async () => {
+      const { getByTestId } = await render(<ReportIssueStep {...defaultProps} />);
 
-      fireEvent(getByTestId('option-Stolen card'), 'touchEnd');
+      await fireEvent(getByTestId('option-Stolen card'), 'touchEnd');
 
       expect(defaultProps.onSelectIssue).toHaveBeenCalledWith('stolen');
     });
 
-    it('calls onSelectIssue with damaged when damaged card pressed', () => {
-      const { getByTestId } = render(<ReportIssueStep {...defaultProps} />);
+    it('calls onSelectIssue with damaged when damaged card pressed', async () => {
+      const { getByTestId } = await render(<ReportIssueStep {...defaultProps} />);
 
-      fireEvent(getByTestId('option-Damaged card'), 'touchEnd');
+      await fireEvent(getByTestId('option-Damaged card'), 'touchEnd');
 
       expect(defaultProps.onSelectIssue).toHaveBeenCalledWith('damaged');
     });
   });
 
   describe('selection state', () => {
-    it('highlights lost card when selected', () => {
-      const { getByTestId } = render(<ReportIssueStep {...defaultProps} selectedIssue="lost" />);
+    it('highlights lost card when selected', async () => {
+      const { getByTestId } = await render(
+        <ReportIssueStep {...defaultProps} selectedIssue="lost" />,
+      );
 
       const option = getByTestId('option-Lost card');
       expect(option.props.accessibilityState).toEqual({ selected: true });
     });
 
-    it('highlights stolen card when selected', () => {
-      const { getByTestId } = render(<ReportIssueStep {...defaultProps} selectedIssue="stolen" />);
+    it('highlights stolen card when selected', async () => {
+      const { getByTestId } = await render(
+        <ReportIssueStep {...defaultProps} selectedIssue="stolen" />,
+      );
 
       const option = getByTestId('option-Stolen card');
       expect(option.props.accessibilityState).toEqual({ selected: true });
     });
 
-    it('highlights damaged card when selected', () => {
-      const { getByTestId } = render(<ReportIssueStep {...defaultProps} selectedIssue="damaged" />);
+    it('highlights damaged card when selected', async () => {
+      const { getByTestId } = await render(
+        <ReportIssueStep {...defaultProps} selectedIssue="damaged" />,
+      );
 
       const option = getByTestId('option-Damaged card');
       expect(option.props.accessibilityState).toEqual({ selected: true });
     });
 
-    it('does not highlight unselected options', () => {
-      const { getByTestId } = render(<ReportIssueStep {...defaultProps} selectedIssue="lost" />);
+    it('does not highlight unselected options', async () => {
+      const { getByTestId } = await render(
+        <ReportIssueStep {...defaultProps} selectedIssue="lost" />,
+      );
 
       const stolenOption = getByTestId('option-Stolen card');
       expect(stolenOption.props.accessibilityState).toEqual({ selected: false });

@@ -77,7 +77,7 @@ jest.mock('@app/components/screen', () => ({
   Screen: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-const renderErrorScreen = (error: Error, resetError: () => void = jest.fn()) =>
+const renderErrorScreen = async (error: Error, resetError: () => void = jest.fn()) =>
   render(
     <ThemeProvider theme={theme}>
       <ErrorScreen error={error} resetError={resetError} />
@@ -92,19 +92,19 @@ describe('ErrorScreen crash reporting', () => {
     jest.clearAllMocks();
   });
 
-  it('records the boundary error even when its message looks connectivity-shaped', () => {
+  it('records the boundary error even when its message looks connectivity-shaped', async () => {
     const error = new Error('render timed out waiting for bridge');
 
-    renderErrorScreen(error);
+    await renderErrorScreen(error);
 
     // alwaysRecord: an ErrorBoundary crash must never be downgraded to a breadcrumb.
     expect(mockRecordError).toHaveBeenCalledWith(error);
   });
 
-  it('records plain defect errors', () => {
+  it('records plain defect errors', async () => {
     const error = new Error('undefined is not a function');
 
-    renderErrorScreen(error);
+    await renderErrorScreen(error);
 
     expect(mockRecordError).toHaveBeenCalledWith(error);
   });
@@ -116,8 +116,8 @@ describe('ErrorScreen actions', () => {
     mockIsIos = true;
   });
 
-  it('renders the fatal error text and all four actions', () => {
-    renderErrorScreen(new Error('boom'));
+  it('renders the fatal error text and all four actions', async () => {
+    await renderErrorScreen(new Error('boom'));
 
     expect(screen.getByText('fatal')).toBeTruthy();
     expect(screen.getByText('show')).toBeTruthy();
@@ -126,21 +126,21 @@ describe('ErrorScreen actions', () => {
     expect(screen.getByText('clear')).toBeTruthy();
   });
 
-  it('shows the stringified error in an alert', () => {
+  it('shows the stringified error in an alert', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
-    renderErrorScreen(new Error('boom'));
-    fireEvent.press(screen.getByText('show'));
+    await renderErrorScreen(new Error('boom'));
+    await fireEvent.press(screen.getByText('show'));
 
     expect(alertSpy).toHaveBeenCalledWith('error', 'Error: boom');
     alertSpy.mockRestore();
   });
 
-  it('calls resetError on try again without logging out', () => {
+  it('calls resetError on try again without logging out', async () => {
     const resetError = jest.fn();
 
-    renderErrorScreen(new Error('boom'), resetError);
-    fireEvent.press(screen.getByText('try again'));
+    await renderErrorScreen(new Error('boom'), resetError);
+    await fireEvent.press(screen.getByText('try again'));
 
     expect(resetError).toHaveBeenCalledTimes(1);
     expect(mockLogout).not.toHaveBeenCalled();
@@ -153,16 +153,16 @@ describe('ErrorScreen actions', () => {
     });
     const resetError = jest.fn(() => order.push('reset'));
 
-    renderErrorScreen(new Error('boom'), resetError);
+    await renderErrorScreen(new Error('boom'), resetError);
     await act(async () => {
-      fireEvent.press(screen.getByText('clear'));
+      await fireEvent.press(screen.getByText('clear'));
     });
 
     expect(order).toEqual(['logout', 'reset']);
   });
 
-  it('passes iOS support details and the five support channels to the contact modal', () => {
-    renderErrorScreen(new Error('boom'));
+  it('passes iOS support details and the five support channels to the contact modal', async () => {
+    await renderErrorScreen(new Error('boom'));
 
     expect(lastContactModalProps()).toEqual({
       isVisible: false,
@@ -173,21 +173,21 @@ describe('ErrorScreen actions', () => {
     });
   });
 
-  it('describes the OS as Android when not on iOS', () => {
+  it('describes the OS as Android when not on iOS', async () => {
     mockIsIos = false;
 
-    renderErrorScreen(new Error('boom'));
+    await renderErrorScreen(new Error('boom'));
 
     expect(lastContactModalProps().messageBody).toBe('support message Android 1.0.0 Blink');
   });
 
-  it('opens the contact modal from contact us, and its toggle closes it again', () => {
-    renderErrorScreen(new Error('boom'));
+  it('opens the contact modal from contact us, and its toggle closes it again', async () => {
+    await renderErrorScreen(new Error('boom'));
 
-    fireEvent.press(screen.getByText('contact'));
+    await fireEvent.press(screen.getByText('contact'));
     expect(lastContactModalProps().isVisible).toBe(true);
 
-    act(() => {
+    await act(() => {
       lastContactModalProps().toggleModal();
     });
     expect(lastContactModalProps().isVisible).toBe(false);

@@ -1,7 +1,7 @@
 import { WalletCurrency } from '@app/graphql/generated';
 
 import { useReceiveCarousel } from '@app/screens/receive-bitcoin-screen/hooks/use-receive-carousel';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockUseLevel = jest.fn();
 jest.mock('@app/graphql/level-context', () => ({
@@ -30,88 +30,88 @@ describe('useReceiveCarousel', () => {
     mockUseLevel.mockReturnValue({ currentLevel: 'ONE' });
   });
 
-  it('starts on Lightning page', () => {
+  it('starts on Lightning page', async () => {
     const request = createMockRequest();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useReceiveCarousel(request as Parameters<typeof useReceiveCarousel>[0], onLevelZeroBlock),
     );
 
     expect(result.current.isOnChainPage).toBe(false);
   });
 
-  it('provides carousel ref', () => {
+  it('provides carousel ref', async () => {
     const request = createMockRequest();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useReceiveCarousel(request as Parameters<typeof useReceiveCarousel>[0], onLevelZeroBlock),
     );
 
     expect(result.current.ref).toBeDefined();
   });
 
-  it('initializes onchainWalletCurrency as BTC', () => {
+  it('initializes onchainWalletCurrency as BTC', async () => {
     const request = createMockRequest();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useReceiveCarousel(request as Parameters<typeof useReceiveCarousel>[0], onLevelZeroBlock),
     );
 
     expect(result.current.onchainWalletCurrency).toBe(WalletCurrency.Btc);
   });
 
-  it('switches to OnChain page on snap to index 1', () => {
+  it('switches to OnChain page on snap to index 1', async () => {
     const request = createMockRequest();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useReceiveCarousel(request as Parameters<typeof useReceiveCarousel>[0], onLevelZeroBlock),
     );
 
-    act(() => {
+    await act(() => {
       result.current.handleSnap(1);
     });
 
     expect(result.current.isOnChainPage).toBe(true);
   });
 
-  it('switches back to Lightning page on snap to index 0', () => {
+  it('switches back to Lightning page on snap to index 0', async () => {
     const request = createMockRequest();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useReceiveCarousel(request as Parameters<typeof useReceiveCarousel>[0], onLevelZeroBlock),
     );
 
-    act(() => {
+    await act(() => {
       result.current.handleSnap(1);
     });
 
     expect(result.current.isOnChainPage).toBe(true);
 
-    act(() => {
+    await act(() => {
       result.current.handleSnap(0);
     });
 
     expect(result.current.isOnChainPage).toBe(false);
   });
 
-  it('syncs onchain wallet currency on snap to onchain page', () => {
+  it('syncs onchain wallet currency on snap to onchain page', async () => {
     const request = createMockRequest({
       receivingWalletDescriptor: { currency: WalletCurrency.Usd },
     });
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useReceiveCarousel(request as Parameters<typeof useReceiveCarousel>[0], onLevelZeroBlock),
     );
 
-    act(() => {
+    await act(() => {
       result.current.handleSnap(1);
     });
 
     expect(result.current.onchainWalletCurrency).toBe(WalletCurrency.Usd);
   });
 
-  it('blocks onchain for level zero users', () => {
+  it('blocks onchain for level zero users', async () => {
     mockUseLevel.mockReturnValue({ currentLevel: 'ZERO' });
     const request = createMockRequest();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useReceiveCarousel(request as Parameters<typeof useReceiveCarousel>[0], onLevelZeroBlock),
     );
 
-    act(() => {
+    await act(() => {
       result.current.handleSnap(1);
     });
 
@@ -119,14 +119,14 @@ describe('useReceiveCarousel', () => {
     expect(result.current.isOnChainPage).toBe(false);
   });
 
-  it('allows onchain for non-zero level users', () => {
+  it('allows onchain for non-zero level users', async () => {
     mockUseLevel.mockReturnValue({ currentLevel: 'ONE' });
     const request = createMockRequest();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useReceiveCarousel(request as Parameters<typeof useReceiveCarousel>[0], onLevelZeroBlock),
     );
 
-    act(() => {
+    await act(() => {
       result.current.handleSnap(1);
     });
 
@@ -134,13 +134,13 @@ describe('useReceiveCarousel', () => {
     expect(result.current.isOnChainPage).toBe(true);
   });
 
-  it('syncOnchainWallet updates onchain wallet currency', () => {
+  it('syncOnchainWallet updates onchain wallet currency', async () => {
     const request = createMockRequest();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useReceiveCarousel(request as Parameters<typeof useReceiveCarousel>[0], onLevelZeroBlock),
     );
 
-    act(() => {
+    await act(() => {
       result.current.syncOnchainWallet(WalletCurrency.Usd);
     });
 

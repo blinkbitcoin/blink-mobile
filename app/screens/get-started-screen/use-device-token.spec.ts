@@ -152,19 +152,28 @@ describe('use-device-token', () => {
 
   describe('useAppCheckToken', () => {
     it('starts undefined, then holds the fetched token', async () => {
-      mockGetToken.mockResolvedValueOnce({ token: 'hook-token' });
+      // Held open until after the first assertion: v14's async renderHook flushes
+      // effects and settled promises before it returns.
+      let resolveToken: (value: { token: string }) => void = () => {};
+      mockGetToken.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveToken = resolve;
+        }),
+      );
 
-      const { result } = renderHook(() => useAppCheckToken({}));
+      const { result } = await renderHook(() => useAppCheckToken({}));
       expect(result.current).toBeUndefined();
 
-      await act(async () => {});
+      await act(async () => {
+        resolveToken({ token: 'hook-token' });
+      });
 
       expect(result.current).toBe('hook-token');
       expect(mockGetToken).toHaveBeenCalledTimes(1);
     });
 
     it('does not fetch a token while skipped', async () => {
-      const { result } = renderHook(() => useAppCheckToken({ skip: true }));
+      const { result } = await renderHook(() => useAppCheckToken({ skip: true }));
       await act(async () => {});
 
       expect(result.current).toBeUndefined();
@@ -174,14 +183,14 @@ describe('use-device-token', () => {
     it('fetches the token once skip turns off', async () => {
       mockGetToken.mockResolvedValueOnce({ token: 'late-token' });
 
-      const { result, rerender } = renderHook(
+      const { result, rerender } = await renderHook(
         ({ skip }: { skip: boolean }) => useAppCheckToken({ skip }),
         { initialProps: { skip: true } },
       );
       await act(async () => {});
       expect(mockGetToken).not.toHaveBeenCalled();
 
-      rerender({ skip: false });
+      await rerender({ skip: false });
       await act(async () => {});
 
       expect(result.current).toBe('late-token');

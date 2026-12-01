@@ -28,20 +28,22 @@ const cacheWithLevel = (level?: Level) => {
   return cache;
 };
 
-const renderContainer = ({ isAuthed, level }: { isAuthed: boolean; level?: Level }) =>
-  renderHook(() => useLevel(), {
-    wrapper: ({ children }: { children: React.ReactNode }) => (
-      <MockedProvider mocks={[]} cache={cacheWithLevel(level)}>
-        <IsAuthedContextProvider value={isAuthed}>
-          <LevelContainer>{children}</LevelContainer>
-        </IsAuthedContextProvider>
-      </MockedProvider>
-    ),
-  }).result;
+const renderContainer = async ({ isAuthed, level }: { isAuthed: boolean; level?: Level }) =>
+  (
+    await renderHook(() => useLevel(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <MockedProvider mocks={[]} cache={cacheWithLevel(level)}>
+          <IsAuthedContextProvider value={isAuthed}>
+            <LevelContainer>{children}</LevelContainer>
+          </IsAuthedContextProvider>
+        </MockedProvider>
+      ),
+    })
+  ).result;
 
 describe('LevelContainer', () => {
-  it('reports an unauthenticated user with nothing cached as NonAuth with no levels', () => {
-    const result = renderContainer({ isAuthed: false });
+  it('reports an unauthenticated user with nothing cached as NonAuth with no levels', async () => {
+    const result = await renderContainer({ isAuthed: false });
 
     expect(result.current).toEqual({
       isAtLeastLevelZero: false,
@@ -52,8 +54,8 @@ describe('LevelContainer', () => {
     });
   });
 
-  it('reports an authenticated user whose level is not cached yet as level zero but NonAuth', () => {
-    const result = renderContainer({ isAuthed: true });
+  it('reports an authenticated user whose level is not cached yet as level zero but NonAuth', async () => {
+    const result = await renderContainer({ isAuthed: true });
 
     expect(result.current).toEqual({
       isAtLeastLevelZero: true,
@@ -71,8 +73,8 @@ describe('LevelContainer', () => {
     { level: 'THREE', atLeastOne: true, atLeastTwo: true, atLeastThree: true },
   ] as const)(
     'derives the flags for an authenticated $level account',
-    ({ level, atLeastOne, atLeastTwo, atLeastThree }) => {
-      const result = renderContainer({ isAuthed: true, level });
+    async ({ level, atLeastOne, atLeastTwo, atLeastThree }) => {
+      const result = await renderContainer({ isAuthed: true, level });
 
       expect(result.current).toEqual({
         isAtLeastLevelZero: true,
@@ -84,8 +86,8 @@ describe('LevelContainer', () => {
     },
   );
 
-  it('reports NonAuth once signed out, even with a level still cached', () => {
-    const result = renderContainer({ isAuthed: false, level: 'TWO' });
+  it('reports NonAuth once signed out, even with a level still cached', async () => {
+    const result = await renderContainer({ isAuthed: false, level: 'TWO' });
 
     // Looks off: isAtLeastLevelOne/Two ignore isAuthed, so a stale cached level still counts.
     expect(result.current).toEqual({

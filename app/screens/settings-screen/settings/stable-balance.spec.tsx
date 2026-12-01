@@ -39,7 +39,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <StableBalanceSetting />
@@ -59,68 +59,68 @@ describe('StableBalanceSetting', () => {
     });
   });
 
-  it('renders the row when flags are on and account is self-custodial', () => {
-    const { getByText } = renderRow();
+  it('renders the row when flags are on and account is self-custodial', async () => {
+    const { getByText } = await renderRow();
 
     expect(getByText('Stable Balance')).toBeTruthy();
   });
 
-  it('navigates to stableBalanceSettings when tapped', () => {
-    const { getByText } = renderRow();
+  it('navigates to stableBalanceSettings when tapped', async () => {
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('Stable Balance'));
+    await fireEvent.press(getByText('Stable Balance'));
 
     expect(mockNavigate).toHaveBeenCalledWith('stableBalanceSettings');
   });
 
-  it('greys the row and offers the Enhanced prompt in Anon mode', () => {
+  it('greys the row and offers the Enhanced prompt in Anon mode', async () => {
     mockIsAnonMode = true;
 
-    const { getByLabelText } = renderRow();
+    const { getByLabelText } = await renderRow();
 
     /** The gated row leaves the accessibility tree; the gate stands in for it. */
-    fireEvent.press(getByLabelText('Stable Balance'));
+    await fireEvent.press(getByLabelText('Stable Balance'));
 
     expect(mockPromptEnhancedMode).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('renders nothing when nonCustodialEnabled is false', () => {
+  it('renders nothing when nonCustodialEnabled is false', async () => {
     mockUseFeatureFlags.mockReturnValue({
       nonCustodialEnabled: false,
       stableBalanceEnabled: true,
     });
 
-    const { queryByText } = renderRow();
+    const { queryByText } = await renderRow();
 
     expect(queryByText('Stable Balance')).toBeNull();
   });
 
-  it('renders nothing when stableBalanceEnabled is false', () => {
+  it('renders nothing when stableBalanceEnabled is false', async () => {
     mockUseFeatureFlags.mockReturnValue({
       nonCustodialEnabled: true,
       stableBalanceEnabled: false,
     });
 
-    const { queryByText } = renderRow();
+    const { queryByText } = await renderRow();
 
     expect(queryByText('Stable Balance')).toBeNull();
   });
 
-  it('renders nothing when the active account is custodial', () => {
+  it('renders nothing when the active account is custodial', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { type: AccountType.Custodial },
     });
 
-    const { queryByText } = renderRow();
+    const { queryByText } = await renderRow();
 
     expect(queryByText('Stable Balance')).toBeNull();
   });
 
-  it('renders nothing when there is no active account', () => {
+  it('renders nothing when there is no active account', async () => {
     mockUseAccountRegistry.mockReturnValue({ activeAccount: undefined });
 
-    const { queryByText } = renderRow();
+    const { queryByText } = await renderRow();
 
     expect(queryByText('Stable Balance')).toBeNull();
   });

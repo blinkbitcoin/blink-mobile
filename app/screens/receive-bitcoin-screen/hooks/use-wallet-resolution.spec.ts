@@ -1,7 +1,7 @@
 import { Network, WalletCurrency } from '@app/graphql/generated';
 
 import { useWalletResolution } from '@app/screens/receive-bitcoin-screen/hooks/use-wallet-resolution';
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUseIsAuthed = jest.fn();
 jest.mock('@app/graphql/is-authed-context', () => ({
@@ -57,18 +57,18 @@ describe('useWalletResolution', () => {
     mockGetUsdWallet.mockReturnValue(usdWallet);
   });
 
-  it('returns null when not authed and no data', () => {
+  it('returns null when not authed and no data', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockQueryData.mockReturnValue({ data: undefined });
     mockGetDefaultWallet.mockReturnValue(undefined);
     mockGetBtcWallet.mockReturnValue(undefined);
 
-    const { result } = renderHook(() => useWalletResolution());
+    const { result } = await renderHook(() => useWalletResolution());
 
     expect(result.current).toBeNull();
   });
 
-  it('returns null when defaultWallet is missing', () => {
+  it('returns null when defaultWallet is missing', async () => {
     mockQueryData.mockReturnValue({
       data: {
         me: {
@@ -81,12 +81,12 @@ describe('useWalletResolution', () => {
     mockGetDefaultWallet.mockReturnValue(undefined);
     mockGetBtcWallet.mockReturnValue(undefined);
 
-    const { result } = renderHook(() => useWalletResolution());
+    const { result } = await renderHook(() => useWalletResolution());
 
     expect(result.current).toBeNull();
   });
 
-  it('returns null when bitcoinWallet is missing', () => {
+  it('returns null when bitcoinWallet is missing', async () => {
     mockQueryData.mockReturnValue({
       data: {
         me: {
@@ -99,12 +99,12 @@ describe('useWalletResolution', () => {
     mockGetDefaultWallet.mockReturnValue(usdWallet);
     mockGetBtcWallet.mockReturnValue(undefined);
 
-    const { result } = renderHook(() => useWalletResolution());
+    const { result } = await renderHook(() => useWalletResolution());
 
     expect(result.current).toBeNull();
   });
 
-  it('returns resolved wallets when data is available', () => {
+  it('returns resolved wallets when data is available', async () => {
     mockQueryData.mockReturnValue({
       data: {
         me: {
@@ -127,7 +127,7 @@ describe('useWalletResolution', () => {
       },
     });
 
-    const { result } = renderHook(() => useWalletResolution());
+    const { result } = await renderHook(() => useWalletResolution());
 
     expect(result.current).not.toBeNull();
     expect(result.current?.defaultWallet).toBe(btcWallet);
@@ -140,7 +140,7 @@ describe('useWalletResolution', () => {
     expect(result.current?.convertMoneyAmount).toBe(mockConvertMoneyAmount);
   });
 
-  it('returns feesInformation as undefined when null', () => {
+  it('returns feesInformation as undefined when null', async () => {
     mockQueryData.mockReturnValue({
       data: {
         me: {
@@ -157,12 +157,12 @@ describe('useWalletResolution', () => {
       },
     });
 
-    const { result } = renderHook(() => useWalletResolution());
+    const { result } = await renderHook(() => useWalletResolution());
 
     expect(result.current?.feesInformation).toBeUndefined();
   });
 
-  it('returns null when network is missing from globals', () => {
+  it('returns null when network is missing from globals', async () => {
     mockQueryData.mockReturnValue({
       data: {
         me: {
@@ -176,7 +176,7 @@ describe('useWalletResolution', () => {
       },
     });
 
-    const { result } = renderHook(() => useWalletResolution());
+    const { result } = await renderHook(() => useWalletResolution());
 
     expect(result.current).toBeNull();
   });

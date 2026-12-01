@@ -6,7 +6,7 @@ import { PhoneSetting } from '@app/screens/settings-screen/account/settings/phon
 import { toastShow } from '@app/utils/toast';
 import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { ActivityIndicator, Alert, type AlertButton } from 'react-native';
+import { Alert, type AlertButton } from 'react-native';
 
 const mockNavigate = jest.fn();
 const mockPhoneDelete = jest.fn();
@@ -47,7 +47,7 @@ const LL = i18nObject('en');
 
 const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
-const renderPhone = () =>
+const renderPhone = async () =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -91,35 +91,35 @@ describe('PhoneSetting', () => {
     jest.restoreAllMocks();
   });
 
-  it('asks to add a phone number and navigates to registration when none is verified', () => {
+  it('asks to add a phone number and navigates to registration when none is verified', async () => {
     mockLoginMethods = {
       loading: false,
       phone: undefined,
       emailVerified: true,
       phoneVerified: false,
     };
-    renderPhone();
+    await renderPhone();
 
     expect(screen.getByText(LL.AccountScreen.tapToAddPhoneNumber())).toBeTruthy();
 
-    fireEvent.press(screen.getByTestId(LL.AccountScreen.tapToAddPhoneNumber()));
+    await fireEvent.press(screen.getByTestId(LL.AccountScreen.tapToAddPhoneNumber()));
     expect(mockNavigate).toHaveBeenCalledWith('phoneRegistrationInitiate');
 
     // the caret on the right navigates as well, since it falls back to the row action
-    fireEvent.press(screen.getByTestId(`${LL.AccountScreen.tapToAddPhoneNumber()}-right`));
+    await fireEvent.press(screen.getByTestId(`${LL.AccountScreen.tapToAddPhoneNumber()}-right`));
     expect(mockNavigate).toHaveBeenCalledTimes(2);
   });
 
-  it('shows the verified phone and does nothing on row press', () => {
-    renderPhone();
+  it('shows the verified phone and does nothing on row press', async () => {
+    await renderPhone();
 
-    fireEvent.press(screen.getByTestId('+50365055539'));
+    await fireEvent.press(screen.getByTestId('+50365055539'));
 
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(alertCalls).toHaveLength(0);
   });
 
-  it('shows an empty title when phone is verified but the number is empty', () => {
+  it('shows an empty title when phone is verified but the number is empty', async () => {
     // phoneVerified comes from the hook, so a verified row with no number renders ""
     mockLoginMethods = {
       loading: false,
@@ -127,25 +127,25 @@ describe('PhoneSetting', () => {
       emailVerified: true,
       phoneVerified: true,
     };
-    renderPhone();
+    await renderPhone();
 
     expect(screen.getByTestId('-right')).toBeTruthy();
   });
 
-  it('offers no delete action when the email is not verified', () => {
+  it('offers no delete action when the email is not verified', async () => {
     mockLoginMethods = { ...mockLoginMethods, emailVerified: false };
-    renderPhone();
+    await renderPhone();
 
-    fireEvent.press(screen.getByTestId('+50365055539-right'));
+    await fireEvent.press(screen.getByTestId('+50365055539-right'));
 
     expect(alertCalls).toHaveLength(0);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('prompts before deleting the phone when both phone and email are verified', () => {
-    renderPhone();
+  it('prompts before deleting the phone when both phone and email are verified', async () => {
+    await renderPhone();
 
-    fireEvent.press(screen.getByTestId('+50365055539-right'));
+    await fireEvent.press(screen.getByTestId('+50365055539-right'));
 
     expect(alertCalls).toHaveLength(1);
     expect(alertCalls[0].title).toBe(LL.AccountScreen.deletePhonePromptTitle());
@@ -157,8 +157,8 @@ describe('PhoneSetting', () => {
   });
 
   it('does not delete when the prompt is cancelled', async () => {
-    renderPhone();
-    fireEvent.press(screen.getByTestId('+50365055539-right'));
+    await renderPhone();
+    await fireEvent.press(screen.getByTestId('+50365055539-right'));
 
     await pressAlertButton(LL.common.cancel());
 
@@ -166,8 +166,8 @@ describe('PhoneSetting', () => {
   });
 
   it('deletes the phone, refreshes the profile and toasts on confirm', async () => {
-    renderPhone();
-    fireEvent.press(screen.getByTestId('+50365055539-right'));
+    await renderPhone();
+    await fireEvent.press(screen.getByTestId('+50365055539-right'));
 
     await pressAlertButton(LL.common.yes());
 
@@ -183,8 +183,8 @@ describe('PhoneSetting', () => {
 
   it('alerts the error message when deleting fails', async () => {
     mockPhoneDelete.mockRejectedValueOnce(new Error('server down'));
-    renderPhone();
-    fireEvent.press(screen.getByTestId('+50365055539-right'));
+    await renderPhone();
+    await fireEvent.press(screen.getByTestId('+50365055539-right'));
 
     await pressAlertButton(LL.common.yes());
 
@@ -199,8 +199,8 @@ describe('PhoneSetting', () => {
 
   it('alerts an empty message when deleting fails with a non-Error', async () => {
     mockPhoneDelete.mockRejectedValueOnce('nope');
-    renderPhone();
-    fireEvent.press(screen.getByTestId('+50365055539-right'));
+    await renderPhone();
+    await fireEvent.press(screen.getByTestId('+50365055539-right'));
 
     await pressAlertButton(LL.common.yes());
 
@@ -211,18 +211,18 @@ describe('PhoneSetting', () => {
     });
   });
 
-  it('shows a skeleton while login methods load', () => {
+  it('shows a skeleton while login methods load', async () => {
     mockLoginMethods = { ...mockLoginMethods, loading: true };
-    renderPhone();
+    await renderPhone();
 
     expect(screen.queryByText('+50365055539')).toBeNull();
   });
 
-  it('shows a spinner while the phone is being deleted', () => {
+  it('shows a spinner while the phone is being deleted', async () => {
     mockPhoneDeleteLoading = true;
-    renderPhone();
+    await renderPhone();
 
     expect(screen.queryByText('+50365055539')).toBeNull();
-    expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+    expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(1);
   });
 });

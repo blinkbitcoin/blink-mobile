@@ -58,9 +58,9 @@ jest.mock('@app/components/custom-modal/custom-modal', () => ({
 
 const mockedOpenSettings = openSettings as jest.MockedFunction<typeof openSettings>;
 
-const renderModal = () => {
+const renderModal = async () => {
   const ref = React.createRef<OpenSettingsElement>();
-  const screen = render(
+  const screen = await render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
         <OpenSettingsModal ref={ref} />
@@ -70,7 +70,7 @@ const renderModal = () => {
   return { ...screen, ref };
 };
 
-const open = (ref: React.RefObject<OpenSettingsElement | null>) =>
+const open = async (ref: React.RefObject<OpenSettingsElement | null>) =>
   act(() => {
     ref.current?.toggleVisibility();
   });
@@ -81,20 +81,20 @@ beforeEach(() => {
 });
 
 describe('OpenSettingsModal', () => {
-  it('stays shut until the parent toggles it', () => {
-    const { queryByTestId, ref } = renderModal();
+  it('stays shut until the parent toggles it', async () => {
+    const { queryByTestId, ref } = await renderModal();
 
     expect(queryByTestId('custom-modal')).toBeNull();
 
-    open(ref);
+    await open(ref);
 
     expect(queryByTestId('custom-modal')).toBeTruthy();
   });
 
-  it('explains why location is needed and offers the way to settings', () => {
-    const { getByText, ref } = renderModal();
+  it('explains why location is needed and offers the way to settings', async () => {
+    const { getByText, ref } = await renderModal();
 
-    open(ref);
+    await open(ref);
 
     expect(getByText('Location permissions')).toBeTruthy();
     expect(getByText('Open settings')).toBeTruthy();
@@ -104,39 +104,39 @@ describe('OpenSettingsModal', () => {
     );
   });
 
-  it('closes again when the parent toggles it a second time', () => {
-    const { queryByTestId, ref } = renderModal();
+  it('closes again when the parent toggles it a second time', async () => {
+    const { queryByTestId, ref } = await renderModal();
 
-    open(ref);
-    open(ref);
+    await open(ref);
+    await open(ref);
 
     expect(queryByTestId('custom-modal')).toBeNull();
   });
 
-  it('closes from its back button', () => {
-    const { getByTestId, queryByTestId, ref } = renderModal();
+  it('closes from its back button', async () => {
+    const { getByTestId, queryByTestId, ref } = await renderModal();
 
-    open(ref);
-    fireEvent.press(getByTestId('secondary'));
+    await open(ref);
+    await fireEvent.press(getByTestId('secondary'));
 
     expect(queryByTestId('custom-modal')).toBeNull();
     expect(mockedOpenSettings).not.toHaveBeenCalled();
   });
 
-  it('closes when dismissed', () => {
-    const { getByTestId, queryByTestId, ref } = renderModal();
+  it('closes when dismissed', async () => {
+    const { getByTestId, queryByTestId, ref } = await renderModal();
 
-    open(ref);
-    fireEvent.press(getByTestId('toggle'));
+    await open(ref);
+    await fireEvent.press(getByTestId('toggle'));
 
     expect(queryByTestId('custom-modal')).toBeNull();
   });
 
   it('closes and opens the system settings from its primary button', async () => {
-    const { getByTestId, queryByTestId, ref } = renderModal();
+    const { getByTestId, queryByTestId, ref } = await renderModal();
 
-    open(ref);
-    fireEvent.press(getByTestId('primary'));
+    await open(ref);
+    await fireEvent.press(getByTestId('primary'));
 
     await waitFor(() => expect(mockedOpenSettings).toHaveBeenCalledTimes(1));
     expect(queryByTestId('custom-modal')).toBeNull();

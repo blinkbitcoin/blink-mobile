@@ -110,7 +110,7 @@ describe('PayCode (lightning address QR by default) for self-custodial', () => {
   it('opens with PayCode type when LN address is available and asset mode is Bitcoin', async () => {
     setupWithLightningAddress('alice@spark.tips');
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.type).toBe('PayCode');
@@ -128,7 +128,7 @@ describe('PayCode (lightning address QR by default) for self-custodial', () => {
       loading: false,
     });
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -140,7 +140,7 @@ describe('PayCode (lightning address QR by default) for self-custodial', () => {
   it('surfaces canUsePaycode and lnAddressHostname when LN address is available', async () => {
     setupWithLightningAddress('alice@spark.tips');
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.canUsePaycode).toBe(true);
@@ -149,7 +149,7 @@ describe('PayCode (lightning address QR by default) for self-custodial', () => {
   });
 
   it('returns canUsePaycode=false and empty lnAddressHostname when no LN address', async () => {
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -164,7 +164,7 @@ describe('PayCode (lightning address QR by default) for self-custodial', () => {
     setupWithLightningAddress('alice@spark.tips');
     mockLightningAddressGated.mockReturnValue(true);
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -179,14 +179,14 @@ describe('PayCode (lightning address QR by default) for self-custodial', () => {
   it('gives up the PayCode type when the address is withheld mid-session', async () => {
     setupWithLightningAddress('alice@spark.tips');
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.type).toBe('PayCode');
     });
 
     mockLightningAddressGated.mockReturnValue(true);
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(result.current?.state).toBe('Created');
@@ -201,7 +201,7 @@ describe('PayCode (lightning address QR by default) for self-custodial', () => {
   it('keeps the PayCode type while the address is merely still resolving', async () => {
     setupWithLightningAddress('alice@spark.tips');
 
-    const { result, rerender } = renderHook(() => usePaymentRequest());
+    const { result, rerender } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.type).toBe('PayCode');
@@ -213,7 +213,7 @@ describe('PayCode (lightning address QR by default) for self-custodial', () => {
       lightningAddress: null,
       allTransactions: [],
     });
-    rerender({});
+    await rerender({});
 
     expect(result.current?.canUsePaycode).toBe(false);
     expect(result.current?.type).toBe('PayCode');
@@ -223,7 +223,7 @@ describe('PayCode (lightning address QR by default) for self-custodial', () => {
   it('info.data carries PayCode shape with username when on PayCode', async () => {
     setupWithLightningAddress('alice@spark.tips');
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.type).toBe('PayCode');
@@ -239,14 +239,14 @@ describe('PayCode (lightning address QR by default) for self-custodial', () => {
   it('switches to Lightning and generates an invoice when setType(Lightning) is called', async () => {
     setupWithLightningAddress('alice@spark.tips');
 
-    const { result } = renderHook(() => usePaymentRequest());
+    const { result } = await renderHook(() => usePaymentRequest());
 
     await waitFor(() => {
       expect(result.current?.type).toBe('PayCode');
     });
     expect(mockReceiveLightning).not.toHaveBeenCalled();
 
-    act(() => {
+    await act(() => {
       result.current?.setType('Lightning');
     });
 

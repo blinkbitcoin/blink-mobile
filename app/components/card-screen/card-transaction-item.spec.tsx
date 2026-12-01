@@ -44,7 +44,7 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-const renderWithProviders = (component: React.ReactElement) => {
+const renderWithProviders = async (component: React.ReactElement) => {
   return render(component);
 };
 
@@ -57,32 +57,32 @@ describe('CardTransactionItem', () => {
       status: 'pending' as const,
     };
 
-    it('renders without crashing', () => {
-      const { toJSON } = renderWithProviders(<CardTransactionItem {...pendingProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await renderWithProviders(<CardTransactionItem {...pendingProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the merchant name', () => {
-      const { getByText } = renderWithProviders(<CardTransactionItem {...pendingProps} />);
+    it('displays the merchant name', async () => {
+      const { getByText } = await renderWithProviders(<CardTransactionItem {...pendingProps} />);
 
       expect(getByText('Starbucks')).toBeTruthy();
     });
 
-    it('displays the time ago', () => {
-      const { getByText } = renderWithProviders(<CardTransactionItem {...pendingProps} />);
+    it('displays the time ago', async () => {
+      const { getByText } = await renderWithProviders(<CardTransactionItem {...pendingProps} />);
 
       expect(getByText('2 minutes ago')).toBeTruthy();
     });
 
-    it('displays the amount', () => {
-      const { getByText } = renderWithProviders(<CardTransactionItem {...pendingProps} />);
+    it('displays the amount', async () => {
+      const { getByText } = await renderWithProviders(<CardTransactionItem {...pendingProps} />);
 
       expect(getByText('-$5.75')).toBeTruthy();
     });
 
-    it('displays pending status text', () => {
-      const { getByText } = renderWithProviders(<CardTransactionItem {...pendingProps} />);
+    it('displays pending status text', async () => {
+      const { getByText } = await renderWithProviders(<CardTransactionItem {...pendingProps} />);
 
       expect(getByText('Pending')).toBeTruthy();
     });
@@ -96,40 +96,40 @@ describe('CardTransactionItem', () => {
       status: 'completed' as const,
     };
 
-    it('renders without crashing', () => {
-      const { toJSON } = renderWithProviders(<CardTransactionItem {...completedProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await renderWithProviders(<CardTransactionItem {...completedProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the merchant name', () => {
-      const { getByText } = renderWithProviders(<CardTransactionItem {...completedProps} />);
+    it('displays the merchant name', async () => {
+      const { getByText } = await renderWithProviders(<CardTransactionItem {...completedProps} />);
 
       expect(getByText('Amazon')).toBeTruthy();
     });
 
-    it('displays the time ago', () => {
-      const { getByText } = renderWithProviders(<CardTransactionItem {...completedProps} />);
+    it('displays the time ago', async () => {
+      const { getByText } = await renderWithProviders(<CardTransactionItem {...completedProps} />);
 
       expect(getByText('1 hour ago')).toBeTruthy();
     });
 
-    it('displays the amount', () => {
-      const { getByText } = renderWithProviders(<CardTransactionItem {...completedProps} />);
+    it('displays the amount', async () => {
+      const { getByText } = await renderWithProviders(<CardTransactionItem {...completedProps} />);
 
       expect(getByText('-$24.99')).toBeTruthy();
     });
 
-    it('displays completed status text', () => {
-      const { getByText } = renderWithProviders(<CardTransactionItem {...completedProps} />);
+    it('displays completed status text', async () => {
+      const { getByText } = await renderWithProviders(<CardTransactionItem {...completedProps} />);
 
       expect(getByText('Completed')).toBeTruthy();
     });
   });
 
   describe('rendering with various data', () => {
-    it('renders with long merchant name', () => {
-      const { getByText } = renderWithProviders(
+    it('renders with long merchant name', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionItem
           merchantName="SuperSelectos Mall Plaza Downtown Store"
           timeAgo="5 hours ago"
@@ -141,8 +141,8 @@ describe('CardTransactionItem', () => {
       expect(getByText('SuperSelectos Mall Plaza Downtown Store')).toBeTruthy();
     });
 
-    it('renders with small amount', () => {
-      const { getByText } = renderWithProviders(
+    it('renders with small amount', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionItem
           merchantName="Coffee Shop"
           timeAgo="just now"
@@ -154,8 +154,8 @@ describe('CardTransactionItem', () => {
       expect(getByText('-$0.50')).toBeTruthy();
     });
 
-    it('renders with large amount', () => {
-      const { getByText } = renderWithProviders(
+    it('renders with large amount', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionItem
           merchantName="Electronics Store"
           timeAgo="2 days ago"
@@ -167,8 +167,8 @@ describe('CardTransactionItem', () => {
       expect(getByText('-$1,299.99')).toBeTruthy();
     });
 
-    it('renders with different time formats', () => {
-      const { getByText } = renderWithProviders(
+    it('renders with different time formats', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionItem
           merchantName="Restaurant"
           timeAgo="Yesterday at 8:30 PM"
@@ -182,8 +182,8 @@ describe('CardTransactionItem', () => {
   });
 
   describe('status display', () => {
-    it('shows Pending for pending transactions', () => {
-      const { getByText, queryByText } = renderWithProviders(
+    it('shows Pending for pending transactions', async () => {
+      const { getByText, queryByText } = await renderWithProviders(
         <CardTransactionItem
           merchantName="Store"
           timeAgo="1 min ago"
@@ -196,8 +196,8 @@ describe('CardTransactionItem', () => {
       expect(queryByText('Completed')).toBeNull();
     });
 
-    it('shows Completed for completed transactions', () => {
-      const { getByText, queryByText } = renderWithProviders(
+    it('shows Completed for completed transactions', async () => {
+      const { getByText, queryByText } = await renderWithProviders(
         <CardTransactionItem
           merchantName="Store"
           timeAgo="1 min ago"
@@ -212,8 +212,8 @@ describe('CardTransactionItem', () => {
   });
 
   describe('content integrity', () => {
-    it('displays all transaction details together', () => {
-      const { getByText } = renderWithProviders(
+    it('displays all transaction details together', async () => {
+      const { getByText } = await renderWithProviders(
         <CardTransactionItem
           merchantName="Uber Eats"
           timeAgo="3 hours ago"

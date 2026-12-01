@@ -29,7 +29,7 @@ const palette = () => {
   return probedTheme.colors;
 };
 
-const renderBanner = () =>
+const renderBanner = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -40,8 +40,8 @@ const renderBanner = () =>
   );
 
 describe('RestrictedRegionBanner', () => {
-  it('shows the fixed copy', () => {
-    const { getByText, getByTestId } = renderBanner();
+  it('shows the fixed copy', async () => {
+    const { getByText, getByTestId } = await renderBanner();
 
     expect(getByTestId('restricted-region-banner')).toBeTruthy();
     expect(getByText(LL.RestrictedRegion.title())).toBeTruthy();
@@ -53,8 +53,8 @@ describe('RestrictedRegionBanner', () => {
   /** Sits directly above the backup nudge in Settings, which renders through
    *  SettingsCard with primary border and title over grey5. Two warning banners stacked
    *  in one list must not disagree on their colours. */
-  it('wears the same primary border and grey5 fill as the backup nudge', () => {
-    const { getByTestId, getByText } = renderBanner();
+  it('wears the same primary border and grey5 fill as the backup nudge', async () => {
+    const { getByTestId, getByText } = await renderBanner();
     const { primary, grey5 } = palette();
 
     expect(getByTestId('restricted-region-banner')).toHaveStyle({

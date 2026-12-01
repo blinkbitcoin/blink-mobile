@@ -15,8 +15,8 @@ describe('AccountLevel', () => {
 });
 
 describe('useLevel', () => {
-  it('defaults to an unauthenticated user with no levels outside a provider', () => {
-    const { result } = renderHook(() => useLevel());
+  it('defaults to an unauthenticated user with no levels outside a provider', async () => {
+    const { result } = await renderHook(() => useLevel());
 
     expect(result.current).toEqual({
       isAtLeastLevelZero: false,
@@ -27,7 +27,7 @@ describe('useLevel', () => {
     });
   });
 
-  it('returns the value given by the provider', () => {
+  it('returns the value given by the provider', async () => {
     const value = {
       isAtLeastLevelZero: true,
       isAtLeastLevelOne: true,
@@ -36,7 +36,7 @@ describe('useLevel', () => {
       currentLevel: AccountLevel.One,
     };
 
-    const { result } = renderHook(() => useLevel(), {
+    const { result } = await renderHook(() => useLevel(), {
       wrapper: ({ children }: { children: React.ReactNode }) => (
         <LevelContextProvider value={value}>{children}</LevelContextProvider>
       ),

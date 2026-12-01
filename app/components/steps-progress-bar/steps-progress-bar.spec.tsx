@@ -11,14 +11,14 @@ const Themed: React.FC<React.PropsWithChildren> = ({ children }) => (
 
 /** The real theme, so the component's own style factory runs as it ships. As a
  *  wrapper rather than a hand-wrapped element, so `rerender` keeps it too. */
-const render = (element: React.ReactElement) => rtlRender(element, { wrapper: Themed });
+const render = async (element: React.ReactElement) => rtlRender(element, { wrapper: Themed });
 
 // The animated bar fill runs an Animated.timing whose updates land across several
 // frames after the synchronous test body returns. Drive those frames to
 // completion inside act() so they neither warn ("not wrapped in act(...)") nor
 // leak into the next test. The component's animation lasts 120ms; 200ms covers it.
-const settleAnimations = () => {
-  act(() => {
+const settleAnimations = async () => {
+  await act(() => {
     jest.advanceTimersByTime(200);
   });
 };
@@ -38,27 +38,27 @@ describe('StepsProgressBar', () => {
     jest.useFakeTimers();
   });
 
-  afterEach(() => {
-    settleAnimations();
+  afterEach(async () => {
+    await settleAnimations();
     jest.useRealTimers();
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<StepsProgressBar {...twoStepProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<StepsProgressBar {...twoStepProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('renders two step labels', () => {
-      const { getByText } = render(<StepsProgressBar {...twoStepProps} />);
+    it('renders two step labels', async () => {
+      const { getByText } = await render(<StepsProgressBar {...twoStepProps} />);
 
       expect(getByText('Set PIN')).toBeTruthy();
       expect(getByText('Confirm')).toBeTruthy();
     });
 
-    it('renders three step labels', () => {
-      const { getByText } = render(<StepsProgressBar {...threeStepProps} />);
+    it('renders three step labels', async () => {
+      const { getByText } = await render(<StepsProgressBar {...threeStepProps} />);
 
       expect(getByText('Current PIN')).toBeTruthy();
       expect(getByText('New PIN')).toBeTruthy();
@@ -67,15 +67,15 @@ describe('StepsProgressBar', () => {
   });
 
   describe('two step flow', () => {
-    it('renders correct labels for two steps', () => {
-      const { getByText } = render(<StepsProgressBar {...twoStepProps} />);
+    it('renders correct labels for two steps', async () => {
+      const { getByText } = await render(<StepsProgressBar {...twoStepProps} />);
 
       expect(getByText('Set PIN')).toBeTruthy();
       expect(getByText('Confirm')).toBeTruthy();
     });
 
-    it('displays both step labels in correct order', () => {
-      const { getAllByText } = render(<StepsProgressBar {...twoStepProps} />);
+    it('displays both step labels in correct order', async () => {
+      const { getAllByText } = await render(<StepsProgressBar {...twoStepProps} />);
 
       const labels = getAllByText(/Set PIN|Confirm/);
       expect(labels).toHaveLength(2);
@@ -83,16 +83,16 @@ describe('StepsProgressBar', () => {
   });
 
   describe('three step flow', () => {
-    it('renders correct labels for three steps', () => {
-      const { getByText } = render(<StepsProgressBar {...threeStepProps} />);
+    it('renders correct labels for three steps', async () => {
+      const { getByText } = await render(<StepsProgressBar {...threeStepProps} />);
 
       expect(getByText('Current PIN')).toBeTruthy();
       expect(getByText('New PIN')).toBeTruthy();
       expect(getByText('Confirm')).toBeTruthy();
     });
 
-    it('displays all three step labels', () => {
-      const { getAllByText } = render(<StepsProgressBar {...threeStepProps} />);
+    it('displays all three step labels', async () => {
+      const { getAllByText } = await render(<StepsProgressBar {...threeStepProps} />);
 
       const labels = getAllByText(/Current PIN|New PIN|Confirm/);
       expect(labels).toHaveLength(3);
@@ -100,8 +100,8 @@ describe('StepsProgressBar', () => {
   });
 
   describe('current step progression', () => {
-    it('handles step 1 of 2', () => {
-      const { getByText } = render(
+    it('handles step 1 of 2', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['Step 1', 'Step 2']} currentStep={1} />,
       );
 
@@ -109,8 +109,8 @@ describe('StepsProgressBar', () => {
       expect(getByText('Step 2')).toBeTruthy();
     });
 
-    it('handles step 2 of 2', () => {
-      const { getByText } = render(
+    it('handles step 2 of 2', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['Step 1', 'Step 2']} currentStep={2} />,
       );
 
@@ -118,29 +118,29 @@ describe('StepsProgressBar', () => {
       expect(getByText('Step 2')).toBeTruthy();
     });
 
-    it('handles step 1 of 3', () => {
-      const { getByText } = render(<StepsProgressBar {...threeStepProps} />);
+    it('handles step 1 of 3', async () => {
+      const { getByText } = await render(<StepsProgressBar {...threeStepProps} />);
 
       expect(getByText('Current PIN')).toBeTruthy();
     });
 
-    it('handles step 2 of 3', () => {
-      const { getByText } = render(<StepsProgressBar {...threeStepProps} currentStep={2} />);
+    it('handles step 2 of 3', async () => {
+      const { getByText } = await render(<StepsProgressBar {...threeStepProps} currentStep={2} />);
 
       expect(getByText('Current PIN')).toBeTruthy();
       expect(getByText('New PIN')).toBeTruthy();
     });
 
-    it('handles step 3 of 3', () => {
-      const { getByText } = render(<StepsProgressBar {...threeStepProps} currentStep={3} />);
+    it('handles step 3 of 3', async () => {
+      const { getByText } = await render(<StepsProgressBar {...threeStepProps} currentStep={3} />);
 
       expect(getByText('Confirm')).toBeTruthy();
     });
   });
 
   describe('different step labels', () => {
-    it('renders with custom step labels', () => {
-      const { getByText } = render(
+    it('renders with custom step labels', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['Enter code', 'Verify', 'Complete']} currentStep={1} />,
       );
 
@@ -149,8 +149,8 @@ describe('StepsProgressBar', () => {
       expect(getByText('Complete')).toBeTruthy();
     });
 
-    it('renders with single word labels', () => {
-      const { getByText } = render(
+    it('renders with single word labels', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['First', 'Second']} currentStep={1} />,
       );
 
@@ -158,8 +158,8 @@ describe('StepsProgressBar', () => {
       expect(getByText('Second')).toBeTruthy();
     });
 
-    it('renders with long labels', () => {
-      const { getByText } = render(
+    it('renders with long labels', async () => {
+      const { getByText } = await render(
         <StepsProgressBar
           steps={['Enter your current PIN', 'Enter your new PIN']}
           currentStep={1}
@@ -172,8 +172,8 @@ describe('StepsProgressBar', () => {
   });
 
   describe('four or more steps', () => {
-    it('handles four steps', () => {
-      const { getByText } = render(
+    it('handles four steps', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['Step 1', 'Step 2', 'Step 3', 'Step 4']} currentStep={1} />,
       );
 
@@ -183,8 +183,8 @@ describe('StepsProgressBar', () => {
       expect(getByText('Step 4')).toBeTruthy();
     });
 
-    it('handles five steps', () => {
-      const { getByText } = render(
+    it('handles five steps', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['A', 'B', 'C', 'D', 'E']} currentStep={3} />,
       );
 
@@ -197,24 +197,26 @@ describe('StepsProgressBar', () => {
   });
 
   describe('rerender', () => {
-    it('updates labels when steps change', () => {
-      const { getByText, queryByText, rerender } = render(<StepsProgressBar {...twoStepProps} />);
+    it('updates labels when steps change', async () => {
+      const { getByText, queryByText, rerender } = await render(
+        <StepsProgressBar {...twoStepProps} />,
+      );
 
       expect(getByText('Set PIN')).toBeTruthy();
 
-      rerender(<StepsProgressBar steps={['New Step 1', 'New Step 2']} currentStep={1} />);
+      await rerender(<StepsProgressBar steps={['New Step 1', 'New Step 2']} currentStep={1} />);
 
       expect(getByText('New Step 1')).toBeTruthy();
       expect(getByText('New Step 2')).toBeTruthy();
       expect(queryByText('Set PIN')).toBeNull();
     });
 
-    it('updates when currentStep changes', () => {
-      const { rerender, toJSON } = render(<StepsProgressBar {...twoStepProps} />);
+    it('updates when currentStep changes', async () => {
+      const { rerender, toJSON } = await render(<StepsProgressBar {...twoStepProps} />);
 
       const initialJson = toJSON();
 
-      rerender(<StepsProgressBar {...twoStepProps} currentStep={2} />);
+      await rerender(<StepsProgressBar {...twoStepProps} currentStep={2} />);
 
       const updatedJson = toJSON();
 
@@ -222,13 +224,13 @@ describe('StepsProgressBar', () => {
       expect(updatedJson).toBeTruthy();
     });
 
-    it('handles adding more steps', () => {
-      const { getByText, rerender } = render(<StepsProgressBar {...twoStepProps} />);
+    it('handles adding more steps', async () => {
+      const { getByText, rerender } = await render(<StepsProgressBar {...twoStepProps} />);
 
       expect(getByText('Set PIN')).toBeTruthy();
       expect(getByText('Confirm')).toBeTruthy();
 
-      rerender(<StepsProgressBar steps={['Set PIN', 'Verify', 'Confirm']} currentStep={1} />);
+      await rerender(<StepsProgressBar steps={['Set PIN', 'Verify', 'Confirm']} currentStep={1} />);
 
       expect(getByText('Set PIN')).toBeTruthy();
       expect(getByText('Verify')).toBeTruthy();
@@ -237,14 +239,16 @@ describe('StepsProgressBar', () => {
   });
 
   describe('edge cases', () => {
-    it('handles single step', () => {
-      const { getByText } = render(<StepsProgressBar steps={['Only Step']} currentStep={1} />);
+    it('handles single step', async () => {
+      const { getByText } = await render(
+        <StepsProgressBar steps={['Only Step']} currentStep={1} />,
+      );
 
       expect(getByText('Only Step')).toBeTruthy();
     });
 
-    it('handles step labels with special characters', () => {
-      const { getByText } = render(
+    it('handles step labels with special characters', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['Step #1', 'Step & 2']} currentStep={1} />,
       );
 
@@ -252,8 +256,8 @@ describe('StepsProgressBar', () => {
       expect(getByText('Step & 2')).toBeTruthy();
     });
 
-    it('handles step labels with numbers', () => {
-      const { getByText } = render(
+    it('handles step labels with numbers', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['1. Enter PIN', '2. Confirm']} currentStep={1} />,
       );
 
@@ -263,8 +267,8 @@ describe('StepsProgressBar', () => {
   });
 
   describe('PIN flow specific scenarios', () => {
-    it('renders create PIN flow steps', () => {
-      const { getByText } = render(
+    it('renders create PIN flow steps', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['Set PIN', 'Confirm']} currentStep={1} />,
       );
 
@@ -272,8 +276,8 @@ describe('StepsProgressBar', () => {
       expect(getByText('Confirm')).toBeTruthy();
     });
 
-    it('renders change PIN flow steps', () => {
-      const { getByText } = render(
+    it('renders change PIN flow steps', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['Current PIN', 'New PIN', 'Confirm']} currentStep={1} />,
       );
 
@@ -282,8 +286,8 @@ describe('StepsProgressBar', () => {
       expect(getByText('Confirm')).toBeTruthy();
     });
 
-    it('renders at step 2 of change PIN flow', () => {
-      const { getByText } = render(
+    it('renders at step 2 of change PIN flow', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['Current PIN', 'New PIN', 'Confirm']} currentStep={2} />,
       );
 
@@ -292,8 +296,8 @@ describe('StepsProgressBar', () => {
       expect(getByText('Confirm')).toBeTruthy();
     });
 
-    it('renders at final step of change PIN flow', () => {
-      const { getByText } = render(
+    it('renders at final step of change PIN flow', async () => {
+      const { getByText } = await render(
         <StepsProgressBar steps={['Current PIN', 'New PIN', 'Confirm']} currentStep={3} />,
       );
 

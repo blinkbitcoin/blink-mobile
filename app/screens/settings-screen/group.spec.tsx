@@ -9,7 +9,7 @@ const RowA: React.FC = () => <Text>Row A</Text>;
 const RowB: React.FC = () => <Text>Row B</Text>;
 const NullRow: React.FC = () => null;
 
-const renderGroup = (props: Partial<React.ComponentProps<typeof SettingsGroup>> = {}) =>
+const renderGroup = async (props: Partial<React.ComponentProps<typeof SettingsGroup>> = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <SettingsGroup name="Group" items={[RowA, RowB]} {...props} />
@@ -17,16 +17,16 @@ const renderGroup = (props: Partial<React.ComponentProps<typeof SettingsGroup>> 
   );
 
 describe('SettingsGroup', () => {
-  it('renders the name and every non-null item', () => {
-    const { getByText } = renderGroup();
+  it('renders the name and every non-null item', async () => {
+    const { getByText } = await renderGroup();
 
     expect(getByText('Group')).toBeTruthy();
     expect(getByText('Row A')).toBeTruthy();
     expect(getByText('Row B')).toBeTruthy();
   });
 
-  it('renders nothing when every item resolves to null', () => {
-    const { toJSON } = render(
+  it('renders nothing when every item resolves to null', async () => {
+    const { toJSON } = await render(
       <ThemeProvider theme={theme}>
         <SettingsGroup name="Group" items={[NullRow]} />
       </ThemeProvider>,
@@ -35,29 +35,29 @@ describe('SettingsGroup', () => {
     expect(toJSON()).toBeNull();
   });
 
-  it('keeps items interactive when not disabled', () => {
+  it('keeps items interactive when not disabled', async () => {
     const onDisabledPress = jest.fn();
 
-    const { getByText } = renderGroup({ onDisabledPress });
+    const { getByText } = await renderGroup({ onDisabledPress });
 
-    fireEvent.press(getByText('Row A'));
+    await fireEvent.press(getByText('Row A'));
 
     expect(onDisabledPress).not.toHaveBeenCalled();
   });
 
-  it('routes every tap to onDisabledPress when disabled', () => {
+  it('routes every tap to onDisabledPress when disabled', async () => {
     const onDisabledPress = jest.fn();
 
-    const { getByLabelText } = renderGroup({ disabled: true, onDisabledPress });
+    const { getByLabelText } = await renderGroup({ disabled: true, onDisabledPress });
 
     /** The gated rows leave the accessibility tree; the gate stands in by name. */
-    fireEvent.press(getByLabelText('Group'));
+    await fireEvent.press(getByLabelText('Group'));
 
     expect(onDisabledPress).toHaveBeenCalledTimes(1);
   });
 
-  it('hides its rows from screen readers while the group is disabled', () => {
-    const { queryByText } = renderGroup({ disabled: true, onDisabledPress: jest.fn() });
+  it('hides its rows from screen readers while the group is disabled', async () => {
+    const { queryByText } = await renderGroup({ disabled: true, onDisabledPress: jest.fn() });
 
     expect(queryByText('Row A')).toBeNull();
     expect(queryByText('Row A', { includeHiddenElements: true })).toBeTruthy();

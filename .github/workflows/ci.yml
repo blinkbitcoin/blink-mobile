@@ -29,4 +29,4 @@ jobs:
     uses: blinkbitcoin/shared-workflows/.github/workflows/test-unit.yml@b8a28fe92945c24de872699f64562a1bb7c09f75 # v0.30.0
     with:
       # No tests for scripts/ of its own.
-      scripts-script: ""
+      scripts-script: ''

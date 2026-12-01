@@ -3,7 +3,7 @@ import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { PhoneRegistrationValidateScreen } from '@app/screens/phone-auth-screen/phone-registration-validation';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { ActivityIndicator, Alert, type AlertButton } from 'react-native';
+import { Alert, type AlertButton } from 'react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
@@ -74,7 +74,7 @@ const ROUTE = (channel: PhoneCodeChannelType) =>
   }) as const;
 
 const renderScreen = async (channel: PhoneCodeChannelType = PhoneCodeChannelType.Sms) => {
-  const view = render(
+  const view = await render(
     <ContextForScreen>
       <PhoneRegistrationValidateScreen route={ROUTE(channel)} />
     </ContextForScreen>,
@@ -85,10 +85,13 @@ const renderScreen = async (channel: PhoneCodeChannelType = PhoneCodeChannelType
 
 const typeCode = async (code: string) => {
   await act(async () => {
-    fireEvent.changeText(screen.getByPlaceholderText(CODE_INPUT), code);
+    await fireEvent.changeText(screen.getByPlaceholderText(CODE_INPUT), code);
   });
   await flushEffects();
 };
+
+/** Host spinners on screen (the removed type query threw on more than one). */
+const spinners = () => screen.container.queryAll((node) => node.type === 'ActivityIndicator');
 
 const resolveWithErrors = (errors: { code?: string | null; message: string }[]) =>
   mockPhoneValidate.mockResolvedValue({
@@ -263,7 +266,7 @@ describe('PhoneRegistrationValidateScreen', () => {
 
     expect(screen.getByText(otherChannel('SMS', 'WhatsApp'))).toBeTruthy();
 
-    fireEvent.press(screen.getByText(SEND_AGAIN));
+    await fireEvent.press(screen.getByText(SEND_AGAIN));
     expect(mockGoBack).toHaveBeenCalledTimes(1);
   });
 
@@ -323,7 +326,7 @@ describe('PhoneRegistrationValidateScreen', () => {
     await renderScreen();
 
     await typeCode('123456');
-    expect(screen.UNSAFE_queryByType(ActivityIndicator)).not.toBeNull();
+    expect(spinners()).toHaveLength(1);
     expect(screen.queryByText(new RegExp(`^${SEND_AGAIN}`))).toBeNull();
 
     await typeCode('654321');
@@ -333,7 +336,7 @@ describe('PhoneRegistrationValidateScreen', () => {
       resolveValidate({ data: { userPhoneRegistrationValidate: { errors: [] } } });
     });
     await flushEffects();
-    expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(spinners()).toHaveLength(0);
     expect(alertSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -341,7 +344,7 @@ describe('PhoneRegistrationValidateScreen', () => {
     /** flushEffects waits on setImmediate, which fake timers freeze, so these tests settle
      *  pending promises with an empty async act instead. */
     const renderWithFakeTimers = async () => {
-      render(
+      await render(
         <ContextForScreen>
           <PhoneRegistrationValidateScreen route={ROUTE(PhoneCodeChannelType.Sms)} />
         </ContextForScreen>,
@@ -349,12 +352,12 @@ describe('PhoneRegistrationValidateScreen', () => {
       await act(async () => {});
     };
 
-    const tick = (times = 1) => {
-      Array.from({ length: times }).forEach(() => {
-        act(() => {
+    const tick = async (times = 1) => {
+      for (let i = 0; i < times; i += 1) {
+        await act(() => {
           jest.advanceTimersByTime(1000);
         });
-      });
+      }
     };
 
     beforeEach(() => {
@@ -364,20 +367,20 @@ describe('PhoneRegistrationValidateScreen', () => {
     it('counts down each second and offers a resend once the timer runs out', async () => {
       await renderWithFakeTimers();
 
-      tick();
+      await tick();
       expect(screen.getByText(`${SEND_AGAIN} 02:29`)).toBeTruthy();
 
-      tick(149);
+      await tick(149);
       expect(screen.getByText(`${SEND_AGAIN} 00:00`)).toBeTruthy();
 
-      tick();
+      await tick();
       // Timer expiry with no error shows only the other-channel hint and the button.
       expect(screen.getByText(SEND_AGAIN)).toBeTruthy();
       expect(screen.getByText(otherChannel('SMS', 'WhatsApp'))).toBeTruthy();
       expect(screen.queryByText(GENERIC)).toBeNull();
 
       // Once the timer is spent and the status has moved on, further ticks change nothing.
-      tick();
+      await tick();
       expect(screen.getByText(SEND_AGAIN)).toBeTruthy();
     });
 
@@ -386,11 +389,11 @@ describe('PhoneRegistrationValidateScreen', () => {
       await renderWithFakeTimers();
 
       await act(async () => {
-        fireEvent.changeText(screen.getByPlaceholderText(CODE_INPUT), '123456');
+        await fireEvent.changeText(screen.getByPlaceholderText(CODE_INPUT), '123456');
       });
       expect(alertSpy).toHaveBeenCalledTimes(1);
 
-      tick(152);
+      await tick(152);
       expect(screen.queryByText(new RegExp(`^${SEND_AGAIN}`))).toBeNull();
     });
   });

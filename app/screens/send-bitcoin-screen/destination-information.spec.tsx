@@ -31,7 +31,7 @@ const invalidState = (invalidReason: InvalidDestinationReason): SendBitcoinDesti
 });
 
 const renderState = async (destinationState: SendBitcoinDestinationState) => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <DestinationInformation destinationState={destinationState} />
     </ContextForScreen>,
@@ -40,7 +40,7 @@ const renderState = async (destinationState: SendBitcoinDestinationState) => {
   return screen;
 };
 
-const renderFor = (invalidReason: InvalidDestinationReason) =>
+const renderFor = async (invalidReason: InvalidDestinationReason) =>
   renderState(invalidState(invalidReason));
 
 const intraledgerInvalidState = (

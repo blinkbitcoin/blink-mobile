@@ -6,15 +6,29 @@ import { render } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet } from 'react-native';
 
-const renderInMode = (mode: 'light' | 'dark', ui: React.ReactElement) =>
+const renderInMode = async (mode: 'light' | 'dark', ui: React.ReactElement) =>
   render(<ThemeProvider theme={{ ...theme, mode }}>{ui}</ThemeProvider>);
 
-const iconProps = (view: ReturnType<typeof render>) =>
-  view.UNSAFE_root.findAll((node) => node.props.testID === 'icon-warning')[0]?.props;
+// Phosphor icons are composite components that turn size/weight into SVG
+// geometry, so stand each one in with a host element carrying the props
+// GaloyIcon handed it.
+jest.mock('phosphor-react-native', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual<Record<string, unknown>>('phosphor-react-native');
+  return Object.fromEntries(
+    Object.keys(actual).map((key) => [
+      key,
+      (props: Record<string, unknown>) => ReactActual.createElement('PhosphorIcon', props),
+    ]),
+  );
+});
+
+const iconProps = (view: Awaited<ReturnType<typeof render>>) =>
+  view.container.queryAll((node) => node.props.testID === 'icon-warning')[0]?.props;
 
 describe('GaloyErrorBox', () => {
-  it('shows the message with a warning icon in the error colour in light mode', () => {
-    const view = renderInMode('light', <GaloyErrorBox errorMessage="Something failed" />);
+  it('shows the message with a warning icon in the error colour in light mode', async () => {
+    const view = await renderInMode('light', <GaloyErrorBox errorMessage="Something failed" />);
 
     const message = view.getByText('Something failed');
     expect(StyleSheet.flatten(message.props.style)).toMatchObject({
@@ -25,16 +39,16 @@ describe('GaloyErrorBox', () => {
     expect(iconProps(view)).toMatchObject({ size: 14, color: light.error });
   });
 
-  it('uses the theme black for the message and icon in dark mode', () => {
-    const view = renderInMode('dark', <GaloyErrorBox errorMessage="Something failed" />);
+  it('uses the theme black for the message and icon in dark mode', async () => {
+    const view = await renderInMode('dark', <GaloyErrorBox errorMessage="Something failed" />);
 
     const message = view.getByText('Something failed');
     expect(StyleSheet.flatten(message.props.style).color).toBe(dark.black);
     expect(iconProps(view)).toMatchObject({ color: dark.black });
   });
 
-  it('draws the box on the error background', () => {
-    const view = renderInMode('light', <GaloyErrorBox errorMessage="Oops" />);
+  it('draws the box on the error background', async () => {
+    const view = await renderInMode('light', <GaloyErrorBox errorMessage="Oops" />);
 
     const json = view.toJSON();
     if (!json || Array.isArray(json)) throw new Error('expected a single root element');
@@ -45,8 +59,8 @@ describe('GaloyErrorBox', () => {
     });
   });
 
-  it('omits the icon when noIcon is set', () => {
-    const view = renderInMode('light', <GaloyErrorBox errorMessage="Oops" noIcon />);
+  it('omits the icon when noIcon is set', async () => {
+    const view = await renderInMode('light', <GaloyErrorBox errorMessage="Oops" noIcon />);
 
     expect(view.getByText('Oops')).toBeTruthy();
     expect(iconProps(view)).toBeUndefined();

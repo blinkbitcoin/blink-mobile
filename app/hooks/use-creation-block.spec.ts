@@ -38,7 +38,7 @@ jest.mock('@app/utils/ip-country-lookup', () => ({
  * than derived from a list; the self-custodial half still comes from a compiled-in list,
  * since no Blink account stands behind that wallet.
  */
-const setUp = ({
+const setUp = async ({
   countryCode,
   custodialCreationAllowed = true,
   hasServerAnswer = true,
@@ -94,8 +94,8 @@ const check = async (
 describe('useCreationBlock', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('looks up nothing until an option is submitted', () => {
-    setUp({ countryCode: 'CU', custodialCreationAllowed: false });
+  it('looks up nothing until an option is submitted', async () => {
+    await setUp({ countryCode: 'CU', custodialCreationAllowed: false });
 
     // Merely opening the screen must not locate anyone.
     expect(mockClientQuery).not.toHaveBeenCalled();
@@ -103,19 +103,19 @@ describe('useCreationBlock', () => {
 
   describe('regional rules', () => {
     it('refuses the custodial option from its own list', async () => {
-      const { result } = setUp({ countryCode: 'CU', custodialCreationAllowed: false });
+      const { result } = await setUp({ countryCode: 'CU', custodialCreationAllowed: false });
 
       expect(await check(result, AccountOption.Custodial)).toBe(CreationBlockReason.Region);
     });
 
     it('refuses the self-custodial option from its own list', async () => {
-      const { result } = setUp({ countryCode: 'KP' });
+      const { result } = await setUp({ countryCode: 'KP' });
 
       expect(await check(result, AccountOption.SelfCustodial)).toBe(CreationBlockReason.Region);
     });
 
     it('reads each option from its own list, so the lists can diverge', async () => {
-      const { result } = setUp({
+      const { result } = await setUp({
         countryCode: 'CU',
         custodialCreationAllowed: false,
         selfCustodialCreationBlockedCountries: ['KP'],
@@ -126,14 +126,14 @@ describe('useCreationBlock', () => {
     });
 
     it('allows an option whose list does not carry the country', async () => {
-      const { result } = setUp({ countryCode: 'SV' });
+      const { result } = await setUp({ countryCode: 'SV' });
 
       expect(await check(result, AccountOption.Custodial)).toBeNull();
       expect(await check(result, AccountOption.SelfCustodial)).toBeNull();
     });
 
     it('matches case-insensitively', async () => {
-      const { result } = setUp({
+      const { result } = await setUp({
         countryCode: 'cu',
         custodialCreationAllowed: false,
       });
@@ -144,7 +144,7 @@ describe('useCreationBlock', () => {
 
   describe('the first custodial signup', () => {
     it('is refused in a listed country when the device holds no account', async () => {
-      const { result } = setUp({
+      const { result } = await setUp({
         countryCode: 'PK',
         accountCount: 0,
         custodialFirstSignupBlockedCountries: ['PK'],
@@ -156,7 +156,7 @@ describe('useCreationBlock', () => {
     });
 
     it('is allowed in that same country once an account exists', async () => {
-      const { result } = setUp({
+      const { result } = await setUp({
         countryCode: 'PK',
         accountCount: 1,
         custodialFirstSignupBlockedCountries: ['PK'],
@@ -167,7 +167,7 @@ describe('useCreationBlock', () => {
     });
 
     it('never refuses the self-custodial option, which the rule does not govern', async () => {
-      const { result } = setUp({
+      const { result } = await setUp({
         countryCode: 'PK',
         accountCount: 0,
         custodialFirstSignupBlockedCountries: ['PK'],
@@ -177,7 +177,7 @@ describe('useCreationBlock', () => {
     });
 
     it('yields to the regional rule, which is the stronger refusal', async () => {
-      const { result } = setUp({
+      const { result } = await setUp({
         countryCode: 'CU',
         accountCount: 0,
         custodialCreationAllowed: false,
@@ -191,7 +191,7 @@ describe('useCreationBlock', () => {
 
   describe('the country it reads', () => {
     it('uppercases what the provider returned before matching any list', async () => {
-      const { result } = setUp({
+      const { result } = await setUp({
         countryCode: 'pk',
         accountCount: 0,
         custodialFirstSignupBlockedCountries: ['PK'],
@@ -204,7 +204,7 @@ describe('useCreationBlock', () => {
     });
 
     it('records the answer, so the rest of the app shares the country it read', async () => {
-      const { result } = setUp({ countryCode: 'SV' });
+      const { result } = await setUp({ countryCode: 'SV' });
 
       await check(result, AccountOption.Custodial);
 
@@ -212,7 +212,7 @@ describe('useCreationBlock', () => {
     });
 
     it('reports an unreadable location as such, rather than blaming the region', async () => {
-      const { result } = setUp({ countryCode: undefined, accountCount: 5 });
+      const { result } = await setUp({ countryCode: undefined, accountCount: 5 });
 
       // Someone who already holds accounts is not refused for a first signup.
       expect(await check(result, AccountOption.Custodial)).toBe(CreationBlockReason.UnknownRegion);
@@ -222,7 +222,7 @@ describe('useCreationBlock', () => {
     });
 
     it('asks the server, which reads the connection and never a registered phone', async () => {
-      const { result } = setUp({ countryCode: 'CU' });
+      const { result } = await setUp({ countryCode: 'CU' });
 
       // Which account happens to be open must not decide who may create a new one.
       await check(result, AccountOption.Custodial);
@@ -234,7 +234,7 @@ describe('useCreationBlock', () => {
   });
 
   describe('the flags a submit button waits on', () => {
-    const setUpPending = () => {
+    const setUpPending = async () => {
       let resolveQuery: (result: unknown) => void = () => undefined;
       mockClientQuery.mockReturnValue(
         new Promise((resolve) => {
@@ -247,7 +247,7 @@ describe('useCreationBlock', () => {
         custodialFirstSignupBlockedCountries: [],
       });
       return {
-        render: renderHook(() => useCreationBlock()),
+        render: await renderHook(() => useCreationBlock()),
         resolve: () =>
           resolveQuery({
             data: {
@@ -262,12 +262,12 @@ describe('useCreationBlock', () => {
     };
 
     it('holds while the connection is being read and settles after', async () => {
-      const { render: rendered, resolve } = setUpPending();
+      const { render: rendered, resolve } = await setUpPending();
       const { result } = rendered;
       expect(result.current.isChecking).toBe(false);
 
       let pending: Promise<CreationBlockReason | null> = Promise.resolve(null);
-      act(() => {
+      await act(() => {
         pending = result.current.checkBlockReason(AccountOption.SelfCustodial);
       });
       await waitFor(() => expect(result.current.isChecking).toBe(true));
@@ -280,8 +280,8 @@ describe('useCreationBlock', () => {
       expect(result.current.isChecking).toBe(false);
     });
 
-    it('reports the first-signup rule unready while the account registry hydrates', () => {
-      const { result } = setUp({ countryCode: 'SV', isRegistryHydrating: true });
+    it('reports the first-signup rule unready while the account registry hydrates', async () => {
+      const { result } = await setUp({ countryCode: 'SV', isRegistryHydrating: true });
 
       // An empty registry mid-hydration would refuse a device that already holds accounts.
       expect(result.current.isFirstSignupRuleReady).toBe(false);
@@ -289,8 +289,8 @@ describe('useCreationBlock', () => {
       expect(result.current.isChecking).toBe(false);
     });
 
-    it('reports the rule ready once the registry has settled', () => {
-      const { result } = setUp({ countryCode: 'SV' });
+    it('reports the rule ready once the registry has settled', async () => {
+      const { result } = await setUp({ countryCode: 'SV' });
 
       expect(result.current.isFirstSignupRuleReady).toBe(true);
     });

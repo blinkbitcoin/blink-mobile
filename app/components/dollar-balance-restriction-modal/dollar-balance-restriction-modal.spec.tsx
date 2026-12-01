@@ -18,27 +18,27 @@ const wrap = (ui: React.ReactElement) => (
 );
 
 describe('DollarBalanceRestrictionModal', () => {
-  it('renders the title', () => {
-    const { getByText } = render(
+  it('renders the title', async () => {
+    const { getByText } = await render(
       wrap(<DollarBalanceRestrictionModal isVisible={true} toggleModal={jest.fn()} />),
     );
 
     expect(getByText('Dollar Balance is not available in your region')).toBeTruthy();
   });
 
-  it('closes the modal when the Close button is pressed', () => {
+  it('closes the modal when the Close button is pressed', async () => {
     const toggleModal = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(<DollarBalanceRestrictionModal isVisible={true} toggleModal={toggleModal} />),
     );
 
-    fireEvent.press(getByText('Close'));
+    await fireEvent.press(getByText('Close'));
 
     expect(toggleModal).toHaveBeenCalledTimes(1);
   });
 
-  it('renders nothing when isVisible is false', () => {
-    const { queryByText } = render(
+  it('renders nothing when isVisible is false', async () => {
+    const { queryByText } = await render(
       wrap(<DollarBalanceRestrictionModal isVisible={false} toggleModal={jest.fn()} />),
     );
 

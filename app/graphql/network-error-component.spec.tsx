@@ -82,14 +82,14 @@ beforeEach(() => {
 });
 
 describe('NetworkErrorComponent', () => {
-  it('does nothing when there is no network error', () => {
-    render(<NetworkErrorComponent />);
+  it('does nothing when there is no network error', async () => {
+    await render(<NetworkErrorComponent />);
     expect(mockToastShow).not.toHaveBeenCalled();
     expect(mockClearNetworkError).not.toHaveBeenCalled();
   });
 
   it('shows toast for server errors (500+)', async () => {
-    const { rerender } = render(<NetworkErrorComponent />);
+    const { rerender } = await render(<NetworkErrorComponent />);
 
     (useNetworkError as jest.Mock).mockReturnValue({
       networkError: serverError(500),
@@ -111,7 +111,7 @@ describe('NetworkErrorComponent', () => {
   });
 
   it('shows toast for generic client errors (400-499) without specific code', async () => {
-    const { rerender } = render(<NetworkErrorComponent />);
+    const { rerender } = await render(<NetworkErrorComponent />);
 
     (useNetworkError as jest.Mock).mockReturnValue({
       networkError: serverError(403),
@@ -138,7 +138,7 @@ describe('NetworkErrorComponent', () => {
       { token: 'other-token', username: 'user2' },
     ]);
 
-    const { rerender } = render(<NetworkErrorComponent />);
+    const { rerender } = await render(<NetworkErrorComponent />);
 
     (useNetworkError as jest.Mock).mockReturnValue({
       networkError: serverError(401, {
@@ -170,7 +170,7 @@ describe('NetworkErrorComponent', () => {
   it('handles InvalidAuthentication with one profile - shows alert and navigates to getStarted', async () => {
     storeProfiles([{ token: 'current-token', username: 'user1' }]);
 
-    const { rerender } = render(<NetworkErrorComponent />);
+    const { rerender } = await render(<NetworkErrorComponent />);
 
     (useNetworkError as jest.Mock).mockReturnValue({
       networkError: serverError(401),
@@ -198,7 +198,7 @@ describe('NetworkErrorComponent', () => {
       saveToken: mockSaveToken,
     });
 
-    const { rerender } = render(<NetworkErrorComponent />);
+    const { rerender } = await render(<NetworkErrorComponent />);
 
     (useNetworkError as jest.Mock).mockReturnValue({
       networkError: serverError(401),
@@ -223,7 +223,7 @@ describe('NetworkErrorComponent', () => {
   });
 
   it('handles network connectivity error', async () => {
-    const { rerender } = render(<NetworkErrorComponent />);
+    const { rerender } = await render(<NetworkErrorComponent />);
 
     (useNetworkError as jest.Mock).mockReturnValue({
       networkError: networkFailure(),
@@ -249,7 +249,7 @@ describe('NetworkErrorComponent', () => {
     // capture it so the expected log doesn't pollute CI logs (and assert it
     // actually happened).
     const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
-    const { rerender } = render(<NetworkErrorComponent />);
+    const { rerender } = await render(<NetworkErrorComponent />);
 
     (useNetworkError as jest.Mock).mockReturnValue({
       networkError: serverError(401, {
@@ -278,7 +278,7 @@ describe('NetworkErrorComponent', () => {
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     mockLogout.mockRejectedValueOnce(new Error('Storage error'));
 
-    const { rerender } = render(<NetworkErrorComponent />);
+    const { rerender } = await render(<NetworkErrorComponent />);
 
     (useNetworkError as jest.Mock).mockReturnValue({
       networkError: serverError(401),
@@ -312,7 +312,7 @@ describe('NetworkErrorComponent', () => {
       err: new Error('keystore locked'),
     });
 
-    const { rerender } = render(<NetworkErrorComponent />);
+    const { rerender } = await render(<NetworkErrorComponent />);
 
     (useNetworkError as jest.Mock).mockReturnValue({
       networkError: serverError(401),
@@ -363,53 +363,57 @@ const serverErrorWithBody = (statusCode: number, bodyText: string): ServerError 
   });
 
 /** Renders the component, then hands it the error as the context would. */
-const raise = (networkError: unknown, token?: string) => {
-  const view = render(<NetworkErrorComponent />);
+const raise = async (networkError: unknown, token?: string) => {
+  const view = await render(<NetworkErrorComponent />);
   (useNetworkError as jest.Mock).mockReturnValue({
     networkError,
     token,
     clearNetworkError: mockClearNetworkError,
   });
-  view.rerender(<NetworkErrorComponent />);
+  await view.rerender(<NetworkErrorComponent />);
   return view;
 };
 
-const raiseAgain = (view: ReturnType<typeof render>, networkError: unknown, token?: string) => {
+const raiseAgain = async (
+  view: Awaited<ReturnType<typeof render>>,
+  networkError: unknown,
+  token?: string,
+) => {
   (useNetworkError as jest.Mock).mockReturnValue({
     networkError,
     token,
     clearNetworkError: mockClearNetworkError,
   });
-  view.rerender(<NetworkErrorComponent />);
+  await view.rerender(<NetworkErrorComponent />);
 };
 
 describe('NetworkErrorComponent toast messages', () => {
-  it('tells the user the server failed on a 5xx', () => {
-    raise(serverError(503));
+  it('tells the user the server failed on a 5xx', async () => {
+    await raise(serverError(503));
     expect(lastToastMessage()).toBe('Server error');
     expect(mockClearNetworkError).toHaveBeenCalledTimes(1);
   });
 
-  it('tells the user the connection failed on a network failure', () => {
-    raise(networkFailure());
+  it('tells the user the connection failed on a network failure', async () => {
+    await raise(networkFailure());
     expect(lastToastMessage()).toBe('No connection');
     expect(mockClearNetworkError).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the status and the backend's error code on a 4xx", () => {
-    raise(serverError(400, { errors: [{ code: 'INVALID_INPUT' }] }));
+  it("shows the status and the backend's error code on a 4xx", async () => {
+    await raise(serverError(400, { errors: [{ code: 'INVALID_INPUT' }] }));
     expect(lastToastMessage()).toBe('StatusCode: 400\nError code: INVALID_INPUT\nRequest failed');
     expect(mockClearNetworkError).toHaveBeenCalledTimes(1);
   });
 
-  it('prints an undefined error code on a 4xx whose body names none', () => {
-    raise(serverError(403));
+  it('prints an undefined error code on a 4xx whose body names none', async () => {
+    await raise(serverError(403));
     // Looks off: the user is shown the literal text "undefined".
     expect(lastToastMessage()).toBe('StatusCode: 403\nError code: undefined\nRequest failed');
   });
 
-  it('toasts a 401 whose body names another code instead of handling token expiry', () => {
-    raise(serverError(401, { errors: [{ code: 'SOMETHING_ELSE' }] }), 'current-token');
+  it('toasts a 401 whose body names another code instead of handling token expiry', async () => {
+    await raise(serverError(401, { errors: [{ code: 'SOMETHING_ELSE' }] }), 'current-token');
     expect(lastToastMessage()).toBe('StatusCode: 401\nError code: SOMETHING_ELSE\nRequest failed');
     expect(mockLogout).not.toHaveBeenCalled();
     expect(Alert.alert).not.toHaveBeenCalled();
@@ -425,8 +429,8 @@ describe('NetworkErrorComponent reading the error body', () => {
     ['an empty errors array', JSON.stringify({ errors: [] })],
     ['a code that is not a string', JSON.stringify({ errors: [{ code: 7 }] })],
     ['a null first error', JSON.stringify({ errors: [null] })],
-  ])('finds no error code in %s', (_description, body) => {
-    raise(serverErrorWithBody(422, body));
+  ])('finds no error code in %s', async (_description, body) => {
+    await raise(serverErrorWithBody(422, body));
     expect(lastToastMessage()).toBe('StatusCode: 422\nError code: undefined\nRequest failed');
   });
 
@@ -435,7 +439,7 @@ describe('NetworkErrorComponent reading the error body', () => {
     ['a code that is not a string', JSON.stringify({ errors: [{ code: 7 }] })],
   ])('treats a 401 with %s as an invalid session', async (_description, body) => {
     storeProfiles([{ token: 'current-token', username: 'user1' }]);
-    raise(serverErrorWithBody(401, body), 'current-token');
+    await raise(serverErrorWithBody(401, body), 'current-token');
 
     await waitFor(() => {
       expect(Alert.alert).toHaveBeenCalledWith('Please re-authenticate', '', expect.any(Array));
@@ -445,21 +449,21 @@ describe('NetworkErrorComponent reading the error body', () => {
 });
 
 describe('NetworkErrorComponent ignoring errors it does not handle', () => {
-  it('leaves a server error below 400 alone and does not clear it', () => {
+  it('leaves a server error below 400 alone and does not clear it', async () => {
     // Looks off: the error is never cleared, so it lingers in the context.
-    raise(serverError(302));
+    await raise(serverError(302));
     expect(mockToastShow).not.toHaveBeenCalled();
     expect(mockClearNetworkError).not.toHaveBeenCalled();
   });
 
-  it('leaves a non-server error with another message alone', () => {
-    raise(new Error('Something unrelated'));
+  it('leaves a non-server error with another message alone', async () => {
+    await raise(new Error('Something unrelated'));
     expect(mockToastShow).not.toHaveBeenCalled();
     expect(mockClearNetworkError).not.toHaveBeenCalled();
   });
 
-  it('leaves an error-like value without a message alone', () => {
-    raise({ name: 'Odd' });
+  it('leaves an error-like value without a message alone', async () => {
+    await raise({ name: 'Odd' });
     expect(mockToastShow).not.toHaveBeenCalled();
     expect(mockClearNetworkError).not.toHaveBeenCalled();
   });
@@ -476,7 +480,7 @@ describe('NetworkErrorComponent with a self-custodial wallet active', () => {
       saveToken: mockSaveToken,
     });
 
-    raise(serverError(401));
+    await raise(serverError(401));
 
     await waitFor(() => expect(mockClearNetworkError).toHaveBeenCalled());
     await act(async () => {});
@@ -487,7 +491,7 @@ describe('NetworkErrorComponent with a self-custodial wallet active', () => {
   it('deactivates the dead session but neither logs out nor alerts when no profile is left', async () => {
     storeProfiles([{ token: 'current-token', username: 'user1' }]);
 
-    raise(serverError(401), 'current-token');
+    await raise(serverError(401), 'current-token');
 
     await waitFor(() =>
       expect(mockLogout).toHaveBeenCalledWith({
@@ -518,10 +522,10 @@ describe('NetworkErrorComponent handling repeated 401s', () => {
         }),
     );
 
-    const view = raise(serverError(401));
+    const view = await raise(serverError(401));
     await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(1));
 
-    raiseAgain(view, serverError(401));
+    await raiseAgain(view, serverError(401));
 
     expect(consoleDebugSpy).toHaveBeenCalledWith('Already handling token expiry, skipping');
     expect(mockLogout).toHaveBeenCalledTimes(1);
@@ -532,7 +536,7 @@ describe('NetworkErrorComponent handling repeated 401s', () => {
     expect(mockReset).toHaveBeenCalledTimes(1);
 
     // Once the first is done, the next 401 is handled again.
-    raiseAgain(view, serverError(401));
+    await raiseAgain(view, serverError(401));
     await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(2));
     consoleDebugSpy.mockRestore();
   });
@@ -541,11 +545,11 @@ describe('NetworkErrorComponent handling repeated 401s', () => {
     (Alert.alert as jest.Mock).mockImplementation(() => {});
     storeProfiles([{ token: 'current-token', username: 'user1' }]);
 
-    const view = raise(serverError(401), 'current-token');
+    const view = await raise(serverError(401), 'current-token');
     await waitFor(() => expect(Alert.alert).toHaveBeenCalledTimes(1));
     expect(mockLogout).toHaveBeenCalledWith({ preserveStoredCredentials: false });
 
-    raiseAgain(view, serverError(401), 'current-token');
+    await raiseAgain(view, serverError(401), 'current-token');
     await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(4));
     await act(async () => {});
 
@@ -561,7 +565,7 @@ describe('NetworkErrorComponent handling repeated 401s', () => {
     (Alert.alert as jest.Mock).mockImplementation(() => {});
     storeProfiles([{ token: 'current-token', username: 'user1' }]);
 
-    raise(serverError(401), 'current-token');
+    await raise(serverError(401), 'current-token');
     await waitFor(() => expect(Alert.alert).toHaveBeenCalledTimes(1));
     expect(mockReset).not.toHaveBeenCalled();
     // The real context drops the error once cleared; without this, dismissing the alert
@@ -576,7 +580,7 @@ describe('NetworkErrorComponent handling repeated 401s', () => {
     expect(message).toBe('');
     expect(buttons[0].text).toBe('OK');
 
-    act(() => buttons[0].onPress());
+    await act(() => buttons[0].onPress());
 
     expect(mockReset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'getStarted' }] });
   });

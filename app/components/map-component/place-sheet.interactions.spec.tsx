@@ -8,9 +8,8 @@ import { toastShow } from '@app/utils/toast';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { Linking, Platform, Share, StyleSheet } from 'react-native';
-import { GestureDetector } from 'react-native-gesture-handler';
 import { getAnimatedStyle as getAnimatedStyleUntyped } from 'react-native-reanimated';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -31,6 +30,25 @@ jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
+
+/** Records the props the sheet hands GestureDetector, which still renders. */
+const mockGestureDetectorProps = jest.fn();
+jest.mock('react-native-gesture-handler', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual('react-native-gesture-handler');
+  const GestureDetector = (props: Record<string, unknown>) => {
+    mockGestureDetectorProps(props);
+    return ReactActual.createElement(actual.GestureDetector, props);
+  };
+  return { ...actual, GestureDetector };
+});
+
+/** The pan handlers of the gesture the sheet last rendered its GestureDetector with. */
+const currentPan = () => {
+  const call = mockGestureDetectorProps.mock.lastCall;
+  if (!call) throw new Error('GestureDetector was never rendered');
+  return (call[0].gesture as { handlers: PanHandlers }).handlers;
+};
 
 // How far the list inside the sheet has been scrolled. The real hook reads it
 // off the native scroll view, which never scrolls under Jest.
@@ -99,7 +117,7 @@ type PanHandlers = {
   onEnd: (event: { velocityY: number }) => void;
 };
 
-const renderSheet = (props: Partial<React.ComponentProps<typeof PlaceSheet>> = {}) =>
+const renderSheet = async (props: Partial<React.ComponentProps<typeof PlaceSheet>> = {}) =>
   render(
     <ContextForScreen>
       <PlaceSheet place={PLACE} onClose={jest.fn()} {...props} />
@@ -108,30 +126,25 @@ const renderSheet = (props: Partial<React.ComponentProps<typeof PlaceSheet>> = {
 
 /** Renders the sheet, measures its peek and lets it come to rest there. */
 const renderResting = async (onClose = jest.fn()) => {
-  const view = renderSheet({ onClose });
+  const view = await renderSheet({ onClose });
   const sheet = view.getByTestId('place-sheet');
   const sheetHeight = (StyleSheet.flatten(sheet.props.style).height as number) - BOTTOM_OVERHANG;
 
-  fireEvent(view.getByTestId('place-sheet-peek'), 'layout', {
+  await fireEvent(view.getByTestId('place-sheet-peek'), 'layout', {
     nativeEvent: { layout: { x: 0, y: PEEK_Y, width: 375, height: PEEK_HEIGHT } },
   });
   await settle();
-
-  // eslint-disable-next-line camelcase -- testing-library exposes this verbatim
-  const gesture = view.UNSAFE_getByType(GestureDetector).props.gesture as {
-    handlers: PanHandlers;
-  };
 
   return {
     ...view,
     sheet,
     sheetHeight,
     peekOffset: sheetHeight - (PEEK_Y + PEEK_HEIGHT),
-    pan: gesture.handlers,
+    pan: currentPan(),
   };
 };
 
-const settle = () =>
+const settle = async () =>
   act(async () => {
     jest.advanceTimersByTime(3000);
   });
@@ -293,7 +306,7 @@ describe('PlaceSheet dragging', () => {
     const { sheet, peekOffset, pan, getByTestId } = await renderResting();
     await drag(pan, -peekOffset);
 
-    fireEvent(getByTestId('place-sheet-peek'), 'layout', {
+    await fireEvent(getByTestId('place-sheet-peek'), 'layout', {
       nativeEvent: { layout: { x: 0, y: PEEK_Y, width: 375, height: PEEK_HEIGHT + 80 } },
     });
     await settle();
@@ -305,11 +318,7 @@ describe('PlaceSheet dragging', () => {
     // Re-rendering through the navigation wrapper remounts the screen, so the
     // place is switched from inside it to keep the same sheet mounted.
     let setPlace: (place: BtcMapPlace | null) => void = () => {};
-    const {
-      getByTestId,
-      queryByTestId,
-      UNSAFE_getByType: getByType,
-    } = render(
+    const { getByTestId, queryByTestId } = await render(
       <ContextForScreen>
         <PlaceSwitchHarness
           exposeSetPlace={(set) => {
@@ -321,11 +330,11 @@ describe('PlaceSheet dragging', () => {
     const sheet = getByTestId('place-sheet');
     const sheetHeight = (StyleSheet.flatten(sheet.props.style).height as number) - BOTTOM_OVERHANG;
     const peekOffset = sheetHeight - (PEEK_Y + PEEK_HEIGHT);
-    fireEvent(getByTestId('place-sheet-peek'), 'layout', {
+    await fireEvent(getByTestId('place-sheet-peek'), 'layout', {
       nativeEvent: { layout: { x: 0, y: PEEK_Y, width: 375, height: PEEK_HEIGHT } },
     });
     await settle();
-    const pan = (getByType(GestureDetector).props.gesture as { handlers: PanHandlers }).handlers;
+    const pan = currentPan();
 
     await drag(pan, -peekOffset);
     expect(getByTestId('place-sheet-scroll').props.scrollEnabled).toBe(true);
@@ -347,10 +356,10 @@ describe('PlaceSheet when the OS says no', () => {
   it('says so when a link cannot be opened', async () => {
     mockedOpenExternal.mockRejectedValue(new Error('no browser'));
     setDetails(details({ website: 'https://satoshi.example' }));
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('satoshi.example')).toBeTruthy());
-    fireEvent.press(getByText('satoshi.example'));
+    await fireEvent.press(getByText('satoshi.example'));
 
     await waitFor(() =>
       expect(mockedToastShow).toHaveBeenCalledWith(
@@ -362,10 +371,10 @@ describe('PlaceSheet when the OS says no', () => {
   it('records a refused share quietly instead of interrupting with a toast', async () => {
     const refusal = new Error('share refused');
     jest.spyOn(Share, 'share').mockRejectedValue(refusal);
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('share-place')).toBeTruthy());
-    fireEvent.press(getByTestId('share-place'));
+    await fireEvent.press(getByTestId('share-place'));
 
     await waitFor(() =>
       expect(mockedRecordAppError).toHaveBeenCalledWith(refusal, {
@@ -386,10 +395,10 @@ describe('PlaceSheet on Android', () => {
 
   it('navigates with a geo: link rather than Apple Maps', async () => {
     Platform.OS = 'android';
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('Navigate')).toBeTruthy());
-    fireEvent.press(getByText('Navigate'));
+    await fireEvent.press(getByText('Navigate'));
 
     const url = (Linking.openURL as jest.Mock).mock.calls[0][0] as string;
     expect(url).toMatch(/^geo:/);
@@ -400,17 +409,17 @@ describe('PlaceSheet on Android', () => {
 describe('PlaceSheet details it will not act on', () => {
   it('shows an email address it will not hand to the mail app, untappable', async () => {
     setDetails(details({ email: 'hi@satoshi.example?cc=everyone' }));
-    const { getByText } = renderSheet();
+    const { getByText } = await renderSheet();
 
     await waitFor(() => expect(getByText('hi@satoshi.example?cc=everyone')).toBeTruthy());
-    fireEvent.press(getByText('hi@satoshi.example?cc=everyone'));
+    await fireEvent.press(getByText('hi@satoshi.example?cc=everyone'));
 
     expect(Linking.openURL).not.toHaveBeenCalled();
   });
 
   it('pulses a skeleton for the name and the rows while the details load', async () => {
     setDetails(null, { isLoading: true });
-    const { queryByText, getByTestId } = renderSheet();
+    const { queryByText, getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('share-place')).toBeTruthy());
     expect(queryByText('Unnamed place')).toBeNull();
@@ -419,7 +428,7 @@ describe('PlaceSheet details it will not act on', () => {
 
   it('marks a boosted place, from the snapshot before the details arrive', async () => {
     setDetails(null, { isLoading: true });
-    const { getByText } = renderSheet({
+    const { getByText } = await renderSheet({
       place: { ...PLACE, boostedUntil: '2999-01-01T00:00:00Z' },
     });
 

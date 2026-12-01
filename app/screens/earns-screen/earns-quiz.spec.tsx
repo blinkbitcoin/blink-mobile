@@ -10,7 +10,6 @@ import { getQuizQuestionsContent } from '@app/screens/earns-screen/helpers';
 import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import type React from 'react';
-import type { ReactTestInstance } from 'react-test-renderer';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -39,17 +38,6 @@ jest.mock('react-native-modal', () => {
   };
   return MockedModal;
 });
-
-const findPressableParent = (node: ReactTestInstance | null): ReactTestInstance => {
-  let current: ReactTestInstance | null = node;
-  while (current && !current.props?.onPress) {
-    current = current.parent;
-  }
-  if (!current) {
-    throw new Error('Pressable parent not found');
-  }
-  return current;
-};
 
 const buildRoute = (
   params: RootStackParamList['earnsQuiz'],
@@ -127,7 +115,7 @@ const buildMocks = ({
   };
 };
 
-const renderEarnQuiz = ({
+const renderEarnQuiz = async ({
   routeParams,
   mocks,
 }: {
@@ -163,7 +151,7 @@ describe('EarnQuiz', () => {
       id: quizId,
       isAvailable: false,
     };
-    const { getByText, queryByText } = renderEarnQuiz({ routeParams, mocks });
+    const { getByText, queryByText } = await renderEarnQuiz({ routeParams, mocks });
 
     const answersContent = getQuizQuestionsContent({ LL });
     const answersFlat = answersContent.flatMap((item) => item.content);
@@ -173,13 +161,13 @@ describe('EarnQuiz', () => {
     }
 
     await act(async () => {
-      fireEvent.press(getByText(LL.common.continue()));
+      await fireEvent.press(getByText(LL.common.continue()));
     });
 
     const correctAnswerText = card.answers[0];
     const correctAnswerNode = getByText(correctAnswerText);
     await act(async () => {
-      fireEvent.press(findPressableParent(correctAnswerNode));
+      await fireEvent.press(correctAnswerNode);
     });
 
     await waitFor(() => {
@@ -203,7 +191,7 @@ describe('EarnQuiz', () => {
       id: quizId,
       isAvailable: true,
     };
-    const { getByText } = renderEarnQuiz({ routeParams, mocks });
+    const { getByText } = await renderEarnQuiz({ routeParams, mocks });
 
     const answersContent = getQuizQuestionsContent({ LL });
     const answersFlat = answersContent.flatMap((item) => item.content);
@@ -219,13 +207,13 @@ describe('EarnQuiz', () => {
       expect(getByText(earnButtonLabel)).toBeTruthy();
     });
     await act(async () => {
-      fireEvent.press(getByText(earnButtonLabel));
+      await fireEvent.press(getByText(earnButtonLabel));
     });
 
     const correctAnswerText = card.answers[0];
     const correctAnswerNode = getByText(correctAnswerText);
     await act(async () => {
-      fireEvent.press(findPressableParent(correctAnswerNode));
+      await fireEvent.press(correctAnswerNode);
     });
 
     await waitFor(() => {
@@ -246,7 +234,7 @@ describe('EarnQuiz', () => {
       id: quizId,
       isAvailable: true,
     };
-    const { getByText, queryByText } = renderEarnQuiz({ routeParams, mocks });
+    const { getByText, queryByText } = await renderEarnQuiz({ routeParams, mocks });
 
     const answersContent = getQuizQuestionsContent({ LL });
     const answersFlat = answersContent.flatMap((item) => item.content);
@@ -262,11 +250,11 @@ describe('EarnQuiz', () => {
       expect(getByText(earnButtonLabel)).toBeTruthy();
     });
     await act(async () => {
-      fireEvent.press(getByText(earnButtonLabel));
+      await fireEvent.press(getByText(earnButtonLabel));
     });
 
     await act(async () => {
-      fireEvent.press(findPressableParent(getByText(card.answers[0])));
+      await fireEvent.press(getByText(card.answers[0]));
     });
 
     await waitFor(() => {
@@ -274,7 +262,7 @@ describe('EarnQuiz', () => {
     });
     mockPopTo.mockClear();
     await act(async () => {
-      fireEvent.press(getByText(LL.common.close()));
+      await fireEvent.press(getByText(LL.common.close()));
     });
 
     expect(mockPopTo).toHaveBeenCalledWith('Primary');

@@ -15,7 +15,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <SwitchAccountSetting />
@@ -27,16 +27,16 @@ describe('SwitchAccountSetting', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the switch account row', () => {
-    const { getByText } = renderRow();
+  it('renders the switch account row', async () => {
+    const { getByText } = await renderRow();
 
     expect(getByText('Switch account')).toBeTruthy();
   });
 
-  it('navigates to the profile screen when tapped', () => {
-    const { getByText } = renderRow();
+  it('navigates to the profile screen when tapped', async () => {
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('Switch account'));
+    await fireEvent.press(getByText('Switch account'));
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('profileScreen');

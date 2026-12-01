@@ -2,7 +2,7 @@ import { RestrictedRegionBody } from '@app/components/restricted-region/restrict
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { Text, type TextProps, ThemeProvider } from '@rn-vui/themed';
+import { type TextProps, ThemeProvider } from '@rn-vui/themed';
 import { render } from '@testing-library/react-native';
 import type React from 'react';
 
@@ -11,10 +11,28 @@ const LL = i18nObject('en');
 
 const CALLER_STYLE = { color: '#123456' };
 
-// The themed Text is typed as a union the query helper does not accept.
-const ThemedText = Text as React.ComponentType<TextProps>;
+/** The real themed Text, recording the props it is rendered with: the type prop only
+ *  shapes the style, so the host output does not carry it. */
+const mockThemedTextProps = jest.fn<void, [TextProps]>();
+jest.mock('@rn-vui/themed', () => {
+  const actual = jest.requireActual<typeof import('@rn-vui/themed')>('@rn-vui/themed');
+  const RealText = actual.Text as React.ComponentType<TextProps>;
+  return {
+    ...actual,
+    Text: (props: TextProps) => {
+      mockThemedTextProps(props);
+      return <RealText {...props} />;
+    },
+  };
+});
 
-const renderBody = (node: React.ReactElement) =>
+const lastThemedTextProps = (): TextProps => {
+  const last = mockThemedTextProps.mock.lastCall;
+  if (!last) throw new Error('the themed Text did not render');
+  return last[0];
+};
+
+const renderBody = async (node: React.ReactElement) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">{node}</TypesafeI18n>
@@ -22,26 +40,26 @@ const renderBody = (node: React.ReactElement) =>
   );
 
 describe('RestrictedRegionBody', () => {
-  it('joins the two halves of the sanctions copy with a blank line', () => {
-    const { getByText } = renderBody(<RestrictedRegionBody />);
+  it('joins the two halves of the sanctions copy with a blank line', async () => {
+    const { getByText } = await renderBody(<RestrictedRegionBody />);
 
     expect(
       getByText(`${LL.RestrictedRegion.body()}\n\n${LL.RestrictedRegion.bodyReturn()}`),
     ).toBeTruthy();
   });
 
-  it('leaves the text type unset when none is given', () => {
-    const view = renderBody(<RestrictedRegionBody />);
+  it('leaves the text type unset when none is given', async () => {
+    await renderBody(<RestrictedRegionBody />);
 
-    expect(view.UNSAFE_getByType(ThemedText).props.type).toBeUndefined();
+    expect(lastThemedTextProps().type).toBeUndefined();
   });
 
-  it("passes the caller's type and style through to the text", () => {
-    const view = renderBody(<RestrictedRegionBody type="p2" style={CALLER_STYLE} />);
+  it("passes the caller's type and style through to the text", async () => {
+    const view = await renderBody(<RestrictedRegionBody type="p2" style={CALLER_STYLE} />);
 
     expect(
       view.getByText(`${LL.RestrictedRegion.body()}\n\n${LL.RestrictedRegion.bodyReturn()}`),
     ).toHaveStyle({ color: '#123456' });
-    expect(view.UNSAFE_getByType(ThemedText).props.type).toBe('p2');
+    expect(lastThemedTextProps().type).toBe('p2');
   });
 });

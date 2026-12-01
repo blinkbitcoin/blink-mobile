@@ -128,24 +128,24 @@ describe('ConfirmStep', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(
         <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
       );
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays order summary title', () => {
-      const { getByText } = render(
+    it('displays order summary title', async () => {
+      const { getByText } = await render(
         <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
       );
 
       expect(getByText('Order summary')).toBeTruthy();
     });
 
-    it('displays summary labels', () => {
-      const { getByText } = render(
+    it('displays summary labels', async () => {
+      const { getByText } = await render(
         <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
       );
 
@@ -155,16 +155,16 @@ describe('ConfirmStep', () => {
       expect(getByText('Shipping cost')).toBeTruthy();
     });
 
-    it('displays shipping address section', () => {
-      const { getByText } = render(
+    it('displays shipping address section', async () => {
+      const { getByText } = await render(
         <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
       );
 
       expect(getByText('Shipping address')).toBeTruthy();
     });
 
-    it('displays important info card with bullets', () => {
-      const { getByText } = render(
+    it('displays important info card with bullets', async () => {
+      const { getByText } = await render(
         <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
       );
 
@@ -176,8 +176,8 @@ describe('ConfirmStep', () => {
   });
 
   describe('combinations', () => {
-    it('displays standard delivery with free shipping and card design', () => {
-      const { getByTestId } = render(
+    it('displays standard delivery with free shipping and card design', async () => {
+      const { getByTestId } = await render(
         <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
       );
 
@@ -187,8 +187,8 @@ describe('ConfirmStep', () => {
       expect(getByTestId('info-value-Shipping cost').props.children).toBe('FREE');
     });
 
-    it('displays express delivery with paid shipping', () => {
-      const { getByTestId } = render(
+    it('displays express delivery with paid shipping', async () => {
+      const { getByTestId } = await render(
         <ConfirmStep deliveryType="express" shippingAddress={mockAddress} />,
       );
 
@@ -199,8 +199,8 @@ describe('ConfirmStep', () => {
   });
 
   describe('address display', () => {
-    it('shows address lines via MultiLineField', () => {
-      const { getByTestId, getByText } = render(
+    it('shows address lines via MultiLineField', async () => {
+      const { getByTestId, getByText } = await render(
         <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
       );
 

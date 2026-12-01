@@ -33,32 +33,32 @@ describe('TxLimits', () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.Custodial });
   });
 
-  it('renders the transaction limits row for a custodial account', () => {
-    render(<TxLimits />);
+  it('renders the transaction limits row for a custodial account', async () => {
+    await render(<TxLimits />);
 
     expect(readRowProps()).toEqual(
       expect.objectContaining({ title: 'Transaction limits', leftGaloyIcon: 'limits' }),
     );
   });
 
-  it('renders the row when there is no active account', () => {
+  it('renders the row when there is no active account', async () => {
     mockActiveAccount.mockReturnValue(undefined);
 
-    render(<TxLimits />);
+    await render(<TxLimits />);
 
     expect(rowMock).toHaveBeenCalledTimes(1);
   });
 
-  it('renders nothing for a self-custodial account', () => {
+  it('renders nothing for a self-custodial account', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
 
-    render(<TxLimits />);
+    await render(<TxLimits />);
 
     expect(rowMock).not.toHaveBeenCalled();
   });
 
-  it('navigates to the transaction limits screen when pressed', () => {
-    render(<TxLimits />);
+  it('navigates to the transaction limits screen when pressed', async () => {
+    await render(<TxLimits />);
 
     readRowProps().action();
 

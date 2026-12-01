@@ -1,4 +1,3 @@
-import CustomModal from '@app/components/custom-modal/custom-modal';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CloseCardModal } from '@app/screens/card-screen/card-settings-screen/close-card-modal';
 import { act, fireEvent, render } from '@testing-library/react-native';
@@ -26,6 +25,34 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
+type RecordedModalProps = {
+  primaryButtonDisabled?: boolean;
+  primaryButtonLoading?: boolean;
+  primaryButtonOnPress?: () => void;
+};
+
+/** The real CustomModal, recording the props it is rendered with. */
+const mockCustomModalProps = jest.fn<void, [RecordedModalProps]>();
+jest.mock('@app/components/custom-modal/custom-modal', () => {
+  const actual = jest.requireActual('@app/components/custom-modal/custom-modal');
+  const RealCustomModal = actual.default as React.ComponentType<RecordedModalProps>;
+  return {
+    __esModule: true,
+    ...actual,
+    default: (props: RecordedModalProps) => {
+      mockCustomModalProps(props);
+      return <RealCustomModal {...props} />;
+    },
+  };
+});
+
+/** The props of the latest CustomModal render. */
+const customModalProps = (): RecordedModalProps => {
+  const last = mockCustomModalProps.mock.lastCall;
+  if (!last) throw new Error('CustomModal did not render');
+  return last[0];
+};
+
 const mockOnClose = jest.fn();
 const mockOnCloseCard = jest.fn();
 
@@ -49,7 +76,7 @@ describe('CloseCardModal', () => {
     await flushEffects();
   });
 
-  const renderModal = (overrides = {}) =>
+  const renderModal = async (overrides = {}) =>
     render(
       <ContextForScreen>
         <CloseCardModal
@@ -64,7 +91,7 @@ describe('CloseCardModal', () => {
 
   describe('rendering', () => {
     it('renders header title', async () => {
-      const { getByText } = renderModal();
+      const { getByText } = await renderModal();
 
       await flushEffects();
 
@@ -72,7 +99,7 @@ describe('CloseCardModal', () => {
     });
 
     it('renders warning text', async () => {
-      const { getByText } = renderModal();
+      const { getByText } = await renderModal();
 
       await flushEffects();
 
@@ -84,7 +111,7 @@ describe('CloseCardModal', () => {
     });
 
     it('renders instruction text', async () => {
-      const { getByText } = renderModal();
+      const { getByText } = await renderModal();
 
       await flushEffects();
 
@@ -92,7 +119,7 @@ describe('CloseCardModal', () => {
     });
 
     it('renders text input with placeholder', async () => {
-      const { getByPlaceholderText } = renderModal();
+      const { getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
@@ -100,7 +127,7 @@ describe('CloseCardModal', () => {
     });
 
     it('renders confirm and cancel buttons', async () => {
-      const { getByText } = renderModal();
+      const { getByText } = await renderModal();
 
       await flushEffects();
 
@@ -112,16 +139,16 @@ describe('CloseCardModal', () => {
   describe('text input validation', () => {
     it('enables confirm when user types close', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { getByText, getByPlaceholderText } = renderModal();
+      const { getByText, getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'close');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'close');
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       expect(alertSpy).toHaveBeenCalledTimes(1);
@@ -130,16 +157,16 @@ describe('CloseCardModal', () => {
 
     it('accepts case-insensitive input', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { getByText, getByPlaceholderText } = renderModal();
+      const { getByText, getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'CLOSE');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'CLOSE');
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       expect(alertSpy).toHaveBeenCalledTimes(1);
@@ -148,16 +175,16 @@ describe('CloseCardModal', () => {
 
     it('accepts input with surrounding whitespace', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { getByText, getByPlaceholderText } = renderModal();
+      const { getByText, getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), '  close  ');
+        await fireEvent.changeText(getByPlaceholderText('close'), '  close  ');
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       expect(alertSpy).toHaveBeenCalledTimes(1);
@@ -166,16 +193,16 @@ describe('CloseCardModal', () => {
 
     it('does not enable confirm for partial input', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { getByText, getByPlaceholderText } = renderModal();
+      const { getByText, getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'clo');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'clo');
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       expect(alertSpy).not.toHaveBeenCalled();
@@ -183,33 +210,35 @@ describe('CloseCardModal', () => {
     });
 
     it('marks confirm disabled until close is typed', async () => {
-      const { UNSAFE_getByType: getByType, getByPlaceholderText } = renderModal();
+      const { getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
-      expect(getByType(CustomModal).props.primaryButtonDisabled).toBe(true);
+      expect(customModalProps().primaryButtonDisabled).toBe(true);
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'close');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'close');
       });
 
-      expect(getByType(CustomModal).props.primaryButtonDisabled).toBe(false);
+      expect(customModalProps().primaryButtonDisabled).toBe(false);
     });
 
     it('ignores the confirm handler when it fires without the confirmation word', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { UNSAFE_getByType: getByType, getByPlaceholderText } = renderModal();
+      const { getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'nope');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'nope');
       });
 
       // The disabled button never calls the handler, so invoke it directly to
       // prove the guard inside handleConfirm holds on its own.
+      const { primaryButtonOnPress } = customModalProps();
+      if (!primaryButtonOnPress) throw new Error('CustomModal got no primaryButtonOnPress');
       await act(async () => {
-        getByType(CustomModal).props.primaryButtonOnPress();
+        primaryButtonOnPress();
       });
 
       expect(alertSpy).not.toHaveBeenCalled();
@@ -217,21 +246,21 @@ describe('CloseCardModal', () => {
     });
 
     it('passes the loading flag to the confirm button', async () => {
-      const { UNSAFE_getByType: getByType } = renderModal({ loading: true });
+      await renderModal({ loading: true });
 
       await flushEffects();
 
-      expect(getByType(CustomModal).props.primaryButtonLoading).toBe(true);
+      expect(customModalProps().primaryButtonLoading).toBe(true);
     });
 
     it('does not enable confirm for empty input', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { getByText } = renderModal();
+      const { getByText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       expect(alertSpy).not.toHaveBeenCalled();
@@ -241,12 +270,12 @@ describe('CloseCardModal', () => {
 
   describe('cancel button', () => {
     it('calls onClose when cancel is pressed', async () => {
-      const { getByText } = renderModal();
+      const { getByText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.press(getByText('Cancel'));
+        await fireEvent.press(getByText('Cancel'));
       });
 
       expect(mockOnClose).toHaveBeenCalledTimes(1);
@@ -254,21 +283,21 @@ describe('CloseCardModal', () => {
 
     it('resets text input when cancel is pressed', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { getByText, getByPlaceholderText } = renderModal();
+      const { getByText, getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'close');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'close');
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Cancel'));
+        await fireEvent.press(getByText('Cancel'));
       });
 
       // After cancel, text was reset so confirm should not trigger alert
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       expect(alertSpy).not.toHaveBeenCalled();
@@ -279,16 +308,16 @@ describe('CloseCardModal', () => {
   describe('confirm flow', () => {
     it('shows final alert without closing modal first', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { getByText, getByPlaceholderText } = renderModal();
+      const { getByText, getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'close');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'close');
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       expect(mockOnClose).not.toHaveBeenCalled();
@@ -298,16 +327,16 @@ describe('CloseCardModal', () => {
 
     it('shows final confirmation alert with correct content', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { getByText, getByPlaceholderText } = renderModal();
+      const { getByText, getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'close');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'close');
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       expect(alertSpy).toHaveBeenCalledWith(
@@ -320,16 +349,16 @@ describe('CloseCardModal', () => {
 
     it('calls onCloseCard without closing modal when OK is pressed in alert', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { getByText, getByPlaceholderText } = renderModal();
+      const { getByText, getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'close');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'close');
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       const okButton = alertSpy.mock.calls[0][2]?.[1];
@@ -345,16 +374,16 @@ describe('CloseCardModal', () => {
 
     it('does not call onCloseCard without pressing OK in alert', async () => {
       jest.spyOn(Alert, 'alert');
-      const { getByText, getByPlaceholderText } = renderModal();
+      const { getByText, getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'close');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'close');
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       expect(mockOnCloseCard).not.toHaveBeenCalled();
@@ -362,16 +391,16 @@ describe('CloseCardModal', () => {
 
     it('keeps modal open after OK is pressed so user can retry on failure', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
-      const { getByText, getByPlaceholderText } = renderModal();
+      const { getByText, getByPlaceholderText } = await renderModal();
 
       await flushEffects();
 
       await act(async () => {
-        fireEvent.changeText(getByPlaceholderText('close'), 'close');
+        await fireEvent.changeText(getByPlaceholderText('close'), 'close');
       });
 
       await act(async () => {
-        fireEvent.press(getByText('Confirm'));
+        await fireEvent.press(getByText('Confirm'));
       });
 
       const okButton = alertSpy.mock.calls[0][2]?.[1];

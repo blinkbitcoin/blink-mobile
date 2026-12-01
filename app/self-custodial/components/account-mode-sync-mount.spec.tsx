@@ -18,14 +18,14 @@ describe('AccountModeSyncMount', () => {
     jest.clearAllMocks();
   });
 
-  it('mounts the mode sync hook exactly once per render', () => {
-    render(<AccountModeSyncMount />);
+  it('mounts the mode sync hook exactly once per render', async () => {
+    await render(<AccountModeSyncMount />);
 
     expect(mockAccountModeSync).toHaveBeenCalledTimes(1);
   });
 
-  it('renders null so it contributes no UI to the tree', () => {
-    const { toJSON } = render(<AccountModeSyncMount />);
+  it('renders null so it contributes no UI to the tree', async () => {
+    const { toJSON } = await render(<AccountModeSyncMount />);
 
     expect(toJSON()).toBeNull();
   });

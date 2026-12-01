@@ -7,9 +7,8 @@ import {
 } from '@app/graphql/generated';
 import { IsAuthedContextProvider } from '@app/graphql/is-authed-context';
 import { useShowWarningSecureAccount } from '@app/screens/settings-screen/account/show-warning-secure-account-hook';
-import { renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 import type { PropsWithChildren } from 'react';
-import { act } from 'react-test-renderer';
 
 jest.mock('@app/store/persistent-state', () => ({
   ...jest.requireActual('@app/store/persistent-state'),
@@ -247,7 +246,7 @@ describe('useShowWarningSecureAccount', () => {
   });
 
   it('return false with level 0 and no balance', async () => {
-    const { result } = renderHook(useShowWarningSecureAccount, {
+    const { result } = await renderHook(useShowWarningSecureAccount, {
       wrapper: wrapWithCache(mockLevelZeroLowBalance),
     });
 
@@ -261,7 +260,7 @@ describe('useShowWarningSecureAccount', () => {
   });
 
   it('return true with level 0 and more than $5 balance', async () => {
-    const { result, unmount } = renderHook(useShowWarningSecureAccount, {
+    const { result, unmount } = await renderHook(useShowWarningSecureAccount, {
       wrapper: wrapWithCache(mockLevelZeroHighBalance),
     });
 
@@ -276,7 +275,7 @@ describe('useShowWarningSecureAccount', () => {
   });
 
   it('return false with level 1 and more than $5 balance', async () => {
-    const { result } = renderHook(useShowWarningSecureAccount, {
+    const { result } = await renderHook(useShowWarningSecureAccount, {
       wrapper: wrapWithCache(mockLevelOneHighBalance),
     });
 

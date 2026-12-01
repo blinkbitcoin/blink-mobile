@@ -33,7 +33,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <PhoneLnAddress />
@@ -53,16 +53,16 @@ describe('PhoneLnAddress', () => {
     });
   });
 
-  it('shows the phone lightning address on the instance hostname', () => {
-    const { getByText } = renderRow();
+  it('shows the phone lightning address on the instance hostname', async () => {
+    const { getByText } = await renderRow();
 
     expect(getByText('+50370000000@blink.sv')).toBeTruthy();
   });
 
-  it('copies the address with a confirmation message when tapped', () => {
-    const { getByText } = renderRow();
+  it('copies the address with a confirmation message when tapped', async () => {
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('+50370000000@blink.sv'));
+    await fireEvent.press(getByText('+50370000000@blink.sv'));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: '+50370000000@blink.sv',
@@ -70,66 +70,66 @@ describe('PhoneLnAddress', () => {
     });
   });
 
-  it('copies the address when the copy icon is tapped', () => {
-    const { getByTestId } = renderRow();
+  it('copies the address when the copy icon is tapped', async () => {
+    const { getByTestId } = await renderRow();
 
-    fireEvent.press(getByTestId('+50370000000@blink.sv-right'));
+    await fireEvent.press(getByTestId('+50370000000@blink.sv-right'));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({ content: '+50370000000@blink.sv' }),
     );
   });
 
-  it('renders a skeleton instead of the address while login methods load', () => {
+  it('renders a skeleton instead of the address while login methods load', async () => {
     mockUseLoginMethods.mockReturnValue({
       loading: true,
       phone: '+50370000000',
       phoneVerified: true,
     });
 
-    const { queryByText } = renderRow();
+    const { queryByText } = await renderRow();
 
     expect(queryByText('+50370000000@blink.sv')).toBeNull();
   });
 
-  it('renders nothing for a self-custodial account', () => {
+  it('renders nothing for a self-custodial account', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { type: AccountType.SelfCustodial },
     });
 
-    const { toJSON } = renderRow();
+    const { toJSON } = await renderRow();
 
     expect(toJSON()).toBeNull();
   });
 
-  it('renders nothing when the phone is not verified', () => {
+  it('renders nothing when the phone is not verified', async () => {
     mockUseLoginMethods.mockReturnValue({
       loading: false,
       phone: '+50370000000',
       phoneVerified: false,
     });
 
-    const { toJSON } = renderRow();
+    const { toJSON } = await renderRow();
 
     expect(toJSON()).toBeNull();
   });
 
-  it('renders nothing when there is no phone', () => {
+  it('renders nothing when there is no phone', async () => {
     mockUseLoginMethods.mockReturnValue({
       loading: false,
       phone: undefined,
       phoneVerified: true,
     });
 
-    const { toJSON } = renderRow();
+    const { toJSON } = await renderRow();
 
     expect(toJSON()).toBeNull();
   });
 
-  it('still renders when there is no active account', () => {
+  it('still renders when there is no active account', async () => {
     mockUseAccountRegistry.mockReturnValue({ activeAccount: undefined });
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     expect(getByText('+50370000000@blink.sv')).toBeTruthy();
   });

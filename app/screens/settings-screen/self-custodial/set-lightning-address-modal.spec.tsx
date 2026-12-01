@@ -51,8 +51,8 @@ describe('SetSelfCustodialLightningAddressModal', () => {
     mockNetwork = mockSparkNetwork.Regtest;
   });
 
-  it('renders the shared modal UI with the staging Blink LNURL host on regtest', () => {
-    render(<SetSelfCustodialLightningAddressModal isVisible toggleModal={jest.fn()} />);
+  it('renders the shared modal UI with the staging Blink LNURL host on regtest', async () => {
+    await render(<SetSelfCustodialLightningAddressModal isVisible toggleModal={jest.fn()} />);
 
     expect(lastProps().hostname).toBe('staging.blink.sv');
     expect(lastProps().bankName).toBe('Blink');
@@ -61,17 +61,17 @@ describe('SetSelfCustodialLightningAddressModal', () => {
     expect(lastProps().setLnAddress).toBe(mockSetLnAddress);
   });
 
-  it('uses the production Blink LNURL host on mainnet', () => {
+  it('uses the production Blink LNURL host on mainnet', async () => {
     mockNetwork = mockSparkNetwork.Mainnet;
 
-    render(<SetSelfCustodialLightningAddressModal isVisible toggleModal={jest.fn()} />);
+    await render(<SetSelfCustodialLightningAddressModal isVisible toggleModal={jest.fn()} />);
 
     expect(lastProps().hostname).toBe('blink.sv');
   });
 
-  it('wires register to the primary action and passes toggleModal as the onRegistered callback', () => {
+  it('wires register to the primary action and passes toggleModal as the onRegistered callback', async () => {
     const toggleModal = jest.fn();
-    render(<SetSelfCustodialLightningAddressModal isVisible toggleModal={toggleModal} />);
+    await render(<SetSelfCustodialLightningAddressModal isVisible toggleModal={toggleModal} />);
     (lastProps().onSetLightningAddress as () => void)();
     expect(mockRegister).toHaveBeenCalledTimes(1);
 

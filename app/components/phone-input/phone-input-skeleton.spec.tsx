@@ -29,9 +29,9 @@ const theme = createTheme({
   lightColors: { loaderBackground: '#bg1', loaderForeground: '#fg1' },
 });
 
-const renderSkeleton = (node: React.ReactElement) => {
+const renderSkeleton = async (node: React.ReactElement) => {
   let themeColors: LoaderColors | undefined;
-  const utils = render(
+  const utils = await render(
     <ThemeProvider theme={theme}>
       <View>
         <ThemeProbe
@@ -47,8 +47,8 @@ const renderSkeleton = (node: React.ReactElement) => {
 };
 
 describe('PhoneInputSkeleton', () => {
-  it('draws a 60-high full-width bar at the default speed', () => {
-    const { getByTestId } = renderSkeleton(<PhoneInputSkeleton />);
+  it('draws a 60-high full-width bar at the default speed', async () => {
+    const { getByTestId } = await renderSkeleton(<PhoneInputSkeleton />);
 
     expect(getByTestId('content-loader').props.loader).toEqual(
       expect.objectContaining({ height: 60, width: '100%', speed: 0.6 }),
@@ -63,8 +63,8 @@ describe('PhoneInputSkeleton', () => {
     });
   });
 
-  it('follows the height and speed it is given, for both the loader and the bar', () => {
-    const { getByTestId } = renderSkeleton(<PhoneInputSkeleton height={42} speed={1.5} />);
+  it('follows the height and speed it is given, for both the loader and the bar', async () => {
+    const { getByTestId } = await renderSkeleton(<PhoneInputSkeleton height={42} speed={1.5} />);
 
     expect(getByTestId('content-loader').props.loader).toEqual(
       expect.objectContaining({ height: 42, speed: 1.5 }),
@@ -72,8 +72,8 @@ describe('PhoneInputSkeleton', () => {
     expect(getByTestId('content-loader-rect').props.rect.height).toBe(42);
   });
 
-  it("paints with the theme's loader colours", () => {
-    const { getByTestId, getThemeColors } = renderSkeleton(<PhoneInputSkeleton />);
+  it("paints with the theme's loader colours", async () => {
+    const { getByTestId, getThemeColors } = await renderSkeleton(<PhoneInputSkeleton />);
     const themeColors = getThemeColors();
     if (!themeColors) throw new Error('theme probe did not render');
 

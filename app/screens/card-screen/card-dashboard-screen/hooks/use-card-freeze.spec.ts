@@ -1,6 +1,6 @@
 import { CardStatus } from '@app/graphql/generated';
 import { useCardFreeze } from '@app/screens/card-screen/card-dashboard-screen/hooks/use-card-freeze';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
 const mockMutate = jest.fn();
@@ -42,15 +42,15 @@ describe('useCardFreeze', () => {
     });
   });
 
-  it('returns handleFreeze and loading', () => {
-    const { result } = renderHook(() => useCardFreeze());
+  it('returns handleFreeze and loading', async () => {
+    const { result } = await renderHook(() => useCardFreeze());
 
     expect(typeof result.current.handleFreeze).toBe('function');
     expect(result.current.loading).toBe(false);
   });
 
   it('calls mutation with Locked status when card is Active', async () => {
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Active);
@@ -64,7 +64,7 @@ describe('useCardFreeze', () => {
   });
 
   it('calls mutation with Active status when card is Locked', async () => {
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Locked);
@@ -78,7 +78,7 @@ describe('useCardFreeze', () => {
   });
 
   it('includes optimistic response', async () => {
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Active);
@@ -100,7 +100,7 @@ describe('useCardFreeze', () => {
       error: graphQLErrors('Forbidden'),
     });
 
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Active);
@@ -112,7 +112,7 @@ describe('useCardFreeze', () => {
   it('shows toast when mutation returns no data', async () => {
     mockMutate.mockResolvedValue({ data: { cardUpdate: null }, errors: undefined });
 
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Active);
@@ -124,7 +124,7 @@ describe('useCardFreeze', () => {
   });
 
   it('shows no toast when the card update succeeds', async () => {
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Active);
@@ -136,7 +136,7 @@ describe('useCardFreeze', () => {
   it('shows the update error toast when the mutation returns no data at all', async () => {
     mockMutate.mockResolvedValue({ data: undefined });
 
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Active);
@@ -151,7 +151,7 @@ describe('useCardFreeze', () => {
     // Looks off: the user gets no feedback here, while use-card-limits shows a generic toast for the same case
     mockMutate.mockRejectedValue('boom');
 
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await expect(
@@ -165,7 +165,7 @@ describe('useCardFreeze', () => {
   it('shows toast on network error', async () => {
     mockMutate.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Active);

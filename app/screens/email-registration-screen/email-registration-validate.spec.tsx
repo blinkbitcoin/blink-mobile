@@ -5,7 +5,7 @@ import type { RouteProp } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { Modal } from 'react-native';
+import type { TestInstance } from 'test-renderer';
 
 const mockPopTo = jest.fn();
 const mockReplace = jest.fn();
@@ -69,6 +69,22 @@ jest.mock('@app/components/code-input', () => {
   };
 });
 
+// The success Modal stands in as a host element that is always rendered and
+// carries the props the screen hands it (the preset's mock renders nothing at all
+// while hidden), so its visibility and close handler can be read.
+jest.mock('react-native/Libraries/Modal/Modal', () => {
+  const ReactActual = jest.requireActual('react');
+  const MockModal = (props: { children?: React.ReactNode }) =>
+    ReactActual.createElement('Modal', props, props.children);
+  return { __esModule: true, default: MockModal };
+});
+
+const getModal = (): TestInstance => {
+  const modals = screen.container.queryAll((node) => node.type === 'Modal');
+  if (modals.length !== 1) throw new Error(`expected one Modal, found ${modals.length}`);
+  return modals[0];
+};
+
 import { EmailRegistrationValidateScreen } from '@app/screens/email-registration-screen/email-registration-validate';
 
 jest.useFakeTimers();
@@ -108,7 +124,7 @@ describe('EmailRegistrationValidateScreen — navigation after success', () => {
   });
 
   it('pops back to the existing Settings screen when the flow started from Settings', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       wrap(
         <EmailRegistrationValidateScreen
           route={makeRoute({ emailRegistrationId: 'id', email: 'a@b.com' })}
@@ -117,9 +133,9 @@ describe('EmailRegistrationValidateScreen — navigation after success', () => {
     );
 
     await act(async () => {
-      fireEvent.press(getByTestId('submit-code'));
+      await fireEvent.press(getByTestId('submit-code'));
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -128,7 +144,7 @@ describe('EmailRegistrationValidateScreen — navigation after success', () => {
   });
 
   it('replaces with the onboarding flow (not Settings) when started from onboarding', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       wrap(
         <EmailRegistrationValidateScreen
           route={makeRoute({
@@ -141,9 +157,9 @@ describe('EmailRegistrationValidateScreen — navigation after success', () => {
     );
 
     await act(async () => {
-      fireEvent.press(getByTestId('submit-code'));
+      await fireEvent.press(getByTestId('submit-code'));
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -161,17 +177,17 @@ describe('EmailRegistrationValidateScreen — submitting the code', () => {
     mockUpdateCurrentProfile.mockResolvedValue(undefined);
   });
 
-  const renderScreen = (params: RootStackParamList['emailRegistrationValidate']) =>
+  const renderScreen = async (params: RootStackParamList['emailRegistrationValidate']) =>
     render(wrap(<EmailRegistrationValidateScreen route={makeRoute(params)} />));
 
   const submit = async () => {
     await act(async () => {
-      fireEvent.press(screen.getByTestId('submit-code'));
+      await fireEvent.press(screen.getByTestId('submit-code'));
     });
   };
 
-  it('shows a header naming the email and is not loading initially', () => {
-    renderScreen({ emailRegistrationId: 'id', email: 'a@b.com' });
+  it('shows a header naming the email and is not loading initially', async () => {
+    await renderScreen({ emailRegistrationId: 'id', email: 'a@b.com' });
 
     expect(screen.getByTestId('code-header').props.children).toBe(
       'To confirm your email address, enter the code we just sent you on a@b.com',
@@ -182,7 +198,7 @@ describe('EmailRegistrationValidateScreen — submitting the code', () => {
 
   it('sends the code with the registration id, refreshes the profile and shows success', async () => {
     mockEmailVerify.mockResolvedValue(verifiedResponse);
-    renderScreen({ emailRegistrationId: 'reg-1', email: 'a@b.com' });
+    await renderScreen({ emailRegistrationId: 'reg-1', email: 'a@b.com' });
 
     await submit();
 
@@ -190,7 +206,7 @@ describe('EmailRegistrationValidateScreen — submitting the code', () => {
       variables: { input: { code: '123456', emailRegistrationId: 'reg-1' } },
     });
     expect(mockUpdateCurrentProfile).toHaveBeenCalledTimes(1);
-    expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(true);
+    expect(getModal().props.visible).toBe(true);
     expect(screen.getByTestId('code-loading').props.children).toBe('false');
   });
 
@@ -204,10 +220,10 @@ describe('EmailRegistrationValidateScreen — submitting the code', () => {
         },
       },
     });
-    renderScreen({ emailRegistrationId: 'id', email: 'a@b.com' });
+    await renderScreen({ emailRegistrationId: 'id', email: 'a@b.com' });
 
     await submit();
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -216,7 +232,7 @@ describe('EmailRegistrationValidateScreen — submitting the code', () => {
     expect(consoleSpy).toHaveBeenCalledWith(expect.any(Error));
     expect((consoleSpy.mock.calls[0][0] as Error).message).toBe('Missing auth token');
     expect(mockUpdateCurrentProfile).not.toHaveBeenCalled();
-    expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(false);
+    expect(getModal().props.visible).toBe(false);
     expect(mockPopTo).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
     consoleSpy.mockRestore();
@@ -232,7 +248,7 @@ describe('EmailRegistrationValidateScreen — submitting the code', () => {
         },
       },
     });
-    renderScreen({ emailRegistrationId: 'id', email: 'a@b.com' });
+    await renderScreen({ emailRegistrationId: 'id', email: 'a@b.com' });
 
     await submit();
 
@@ -246,19 +262,19 @@ describe('EmailRegistrationValidateScreen — submitting the code', () => {
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     const failure = new Error('network down');
     mockEmailVerify.mockRejectedValue(failure);
-    renderScreen({ emailRegistrationId: 'id', email: 'a@b.com' });
+    await renderScreen({ emailRegistrationId: 'id', email: 'a@b.com' });
 
     await submit();
 
     expect(consoleSpy).toHaveBeenCalledWith(failure);
     expect(screen.getByTestId('code-loading').props.children).toBe('false');
-    expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(false);
+    expect(getModal().props.visible).toBe(false);
     consoleSpy.mockRestore();
   });
 
   it('replaces with the support screen when onboarding a user who already has a username', async () => {
     mockEmailVerify.mockResolvedValue(verifiedResponse);
-    renderScreen({
+    await renderScreen({
       emailRegistrationId: 'id',
       email: 'a@b.com',
       onboarding: true,
@@ -266,7 +282,7 @@ describe('EmailRegistrationValidateScreen — submitting the code', () => {
     });
 
     await submit();
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -279,17 +295,17 @@ describe('EmailRegistrationValidateScreen — submitting the code', () => {
 
   it('does not navigate if the success modal is dismissed before the delay ends', async () => {
     mockEmailVerify.mockResolvedValue(verifiedResponse);
-    renderScreen({ emailRegistrationId: 'id', email: 'a@b.com' });
+    await renderScreen({ emailRegistrationId: 'id', email: 'a@b.com' });
 
     await submit();
-    act(() => {
-      screen.UNSAFE_getByType(Modal).props.onRequestClose();
+    await act(() => {
+      getModal().props.onRequestClose();
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
-    expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(false);
+    expect(getModal().props.visible).toBe(false);
     expect(mockPopTo).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
   });

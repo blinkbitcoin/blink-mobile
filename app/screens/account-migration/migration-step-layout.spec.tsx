@@ -2,10 +2,12 @@ import { MigrationStepLayout } from '@app/screens/account-migration/migration-st
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { ScrollView, StyleSheet, Text, type ViewStyle } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-const renderLayout = (props: Partial<React.ComponentProps<typeof MigrationStepLayout>> = {}) =>
+const renderLayout = async (
+  props: Partial<React.ComponentProps<typeof MigrationStepLayout>> = {},
+) =>
   render(
     <ContextForScreen>
       <MigrationStepLayout footer={<Text>footer action</Text>} {...props}>
@@ -14,7 +16,12 @@ const renderLayout = (props: Partial<React.ComponentProps<typeof MigrationStepLa
     </ContextForScreen>,
   );
 
-const getScrollView = () => screen.UNSAFE_getByType(ScrollView);
+/** The one host scroll view (the removed type query threw on more than one). */
+const getScrollView = () => {
+  const scrollViews = screen.container.queryAll((node) => node.type === 'RCTScrollView');
+  expect(scrollViews).toHaveLength(1);
+  return scrollViews[0];
+};
 
 /** The nearest ancestor of `node` that paints a background colour. */
 const getPaintedAncestor = (node: ReactTestInstance): ReactTestInstance | undefined => {
@@ -34,24 +41,24 @@ const isInside = (node: ReactTestInstance, ancestor: ReactTestInstance): boolean
 };
 
 describe('MigrationStepLayout', () => {
-  it('renders the step content inside a scroll view', () => {
-    renderLayout();
+  it('renders the step content inside a scroll view', async () => {
+    await renderLayout();
 
     // The bug this guards: content laid out in a plain View overflows into the
     // footer once enlarged system text makes it taller than the viewport.
     expect(isInside(screen.getByText('step content'), getScrollView())).toBe(true);
   });
 
-  it('renders the footer outside the scroll view', () => {
-    renderLayout();
+  it('renders the footer outside the scroll view', async () => {
+    await renderLayout();
 
     // The footer must stay a sibling below the scroll area, never an overlay,
     // so the scroll viewport is always the height the buttons leave behind.
     expect(isInside(screen.getByText('footer action'), getScrollView())).toBe(false);
   });
 
-  it('paints the footer band itself, not just the screen behind it', () => {
-    renderLayout();
+  it('paints the footer band itself, not just the screen behind it', async () => {
+    await renderLayout();
 
     // A disabled primary button is a translucent fill, so the band beneath it
     // has to own its pixels. Painting is only the band's if the nearest painted
@@ -63,40 +70,40 @@ describe('MigrationStepLayout', () => {
     expect(band && isInside(getScrollView(), band)).toBe(false);
   });
 
-  it('lets the content container grow so tall content can scroll', () => {
-    renderLayout();
+  it('lets the content container grow so tall content can scroll', async () => {
+    await renderLayout();
 
     expect(StyleSheet.flatten(getScrollView().props.contentContainerStyle)).toMatchObject({
       flexGrow: 1,
     });
   });
 
-  it('applies contentStyle to the scroll content container', () => {
+  it('applies contentStyle to the scroll content container', async () => {
     // migration-required-screen passes { gap: 20 }, which is spacing between
     // children and so has to land on the content container, not the scroll view.
-    renderLayout({ contentStyle: { gap: 20 } });
+    await renderLayout({ contentStyle: { gap: 20 } });
 
     expect(StyleSheet.flatten(getScrollView().props.contentContainerStyle)).toMatchObject({
       gap: 20,
     });
   });
 
-  it('renders the header above the content', () => {
-    renderLayout({ header: <Text>header row</Text> });
+  it('renders the header above the content', async () => {
+    await renderLayout({ header: <Text>header row</Text> });
 
     expect(screen.getByText('header row')).toBeTruthy();
   });
 
-  it('keeps contentStyle off the scroll view itself', () => {
+  it('keeps contentStyle off the scroll view itself', async () => {
     // Spacing passed as contentStyle belongs between the children; landing on
     // the scroll view it would pad the viewport instead and do nothing useful.
-    renderLayout({ contentStyle: { gap: 20 } });
+    await renderLayout({ contentStyle: { gap: 20 } });
 
     expect(StyleSheet.flatten(getScrollView().props.style)).not.toMatchObject({ gap: 20 });
   });
 
-  it('shows the scroll indicator', () => {
-    renderLayout();
+  it('shows the scroll indicator', async () => {
+    await renderLayout();
 
     // The scaffold has no visible clipping edge — content simply ends above the
     // footer — so the indicator is the only cue that more exists below. It only
@@ -109,7 +116,7 @@ describe('MigrationStepLayout', () => {
     const scrollToEnd = ScrollView.prototype.scrollToEnd as jest.Mock;
 
     /** Report a scroll position, in the shape RN's onScroll event delivers it. */
-    const scrollTo = (offsetY: number, viewport: number, contentHeight: number) =>
+    const scrollTo = async (offsetY: number, viewport: number, contentHeight: number) =>
       fireEvent.scroll(getScrollView(), {
         nativeEvent: {
           contentOffset: { x: 0, y: offsetY },
@@ -118,61 +125,61 @@ describe('MigrationStepLayout', () => {
         },
       });
 
-    const measure = (height: number) =>
+    const measure = async (height: number) =>
       fireEvent(getScrollView(), 'contentSizeChange', 400, height);
 
     beforeEach(() => {
       scrollToEnd.mockClear();
     });
 
-    it('follows content that appears while the user is at the bottom', () => {
+    it('follows content that appears while the user is at the bottom', async () => {
       // The explainer reveals its acknowledgement boxes one at a time. At large
       // text sizes the newly revealed box renders below the fold, and the user
       // is left with a disabled CTA and nothing visibly left to do.
-      renderLayout();
-      measure(600);
+      await renderLayout();
+      await measure(600);
 
-      measure(900);
+      await measure(900);
 
       expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });
     });
 
-    it('stays put on the first measurement', () => {
+    it('stays put on the first measurement', async () => {
       // Initial layout is not growth; following it would drop the user at the
       // bottom of a screen they have not read a word of yet.
-      renderLayout();
+      await renderLayout();
 
-      measure(2000);
-
-      expect(scrollToEnd).not.toHaveBeenCalled();
-    });
-
-    it('stays put when the user has scrolled up', () => {
-      renderLayout();
-      measure(600);
-      scrollTo(0, 300, 600);
-
-      measure(900);
+      await measure(2000);
 
       expect(scrollToEnd).not.toHaveBeenCalled();
     });
 
-    it('follows again once the user scrolls back to the bottom', () => {
-      renderLayout();
-      measure(600);
-      scrollTo(0, 300, 600);
-      scrollTo(300, 300, 600);
+    it('stays put when the user has scrolled up', async () => {
+      await renderLayout();
+      await measure(600);
+      await scrollTo(0, 300, 600);
 
-      measure(900);
+      await measure(900);
+
+      expect(scrollToEnd).not.toHaveBeenCalled();
+    });
+
+    it('follows again once the user scrolls back to the bottom', async () => {
+      await renderLayout();
+      await measure(600);
+      await scrollTo(0, 300, 600);
+      await scrollTo(300, 300, 600);
+
+      await measure(900);
 
       expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });
     });
 
-    it('stays put when the content shrinks', () => {
-      renderLayout();
-      measure(900);
+    it('stays put when the content shrinks', async () => {
+      await renderLayout();
+      await measure(900);
 
-      measure(600);
+      await measure(600);
 
       expect(scrollToEnd).not.toHaveBeenCalled();
     });

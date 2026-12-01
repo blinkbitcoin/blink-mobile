@@ -43,7 +43,7 @@ const levelValue = (currentLevel: AccountLevel) => ({
   currentLevel,
 });
 
-const renderContainer = ({
+const renderContainer = async ({
   isAuthed = true,
   level = levelValue(AccountLevel.One),
 }: {
@@ -69,14 +69,14 @@ describe('AnalyticsContainer', () => {
     setData(undefined);
   });
 
-  it('renders nothing', () => {
-    const { toJSON } = renderContainer();
+  it('renders nothing', async () => {
+    const { toJSON } = await renderContainer();
 
     expect(toJSON()).toBeNull();
   });
 
-  it('queries from the cache first and only once authed', () => {
-    renderContainer({ isAuthed: true });
+  it('queries from the cache first and only once authed', async () => {
+    await renderContainer({ isAuthed: true });
 
     expect(mockUseAnalyticsQuery).toHaveBeenCalledWith({
       skip: false,
@@ -84,8 +84,8 @@ describe('AnalyticsContainer', () => {
     });
   });
 
-  it('skips the query when not authed', () => {
-    renderContainer({ isAuthed: false });
+  it('skips the query when not authed', async () => {
+    await renderContainer({ isAuthed: false });
 
     expect(mockUseAnalyticsQuery).toHaveBeenCalledWith({
       skip: true,
@@ -93,52 +93,52 @@ describe('AnalyticsContainer', () => {
     });
   });
 
-  it('reports the user id, username presence and network from the query', () => {
+  it('reports the user id, username presence and network from the query', async () => {
     setData({
       me: { username: 'satoshi', id: 'user-1' },
       globals: { network: 'mainnet' },
     });
 
-    renderContainer();
+    await renderContainer();
 
     expect(mockSetUserProperty).toHaveBeenCalledWith('hasUsername', 'true');
     expect(mockSetUserId).toHaveBeenCalledWith('user-1');
     expect(mockSetUserProperties).toHaveBeenCalledWith({ network: 'mainnet' });
   });
 
-  it('reports no username and sets neither id nor network while data is missing', () => {
-    renderContainer();
+  it('reports no username and sets neither id nor network while data is missing', async () => {
+    await renderContainer();
 
     expect(mockSetUserProperty).toHaveBeenCalledWith('hasUsername', 'false');
     expect(mockSetUserId).not.toHaveBeenCalled();
     expect(mockSetUserProperties).not.toHaveBeenCalled();
   });
 
-  it('reports no username when the user has none', () => {
+  it('reports no username when the user has none', async () => {
     setData({ me: { username: null, id: null }, globals: { network: null } });
 
-    renderContainer();
+    await renderContainer();
 
     expect(mockSetUserProperty).toHaveBeenCalledWith('hasUsername', 'false');
     expect(mockSetUserId).not.toHaveBeenCalled();
     expect(mockSetUserProperties).not.toHaveBeenCalled();
   });
 
-  it('reports the account level and the galoy instance name', () => {
+  it('reports the account level and the galoy instance name', async () => {
     mockGaloyInstanceName = 'Staging';
 
-    renderContainer({ level: levelValue(AccountLevel.Zero) });
+    await renderContainer({ level: levelValue(AccountLevel.Zero) });
 
     expect(mockSetUserProperty).toHaveBeenCalledWith('accountLevel', 'ZERO');
     expect(mockSetUserProperty).toHaveBeenCalledWith('galoyInstance', 'Staging');
   });
 
-  it('reports again when the data or level changes', () => {
-    const { rerender } = renderContainer();
+  it('reports again when the data or level changes', async () => {
+    const { rerender } = await renderContainer();
     mockSetUserProperty.mockClear();
 
     setData({ me: { username: 'alice', id: 'user-2' }, globals: { network: 'signet' } });
-    rerender(
+    await rerender(
       <IsAuthedContextProvider value={true}>
         <LevelContextProvider value={levelValue(AccountLevel.Two)}>
           <AnalyticsContainer />

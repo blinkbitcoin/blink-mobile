@@ -56,8 +56,8 @@ describe('useEmailReverification', () => {
     );
   });
 
-  it('asks before touching the address already on the account', () => {
-    const { result } = renderHook(() => useEmailReverification());
+  it('asks before touching the address already on the account', async () => {
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
 
@@ -72,7 +72,7 @@ describe('useEmailReverification', () => {
   /** Registration is refused while any address sits on the identity, so the
    *  stale one has to go first — and it must not be cached away. */
   it('deletes the stale address, registers it again and moves to the code screen', async () => {
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');
@@ -88,7 +88,7 @@ describe('useEmailReverification', () => {
   });
 
   it('leaves the address alone when the prompt is cancelled', async () => {
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('Cancel');
@@ -105,7 +105,7 @@ describe('useEmailReverification', () => {
       }),
     );
 
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');
@@ -119,7 +119,7 @@ describe('useEmailReverification', () => {
       registrationResult({ errors: [], emailRegistrationId: null }),
     );
 
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');
@@ -130,7 +130,7 @@ describe('useEmailReverification', () => {
   it('swallows a failing delete rather than leaving the screen half-navigated', async () => {
     mockEmailDelete.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() => useEmailReverification());
+    const { result } = await renderHook(() => useEmailReverification());
 
     result.current.promptReverification(EMAIL);
     await pressAlertButton('OK');

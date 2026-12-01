@@ -1,5 +1,3 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
 import { PhoneCodeChannelType } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
@@ -9,10 +7,8 @@ import {
   RequestPhoneCodeStatus,
   type UseRequestPhoneCodeReturn,
 } from '@app/screens/phone-auth-screen/request-phone-code-registration';
-import { Input } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import type React from 'react';
-import { ActivityIndicator, type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
@@ -41,11 +37,60 @@ jest.mock('@app/screens/phone-auth-screen/request-phone-code-registration', () =
   useRequestPhoneCodeRegistration: () => mockRequestPhoneCodeRegistration(),
 }));
 
-/** rn-vui types `Input`'s ref as the bare TextInput underneath it, which does not fit a
- *  component type. Only the container style is read here. */
-const ThemedInput = Input as unknown as React.ComponentType<{
-  containerStyle: StyleProp<ViewStyle>;
-}>;
+/** The buttons and rn-vui's `Input` are composite, so each is wrapped in a host element
+ *  that carries the props the screen hands it; the real component still renders inside. */
+jest.mock('@app/components/atomic/galoy-primary-button', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual('@app/components/atomic/galoy-primary-button');
+  return {
+    ...actual,
+    GaloyPrimaryButton: (props: Record<string, unknown>) =>
+      ReactActual.createElement(
+        'View',
+        { testID: 'mock-galoy-primary-button', componentProps: props },
+        ReactActual.createElement(actual.GaloyPrimaryButton, props),
+      ),
+  };
+});
+
+jest.mock('@app/components/atomic/galoy-secondary-button', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual('@app/components/atomic/galoy-secondary-button');
+  return {
+    ...actual,
+    GaloySecondaryButton: (props: Record<string, unknown>) =>
+      ReactActual.createElement(
+        'View',
+        { testID: 'mock-galoy-secondary-button', componentProps: props },
+        ReactActual.createElement(actual.GaloySecondaryButton, props),
+      ),
+  };
+});
+
+jest.mock('@rn-vui/themed', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual('@rn-vui/themed');
+  const Input = ReactActual.forwardRef((props: Record<string, unknown>, ref) =>
+    ReactActual.createElement(
+      'View',
+      { testID: 'mock-themed-input', componentProps: props },
+      ReactActual.createElement(actual.Input, { ...props, ref }),
+    ),
+  );
+  return { ...actual, Input };
+});
+
+/** Props a wrapped composite received, read off its host stand-in. */
+const propsOf = (testID: string) => screen.getByTestId(testID).props.componentProps;
+const PRIMARY = 'mock-galoy-primary-button';
+const SECONDARY = 'mock-galoy-secondary-button';
+
+/** The one host element of a type, as the removed type queries guaranteed. */
+const getOnlyHost = (type: string) => {
+  const matches = screen.container.queryAll((node) => node.type === type);
+  expect(matches).toHaveLength(1);
+  return matches[0];
+};
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -86,7 +131,7 @@ const lastPickerProps = () => {
 };
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <PhoneRegistrationInitiateScreen />
     </ContextForScreen>,
@@ -119,8 +164,7 @@ describe('PhoneRegistrationInitiateScreen', () => {
   });
 
   it("leaves the row's free space to the phone field, not to the country button", async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = await renderScreen();
+    await renderScreen();
 
     /** The registration screen carried its own copy of the login screen's row styles, so
      *  it grew the country button in the same way and needs the same guard. */
@@ -128,7 +172,7 @@ describe('PhoneRegistrationInitiateScreen', () => {
     expect(button.flex).toBeUndefined();
     expect(button.flexGrow).toBeUndefined();
 
-    const field = StyleSheet.flatten(UNSAFE_getByType(ThemedInput).props.containerStyle);
+    const field = StyleSheet.flatten(propsOf('mock-themed-input').containerStyle);
     expect(field.flex).toBe(1);
   });
 
@@ -145,7 +189,7 @@ describe('PhoneRegistrationInitiateScreen', () => {
     withHook({ status: RequestPhoneCodeStatus.LoadingCountryCode });
     const { queryByTestId, queryByText } = await renderScreen();
 
-    expect(screen.UNSAFE_getByType(ActivityIndicator).props.size).toBe('large');
+    expect(getOnlyHost('ActivityIndicator').props.size).toBe('large');
     expect(queryByTestId('telephoneNumber')).toBeNull();
     expect(queryByText(LL.PhoneRegistrationInitiateScreen.header())).toBeNull();
     expect(mockCountryCodePicker).not.toHaveBeenCalled();
@@ -202,18 +246,18 @@ describe('PhoneRegistrationInitiateScreen', () => {
     // The unsupported-country message overrides whatever error the hook reported.
     expect(getByText(LL.PhoneRegistrationInitiateScreen.errorUnsupportedCountry())).toBeTruthy();
     expect(queryByText(LL.PhoneRegistrationInitiateScreen.errorRequestingCode())).toBeNull();
-    expect(screen.UNSAFE_queryAllByType(GaloyPrimaryButton)).toHaveLength(0);
-    expect(screen.UNSAFE_queryAllByType(GaloySecondaryButton)).toHaveLength(0);
+    expect(screen.queryAllByTestId(PRIMARY)).toHaveLength(0);
+    expect(screen.queryAllByTestId(SECONDARY)).toHaveLength(0);
   });
 
   it('offers SMS as primary and WhatsApp as secondary when both are supported', async () => {
     const hook = withHook({});
     const { getByText } = await renderScreen();
 
-    fireEvent.press(getByText(LL.PhoneRegistrationInitiateScreen.sms()));
+    await fireEvent.press(getByText(LL.PhoneRegistrationInitiateScreen.sms()));
     expect(hook.userSubmitPhoneNumber).toHaveBeenLastCalledWith(PhoneCodeChannelType.Sms);
 
-    fireEvent.press(getByText(LL.PhoneRegistrationInitiateScreen.whatsapp()));
+    await fireEvent.press(getByText(LL.PhoneRegistrationInitiateScreen.whatsapp()));
     expect(hook.userSubmitPhoneNumber).toHaveBeenLastCalledWith(PhoneCodeChannelType.Whatsapp);
     expect(hook.userSubmitPhoneNumber).toHaveBeenCalledTimes(2);
   });
@@ -225,8 +269,8 @@ describe('PhoneRegistrationInitiateScreen', () => {
     });
     await renderScreen();
 
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(true);
-    expect(screen.UNSAFE_getByType(GaloySecondaryButton).props.loading).toBe(false);
+    expect(propsOf(PRIMARY).loading).toBe(true);
+    expect(propsOf(SECONDARY).loading).toBe(false);
   });
 
   it('marks only the WhatsApp button as loading while a WhatsApp code is requested', async () => {
@@ -236,15 +280,15 @@ describe('PhoneRegistrationInitiateScreen', () => {
     });
     await renderScreen();
 
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false);
-    expect(screen.UNSAFE_getByType(GaloySecondaryButton).props.loading).toBe(true);
+    expect(propsOf(PRIMARY).loading).toBe(false);
+    expect(propsOf(SECONDARY).loading).toBe(true);
   });
 
   it('does not mark either button as loading while the user is still typing', async () => {
     await renderScreen();
 
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false);
-    expect(screen.UNSAFE_getByType(GaloySecondaryButton).props.loading).toBe(false);
+    expect(propsOf(PRIMARY).loading).toBe(false);
+    expect(propsOf(SECONDARY).loading).toBe(false);
   });
 
   it('offers a single SMS button when only SMS is supported', async () => {
@@ -255,10 +299,10 @@ describe('PhoneRegistrationInitiateScreen', () => {
     });
     const { queryByText } = await renderScreen();
 
-    const button = screen.UNSAFE_getByType(GaloyPrimaryButton);
+    const button = { props: propsOf(PRIMARY) };
     expect(button.props.title).toBe(LL.PhoneRegistrationInitiateScreen.sms());
     expect(button.props.loading).toBe(true);
-    expect(screen.UNSAFE_queryAllByType(GaloySecondaryButton)).toHaveLength(0);
+    expect(screen.queryAllByTestId(SECONDARY)).toHaveLength(0);
     expect(queryByText(LL.PhoneRegistrationInitiateScreen.whatsapp())).toBeNull();
 
     button.props.onPress();
@@ -273,7 +317,7 @@ describe('PhoneRegistrationInitiateScreen', () => {
     });
     await renderScreen();
 
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false);
+    expect(propsOf(PRIMARY).loading).toBe(false);
   });
 
   it('offers a single WhatsApp button when only WhatsApp is supported', async () => {
@@ -284,10 +328,10 @@ describe('PhoneRegistrationInitiateScreen', () => {
     });
     const { queryByText } = await renderScreen();
 
-    const button = screen.UNSAFE_getByType(GaloyPrimaryButton);
+    const button = { props: propsOf(PRIMARY) };
     expect(button.props.title).toBe(LL.PhoneRegistrationInitiateScreen.whatsapp());
     expect(button.props.loading).toBe(true);
-    expect(screen.UNSAFE_queryAllByType(GaloySecondaryButton)).toHaveLength(0);
+    expect(screen.queryAllByTestId(SECONDARY)).toHaveLength(0);
     expect(queryByText(LL.PhoneRegistrationInitiateScreen.sms())).toBeNull();
     expect(queryByText(LL.PhoneRegistrationInitiateScreen.errorUnsupportedCountry())).toBeNull();
 
@@ -303,7 +347,7 @@ describe('PhoneRegistrationInitiateScreen', () => {
     });
     await renderScreen();
 
-    expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.loading).toBe(false);
+    expect(propsOf(PRIMARY).loading).toBe(false);
   });
 
   it('shows the Argentina notice for an Argentine number', async () => {
@@ -355,7 +399,7 @@ describe('PhoneRegistrationInitiateScreen', () => {
     expect(field.props.value).toBe('70123456');
     expect(field.props.placeholder).toBe('123-456-7890');
 
-    fireEvent.changeText(field, '7012');
+    await fireEvent.changeText(field, '7012');
     expect(hook.setPhoneNumber).toHaveBeenCalledWith('7012');
   });
 });

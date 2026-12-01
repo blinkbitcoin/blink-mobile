@@ -30,7 +30,7 @@ describe('CardPreapprovedScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -42,7 +42,7 @@ describe('CardPreapprovedScreen', () => {
   });
 
   it('displays preapproved title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -54,7 +54,7 @@ describe('CardPreapprovedScreen', () => {
   });
 
   it('displays continue button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -66,7 +66,7 @@ describe('CardPreapprovedScreen', () => {
   });
 
   it('navigates to Primary on button press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -76,7 +76,7 @@ describe('CardPreapprovedScreen', () => {
 
     const button = getByText('Close');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('Primary');

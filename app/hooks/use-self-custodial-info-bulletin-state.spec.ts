@@ -36,16 +36,16 @@ describe('useSelfCustodialInfoBulletinState', () => {
     mockSetItem.mockResolvedValue(undefined);
   });
 
-  it('hides while the dismissal flag is still loading', () => {
+  it('hides while the dismissal flag is still loading', async () => {
     mockGetItem.mockReturnValue(new Promise(() => {}));
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result } = await renderHook(() => useSelfCustodialInfoBulletinState());
 
     expect(result.current.shouldShow).toBe(false);
   });
 
   it('shows for a self-custodial account that has not dismissed it', async () => {
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result } = await renderHook(() => useSelfCustodialInfoBulletinState());
 
     await act(async () => {});
 
@@ -55,7 +55,7 @@ describe('useSelfCustodialInfoBulletinState', () => {
   it('hides for custodial accounts', async () => {
     mockAccountRegistry.mockReturnValue({ activeAccount: custodialAccount });
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result } = await renderHook(() => useSelfCustodialInfoBulletinState());
 
     await act(async () => {});
 
@@ -65,7 +65,7 @@ describe('useSelfCustodialInfoBulletinState', () => {
   it('hides while the active wallet is not ready (account switch in flight)', async () => {
     mockActiveWallet.mockReturnValue({ isReady: false });
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result } = await renderHook(() => useSelfCustodialInfoBulletinState());
 
     await act(async () => {});
 
@@ -75,7 +75,7 @@ describe('useSelfCustodialInfoBulletinState', () => {
   it('stays hidden when it was dismissed in a previous session', async () => {
     mockGetItem.mockResolvedValue('true');
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result } = await renderHook(() => useSelfCustodialInfoBulletinState());
 
     await act(async () => {});
 
@@ -83,11 +83,11 @@ describe('useSelfCustodialInfoBulletinState', () => {
   });
 
   it('dismisses permanently and persists the flag per account', async () => {
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result } = await renderHook(() => useSelfCustodialInfoBulletinState());
 
     await act(async () => {});
 
-    act(() => {
+    await act(() => {
       result.current.dismiss();
     });
 
@@ -101,11 +101,11 @@ describe('useSelfCustodialInfoBulletinState', () => {
   it('does not persist a dismissal when there is no self-custodial account', async () => {
     mockAccountRegistry.mockReturnValue({ activeAccount: custodialAccount });
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result } = await renderHook(() => useSelfCustodialInfoBulletinState());
 
     await act(async () => {});
 
-    act(() => {
+    await act(() => {
       result.current.dismiss();
     });
 
@@ -116,7 +116,7 @@ describe('useSelfCustodialInfoBulletinState', () => {
     const writeError = new Error('disk full');
     mockSetItem.mockRejectedValue(writeError);
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result } = await renderHook(() => useSelfCustodialInfoBulletinState());
 
     await act(async () => {});
     await act(async () => {
@@ -133,7 +133,7 @@ describe('useSelfCustodialInfoBulletinState', () => {
   it('hides when there is no active account at all', async () => {
     mockAccountRegistry.mockReturnValue({ activeAccount: undefined });
 
-    const { result } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result } = await renderHook(() => useSelfCustodialInfoBulletinState());
 
     await act(async () => {});
 
@@ -155,12 +155,12 @@ describe('useSelfCustodialInfoBulletinState', () => {
         : Promise.resolve(null),
     );
 
-    const { result, rerender } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result, rerender } = await renderHook(() => useSelfCustodialInfoBulletinState());
     await act(async () => {});
     expect(result.current.shouldShow).toBe(false);
 
     mockAccountRegistry.mockReturnValue({ activeAccount: otherSelfCustodialAccount });
-    rerender({});
+    await rerender({});
     await act(async () => {});
     expect(result.current.shouldShow).toBe(true);
 
@@ -177,12 +177,12 @@ describe('useSelfCustodialInfoBulletinState', () => {
   });
 
   it('hides again when switching from a self-custodial to a custodial account', async () => {
-    const { result, rerender } = renderHook(() => useSelfCustodialInfoBulletinState());
+    const { result, rerender } = await renderHook(() => useSelfCustodialInfoBulletinState());
     await act(async () => {});
     expect(result.current.shouldShow).toBe(true);
 
     mockAccountRegistry.mockReturnValue({ activeAccount: custodialAccount });
-    rerender({});
+    await rerender({});
     await act(async () => {});
 
     expect(result.current.shouldShow).toBe(false);

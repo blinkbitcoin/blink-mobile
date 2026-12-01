@@ -44,7 +44,7 @@ const withProviders = (element: React.ReactNode) => (
   </NavigationThemeProvider>
 );
 
-const renderHeaderLeft = (element: React.ReactNode) => render(withProviders(element));
+const renderHeaderLeft = async (element: React.ReactNode) => render(withProviders(element));
 
 /* Stands in for native-stack's useHeaderConfigProps: it calls hooks of its own and then
  * invokes `headerLeft` inline in the same body, which is what makes a hook called by the
@@ -78,9 +78,9 @@ describe('headerBackControl', () => {
   });
 
   it('goes back when the themed button is pressed', async () => {
-    const { getByLabelText } = renderHeaderLeft(headerBackControl()(headerProps));
+    const { getByLabelText } = await renderHeaderLeft(headerBackControl()(headerProps));
 
-    fireEvent.press(getByLabelText(BACK_BUTTON_LABEL));
+    await fireEvent.press(getByLabelText(BACK_BUTTON_LABEL));
 
     // HeaderBackButton defers its onPress to the next frame.
     await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
@@ -89,18 +89,18 @@ describe('headerBackControl', () => {
   /* The crash #4176 fixed: the KYC webview (webview.tsx) and the account-delete flow
    * (delete.tsx) both hand `setOptions` a headerLeft that calls no hooks, so whatever this
    * control puts there first must not call any either. */
-  it('survives a screen replacing the header with a hookless render', () => {
-    const { rerender } = render(
+  it('survives a screen replacing the header with a hookless render', async () => {
+    const { rerender } = await render(
       withProviders(<HeaderConfigHost headerLeft={headerBackControl()} />),
     );
 
-    expect(() =>
+    await expect(
       rerender(withProviders(<HeaderConfigHost headerLeft={() => null} />)),
-    ).not.toThrow();
+    ).resolves.not.toThrow();
   });
 
-  it('keeps going back allowed when the route carries no canGoBack param', () => {
-    const { getByLabelText } = renderHeaderLeft(
+  it('keeps going back allowed when the route carries no canGoBack param', async () => {
+    const { getByLabelText } = await renderHeaderLeft(
       headerBackControl({ canGoBack: undefined })(headerProps),
     );
 
@@ -109,20 +109,20 @@ describe('headerBackControl', () => {
 
   /* The onboarding screens flip this through setParams while the screen stays mounted
    * (root-navigator.tsx:993, :1001), so the header has to swap controls mid-life. */
-  it('drops the back button when the route turns canGoBack off', () => {
-    const { queryByLabelText, rerender } = render(
+  it('drops the back button when the route turns canGoBack off', async () => {
+    const { queryByLabelText, rerender } = await render(
       withProviders(<HeaderConfigHost headerLeft={headerBackControl()} />),
     );
 
-    rerender(
+    await rerender(
       withProviders(<HeaderConfigHost headerLeft={headerBackControl({ canGoBack: false })} />),
     );
 
     expect(queryByLabelText(BACK_BUTTON_LABEL)).toBeNull();
   });
 
-  it("passes the header's own props through to the button", () => {
-    const { getByLabelText } = renderHeaderLeft(
+  it("passes the header's own props through to the button", async () => {
+    const { getByLabelText } = await renderHeaderLeft(
       headerBackControl()({ ...headerProps, label: 'Settings' }),
     );
 
@@ -136,8 +136,8 @@ describe('headerBackControl', () => {
     expect((element as React.ReactElement).type).toBe(InvisibleBackButton);
   });
 
-  it('keeps the placeholder out of the accessibility tree', () => {
-    const { queryByLabelText } = renderHeaderLeft(
+  it('keeps the placeholder out of the accessibility tree', async () => {
+    const { queryByLabelText } = await renderHeaderLeft(
       headerBackControl({ canGoBack: false })(headerProps),
     );
 
@@ -148,18 +148,18 @@ describe('headerBackControl', () => {
   /* Both cases assert the correction this component owns, not the final on-screen
    * position: HeaderBackButton's own platform styles are frozen when its module loads,
    * so they stay on the iOS branch whatever this test does to Platform. */
-  it('adds no inset correction on iOS', () => {
-    const { getByLabelText } = renderHeaderLeft(headerBackControl()(headerProps));
+  it('adds no inset correction on iOS', async () => {
+    const { getByLabelText } = await renderHeaderLeft(headerBackControl()(headerProps));
 
     expect(backButtonStyle(getByLabelText(BACK_BUTTON_LABEL))).toMatchObject({
       marginLeft: 0,
     });
   });
 
-  it('pulls the button left on Android, where the native header adds its own inset', () => {
+  it('pulls the button left on Android, where the native header adds its own inset', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
 
-    const { getByLabelText } = renderHeaderLeft(headerBackControl()(headerProps));
+    const { getByLabelText } = await renderHeaderLeft(headerBackControl()(headerProps));
 
     expect(backButtonStyle(getByLabelText(BACK_BUTTON_LABEL))).toMatchObject({
       marginLeft: -10,

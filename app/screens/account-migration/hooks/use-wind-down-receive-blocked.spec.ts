@@ -21,41 +21,41 @@ describe('useWindDownReceiveBlocked', () => {
     mockStatus = WindDownStatus.PreCutoff;
   });
 
-  it('blocks a custodial account once the server disables receiving', () => {
+  it('blocks a custodial account once the server disables receiving', async () => {
     mockStatus = WindDownStatus.ReceiveDisabled;
 
-    const { result } = renderHook(() => useWindDownReceiveBlocked());
+    const { result } = await renderHook(() => useWindDownReceiveBlocked());
 
     expect(result.current).toBe(true);
   });
 
-  it('keeps blocking through the terminal gate', () => {
+  it('keeps blocking through the terminal gate', async () => {
     mockStatus = WindDownStatus.GatedClosed;
 
-    const { result } = renderHook(() => useWindDownReceiveBlocked());
+    const { result } = await renderHook(() => useWindDownReceiveBlocked());
 
     expect(result.current).toBe(true);
   });
 
-  it('stays open before the receive cutoff', () => {
-    const { result } = renderHook(() => useWindDownReceiveBlocked());
+  it('stays open before the receive cutoff', async () => {
+    const { result } = await renderHook(() => useWindDownReceiveBlocked());
 
     expect(result.current).toBe(false);
   });
 
-  it('stays open for an account the wind-down does not affect', () => {
+  it('stays open for an account the wind-down does not affect', async () => {
     mockStatus = null;
 
-    const { result } = renderHook(() => useWindDownReceiveBlocked());
+    const { result } = await renderHook(() => useWindDownReceiveBlocked());
 
     expect(result.current).toBe(false);
   });
 
-  it('never blocks a self-custodial account', () => {
+  it('never blocks a self-custodial account', async () => {
     mockAccountType = AccountType.SelfCustodial;
     mockStatus = WindDownStatus.ReceiveDisabled;
 
-    const { result } = renderHook(() => useWindDownReceiveBlocked());
+    const { result } = await renderHook(() => useWindDownReceiveBlocked());
 
     expect(result.current).toBe(false);
   });

@@ -174,11 +174,11 @@ describe('RedeemBitcoinDetailScreen', () => {
     });
 
     const route = buildRoute();
-    const { getByTestId } = render(<RedeemBitcoinDetailScreen route={route} />);
+    const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={route} />);
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('redeem-button'));
+    await fireEvent.press(getByTestId('redeem-button'));
 
     expect(mockReplace).toHaveBeenCalledTimes(1);
     const [name, params] = mockReplace.mock.calls[0];
@@ -194,11 +194,11 @@ describe('RedeemBitcoinDetailScreen', () => {
     mockUsePaymentRequestQuery.mockReturnValue({ data: undefined });
 
     const route = buildRoute();
-    const { getByTestId } = render(<RedeemBitcoinDetailScreen route={route} />);
+    const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={route} />);
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('redeem-button'));
+    await fireEvent.press(getByTestId('redeem-button'));
 
     expect(mockReplace).toHaveBeenCalledTimes(1);
     const [name, params] = mockReplace.mock.calls[0];
@@ -213,11 +213,11 @@ describe('RedeemBitcoinDetailScreen', () => {
     mockUsePaymentRequestQuery.mockReturnValue({ data: undefined });
 
     const route = buildRoute();
-    const { getByTestId } = render(<RedeemBitcoinDetailScreen route={route} />);
+    const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={route} />);
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('redeem-button'));
+    await fireEvent.press(getByTestId('redeem-button'));
 
     expect(mockReplace).not.toHaveBeenCalled();
   });
@@ -227,11 +227,11 @@ describe('RedeemBitcoinDetailScreen', () => {
     mockUsePaymentRequestQuery.mockReturnValue({ data: undefined });
 
     const route = buildRoute();
-    const { getByTestId } = render(<RedeemBitcoinDetailScreen route={route} />);
+    const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={route} />);
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('redeem-button'));
+    await fireEvent.press(getByTestId('redeem-button'));
 
     expect(mockReplace).toHaveBeenCalledTimes(1);
     const [, params] = mockReplace.mock.calls[0];
@@ -266,11 +266,11 @@ describe('RedeemBitcoinDetailScreen', () => {
       },
     } as unknown as Parameters<typeof RedeemBitcoinDetailScreen>[0]['route'];
 
-    const { getByTestId } = render(<RedeemBitcoinDetailScreen route={route} />);
+    const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={route} />);
 
     await flushEffects();
 
-    fireEvent.press(getByTestId('redeem-button'));
+    await fireEvent.press(getByTestId('redeem-button'));
 
     const [, params] = mockReplace.mock.calls[0];
     expect(params.minWithdrawableSatoshis.amount).toBe(2);
@@ -281,7 +281,7 @@ describe('RedeemBitcoinDetailScreen', () => {
     mockUsePayments.mockReturnValue({ accountType: AccountType.SelfCustodial });
     mockUsePaymentRequestQuery.mockReturnValue({ data: undefined });
 
-    render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+    await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
 
     await flushEffects();
 
@@ -323,7 +323,7 @@ describe('RedeemBitcoinDetailScreen', () => {
       const logSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
       mockUsePriceConversion.mockReturnValue({ convertMoneyAmount: undefined });
 
-      const { toJSON } = render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+      const { toJSON } = await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
       await flushEffects();
 
       expect(toJSON()).toBeNull();
@@ -332,7 +332,7 @@ describe('RedeemBitcoinDetailScreen', () => {
     });
 
     it('titles the screen for a bitcoin redemption', async () => {
-      render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+      await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
       await flushEffects();
 
       expect(mockSetOptions).toHaveBeenCalledWith({ title: 'Redeem Bitcoin' });
@@ -342,7 +342,7 @@ describe('RedeemBitcoinDetailScreen', () => {
     });
 
     it('shows the description, the source domain and a flexible amount range', async () => {
-      const { getByText, getByTestId, queryByText } = render(
+      const { getByText, getByTestId, queryByText } = await render(
         <RedeemBitcoinDetailScreen route={buildRoute()} />,
       );
       await flushEffects();
@@ -364,7 +364,7 @@ describe('RedeemBitcoinDetailScreen', () => {
     });
 
     it('hides the description and the range for a fixed-amount voucher', async () => {
-      const { queryByTestId, queryByText } = render(
+      const { queryByTestId, queryByText } = await render(
         <RedeemBitcoinDetailScreen
           route={routeWith({
             defaultDescription: '',
@@ -381,12 +381,12 @@ describe('RedeemBitcoinDetailScreen', () => {
     });
 
     it('styles the range as info while the amount is in range and as an error outside it', async () => {
-      const { getByText } = render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+      const { getByText } = await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
       await flushEffects();
 
       expect(getByText('min-max').props.style).toEqual({ color: '#777', fontSize: 14 });
 
-      act(() => {
+      await act(() => {
         lastAmountInputProps().setAmount({
           amount: 200_000,
           currency: WalletCurrency.Btc,
@@ -396,7 +396,7 @@ describe('RedeemBitcoinDetailScreen', () => {
 
       expect(getByText('min-max').props.style).toEqual({ color: '#f00', fontSize: 14 });
 
-      act(() => {
+      await act(() => {
         lastAmountInputProps().setAmount({
           amount: 0,
           currency: WalletCurrency.Btc,
@@ -418,7 +418,7 @@ describe('RedeemBitcoinDetailScreen', () => {
           .mockReturnValue({ amount, currency: WalletCurrency.Btc, currencyCode: 'BTC' }),
       });
 
-      const { getByTestId } = render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+      const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
       await flushEffects();
 
       expect(getByTestId('redeem-button').props.accessibilityState).toEqual({
@@ -430,13 +430,13 @@ describe('RedeemBitcoinDetailScreen', () => {
       const convertMoneyAmount = jest.fn().mockReturnValue(baseBtcAmount);
       mockUsePriceConversion.mockReturnValue({ convertMoneyAmount });
 
-      const { getByTestId } = render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
+      const { getByTestId } = await render(<RedeemBitcoinDetailScreen route={buildRoute()} />);
       await flushEffects();
 
       expect(getByTestId('redeem-button').props.accessibilityState).toEqual({
         disabled: false,
       });
-      fireEvent.press(getByTestId('redeem-button'));
+      await fireEvent.press(getByTestId('redeem-button'));
 
       const [, params] = mockReplace.mock.calls[0];
       expect(params).toEqual(

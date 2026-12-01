@@ -34,7 +34,7 @@ const btcLabels = [
   `1 ${LL.common.hour()}`,
 ];
 
-const renderModal = (props: Partial<React.ComponentProps<typeof ExpirationTimeModal>> = {}) =>
+const renderModal = async (props: Partial<React.ComponentProps<typeof ExpirationTimeModal>> = {}) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -55,23 +55,23 @@ describe('ExpirationTimeModal', () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: originalOS });
   });
 
-  it('renders nothing when closed', () => {
-    const { queryByTestId, queryByText } = renderModal({ isOpen: false });
+  it('renders nothing when closed', async () => {
+    const { queryByTestId, queryByText } = await renderModal({ isOpen: false });
 
     expect(queryByTestId('modal')).toBeNull();
     expect(queryByText(LL.common.expirationTime())).toBeNull();
   });
 
-  it('lists the four bitcoin expiration options, longest first', () => {
-    const { getByText, queryByText } = renderModal();
+  it('lists the four bitcoin expiration options, longest first', async () => {
+    const { getByText, queryByText } = await renderModal();
 
     expect(getByText(LL.common.expirationTime())).toBeTruthy();
     for (const label of btcLabels) expect(getByText(label)).toBeTruthy();
     expect(queryByText(`5 ${LL.common.minutes()}`)).toBeNull();
   });
 
-  it('offers only five minutes for a dollar wallet', () => {
-    const { getByText, queryByText } = renderModal({
+  it('offers only five minutes for a dollar wallet', async () => {
+    const { getByText, queryByText } = await renderModal({
       walletCurrency: WalletCurrency.Usd,
     });
 
@@ -79,80 +79,80 @@ describe('ExpirationTimeModal', () => {
     for (const label of btcLabels) expect(queryByText(label)).toBeNull();
   });
 
-  it('reports the chosen option in minutes', () => {
+  it('reports the chosen option in minutes', async () => {
     const onSetExpirationTime = jest.fn();
-    const { getByText } = renderModal({ onSetExpirationTime });
+    const { getByText } = await renderModal({ onSetExpirationTime });
 
-    fireEvent.press(getByText(`24 ${LL.common.hours()}`));
-    fireEvent.press(getByText(`12 ${LL.common.hours()}`));
-    fireEvent.press(getByText(`4 ${LL.common.hours()}`));
-    fireEvent.press(getByText(`1 ${LL.common.hour()}`));
+    await fireEvent.press(getByText(`24 ${LL.common.hours()}`));
+    await fireEvent.press(getByText(`12 ${LL.common.hours()}`));
+    await fireEvent.press(getByText(`4 ${LL.common.hours()}`));
+    await fireEvent.press(getByText(`1 ${LL.common.hour()}`));
 
     expect(onSetExpirationTime.mock.calls).toEqual([[1440], [720], [240], [60]]);
   });
 
-  it('reports five minutes for the dollar option', () => {
+  it('reports five minutes for the dollar option', async () => {
     const onSetExpirationTime = jest.fn();
-    const { getByText } = renderModal({
+    const { getByText } = await renderModal({
       walletCurrency: WalletCurrency.Usd,
       onSetExpirationTime,
     });
 
-    fireEvent.press(getByText(`5 ${LL.common.minutes()}`));
+    await fireEvent.press(getByText(`5 ${LL.common.minutes()}`));
 
     expect(onSetExpirationTime).toHaveBeenCalledWith(5);
   });
 
-  it('ignores a press when no handler is given', () => {
-    const { getByText } = renderModal();
+  it('ignores a press when no handler is given', async () => {
+    const { getByText } = await renderModal();
 
-    expect(() => fireEvent.press(getByText(`1 ${LL.common.hour()}`))).not.toThrow();
+    await expect(fireEvent.press(getByText(`1 ${LL.common.hour()}`))).resolves.not.toThrow();
   });
 
-  it('marks only the option matching the current value', () => {
-    const { getAllByTestId } = renderModal({ value: 240 });
+  it('marks only the option matching the current value', async () => {
+    const { getAllByTestId } = await renderModal({ value: 240 });
 
     expect(getAllByTestId('icon-check-circle')).toHaveLength(1);
   });
 
-  it('marks nothing when the value matches no option', () => {
-    const { queryByTestId } = renderModal({ value: 30 });
+  it('marks nothing when the value matches no option', async () => {
+    const { queryByTestId } = await renderModal({ value: 30 });
 
     expect(queryByTestId('icon-check-circle')).toBeNull();
   });
 
-  it('compares the value strictly, so a numeric string marks nothing', () => {
-    const { queryByTestId } = renderModal({ value: '60' });
+  it('compares the value strictly, so a numeric string marks nothing', async () => {
+    const { queryByTestId } = await renderModal({ value: '60' });
 
     expect(queryByTestId('icon-check-circle')).toBeNull();
   });
 
-  it('closes from the header close button', () => {
+  it('closes from the header close button', async () => {
     const close = jest.fn();
-    const { getByTestId } = renderModal({ close });
+    const { getByTestId } = await renderModal({ close });
 
-    fireEvent.press(getByTestId('icon-button-close'));
+    await fireEvent.press(getByTestId('icon-button-close'));
 
     expect(close).toHaveBeenCalledTimes(1);
   });
 
   // The screen container is the nearest ancestor of the title styled with flex: 1.
-  const containerStyleOf = (getByText: ReturnType<typeof renderModal>['getByText']) => {
+  const containerStyleOf = (getByText: Awaited<ReturnType<typeof renderModal>>['getByText']) => {
     let node = getByText(LL.common.expirationTime()).parent;
     while (node && StyleSheet.flatten(node.props.style)?.flex !== 1) node = node.parent;
     return StyleSheet.flatten(node?.props.style);
   };
 
-  it('pads the top by the safe-area inset on iOS', () => {
+  it('pads the top by the safe-area inset on iOS', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     expect(containerStyleOf(getByText)).toEqual({ flex: 1, paddingTop: 44 });
   });
 
-  it('does not pad the top on Android', () => {
+  it('does not pad the top on Android', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     expect(containerStyleOf(getByText)).toEqual({ flex: 1 });
   });

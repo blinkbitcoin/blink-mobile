@@ -34,7 +34,7 @@ const renderModal = async (
   destinationState: SendBitcoinDestinationState = confirmationState,
   dispatch = jest.fn(),
 ) => {
-  render(
+  await render(
     <ContextForScreen>
       <ConfirmDestinationModal
         destinationState={destinationState}
@@ -76,7 +76,7 @@ describe('ConfirmDestinationModal', () => {
   it('does not confirm until the address checkbox is ticked', async () => {
     const dispatch = await renderModal();
 
-    fireEvent.press(screen.getByText(CONFIRM));
+    await fireEvent.press(screen.getByText(CONFIRM));
 
     expect(dispatch).not.toHaveBeenCalled();
   });
@@ -84,8 +84,8 @@ describe('ConfirmDestinationModal', () => {
   it('confirms the unparsed destination once the checkbox is ticked', async () => {
     const dispatch = await renderModal();
 
-    fireEvent.press(screen.getByLabelText(CHECKBOX_LABEL));
-    fireEvent.press(screen.getByText(CONFIRM));
+    await fireEvent.press(screen.getByLabelText(CHECKBOX_LABEL));
+    await fireEvent.press(screen.getByText(CONFIRM));
 
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(dispatch).toHaveBeenCalledWith({
@@ -97,14 +97,14 @@ describe('ConfirmDestinationModal', () => {
   it('toggles the confirmation from the row and unticks it on a second press', async () => {
     const dispatch = await renderModal();
 
-    fireEvent.press(screen.getByTestId('address-is-right'));
-    fireEvent.press(screen.getByTestId('address-is-right'));
-    fireEvent.press(screen.getByText(CONFIRM));
+    await fireEvent.press(screen.getByTestId('address-is-right'));
+    await fireEvent.press(screen.getByTestId('address-is-right'));
+    await fireEvent.press(screen.getByText(CONFIRM));
 
     expect(dispatch).not.toHaveBeenCalled();
 
-    fireEvent.press(screen.getByTestId('address-is-right'));
-    fireEvent.press(screen.getByText(CONFIRM));
+    await fireEvent.press(screen.getByTestId('address-is-right'));
+    await fireEvent.press(screen.getByText(CONFIRM));
 
     expect(dispatch).toHaveBeenCalledWith({
       type: SendBitcoinActions.SetConfirmed,
@@ -115,7 +115,7 @@ describe('ConfirmDestinationModal', () => {
   it('goes back to editing the destination from the back button', async () => {
     const dispatch = await renderModal();
 
-    fireEvent.press(screen.getByText('Back'));
+    await fireEvent.press(screen.getByText('Back'));
 
     expect(dispatch).toHaveBeenCalledWith({
       type: SendBitcoinActions.SetUnparsedDestination,
@@ -126,7 +126,7 @@ describe('ConfirmDestinationModal', () => {
   it('goes back to editing the destination when the modal is dismissed', async () => {
     const dispatch = await renderModal();
 
-    fireEvent.press(screen.getByTestId('backdrop'));
+    await fireEvent.press(screen.getByTestId('backdrop'));
 
     expect(dispatch).toHaveBeenCalledWith({
       type: SendBitcoinActions.SetUnparsedDestination,

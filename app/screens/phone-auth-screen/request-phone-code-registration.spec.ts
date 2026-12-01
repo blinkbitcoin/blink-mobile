@@ -54,7 +54,7 @@ jest.mock('@react-navigation/native', () => ({
 
 const renderReady = async (country?: string) => {
   mockDeviceLocation = { countryCode: country, loading: false };
-  const hook = renderHook(() => useRequestPhoneCodeRegistration());
+  const hook = await renderHook(() => useRequestPhoneCodeRegistration());
   await waitFor(() => {
     expect(hook.result.current.status).toBe(RequestPhoneCodeStatus.InputtingPhoneNumber);
   });
@@ -75,10 +75,10 @@ describe('PhoneCodeChannelToFriendlyName', () => {
 });
 
 describe('useRequestPhoneCodeRegistration — country detection settle', () => {
-  it('stays loading while detection is in flight', () => {
+  it('stays loading while detection is in flight', async () => {
     mockDeviceLocation = { countryCode: undefined, loading: true };
 
-    const { result } = renderHook(() => useRequestPhoneCodeRegistration());
+    const { result } = await renderHook(() => useRequestPhoneCodeRegistration());
 
     expect(result.current.status).toBe(RequestPhoneCodeStatus.LoadingCountryCode);
   });
@@ -86,7 +86,7 @@ describe('useRequestPhoneCodeRegistration — country detection settle', () => {
   it('seeds the detected country and advances to input', async () => {
     mockDeviceLocation = { countryCode: 'US', loading: false };
 
-    const { result } = renderHook(() => useRequestPhoneCodeRegistration());
+    const { result } = await renderHook(() => useRequestPhoneCodeRegistration());
 
     await waitFor(() => {
       expect(result.current.status).toBe(RequestPhoneCodeStatus.InputtingPhoneNumber);
@@ -94,8 +94,8 @@ describe('useRequestPhoneCodeRegistration — country detection settle', () => {
     expect(result.current.phoneInputInfo?.countryCode).toBe('US');
   });
 
-  it('detects as a custodial flow so an active Anon account does not block it', () => {
-    renderHook(() => useRequestPhoneCodeRegistration());
+  it('detects as a custodial flow so an active Anon account does not block it', async () => {
+    await renderHook(() => useRequestPhoneCodeRegistration());
 
     expect(mockUseDeviceLocation).toHaveBeenCalledWith({ isCustodialFlow: true });
   });
@@ -103,7 +103,7 @@ describe('useRequestPhoneCodeRegistration — country detection settle', () => {
   it('still advances to input when detection settles without a country', async () => {
     mockDeviceLocation = { countryCode: undefined, loading: false };
 
-    const { result } = renderHook(() => useRequestPhoneCodeRegistration());
+    const { result } = await renderHook(() => useRequestPhoneCodeRegistration());
 
     await waitFor(() => {
       expect(result.current.status).toBe(RequestPhoneCodeStatus.InputtingPhoneNumber);
@@ -114,13 +114,13 @@ describe('useRequestPhoneCodeRegistration — country detection settle', () => {
   it('does not drag a later flow status back to input when detection re-settles', async () => {
     mockDeviceLocation = { countryCode: 'SV', loading: false };
 
-    const { result, rerender } = renderHook(() => useRequestPhoneCodeRegistration());
+    const { result, rerender } = await renderHook(() => useRequestPhoneCodeRegistration());
 
     await waitFor(() => {
       expect(result.current.status).toBe(RequestPhoneCodeStatus.InputtingPhoneNumber);
     });
 
-    act(() => {
+    await act(() => {
       result.current.setStatus(RequestPhoneCodeStatus.RequestingCode);
     });
     mockDeviceLocation = { countryCode: 'US', loading: false };
@@ -168,7 +168,7 @@ describe('useRequestPhoneCodeRegistration — supported countries', () => {
   it('follows a manually chosen country', async () => {
     const { result } = await renderReady('SV');
 
-    act(() => {
+    await act(() => {
       result.current.setCountryCode('US');
     });
 
@@ -182,7 +182,7 @@ describe('useRequestPhoneCodeRegistration — setPhoneNumber', () => {
   it('stores the raw number and formats it for the selected country', async () => {
     const { result } = await renderReady('US');
 
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('6502530000');
     });
 
@@ -197,7 +197,7 @@ describe('useRequestPhoneCodeRegistration — setPhoneNumber', () => {
   it('switches country when a valid international number is pasted', async () => {
     const { result } = await renderReady('US');
 
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('+50370123456');
     });
 
@@ -208,7 +208,7 @@ describe('useRequestPhoneCodeRegistration — setPhoneNumber', () => {
   it('keeps the country when the pasted number is not valid', async () => {
     const { result } = await renderReady('US');
 
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('123');
     });
 
@@ -219,7 +219,7 @@ describe('useRequestPhoneCodeRegistration — setPhoneNumber', () => {
   it('keeps the country when the pasted text cannot be parsed at all', async () => {
     const { result } = await renderReady('US');
 
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('ab');
     });
 
@@ -230,7 +230,7 @@ describe('useRequestPhoneCodeRegistration — setPhoneNumber', () => {
   it('keeps the country when a valid pasted number belongs to no country', async () => {
     const { result } = await renderReady('US');
 
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('+870773111632');
     });
 
@@ -240,10 +240,10 @@ describe('useRequestPhoneCodeRegistration — setPhoneNumber', () => {
   it('does not reparse when typing one digit at a time', async () => {
     const { result } = await renderReady('US');
 
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('+');
     });
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('+5');
     });
 
@@ -254,7 +254,7 @@ describe('useRequestPhoneCodeRegistration — setPhoneNumber', () => {
   it('clears a previous error and returns to input', async () => {
     const { result } = await renderReady('US');
 
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('123');
     });
     await act(async () => {
@@ -262,7 +262,7 @@ describe('useRequestPhoneCodeRegistration — setPhoneNumber', () => {
     });
     expect(result.current.status).toBe(RequestPhoneCodeStatus.Error);
 
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('1234');
     });
 
@@ -273,11 +273,11 @@ describe('useRequestPhoneCodeRegistration — setPhoneNumber', () => {
   it('ignores edits while a code is being requested', async () => {
     const { result } = await renderReady('US');
 
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('650');
       result.current.setStatus(RequestPhoneCodeStatus.RequestingCode);
     });
-    act(() => {
+    await act(() => {
       result.current.setPhoneNumber('650253');
     });
 
@@ -289,7 +289,7 @@ describe('useRequestPhoneCodeRegistration — setPhoneNumber', () => {
 describe('useRequestPhoneCodeRegistration — userSubmitPhoneNumber', () => {
   const typeNumber = async (country: string, number: string) => {
     const hook = await renderReady(country);
-    act(() => {
+    await act(() => {
       hook.result.current.setPhoneNumber(number);
     });
     return hook;
@@ -306,7 +306,7 @@ describe('useRequestPhoneCodeRegistration — userSubmitPhoneNumber', () => {
 
   it('does nothing while the country is still loading', async () => {
     mockDeviceLocation = { countryCode: undefined, loading: true };
-    const { result } = renderHook(() => useRequestPhoneCodeRegistration());
+    const { result } = await renderHook(() => useRequestPhoneCodeRegistration());
 
     await submit(result, PhoneCodeChannelType.Whatsapp);
 
@@ -317,7 +317,7 @@ describe('useRequestPhoneCodeRegistration — userSubmitPhoneNumber', () => {
 
   it('does nothing while a code is already being requested', async () => {
     const { result } = await typeNumber('US', '6502530000');
-    act(() => {
+    await act(() => {
       result.current.setStatus(RequestPhoneCodeStatus.RequestingCode);
     });
 
@@ -412,7 +412,7 @@ describe('useRequestPhoneCodeRegistration — userSubmitPhoneNumber', () => {
     const { result } = await typeNumber('SV', '70123456');
 
     let pending: Promise<void> | undefined;
-    act(() => {
+    await act(() => {
       pending = result.current.userSubmitPhoneNumber(
         PhoneCodeChannelType.Sms,
       ) as unknown as Promise<void>;

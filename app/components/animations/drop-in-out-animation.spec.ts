@@ -1,5 +1,5 @@
 import { useDropInOutAnimation } from '@app/components/animations/drop-in-out-animation';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 import { Animated, Easing } from 'react-native';
 
 type Composite = {
@@ -51,13 +51,13 @@ describe('useDropInOutAnimation', () => {
     jest.restoreAllMocks();
   });
 
-  const finishEntry = (composite: Composite) => {
+  const finishEntry = async (composite: Composite) => {
     const onDone = composite.start.mock.calls[0][0] as () => void;
-    act(() => onDone());
+    await act(() => onDone());
   };
 
-  it('uses the default options when called without arguments', () => {
-    const { result } = renderHook(() => useDropInOutAnimation());
+  it('uses the default options when called without arguments', async () => {
+    const { result } = await renderHook(() => useDropInOutAnimation());
 
     expect(readValue(result.current.opacity)).toBe(0);
     expect(readValue(result.current.translateY)).toBe(-56);
@@ -92,8 +92,8 @@ describe('useDropInOutAnimation', () => {
     expect(parallels[0].start).toHaveBeenCalledTimes(1);
   });
 
-  it('passes custom options through to the entry animation', () => {
-    renderHook(() =>
+  it('passes custom options through to the entry animation', async () => {
+    await renderHook(() =>
       useDropInOutAnimation({
         delay: 40,
         distance: 20,
@@ -122,23 +122,25 @@ describe('useDropInOutAnimation', () => {
     });
   });
 
-  it('snaps to the hidden position without animating when it was never shown', () => {
-    const { result } = renderHook(() => useDropInOutAnimation({ visible: false, distance: 30 }));
+  it('snaps to the hidden position without animating when it was never shown', async () => {
+    const { result } = await renderHook(() =>
+      useDropInOutAnimation({ visible: false, distance: 30 }),
+    );
 
     expect(parallels).toHaveLength(0);
     expect(readValue(result.current.opacity)).toBe(0);
     expect(readValue(result.current.translateY)).toBe(-30);
   });
 
-  it('plays the exit animation when hidden after the entry finished', () => {
-    const { rerender } = renderHook(
+  it('plays the exit animation when hidden after the entry finished', async () => {
+    const { rerender } = await renderHook(
       ({ visible }: { visible: boolean }) =>
         useDropInOutAnimation({ visible, distance: 40, durationOut: 90 }),
       { initialProps: { visible: true } },
     );
-    finishEntry(parallels[0]);
+    await finishEntry(parallels[0]);
 
-    rerender({ visible: false });
+    await rerender({ visible: false });
 
     expect(parallels).toHaveLength(2);
     const exit = parallels[1];
@@ -163,46 +165,46 @@ describe('useDropInOutAnimation', () => {
     expect(parallels[0].stop).toHaveBeenCalledTimes(1);
   });
 
-  it('snaps instead of animating out when hidden before the entry finished', () => {
-    const { result, rerender } = renderHook(
+  it('snaps instead of animating out when hidden before the entry finished', async () => {
+    const { result, rerender } = await renderHook(
       ({ visible }: { visible: boolean }) => useDropInOutAnimation({ visible }),
       { initialProps: { visible: true } },
     );
 
-    rerender({ visible: false });
+    await rerender({ visible: false });
 
     expect(parallels).toHaveLength(1);
     expect(readValue(result.current.translateY)).toBe(-56);
   });
 
-  it('does not animate out twice in a row', () => {
-    const { rerender } = renderHook(
+  it('does not animate out twice in a row', async () => {
+    const { rerender } = await renderHook(
       ({ visible, delay }: { visible: boolean; delay: number }) =>
         useDropInOutAnimation({ visible, delay }),
       { initialProps: { visible: true, delay: 0 } },
     );
-    finishEntry(parallels[0]);
+    await finishEntry(parallels[0]);
 
-    rerender({ visible: false, delay: 0 });
-    rerender({ visible: false, delay: 10 });
+    await rerender({ visible: false, delay: 0 });
+    await rerender({ visible: false, delay: 10 });
 
     expect(parallels).toHaveLength(2);
   });
 
-  it('uses cubic and quad easings for the entry', () => {
+  it('uses cubic and quad easings for the entry', async () => {
     const outSpy = jest.spyOn(Easing, 'out');
     const inSpy = jest.spyOn(Easing, 'in');
 
-    renderHook(() => useDropInOutAnimation());
+    await renderHook(() => useDropInOutAnimation());
 
     expect(outSpy).toHaveBeenCalledWith(Easing.cubic);
     expect(inSpy).toHaveBeenCalledWith(Easing.quad);
   });
 
-  it('stops the entry animation on unmount', () => {
-    const { unmount } = renderHook(() => useDropInOutAnimation());
+  it('stops the entry animation on unmount', async () => {
+    const { unmount } = await renderHook(() => useDropInOutAnimation());
 
-    unmount();
+    await unmount();
 
     expect(parallels[0].stop).toHaveBeenCalledTimes(1);
   });

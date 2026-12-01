@@ -15,50 +15,56 @@ jest.mock('@app/utils/bip39-wordlist', () => ({
 }));
 
 describe('useBip39Input', () => {
-  it('initializes with empty words', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
+  it('initializes with empty words', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
 
     expect(result.current.words).toHaveLength(12);
     expect(result.current.words.every((w) => w === '')).toBe(true);
   });
 
-  it('accepts initialWords', () => {
+  it('accepts initialWords', async () => {
     const initial = ['abandon', 'ability', '', '', '', '', '', '', '', '', '', ''];
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12, initialWords: initial }));
+    const { result } = await renderHook(() =>
+      useBip39Input({ wordCount: 12, initialWords: initial }),
+    );
 
     expect(result.current.words[0]).toBe('abandon');
     expect(result.current.words[1]).toBe('ability');
   });
 
-  it('updates a word', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
+  it('updates a word', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
 
-    act(() => {
+    await act(() => {
       result.current.updateWord(0, 'Abandon');
     });
 
     expect(result.current.words[0]).toBe('abandon');
   });
 
-  it('returns stepWords for current step', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12, wordsPerStep: 6, step: 1 }));
+  it('returns stepWords for current step', async () => {
+    const { result } = await renderHook(() =>
+      useBip39Input({ wordCount: 12, wordsPerStep: 6, step: 1 }),
+    );
 
     expect(result.current.stepWords).toHaveLength(6);
     expect(result.current.offset).toBe(0);
   });
 
-  it('returns stepWords for step 2', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12, wordsPerStep: 6, step: 2 }));
+  it('returns stepWords for step 2', async () => {
+    const { result } = await renderHook(() =>
+      useBip39Input({ wordCount: 12, wordsPerStep: 6, step: 2 }),
+    );
 
     expect(result.current.stepWords).toHaveLength(6);
     expect(result.current.offset).toBe(6);
   });
 
-  it('handles paste of correct word count', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 3 }));
+  it('handles paste of correct word count', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 3 }));
 
     let success = false;
-    act(() => {
+    await act(() => {
       success = result.current.handlePaste('Abandon Ability Able');
     });
 
@@ -66,21 +72,21 @@ describe('useBip39Input', () => {
     expect(result.current.words).toEqual(['abandon', 'ability', 'able']);
   });
 
-  it('rejects paste of wrong word count', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 3 }));
+  it('rejects paste of wrong word count', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 3 }));
 
     let success = false;
-    act(() => {
+    await act(() => {
       success = result.current.handlePaste('abandon ability');
     });
 
     expect(success).toBe(false);
   });
 
-  it('provides suggestions after 3 characters', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
+  it('provides suggestions after 3 characters', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
 
-    act(() => {
+    await act(() => {
       result.current.updateWord(0, 'aba');
       result.current.setActiveIndex(0);
     });
@@ -90,10 +96,10 @@ describe('useBip39Input', () => {
     expect(result.current.suggestions).toEqual([]);
   });
 
-  it('does not provide suggestions for valid BIP39 word', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
+  it('does not provide suggestions for valid BIP39 word', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
 
-    act(() => {
+    await act(() => {
       result.current.updateWord(0, 'abandon');
       result.current.setActiveIndex(0);
     });
@@ -101,10 +107,10 @@ describe('useBip39Input', () => {
     expect(result.current.suggestions).toEqual([]);
   });
 
-  it('selects suggestion and updates word', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
+  it('selects suggestion and updates word', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
 
-    act(() => {
+    await act(() => {
       result.current.setActiveIndex(0);
       result.current.selectSuggestion('abandon');
     });
@@ -112,41 +118,45 @@ describe('useBip39Input', () => {
     expect(result.current.words[0]).toBe('abandon');
   });
 
-  it('stepFilled is true when all step words are filled', () => {
+  it('stepFilled is true when all step words are filled', async () => {
     const words = ['a', 'b', 'c', '', '', '', '', '', '', '', '', ''];
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useBip39Input({ wordCount: 12, wordsPerStep: 3, step: 1, initialWords: words }),
     );
 
     expect(result.current.stepFilled).toBe(true);
   });
 
-  it('allFilled is true when all words are filled', () => {
+  it('allFilled is true when all words are filled', async () => {
     const words = Array(12).fill('abandon');
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12, initialWords: words }));
+    const { result } = await renderHook(() =>
+      useBip39Input({ wordCount: 12, initialWords: words }),
+    );
 
     expect(result.current.allFilled).toBe(true);
   });
 
-  it('rejects paste with empty text', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 3 }));
+  it('rejects paste with empty text', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 3 }));
 
     let success = false;
-    act(() => {
+    await act(() => {
       success = result.current.handlePaste('  ');
     });
 
     expect(success).toBe(false);
   });
 
-  it('advances activeIndex when selecting suggestion mid-step', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12, wordsPerStep: 6, step: 1 }));
+  it('advances activeIndex when selecting suggestion mid-step', async () => {
+    const { result } = await renderHook(() =>
+      useBip39Input({ wordCount: 12, wordsPerStep: 6, step: 1 }),
+    );
 
-    act(() => {
+    await act(() => {
       result.current.setActiveIndex(2);
     });
 
-    act(() => {
+    await act(() => {
       result.current.selectSuggestion('able');
     });
 
@@ -154,14 +164,16 @@ describe('useBip39Input', () => {
     expect(result.current.activeIndex).toBe(3);
   });
 
-  it('does not advance past step boundary', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12, wordsPerStep: 6, step: 1 }));
+  it('does not advance past step boundary', async () => {
+    const { result } = await renderHook(() =>
+      useBip39Input({ wordCount: 12, wordsPerStep: 6, step: 1 }),
+    );
 
-    act(() => {
+    await act(() => {
       result.current.setActiveIndex(5);
     });
 
-    act(() => {
+    await act(() => {
       result.current.selectSuggestion('absent');
     });
 
@@ -169,56 +181,58 @@ describe('useBip39Input', () => {
     expect(result.current.activeIndex).toBe(5);
   });
 
-  it('requests focus on next index when input is a prefix-unique BIP39 word', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
+  it('requests focus on next index when input is a prefix-unique BIP39 word', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
 
-    act(() => {
+    await act(() => {
       result.current.updateWord(0, 'abandon');
     });
 
     expect(result.current.focusRequest).toBe(1);
   });
 
-  it('does not advance when input is BIP39 word but prefix has multiple matches', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
+  it('does not advance when input is BIP39 word but prefix has multiple matches', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
 
-    act(() => {
+    await act(() => {
       result.current.updateWord(0, 'run');
     });
 
     expect(result.current.focusRequest).toBeNull();
   });
 
-  it('does not advance when input is not a BIP39 word', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
+  it('does not advance when input is not a BIP39 word', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
 
-    act(() => {
+    await act(() => {
       result.current.updateWord(0, 'ru');
     });
 
     expect(result.current.focusRequest).toBeNull();
   });
 
-  it('does not advance past last index in step', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12, wordsPerStep: 6, step: 1 }));
+  it('does not advance past last index in step', async () => {
+    const { result } = await renderHook(() =>
+      useBip39Input({ wordCount: 12, wordsPerStep: 6, step: 1 }),
+    );
 
-    act(() => {
+    await act(() => {
       result.current.updateWord(5, 'abandon');
     });
 
     expect(result.current.focusRequest).toBeNull();
   });
 
-  it('clearFocusRequest resets focusRequest', () => {
-    const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
+  it('clearFocusRequest resets focusRequest', async () => {
+    const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
 
-    act(() => {
+    await act(() => {
       result.current.updateWord(0, 'abandon');
     });
 
     expect(result.current.focusRequest).toBe(1);
 
-    act(() => {
+    await act(() => {
       result.current.clearFocusRequest();
     });
 
@@ -241,13 +255,13 @@ describe('useBip39Input', () => {
       jest.restoreAllMocks();
     });
 
-    const showKeyboard = () => act(() => keyboardListeners.keyboardDidShow());
+    const showKeyboard = async () => act(() => keyboardListeners.keyboardDidShow());
 
-    it('suggests matches for a 3+ character prefix', () => {
-      const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
-      showKeyboard();
+    it('suggests matches for a 3+ character prefix', async () => {
+      const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
+      await showKeyboard();
 
-      act(() => {
+      await act(() => {
         result.current.setActiveIndex(0);
         result.current.updateWord(0, 'abo');
       });
@@ -255,11 +269,11 @@ describe('useBip39Input', () => {
       expect(result.current.suggestions).toEqual(['about', 'above']);
     });
 
-    it('suggests nothing below the character threshold', () => {
-      const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
-      showKeyboard();
+    it('suggests nothing below the character threshold', async () => {
+      const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
+      await showKeyboard();
 
-      act(() => {
+      await act(() => {
         result.current.setActiveIndex(0);
         result.current.updateWord(0, 'ab');
       });
@@ -267,22 +281,22 @@ describe('useBip39Input', () => {
       expect(result.current.suggestions).toEqual([]);
     });
 
-    it('suggests nothing for an empty active word', () => {
-      const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
-      showKeyboard();
+    it('suggests nothing for an empty active word', async () => {
+      const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
+      await showKeyboard();
 
-      act(() => {
+      await act(() => {
         result.current.setActiveIndex(0);
       });
 
       expect(result.current.suggestions).toEqual([]);
     });
 
-    it('suggests nothing once the word is complete and unique', () => {
-      const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
-      showKeyboard();
+    it('suggests nothing once the word is complete and unique', async () => {
+      const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
+      await showKeyboard();
 
-      act(() => {
+      await act(() => {
         result.current.setActiveIndex(2);
         result.current.updateWord(2, 'runway');
       });
@@ -290,11 +304,11 @@ describe('useBip39Input', () => {
       expect(result.current.suggestions).toEqual([]);
     });
 
-    it('keeps suggesting when the typed word is a prefix of other words', () => {
-      const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
-      showKeyboard();
+    it('keeps suggesting when the typed word is a prefix of other words', async () => {
+      const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
+      await showKeyboard();
 
-      act(() => {
+      await act(() => {
         result.current.setActiveIndex(0);
         result.current.updateWord(0, 'run');
       });
@@ -302,17 +316,17 @@ describe('useBip39Input', () => {
       expect(result.current.suggestions).toEqual(['run', 'runway']);
     });
 
-    it('hides suggestions and deselects when the keyboard closes', () => {
-      const { result } = renderHook(() => useBip39Input({ wordCount: 12 }));
-      showKeyboard();
+    it('hides suggestions and deselects when the keyboard closes', async () => {
+      const { result } = await renderHook(() => useBip39Input({ wordCount: 12 }));
+      await showKeyboard();
 
-      act(() => {
+      await act(() => {
         result.current.setActiveIndex(0);
         result.current.updateWord(0, 'abo');
       });
       expect(result.current.suggestions).toEqual(['about', 'above']);
 
-      act(() => keyboardListeners.keyboardDidHide());
+      await act(() => keyboardListeners.keyboardDidHide());
 
       expect(result.current.suggestions).toEqual([]);
       expect(result.current.activeIndex).toBe(-1);

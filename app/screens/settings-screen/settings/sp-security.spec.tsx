@@ -25,7 +25,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <OnDeviceSecuritySetting />
@@ -34,7 +34,7 @@ const renderRow = () =>
 
 const pressRow = async (title: string, getByText: (text: string) => unknown) => {
   await act(async () => {
-    fireEvent.press(getByText(title) as never);
+    await fireEvent.press(getByText(title) as never);
   });
 };
 
@@ -45,15 +45,15 @@ describe('OnDeviceSecuritySetting', () => {
     mockGetIsPinEnabled.mockResolvedValue(false);
   });
 
-  it('renders the security row', () => {
-    const { getByText } = renderRow();
+  it('renders the security row', async () => {
+    const { getByText } = await renderRow();
 
     expect(getByText('Security and privacy')).toBeTruthy();
     expect(mockGetIsBiometricsEnabled).not.toHaveBeenCalled();
   });
 
   it('reads the stored security flags and passes them to the security screen', async () => {
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     await pressRow('Security and privacy', getByText);
 
@@ -68,7 +68,7 @@ describe('OnDeviceSecuritySetting', () => {
   it('passes the opposite flags through unchanged', async () => {
     mockGetIsBiometricsEnabled.mockResolvedValue(false);
     mockGetIsPinEnabled.mockResolvedValue(true);
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     await pressRow('Security and privacy', getByText);
 

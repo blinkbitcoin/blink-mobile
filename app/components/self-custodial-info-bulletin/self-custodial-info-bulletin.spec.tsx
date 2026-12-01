@@ -63,34 +63,34 @@ describe('SelfCustodialInfoBulletin', () => {
     jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   });
 
-  it('renders title and body', () => {
-    const { getByText } = render(<SelfCustodialInfoBulletin onDismiss={jest.fn()} />);
+  it('renders title and body', async () => {
+    const { getByText } = await render(<SelfCustodialInfoBulletin onDismiss={jest.fn()} />);
 
     expect(getByText('This is a non-custodial account')).toBeTruthy();
     expect(getByText('To learn more read our blog post')).toBeTruthy();
   });
 
-  it('renders the read CTA', () => {
-    const { getByText } = render(<SelfCustodialInfoBulletin onDismiss={jest.fn()} />);
+  it('renders the read CTA', async () => {
+    const { getByText } = await render(<SelfCustodialInfoBulletin onDismiss={jest.fn()} />);
 
     expect(getByText('Read')).toBeTruthy();
   });
 
-  it('calls onDismiss when the close button is pressed', () => {
+  it('calls onDismiss when the close button is pressed', async () => {
     const onDismiss = jest.fn();
-    const { getByTestId } = render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
+    const { getByTestId } = await render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
 
-    fireEvent.press(getByTestId('dismiss-button'));
+    await fireEvent.press(getByTestId('dismiss-button'));
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
   it('opens the blog post and dismisses when the CTA is pressed', async () => {
     const onDismiss = jest.fn();
-    const { getByTestId } = render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
+    const { getByTestId } = await render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
 
     await act(async () => {
-      fireEvent.press(getByTestId('cta-button'));
+      await fireEvent.press(getByTestId('cta-button'));
     });
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
@@ -100,10 +100,10 @@ describe('SelfCustodialInfoBulletin', () => {
   it('still dismisses and reports the error when opening the blog post fails', async () => {
     (Linking.openURL as jest.Mock).mockRejectedValueOnce(new Error('no handler'));
     const onDismiss = jest.fn();
-    const { getByTestId } = render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
+    const { getByTestId } = await render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
 
     await act(async () => {
-      fireEvent.press(getByTestId('cta-button'));
+      await fireEvent.press(getByTestId('cta-button'));
     });
 
     expect(onDismiss).toHaveBeenCalledTimes(1);

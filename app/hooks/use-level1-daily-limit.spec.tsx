@@ -59,7 +59,7 @@ const wrapper = (mocks: readonly MockedResponse[], cache?: InMemoryCache) =>
 
 describe('useLevel1DailyLimit', () => {
   it('returns the level ONE withdrawal limit from a multi-level response', async () => {
-    const { result } = renderHook(() => useLevel1DailyLimit(), {
+    const { result } = await renderHook(() => useLevel1DailyLimit(), {
       wrapper: wrapper([
         limitsMock([
           { level: 'ZERO', withdrawal: 25000 },
@@ -73,7 +73,7 @@ describe('useLevel1DailyLimit', () => {
   });
 
   it('falls back when the response has no level ONE entry', async () => {
-    const { result } = renderHook(() => useLevel1DailyLimit(), {
+    const { result } = await renderHook(() => useLevel1DailyLimit(), {
       wrapper: wrapper([limitsMock([{ level: 'ZERO', withdrawal: 25000 }])]),
     });
 
@@ -92,7 +92,7 @@ describe('useLevel1DailyLimit', () => {
       request: { query: AccountLimitsByLevelDocument },
       error: new Error("cannot query field 'accountLimitsByLevel' on type 'Globals'"),
     };
-    const { result } = renderHook(() => useLevel1DailyLimit(), {
+    const { result } = await renderHook(() => useLevel1DailyLimit(), {
       wrapper: wrapper([errorMock]),
     });
 
@@ -111,7 +111,7 @@ describe('useLevel1DailyLimit', () => {
   });
 
   it('keeps fractional cents readable instead of truncating them', async () => {
-    const { result } = renderHook(() => useLevel1DailyLimit(), {
+    const { result } = await renderHook(() => useLevel1DailyLimit(), {
       wrapper: wrapper([limitsMock([{ level: 'ONE', withdrawal: 99950 }])]),
     });
 
@@ -143,7 +143,7 @@ describe('useLevel1DailyLimit', () => {
       },
     });
 
-    const { result } = renderHook(() => useLevel1DailyLimit(), {
+    const { result } = await renderHook(() => useLevel1DailyLimit(), {
       wrapper: wrapper([limitsMock([{ level: 'ONE', withdrawal: 150000 }])], staleCache),
     });
 

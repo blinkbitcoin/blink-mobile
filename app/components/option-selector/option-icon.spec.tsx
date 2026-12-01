@@ -21,28 +21,28 @@ jest.mock('@app/components/atomic/galoy-icon', () => ({
 }));
 
 describe('OptionIcon', () => {
-  it('renders nothing when no icon is given', () => {
-    const { toJSON } = render(<OptionIcon isSelected={true} />);
+  it('renders nothing when no icon is given', async () => {
+    const { toJSON } = await render(<OptionIcon isSelected={true} />);
 
     expect(toJSON()).toBeNull();
   });
 
-  it('renders the icon at size 24 in the primary colour when selected', () => {
-    const { getByTestId } = render(<OptionIcon icon="check" isSelected={true} />);
+  it('renders the icon at size 24 in the primary colour when selected', async () => {
+    const { getByTestId } = await render(<OptionIcon icon="check" isSelected={true} />);
 
     const icon = getByTestId('galoy-icon-check');
     expect(icon.props.accessibilityHint).toBe('primary-color');
     expect(icon.props.accessibilityLabel).toBe('24');
   });
 
-  it('renders the icon in grey when not selected', () => {
-    const { getByTestId } = render(<OptionIcon icon="check" isSelected={false} />);
+  it('renders the icon in grey when not selected', async () => {
+    const { getByTestId } = await render(<OptionIcon icon="check" isSelected={false} />);
 
     expect(getByTestId('galoy-icon-check').props.accessibilityHint).toBe('grey3-color');
   });
 
-  it('wraps the icon in the styled container', () => {
-    const { toJSON } = render(<OptionIcon icon="check" isSelected={false} />);
+  it('wraps the icon in the styled container', async () => {
+    const { toJSON } = await render(<OptionIcon icon="check" isSelected={false} />);
 
     expect(toJSON()).toMatchObject({
       type: 'View',

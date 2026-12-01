@@ -29,27 +29,27 @@ describe('usePlatformCloudBackup', () => {
     setPlatform(originalPlatform);
   });
 
-  it('uses the iCloud backup on iOS', () => {
+  it('uses the iCloud backup on iOS', async () => {
     setPlatform('ios');
 
-    const { result } = renderHook(() => usePlatformCloudBackup());
+    const { result } = await renderHook(() => usePlatformCloudBackup());
 
     expect(result.current).toBe(mockICloudBackup);
   });
 
-  it('uses the Google Drive backup on Android', () => {
+  it('uses the Google Drive backup on Android', async () => {
     setPlatform('android');
 
-    const { result } = renderHook(() => usePlatformCloudBackup());
+    const { result } = await renderHook(() => usePlatformCloudBackup());
 
     expect(result.current).toBe(mockDriveBackup);
   });
 
   /** Both hooks run on every platform so the hook order stays fixed. */
-  it('calls both platform hooks regardless of the platform', () => {
+  it('calls both platform hooks regardless of the platform', async () => {
     setPlatform('android');
 
-    renderHook(() => usePlatformCloudBackup());
+    await renderHook(() => usePlatformCloudBackup());
 
     expect(mockUseGoogleDriveBackup).toHaveBeenCalledTimes(1);
     expect(mockUseICloudBackup).toHaveBeenCalledTimes(1);

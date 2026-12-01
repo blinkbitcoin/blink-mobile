@@ -40,7 +40,7 @@ const failing = (error: unknown) => new ApolloLink(() => throwError(() => error)
 
 describe('useLazyQuery from apollo-react-hooks', () => {
   it('resolves with the data on success', async () => {
-    const { result } = renderHook(() => useLazyQuery(QUERY), {
+    const { result } = await renderHook(() => useLazyQuery(QUERY), {
       wrapper: wrapperFor(new ApolloLink(() => of({ data }))),
     });
 
@@ -54,7 +54,7 @@ describe('useLazyQuery from apollo-react-hooks', () => {
 
   it('resolves with the error instead of rejecting', async () => {
     const failure = new TypeError('Network request failed');
-    const { result } = renderHook(() => useLazyQuery(QUERY), {
+    const { result } = await renderHook(() => useLazyQuery(QUERY), {
       wrapper: wrapperFor(failing(failure)),
     });
 
@@ -69,7 +69,7 @@ describe('useLazyQuery from apollo-react-hooks', () => {
   });
 
   it('resolves with the error when the server answers with GraphQL errors', async () => {
-    const { result } = renderHook(() => useLazyQuery(QUERY), {
+    const { result } = await renderHook(() => useLazyQuery(QUERY), {
       wrapper: wrapperFor(new ApolloLink(() => of({ errors: [{ message: 'Not Authorized' }] }))),
     });
 
@@ -86,7 +86,7 @@ describe('useLazyQuery from apollo-react-hooks', () => {
     const unhandled = jest.fn();
     process.on('unhandledRejection', unhandled);
     try {
-      const { result } = renderHook(() => useLazyQuery(QUERY), {
+      const { result } = await renderHook(() => useLazyQuery(QUERY), {
         wrapper: wrapperFor(failing(new TypeError('Network request failed'))),
       });
 
@@ -118,12 +118,12 @@ describe('useLazyQuery from apollo-react-hooks', () => {
           };
         }),
     );
-    const { result, unmount } = renderHook(() => useLazyQuery(QUERY), {
+    const { result, unmount } = await renderHook(() => useLazyQuery(QUERY), {
       wrapper: wrapperFor(slow),
     });
 
     let pending: Promise<unknown> | undefined;
-    act(() => {
+    await act(() => {
       pending = result.current[0]();
     });
     unmount();
@@ -135,13 +135,13 @@ describe('useLazyQuery from apollo-react-hooks', () => {
   /** Apollo Client 4 cancels the first of two quick executes; Apollo Client 3 let both
    *  finish, each resolving with its own answer. */
   it('resolves both of two quick executes with their own data', async () => {
-    const { result } = renderHook(() => useLazyQuery(ITEM), {
+    const { result } = await renderHook(() => useLazyQuery(ITEM), {
       wrapper: wrapperFor(countingLink()),
     });
 
     let first: Promise<{ data?: unknown; error?: unknown }> | undefined;
     let second: Promise<{ data?: unknown; error?: unknown }> | undefined;
-    act(() => {
+    await act(() => {
       first = result.current[0]({ variables: { n: 1 } });
       second = result.current[0]({ variables: { n: 2 } });
     });
@@ -180,11 +180,11 @@ describe('useLazyQuery from apollo-react-hooks', () => {
           return () => clearTimeout(timer);
         }),
     );
-    const { result } = renderHook(() => useLazyQuery(ITEM), { wrapper: wrapperFor(link) });
+    const { result } = await renderHook(() => useLazyQuery(ITEM), { wrapper: wrapperFor(link) });
 
     let first: Promise<{ data?: unknown; error?: unknown }> | undefined;
     let second: Promise<{ data?: unknown; error?: unknown }> | undefined;
-    act(() => {
+    await act(() => {
       first = result.current[0]({ variables: { n: 1 } });
       second = result.current[0]({ variables: { n: 2 } });
     });
@@ -197,12 +197,12 @@ describe('useLazyQuery from apollo-react-hooks', () => {
   });
 
   it('hands back a promise whose retain() is the promise itself', async () => {
-    const { result } = renderHook(() => useLazyQuery(QUERY), {
+    const { result } = await renderHook(() => useLazyQuery(QUERY), {
       wrapper: wrapperFor(new ApolloLink(() => of({ data }))),
     });
 
     let pending: ReturnType<(typeof result.current)[0]> | undefined;
-    act(() => {
+    await act(() => {
       pending = result.current[0]();
     });
 
@@ -215,7 +215,7 @@ describe('useLazyQuery from apollo-react-hooks', () => {
   /** The control: what the shim exists to undo. */
   it("differs from Apollo Client 4's own, which rejects", async () => {
     const failure = new TypeError('Network request failed');
-    const { result } = renderHook(() => useLazyQueryRejecting(QUERY), {
+    const { result } = await renderHook(() => useLazyQueryRejecting(QUERY), {
       wrapper: wrapperFor(failing(failure)),
     });
 
@@ -255,7 +255,7 @@ const countingLink = () => {
   );
 };
 
-const settle = () =>
+const settle = async () =>
   act(async () => {
     await new Promise((resolve) => {
       setTimeout(resolve, 30);
@@ -270,7 +270,7 @@ const statesAcrossRefetch = async (
   variables?: { n: number },
 ) => {
   const seen: Seen[] = [];
-  const { result } = renderHook(
+  const { result } = await renderHook(
     () => {
       const query = useQuery<{ item: { value: string } }>(ITEM, {
         variables: { n: 1 },
@@ -287,7 +287,7 @@ const statesAcrossRefetch = async (
   );
   await settle();
   const before = seen.length;
-  act(() => {
+  await act(() => {
     // Not awaited: like a tap, its state renders before the network answers.
     result.current.refetch(variables).catch(() => undefined);
   });

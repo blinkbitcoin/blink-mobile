@@ -71,7 +71,7 @@ describe('useWalletMnemonic', () => {
   it('returns empty string when no self-custodial account is active', async () => {
     setNoActiveAccount();
 
-    const { result } = renderHook(() => useWalletMnemonic());
+    const { result } = await renderHook(() => useWalletMnemonic());
 
     await waitFor(() => {
       expect(result.current).toBe('');
@@ -83,7 +83,7 @@ describe('useWalletMnemonic', () => {
     setActiveSelfCustodial();
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
 
-    const { result } = renderHook(() => useWalletMnemonic());
+    const { result } = await renderHook(() => useWalletMnemonic());
 
     await waitFor(() => {
       expect(result.current).toBe('word1 word2 word3');
@@ -95,7 +95,7 @@ describe('useWalletMnemonic', () => {
     setActiveSelfCustodial();
     mockGetMnemonicForAccount.mockResolvedValue(null);
 
-    const { result } = renderHook(() => useWalletMnemonic());
+    const { result } = await renderHook(() => useWalletMnemonic());
 
     await waitFor(() => {
       expect(mockGetMnemonicForAccount).toHaveBeenCalled();
@@ -109,7 +109,7 @@ describe('useWalletMnemonic', () => {
     mockUseMigrationCheckpoint.mockReturnValue({ accountId: MIGRATION_ACCOUNT_ID });
     mockGetMnemonicForAccount.mockResolvedValue('alpha beta gamma');
 
-    const { result } = renderHook(() => useWalletMnemonic());
+    const { result } = await renderHook(() => useWalletMnemonic());
 
     await waitFor(() => {
       expect(result.current).toBe('alpha beta gamma');
@@ -122,7 +122,7 @@ describe('useWalletMnemonic', () => {
     mockUseMigrationCheckpoint.mockReturnValue({ accountId: MIGRATION_ACCOUNT_ID });
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
 
-    const { result } = renderHook(() => useWalletMnemonic());
+    const { result } = await renderHook(() => useWalletMnemonic());
 
     await waitFor(() => {
       expect(result.current).toBe('word1 word2 word3');
@@ -147,7 +147,7 @@ describe('useWalletMnemonicState', () => {
       }),
     );
 
-    const { result } = renderHook(() => useWalletMnemonicState());
+    const { result } = await renderHook(() => useWalletMnemonicState());
 
     expect(result.current).toEqual({ mnemonic: '', loading: true });
 
@@ -169,7 +169,7 @@ describe('useWalletMnemonicState', () => {
     setActiveSelfCustodial();
     mockGetMnemonicForAccount.mockResolvedValue(null);
 
-    const { result } = renderHook(() => useWalletMnemonicState());
+    const { result } = await renderHook(() => useWalletMnemonicState());
 
     await waitFor(() => {
       expect(result.current).toEqual({ mnemonic: '', loading: false });
@@ -179,7 +179,7 @@ describe('useWalletMnemonicState', () => {
   it('settles with loading false when there is no account to read', async () => {
     setNoActiveAccount();
 
-    const { result } = renderHook(() => useWalletMnemonicState());
+    const { result } = await renderHook(() => useWalletMnemonicState());
 
     await waitFor(() => {
       expect(result.current).toEqual({ mnemonic: '', loading: false });
@@ -191,7 +191,7 @@ describe('useWalletMnemonicState', () => {
     setActiveSelfCustodial();
     mockGetMnemonicForAccount.mockRejectedValue(new Error('keychain locked'));
 
-    const { result } = renderHook(() => useWalletMnemonicState());
+    const { result } = await renderHook(() => useWalletMnemonicState());
 
     await waitFor(() => {
       expect(result.current).toEqual({ mnemonic: '', loading: false });
@@ -203,7 +203,7 @@ describe('useWalletMnemonicState', () => {
     mockUseAccountRegistry.mockReturnValue({ activeAccount: undefined });
     mockUseMigrationCheckpoint.mockReturnValue({ accountId: MIGRATION_ACCOUNT_ID });
 
-    const { result } = renderHook(() => useWalletMnemonicState());
+    const { result } = await renderHook(() => useWalletMnemonicState());
 
     await waitFor(() => {
       expect(result.current).toEqual({ mnemonic: '', loading: false });
@@ -222,8 +222,8 @@ describe('useWalletMnemonicState', () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     try {
-      const { result, unmount } = renderHook(() => useWalletMnemonicState());
-      unmount();
+      const { result, unmount } = await renderHook(() => useWalletMnemonicState());
+      await unmount();
       resolveRead('word1 word2 word3');
       await new Promise(process.nextTick);
 
@@ -242,9 +242,19 @@ describe('useWalletIdentity', () => {
   });
 
   it('derives the identity pubkey from the mnemonic, reporting loading until it settles', async () => {
-    const { result } = renderHook(() => useWalletIdentity('youth indicate void'));
+    let resolveDerivation: (pubkey: string) => void = () => {};
+    mockDeriveWalletIdentityPubkey.mockReturnValue(
+      new Promise((resolve) => {
+        resolveDerivation = resolve;
+      }),
+    );
+    const { result } = await renderHook(() => useWalletIdentity('youth indicate void'));
 
     expect(result.current).toEqual({ pubkey: '', loading: true });
+
+    await act(async () => {
+      resolveDerivation('derived-pubkey');
+    });
 
     await waitFor(() =>
       expect(result.current).toEqual({ pubkey: 'derived-pubkey', loading: false }),
@@ -252,8 +262,8 @@ describe('useWalletIdentity', () => {
     expect(mockDeriveWalletIdentityPubkey).toHaveBeenCalledWith('youth indicate void', mockNetwork);
   });
 
-  it('returns an empty pubkey and skips derivation while the mnemonic is empty', () => {
-    const { result } = renderHook(() => useWalletIdentity(''));
+  it('returns an empty pubkey and skips derivation while the mnemonic is empty', async () => {
+    const { result } = await renderHook(() => useWalletIdentity(''));
 
     expect(result.current).toEqual({ pubkey: '', loading: false });
     expect(mockDeriveWalletIdentityPubkey).not.toHaveBeenCalled();
@@ -263,7 +273,7 @@ describe('useWalletIdentity', () => {
     const derivationError = new Error('signer failed');
     mockDeriveWalletIdentityPubkey.mockRejectedValue(derivationError);
 
-    const { result } = renderHook(() => useWalletIdentity('youth indicate void'));
+    const { result } = await renderHook(() => useWalletIdentity('youth indicate void'));
 
     await waitFor(() => expect(result.current).toEqual({ pubkey: '', loading: false }));
     expect(mockReportError).toHaveBeenCalledWith('deriveWalletIdentityPubkey', derivationError);
@@ -273,7 +283,7 @@ describe('useWalletIdentity', () => {
    *  phrase still reported loading:false next to the previous wallet's pubkey, so a backup
    *  started in that frame wrote wallet B's phrase under wallet A's identity. */
   it('never pairs a phrase with the pubkey of the previous one', async () => {
-    const { result, rerender } = renderHook(({ m }: { m: string }) => useWalletIdentity(m), {
+    const { result, rerender } = await renderHook(({ m }: { m: string }) => useWalletIdentity(m), {
       initialProps: { m: 'youth indicate void' },
     });
     await waitFor(() =>
@@ -281,34 +291,34 @@ describe('useWalletIdentity', () => {
     );
 
     mockDeriveWalletIdentityPubkey.mockReturnValue(new Promise(() => {}));
-    rerender({ m: 'other mnemonic words' });
+    await rerender({ m: 'other mnemonic words' });
 
     expect(result.current).toEqual({ pubkey: '', loading: true });
   });
 
   it('keeps the same object identity across renders that change nothing', async () => {
-    const { result, rerender } = renderHook(({ m }: { m: string }) => useWalletIdentity(m), {
+    const { result, rerender } = await renderHook(({ m }: { m: string }) => useWalletIdentity(m), {
       initialProps: { m: 'youth indicate void' },
     });
     await waitFor(() => expect(result.current.pubkey).toBe('derived-pubkey'));
     const settled = result.current;
 
-    rerender({ m: 'youth indicate void' });
+    await rerender({ m: 'youth indicate void' });
 
     expect(result.current).toBe(settled);
   });
 
   it('derives once per mnemonic and re-derives when it changes', async () => {
-    const { result, rerender } = renderHook(({ m }: { m: string }) => useWalletIdentity(m), {
+    const { result, rerender } = await renderHook(({ m }: { m: string }) => useWalletIdentity(m), {
       initialProps: { m: 'youth indicate void' },
     });
     await waitFor(() => expect(result.current.pubkey).toBe('derived-pubkey'));
-    rerender({ m: 'youth indicate void' });
+    await rerender({ m: 'youth indicate void' });
 
     expect(mockDeriveWalletIdentityPubkey).toHaveBeenCalledTimes(1);
 
     mockDeriveWalletIdentityPubkey.mockResolvedValue('other-pubkey');
-    rerender({ m: 'other mnemonic words' });
+    await rerender({ m: 'other mnemonic words' });
 
     await waitFor(() => expect(result.current.pubkey).toBe('other-pubkey'));
     expect(mockDeriveWalletIdentityPubkey).toHaveBeenCalledTimes(2);
@@ -324,8 +334,8 @@ describe('useWalletIdentity', () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     try {
-      const { unmount } = renderHook(() => useWalletIdentity('youth indicate void'));
-      unmount();
+      const { unmount } = await renderHook(() => useWalletIdentity('youth indicate void'));
+      await unmount();
       resolveDerivation('derived-pubkey');
 
       /** Flush the microtask queue; a state write after unmount would surface as a

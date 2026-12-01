@@ -63,31 +63,31 @@ describe('useEffectiveLanguage', () => {
       });
     });
 
-    it('reads language from the GraphQL query', () => {
+    it('reads language from the GraphQL query', async () => {
       mockUseLanguageQuery.mockReturnValue({
         data: { me: { language: 'es' } },
         loading: false,
       });
 
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.language).toBe('es');
     });
 
-    it('falls back to DEFAULT when query data is missing', () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+    it('falls back to DEFAULT when query data is missing', async () => {
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.language).toBe('DEFAULT');
     });
 
-    it('does not skip the query when authed and custodial', () => {
-      renderHook(() => useEffectiveLanguage());
+    it('does not skip the query when authed and custodial', async () => {
+      await renderHook(() => useEffectiveLanguage());
 
       expect(mockUseLanguageQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: false }));
     });
 
     it('setLanguage runs the GraphQL mutation', async () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('fr');
@@ -99,7 +99,7 @@ describe('useEffectiveLanguage', () => {
     });
 
     it('setLanguage does not write to persistent state', async () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('fr');
@@ -121,28 +121,28 @@ describe('useEffectiveLanguage', () => {
       };
     });
 
-    it('reads language from the per-account persistent map', () => {
+    it('reads language from the per-account persistent map', async () => {
       mockPersistentState.selfCustodialLanguageByAccountId = { 'self-custodial-1': 'ja' };
 
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.language).toBe('ja');
     });
 
-    it('falls back to DEFAULT when no per-account value is set', () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+    it('falls back to DEFAULT when no per-account value is set', async () => {
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.language).toBe('DEFAULT');
     });
 
-    it('skips the GraphQL query in self-custodial mode', () => {
-      renderHook(() => useEffectiveLanguage());
+    it('skips the GraphQL query in self-custodial mode', async () => {
+      await renderHook(() => useEffectiveLanguage());
 
       expect(mockUseLanguageQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
     });
 
     it('setLanguage writes to persistent state under the active id', async () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('ja');
@@ -155,7 +155,7 @@ describe('useEffectiveLanguage', () => {
     });
 
     it('setLanguage does not call the GraphQL mutation', async () => {
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       await act(async () => {
         await result.current.setLanguage('ja');
@@ -164,16 +164,16 @@ describe('useEffectiveLanguage', () => {
       expect(mockUpdateLanguageMutation).not.toHaveBeenCalled();
     });
 
-    it('loading is false even while custodial query reports loading', () => {
+    it('loading is false even while custodial query reports loading', async () => {
       mockUseLanguageQuery.mockReturnValue({ data: undefined, loading: true });
 
-      const { result } = renderHook(() => useEffectiveLanguage());
+      const { result } = await renderHook(() => useEffectiveLanguage());
 
       expect(result.current.loading).toBe(false);
     });
   });
 
-  it('isolates per-account language when switching active self-custodial accounts', () => {
+  it('isolates per-account language when switching active self-custodial accounts', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'self-custodial-1', type: AccountType.SelfCustodial },
@@ -187,7 +187,7 @@ describe('useEffectiveLanguage', () => {
       },
     };
 
-    const { result: a } = renderHook(() => useEffectiveLanguage());
+    const { result: a } = await renderHook(() => useEffectiveLanguage());
     expect(a.current.language).toBe('es');
 
     mockUseAccountRegistry.mockReturnValue({
@@ -195,7 +195,7 @@ describe('useEffectiveLanguage', () => {
     });
     mockPersistentState = { ...mockPersistentState, activeAccountId: 'self-custodial-2' };
 
-    const { result: b } = renderHook(() => useEffectiveLanguage());
+    const { result: b } = await renderHook(() => useEffectiveLanguage());
     expect(b.current.language).toBe('fr');
   });
 });

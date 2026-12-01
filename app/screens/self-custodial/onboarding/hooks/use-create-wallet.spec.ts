@@ -59,8 +59,8 @@ describe('useCreateWallet', () => {
     mockProvision.mockResolvedValue(TEST_ACCOUNT_ID);
   });
 
-  it('starts with idle status', () => {
-    const { result } = renderHook(() => useCreateWallet());
+  it('starts with idle status', async () => {
+    const { result } = await renderHook(() => useCreateWallet());
 
     expect(result.current.status).toBe(CreationStatus.Idle);
   });
@@ -73,9 +73,9 @@ describe('useCreateWallet', () => {
       }),
     );
 
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
-    act(() => {
+    await act(() => {
       result.current.create();
     });
 
@@ -88,7 +88,7 @@ describe('useCreateWallet', () => {
   });
 
   it('activates the provisioned account id on success', async () => {
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create();
@@ -106,7 +106,7 @@ describe('useCreateWallet', () => {
   });
 
   it('stores the chosen mode against the provisioned account on success', async () => {
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create(AccountMode.Anon);
@@ -121,7 +121,7 @@ describe('useCreateWallet', () => {
   });
 
   it('reinits SDK on success', async () => {
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create();
@@ -131,7 +131,7 @@ describe('useCreateWallet', () => {
   });
 
   it('navigates to Primary on success', async () => {
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create();
@@ -150,7 +150,7 @@ describe('useCreateWallet', () => {
   it('sets error status, reports and toasts when provisioning fails', async () => {
     mockProvision.mockRejectedValue(new Error('creation failed'));
 
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create();
@@ -168,7 +168,7 @@ describe('useCreateWallet', () => {
   it('does not update state on failure', async () => {
     mockProvision.mockRejectedValue(new Error('fail'));
 
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
     await act(async () => {
       await result.current.create();
@@ -188,9 +188,9 @@ describe('useCreateWallet', () => {
         }),
     );
 
-    const { result } = renderHook(() => useCreateWallet());
+    const { result } = await renderHook(() => useCreateWallet());
 
-    act(() => {
+    await act(() => {
       result.current.create();
     });
 

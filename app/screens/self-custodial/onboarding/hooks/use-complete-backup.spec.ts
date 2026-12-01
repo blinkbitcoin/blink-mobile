@@ -69,7 +69,7 @@ describe('useCompleteBackup', () => {
   });
 
   it('marks the provisioned account and continues to the balance summary during a migration', async () => {
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     await result.current({ method: 'manual' });
 
@@ -90,7 +90,7 @@ describe('useCompleteBackup', () => {
   it('continues to the mode screen when the checkpoint write fails', async () => {
     mockSaveCheckpoint.mockResolvedValueOnce(false);
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     await result.current({ method: 'manual' });
 
@@ -103,12 +103,12 @@ describe('useCompleteBackup', () => {
     });
   });
 
-  it('marks the active self-custodial account on a standalone backup (no migration)', () => {
+  it('marks the active self-custodial account on a standalone backup (no migration)', async () => {
     mockIsSelfCustodial = true;
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
-    result.current({ method: 'keychain', message: 'All set' });
+    await result.current({ method: 'keychain', message: 'All set' });
 
     expect(mockSetBackupCompleted).toHaveBeenCalledWith('keychain');
     expect(mockMarkBackupCompletedFor).not.toHaveBeenCalled();
@@ -118,13 +118,13 @@ describe('useCompleteBackup', () => {
     });
   });
 
-  it('surfaces a lost resume state instead of faking a standalone success', () => {
+  it('surfaces a lost resume state instead of faking a standalone success', async () => {
     /** App killed between saving a step checkpoint and provisioning: checkpoint set, no id. */
     mockMigrationAccountId = null;
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
-    result.current({ method: 'manual' });
+    await result.current({ method: 'manual' });
 
     expect(mockMarkBackupCompletedFor).not.toHaveBeenCalled();
     expect(mockSetBackupCompleted).not.toHaveBeenCalled();
@@ -139,7 +139,7 @@ describe('useCompleteBackup', () => {
   it('stops at the backup screen and toasts instead of advancing when the mark fails', async () => {
     mockMarkBackupCompletedFor.mockRejectedValueOnce(new Error('disk full'));
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
     await result.current({ method: 'manual' });
 
@@ -153,13 +153,13 @@ describe('useCompleteBackup', () => {
     );
   });
 
-  it('marks the active account as a re-backup when it was already backed up', () => {
+  it('marks the active account as a re-backup when it was already backed up', async () => {
     // An already-completed backup is never a migration, so it marks the active account.
     mockBackupStatus = 'completed';
 
-    const { result } = renderHook(() => useCompleteBackup());
+    const { result } = await renderHook(() => useCompleteBackup());
 
-    result.current({ method: 'manual' });
+    await result.current({ method: 'manual' });
 
     expect(mockSetBackupCompleted).toHaveBeenCalledWith('manual');
     expect(mockMarkBackupCompletedFor).not.toHaveBeenCalled();

@@ -106,14 +106,14 @@ describe('useRestoreWallet', () => {
     mockValidateMnemonic.mockReturnValue(true);
   });
 
-  it('starts with idle status', () => {
-    const { result } = renderHook(() => useRestoreWallet());
+  it('starts with idle status', async () => {
+    const { result } = await renderHook(() => useRestoreWallet());
 
     expect(result.current.status).toBe(RestoreWalletStatus.Idle);
   });
 
   it('restores wallet with new account id and navigates on success', async () => {
-    const { result } = renderHook(() => useRestoreWallet());
+    const { result } = await renderHook(() => useRestoreWallet());
 
     await act(async () => {
       await result.current.restore('word1 word2 word3');
@@ -138,7 +138,7 @@ describe('useRestoreWallet', () => {
       id: 'existing-id',
     });
 
-    const { result } = renderHook(() => useRestoreWallet());
+    const { result } = await renderHook(() => useRestoreWallet());
 
     await act(async () => {
       await result.current.restore('word1 word2 word3');
@@ -165,7 +165,7 @@ describe('useRestoreWallet', () => {
 
     const restoreAndReadState = async (serverMode: AccountMode | null) => {
       mockRestore.mockResolvedValue({ serverMode, isServerModeKnown: true });
-      const { result } = renderHook(() => useRestoreWallet());
+      const { result } = await renderHook(() => useRestoreWallet());
 
       await act(async () => {
         await result.current.restore('word1 word2 word3');
@@ -217,7 +217,7 @@ describe('useRestoreWallet', () => {
      *  overwrite an Anon the server holds but could not report. */
     it('asks when the server could not be reached at all', async () => {
       mockRestore.mockResolvedValue({ serverMode: null, isServerModeKnown: false });
-      const { result } = renderHook(() => useRestoreWallet());
+      const { result } = await renderHook(() => useRestoreWallet());
 
       await act(async () => {
         await result.current.restore('word1 word2 word3');
@@ -233,7 +233,7 @@ describe('useRestoreWallet', () => {
 
     it('writes no mode at all when the server could not be reached', async () => {
       mockRestore.mockResolvedValue({ serverMode: null, isServerModeKnown: false });
-      const { result } = renderHook(() => useRestoreWallet());
+      const { result } = await renderHook(() => useRestoreWallet());
 
       await act(async () => {
         await result.current.restore('word1 word2 word3');
@@ -254,7 +254,7 @@ describe('useRestoreWallet', () => {
 
     it('makes the restored account the active one', async () => {
       mockRestore.mockResolvedValue({ serverMode: null, isServerModeKnown: true });
-      const { result } = renderHook(() => useRestoreWallet());
+      const { result } = await renderHook(() => useRestoreWallet());
 
       await act(async () => {
         await result.current.restore('word1 word2 word3');
@@ -272,7 +272,7 @@ describe('useRestoreWallet', () => {
         serverMode: AccountMode.Anon,
         isServerModeKnown: true,
       });
-      const { result } = renderHook(() => useRestoreWallet());
+      const { result } = await renderHook(() => useRestoreWallet());
 
       await act(async () => {
         await result.current.restore('word1 word2 word3');
@@ -291,7 +291,7 @@ describe('useRestoreWallet', () => {
       error: new Error('AsyncStorage unavailable'),
     });
 
-    const { result } = renderHook(() => useRestoreWallet());
+    const { result } = await renderHook(() => useRestoreWallet());
 
     await act(async () => {
       await result.current.restore('word1 word2 word3').catch(() => {});
@@ -308,7 +308,7 @@ describe('useRestoreWallet', () => {
   it('shows the invalid-mnemonic toast (NOT generic restoreFailed) when validation fails', async () => {
     mockValidateMnemonic.mockReturnValue(false);
 
-    const { result } = renderHook(() => useRestoreWallet());
+    const { result } = await renderHook(() => useRestoreWallet());
 
     await act(async () => {
       await result.current.restore('not a real bip39 phrase');
@@ -326,7 +326,7 @@ describe('useRestoreWallet', () => {
   it("does NOT report invalid-mnemonic to crashlytics — it's a user input error", async () => {
     mockValidateMnemonic.mockReturnValue(false);
 
-    const { result } = renderHook(() => useRestoreWallet());
+    const { result } = await renderHook(() => useRestoreWallet());
 
     await act(async () => {
       await result.current.restore('not a real bip39 phrase');
@@ -336,7 +336,7 @@ describe('useRestoreWallet', () => {
   });
 
   it("normalizes the mnemonic before validation so leading whitespace doesn't trip the check", async () => {
-    const { result } = renderHook(() => useRestoreWallet());
+    const { result } = await renderHook(() => useRestoreWallet());
 
     await act(async () => {
       await result.current.restore('  WORD1   WORD2 word3  ');
@@ -348,7 +348,7 @@ describe('useRestoreWallet', () => {
   it('sets error status and reports on failure', async () => {
     mockRestore.mockRejectedValue(new Error('restore failed'));
 
-    const { result } = renderHook(() => useRestoreWallet());
+    const { result } = await renderHook(() => useRestoreWallet());
 
     await act(async () => {
       await result.current.restore('bad mnemonic').catch(() => {});
@@ -362,7 +362,7 @@ describe('useRestoreWallet', () => {
   it('wraps non-Error rejection for crashlytics', async () => {
     mockRestore.mockRejectedValue('string error');
 
-    const { result } = renderHook(() => useRestoreWallet());
+    const { result } = await renderHook(() => useRestoreWallet());
 
     await act(async () => {
       await result.current.restore('mnemonic').catch(() => {});
@@ -382,9 +382,9 @@ describe('useRestoreWallet', () => {
         }),
     );
 
-    const { result } = renderHook(() => useRestoreWallet());
+    const { result } = await renderHook(() => useRestoreWallet());
 
-    act(() => {
+    await act(() => {
       result.current.restore('mnemonic1');
     });
 
@@ -409,9 +409,9 @@ describe('useRestoreWallet', () => {
       }),
     );
 
-    const { result } = renderHook(() => useRestoreWallet());
+    const { result } = await renderHook(() => useRestoreWallet());
 
-    act(() => {
+    await act(() => {
       result.current.restore('mnemonic');
     });
 

@@ -24,7 +24,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderNotice = () =>
+const renderNotice = async () =>
   render(
     <ThemeProvider theme={theme}>
       <PaymentOfflineNotice />
@@ -36,8 +36,8 @@ describe('PaymentOfflineNotice', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the offline title and description', () => {
-    const { getByText } = renderNotice();
+  it('renders the offline title and description', async () => {
+    const { getByText } = await renderNotice();
 
     expect(getByText('Wallet is offline')).toBeTruthy();
     expect(
@@ -47,27 +47,27 @@ describe('PaymentOfflineNotice', () => {
     ).toBeTruthy();
   });
 
-  it('renders the retry button', () => {
-    const { getByTestId } = renderNotice();
+  it('renders the retry button', async () => {
+    const { getByTestId } = await renderNotice();
 
     expect(getByTestId('payment-offline-retry')).toBeTruthy();
   });
 
-  it('calls refreshWallets when the retry button is pressed', () => {
-    const { getByTestId } = renderNotice();
+  it('calls refreshWallets when the retry button is pressed', async () => {
+    const { getByTestId } = await renderNotice();
 
-    fireEvent.press(getByTestId('payment-offline-retry'));
+    await fireEvent.press(getByTestId('payment-offline-retry'));
 
     expect(mockRefreshWallets).toHaveBeenCalledTimes(1);
   });
 
-  it('is idempotent: pressing retry multiple times fires a call each time', () => {
-    const { getByTestId } = renderNotice();
+  it('is idempotent: pressing retry multiple times fires a call each time', async () => {
+    const { getByTestId } = await renderNotice();
 
     const retryButton = getByTestId('payment-offline-retry');
-    fireEvent.press(retryButton);
-    fireEvent.press(retryButton);
-    fireEvent.press(retryButton);
+    await fireEvent.press(retryButton);
+    await fireEvent.press(retryButton);
+    await fireEvent.press(retryButton);
 
     expect(mockRefreshWallets).toHaveBeenCalledTimes(3);
   });

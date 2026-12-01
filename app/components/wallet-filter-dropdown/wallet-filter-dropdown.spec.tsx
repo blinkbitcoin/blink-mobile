@@ -59,7 +59,7 @@ import {
 loadLocale('en');
 const LL = i18nObject('en');
 
-const renderDropdown = (props: React.ComponentProps<typeof WalletFilterDropdown> = {}) =>
+const renderDropdown = async (props: React.ComponentProps<typeof WalletFilterDropdown> = {}) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -69,8 +69,8 @@ const renderDropdown = (props: React.ComponentProps<typeof WalletFilterDropdown>
   );
 
 describe('WalletFilterDropdown', () => {
-  it('shows all accounts by default with the modal closed', () => {
-    const { getByTestId, getByText, queryByTestId } = renderDropdown();
+  it('shows all accounts by default with the modal closed', async () => {
+    const { getByTestId, getByText, queryByTestId } = await renderDropdown();
 
     expect(
       within(getByTestId('wallet-filter-dropdown')).getByText(LL.common.allAccounts()),
@@ -79,18 +79,18 @@ describe('WalletFilterDropdown', () => {
     expect(queryByTestId('modal')).toBeNull();
   });
 
-  it('shows the selected currency pill on the field', () => {
-    const { getByTestId } = renderDropdown({ selected: WalletCurrency.Usd });
+  it('shows the selected currency pill on the field', async () => {
+    const { getByTestId } = await renderDropdown({ selected: WalletCurrency.Usd });
 
     expect(
       within(getByTestId('wallet-filter-dropdown')).getByText(LL.common.dollar()),
     ).toBeTruthy();
   });
 
-  it('lists every wallet option when opened', () => {
-    const { getByTestId } = renderDropdown({ selected: WalletCurrency.Btc });
+  it('lists every wallet option when opened', async () => {
+    const { getByTestId } = await renderDropdown({ selected: WalletCurrency.Btc });
 
-    fireEvent.press(getByTestId('wallet-filter-dropdown'));
+    await fireEvent.press(getByTestId('wallet-filter-dropdown'));
 
     const modal = within(getByTestId('modal'));
     expect(modal.getByText(LL.common.allAccounts())).toBeTruthy();
@@ -98,12 +98,12 @@ describe('WalletFilterDropdown', () => {
     expect(modal.getByText(LL.common.dollar())).toBeTruthy();
   });
 
-  it('reports the picked option only after the modal has hidden', () => {
+  it('reports the picked option only after the modal has hidden', async () => {
     const onSelectionChange = jest.fn();
-    const { getByTestId, queryByTestId } = renderDropdown({ onSelectionChange });
+    const { getByTestId, queryByTestId } = await renderDropdown({ onSelectionChange });
 
-    fireEvent.press(getByTestId('wallet-filter-dropdown'));
-    fireEvent.press(within(getByTestId('modal')).getByText(LL.common.bitcoin()));
+    await fireEvent.press(getByTestId('wallet-filter-dropdown'));
+    await fireEvent.press(within(getByTestId('modal')).getByText(LL.common.bitcoin()));
 
     expect(queryByTestId('modal')).toBeNull();
     // The field already shows the pending pick before the parent hears of it
@@ -112,73 +112,73 @@ describe('WalletFilterDropdown', () => {
     ).toBeTruthy();
     expect(onSelectionChange).not.toHaveBeenCalled();
 
-    fireEvent.press(getByTestId('modal-hidden'));
+    await fireEvent.press(getByTestId('modal-hidden'));
     expect(onSelectionChange).toHaveBeenCalledWith(WalletCurrency.Btc);
 
     // A second hide without a new pick reports nothing
-    fireEvent.press(getByTestId('modal-hidden'));
+    await fireEvent.press(getByTestId('modal-hidden'));
     expect(onSelectionChange).toHaveBeenCalledTimes(1);
   });
 
-  it('can pick all accounts and the dollar wallet', () => {
+  it('can pick all accounts and the dollar wallet', async () => {
     const onSelectionChange = jest.fn();
-    const { getByTestId } = renderDropdown({
+    const { getByTestId } = await renderDropdown({
       selected: WalletCurrency.Btc,
       onSelectionChange,
     });
 
-    fireEvent.press(getByTestId('wallet-filter-dropdown'));
-    fireEvent.press(within(getByTestId('modal')).getByText(LL.common.allAccounts()));
-    fireEvent.press(getByTestId('modal-hidden'));
+    await fireEvent.press(getByTestId('wallet-filter-dropdown'));
+    await fireEvent.press(within(getByTestId('modal')).getByText(LL.common.allAccounts()));
+    await fireEvent.press(getByTestId('modal-hidden'));
 
-    fireEvent.press(getByTestId('wallet-filter-dropdown'));
-    fireEvent.press(within(getByTestId('modal')).getByText(LL.common.dollar()));
-    fireEvent.press(getByTestId('modal-hidden'));
+    await fireEvent.press(getByTestId('wallet-filter-dropdown'));
+    await fireEvent.press(within(getByTestId('modal')).getByText(LL.common.dollar()));
+    await fireEvent.press(getByTestId('modal-hidden'));
 
     expect(onSelectionChange.mock.calls).toEqual([['ALL'], [WalletCurrency.Usd]]);
   });
 
-  it('falls back to the selected prop once a pick is reported without a change handler', () => {
-    const { getByTestId } = renderDropdown();
+  it('falls back to the selected prop once a pick is reported without a change handler', async () => {
+    const { getByTestId } = await renderDropdown();
 
-    fireEvent.press(getByTestId('wallet-filter-dropdown'));
-    fireEvent.press(within(getByTestId('modal')).getByText(LL.common.dollar()));
+    await fireEvent.press(getByTestId('wallet-filter-dropdown'));
+    await fireEvent.press(within(getByTestId('modal')).getByText(LL.common.dollar()));
     const field = () => within(getByTestId('wallet-filter-dropdown'));
     expect(field().getByText(LL.common.dollar())).toBeTruthy();
 
     // The field is controlled by `selected`: once the pending pick is cleared it
     // shows the prop again, so without a handler the pick does not stick.
-    expect(() => fireEvent.press(getByTestId('modal-hidden'))).not.toThrow();
+    await expect(fireEvent.press(getByTestId('modal-hidden'))).resolves.toBeUndefined();
     expect(field().getByText(LL.common.allAccounts())).toBeTruthy();
   });
 
-  it('closes from the backdrop and the back button without reporting', () => {
+  it('closes from the backdrop and the back button without reporting', async () => {
     const onSelectionChange = jest.fn();
-    const { getByTestId, queryByTestId } = renderDropdown({ onSelectionChange });
+    const { getByTestId, queryByTestId } = await renderDropdown({ onSelectionChange });
 
-    fireEvent.press(getByTestId('wallet-filter-dropdown'));
-    fireEvent.press(getByTestId('backdrop'));
+    await fireEvent.press(getByTestId('wallet-filter-dropdown'));
+    await fireEvent.press(getByTestId('backdrop'));
     expect(queryByTestId('modal')).toBeNull();
 
-    fireEvent.press(getByTestId('wallet-filter-dropdown'));
-    fireEvent.press(getByTestId('back-button'));
+    await fireEvent.press(getByTestId('wallet-filter-dropdown'));
+    await fireEvent.press(getByTestId('back-button'));
     expect(queryByTestId('modal')).toBeNull();
 
-    fireEvent.press(getByTestId('modal-hidden'));
+    await fireEvent.press(getByTestId('modal-hidden'));
     expect(onSelectionChange).not.toHaveBeenCalled();
   });
 
-  it('does not open while loading and dims the field', () => {
-    const { getByTestId, queryByTestId } = renderDropdown({ loading: true });
+  it('does not open while loading and dims the field', async () => {
+    const { getByTestId, queryByTestId } = await renderDropdown({ loading: true });
 
-    fireEvent.press(getByTestId('wallet-filter-dropdown'));
+    await fireEvent.press(getByTestId('wallet-filter-dropdown'));
 
     expect(queryByTestId('modal')).toBeNull();
     expect(getByTestId('wallet-filter-dropdown')).toHaveStyle({ opacity: 0.5 });
   });
 
-  it('renders nothing for a selection that is not a known option', () => {
-    const { toJSON } = renderDropdown({ selected: 'EUR' as WalletValues });
+  it('renders nothing for a selection that is not a known option', async () => {
+    const { toJSON } = await renderDropdown({ selected: 'EUR' as WalletValues });
 
     expect(toJSON()).toBeNull();
   });

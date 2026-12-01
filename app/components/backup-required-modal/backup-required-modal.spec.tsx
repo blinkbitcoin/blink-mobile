@@ -78,20 +78,26 @@ describe('BackupRequiredModal', () => {
     jest.clearAllMocks();
   });
 
-  it('renders when visible', () => {
-    const { getByTestId } = render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
+  it('renders when visible', async () => {
+    const { getByTestId } = await render(
+      <BackupRequiredModal isVisible={true} onClose={jest.fn()} />,
+    );
 
     expect(getByTestId('modal')).toBeTruthy();
   });
 
-  it('does not render when not visible', () => {
-    const { queryByTestId } = render(<BackupRequiredModal isVisible={false} onClose={jest.fn()} />);
+  it('does not render when not visible', async () => {
+    const { queryByTestId } = await render(
+      <BackupRequiredModal isVisible={false} onClose={jest.fn()} />,
+    );
 
     expect(queryByTestId('modal')).toBeNull();
   });
 
-  it('renders title and description', () => {
-    const { getByText } = render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
+  it('renders title and description', async () => {
+    const { getByText } = await render(
+      <BackupRequiredModal isVisible={true} onClose={jest.fn()} />,
+    );
 
     expect(getByText('Back up your wallet first')).toBeTruthy();
     expect(
@@ -101,17 +107,21 @@ describe('BackupRequiredModal', () => {
     ).toBeTruthy();
   });
 
-  it('renders back up wallet button', () => {
-    const { getByText } = render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
+  it('renders back up wallet button', async () => {
+    const { getByText } = await render(
+      <BackupRequiredModal isVisible={true} onClose={jest.fn()} />,
+    );
 
     expect(getByText('Back up wallet')).toBeTruthy();
   });
 
-  it('navigates to backup method screen and closes on button press', () => {
+  it('navigates to backup method screen and closes on button press', async () => {
     const onClose = jest.fn();
-    const { getByTestId } = render(<BackupRequiredModal isVisible={true} onClose={onClose} />);
+    const { getByTestId } = await render(
+      <BackupRequiredModal isVisible={true} onClose={onClose} />,
+    );
 
-    fireEvent.press(getByTestId('backup-button'));
+    await fireEvent.press(getByTestId('backup-button'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupMethod');
@@ -121,18 +131,20 @@ describe('BackupRequiredModal', () => {
     );
   });
 
-  it('closes without navigating when dismissed via the close icon', () => {
+  it('closes without navigating when dismissed via the close icon', async () => {
     const onClose = jest.fn();
-    const { getByTestId } = render(<BackupRequiredModal isVisible={true} onClose={onClose} />);
+    const { getByTestId } = await render(
+      <BackupRequiredModal isVisible={true} onClose={onClose} />,
+    );
 
-    fireEvent.press(getByTestId('galoy-icon-close'));
+    await fireEvent.press(getByTestId('galoy-icon-close'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('uses primary color for warning icon', () => {
-    render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
+  it('uses primary color for warning icon', async () => {
+    await render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
 
     expect(mockGaloyIcon).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -1,22 +1,50 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
 import { light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
 import { TouchableHighlight } from '@app/utils/touchable-wrapper';
-import { Button, type ButtonProps, ThemeProvider } from '@rn-vui/themed';
+import { type ButtonProps, ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import {
-  ActivityIndicator,
-  TouchableHighlight as RNTouchableHighlight,
-  StyleSheet,
-  Text,
-  type TextStyle,
-} from 'react-native';
+import { StyleSheet, Text, type TextStyle } from 'react-native';
+
+/** Records the props GaloySecondaryButton hands the themed Button, which still renders. */
+const mockButtonProps = jest.fn();
+jest.mock('@rn-vui/themed', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual<typeof import('@rn-vui/themed')>('@rn-vui/themed');
+  const Button = (props: ButtonProps) => {
+    mockButtonProps(props);
+    return ReactActual.createElement(actual.Button as React.ElementType, props);
+  };
+  return { ...actual, Button };
+});
+
+/** Records the props the React Native TouchableHighlight receives, which still renders. */
+const mockRNTouchableHighlightProps = jest.fn();
+jest.mock('react-native/Libraries/Components/Touchable/TouchableHighlight', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual(
+    'react-native/Libraries/Components/Touchable/TouchableHighlight',
+  ).default;
+  const TouchableHighlightMock = (props: Record<string, unknown>) => {
+    mockRNTouchableHighlightProps(props);
+    return ReactActual.createElement(actual, props);
+  };
+  return { __esModule: true, default: TouchableHighlightMock };
+});
+
+/** Stands GaloyIcon in with a host element carrying the props it was handed. */
+jest.mock('@app/components/atomic/galoy-icon', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  return {
+    ...jest.requireActual('@app/components/atomic/galoy-icon'),
+    GaloyIcon: (props: Record<string, unknown>) => ReactActual.createElement('GaloyIcon', props),
+  };
+});
 
 type Props = React.ComponentProps<typeof GaloySecondaryButton>;
 
-const renderButton = (props: Partial<Props> = {}) =>
+const renderButton = async (props: Partial<Props> = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <GaloySecondaryButton title="Back" onPress={() => {}} {...props} />
@@ -25,12 +53,21 @@ const renderButton = (props: Partial<Props> = {}) =>
 
 const titleStyle = () => StyleSheet.flatten(screen.getByText('Back').props.style) as TextStyle;
 
-const buttonProps = () => screen.UNSAFE_getByType(Button as React.ComponentType<ButtonProps>).props;
+const buttonProps = (): ButtonProps & { underlayColor?: string; activeOpacity?: number } =>
+  mockButtonProps.mock.lastCall?.[0];
+
+const galoyIcons = () => screen.container.queryAll((node) => node.type === 'GaloyIcon');
+
+const galoyIcon = () => {
+  const icons = galoyIcons();
+  expect(icons).toHaveLength(1);
+  return icons[0];
+};
 
 describe('GaloySecondaryButton', () => {
-  it('renders the title in the primary colour and calls onPress', () => {
+  it('renders the title in the primary colour and calls onPress', async () => {
     const onPress = jest.fn();
-    renderButton({ onPress });
+    await renderButton({ onPress });
 
     expect(titleStyle()).toMatchObject({
       color: light.primary,
@@ -39,22 +76,22 @@ describe('GaloySecondaryButton', () => {
       fontWeight: '600',
     });
 
-    fireEvent.press(screen.getByText('Back'));
+    await fireEvent.press(screen.getByText('Back'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('takes its testID from a string title, and skips it for a rendered one', () => {
-    renderButton();
+  it('takes its testID from a string title, and skips it for a rendered one', async () => {
+    await renderButton();
     expect(screen.getByTestId('Back')).toBeTruthy();
-    screen.unmount();
+    await screen.unmount();
 
-    renderButton({ title: <Text>Back</Text> });
+    await renderButton({ title: <Text>Back</Text> });
     expect(screen.getByText('Back')).toBeTruthy();
     expect(screen.queryByTestId('Back')).toBeNull();
   });
 
-  it('uses a transparent, see-through touchable', () => {
-    renderButton();
+  it('uses a transparent, see-through touchable', async () => {
+    await renderButton();
 
     const props = buttonProps();
     expect(props.TouchableComponent).toBe(TouchableHighlight);
@@ -66,42 +103,40 @@ describe('GaloySecondaryButton', () => {
       backgroundColor: light.transparent,
     });
     expect(props.loadingProps).toEqual({ color: light.primary });
-    expect(screen.UNSAFE_getByType(RNTouchableHighlight).props.underlayColor).toBe(
-      light.transparent,
-    );
+    expect(mockRNTouchableHighlightProps.mock.lastCall?.[0].underlayColor).toBe(light.transparent);
   });
 
-  it('greys out the title, disabled title and icon when grey', () => {
-    renderButton({ grey: true, iconName: 'close' });
+  it('greys out the title, disabled title and icon when grey', async () => {
+    await renderButton({ grey: true, iconName: 'close' });
 
     expect(titleStyle().color).toBe(light.grey3);
     expect(buttonProps().disabledTitleStyle).toEqual({ color: light.grey3 });
-    expect(screen.UNSAFE_getByType(GaloyIcon).props.color).toBe(light.grey3);
+    expect(galoyIcon().props.color).toBe(light.grey3);
   });
 
-  it('keeps the disabled title in the primary colour when not grey', () => {
-    renderButton({ disabled: true });
+  it('keeps the disabled title in the primary colour when not grey', async () => {
+    await renderButton({ disabled: true });
 
     expect(buttonProps().disabledTitleStyle).toEqual({ color: light.primary });
   });
 
-  it("puts the caller's title style after its own", () => {
-    renderButton({ titleStyle: { color: '#123456' } });
+  it("puts the caller's title style after its own", async () => {
+    await renderButton({ titleStyle: { color: '#123456' } });
 
     expect(titleStyle().color).toBe('#123456');
   });
 
-  it('renders no icon without an icon name', () => {
-    renderButton();
+  it('renders no icon without an icon name', async () => {
+    await renderButton();
 
-    expect(screen.UNSAFE_queryByType(GaloyIcon)).toBeNull();
+    expect(galoyIcons()).toHaveLength(0);
     expect(buttonProps().icon).toBeUndefined();
   });
 
-  it('renders an 18pt primary icon spaced on both sides by default', () => {
-    renderButton({ iconName: 'close' });
+  it('renders an 18pt primary icon spaced on both sides by default', async () => {
+    await renderButton({ iconName: 'close' });
 
-    expect(screen.UNSAFE_getByType(GaloyIcon).props).toMatchObject({
+    expect(galoyIcon().props).toMatchObject({
       name: 'close',
       size: 18,
       color: light.primary,
@@ -109,27 +144,29 @@ describe('GaloySecondaryButton', () => {
     });
   });
 
-  it('drops the outer margin of an icon on the right', () => {
-    renderButton({ iconName: 'close', iconPosition: 'right' });
+  it('drops the outer margin of an icon on the right', async () => {
+    await renderButton({ iconName: 'close', iconPosition: 'right' });
 
-    expect(screen.UNSAFE_getByType(GaloyIcon).props.style).toEqual({
+    expect(galoyIcon().props.style).toEqual({
       marginRight: 0,
       marginLeft: 10,
     });
   });
 
-  it('drops the outer margin of an icon on the left', () => {
-    renderButton({ iconName: 'close', iconPosition: 'left' });
+  it('drops the outer margin of an icon on the left', async () => {
+    await renderButton({ iconName: 'close', iconPosition: 'left' });
 
-    expect(screen.UNSAFE_getByType(GaloyIcon).props.style).toEqual({
+    expect(galoyIcon().props.style).toEqual({
       marginRight: 10,
       marginLeft: 0,
     });
   });
 
-  it('shows a primary-coloured spinner while loading', () => {
-    renderButton({ loading: true });
+  it('shows a primary-coloured spinner while loading', async () => {
+    await renderButton({ loading: true });
 
-    expect(screen.UNSAFE_getByType(ActivityIndicator).props.color).toBe(light.primary);
+    expect(
+      screen.container.queryAll((node) => node.type === 'ActivityIndicator')[0].props.color,
+    ).toBe(light.primary);
   });
 });

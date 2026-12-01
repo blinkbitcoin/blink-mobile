@@ -90,7 +90,7 @@ describe('useSelfCustodialConversion', () => {
   it('stays idle without error while enabled but the price feed is unavailable', async () => {
     mockConvertReady = false;
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
 
     await waitFor(() => expect(result.current.isQuoting).toBe(false));
     expect(result.current.hasQuoteError).toBe(false);
@@ -99,7 +99,7 @@ describe('useSelfCustodialConversion', () => {
   });
 
   it('stays idle when enabled is false and does not call getQuote', async () => {
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSelfCustodialConversion({ ...defaultParams, enabled: false }),
     );
 
@@ -114,7 +114,7 @@ describe('useSelfCustodialConversion', () => {
     const quote = makeQuote();
     mockGetQuote.mockResolvedValue(quote);
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
 
     await waitFor(() => expect(result.current.canExecute).toBe(true));
     expect(result.current.isQuoting).toBe(false);
@@ -130,7 +130,7 @@ describe('useSelfCustodialConversion', () => {
   it('falls into Error when getQuote resolves to null', async () => {
     mockGetQuote.mockResolvedValue(null);
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
 
     await waitFor(() => expect(result.current.hasQuoteError).toBe(true));
     expect(result.current.canExecute).toBe(false);
@@ -140,7 +140,7 @@ describe('useSelfCustodialConversion', () => {
   it('falls into Error when getQuote rejects', async () => {
     mockGetQuote.mockRejectedValue(new Error('boom'));
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
 
     await waitFor(() => expect(result.current.hasQuoteError).toBe(true));
     expect(result.current.canExecute).toBe(false);
@@ -150,7 +150,7 @@ describe('useSelfCustodialConversion', () => {
     const execute = jest.fn().mockResolvedValue({ status: PaymentResultStatus.Success });
     mockGetQuote.mockResolvedValue(makeQuote({ execute }));
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.canExecute).toBe(true));
 
     await act(async () => {
@@ -172,7 +172,7 @@ describe('useSelfCustodialConversion', () => {
     });
     mockGetQuote.mockResolvedValue(makeQuote({ execute }));
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.canExecute).toBe(true));
 
     await act(async () => {
@@ -189,7 +189,7 @@ describe('useSelfCustodialConversion', () => {
   it('execute() sets a generic error when no quote is ready', async () => {
     mockGetQuote.mockResolvedValue(null);
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.hasQuoteError).toBe(true));
 
     await act(async () => {
@@ -204,7 +204,7 @@ describe('useSelfCustodialConversion', () => {
     const execute = jest.fn().mockResolvedValue({ status: PaymentResultStatus.Failed });
     mockGetQuote.mockResolvedValue(makeQuote({ execute }));
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.canExecute).toBe(true));
 
     await act(async () => {
@@ -219,7 +219,7 @@ describe('useSelfCustodialConversion', () => {
     const execute = jest.fn().mockRejectedValue(new Error('SDK exploded'));
     mockGetQuote.mockResolvedValue(makeQuote({ execute }));
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.canExecute).toBe(true));
 
     await act(async () => {
@@ -235,7 +235,7 @@ describe('useSelfCustodialConversion', () => {
     const quote = makeQuote();
     mockGetQuote.mockResolvedValue(quote);
 
-    const { result, rerender } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result, rerender } = await renderHook(() => useSelfCustodialConversion(defaultParams));
 
     await waitFor(() => expect(result.current.canExecute).toBe(true));
     expect(mockGetQuote).toHaveBeenCalledTimes(1);
@@ -266,7 +266,7 @@ describe('useSelfCustodialConversion', () => {
       .mockResolvedValueOnce(makeQuote({ execute: failingExecute }))
       .mockResolvedValueOnce(makeQuote({ execute: succeedingExecute }));
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.canExecute).toBe(true));
 
     await act(async () => {
@@ -297,14 +297,14 @@ describe('useSelfCustodialConversion', () => {
     );
     mockGetQuote.mockResolvedValue(makeQuote({ execute: hangingExecute }));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (params: typeof defaultParams) => useSelfCustodialConversion(params),
       { initialProps: defaultParams },
     );
     await waitFor(() => expect(result.current.canExecute).toBe(true));
 
     let executePromise: Promise<unknown> = Promise.resolve();
-    act(() => {
+    await act(() => {
       executePromise = result.current.execute();
     });
 
@@ -330,7 +330,7 @@ describe('useSelfCustodialConversion', () => {
     const execute = jest.fn().mockRejectedValue('string failure');
     mockGetQuote.mockResolvedValue(makeQuote({ execute }));
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.canExecute).toBe(true));
 
     await act(async () => {
@@ -349,7 +349,7 @@ describe('useSelfCustodialConversion', () => {
     const execute = jest.fn().mockResolvedValue({ status: PaymentResultStatus.Success });
     mockGetQuote.mockResolvedValue(makeQuote({ execute }));
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.canExecute).toBe(true));
 
     await act(async () => {
@@ -370,11 +370,11 @@ describe('useSelfCustodialConversion', () => {
     );
     mockGetQuote.mockResolvedValue(makeQuote());
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.canExecute).toBe(true));
 
     let executePromise: Promise<unknown> = Promise.resolve();
-    act(() => {
+    await act(() => {
       executePromise = result.current.execute();
     });
 
@@ -392,10 +392,10 @@ describe('useSelfCustodialConversion', () => {
   it('requote() stays put while the price feed is unavailable', async () => {
     mockConvertReady = false;
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.isQuoting).toBe(false));
 
-    act(() => {
+    await act(() => {
       result.current.requote();
     });
 
@@ -405,11 +405,11 @@ describe('useSelfCustodialConversion', () => {
   it('requote() fetches a fresh quote after a quote error', async () => {
     mockGetQuote.mockRejectedValueOnce(new Error('quote down'));
 
-    const { result } = renderHook(() => useSelfCustodialConversion(defaultParams));
+    const { result } = await renderHook(() => useSelfCustodialConversion(defaultParams));
     await waitFor(() => expect(result.current.hasQuoteError).toBe(true));
 
     mockGetQuote.mockResolvedValue(makeQuote());
-    act(() => {
+    await act(() => {
       result.current.requote();
     });
 
@@ -424,7 +424,7 @@ describe('useSelfCustodialConversion', () => {
     });
     mockGetQuote.mockResolvedValueOnce(firstQuote).mockResolvedValueOnce(secondQuote);
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (params: typeof defaultParams) => useSelfCustodialConversion(params),
       { initialProps: defaultParams },
     );

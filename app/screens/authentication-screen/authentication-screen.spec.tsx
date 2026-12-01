@@ -7,7 +7,6 @@ import { recordAppError } from '@app/utils/error-reporting';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import type React from 'react';
 import { Alert, type AlertButton } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen, ContextForScreenWithTheme } from '../../../__tests__/screens/helper';
@@ -66,8 +65,12 @@ jest.mock('@app/assets/logo/blink-logo-light.svg', () => 'AppLogoLight');
 
 const mockedBiometrics = jest.mocked(BiometricWrapper);
 
-const AppLogoDark = 'AppLogoDark' as unknown as React.ComponentType;
-const AppLogoLight = 'AppLogoLight' as unknown as React.ComponentType;
+/** The svg mocks render as host elements named after the logo; this finds the one of that name, if any. */
+const queryLogo = (name: 'AppLogoDark' | 'AppLogoLight') => {
+  const logos = screen.container.queryAll((node) => node.type === name);
+  expect(logos.length).toBeLessThanOrEqual(1);
+  return logos[0] ?? null;
+};
 
 const buildRoute = (
   isResume?: boolean,
@@ -80,7 +83,7 @@ const buildRoute = (
     params: { screenPurpose, isPinEnabled, isResume },
   }) as RouteProp<RootStackParamList, 'authentication'>;
 
-const renderScreen = (
+const renderScreen = async (
   isResume?: boolean,
   screenPurpose?: AuthenticationScreenPurpose,
   isPinEnabled?: boolean,
@@ -116,7 +119,7 @@ describe('AuthenticationScreen', () => {
   });
 
   it('steps back into the screen the user left when the lock came from a resume', async () => {
-    renderScreen(true);
+    await renderScreen(true);
     await flushEffects();
 
     expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1);
@@ -125,7 +128,7 @@ describe('AuthenticationScreen', () => {
   });
 
   it('opens the home screen on a cold start', async () => {
-    renderScreen(false);
+    await renderScreen(false);
     await flushEffects();
 
     expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1);
@@ -137,7 +140,7 @@ describe('AuthenticationScreen', () => {
     // Proving identity biometrically has to release the pin lockout, and the
     // write has to land before we navigate away: a kill in that gap would
     // leave the user locked out, one wrong digit from a forced logout.
-    renderScreen(false);
+    await renderScreen(false);
     await flushEffects();
 
     const clearOrder =
@@ -151,7 +154,7 @@ describe('AuthenticationScreen', () => {
     // they are — but the leftover count is sticky, so it has to be reported.
     jest.mocked(KeyStoreWrapper).clearPinFailureState.mockResolvedValue(false);
 
-    renderScreen(false);
+    await renderScreen(false);
     await flushEffects();
 
     expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1);
@@ -163,7 +166,7 @@ describe('AuthenticationScreen', () => {
   });
 
   it('treats a missing resume flag as a cold start', async () => {
-    renderScreen(undefined);
+    await renderScreen(undefined);
     await flushEffects();
 
     expect(mockReplace).toHaveBeenCalledWith('Primary');
@@ -176,7 +179,7 @@ describe('AuthenticationScreen', () => {
         onFailure();
       },
     );
-    renderScreen(true);
+    await renderScreen(true);
     await flushEffects();
 
     expect(mockSetAppUnlocked).not.toHaveBeenCalled();
@@ -186,20 +189,20 @@ describe('AuthenticationScreen', () => {
 
   it('swaps in the dark logo when the theme is dark', async () => {
     mockedBiometrics.authenticate.mockImplementation(async () => {});
-    render(
+    await render(
       <ContextForScreenWithTheme mode="dark">
         <AuthenticationScreen route={buildRoute(true)} />
       </ContextForScreenWithTheme>,
     );
     await flushEffects();
 
-    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeTruthy();
-    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeNull();
+    expect(queryLogo('AppLogoDark')).toBeTruthy();
+    expect(queryLogo('AppLogoLight')).toBeNull();
   });
 
   describe('setting up biometrics from settings', () => {
     it('records biometrics as enabled and opens home when the check passes', async () => {
-      renderScreen(false, AuthenticationScreenPurpose.TurnOnAuthentication);
+      await renderScreen(false, AuthenticationScreenPurpose.TurnOnAuthentication);
       await flushEffects();
 
       expect(KeyStoreWrapper.setIsBiometricsEnabled).toHaveBeenCalledTimes(1);
@@ -209,10 +212,10 @@ describe('AuthenticationScreen', () => {
     it('can be skipped straight to the home screen', async () => {
       /** The prompt has to go unanswered, or the screen unlocks before the skip. */
       mockedBiometrics.authenticate.mockImplementation(async () => {});
-      renderScreen(false, AuthenticationScreenPurpose.TurnOnAuthentication);
+      await renderScreen(false, AuthenticationScreenPurpose.TurnOnAuthentication);
       await flushEffects();
 
-      fireEvent.press(screen.getByLabelText('Skip'));
+      await fireEvent.press(screen.getByLabelText('Skip'));
 
       expect(mockReplace).toHaveBeenCalledWith('Primary');
     });
@@ -222,7 +225,7 @@ describe('AuthenticationScreen', () => {
     /** Route params arrive untyped at runtime (deep links, persisted state), so the
      *  fallback rendering is reachable even though the enum says otherwise. */
     mockedBiometrics.authenticate.mockImplementation(async () => {});
-    renderScreen(false, 'unknown' as AuthenticationScreenPurpose);
+    await renderScreen(false, 'unknown' as AuthenticationScreenPurpose);
     await flushEffects();
 
     expect(screen.queryByLabelText('Use PIN')).toBeNull();
@@ -231,7 +234,7 @@ describe('AuthenticationScreen', () => {
   });
 
   it('opens home on a passed prompt for an unrecognized purpose, touching no lock state', async () => {
-    renderScreen(false, 'unknown' as AuthenticationScreenPurpose);
+    await renderScreen(false, 'unknown' as AuthenticationScreenPurpose);
     await flushEffects();
 
     // The placeholder prompt text is what reaches the OS prompt here; it looks unintended.
@@ -247,7 +250,7 @@ describe('AuthenticationScreen', () => {
 
   it('offers no pin fallback when no pin is set', async () => {
     mockedBiometrics.authenticate.mockImplementation(async () => {});
-    renderScreen(true, AuthenticationScreenPurpose.Authenticate, false);
+    await renderScreen(true, AuthenticationScreenPurpose.Authenticate, false);
     await flushEffects();
 
     expect(screen.queryByLabelText('Use PIN')).toBeNull();
@@ -264,10 +267,10 @@ describe('AuthenticationScreen', () => {
       /** A resume relock pushes this screen on top of the live stack, so anything short of
        *  a reset leaves the logged-out account's screens behind the splash — and hands it a
        *  back arrow pointing at them, now that its header follows `canGoBack()`. */
-      renderScreen(true);
+      await renderScreen(true);
       await flushEffects();
 
-      fireEvent.press(screen.getByLabelText('Log Out'));
+      await fireEvent.press(screen.getByLabelText('Log Out'));
       await pressAlertButton('Confirm');
       await pressAlertButton('OK');
 
@@ -280,10 +283,10 @@ describe('AuthenticationScreen', () => {
     });
 
     it('stays put until the confirmation is accepted', async () => {
-      renderScreen(true);
+      await renderScreen(true);
       await flushEffects();
 
-      fireEvent.press(screen.getByLabelText('Log Out'));
+      await fireEvent.press(screen.getByLabelText('Log Out'));
 
       expect(mockLogout).not.toHaveBeenCalled();
       expect(mockReset).not.toHaveBeenCalled();
@@ -297,10 +300,10 @@ describe('AuthenticationScreen', () => {
     });
 
     it('carries the resume flag along, so the pin steps back too', async () => {
-      renderScreen(true);
+      await renderScreen(true);
       await flushEffects();
 
-      fireEvent.press(screen.getByLabelText('Use PIN'));
+      await fireEvent.press(screen.getByLabelText('Use PIN'));
 
       expect(mockNavigate).toHaveBeenCalledWith('pin', {
         screenPurpose: PinScreenPurpose.AuthenticatePin,
@@ -309,10 +312,10 @@ describe('AuthenticationScreen', () => {
     });
 
     it('leaves a cold start unmarked', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
-      fireEvent.press(screen.getByLabelText('Use PIN'));
+      await fireEvent.press(screen.getByLabelText('Use PIN'));
 
       expect(mockNavigate).toHaveBeenCalledWith('pin', {
         screenPurpose: PinScreenPurpose.AuthenticatePin,

@@ -72,7 +72,7 @@ import { AccountBanner } from '@app/screens/settings-screen/account/banner';
 loadLocale('en');
 const LL = i18nObject('en');
 
-const renderBanner = () =>
+const renderBanner = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -91,10 +91,10 @@ describe('SelfCustodialAccountBanner', () => {
     mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: false });
   });
 
-  it('copies the lightning address on tap', () => {
-    const { getByText } = renderBanner();
+  it('copies the lightning address on tap', async () => {
+    const { getByText } = await renderBanner();
 
-    fireEvent.press(getByText('satoshi@blink.sv'));
+    await fireEvent.press(getByText('satoshi@blink.sv'));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: 'satoshi@blink.sv',
@@ -105,32 +105,32 @@ describe('SelfCustodialAccountBanner', () => {
   /** Incognito drops the copy affordance outright, rather than dimming it: the address
    *  cannot receive at all there, so there is nothing worth copying. A restricted region
    *  only dims it, since that same address pays again once the user leaves. */
-  it('prompts Enhanced Mode instead of copying in Incognito', () => {
+  it('prompts Enhanced Mode instead of copying in Incognito', async () => {
     mockIsAnonMode = true;
 
-    const { getByText, queryByTestId } = renderBanner();
+    const { getByText, queryByTestId } = await renderBanner();
 
-    fireEvent.press(getByText(`satoshi@blink.sv ${LL.SettingsScreen.addressDisabled()}`));
+    await fireEvent.press(getByText(`satoshi@blink.sv ${LL.SettingsScreen.addressDisabled()}`));
 
     expect(mockPromptEnhancedMode).toHaveBeenCalledTimes(1);
     expect(mockCopyToClipboard).not.toHaveBeenCalled();
     expect(queryByTestId('account-banner-copy')).toBeNull();
   });
 
-  it('marks the address disabled in Incognito', () => {
+  it('marks the address disabled in Incognito', async () => {
     mockIsAnonMode = true;
 
-    const { getByText } = renderBanner();
+    const { getByText } = await renderBanner();
 
     expect(getByText(`satoshi@blink.sv ${LL.SettingsScreen.addressDisabled()}`)).toBeTruthy();
   });
 
-  it('opens the restricted-region modal instead of copying while restricted', () => {
+  it('opens the restricted-region modal instead of copying while restricted', async () => {
     mockIsRestrictedRegion = true;
 
-    const { getByText, getByTestId } = renderBanner();
+    const { getByText, getByTestId } = await renderBanner();
 
-    fireEvent.press(getByText('satoshi@blink.sv'));
+    await fireEvent.press(getByText('satoshi@blink.sv'));
 
     expect(mockPresentRestrictedRegionModal).toHaveBeenCalledTimes(1);
     expect(mockPromptEnhancedMode).not.toHaveBeenCalled();
@@ -138,24 +138,24 @@ describe('SelfCustodialAccountBanner', () => {
     expect(getByTestId('account-banner-copy').props.style).toEqual({ opacity: 0.5 });
   });
 
-  it('keeps the copy icon at full opacity when nothing gates it', () => {
-    const { getByTestId } = renderBanner();
+  it('keeps the copy icon at full opacity when nothing gates it', async () => {
+    const { getByTestId } = await renderBanner();
 
     expect(getByTestId('account-banner-copy').props.style).toBeFalsy();
   });
 
-  it('leaves the prompt alone outside Incognito', () => {
-    const { getByText } = renderBanner();
+  it('leaves the prompt alone outside Incognito', async () => {
+    const { getByText } = await renderBanner();
 
-    fireEvent.press(getByText('satoshi@blink.sv'));
+    await fireEvent.press(getByText('satoshi@blink.sv'));
 
     expect(mockPromptEnhancedMode).not.toHaveBeenCalled();
   });
 
-  it('renders nothing without a lightning address', () => {
+  it('renders nothing without a lightning address', async () => {
     mockLightningAddress = null;
 
-    const { toJSON } = renderBanner();
+    const { toJSON } = await renderBanner();
 
     expect(toJSON()).toBeNull();
   });
@@ -173,31 +173,31 @@ describe('CustodialAccountBanner', () => {
     });
   });
 
-  it('shows the lightning address for a logged-in user with a username', () => {
-    const { getByText } = renderBanner();
+  it('shows the lightning address for a logged-in user with a username', async () => {
+    const { getByText } = await renderBanner();
 
     expect(getByText('test1@blink.sv')).toBeTruthy();
   });
 
-  it('falls back to the generic user label without a username', () => {
+  it('falls back to the generic user label without a username', async () => {
     mockUseSettingsScreenQuery.mockReturnValue({
       data: { me: { username: null } },
       loading: false,
     });
 
-    const { getByText } = renderBanner();
+    const { getByText } = await renderBanner();
 
     expect(getByText(LL.common.blinkUser())).toBeTruthy();
   });
 
-  it('offers login and resets to get-started when logged out', () => {
+  it('offers login and resets to get-started when logged out', async () => {
     mockIsAuthed = false;
     mockCurrentLevel = 'NonAuth';
     mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: false });
 
-    const { getByText } = renderBanner();
+    const { getByText } = await renderBanner();
 
-    fireEvent.press(getByText(LL.SettingsScreen.logInOrCreateAccount()));
+    await fireEvent.press(getByText(LL.SettingsScreen.logInOrCreateAccount()));
 
     expect(mockNavigationReset).toHaveBeenCalledWith({
       index: 0,
@@ -205,18 +205,18 @@ describe('CustodialAccountBanner', () => {
     });
   });
 
-  it('does not reset navigation when a logged-in user taps the banner', () => {
-    const { getByText } = renderBanner();
+  it('does not reset navigation when a logged-in user taps the banner', async () => {
+    const { getByText } = await renderBanner();
 
-    fireEvent.press(getByText('test1@blink.sv'));
+    await fireEvent.press(getByText('test1@blink.sv'));
 
     expect(mockNavigationReset).not.toHaveBeenCalled();
   });
 
-  it('shows a skeleton while the query loads', () => {
+  it('shows a skeleton while the query loads', async () => {
     mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: true });
 
-    const { queryByText, toJSON } = renderBanner();
+    const { queryByText, toJSON } = await renderBanner();
 
     expect(queryByText(LL.common.blinkUser())).toBeNull();
     expect(toJSON()).not.toBeNull();

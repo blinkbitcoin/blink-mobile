@@ -24,7 +24,7 @@ const { lightColors } = theme;
 if (!lightColors) throw new Error('the theme has no light colors');
 const colors = lightColors;
 
-const renderIcon = (props: Partial<React.ComponentProps<typeof IconTransaction>>) =>
+const renderIcon = async (props: Partial<React.ComponentProps<typeof IconTransaction>>) =>
   render(
     <ThemeProvider theme={theme}>
       <IconTransaction
@@ -37,44 +37,44 @@ const renderIcon = (props: Partial<React.ComponentProps<typeof IconTransaction>>
   );
 
 describe('IconTransaction', () => {
-  it('shows a primary lightning icon for an off-chain bitcoin transaction', () => {
-    const { getByTestId, queryByTestId } = renderIcon({});
+  it('shows a primary lightning icon for an off-chain bitcoin transaction', async () => {
+    const { getByTestId, queryByTestId } = await renderIcon({});
 
     expect(getByTestId('icon-lightning').props.color).toBe(colors.primary);
     expect(queryByTestId('icon-onchain')).toBeNull();
   });
 
-  it('shows the lightning icon for a pending off-chain bitcoin transaction too', () => {
-    const { getByTestId } = renderIcon({ pending: true });
+  it('shows the lightning icon for a pending off-chain bitcoin transaction too', async () => {
+    const { getByTestId } = await renderIcon({ pending: true });
 
     expect(getByTestId('icon-lightning').props.color).toBe(colors.primary);
   });
 
-  it('treats a missing onChain flag as off-chain', () => {
-    const { getByTestId } = renderIcon({ onChain: undefined });
+  it('treats a missing onChain flag as off-chain', async () => {
+    const { getByTestId } = await renderIcon({ onChain: undefined });
 
     expect(getByTestId('icon-lightning')).toBeTruthy();
   });
 
-  it('shows a primary on-chain icon for a settled on-chain bitcoin transaction', () => {
-    const { getByTestId, queryByTestId } = renderIcon({ onChain: true });
+  it('shows a primary on-chain icon for a settled on-chain bitcoin transaction', async () => {
+    const { getByTestId, queryByTestId } = await renderIcon({ onChain: true });
 
     expect(getByTestId('icon-onchain').props.color).toBe(colors.primary);
     expect(queryByTestId('icon-lightning')).toBeNull();
   });
 
-  it('greys out the on-chain icon while the transaction is pending', () => {
-    const { getByTestId } = renderIcon({ onChain: true, pending: true });
+  it('greys out the on-chain icon while the transaction is pending', async () => {
+    const { getByTestId } = await renderIcon({ onChain: true, pending: true });
 
     expect(getByTestId('icon-onchain').props.color).toBe(colors.grey3);
   });
 
-  it('shows a primary dollar icon for a dollar transaction, on-chain or not', () => {
-    const offChain = renderIcon({ walletCurrency: WalletCurrency.Usd });
+  it('shows a primary dollar icon for a dollar transaction, on-chain or not', async () => {
+    const offChain = await renderIcon({ walletCurrency: WalletCurrency.Usd });
     expect(offChain.getByTestId('icon-dollar').props.color).toBe(colors.primary);
-    offChain.unmount();
+    await offChain.unmount();
 
-    const onChainPending = renderIcon({
+    const onChainPending = await renderIcon({
       walletCurrency: WalletCurrency.Usd,
       onChain: true,
       pending: true,
@@ -82,14 +82,14 @@ describe('IconTransaction', () => {
     expect(onChainPending.getByTestId('icon-dollar').props.color).toBe(colors.primary);
   });
 
-  it('renders an empty view for an unknown currency', () => {
-    const { queryByTestId, toJSON } = renderIcon({
+  it('renders an empty view for an unknown currency', async () => {
+    const { queryByTestId, toJSON } = await renderIcon({
       walletCurrency: 'EUR' as WalletCurrency,
     });
 
     expect(queryByTestId('icon-lightning')).toBeNull();
     expect(queryByTestId('icon-onchain')).toBeNull();
     expect(queryByTestId('icon-dollar')).toBeNull();
-    expect(toJSON()).toEqual(expect.objectContaining({ type: 'View', children: null }));
+    expect(toJSON()).toEqual(expect.objectContaining({ type: 'View', children: [] }));
   });
 });

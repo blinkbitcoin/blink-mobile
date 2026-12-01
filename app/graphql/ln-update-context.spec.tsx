@@ -6,13 +6,13 @@ import { Text } from 'react-native';
 const PaidHash: React.FC = () => <Text testID="hash">{`[${useLnUpdateHashPaid()}]`}</Text>;
 
 describe('useLnUpdateHashPaid', () => {
-  it('is an empty string outside a provider', () => {
-    render(<PaidHash />);
+  it('is an empty string outside a provider', async () => {
+    await render(<PaidHash />);
     expect(screen.getByTestId('hash')).toHaveTextContent('[]');
   });
 
-  it('reads the payment hash the provider holds', () => {
-    render(
+  it('reads the payment hash the provider holds', async () => {
+    await render(
       <LnUpdateHashPaidProvider value="abc123">
         <PaidHash />
       </LnUpdateHashPaidProvider>,
@@ -20,13 +20,13 @@ describe('useLnUpdateHashPaid', () => {
     expect(screen.getByTestId('hash')).toHaveTextContent('[abc123]');
   });
 
-  it('follows the provider when the paid hash changes', () => {
-    const { rerender } = render(
+  it('follows the provider when the paid hash changes', async () => {
+    const { rerender } = await render(
       <LnUpdateHashPaidProvider value="first">
         <PaidHash />
       </LnUpdateHashPaidProvider>,
     );
-    rerender(
+    await rerender(
       <LnUpdateHashPaidProvider value="second">
         <PaidHash />
       </LnUpdateHashPaidProvider>,

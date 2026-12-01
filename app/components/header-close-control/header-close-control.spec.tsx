@@ -33,7 +33,7 @@ jest.mock('@app/components/atomic/galoy-icon-button', () => {
   };
 });
 
-const renderElement = (element: React.ReactElement) =>
+const renderElement = async (element: React.ReactElement) =>
   render(<ThemeProvider theme={theme}>{element}</ThemeProvider>);
 
 const lastIconButtonProps = () => mockIconButtonProps.mock.calls.at(-1)?.[0];
@@ -54,66 +54,68 @@ describe('headerCloseControlOptions', () => {
     );
   });
 
-  it('navigates to Primary by default when the close button is pressed', () => {
+  it('navigates to Primary by default when the close button is pressed', async () => {
     const options = headerCloseControlOptions();
-    const { getByTestId } = renderElement(
+    const { getByTestId } = await renderElement(
       options.headerRight?.({ canGoBack: false }) as React.ReactElement,
     );
 
-    fireEvent.press(getByTestId('icon-button-close'));
+    await fireEvent.press(getByTestId('icon-button-close'));
 
     expect(mockNavigate).toHaveBeenCalledWith('Primary');
   });
 
-  it('navigates to Primary when given options without a destination', () => {
+  it('navigates to Primary when given options without a destination', async () => {
     const options = headerCloseControlOptions({});
-    const { getByTestId } = renderElement(
+    const { getByTestId } = await renderElement(
       options.headerRight?.({ canGoBack: false }) as React.ReactElement,
     );
 
-    fireEvent.press(getByTestId('icon-button-close'));
+    await fireEvent.press(getByTestId('icon-button-close'));
 
     expect(mockNavigate).toHaveBeenCalledWith('Primary');
   });
 
-  it('navigates to the given destination', () => {
+  it('navigates to the given destination', async () => {
     const options = headerCloseControlOptions({ navigateTo: 'settings' });
-    const { getByTestId } = renderElement(
+    const { getByTestId } = await renderElement(
       options.headerRight?.({ canGoBack: false }) as React.ReactElement,
     );
 
-    fireEvent.press(getByTestId('icon-button-close'));
+    await fireEvent.press(getByTestId('icon-button-close'));
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('settings');
   });
 
-  it("renders the iOS item's element with the same destination", () => {
+  it("renders the iOS item's element with the same destination", async () => {
     const options = headerCloseControlOptions({ navigateTo: 'settings' });
     const [item] = options.unstable_headerRightItems?.({ canGoBack: false }) ?? [];
-    const { getByTestId } = renderElement((item as { element: React.ReactElement }).element);
+    const { getByTestId } = await renderElement((item as { element: React.ReactElement }).element);
 
-    fireEvent.press(getByTestId('icon-button-close'));
+    await fireEvent.press(getByTestId('icon-button-close'));
 
     expect(mockNavigate).toHaveBeenCalledWith('settings');
   });
 
-  it('falls back to Primary inside the button itself when the destination is cleared', () => {
+  it('falls back to Primary inside the button itself when the destination is cleared', async () => {
     // The button is not exported; cloning the rendered element is the only way to
     // hand it an undefined destination and reach its own default.
     const element = headerCloseControlOptions().headerRight?.({
       canGoBack: false,
     }) as React.ReactElement<{ navigateTo?: string }>;
-    const { getByTestId } = renderElement(React.cloneElement(element, { navigateTo: undefined }));
+    const { getByTestId } = await renderElement(
+      React.cloneElement(element, { navigateTo: undefined }),
+    );
 
-    fireEvent.press(getByTestId('icon-button-close'));
+    await fireEvent.press(getByTestId('icon-button-close'));
 
     expect(mockNavigate).toHaveBeenCalledWith('Primary');
   });
 
-  it('renders a medium close icon on the grey5 background with a right margin', () => {
+  it('renders a medium close icon on the grey5 background with a right margin', async () => {
     const options = headerCloseControlOptions();
-    renderElement(options.headerRight?.({ canGoBack: false }) as React.ReactElement);
+    await renderElement(options.headerRight?.({ canGoBack: false }) as React.ReactElement);
 
     const props = lastIconButtonProps();
     expect(props?.name).toBe('close');

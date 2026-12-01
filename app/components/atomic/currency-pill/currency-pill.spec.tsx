@@ -2,7 +2,7 @@ import { CurrencyPill } from '@app/components/atomic/currency-pill';
 import { WalletCurrency } from '@app/graphql/generated';
 import { fireEvent, render } from '@testing-library/react-native';
 import type * as React from 'react';
-import { Text as ReactNativeText, StyleSheet, View } from 'react-native';
+import { Text as ReactNativeText, StyleSheet } from 'react-native';
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
@@ -39,8 +39,8 @@ jest.mock('@rn-vui/themed', () => {
 });
 
 describe('CurrencyPill', () => {
-  it('renders BTC and USD labels by default', () => {
-    const { getByText } = render(
+  it('renders BTC and USD labels by default', async () => {
+    const { getByText } = await render(
       <>
         <CurrencyPill currency={WalletCurrency.Btc} />
         <CurrencyPill currency={WalletCurrency.Usd} />
@@ -51,26 +51,26 @@ describe('CurrencyPill', () => {
     expect(getByText('Dollar')).toBeTruthy();
   });
 
-  it('renders custom label for ALL', () => {
-    const { getByText } = render(<CurrencyPill currency={'ALL'} label="Todos" />);
+  it('renders custom label for ALL', async () => {
+    const { getByText } = await render(<CurrencyPill currency={'ALL'} label="Todos" />);
 
     expect(getByText('Todos')).toBeTruthy();
   });
 
-  it('outlined variant renders with custom label', () => {
-    const { getByText } = render(<CurrencyPill variant="outlined" label="USD" />);
+  it('outlined variant renders with custom label', async () => {
+    const { getByText } = await render(<CurrencyPill variant="outlined" label="USD" />);
 
     expect(getByText('USD')).toBeTruthy();
   });
 
-  it('outlined variant renders without currency prop', () => {
-    const { getByText } = render(<CurrencyPill variant="outlined" label="SAT" />);
+  it('outlined variant renders without currency prop', async () => {
+    const { getByText } = await render(<CurrencyPill variant="outlined" label="SAT" />);
 
     expect(getByText('SAT')).toBeTruthy();
   });
 
-  it('outlined variant with BTC currency but label overrides', () => {
-    const { getByText, queryByText } = render(
+  it('outlined variant with BTC currency but label overrides', async () => {
+    const { getByText, queryByText } = await render(
       <CurrencyPill currency={WalletCurrency.Btc} variant="outlined" label="Custom" />,
     );
 
@@ -78,8 +78,8 @@ describe('CurrencyPill', () => {
     expect(queryByText('Bitcoin')).toBeNull();
   });
 
-  it('outlined variant with no label renders empty text', () => {
-    const { getByText } = render(<CurrencyPill variant="outlined" />);
+  it('outlined variant with no label renders empty text', async () => {
+    const { getByText } = await render(<CurrencyPill variant="outlined" />);
 
     expect(getByText('')).toBeTruthy();
   });
@@ -88,17 +88,23 @@ describe('CurrencyPill', () => {
 const customContainerStyle = { marginTop: 9 };
 
 describe('CurrencyPill styling', () => {
-  const styleOf = (view: ReturnType<typeof render>, text: string) => {
+  const hostViewOf = (view: Awaited<ReturnType<typeof render>>) => {
+    const views = view.container.queryAll((node) => node.type === 'View');
+    expect(views).toHaveLength(1);
+    return views[0];
+  };
+
+  const styleOf = (view: Awaited<ReturnType<typeof render>>, text: string) => {
     const label = view.getByText(text);
-    const container = view.UNSAFE_getByType(View);
+    const container = hostViewOf(view);
     return {
       text: StyleSheet.flatten(label.props.style),
       container: StyleSheet.flatten(container.props.style),
     };
   };
 
-  it('fills a highlighted BTC pill with the primary colour', () => {
-    const view = render(<CurrencyPill currency={WalletCurrency.Btc} />);
+  it('fills a highlighted BTC pill with the primary colour', async () => {
+    const view = await render(<CurrencyPill currency={WalletCurrency.Btc} />);
 
     const { text, container } = styleOf(view, 'Bitcoin');
     expect(text).toEqual({ color: 'white', fontSize: 14, fontWeight: 'bold' });
@@ -113,32 +119,32 @@ describe('CurrencyPill styling', () => {
     });
   });
 
-  it('greys out a BTC pill that is not highlighted', () => {
-    const view = render(<CurrencyPill currency={WalletCurrency.Btc} highlighted={false} />);
+  it('greys out a BTC pill that is not highlighted', async () => {
+    const view = await render(<CurrencyPill currency={WalletCurrency.Btc} highlighted={false} />);
 
     const { text, container } = styleOf(view, 'Bitcoin');
     expect(text.color).toBe('_white');
     expect(container.backgroundColor).toBe('grey3');
   });
 
-  it('fills a highlighted USD pill with green', () => {
-    const view = render(<CurrencyPill currency={WalletCurrency.Usd} />);
+  it('fills a highlighted USD pill with green', async () => {
+    const view = await render(<CurrencyPill currency={WalletCurrency.Usd} />);
 
     const { text, container } = styleOf(view, 'Dollar');
     expect(text.color).toBe('_white');
     expect(container.backgroundColor).toBe('_green');
   });
 
-  it('greys out a USD pill that is not highlighted', () => {
-    const view = render(<CurrencyPill currency={WalletCurrency.Usd} highlighted={false} />);
+  it('greys out a USD pill that is not highlighted', async () => {
+    const view = await render(<CurrencyPill currency={WalletCurrency.Usd} highlighted={false} />);
 
     const { text, container } = styleOf(view, 'Dollar');
     expect(text.color).toBe('_white');
     expect(container.backgroundColor).toBe('grey3');
   });
 
-  it('renders the translated All label as a primary outline', () => {
-    const view = render(<CurrencyPill currency="ALL" />);
+  it('renders the translated All label as a primary outline', async () => {
+    const view = await render(<CurrencyPill currency="ALL" />);
 
     const { text, container } = styleOf(view, 'All');
     expect(text.color).toBe('primary');
@@ -148,19 +154,19 @@ describe('CurrencyPill styling', () => {
     });
   });
 
-  it('falls back to an untranslated ALL when no currency is given', () => {
-    const view = render(<CurrencyPill />);
+  it('falls back to an untranslated ALL when no currency is given', async () => {
+    const view = await render(<CurrencyPill />);
 
     expect(view.getByText('ALL')).toBeTruthy();
   });
 
-  it('grows the minimum size for medium and large containers', () => {
+  it('grows the minimum size for medium and large containers', async () => {
     const medium = styleOf(
-      render(<CurrencyPill currency={WalletCurrency.Btc} containerSize="medium" />),
+      await render(<CurrencyPill currency={WalletCurrency.Btc} containerSize="medium" />),
       'Bitcoin',
     );
     const large = styleOf(
-      render(<CurrencyPill currency={WalletCurrency.Btc} containerSize="large" />),
+      await render(<CurrencyPill currency={WalletCurrency.Btc} containerSize="large" />),
       'Bitcoin',
     );
 
@@ -168,8 +174,8 @@ describe('CurrencyPill styling', () => {
     expect(large.container).toMatchObject({ minWidth: 80, minHeight: 40 });
   });
 
-  it('applies the outlined layout and grey outline', () => {
-    const view = render(<CurrencyPill variant="outlined" label="SAT" />);
+  it('applies the outlined layout and grey outline', async () => {
+    const view = await render(<CurrencyPill variant="outlined" label="SAT" />);
 
     const { text, container } = styleOf(view, 'SAT');
     expect(text).toEqual({
@@ -187,9 +193,9 @@ describe('CurrencyPill styling', () => {
     });
   });
 
-  it('merges a custom container style and forwards onLayout', () => {
+  it('merges a custom container style and forwards onLayout', async () => {
     const onLayout = jest.fn();
-    const view = render(
+    const view = await render(
       <CurrencyPill
         currency={WalletCurrency.Btc}
         containerStyle={customContainerStyle}
@@ -199,9 +205,9 @@ describe('CurrencyPill styling', () => {
 
     expect(styleOf(view, 'Bitcoin').container.marginTop).toBe(9);
 
-    const container = view.UNSAFE_getByType(View);
+    const container = hostViewOf(view);
     const event = { nativeEvent: { layout: { width: 70 } } };
-    fireEvent(container, 'layout', event);
+    await fireEvent(container, 'layout', event);
     expect(onLayout).toHaveBeenCalledWith(event);
   });
 });

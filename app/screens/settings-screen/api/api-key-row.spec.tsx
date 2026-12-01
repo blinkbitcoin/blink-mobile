@@ -31,7 +31,7 @@ const makeApiKey = (overrides: Partial<ApiKeyItem> = {}): ApiKeyItem => ({
   ...overrides,
 });
 
-const renderRow = (apiKey: ApiKeyItem, onRevoke = jest.fn()) =>
+const renderRow = async (apiKey: ApiKeyItem, onRevoke = jest.fn()) =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -50,8 +50,8 @@ const isDimmed = () => {
 };
 
 describe('ApiKeyRow', () => {
-  it("shows scopes and 'never expires' for an active key without expiry", () => {
-    renderRow(makeApiKey());
+  it("shows scopes and 'never expires' for an active key without expiry", async () => {
+    await renderRow(makeApiKey());
 
     expect(screen.getByText('BTCPay')).toBeTruthy();
     expect(
@@ -62,8 +62,8 @@ describe('ApiKeyRow', () => {
     expect(isDimmed()).toBe(false);
   });
 
-  it('shows the expiry date for an active key that expires', () => {
-    renderRow(makeApiKey({ expiresAt: EXPIRES_AT, scopes: [Scope.Write] }));
+  it('shows the expiry date for an active key that expires', async () => {
+    await renderRow(makeApiKey({ expiresAt: EXPIRES_AT, scopes: [Scope.Write] }));
 
     expect(
       screen.getByText(
@@ -72,19 +72,19 @@ describe('ApiKeyRow', () => {
     ).toBeTruthy();
   });
 
-  it('passes the key to onRevoke when the close icon is pressed', () => {
+  it('passes the key to onRevoke when the close icon is pressed', async () => {
     const onRevoke = jest.fn();
     const apiKey = makeApiKey();
-    renderRow(apiKey, onRevoke);
+    await renderRow(apiKey, onRevoke);
 
-    fireEvent.press(screen.getByTestId('BTCPay-right'));
+    await fireEvent.press(screen.getByTestId('BTCPay-right'));
 
     expect(onRevoke).toHaveBeenCalledWith(apiKey);
   });
 
-  it('dims a revoked key, labels it revoked and offers no revoke action', () => {
+  it('dims a revoked key, labels it revoked and offers no revoke action', async () => {
     const onRevoke = jest.fn();
-    renderRow(makeApiKey({ revoked: true, expiresAt: EXPIRES_AT }), onRevoke);
+    await renderRow(makeApiKey({ revoked: true, expiresAt: EXPIRES_AT }), onRevoke);
 
     expect(
       screen.getByText(
@@ -93,12 +93,12 @@ describe('ApiKeyRow', () => {
     ).toBeTruthy();
     expect(isDimmed()).toBe(true);
 
-    fireEvent.press(screen.getByTestId('BTCPay-right'));
+    await fireEvent.press(screen.getByTestId('BTCPay-right'));
     expect(onRevoke).not.toHaveBeenCalled();
   });
 
-  it('labels an expired key with its expiry date', () => {
-    renderRow(makeApiKey({ expired: true, expiresAt: EXPIRES_AT }));
+  it('labels an expired key with its expiry date', async () => {
+    await renderRow(makeApiKey({ expired: true, expiresAt: EXPIRES_AT }));
 
     expect(
       screen.getByText(
@@ -108,8 +108,8 @@ describe('ApiKeyRow', () => {
     expect(isDimmed()).toBe(true);
   });
 
-  it('labels an expired key without a date when expiresAt is missing', () => {
-    renderRow(makeApiKey({ expired: true, expiresAt: null }));
+  it('labels an expired key without a date when expiresAt is missing', async () => {
+    await renderRow(makeApiKey({ expired: true, expiresAt: null }));
 
     expect(
       screen.getByText(

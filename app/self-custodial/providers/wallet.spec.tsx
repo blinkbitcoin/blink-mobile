@@ -216,7 +216,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 );
 
 const fireInitialSynced = async (
-  listener: ReturnType<typeof setupConnectedWallet>['listener'],
+  listener: Awaited<ReturnType<typeof setupConnectedWallet>>['listener'],
 ): Promise<void> => {
   await waitFor(() => expect(listener.current).not.toBeNull());
   await act(async () => {
@@ -247,7 +247,7 @@ describe('SelfCustodialWalletProvider', () => {
   });
 
   it('renders children', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <AccountRegistryProvider>
         <SelfCustodialWalletProvider>
           <Text>child</Text>
@@ -262,7 +262,7 @@ describe('SelfCustodialWalletProvider', () => {
   it('returns unavailable when no mnemonic exists', async () => {
     mockGetMnemonicForAccount.mockResolvedValue(null);
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
@@ -270,21 +270,21 @@ describe('SelfCustodialWalletProvider', () => {
   });
 
   it('sets accountType to self-custodial', async () => {
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     expect(result.current.accountType).toBe(AccountType.SelfCustodial);
     await flushEffects();
   });
 
   it('provides retry function', async () => {
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     expect(typeof result.current.retry).toBe('function');
     await flushEffects();
   });
 
   it('default state has empty wallets', async () => {
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     expect(result.current.wallets).toEqual([]);
     await flushEffects();
@@ -297,7 +297,7 @@ describe('SelfCustodialWalletProvider', () => {
     mockValidate.mockResolvedValueOnce(false);
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(result.current.status).toBe(ActiveWalletStatus.Error);
@@ -310,7 +310,7 @@ describe('SelfCustodialWalletProvider', () => {
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
     mockInitSdk.mockRejectedValue(new Error('SDK not available'));
 
-    renderHook(() => useSelfCustodialWallet(), { wrapper });
+    await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(mockInitSdk).toHaveBeenCalled();
@@ -321,7 +321,7 @@ describe('SelfCustodialWalletProvider', () => {
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
     mockInitSdk.mockRejectedValue(new Error('init failed'));
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(result.current.status).toBe(ActiveWalletStatus.Error);
@@ -331,7 +331,7 @@ describe('SelfCustodialWalletProvider', () => {
   it('does not call initSdk when mnemonic is null', async () => {
     mockGetMnemonicForAccount.mockResolvedValue(null);
 
-    renderHook(() => useSelfCustodialWallet(), { wrapper });
+    await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(mockInitSdk).not.toHaveBeenCalled();
@@ -349,7 +349,7 @@ describe('SelfCustodialWalletProvider', () => {
       addSdkEventListener: mockAddSdkEventListener,
     });
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await fireInitialSynced(listener);
 
@@ -369,7 +369,7 @@ describe('SelfCustodialWalletProvider', () => {
       addSdkEventListener: mockAddSdkEventListener,
     });
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await fireInitialSynced(listener);
 
@@ -400,7 +400,7 @@ describe('SelfCustodialWalletProvider', () => {
     getSelfCustodialWalletSnapshot.mockRejectedValueOnce(new Error('refresh failed'));
     getSelfCustodialWalletSnapshot.mockResolvedValue({ wallets: [], hasMore: false });
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(getSelfCustodialWalletSnapshot).toHaveBeenCalled();
@@ -421,7 +421,7 @@ describe('SelfCustodialWalletProvider', () => {
     });
     const { getSelfCustodialWalletSnapshot } = getWalletSnapshotMocks();
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await fireInitialSynced(listener);
 
@@ -447,7 +447,7 @@ describe('SelfCustodialWalletProvider', () => {
     });
     const { getSelfCustodialWalletSnapshot } = getWalletSnapshotMocks();
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await fireInitialSynced(listener);
 
@@ -483,7 +483,7 @@ describe('SelfCustodialWalletProvider', () => {
     );
     getSelfCustodialWalletSnapshot.mockResolvedValue({ wallets: [], hasMore: false });
 
-    renderHook(() => useSelfCustodialWallet(), { wrapper });
+    await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(mockAddSdkEventListener).toHaveBeenCalled();
@@ -512,13 +512,13 @@ describe('SelfCustodialWalletProvider', () => {
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
     mockInitSdk.mockResolvedValue(mockSdk);
 
-    const { unmount } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { unmount } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(mockAddSdkEventListener).toHaveBeenCalled();
     });
 
-    unmount();
+    await unmount();
 
     await waitFor(() => {
       expect(mockRemoveSdkEventListener).toHaveBeenCalledWith(mockSdk, 'listener-id');
@@ -541,13 +541,13 @@ describe('SelfCustodialWalletProvider', () => {
         }),
     );
 
-    const { unmount } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { unmount } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(mockInitSdk).toHaveBeenCalled();
     });
 
-    unmount();
+    await unmount();
     resolveInit?.(mockSdk);
 
     await waitFor(() => {
@@ -574,13 +574,13 @@ describe('SelfCustodialWalletProvider', () => {
         }),
     );
 
-    const { unmount } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { unmount } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(mockAddSdkEventListener).toHaveBeenCalled();
     });
 
-    unmount();
+    await unmount();
     resolveAddListener?.('listener-id-late');
 
     await waitFor(() => {
@@ -600,7 +600,7 @@ describe('SelfCustodialWalletProvider', () => {
       addSdkEventListener: mockAddSdkEventListener,
     });
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(mockAddSdkEventListener).toHaveBeenCalled();
@@ -627,7 +627,7 @@ describe('SelfCustodialWalletProvider', () => {
       addSdkEventListener: mockAddSdkEventListener,
     });
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(mockAddSdkEventListener).toHaveBeenCalled();
@@ -658,7 +658,7 @@ describe('SelfCustodialWalletProvider', () => {
 
     const { getSelfCustodialWalletSnapshot } = getWalletSnapshotMocks();
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await fireInitialSynced(listener);
 
@@ -697,7 +697,7 @@ describe('SelfCustodialWalletProvider', () => {
     ).getOnlineState;
     getOnlineStateMock.mockResolvedValue('online');
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(result.current.status).toBe(ActiveWalletStatus.Error);
@@ -726,7 +726,7 @@ describe('SelfCustodialWalletProvider', () => {
     ).getOnlineState;
     getOnlineStateMock.mockResolvedValue('online');
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await fireInitialSynced(listener);
 
@@ -764,7 +764,7 @@ describe('SelfCustodialWalletProvider', () => {
     });
     mockGetUserSettings.mockRejectedValue(new Error('settings boom'));
 
-    renderHook(() => useSelfCustodialWallet(), { wrapper });
+    await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     // logSdkEvent at Error level owns recording (with session dedup) since the
     // boundary refactor; no separate direct recordError.
@@ -792,7 +792,7 @@ describe('SelfCustodialWalletProvider', () => {
       '@app/self-custodial/providers/is-online',
     ).getOnlineState;
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await fireInitialSynced(listener);
 
@@ -828,7 +828,7 @@ describe('SelfCustodialWalletProvider', () => {
 
     const { getSelfCustodialWalletSnapshot } = getWalletSnapshotMocks();
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await fireInitialSynced(listener);
 
@@ -898,7 +898,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
           }),
       );
 
-      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       // settle the async init so refreshWallets runs and the hung snapshot arms withTimeout
       await flushEffects();
@@ -951,7 +951,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
           }),
       );
 
-      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       // settle the async init so refreshWallets runs and the slow snapshot arms withTimeout
       await flushEffects();
@@ -1000,7 +1000,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
     // doesn't flip status back to Ready before the assertion lands.
     snapshot.getSelfCustodialWalletSnapshot.mockRejectedValue(new Error('snapshot failed'));
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(result.current.status).toBe(ActiveWalletStatus.Error);
@@ -1028,7 +1028,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
       hasMore: false,
     });
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(result.current.hasMoreTransactions).toBe(true);
@@ -1054,13 +1054,13 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
     const fakeSdk = { id: 'fake-sdk' };
 
-    const { unmount } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { unmount } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(mockInitSdk).toHaveBeenCalled();
     });
 
-    unmount();
+    await unmount();
 
     await act(async () => {
       resolveInit(fakeSdk);
@@ -1093,7 +1093,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
       hasMore: true,
     });
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await fireInitialSynced(listener);
 
@@ -1131,7 +1131,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
     mockValidate.mockResolvedValueOnce(false);
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(result.current.status).toBe(ActiveWalletStatus.Error);
@@ -1153,7 +1153,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
 
     mockGetMnemonicForAccount.mockResolvedValue(null);
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
@@ -1182,7 +1182,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
     mockInitSdk.mockResolvedValue({});
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(result.current.status).toBe(ActiveWalletStatus.Offline);
@@ -1211,7 +1211,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
     mockInitSdk.mockResolvedValue({});
 
-    renderHook(() => useSelfCustodialWallet(), { wrapper });
+    await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     // Flush pending async init
     await act(async () => {
@@ -1262,7 +1262,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
     mockInitSdk.mockResolvedValue({});
 
-    renderHook(() => useSelfCustodialWallet(), { wrapper });
+    await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await act(async () => {
       await Promise.resolve();
@@ -1299,7 +1299,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
     mockInitSdk.mockResolvedValue({});
 
-    const { unmount } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { unmount } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await act(async () => {
       await Promise.resolve();
@@ -1307,7 +1307,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
       await Promise.resolve();
     });
 
-    unmount();
+    await unmount();
     const afterUnmount = snapshot.getSelfCustodialWalletSnapshot.mock.calls.length;
 
     // Advance several intervals after unmount — should not trigger more calls
@@ -1345,7 +1345,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
     mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
     mockInitSdk.mockResolvedValue({});
 
-    renderHook(() => useSelfCustodialWallet(), { wrapper });
+    await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => {
       expect(addEventListenerSpy).toHaveBeenCalled();
@@ -1381,7 +1381,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
         sparkPrivateModeEnabled: false,
       });
 
-      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => expect(result.current.sdk).toBeTruthy());
       await waitFor(() => expect(mockGetUserSettings).toHaveBeenCalled());
@@ -1396,7 +1396,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
         sparkPrivateModeEnabled: false,
       });
 
-      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => expect(result.current.sdk).toBeTruthy());
       await waitFor(() => expect(result.current.isStableBalanceActive).toBe(true));
@@ -1410,7 +1410,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
         sparkPrivateModeEnabled: false,
       });
 
-      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => expect(result.current.sdk).toBeTruthy());
       await waitFor(() => expect(result.current.isStableBalanceActive).toBe(false));
@@ -1430,7 +1430,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
     it('refreshStableBalanceActive() is a no-op when the SDK is not connected', async () => {
       mockGetMnemonicForAccount.mockResolvedValue(null);
 
-      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => expect(result.current.status).toBe(ActiveWalletStatus.Unavailable));
 
@@ -1451,7 +1451,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
         sparkPrivateModeEnabled: false,
       });
 
-      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => expect(result.current.sdk).toBeTruthy());
       await waitFor(() => expect(result.current.isStableBalanceActive).toBe(true));
@@ -1474,7 +1474,7 @@ describe('SelfCustodialWalletProvider — async ops, connectivity & polling', ()
         sparkPrivateModeEnabled: false,
       });
 
-      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => expect(result.current.sdk).toBeTruthy());
       await waitFor(() => expect(mockGetUserSettings).toHaveBeenCalled());
@@ -1526,11 +1526,11 @@ describe('SelfCustodialWalletProvider — stale-write safety', () => {
         }),
     );
 
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
     await waitFor(() => expect(mockAddSdkEventListener).toHaveBeenCalled());
 
-    act(() => {
+    await act(() => {
       result.current.retry();
     });
 
@@ -1564,7 +1564,7 @@ describe('SelfCustodialWalletProvider — stale-write safety', () => {
         lightningAddress: 'alice@blink.sv',
       });
 
-      renderHook(() => useSelfCustodialWallet(), { wrapper });
+      await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => {
         expect(mockSetSelfCustodialLightningAddress).toHaveBeenCalledWith(
@@ -1580,7 +1580,7 @@ describe('SelfCustodialWalletProvider — stale-write safety', () => {
     it('skips both persist and reload when getLightningAddress resolves to null', async () => {
       mockGetLightningAddress.mockResolvedValue(null);
 
-      renderHook(() => useSelfCustodialWallet(), { wrapper });
+      await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => {
         expect(mockGetLightningAddress).toHaveBeenCalled();
@@ -1596,7 +1596,7 @@ describe('SelfCustodialWalletProvider — stale-write safety', () => {
     it('swallows getLightningAddress rejection without persisting or reloading', async () => {
       mockGetLightningAddress.mockRejectedValue(new Error('LN lookup down'));
 
-      renderHook(() => useSelfCustodialWallet(), { wrapper });
+      await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => {
         expect(mockGetLightningAddress).toHaveBeenCalled();
@@ -1612,7 +1612,7 @@ describe('SelfCustodialWalletProvider — stale-write safety', () => {
     it('reports the resolve-side rejection to crashlytics with operation context', async () => {
       mockGetLightningAddress.mockRejectedValue(new Error('LN lookup down'));
 
-      renderHook(() => useSelfCustodialWallet(), { wrapper });
+      await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => {
         expect(mockCrashlyticsRecordError).toHaveBeenCalledWith(
@@ -1629,7 +1629,7 @@ describe('SelfCustodialWalletProvider — stale-write safety', () => {
         inner: ['dns error'],
       });
 
-      renderHook(() => useSelfCustodialWallet(), { wrapper });
+      await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => {
         expect(mockGetLightningAddress).toHaveBeenCalled();
@@ -1653,7 +1653,7 @@ describe('SelfCustodialWalletProvider — stale-write safety', () => {
       });
       mockSetSelfCustodialLightningAddress.mockRejectedValue(new Error('storage write-locked'));
 
-      renderHook(() => useSelfCustodialWallet(), { wrapper });
+      await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => {
         expect(mockSetSelfCustodialLightningAddress).toHaveBeenCalledWith(
@@ -1672,7 +1672,7 @@ describe('SelfCustodialWalletProvider — stale-write safety', () => {
       });
       mockSetSelfCustodialLightningAddress.mockRejectedValue(new Error('storage write-locked'));
 
-      renderHook(() => useSelfCustodialWallet(), { wrapper });
+      await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => {
         expect(mockCrashlyticsRecordError).toHaveBeenCalledWith(
@@ -1686,7 +1686,7 @@ describe('SelfCustodialWalletProvider — stale-write safety', () => {
     it('reports the refresh-side rejection to crashlytics when updateCurrentSelfCustodialAccount fails', async () => {
       mockGetLightningAddress.mockResolvedValueOnce({ lightningAddress: null });
 
-      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
 
       await waitFor(() => {
         expect(mockGetLightningAddress).toHaveBeenCalled();
@@ -1730,7 +1730,7 @@ describe('SelfCustodialWalletProvider — lightning address refresh and teardown
   });
 
   it('updateCurrentSelfCustodialAccount stores, persists and reloads a newly resolved address', async () => {
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
     await waitFor(() => expect(result.current.connectedAccountId).not.toBeNull());
     await waitFor(() => expect(mockGetLightningAddress).toHaveBeenCalledTimes(1));
     const reloadsBefore = mockListSelfCustodialAccounts.mock.calls.length;
@@ -1749,7 +1749,7 @@ describe('SelfCustodialWalletProvider — lightning address refresh and teardown
   });
 
   it('updateCurrentSelfCustodialAccount clears and persists a null address when the SDK has none', async () => {
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
     await waitFor(() => expect(result.current.connectedAccountId).not.toBeNull());
     await waitFor(() => expect(mockGetLightningAddress).toHaveBeenCalledTimes(1));
 
@@ -1767,7 +1767,7 @@ describe('SelfCustodialWalletProvider — lightning address refresh and teardown
 
   it('updateCurrentSelfCustodialAccount does nothing while no SDK is connected', async () => {
     mockGetMnemonicForAccount.mockResolvedValue(null);
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
     await waitFor(() => expect(result.current.status).toBe(ActiveWalletStatus.Unavailable));
 
     await act(async () => {
@@ -1779,7 +1779,7 @@ describe('SelfCustodialWalletProvider — lightning address refresh and teardown
   });
 
   it('stringifies a non-Error rejection in the refresh failure report', async () => {
-    const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
     await waitFor(() => expect(result.current.connectedAccountId).not.toBeNull());
     await waitFor(() => expect(mockGetLightningAddress).toHaveBeenCalledTimes(1));
 
@@ -1804,10 +1804,10 @@ describe('SelfCustodialWalletProvider — lightning address refresh and teardown
         }),
     );
 
-    const { unmount } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { unmount } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
     await waitFor(() => expect(mockGetLightningAddress).toHaveBeenCalledTimes(1));
 
-    unmount();
+    await unmount();
     await act(async () => {
       resolveAddress({ lightningAddress: 'late@blink.sv' });
     });
@@ -1827,10 +1827,10 @@ describe('SelfCustodialWalletProvider — lightning address refresh and teardown
         }),
     );
 
-    const { unmount } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+    const { unmount } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
     await waitFor(() => expect(mockSetSelfCustodialLightningAddress).toHaveBeenCalled());
 
-    unmount();
+    await unmount();
     await act(async () => {
       finishPersist();
     });
@@ -1843,7 +1843,7 @@ describe('SelfCustodialWalletProvider — lightning address refresh and teardown
     mockUseIsAuthed.mockReturnValue(true);
     mockState.activeAccountId = 'custodial-default';
     try {
-      const { result } = renderHook(() => useSelfCustodialWallet(), { wrapper });
+      const { result } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
       await flushEffects();
 
       expect(mockGetMnemonicForAccount).not.toHaveBeenCalled();
@@ -1859,7 +1859,7 @@ describe('SelfCustodialWalletProvider — lightning address refresh and teardown
 
 describe('useSelfCustodialWallet outside a provider', () => {
   it('returns the unavailable default state whose actions are inert', async () => {
-    const { result } = renderHook(() => useSelfCustodialWallet());
+    const { result } = await renderHook(() => useSelfCustodialWallet());
 
     expect(result.current).toEqual(
       expect.objectContaining({

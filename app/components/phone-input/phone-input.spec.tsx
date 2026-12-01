@@ -1,5 +1,5 @@
 import { PhoneInput } from '@app/components/phone-input/phone-input';
-import { createTheme, Input, ThemeProvider } from '@rn-vui/themed';
+import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { type StyleProp, StyleSheet, TextInput, type ViewStyle } from 'react-native';
@@ -26,18 +26,28 @@ jest.mock('@app/graphql/generated', () => ({
 
 /** Only the theme is needed: every data source PhoneInput reads is mocked above, and the
  *  full screen context would spin up providers that log act warnings for no gain here. */
-const renderInput = (node: React.ReactElement) =>
+const renderInput = async (node: React.ReactElement) =>
   render(<ThemeProvider theme={createTheme({})}>{node}</ThemeProvider>);
 
 /** What `disabledInput` amounts to in the stylesheet, which is all a caller can observe. */
 const DIMMED_STYLE = { opacity: 0.6 };
 
-/** The query needs a plain component type, and rn-vui types `Input`'s ref as the bare
- *  TextInput underneath it, which does not fit one. Only the style prop is read here. */
-const ThemedInput = Input as unknown as React.ComponentType<{
+/** Records the style props PhoneInput hands the themed Input, which still renders. */
+const mockThemedInputProps = jest.fn();
+jest.mock('@rn-vui/themed', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual<typeof import('@rn-vui/themed')>('@rn-vui/themed');
+  const Input = ReactActual.forwardRef((props: Record<string, unknown>, ref) => {
+    mockThemedInputProps(props);
+    return ReactActual.createElement(actual.Input as React.ElementType, { ...props, ref });
+  });
+  return { ...actual, Input };
+});
+
+const themedInputProps = (): {
   containerStyle: StyleProp<ViewStyle>;
   inputContainerStyle: StyleProp<ViewStyle>;
-}>;
+} => mockThemedInputProps.mock.lastCall?.[0];
 
 describe('PhoneInput', () => {
   beforeEach(() => {
@@ -48,8 +58,8 @@ describe('PhoneInput', () => {
     });
   });
 
-  it('delegates the country button to the shared picker', () => {
-    renderInput(<PhoneInput value="" onChangeText={jest.fn()} />);
+  it('delegates the country button to the shared picker', async () => {
+    await renderInput(<PhoneInput value="" onChangeText={jest.fn()} />);
 
     expect(mockCountryCodePicker).toHaveBeenCalled();
     const [props] = mockCountryCodePicker.mock.calls.at(-1) ?? [];
@@ -57,26 +67,25 @@ describe('PhoneInput', () => {
     expect(props.countryCodes).toEqual(['SV', 'US']);
   });
 
-  it('hands the picker an empty country list until the query answers', () => {
+  it('hands the picker an empty country list until the query answers', async () => {
     mockSupportedCountries.mockReturnValue({ data: undefined });
 
-    renderInput(<PhoneInput value="" onChangeText={jest.fn()} />);
+    await renderInput(<PhoneInput value="" onChangeText={jest.fn()} />);
 
     const [props] = mockCountryCodePicker.mock.calls.at(-1) ?? [];
     expect(props.countryCodes).toEqual([]);
   });
 
-  it('shows the skeleton instead of the picker while the location resolves', () => {
+  it('shows the skeleton instead of the picker while the location resolves', async () => {
     mockDeviceLocation.mockReturnValue({ countryCode: undefined, loading: true });
 
-    renderInput(<PhoneInput value="" onChangeText={jest.fn()} />);
+    await renderInput(<PhoneInput value="" onChangeText={jest.fn()} />);
 
     expect(mockCountryCodePicker).not.toHaveBeenCalled();
   });
 
-  it("leaves the row's free space to the phone field, not to the country button", () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = renderInput(<PhoneInput value="" onChangeText={jest.fn()} />);
+  it("leaves the row's free space to the phone field, not to the country button", async () => {
+    await renderInput(<PhoneInput value="" onChangeText={jest.fn()} />);
 
     /** The phone auth screens each grew their own copy of this button and ended up with
      *  two halves fighting over the row, which left the number unreadably narrow. This
@@ -90,25 +99,22 @@ describe('PhoneInput', () => {
     expect(button.width).toBeUndefined();
     expect(button.flexBasis).toBeUndefined();
 
-    const field = StyleSheet.flatten(UNSAFE_getByType(ThemedInput).props.containerStyle);
-    expect(field.flex).toBe(1);
+    const field = StyleSheet.flatten(themedInputProps().containerStyle);
+    expect(field?.flex).toBe(1);
   });
 
-  it('dims both halves of the field when the caller disables it', () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = renderInput(
-      <PhoneInput value="" isDisabled={true} onChangeText={jest.fn()} />,
-    );
+  it('dims both halves of the field when the caller disables it', async () => {
+    await renderInput(<PhoneInput value="" isDisabled={true} onChangeText={jest.fn()} />);
 
     const [props] = mockCountryCodePicker.mock.calls.at(-1) ?? [];
     expect(props.buttonStyle).toContainEqual(DIMMED_STYLE);
-    expect(UNSAFE_getByType(ThemedInput).props.inputContainerStyle).toContainEqual(DIMMED_STYLE);
+    expect(themedInputProps().inputContainerStyle).toContainEqual(DIMMED_STYLE);
   });
 
-  it('reports the country and the formatted number to its caller', () => {
+  it('reports the country and the formatted number to its caller', async () => {
     const onChangeInfo = jest.fn();
 
-    renderInput(
+    await renderInput(
       <PhoneInput value="78662557" onChangeText={jest.fn()} onChangeInfo={onChangeInfo} />,
     );
 
@@ -121,21 +127,21 @@ describe('PhoneInput', () => {
     );
   });
 
-  it('reports nothing while there is no country to report', () => {
+  it('reports nothing while there is no country to report', async () => {
     mockDeviceLocation.mockReturnValue({ countryCode: undefined, loading: false });
     const onChangeInfo = jest.fn();
 
-    renderInput(<PhoneInput value="" onChangeText={jest.fn()} onChangeInfo={onChangeInfo} />);
+    await renderInput(<PhoneInput value="" onChangeText={jest.fn()} onChangeInfo={onChangeInfo} />);
 
     expect(onChangeInfo).toHaveBeenCalledWith(null);
   });
 
-  it('adopts the country the user picks', () => {
+  it('adopts the country the user picks', async () => {
     const onChangeInfo = jest.fn();
-    renderInput(<PhoneInput value="" onChangeText={jest.fn()} onChangeInfo={onChangeInfo} />);
+    await renderInput(<PhoneInput value="" onChangeText={jest.fn()} onChangeInfo={onChangeInfo} />);
 
     const [props] = mockCountryCodePicker.mock.calls.at(-1) ?? [];
-    act(() => {
+    await act(() => {
       (props.onSelect as (country: { cca2: string }) => void)({ cca2: 'US' });
     });
 
@@ -144,15 +150,15 @@ describe('PhoneInput', () => {
     );
   });
 
-  const expectRefocus = (handler: 'onClose' | 'onSelect', delay: number) => {
+  const expectRefocus = async (handler: 'onClose' | 'onSelect', delay: number) => {
     jest.useFakeTimers();
     const focus = jest.spyOn(TextInput.prototype, 'focus');
     try {
-      renderInput(<PhoneInput value="" onChangeText={jest.fn()} />);
+      await renderInput(<PhoneInput value="" onChangeText={jest.fn()} />);
       const [props] = mockCountryCodePicker.mock.calls.at(-1) ?? [];
       focus.mockClear();
 
-      act(() => {
+      await act(() => {
         (props[handler] as (arg?: unknown) => void)({ cca2: 'US' });
         jest.advanceTimersByTime(delay);
       });
@@ -164,31 +170,31 @@ describe('PhoneInput', () => {
     }
   };
 
-  it('returns focus to the field after the picker closes', () => {
-    expectRefocus('onClose', 300);
+  it('returns focus to the field after the picker closes', async () => {
+    await expectRefocus('onClose', 300);
   });
 
-  it('returns focus to the field after a country is chosen', () => {
-    expectRefocus('onSelect', 100);
+  it('returns focus to the field after a country is chosen', async () => {
+    await expectRefocus('onSelect', 100);
   });
 
-  it('adopts the country of a number typed with its international prefix', () => {
+  it('adopts the country of a number typed with its international prefix', async () => {
     const onChangeText = jest.fn();
     const onChangeInfo = jest.fn();
-    const { getByTestId } = renderInput(
+    const { getByTestId } = await renderInput(
       <PhoneInput value="" onChangeText={onChangeText} onChangeInfo={onChangeInfo} />,
     );
 
-    fireEvent.changeText(getByTestId('telephoneNumber'), '+14155552671');
+    await fireEvent.changeText(getByTestId('telephoneNumber'), '+14155552671');
 
     expect(onChangeText).toHaveBeenCalledWith('+14155552671');
     expect(onChangeInfo).toHaveBeenLastCalledWith(expect.objectContaining({ countryCode: 'US' }));
   });
 
-  it('adopts the country of a number it is handed already written', () => {
+  it('adopts the country of a number it is handed already written', async () => {
     const onChangeInfo = jest.fn();
 
-    renderInput(
+    await renderInput(
       <PhoneInput value="+14155552671" onChangeText={jest.fn()} onChangeInfo={onChangeInfo} />,
     );
 
@@ -199,10 +205,10 @@ describe('PhoneInput', () => {
     );
   });
 
-  it("leaves a handed-in number's country alone when the caller pins the country", () => {
+  it("leaves a handed-in number's country alone when the caller pins the country", async () => {
     const onChangeInfo = jest.fn();
 
-    renderInput(
+    await renderInput(
       <PhoneInput
         value="+14155552671"
         keepCountryCode={true}
@@ -214,9 +220,9 @@ describe('PhoneInput', () => {
     expect(onChangeInfo).toHaveBeenLastCalledWith(expect.objectContaining({ countryCode: 'SV' }));
   });
 
-  it('keeps the chosen country when the caller pins it', () => {
+  it('keeps the chosen country when the caller pins it', async () => {
     const onChangeInfo = jest.fn();
-    const { getByTestId } = renderInput(
+    const { getByTestId } = await renderInput(
       <PhoneInput
         value=""
         keepCountryCode={true}
@@ -225,35 +231,33 @@ describe('PhoneInput', () => {
       />,
     );
 
-    fireEvent.changeText(getByTestId('telephoneNumber'), '+14155552671');
+    await fireEvent.changeText(getByTestId('telephoneNumber'), '+14155552671');
 
     expect(onChangeInfo).toHaveBeenLastCalledWith(expect.objectContaining({ countryCode: 'SV' }));
   });
 
-  it('keeps the detected country while the typed number names none', () => {
+  it('keeps the detected country while the typed number names none', async () => {
     const onChangeText = jest.fn();
     const onChangeInfo = jest.fn();
-    const { getByTestId } = renderInput(
+    const { getByTestId } = await renderInput(
       <PhoneInput value="" onChangeText={onChangeText} onChangeInfo={onChangeInfo} />,
     );
 
-    fireEvent.changeText(getByTestId('telephoneNumber'), '7');
+    await fireEvent.changeText(getByTestId('telephoneNumber'), '7');
 
     expect(onChangeText).toHaveBeenCalledWith('7');
     expect(onChangeInfo).toHaveBeenLastCalledWith(expect.objectContaining({ countryCode: 'SV' }));
   });
 
-  it("paints both halves with the caller's background colour", () => {
-    const rendered = renderInput(
-      <PhoneInput value="" bgColor="#123456" onChangeText={jest.fn()} />,
-    );
+  it("paints both halves with the caller's background colour", async () => {
+    await renderInput(<PhoneInput value="" bgColor="#123456" onChangeText={jest.fn()} />);
 
     const [props] = mockCountryCodePicker.mock.calls.at(-1) ?? [];
     expect(StyleSheet.flatten(props.buttonStyle as StyleProp<ViewStyle>)).toEqual(
       expect.objectContaining({ backgroundColor: '#123456' }),
     );
-    expect(
-      StyleSheet.flatten(rendered.UNSAFE_getByType(ThemedInput).props.inputContainerStyle),
-    ).toEqual(expect.objectContaining({ backgroundColor: '#123456' }));
+    expect(StyleSheet.flatten(themedInputProps().inputContainerStyle)).toEqual(
+      expect.objectContaining({ backgroundColor: '#123456' }),
+    );
   });
 });

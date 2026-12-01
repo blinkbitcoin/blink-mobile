@@ -98,15 +98,15 @@ const uiProps = (): UiProps => {
   return mockUiProps;
 };
 
-const press = (...keys: Key[]) => {
+const press = async (...keys: Key[]) => {
   for (const key of keys) {
-    act(() => uiProps().onKeyPress(key));
+    await act(() => uiProps().onKeyPress(key));
   }
 };
 
 const DEBOUNCE_MS = 600;
 
-const settle = () => act(() => jest.advanceTimersByTime(DEBOUNCE_MS));
+const settle = async () => act(() => jest.advanceTimersByTime(DEBOUNCE_MS));
 
 // BTC is worth a tenth of a cent per sat here, so conversions are visible in
 // the assertions; USD and the display currency are the same money.
@@ -183,7 +183,7 @@ const focusOn = (
 
 type ScreenProps = Partial<AmountInputScreenProps>;
 
-const renderScreen = (props: ScreenProps = {}) => {
+const renderScreen = async (props: ScreenProps = {}) => {
   const onAmountChange = jest.fn();
   const onSetFormattedAmount = jest.fn();
   const element = (overrides: ScreenProps) => (
@@ -197,12 +197,12 @@ const renderScreen = (props: ScreenProps = {}) => {
       {...overrides}
     />
   );
-  const utils = render(element({}));
+  const utils = await render(element({}));
   return {
     ...utils,
     onAmountChange,
     onSetFormattedAmount,
-    rerenderWith: (overrides: ScreenProps) => utils.rerender(element(overrides)),
+    rerenderWith: async (overrides: ScreenProps) => utils.rerender(element(overrides)),
     lastFormatted: (): InputValues => onSetFormattedAmount.mock.calls.at(-1)?.[0],
   };
 };
@@ -220,15 +220,15 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
   });
 
   describe('typing', () => {
-    it('reports typing at the first key only and the end of typing once the debounce fires', () => {
+    it('reports typing at the first key only and the end of typing once the debounce fires', async () => {
       const onTypingChange = jest.fn();
-      const { onAmountChange } = renderScreen({ onTypingChange });
+      const { onAmountChange } = await renderScreen({ onTypingChange });
 
-      press(Key[1], Key[2]);
+      await press(Key[1], Key[2]);
       expect(onTypingChange.mock.calls).toEqual([[true, null]]);
       expect(onAmountChange).not.toHaveBeenCalled();
 
-      settle();
+      await settle();
 
       expect(onTypingChange.mock.calls).toEqual([
         [true, null],
@@ -238,72 +238,72 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
       expect(onAmountChange).toHaveBeenCalledWith(display(1200));
     });
 
-    it('pushes the formatted number pad to the parent on each key while typing', () => {
-      const { lastFormatted } = renderScreen();
+    it('pushes the formatted number pad to the parent on each key while typing', async () => {
+      const { lastFormatted } = await renderScreen();
 
-      press(Key[1]);
+      await press(Key[1]);
       expect(lastFormatted().formattedAmount).toBe('1');
 
-      press(Key.Decimal, Key[5]);
+      await press(Key.Decimal, Key[5]);
       expect(lastFormatted().formattedAmount).toBe('1.5');
     });
 
-    it('does not push again while typing when nothing the parent sees changed', () => {
-      const { onSetFormattedAmount, rerenderWith } = renderScreen();
+    it('does not push again while typing when nothing the parent sees changed', async () => {
+      const { onSetFormattedAmount, rerenderWith } = await renderScreen();
 
-      press(Key[1]);
+      await press(Key[1]);
       const calls = onSetFormattedAmount.mock.calls.length;
 
       // A new inputValues object with the same content re-runs the effect
-      rerenderWith({ inputValues: makeInputValues() });
+      await rerenderWith({ inputValues: makeInputValues() });
 
       expect(onSetFormattedAmount).toHaveBeenCalledTimes(calls);
     });
 
-    it('clears the error while typing and only validates once typing stops', () => {
-      const { getByTestId } = renderScreen({ maxAmount: display(500) });
+    it('clears the error while typing and only validates once typing stops', async () => {
+      const { getByTestId } = await renderScreen({ maxAmount: display(500) });
 
-      press(Key[9]);
+      await press(Key[9]);
       expect(getByTestId('error-message').props.children).toBe('');
 
-      settle();
+      await settle();
       expect(getByTestId('error-message').props.children).toBe(
         'Maximum amount exceeded: 500 DisplayCurrency',
       );
     });
 
-    it('disables backspace on an empty pad and decimal once a decimal is typed', () => {
-      renderScreen();
+    it('disables backspace on an empty pad and decimal once a decimal is typed', async () => {
+      await renderScreen();
       expect([...uiProps().disabledKeys]).toEqual([Key.Backspace]);
 
-      press(Key[1], Key.Decimal);
+      await press(Key[1], Key.Decimal);
       expect([...uiProps().disabledKeys]).toEqual([Key.Decimal]);
     });
 
-    it('passes disabled through and defaults it to false', () => {
-      renderScreen();
+    it('passes disabled through and defaults it to false', async () => {
+      await renderScreen();
       expect(uiProps().disabled).toBe(false);
     });
 
-    it('calls onAfterRecalc after every recalculation', () => {
+    it('calls onAfterRecalc after every recalculation', async () => {
       const onAfterRecalc = jest.fn();
-      renderScreen({ onAfterRecalc });
+      await renderScreen({ onAfterRecalc });
 
-      press(Key[3]);
-      settle();
+      await press(Key[3]);
+      await settle();
 
       expect(onAfterRecalc).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('recalculation', () => {
-    it("converts the typed amount into each input's currency, approximating the others", () => {
-      const { lastFormatted, onAmountChange } = renderScreen({
+    it("converts the typed amount into each input's currency, approximating the others", async () => {
+      const { lastFormatted, onAmountChange } = await renderScreen({
         focusedInput: focusOn(ConvertInputType.TO, usd(0)),
       });
 
-      press(Key[2]);
-      settle();
+      await press(Key[2]);
+      await settle();
 
       expect(onAmountChange).toHaveBeenLastCalledWith(usd(200));
       expect(lastFormatted()).toEqual({
@@ -332,37 +332,37 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
       });
     });
 
-    it("keeps the parent's formatted amount frozen while lockFormattingUntilBlur is on", () => {
-      const { lastFormatted } = renderScreen({
+    it("keeps the parent's formatted amount frozen while lockFormattingUntilBlur is on", async () => {
+      const { lastFormatted } = await renderScreen({
         lockFormattingUntilBlur: true,
         focusedInput: focusOn(ConvertInputType.CURRENCY, display(0)),
       });
 
-      press(Key[1], Key.Decimal);
-      settle();
+      await press(Key[1], Key.Decimal);
+      await settle();
 
       // Formatted from the recalculated amount this would read "1.00"; frozen
       // it keeps what the pad showed: "1."
       expect(lastFormatted().formattedAmount).toBe('1.');
     });
 
-    it('reformats from the recalculated amount when formatting is not locked', () => {
-      const { lastFormatted } = renderScreen({
+    it('reformats from the recalculated amount when formatting is not locked', async () => {
+      const { lastFormatted } = await renderScreen({
         focusedInput: focusOn(ConvertInputType.CURRENCY, display(0)),
       });
 
-      press(Key[1], Key.Decimal);
-      settle();
+      await press(Key[1], Key.Decimal);
+      await settle();
 
       expect(lastFormatted().formattedAmount).toBe('1.00');
     });
 
-    it('does nothing when the pad is emptied before anything was pushed', () => {
-      const { onAmountChange, onSetFormattedAmount } = renderScreen({
+    it('does nothing when the pad is emptied before anything was pushed', async () => {
+      const { onAmountChange, onSetFormattedAmount } = await renderScreen({
         initialAmount: display(0),
       });
 
-      settle();
+      await settle();
 
       expect(onAmountChange).not.toHaveBeenCalled();
       expect(onSetFormattedAmount).not.toHaveBeenCalled();
@@ -372,15 +372,15 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
       ['the from input', { from: btc(3000), to: usd(300) }, btc(3000)],
       ['the to input', { from: btc(0), to: usd(300) }, usd(300)],
       ['the currency input', { from: btc(0), to: usd(0), currency: display(0) }, display(0)],
-    ])("falls back to %s's amount when the pad is cleared", (_label, amounts, expected) => {
+    ])("falls back to %s's amount when the pad is cleared", async (_label, amounts, expected) => {
       const inputValues = makeInputValues(amounts);
-      const { onAmountChange, lastFormatted } = renderScreen({
+      const { onAmountChange, lastFormatted } = await renderScreen({
         inputValues,
         focusedInput: focusOn(ConvertInputType.CURRENCY, display(0)),
       });
 
-      press(Key[1], Key.Backspace);
-      settle();
+      await press(Key[1], Key.Backspace);
+      await settle();
 
       expect(onAmountChange).toHaveBeenLastCalledWith(expected);
       // An empty pad blanks every formatted field
@@ -390,13 +390,13 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
       expect(lastFormatted().currencyInput.formattedAmount).toBe('');
     });
 
-    it('blanks the formatted fields when a zero amount is typed', () => {
-      const { lastFormatted, onAmountChange } = renderScreen({
+    it('blanks the formatted fields when a zero amount is typed', async () => {
+      const { lastFormatted, onAmountChange } = await renderScreen({
         focusedInput: focusOn(ConvertInputType.FROM, btc(0)),
       });
 
-      press(Key[0]);
-      settle();
+      await press(Key[0]);
+      await settle();
 
       expect(onAmountChange).toHaveBeenLastCalledWith(btc(0));
       // A zero amount formats as an empty pad, so the parent sees "" rather than "0"
@@ -404,57 +404,57 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
       expect(lastFormatted().fromInput.formattedAmount).toBe('');
     });
 
-    it('uses the 600ms default debounce', () => {
-      const { onAmountChange } = renderScreen();
+    it('uses the 600ms default debounce', async () => {
+      const { onAmountChange } = await renderScreen();
 
-      press(Key[1]);
-      act(() => jest.advanceTimersByTime(599));
+      await press(Key[1]);
+      await act(() => jest.advanceTimersByTime(599));
       expect(onAmountChange).not.toHaveBeenCalled();
 
-      act(() => jest.advanceTimersByTime(1));
+      await act(() => jest.advanceTimersByTime(1));
       expect(onAmountChange).toHaveBeenCalledTimes(1);
     });
 
-    it('honours a custom debounce', () => {
-      const { onAmountChange } = renderScreen({ debounceMs: 100 });
+    it('honours a custom debounce', async () => {
+      const { onAmountChange } = await renderScreen({ debounceMs: 100 });
 
-      press(Key[1]);
-      act(() => jest.advanceTimersByTime(100));
+      await press(Key[1]);
+      await act(() => jest.advanceTimersByTime(100));
 
       expect(onAmountChange).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('an initial amount', () => {
-    it('loads it into the pad and recalculates without any typing', () => {
-      const { onAmountChange } = renderScreen({ initialAmount: usd(1234) });
+    it('loads it into the pad and recalculates without any typing', async () => {
+      const { onAmountChange } = await renderScreen({ initialAmount: usd(1234) });
 
-      act(() => uiProps().onKeyPress(Key[5]));
-      settle();
+      await act(() => uiProps().onKeyPress(Key[5]));
+      await settle();
 
       // The pad holds 12.34 with both minor digits used, so the extra "5" is dropped
       expect(onAmountChange).toHaveBeenLastCalledWith(usd(1234));
     });
 
-    it('recalculates on its own after loading', () => {
-      const { onAmountChange, rerenderWith } = renderScreen();
+    it('recalculates on its own after loading', async () => {
+      const { onAmountChange, rerenderWith } = await renderScreen();
 
-      rerenderWith({ initialAmount: btc(25000) });
-      settle();
+      await rerenderWith({ initialAmount: btc(25000) });
+      await settle();
 
       expect(onAmountChange).toHaveBeenLastCalledWith(btc(25000));
     });
   });
 
   describe('focusing an input', () => {
-    it('loads the focused amount into the pad and strips or adds the approximate prefix', () => {
+    it('loads the focused amount into the pad and strips or adds the approximate prefix', async () => {
       const inputValues = makeInputValues({
         from: btc(1000),
         to: usd(100),
         currency: display(100),
         formatted: { from: '~ 1000 sats', to: '$1.00', currency: '~ $1.00' },
       });
-      const { lastFormatted } = renderScreen({
+      const { lastFormatted } = await renderScreen({
         inputValues,
         focusedInput: focusOn(ConvertInputType.FROM, btc(1000)),
       });
@@ -478,7 +478,7 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
 
     it.each([ConvertInputType.FROM, ConvertInputType.TO, ConvertInputType.CURRENCY])(
       'treats missing formatted amounts as empty when focusing %s',
-      (id) => {
+      async (id) => {
         const base = makeInputValues();
         const missing = undefined as unknown as string;
         const inputValues: InputValues = {
@@ -487,7 +487,7 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
           toInput: { ...base.toInput, formattedAmount: missing },
           currencyInput: { ...base.currencyInput, formattedAmount: missing },
         };
-        const { lastFormatted } = renderScreen({
+        const { lastFormatted } = await renderScreen({
           inputValues,
           focusedInput: focusOn(id, display(0)),
         });
@@ -502,15 +502,15 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
       },
     );
 
-    it('formats a sub-unit amount with its leading zeros', () => {
-      const { lastFormatted } = renderScreen({
+    it('formats a sub-unit amount with its leading zeros', async () => {
+      const { lastFormatted } = await renderScreen({
         focusedInput: focusOn(ConvertInputType.TO, usd(5)),
       });
 
       expect(lastFormatted().formattedAmount).toBe('0.05');
     });
 
-    it('drops the minor digits of a currency that hides them', () => {
+    it('drops the minor digits of a currency that hides them', async () => {
       mockCurrencyInfo = {
         ...baseCurrencyInfo,
         DisplayCurrency: {
@@ -518,78 +518,78 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
           showFractionDigits: false,
         },
       };
-      const first = renderScreen({
+      const first = await renderScreen({
         focusedInput: focusOn(ConvertInputType.CURRENCY, display(5)),
       });
       expect(first.lastFormatted().formattedAmount).toBe('0');
-      first.unmount();
+      await first.unmount();
 
-      const second = renderScreen({
+      const second = await renderScreen({
         focusedInput: focusOn(ConvertInputType.CURRENCY, display(1234)),
       });
       expect(second.lastFormatted().formattedAmount).toBe('12');
     });
 
-    it('ignores a re-render that keeps the same focused id, amount and currency', () => {
-      const { onSetFormattedAmount, rerenderWith } = renderScreen({
+    it('ignores a re-render that keeps the same focused id, amount and currency', async () => {
+      const { onSetFormattedAmount, rerenderWith } = await renderScreen({
         focusedInput: focusOn(ConvertInputType.FROM, btc(10)),
       });
       const calls = onSetFormattedAmount.mock.calls.length;
 
-      rerenderWith({ focusedInput: focusOn(ConvertInputType.FROM, btc(10)) });
+      await rerenderWith({ focusedInput: focusOn(ConvertInputType.FROM, btc(10)) });
 
       expect(onSetFormattedAmount).toHaveBeenCalledTimes(calls);
     });
 
-    it('does not push again when a new focus leaves the visible values unchanged', () => {
-      const { onSetFormattedAmount, rerenderWith } = renderScreen({
+    it('does not push again when a new focus leaves the visible values unchanged', async () => {
+      const { onSetFormattedAmount, rerenderWith } = await renderScreen({
         focusedInput: focusOn(ConvertInputType.FROM, btc(0)),
       });
       const calls = onSetFormattedAmount.mock.calls.length;
 
       // Different signature (currency), same formatted output
-      rerenderWith({ focusedInput: focusOn(ConvertInputType.FROM, usd(0)) });
+      await rerenderWith({ focusedInput: focusOn(ConvertInputType.FROM, usd(0)) });
 
       expect(onSetFormattedAmount).toHaveBeenCalledTimes(calls);
     });
 
-    it('does nothing without a focused input', () => {
-      const { onSetFormattedAmount } = renderScreen();
+    it('does nothing without a focused input', async () => {
+      const { onSetFormattedAmount } = await renderScreen();
 
       expect(onSetFormattedAmount).not.toHaveBeenCalled();
     });
 
-    it('recalculates after focusing an input whose amount differs from an empty pad', () => {
-      const { onAmountChange, rerenderWith } = renderScreen({
+    it('recalculates after focusing an input whose amount differs from an empty pad', async () => {
+      const { onAmountChange, rerenderWith } = await renderScreen({
         focusedInput: focusOn(ConvertInputType.TO, usd(700)),
       });
 
       // The forced debounce only arms on the next render
-      rerenderWith({ inputValues: makeInputValues() });
-      settle();
+      await rerenderWith({ inputValues: makeInputValues() });
+      await settle();
 
       expect(onAmountChange).toHaveBeenLastCalledWith(usd(700));
     });
   });
 
   describe('limits', () => {
-    it('shows no error within the limits', () => {
-      const { getByTestId } = renderScreen({
+    it('shows no error within the limits', async () => {
+      const { getByTestId } = await renderScreen({
         maxAmount: display(1000),
         minAmount: display(100),
       });
 
-      press(Key[5]);
-      settle();
+      await press(Key[5]);
+      await settle();
 
       expect(getByTestId('error-message').props.children).toBe('');
     });
 
-    it("reports the maximum in the pad's currency when it is exceeded", () => {
-      const { getByTestId } = renderScreen({ maxAmount: btc(1000) });
+    it("reports the maximum in the pad's currency when it is exceeded", async () => {
+      const { getByTestId } = await renderScreen({ maxAmount: btc(1000) });
 
-      press(Key[2]);
-      settle();
+      await press(Key[2]);
+      await settle();
 
       // 200 cents is 2000 sats, over the 1000 sat maximum, which is shown as 100 cents
       expect(getByTestId('error-message').props.children).toBe(
@@ -598,19 +598,19 @@ describe('AmountInputScreen with the real number pad and debounce', () => {
       expect(convertMoneyAmount).toHaveBeenCalledWith(btc(1000), 'DisplayCurrency');
     });
 
-    it('reports the minimum when a non-zero amount is below it', () => {
-      const { getByTestId } = renderScreen({ minAmount: btc(5000) });
+    it('reports the minimum when a non-zero amount is below it', async () => {
+      const { getByTestId } = await renderScreen({ minAmount: btc(5000) });
 
-      press(Key[2]);
-      settle();
+      await press(Key[2]);
+      await settle();
 
       expect(getByTestId('error-message').props.children).toBe(
         'Minimum amount not met: 500 DisplayCurrency',
       );
     });
 
-    it('does not apply the minimum to an empty pad', () => {
-      const { getByTestId } = renderScreen({ minAmount: display(100) });
+    it('does not apply the minimum to an empty pad', async () => {
+      const { getByTestId } = await renderScreen({ minAmount: display(100) });
 
       expect(getByTestId('error-message').props.children).toBe('');
     });

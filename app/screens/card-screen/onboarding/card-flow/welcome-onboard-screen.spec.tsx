@@ -30,7 +30,7 @@ describe('WelcomeOnboardScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <WelcomeOnboardScreen />
       </ContextForScreen>,
@@ -42,7 +42,7 @@ describe('WelcomeOnboardScreen', () => {
   });
 
   it('displays welcome title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeOnboardScreen />
       </ContextForScreen>,
@@ -54,7 +54,7 @@ describe('WelcomeOnboardScreen', () => {
   });
 
   it('displays subtitle', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeOnboardScreen />
       </ContextForScreen>,
@@ -66,7 +66,7 @@ describe('WelcomeOnboardScreen', () => {
   });
 
   it('displays body1 paragraph', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeOnboardScreen />
       </ContextForScreen>,
@@ -82,7 +82,7 @@ describe('WelcomeOnboardScreen', () => {
   });
 
   it('displays body2 paragraph', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeOnboardScreen />
       </ContextForScreen>,
@@ -98,7 +98,7 @@ describe('WelcomeOnboardScreen', () => {
   });
 
   it("displays let's go button", async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeOnboardScreen />
       </ContextForScreen>,
@@ -110,7 +110,7 @@ describe('WelcomeOnboardScreen', () => {
   });
 
   it('navigates to cardOnboardingIntroducingScreen on button press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <WelcomeOnboardScreen />
       </ContextForScreen>,
@@ -120,7 +120,7 @@ describe('WelcomeOnboardScreen', () => {
 
     const button = getByText("Let's go");
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingIntroducingScreen');

@@ -5,7 +5,7 @@ import { SectionCompleted } from '@app/screens/earns-screen/section-completed';
 import type { RouteProp } from '@react-navigation/native';
 import { fireEvent, render } from '@testing-library/react-native';
 
-import { ContextForScreen, findPressableParent } from '../../../__tests__/screens/helper';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 const mockPopTo = jest.fn();
 jest.mock('@react-navigation/native', () => {
@@ -37,32 +37,32 @@ describe('SectionCompleted', () => {
     LL = i18nObject('en');
   });
 
-  const renderScreen = () =>
+  const renderScreen = async () =>
     render(
       <ContextForScreen>
         <SectionCompleted route={buildRoute({ amount: 0, sectionTitle, isAvailable: false })} />
       </ContextForScreen>,
     );
 
-  it('shows the completed section title', () => {
-    const { getByText } = renderScreen();
+  it('shows the completed section title', async () => {
+    const { getByText } = await renderScreen();
 
     expect(getByText(LL.EarnScreen.sectionsCompleted())).toBeTruthy();
     expect(getByText(sectionTitle)).toBeTruthy();
   });
 
-  it('pops back to the existing Primary tabs from the keep-digging button', () => {
-    const { getByText } = renderScreen();
+  it('pops back to the existing Primary tabs from the keep-digging button', async () => {
+    const { getByText } = await renderScreen();
 
-    fireEvent.press(getByText(LL.EarnScreen.keepDigging()));
+    await fireEvent.press(getByText(LL.EarnScreen.keepDigging()));
 
     expect(mockPopTo).toHaveBeenCalledWith('Primary');
   });
 
-  it('pops back to the existing Primary tabs from the close cross', () => {
-    const { getByTestId } = renderScreen();
+  it('pops back to the existing Primary tabs from the close cross', async () => {
+    const { getByTestId } = await renderScreen();
 
-    fireEvent.press(findPressableParent(getByTestId('icon-close')));
+    await fireEvent.press(getByTestId('icon-close'));
 
     expect(mockPopTo).toHaveBeenCalledWith('Primary');
   });

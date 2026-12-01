@@ -6,14 +6,14 @@ import { Text } from 'react-native';
 const Consumer: React.FC = () => <Text>{useIsAuthed() ? 'authed' : 'anonymous'}</Text>;
 
 describe('useIsAuthed', () => {
-  it('is false outside a provider', () => {
-    render(<Consumer />);
+  it('is false outside a provider', async () => {
+    await render(<Consumer />);
 
     expect(screen.getByText('anonymous')).toBeTruthy();
   });
 
-  it('returns the value given by the provider', () => {
-    render(
+  it('returns the value given by the provider', async () => {
+    await render(
       <IsAuthedContextProvider value={true}>
         <Consumer />
       </IsAuthedContextProvider>,

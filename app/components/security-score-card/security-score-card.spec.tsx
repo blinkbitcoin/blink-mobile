@@ -1,6 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 import { SecurityScoreCard } from '@app/components/security-score-card';
-import { SegmentedProgressBar } from '@app/components/segmented-progress-bar';
 import { computeSecurityScore, deviceSecuritySignals } from '@app/hooks/use-security-score';
 import theme from '@app/rne-theme/theme';
 import { selfCustodialSecuritySignals } from '@app/self-custodial/hooks/use-security-signals';
@@ -9,15 +7,26 @@ import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { type StyleProp, StyleSheet, type TextStyle } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
-const renderWithTheme = (component: React.ReactElement) =>
+const renderWithTheme = async (component: React.ReactElement) =>
   render(<ThemeProvider theme={theme}>{component}</ThemeProvider>);
 
 const flexShrinkOf = (node: ReactTestInstance) =>
   StyleSheet.flatten(node.props.style as StyleProp<TextStyle>)?.flexShrink;
 
 const mockOnSignalPress = jest.fn();
+
+// Stands in for the progress bar with a host element carrying the props the
+// card handed it.
+jest.mock('@app/components/segmented-progress-bar', () => {
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    SegmentedProgressBar: (props: Record<string, unknown>) => (
+      <View testID="segmented-progress-bar" {...props} />
+    ),
+  };
+});
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
@@ -63,8 +72,8 @@ describe('SecurityScoreCard', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the score in the header without spelling out the level', () => {
-    const { getByText, queryByText } = renderWithTheme(
+  it('shows the score in the header without spelling out the level', async () => {
+    const { getByText, queryByText } = await renderWithTheme(
       <SecurityScoreCard score={score()} onSignalPress={mockOnSignalPress} />,
     );
 
@@ -73,29 +82,29 @@ describe('SecurityScoreCard', () => {
   });
 
   /** The level only reaches sighted users through the icon and the colour. */
-  it("names the level in the header's accessibility label", () => {
-    const { getByLabelText } = renderWithTheme(
+  it("names the level in the header's accessibility label", async () => {
+    const { getByLabelText } = await renderWithTheme(
       <SecurityScoreCard score={score()} onSignalPress={mockOnSignalPress} />,
     );
 
     expect(getByLabelText('Security score 0/4 - low')).toBeTruthy();
   });
 
-  it('shows Set on an undone signal and reports presses', () => {
-    const { getByTestId, getAllByText } = renderWithTheme(
+  it('shows Set on an undone signal and reports presses', async () => {
+    const { getByTestId, getAllByText } = await renderWithTheme(
       <SecurityScoreCard score={score()} onSignalPress={mockOnSignalPress} />,
     );
 
     expect(getAllByText('Set')).toHaveLength(4);
-    fireEvent.press(getByTestId('security-score-manualBackup'));
+    await fireEvent.press(getByTestId('security-score-manualBackup'));
 
     expect(mockOnSignalPress).toHaveBeenCalledWith('manualBackup');
   });
 
   /** Inert, but not announced as dimmed: a satisfied signal is not a control
    *  the user is barred from. */
-  it('renders a done toggle-backed signal as Enabled and inert', () => {
-    const { getByTestId, getByText } = renderWithTheme(
+  it('renders a done toggle-backed signal as Enabled and inert', async () => {
+    const { getByTestId, getByText } = await renderWithTheme(
       <SecurityScoreCard
         score={score({ isAppLockEnabled: true })}
         onSignalPress={mockOnSignalPress}
@@ -103,14 +112,14 @@ describe('SecurityScoreCard', () => {
     );
 
     expect(getByText('Enabled')).toBeTruthy();
-    fireEvent.press(getByTestId('security-score-appLock'));
+    await fireEvent.press(getByTestId('security-score-appLock'));
 
     expect(mockOnSignalPress).not.toHaveBeenCalled();
     expect(getByTestId('security-score-appLock').props.accessibilityState?.disabled).toBeFalsy();
   });
 
-  it('switches the header to the high state at full score', () => {
-    const { getByLabelText, queryByText } = renderWithTheme(
+  it('switches the header to the high state at full score', async () => {
+    const { getByLabelText, queryByText } = await renderWithTheme(
       <SecurityScoreCard
         score={score({
           completedMethods: ['cloud', 'manual'],
@@ -125,28 +134,28 @@ describe('SecurityScoreCard', () => {
     expect(queryByText('Set')).toBeNull();
   });
 
-  it('keeps a done backup signal pressable, so backups stay re-triggerable (#3828)', () => {
-    const { getByTestId } = renderWithTheme(
+  it('keeps a done backup signal pressable, so backups stay re-triggerable (#3828)', async () => {
+    const { getByTestId } = await renderWithTheme(
       <SecurityScoreCard
         score={score({ completedMethods: ['cloud'] })}
         onSignalPress={mockOnSignalPress}
       />,
     );
 
-    fireEvent.press(getByTestId('security-score-cloudBackup'));
+    await fireEvent.press(getByTestId('security-score-cloudBackup'));
 
     expect(mockOnSignalPress).toHaveBeenCalledWith('cloudBackup');
   });
 
-  it('tracks the score with a progress bar under the card', () => {
-    renderWithTheme(
+  it('tracks the score with a progress bar under the card', async () => {
+    await renderWithTheme(
       <SecurityScoreCard
         score={score({ completedMethods: ['manual'], isAppLockEnabled: true })}
         onSignalPress={mockOnSignalPress}
       />,
     );
 
-    expect(screen.UNSAFE_getByType(SegmentedProgressBar).props).toMatchObject({
+    expect(screen.getByTestId('segmented-progress-bar').props).toMatchObject({
       total: 4,
       filled: 2,
     });
@@ -154,21 +163,24 @@ describe('SecurityScoreCard', () => {
 
   /** The status word already carries the state; a second glyph beside it was
    *  design noise, and the header icon is the only one the card renders. */
-  it('marks a done signal with the status word alone, no row icon', () => {
-    renderWithTheme(
+  it('marks a done signal with the status word alone, no row icon', async () => {
+    await renderWithTheme(
       <SecurityScoreCard
         score={score({ isAppLockEnabled: true })}
         onSignalPress={mockOnSignalPress}
       />,
     );
 
-    expect(screen.UNSAFE_getAllByType(GaloyIcon)).toHaveLength(1);
+    // Every GaloyIcon puts an `icon-<name>` testID on the icon it renders.
+    expect(
+      screen.container.queryAll((node) => String(node.props.testID).startsWith('icon-')),
+    ).toHaveLength(1);
   });
 
   /** Enlarged system text must wrap inside the row instead of running into the
    *  status word that shares the line with it. */
-  it('lets the header and the signal labels wrap rather than collide', () => {
-    const { getByText } = renderWithTheme(
+  it('lets the header and the signal labels wrap rather than collide', async () => {
+    const { getByText } = await renderWithTheme(
       <SecurityScoreCard score={score()} onSignalPress={mockOnSignalPress} />,
     );
 

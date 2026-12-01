@@ -25,7 +25,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <FeeRatesSetting />
@@ -40,26 +40,26 @@ describe('FeeRatesSetting', () => {
     });
   });
 
-  it('renders the row', () => {
-    const { getByText } = renderRow();
+  it('renders the row', async () => {
+    const { getByText } = await renderRow();
 
     expect(getByText('Fee rates')).toBeTruthy();
   });
 
-  it('navigates to feeRatesScreen when tapped', () => {
-    const { getByText } = renderRow();
+  it('navigates to feeRatesScreen when tapped', async () => {
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('Fee rates'));
+    await fireEvent.press(getByText('Fee rates'));
 
     expect(mockNavigate).toHaveBeenCalledWith('feeRatesScreen');
   });
 
-  it('renders nothing for a self-custodial account', () => {
+  it('renders nothing for a self-custodial account', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { type: AccountType.SelfCustodial },
     });
 
-    const { queryByText } = renderRow();
+    const { queryByText } = await renderRow();
 
     expect(queryByText('Fee rates')).toBeNull();
   });

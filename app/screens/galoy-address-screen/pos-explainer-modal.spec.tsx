@@ -13,7 +13,7 @@ import { PosExplainerModal } from '@app/screens/galoy-address-screen/pos-explain
 
 loadLocale('en');
 
-const renderModal = (modalVisible: boolean, toggleModal: () => void) =>
+const renderModal = async (modalVisible: boolean, toggleModal: () => void) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -23,15 +23,15 @@ const renderModal = (modalVisible: boolean, toggleModal: () => void) =>
   );
 
 describe('PosExplainerModal', () => {
-  it('renders nothing while hidden', () => {
-    renderModal(false, jest.fn());
+  it('renders nothing while hidden', async () => {
+    await renderModal(false, jest.fn());
 
     expect(screen.queryByTestId('modal')).toBeNull();
     expect(screen.queryByText('How to use your Cash Register')).toBeNull();
   });
 
-  it('shows the title and an explainer naming the configured bank', () => {
-    renderModal(true, jest.fn());
+  it('shows the title and an explainer naming the configured bank', async () => {
+    await renderModal(true, jest.fn());
 
     expect(screen.getByText('How to use your Cash Register')).toBeTruthy();
     expect(
@@ -41,12 +41,12 @@ describe('PosExplainerModal', () => {
     ).toBeTruthy();
   });
 
-  it('calls toggleModal from the close icon and the backdrop', () => {
+  it('calls toggleModal from the close icon and the backdrop', async () => {
     const toggleModal = jest.fn();
-    renderModal(true, toggleModal);
+    await renderModal(true, toggleModal);
 
-    fireEvent.press(screen.getByTestId('icon-close'));
-    fireEvent.press(screen.getByTestId('backdrop'));
+    await fireEvent.press(screen.getByTestId('icon-close'));
+    await fireEvent.press(screen.getByTestId('backdrop'));
 
     expect(toggleModal).toHaveBeenCalledTimes(2);
   });

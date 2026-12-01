@@ -7,7 +7,7 @@ import { CurrencyKeyboard } from '@app/components/currency-keyboard/currency-key
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as ReactNativeText, View } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 jest.mock('@rn-vui/themed', () => ({
   Text: (props: React.ComponentProps<typeof ReactNativeText>) => <ReactNativeText {...props} />,
@@ -29,8 +29,8 @@ describe('CurrencyKeyboard', () => {
     jest.clearAllMocks();
   });
 
-  it('renders all numeric keys from 0 to 9', () => {
-    const { getByText } = render(<CurrencyKeyboard onPress={mockOnPress} />);
+  it('renders all numeric keys from 0 to 9', async () => {
+    const { getByText } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
 
     expect(getByText('0')).toBeTruthy();
     expect(getByText('1')).toBeTruthy();
@@ -44,51 +44,51 @@ describe('CurrencyKeyboard', () => {
     expect(getByText('9')).toBeTruthy();
   });
 
-  it('renders decimal key', () => {
-    const { getByText } = render(<CurrencyKeyboard onPress={mockOnPress} />);
+  it('renders decimal key', async () => {
+    const { getByText } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
 
     expect(getByText('.')).toBeTruthy();
   });
 
-  it('renders backspace icon', () => {
-    const { getByTestId } = render(<CurrencyKeyboard onPress={mockOnPress} />);
+  it('renders backspace icon', async () => {
+    const { getByTestId } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
 
     expect(getByTestId('galoy-icon-back-space')).toBeTruthy();
   });
 
-  it('calls onPress when numeric key is pressed', () => {
-    const { getByText } = render(<CurrencyKeyboard onPress={mockOnPress} />);
+  it('calls onPress when numeric key is pressed', async () => {
+    const { getByText } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
 
-    fireEvent.press(getByText('5'));
+    await fireEvent.press(getByText('5'));
 
     expect(mockOnPress).toHaveBeenCalledWith('5');
     expect(mockOnPress).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onPress when decimal key is pressed', () => {
-    const { getByText } = render(<CurrencyKeyboard onPress={mockOnPress} />);
+  it('calls onPress when decimal key is pressed', async () => {
+    const { getByText } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
 
-    fireEvent.press(getByText('.'));
+    await fireEvent.press(getByText('.'));
 
     expect(mockOnPress).toHaveBeenCalledWith('.');
     expect(mockOnPress).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onPress when backspace key is pressed', () => {
-    const { getByTestId } = render(<CurrencyKeyboard onPress={mockOnPress} />);
+  it('calls onPress when backspace key is pressed', async () => {
+    const { getByTestId } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
 
-    fireEvent.press(getByTestId('Key ⌫'));
+    await fireEvent.press(getByTestId('Key ⌫'));
 
     expect(mockOnPress).toHaveBeenCalledWith('⌫');
     expect(mockOnPress).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onPress multiple times when different keys are pressed', () => {
-    const { getByText } = render(<CurrencyKeyboard onPress={mockOnPress} />);
+  it('calls onPress multiple times when different keys are pressed', async () => {
+    const { getByText } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
 
-    fireEvent.press(getByText('1'));
-    fireEvent.press(getByText('2'));
-    fireEvent.press(getByText('3'));
+    await fireEvent.press(getByText('1'));
+    await fireEvent.press(getByText('2'));
+    await fireEvent.press(getByText('3'));
 
     expect(mockOnPress).toHaveBeenCalledTimes(3);
     expect(mockOnPress).toHaveBeenNthCalledWith(1, '1');
@@ -96,35 +96,37 @@ describe('CurrencyKeyboard', () => {
     expect(mockOnPress).toHaveBeenNthCalledWith(3, '3');
   });
 
-  it('does not call onPress for disabled keys', () => {
+  it('does not call onPress for disabled keys', async () => {
     const disabled = new Set([Key.Decimal, Key.Backspace]);
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId } = await render(
       <CurrencyKeyboard onPress={mockOnPress} disabledKeys={disabled} />,
     );
 
-    fireEvent.press(getByText('.'));
-    fireEvent.press(getByTestId('Key ⌫'));
+    await fireEvent.press(getByText('.'));
+    await fireEvent.press(getByTestId('Key ⌫'));
 
     expect(mockOnPress).not.toHaveBeenCalled();
   });
 
-  it('still calls onPress for enabled keys when some keys are disabled', () => {
+  it('still calls onPress for enabled keys when some keys are disabled', async () => {
     const disabled = new Set([Key.Decimal]);
-    const { getByText } = render(
+    const { getByText } = await render(
       <CurrencyKeyboard onPress={mockOnPress} disabledKeys={disabled} />,
     );
 
-    fireEvent.press(getByText('5'));
+    await fireEvent.press(getByText('5'));
 
     expect(mockOnPress).toHaveBeenCalledWith('5');
   });
 
-  it('does not call onPress for any key when the whole keyboard is disabled', () => {
-    const { getByText, getByTestId } = render(<CurrencyKeyboard onPress={mockOnPress} disabled />);
+  it('does not call onPress for any key when the whole keyboard is disabled', async () => {
+    const { getByText, getByTestId } = await render(
+      <CurrencyKeyboard onPress={mockOnPress} disabled />,
+    );
 
-    fireEvent.press(getByText('5'));
-    fireEvent.press(getByText('.'));
-    fireEvent.press(getByTestId('Key ⌫'));
+    await fireEvent.press(getByText('5'));
+    await fireEvent.press(getByText('.'));
+    await fireEvent.press(getByTestId('Key ⌫'));
 
     expect(mockOnPress).not.toHaveBeenCalled();
   });
@@ -142,66 +144,92 @@ describe('CurrencyKeyboard backspace hold', () => {
     jest.useRealTimers();
   });
 
-  it('repeats backspace every 300ms while held and stops on release', () => {
-    const { getByTestId } = render(<CurrencyKeyboard onPress={mockOnPress} />);
+  it('repeats backspace every 300ms while held and stops on release', async () => {
+    const { getByTestId } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
     const backspace = getByTestId('Key ⌫');
 
-    fireEvent(backspace, 'pressIn');
-    act(() => jest.advanceTimersByTime(299));
+    await fireEvent(backspace, 'pressIn');
+    await act(() => jest.advanceTimersByTime(299));
     expect(mockOnPress).not.toHaveBeenCalled();
 
-    act(() => jest.advanceTimersByTime(601));
+    await act(() => jest.advanceTimersByTime(601));
     expect(mockOnPress).toHaveBeenCalledTimes(3);
     expect(mockOnPress).toHaveBeenCalledWith(Key.Backspace);
 
-    fireEvent(backspace, 'pressOut');
-    act(() => jest.advanceTimersByTime(1000));
+    await fireEvent(backspace, 'pressOut');
+    await act(() => jest.advanceTimersByTime(1000));
     expect(mockOnPress).toHaveBeenCalledTimes(3);
   });
 
-  it('does not repeat backspace in safe mode', () => {
-    const { getByTestId } = render(<CurrencyKeyboard onPress={mockOnPress} safeMode />);
+  it('does not repeat backspace in safe mode', async () => {
+    const { getByTestId } = await render(<CurrencyKeyboard onPress={mockOnPress} safeMode />);
 
-    fireEvent(getByTestId('Key ⌫'), 'pressIn');
-    act(() => jest.advanceTimersByTime(1000));
-    fireEvent(getByTestId('Key ⌫'), 'pressOut');
-
-    expect(mockOnPress).not.toHaveBeenCalled();
-  });
-
-  it('does not repeat a digit key while held', () => {
-    const { getByTestId } = render(<CurrencyKeyboard onPress={mockOnPress} />);
-
-    fireEvent(getByTestId('Key 7'), 'pressIn');
-    act(() => jest.advanceTimersByTime(1000));
-    fireEvent(getByTestId('Key 7'), 'pressOut');
+    await fireEvent(getByTestId('Key ⌫'), 'pressIn');
+    await act(() => jest.advanceTimersByTime(1000));
+    await fireEvent(getByTestId('Key ⌫'), 'pressOut');
 
     expect(mockOnPress).not.toHaveBeenCalled();
   });
 
-  it('stops repeating when the keyboard unmounts mid-hold', () => {
-    const { getByTestId, unmount } = render(<CurrencyKeyboard onPress={mockOnPress} />);
+  it('does not repeat a digit key while held', async () => {
+    const { getByTestId } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
 
-    fireEvent(getByTestId('Key ⌫'), 'pressIn');
-    act(() => jest.advanceTimersByTime(300));
+    await fireEvent(getByTestId('Key 7'), 'pressIn');
+    await act(() => jest.advanceTimersByTime(1000));
+    await fireEvent(getByTestId('Key 7'), 'pressOut');
+
+    expect(mockOnPress).not.toHaveBeenCalled();
+  });
+
+  it('stops repeating when the keyboard unmounts mid-hold', async () => {
+    const { getByTestId, unmount } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
+
+    await fireEvent(getByTestId('Key ⌫'), 'pressIn');
+    await act(() => jest.advanceTimersByTime(300));
     expect(mockOnPress).toHaveBeenCalledTimes(1);
 
-    unmount();
+    await unmount();
     jest.advanceTimersByTime(1000);
     expect(mockOnPress).toHaveBeenCalledTimes(1);
   });
 });
 
+/** The host view only carries the style resolved for the current press state, so the real
+ *  Pressable is wrapped to record the style callback each key hands it. The registry instance
+ *  is the one the component reads Pressable from (a namespace import would be an interop copy
+ *  the spy cannot reach). */
+type StyleFn = (state: { pressed: boolean }) => unknown[];
+const styleCallbacks = new Map<string, StyleFn>();
+const reactNative = jest.requireActual<typeof import('react-native')>('react-native');
+const RealPressable = reactNative.Pressable;
+const RecordingPressable = ({ ref, ...props }: React.ComponentProps<typeof RealPressable>) => {
+  if (props.testID && typeof props.style === 'function') {
+    styleCallbacks.set(props.testID, props.style as StyleFn);
+  }
+  return <RealPressable ref={ref} {...props} />;
+};
+
 describe('CurrencyKeyboard key styles', () => {
+  beforeEach(() => {
+    styleCallbacks.clear();
+    jest
+      .spyOn(reactNative as unknown as { Pressable: unknown }, 'Pressable', 'get')
+      .mockReturnValue(RecordingPressable);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   const styleOf = (node: ReactTestInstance) => {
-    let current: ReactTestInstance | null = node;
-    while (current && typeof current.props.style !== 'function') current = current.parent;
-    if (!current) throw new Error('No pressable ancestor with a style function');
-    return current.props.style as (state: { pressed: boolean }) => unknown[];
+    const testID = node.props.testID as string;
+    const style = styleCallbacks.get(testID);
+    if (!style) throw new Error(`No pressable style callback recorded for ${testID}`);
+    return style;
   };
 
-  it('dims disabled keys and highlights pressed ones', () => {
-    const { getByTestId } = render(
+  it('dims disabled keys and highlights pressed ones', async () => {
+    const { getByTestId } = await render(
       <CurrencyKeyboard onPress={jest.fn()} disabledKeys={new Set([Key[1]])} />,
     );
     const key = expect.objectContaining({ borderColor: 'grey4' });
@@ -218,8 +246,8 @@ describe('CurrencyKeyboard key styles', () => {
     ]);
   });
 
-  it('draws the backspace icon in the primary color', () => {
-    const { getByTestId } = render(<CurrencyKeyboard onPress={jest.fn()} />);
+  it('draws the backspace icon in the primary color', async () => {
+    const { getByTestId } = await render(<CurrencyKeyboard onPress={jest.fn()} />);
 
     expect(getByTestId('galoy-icon-back-space').props.color).toBe('primary');
   });

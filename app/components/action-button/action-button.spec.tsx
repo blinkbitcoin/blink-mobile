@@ -42,53 +42,74 @@ describe('ActionButton', () => {
     jest.clearAllMocks();
   });
 
-  it('renders label and icon', () => {
-    const { getByText, getByTestId } = render(<ActionButton {...defaultProps} />);
+  it('renders label and icon', async () => {
+    const { getByText, getByTestId } = await render(<ActionButton {...defaultProps} />);
 
     expect(getByText('Copy')).toBeTruthy();
     expect(getByTestId('icon-copy-paste')).toBeTruthy();
   });
 
-  it('calls onPress when pressed', () => {
-    const { getByText } = render(<ActionButton {...defaultProps} />);
+  it('calls onPress when pressed', async () => {
+    const { getByText } = await render(<ActionButton {...defaultProps} />);
 
-    fireEvent.press(getByText('Copy'));
+    await fireEvent.press(getByText('Copy'));
 
     expect(defaultProps.onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('sets accessibilityHint and role', () => {
-    const { getByRole } = render(<ActionButton {...defaultProps} />);
+  it('sets accessibilityHint and role', async () => {
+    const { getByRole } = await render(<ActionButton {...defaultProps} />);
 
     const button = getByRole('button');
     expect(button.props.accessibilityHint).toBe('Copy to clipboard');
   });
 
-  it('renders different icons based on prop', () => {
-    const { getByTestId } = render(<ActionButton {...defaultProps} icon="share" label="Share" />);
+  it('renders different icons based on prop', async () => {
+    const { getByTestId } = await render(
+      <ActionButton {...defaultProps} icon="share" label="Share" />,
+    );
 
     expect(getByTestId('icon-share')).toBeTruthy();
   });
 
-  it('paints the resting background until pressed, then the pressed one', () => {
-    const { UNSAFE_root: root } = render(<ActionButton {...defaultProps} />);
+  it('paints the resting background until pressed, then the pressed one', async () => {
+    const { getByRole } = await render(<ActionButton {...defaultProps} />);
 
-    // The pressed flag lives inside Pressable, so call the style callback directly.
-    const [pressable] = root.findAll((node) => typeof node.props.style === 'function');
-    const style = pressable.props.style as (state: { pressed: boolean }) => unknown[];
+    // The host view only carries the style Pressable resolved for its current pressed
+    // state, so drive Pressability into the pressed state with a responder grant.
+    const button = getByRole('button');
+    const touchEvent = (registrationName: string) => ({
+      nativeEvent: {
+        changedTouches: [],
+        identifier: 0,
+        locationX: 0,
+        locationY: 0,
+        pageX: 0,
+        pageY: 0,
+        target: 0,
+        timestamp: Date.now(),
+        touches: [],
+      },
+      currentTarget: { measure: () => {} },
+      persist: () => {},
+      dispatchConfig: { registrationName },
+    });
 
-    expect(style({ pressed: false })).toEqual([
+    expect(button.props.style).toEqual([
       expect.objectContaining({ backgroundColor: 'grey5', borderRadius: 8 }),
       false,
     ]);
-    expect(style({ pressed: true })).toEqual([
+
+    await fireEvent(button, 'responderGrant', touchEvent('onResponderGrant'));
+
+    expect(button.props.style).toEqual([
       expect.objectContaining({ backgroundColor: 'grey5' }),
       { backgroundColor: 'grey6' },
     ]);
   });
 
-  it('styles the label with the theme text colour', () => {
-    const { getByText } = render(<ActionButton {...defaultProps} />);
+  it('styles the label with the theme text colour', async () => {
+    const { getByText } = await render(<ActionButton {...defaultProps} />);
 
     expect(getByText('Copy')).toHaveStyle({ color: 'black', fontSize: 14 });
   });

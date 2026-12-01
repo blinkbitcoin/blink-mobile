@@ -30,7 +30,7 @@ describe('CardIntroducingScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardIntroducingScreen />
       </ContextForScreen>,
@@ -42,7 +42,7 @@ describe('CardIntroducingScreen', () => {
   });
 
   it('displays bitcoin card text', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardIntroducingScreen />
       </ContextForScreen>,
@@ -54,7 +54,7 @@ describe('CardIntroducingScreen', () => {
   });
 
   it("displays 'for' text", async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardIntroducingScreen />
       </ContextForScreen>,
@@ -66,7 +66,7 @@ describe('CardIntroducingScreen', () => {
   });
 
   it('displays maximalist text', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardIntroducingScreen />
       </ContextForScreen>,
@@ -78,7 +78,7 @@ describe('CardIntroducingScreen', () => {
   });
 
   it('displays continue button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardIntroducingScreen />
       </ContextForScreen>,
@@ -90,7 +90,7 @@ describe('CardIntroducingScreen', () => {
   });
 
   it('navigates to cardOnboardingDetailsScreen on button press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardIntroducingScreen />
       </ContextForScreen>,
@@ -100,7 +100,7 @@ describe('CardIntroducingScreen', () => {
 
     const button = getByText('Continue');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingDetailsScreen');

@@ -57,7 +57,7 @@ jest.mock('@app/components/atomic/galoy-icon-button/galoy-icon-button', () => ({
   ),
 }));
 
-const renderWithProviders = (component: React.ReactElement) => {
+const renderWithProviders = async (component: React.ReactElement) => {
   return render(component);
 };
 
@@ -80,14 +80,14 @@ describe('CardActionButtons', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = renderWithProviders(<CardActionButtons {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await renderWithProviders(<CardActionButtons {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays all four action buttons', () => {
-      const { getByText } = renderWithProviders(<CardActionButtons {...defaultProps} />);
+    it('displays all four action buttons', async () => {
+      const { getByText } = await renderWithProviders(<CardActionButtons {...defaultProps} />);
 
       expect(getByText('Details')).toBeTruthy();
       expect(getByText('Freeze')).toBeTruthy();
@@ -95,8 +95,8 @@ describe('CardActionButtons', () => {
       expect(getByText('Statements')).toBeTruthy();
     });
 
-    it('renders when card is frozen', () => {
-      const { toJSON, getByText } = renderWithProviders(
+    it('renders when card is frozen', async () => {
+      const { toJSON, getByText } = await renderWithProviders(
         <CardActionButtons {...defaultProps} isFrozen={true} />,
       );
 
@@ -106,49 +106,49 @@ describe('CardActionButtons', () => {
   });
 
   describe('interactions', () => {
-    it('calls onDetails when Details button is pressed', () => {
-      const { getByText } = renderWithProviders(<CardActionButtons {...defaultProps} />);
+    it('calls onDetails when Details button is pressed', async () => {
+      const { getByText } = await renderWithProviders(<CardActionButtons {...defaultProps} />);
 
       const detailsButton = getByText('Details');
-      fireEvent.press(detailsButton);
+      await fireEvent.press(detailsButton);
 
       expect(mockOnDetails).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onFreeze when Freeze button is pressed', () => {
-      const { getByText } = renderWithProviders(<CardActionButtons {...defaultProps} />);
+    it('calls onFreeze when Freeze button is pressed', async () => {
+      const { getByText } = await renderWithProviders(<CardActionButtons {...defaultProps} />);
 
       const freezeButton = getByText('Freeze');
-      fireEvent.press(freezeButton);
+      await fireEvent.press(freezeButton);
 
       expect(mockOnFreeze).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onSetLimits when Set limits button is pressed', () => {
-      const { getByText } = renderWithProviders(<CardActionButtons {...defaultProps} />);
+    it('calls onSetLimits when Set limits button is pressed', async () => {
+      const { getByText } = await renderWithProviders(<CardActionButtons {...defaultProps} />);
 
       const setLimitsButton = getByText('Set limits');
-      fireEvent.press(setLimitsButton);
+      await fireEvent.press(setLimitsButton);
 
       expect(mockOnSetLimits).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onStatements when Statements button is pressed', () => {
-      const { getByText } = renderWithProviders(<CardActionButtons {...defaultProps} />);
+    it('calls onStatements when Statements button is pressed', async () => {
+      const { getByText } = await renderWithProviders(<CardActionButtons {...defaultProps} />);
 
       const statementsButton = getByText('Statements');
-      fireEvent.press(statementsButton);
+      await fireEvent.press(statementsButton);
 
       expect(mockOnStatements).toHaveBeenCalledTimes(1);
     });
 
-    it('allows pressing all buttons in sequence', () => {
-      const { getByText } = renderWithProviders(<CardActionButtons {...defaultProps} />);
+    it('allows pressing all buttons in sequence', async () => {
+      const { getByText } = await renderWithProviders(<CardActionButtons {...defaultProps} />);
 
-      fireEvent.press(getByText('Details'));
-      fireEvent.press(getByText('Freeze'));
-      fireEvent.press(getByText('Set limits'));
-      fireEvent.press(getByText('Statements'));
+      await fireEvent.press(getByText('Details'));
+      await fireEvent.press(getByText('Freeze'));
+      await fireEvent.press(getByText('Set limits'));
+      await fireEvent.press(getByText('Statements'));
 
       expect(mockOnDetails).toHaveBeenCalledTimes(1);
       expect(mockOnFreeze).toHaveBeenCalledTimes(1);
@@ -156,21 +156,21 @@ describe('CardActionButtons', () => {
       expect(mockOnStatements).toHaveBeenCalledTimes(1);
     });
 
-    it('allows pressing the same button multiple times', () => {
-      const { getByText } = renderWithProviders(<CardActionButtons {...defaultProps} />);
+    it('allows pressing the same button multiple times', async () => {
+      const { getByText } = await renderWithProviders(<CardActionButtons {...defaultProps} />);
 
       const freezeButton = getByText('Freeze');
-      fireEvent.press(freezeButton);
-      fireEvent.press(freezeButton);
-      fireEvent.press(freezeButton);
+      await fireEvent.press(freezeButton);
+      await fireEvent.press(freezeButton);
+      await fireEvent.press(freezeButton);
 
       expect(mockOnFreeze).toHaveBeenCalledTimes(3);
     });
   });
 
   describe('frozen state', () => {
-    it('renders correctly when frozen', () => {
-      const { getByText } = renderWithProviders(
+    it('renders correctly when frozen', async () => {
+      const { getByText } = await renderWithProviders(
         <CardActionButtons {...defaultProps} isFrozen={true} />,
       );
 
@@ -180,25 +180,25 @@ describe('CardActionButtons', () => {
       expect(getByText('Statements')).toBeTruthy();
     });
 
-    it('still calls onFreeze when card is frozen and Freeze button is pressed', () => {
-      const { getByText } = renderWithProviders(
+    it('still calls onFreeze when card is frozen and Freeze button is pressed', async () => {
+      const { getByText } = await renderWithProviders(
         <CardActionButtons {...defaultProps} isFrozen={true} />,
       );
 
       const freezeButton = getByText('Freeze');
-      fireEvent.press(freezeButton);
+      await fireEvent.press(freezeButton);
 
       expect(mockOnFreeze).toHaveBeenCalledTimes(1);
     });
 
-    it('still calls other actions when card is frozen', () => {
-      const { getByText } = renderWithProviders(
+    it('still calls other actions when card is frozen', async () => {
+      const { getByText } = await renderWithProviders(
         <CardActionButtons {...defaultProps} isFrozen={true} />,
       );
 
-      fireEvent.press(getByText('Details'));
-      fireEvent.press(getByText('Set limits'));
-      fireEvent.press(getByText('Statements'));
+      await fireEvent.press(getByText('Details'));
+      await fireEvent.press(getByText('Set limits'));
+      await fireEvent.press(getByText('Statements'));
 
       expect(mockOnDetails).toHaveBeenCalledTimes(1);
       expect(mockOnSetLimits).toHaveBeenCalledTimes(1);
@@ -207,20 +207,20 @@ describe('CardActionButtons', () => {
   });
 
   describe('callback references', () => {
-    it('calls updated callback when reference changes', () => {
+    it('calls updated callback when reference changes', async () => {
       const firstOnDetails = jest.fn();
       const secondOnDetails = jest.fn();
 
-      const { getByText, rerender } = renderWithProviders(
+      const { getByText, rerender } = await renderWithProviders(
         <CardActionButtons {...defaultProps} onDetails={firstOnDetails} />,
       );
 
-      fireEvent.press(getByText('Details'));
+      await fireEvent.press(getByText('Details'));
       expect(firstOnDetails).toHaveBeenCalledTimes(1);
 
-      rerender(<CardActionButtons {...defaultProps} onDetails={secondOnDetails} />);
+      await rerender(<CardActionButtons {...defaultProps} onDetails={secondOnDetails} />);
 
-      fireEvent.press(getByText('Details'));
+      await fireEvent.press(getByText('Details'));
       expect(secondOnDetails).toHaveBeenCalledTimes(1);
       expect(firstOnDetails).toHaveBeenCalledTimes(1);
     });

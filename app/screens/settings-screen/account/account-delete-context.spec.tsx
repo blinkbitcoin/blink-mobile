@@ -27,7 +27,7 @@ const captureSetter = (setter: (value: boolean) => void) => {
   capturedSetter = setter;
 };
 
-const renderProvider = () =>
+const renderProvider = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -43,29 +43,29 @@ describe('AccountDeleteContextProvider', () => {
     capturedSetter = undefined;
   });
 
-  it('renders its children while no deletion is in progress', () => {
-    const { getByText, queryByText } = renderProvider();
+  it('renders its children while no deletion is in progress', async () => {
+    const { getByText, queryByText } = await renderProvider();
 
     expect(getByText('settings content')).toBeTruthy();
     expect(queryByText(LL.AccountScreen.accountBeingDeleted())).toBeNull();
   });
 
-  it('swaps the children for a closing message once deletion starts', () => {
-    const { getByText, queryByText, toJSON } = renderProvider();
+  it('swaps the children for a closing message once deletion starts', async () => {
+    const { getByText, queryByText, toJSON } = await renderProvider();
 
-    act(() => capturedSetter?.(true));
+    await act(() => capturedSetter?.(true));
 
     expect(getByText(LL.AccountScreen.accountBeingDeleted())).toBeTruthy();
     expect(JSON.stringify(toJSON())).toContain('"type":"ActivityIndicator"');
     expect(queryByText('settings content')).toBeNull();
   });
 
-  it('brings the children back when deletion is called off', () => {
-    const { getByText, queryByText } = renderProvider();
+  it('brings the children back when deletion is called off', async () => {
+    const { getByText, queryByText } = await renderProvider();
 
-    act(() => capturedSetter?.(true));
+    await act(() => capturedSetter?.(true));
     // The child unmounted while loading, but the setter it captured is the state setter.
-    act(() => capturedSetter?.(false));
+    await act(() => capturedSetter?.(false));
 
     expect(getByText('settings content')).toBeTruthy();
     expect(queryByText(LL.AccountScreen.accountBeingDeleted())).toBeNull();
@@ -73,8 +73,8 @@ describe('AccountDeleteContextProvider', () => {
 });
 
 describe('useAccountDeleteContext outside a provider', () => {
-  it('hands back a setter that does nothing', () => {
-    const { result } = renderHook(() => useAccountDeleteContext());
+  it('hands back a setter that does nothing', async () => {
+    const { result } = await renderHook(() => useAccountDeleteContext());
 
     expect(() => result.current.setAccountIsBeingDeleted(true)).not.toThrow();
     expect(result.current.setAccountIsBeingDeleted(true)).toBeUndefined();

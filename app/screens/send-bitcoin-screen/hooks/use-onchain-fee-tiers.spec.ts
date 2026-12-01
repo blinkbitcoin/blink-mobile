@@ -20,8 +20,8 @@ describe('useOnchainFeeTiers', () => {
     jest.clearAllMocks();
   });
 
-  it('returns default tiers and no error when sdk is null', () => {
-    const { result } = renderHook(() => useOnchainFeeTiers(null, 'bc1qtest', 1000));
+  it('returns default tiers and no error when sdk is null', async () => {
+    const { result } = await renderHook(() => useOnchainFeeTiers(null, 'bc1qtest', 1000));
 
     expect(result.current.error).toBeNull();
     expect(result.current.tiers.fast.feeAmount).toBe(0);
@@ -29,21 +29,21 @@ describe('useOnchainFeeTiers', () => {
     expect(result.current.tiers.slow.feeAmount).toBe(0);
   });
 
-  it('returns default tiers when address is undefined', () => {
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, undefined, 1000));
+  it('returns default tiers when address is undefined', async () => {
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, undefined, 1000));
 
     expect(result.current.error).toBeNull();
     expect(result.current.tiers.fast.feeAmount).toBe(0);
   });
 
-  it('returns default tiers when amountSats is undefined', () => {
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', undefined));
+  it('returns default tiers when amountSats is undefined', async () => {
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', undefined));
 
     expect(result.current.error).toBeNull();
     expect(result.current.tiers.fast.feeAmount).toBe(0);
   });
 
-  it('holds no quote while the fees are still in flight', () => {
+  it('holds no quote while the fees are still in flight', async () => {
     mockPrepareSend.mockImplementation(
       () =>
         new Promise(() => {
@@ -51,14 +51,14 @@ describe('useOnchainFeeTiers', () => {
         }),
     );
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
 
     // True here would label the tiers with a zero fee nobody quoted.
     expect(result.current.hasQuote).toBe(false);
   });
 
-  it('holds no quote when a param is missing', () => {
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', undefined));
+  it('holds no quote when a param is missing', async () => {
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', undefined));
 
     expect(result.current.hasQuote).toBe(false);
   });
@@ -67,7 +67,7 @@ describe('useOnchainFeeTiers', () => {
     mockPrepareSend.mockResolvedValue({ id: 'prepared' });
     mockExtractOnchainFees.mockReturnValue({ fast: 500, medium: 300, slow: 150 });
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
 
     await waitFor(() => {
       expect(result.current.hasQuote).toBe(true);
@@ -79,7 +79,7 @@ describe('useOnchainFeeTiers', () => {
     mockPrepareSend.mockResolvedValue({ id: 'prepared' });
     mockExtractOnchainFees.mockReturnValue({ fast: 500, medium: 300, slow: 150 });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ amount }: { amount: number | undefined }) =>
         useOnchainFeeTiers(mockSdk, 'bc1qtest', amount),
       { initialProps: { amount: 5000 as number | undefined } },
@@ -90,7 +90,7 @@ describe('useOnchainFeeTiers', () => {
     });
 
     mockPrepareSend.mockRejectedValue(new Error('network down'));
-    rerender({ amount: 9000 });
+    await rerender({ amount: 9000 });
 
     await waitFor(() => {
       expect(result.current.error).not.toBeNull();
@@ -105,7 +105,7 @@ describe('useOnchainFeeTiers', () => {
     mockPrepareSend.mockResolvedValue({ id: 'prepared' });
     mockExtractOnchainFees.mockReturnValue({ fast: 500, medium: 300, slow: 150 });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ amount }: { amount: number | undefined }) =>
         useOnchainFeeTiers(mockSdk, 'bc1qtest', amount),
       { initialProps: { amount: 5000 as number | undefined } },
@@ -115,7 +115,7 @@ describe('useOnchainFeeTiers', () => {
       expect(result.current.tiers.fast.feeAmount).toBe(500);
     });
 
-    rerender({ amount: undefined });
+    await rerender({ amount: undefined });
 
     await waitFor(() => {
       expect(result.current.tiers.fast.feeAmount).toBe(0);
@@ -125,7 +125,7 @@ describe('useOnchainFeeTiers', () => {
   it('holds no quote when the sdk throws', async () => {
     mockPrepareSend.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
 
     await waitFor(() => {
       expect(result.current.error).not.toBeNull();
@@ -138,7 +138,7 @@ describe('useOnchainFeeTiers', () => {
     mockPrepareSend.mockResolvedValue(prepared);
     mockExtractOnchainFees.mockReturnValue({ fast: 500, medium: 300, slow: 150 });
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
 
     await waitFor(() => {
       expect(result.current.tiers.fast.feeAmount).toBe(500);
@@ -157,7 +157,7 @@ describe('useOnchainFeeTiers', () => {
     mockPrepareSend.mockResolvedValue({});
     mockExtractOnchainFees.mockReturnValue({ fast: 100, medium: 80, slow: 50 });
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 2000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 2000));
 
     await waitFor(() => {
       expect(result.current.tiers.fast.feeAmount).toBe(100);
@@ -174,7 +174,7 @@ describe('useOnchainFeeTiers', () => {
     // do. Everything else collapses to Generic.
     mockPrepareSend.mockRejectedValue(new Error('SdkError.InsufficientFunds'));
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
 
     await waitFor(() => {
       expect(result.current.error).toBe(SdkFeeError.Generic);
@@ -189,7 +189,7 @@ describe('useOnchainFeeTiers', () => {
       message: 'irrelevant message',
     });
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 1000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 1000));
 
     await waitFor(() => {
       expect(result.current.error).toBe(SdkFeeError.InsufficientFunds);
@@ -199,7 +199,7 @@ describe('useOnchainFeeTiers', () => {
   it('maps an unknown typed SdkError tag to Generic', async () => {
     mockPrepareSend.mockRejectedValue({ tag: 'StorageError' });
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 1000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 1000));
 
     await waitFor(() => {
       expect(result.current.error).toBe(SdkFeeError.Generic);
@@ -209,7 +209,7 @@ describe('useOnchainFeeTiers', () => {
   it('classifies unknown errors as Generic', async () => {
     mockPrepareSend.mockRejectedValue(new Error('Something unexpected'));
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 1000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 1000));
 
     await waitFor(() => {
       expect(result.current.error).toBe(SdkFeeError.Generic);
@@ -220,7 +220,7 @@ describe('useOnchainFeeTiers', () => {
     mockPrepareSend.mockResolvedValue({});
     mockExtractOnchainFees.mockReturnValue(null);
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 5000));
 
     await waitFor(() => {
       expect(result.current.error).toBe(SdkFeeError.Generic);
@@ -234,7 +234,7 @@ describe('useOnchainFeeTiers', () => {
   it('classifies non-Error rejections as Generic', async () => {
     mockPrepareSend.mockRejectedValue('string error');
 
-    const { result } = renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 1000));
+    const { result } = await renderHook(() => useOnchainFeeTiers(mockSdk, 'bc1qtest', 1000));
 
     await waitFor(() => {
       expect(result.current.error).toBe(SdkFeeError.Generic);
@@ -244,7 +244,7 @@ describe('useOnchainFeeTiers', () => {
   it('clears error on successful retry', async () => {
     mockPrepareSend.mockRejectedValue(new Error('transient'));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ amount }: { amount: number | undefined }) =>
         useOnchainFeeTiers(mockSdk, 'bc1qtest', amount),
       { initialProps: { amount: 100 as number | undefined } },
@@ -257,7 +257,7 @@ describe('useOnchainFeeTiers', () => {
     mockPrepareSend.mockResolvedValue({});
     mockExtractOnchainFees.mockReturnValue({ fast: 500, medium: 300, slow: 150 });
 
-    rerender({ amount: 5000 });
+    await rerender({ amount: 5000 });
 
     // The error belongs to the previous amount, so it is gone before the retry even lands.
     expect(result.current.error).toBeNull();
@@ -271,7 +271,7 @@ describe('useOnchainFeeTiers', () => {
   it('clears error when amount becomes undefined', async () => {
     mockPrepareSend.mockRejectedValue(new Error('transient'));
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ amount }: { amount: number | undefined }) =>
         useOnchainFeeTiers(mockSdk, 'bc1qtest', amount),
       { initialProps: { amount: 100 as number | undefined } },
@@ -281,7 +281,7 @@ describe('useOnchainFeeTiers', () => {
       expect(result.current.error).toBe(SdkFeeError.Generic);
     });
 
-    rerender({ amount: undefined });
+    await rerender({ amount: undefined });
 
     await waitFor(() => {
       expect(result.current.error).toBeNull();
@@ -303,13 +303,13 @@ describe('useOnchainFeeTiers', () => {
       .mockReturnValueOnce({ fast: 100, medium: 80, slow: 50 }) // fresh tiers
       .mockReturnValueOnce({ fast: 999, medium: 999, slow: 999 }); // stale tiers
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ amount }: { amount: number }) => useOnchainFeeTiers(mockSdk, 'bc1qtest', amount),
       { initialProps: { amount: 1000 as number } },
     );
 
     // Trigger the dependency change while the first request is still pending.
-    rerender({ amount: 5000 });
+    await rerender({ amount: 5000 });
 
     await waitFor(() => {
       expect(result.current.tiers.fast.feeAmount).toBe(100);
@@ -339,12 +339,12 @@ describe('useOnchainFeeTiers', () => {
     mockPrepareSend.mockResolvedValueOnce({ id: 'fresh' });
     mockExtractOnchainFees.mockReturnValueOnce({ fast: 100, medium: 80, slow: 50 });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ amount }: { amount: number }) => useOnchainFeeTiers(mockSdk, 'bc1qtest', amount),
       { initialProps: { amount: 1000 as number } },
     );
 
-    rerender({ amount: 5000 });
+    await rerender({ amount: 5000 });
 
     await waitFor(() => {
       expect(result.current.tiers.fast.feeAmount).toBe(100);

@@ -144,7 +144,7 @@ describe('Settings', () => {
   it('Switch account shows user profiles', async () => {
     (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
 
-    render(
+    await render(
       <ContextForScreen>
         <SwitchAccountComponent />
       </ContextForScreen>,
@@ -165,7 +165,7 @@ describe('Settings', () => {
     mockAppConfigToken = '';
     (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
 
-    render(
+    await render(
       <ContextForScreen>
         <SwitchAccountComponent />
       </ContextForScreen>,
@@ -183,7 +183,7 @@ describe('Settings', () => {
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce(expectedProfiles);
 
-    render(
+    await render(
       <ContextForScreen>
         <SwitchAccountComponent />
       </ContextForScreen>,
@@ -202,7 +202,7 @@ describe('Settings', () => {
     ];
     mockPendingAccountIds = new Set(['sc-pending-1']);
 
-    render(
+    await render(
       <ContextForScreen>
         <SwitchAccountComponent />
       </ContextForScreen>,
@@ -219,7 +219,7 @@ describe('Settings', () => {
     mockSelfCustodialEntries = [{ id: 'custodial-active', createdAt: 1 }];
     mockPendingAccountIds = new Set(['custodial-active']);
 
-    render(
+    await render(
       <ContextForScreen>
         <SwitchAccountComponent />
       </ContextForScreen>,
@@ -234,7 +234,7 @@ describe('Settings', () => {
 describe('SwitchAccount', () => {
   let LL: ReturnType<typeof i18nObject>;
 
-  const renderSwitchAccount = () =>
+  const renderSwitchAccount = async () =>
     render(
       <ContextForScreen>
         <SwitchAccountComponent />
@@ -255,10 +255,10 @@ describe('SwitchAccount', () => {
 
   it('navigates to getStarted when adding a new account', async () => {
     (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
-    renderSwitchAccount();
+    await renderSwitchAccount();
     await waitFor(() => expect(screen.getByText('TestUser')).toBeTruthy());
 
-    fireEvent.press(screen.getByTestId(LL.ProfileScreen.addAccount()));
+    await fireEvent.press(screen.getByTestId(LL.ProfileScreen.addAccount()));
 
     expect(mockNavigate).toHaveBeenCalledWith('getStarted');
   });
@@ -268,7 +268,7 @@ describe('SwitchAccount', () => {
       { identifier: 'OnlyUser', token: 't-1', userId: 'user-only' },
       { identifier: 'NoIds', token: 't-2' },
     ]);
-    renderSwitchAccount();
+    await renderSwitchAccount();
 
     await waitFor(() => {
       expect(screen.getByText('OnlyUser')).toBeTruthy();
@@ -283,7 +283,7 @@ describe('SwitchAccount', () => {
       { id: 'sc-a', createdAt: 1 },
       { id: 'sc-b', createdAt: 2 },
     ];
-    renderSwitchAccount();
+    await renderSwitchAccount();
 
     await waitFor(() => expect(screen.getByText('sc-a (first)')).toBeTruthy());
     expect(screen.getByText('sc-b')).toBeTruthy();
@@ -294,7 +294,7 @@ describe('SwitchAccount', () => {
   it('does not mark a self-custodial row first when custodial profiles are listed above it', async () => {
     (KeyStoreWrapper.getSessionProfiles as jest.Mock).mockResolvedValue(expectedProfiles);
     mockSelfCustodialEntries = [{ id: 'sc-a', createdAt: 1 }];
-    renderSwitchAccount();
+    await renderSwitchAccount();
 
     await waitFor(() => expect(screen.getByText('TestUser')).toBeTruthy());
     expect(screen.getByText('sc-a')).toBeTruthy();
@@ -308,7 +308,7 @@ describe('SwitchAccount', () => {
       { id: 'sc-ok', createdAt: 2 },
     ];
     mockPendingAccountIds = new Set(['sc-pending']);
-    renderSwitchAccount();
+    await renderSwitchAccount();
 
     await waitFor(() => expect(screen.getByTestId('sc-entry-sc-ok')).toBeTruthy());
     expect(screen.queryByTestId('sc-entry-sc-pending')).toBeNull();
@@ -349,7 +349,7 @@ describe('SwitchAccount', () => {
           resolveProfiles = resolve;
         }),
       );
-      renderSwitchAccount();
+      await renderSwitchAccount();
       await waitFor(() => expect(KeyStoreWrapper.getSessionProfiles).toHaveBeenCalled());
       return (value: unknown) => resolveProfiles(value);
     };
@@ -376,7 +376,7 @@ describe('SwitchAccount', () => {
       try {
         const resolveProfiles = await renderWithPendingProfiles();
 
-        screen.unmount();
+        await screen.unmount();
         recorder.calls.length = 0;
         await act(async () => {
           resolveProfiles(twoProfiles);

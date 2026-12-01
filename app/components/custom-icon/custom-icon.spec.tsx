@@ -32,8 +32,8 @@ describe('CustomIcon', () => {
     ['custom-merchant-icon', 'merchant'],
     ['custom-chevron-down-icon', 'chevron-down'],
     ['custom-web-link-icon', 'web-link'],
-  ])('renders %s as the %s svg in the given color, without a size', (name, file) => {
-    const { getByTestId } = render(<CustomIcon name={name} color="#abcdef" size={40} />);
+  ])('renders %s as the %s svg in the given color, without a size', async (name, file) => {
+    const { getByTestId } = await render(<CustomIcon name={name} color="#abcdef" size={40} />);
 
     const icon = getByTestId(`svg-${file}`);
     expect(icon.props.color).toBe('#abcdef');
@@ -41,8 +41,8 @@ describe('CustomIcon', () => {
     expect(icon.props.height).toBeUndefined();
   });
 
-  it('renders the nfc svg sized to the given size', () => {
-    const { getByTestId } = render(<CustomIcon name="nfc" color="blue" size={24} />);
+  it('renders the nfc svg sized to the given size', async () => {
+    const { getByTestId } = await render(<CustomIcon name="nfc" color="blue" size={24} />);
 
     const icon = getByTestId('svg-nfc');
     expect(icon.props.color).toBe('blue');
@@ -50,10 +50,10 @@ describe('CustomIcon', () => {
     expect(icon.props.height).toBe(24);
   });
 
-  it('renders an empty view for an unknown name', () => {
-    const { toJSON, queryByTestId } = render(<CustomIcon name="unknown" color="blue" />);
+  it('renders an empty view for an unknown name', async () => {
+    const { toJSON, queryByTestId } = await render(<CustomIcon name="unknown" color="blue" />);
 
     expect(queryByTestId(/^svg-/)).toBeNull();
-    expect(toJSON()).toEqual(expect.objectContaining({ type: 'View', children: null }));
+    expect(toJSON()).toEqual(expect.objectContaining({ type: 'View', children: [] }));
   });
 });

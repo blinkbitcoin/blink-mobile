@@ -62,7 +62,7 @@ const lastModalProps = () => {
   return lastCall[0];
 };
 
-const renderButton = (containerStyle?: object) =>
+const renderButton = async (containerStyle?: object) =>
   render(
     <TypesafeI18n locale="en">
       <ContactSupportButton containerStyle={containerStyle} />
@@ -77,15 +77,15 @@ describe('ContactSupportButton', () => {
     mockModalProps.mockClear();
   });
 
-  it("renders a 'Need help? Contact us.' button with the given container style", () => {
-    const { getByText, getByTestId } = renderButton({ marginTop: 7 });
+  it("renders a 'Need help? Contact us.' button with the given container style", async () => {
+    const { getByText, getByTestId } = await renderButton({ marginTop: 7 });
 
     expect(getByText('Need help? Contact us.')).toBeTruthy();
     expect(getByTestId('contact-button')).toHaveStyle({ marginTop: 7 });
   });
 
-  it('prepares a hidden modal with an Android support message and the bank subject', () => {
-    const { queryByTestId } = renderButton();
+  it('prepares a hidden modal with an Android support message and the bank subject', async () => {
+    const { queryByTestId } = await renderButton();
 
     expect(queryByTestId('contact-modal')).toBeNull();
     expect(lastModalProps()).toEqual(
@@ -99,23 +99,23 @@ describe('ContactSupportButton', () => {
     );
   });
 
-  it('names iOS in the support message on iOS', () => {
+  it('names iOS in the support message on iOS', async () => {
     mockIsIos = true;
-    renderButton();
+    await renderButton();
 
     expect(lastModalProps().messageBody).toBe(
       "Hey there! I need some help with TestBank, I'm using the version 1.0.0 on iOS.",
     );
   });
 
-  it('opens the modal on press and toggles it closed again', () => {
-    const { getByText, getByTestId, queryByTestId } = renderButton();
+  it('opens the modal on press and toggles it closed again', async () => {
+    const { getByText, getByTestId, queryByTestId } = await renderButton();
 
-    fireEvent.press(getByText('Need help? Contact us.'));
+    await fireEvent.press(getByText('Need help? Contact us.'));
     expect(getByTestId('contact-modal')).toBeTruthy();
     expect(lastModalProps().isVisible).toBe(true);
 
-    act(() => lastModalProps().toggleModal());
+    await act(() => lastModalProps().toggleModal());
     expect(queryByTestId('contact-modal')).toBeNull();
     expect(lastModalProps().isVisible).toBe(false);
   });

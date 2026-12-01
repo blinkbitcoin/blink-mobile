@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
@@ -66,8 +66,8 @@ describe('useBounceInAnimation', () => {
 
   type Props = { isFocused: boolean; visible: boolean; delay?: number };
 
-  const setup = (initial: Props, scale: Scale = { value: 5 }) => {
-    const hook = renderHook(
+  const setup = async (initial: Props, scale: Scale = { value: 5 }) => {
+    const hook = await renderHook(
       ({ isFocused, visible, delay = 100 }: Props) =>
         useBounceInAnimation({
           isFocused,
@@ -81,27 +81,27 @@ describe('useBounceInAnimation', () => {
     return { ...hook, scale };
   };
 
-  it('renders after the delay and starts the bounce when focused and visible', () => {
-    const { result, scale } = setup({ isFocused: true, visible: true });
+  it('renders after the delay and starts the bounce when focused and visible', async () => {
+    const { result, scale } = await setup({ isFocused: true, visible: true });
 
     expect(result.current).toBe(false);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(99);
     });
     expect(result.current).toBe(false);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1);
     });
     expect(result.current).toBe(true);
     expect(scale.value).toEqual(bounceSequence(300));
   });
 
-  it('stays hidden and resets the scale while the screen is not focused', () => {
-    const { result, scale } = setup({ isFocused: false, visible: true });
+  it('stays hidden and resets the scale while the screen is not focused', async () => {
+    const { result, scale } = await setup({ isFocused: false, visible: true });
 
-    act(() => {
+    await act(() => {
       jest.runAllTimers();
     });
 
@@ -109,10 +109,10 @@ describe('useBounceInAnimation', () => {
     expect(scale.value).toBe(1);
   });
 
-  it('stays hidden and resets the scale while not visible', () => {
-    const { result, scale } = setup({ isFocused: true, visible: false });
+  it('stays hidden and resets the scale while not visible', async () => {
+    const { result, scale } = await setup({ isFocused: true, visible: false });
 
-    act(() => {
+    await act(() => {
       jest.runAllTimers();
     });
 
@@ -120,49 +120,49 @@ describe('useBounceInAnimation', () => {
     expect(scale.value).toBe(1);
   });
 
-  it('bounces again when visibility is re-enabled on a focused screen', () => {
-    const { result, rerender, scale } = setup({ isFocused: true, visible: true });
+  it('bounces again when visibility is re-enabled on a focused screen', async () => {
+    const { result, rerender, scale } = await setup({ isFocused: true, visible: true });
 
-    act(() => {
+    await act(() => {
       jest.runAllTimers();
     });
     expect(result.current).toBe(true);
 
-    rerender({ isFocused: true, visible: false });
+    await rerender({ isFocused: true, visible: false });
     expect(result.current).toBe(false);
     expect(scale.value).toBe(1);
 
-    rerender({ isFocused: true, visible: true });
+    await rerender({ isFocused: true, visible: true });
     expect(result.current).toBe(false);
 
-    act(() => {
+    await act(() => {
       jest.runAllTimers();
     });
     expect(result.current).toBe(true);
     expect(scale.value).toEqual(bounceSequence(300));
   });
 
-  it('bounces when the screen regains focus', () => {
-    const { result, rerender } = setup({ isFocused: false, visible: true });
+  it('bounces when the screen regains focus', async () => {
+    const { result, rerender } = await setup({ isFocused: false, visible: true });
 
-    rerender({ isFocused: true, visible: true });
-    act(() => {
+    await rerender({ isFocused: true, visible: true });
+    await act(() => {
       jest.runAllTimers();
     });
 
     expect(result.current).toBe(true);
   });
 
-  it('does not restart the bounce when an unrelated dependency changes', () => {
-    const { result, rerender, scale } = setup({ isFocused: true, visible: true });
+  it('does not restart the bounce when an unrelated dependency changes', async () => {
+    const { result, rerender, scale } = await setup({ isFocused: true, visible: true });
 
-    act(() => {
+    await act(() => {
       jest.runAllTimers();
     });
     scale.value = 'settled';
 
-    rerender({ isFocused: true, visible: true, delay: 500 });
-    act(() => {
+    await rerender({ isFocused: true, visible: true, delay: 500 });
+    await act(() => {
       jest.runAllTimers();
     });
 
@@ -170,11 +170,11 @@ describe('useBounceInAnimation', () => {
     expect(scale.value).toBe('settled');
   });
 
-  it('cancels a pending bounce when hidden before the delay elapses', () => {
-    const { result, rerender, scale } = setup({ isFocused: true, visible: true });
+  it('cancels a pending bounce when hidden before the delay elapses', async () => {
+    const { result, rerender, scale } = await setup({ isFocused: true, visible: true });
 
-    rerender({ isFocused: true, visible: false });
-    act(() => {
+    await rerender({ isFocused: true, visible: false });
+    await act(() => {
       jest.runAllTimers();
     });
 
@@ -182,13 +182,13 @@ describe('useBounceInAnimation', () => {
     expect(scale.value).toBe(1);
   });
 
-  it('clears the pending timer on unmount', () => {
-    const { unmount, scale } = setup({ isFocused: true, visible: true });
+  it('clears the pending timer on unmount', async () => {
+    const { unmount, scale } = await setup({ isFocused: true, visible: true });
 
-    unmount();
-    act(() => {
-      jest.runAllTimers();
-    });
+    await unmount();
+    // Nothing is mounted any more, so no act(): v14's async act schedules its own
+    // flush timers, which would be counted below.
+    jest.runAllTimers();
 
     expect(jest.getTimerCount()).toBe(0);
     expect(scale.value).toBe(5);

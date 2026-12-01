@@ -40,22 +40,22 @@ describe('AutoConvertListenerMount', () => {
     captured.error = null;
   });
 
-  it('mounts the listener hook exactly once per render', () => {
-    render(<AutoConvertListenerMount />);
+  it('mounts the listener hook exactly once per render', async () => {
+    await render(<AutoConvertListenerMount />);
     expect(mockListener).toHaveBeenCalledTimes(1);
   });
 
-  it('mounts the Anon stable-balance deactivation hook exactly once per render', () => {
-    render(<AutoConvertListenerMount />);
+  it('mounts the Anon stable-balance deactivation hook exactly once per render', async () => {
+    await render(<AutoConvertListenerMount />);
     expect(mockAnonStableBalanceDeactivation).toHaveBeenCalledTimes(1);
   });
 
-  it('renders null so it contributes no UI to the tree', () => {
-    const { toJSON } = render(<AutoConvertListenerMount />);
+  it('renders null so it contributes no UI to the tree', async () => {
+    const { toJSON } = await render(<AutoConvertListenerMount />);
     expect(toJSON()).toBeNull();
   });
 
-  it('does not swallow errors thrown by the listener hook', () => {
+  it('does not swallow errors thrown by the listener hook', async () => {
     // The wrapper has no try/catch around the hook; a crash must surface via
     // an ErrorBoundary instead of being silently absorbed by the wrapper.
     mockListener.mockImplementationOnce(() => {
@@ -63,7 +63,7 @@ describe('AutoConvertListenerMount', () => {
     });
 
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    render(
+    await render(
       <Boundary>
         <AutoConvertListenerMount />
       </Boundary>,

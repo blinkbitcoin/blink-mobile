@@ -29,7 +29,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 const rowMock = SettingsRow as unknown as jest.Mock;
 const readRowProps = () => rowMock.mock.calls[0][0];
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <AccountPOS />
@@ -50,16 +50,16 @@ describe('AccountPOS', () => {
     openUrl.mockRestore();
   });
 
-  it('renders nothing while there is no username', () => {
+  it('renders nothing while there is no username', async () => {
     mockUsePayLinks.mockReturnValue({ username: null, loading: false });
 
-    renderRow();
+    await renderRow();
 
     expect(rowMock).not.toHaveBeenCalled();
   });
 
-  it('renders the point of sale row with an external-link icon', () => {
-    renderRow();
+  it('renders the point of sale row with an external-link icon', async () => {
+    await renderRow();
 
     const props = readRowProps();
     expect(props).toEqual(
@@ -75,35 +75,35 @@ describe('AccountPOS', () => {
     );
   });
 
-  it('shows the loader while the username is loading', () => {
+  it('shows the loader while the username is loading', async () => {
     mockUsePayLinks.mockReturnValue({ username: 'alice', loading: true });
 
-    renderRow();
+    await renderRow();
 
     expect(readRowProps().loading).toBe(true);
   });
 
-  it('shows the loader while the display currency is loading', () => {
+  it('shows the loader while the display currency is loading', async () => {
     mockUseDisplayCurrency.mockReturnValue({ displayCurrency: 'USD', loading: true });
 
-    renderRow();
+    await renderRow();
 
     expect(readRowProps().loading).toBe(true);
   });
 
-  it('shortens the subtitle only for usernames longer than 22 characters', () => {
+  it('shortens the subtitle only for usernames longer than 22 characters', async () => {
     mockUsePayLinks.mockReturnValue({ username: 'a'.repeat(22), loading: false });
-    renderRow();
+    await renderRow();
     expect(readRowProps().subtitleShorter).toBe(false);
 
     rowMock.mockClear();
     mockUsePayLinks.mockReturnValue({ username: 'a'.repeat(23), loading: false });
-    renderRow();
+    await renderRow();
     expect(readRowProps().subtitleShorter).toBe(true);
   });
 
-  it('opens the terminal for the username priced in the display currency', () => {
-    renderRow();
+  it('opens the terminal for the username priced in the display currency', async () => {
+    await renderRow();
 
     readRowProps().action();
 

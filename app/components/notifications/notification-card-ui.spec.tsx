@@ -2,6 +2,7 @@ import { NotificationCardUI } from '@app/components/notifications/notification-c
 import { fireEvent, render } from '@testing-library/react-native';
 import type * as React from 'react';
 import { Text as ReactNativeText, TouchableOpacity, View } from 'react-native';
+import type { TestInstance } from 'test-renderer';
 
 jest.mock('@rn-vui/themed', () => {
   return {
@@ -41,6 +42,15 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => ({
   ),
 }));
 
+/** The one touchable (a host view that takes the touch responder), if any. */
+const queryTouchable = (container: TestInstance) => {
+  const touchables = container.queryAll(
+    (node) => typeof node.props.onResponderRelease === 'function',
+  );
+  expect(touchables.length).toBeLessThanOrEqual(1);
+  return touchables[0] ?? null;
+};
+
 const defaultProps = {
   title: 'Test Title',
   text: 'Test Body',
@@ -52,50 +62,50 @@ beforeEach(() => {
 });
 
 describe('NotificationCardUI', () => {
-  it('renders title and body', () => {
-    const { getByText } = render(<NotificationCardUI {...defaultProps} />);
+  it('renders title and body', async () => {
+    const { getByText } = await render(<NotificationCardUI {...defaultProps} />);
 
     expect(getByText('Test Title')).toBeTruthy();
     expect(getByText('Test Body')).toBeTruthy();
   });
 
-  it('styles the title with the themed bold preset so it outranks the body', () => {
-    const { getByText } = render(<NotificationCardUI {...defaultProps} />);
+  it('styles the title with the themed bold preset so it outranks the body', async () => {
+    const { getByText } = await render(<NotificationCardUI {...defaultProps} />);
 
     expect(getByText('Test Title').props).toMatchObject({ type: 'p3', bold: true });
     expect(getByText('Test Body').props).toMatchObject({ type: 'p3' });
     expect(getByText('Test Body').props.bold).toBeUndefined();
   });
 
-  it('renders icon when provided', () => {
-    const { queryByTestId } = render(<NotificationCardUI {...defaultProps} icon="warning" />);
+  it('renders icon when provided', async () => {
+    const { queryByTestId } = await render(<NotificationCardUI {...defaultProps} icon="warning" />);
 
     expect(queryByTestId('galoy-icon-warning')).toBeTruthy();
   });
 
-  it('does not render icon when not provided', () => {
-    const { queryByTestId } = render(<NotificationCardUI {...defaultProps} />);
+  it('does not render icon when not provided', async () => {
+    const { queryByTestId } = await render(<NotificationCardUI {...defaultProps} />);
 
     expect(queryByTestId('galoy-icon-warning')).toBeNull();
   });
 
-  it('renders close button when dismissAction is provided', () => {
+  it('renders close button when dismissAction is provided', async () => {
     const dismissAction = jest.fn();
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <NotificationCardUI {...defaultProps} dismissAction={dismissAction} />,
     );
 
     expect(queryByTestId('icon-button-close')).toBeTruthy();
   });
 
-  it('does not render close button when dismissAction is not provided', () => {
-    const { queryByTestId } = render(<NotificationCardUI {...defaultProps} />);
+  it('does not render close button when dismissAction is not provided', async () => {
+    const { queryByTestId } = await render(<NotificationCardUI {...defaultProps} />);
 
     expect(queryByTestId('icon-button-close')).toBeNull();
   });
 
-  it('renders button with label when buttonLabel is provided', () => {
-    const { getByText, queryByTestId } = render(
+  it('renders button with label when buttonLabel is provided', async () => {
+    const { getByText, queryByTestId } = await render(
       <NotificationCardUI {...defaultProps} buttonLabel="Learn more" />,
     );
 
@@ -103,34 +113,34 @@ describe('NotificationCardUI', () => {
     expect(getByText('Learn more')).toBeTruthy();
   });
 
-  it('does not render button when buttonLabel is not provided', () => {
-    const { queryByTestId } = render(<NotificationCardUI {...defaultProps} />);
+  it('does not render button when buttonLabel is not provided', async () => {
+    const { queryByTestId } = await render(<NotificationCardUI {...defaultProps} />);
 
     expect(queryByTestId('primary-button')).toBeNull();
   });
 
-  it('calls action when button is pressed', () => {
+  it('calls action when button is pressed', async () => {
     const action = jest.fn(() => Promise.resolve());
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <NotificationCardUI {...defaultProps} action={action} buttonLabel="Click me" />,
     );
 
-    fireEvent.press(getByTestId('primary-button'));
+    await fireEvent.press(getByTestId('primary-button'));
     expect(action).toHaveBeenCalled();
   });
 
-  it('calls dismissAction when close button is pressed', () => {
+  it('calls dismissAction when close button is pressed', async () => {
     const dismissAction = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <NotificationCardUI {...defaultProps} dismissAction={dismissAction} />,
     );
 
-    fireEvent.press(getByTestId('icon-button-close'));
+    await fireEvent.press(getByTestId('icon-button-close'));
     expect(dismissAction).toHaveBeenCalled();
   });
 
-  it('renders loading state', () => {
-    const { queryByText, queryByTestId } = render(
+  it('renders loading state', async () => {
+    const { queryByText, queryByTestId } = await render(
       <NotificationCardUI {...defaultProps} loading={true} />,
     );
 
@@ -138,8 +148,8 @@ describe('NotificationCardUI', () => {
     expect(queryByTestId('primary-button')).toBeNull();
   });
 
-  it('renders button and icon together', () => {
-    const { getByText, queryByTestId } = render(
+  it('renders button and icon together', async () => {
+    const { getByText, queryByTestId } = await render(
       <NotificationCardUI {...defaultProps} icon="bell" buttonLabel="Go to settings" />,
     );
 
@@ -148,25 +158,25 @@ describe('NotificationCardUI', () => {
     expect(getByText('Go to settings')).toBeTruthy();
   });
 
-  it('renders an inert card without action: title and body but no touchable container', () => {
-    const screen = render(<NotificationCardUI title="Test Title" text="Test Body" />);
+  it('renders an inert card without action: title and body but no touchable container', async () => {
+    const screen = await render(<NotificationCardUI title="Test Title" text="Test Body" />);
 
     expect(screen.getByText('Test Title')).toBeTruthy();
     expect(screen.getByText('Test Body')).toBeTruthy();
-    expect(screen.UNSAFE_queryByType(TouchableOpacity)).toBeNull();
+    expect(queryTouchable(screen.container)).toBeNull();
   });
 
-  it('renders no button without action, even when a buttonLabel is passed', () => {
-    const { queryByTestId } = render(
+  it('renders no button without action, even when a buttonLabel is passed', async () => {
+    const { queryByTestId } = await render(
       <NotificationCardUI title="Test Title" text="Test Body" buttonLabel="Click me" />,
     );
 
     expect(queryByTestId('primary-button')).toBeNull();
   });
 
-  it('keeps the touchable container when action is present', () => {
-    const screen = render(<NotificationCardUI {...defaultProps} />);
+  it('keeps the touchable container when action is present', async () => {
+    const screen = await render(<NotificationCardUI {...defaultProps} />);
 
-    expect(screen.UNSAFE_queryByType(TouchableOpacity)).toBeTruthy();
+    expect(queryTouchable(screen.container)).toBeTruthy();
   });
 });

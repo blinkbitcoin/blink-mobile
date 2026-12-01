@@ -49,7 +49,7 @@ import { AccountBannerVertical } from '@app/screens/settings-screen/account/bann
 loadLocale('en');
 const LL = i18nObject('en');
 
-const renderBanner = () =>
+const renderBanner = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -68,29 +68,29 @@ describe('AccountBannerVertical (self-custodial)', () => {
     mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: false });
   });
 
-  it('shows the address bare outside Incognito', () => {
-    const { getByText } = renderBanner();
+  it('shows the address bare outside Incognito', async () => {
+    const { getByText } = await renderBanner();
 
     expect(getByText('satoshi@blink.sv')).toBeTruthy();
   });
 
   /** The settings row and the horizontal banner both label a withheld address; this
    *  screen presenting it as usable is the contradiction the label exists to prevent. */
-  it('marks the address disabled in Incognito', () => {
+  it('marks the address disabled in Incognito', async () => {
     mockIsAnonMode = true;
 
-    const { getByText, queryByText } = renderBanner();
+    const { getByText, queryByText } = await renderBanner();
 
     expect(getByText(`satoshi@blink.sv ${LL.SettingsScreen.addressDisabled()}`)).toBeTruthy();
     expect(queryByText('satoshi@blink.sv')).toBeNull();
   });
 
   /** Nothing to disable, so the suffix must not appear on its own. */
-  it('shows no address line at all in Incognito when none is registered', () => {
+  it('shows no address line at all in Incognito when none is registered', async () => {
     mockLightningAddress = null;
     mockIsAnonMode = true;
 
-    const { getByText, queryByText } = renderBanner();
+    const { getByText, queryByText } = await renderBanner();
 
     expect(getByText(LL.SettingsScreen.nonCustodialAccount())).toBeTruthy();
     expect(queryByText(LL.SettingsScreen.addressDisabled(), { exact: false })).toBeNull();
@@ -107,8 +107,8 @@ describe('AccountBannerVertical (self-custodial, no address)', () => {
     mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: false });
   });
 
-  it('takes the avatar letter from the account label and skips the custodial query', () => {
-    const { getByText, queryByText } = renderBanner();
+  it('takes the avatar letter from the account label and skips the custodial query', async () => {
+    const { getByText, queryByText } = await renderBanner();
 
     const subtitle = LL.SettingsScreen.nonCustodialAccount();
     expect(getByText(subtitle)).toBeTruthy();
@@ -120,10 +120,10 @@ describe('AccountBannerVertical (self-custodial, no address)', () => {
     });
   });
 
-  it('takes the avatar letter from the address when there is one', () => {
+  it('takes the avatar letter from the address when there is one', async () => {
     mockLightningAddress = 'zed@blink.sv';
 
-    const { getByText } = renderBanner();
+    const { getByText } = await renderBanner();
 
     expect(getByText('z')).toBeTruthy();
   });
@@ -142,17 +142,17 @@ describe('AccountBannerVertical (custodial)', () => {
     });
   });
 
-  it('shows a skeleton and nothing else while the settings query loads', () => {
+  it('shows a skeleton and nothing else while the settings query loads', async () => {
     mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: true });
 
-    const { queryByText } = renderBanner();
+    const { queryByText } = await renderBanner();
 
     expect(queryByText(LL.AccountScreen.level({ level: 'One' }))).toBeNull();
     expect(queryByText(LL.common.blinkUser())).toBeNull();
   });
 
-  it('queries the settings without skipping for a custodial account', () => {
-    renderBanner();
+  it('queries the settings without skipping for a custodial account', async () => {
+    await renderBanner();
 
     expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
       fetchPolicy: 'cache-first',
@@ -160,43 +160,43 @@ describe('AccountBannerVertical (custodial)', () => {
     });
   });
 
-  it('shows the lightning address built from the username and the level', () => {
-    const { getByText } = renderBanner();
+  it('shows the lightning address built from the username and the level', async () => {
+    const { getByText } = await renderBanner();
 
     expect(getByText('alice@blink.sv')).toBeTruthy();
     expect(getByText('a')).toBeTruthy();
     expect(getByText(LL.AccountScreen.level({ level: 'One' }))).toBeTruthy();
   });
 
-  it('falls back to the generic user name when there is no username', () => {
+  it('falls back to the generic user name when there is no username', async () => {
     mockUseSettingsScreenQuery.mockReturnValue({ data: { me: {} }, loading: false });
 
-    const { getByText } = renderBanner();
+    const { getByText } = await renderBanner();
 
     expect(getByText(LL.common.blinkUser())).toBeTruthy();
     expect(getByText(LL.common.blinkUser().charAt(0))).toBeTruthy();
   });
 
-  it('does nothing on press when the user is logged in', () => {
-    const { getByText } = renderBanner();
+  it('does nothing on press when the user is logged in', async () => {
+    const { getByText } = await renderBanner();
 
-    fireEvent.press(getByText('alice@blink.sv'));
+    await fireEvent.press(getByText('alice@blink.sv'));
 
     expect(mockReset).not.toHaveBeenCalled();
   });
 
-  it('invites a logged-out user to log in and sends them to get started on press', () => {
+  it('invites a logged-out user to log in and sends them to get started on press', async () => {
     mockCurrentLevel = 'NonAuth';
     mockUseSettingsScreenQuery.mockReturnValue({ data: undefined, loading: false });
 
-    const { getByText, queryByText } = renderBanner();
+    const { getByText, queryByText } = await renderBanner();
 
     const invite = LL.SettingsScreen.logInOrCreateAccount();
     expect(getByText(invite)).toBeTruthy();
     expect(getByText(invite.charAt(0))).toBeTruthy();
     expect(queryByText(LL.common.blinkUser())).toBeNull();
 
-    fireEvent.press(getByText(invite));
+    await fireEvent.press(getByText(invite));
 
     expect(mockReset).toHaveBeenCalledWith({
       index: 0,

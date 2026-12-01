@@ -2,7 +2,7 @@ import { TransactionHistoryScreen } from '@app/screens/transaction-history/trans
 
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
-import { SectionList } from 'react-native';
+import type { TestInstance } from 'test-renderer';
 
 jest.mock('@app/utils/run-when-idle', () => ({
   runWhenIdle: (task: () => void) => {
@@ -210,10 +210,20 @@ const routeWith = (params?: Record<string, unknown>) =>
     params,
   }) as never;
 
-const rowText = (screen: ReturnType<typeof render>, index: number) =>
-  screen
-    .getByTestId(`transaction-by-index-${index}`)
-    .findByType(jest.requireActual('react-native').Text).props.children;
+/** The one host element of the given type under the instance. */
+const onlyHostOfType = (instance: TestInstance, type: string): TestInstance => {
+  const found = instance.queryAll((node) => node.type === type);
+  if (found.length !== 1) throw new Error(`expected one ${type}, found ${found.length}`);
+  return found[0];
+};
+
+const rowText = (screen: Awaited<ReturnType<typeof render>>, index: number) =>
+  onlyHostOfType(screen.getByTestId(`transaction-by-index-${index}`), 'Text').props.children;
+
+/** The SectionList's scroll view host, which receives the list's props (onEndReached,
+ *  onRefresh, refreshing) as the screen handed them. */
+const sectionList = (screen: Awaited<ReturnType<typeof render>>) =>
+  onlyHostOfType(screen.container, 'RCTScrollView');
 
 describe('TransactionHistoryScreen branches', () => {
   beforeEach(() => {
@@ -235,12 +245,12 @@ describe('TransactionHistoryScreen branches', () => {
   });
 
   describe('wallet ids for the transaction query', () => {
-    it('queries every wallet id when the route brings none and the overview has them', () => {
+    it('queries every wallet id when the route brings none and the overview has them', async () => {
       mockUseWalletOverviewQuery.mockReturnValue({
         data: { me: { defaultAccount: { wallets: [BTC_WALLET, USD_WALLET] } } },
       });
 
-      render(<TransactionHistoryScreen route={routeWith()} />);
+      await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(mockUseWalletOverviewQuery).toHaveBeenLastCalledWith({
         skip: false,
@@ -253,30 +263,30 @@ describe('TransactionHistoryScreen branches', () => {
       );
     });
 
-    it('queries without wallet ids while the overview has no wallets', () => {
+    it('queries without wallet ids while the overview has no wallets', async () => {
       mockUseWalletOverviewQuery.mockReturnValue({
         data: { me: { defaultAccount: { wallets: [] } } },
       });
 
-      render(<TransactionHistoryScreen route={routeWith({})} />);
+      await render(<TransactionHistoryScreen route={routeWith({})} />);
 
       expect(mockUseTransactionListQuery).toHaveBeenLastCalledWith(
         expect.objectContaining({ variables: { first: 21, walletIds: undefined } }),
       );
     });
 
-    it('queries without wallet ids while the overview has not answered', () => {
-      render(<TransactionHistoryScreen route={routeWith()} />);
+    it('queries without wallet ids while the overview has not answered', async () => {
+      await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(mockUseTransactionListQuery).toHaveBeenLastCalledWith(
         expect.objectContaining({ variables: { first: 21, walletIds: undefined } }),
       );
     });
 
-    it('skips both queries when the user is not authenticated', () => {
+    it('skips both queries when the user is not authenticated', async () => {
       mockIsAuthed = false;
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(mockUseWalletOverviewQuery).toHaveBeenLastCalledWith(
         expect.objectContaining({ skip: true }),
@@ -288,8 +298,8 @@ describe('TransactionHistoryScreen branches', () => {
       expect(screen.getByText('No transactions')).toBeTruthy();
     });
 
-    it('only queries the wallets of the filtered currency', () => {
-      render(
+    it('only queries the wallets of the filtered currency', async () => {
+      await render(
         <TransactionHistoryScreen
           route={routeWith({ wallets: [BTC_WALLET, USD_WALLET], currencyFilter: 'USD' })}
         />,
@@ -305,12 +315,12 @@ describe('TransactionHistoryScreen branches', () => {
   });
 
   describe('query errors', () => {
-    it('reports the error, shows a toast and renders nothing', () => {
+    it('reports the error, shows a toast and renders nothing', async () => {
       const error = new Error('network down');
       const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
       mockUseTransactionListQuery.mockReturnValue(queryResult({ error }));
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(consoleError).toHaveBeenCalledWith(error);
       expect(mockReportError).toHaveBeenCalledWith('transaction-history', error);
@@ -322,19 +332,19 @@ describe('TransactionHistoryScreen branches', () => {
   });
 
   describe('loading state', () => {
-    it('shows the skeleton while the custodial query has no transactions yet', () => {
+    it('shows the skeleton while the custodial query has no transactions yet', async () => {
       mockUseTransactionListQuery.mockReturnValue(queryResult({ withTransactions: false }));
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(screen.getByTestId('transaction-history-skeleton')).toBeTruthy();
     });
   });
 
   describe('pagination', () => {
-    const listOf = (screen: ReturnType<typeof render>) => screen.UNSAFE_getByType(SectionList);
+    const listOf = sectionList;
 
-    it('fetches the next page after the end cursor when there is one', () => {
+    it('fetches the next page after the end cursor when there is one', async () => {
       mockUseTransactionListQuery.mockReturnValue(
         queryResult({
           edges: [{ node: tx({ id: 'a' }) }],
@@ -342,39 +352,39 @@ describe('TransactionHistoryScreen branches', () => {
         }),
       );
 
-      const screen = render(
+      const screen = await render(
         <TransactionHistoryScreen route={routeWith({ wallets: [BTC_WALLET] })} />,
       );
-      act(() => listOf(screen).props.onEndReached());
+      await act(() => listOf(screen).props.onEndReached());
 
       expect(mockFetchMore).toHaveBeenCalledWith({
         variables: { first: 21, walletIds: ['btc-wallet'], after: 'cursor-9' },
       });
     });
 
-    it('does not fetch when there is no next page', () => {
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
-      act(() => listOf(screen).props.onEndReached());
+    it('does not fetch when there is no next page', async () => {
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
+      await act(() => listOf(screen).props.onEndReached());
 
       expect(mockFetchMore).not.toHaveBeenCalled();
     });
 
-    it('does not fetch when the next page has no end cursor', () => {
+    it('does not fetch when the next page has no end cursor', async () => {
       mockUseTransactionListQuery.mockReturnValue(
         queryResult({ pageInfo: { hasNextPage: true, endCursor: null } }),
       );
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
-      act(() => listOf(screen).props.onEndReached());
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
+      await act(() => listOf(screen).props.onEndReached());
 
       expect(mockFetchMore).not.toHaveBeenCalled();
     });
 
-    it('asks the self-custodial wallet for more instead of the custodial query', () => {
+    it('asks the self-custodial wallet for more instead of the custodial query', async () => {
       mockIsSelfCustodial = true;
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
-      act(() => listOf(screen).props.onEndReached());
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
+      await act(() => listOf(screen).props.onEndReached());
 
       expect(mockSelfCustodialLoadMore).toHaveBeenCalledTimes(1);
       expect(mockFetchMore).not.toHaveBeenCalled();
@@ -382,7 +392,7 @@ describe('TransactionHistoryScreen branches', () => {
   });
 
   describe('rows and highlighting', () => {
-    it('lists pending incoming transactions before settled ones', () => {
+    it('lists pending incoming transactions before settled ones', async () => {
       mockUseTransactionListQuery.mockReturnValue(
         queryResult({
           pending: [tx({ id: 'pending-1', status: 'PENDING' })],
@@ -390,74 +400,74 @@ describe('TransactionHistoryScreen branches', () => {
         }),
       );
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(rowText(screen, 0)).toBe('pending-1:no-highlight');
       expect(rowText(screen, 1)).toBe('settled-1:no-highlight');
       expect(screen.getByText('Recent')).toBeTruthy();
     });
 
-    it('opens the detail for a pressed row and stops highlighting it', () => {
+    it('opens the detail for a pressed row and stops highlighting it', async () => {
       mockSeenState.lastSeenBtcId = 'id-1';
       mockUseTransactionListQuery.mockReturnValue(
         queryResult({ edges: [{ node: tx({ id: 'id-5' }) }] }),
       );
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
       expect(rowText(screen, 0)).toBe('id-5:highlight');
 
-      fireEvent.press(screen.getByTestId('transaction-by-index-0'));
+      await fireEvent.press(screen.getByTestId('transaction-by-index-0'));
 
       expect(mockNavigate).toHaveBeenCalledWith('transactionDetail', { txid: 'id-5' });
       expect(rowText(screen, 0)).toBe('id-5:no-highlight');
     });
 
-    it('never highlights while loading with no seen baseline yet', () => {
+    it('never highlights while loading with no seen baseline yet', async () => {
       mockSeenState.latestBtcTxId = 'id-5';
       mockUseTransactionListQuery.mockReturnValue(
         queryResult({ loading: true, edges: [{ node: tx({ id: 'id-5' }) }] }),
       );
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(rowText(screen, 0)).toBe('id-5:no-highlight');
       expect(mockMarkTxSeen).not.toHaveBeenCalled();
     });
 
-    it('never highlights a row without a settlement currency', () => {
+    it('never highlights a row without a settlement currency', async () => {
       mockSeenState.lastSeenBtcId = 'id-1';
       mockUseTransactionListQuery.mockReturnValue(
         queryResult({ edges: [{ node: tx({ id: 'id-5', settlementCurrency: null }) }] }),
       );
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(rowText(screen, 0)).toBe('id-5:no-highlight');
     });
 
-    it('never highlights a fee reimbursement, whatever its case', () => {
+    it('never highlights a fee reimbursement, whatever its case', async () => {
       mockSeenState.lastSeenBtcId = 'id-1';
       mockUseTransactionListQuery.mockReturnValue(
         queryResult({ edges: [{ node: tx({ id: 'id-5', memo: 'FEE REIMBURSEMENT' }) }] }),
       );
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(rowText(screen, 0)).toBe('id-5:no-highlight');
     });
 
-    it('never highlights a sent transaction', () => {
+    it('never highlights a sent transaction', async () => {
       mockSeenState.lastSeenBtcId = 'id-1';
       mockUseTransactionListQuery.mockReturnValue(
         queryResult({ edges: [{ node: tx({ id: 'id-5', direction: 'SEND' }) }] }),
       );
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(rowText(screen, 0)).toBe('id-5:no-highlight');
     });
 
-    it('fills in a USD baseline that arrives later, keeping the BTC one', () => {
+    it('fills in a USD baseline that arrives later, keeping the BTC one', async () => {
       mockSeenState.lastSeenBtcId = 'id-3';
       mockUseTransactionListQuery.mockReturnValue(
         queryResult({
@@ -468,12 +478,12 @@ describe('TransactionHistoryScreen branches', () => {
         }),
       );
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
       // no USD baseline yet: the USD row is compared with the latest USD id only
       expect(rowText(screen, 0)).toBe('id-6:no-highlight');
 
       mockSeenState = { ...mockSeenState, lastSeenUsdId: 'id-4' };
-      screen.rerender(<TransactionHistoryScreen route={routeWith()} />);
+      await screen.rerender(<TransactionHistoryScreen route={routeWith()} />);
 
       // both baselines now set: id-6 is newer than the USD baseline and the min of both
       expect(rowText(screen, 0)).toBe('id-6:highlight');
@@ -482,7 +492,7 @@ describe('TransactionHistoryScreen branches', () => {
   });
 
   describe('previous data', () => {
-    it('keeps showing the previous result while the new one has no data', () => {
+    it('keeps showing the previous result while the new one has no data', async () => {
       const previous = queryResult({ edges: [{ node: tx({ id: 'kept-1' }) }] });
       mockUseTransactionListQuery.mockReturnValue({
         ...previous,
@@ -490,14 +500,14 @@ describe('TransactionHistoryScreen branches', () => {
         previousData: previous.data,
       });
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(rowText(screen, 0)).toBe('kept-1:no-highlight');
     });
   });
 
   describe('BTC baseline arriving after the USD one', () => {
-    it('keeps the USD baseline and uses the older of the two for ALL', () => {
+    it('keeps the USD baseline and uses the older of the two for ALL', async () => {
       mockSeenState.lastSeenUsdId = 'id-2';
       mockUseTransactionListQuery.mockReturnValue(
         queryResult({
@@ -505,9 +515,9 @@ describe('TransactionHistoryScreen branches', () => {
         }),
       );
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
       mockSeenState = { ...mockSeenState, lastSeenBtcId: 'id-4' };
-      screen.rerender(<TransactionHistoryScreen route={routeWith()} />);
+      await screen.rerender(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(rowText(screen, 0)).toBe('id-6:highlight');
       expect(rowText(screen, 1)).toBe('id-3:no-highlight');
@@ -516,10 +526,10 @@ describe('TransactionHistoryScreen branches', () => {
 
   describe('refreshing', () => {
     it('refetches the custodial query on pull to refresh', async () => {
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       await act(async () => {
-        await screen.UNSAFE_getByType(SectionList).props.onRefresh();
+        await sectionList(screen).props.onRefresh();
       });
 
       expect(mockRefetch).toHaveBeenCalledTimes(1);
@@ -535,12 +545,12 @@ describe('TransactionHistoryScreen branches', () => {
         }),
       );
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
-      const list = () => screen.UNSAFE_getByType(SectionList);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
+      const list = () => sectionList(screen);
       expect(list().props.refreshing).toBe(false);
 
       let refresh: Promise<void> = Promise.resolve();
-      act(() => {
+      await act(() => {
         refresh = list().props.onRefresh();
       });
       expect(list().props.refreshing).toBe(true);
@@ -574,8 +584,8 @@ describe('TransactionHistoryScreen branches', () => {
       mockSeenState.lastSeenUsdId = 'sc-usd-old';
     });
 
-    it("lists pending first and highlights what is newer than each currency's baseline", () => {
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+    it("lists pending first and highlights what is newer than each currency's baseline", async () => {
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect([0, 1, 2, 3, 4].map((index) => rowText(screen, index))).toEqual([
         'sc-pending:highlight',
@@ -586,8 +596,8 @@ describe('TransactionHistoryScreen branches', () => {
       ]);
     });
 
-    it('shows only the filtered currency', () => {
-      const screen = render(
+    it('shows only the filtered currency', async () => {
+      const screen = await render(
         <TransactionHistoryScreen route={routeWith({ currencyFilter: 'USD' })} />,
       );
 
@@ -598,43 +608,43 @@ describe('TransactionHistoryScreen branches', () => {
   });
 
   describe('marking transactions seen', () => {
-    it('marks only the filtered currency when filtering BTC', () => {
+    it('marks only the filtered currency when filtering BTC', async () => {
       mockSeenState.hasUnseenBtcTx = true;
       mockSeenState.hasUnseenUsdTx = true;
 
-      render(<TransactionHistoryScreen route={routeWith({ currencyFilter: 'BTC' })} />);
+      await render(<TransactionHistoryScreen route={routeWith({ currencyFilter: 'BTC' })} />);
 
       expect(mockMarkTxSeen).toHaveBeenCalledWith('BTC');
       expect(mockMarkTxSeen).not.toHaveBeenCalledWith('USD');
     });
 
-    it('marks only the filtered currency when filtering USD', () => {
+    it('marks only the filtered currency when filtering USD', async () => {
       mockSeenState.hasUnseenBtcTx = true;
       mockSeenState.hasUnseenUsdTx = true;
 
-      render(<TransactionHistoryScreen route={routeWith({ currencyFilter: 'USD' })} />);
+      await render(<TransactionHistoryScreen route={routeWith({ currencyFilter: 'USD' })} />);
 
       expect(mockMarkTxSeen).toHaveBeenCalledWith('USD');
       expect(mockMarkTxSeen).not.toHaveBeenCalledWith('BTC');
     });
 
-    it('marks both currencies when showing all', () => {
+    it('marks both currencies when showing all', async () => {
       mockSeenState.hasUnseenBtcTx = true;
       mockSeenState.hasUnseenUsdTx = true;
 
-      render(<TransactionHistoryScreen route={routeWith()} />);
+      await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(mockMarkTxSeen).toHaveBeenCalledWith('BTC');
       expect(mockMarkTxSeen).toHaveBeenCalledWith('USD');
     });
 
-    it('passes an empty account id while there is no query data at all', () => {
+    it('passes an empty account id while there is no query data at all', async () => {
       mockUseTransactionListQuery.mockReturnValue({
         ...queryResult(),
         data: undefined,
       });
 
-      const screen = render(<TransactionHistoryScreen route={routeWith()} />);
+      const screen = await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(screen.getByTestId('transaction-history-skeleton')).toBeTruthy();
       expect(mockUseTransactionSeenState).toHaveBeenLastCalledWith(
@@ -642,8 +652,8 @@ describe('TransactionHistoryScreen branches', () => {
       );
     });
 
-    it('passes the account id from the query to the seen state', () => {
-      render(<TransactionHistoryScreen route={routeWith()} />);
+    it('passes the account id from the query to the seen state', async () => {
+      await render(<TransactionHistoryScreen route={routeWith()} />);
 
       expect(mockUseTransactionSeenState).toHaveBeenLastCalledWith(
         expect.objectContaining({ accountId: 'account-id', isSelfCustodial: false }),

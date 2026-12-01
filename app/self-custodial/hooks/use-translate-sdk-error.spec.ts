@@ -28,15 +28,15 @@ describe('useTranslateSdkError', () => {
     jest.clearAllMocks();
   });
 
-  it('returns undefined for undefined input without calling i18n', () => {
-    const { result } = renderHook(() => useTranslateSdkError());
+  it('returns undefined for undefined input without calling i18n', async () => {
+    const { result } = await renderHook(() => useTranslateSdkError());
     expect(result.current(undefined)).toBeUndefined();
     expect(insufficientFunds).not.toHaveBeenCalled();
     expect(generic).not.toHaveBeenCalled();
   });
 
-  it('translates each known SelfCustodialErrorCode via the matching i18n key', () => {
-    const { result } = renderHook(() => useTranslateSdkError());
+  it('translates each known SelfCustodialErrorCode via the matching i18n key', async () => {
+    const { result } = await renderHook(() => useTranslateSdkError());
 
     expect(result.current(SelfCustodialErrorCode.InsufficientFunds)).toBe('Insufficient funds');
     expect(insufficientFunds).toHaveBeenCalledTimes(1);
@@ -54,8 +54,8 @@ describe('useTranslateSdkError', () => {
     expect(generic).toHaveBeenCalledTimes(1);
   });
 
-  it('passes unknown strings through untouched', () => {
-    const { result } = renderHook(() => useTranslateSdkError());
+  it('passes unknown strings through untouched', async () => {
+    const { result } = await renderHook(() => useTranslateSdkError());
     expect(result.current('some_other_code')).toBe('some_other_code');
     expect(generic).not.toHaveBeenCalled();
   });

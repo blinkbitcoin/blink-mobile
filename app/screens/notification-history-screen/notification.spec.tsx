@@ -7,8 +7,6 @@ import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
 import { Linking, StyleSheet } from 'react-native';
 
-import { findPressableParent } from '../../../__tests__/screens/helper';
-
 import { UNMAPPED_ICON } from '../../../__tests__/screens/notification-history-screen/helpers';
 
 /**
@@ -33,7 +31,7 @@ const makeNotification = (overrides: Partial<StatefulNotification> = {}): Statef
   ...overrides,
 });
 
-const renderNotification = (notification: StatefulNotification) =>
+const renderNotification = async (notification: StatefulNotification) =>
   render(
     <ThemeProvider theme={theme}>
       <Notification {...notification} />
@@ -51,44 +49,44 @@ describe('Notification', () => {
     jest.useRealTimers();
   });
 
-  it('renders title, body and relative time', () => {
+  it('renders title, body and relative time', async () => {
     const notification = makeNotification();
-    const { getByText } = renderNotification(notification);
+    const { getByText } = await renderNotification(notification);
 
     expect(getByText(notification.title)).toBeTruthy();
     expect(getByText(notification.body)).toBeTruthy();
     expect(getByText('a few seconds ago')).toBeTruthy();
   });
 
-  it('constrains the text column to the row width so long text wraps', () => {
-    const { getByTestId } = renderNotification(makeNotification());
+  it('constrains the text column to the row width so long text wraps', async () => {
+    const { getByTestId } = await renderNotification(makeNotification());
 
     const contentStyle = StyleSheet.flatten(getByTestId('notification-content').props.style);
     expect(contentStyle).toMatchObject({ flex: 1 });
   });
 
-  it('renders the mapped galoy icon when the notification has one', () => {
-    const { getByTestId } = renderNotification(makeNotification({ icon: Icon.Bell }));
+  it('renders the mapped galoy icon when the notification has one', async () => {
+    const { getByTestId } = await renderNotification(makeNotification({ icon: Icon.Bell }));
 
     expect(getByTestId('icon-bell')).toBeTruthy();
   });
 
-  it('maps every underscore of the icon enum to an icon that has an asset', () => {
-    const { getByTestId } = renderNotification(
+  it('maps every underscore of the icon enum to an icon that has an asset', async () => {
+    const { getByTestId } = await renderNotification(
       makeNotification({ icon: Icon.WarningWithBackground }),
     );
 
     expect(getByTestId('icon-warning-with-background')).toBeTruthy();
   });
 
-  it('falls back to the default ionicon when the notification has no icon', () => {
-    const { getByTestId } = renderNotification(makeNotification());
+  it('falls back to the default ionicon when the notification has no icon', async () => {
+    const { getByTestId } = await renderNotification(makeNotification());
 
     expect(getByTestId('notification-default-icon')).toBeTruthy();
   });
 
-  it('falls back to the default ionicon when the icon has no asset', () => {
-    const { getByTestId, queryByTestId } = renderNotification(
+  it('falls back to the default ionicon when the icon has no asset', async () => {
+    const { getByTestId, queryByTestId } = await renderNotification(
       makeNotification({ icon: UNMAPPED_ICON }),
     );
 
@@ -96,38 +94,38 @@ describe('Notification', () => {
     expect(queryByTestId(`icon-${UNMAPPED_ICON.toLowerCase()}`)).toBeNull();
   });
 
-  it('renders unacknowledged text and icon in the primary color', () => {
+  it('renders unacknowledged text and icon in the primary color', async () => {
     const notification = makeNotification({ icon: Icon.Bell });
-    const { getByText, getByTestId } = renderNotification(notification);
+    const { getByText, getByTestId } = await renderNotification(notification);
 
     expect(getByText(notification.body)).toHaveStyle({ color: light.black });
     expect(getByTestId('icon-bell').props.color).toBe(light.black);
   });
 
-  it('renders acknowledged text greyed out', () => {
+  it('renders acknowledged text greyed out', async () => {
     const notification = makeNotification({ acknowledgedAt: ACKNOWLEDGED_AT });
-    const { getByText } = renderNotification(notification);
+    const { getByText } = await renderNotification(notification);
 
     expect(getByText(notification.body)).toHaveStyle({ color: light.grey2 });
   });
 
-  it('greys out the icon variant once acknowledged', () => {
+  it('greys out the icon variant once acknowledged', async () => {
     const notification = makeNotification({
       icon: Icon.Bell,
       acknowledgedAt: ACKNOWLEDGED_AT,
     });
-    const { getByTestId } = renderNotification(notification);
+    const { getByTestId } = await renderNotification(notification);
 
     expect(getByTestId('icon-bell').props.color).toBe(light.grey2);
   });
 
-  it('greys out the text when acknowledgedAt arrives after mount', () => {
+  it('greys out the text when acknowledgedAt arrives after mount', async () => {
     const notification = makeNotification();
-    const { getByText, rerender } = renderNotification(notification);
+    const { getByText, rerender } = await renderNotification(notification);
 
     expect(getByText(notification.body)).toHaveStyle({ color: light.black });
 
-    rerender(
+    await rerender(
       <ThemeProvider theme={theme}>
         <Notification {...notification} acknowledgedAt={ACKNOWLEDGED_AT} />
       </ThemeProvider>,
@@ -136,7 +134,7 @@ describe('Notification', () => {
     expect(getByText(notification.body)).toHaveStyle({ color: light.grey2 });
   });
 
-  it('opens the blink deep link when pressed with a deep link action', () => {
+  it('opens the blink deep link when pressed with a deep link action', async () => {
     const notification = makeNotification({
       action: {
         __typename: 'OpenDeepLinkAction',
@@ -144,14 +142,14 @@ describe('Notification', () => {
         label: 'Open settings',
       },
     });
-    const { getByText } = renderNotification(notification);
+    const { getByText } = await renderNotification(notification);
 
-    fireEvent.press(findPressableParent(getByText(notification.title)));
+    await fireEvent.press(getByText(notification.title));
 
     expect(Linking.openURL).toHaveBeenCalledWith(`${BLINK_DEEP_LINK_PREFIX}/settings`);
   });
 
-  it('opens the external url when pressed with an external link action', () => {
+  it('opens the external url when pressed with an external link action', async () => {
     const notification = makeNotification({
       action: {
         __typename: 'OpenExternalLinkAction',
@@ -159,18 +157,18 @@ describe('Notification', () => {
         label: 'Learn more',
       },
     });
-    const { getByText } = renderNotification(notification);
+    const { getByText } = await renderNotification(notification);
 
-    fireEvent.press(findPressableParent(getByText(notification.title)));
+    await fireEvent.press(getByText(notification.title));
 
     expect(Linking.openURL).toHaveBeenCalledWith('https://www.blink.sv');
   });
 
-  it('does not open anything when pressed without an action', () => {
+  it('does not open anything when pressed without an action', async () => {
     const notification = makeNotification();
-    const { getByText } = renderNotification(notification);
+    const { getByText } = await renderNotification(notification);
 
-    fireEvent.press(findPressableParent(getByText(notification.title)));
+    await fireEvent.press(getByText(notification.title));
 
     expect(Linking.openURL).not.toHaveBeenCalled();
   });

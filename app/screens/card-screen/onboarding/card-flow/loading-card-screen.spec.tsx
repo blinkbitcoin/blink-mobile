@@ -32,7 +32,7 @@ describe('LoadingCardScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <LoadingCardScreen />
       </ContextForScreen>,
@@ -44,7 +44,7 @@ describe('LoadingCardScreen', () => {
   });
 
   it('displays title text', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <LoadingCardScreen />
       </ContextForScreen>,
@@ -56,7 +56,7 @@ describe('LoadingCardScreen', () => {
   });
 
   it('displays coding backend text', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <LoadingCardScreen />
       </ContextForScreen>,
@@ -68,7 +68,7 @@ describe('LoadingCardScreen', () => {
   });
 
   it('displays nice button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <LoadingCardScreen />
       </ContextForScreen>,
@@ -80,7 +80,7 @@ describe('LoadingCardScreen', () => {
   });
 
   it('navigates to Primary on button press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <LoadingCardScreen />
       </ContextForScreen>,
@@ -90,7 +90,7 @@ describe('LoadingCardScreen', () => {
 
     const button = getByText('Nice');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('Primary');

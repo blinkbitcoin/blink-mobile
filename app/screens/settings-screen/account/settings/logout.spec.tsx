@@ -58,14 +58,14 @@ jest.mock('@app/i18n/i18n-react', () => ({
 
 const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
-const renderLogOut = () =>
+const renderLogOut = async () =>
   render(
     <ThemeProvider theme={theme}>
       <LogOut />
     </ThemeProvider>,
   );
 
-const pressLogOut = () => fireEvent.press(screen.getByText('Log out'));
+const pressLogOut = async () => fireEvent.press(screen.getByText('Log out'));
 
 const lastAlert = (spy: jest.SpyInstance) => {
   const call = spy.mock.calls[spy.mock.calls.length - 1];
@@ -95,16 +95,16 @@ describe('LogOut', () => {
     alertSpy.mockRestore();
   });
 
-  it('renders the log out button', () => {
-    renderLogOut();
+  it('renders the log out button', async () => {
+    await renderLogOut();
 
     expect(screen.getByTestId('Log out')).toBeTruthy();
     expect(alertSpy).not.toHaveBeenCalled();
   });
 
-  it('mentions both phone and email when both are verified', () => {
-    renderLogOut();
-    pressLogOut();
+  it('mentions both phone and email when both are verified', async () => {
+    await renderLogOut();
+    await pressLogOut();
 
     const alert = lastAlert(alertSpy);
     expect(alert.title).toBe('Log out?');
@@ -114,46 +114,46 @@ describe('LogOut', () => {
     expect(alert.buttons[0].onPress).toBeUndefined();
   });
 
-  it('mentions only the email when only the email is verified', () => {
+  it('mentions only the email when only the email is verified', async () => {
     mockLoginMethods = {
       phone: undefined,
       email: 'a@b.com',
       emailVerified: true,
       bothEmailAndPhoneVerified: false,
     };
-    renderLogOut();
-    pressLogOut();
+    await renderLogOut();
+    await pressLogOut();
 
     expect(lastAlert(alertSpy).message).toBe('email a@b.com');
   });
 
-  it('mentions only the phone when the email is present but unverified', () => {
+  it('mentions only the phone when the email is present but unverified', async () => {
     mockLoginMethods = {
       phone: '+50370000000',
       email: 'a@b.com',
       emailVerified: false,
       bothEmailAndPhoneVerified: false,
     };
-    renderLogOut();
-    pressLogOut();
+    await renderLogOut();
+    await pressLogOut();
 
     expect(lastAlert(alertSpy).message).toBe('phone +50370000000');
   });
 
-  it('mentions only the phone when there is no email', () => {
+  it('mentions only the phone when there is no email', async () => {
     mockLoginMethods = {
       phone: '+50370000000',
       email: undefined,
       emailVerified: false,
       bothEmailAndPhoneVerified: false,
     };
-    renderLogOut();
-    pressLogOut();
+    await renderLogOut();
+    await pressLogOut();
 
     expect(lastAlert(alertSpy).message).toBe('phone +50370000000');
   });
 
-  it('logs an error and shows no message when neither phone nor email is verified', () => {
+  it('logs an error and shows no message when neither phone nor email is verified', async () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     mockLoginMethods = {
       phone: undefined,
@@ -161,8 +161,8 @@ describe('LogOut', () => {
       emailVerified: false,
       bothEmailAndPhoneVerified: false,
     };
-    renderLogOut();
-    pressLogOut();
+    await renderLogOut();
+    await pressLogOut();
 
     expect(errorSpy).toHaveBeenCalledWith(
       'Phone and email both not verified - Impossible to reach',
@@ -172,8 +172,8 @@ describe('LogOut', () => {
   });
 
   it('logs out, resets navigation to getStarted and confirms when the user accepts', async () => {
-    renderLogOut();
-    pressLogOut();
+    await renderLogOut();
+    await pressLogOut();
     const { buttons } = lastAlert(alertSpy);
 
     await act(async () => {
@@ -195,8 +195,8 @@ describe('LogOut', () => {
 
   it('does not reset navigation when logout rejects', async () => {
     mockLogout.mockRejectedValue(new Error('boom'));
-    renderLogOut();
-    pressLogOut();
+    await renderLogOut();
+    await pressLogOut();
     const { buttons } = lastAlert(alertSpy);
 
     await expect(buttons[1].onPress?.()).rejects.toThrow('boom');

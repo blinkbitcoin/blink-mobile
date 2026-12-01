@@ -45,53 +45,55 @@ describe('OptionRow', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<OptionRow {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<OptionRow {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the title', () => {
-      const { getByText } = render(<OptionRow {...defaultProps} />);
+    it('displays the title', async () => {
+      const { getByText } = await render(<OptionRow {...defaultProps} />);
 
       expect(getByText('Standard Delivery')).toBeTruthy();
     });
 
-    it('displays the subtitle', () => {
-      const { getByText } = render(<OptionRow {...defaultProps} />);
+    it('displays the subtitle', async () => {
+      const { getByText } = await render(<OptionRow {...defaultProps} />);
 
       expect(getByText('5-7 business days')).toBeTruthy();
     });
 
-    it('displays the value', () => {
-      const { getByText } = render(<OptionRow {...defaultProps} />);
+    it('displays the value', async () => {
+      const { getByText } = await render(<OptionRow {...defaultProps} />);
 
       expect(getByText('$5.00')).toBeTruthy();
     });
 
-    it('displays the icon', () => {
-      const { getByTestId } = render(<OptionRow {...defaultProps} />);
+    it('displays the icon', async () => {
+      const { getByTestId } = await render(<OptionRow {...defaultProps} />);
 
       expect(getByTestId('galoy-icon-bank')).toBeTruthy();
     });
   });
 
   describe('props', () => {
-    it('renders without value', () => {
-      const { queryByText, getByText } = render(<OptionRow {...defaultProps} value={undefined} />);
+    it('renders without value', async () => {
+      const { queryByText, getByText } = await render(
+        <OptionRow {...defaultProps} value={undefined} />,
+      );
 
       expect(getByText('Standard Delivery')).toBeTruthy();
       expect(queryByText('$5.00')).toBeNull();
     });
 
-    it('renders with highlighted', () => {
-      const { toJSON } = render(<OptionRow {...defaultProps} highlighted={true} />);
+    it('renders with highlighted', async () => {
+      const { toJSON } = await render(<OptionRow {...defaultProps} highlighted={true} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('renders with children', () => {
-      const { getByText } = render(
+    it('renders with children', async () => {
+      const { getByText } = await render(
         <OptionRow {...defaultProps}>
           <Text>Child Element</Text>
         </OptionRow>,
@@ -100,8 +102,8 @@ describe('OptionRow', () => {
       expect(getByText('Child Element')).toBeTruthy();
     });
 
-    it('applies custom valueColor', () => {
-      const { getByText } = render(<OptionRow {...defaultProps} valueColor="#00FF00" />);
+    it('applies custom valueColor', async () => {
+      const { getByText } = await render(<OptionRow {...defaultProps} valueColor="#00FF00" />);
 
       const valueElement = getByText('$5.00');
       const flatStyle = Array.isArray(valueElement.props.style)

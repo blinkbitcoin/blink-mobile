@@ -171,7 +171,7 @@ const Probe = () => {
 };
 
 const renderClient = async () => {
-  const utils = render(
+  const utils = await render(
     <GaloyClient>
       <Probe />
     </GaloyClient>,
@@ -247,7 +247,7 @@ describe('GaloyClient', () => {
       }),
     );
 
-    render(
+    await render(
       <GaloyClient>
         <Probe />
       </GaloyClient>,
@@ -534,7 +534,7 @@ describe('GaloyClient', () => {
     it('logs GraphQL errors, as info for PersistedQueryNotFound and as warnings otherwise', async () => {
       await renderClient();
 
-      act(() =>
+      await act(() =>
         lastErrorHandler()({
           error: graphQLErrors(
             { message: 'PersistedQueryNotFound', path: ['a'] },
@@ -564,7 +564,7 @@ describe('GaloyClient', () => {
       await renderClient();
 
       const error = serverError(500, { errors: [{ message: 'Internal', path: ['x'] }] });
-      act(() => lastErrorHandler()({ error }));
+      await act(() => lastErrorHandler()({ error }));
 
       expect(consoleWarn).toHaveBeenCalledWith('[GraphQL error]: Message: Internal, Path: x}', {
         locations: undefined,
@@ -586,7 +586,7 @@ describe('GaloyClient', () => {
 
       const error = serverError(500);
       Object.defineProperty(error, 'bodyText', { value: bodyText });
-      act(() => lastErrorHandler()({ error }));
+      await act(() => lastErrorHandler()({ error }));
 
       expect(consoleWarn).not.toHaveBeenCalled();
       expect(consoleLog).not.toHaveBeenCalledWith(expect.stringContaining('[GraphQL'));
@@ -596,16 +596,16 @@ describe('GaloyClient', () => {
     it('keeps the first network error until it is cleared', async () => {
       await renderClient();
 
-      act(() => lastErrorHandler()({ error: new Error('first failure') }));
+      await act(() => lastErrorHandler()({ error: new Error('first failure') }));
       expect(screen.getByText('network error: first failure')).toBeTruthy();
 
-      act(() => lastErrorHandler()({ error: new Error('second failure') }));
+      await act(() => lastErrorHandler()({ error: new Error('second failure') }));
       expect(screen.getByText('network error: first failure')).toBeTruthy();
 
-      act(() => probe.clearNetworkError?.());
+      await act(() => probe.clearNetworkError?.());
       expect(screen.getByText('network error: none')).toBeTruthy();
 
-      act(() => lastErrorHandler()({ error: new Error('third failure') }));
+      await act(() => lastErrorHandler()({ error: new Error('third failure') }));
       expect(screen.getByText('network error: third failure')).toBeTruthy();
     });
   });

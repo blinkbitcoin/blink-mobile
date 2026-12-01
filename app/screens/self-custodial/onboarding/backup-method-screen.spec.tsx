@@ -90,7 +90,7 @@ describe('BackupMethodScreen', () => {
   });
 
   it('renders title and subtitle', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
@@ -110,7 +110,7 @@ describe('BackupMethodScreen', () => {
   it('renders all three backup method buttons on Android', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
@@ -123,33 +123,33 @@ describe('BackupMethodScreen', () => {
   });
 
   it('calls handleCloudBackup on cloud provider press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(getByText(LL.BackupScreen.BackupMethod.appleICloud()));
+    await fireEvent.press(getByText(LL.BackupScreen.BackupMethod.appleICloud()));
     expect(mockHandleCloudBackup).toHaveBeenCalled();
   });
 
   it('calls handleManualBackup on manual backup press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(getByText(LL.BackupScreen.BackupMethod.manualBackup()));
+    await fireEvent.press(getByText(LL.BackupScreen.BackupMethod.manualBackup()));
     expect(mockHandleManualBackup).toHaveBeenCalled();
   });
 
   it('calls handleCredentialBackup on password manager press', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
@@ -157,7 +157,7 @@ describe('BackupMethodScreen', () => {
     await flushEffects();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.BackupScreen.BackupMethod.passwordManager()));
+      await fireEvent.press(getByText(LL.BackupScreen.BackupMethod.passwordManager()));
     });
 
     expect(mockHandleKeychainBackup).toHaveBeenCalled();
@@ -167,7 +167,7 @@ describe('BackupMethodScreen', () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     mockIsCredentialBackupAvailable = false;
 
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
@@ -182,7 +182,7 @@ describe('BackupMethodScreen', () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
     mockIsCredentialBackupAvailable = true;
 
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
@@ -194,7 +194,7 @@ describe('BackupMethodScreen', () => {
   });
 
   it('delegates the BackupMethod checkpoint to the migration backup hook', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,
@@ -205,7 +205,7 @@ describe('BackupMethodScreen', () => {
   });
 
   it('renders the hero icon with the green color', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <BackupMethodScreen />
       </ContextForScreen>,

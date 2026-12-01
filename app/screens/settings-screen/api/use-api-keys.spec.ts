@@ -56,23 +56,23 @@ describe('useApiKeysList', () => {
     mockUseApiKeysQuery.mockReturnValue(queryResult([]));
   });
 
-  it('always revalidates against the network so dashboard-side changes show up', () => {
-    renderHook(() => useApiKeysList());
+  it('always revalidates against the network so dashboard-side changes show up', async () => {
+    await renderHook(() => useApiKeysList());
 
     expect(mockUseApiKeysQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: false, fetchPolicy: 'cache-and-network' }),
     );
   });
 
-  it('skips the query when unauthenticated', () => {
+  it('skips the query when unauthenticated', async () => {
     mockIsAuthed = false;
 
-    renderHook(() => useApiKeysList());
+    await renderHook(() => useApiKeysList());
 
     expect(mockUseApiKeysQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
   });
 
-  it('sorts active keys before inactive ones, newest first within each group', () => {
+  it('sorts active keys before inactive ones, newest first within each group', async () => {
     mockUseApiKeysQuery.mockReturnValue(
       queryResult([
         makeApiKey({ id: 'revoked-new', revoked: true, createdAt: 1700000400 }),
@@ -82,7 +82,7 @@ describe('useApiKeysList', () => {
       ]),
     );
 
-    const { result } = renderHook(() => useApiKeysList());
+    const { result } = await renderHook(() => useApiKeysList());
 
     expect(result.current.apiKeys.map((k) => k.id)).toEqual([
       'active-new',
@@ -92,28 +92,28 @@ describe('useApiKeysList', () => {
     ]);
   });
 
-  it('reports loading while the first fetch is in flight', () => {
+  it('reports loading while the first fetch is in flight', async () => {
     mockUseApiKeysQuery.mockReturnValue(queryResult(undefined, { loading: true }));
 
-    const { result } = renderHook(() => useApiKeysList());
+    const { result } = await renderHook(() => useApiKeysList());
 
     expect(result.current.loading).toBe(true);
     expect(result.current.apiKeys).toEqual([]);
   });
 
-  it('keeps showing cached keys instead of a loading state during a background refresh', () => {
+  it('keeps showing cached keys instead of a loading state during a background refresh', async () => {
     mockUseApiKeysQuery.mockReturnValue(queryResult([makeApiKey()], { loading: true }));
 
-    const { result } = renderHook(() => useApiKeysList());
+    const { result } = await renderHook(() => useApiKeysList());
 
     expect(result.current.loading).toBe(false);
     expect(result.current.apiKeys).toHaveLength(1);
   });
 
-  it('reports errors', () => {
+  it('reports errors', async () => {
     mockUseApiKeysQuery.mockReturnValue(queryResult(undefined, { error: new Error('boom') }));
 
-    const { result } = renderHook(() => useApiKeysList());
+    const { result } = await renderHook(() => useApiKeysList());
 
     expect(result.current.hasError).toBe(true);
   });

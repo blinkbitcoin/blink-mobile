@@ -13,7 +13,7 @@ const attachMarker = (markerRef: RefObject<MapMarker | null>) => {
   return redraw;
 };
 
-const advance = (ms: number) =>
+const advance = async (ms: number) =>
   act(() => {
     jest.advanceTimersByTime(ms);
   });
@@ -27,109 +27,115 @@ afterEach(() => {
 });
 
 describe('useMarkerSettle', () => {
-  it('tracks view changes at first, so the contents can paint once', () => {
-    const { result } = renderHook(() => useMarkerSettle('cafe|#fc5805'));
+  it('tracks view changes at first, so the contents can paint once', async () => {
+    const { result } = await renderHook(() => useMarkerSettle('cafe|#fc5805'));
 
     expect(result.current.tracksViewChanges).toBe(true);
     expect(result.current.markerRef.current).toBeNull();
   });
 
-  it('stops tracking 400 ms after mounting', () => {
-    const { result } = renderHook(() => useMarkerSettle('cafe|#fc5805'));
+  it('stops tracking 400 ms after mounting', async () => {
+    const { result } = await renderHook(() => useMarkerSettle('cafe|#fc5805'));
 
-    advance(399);
+    await advance(399);
     expect(result.current.tracksViewChanges).toBe(true);
 
-    advance(1);
+    await advance(1);
     expect(result.current.tracksViewChanges).toBe(false);
   });
 
-  it('forces a redraw at 400 ms and again at 1200 ms', () => {
-    const { result } = renderHook(() => useMarkerSettle('cafe|#fc5805'));
+  it('forces a redraw at 400 ms and again at 1200 ms', async () => {
+    const { result } = await renderHook(() => useMarkerSettle('cafe|#fc5805'));
     const redraw = attachMarker(result.current.markerRef);
 
-    advance(399);
+    await advance(399);
     expect(redraw).not.toHaveBeenCalled();
 
-    advance(1);
+    await advance(1);
     expect(redraw).toHaveBeenCalledTimes(1);
 
-    advance(799);
+    await advance(799);
     expect(redraw).toHaveBeenCalledTimes(1);
 
-    advance(1);
+    await advance(1);
     expect(redraw).toHaveBeenCalledTimes(2);
 
-    advance(10_000);
+    await advance(10_000);
     expect(redraw).toHaveBeenCalledTimes(2);
   });
 
-  it('does nothing on a scheduled redraw when the marker is not attached', () => {
-    const { result } = renderHook(() => useMarkerSettle('cafe|#fc5805'));
+  it('does nothing on a scheduled redraw when the marker is not attached', async () => {
+    const { result } = await renderHook(() => useMarkerSettle('cafe|#fc5805'));
 
-    expect(() => advance(2000)).not.toThrow();
+    await expect(advance(2000)).resolves.not.toThrow();
     expect(result.current.tracksViewChanges).toBe(false);
   });
 
-  it('tracks again and restarts the schedule when the appearance changes', () => {
-    const { result, rerender } = renderHook(
+  it('tracks again and restarts the schedule when the appearance changes', async () => {
+    const { result, rerender } = await renderHook(
       ({ appearance }: { appearance: string }) => useMarkerSettle(appearance),
       { initialProps: { appearance: 'Engen' } },
     );
     const redraw = attachMarker(result.current.markerRef);
-    advance(2000);
+    await advance(2000);
     expect(result.current.tracksViewChanges).toBe(false);
     expect(redraw).toHaveBeenCalledTimes(2);
 
-    rerender({ appearance: 'Pick n Pay' });
+    await rerender({ appearance: 'Pick n Pay' });
     expect(result.current.tracksViewChanges).toBe(true);
 
-    advance(400);
+    await advance(400);
     expect(result.current.tracksViewChanges).toBe(false);
     expect(redraw).toHaveBeenCalledTimes(3);
 
-    advance(800);
+    await advance(800);
     expect(redraw).toHaveBeenCalledTimes(4);
   });
 
-  it('keeps the same schedule when re-rendered with the same appearance', () => {
-    const { result, rerender } = renderHook(
+  it('keeps the same schedule when re-rendered with the same appearance', async () => {
+    const { result, rerender } = await renderHook(
       ({ appearance }: { appearance: string }) => useMarkerSettle(appearance),
       { initialProps: { appearance: 'Engen' } },
     );
     const redraw = attachMarker(result.current.markerRef);
 
-    advance(300);
-    rerender({ appearance: 'Engen' });
-    advance(100);
+    await advance(300);
+    await rerender({ appearance: 'Engen' });
+    await advance(100);
 
     expect(result.current.tracksViewChanges).toBe(false);
     expect(redraw).toHaveBeenCalledTimes(1);
   });
 
-  it('cancels the pending timers of a superseded appearance', () => {
-    const { result, rerender } = renderHook(
+  it('cancels the pending timers of a superseded appearance', async () => {
+    const { result, rerender } = await renderHook(
       ({ appearance }: { appearance: string }) => useMarkerSettle(appearance),
       { initialProps: { appearance: 'Engen' } },
     );
     const redraw = attachMarker(result.current.markerRef);
 
-    advance(300);
-    rerender({ appearance: 'Pick n Pay' });
+    await advance(300);
+    await rerender({ appearance: 'Pick n Pay' });
     // 400 ms after the first appearance, but only 100 ms into the second.
-    advance(100);
+    await advance(100);
 
     expect(result.current.tracksViewChanges).toBe(true);
     expect(redraw).not.toHaveBeenCalled();
   });
 
-  it('leaves nothing scheduled once unmounted', () => {
-    const { result, unmount } = renderHook(() => useMarkerSettle('cafe|#fc5805'));
+  it('leaves nothing scheduled once unmounted', async () => {
+    // The renderer's own act() bookkeeping also sits in the fake timer queue, so
+    // jest.getTimerCount() is not the hook's alone: track the hook's timeouts by id.
+    const setTimeoutSpy = jest.spyOn(global, 'setTimeout');
+    const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+    const { result, unmount } = await renderHook(() => useMarkerSettle('cafe|#fc5805'));
     const redraw = attachMarker(result.current.markerRef);
+    const scheduled = setTimeoutSpy.mock.results.map(({ value }) => value);
+    expect(scheduled).toHaveLength(3);
 
-    unmount();
-    expect(jest.getTimerCount()).toBe(0);
-    advance(2000);
+    await unmount();
+    for (const timer of scheduled) expect(clearTimeoutSpy).toHaveBeenCalledWith(timer);
+    await advance(2000);
 
     expect(redraw).not.toHaveBeenCalled();
   });

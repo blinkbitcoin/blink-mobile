@@ -54,7 +54,7 @@ const circlesData = (innerCircleAllTimeCount: number | null) => ({
   },
 });
 
-const renderCard = () =>
+const renderCard = async () =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -76,15 +76,15 @@ describe('CirclesCardPeopleHome', () => {
     });
   });
 
-  it('queries circles with cache-and-network and refetches on focus', () => {
-    renderCard();
+  it('queries circles with cache-and-network and refetches on focus', async () => {
+    await renderCard();
 
     expect(mockUseCirclesQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-and-network' });
     expect(mockRefetch).toHaveBeenCalledTimes(1);
   });
 
-  it('renders the title, explainer, welcomed count and call to action', () => {
-    const { getByText, queryByText } = renderCard();
+  it('renders the title, explainer, welcomed count and call to action', async () => {
+    const { getByText, queryByText } = await renderCard();
 
     expect(getByText('Blink Circles')).toBeTruthy();
     expect(
@@ -98,34 +98,34 @@ describe('CirclesCardPeopleHome', () => {
     expect(queryByText('Fetching latest circles')).toBeNull();
   });
 
-  it('shows the fetching indicator while loading', () => {
+  it('shows the fetching indicator while loading', async () => {
     mockUseCirclesQuery.mockReturnValue({
       data: circlesData(3),
       loading: true,
       refetch: mockRefetch,
     });
 
-    const { getByText } = renderCard();
+    const { getByText } = await renderCard();
 
     expect(getByText('Fetching latest circles')).toBeTruthy();
   });
 
-  it('uses the smaller p2 explainer text when the user has welcomed someone', () => {
-    const { getByText } = renderCard();
+  it('uses the smaller p2 explainer text when the user has welcomed someone', async () => {
+    const { getByText } = await renderCard();
 
     expect(StyleSheet.flatten(getByText(/Welcome someone to Blink/).props.style)).toMatchObject({
       fontSize: 16,
     });
   });
 
-  it('uses the larger p1 explainer text when the user has welcomed nobody', () => {
+  it('uses the larger p1 explainer text when the user has welcomed nobody', async () => {
     mockUseCirclesQuery.mockReturnValue({
       data: circlesData(0),
       loading: false,
       refetch: mockRefetch,
     });
 
-    const { getByText } = renderCard();
+    const { getByText } = await renderCard();
 
     expect(StyleSheet.flatten(getByText(/Welcome someone to Blink/).props.style)).toMatchObject({
       fontSize: 18,
@@ -137,10 +137,10 @@ describe('CirclesCardPeopleHome', () => {
     ['there is no data yet', undefined],
     ['me is null', { me: null }],
     ['there is no welcome profile', circlesData(null)],
-  ])('counts zero people when %s', (_label, data) => {
+  ])('counts zero people when %s', async (_label, data) => {
     mockUseCirclesQuery.mockReturnValue({ data, loading: false, refetch: mockRefetch });
 
-    const { getByText } = renderCard();
+    const { getByText } = await renderCard();
 
     expect(getByText('0')).toBeTruthy();
     expect(lastCountUp()).toMatchObject({
@@ -151,8 +151,8 @@ describe('CirclesCardPeopleHome', () => {
     });
   });
 
-  it('sizes the backdrop circle from the counted value', () => {
-    const { toJSON } = renderCard();
+  it('sizes the backdrop circle from the counted value', async () => {
+    const { toJSON } = await renderCard();
 
     const expected = getcBackValue(3, 1, 100, 250, 360);
     const findBackdrop = (node: ReturnType<typeof toJSON>): object | undefined => {
@@ -177,24 +177,24 @@ describe('CirclesCardPeopleHome', () => {
     });
   });
 
-  it('opens the circles dashboard from the call to action', () => {
-    const { getByText } = renderCard();
+  it('opens the circles dashboard from the call to action', async () => {
+    const { getByText } = await renderCard();
 
-    fireEvent.press(getByText('View My Circles'));
-
-    expect(mockNavigate).toHaveBeenCalledWith('circlesDashboard');
-  });
-
-  it('opens the circles dashboard when the card is released', () => {
-    const { getByText } = renderCard();
-
-    fireEvent(getByText('Blink Circles'), 'pressOut');
+    await fireEvent.press(getByText('View My Circles'));
 
     expect(mockNavigate).toHaveBeenCalledWith('circlesDashboard');
   });
 
-  it('restarts the count-up from the previous value when the count changes', () => {
-    const { rerender, getByText } = renderCard();
+  it('opens the circles dashboard when the card is released', async () => {
+    const { getByText } = await renderCard();
+
+    await fireEvent(getByText('Blink Circles'), 'pressOut');
+
+    expect(mockNavigate).toHaveBeenCalledWith('circlesDashboard');
+  });
+
+  it('restarts the count-up from the previous value when the count changes', async () => {
+    const { rerender, getByText } = await renderCard();
     expect(mockReset).not.toHaveBeenCalled();
 
     mockUseCirclesQuery.mockReturnValue({
@@ -202,7 +202,7 @@ describe('CirclesCardPeopleHome', () => {
       loading: false,
       refetch: mockRefetch,
     });
-    rerender(
+    await rerender(
       <ThemeProvider theme={theme}>
         <TypesafeI18n locale="en">
           <CirclesCardPeopleHome />
@@ -214,7 +214,7 @@ describe('CirclesCardPeopleHome', () => {
     expect(mockReset).toHaveBeenCalledTimes(1);
     expect(getByText('7')).toBeTruthy();
 
-    act(() => {
+    await act(() => {
       lastCountUp().onComplete();
     });
 

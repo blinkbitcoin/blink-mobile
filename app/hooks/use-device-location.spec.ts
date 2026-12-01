@@ -4,7 +4,7 @@ import useDeviceLocation, {
   useIpCountryLookup,
   usePhoneCountryCode,
 } from '@app/hooks/use-device-location';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockLogError = jest.fn();
 const mockUpdateCountryCode = jest.fn();
@@ -73,10 +73,10 @@ describe('useDeviceLocation', () => {
     );
   });
 
-  it('should not expose any country code while loading', () => {
+  it('should not expose any country code while loading', async () => {
     mockUseCountryCodeQuery.mockReturnValue({ data: undefined, error: undefined });
 
-    const { result } = renderHook(() => useDeviceLocation());
+    const { result } = await renderHook(() => useDeviceLocation());
 
     expect(result.current.loading).toBe(true);
     expect(result.current.countryCode).toBeUndefined();
@@ -92,7 +92,7 @@ describe('useDeviceLocation', () => {
       data: { me: { phone: '+4915112345678' } },
     });
 
-    const { result } = renderHook(() => useDeviceLocation());
+    const { result } = await renderHook(() => useDeviceLocation());
 
     await act(async () => {});
 
@@ -112,7 +112,7 @@ describe('useDeviceLocation', () => {
       data: { me: { phone: '+4915112345678' } },
     });
 
-    renderHook(() => useDeviceLocation());
+    await renderHook(() => useDeviceLocation());
 
     await act(async () => {});
 
@@ -128,7 +128,7 @@ describe('useDeviceLocation', () => {
       data: { me: { phone: 'invalid-phone' } },
     });
 
-    const { result } = renderHook(() => useDeviceLocation());
+    const { result } = await renderHook(() => useDeviceLocation());
 
     await act(async () => {});
 
@@ -153,7 +153,7 @@ describe('useDeviceLocation', () => {
     });
     mockParsePhoneNumber.mockReturnValue({ country: undefined });
 
-    const { result } = renderHook(() => useDeviceLocation());
+    const { result } = await renderHook(() => useDeviceLocation());
 
     await act(async () => {});
 
@@ -179,7 +179,7 @@ describe('useDeviceLocation', () => {
     });
     mockResolveIpCountryCode.mockResolvedValue('PL');
 
-    const { result } = renderHook(() => useDeviceLocation());
+    const { result } = await renderHook(() => useDeviceLocation());
 
     await act(async () => {});
 
@@ -197,7 +197,7 @@ describe('useDeviceLocation', () => {
     });
     mockResolveIpCountryCode.mockResolvedValue('JP');
 
-    const { result } = renderHook(() => useDeviceLocation());
+    const { result } = await renderHook(() => useDeviceLocation());
 
     await act(async () => {});
 
@@ -214,7 +214,7 @@ describe('useDeviceLocation', () => {
 
     const emittedValues: { countryCode: string | undefined; loading: boolean }[] = [];
 
-    const { result } = renderHook(() => {
+    const { result } = await renderHook(() => {
       const hook = useDeviceLocation();
       emittedValues.push({ countryCode: hook.countryCode, loading: hook.loading });
       return hook;
@@ -241,7 +241,7 @@ describe('useDeviceLocation', () => {
     });
     mockResolveIpCountryCode.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useDeviceLocation());
+    const { result } = await renderHook(() => useDeviceLocation());
 
     await act(async () => {});
 
@@ -257,7 +257,7 @@ describe('useDeviceLocation', () => {
     });
     mockResolveIpCountryCode.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useDeviceLocation());
+    const { result } = await renderHook(() => useDeviceLocation());
 
     await act(async () => {});
 
@@ -277,7 +277,7 @@ describe('useDeviceLocation', () => {
         data: { me: { phone: '+4915112345678' } },
       });
 
-      const { result } = renderHook(() => useDeviceLocation());
+      const { result } = await renderHook(() => useDeviceLocation());
 
       await act(async () => {});
 
@@ -298,21 +298,21 @@ describe('useDeviceLocation', () => {
         error: undefined,
       });
 
-      renderHook(() => useDeviceLocation());
+      await renderHook(() => useDeviceLocation());
 
       await act(async () => {});
 
       expect(mockResolveIpCountryCode).not.toHaveBeenCalled();
     });
 
-    it('stays inert on a query error', () => {
+    it('stays inert on a query error', async () => {
       mockIsAnonMode = true;
       mockUseCountryCodeQuery.mockReturnValue({
         data: undefined,
         error: new Error('Apollo cache error'),
       });
 
-      const { result } = renderHook(() => useDeviceLocation());
+      const { result } = await renderHook(() => useDeviceLocation());
 
       expect(result.current.loading).toBe(false);
       expect(result.current.countryCode).toBeUndefined();
@@ -327,7 +327,7 @@ describe('useDeviceLocation', () => {
       });
       mockResolveIpCountryCode.mockResolvedValue('DE');
 
-      const { result } = renderHook(() => useDeviceLocation({ isCustodialFlow: true }));
+      const { result } = await renderHook(() => useDeviceLocation({ isCustodialFlow: true }));
 
       await act(async () => {});
 
@@ -349,12 +349,12 @@ describe('useDeviceLocation', () => {
         error: undefined,
       });
 
-      const { result, rerender } = renderHook(() => useDeviceLocation());
+      const { result, rerender } = await renderHook(() => useDeviceLocation());
 
       expect(result.current.loading).toBe(true);
 
       mockIsAnonMode = true;
-      rerender();
+      await rerender(undefined);
 
       await act(async () => {
         resolveLookup('DE');
@@ -370,19 +370,28 @@ describe('useDeviceLocation', () => {
         data: { countryCode: 'SV' },
         error: undefined,
       });
-      mockResolveIpCountryCode.mockResolvedValue('DE');
+      /** Held open so the re-armed loading state is observable before the lookup settles:
+       *  the awaited rerender would otherwise flush an already-resolved lookup. */
+      let resolveLookup: (code: string) => void = () => undefined;
+      mockResolveIpCountryCode.mockReturnValue(
+        new Promise<string>((resolve) => {
+          resolveLookup = resolve;
+        }),
+      );
 
-      const { result, rerender } = renderHook(() => useDeviceLocation());
+      const { result, rerender } = await renderHook(() => useDeviceLocation());
 
       expect(result.current.loading).toBe(false);
 
       mockIsAnonMode = false;
-      rerender();
+      await rerender(undefined);
 
       /** Not settled-without-a-country: the previous answer was discarded. */
       expect(result.current.loading).toBe(true);
 
-      await act(async () => {});
+      await act(async () => {
+        resolveLookup('DE');
+      });
 
       expect(result.current.countryCode).toBe('DE');
       expect(result.current.loading).toBe(false);
@@ -395,26 +404,26 @@ describe('useDeviceLocation', () => {
       });
       mockResolveIpCountryCode.mockResolvedValue('DE');
 
-      const { result, rerender } = renderHook(() => useDeviceLocation());
+      const { result, rerender } = await renderHook(() => useDeviceLocation());
 
       await act(async () => {});
       expect(result.current.countryCode).toBe('DE');
 
       mockIsAnonMode = true;
-      rerender();
+      await rerender(undefined);
 
       expect(result.current.countryCode).toBeUndefined();
       expect(result.current.detectionFailed).toBe(false);
     });
   });
 
-  it('marks detection failed on Apollo query error (falls back to SV)', () => {
+  it('marks detection failed on Apollo query error (falls back to SV)', async () => {
     mockUseCountryCodeQuery.mockReturnValue({
       data: undefined,
       error: new Error('Apollo cache error'),
     });
 
-    const { result } = renderHook(() => useDeviceLocation());
+    const { result } = await renderHook(() => useDeviceLocation());
 
     expect(result.current.loading).toBe(false);
     expect(result.current.countryCode).toBe('SV');
@@ -434,7 +443,7 @@ describe('useDeviceLocation', () => {
     });
     mockResolveIpCountryCode.mockResolvedValue('DE');
 
-    renderHook(() => useDeviceLocation());
+    await renderHook(() => useDeviceLocation());
 
     await act(async () => {});
 
@@ -449,8 +458,8 @@ describe('useIpCountryCode', () => {
     mockResolveIpCountryCode.mockResolvedValue(undefined);
   });
 
-  it('does not call IP lookup while disabled', () => {
-    const { result } = renderHook(() => useIpCountryCode(false));
+  it('does not call IP lookup while disabled', async () => {
+    const { result } = await renderHook(() => useIpCountryCode(false));
 
     expect(mockResolveIpCountryCode).not.toHaveBeenCalled();
     expect(result.current).toBeUndefined();
@@ -459,7 +468,7 @@ describe('useIpCountryCode', () => {
   it('resolves the country from the adapter chain when enabled', async () => {
     mockResolveIpCountryCode.mockResolvedValue('HK');
 
-    const { result } = renderHook(() => useIpCountryCode(true));
+    const { result } = await renderHook(() => useIpCountryCode(true));
 
     await act(async () => {});
 
@@ -470,7 +479,7 @@ describe('useIpCountryCode', () => {
   it('stays undefined when all adapters return nothing', async () => {
     mockResolveIpCountryCode.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useIpCountryCode(true));
+    const { result } = await renderHook(() => useIpCountryCode(true));
 
     await act(async () => {});
 
@@ -485,26 +494,26 @@ describe('useIpCountryLookup', () => {
     mockResolveIpCountryCode.mockResolvedValue(undefined);
   });
 
-  it('reports settled without a lookup while disabled', () => {
-    const { result } = renderHook(() => useIpCountryLookup(false));
+  it('reports settled without a lookup while disabled', async () => {
+    const { result } = await renderHook(() => useIpCountryLookup(false));
 
     expect(mockResolveIpCountryCode).not.toHaveBeenCalled();
     expect(result.current).toEqual({ countryCode: undefined, isSettled: true });
   });
 
-  it('reports settled without a lookup in Anon Mode', () => {
+  it('reports settled without a lookup in Anon Mode', async () => {
     mockIsAnonMode = true;
 
-    const { result } = renderHook(() => useIpCountryLookup(true));
+    const { result } = await renderHook(() => useIpCountryLookup(true));
 
     expect(mockResolveIpCountryCode).not.toHaveBeenCalled();
     expect(result.current).toEqual({ countryCode: undefined, isSettled: true });
   });
 
-  it('stays unsettled while the lookup is in flight', () => {
+  it('stays unsettled while the lookup is in flight', async () => {
     mockResolveIpCountryCode.mockReturnValue(new Promise(() => {}));
 
-    const { result } = renderHook(() => useIpCountryLookup(true));
+    const { result } = await renderHook(() => useIpCountryLookup(true));
 
     expect(result.current).toEqual({ countryCode: undefined, isSettled: false });
   });
@@ -512,7 +521,7 @@ describe('useIpCountryLookup', () => {
   it('settles with the country when the lookup resolves', async () => {
     mockResolveIpCountryCode.mockResolvedValue('HK');
 
-    const { result } = renderHook(() => useIpCountryLookup(true));
+    const { result } = await renderHook(() => useIpCountryLookup(true));
 
     await act(async () => {});
 
@@ -522,7 +531,7 @@ describe('useIpCountryLookup', () => {
   it('settles without a country when every adapter fails', async () => {
     mockResolveIpCountryCode.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useIpCountryLookup(true));
+    const { result } = await renderHook(() => useIpCountryLookup(true));
 
     await act(async () => {});
 
@@ -537,7 +546,7 @@ describe('useIpCountryLookup', () => {
      */
     it('drops the previous country when the re-lookup finds none', async () => {
       mockResolveIpCountryCode.mockResolvedValue('HK');
-      const { result } = renderHook(() => useIpCountryLookup(true));
+      const { result } = await renderHook(() => useIpCountryLookup(true));
       await act(async () => {});
       expect(result.current).toEqual({ countryCode: 'HK', isSettled: true });
 
@@ -551,7 +560,7 @@ describe('useIpCountryLookup', () => {
 
     it('takes the new country when the re-lookup finds one', async () => {
       mockResolveIpCountryCode.mockResolvedValue('HK');
-      const { result } = renderHook(() => useIpCountryLookup(true));
+      const { result } = await renderHook(() => useIpCountryLookup(true));
       await act(async () => {});
 
       mockResolveIpCountryCode.mockResolvedValue('SV');
@@ -565,11 +574,11 @@ describe('useIpCountryLookup', () => {
     /** Unsettling is what makes the gates wait rather than answer from the old country. */
     it('goes back to unsettled while the re-lookup is in flight', async () => {
       mockResolveIpCountryCode.mockResolvedValue('HK');
-      const { result } = renderHook(() => useIpCountryLookup(true));
+      const { result } = await renderHook(() => useIpCountryLookup(true));
       await act(async () => {});
 
       mockResolveIpCountryCode.mockReturnValue(new Promise(() => {}));
-      act(() => {
+      await act(() => {
         resetLookupGeneration();
       });
 
@@ -585,11 +594,11 @@ describe('useIpCountryLookup', () => {
       }),
     );
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ enabled }: { enabled: boolean }) => useIpCountryLookup(enabled),
       { initialProps: { enabled: true } },
     );
-    rerender({ enabled: false });
+    await rerender({ enabled: false });
 
     await act(async () => {
       resolveLookup('HK');
@@ -599,7 +608,7 @@ describe('useIpCountryLookup', () => {
     expect(mockResolveIpCountryCode).toHaveBeenCalledTimes(1);
 
     mockResolveIpCountryCode.mockResolvedValue('DE');
-    rerender({ enabled: true });
+    await rerender({ enabled: true });
     await act(async () => {});
 
     expect(mockResolveIpCountryCode).toHaveBeenCalledTimes(2);
@@ -609,14 +618,14 @@ describe('useIpCountryLookup', () => {
   it('stops reporting the country once the lookup disables', async () => {
     mockResolveIpCountryCode.mockResolvedValue('KP');
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ enabled }: { enabled: boolean }) => useIpCountryLookup(enabled),
       { initialProps: { enabled: true } },
     );
     await act(async () => {});
     expect(result.current).toEqual({ countryCode: 'KP', isSettled: true });
 
-    rerender({ enabled: false });
+    await rerender({ enabled: false });
 
     expect(result.current).toEqual({ countryCode: undefined, isSettled: true });
   });
@@ -627,7 +636,7 @@ describe('useIpCountryLookup', () => {
       mockIsAnonMode = true;
       mockResolveIpCountryCode.mockResolvedValue('HK');
 
-      const { result } = renderHook(() => useIpCountryLookup(true));
+      const { result } = await renderHook(() => useIpCountryLookup(true));
 
       await act(async () => {});
 
@@ -638,13 +647,13 @@ describe('useIpCountryLookup', () => {
     it('clears a country it had already resolved when Anon switches on', async () => {
       mockResolveIpCountryCode.mockResolvedValue('HK');
 
-      const { result, rerender } = renderHook(() => useIpCountryLookup(true));
+      const { result, rerender } = await renderHook(() => useIpCountryLookup(true));
 
       await act(async () => {});
       expect(result.current.countryCode).toBe('HK');
 
       mockIsAnonMode = true;
-      rerender();
+      await rerender(undefined);
 
       expect(result.current).toEqual({ countryCode: undefined, isSettled: true });
     });
@@ -653,13 +662,13 @@ describe('useIpCountryLookup', () => {
       mockIsAnonMode = true;
       mockResolveIpCountryCode.mockResolvedValue('HK');
 
-      const { result, rerender } = renderHook(() => useIpCountryLookup(true));
+      const { result, rerender } = await renderHook(() => useIpCountryLookup(true));
 
       await act(async () => {});
       expect(mockResolveIpCountryCode).not.toHaveBeenCalled();
 
       mockIsAnonMode = false;
-      rerender();
+      await rerender(undefined);
 
       await act(async () => {});
 
@@ -678,43 +687,43 @@ describe('usePhoneCountryCode', () => {
     );
   });
 
-  it('resolves the country from the user phone', () => {
+  it('resolves the country from the user phone', async () => {
     mockUseSettingsScreenQuery.mockReturnValue({
       data: { me: { phone: '+4915112345678' } },
     });
 
-    const { result } = renderHook(() => usePhoneCountryCode());
+    const { result } = await renderHook(() => usePhoneCountryCode());
 
     expect(result.current).toBe('DE');
   });
 
-  it('returns undefined when the user has no phone', () => {
+  it('returns undefined when the user has no phone', async () => {
     mockUseSettingsScreenQuery.mockReturnValue({
       data: { me: { phone: null } },
     });
 
-    const { result } = renderHook(() => usePhoneCountryCode());
+    const { result } = await renderHook(() => usePhoneCountryCode());
 
     expect(result.current).toBeUndefined();
   });
 
-  it('returns undefined when the phone cannot be parsed', () => {
+  it('returns undefined when the phone cannot be parsed', async () => {
     mockUseSettingsScreenQuery.mockReturnValue({
       data: { me: { phone: 'invalid-phone' } },
     });
 
-    const { result } = renderHook(() => usePhoneCountryCode());
+    const { result } = await renderHook(() => usePhoneCountryCode());
 
     expect(result.current).toBeUndefined();
   });
 
-  it('resolves nothing in Anon Mode even with a cached phone', () => {
+  it('resolves nothing in Anon Mode even with a cached phone', async () => {
     mockIsAnonMode = true;
     mockUseSettingsScreenQuery.mockReturnValue({
       data: { me: { phone: '+4915112345678' } },
     });
 
-    const { result } = renderHook(() => usePhoneCountryCode());
+    const { result } = await renderHook(() => usePhoneCountryCode());
 
     expect(result.current).toBeUndefined();
     expect(mockParsePhoneNumber).not.toHaveBeenCalled();

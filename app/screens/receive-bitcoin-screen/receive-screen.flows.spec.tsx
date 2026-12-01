@@ -313,7 +313,7 @@ jest.mock('@app/screens/receive-bitcoin-screen/qr-view', () => {
   };
 });
 
-const flushAsync = () =>
+const flushAsync = async () =>
   act(
     () =>
       new Promise<void>((resolve) => {
@@ -354,7 +354,7 @@ describe('ReceiveScreen', () => {
       { name: 'onchain QR on page 1', testId: 'qr-view-OnChain' },
       { name: 'payment identifier', testId: 'readable-payment-request' },
     ])('renders $name', async ({ testId }) => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -367,7 +367,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('renders copy and share action buttons', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -383,7 +383,7 @@ describe('ReceiveScreen', () => {
 
   describe('PayCode flow (username present)', () => {
     it('renders PayCode QR on page 0', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -396,7 +396,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('shows lightning address as payment identifier', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -408,7 +408,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('copies paycode to clipboard when pressing copy button', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -418,13 +418,13 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('test1@blink.sv')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
 
       expect(Clipboard.setString).toHaveBeenCalledTimes(1);
     });
 
     it('copies paycode when tapping payment identifier', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -434,7 +434,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('test1@blink.sv')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByText('test1@blink.sv'));
+      await fireEvent.press(screen.getByText('test1@blink.sv'));
 
       expect(Clipboard.setString).toHaveBeenCalledTimes(1);
     });
@@ -445,7 +445,7 @@ describe('ReceiveScreen', () => {
         activityType: undefined,
       });
 
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -455,7 +455,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('test1@blink.sv')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.shareInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.shareInvoice()));
 
       await flushAsync();
 
@@ -467,7 +467,7 @@ describe('ReceiveScreen', () => {
 
   describe('OnChain flow (page 1)', () => {
     it('fetches onchain address on mount', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -481,7 +481,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('renders OnChain QR on page 1', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -495,7 +495,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('shows truncated onchain address after swiping to page 1', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -504,7 +504,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
 
       await waitFor(() => {
         expect(screen.getByText('tb1qstk6xu...w05pc7lmz5')).toBeTruthy();
@@ -512,7 +512,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('copies onchain address when pressing copy on page 1', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -521,12 +521,12 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
 
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
 
       expect(Clipboard.setString).toHaveBeenCalledWith(
         'tb1qstk6xund50xqcrnz7vsly2rke6xpw05pc7lmz5',
@@ -539,7 +539,7 @@ describe('ReceiveScreen', () => {
         activityType: undefined,
       });
 
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -548,12 +548,12 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
 
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.shareInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.shareInvoice()));
 
       await flushAsync();
 
@@ -567,7 +567,7 @@ describe('ReceiveScreen', () => {
 
   describe('Note input', () => {
     it('is editable on onchain page', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -576,7 +576,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
 
       await flushAsync();
       await flushAsync();
@@ -587,7 +587,7 @@ describe('ReceiveScreen', () => {
 
   describe('Wallet toggle (BTC default)', () => {
     it('switches from PayCode to Lightning when toggling wallet', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -597,7 +597,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('QR-PayCode')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -607,7 +607,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('reverts to PayCode when toggling back to BTC with no content', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -617,7 +617,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('QR-PayCode')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -625,7 +625,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -645,7 +645,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('starts on Lightning instead of PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -662,7 +662,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('reverts to PayCode when toggling to BTC with no content', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -675,7 +675,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -695,7 +695,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('opens amount input when pressing NFC icon on PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -708,7 +708,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('nfc-icon'));
+      await fireEvent.press(screen.getByTestId('nfc-icon'));
       await flushAsync();
 
       await waitFor(() => {
@@ -717,7 +717,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('opens amount input when pressing NFC icon on Lightning invoice', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -727,7 +727,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('QR-PayCode')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -738,7 +738,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('nfc-icon'));
+      await fireEvent.press(screen.getByTestId('nfc-icon'));
       await flushAsync();
 
       await waitFor(() => {
@@ -747,7 +747,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('applies NFC amount when Set Amount is pressed', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -760,17 +760,17 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('nfc-icon'));
+      await fireEvent.press(screen.getByTestId('nfc-icon'));
       await flushAsync();
 
       await waitFor(() => {
         expect(screen.getByText(LL.AmountInputScreen.setAmount())).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByTestId('Key 2'));
+      await fireEvent.press(screen.getByTestId('Key 2'));
       await flushAsync();
 
-      fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+      await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
 
       await waitFor(() => {
         expect(lnInvoiceCreateMock).toHaveBeenCalled();
@@ -782,7 +782,7 @@ describe('ReceiveScreen', () => {
 
   describe('data hooks integration', () => {
     it('calls paymentRequestQuery on mount', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -794,7 +794,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('calls priceConversion hook on mount', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -812,7 +812,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('switches to Dollar wallet when toggling from PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -823,7 +823,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -834,7 +834,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('round-trips PayCode → Lightning → PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -845,7 +845,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -854,7 +854,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Dollar')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -875,7 +875,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('starts Lightning with Dollar wallet', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -891,7 +891,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('toggles to PayCode with Bitcoin wallet', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -900,7 +900,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
       await flushAsync();
@@ -912,7 +912,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('round-trips Lightning → PayCode → Lightning', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -925,7 +925,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Dollar')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -934,7 +934,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -947,7 +947,7 @@ describe('ReceiveScreen', () => {
 
   describe('Carousel page navigation does not change wallet', () => {
     it('BTC default: swipe to OnChain and back keeps Lightning wallet', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -958,10 +958,10 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Bitcoin')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-0'));
+      await fireEvent.press(screen.getByTestId('carousel-page-0'));
       await flushAsync();
 
       await waitFor(() => {
@@ -972,7 +972,7 @@ describe('ReceiveScreen', () => {
     it('USD default: swipe to OnChain and back keeps Lightning wallet', async () => {
       paymentRequestQueryMock.mockReturnValue(makeQueryResult('usd-wallet-id'));
 
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -986,10 +986,10 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Dollar')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-0'));
+      await fireEvent.press(screen.getByTestId('carousel-page-0'));
       await flushAsync();
 
       await waitFor(() => {
@@ -1000,7 +1000,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('toggle USD on OnChain then back shows Dollar on page 0', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -1011,14 +1011,14 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-0'));
+      await fireEvent.press(screen.getByTestId('carousel-page-0'));
       await flushAsync();
       await flushAsync();
 
@@ -1029,7 +1029,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('toggle on OnChain syncs wallet to page 0', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -1040,7 +1040,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -1049,14 +1049,14 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Dollar')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-0'));
+      await fireEvent.press(screen.getByTestId('carousel-page-0'));
       await flushAsync();
 
       await waitFor(() => {
@@ -1080,7 +1080,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
   });
 
   it('BTC default: keeps Bitcoin wallet', async () => {
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1092,7 +1092,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Bitcoin')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1101,7 +1101,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1110,11 +1110,11 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Bitcoin')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
     await flushAsync();
     await flushAsync();
 
@@ -1127,7 +1127,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
   it('USD default: keeps Dollar wallet', async () => {
     paymentRequestQueryMock.mockReturnValue(makeQueryResult('usd-wallet-id'));
 
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1141,7 +1141,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1151,7 +1151,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Bitcoin')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1160,11 +1160,11 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
     await flushAsync();
     await flushAsync();
 
@@ -1189,7 +1189,7 @@ describe('Expiration time follows wallet currency', () => {
   });
 
   it('BTC default: direct set amount uses 24h expiration', async () => {
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1200,11 +1200,11 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
     await flushAsync();
     await flushAsync();
 
@@ -1225,7 +1225,7 @@ describe('Expiration time follows wallet currency', () => {
   });
 
   it('BTC default: uses 24h expiration after round-trip toggle', async () => {
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1236,7 +1236,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1245,7 +1245,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1254,11 +1254,11 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
     await flushAsync();
     await flushAsync();
 
@@ -1281,7 +1281,7 @@ describe('Expiration time follows wallet currency', () => {
   it('USD default: uses 5m expiration after round-trip toggle', async () => {
     paymentRequestQueryMock.mockReturnValue(makeQueryResult('usd-wallet-id'));
 
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1295,7 +1295,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1304,7 +1304,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1313,11 +1313,11 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
     await flushAsync();
     await flushAsync();
 
@@ -1352,7 +1352,7 @@ describe('Amount modal lifecycle', () => {
   });
 
   it('applies amount when Set Amount is pressed', async () => {
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1365,13 +1365,13 @@ describe('Amount modal lifecycle', () => {
     await flushAsync();
     await flushAsync();
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
 
-    fireEvent.press(screen.getByTestId('Key 3'));
+    await fireEvent.press(screen.getByTestId('Key 3'));
     await flushAsync();
 
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
 
     await waitFor(() => {
       expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();

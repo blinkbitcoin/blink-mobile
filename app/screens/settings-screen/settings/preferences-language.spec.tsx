@@ -36,7 +36,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 
 const getLanguageFromStringMock = getLanguageFromString as jest.Mock;
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <LanguageSetting />
@@ -49,65 +49,65 @@ describe('LanguageSetting', () => {
     mockUseEffectiveLanguage.mockReturnValue({ language: 'de', loading: false });
   });
 
-  it('shows the native name of the selected language', () => {
-    const { getByText } = renderRow();
+  it('shows the native name of the selected language', async () => {
+    const { getByText } = await renderRow();
 
     expect(getByText('Language: Deutsch')).toBeTruthy();
     expect(getLanguageFromStringMock).toHaveBeenCalledWith('de');
   });
 
-  it('maps a legacy server value onto its locale name', () => {
+  it('maps a legacy server value onto its locale name', async () => {
     mockUseEffectiveLanguage.mockReturnValue({ language: 'es-SV', loading: false });
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     expect(getByText('Language: Español')).toBeTruthy();
   });
 
-  it('shows set by OS for the DEFAULT language', () => {
+  it('shows set by OS for the DEFAULT language', async () => {
     mockUseEffectiveLanguage.mockReturnValue({ language: 'DEFAULT', loading: false });
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     expect(getByText('Language: Set by OS')).toBeTruthy();
   });
 
-  it('shows set by OS when no language is stored', () => {
+  it('shows set by OS when no language is stored', async () => {
     mockUseEffectiveLanguage.mockReturnValue({ language: '', loading: false });
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     expect(getByText('Language: Set by OS')).toBeTruthy();
   });
 
-  it('shows set by OS when the parser returns no language', () => {
+  it('shows set by OS when the parser returns no language', async () => {
     getLanguageFromStringMock.mockReturnValueOnce(undefined);
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     expect(getByText('Language: Set by OS')).toBeTruthy();
   });
 
-  it('falls back to the raw language code when it has no display name', () => {
+  it('falls back to the raw language code when it has no display name', async () => {
     getLanguageFromStringMock.mockReturnValueOnce('xx');
 
-    const { getByText } = renderRow();
+    const { getByText } = await renderRow();
 
     expect(getByText('Language: xx')).toBeTruthy();
   });
 
-  it('shows a skeleton instead of the title while loading', () => {
+  it('shows a skeleton instead of the title while loading', async () => {
     mockUseEffectiveLanguage.mockReturnValue({ language: 'de', loading: true });
 
-    const { queryByText } = renderRow();
+    const { queryByText } = await renderRow();
 
     expect(queryByText('Language: Deutsch')).toBeNull();
   });
 
-  it('navigates to the language screen when tapped', () => {
-    const { getByText } = renderRow();
+  it('navigates to the language screen when tapped', async () => {
+    const { getByText } = await renderRow();
 
-    fireEvent.press(getByText('Language: Deutsch'));
+    await fireEvent.press(getByText('Language: Deutsch'));
 
     expect(mockNavigate).toHaveBeenCalledWith('language');
   });

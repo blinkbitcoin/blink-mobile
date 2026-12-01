@@ -3,7 +3,7 @@ import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import type { RouteProp } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 const mockReset = jest.fn();
 
@@ -87,7 +87,7 @@ const makeRoute = (
   params,
 });
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -98,7 +98,7 @@ const renderScreen = () =>
 
 const submitCode = async () => {
   await act(async () => {
-    fireEvent.press(screen.getByTestId('submit-code'));
+    await fireEvent.press(screen.getByTestId('submit-code'));
   });
 };
 
@@ -132,8 +132,8 @@ describe('TotpLoginValidateScreen', () => {
     errorSpy.mockRestore();
   });
 
-  it('passes the authenticator header, no loading and no error to the code input', () => {
-    renderScreen();
+  it('passes the authenticator header, no loading and no error to the code input', async () => {
+    await renderScreen();
 
     expect(screen.getByTestId('header')).toHaveTextContent(
       'Enter the 6-digit code from your authenticator app to log in. This code changes every 30 seconds.',
@@ -142,17 +142,17 @@ describe('TotpLoginValidateScreen', () => {
     expect(screen.getByTestId('error')).toHaveTextContent('');
   });
 
-  it('lets the code input set the error message', () => {
-    renderScreen();
+  it('lets the code input set the error message', async () => {
+    await renderScreen();
 
-    fireEvent.press(screen.getByTestId('set-error'));
+    await fireEvent.press(screen.getByTestId('set-error'));
 
     expect(screen.getByTestId('error')).toHaveTextContent('manual error');
   });
 
   it('posts the code with the auth token and logs in on a 200 response', async () => {
     mockAxios.mockResolvedValue({ status: 200, data: {} });
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -170,7 +170,7 @@ describe('TotpLoginValidateScreen', () => {
   it('does nothing on a successful response whose status is not 200', async () => {
     // Looks off: a non-200 2xx response leaves the user on the screen with no feedback
     mockAxios.mockResolvedValue({ status: 204, data: {} });
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -188,13 +188,16 @@ describe('TotpLoginValidateScreen', () => {
         resolveRequest = resolve;
       }),
     );
-    renderScreen();
+    await renderScreen();
 
-    await submitCode();
-    expect(screen.getByTestId('loading')).toHaveTextContent('true');
+    // fireEvent awaits the handler's promise, which is the pending request itself, so
+    // start the press without awaiting it and observe the state while it is in flight.
+    const pressing = fireEvent.press(screen.getByTestId('submit-code'));
+    await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('true'));
 
     await act(async () => {
       resolveRequest({ status: 200 });
+      await pressing;
     });
     expect(screen.getByTestId('loading')).toHaveTextContent('false');
   });
@@ -202,7 +205,7 @@ describe('TotpLoginValidateScreen', () => {
   it("shows the server's error field when the response carries one", async () => {
     const error = axiosErrorWithResponse({ error: 'Invalid TOTP code' });
     mockAxios.mockRejectedValue(error);
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -219,7 +222,7 @@ describe('TotpLoginValidateScreen', () => {
 
   it('falls back to the axios message when the response has no error field', async () => {
     mockAxios.mockRejectedValue(axiosErrorWithResponse({}));
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -230,7 +233,7 @@ describe('TotpLoginValidateScreen', () => {
     mockAxios.mockRejectedValue(
       new AxiosError('Network Error', 'ERR_NETWORK', undefined, { sent: true }),
     );
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -243,7 +246,7 @@ describe('TotpLoginValidateScreen', () => {
   it('only logs an error that is not from axios and shows nothing', async () => {
     const error = new Error('boom');
     mockAxios.mockRejectedValue(error);
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -258,7 +261,7 @@ describe('TotpLoginValidateScreen', () => {
     mockLogLogin.mockImplementationOnce(() => {
       throw new Error('analytics down');
     });
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 

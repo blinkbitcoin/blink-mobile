@@ -107,11 +107,11 @@ const queuedOnChainSend = {
   initiationVia: { __typename: 'InitiationViaOnChain', address: 'bc1qexample' },
 };
 
-const renderHeading = (tx: unknown) => {
+const renderHeading = async (tx: unknown) => {
   mockUseFragment.mockReturnValue({ data: tx });
-  const tree = render(<TransactionDetailScreen route={route} />);
-  const heading = tree
-    .UNSAFE_getAllByType('Text' as never)
+  const tree = await render(<TransactionDetailScreen route={route} />);
+  const heading = tree.container
+    .queryAll((node) => node.type === 'Text')
     .find((node) => node.props.type === 'h2');
 
   return { heading, tree };
@@ -137,19 +137,19 @@ describe('TransactionDetailScreen heading', () => {
   ];
 
   cases.forEach(({ name, tx, copy }) => {
-    it(`renders the full ${name} copy, never a truncated prefix`, () => {
-      const { heading, tree } = renderHeading(tx);
+    it(`renders the full ${name} copy, never a truncated prefix`, async () => {
+      const { heading, tree } = await renderHeading(tx);
 
       expect(heading?.props.children).toBe(copy);
-      tree.unmount();
+      await tree.unmount();
     });
 
-    it(`keeps the ${name} heading on one line, shrinking rather than clipping`, () => {
-      const { heading, tree } = renderHeading(tx);
+    it(`keeps the ${name} heading on one line, shrinking rather than clipping`, async () => {
+      const { heading, tree } = await renderHeading(tx);
 
       expect(heading?.props.numberOfLines).toBe(1);
       expect(heading?.props.adjustsFontSizeToFit).toBe(true);
-      tree.unmount();
+      await tree.unmount();
     });
   });
 });

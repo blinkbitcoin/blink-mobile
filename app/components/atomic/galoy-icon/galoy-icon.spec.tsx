@@ -12,15 +12,29 @@ import { render } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet } from 'react-native';
 
-const renderWithTheme = (ui: React.ReactElement) =>
+// Phosphor icons are composite components that turn size/weight into SVG
+// geometry, so stand each one in with a host element carrying the props
+// GaloyIcon handed it. Custom SVG icons are already stubbed to host elements.
+jest.mock('phosphor-react-native', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual<Record<string, unknown>>('phosphor-react-native');
+  return Object.fromEntries(
+    Object.keys(actual).map((key) => [
+      key,
+      (props: Record<string, unknown>) => ReactActual.createElement('PhosphorIcon', props),
+    ]),
+  );
+});
+
+const renderWithTheme = async (ui: React.ReactElement) =>
   render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 
 // Props GaloyIcon handed to the icon component it picked (the outermost element
 // carrying the icon testID).
-const iconProps = (view: ReturnType<typeof render>, name: string) =>
-  view.UNSAFE_root.findAll((node) => node.props.testID === `icon-${name}`)[0].props;
+const iconProps = (view: Awaited<ReturnType<typeof render>>, name: string) =>
+  view.container.queryAll((node) => node.props.testID === `icon-${name}`)[0].props;
 
-const rootStyle = (view: ReturnType<typeof render>) => {
+const rootStyle = (view: Awaited<ReturnType<typeof render>>) => {
   const json = view.toJSON();
   if (!json || Array.isArray(json)) throw new Error('expected a single root element');
   return StyleSheet.flatten(json.props.style);
@@ -49,8 +63,8 @@ describe('icon registry', () => {
 });
 
 describe('GaloyIcon', () => {
-  it('returns null for an unmapped icon name instead of rendering undefined', () => {
-    const { toJSON } = renderWithTheme(
+  it('returns null for an unmapped icon name instead of rendering undefined', async () => {
+    const { toJSON } = await renderWithTheme(
       <GaloyIcon name={'warning-with_background' as IconNamesType} size={24} />,
     );
 
@@ -58,8 +72,8 @@ describe('GaloyIcon', () => {
   });
 
   describe('phosphor icons', () => {
-    it('renders with a numeric size, the theme black and regular weight', () => {
-      const view = renderWithTheme(<GaloyIcon name="info" size={24} />);
+    it('renders with a numeric size, the theme black and regular weight', async () => {
+      const view = await renderWithTheme(<GaloyIcon name="info" size={24} />);
 
       expect(iconProps(view, 'info')).toMatchObject({
         size: 24,
@@ -69,9 +83,9 @@ describe('GaloyIcon', () => {
       });
     });
 
-    it('passes a custom color, opacity, weight and style', () => {
+    it('passes a custom color, opacity, weight and style', async () => {
       const style = { margin: 2 };
-      const view = renderWithTheme(
+      const view = await renderWithTheme(
         <GaloyIcon name="info" size={24} color="blue" opacity={0.5} weight="bold" style={style} />,
       );
 
@@ -83,32 +97,32 @@ describe('GaloyIcon', () => {
       });
     });
 
-    it('resolves a size variant', () => {
-      const view = renderWithTheme(<GaloyIcon name="info" sizeVariant="lg" />);
+    it('resolves a size variant', async () => {
+      const view = await renderWithTheme(<GaloyIcon name="info" sizeVariant="lg" />);
 
       expect(iconProps(view, 'info').size).toBe(32);
     });
 
-    it('uses the larger of width and height', () => {
-      const view = renderWithTheme(<GaloyIcon name="info" width={10} height={18} />);
+    it('uses the larger of width and height', async () => {
+      const view = await renderWithTheme(<GaloyIcon name="info" width={10} height={18} />);
 
       expect(iconProps(view, 'info').size).toBe(18);
     });
 
-    it('falls back to zero for a missing width or height', () => {
+    it('falls back to zero for a missing width or height', async () => {
       const onlyWidth = { width: 12 } as unknown as { width: number; height: number };
       const onlyHeight = { height: 9 } as unknown as { width: number; height: number };
 
       expect(
-        iconProps(renderWithTheme(<GaloyIcon name="info" {...onlyWidth} />), 'info').size,
+        iconProps(await renderWithTheme(<GaloyIcon name="info" {...onlyWidth} />), 'info').size,
       ).toBe(12);
       expect(
-        iconProps(renderWithTheme(<GaloyIcon name="info" {...onlyHeight} />), 'info').size,
+        iconProps(await renderWithTheme(<GaloyIcon name="info" {...onlyHeight} />), 'info').size,
       ).toBe(9);
     });
 
-    it('renders inside a circular background container sized to contain the icon', () => {
-      const view = renderWithTheme(
+    it('renders inside a circular background container sized to contain the icon', async () => {
+      const view = await renderWithTheme(
         <GaloyIcon name="info" size={24} backgroundColor="red" style={marginStyle} />,
       );
 
@@ -129,8 +143,8 @@ describe('GaloyIcon', () => {
       });
     });
 
-    it('uses an explicit container size and opacity for the background container', () => {
-      const view = renderWithTheme(
+    it('uses an explicit container size and opacity for the background container', async () => {
+      const view = await renderWithTheme(
         <GaloyIcon name="info" size={24} backgroundColor="red" containerSize={50} opacity={0.4} />,
       );
 
@@ -144,8 +158,8 @@ describe('GaloyIcon', () => {
   });
 
   describe('custom SVG icons', () => {
-    it('renders with a numeric size', () => {
-      const view = renderWithTheme(<GaloyIcon name="warning-with-background" size={24} />);
+    it('renders with a numeric size', async () => {
+      const view = await renderWithTheme(<GaloyIcon name="warning-with-background" size={24} />);
 
       expect(iconProps(view, 'warning-with-background')).toMatchObject({
         opacity: 1,
@@ -156,9 +170,9 @@ describe('GaloyIcon', () => {
       });
     });
 
-    it('passes color, opacity and style through', () => {
+    it('passes color, opacity and style through', async () => {
       const style = { margin: 1 };
-      const view = renderWithTheme(
+      const view = await renderWithTheme(
         <GaloyIcon name="limits" size={20} color="green" opacity={0.3} style={style} />,
       );
 
@@ -171,8 +185,8 @@ describe('GaloyIcon', () => {
       });
     });
 
-    it('keeps explicit width and height separately', () => {
-      const view = renderWithTheme(
+    it('keeps explicit width and height separately', async () => {
+      const view = await renderWithTheme(
         <GaloyIcon name="warning-with-background" width={24} height={12} />,
       );
 
@@ -182,10 +196,10 @@ describe('GaloyIcon', () => {
       });
     });
 
-    it('renders a size variant icon without explicit dimensions', () => {
+    it('renders a size variant icon without explicit dimensions', async () => {
       // Without a background the SVG only receives size/width/height, so a size
       // variant alone leaves both undefined. Looks unintended; pinned as-is.
-      const view = renderWithTheme(<GaloyIcon name="spinner" sizeVariant="md" />);
+      const view = await renderWithTheme(<GaloyIcon name="spinner" sizeVariant="md" />);
 
       expect(iconProps(view, 'spinner')).toMatchObject({
         width: undefined,
@@ -193,8 +207,8 @@ describe('GaloyIcon', () => {
       });
     });
 
-    it('renders inside a background container using the resolved size', () => {
-      const view = renderWithTheme(
+    it('renders inside a background container using the resolved size', async () => {
+      const view = await renderWithTheme(
         <GaloyIcon name="warning-with-background" sizeVariant="sm" backgroundColor="red" />,
       );
 
@@ -212,8 +226,8 @@ describe('GaloyIcon', () => {
 
     it.each(['limits', 'spinner', 'magic-wand', 'sunglasses'] as const)(
       'renders the %s icon',
-      (name) => {
-        const view = renderWithTheme(<GaloyIcon name={name} size={24} />);
+      async (name) => {
+        const view = await renderWithTheme(<GaloyIcon name={name} size={24} />);
 
         expect(iconProps(view, name).width).toBe(24);
       },

@@ -20,10 +20,10 @@ describe('useLoginMethods', () => {
     mockIsAuthed = true;
   });
 
-  it('queries with cache-and-network when authed', () => {
+  it('queries with cache-and-network when authed', async () => {
     mockUseSettingsScreenQuery.mockReturnValue({ data: undefined });
 
-    renderHook(() => useLoginMethods());
+    await renderHook(() => useLoginMethods());
 
     expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
       skip: false,
@@ -31,11 +31,11 @@ describe('useLoginMethods', () => {
     });
   });
 
-  it('skips the query when not authed and reports loading with nothing verified', () => {
+  it('skips the query when not authed and reports loading with nothing verified', async () => {
     mockIsAuthed = false;
     mockUseSettingsScreenQuery.mockReturnValue({ data: undefined });
 
-    const { result } = renderHook(() => useLoginMethods());
+    const { result } = await renderHook(() => useLoginMethods());
 
     expect(mockUseSettingsScreenQuery).toHaveBeenCalledWith({
       skip: true,
@@ -51,12 +51,12 @@ describe('useLoginMethods', () => {
     });
   });
 
-  it('reports both methods verified when a verified email and a phone exist', () => {
+  it('reports both methods verified when a verified email and a phone exist', async () => {
     mockUseSettingsScreenQuery.mockReturnValue(
       withMe({ email: { address: 'a@b.com', verified: true }, phone: '+50312345678' }),
     );
 
-    const { result } = renderHook(() => useLoginMethods());
+    const { result } = await renderHook(() => useLoginMethods());
 
     expect(result.current).toEqual({
       loading: false,
@@ -68,12 +68,12 @@ describe('useLoginMethods', () => {
     });
   });
 
-  it('keeps an unverified email but marks it unverified', () => {
+  it('keeps an unverified email but marks it unverified', async () => {
     mockUseSettingsScreenQuery.mockReturnValue(
       withMe({ email: { address: 'a@b.com', verified: false }, phone: null }),
     );
 
-    const { result } = renderHook(() => useLoginMethods());
+    const { result } = await renderHook(() => useLoginMethods());
 
     expect(result.current.email).toBe('a@b.com');
     expect(result.current.emailVerified).toBe(false);
@@ -82,12 +82,12 @@ describe('useLoginMethods', () => {
     expect(result.current.bothEmailAndPhoneVerified).toBe(false);
   });
 
-  it('turns an empty email address into undefined and ignores its verified flag', () => {
+  it('turns an empty email address into undefined and ignores its verified flag', async () => {
     mockUseSettingsScreenQuery.mockReturnValue(
       withMe({ email: { address: '', verified: true }, phone: '+1' }),
     );
 
-    const { result } = renderHook(() => useLoginMethods());
+    const { result } = await renderHook(() => useLoginMethods());
 
     expect(result.current.email).toBeUndefined();
     expect(result.current.emailVerified).toBe(false);
@@ -95,10 +95,10 @@ describe('useLoginMethods', () => {
     expect(result.current.bothEmailAndPhoneVerified).toBe(false);
   });
 
-  it('is not loading once data arrives, even with no user', () => {
+  it('is not loading once data arrives, even with no user', async () => {
     mockUseSettingsScreenQuery.mockReturnValue(withMe(null));
 
-    const { result } = renderHook(() => useLoginMethods());
+    const { result } = await renderHook(() => useLoginMethods());
 
     expect(result.current.loading).toBe(false);
     expect(result.current.email).toBeUndefined();

@@ -78,10 +78,10 @@ describe('BackupStateProvider', () => {
     mockActiveAccount = makeAccount(TEST_SC_ACCOUNT_ID);
   });
 
-  it('is a safe no-op when used outside the provider', () => {
-    const { result } = renderHook(() => useBackupState());
+  it('is a safe no-op when used outside the provider', async () => {
+    const { result } = await renderHook(() => useBackupState());
 
-    act(() => {
+    await act(() => {
       result.current.setBackupCompleted('manual');
       result.current.resetBackupState();
     });
@@ -91,7 +91,7 @@ describe('BackupStateProvider', () => {
   });
 
   it('provides default state when no persisted data', async () => {
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -102,7 +102,7 @@ describe('BackupStateProvider', () => {
   it('loads persisted state on mount', async () => {
     mockGetItem.mockResolvedValue(JSON.stringify({ status: 'completed', method: 'cloud' }));
 
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -112,7 +112,7 @@ describe('BackupStateProvider', () => {
   });
 
   it('sets backup completed and persists under the accountId key', async () => {
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -135,7 +135,7 @@ describe('BackupStateProvider', () => {
 
   describe('per-method completion history', () => {
     it('accumulates completedMethods across different methods, method stays last-wins', async () => {
-      const { result } = renderHook(() => useBackupState(), { wrapper });
+      const { result } = await renderHook(() => useBackupState(), { wrapper });
 
       await act(async () => {});
 
@@ -151,7 +151,7 @@ describe('BackupStateProvider', () => {
     });
 
     it('does not duplicate a method completed twice', async () => {
-      const { result } = renderHook(() => useBackupState(), { wrapper });
+      const { result } = await renderHook(() => useBackupState(), { wrapper });
 
       await act(async () => {});
 
@@ -168,7 +168,7 @@ describe('BackupStateProvider', () => {
     it('extends legacy persisted state (no completedMethods) instead of forgetting it', async () => {
       mockGetItem.mockResolvedValue(JSON.stringify({ status: 'completed', method: 'cloud' }));
 
-      const { result } = renderHook(() => useBackupState(), { wrapper });
+      const { result } = await renderHook(() => useBackupState(), { wrapper });
 
       await waitFor(() => expect(result.current.backupState.status).toBe(BackupStatus.Completed));
 
@@ -206,7 +206,7 @@ describe('BackupStateProvider', () => {
   it('reports a failing storage read and settles to the default state', async () => {
     mockGetItem.mockRejectedValue(new Error('storage unavailable'));
 
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -219,7 +219,7 @@ describe('BackupStateProvider', () => {
   it('persists a later completion after a failed read settled to defaults', async () => {
     mockGetItem.mockRejectedValue(new Error('storage unavailable'));
 
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -241,7 +241,7 @@ describe('BackupStateProvider', () => {
   it('reports a failing persist without losing the in-memory state', async () => {
     mockSetItem.mockRejectedValue(new Error('disk full'));
 
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -261,8 +261,8 @@ describe('BackupStateProvider', () => {
       }),
     );
 
-    const { unmount } = renderHook(() => useBackupState(), { wrapper });
-    unmount();
+    const { unmount } = await renderHook(() => useBackupState(), { wrapper });
+    await unmount();
 
     await act(async () => {
       resolveRead(JSON.stringify({ status: 'completed', method: 'cloud' }));
@@ -275,7 +275,7 @@ describe('BackupStateProvider', () => {
   it('does not persist a completion without an active self-custodial account', async () => {
     mockActiveAccount = null;
 
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -302,7 +302,7 @@ describe('BackupStateProvider', () => {
   it('ignores corrupted persisted data', async () => {
     mockGetItem.mockResolvedValue('not-valid-json{{{');
 
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -312,7 +312,7 @@ describe('BackupStateProvider', () => {
   it('ignores persisted data with invalid status', async () => {
     mockGetItem.mockResolvedValue(JSON.stringify({ status: 'unknown', method: 'cloud' }));
 
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -320,7 +320,7 @@ describe('BackupStateProvider', () => {
   });
 
   it('resets backup state and persists', async () => {
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -346,7 +346,7 @@ describe('BackupStateProvider', () => {
       status: AccountStatus.RequiresRestore,
     };
 
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -361,7 +361,7 @@ describe('BackupStateProvider', () => {
   it('keeps the in-memory state and reports when the persist write fails', async () => {
     mockSetItem.mockRejectedValue(new Error('disk full'));
 
-    const { result } = renderHook(() => useBackupState(), { wrapper });
+    const { result } = await renderHook(() => useBackupState(), { wrapper });
 
     await act(async () => {});
 
@@ -387,13 +387,13 @@ describe('BackupStateProvider', () => {
         return Promise.resolve(null);
       });
 
-      const { result, rerender } = renderHook(() => useBackupState(), { wrapper });
+      const { result, rerender } = await renderHook(() => useBackupState(), { wrapper });
 
       await waitFor(() => expect(result.current.backupState.status).toBe(BackupStatus.Completed));
       expect(result.current.backupState.method).toBe('manual');
 
       mockActiveAccount = makeAccount(OTHER_SC_ACCOUNT_ID);
-      rerender(undefined);
+      await rerender(undefined);
 
       await waitFor(() => expect(result.current.backupState.method).toBe('cloud'));
       expect(result.current.backupState.status).toBe(BackupStatus.Completed);
@@ -408,12 +408,12 @@ describe('BackupStateProvider', () => {
         return Promise.resolve(null);
       });
 
-      const { result, rerender } = renderHook(() => useBackupState(), { wrapper });
+      const { result, rerender } = await renderHook(() => useBackupState(), { wrapper });
 
       await waitFor(() => expect(result.current.backupState.status).toBe(BackupStatus.Completed));
 
       mockActiveAccount = makeAccount(OTHER_SC_ACCOUNT_ID);
-      rerender(undefined);
+      await rerender(undefined);
 
       await waitFor(() => expect(result.current.backupState.status).toBe(BackupStatus.None));
       expect(result.current.backupState.method).toBeNull();
@@ -433,10 +433,10 @@ describe('BackupStateProvider', () => {
         return Promise.resolve(null);
       });
 
-      const { result, rerender } = renderHook(() => useBackupState(), { wrapper });
+      const { result, rerender } = await renderHook(() => useBackupState(), { wrapper });
 
       mockActiveAccount = makeAccount(OTHER_SC_ACCOUNT_ID);
-      rerender(undefined);
+      await rerender(undefined);
 
       await waitFor(() => expect(result.current.backupState.method).toBe('cloud'));
 
@@ -450,7 +450,7 @@ describe('BackupStateProvider', () => {
     it('clears the backup state when the active account becomes a non-self-custodial account', async () => {
       mockGetItem.mockResolvedValue(JSON.stringify({ status: 'completed', method: 'manual' }));
 
-      const { result, rerender } = renderHook(() => useBackupState(), { wrapper });
+      const { result, rerender } = await renderHook(() => useBackupState(), { wrapper });
 
       await waitFor(() => expect(result.current.backupState.status).toBe(BackupStatus.Completed));
 
@@ -461,19 +461,19 @@ describe('BackupStateProvider', () => {
         selected: true,
         status: AccountStatus.RequiresRestore,
       };
-      rerender(undefined);
+      await rerender(undefined);
 
       await waitFor(() => expect(result.current.backupState.status).toBe(BackupStatus.None));
       expect(result.current.backupState.method).toBeNull();
     });
 
     it('scopes setBackupCompleted writes to the new active account after a switch', async () => {
-      const { result, rerender } = renderHook(() => useBackupState(), { wrapper });
+      const { result, rerender } = await renderHook(() => useBackupState(), { wrapper });
 
       await act(async () => {});
 
       mockActiveAccount = makeAccount(OTHER_SC_ACCOUNT_ID);
-      rerender(undefined);
+      await rerender(undefined);
 
       await act(async () => {});
 

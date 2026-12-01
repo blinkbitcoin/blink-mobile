@@ -15,8 +15,8 @@ jest.mock('@app/components/success-action/field-with-icon', () => {
 });
 
 describe('SuccessActionComponent', () => {
-  it('renders the field with title, text and sub value when visible', () => {
-    const { toJSON } = render(
+  it('renders the field with title, text and sub value when visible', async () => {
+    const { toJSON } = await render(
       <SuccessActionComponent visible={true} title="Message" text="Thanks" subValue="extra" />,
     );
 
@@ -32,8 +32,8 @@ describe('SuccessActionComponent', () => {
     });
   });
 
-  it('passes an undefined sub value through', () => {
-    render(<SuccessActionComponent visible={true} title="Message" text="Thanks" />);
+  it('passes an undefined sub value through', async () => {
+    await render(<SuccessActionComponent visible={true} title="Message" text="Thanks" />);
 
     expect(screen.getByTestId('field').props.subValue).toBeUndefined();
   });
@@ -44,8 +44,8 @@ describe('SuccessActionComponent', () => {
     ['text is null', { visible: true, text: null }],
     ['text is undefined', { visible: true }],
     ['text is empty', { visible: true, text: '' }],
-  ])('renders nothing when %s', (_label, props) => {
-    const { toJSON } = render(<SuccessActionComponent title="Message" {...props} />);
+  ])('renders nothing when %s', async (_label, props) => {
+    const { toJSON } = await render(<SuccessActionComponent title="Message" {...props} />);
 
     expect(toJSON()).toBeNull();
     expect(screen.queryByTestId('field')).toBeNull();

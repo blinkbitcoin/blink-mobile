@@ -103,79 +103,79 @@ describe('AccountLNAddress (self-custodial)', () => {
     });
   });
 
-  it('prompts to create an address and opens the modal when none is registered', () => {
+  it('prompts to create an address and opens the modal when none is registered', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null });
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
     expect(lastRowProps().title).toBe('Create address');
     expect(lastRowProps().rightIcon).toBeUndefined();
     expect(mockScModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(false);
 
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
 
     expect(mockScModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(true);
     expect(mockCopyToClipboard).not.toHaveBeenCalled();
   });
 
   /** Incognito cannot receive, so the row says so beside the address it still shows. */
-  it('marks the address disabled in Incognito', () => {
+  it('marks the address disabled in Incognito', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: SC_ADDRESS });
     mockIsAnonMode = true;
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
     expect(lastRowProps().title).toBe(`${SC_ADDRESS} (disabled)`);
   });
 
   /** The suffix is a label, not part of the address: copying it would hand the user a
    *  string no wallet can pay, so the disabled row offers no copy at all. */
-  it('never copies the disabled label in Incognito', () => {
+  it('never copies the disabled label in Incognito', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: SC_ADDRESS });
     mockIsAnonMode = true;
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
     expect(lastRowProps().rightIcon).toBeUndefined();
 
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
 
     expect(mockCopyToClipboard).not.toHaveBeenCalled();
   });
 
   /** Nothing to disable, so the suffix must not turn the create prompt into a lie. */
-  it('leaves the create prompt untouched in Incognito when no address exists', () => {
+  it('leaves the create prompt untouched in Incognito when no address exists', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null });
     mockIsAnonMode = true;
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
     expect(lastRowProps().title).toBe('Create address');
   });
 
   /** Registering an address is the very thing Incognito withholds: publishing one would
    *  hand the LNURL server the identity the mode exists to keep back. */
-  it('refuses to open the registration modal in Incognito', () => {
+  it('refuses to open the registration modal in Incognito', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null });
     mockIsAnonMode = true;
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
 
     expect(mockScModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(false);
     expect(mockBackupRequiredModal).not.toHaveBeenCalled();
   });
 
-  it('shows the registered address and copies it on press', () => {
+  it('shows the registered address and copies it on press', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: SC_ADDRESS });
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
     expect(lastRowProps().title).toBe(SC_ADDRESS);
     expect(lastRowProps().rightIcon).toBeTruthy();
 
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({ content: SC_ADDRESS }),
@@ -183,57 +183,57 @@ describe('AccountLNAddress (self-custodial)', () => {
     expect(mockScModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(false);
   });
 
-  it('opens the backup-required modal instead of the create modal when backup is not completed', () => {
+  it('opens the backup-required modal instead of the create modal when backup is not completed', async () => {
     mockBackupStatus = 'none';
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null });
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
     expect(lastRowProps().title).toBe('Create address');
     expect(mockBackupRequiredModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(false);
 
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
 
     expect(mockBackupRequiredModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(true);
     expect(mockScModal).not.toHaveBeenCalled();
     expect(mockCopyToClipboard).not.toHaveBeenCalled();
   });
 
-  it('also gates address creation while the backup is still pending', () => {
+  it('also gates address creation while the backup is still pending', async () => {
     mockBackupStatus = 'pending';
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null });
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
 
     expect(mockBackupRequiredModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(true);
     expect(mockScModal).not.toHaveBeenCalled();
   });
 
-  it('closes the backup-required modal through its onClose prop', () => {
+  it('closes the backup-required modal through its onClose prop', async () => {
     mockBackupStatus = 'none';
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null });
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
     expect(mockBackupRequiredModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(true);
 
     const onClose = mockBackupRequiredModal.mock.calls.at(-1)?.[0]?.onClose;
     expect(onClose).toBeInstanceOf(Function);
-    act(() => (onClose as () => void)());
+    await act(() => (onClose as () => void)());
 
     expect(mockBackupRequiredModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(false);
   });
 
-  it('still copies an existing address on press when backup is not completed', () => {
+  it('still copies an existing address on press when backup is not completed', async () => {
     mockBackupStatus = 'none';
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: SC_ADDRESS });
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({ content: SC_ADDRESS }),
@@ -241,14 +241,14 @@ describe('AccountLNAddress (self-custodial)', () => {
     expect(mockBackupRequiredModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(false);
   });
 
-  it('shows the persisted address (not the set prompt) while the live address is still resolving', () => {
+  it('shows the persisted address (not the set prompt) while the live address is still resolving', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ lightningAddress: null });
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'sc-1', type: AccountType.SelfCustodial },
       selfCustodialEntries: [{ id: 'sc-1', lightningAddress: SC_ADDRESS }],
     });
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
     expect(lastRowProps().title).toBe(SC_ADDRESS);
     expect(lastRowProps().rightIcon).toBeTruthy();
@@ -266,37 +266,37 @@ describe('AccountLNAddress (custodial)', () => {
     });
   });
 
-  it('prompts to create an address and opens the custodial modal when there is no username', () => {
+  it('prompts to create an address and opens the custodial modal when there is no username', async () => {
     mockSettingsScreenQuery.mockReturnValue({
       data: { me: { username: null } },
       loading: false,
     });
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
     expect(lastRowProps().title).toBe('Create address');
     expect(lastRowProps().rightIcon).toBeUndefined();
     expect(mockCustodialModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(false);
 
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
 
     expect(mockCustodialModal.mock.calls.at(-1)?.[0]?.isVisible).toBe(true);
     expect(mockBackupRequiredModal).not.toHaveBeenCalled();
     expect(mockCopyToClipboard).not.toHaveBeenCalled();
   });
 
-  it('shows the username@host address and copies it on press', () => {
+  it('shows the username@host address and copies it on press', async () => {
     mockSettingsScreenQuery.mockReturnValue({
       data: { me: { username: 'bob' } },
       loading: false,
     });
 
-    render(<AccountLNAddress />);
+    await render(<AccountLNAddress />);
 
     expect(lastRowProps().title).toBe('bob@blink.sv');
     expect(lastRowProps().rightIcon).toBeTruthy();
 
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({ content: 'bob@blink.sv' }),

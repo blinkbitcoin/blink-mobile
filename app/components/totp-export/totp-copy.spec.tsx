@@ -12,7 +12,7 @@ jest.mock('@app/hooks', () => ({
 
 const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 
-const renderCopy = () =>
+const renderCopy = async () =>
   render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
@@ -26,8 +26,8 @@ describe('CopySecretComponent', () => {
 
   beforeEach(() => mockCopyToClipboard.mockClear());
 
-  it('labels the secret and shows it on a single line, truncated in the middle', () => {
-    const { getByText } = renderCopy();
+  it('labels the secret and shows it on a single line, truncated in the middle', async () => {
+    const { getByText } = await renderCopy();
 
     expect(getByText('Secret/backup')).toBeTruthy();
     const secret = getByText(SECRET);
@@ -36,22 +36,22 @@ describe('CopySecretComponent', () => {
     expect(secret).toHaveStyle({ fontFamily: 'monospace', letterSpacing: 0.5 });
   });
 
-  it('shows a copy icon beside the secret', () => {
-    const { getByTestId } = renderCopy();
+  it('shows a copy icon beside the secret', async () => {
+    const { getByTestId } = await renderCopy();
 
     expect(getByTestId('icon-copy-paste')).toBeTruthy();
   });
 
-  it('does not copy anything until pressed', () => {
-    renderCopy();
+  it('does not copy anything until pressed', async () => {
+    await renderCopy();
 
     expect(mockCopyToClipboard).not.toHaveBeenCalled();
   });
 
-  it('copies the secret with a confirmation toast when pressed', () => {
-    const { getByText } = renderCopy();
+  it('copies the secret with a confirmation toast when pressed', async () => {
+    const { getByText } = await renderCopy();
 
-    fireEvent.press(getByText(SECRET));
+    await fireEvent.press(getByText(SECRET));
 
     expect(mockCopyToClipboard).toHaveBeenCalledTimes(1);
     expect(mockCopyToClipboard).toHaveBeenCalledWith({

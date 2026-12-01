@@ -8,7 +8,6 @@ import {
 import { PhoneLoginInitiateType } from '@app/screens/phone-auth-screen/phone-login-initiate-type';
 import type { RouteProp } from '@react-navigation/native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import type React from 'react';
 import { Pressable, Text } from 'react-native';
 
 import { ContextForScreen, ContextForScreenWithTheme } from '../../../__tests__/screens/helper';
@@ -66,15 +65,17 @@ jest.mock('@app/components/option-selector', () => ({
 jest.mock('@app/assets/logo/app-logo-dark.svg', () => 'AppLogoDark');
 jest.mock('@app/assets/logo/blink-logo-light.svg', () => 'AppLogoLight');
 
-const AppLogoDark = 'AppLogoDark' as unknown as React.ComponentType;
-const AppLogoLight = 'AppLogoLight' as unknown as React.ComponentType;
+/** The logos are mocked as host elements of these types. */
+const AppLogoDark = 'AppLogoDark';
+const AppLogoLight = 'AppLogoLight';
+const logos = (type: string) => screen.container.queryAll((node) => node.type === type);
 
 type LoginParams = RootStackParamList['login'];
 
 const buildRoute = (params: LoginParams): RouteProp<RootStackParamList, 'login'> =>
   ({ key: 'login', name: 'login', params }) as RouteProp<RootStackParamList, 'login'>;
 
-const renderScreen = (
+const renderScreen = async (
   params: LoginParams = { type: PhoneLoginInitiateType.Login },
   mode: 'light' | 'dark' | undefined = undefined,
 ) =>
@@ -108,25 +109,25 @@ describe('LoginMethodScreen', () => {
     };
   });
 
-  it('renders the title and the light logo, with no submit button until a channel is chosen', () => {
-    renderScreen();
+  it('renders the title and the light logo, with no submit button until a channel is chosen', async () => {
+    await renderScreen();
 
     expect(screen.getByText('Select preferred login method.')).toBeTruthy();
-    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeTruthy();
-    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeNull();
+    expect(logos(AppLogoLight)).toHaveLength(1);
+    expect(logos(AppLogoDark)).toHaveLength(0);
     expect(screen.queryByText('Use Telegram')).toBeNull();
     expect(lastSelectorProps().selected).toBeUndefined();
   });
 
-  it('swaps in the dark logo when the theme is dark', () => {
-    renderScreen(undefined, 'dark');
+  it('swaps in the dark logo when the theme is dark', async () => {
+    await renderScreen(undefined, 'dark');
 
-    expect(screen.UNSAFE_queryByType(AppLogoDark)).toBeTruthy();
-    expect(screen.UNSAFE_queryByType(AppLogoLight)).toBeNull();
+    expect(logos(AppLogoDark)).toHaveLength(1);
+    expect(logos(AppLogoLight)).toHaveLength(0);
   });
 
-  it('offers every channel, with Telegram recommended and email open for a login', () => {
-    renderScreen();
+  it('offers every channel, with Telegram recommended and email open for a login', async () => {
+    await renderScreen();
 
     expect(lastSelectorProps().options).toEqual([
       {
@@ -143,14 +144,14 @@ describe('LoginMethodScreen', () => {
     expect(lastSelectorProps().loading).toBe(false);
   });
 
-  it('marks the unsupported phone channels and email inactive when creating an account', () => {
+  it('marks the unsupported phone channels and email inactive when creating an account', async () => {
     mockPhoneCodeLogin = {
       isTelegramSupported: false,
       isSmsSupported: false,
       isWhatsAppSupported: false,
       loadingSupportedCountries: true,
     };
-    renderScreen({ type: PhoneLoginInitiateType.CreateAccount });
+    await renderScreen({ type: PhoneLoginInitiateType.CreateAccount });
 
     const { options, loading } = lastSelectorProps();
     expect(options.map((option) => [option.value, option.active])).toEqual([
@@ -162,21 +163,21 @@ describe('LoginMethodScreen', () => {
     expect(loading).toBe(true);
   });
 
-  it('ignores an empty selection', () => {
-    renderScreen();
+  it('ignores an empty selection', async () => {
+    await renderScreen();
 
-    fireEvent.press(screen.getByTestId('option-empty'));
+    await fireEvent.press(screen.getByTestId('option-empty'));
 
     expect(lastSelectorProps().selected).toBeUndefined();
     expect(screen.queryByText(/^Use /)).toBeNull();
   });
 
-  it('routes an email choice to the email login', () => {
-    renderScreen();
+  it('routes an email choice to the email login', async () => {
+    await renderScreen();
 
-    fireEvent.press(screen.getByTestId(`option-${LoginChannels.Email}`));
+    await fireEvent.press(screen.getByTestId(`option-${LoginChannels.Email}`));
     expect(lastSelectorProps().selected).toBe(LoginChannels.Email);
-    fireEvent.press(screen.getByText('Use Email'));
+    await fireEvent.press(screen.getByText('Use Email'));
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('emailLoginInitiate');
@@ -186,11 +187,11 @@ describe('LoginMethodScreen', () => {
     [LoginChannels.Telegram, 'Use Telegram'],
     [LoginChannels.Sms, 'Use SMS'],
     [LoginChannels.Whatsapp, 'Use WhatsApp'],
-  ])('routes a %s login to the phone flow titled for logging in', (channel, title) => {
-    renderScreen({ type: PhoneLoginInitiateType.Login });
+  ])('routes a %s login to the phone flow titled for logging in', async (channel, title) => {
+    await renderScreen({ type: PhoneLoginInitiateType.Login });
 
-    fireEvent.press(screen.getByTestId(`option-${channel}`));
-    fireEvent.press(screen.getByText(title));
+    await fireEvent.press(screen.getByTestId(`option-${channel}`));
+    await fireEvent.press(screen.getByText(title));
 
     expect(mockNavigate).toHaveBeenCalledWith('phoneFlow', {
       screen: 'phoneLoginInitiate',
@@ -207,12 +208,12 @@ describe('LoginMethodScreen', () => {
     [LoginChannels.Telegram, 'Set up Telegram login'],
     [LoginChannels.Sms, 'Set up SMS login'],
     [LoginChannels.Whatsapp, 'Set up WhatsApp login'],
-  ])('titles the phone flow for setting up %s during onboarding', (channel, setupTitle) => {
-    renderScreen({ type: PhoneLoginInitiateType.CreateAccount, onboarding: true });
+  ])('titles the phone flow for setting up %s during onboarding', async (channel, setupTitle) => {
+    await renderScreen({ type: PhoneLoginInitiateType.CreateAccount, onboarding: true });
 
-    fireEvent.press(screen.getByTestId(`option-${channel}`));
+    await fireEvent.press(screen.getByTestId(`option-${channel}`));
     // The button keeps the login wording; only the next screen gets the set-up title.
-    fireEvent.press(screen.getByText(/^Use /));
+    await fireEvent.press(screen.getByText(/^Use /));
 
     expect(mockNavigate).toHaveBeenCalledWith('phoneFlow', {
       screen: 'phoneLoginInitiate',
@@ -225,13 +226,13 @@ describe('LoginMethodScreen', () => {
     });
   });
 
-  it('switches the submit button to the newest choice', () => {
-    renderScreen();
+  it('switches the submit button to the newest choice', async () => {
+    await renderScreen();
 
-    fireEvent.press(screen.getByTestId(`option-${LoginChannels.Sms}`));
+    await fireEvent.press(screen.getByTestId(`option-${LoginChannels.Sms}`));
     expect(screen.getByText('Use SMS')).toBeTruthy();
 
-    fireEvent.press(screen.getByTestId(`option-${LoginChannels.Whatsapp}`));
+    await fireEvent.press(screen.getByTestId(`option-${LoginChannels.Whatsapp}`));
 
     expect(screen.queryByText('Use SMS')).toBeNull();
     expect(screen.getByText('Use WhatsApp')).toBeTruthy();

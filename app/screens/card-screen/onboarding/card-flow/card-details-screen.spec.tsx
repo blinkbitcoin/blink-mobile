@@ -30,7 +30,7 @@ describe('CardDetailsScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardDetailsScreen />
       </ContextForScreen>,
@@ -42,7 +42,7 @@ describe('CardDetailsScreen', () => {
   });
 
   it('displays account manager feature title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardDetailsScreen />
       </ContextForScreen>,
@@ -54,7 +54,7 @@ describe('CardDetailsScreen', () => {
   });
 
   it('displays support feature title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardDetailsScreen />
       </ContextForScreen>,
@@ -66,7 +66,7 @@ describe('CardDetailsScreen', () => {
   });
 
   it('displays onchain deposits feature title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardDetailsScreen />
       </ContextForScreen>,
@@ -78,7 +78,7 @@ describe('CardDetailsScreen', () => {
   });
 
   it('displays circular economies feature title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardDetailsScreen />
       </ContextForScreen>,
@@ -90,7 +90,7 @@ describe('CardDetailsScreen', () => {
   });
 
   it('displays and more text', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardDetailsScreen />
       </ContextForScreen>,
@@ -102,7 +102,7 @@ describe('CardDetailsScreen', () => {
   });
 
   it('displays continue button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardDetailsScreen />
       </ContextForScreen>,
@@ -114,7 +114,7 @@ describe('CardDetailsScreen', () => {
   });
 
   it('navigates to cardOnboardingSubscribeScreen on button press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardDetailsScreen />
       </ContextForScreen>,
@@ -124,7 +124,7 @@ describe('CardDetailsScreen', () => {
 
     const button = getByText('Continue');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingSubscribeScreen');

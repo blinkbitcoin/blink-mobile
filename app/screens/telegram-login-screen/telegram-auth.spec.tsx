@@ -96,7 +96,7 @@ const levelValue = (currentLevel: AccountLevel) => ({
   currentLevel,
 });
 
-const renderTelegramLogin = ({
+const renderTelegramLogin = async ({
   onboarding,
   level = AccountLevel.One,
 }: {
@@ -113,7 +113,7 @@ const renderTelegramLogin = ({
     },
   );
 
-type HookResult = ReturnType<typeof renderTelegramLogin>['result'];
+type HookResult = Awaited<ReturnType<typeof renderTelegramLogin>>['result'];
 
 const startLogin = async (result: HookResult) => {
   await act(async () => {
@@ -158,7 +158,7 @@ describe('useTelegramLogin', () => {
       mockCanOpenURL.mockResolvedValueOnce(true);
       mockOpenURL.mockResolvedValueOnce(undefined);
 
-      const { result } = renderTelegramLogin();
+      const { result } = await renderTelegramLogin();
       expect(result.current).toEqual({
         loading: false,
         error: null,
@@ -187,7 +187,7 @@ describe('useTelegramLogin', () => {
       mockCanOpenURL.mockResolvedValueOnce(false);
       mockOpenURL.mockResolvedValueOnce(undefined);
 
-      const { result } = renderTelegramLogin();
+      const { result } = await renderTelegramLogin();
       await startLogin(result);
 
       expect(mockOpenURL).toHaveBeenCalledWith(
@@ -205,7 +205,7 @@ describe('useTelegramLogin', () => {
       mockCanOpenURL.mockResolvedValueOnce(true);
       mockOpenURL.mockResolvedValueOnce(undefined);
 
-      const { result } = renderTelegramLogin();
+      const { result } = await renderTelegramLogin();
       let pending: Promise<void> = Promise.resolve();
       await act(async () => {
         pending = result.current.handleTelegramLogin();
@@ -222,7 +222,7 @@ describe('useTelegramLogin', () => {
     it('sets FetchParamsError when the params request fails', async () => {
       mockPost.mockRejectedValueOnce(new Error('network failed'));
 
-      const { result } = renderTelegramLogin();
+      const { result } = await renderTelegramLogin();
       await startLogin(result);
 
       expect(result.current.error).toBe(ErrorType.FetchParamsError);
@@ -235,7 +235,7 @@ describe('useTelegramLogin', () => {
       mockCanOpenURL.mockResolvedValueOnce(true);
       mockOpenURL.mockRejectedValueOnce(new Error('no handler'));
 
-      const { result } = renderTelegramLogin();
+      const { result } = await renderTelegramLogin();
       await startLogin(result);
 
       expect(result.current.error).toBe(ErrorType.OpenAppError);
@@ -245,7 +245,7 @@ describe('useTelegramLogin', () => {
       mockPost.mockResolvedValueOnce({ data: paramsResponse });
       mockCanOpenURL.mockRejectedValueOnce({});
 
-      const { result } = renderTelegramLogin();
+      const { result } = await renderTelegramLogin();
       await startLogin(result);
 
       expect(result.current.error).toBe('Unexpected error occurred');
@@ -255,7 +255,7 @@ describe('useTelegramLogin', () => {
       mockPost.mockResolvedValueOnce({ data: paramsResponse });
       mockCanOpenURL.mockRejectedValueOnce(new Error('linking broke'));
 
-      const { result } = renderTelegramLogin();
+      const { result } = await renderTelegramLogin();
       await startLogin(result);
 
       expect(result.current.error).toBe('linking broke');
@@ -263,7 +263,7 @@ describe('useTelegramLogin', () => {
 
     it('clears a previous error when starting again', async () => {
       mockPost.mockRejectedValueOnce(new Error('network failed'));
-      const { result } = renderTelegramLogin();
+      const { result } = await renderTelegramLogin();
       await startLogin(result);
       expect(result.current.error).toBe(ErrorType.FetchParamsError);
 
@@ -275,8 +275,8 @@ describe('useTelegramLogin', () => {
       expect(result.current.error).toBeNull();
     });
 
-    it('asks for the upgrade mutation without a cache', () => {
-      renderTelegramLogin();
+    it('asks for the upgrade mutation without a cache', async () => {
+      await renderTelegramLogin();
 
       expect(mockMutationOptions).toHaveBeenCalledWith({ fetchPolicy: 'no-cache' });
     });
@@ -287,13 +287,13 @@ describe('useTelegramLogin', () => {
       mockPost.mockResolvedValueOnce({ data: paramsResponse });
       mockCanOpenURL.mockResolvedValueOnce(true);
       mockOpenURL.mockResolvedValueOnce(undefined);
-      const rendered = renderTelegramLogin(options);
+      const rendered = await renderTelegramLogin(options);
       await startLogin(rendered.result);
       return rendered;
     };
 
-    it('does not subscribe to deep links before the login has started', () => {
-      renderTelegramLogin();
+    it('does not subscribe to deep links before the login has started', async () => {
+      await renderTelegramLogin();
 
       expect(mockAddEventListener).not.toHaveBeenCalled();
     });
@@ -303,7 +303,7 @@ describe('useTelegramLogin', () => {
       const { unmount } = await startAndListen();
 
       expect(mockAddEventListener).toHaveBeenCalledWith('url', expect.any(Function));
-      unmount();
+      await unmount();
       expect(mockRemove).toHaveBeenCalled();
     });
 
@@ -473,7 +473,7 @@ describe('useTelegramLogin', () => {
       const { unmount } = await startAndListen();
 
       await sendDeepLink(successUrl);
-      unmount();
+      await unmount();
       await act(async () => {
         jest.advanceTimersByTime(POLL_MS * 2);
       });
@@ -534,7 +534,7 @@ describe('useTelegramLogin', () => {
       mockPost.mockResolvedValueOnce({ data: paramsResponse });
       mockCanOpenURL.mockResolvedValueOnce(true);
       mockOpenURL.mockResolvedValueOnce(undefined);
-      const rendered = renderTelegramLogin(options);
+      const rendered = await renderTelegramLogin(options);
       await startLogin(rendered.result);
       await sendDeepLink(successUrl);
       return rendered;

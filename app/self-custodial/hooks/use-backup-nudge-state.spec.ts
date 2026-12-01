@@ -109,25 +109,25 @@ describe('useBackupNudgeState', () => {
     mockSetItem.mockResolvedValue(undefined);
   });
 
-  it('hides banner and modal while dismissal-load is pending', () => {
+  it('hides banner and modal while dismissal-load is pending', async () => {
     mockMultiGet.mockReturnValue(new Promise(() => {}));
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     expect(result.current.shouldShowBanner).toBe(false);
     expect(result.current.shouldShowModal).toBe(false);
   });
 
-  it('shows settings banner without waiting for dismissal-load', () => {
+  it('shows settings banner without waiting for dismissal-load', async () => {
     mockMultiGet.mockReturnValue(new Promise(() => {}));
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     expect(result.current.shouldShowSettingsBanner).toBe(true);
   });
 
   it('shows banner when balance >= banner threshold and not backed up', async () => {
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -138,7 +138,7 @@ describe('useBackupNudgeState', () => {
   it('shows modal when balance >= modal threshold', async () => {
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -149,7 +149,7 @@ describe('useBackupNudgeState', () => {
   it('shows nothing when backed up', async () => {
     mockBackupState.mockReturnValue(completedBackupState);
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -161,7 +161,7 @@ describe('useBackupNudgeState', () => {
   it('shows nothing for custodial users', async () => {
     mockActiveWallet.mockReturnValue(custodialWallet);
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -170,7 +170,7 @@ describe('useBackupNudgeState', () => {
   });
 
   it('shows settings banner for unbacked self-custodial', async () => {
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -178,11 +178,11 @@ describe('useBackupNudgeState', () => {
   });
 
   it('dismisses banner and persists to AsyncStorage', async () => {
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
-    act(() => {
+    await act(() => {
       result.current.dismissBanner();
     });
 
@@ -193,7 +193,7 @@ describe('useBackupNudgeState', () => {
   it('loads dismissed state from AsyncStorage', async () => {
     storage[BANNER_KEY] = String(Date.now());
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -203,7 +203,7 @@ describe('useBackupNudgeState', () => {
   it('shows banner again after 24h cooldown', async () => {
     storage[BANNER_KEY] = String(Date.now() - 25 * 60 * 60 * 1000);
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -213,12 +213,12 @@ describe('useBackupNudgeState', () => {
   it('dismisses the modal and persists it under its own key', async () => {
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
     expect(result.current.shouldShowModal).toBe(true);
 
-    act(() => {
+    await act(() => {
       result.current.dismissModal();
     });
 
@@ -229,12 +229,12 @@ describe('useBackupNudgeState', () => {
   it('falls back to the banner once the modal is dismissed', async () => {
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
     expect(result.current.shouldShowBanner).toBe(false);
 
-    act(() => {
+    await act(() => {
       result.current.dismissModal();
     });
 
@@ -245,7 +245,7 @@ describe('useBackupNudgeState', () => {
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
     storage[MODAL_KEY] = String(Date.now());
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -266,7 +266,7 @@ describe('useBackupNudgeState', () => {
       [BANNER_KEY, null],
     ]);
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -278,7 +278,7 @@ describe('useBackupNudgeState', () => {
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
     storage[MODAL_KEY] = String(Date.now() - 25 * 60 * 60 * 1000);
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -293,7 +293,7 @@ describe('useBackupNudgeState', () => {
     });
     storage[MODAL_KEY] = String(Date.now() - 25 * 60 * 60 * 1000);
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -304,14 +304,14 @@ describe('useBackupNudgeState', () => {
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
     storage[BANNER_KEY] = String(Date.now());
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
     // A dismissed banner must not silence the blocking modal...
     expect(result.current.shouldShowModal).toBe(true);
 
-    act(() => {
+    await act(() => {
       result.current.dismissModal();
     });
 
@@ -328,7 +328,7 @@ describe('useBackupNudgeState', () => {
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
     mockMultiGet.mockRejectedValue(new Error('SQLiteDiskIOException'));
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -349,7 +349,7 @@ describe('useBackupNudgeState', () => {
       ],
     });
 
-    renderHook(() => useBackupNudgeState());
+    await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -362,7 +362,7 @@ describe('useBackupNudgeState', () => {
     mockActiveWallet.mockReturnValue(aboveModalThresholdWallet);
     mockSetItem.mockRejectedValue(new Error('SQLiteFullException'));
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
     await act(async () => {
@@ -377,7 +377,7 @@ describe('useBackupNudgeState', () => {
       activeAccount: { type: 'custodial', id: 'custodial-uuid' },
     });
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -404,13 +404,13 @@ describe('useBackupNudgeState', () => {
         }),
     );
 
-    const { result, rerender } = renderHook(() => useBackupNudgeState());
+    const { result, rerender } = await renderHook(() => useBackupNudgeState());
 
     // Switch to account B, whose read resolves straight away...
     mockAccountRegistry.mockReturnValue({
       activeAccount: { type: 'self-custodial', id: OTHER_ACCOUNT_ID },
     });
-    rerender({});
+    await rerender({});
     await act(async () => {});
 
     expect(result.current.shouldShowModal).toBe(true);
@@ -439,14 +439,14 @@ describe('useBackupNudgeState', () => {
         }),
     );
 
-    const { result, rerender } = renderHook(() => useBackupNudgeState());
+    const { result, rerender } = await renderHook(() => useBackupNudgeState());
 
     // Account B loads cleanly and has a dismissed modal.
     storage[`backupNudgeModalDismissedAt:${OTHER_ACCOUNT_ID}`] = String(Date.now());
     mockAccountRegistry.mockReturnValue({
       activeAccount: { type: 'self-custodial', id: OTHER_ACCOUNT_ID },
     });
-    rerender({});
+    await rerender({});
     await act(async () => {});
 
     expect(result.current.shouldShowModal).toBe(false);
@@ -466,10 +466,10 @@ describe('useBackupNudgeState', () => {
       activeAccount: { type: 'custodial', id: 'custodial-uuid' },
     });
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
-    act(() => {
+    await act(() => {
       result.current.dismissBanner();
       result.current.dismissModal();
     });
@@ -493,7 +493,7 @@ describe('useBackupNudgeState', () => {
       ],
     });
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -516,7 +516,7 @@ describe('useBackupNudgeState', () => {
       ],
     });
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 
@@ -530,7 +530,7 @@ describe('useBackupNudgeState', () => {
       wallets: [{ id: 'btc-1', walletCurrency: 'BTC', balance: { amount: 22000 } }],
     });
 
-    const { result } = renderHook(() => useBackupNudgeState());
+    const { result } = await renderHook(() => useBackupNudgeState());
 
     await act(async () => {});
 

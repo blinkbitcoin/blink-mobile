@@ -306,15 +306,15 @@ const STACK_AT_SETTINGS_PIN = {
   ],
 };
 
-const unlock = () => fireEvent.press(screen.getByTestId('lock-state'));
+const unlock = async () => fireEvent.press(screen.getByTestId('lock-state'));
 
 /** Moves the stack and tells the container, the way a real navigation would. */
-const navigateTo = (state: typeof mockRootState) => {
+const navigateTo = async (state: typeof mockRootState) => {
   mockRootState = state;
-  act(() => mockOnStateChange?.(state));
+  await act(() => mockOnStateChange?.(state));
 };
 
-const renderWrapper = (children: React.ReactNode) =>
+const renderWrapper = async (children: React.ReactNode) =>
   render(<NavigationContainerWrapper>{children}</NavigationContainerWrapper>);
 
 describe('NavigationContainerWrapper boot splash', () => {
@@ -336,11 +336,11 @@ describe('NavigationContainerWrapper boot splash', () => {
   /** A restricted custodial verdict replaces the whole session with the full-screen
    *  block, so revealing Home before the gate releases would flash it first. */
   it('defers hiding the boot splash until the gate releases', async () => {
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     /** The hide is wired from onReady, which the real container fires once mounted. */
     await waitFor(() => expect(mockOnReady).toBeDefined());
-    act(() => mockOnReady?.());
+    await act(() => mockOnReady?.());
 
     await waitFor(() => expect(mockWhenReleased).toHaveBeenCalled());
     expect(hideBootSplash).not.toHaveBeenCalled();
@@ -376,7 +376,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_COLD_START_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
     expect(mockReset).not.toHaveBeenCalled();
@@ -386,14 +386,14 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
     expect(mockReset).not.toHaveBeenCalled();
 
     /** The resume unlock steps back, uncovering the screen that was underneath it. */
-    unlock();
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).toHaveBeenCalledWith(RESET_TO_PRIMARY);
   });
@@ -405,13 +405,13 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_BIOMETRICS;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    navigateTo(STACK_AT_BIOMETRIC_PIN_FALLBACK);
-    unlock();
-    navigateTo(STACK_AT_RESUME_BIOMETRICS);
+    await navigateTo(STACK_AT_BIOMETRIC_PIN_FALLBACK);
+    await unlock();
+    await navigateTo(STACK_AT_RESUME_BIOMETRICS);
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -423,7 +423,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_BLOCKER;
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK));
   });
@@ -442,7 +442,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
       ],
     };
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK));
   });
@@ -453,11 +453,11 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_COLD_START_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    navigateTo({ index: 0, routes: [{ name: 'getStarted' }] });
+    await navigateTo({ index: 0, routes: [{ name: 'getStarted' }] });
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -468,11 +468,11 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    navigateTo(STACK_AT_BLOCKER);
+    await navigateTo(STACK_AT_BLOCKER);
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -481,12 +481,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).toHaveBeenCalledWith(RESET_TO_PRIMARY);
   });
@@ -498,11 +498,11 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK);
   });
@@ -514,12 +514,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
     expect(mockReset).not.toHaveBeenCalled();
 
-    navigateTo(STACK_WITH_GATE_SCREEN_OVER_UNLOCK);
+    await navigateTo(STACK_WITH_GATE_SCREEN_OVER_UNLOCK);
 
     expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK);
     expect(screen.getByTestId('lock-state').props.children).toBe('locked');
@@ -531,11 +531,11 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    navigateTo(STACK_WITH_GATE_SCREEN_OVER_UNLOCK);
+    await navigateTo(STACK_WITH_GATE_SCREEN_OVER_UNLOCK);
 
     expect(mockReset).toHaveBeenCalledTimes(1);
     expect(mockReset.mock.calls[0][0].routes).toHaveLength(1);
@@ -547,10 +547,10 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_COLD_START_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
-    unlock();
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -559,7 +559,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
     const rerenderWrapper = () =>
       rerender(
         <NavigationContainerWrapper>
@@ -571,18 +571,18 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
 
     /** The kill-switch hides the gate, and the user gets on with the unlocked app. */
     mockBlockerVisible = false;
-    rerenderWrapper();
-    unlock();
-    navigateTo(STACK_AT_BLOCKER);
+    await rerenderWrapper();
+    await unlock();
+    await navigateTo(STACK_AT_BLOCKER);
 
     /** Re-armed later, with nothing above the blocker, so nothing is owed. */
     mockBlockerVisible = true;
-    rerenderWrapper();
+    await rerenderWrapper();
     expect(mockReset).not.toHaveBeenCalled();
 
     /** The migration deeplink the armed gate allows through opens. A deferral left over
      *  from the kill-switched round would pop it right back off. */
-    navigateTo({
+    await navigateTo({
       index: 1,
       routes: [{ name: 'Primary' }, { name: 'accountMigrationEntry' }],
     });
@@ -598,12 +598,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo({
+    await unlock();
+    await navigateTo({
       index: 2,
       routes: [{ name: 'Primary' }, { name: 'scanningQRCode' }, { name: 'accountMigrationEntry' }],
     });
@@ -621,12 +621,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
 
     expect(mockReset).toHaveBeenCalledWith({
       index: 1,
@@ -640,12 +640,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
 
     expect(mockReset.mock.calls[0][0].routes[1].params).toEqual(GATE_CONTACT_SUPPORT_ROUTE.params);
   });
@@ -658,13 +658,13 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
       routes: [{ name: 'Primary' }, GATE_CHECKPOINT_ROUTE],
     };
 
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
 
-    unlock();
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
 
     mockBlockerVisible = true;
-    rerender(
+    await rerender(
       <NavigationContainerWrapper>
         <UnlockProbe />
       </NavigationContainerWrapper>,
@@ -680,12 +680,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo({ index: 1, routes: [{ name: 'Primary' }, GATE_CHECKPOINT_ROUTE] });
+    await unlock();
+    await navigateTo({ index: 1, routes: [{ name: 'Primary' }, GATE_CHECKPOINT_ROUTE] });
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -696,15 +696,15 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
     expect(mockReset).toHaveBeenCalledTimes(1);
 
-    navigateTo({
+    await navigateTo({
       index: 2,
       routes: [{ name: 'Primary' }, GATE_CONTACT_SUPPORT_ROUTE, { name: 'conversionDetails' }],
     });
@@ -716,18 +716,18 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
     mockBlockerVisible = false;
-    rerender(
+    await rerender(
       <NavigationContainerWrapper>
         <UnlockProbe />
       </NavigationContainerWrapper>,
     );
-    unlock();
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -736,13 +736,13 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     /** Settings pushes the same route to SET a PIN while the app is already unlocked, so
      *  the purpose decides; reading the name alone would strand the reset behind it. */
     mockRootState = STACK_AT_SETTINGS_PIN;
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
 
-    unlock();
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
 
     mockBlockerVisible = true;
-    rerender(
+    await rerender(
       <NavigationContainerWrapper>
         <UnlockProbe />
       </NavigationContainerWrapper>,
@@ -763,7 +763,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
       ],
     };
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK));
   });
@@ -774,7 +774,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
      *  It routes through the unlock entry, which releases that lock on the way past. */
     mockBlockerVisible = true;
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK));
   });
@@ -784,12 +784,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
      *  the gate itself opened must not throw that screen away. */
     mockBlockerVisible = true;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledTimes(1));
 
     mockRootState = STACK_WITH_SCREEN_ABOVE;
-    unlock();
+    await unlock();
 
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
     expect(mockReset).toHaveBeenCalledTimes(1);
@@ -797,13 +797,13 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
 
   it('leaves a stack with nothing above the blocker alone, rather than remounting it', async () => {
     mockRootState = STACK_AT_BLOCKER;
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
 
-    unlock();
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
 
     mockBlockerVisible = true;
-    rerender(
+    await rerender(
       <NavigationContainerWrapper>
         <UnlockProbe />
       </NavigationContainerWrapper>,
@@ -817,7 +817,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = undefined;
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(screen.getByTestId('child')).toBeTruthy());
     expect(mockReset).not.toHaveBeenCalled();
@@ -827,13 +827,13 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockIsReady = false;
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(screen.getByTestId('child')).toBeTruthy());
     expect(mockReset).not.toHaveBeenCalled();
 
     mockIsReady = true;
-    act(() => mockOnReady?.());
+    await act(() => mockOnReady?.());
 
     expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK);
   });
@@ -844,22 +844,22 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
      *  drop on that same visibility, so neither fires here: payment deeplinks keep flowing. */
     mockBlockerVisible = false;
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(screen.getByTestId('child')).toBeTruthy());
-    act(() => mockOnReady?.());
+    await act(() => mockOnReady?.());
     expect(mockReset).not.toHaveBeenCalled();
   });
 
   it('resets to Primary (no re-prompt) when the gate arms after the app is already unlocked', async () => {
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
 
-    unlock();
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
     expect(mockReset).not.toHaveBeenCalled();
 
     mockBlockerVisible = true;
-    rerender(
+    await rerender(
       <NavigationContainerWrapper>
         <UnlockProbe />
       </NavigationContainerWrapper>,
@@ -906,14 +906,14 @@ describe('NavigationContainerWrapper authentication context', () => {
   beforeEach(resetSharedMocks);
 
   it('starts locked, unlocks, and locks again', async () => {
-    renderWrapper(<LockProbe />);
+    await renderWrapper(<LockProbe />);
 
     expect(lockState()).toBe('locked');
 
-    fireEvent.press(screen.getByTestId('unlock'));
+    await fireEvent.press(screen.getByTestId('unlock'));
     await waitFor(() => expect(lockState()).toBe('unlocked'));
 
-    fireEvent.press(screen.getByTestId('lock'));
+    await fireEvent.press(screen.getByTestId('lock'));
     await waitFor(() => expect(lockState()).toBe('locked'));
   });
 });
@@ -921,15 +921,15 @@ describe('NavigationContainerWrapper authentication context', () => {
 describe('NavigationContainerWrapper theme', () => {
   beforeEach(resetSharedMocks);
 
-  it('hands the container the dark theme in dark mode', () => {
+  it('hands the container the dark theme in dark mode', async () => {
     mockThemeMode = 'dark';
-    renderWrapper(<Text>child</Text>);
+    await renderWrapper(<Text>child</Text>);
 
     expect(mockTheme).toBe(DarkTheme);
   });
 
-  it('passes no theme in light mode', () => {
-    renderWrapper(<Text>child</Text>);
+  it('passes no theme in light mode', async () => {
+    await renderWrapper(<Text>child</Text>);
 
     expect(mockTheme).toBeUndefined();
   });
@@ -939,12 +939,12 @@ describe('NavigationContainerWrapper theme', () => {
 describe('NavigationContainerWrapper screen analytics', () => {
   beforeEach(resetSharedMocks);
 
-  const changeState = (state: unknown) => act(() => mockOnStateChange?.(state));
+  const changeState = async (state: unknown) => act(() => mockOnStateChange?.(state));
 
-  it('logs the deepest focused route as a manual screen view', () => {
-    renderWrapper(<Text>child</Text>);
+  it('logs the deepest focused route as a manual screen view', async () => {
+    await renderWrapper(<Text>child</Text>);
 
-    changeState({
+    await changeState({
       index: 0,
       routes: [
         {
@@ -962,15 +962,15 @@ describe('NavigationContainerWrapper screen analytics', () => {
     });
   });
 
-  it('does not log the same screen twice in a row', () => {
-    renderWrapper(<Text>child</Text>);
+  it('does not log the same screen twice in a row', async () => {
+    await renderWrapper(<Text>child</Text>);
 
-    changeState({ index: 0, routes: [{ name: 'Primary' }] });
-    changeState({ index: 0, routes: [{ name: 'Primary' }] });
+    await changeState({ index: 0, routes: [{ name: 'Primary' }] });
+    await changeState({ index: 0, routes: [{ name: 'Primary' }] });
 
     expect(mockLogScreenView).toHaveBeenCalledTimes(1);
 
-    changeState({ index: 1, routes: [{ name: 'Primary' }, { name: 'settings' }] });
+    await changeState({ index: 1, routes: [{ name: 'Primary' }, { name: 'settings' }] });
 
     expect(mockLogScreenView).toHaveBeenCalledTimes(2);
     expect(mockLogScreenView).toHaveBeenLastCalledWith(
@@ -978,23 +978,23 @@ describe('NavigationContainerWrapper screen analytics', () => {
     );
   });
 
-  it('logs Unknown for a missing state or a state without an index', () => {
-    renderWrapper(<Text>child</Text>);
+  it('logs Unknown for a missing state or a state without an index', async () => {
+    await renderWrapper(<Text>child</Text>);
 
-    changeState(undefined);
+    await changeState(undefined);
     expect(mockLogScreenView).toHaveBeenLastCalledWith(
       expect.objectContaining({ screen_name: 'Unknown' }),
     );
 
     /** A nested partial state with no index reads as Unknown too. */
-    changeState({ index: 0, routes: [{ name: 'Primary', state: { routes: [] } }] });
+    await changeState({ index: 0, routes: [{ name: 'Primary', state: { routes: [] } }] });
     expect(mockLogScreenView).toHaveBeenCalledTimes(1);
   });
 
-  it('does not log a route with an empty name', () => {
-    renderWrapper(<Text>child</Text>);
+  it('does not log a route with an empty name', async () => {
+    await renderWrapper(<Text>child</Text>);
 
-    changeState({ index: 0, routes: [{ name: '' }] });
+    await changeState({ index: 0, routes: [{ name: '' }] });
 
     expect(mockLogScreenView).not.toHaveBeenCalled();
   });
@@ -1042,17 +1042,17 @@ describe('NavigationContainerWrapper linking', () => {
     return {
       listener,
       unsubscribe,
-      receive: (url: string) => act(() => onReceiveURL({ url })),
+      receive: async (url: string) => act(() => onReceiveURL({ url })),
     };
   };
 
   const unlockApp = async () => {
-    fireEvent.press(screen.getByTestId('unlock'));
+    await fireEvent.press(screen.getByTestId('unlock'));
     await waitFor(() => expect(lockState()).toBe('unlocked'));
   };
 
-  it('accepts the app prefixes plus the payment schemes, routed by the deep-link screens', () => {
-    renderWrapper(<LockProbe />);
+  it('accepts the app prefixes plus the payment schemes, routed by the deep-link screens', async () => {
+    await renderWrapper(<LockProbe />);
 
     expect(currentLinking().prefixes).toEqual(
       expect.arrayContaining([
@@ -1069,7 +1069,7 @@ describe('NavigationContainerWrapper linking', () => {
 
   it('holds the launch url back from the container and opens it once unlocked', async () => {
     getInitialURLSpy.mockResolvedValue('lightning:lnbc1launch');
-    renderWrapper(<LockProbe />);
+    await renderWrapper(<LockProbe />);
 
     let initial: string | null | undefined;
     await act(async () => {
@@ -1086,7 +1086,7 @@ describe('NavigationContainerWrapper linking', () => {
   });
 
   it('opens nothing after unlock when the app was not launched from a url', async () => {
-    renderWrapper(<LockProbe />);
+    await renderWrapper(<LockProbe />);
 
     await act(async () => {
       await currentLinking().getInitialURL();
@@ -1097,10 +1097,10 @@ describe('NavigationContainerWrapper linking', () => {
   });
 
   it('queues a url received while locked and opens it after the unlock', async () => {
-    renderWrapper(<LockProbe />);
+    await renderWrapper(<LockProbe />);
     const { listener, receive } = subscribe();
 
-    receive('https://app.blink.sv/scan');
+    await receive('https://app.blink.sv/scan');
 
     expect(listener).not.toHaveBeenCalled();
 
@@ -1110,33 +1110,33 @@ describe('NavigationContainerWrapper linking', () => {
   });
 
   it('hands a url straight to the container once unlocked, setting any action it carries', async () => {
-    renderWrapper(<LockProbe />);
+    await renderWrapper(<LockProbe />);
     await unlockApp();
     const { listener, receive } = subscribe();
 
-    receive('https://app.blink.sv/scan?action=set-ln-address');
+    await receive('https://app.blink.sv/scan?action=set-ln-address');
 
     expect(listener).toHaveBeenCalledWith('https://app.blink.sv/scan?action=set-ln-address');
     expect(mockSetActiveAction).toHaveBeenCalledWith(Action.SetLnAddress);
   });
 
   it('sets no action for a url without one', async () => {
-    renderWrapper(<LockProbe />);
+    await renderWrapper(<LockProbe />);
     await unlockApp();
     const { listener, receive } = subscribe();
 
-    receive('https://app.blink.sv/scan');
+    await receive('https://app.blink.sv/scan');
 
     expect(listener).toHaveBeenCalledWith('https://app.blink.sv/scan');
     expect(mockSetActiveAction).not.toHaveBeenCalled();
   });
 
   it('ignores the telegram login callback entirely', async () => {
-    renderWrapper(<LockProbe />);
+    await renderWrapper(<LockProbe />);
     await unlockApp();
     const { listener, receive } = subscribe();
 
-    receive('https://app.blink.sv/auth/passport-callback?code=1');
+    await receive('https://app.blink.sv/auth/passport-callback?code=1');
 
     expect(listener).not.toHaveBeenCalled();
     expect(openURLSpy).not.toHaveBeenCalled();
@@ -1144,25 +1144,25 @@ describe('NavigationContainerWrapper linking', () => {
 
   it('drops any deeplink but the migration entry while the blocker is visible', async () => {
     mockBlockerVisible = true;
-    renderWrapper(<LockProbe />);
+    await renderWrapper(<LockProbe />);
     await unlockApp();
     const { listener, receive } = subscribe();
 
-    receive('lightning:lnbc1exampleinvoice');
+    await receive('lightning:lnbc1exampleinvoice');
     expect(listener).not.toHaveBeenCalled();
 
-    receive('blink://account-migration');
+    await receive('blink://account-migration');
     expect(listener).toHaveBeenCalledWith('blink://account-migration');
   });
 
   it('lets a self-custodial wallet handle deeplinks without a custodial session', async () => {
     mockIsAuthed = false;
     mockIsSelfCustodial = true;
-    renderWrapper(<LockProbe />);
+    await renderWrapper(<LockProbe />);
     await unlockApp();
     const { listener, receive } = subscribe();
 
-    receive('lightning:lnbc1selfcustodial');
+    await receive('lightning:lnbc1selfcustodial');
 
     expect(listener).toHaveBeenCalledWith('lightning:lnbc1selfcustodial');
   });
@@ -1170,18 +1170,18 @@ describe('NavigationContainerWrapper linking', () => {
   it('keeps a url queued, unopened, while there is no wallet to handle it', async () => {
     mockIsAuthed = false;
     mockIsSelfCustodial = false;
-    renderWrapper(<LockProbe />);
+    await renderWrapper(<LockProbe />);
     await unlockApp();
     const { listener, receive } = subscribe();
 
-    receive('lightning:lnbc1nowallet');
+    await receive('lightning:lnbc1nowallet');
 
     expect(listener).not.toHaveBeenCalled();
     expect(openURLSpy).not.toHaveBeenCalled();
   });
 
-  it('removes the Linking listener when unsubscribed', () => {
-    renderWrapper(<LockProbe />);
+  it('removes the Linking listener when unsubscribed', async () => {
+    await renderWrapper(<LockProbe />);
     const { unsubscribe } = subscribe();
 
     expect(addEventListenerSpy).toHaveBeenCalledWith('url', expect.any(Function));
@@ -1204,7 +1204,7 @@ describe('NavigationContainerWrapper stale retry', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
     const rerenderWrapper = () =>
       rerender(
         <NavigationContainerWrapper>
@@ -1216,19 +1216,19 @@ describe('NavigationContainerWrapper stale retry', () => {
 
     const staleOnStateChange = mockOnStateChange;
     mockBlockerVisible = false;
-    rerenderWrapper();
+    await rerenderWrapper();
 
     mockRootState = STACK_WITH_SCREEN_ABOVE;
-    act(() => staleOnStateChange?.(STACK_WITH_SCREEN_ABOVE));
+    await act(() => staleOnStateChange?.(STACK_WITH_SCREEN_ABOVE));
     expect(mockReset).not.toHaveBeenCalled();
 
     /** Re-arm while the container is not ready, so arming cannot touch the deferral, then
      *  navigate: a deferral that survived would reset here. */
     mockIsReady = false;
     mockBlockerVisible = true;
-    rerenderWrapper();
+    await rerenderWrapper();
     mockIsReady = true;
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).not.toHaveBeenCalled();
   });

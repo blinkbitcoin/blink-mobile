@@ -2,9 +2,22 @@ import { CurrencyInput } from '@app/components/currency-input/currency-input';
 import type { InputRef } from '@app/types/themed-input.types';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { type Text as ReactNativeText, TouchableOpacity } from 'react-native';
+import type { Text as ReactNativeText } from 'react-native';
 
 const mockInputProps = jest.fn();
+
+/** The tap overlay is the only touchable the component renders: a TouchableOpacity, whose host
+ *  output is an accessible View with a click handler. */
+const getOverlay = () => {
+  const touchables = screen.container.queryAll(
+    (node) =>
+      node.type === 'View' &&
+      node.props.accessible === true &&
+      typeof node.props.onClick === 'function',
+  );
+  expect(touchables).toHaveLength(1);
+  return touchables[0];
+};
 
 jest.mock('@rn-vui/themed', () => {
   const React = jest.requireActual<typeof import('react')>('react');
@@ -69,8 +82,8 @@ describe('CurrencyInput', () => {
     jest.clearAllMocks();
   });
 
-  it('renders with value and currency', () => {
-    const { getByText } = render(
+  it('renders with value and currency', async () => {
+    const { getByText } = await render(
       <CurrencyInput
         value="100"
         currency="USD"
@@ -83,8 +96,8 @@ describe('CurrencyInput', () => {
     expect(getByText('USD')).toBeTruthy();
   });
 
-  it('renders placeholder when value is empty', () => {
-    const { getByText } = render(
+  it('renders placeholder when value is empty', async () => {
+    const { getByText } = await render(
       <CurrencyInput
         value=""
         placeholder="Enter amount"
@@ -98,8 +111,8 @@ describe('CurrencyInput', () => {
     expect(getByText('BTC')).toBeTruthy();
   });
 
-  it('displays currency badge', () => {
-    const { getByText } = render(
+  it('displays currency badge', async () => {
+    const { getByText } = await render(
       <CurrencyInput
         value="50"
         currency="EUR"
@@ -111,8 +124,8 @@ describe('CurrencyInput', () => {
     expect(getByText('EUR')).toBeTruthy();
   });
 
-  it('renders with testId prop', () => {
-    const { getByTestId } = render(
+  it('renders with testId prop', async () => {
+    const { getByTestId } = await render(
       <CurrencyInput
         value="100"
         currency="USD"
@@ -125,8 +138,8 @@ describe('CurrencyInput', () => {
     expect(getByTestId('currency-input-test')).toBeTruthy();
   });
 
-  it('renders without testId when not provided', () => {
-    const result = render(
+  it('renders without testId when not provided', async () => {
+    const result = await render(
       <CurrencyInput
         value="100"
         currency="USD"
@@ -141,8 +154,8 @@ describe('CurrencyInput', () => {
     );
   });
 
-  it('keeps the caret at the end of the value', () => {
-    render(
+  it('keeps the caret at the end of the value', async () => {
+    await render(
       <CurrencyInput
         value="1234"
         currency="USD"
@@ -161,19 +174,19 @@ describe('CurrencyInput', () => {
     );
   });
 
-  it('puts the caret at the start when there is no value', () => {
-    render(<CurrencyInput currency="USD" onChangeText={mockOnChangeText} />);
+  it('puts the caret at the start when there is no value', async () => {
+    await render(<CurrencyInput currency="USD" onChangeText={mockOnChangeText} />);
 
     expect(mockInputProps).toHaveBeenLastCalledWith(
       expect.objectContaining({ selection: { start: 0, end: 0 } }),
     );
   });
 
-  it('focuses the input on mount when isFocused is set', () => {
+  it('focuses the input on mount when isFocused is set', async () => {
     const focus = jest.fn();
     const focusRef = { current: { focus } as unknown as InputRef };
 
-    render(
+    await render(
       <CurrencyInput
         value="1"
         currency="USD"
@@ -186,11 +199,11 @@ describe('CurrencyInput', () => {
     expect(focus).toHaveBeenCalledTimes(1);
   });
 
-  it('does not focus the input on mount when isFocused is not set', () => {
+  it('does not focus the input on mount when isFocused is not set', async () => {
     const focus = jest.fn();
     const focusRef = { current: { focus } as unknown as InputRef };
 
-    render(
+    await render(
       <CurrencyInput
         value="1"
         currency="USD"
@@ -202,10 +215,10 @@ describe('CurrencyInput', () => {
     expect(focus).not.toHaveBeenCalled();
   });
 
-  it('focuses the input when the overlay is tapped', () => {
+  it('focuses the input when the overlay is tapped', async () => {
     const focus = jest.fn();
     const focusRef = { current: { focus } as unknown as InputRef };
-    render(
+    await render(
       <CurrencyInput
         value="1"
         currency="USD"
@@ -214,18 +227,18 @@ describe('CurrencyInput', () => {
       />,
     );
 
-    fireEvent.press(screen.UNSAFE_getByType(TouchableOpacity));
+    await fireEvent.press(getOverlay());
 
     expect(focus).toHaveBeenCalledTimes(1);
   });
 
-  it('tolerates a tap on the overlay without an input ref, or with an empty one', () => {
-    const { rerender } = render(
+  it('tolerates a tap on the overlay without an input ref, or with an empty one', async () => {
+    const { rerender } = await render(
       <CurrencyInput value="1" currency="USD" onChangeText={mockOnChangeText} isFocused />,
     );
-    expect(() => fireEvent.press(screen.UNSAFE_getByType(TouchableOpacity))).not.toThrow();
+    await expect(fireEvent.press(getOverlay())).resolves.toBeUndefined();
 
-    rerender(
+    await rerender(
       <CurrencyInput
         value="1"
         currency="USD"
@@ -233,14 +246,14 @@ describe('CurrencyInput', () => {
         inputRef={{ current: null }}
       />,
     );
-    expect(() => fireEvent.press(screen.UNSAFE_getByType(TouchableOpacity))).not.toThrow();
+    await expect(fireEvent.press(getOverlay())).resolves.toBeUndefined();
   });
 
-  it('exposes the input ref through its own ref', () => {
+  it('exposes the input ref through its own ref', async () => {
     const input = { focus: jest.fn() } as unknown as InputRef;
     const ref = React.createRef<InputRef>();
 
-    render(
+    await render(
       <CurrencyInput
         ref={ref}
         value="1"

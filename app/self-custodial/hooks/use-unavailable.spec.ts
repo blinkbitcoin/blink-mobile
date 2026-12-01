@@ -54,44 +54,44 @@ describe('useSelfCustodialUnavailable', () => {
     mockAccounts = [selfCustodialAccount];
   });
 
-  it('is true when self-custodial is disabled and the user has no custodial account to fall back to', () => {
-    const { result } = renderHook(() => useSelfCustodialUnavailable());
+  it('is true when self-custodial is disabled and the user has no custodial account to fall back to', async () => {
+    const { result } = await renderHook(() => useSelfCustodialUnavailable());
 
     expect(result.current).toBe(true);
     expect(mockSetActiveAccountId).not.toHaveBeenCalled();
   });
 
-  it('is false while self-custodial is still enabled', () => {
+  it('is false while self-custodial is still enabled', async () => {
     mockNonCustodialEnabled = true;
 
-    const { result } = renderHook(() => useSelfCustodialUnavailable());
+    const { result } = await renderHook(() => useSelfCustodialUnavailable());
 
     expect(result.current).toBe(false);
   });
 
-  it('is false before remote config is ready', () => {
+  it('is false before remote config is ready', async () => {
     mockRemoteConfigReady = false;
 
-    const { result } = renderHook(() => useSelfCustodialUnavailable());
+    const { result } = await renderHook(() => useSelfCustodialUnavailable());
 
     expect(result.current).toBe(false);
   });
 
-  it('is false when the active account is custodial', () => {
+  it('is false when the active account is custodial', async () => {
     mockActiveAccount = custodialAccount;
     mockAccounts = [custodialAccount];
     mockHasCustodialAccount = true;
 
-    const { result } = renderHook(() => useSelfCustodialUnavailable());
+    const { result } = await renderHook(() => useSelfCustodialUnavailable());
 
     expect(result.current).toBe(false);
   });
 
-  it('switches to the custodial account from the registry and reports false when one exists', () => {
+  it('switches to the custodial account from the registry and reports false when one exists', async () => {
     mockAccounts = [selfCustodialAccount, custodialAccount];
     mockHasCustodialAccount = true;
 
-    const { result } = renderHook(() => useSelfCustodialUnavailable());
+    const { result } = await renderHook(() => useSelfCustodialUnavailable());
 
     expect(result.current).toBe(false);
     expect(mockSetActiveAccountId).toHaveBeenCalledWith('custodial-default');

@@ -24,7 +24,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 const rowMock = SettingsRow as unknown as jest.Mock;
 const readRowProps = () => rowMock.mock.calls[0][0];
 
-const renderRow = () =>
+const renderRow = async () =>
   render(
     <ThemeProvider theme={theme}>
       <AccountWoocommerce />
@@ -44,16 +44,16 @@ describe('AccountWoocommerce', () => {
     openUrl.mockRestore();
   });
 
-  it('renders nothing while there is no username', () => {
+  it('renders nothing while there is no username', async () => {
     mockUsePayLinks.mockReturnValue({ username: null, loading: false });
 
-    renderRow();
+    await renderRow();
 
     expect(rowMock).not.toHaveBeenCalled();
   });
 
-  it('renders the WooCommerce row with an external-link icon', () => {
-    renderRow();
+  it('renders the WooCommerce row with an external-link icon', async () => {
+    await renderRow();
 
     const props = readRowProps();
     expect(props).toEqual(
@@ -68,16 +68,16 @@ describe('AccountWoocommerce', () => {
     );
   });
 
-  it('passes the pay-links loading state through to the row', () => {
+  it('passes the pay-links loading state through to the row', async () => {
     mockUsePayLinks.mockReturnValue({ username: 'alice', loading: true });
 
-    renderRow();
+    await renderRow();
 
     expect(readRowProps().loading).toBe(true);
   });
 
-  it('opens the fixed WooCommerce guide, whatever the username', () => {
-    renderRow();
+  it('opens the fixed WooCommerce guide, whatever the username', async () => {
+    await renderRow();
 
     readRowProps().action();
 

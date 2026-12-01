@@ -10,16 +10,8 @@ import {
   type UseRequestPhoneCodeReturn,
 } from '@app/screens/phone-auth-screen/request-phone-code-login';
 import type { RouteProp } from '@react-navigation/native';
-import { Input } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import type React from 'react';
-import {
-  ActivityIndicator,
-  type StyleProp,
-  StyleSheet,
-  TextInput,
-  type ViewStyle,
-} from 'react-native';
+import { type StyleProp, StyleSheet, TextInput, type ViewStyle } from 'react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
@@ -90,11 +82,12 @@ const route = {
   },
 } as unknown as RouteProp<PhoneValidationStackParamList, 'phoneLoginInitiate'>;
 
-/** rn-vui types `Input`'s ref as the bare TextInput underneath it, which does not fit a
- *  component type. Only the container style is read here. */
-const ThemedInput = Input as unknown as React.ComponentType<{
-  containerStyle: StyleProp<ViewStyle>;
-}>;
+/** The phone field's `focus`. The React Native Jest preset's TextInput mock puts its
+ *  instance methods on the prototype, so this is the very jest.fn the field's ref calls. */
+const phoneFieldFocus = () => {
+  expect(screen.container.queryAll((node) => node.type === 'TextInput')).toHaveLength(1);
+  return (TextInput.prototype as unknown as { focus: jest.Mock }).focus;
+};
 
 const routeWith = (
   params: Partial<PhoneValidationStackParamList['phoneLoginInitiate']>,
@@ -104,7 +97,7 @@ const routeWith = (
 });
 
 const renderScreen = async (screenRoute = route) => {
-  const rendered = render(
+  const rendered = await render(
     <ContextForScreen>
       <PhoneLoginInitiateScreen route={screenRoute} />
     </ContextForScreen>,
@@ -119,7 +112,7 @@ const withHook = (overrides: Partial<UseRequestPhoneCodeReturn>) => {
   mockRequestPhoneCodeLogin.mockReturnValue({ ...hookState(), ...overrides });
 };
 
-const wait = (ms: number) =>
+const wait = async (ms: number) =>
   act(async () => {
     await new Promise<void>((resolve) => {
       setTimeout(resolve, ms);
@@ -179,8 +172,7 @@ describe('PhoneLoginInitiateScreen', () => {
   });
 
   it("leaves the row's free space to the phone field, not to the country button", async () => {
-    // eslint-disable-next-line camelcase -- testing-library exposes this API verbatim
-    const { UNSAFE_getByType } = await renderScreen();
+    const { getByTestId } = await renderScreen();
 
     /** Both halves growing is what broke the layout: the button took half the row and the
      *  number was squeezed into what was left. Exactly one of them may grow. */
@@ -188,7 +180,9 @@ describe('PhoneLoginInitiateScreen', () => {
     expect(button.flex).toBeUndefined();
     expect(button.flexGrow).toBeUndefined();
 
-    const field = StyleSheet.flatten(UNSAFE_getByType(ThemedInput).props.containerStyle);
+    /** rn-vui's Input lays out in one wrapper view styled `[its own container, containerStyle]`,
+     *  and its own container style sets no flex, so the flex here is the screen's. */
+    const field = StyleSheet.flatten(getByTestId('RNE__Input__view-wrapper').props.style);
     expect(field.flex).toBe(1);
   });
 
@@ -207,7 +201,9 @@ describe('PhoneLoginInitiateScreen', () => {
     withHook({ status: RequestPhoneCodeStatus.LoadingCountryCode });
     await renderScreen();
 
-    expect(screen.UNSAFE_getByType(ActivityIndicator).props.size).toBe('large');
+    const spinners = screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+    expect(spinners).toHaveLength(1);
+    expect(spinners[0].props.size).toBe('large');
     expect(screen.queryByTestId('telephoneNumber')).toBeNull();
     expect(mockCountryCodePicker).not.toHaveBeenCalled();
   });
@@ -216,7 +212,7 @@ describe('PhoneLoginInitiateScreen', () => {
     withHook({ loadingSupportedCountries: true });
     await renderScreen();
 
-    expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+    expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(1);
     expect(screen.queryByText(LL.PhoneLoginInitiateScreen.header())).toBeNull();
   });
 
@@ -259,24 +255,24 @@ describe('PhoneLoginInitiateScreen', () => {
     expect(field.props.value).toBe('2025550100');
     expect(pickerProps().countryCode).toBe('US');
 
-    fireEvent.changeText(field, '2025550111');
+    await fireEvent.changeText(field, '2025550111');
     expect(hookState().setPhoneNumber).toHaveBeenCalledWith('2025550111');
   });
 
   it("submits the route's channel through the hook", async () => {
     await renderScreen(routeWith({ channel: PhoneCodeChannelType.Whatsapp }));
 
-    fireEvent.press(screen.getByText(LL.PhoneLoginInitiateScreen.whatsapp()));
+    await fireEvent.press(screen.getByText(LL.PhoneLoginInitiateScreen.whatsapp()));
 
     expect(hookState().userSubmitPhoneNumber).toHaveBeenCalledWith(PhoneCodeChannelType.Whatsapp);
   });
 
   it('sets the picked country and focuses the phone field shortly after', async () => {
     await renderScreen();
-    const focus = screen.UNSAFE_getByType(TextInput).instance.focus as jest.Mock;
+    const focus = phoneFieldFocus();
     focus.mockClear();
 
-    act(() => pickerProps().onSelect({ cca2: 'US' }));
+    await act(() => pickerProps().onSelect({ cca2: 'US' }));
 
     expect(hookState().setCountryCode).toHaveBeenCalledWith('US');
     expect(focus).not.toHaveBeenCalled();
@@ -286,10 +282,10 @@ describe('PhoneLoginInitiateScreen', () => {
 
   it('refocuses the phone field after the picker closes', async () => {
     await renderScreen();
-    const focus = screen.UNSAFE_getByType(TextInput).instance.focus as jest.Mock;
+    const focus = phoneFieldFocus();
     focus.mockClear();
 
-    act(() => pickerProps().onClose());
+    await act(() => pickerProps().onClose());
 
     await wait(150);
     expect(focus).not.toHaveBeenCalled();
@@ -300,7 +296,7 @@ describe('PhoneLoginInitiateScreen', () => {
   it('does not fail if the field is gone when the focus timers fire', async () => {
     const { unmount } = await renderScreen();
     const { onSelect, onClose } = pickerProps();
-    unmount();
+    await unmount();
 
     onSelect({ cca2: 'US' });
     onClose();
@@ -359,7 +355,7 @@ describe('PhoneLoginInitiateScreen', () => {
     await renderScreen(routeWith({ type: PhoneLoginInitiateType.CreateAccount }));
 
     expect(screen.queryByText('contact-support')).toBeNull();
-    fireEvent.press(screen.getByText(LL.PhoneLoginInitiateScreen.sms()));
+    await fireEvent.press(screen.getByText(LL.PhoneLoginInitiateScreen.sms()));
     expect(hookState().userSubmitPhoneNumber).toHaveBeenCalledWith(PhoneCodeChannelType.Sms);
   });
 

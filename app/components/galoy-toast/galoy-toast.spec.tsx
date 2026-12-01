@@ -26,8 +26,8 @@ jest.mock('react-native-toast-message', () => {
 });
 
 describe('GaloyToast', () => {
-  it('renders without crashing', () => {
-    const { getByTestId } = render(<GaloyToast />);
+  it('renders without crashing', async () => {
+    const { getByTestId } = await render(<GaloyToast />);
     expect(getByTestId('toast')).toBeTruthy();
   });
 });

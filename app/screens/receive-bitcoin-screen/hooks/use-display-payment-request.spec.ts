@@ -1,6 +1,6 @@
 import { useDisplayPaymentRequest } from '@app/screens/receive-bitcoin-screen/hooks/use-display-payment-request';
 import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react-native';
 
 const mockGetLightningAddress = jest.fn();
 jest.mock('@app/utils/pay-links', () => ({
@@ -61,8 +61,8 @@ describe('useDisplayPaymentRequest', () => {
   });
 
   describe('lightning invoice', () => {
-    it('returns truncated full URI for lightning invoice', () => {
-      const { result } = renderHook(() =>
+    it('returns truncated full URI for lightning invoice', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           false,
@@ -74,8 +74,8 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.displayPaymentRequest).toBeTruthy();
     });
 
-    it('shows actions for lightning invoice', () => {
-      const { result } = renderHook(() =>
+    it('shows actions for lightning invoice', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           false,
@@ -88,8 +88,8 @@ describe('useDisplayPaymentRequest', () => {
   });
 
   describe('paycode', () => {
-    it('returns lightning address for paycode', () => {
-      const { result } = renderHook(() =>
+    it('returns lightning address for paycode', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           basePayCodeRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           false,
@@ -101,8 +101,8 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.displayPaymentRequest).toBe('testuser@blink.sv');
     });
 
-    it('shows actions when canUsePaycode is true', () => {
-      const { result } = renderHook(() =>
+    it('shows actions when canUsePaycode is true', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           basePayCodeRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           false,
@@ -113,9 +113,9 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.showActions).toBe(true);
     });
 
-    it('hides actions when canUsePaycode is false', () => {
+    it('hides actions when canUsePaycode is false', async () => {
       const request = { ...basePayCodeRequest, canUsePaycode: false };
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           request as Parameters<typeof useDisplayPaymentRequest>[0],
           false,
@@ -128,8 +128,8 @@ describe('useDisplayPaymentRequest', () => {
   });
 
   describe('onchain', () => {
-    it('returns truncated onchain address', () => {
-      const { result } = renderHook(() =>
+    it('returns truncated onchain address', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           true,
@@ -141,8 +141,8 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.displayPaymentRequest).toBeTruthy();
     });
 
-    it('shows actions when onchain address exists', () => {
-      const { result } = renderHook(() =>
+    it('shows actions when onchain address exists', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           true,
@@ -153,8 +153,8 @@ describe('useDisplayPaymentRequest', () => {
       expect(result.current.showActions).toBe(true);
     });
 
-    it('hides actions when onchain address is null', () => {
-      const { result } = renderHook(() =>
+    it('hides actions when onchain address is null', async () => {
+      const { result } = await renderHook(() =>
         useDisplayPaymentRequest(
           baseLightningRequest as Parameters<typeof useDisplayPaymentRequest>[0],
           true,
@@ -167,8 +167,8 @@ describe('useDisplayPaymentRequest', () => {
   });
 
   describe('previous value caching', () => {
-    it('preserves previous payment request when current becomes null', () => {
-      const { result, rerender } = renderHook(
+    it('preserves previous payment request when current becomes null', async () => {
+      const { result, rerender } = await renderHook(
         ({
           request,
           isOnChain,

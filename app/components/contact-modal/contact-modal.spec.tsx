@@ -93,9 +93,9 @@ describe('ContactModal', () => {
     jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   });
 
-  it('shows the support email and copies it on press without navigating', () => {
+  it('shows the support email and copies it on press without navigating', async () => {
     const toggleModal = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContactModal
         {...defaultProps}
         toggleModal={toggleModal}
@@ -103,7 +103,7 @@ describe('ContactModal', () => {
       />,
     );
 
-    fireEvent.press(getByText('support@blink.sv'));
+    await fireEvent.press(getByText('support@blink.sv'));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: 'support@blink.sv',
@@ -113,12 +113,12 @@ describe('ContactModal', () => {
     expect(toggleModal).toHaveBeenCalled();
   });
 
-  it('keeps the mailto behavior for the Email channel', () => {
-    const { getByText } = render(
+  it('keeps the mailto behavior for the Email channel', async () => {
+    const { getByText } = await render(
       <ContactModal {...defaultProps} supportChannels={[SupportChannels.Email]} />,
     );
 
-    fireEvent.press(getByText('Email'));
+    await fireEvent.press(getByText('Email'));
 
     expect(Linking.openURL).toHaveBeenCalledWith(
       `mailto:support@blink.sv?subject=${encodeURIComponent(
@@ -149,27 +149,29 @@ describe('ContactModal', () => {
   ];
 
   linkChannels.forEach(({ channel, label, url }) => {
-    it(`opens the ${label} link on press`, () => {
-      const { getByText } = render(<ContactModal {...defaultProps} supportChannels={[channel]} />);
+    it(`opens the ${label} link on press`, async () => {
+      const { getByText } = await render(
+        <ContactModal {...defaultProps} supportChannels={[channel]} />,
+      );
 
-      fireEvent.press(getByText(label));
+      await fireEvent.press(getByText(label));
 
       expect(Linking.openURL).toHaveBeenCalledWith(url);
     });
   });
 
-  it('opens WhatsApp with the support number and message body', () => {
-    const { getByText } = render(
+  it('opens WhatsApp with the support number and message body', async () => {
+    const { getByText } = await render(
       <ContactModal {...defaultProps} supportChannels={[SupportChannels.WhatsApp]} />,
     );
 
-    fireEvent.press(getByText('WhatsApp'));
+    await fireEvent.press(getByText('WhatsApp'));
 
     expect(mockOpenWhatsApp).toHaveBeenCalledWith('+50365555555', 'test body');
   });
 
-  it('renders only the requested channels', () => {
-    const { getByText, queryByText } = render(
+  it('renders only the requested channels', async () => {
+    const { getByText, queryByText } = await render(
       <ContactModal
         {...defaultProps}
         supportChannels={[
@@ -189,17 +191,17 @@ describe('ContactModal', () => {
     expect(queryByText('WhatsApp')).toBeNull();
   });
 
-  it('renders nothing while hidden', () => {
-    const { queryByText } = render(
+  it('renders nothing while hidden', async () => {
+    const { queryByText } = await render(
       <ContactModal {...defaultProps} isVisible={false} supportChannels={[SupportChannels.Faq]} />,
     );
 
     expect(queryByText('FAQ')).toBeNull();
   });
 
-  it('dismisses on backdrop press', () => {
+  it('dismisses on backdrop press', async () => {
     const toggleModal = jest.fn();
-    render(
+    await render(
       <ContactModal
         {...defaultProps}
         toggleModal={toggleModal}

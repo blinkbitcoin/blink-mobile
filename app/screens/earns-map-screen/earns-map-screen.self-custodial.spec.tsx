@@ -10,9 +10,9 @@ import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import type React from 'react';
 import { Alert } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
-import { ContextForScreen, findPressableParent } from '../../../__tests__/screens/helper';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => {
@@ -148,8 +148,8 @@ describe('learn screens on a self-custodial account', () => {
   });
 
   describe('EarnMapScreen', () => {
-    it('renders the map instead of the custodial-account gate', () => {
-      const { queryByTestId, getByText } = render(
+    it('renders the map instead of the custodial-account gate', async () => {
+      const { queryByTestId, getByText } = await render(
         <ContextForScreen>
           <EarnMapScreen />
         </ContextForScreen>,
@@ -159,10 +159,10 @@ describe('learn screens on a self-custodial account', () => {
       expect(getByText(LL.EarnScreen.earnSections.bitcoinWhatIsIt.title())).toBeTruthy();
     });
 
-    it('still gates a signed-out custodial account', () => {
+    it('still gates a signed-out custodial account', async () => {
       mockUseIsSelfCustodialAccount.mockReturnValue(false);
 
-      const { queryByTestId, queryByText } = render(
+      const { queryByTestId, queryByText } = await render(
         <ContextForScreen>
           <EarnMapScreen />
         </ContextForScreen>,
@@ -172,8 +172,8 @@ describe('learn screens on a self-custodial account', () => {
       expect(queryByText(LL.EarnScreen.earnSections.bitcoinWhatIsIt.title())).toBeNull();
     });
 
-    it('hides the sats counter and promises lessons rather than rewards', () => {
-      const { queryByText, getByText } = render(
+    it('hides the sats counter and promises lessons rather than rewards', async () => {
+      const { queryByText, getByText } = await render(
         <ContextForScreen>
           <EarnMapScreen />
         </ContextForScreen>,
@@ -183,16 +183,15 @@ describe('learn screens on a self-custodial account', () => {
       expect(getByText(LL.EarnScreen.motivatingBadgerNoRewards())).toBeTruthy();
     });
 
-    it('opens a section in no-rewards mode', () => {
-      const { getByText } = render(
+    it('opens a section in no-rewards mode', async () => {
+      const { getByText } = await render(
         <ContextForScreen>
           <EarnMapScreen />
         </ContextForScreen>,
       );
 
-      fireEvent.press(
-        findPressableParent(getByText(LL.EarnScreen.earnSections.bitcoinWhatIsIt.title())),
-      );
+      // The press bubbles from the title to the nearest onPress above it.
+      await fireEvent.press(getByText(LL.EarnScreen.earnSections.bitcoinWhatIsIt.title()));
 
       expect(mockNavigate).toHaveBeenCalledWith('earnsSection', {
         section: 'bitcoinWhatIsIt',
@@ -202,8 +201,8 @@ describe('learn screens on a self-custodial account', () => {
   });
 
   describe('EarnSection', () => {
-    it('opens a lesson without asking for a phone number', () => {
-      const { getAllByText } = render(
+    it('opens a lesson without asking for a phone number', async () => {
+      const { getAllByText } = await render(
         <ContextForScreen>
           <EarnSection
             route={buildSectionRoute({
@@ -215,7 +214,7 @@ describe('learn screens on a self-custodial account', () => {
       );
 
       const alertSpy = jest.spyOn(Alert, 'alert');
-      fireEvent.press(getAllByText(LL.common.continue())[0]);
+      await fireEvent.press(getAllByText(LL.common.continue())[0]);
 
       expect(alertSpy).not.toHaveBeenCalled();
       expect(mockNavigate).toHaveBeenCalledWith('earnsQuiz', {
@@ -231,19 +230,19 @@ describe('learn screens on a self-custodial account', () => {
 
     const answerCorrectly = async (getByText: (text: string) => ReactTestInstance) => {
       await act(async () => {
-        fireEvent.press(getByText(LL.common.continue()));
+        await fireEvent.press(getByText(LL.common.continue()));
       });
 
       const correctAnswer =
         LL.EarnScreen.earnSections.bitcoinWhatIsIt.questions.whatIsBitcoin.answers[0]();
 
       await act(async () => {
-        fireEvent.press(findPressableParent(getByText(correctAnswer)));
+        await fireEvent.press(getByText(correctAnswer));
       });
     };
 
     it('records the completed quiz on the device instead of claiming a reward', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <EarnQuiz route={buildQuizRoute({ id: quizId, isAvailable: false })} />
         </ContextForScreen>,
@@ -264,7 +263,7 @@ describe('learn screens on a self-custodial account', () => {
         quizServerData: localQuizzes([quizId]),
       });
 
-      const { getByText, queryByText } = render(
+      const { getByText, queryByText } = await render(
         <ContextForScreen>
           <EarnQuiz route={buildQuizRoute({ id: quizId, isAvailable: false })} />
         </ContextForScreen>,

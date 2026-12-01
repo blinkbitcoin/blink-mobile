@@ -105,24 +105,24 @@ describe('ConfirmStep', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('physical card', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(
         <ConfirmStep issueType="lost" deliveryType="standard" isVirtualCard={false} />,
       );
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays request summary title', () => {
-      const { getByText } = render(
+    it('displays request summary title', async () => {
+      const { getByText } = await render(
         <ConfirmStep issueType="lost" deliveryType="standard" isVirtualCard={false} />,
       );
 
       expect(getByText('Request summary')).toBeTruthy();
     });
 
-    it('displays all summary labels including delivery', () => {
-      const { getByText } = render(
+    it('displays all summary labels including delivery', async () => {
+      const { getByText } = await render(
         <ConfirmStep issueType="lost" deliveryType="standard" isVirtualCard={false} />,
       );
 
@@ -132,8 +132,8 @@ describe('ConfirmStep', () => {
       expect(getByText('Shipping cost')).toBeTruthy();
     });
 
-    it('displays lost/stolen bullet list', () => {
-      const { getByText } = render(
+    it('displays lost/stolen bullet list', async () => {
+      const { getByText } = await render(
         <ConfirmStep issueType="lost" deliveryType="standard" isVirtualCard={false} />,
       );
 
@@ -143,8 +143,8 @@ describe('ConfirmStep', () => {
       expect(getByText('Your old card will be permanently canceled')).toBeTruthy();
     });
 
-    it('displays stolen bullet list same as lost', () => {
-      const { getByText } = render(
+    it('displays stolen bullet list same as lost', async () => {
+      const { getByText } = await render(
         <ConfirmStep issueType="stolen" deliveryType="standard" isVirtualCard={false} />,
       );
 
@@ -154,8 +154,8 @@ describe('ConfirmStep', () => {
       expect(getByText('Your old card will be permanently canceled')).toBeTruthy();
     });
 
-    it('displays damaged bullet list', () => {
-      const { getByText } = render(
+    it('displays damaged bullet list', async () => {
+      const { getByText } = await render(
         <ConfirmStep issueType="damaged" deliveryType="standard" isVirtualCard={false} />,
       );
 
@@ -167,8 +167,8 @@ describe('ConfirmStep', () => {
       expect(getByText('Destroy your damaged card when the new one arrives')).toBeTruthy();
     });
 
-    it('displays lost card with standard delivery', () => {
-      const { getByTestId } = render(
+    it('displays lost card with standard delivery', async () => {
+      const { getByTestId } = await render(
         <ConfirmStep issueType="lost" deliveryType="standard" isVirtualCard={false} />,
       );
 
@@ -178,8 +178,8 @@ describe('ConfirmStep', () => {
       expect(getByTestId('info-value-Shipping cost').props.children).toBe('FREE');
     });
 
-    it('displays stolen card with express delivery', () => {
-      const { getByTestId } = render(
+    it('displays stolen card with express delivery', async () => {
+      const { getByTestId } = await render(
         <ConfirmStep issueType="stolen" deliveryType="express" isVirtualCard={false} />,
       );
 
@@ -189,8 +189,8 @@ describe('ConfirmStep', () => {
       expect(getByTestId('info-value-Shipping cost').props.children).toBe('$15.00');
     });
 
-    it('displays damaged card with standard delivery', () => {
-      const { getByTestId } = render(
+    it('displays damaged card with standard delivery', async () => {
+      const { getByTestId } = await render(
         <ConfirmStep issueType="damaged" deliveryType="standard" isVirtualCard={false} />,
       );
 
@@ -201,8 +201,8 @@ describe('ConfirmStep', () => {
   });
 
   describe('virtual card', () => {
-    it('displays only issue type without delivery info', () => {
-      const { getByTestId, queryByTestId } = render(
+    it('displays only issue type without delivery info', async () => {
+      const { getByTestId, queryByTestId } = await render(
         <ConfirmStep issueType="lost" deliveryType="standard" isVirtualCard={true} />,
       );
 
@@ -212,8 +212,8 @@ describe('ConfirmStep', () => {
       expect(queryByTestId('info-item-Shipping cost')).toBeNull();
     });
 
-    it('displays lost/stolen bullet list', () => {
-      const { getByText } = render(
+    it('displays lost/stolen bullet list', async () => {
+      const { getByText } = await render(
         <ConfirmStep issueType="stolen" deliveryType="standard" isVirtualCard={true} />,
       );
 
@@ -223,8 +223,8 @@ describe('ConfirmStep', () => {
       expect(getByText('Your old card will be permanently canceled')).toBeTruthy();
     });
 
-    it('displays damaged bullet list', () => {
-      const { getByText } = render(
+    it('displays damaged bullet list', async () => {
+      const { getByText } = await render(
         <ConfirmStep issueType="damaged" deliveryType="standard" isVirtualCard={true} />,
       );
 

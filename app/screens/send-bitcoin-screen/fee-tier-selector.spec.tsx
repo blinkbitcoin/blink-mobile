@@ -42,7 +42,7 @@ const buildOptions = () => [
   { id: 'slow', label: 'Slow', detail: '10 sat/vB' },
 ];
 
-const renderSelector = (props: Partial<React.ComponentProps<typeof FeeTierSelector>> = {}) =>
+const renderSelector = async (props: Partial<React.ComponentProps<typeof FeeTierSelector>> = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <FeeTierSelector
@@ -56,23 +56,23 @@ const renderSelector = (props: Partial<React.ComponentProps<typeof FeeTierSelect
   );
 
 describe('FeeTierSelector', () => {
-  it('renders the title', () => {
-    const { getByText } = renderSelector();
+  it('renders the title', async () => {
+    const { getByText } = await renderSelector();
 
     expect(getByText('Network fee')).toBeTruthy();
   });
 
-  it('shows the label and detail of the currently selected option', () => {
-    const { getByText } = renderSelector({ selected: 'fast' });
+  it('shows the label and detail of the currently selected option', async () => {
+    const { getByText } = await renderSelector({ selected: 'fast' });
 
     expect(getByText('Fast')).toBeTruthy();
     expect(getByText('30 sat/vB')).toBeTruthy();
   });
 
-  it('opens the modal when the dropdown is pressed and lists every option', () => {
-    const { getByTestId, getAllByText } = renderSelector();
+  it('opens the modal when the dropdown is pressed and lists every option', async () => {
+    const { getByTestId, getAllByText } = await renderSelector();
 
-    fireEvent.press(getByTestId('fee-tier-dropdown'));
+    await fireEvent.press(getByTestId('fee-tier-dropdown'));
 
     // Every option label is now visible in the modal list.
     expect(getAllByText('Fast').length).toBeGreaterThan(0);
@@ -80,68 +80,68 @@ describe('FeeTierSelector', () => {
     expect(getAllByText('Slow').length).toBeGreaterThan(0);
   });
 
-  it('calls onSelect with the chosen tier id when an option is tapped', () => {
+  it('calls onSelect with the chosen tier id when an option is tapped', async () => {
     const onSelect = jest.fn();
-    const { getByTestId } = renderSelector({ onSelect });
+    const { getByTestId } = await renderSelector({ onSelect });
 
-    fireEvent.press(getByTestId('fee-tier-dropdown'));
-    fireEvent.press(getByTestId('fee-tier-slow'));
+    await fireEvent.press(getByTestId('fee-tier-dropdown'));
+    await fireEvent.press(getByTestId('fee-tier-slow'));
 
     expect(onSelect).toHaveBeenCalledWith('slow');
   });
 
-  it('swaps the caret for a spinner while the fees are being quoted', () => {
-    const { getByTestId } = renderSelector({ loading: true });
+  it('swaps the caret for a spinner while the fees are being quoted', async () => {
+    const { getByTestId } = await renderSelector({ loading: true });
 
     expect(getByTestId('fee-tier-spinner')).toBeTruthy();
   });
 
-  it('shows no spinner once the quote has landed', () => {
-    const { queryByTestId } = renderSelector();
+  it('shows no spinner once the quote has landed', async () => {
+    const { queryByTestId } = await renderSelector();
 
     expect(queryByTestId('fee-tier-spinner')).toBeNull();
   });
 
-  it('still opens the tier list while quoting', () => {
+  it('still opens the tier list while quoting', async () => {
     const onSelect = jest.fn();
-    const { getByTestId } = renderSelector({ loading: true, onSelect });
+    const { getByTestId } = await renderSelector({ loading: true, onSelect });
 
-    fireEvent.press(getByTestId('fee-tier-dropdown'));
-    fireEvent.press(getByTestId('fee-tier-slow'));
+    await fireEvent.press(getByTestId('fee-tier-dropdown'));
+    await fireEvent.press(getByTestId('fee-tier-slow'));
 
     expect(onSelect).toHaveBeenCalledWith('slow');
   });
 
-  it('renders gracefully when the selected id is unknown', () => {
+  it('renders gracefully when the selected id is unknown', async () => {
     // Pass a selected id that isn't in options to ensure no crash.
-    const { getByTestId } = renderSelector({ selected: 'nonexistent' as never });
+    const { getByTestId } = await renderSelector({ selected: 'nonexistent' as never });
 
     expect(getByTestId('fee-tier-dropdown')).toBeTruthy();
   });
 
-  it('closes the tier list when the backdrop is pressed', () => {
-    const { getByTestId, queryByTestId } = renderSelector();
+  it('closes the tier list when the backdrop is pressed', async () => {
+    const { getByTestId, queryByTestId } = await renderSelector();
 
-    fireEvent.press(getByTestId('fee-tier-dropdown'));
+    await fireEvent.press(getByTestId('fee-tier-dropdown'));
     expect(getByTestId('fee-tier-slow')).toBeTruthy();
 
-    fireEvent.press(getByTestId('modal-backdrop'));
+    await fireEvent.press(getByTestId('modal-backdrop'));
 
     expect(queryByTestId('fee-tier-slow')).toBeNull();
   });
 
-  it('closes the tier list on the hardware back button', () => {
-    const { getByTestId, queryByTestId } = renderSelector();
+  it('closes the tier list on the hardware back button', async () => {
+    const { getByTestId, queryByTestId } = await renderSelector();
 
-    fireEvent.press(getByTestId('fee-tier-dropdown'));
-    fireEvent.press(getByTestId('modal-back-button'));
+    await fireEvent.press(getByTestId('fee-tier-dropdown'));
+    await fireEvent.press(getByTestId('modal-back-button'));
 
     expect(queryByTestId('fee-tier-slow')).toBeNull();
   });
 
-  it("hides detail when an option's detail is empty", () => {
+  it("hides detail when an option's detail is empty", async () => {
     const opts = [{ id: 'only', label: 'Only option', detail: '' }];
-    const { queryAllByText } = render(
+    const { queryAllByText } = await render(
       <ThemeProvider theme={theme}>
         <FeeTierSelector title="Network fee" options={opts} selected="only" onSelect={jest.fn()} />
       </ThemeProvider>,

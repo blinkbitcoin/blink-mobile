@@ -26,7 +26,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderHeader = (props: Partial<React.ComponentProps<typeof BalanceHeader>> = {}) =>
+const renderHeader = async (props: Partial<React.ComponentProps<typeof BalanceHeader>> = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <BalanceHeader loading={false} formattedBalance="$10" {...props} />
@@ -39,21 +39,21 @@ describe('BalanceHeader', () => {
     mockHideAmount = false;
   });
 
-  it('renders the formatted balance', () => {
-    const { getByText } = renderHeader({ formattedBalance: '$42.00' });
+  it('renders the formatted balance', async () => {
+    const { getByText } = await renderHeader({ formattedBalance: '$42.00' });
 
     expect(getByText('$42.00')).toBeTruthy();
   });
 
-  it('does not render the Stable Balance toggle when showStableBalanceToggle is false', () => {
-    const { queryByTestId } = renderHeader({ showStableBalanceToggle: false });
+  it('does not render the Stable Balance toggle when showStableBalanceToggle is false', async () => {
+    const { queryByTestId } = await renderHeader({ showStableBalanceToggle: false });
 
     expect(queryByTestId('balance-mode-toggle')).toBeNull();
   });
 
-  it('renders the SATS label when mode is Btc and toggle is enabled', () => {
+  it('renders the SATS label when mode is Btc and toggle is enabled', async () => {
     const onModeChange = jest.fn();
-    const { getByText } = renderHeader({
+    const { getByText } = await renderHeader({
       showStableBalanceToggle: true,
       mode: BalanceMode.Btc,
       onModeChange,
@@ -62,8 +62,8 @@ describe('BalanceHeader', () => {
     expect(getByText('Balance · SATS')).toBeTruthy();
   });
 
-  it('renders the USD label when mode is Usd and toggle is enabled', () => {
-    const { getByText } = renderHeader({
+  it('renders the USD label when mode is Usd and toggle is enabled', async () => {
+    const { getByText } = await renderHeader({
       showStableBalanceToggle: true,
       mode: BalanceMode.Usd,
       onModeChange: jest.fn(),
@@ -72,21 +72,21 @@ describe('BalanceHeader', () => {
     expect(getByText('Balance · USD')).toBeTruthy();
   });
 
-  it('calls onModeChange when the toggle is pressed', () => {
+  it('calls onModeChange when the toggle is pressed', async () => {
     const onModeChange = jest.fn();
-    const { getByTestId } = renderHeader({
+    const { getByTestId } = await renderHeader({
       showStableBalanceToggle: true,
       mode: BalanceMode.Btc,
       onModeChange,
     });
 
-    fireEvent.press(getByTestId('balance-mode-toggle'));
+    await fireEvent.press(getByTestId('balance-mode-toggle'));
 
     expect(onModeChange).toHaveBeenCalledTimes(1);
   });
 
-  it('hides the toggle when onModeChange is not provided even if the flag is true', () => {
-    const { queryByTestId } = renderHeader({
+  it('hides the toggle when onModeChange is not provided even if the flag is true', async () => {
+    const { queryByTestId } = await renderHeader({
       showStableBalanceToggle: true,
       mode: BalanceMode.Btc,
       onModeChange: undefined,
@@ -95,25 +95,25 @@ describe('BalanceHeader', () => {
     expect(queryByTestId('balance-mode-toggle')).toBeNull();
   });
 
-  it('caps font scaling on the balance so it cannot overrun the header (blink-wip#931)', () => {
-    const { getByTestId } = renderHeader({ formattedBalance: '$42.00' });
+  it('caps font scaling on the balance so it cannot overrun the header (blink-wip#931)', async () => {
+    const { getByTestId } = await renderHeader({ formattedBalance: '$42.00' });
 
     expect(getByTestId('balance-value').props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.5);
   });
 
-  it('renders the hidden placeholder instead of the balance when the amount is hidden', () => {
+  it('renders the hidden placeholder instead of the balance when the amount is hidden', async () => {
     mockHideAmount = true;
 
-    const { getByTestId, queryByTestId } = renderHeader({ formattedBalance: '$42.00' });
+    const { getByTestId, queryByTestId } = await renderHeader({ formattedBalance: '$42.00' });
 
     expect(getByTestId('hidden-balance-placeholder')).toBeTruthy();
     expect(queryByTestId('balance-value')).toBeNull();
   });
 
-  it('renders no scalable text in the hidden placeholder (blink-wip#931)', () => {
+  it('renders no scalable text in the hidden placeholder (blink-wip#931)', async () => {
     mockHideAmount = true;
 
-    const { getByTestId } = renderHeader();
+    const { getByTestId } = await renderHeader();
 
     const placeholder = getByTestId('hidden-balance-placeholder');
     expect(within(placeholder).queryByText(/./)).toBeNull();

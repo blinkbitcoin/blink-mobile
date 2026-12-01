@@ -10,7 +10,7 @@ import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { Alert, type AlertButton, StyleSheet } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 // Navigation is mocked, so the screen needs only the theme and translations.
 const Providers = ({ children }: { children: React.ReactNode }) => (
@@ -58,6 +58,24 @@ jest.mock('@app/components/pagination', () => {
   return {
     PaginationItem: ({ index, length }: { index: number; length: number }) =>
       ReactNs.createElement(RNs.Text, null, `dot ${index + 1}/${length}`),
+  };
+});
+
+// The real gesture-handler Pressable still renders, inside a host element that
+// carries the props the screen handed it (its style is a function of the
+// pressed state, which never reaches the host output).
+jest.mock('react-native-gesture-handler', () => {
+  const ReactNs = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual('react-native-gesture-handler');
+  const ActualPressable = actual.Pressable as React.ComponentType<Record<string, unknown>>;
+  return {
+    ...actual,
+    Pressable: (props: Record<string, unknown>) =>
+      ReactNs.createElement(
+        'PressableProbe',
+        { testID: 'gh-pressable', pressableProps: props },
+        ReactNs.createElement(ActualPressable, props),
+      ),
   };
 });
 
@@ -113,7 +131,7 @@ const buildRoute = (
   params,
 });
 
-const renderSection = (isAvailable: boolean) =>
+const renderSection = async (isAvailable: boolean) =>
   render(
     <Providers>
       <EarnSection route={buildRoute({ section: 'bitcoinWhatIsIt', isAvailable })} />
@@ -123,8 +141,16 @@ const renderSection = (isAvailable: boolean) =>
 const lastCarouselProps = () =>
   mockCarouselProps.mock.calls[mockCarouselProps.mock.calls.length - 1][0];
 
-const findStyleFunctionOwner = (node: ReactTestInstance): ReactTestInstance =>
-  node.find((child) => typeof child.props.style === 'function');
+// The one pressable below the node whose style is a function of its pressed state.
+const findStyleFunctionOwner = (node: ReactTestInstance) => {
+  const owners = node.queryAll(
+    (child) =>
+      child.props.testID === 'gh-pressable' &&
+      typeof child.props.pressableProps.style === 'function',
+  );
+  if (owners.length !== 1) throw new Error(`expected one pressable, found ${owners.length}`);
+  return { props: owners[0].props.pressableProps };
+};
 
 describe('EarnSection', () => {
   let LL: ReturnType<typeof i18nObject>;
@@ -142,16 +168,16 @@ describe('EarnSection', () => {
     );
   });
 
-  it('titles the screen after the section', () => {
-    renderSection(true);
+  it('titles the screen after the section', async () => {
+    await renderSection(true);
 
     expect(mockSetOptions).toHaveBeenCalledWith({
       title: LL.EarnScreen.earnSections.bitcoinWhatIsIt.title(),
     });
   });
 
-  it('shows every question of the section, opening on the first one not completed', () => {
-    renderSection(true);
+  it('shows every question of the section, opening on the first one not completed', async () => {
+    await renderSection(true);
 
     const props = lastCarouselProps();
     expect(props.data.map(({ id }: { id: string }) => id)).toEqual(introIds);
@@ -165,8 +191,8 @@ describe('EarnSection', () => {
     ).toBeTruthy();
   });
 
-  it('enables completed questions and the next one, and locks the rest behind it', () => {
-    renderSection(true);
+  it('enables completed questions and the next one, and locks the rest behind it', async () => {
+    await renderSection(true);
 
     const cards: { id: string; enabled: boolean; nonEnabledMessage: string }[] =
       lastCarouselProps().data;
@@ -184,40 +210,40 @@ describe('EarnSection', () => {
     expect(screen.getAllByText(nextTitle)).toHaveLength(3);
   });
 
-  it('labels the buttons with the sats earned and to earn when rewards are available', () => {
-    renderSection(true);
+  it('labels the buttons with the sats earned and to earn when rewards are available', async () => {
+    await renderSection(true);
 
     expect(screen.getAllByText(LL.EarnScreen.satsEarned({ formattedNumber: 3 }))).toHaveLength(2);
     expect(screen.getAllByText(LL.EarnScreen.earnSats({ formattedNumber: 3 }))).toHaveLength(3);
   });
 
-  it('labels the buttons correct and continue when rewards are not available', () => {
-    renderSection(false);
+  it('labels the buttons correct and continue when rewards are not available', async () => {
+    await renderSection(false);
 
     expect(screen.getAllByText(LL.common.correct())).toHaveLength(2);
     expect(screen.getAllByText(LL.common.continue())).toHaveLength(3);
     expect(screen.queryByText(LL.EarnScreen.earnSats({ formattedNumber: 3 }))).toBeNull();
   });
 
-  it('draws a pagination dot per question', () => {
-    renderSection(true);
+  it('draws a pagination dot per question', async () => {
+    await renderSection(true);
 
     expect(screen.getByText('dot 1/5')).toBeTruthy();
     expect(screen.getByText('dot 5/5')).toBeTruthy();
   });
 
-  it('hides the pagination without a progress value', () => {
+  it('hides the pagination without a progress value', async () => {
     mockUseSharedValue.mockReturnValue(null);
 
-    renderSection(true);
+    await renderSection(true);
 
     expect(screen.queryByText('dot 1/5')).toBeNull();
   });
 
-  it('opens a quiz from its button for an account at level one', () => {
-    renderSection(true);
+  it('opens a quiz from its button for an account at level one', async () => {
+    await renderSection(true);
 
-    fireEvent.press(screen.getAllByText(LL.EarnScreen.earnSats({ formattedNumber: 3 }))[0]);
+    await fireEvent.press(screen.getAllByText(LL.EarnScreen.earnSats({ formattedNumber: 3 }))[0]);
 
     expect(mockNavigate).toHaveBeenCalledWith('earnsQuiz', {
       id: 'whereBitcoinExist',
@@ -225,8 +251,8 @@ describe('EarnSection', () => {
     });
   });
 
-  it('opens a quiz from its illustration, dimming it while pressed', () => {
-    renderSection(true);
+  it('opens a quiz from its illustration, dimming it while pressed', async () => {
+    await renderSection(true);
 
     const card = screen.getByTestId('card-0');
     const pressable = findStyleFunctionOwner(card);
@@ -236,7 +262,7 @@ describe('EarnSection', () => {
     expect(pressable.props.style({ pressed: false })).toBe(false);
     expect(pressable.props.disabled).toBe(false);
 
-    fireEvent.press(screen.getByText('svg whatIsBitcoin 750'));
+    await fireEvent.press(screen.getByText('svg whatIsBitcoin 750'));
 
     expect(mockNavigate).toHaveBeenCalledWith('earnsQuiz', {
       id: 'whatIsBitcoin',
@@ -244,13 +270,13 @@ describe('EarnSection', () => {
     });
   });
 
-  it('lets a self-custodial account below level one straight into the quiz', () => {
+  it('lets a self-custodial account below level one straight into the quiz', async () => {
     mockUseIsSelfCustodialAccount.mockReturnValue(true);
     mockUseLevel.mockReturnValue({ isAtLeastLevelOne: false });
     const alertSpy = jest.spyOn(Alert, 'alert');
-    renderSection(false);
+    await renderSection(false);
 
-    fireEvent.press(screen.getAllByText(LL.common.continue())[0]);
+    await fireEvent.press(screen.getAllByText(LL.common.continue())[0]);
 
     expect(alertSpy).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith('earnsQuiz', {
@@ -272,15 +298,15 @@ describe('EarnSection', () => {
       alertSpy.mockRestore();
     });
 
-    const pressFirstEarnButton = (): AlertButton[] => {
-      renderSection(true);
-      fireEvent.press(screen.getAllByText(LL.EarnScreen.earnSats({ formattedNumber: 3 }))[0]);
+    const pressFirstEarnButton = async (): Promise<AlertButton[]> => {
+      await renderSection(true);
+      await fireEvent.press(screen.getAllByText(LL.EarnScreen.earnSats({ formattedNumber: 3 }))[0]);
       expect(alertSpy).toHaveBeenCalledTimes(1);
       return alertSpy.mock.calls[0][2];
     };
 
-    it('asks to register a phone number instead of opening the quiz', () => {
-      const buttons = pressFirstEarnButton();
+    it('asks to register a phone number instead of opening the quiz', async () => {
+      const buttons = await pressFirstEarnButton();
 
       expect(alertSpy).toHaveBeenCalledWith(
         LL.EarnScreen.registerTitle(),
@@ -294,9 +320,9 @@ describe('EarnSection', () => {
       expect(mockNavigate).not.toHaveBeenCalled();
     });
 
-    it('only logs when the user cancels', () => {
+    it('only logs when the user cancels', async () => {
       const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-      const buttons = pressFirstEarnButton();
+      const buttons = await pressFirstEarnButton();
 
       buttons[0].onPress?.();
 
@@ -305,8 +331,8 @@ describe('EarnSection', () => {
       logSpy.mockRestore();
     });
 
-    it('starts the phone flow when the user accepts', () => {
-      const buttons = pressFirstEarnButton();
+    it('starts the phone flow when the user accepts', async () => {
+      const buttons = await pressFirstEarnButton();
 
       buttons[1].onPress?.();
 
@@ -317,23 +343,23 @@ describe('EarnSection', () => {
   });
 
   describe('when every question is completed', () => {
-    it('opens on the first question and does not announce the section again', () => {
+    it('opens on the first question and does not announce the section again', async () => {
       mockUseQuizServer.mockReturnValue({ quizServerData: quizzes(5) });
 
-      renderSection(true);
+      await renderSection(true);
 
       expect(lastCarouselProps().defaultIndex).toBe(0);
       expect(screen.queryByText(LL.EarnScreen.unlockQuestion())).toBeNull();
       expect(mockNavigate).not.toHaveBeenCalledWith('sectionCompleted', expect.anything());
     });
 
-    it('announces the section as completed once the last question is answered', () => {
+    it('announces the section as completed once the last question is answered', async () => {
       mockUseQuizServer.mockReturnValue({ quizServerData: quizzes(4) });
-      const view = renderSection(true);
+      const view = await renderSection(true);
       expect(mockNavigate).not.toHaveBeenCalled();
 
       mockUseQuizServer.mockReturnValue({ quizServerData: quizzes(5) });
-      view.rerender(
+      await view.rerender(
         <Providers>
           <EarnSection route={buildRoute({ section: 'bitcoinWhatIsIt', isAvailable: true })} />
         </Providers>,
@@ -346,13 +372,13 @@ describe('EarnSection', () => {
       });
     });
 
-    it('waits until the screen is focused to announce it', () => {
+    it('waits until the screen is focused to announce it', async () => {
       mockUseQuizServer.mockReturnValue({ quizServerData: quizzes(4) });
-      const view = renderSection(false);
+      const view = await renderSection(false);
 
       mockUseIsFocused.mockReturnValue(false);
       mockUseQuizServer.mockReturnValue({ quizServerData: quizzes(5) });
-      view.rerender(
+      await view.rerender(
         <Providers>
           <EarnSection route={buildRoute({ section: 'bitcoinWhatIsIt', isAvailable: false })} />
         </Providers>,

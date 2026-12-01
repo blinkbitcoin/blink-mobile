@@ -76,76 +76,82 @@ describe('CardStatusLayout', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<CardStatusLayout {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<CardStatusLayout {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays title and subtitle', () => {
-      const { getByText } = render(<CardStatusLayout {...defaultProps} />);
+    it('displays title and subtitle', async () => {
+      const { getByText } = await render(<CardStatusLayout {...defaultProps} />);
 
       expect(getByText('Card is on the way')).toBeTruthy();
       expect(getByText('Your card has been shipped and should arrive soon.')).toBeTruthy();
     });
 
-    it('displays button label', () => {
-      const { getByText } = render(<CardStatusLayout {...defaultProps} />);
+    it('displays button label', async () => {
+      const { getByText } = await render(<CardStatusLayout {...defaultProps} />);
 
       expect(getByText('Continue')).toBeTruthy();
     });
 
-    it('renders the icon', () => {
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} />);
+    it('renders the icon', async () => {
+      const { getByTestId } = await render(<CardStatusLayout {...defaultProps} />);
 
       expect(getByTestId('galoy-icon-check-badge')).toBeTruthy();
     });
   });
 
   describe('interactions', () => {
-    it('calls onPrimaryButtonPress when button pressed', () => {
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} />);
+    it('calls onPrimaryButtonPress when button pressed', async () => {
+      const { getByTestId } = await render(<CardStatusLayout {...defaultProps} />);
 
-      fireEvent(getByTestId('galoy-primary-button'), 'touchEnd');
+      await fireEvent(getByTestId('galoy-primary-button'), 'touchEnd');
 
       expect(mockOnPrimaryButtonPress).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('BlinkCard visibility', () => {
-    it('shows BlinkCard when showCard is true (default)', () => {
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} />);
+    it('shows BlinkCard when showCard is true (default)', async () => {
+      const { getByTestId } = await render(<CardStatusLayout {...defaultProps} />);
 
       expect(getByTestId('blink-card')).toBeTruthy();
     });
 
-    it('hides BlinkCard when showCard is false', () => {
-      const { queryByTestId } = render(<CardStatusLayout {...defaultProps} showCard={false} />);
+    it('hides BlinkCard when showCard is false', async () => {
+      const { queryByTestId } = await render(
+        <CardStatusLayout {...defaultProps} showCard={false} />,
+      );
 
       expect(queryByTestId('blink-card')).toBeNull();
     });
   });
 
   describe('AddToWalletButton visibility', () => {
-    it('shows AddToWalletButton when showAddToWallet is true', () => {
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} showAddToWallet={true} />);
+    it('shows AddToWalletButton when showAddToWallet is true', async () => {
+      const { getByTestId } = await render(
+        <CardStatusLayout {...defaultProps} showAddToWallet={true} />,
+      );
 
       expect(getByTestId('add-to-wallet-button')).toBeTruthy();
     });
 
-    it('hides AddToWalletButton when showAddToWallet is false', () => {
-      const { queryByTestId } = render(
+    it('hides AddToWalletButton when showAddToWallet is false', async () => {
+      const { queryByTestId } = await render(
         <CardStatusLayout {...defaultProps} showAddToWallet={false} />,
       );
 
       expect(queryByTestId('add-to-wallet-button')).toBeNull();
     });
 
-    it('calls internal handler when AddToWalletButton is pressed', () => {
+    it('calls internal handler when AddToWalletButton is pressed', async () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} showAddToWallet={true} />);
+      const { getByTestId } = await render(
+        <CardStatusLayout {...defaultProps} showAddToWallet={true} />,
+      );
 
-      fireEvent(getByTestId('add-to-wallet-button'), 'touchEnd');
+      await fireEvent(getByTestId('add-to-wallet-button'), 'touchEnd');
 
       expect(consoleSpy).toHaveBeenCalledWith('Add to wallet pressed');
       consoleSpy.mockRestore();

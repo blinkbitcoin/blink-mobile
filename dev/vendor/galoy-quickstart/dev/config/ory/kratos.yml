@@ -1,6 +1,6 @@
 version: v0.13.0
 
-dsn: "overrided-by-env"
+dsn: 'overrided-by-env'
 
 serve:
   public:
@@ -166,8 +166,8 @@ courier:
 session:
   # TODO: check lifespan per schema
   # or look how to extend
-  lifespan: "720h" # 1 month
-  earliest_possible_extend: "720h" # needed for test. should be shorter in prod
+  lifespan: '720h' # 1 month
+  earliest_possible_extend: '720h' # needed for test. should be shorter in prod
 
   whoami:
     required_aal: highest_available

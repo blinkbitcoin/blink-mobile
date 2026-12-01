@@ -80,7 +80,7 @@ import { useCompleteMigration } from '@app/screens/account-migration/hooks/use-c
 /** Proven by default: the unproven path is the delayed-redirect escape hatch, which its
  *  own cases opt into. */
 const complete = async (isReceiveProven = true): Promise<MigrationCompletion | undefined> => {
-  const { result } = renderHook(() => useCompleteMigration());
+  const { result } = await renderHook(() => useCompleteMigration());
   let outcome: MigrationCompletion | undefined;
   await act(async () => {
     outcome = await result.current.completeMigration({ isReceiveProven });
@@ -161,7 +161,7 @@ describe('useCompleteMigration', () => {
   it('keeps the custodial session active and the checkpoint intact when the discard fails', async () => {
     mockDiscardCustodialSession.mockRejectedValue(new Error('keystore failure'));
 
-    const { result } = renderHook(() => useCompleteMigration());
+    const { result } = await renderHook(() => useCompleteMigration());
     await act(async () => {
       await expect(result.current.completeMigration({ isReceiveProven: true })).rejects.toThrow(
         'keystore failure',
@@ -212,8 +212,8 @@ describe('useCompleteMigration', () => {
     expect(mockSeedMigratedSettings).not.toHaveBeenCalled();
   });
 
-  it('surfaces the migration checkpoint and provisioned account id', () => {
-    const { result } = renderHook(() => useCompleteMigration());
+  it('surfaces the migration checkpoint and provisioned account id', async () => {
+    const { result } = await renderHook(() => useCompleteMigration());
 
     expect(result.current.migrationCheckpoint).toBe('backupAlerts');
     expect(result.current.migrationAccountId).toBe('sc-account-1');
@@ -222,27 +222,27 @@ describe('useCompleteMigration', () => {
 
   /** A handover raised after the discard has no session left to ask, so it needs the id
    *  from here to name the custodial account support has to close. */
-  it('surfaces the custodial account id for a handover raised after the swap', () => {
-    const { result } = renderHook(() => useCompleteMigration());
+  it('surfaces the custodial account id for a handover raised after the swap', async () => {
+    const { result } = await renderHook(() => useCompleteMigration());
 
     expect(result.current.custodialAccountId).toBe('custodial-1');
   });
 
   /** The emptied account is the checkpoint's, not whoever happens to be signed in: naming
    *  the session's would send support to verify an account the migration never touched. */
-  it("names the checkpoint's owner when it disagrees with the session", () => {
+  it("names the checkpoint's owner when it disagrees with the session", async () => {
     mockCheckpointOwnerId = 'custodial-emptied';
     mockOwnerId = 'custodial-signed-in';
 
-    const { result } = renderHook(() => useCompleteMigration());
+    const { result } = await renderHook(() => useCompleteMigration());
 
     expect(result.current.custodialAccountId).toBe('custodial-emptied');
   });
 
-  it('falls back to the session for a checkpoint saved before owners existed', () => {
+  it('falls back to the session for a checkpoint saved before owners existed', async () => {
     mockCheckpointOwnerId = null;
 
-    const { result } = renderHook(() => useCompleteMigration());
+    const { result } = await renderHook(() => useCompleteMigration());
 
     expect(result.current.custodialAccountId).toBe('custodial-1');
   });
@@ -250,9 +250,9 @@ describe('useCompleteMigration', () => {
   /** The account check reads the registry's accounts, which start empty and fill after an
    *  async keystore read on a resume launch; reporting loading until the registry hydrates
    *  stops a swap decided too early from reading a present destination as missing. */
-  it('stays loading until the account registry has hydrated', () => {
+  it('stays loading until the account registry has hydrated', async () => {
     mockRegistryLoading = true;
-    const { result } = renderHook(() => useCompleteMigration());
+    const { result } = await renderHook(() => useCompleteMigration());
 
     expect(result.current.migrationLoading).toBe(true);
   });
@@ -436,7 +436,7 @@ describe('useCompleteMigration', () => {
           }),
       );
 
-      const { result } = renderHook(() => useCompleteMigration());
+      const { result } = await renderHook(() => useCompleteMigration());
       let outcomes: MigrationCompletion[] = [];
       await act(async () => {
         const first = result.current.completeMigration({ isReceiveProven: true });

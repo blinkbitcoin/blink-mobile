@@ -46,7 +46,7 @@ describe('CardFeeScheduleScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardFeeScheduleScreen />
       </ContextForScreen>,
@@ -58,7 +58,7 @@ describe('CardFeeScheduleScreen', () => {
   });
 
   it('displays the three fee sections', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardFeeScheduleScreen />
       </ContextForScreen>,
@@ -72,7 +72,7 @@ describe('CardFeeScheduleScreen', () => {
   });
 
   it('renders the annual fee with the injected amount', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardFeeScheduleScreen />
       </ContextForScreen>,
@@ -85,7 +85,7 @@ describe('CardFeeScheduleScreen', () => {
   });
 
   it('renders every fee amount', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardFeeScheduleScreen />
       </ContextForScreen>,
@@ -101,7 +101,7 @@ describe('CardFeeScheduleScreen', () => {
   });
 
   it('displays the BTC conversion and cardholder agreement notices', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardFeeScheduleScreen />
       </ContextForScreen>,
@@ -114,7 +114,7 @@ describe('CardFeeScheduleScreen', () => {
   });
 
   it('opens the cardholder agreement when the notice link is pressed', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardFeeScheduleScreen />
       </ContextForScreen>,
@@ -122,14 +122,14 @@ describe('CardFeeScheduleScreen', () => {
 
     await flushEffects();
 
-    fireEvent.press(getByText('Cardholder Agreement'));
+    await fireEvent.press(getByText('Cardholder Agreement'));
     await flushEffects();
 
     expect(InAppBrowser.open).toHaveBeenCalledWith('https://example.com/cardholder');
   });
 
   it('shows the additional fee details expanded by default', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardFeeScheduleScreen />
       </ContextForScreen>,
@@ -142,7 +142,7 @@ describe('CardFeeScheduleScreen', () => {
   });
 
   it('collapses the additional fee details when the header is pressed', async () => {
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       <ContextForScreen>
         <CardFeeScheduleScreen />
       </ContextForScreen>,
@@ -152,13 +152,13 @@ describe('CardFeeScheduleScreen', () => {
 
     expect(getByText('No hidden fees')).toBeTruthy();
 
-    fireEvent.press(getByText('Additional fee details'));
+    await fireEvent.press(getByText('Additional fee details'));
 
     expect(queryByText('No hidden fees')).toBeNull();
   });
 
   it('navigates back when the Back button is pressed', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardFeeScheduleScreen />
       </ContextForScreen>,
@@ -166,7 +166,7 @@ describe('CardFeeScheduleScreen', () => {
 
     await flushEffects();
 
-    fireEvent.press(getByText('Back'));
+    await fireEvent.press(getByText('Back'));
 
     expect(mockGoBack).toHaveBeenCalledTimes(1);
   });

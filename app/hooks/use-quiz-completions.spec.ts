@@ -25,13 +25,13 @@ describe('useQuizCompletions', () => {
   });
 
   describe('completedQuizIds (read)', () => {
-    it('is empty when no quiz has been completed', () => {
-      const { result } = renderHook(() => useQuizCompletions());
+    it('is empty when no quiz has been completed', async () => {
+      const { result } = await renderHook(() => useQuizCompletions());
 
       expect(result.current.completedQuizIds).toEqual([]);
     });
 
-    it("reflects the active account's recorded quizzes", () => {
+    it("reflects the active account's recorded quizzes", async () => {
       mockPersistentState = {
         ...baseState,
         activeAccountId: 'self-custodial-1',
@@ -41,26 +41,26 @@ describe('useQuizCompletions', () => {
         },
       };
 
-      const { result } = renderHook(() => useQuizCompletions());
+      const { result } = await renderHook(() => useQuizCompletions());
 
       expect(result.current.completedQuizIds).toEqual(['whatIsBitcoin']);
     });
   });
 
   describe('markQuizCompleted (write)', () => {
-    it('calls updateState with a functional updater, not a direct value', () => {
-      const { result } = renderHook(() => useQuizCompletions());
+    it('calls updateState with a functional updater, not a direct value', async () => {
+      const { result } = await renderHook(() => useQuizCompletions());
 
-      act(() => result.current.markQuizCompleted('whatIsBitcoin'));
+      await act(() => result.current.markQuizCompleted('whatIsBitcoin'));
 
       expect(mockUpdateState).toHaveBeenCalledTimes(1);
       expect(typeof mockUpdateState.mock.calls[0][0]).toBe('function');
     });
 
-    it('the captured updater records the quiz for the active account', () => {
-      const { result } = renderHook(() => useQuizCompletions());
+    it('the captured updater records the quiz for the active account', async () => {
+      const { result } = await renderHook(() => useQuizCompletions());
 
-      act(() => result.current.markQuizCompleted('sat'));
+      await act(() => result.current.markQuizCompleted('sat'));
 
       const updater = mockUpdateState.mock.calls[0][0];
       const next = updater({
@@ -74,10 +74,10 @@ describe('useQuizCompletions', () => {
       });
     });
 
-    it('the captured updater returns a falsy value when prev is undefined (no write)', () => {
-      const { result } = renderHook(() => useQuizCompletions());
+    it('the captured updater returns a falsy value when prev is undefined (no write)', async () => {
+      const { result } = await renderHook(() => useQuizCompletions());
 
-      act(() => result.current.markQuizCompleted('whatIsBitcoin'));
+      await act(() => result.current.markQuizCompleted('whatIsBitcoin'));
 
       const updater = mockUpdateState.mock.calls[0][0];
 

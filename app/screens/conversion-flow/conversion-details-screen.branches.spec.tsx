@@ -35,7 +35,7 @@ import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 type RowProps = React.ComponentProps<typeof WalletAmountRow>;
 type ToggleProps = React.ComponentProps<typeof WalletToggleButton>;
@@ -305,7 +305,7 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => (
   </ThemeProvider>
 );
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <Wrapper>
       <ConversionDetailsScreen />
@@ -324,7 +324,7 @@ const animatedRowOf = (testID: string): ReactTestInstance => {
   return node;
 };
 
-const layout = (testID: string, height: number) =>
+const layout = async (testID: string, height: number) =>
   fireEvent(screen.getByTestId(testID), 'layout', {
     nativeEvent: { layout: { x: 0, y: 0, width: 300, height } },
   });
@@ -355,29 +355,29 @@ afterEach(() => {
 });
 
 describe('ConversionDetailsScreen region refusal', () => {
-  it('renders nothing when the dollar balance guard refuses', () => {
+  it('renders nothing when the dollar balance guard refuses', async () => {
     mockDollarGuard.mockReturnValue({ isGated: true, isRegionPending: false });
 
-    renderScreen();
+    await renderScreen();
 
     expect(screen.toJSON()).toBeNull();
     expect(mockDollarGuard).toHaveBeenCalledWith({ enabled: true });
     expect(mockConversionQuery).not.toHaveBeenCalled();
   });
 
-  it('renders nothing when the transfer guard refuses, even while the region is pending', () => {
+  it('renders nothing when the transfer guard refuses, even while the region is pending', async () => {
     mockTransferGuard.mockReturnValue({ isGated: true, isRegionPending: true });
 
-    renderScreen();
+    await renderScreen();
 
     expect(screen.toJSON()).toBeNull();
     expect(screen.queryByTestId('conversion-details-region-pending')).toBeNull();
   });
 
-  it('disables both guards for a drain conversion', () => {
+  it('disables both guards for a drain conversion', async () => {
     armMigrationConversion();
 
-    renderScreen();
+    await renderScreen();
 
     expect(mockDollarGuard).toHaveBeenCalledWith({ enabled: false });
     expect(mockTransferGuard).toHaveBeenCalledWith({ enabled: false });
@@ -385,10 +385,10 @@ describe('ConversionDetailsScreen region refusal', () => {
 });
 
 describe('ConversionDetailsScreen wallet loading', () => {
-  it('renders nothing until the custodial wallets arrive, then renders the rows', () => {
+  it('renders nothing until the custodial wallets arrive, then renders the rows', async () => {
     mockConversionQuery.mockReturnValue({ data: undefined });
 
-    const { rerender } = renderScreen();
+    const { rerender } = await renderScreen();
 
     expect(screen.queryByTestId('wallet-toggle-button')).toBeNull();
     expect(mockConversionQuery).toHaveBeenCalledWith({
@@ -398,7 +398,7 @@ describe('ConversionDetailsScreen wallet loading', () => {
     });
 
     mockConversionQuery.mockReturnValue(custodialData());
-    rerender(
+    await rerender(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -408,26 +408,26 @@ describe('ConversionDetailsScreen wallet loading', () => {
     expect(screen.getByTestId('to-input').props.placeholder).toBe('$0');
   });
 
-  it('renders nothing for a self-custodial account missing its dollar wallet', () => {
+  it('renders nothing for a self-custodial account missing its dollar wallet', async () => {
     mockUseActiveWallet.mockReturnValue({
       ...selfCustodialActiveWallet,
       wallets: [selfCustodialWallets[0]],
     });
     mockConversionQuery.mockReturnValue({ data: undefined });
 
-    renderScreen();
+    await renderScreen();
 
     expect(screen.queryByTestId('wallet-toggle-button')).toBeNull();
     expect(mockConversionQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
   });
 
-  it('shows NaN balances once the wallets drop out of the query after mounting', () => {
-    const { rerender } = renderScreen();
+  it('shows NaN balances once the wallets drop out of the query after mounting', async () => {
+    const { rerender } = await renderScreen();
     expect(screen.getByTestId('from-balance').props.children).toBe('BTC:1000|display:BTC:1000');
     expect(screen.getByTestId('to-balance').props.children).toBe('USD:500|none');
 
     mockConversionQuery.mockReturnValue(custodialData([]));
-    rerender(
+    await rerender(
       <Wrapper>
         <ConversionDetailsScreen />
       </Wrapper>,
@@ -440,22 +440,22 @@ describe('ConversionDetailsScreen wallet loading', () => {
 });
 
 describe('ConversionDetailsScreen row heights', () => {
-  it('gives both rows the taller measured height as their minimum', () => {
-    renderScreen();
+  it('gives both rows the taller measured height as their minimum', async () => {
+    await renderScreen();
 
     expect(StyleSheet.flatten(animatedRowOf('from-row').props.style).minHeight).toBe(undefined);
 
-    act(() => {
-      layout('from-row', 40);
-      layout('to-row', 60);
+    await act(async () => {
+      await layout('from-row', 40);
+      await layout('to-row', 60);
     });
 
     expect(StyleSheet.flatten(animatedRowOf('from-row').props.style).minHeight).toBe(60);
     expect(StyleSheet.flatten(animatedRowOf('to-row').props.style).minHeight).toBe(60);
 
-    act(() => {
-      layout('to-row', 60);
-      layout('from-row', 80);
+    await act(async () => {
+      await layout('to-row', 60);
+      await layout('from-row', 80);
     });
 
     expect(StyleSheet.flatten(animatedRowOf('to-row').props.style).minHeight).toBe(80);
@@ -463,16 +463,16 @@ describe('ConversionDetailsScreen row heights', () => {
 });
 
 describe('ConversionDetailsScreen initial focus', () => {
-  it('focuses the from row with the caret at 0 when its formatted amount is missing', () => {
-    renderScreen();
+  it('focuses the from row with the caret at 0 when its formatted amount is missing', async () => {
+    await renderScreen();
 
     const { formattedAmount: _omit, ...fromWithoutFormatted } = formattedValues().fromInput;
-    act(() => {
+    await act(() => {
       mockLatest.amountInput.onSetFormattedAmount(
         formattedValues({ fromInput: fromWithoutFormatted as InputValues['fromInput'] }),
       );
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(50);
     });
 
@@ -480,7 +480,7 @@ describe('ConversionDetailsScreen initial focus', () => {
       expect.objectContaining({ id: ConvertInputType.FROM, isFocused: true }),
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(10);
     });
 
@@ -490,11 +490,11 @@ describe('ConversionDetailsScreen initial focus', () => {
     });
   });
 
-  it('focuses the display currency input when the display currency is not USD', () => {
+  it('focuses the display currency input when the display currency is not USD', async () => {
     mockDisplayCurrency = 'EUR';
-    renderScreen();
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(60);
     });
 
@@ -507,15 +507,15 @@ describe('ConversionDetailsScreen initial focus', () => {
 });
 
 describe('ConversionDetailsScreen formatted values', () => {
-  it('ignores a null snapshot and shows the next real one', () => {
-    renderScreen();
+  it('ignores a null snapshot and shows the next real one', async () => {
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       mockLatest.amountInput.onSetFormattedAmount(null);
     });
     expect(screen.getByTestId('from-input').props.value).toBe('');
 
-    act(() => {
+    await act(() => {
       mockLatest.amountInput.onSetFormattedAmount(formattedValues());
     });
     expect(screen.getByTestId('from-input').props.value).toBe('1 SAT');
@@ -524,11 +524,11 @@ describe('ConversionDetailsScreen formatted values', () => {
 });
 
 describe('ConversionDetailsScreen wallet toggle', () => {
-  it('swaps wallets and focuses the from row when toggled before anything is focused', () => {
-    renderScreen();
+  it('swaps wallets and focuses the from row when toggled before anything is focused', async () => {
+    await renderScreen();
 
-    act(() => {
-      fireEvent.press(screen.getByTestId('wallet-toggle-button'));
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('wallet-toggle-button'));
     });
 
     expect(screen.getByTestId('from-input').props.placeholder).toBe('$0');
@@ -543,10 +543,10 @@ describe('ConversionDetailsScreen wallet toggle', () => {
     expect(mockInputRefs.from.focus).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores toggles and chip presses while a percentage is applying', () => {
-    renderScreen();
+  it('ignores toggles and chip presses while a percentage is applying', async () => {
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       mockLatest.percent.onSelect(25);
     });
 
@@ -554,8 +554,8 @@ describe('ConversionDetailsScreen wallet toggle', () => {
     expect(mockLatest.percent.loadingPercent).toBe(25);
     expect(mockLatest.toggle.disabled).toBe(true);
 
-    act(() => {
-      fireEvent.press(screen.getByTestId('wallet-toggle-button'));
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('wallet-toggle-button'));
       mockLatest.percent.onSelect(50);
     });
 
@@ -563,7 +563,7 @@ describe('ConversionDetailsScreen wallet toggle', () => {
     expect(mockLatest.amountInput.initialAmount).toEqual(btc(250));
     expect(mockLatest.percent.selectedPercent).toBe(25);
 
-    act(() => {
+    await act(() => {
       mockLatest.amountInput.onAfterRecalc();
     });
 
@@ -573,39 +573,39 @@ describe('ConversionDetailsScreen wallet toggle', () => {
 });
 
 describe('ConversionDetailsScreen row overlays', () => {
-  it('only focuses a row once the overlays are ready and the screen is unlocked', () => {
+  it('only focuses a row once the overlays are ready and the screen is unlocked', async () => {
     mockDisplayCurrency = 'EUR';
-    renderScreen();
+    await renderScreen();
 
-    act(() => {
-      fireEvent.press(screen.getByTestId('from-overlay'));
-      fireEvent.press(screen.getByTestId('to-overlay'));
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('from-overlay'));
+      await fireEvent.press(screen.getByTestId('to-overlay'));
     });
     expect(mockInputRefs.from.focus).not.toHaveBeenCalled();
     expect(mockInputRefs.to.focus).not.toHaveBeenCalled();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(50);
     });
 
-    act(() => {
-      fireEvent.press(screen.getByTestId('to-overlay'));
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('to-overlay'));
     });
     expect(mockInputRefs.to.focus).toHaveBeenCalledTimes(1);
     expect(mockLatest.amountInput.focusedInput.id).toBe(ConvertInputType.TO);
 
-    act(() => {
-      fireEvent.press(screen.getByTestId('from-overlay'));
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('from-overlay'));
     });
     expect(mockInputRefs.from.focus).toHaveBeenCalledTimes(1);
     expect(mockLatest.amountInput.focusedInput.id).toBe(ConvertInputType.FROM);
 
-    act(() => {
+    await act(() => {
       mockLatest.percent.onSelect(100);
     });
-    act(() => {
-      fireEvent.press(screen.getByTestId('from-overlay'));
-      fireEvent.press(screen.getByTestId('to-overlay'));
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('from-overlay'));
+      await fireEvent.press(screen.getByTestId('to-overlay'));
     });
 
     expect(mockInputRefs.from.focus).toHaveBeenCalledTimes(1);
@@ -614,11 +614,11 @@ describe('ConversionDetailsScreen row overlays', () => {
 });
 
 describe('ConversionDetailsScreen input focus', () => {
-  it('falls back to the raw input values when focused before anything is formatted', () => {
+  it('falls back to the raw input values when focused before anything is formatted', async () => {
     mockDisplayCurrency = 'EUR';
-    renderScreen();
+    await renderScreen();
 
-    fireEvent(screen.getByTestId('from-input'), 'focus');
+    await fireEvent(screen.getByTestId('from-input'), 'focus');
     expect(mockLatest.amountInput.focusedInput).toEqual(
       expect.objectContaining({
         id: ConvertInputType.FROM,
@@ -628,7 +628,7 @@ describe('ConversionDetailsScreen input focus', () => {
       }),
     );
 
-    fireEvent(screen.getByTestId('to-input'), 'focus');
+    await fireEvent(screen.getByTestId('to-input'), 'focus');
     expect(mockLatest.amountInput.focusedInput).toEqual(
       expect.objectContaining({
         id: ConvertInputType.TO,
@@ -638,7 +638,7 @@ describe('ConversionDetailsScreen input focus', () => {
       }),
     );
 
-    fireEvent(screen.getByTestId('currency-input'), 'focus');
+    await fireEvent(screen.getByTestId('currency-input'), 'focus');
     expect(mockLatest.amountInput.focusedInput).toEqual(
       expect.objectContaining({
         id: ConvertInputType.CURRENCY,
@@ -650,24 +650,24 @@ describe('ConversionDetailsScreen input focus', () => {
     expect(screen.getByTestId('currency-input').props.placeholder).toBe('€0');
   });
 
-  it('uses the formatted values when focused after they arrive', () => {
+  it('uses the formatted values when focused after they arrive', async () => {
     mockDisplayCurrency = 'EUR';
-    renderScreen();
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       mockLatest.amountInput.onSetFormattedAmount(formattedValues());
     });
-    fireEvent(screen.getByTestId('to-input'), 'focus');
+    await fireEvent(screen.getByTestId('to-input'), 'focus');
 
     expect(mockLatest.amountInput.focusedInput.formattedAmount).toBe('$0.00');
   });
 
-  it('ignores text typed straight into the currency input', () => {
+  it('ignores text typed straight into the currency input', async () => {
     mockDisplayCurrency = 'EUR';
-    renderScreen();
+    await renderScreen();
     const before = mockLatest.amountInput.focusedInput;
 
-    fireEvent.changeText(screen.getByTestId('currency-input'), '42');
+    await fireEvent.changeText(screen.getByTestId('currency-input'), '42');
 
     expect(mockLatest.currencyInput.onChangeText('42')).toBeUndefined();
     expect(mockLatest.amountInput.focusedInput).toBe(before);
@@ -675,12 +675,12 @@ describe('ConversionDetailsScreen input focus', () => {
 });
 
 describe('ConversionDetailsScreen self-custodial errors', () => {
-  const enterSats = (sats: number) =>
+  const enterSats = async (sats: number) =>
     act(() => {
       mockLatest.amountInput.onAmountChange(btc(sats));
     });
 
-  it('flags an amount below the self-custodial minimum', () => {
+  it('flags an amount below the self-custodial minimum', async () => {
     mockUseActiveWallet.mockReturnValue(selfCustodialActiveWallet);
     mockLimits.mockReturnValue({
       limits: { minFromAmount: 500, minToAmount: null },
@@ -688,20 +688,20 @@ describe('ConversionDetailsScreen self-custodial errors', () => {
       error: null,
     });
 
-    renderScreen();
-    enterSats(100);
+    await renderScreen();
+    await enterSats(100);
 
     expect(mockLimits).toHaveBeenLastCalledWith('btc_to_usd');
     expect(errorText()).toBe(LL.StableBalance.minimumConversion({ amount: 'BTC:500' }));
     expect(nextDisabled()).toBe(true);
 
-    enterSats(600);
+    await enterSats(600);
 
     expect(errorText()).toBe(' ');
     expect(nextDisabled()).toBe(false);
   });
 
-  it('flags an amount the conversion guard blocks as dust', () => {
+  it('flags an amount the conversion guard blocks as dust', async () => {
     mockUseActiveWallet.mockReturnValue(selfCustodialActiveWallet);
     mockConversionGuard.mockReturnValue({
       isQuoting: false,
@@ -709,29 +709,29 @@ describe('ConversionDetailsScreen self-custodial errors', () => {
       blockingReason: 'dust',
     });
 
-    renderScreen();
-    enterSats(600);
+    await renderScreen();
+    await enterSats(600);
 
     expect(errorText()).toBe(LL.ConversionDetailsScreen.dustError());
     expect(nextDisabled()).toBe(true);
   });
 
-  it('keeps Next disabled while the self-custodial wallet is still booting', () => {
+  it('keeps Next disabled while the self-custodial wallet is still booting', async () => {
     mockUseActiveWallet.mockReturnValue({ ...selfCustodialActiveWallet, isReady: false });
 
-    renderScreen();
-    enterSats(600);
+    await renderScreen();
+    await enterSats(600);
 
     expect(errorText()).toBe(' ');
     expect(nextDisabled()).toBe(true);
   });
 
-  it('navigates with the self-custodial amount once booted', () => {
+  it('navigates with the self-custodial amount once booted', async () => {
     mockUseActiveWallet.mockReturnValue(selfCustodialActiveWallet);
 
-    renderScreen();
-    enterSats(600);
-    fireEvent.press(screen.getByTestId('next-button'));
+    await renderScreen();
+    await enterSats(600);
+    await fireEvent.press(screen.getByTestId('next-button'));
 
     expect(mockNavigate).toHaveBeenCalledWith('conversionConfirmation', {
       fromWalletCurrency: WalletCurrency.Btc,

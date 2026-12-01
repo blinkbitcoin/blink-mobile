@@ -5,8 +5,8 @@ import {
   getMatchingCurrencies,
   wordMatchesCurrency,
 } from '@app/screens/settings-screen/display-currency-screen';
-import { ListItem, ThemeProvider } from '@rn-vui/themed';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type React from 'react';
 
 const mockCurrencyListQuery = jest.fn();
@@ -55,7 +55,7 @@ const USD = currency('USD', 'US Dollar', '🇺🇸');
 const GBP = currency('GBP', 'Pound Sterling');
 const CURRENCIES = [EUR, USD, GBP];
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider theme={theme}>
       <DisplayCurrencyScreen />
@@ -66,17 +66,17 @@ const renderScreen = () =>
 const visibleRows = () =>
   screen.queryAllByText(/^[A-Z]{3} - /).map((node) => [node.props.children].flat().join('').trim());
 
-/** The rows whose ListItem carries the check icon. */
+/** The rows whose ListItem carries the check icon (each ListItem lays out in one pad view). */
 const checkedRows = () =>
-  screen.UNSAFE_getAllByType(ListItem as React.ComponentType).flatMap((item) => {
-    const hasCheck = item.findAll((node) => node.props.name === 'check-circle').length > 0;
+  screen.queryAllByTestId('RNE__LISTITEM__padView').flatMap((item) => {
+    const hasCheck = within(item).queryAllByTestId('icon-check-circle').length > 0;
     if (!hasCheck) return [];
     return item
-      .findAll((node) => (node.type as unknown) === 'Text')
+      .queryAll((node) => node.type === 'Text')
       .map((node) => [node.props.children].flat().join('').trim());
   });
 
-const typeSearch = (text: string) =>
+const typeSearch = async (text: string) =>
   fireEvent.changeText(screen.getByPlaceholderText('Search'), text);
 
 beforeEach(() => {
@@ -90,21 +90,20 @@ beforeEach(() => {
 });
 
 describe('DisplayCurrencyScreen', () => {
-  it('fetches the currency list from cache and network', () => {
-    renderScreen();
+  it('fetches the currency list from cache and network', async () => {
+    await renderScreen();
 
     expect(mockCurrencyListQuery).toHaveBeenCalledWith({
       fetchPolicy: 'cache-and-network',
     });
   });
 
-  it('shows a spinner and no list while the currencies load', () => {
+  it('shows a spinner and no list while the currencies load', async () => {
     mockCurrencyListQuery.mockReturnValue({ data: undefined, loading: true });
 
-    const { queryByTestId, queryByPlaceholderText } = renderScreen();
-    const { ActivityIndicator } = jest.requireActual('react-native');
+    const { queryByTestId, queryByPlaceholderText } = await renderScreen();
 
-    expect(screen.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(1);
+    expect(screen.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(1);
     expect(queryByTestId('screen')).toBeNull();
     expect(queryByPlaceholderText('Search')).toBeNull();
   });
@@ -112,17 +111,17 @@ describe('DisplayCurrencyScreen', () => {
   it.each([
     ['there is no data', undefined],
     ['the currency list is null', { currencyList: null }],
-  ])('shows an error when %s', (_label, data) => {
+  ])('shows an error when %s', async (_label, data) => {
     mockCurrencyListQuery.mockReturnValue({ data, loading: false });
 
-    const { getByText, queryByTestId } = renderScreen();
+    const { getByText, queryByTestId } = await renderScreen();
 
     expect(getByText('Error loading currencies')).toBeTruthy();
     expect(queryByTestId('screen')).toBeNull();
   });
 
-  it('lists every currency in API order with the flag when there is one', () => {
-    renderScreen();
+  it('lists every currency in API order with the flag when there is one', async () => {
+    await renderScreen();
 
     expect(visibleRows()).toEqual([
       'EUR - Euro - 🇪🇺',
@@ -131,32 +130,32 @@ describe('DisplayCurrencyScreen', () => {
     ]);
   });
 
-  it('checks the current display currency', () => {
-    renderScreen();
+  it('checks the current display currency', async () => {
+    await renderScreen();
 
     expect(checkedRows()).toEqual(['USD - US Dollar - 🇺🇸']);
   });
 
-  it('checks nothing when there is no display currency', () => {
+  it('checks nothing when there is no display currency', async () => {
     mockDisplayCurrency = '';
 
-    renderScreen();
+    await renderScreen();
 
     expect(checkedRows()).toEqual([]);
   });
 
-  it('filters by name and keeps the display currency pinned on top', () => {
-    renderScreen();
+  it('filters by name and keeps the display currency pinned on top', async () => {
+    await renderScreen();
 
-    typeSearch('pound');
+    await typeSearch('pound');
 
     expect(visibleRows()).toEqual(['USD - US Dollar - 🇺🇸', 'GBP - Pound Sterling']);
   });
 
-  it('does not duplicate the display currency when it matches the search', () => {
-    renderScreen();
+  it('does not duplicate the display currency when it matches the search', async () => {
+    await renderScreen();
 
-    typeSearch('e');
+    await typeSearch('e');
 
     // "e" matches all three; the display currency moves to the top.
     expect(visibleRows()).toEqual([
@@ -166,21 +165,21 @@ describe('DisplayCurrencyScreen', () => {
     ]);
   });
 
-  it('shows only the matches when the display currency is not in the list', () => {
+  it('shows only the matches when the display currency is not in the list', async () => {
     mockDisplayCurrency = 'JPY';
 
-    renderScreen();
+    await renderScreen();
 
-    typeSearch('eur');
+    await typeSearch('eur');
 
     expect(visibleRows()).toEqual(['EUR - Euro - 🇪🇺']);
   });
 
-  it('lists every currency with the display currency on top when the search is cleared by typing', () => {
-    renderScreen();
+  it('lists every currency with the display currency on top when the search is cleared by typing', async () => {
+    await renderScreen();
 
-    typeSearch('gbp');
-    typeSearch('');
+    await typeSearch('gbp');
+    await typeSearch('');
 
     expect(visibleRows()).toEqual([
       'USD - US Dollar - 🇺🇸',
@@ -189,13 +188,13 @@ describe('DisplayCurrencyScreen', () => {
     ]);
   });
 
-  it('restores the full list in API order when the clear icon is pressed', () => {
-    const { getByPlaceholderText } = renderScreen();
+  it('restores the full list in API order when the clear icon is pressed', async () => {
+    const { getByPlaceholderText } = await renderScreen();
 
-    typeSearch('gbp');
+    await typeSearch('gbp');
     expect(getByPlaceholderText('Search').props.value).toBe('gbp');
 
-    fireEvent.press(screen.UNSAFE_getAllByProps({ name: 'close' })[0]);
+    await fireEvent.press(screen.getByTestId('icon-close'));
 
     expect(getByPlaceholderText('Search').props.value).toBe('');
     expect(visibleRows()).toEqual([
@@ -206,10 +205,10 @@ describe('DisplayCurrencyScreen', () => {
   });
 
   it('updates the display currency and checks it once saved', async () => {
-    renderScreen();
+    await renderScreen();
 
     await act(async () => {
-      fireEvent.press(screen.getByText('EUR - Euro - 🇪🇺'));
+      await fireEvent.press(screen.getByText('EUR - Euro - 🇪🇺'));
     });
 
     expect(mockSetDisplayCurrency).toHaveBeenCalledTimes(1);
@@ -218,23 +217,23 @@ describe('DisplayCurrencyScreen', () => {
   });
 
   it('does not save again when the checked currency is pressed', async () => {
-    renderScreen();
+    await renderScreen();
 
     await act(async () => {
-      fireEvent.press(screen.getByText('USD - US Dollar - 🇺🇸'));
+      await fireEvent.press(screen.getByText('USD - US Dollar - 🇺🇸'));
     });
 
     expect(mockSetDisplayCurrency).not.toHaveBeenCalled();
   });
 
-  it('refreshes the list when the query returns new currencies', () => {
-    const view = renderScreen();
+  it('refreshes the list when the query returns new currencies', async () => {
+    const view = await renderScreen();
 
     mockCurrencyListQuery.mockReturnValue({
       data: { currencyList: [GBP] },
       loading: false,
     });
-    view.rerender(
+    await view.rerender(
       <ThemeProvider theme={theme}>
         <DisplayCurrencyScreen />
       </ThemeProvider>,

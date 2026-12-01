@@ -25,39 +25,39 @@ describe('useDefaultAccountModalShown', () => {
   });
 
   describe('defaultAccountModalShown (read)', () => {
-    it('reflects false when the flag has never been set', () => {
-      const { result } = renderHook(() => useDefaultAccountModalShown());
+    it('reflects false when the flag has never been set', async () => {
+      const { result } = await renderHook(() => useDefaultAccountModalShown());
 
       expect(result.current.defaultAccountModalShown).toBe(false);
     });
 
-    it("reflects true when the active account's flag is set", () => {
+    it("reflects true when the active account's flag is set", async () => {
       mockPersistentState = {
         ...baseState,
         activeAccountId: 'self-custodial-1',
         defaultAccountModalShownByAccountId: { 'self-custodial-1': true },
       };
 
-      const { result } = renderHook(() => useDefaultAccountModalShown());
+      const { result } = await renderHook(() => useDefaultAccountModalShown());
 
       expect(result.current.defaultAccountModalShown).toBe(true);
     });
   });
 
   describe('markDefaultAccountModalShown (write)', () => {
-    it('calls updateState with a functional updater, not a direct value', () => {
-      const { result } = renderHook(() => useDefaultAccountModalShown());
+    it('calls updateState with a functional updater, not a direct value', async () => {
+      const { result } = await renderHook(() => useDefaultAccountModalShown());
 
-      act(() => result.current.markDefaultAccountModalShown());
+      await act(() => result.current.markDefaultAccountModalShown());
 
       expect(mockUpdateState).toHaveBeenCalledTimes(1);
       expect(typeof mockUpdateState.mock.calls[0][0]).toBe('function');
     });
 
-    it('the captured updater sets the flag for the active account', () => {
-      const { result } = renderHook(() => useDefaultAccountModalShown());
+    it('the captured updater sets the flag for the active account', async () => {
+      const { result } = await renderHook(() => useDefaultAccountModalShown());
 
-      act(() => result.current.markDefaultAccountModalShown());
+      await act(() => result.current.markDefaultAccountModalShown());
 
       const updater = mockUpdateState.mock.calls[0][0];
       const next = updater({ ...baseState, activeAccountId: 'self-custodial-1' });
@@ -67,10 +67,10 @@ describe('useDefaultAccountModalShown', () => {
       });
     });
 
-    it('the captured updater returns a falsy value when prev is undefined (no write)', () => {
-      const { result } = renderHook(() => useDefaultAccountModalShown());
+    it('the captured updater returns a falsy value when prev is undefined (no write)', async () => {
+      const { result } = await renderHook(() => useDefaultAccountModalShown());
 
-      act(() => result.current.markDefaultAccountModalShown());
+      await act(() => result.current.markDefaultAccountModalShown());
 
       const updater = mockUpdateState.mock.calls[0][0];
 

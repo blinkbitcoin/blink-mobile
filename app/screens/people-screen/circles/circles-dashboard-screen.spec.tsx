@@ -4,7 +4,24 @@ import { CirclesDashboardScreen } from '@app/screens/people-screen/circles/circl
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { RefreshControl } from 'react-native';
+import { RefreshControl, type RefreshControlProps } from 'react-native';
+
+// The RefreshControl element the screen hands its scroll view; the host scroll
+// view carries it as a prop.
+const refreshControl = () => {
+  const scrollViews = screen.container.queryAll(
+    (node) => node.type === 'RCTScrollView' && node.props.refreshControl !== undefined,
+  );
+  if (scrollViews.length !== 1) {
+    throw new Error(`expected one scroll view with a refresh control, found ${scrollViews.length}`);
+  }
+  // The screen hands it an async handler, which the tests await.
+  const element = scrollViews[0].props.refreshControl as React.ReactElement<
+    Omit<RefreshControlProps, 'onRefresh'> & { onRefresh: () => Promise<void> }
+  >;
+  if (element.type !== RefreshControl) throw new Error('refreshControl is not a RefreshControl');
+  return element;
+};
 
 const mockUseCirclesQuery = jest.fn();
 const mockRefetch = jest.fn();
@@ -195,7 +212,7 @@ const circlesData = (profile: ReturnType<typeof welcomeProfile> | null) => ({
 const mockQuery = (data: unknown) =>
   mockUseCirclesQuery.mockReturnValue({ data, refetch: mockRefetch });
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -219,15 +236,15 @@ describe('CirclesDashboardScreen', () => {
     mockQuery(circlesData(welcomeProfile()));
   });
 
-  it('wraps the dashboard in the backend feature gate for circles with the people icon', () => {
-    const { getByText } = renderScreen();
+  it('wraps the dashboard in the backend feature gate for circles with the people icon', async () => {
+    const { getByText } = await renderScreen();
 
     expect(getByText('gate Circles')).toBeTruthy();
     expect(getByText('icon people 64')).toBeTruthy();
   });
 
-  it('queries circles cache-first and only when authenticated', () => {
-    renderScreen();
+  it('queries circles cache-first and only when authenticated', async () => {
+    await renderScreen();
     expect(mockUseCirclesQuery).toHaveBeenCalledWith({
       skip: false,
       fetchPolicy: 'cache-first',
@@ -235,15 +252,15 @@ describe('CirclesDashboardScreen', () => {
 
     mockUseIsAuthed.mockReturnValue(false);
     mockQuery(undefined);
-    renderScreen();
+    await renderScreen();
     expect(mockUseCirclesQuery).toHaveBeenLastCalledWith({
       skip: true,
       fetchPolicy: 'cache-first',
     });
   });
 
-  it('shows both circles, the rank message, the logo and the share card when the user has welcomed people', () => {
-    const { getByText, queryByText } = renderScreen();
+  it('shows both circles, the rank message, the logo and the share card when the user has welcomed people', async () => {
+    const { getByText, queryByText } = await renderScreen();
 
     expect(getByText(EXPLAINER_TEXT)).toBeTruthy();
     expect(getByText('circle Inner Circle: 5')).toBeTruthy();
@@ -262,8 +279,8 @@ describe('CirclesDashboardScreen', () => {
     expect(queryByText('invite friends card')).toBeNull();
   });
 
-  it('passes the circle configuration to both circles', () => {
-    renderScreen();
+  it('passes the circle configuration to both circles', async () => {
+    await renderScreen();
 
     const inner = mockCircleProps.find((p) => p.heading === 'Inner Circle');
     const outer = mockCircleProps.find((p) => p.heading === 'Outer Circle');
@@ -287,21 +304,21 @@ describe('CirclesDashboardScreen', () => {
     });
   });
 
-  it('leaves the circle subtitles empty when nothing happened this month', () => {
+  it('leaves the circle subtitles empty when nothing happened this month', async () => {
     mockQuery(
       circlesData(welcomeProfile({ innerCircleThisMonthCount: 0, outerCircleThisMonthCount: 0 })),
     );
 
-    const { getByText } = renderScreen();
+    const { getByText } = await renderScreen();
 
     expect(getByText('subtitle Inner Circle: []')).toBeTruthy();
     expect(getByText('subtitle Outer Circle: []')).toBeTruthy();
   });
 
-  it('uses the dark logo in dark mode', () => {
+  it('uses the dark logo in dark mode', async () => {
     mockModeOverride = 'dark';
 
-    const { getByText, queryByText } = renderScreen();
+    const { getByText, queryByText } = await renderScreen();
 
     expect(getByText('dark-logo-60')).toBeTruthy();
     expect(queryByText('light-logo-60')).toBeNull();
@@ -312,10 +329,10 @@ describe('CirclesDashboardScreen', () => {
     ['me is null', { me: null }],
     ['there is no welcome profile', circlesData(null)],
     ['the inner circle is empty', circlesData(welcomeProfile({ innerCircleAllTimeCount: 0 }))],
-  ])('shows the lonely state with the invite card when %s', (_label, data) => {
+  ])('shows the lonely state with the invite card when %s', async (_label, data) => {
     mockQuery(data);
 
-    const { getByText, queryByText } = renderScreen();
+    const { getByText, queryByText } = await renderScreen();
 
     expect(getByText(LONELY_TEXT)).toBeTruthy();
     expect(getByText(GROUP_EFFORT_TEXT)).toBeTruthy();
@@ -329,10 +346,10 @@ describe('CirclesDashboardScreen', () => {
     expect(mockCircleProps).toHaveLength(0);
   });
 
-  it('lets the introducing circles modal toggle its own visibility', () => {
-    const { getByText, getByTestId } = renderScreen();
+  it('lets the introducing circles modal toggle its own visibility', async () => {
+    const { getByText, getByTestId } = await renderScreen();
 
-    fireEvent.press(getByTestId('introducing-modal'));
+    await fireEvent.press(getByTestId('introducing-modal'));
 
     expect(getByText('introducing modal visible: true')).toBeTruthy();
   });
@@ -344,16 +361,16 @@ describe('CirclesDashboardScreen', () => {
         resolveRefetch = resolve;
       }),
     );
-    renderScreen();
-    expect(screen.UNSAFE_getByType(RefreshControl).props.refreshing).toBe(false);
+    await renderScreen();
+    expect(refreshControl().props.refreshing).toBe(false);
 
     let refreshPromise: Promise<void> = Promise.resolve();
-    act(() => {
-      refreshPromise = screen.UNSAFE_getByType(RefreshControl).props.onRefresh();
+    await act(() => {
+      refreshPromise = refreshControl().props.onRefresh();
     });
 
     expect(mockRefetch).toHaveBeenCalledTimes(1);
-    expect(screen.UNSAFE_getByType(RefreshControl).props.refreshing).toBe(true);
+    expect(refreshControl().props.refreshing).toBe(true);
     expect(mockCircleReset).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -361,7 +378,7 @@ describe('CirclesDashboardScreen', () => {
       await refreshPromise;
     });
 
-    expect(screen.UNSAFE_getByType(RefreshControl).props.refreshing).toBe(false);
+    expect(refreshControl().props.refreshing).toBe(false);
     expect(mockCircleReset).toHaveBeenCalledTimes(2);
     expect(mockCircleReset).toHaveBeenCalledWith('Inner Circle');
     expect(mockCircleReset).toHaveBeenCalledWith('Outer Circle');
@@ -369,21 +386,21 @@ describe('CirclesDashboardScreen', () => {
 
   it('refreshes without resetting anything when no circles are shown', async () => {
     mockQuery(circlesData(null));
-    renderScreen();
+    await renderScreen();
 
     await act(async () => {
-      await screen.UNSAFE_getByType(RefreshControl).props.onRefresh();
+      await refreshControl().props.onRefresh();
     });
 
     expect(mockRefetch).toHaveBeenCalledTimes(1);
     expect(mockCircleReset).not.toHaveBeenCalled();
-    expect(screen.UNSAFE_getByType(RefreshControl).props.refreshing).toBe(false);
+    expect(refreshControl().props.refreshing).toBe(false);
   });
 
-  it('tints the refresh indicator with the primary colour', () => {
-    renderScreen();
+  it('tints the refresh indicator with the primary colour', async () => {
+    await renderScreen();
 
-    const { colors, tintColor } = screen.UNSAFE_getByType(RefreshControl).props;
+    const { colors, tintColor } = refreshControl().props;
     expect(typeof tintColor).toBe('string');
     expect(colors).toEqual([tintColor]);
   });

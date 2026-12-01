@@ -47,60 +47,64 @@ describe('SelectableOptionRow', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<SelectableOptionRow {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<SelectableOptionRow {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays the title', () => {
-      const { getByText } = render(<SelectableOptionRow {...defaultProps} />);
+    it('displays the title', async () => {
+      const { getByText } = await render(<SelectableOptionRow {...defaultProps} />);
 
       expect(getByText('Standard Delivery')).toBeTruthy();
     });
 
-    it('displays the subtitle', () => {
-      const { getByText } = render(<SelectableOptionRow {...defaultProps} />);
+    it('displays the subtitle', async () => {
+      const { getByText } = await render(<SelectableOptionRow {...defaultProps} />);
 
       expect(getByText('5-7 business days')).toBeTruthy();
     });
 
-    it('displays the value', () => {
-      const { getByText } = render(<SelectableOptionRow {...defaultProps} />);
+    it('displays the value', async () => {
+      const { getByText } = await render(<SelectableOptionRow {...defaultProps} />);
 
       expect(getByText('$5.00')).toBeTruthy();
     });
 
-    it('displays the icon', () => {
-      const { getByTestId } = render(<SelectableOptionRow {...defaultProps} />);
+    it('displays the icon', async () => {
+      const { getByTestId } = await render(<SelectableOptionRow {...defaultProps} />);
 
       expect(getByTestId('galoy-icon-bank')).toBeTruthy();
     });
 
-    it('has accessibility role radio', () => {
-      const { getByRole } = render(<SelectableOptionRow {...defaultProps} />);
+    it('has accessibility role radio', async () => {
+      const { getByRole } = await render(<SelectableOptionRow {...defaultProps} />);
 
       expect(getByRole('radio')).toBeTruthy();
     });
   });
 
   describe('props', () => {
-    it('renders selected state', () => {
-      const { getByRole } = render(<SelectableOptionRow {...defaultProps} isSelected={true} />);
+    it('renders selected state', async () => {
+      const { getByRole } = await render(
+        <SelectableOptionRow {...defaultProps} isSelected={true} />,
+      );
 
       const radio = getByRole('radio');
       expect(radio.props.accessibilityState).toEqual({ selected: true });
     });
 
-    it('renders unselected state', () => {
-      const { getByRole } = render(<SelectableOptionRow {...defaultProps} isSelected={false} />);
+    it('renders unselected state', async () => {
+      const { getByRole } = await render(
+        <SelectableOptionRow {...defaultProps} isSelected={false} />,
+      );
 
       const radio = getByRole('radio');
       expect(radio.props.accessibilityState).toEqual({ selected: false });
     });
 
-    it('renders without value', () => {
-      const { queryByText, getByText } = render(
+    it('renders without value', async () => {
+      const { queryByText, getByText } = await render(
         <SelectableOptionRow {...defaultProps} value={undefined} />,
       );
 
@@ -108,8 +112,10 @@ describe('SelectableOptionRow', () => {
       expect(queryByText('$5.00')).toBeNull();
     });
 
-    it('applies custom valueColor', () => {
-      const { getByText } = render(<SelectableOptionRow {...defaultProps} valueColor="#00FF00" />);
+    it('applies custom valueColor', async () => {
+      const { getByText } = await render(
+        <SelectableOptionRow {...defaultProps} valueColor="#00FF00" />,
+      );
 
       const valueElement = getByText('$5.00');
       const flatStyle = Array.isArray(valueElement.props.style)
@@ -121,11 +127,13 @@ describe('SelectableOptionRow', () => {
   });
 
   describe('interactions', () => {
-    it('calls onPress when pressed', () => {
+    it('calls onPress when pressed', async () => {
       const onPress = jest.fn();
-      const { getByRole } = render(<SelectableOptionRow {...defaultProps} onPress={onPress} />);
+      const { getByRole } = await render(
+        <SelectableOptionRow {...defaultProps} onPress={onPress} />,
+      );
 
-      fireEvent.press(getByRole('radio'));
+      await fireEvent.press(getByRole('radio'));
 
       expect(onPress).toHaveBeenCalledTimes(1);
     });

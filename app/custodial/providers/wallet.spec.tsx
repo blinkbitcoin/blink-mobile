@@ -40,11 +40,11 @@ describe('CustodialWalletProvider', () => {
     jest.clearAllMocks();
   });
 
-  it('renders children', () => {
+  it('renders children', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseHomeAuthedQuery.mockReturnValue({ data: null, loading: false, error: null });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <CustodialWalletProvider>
         <Text>child</Text>
       </CustodialWalletProvider>,
@@ -53,28 +53,28 @@ describe('CustodialWalletProvider', () => {
     expect(getByText('child')).toBeTruthy();
   });
 
-  it('returns unavailable when not authenticated', () => {
+  it('returns unavailable when not authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseHomeAuthedQuery.mockReturnValue({ data: null, loading: false, error: null });
 
-    const { result } = renderHook(() => useCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useCustodialWallet(), { wrapper });
 
     expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
     expect(result.current.accountType).toBe(AccountType.Custodial);
     expect(result.current.wallets).toHaveLength(0);
   });
 
-  it('returns loading when query is loading', () => {
+  it('returns loading when query is loading', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHomeAuthedQuery.mockReturnValue({ data: null, loading: true, error: null });
 
-    const { result } = renderHook(() => useCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useCustodialWallet(), { wrapper });
 
     expect(result.current.status).toBe(ActiveWalletStatus.Loading);
     expect(result.current.wallets).toHaveLength(0);
   });
 
-  it('returns error when query errors without data', () => {
+  it('returns error when query errors without data', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHomeAuthedQuery.mockReturnValue({
       data: null,
@@ -82,13 +82,13 @@ describe('CustodialWalletProvider', () => {
       error: new Error('network'),
     });
 
-    const { result } = renderHook(() => useCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useCustodialWallet(), { wrapper });
 
     expect(result.current.status).toBe(ActiveWalletStatus.Error);
     expect(result.current.wallets).toHaveLength(0);
   });
 
-  it('returns ready with wallets when data exists', () => {
+  it('returns ready with wallets when data exists', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHomeAuthedQuery.mockReturnValue({
       data: mockAccountData,
@@ -96,7 +96,7 @@ describe('CustodialWalletProvider', () => {
       error: null,
     });
 
-    const { result } = renderHook(() => useCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useCustodialWallet(), { wrapper });
 
     expect(result.current.status).toBe(ActiveWalletStatus.Ready);
     expect(result.current.accountType).toBe(AccountType.Custodial);
@@ -107,7 +107,7 @@ describe('CustodialWalletProvider', () => {
     expect(result.current.wallets[1].balance.amount).toBe(1500);
   });
 
-  it('returns unavailable when account is null', () => {
+  it('returns unavailable when account is null', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHomeAuthedQuery.mockReturnValue({
       data: { me: null },
@@ -115,17 +115,17 @@ describe('CustodialWalletProvider', () => {
       error: null,
     });
 
-    const { result } = renderHook(() => useCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useCustodialWallet(), { wrapper });
 
     expect(result.current.status).toBe(ActiveWalletStatus.Unavailable);
     expect(result.current.wallets).toHaveLength(0);
   });
 
-  it('skips query when not authenticated', () => {
+  it('skips query when not authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseHomeAuthedQuery.mockReturnValue({ data: null, loading: false, error: null });
 
-    renderHook(() => useCustodialWallet(), { wrapper });
+    await renderHook(() => useCustodialWallet(), { wrapper });
 
     expect(mockUseHomeAuthedQuery).toHaveBeenCalledWith({
       skip: true,
@@ -133,11 +133,11 @@ describe('CustodialWalletProvider', () => {
     });
   });
 
-  it('does not skip query when authenticated', () => {
+  it('does not skip query when authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHomeAuthedQuery.mockReturnValue({ data: null, loading: true, error: null });
 
-    renderHook(() => useCustodialWallet(), { wrapper });
+    await renderHook(() => useCustodialWallet(), { wrapper });
 
     expect(mockUseHomeAuthedQuery).toHaveBeenCalledWith({
       skip: false,
@@ -145,7 +145,7 @@ describe('CustodialWalletProvider', () => {
     });
   });
 
-  it('keeps ready status when loading with existing data', () => {
+  it('keeps ready status when loading with existing data', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHomeAuthedQuery.mockReturnValue({
       data: mockAccountData,
@@ -153,7 +153,7 @@ describe('CustodialWalletProvider', () => {
       error: null,
     });
 
-    const { result } = renderHook(() => useCustodialWallet(), { wrapper });
+    const { result } = await renderHook(() => useCustodialWallet(), { wrapper });
 
     expect(result.current.status).toBe(ActiveWalletStatus.Ready);
     expect(result.current.wallets).toHaveLength(2);

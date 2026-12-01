@@ -35,7 +35,7 @@ describe('ModeSwitchSuccessScreen', () => {
   });
 
   const renderScreen = async () => {
-    const utils = render(
+    const utils = await render(
       <ContextForScreen>
         <ModeSwitchSuccessScreen />
       </ContextForScreen>,
@@ -61,7 +61,7 @@ describe('ModeSwitchSuccessScreen', () => {
   it('returns to the previous screen after the delay', async () => {
     await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -71,7 +71,7 @@ describe('ModeSwitchSuccessScreen', () => {
   it('does not navigate before the delay elapses', async () => {
     await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY - 1);
     });
 

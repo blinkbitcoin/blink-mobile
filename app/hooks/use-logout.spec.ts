@@ -52,7 +52,7 @@ jest.mock('@app/utils/storage/secureStorage', () => ({
 const mockedStore = jest.mocked(KeyStoreWrapper);
 
 const logoutOnce = async (options?: Parameters<ReturnType<typeof useLogout>['logout']>[0]) => {
-  const { result } = renderHook(() => useLogout());
+  const { result } = await renderHook(() => useLogout());
   await result.current.logout(options);
 };
 
@@ -144,7 +144,7 @@ describe('useLogout', () => {
     mockGetDeviceToken.mockResolvedValue('device-token');
     mockLogoutMutation.mockReturnValue(new Promise(() => {}));
 
-    const { result } = renderHook(() => useLogout());
+    const { result } = await renderHook(() => useLogout());
     const signOut = result.current.logout({ token: 'active-token' });
     await jest.advanceTimersByTimeAsync(2000);
     await signOut;

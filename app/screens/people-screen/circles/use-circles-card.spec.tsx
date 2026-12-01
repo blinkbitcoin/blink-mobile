@@ -109,12 +109,12 @@ const Harness = ({ mountImage, onHook }: HarnessProps) => {
   return mountImage ? <View testID="harness">{hook.ShareImg}</View> : null;
 };
 
-const renderCard = ({ mountImage = true } = {}) => {
+const renderCard = async ({ mountImage = true } = {}) => {
   const result: { current?: HookResult } = {};
   const onHook = (hook: HookResult) => {
     result.current = hook;
   };
-  const utils = render(
+  const utils = await render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
         <Harness mountImage={mountImage} onHook={onHook} />
@@ -139,25 +139,25 @@ describe('useCirclesCard', () => {
   });
 
   describe('share image', () => {
-    it('renders nothing when there is no welcome profile', () => {
+    it('renders nothing when there is no welcome profile', async () => {
       mockUseCirclesQuery.mockReturnValue({ data: circlesData(null) });
 
-      const { getByTestId } = renderCard();
+      const { getByTestId } = await renderCard();
 
       expect(getByTestId('harness').children).toHaveLength(0);
       expect(mockCircleProps).toHaveLength(0);
     });
 
-    it('renders nothing while there is no data yet', () => {
+    it('renders nothing while there is no data yet', async () => {
       mockUseCirclesQuery.mockReturnValue({ data: undefined });
 
-      const { getByTestId } = renderCard();
+      const { getByTestId } = await renderCard();
 
       expect(getByTestId('harness').children).toHaveLength(0);
     });
 
-    it("renders the user's lightning address, explainer, rank and call to action", () => {
-      const { getByText } = renderCard();
+    it("renders the user's lightning address, explainer, rank and call to action", async () => {
+      const { getByText } = await renderCard();
 
       expect(getByText('My Blink Circles')).toBeTruthy();
       expect(getByText('alice@blink.sv')).toBeTruthy();
@@ -167,24 +167,24 @@ describe('useCirclesCard', () => {
       expect(getByText('get.blink.sv')).toBeTruthy();
     });
 
-    it('uses the dark logo because the image is always rendered in dark mode', () => {
-      const { getByText, queryByText } = renderCard();
+    it('uses the dark logo because the image is always rendered in dark mode', async () => {
+      const { getByText, queryByText } = await renderCard();
 
       expect(getByText('dark-logo-60')).toBeTruthy();
       expect(queryByText('light-logo-60')).toBeNull();
     });
 
-    it('uses the light logo when the theme reports light mode', () => {
+    it('uses the light logo when the theme reports light mode', async () => {
       mockModeOverride = 'light';
 
-      const { getByText, queryByText } = renderCard();
+      const { getByText, queryByText } = await renderCard();
 
       expect(getByText('light-logo-60')).toBeTruthy();
       expect(queryByText('dark-logo-60')).toBeNull();
     });
 
-    it("draws the inner and outer circles with this month's growth", () => {
-      renderCard();
+    it("draws the inner and outer circles with this month's growth", async () => {
+      await renderCard();
 
       const [inner, outer] = mockCircleProps.slice(-2);
       expect(inner).toEqual({
@@ -211,7 +211,7 @@ describe('useCirclesCard', () => {
       });
     });
 
-    it('leaves the circle subtitles empty when nobody joined this month', () => {
+    it('leaves the circle subtitles empty when nobody joined this month', async () => {
       mockUseCirclesQuery.mockReturnValue({
         data: circlesData({
           ...welcomeProfile,
@@ -220,17 +220,17 @@ describe('useCirclesCard', () => {
         }),
       });
 
-      renderCard();
+      await renderCard();
 
       const [inner, outer] = mockCircleProps.slice(-2);
       expect(inner.subtitle).toBe('');
       expect(outer.subtitle).toBe('');
     });
 
-    it('uses an empty username in the lightning address when the user has none', () => {
+    it('uses an empty username in the lightning address when the user has none', async () => {
       mockUseCirclesQuery.mockReturnValue({ data: circlesData(welcomeProfile, null) });
 
-      const { getByText } = renderCard();
+      const { getByText } = await renderCard();
 
       expect(getByText('@blink.sv')).toBeTruthy();
     });
@@ -239,7 +239,7 @@ describe('useCirclesCard', () => {
   describe('share', () => {
     it('shares the invite link when there is no welcome profile', async () => {
       mockUseCirclesQuery.mockReturnValue({ data: circlesData(null) });
-      const { result } = renderCard();
+      const { result } = await renderCard();
 
       await act(() => result.current.share());
 
@@ -252,7 +252,7 @@ describe('useCirclesCard', () => {
 
     it('shares the bare invite link when there is no data at all', async () => {
       mockUseCirclesQuery.mockReturnValue({ data: undefined });
-      const { result } = renderCard();
+      const { result } = await renderCard();
 
       await act(() => result.current.share());
 
@@ -263,7 +263,7 @@ describe('useCirclesCard', () => {
       mockUseCirclesQuery.mockReturnValue({
         data: circlesData({ ...welcomeProfile, innerCircleAllTimeCount: 0 }),
       });
-      const { result } = renderCard();
+      const { result } = await renderCard();
 
       await act(() => result.current.share());
 
@@ -274,7 +274,7 @@ describe('useCirclesCard', () => {
     });
 
     it('captures the circles image as a jpg and opens the share sheet with it', async () => {
-      const { result } = renderCard();
+      const { result } = await renderCard();
 
       await act(() => result.current.share());
 
@@ -294,7 +294,7 @@ describe('useCirclesCard', () => {
     });
 
     it('does nothing when the share image has not been mounted', async () => {
-      const { result } = renderCard({ mountImage: false });
+      const { result } = await renderCard({ mountImage: false });
 
       await act(() => result.current.share());
 
@@ -305,7 +305,7 @@ describe('useCirclesCard', () => {
 
     it('logs to crashlytics when the user dismisses the share sheet', async () => {
       shareOpen.mockRejectedValue(new Error('User did not share'));
-      const { result } = renderCard();
+      const { result } = await renderCard();
 
       await act(() => result.current.share());
 
@@ -315,7 +315,7 @@ describe('useCirclesCard', () => {
     it('logs to crashlytics when sharing the invite link fails', async () => {
       mockUseCirclesQuery.mockReturnValue({ data: circlesData(null) });
       nativeShareSpy.mockRejectedValue(new Error('boom'));
-      const { result } = renderCard();
+      const { result } = await renderCard();
 
       await act(() => result.current.share());
 

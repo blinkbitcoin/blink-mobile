@@ -3,7 +3,7 @@ import {
   useOrderCardFlow,
 } from '@app/screens/card-screen/order-card-screens/hooks/use-order-card-flow';
 import type { ShippingAddress } from '@app/screens/card-screen/types';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 
 jest.mock('@app/utils/address-metadata', () => ({
   getRegionsByCountry: () => [{ value: 'AL', label: 'Alabama' }],
@@ -48,40 +48,40 @@ describe('useOrderCardFlow', () => {
   });
 
   describe('initial state with existing address', () => {
-    it('starts at Step.Shipping', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('starts at Step.Shipping', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
       expect(result.current.step).toBe(Step.Shipping);
     });
 
-    it('has selectedDelivery as standard', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('has selectedDelivery as standard', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
       expect(result.current.state.selectedDelivery).toBe('standard');
     });
 
-    it('has useRegisteredAddress as true when address exists', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('has useRegisteredAddress as true when address exists', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
       expect(result.current.state.useRegisteredAddress).toBe(true);
     });
 
-    it('has customAddress from initial address', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('has customAddress from initial address', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
       expect(result.current.state.customAddress).toEqual(mockAddress);
     });
   });
 
   describe('initial state with null address', () => {
-    it('has useRegisteredAddress as false when no address', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: null }));
+    it('has useRegisteredAddress as false when no address', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: null }));
 
       expect(result.current.state.useRegisteredAddress).toBe(false);
     });
 
-    it('has default customAddress with country and region when no address', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: null }));
+    it('has default customAddress with country and region when no address', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: null }));
 
       expect(result.current.state.customAddress).toEqual({
         firstName: '',
@@ -97,75 +97,77 @@ describe('useOrderCardFlow', () => {
   });
 
   describe('device location default', () => {
-    it('uses detected country as default when no initial address', () => {
+    it('uses detected country as default when no initial address', async () => {
       mockDeviceLocation.mockReturnValue({ countryCode: 'AR', loading: false });
 
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: null }));
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: null }));
 
       expect(result.current.state.customAddress.countryCode).toBe('AR');
       expect(result.current.state.customAddress.region).toBe('AL');
     });
 
-    it('ignores detected country when initial address is provided', () => {
+    it('ignores detected country when initial address is provided', async () => {
       mockDeviceLocation.mockReturnValue({ countryCode: 'AR', loading: false });
 
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
       expect(result.current.state.customAddress.countryCode).toBe('US');
     });
   });
 
   describe('late initialAddress sync', () => {
-    it('syncs when initialAddress transitions from null to a value', () => {
-      const { result, rerender } = renderHook(
-        ({ initialAddress }) => useOrderCardFlow({ initialAddress }),
+    it('syncs when initialAddress transitions from null to a value', async () => {
+      const { result, rerender } = await renderHook(
+        ({ initialAddress }: { initialAddress: ShippingAddress | null }) =>
+          useOrderCardFlow({ initialAddress }),
         { initialProps: { initialAddress: null as ShippingAddress | null } },
       );
 
       expect(result.current.state.useRegisteredAddress).toBe(false);
 
-      rerender({ initialAddress: mockAddress });
+      await rerender({ initialAddress: mockAddress });
 
       expect(result.current.state.useRegisteredAddress).toBe(true);
       expect(result.current.state.customAddress).toEqual(mockAddress);
     });
 
-    it('does not re-sync if already initialized with an address', () => {
+    it('does not re-sync if already initialized with an address', async () => {
       const newAddress: ShippingAddress = {
         ...mockAddress,
         firstName: 'Different',
       };
 
-      const { result, rerender } = renderHook(
-        ({ initialAddress }) => useOrderCardFlow({ initialAddress }),
+      const { result, rerender } = await renderHook(
+        ({ initialAddress }: { initialAddress: ShippingAddress | null }) =>
+          useOrderCardFlow({ initialAddress }),
         { initialProps: { initialAddress: mockAddress as ShippingAddress | null } },
       );
 
-      rerender({ initialAddress: newAddress });
+      await rerender({ initialAddress: newAddress });
 
       expect(result.current.state.customAddress).toEqual(mockAddress);
     });
   });
 
   describe('toggleUseRegisteredAddress', () => {
-    it('toggles from true to false', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('toggles from true to false', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
-      act(() => {
+      await act(() => {
         result.current.toggleUseRegisteredAddress();
       });
 
       expect(result.current.state.useRegisteredAddress).toBe(false);
     });
 
-    it('toggles back to true', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('toggles back to true', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
-      act(() => {
+      await act(() => {
         result.current.toggleUseRegisteredAddress();
       });
 
-      act(() => {
+      await act(() => {
         result.current.toggleUseRegisteredAddress();
       });
 
@@ -174,8 +176,8 @@ describe('useOrderCardFlow', () => {
   });
 
   describe('setCustomAddress', () => {
-    it('updates custom address', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('updates custom address', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
       const newAddress: ShippingAddress = {
         firstName: 'Joe',
@@ -188,7 +190,7 @@ describe('useOrderCardFlow', () => {
         countryCode: 'US',
       };
 
-      act(() => {
+      await act(() => {
         result.current.setCustomAddress(newAddress);
       });
 
@@ -197,24 +199,24 @@ describe('useOrderCardFlow', () => {
   });
 
   describe('goToNextStep', () => {
-    it('advances from step 1 to step 2', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('advances from step 1 to step 2', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
       expect(result.current.step).toBe(Step.Confirm);
     });
 
-    it('does not advance past step 2', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('does not advance past step 2', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -223,14 +225,14 @@ describe('useOrderCardFlow', () => {
   });
 
   describe('completeFlow', () => {
-    it('allows navigation after completing flow', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('allows navigation after completing flow', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
-      act(() => {
+      await act(() => {
         result.current.completeFlow();
       });
 
@@ -243,33 +245,33 @@ describe('useOrderCardFlow', () => {
   });
 
   describe('navigation listener', () => {
-    it('registers beforeRemove listener on mount', () => {
-      renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('registers beforeRemove listener on mount', async () => {
+      await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
       expect(mockAddListener).toHaveBeenCalledWith('beforeRemove', expect.any(Function));
     });
 
-    it('returns unsubscribe function', () => {
+    it('returns unsubscribe function', async () => {
       const unsubscribe = jest.fn();
       mockAddListener.mockReturnValue(unsubscribe);
 
-      const { unmount } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+      const { unmount } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
-      unmount();
+      await unmount();
 
       expect(unsubscribe).toHaveBeenCalled();
     });
 
-    it('prevents back navigation at step 2', () => {
-      const { result } = renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('prevents back navigation at step 2', async () => {
+      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
       const listener = mockAddListener.mock.calls[mockAddListener.mock.calls.length - 1][1];
       const event = { preventDefault: jest.fn() };
-      act(() => {
+      await act(() => {
         listener(event);
       });
 
@@ -277,8 +279,8 @@ describe('useOrderCardFlow', () => {
       expect(result.current.step).toBe(Step.Shipping);
     });
 
-    it('does not prevent back navigation at step 1', () => {
-      renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+    it('does not prevent back navigation at step 1', async () => {
+      await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
       const listener = mockAddListener.mock.calls[0][1];
       const event = { preventDefault: jest.fn() };

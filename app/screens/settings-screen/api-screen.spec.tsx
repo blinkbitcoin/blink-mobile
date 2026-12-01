@@ -23,8 +23,8 @@ describe('ApiScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('renders API Documentation item', () => {
-    render(
+  it('renders API Documentation item', async () => {
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -33,8 +33,8 @@ describe('ApiScreen', () => {
     expect(screen.getByText(LL.SettingsScreen.apiDocumentation())).toBeTruthy();
   });
 
-  it('renders API Dashboard item', () => {
-    render(
+  it('renders API Dashboard item', async () => {
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -43,39 +43,39 @@ describe('ApiScreen', () => {
     expect(screen.getByText(LL.SettingsScreen.apiDashboard())).toBeTruthy();
   });
 
-  it('opens dashboard link when pressing API Documentation', () => {
-    render(
+  it('opens dashboard link when pressing API Documentation', async () => {
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
     );
 
     const documentationItem = screen.getByText(LL.SettingsScreen.apiDocumentation());
-    fireEvent.press(documentationItem);
+    await fireEvent.press(documentationItem);
 
     expect(Linking.openURL).toHaveBeenCalledWith('https://dashboard.blink.sv');
   });
 
-  it('opens dashboard link when pressing API Dashboard', () => {
-    render(
+  it('opens dashboard link when pressing API Dashboard', async () => {
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
     );
 
     const dashboardItem = screen.getByText(LL.SettingsScreen.apiDashboard());
-    fireEvent.press(dashboardItem);
+    await fireEvent.press(dashboardItem);
 
     expect(Linking.openURL).toHaveBeenCalledWith('https://dashboard.blink.sv');
   });
-  it('navigates to the create key screen when pressing Create key', () => {
-    render(
+  it('navigates to the create key screen when pressing Create key', async () => {
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
     );
 
-    fireEvent.press(screen.getByText(LL.ApiScreen.createKey()));
+    await fireEvent.press(screen.getByText(LL.ApiScreen.createKey()));
 
     expect(mockNavigate).toHaveBeenCalledWith('apiKeyCreateScreen');
   });

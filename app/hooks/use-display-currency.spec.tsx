@@ -1,7 +1,7 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { DisplayCurrency, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUseCurrencyListQuery = jest.fn();
 const mockUseIsAuthed = jest.fn();
@@ -92,7 +92,7 @@ describe('useDisplayCurrency', () => {
   });
 
   describe('moneyAmountToMajorUnitOrSats', () => {
-    it('with 0 digits', () => {
+    it('with 0 digits', async () => {
       setCurrencyList([{ id: 'JPY', symbol: '¥', fractionDigits: 0 }]);
       mockToDisplayMoneyAmount.mockImplementation((amount: number) => ({
         amount,
@@ -101,7 +101,7 @@ describe('useDisplayCurrency', () => {
       }));
       setPriceConversion({ displayCurrency: 'JPY' });
 
-      const { result } = renderHook(() => useDisplayCurrency());
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const res = result.current.moneyAmountToMajorUnitOrSats({
         amount: 100,
@@ -112,7 +112,7 @@ describe('useDisplayCurrency', () => {
       expect(res).toBe(100);
     });
 
-    it('with 2 digits', () => {
+    it('with 2 digits', async () => {
       mockToDisplayMoneyAmount.mockImplementation((amount: number) => ({
         amount,
         currency: DisplayCurrency,
@@ -120,7 +120,7 @@ describe('useDisplayCurrency', () => {
       }));
       setPriceConversion({ displayCurrency: 'NGN' });
 
-      const { result } = renderHook(() => useDisplayCurrency());
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const res = result.current.moneyAmountToMajorUnitOrSats({
         amount: 10,
@@ -131,24 +131,24 @@ describe('useDisplayCurrency', () => {
       expect(res).toBe(0.1);
     });
 
-    it('should convert BTC to sats', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should convert BTC to sats', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const amount = result.current.moneyAmountToMajorUnitOrSats(toBtcMoneyAmount(1000));
 
       expect(amount).toBe(1000);
     });
 
-    it('should convert USD cents to dollars', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should convert USD cents to dollars', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const amount = result.current.moneyAmountToMajorUnitOrSats(toUsdMoneyAmount(10000));
 
       expect(amount).toBe(100);
     });
 
-    it('should convert display currency minor units to major units', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should convert display currency minor units to major units', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const amount = result.current.moneyAmountToMajorUnitOrSats({
         amount: 10000,
@@ -160,12 +160,12 @@ describe('useDisplayCurrency', () => {
     });
   });
 
-  it('unAuthed should return default value', () => {
+  it('unAuthed should return default value', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     setCurrencyList([]);
     setPriceConversion({ displayCurrency: 'USD' });
 
-    const { result } = renderHook(() => useDisplayCurrency());
+    const { result } = await renderHook(() => useDisplayCurrency());
 
     expect(result.current).toMatchObject({
       fractionDigits: 2,
@@ -174,11 +174,11 @@ describe('useDisplayCurrency', () => {
     });
   });
 
-  it('authed but empty query should return default value', () => {
+  it('authed but empty query should return default value', async () => {
     setCurrencyList([]);
     setPriceConversion({ displayCurrency: 'USD' });
 
-    const { result } = renderHook(() => useDisplayCurrency());
+    const { result } = await renderHook(() => useDisplayCurrency());
 
     expect(result.current).toMatchObject({
       fractionDigits: 2,
@@ -187,7 +187,7 @@ describe('useDisplayCurrency', () => {
     });
   });
 
-  it('authed should return NGN from mock', () => {
+  it('authed should return NGN from mock', async () => {
     setCurrencyList([{ id: 'NGN', symbol: '₦', fractionDigits: 2 }]);
     mockToDisplayMoneyAmount.mockImplementation((amount: number) => ({
       amount,
@@ -196,7 +196,7 @@ describe('useDisplayCurrency', () => {
     }));
     setPriceConversion({ displayCurrency: 'NGN' });
 
-    const { result } = renderHook(() => useDisplayCurrency());
+    const { result } = await renderHook(() => useDisplayCurrency());
 
     expect(result.current).toMatchObject({
       fractionDigits: 2,
@@ -206,8 +206,8 @@ describe('useDisplayCurrency', () => {
   });
 
   describe('formatMoneyAmount', () => {
-    it('should format BTC amount with sats suffix', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should format BTC amount with sats suffix', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatMoneyAmount({
         moneyAmount: toBtcMoneyAmount(1000),
@@ -216,8 +216,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('1,000 SAT');
     });
 
-    it('should format USD amount with symbol and decimals', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should format USD amount with symbol and decimals', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatMoneyAmount({
         moneyAmount: toUsdMoneyAmount(50000),
@@ -226,8 +226,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('$500.00');
     });
 
-    it('should format display currency amount with symbol', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should format display currency amount with symbol', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatMoneyAmount({
         moneyAmount: { amount: 10000, currency: DisplayCurrency, currencyCode: 'USD' },
@@ -236,8 +236,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('$100.00');
     });
 
-    it('should return empty string for NaN amount', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return empty string for NaN amount', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatMoneyAmount({
         moneyAmount: toBtcMoneyAmount(NaN),
@@ -246,8 +246,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('');
     });
 
-    it('should format without symbol when noSymbol is true', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should format without symbol when noSymbol is true', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatMoneyAmount({
         moneyAmount: toUsdMoneyAmount(10000),
@@ -257,8 +257,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('100.00');
     });
 
-    it('should format without suffix for BTC when noSuffix is true', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should format without suffix for BTC when noSuffix is true', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatMoneyAmount({
         moneyAmount: toBtcMoneyAmount(500),
@@ -268,8 +268,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('500');
     });
 
-    it('should add approximate prefix when isApproximate is true', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should add approximate prefix when isApproximate is true', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatMoneyAmount({
         moneyAmount: toUsdMoneyAmount(10000),
@@ -279,8 +279,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toContain('~');
     });
 
-    it('should return currency sync issue message when currency code mismatch', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return currency sync issue message when currency code mismatch', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatMoneyAmount({
         moneyAmount: { amount: 10000, currency: DisplayCurrency, currencyCode: 'EUR' },
@@ -289,8 +289,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('Currency sync issue');
     });
 
-    it('should format negative amounts with minus sign', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should format negative amounts with minus sign', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatMoneyAmount({
         moneyAmount: toUsdMoneyAmount(-10000),
@@ -301,8 +301,8 @@ describe('useDisplayCurrency', () => {
   });
 
   describe('formatCurrency', () => {
-    it('should format currency with symbol from currency list', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should format currency with symbol from currency list', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatCurrency({
         amountInMajorUnits: 100,
@@ -312,8 +312,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('€100.00');
     });
 
-    it('should use currency code as symbol for unknown currency', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should use currency code as symbol for unknown currency', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatCurrency({
         amountInMajorUnits: 50,
@@ -323,8 +323,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('GBP50.00');
     });
 
-    it('should format without sign when withSign is false', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should format without sign when withSign is false', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatCurrency({
         amountInMajorUnits: -100,
@@ -335,8 +335,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('$100.00');
     });
 
-    it('should append currency code when provided', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should append currency code when provided', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatCurrency({
         amountInMajorUnits: 100,
@@ -347,7 +347,7 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('$100.00 USD');
     });
 
-    it('constructs at most one Intl.NumberFormat per fraction-digit count', () => {
+    it('constructs at most one Intl.NumberFormat per fraction-digit count', async () => {
       // 7 fraction digits is used by no other test in this file, so the
       // module-level formatter cache is cold on the first run and warm after.
       setCurrencyList([
@@ -356,7 +356,7 @@ describe('useDisplayCurrency', () => {
       ]);
       numberFormatSpy = jest.spyOn(Intl, 'NumberFormat');
 
-      const { result } = renderHook(() => useDisplayCurrency());
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = Array.from({ length: 25 }, (_, index) =>
         result.current.formatCurrency({
@@ -370,7 +370,7 @@ describe('useDisplayCurrency', () => {
       expect(formatted[24]).toBe('¤24.0000000');
     });
 
-    it('keeps interleaved fraction-digit counts on their own formatter', () => {
+    it('keeps interleaved fraction-digit counts on their own formatter', async () => {
       // The cache is keyed on fraction digits alone. Two currencies formatted
       // alternately is what catches a key that stops distinguishing them, since
       // both would then read back through whichever formatter was built first.
@@ -380,7 +380,7 @@ describe('useDisplayCurrency', () => {
       ]);
       numberFormatSpy = jest.spyOn(Intl, 'NumberFormat');
 
-      const { result } = renderHook(() => useDisplayCurrency());
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = Array.from({ length: 8 }, (_, index) =>
         result.current.formatCurrency({
@@ -397,16 +397,16 @@ describe('useDisplayCurrency', () => {
   });
 
   describe('getCurrencySymbol', () => {
-    it('should return symbol for currency in list', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return symbol for currency in list', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const symbol = result.current.getCurrencySymbol({ currency: 'EUR' });
 
       expect(symbol).toBe('€');
     });
 
-    it('should return currency code as symbol for unknown currency', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return currency code as symbol for unknown currency', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const symbol = result.current.getCurrencySymbol({ currency: 'JPY' });
 
@@ -415,27 +415,27 @@ describe('useDisplayCurrency', () => {
   });
 
   describe('getFractionDigits', () => {
-    it('should return the fraction digits of a currency in the list', () => {
+    it('should return the fraction digits of a currency in the list', async () => {
       setCurrencyList([{ id: 'JPY', symbol: '¥', fractionDigits: 0 }]);
 
-      const { result } = renderHook(() => useDisplayCurrency());
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       expect(result.current.getFractionDigits({ currency: 'JPY' })).toBe(0);
     });
 
-    it('should fall back to 2 fraction digits for an unknown currency', () => {
+    it('should fall back to 2 fraction digits for an unknown currency', async () => {
       setCurrencyList([{ id: 'JPY', symbol: '¥', fractionDigits: 0 }]);
 
-      const { result } = renderHook(() => useDisplayCurrency());
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       expect(result.current.getFractionDigits({ currency: 'XYZ' })).toBe(2);
     });
   });
 
-  it('falls back to the default display currency while the currency list has no data', () => {
+  it('falls back to the default display currency while the currency list has no data', async () => {
     mockUseCurrencyListQuery.mockReturnValue({ data: undefined });
 
-    const { result } = renderHook(() => useDisplayCurrency());
+    const { result } = await renderHook(() => useDisplayCurrency());
 
     expect(result.current).toMatchObject({
       fractionDigits: 2,
@@ -446,8 +446,8 @@ describe('useDisplayCurrency', () => {
   });
 
   describe('getSecondaryAmountIfCurrencyIsDifferent', () => {
-    it('should return undefined when wallet currency matches display currency', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return undefined when wallet currency matches display currency', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const secondaryAmount = result.current.getSecondaryAmountIfCurrencyIsDifferent({
         primaryAmount: toUsdMoneyAmount(10000),
@@ -458,8 +458,8 @@ describe('useDisplayCurrency', () => {
       expect(secondaryAmount).toBeUndefined();
     });
 
-    it('should return wallet amount when primary is display currency', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return wallet amount when primary is display currency', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const walletAmount = toBtcMoneyAmount(1000);
       const secondaryAmount = result.current.getSecondaryAmountIfCurrencyIsDifferent({
@@ -471,8 +471,8 @@ describe('useDisplayCurrency', () => {
       expect(secondaryAmount).toBe(walletAmount);
     });
 
-    it('should return display amount when primary is wallet currency', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return display amount when primary is wallet currency', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const displayAmount = {
         amount: 10000,
@@ -490,8 +490,8 @@ describe('useDisplayCurrency', () => {
   });
 
   describe('formatDisplayAndWalletAmount', () => {
-    it('should format with secondary amount when currencies differ', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should format with secondary amount when currencies differ', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatDisplayAndWalletAmount({
         primaryAmount: toBtcMoneyAmount(1000),
@@ -503,8 +503,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toContain(')');
     });
 
-    it('should format without secondary amount when currencies match', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should format without secondary amount when currencies match', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatDisplayAndWalletAmount({
         primaryAmount: toUsdMoneyAmount(10000),
@@ -515,8 +515,8 @@ describe('useDisplayCurrency', () => {
       expect(formatted).not.toContain('(');
     });
 
-    it('should use display amount as primary when primary is not provided', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should use display amount as primary when primary is not provided', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.formatDisplayAndWalletAmount({
         displayAmount: { amount: 10000, currency: DisplayCurrency, currencyCode: 'USD' },
@@ -528,10 +528,10 @@ describe('useDisplayCurrency', () => {
   });
 
   describe('moneyAmountToDisplayCurrencyString', () => {
-    it('should return undefined when convertMoneyAmount is not available', () => {
+    it('should return undefined when convertMoneyAmount is not available', async () => {
       setPriceConversion({ displayCurrency: 'USD' });
 
-      const { result } = renderHook(() => useDisplayCurrency());
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.moneyAmountToDisplayCurrencyString({
         moneyAmount: toBtcMoneyAmount(1000),
@@ -540,7 +540,7 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBeUndefined();
     });
 
-    it('should convert and format money amount to display currency', () => {
+    it('should convert and format money amount to display currency', async () => {
       mockConvertMoneyAmount.mockImplementation(() => ({
         amount: 10000,
         currency: DisplayCurrency,
@@ -551,7 +551,7 @@ describe('useDisplayCurrency', () => {
         convertMoneyAmount: mockConvertMoneyAmount,
       });
 
-      const { result } = renderHook(() => useDisplayCurrency());
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.moneyAmountToDisplayCurrencyString({
         moneyAmount: toBtcMoneyAmount(1000),
@@ -560,7 +560,7 @@ describe('useDisplayCurrency', () => {
       expect(formatted).toBe('$100');
     });
 
-    it('should include approximate prefix when isApproximate is true', () => {
+    it('should include approximate prefix when isApproximate is true', async () => {
       mockConvertMoneyAmount.mockImplementation(() => ({
         amount: 10000,
         currency: DisplayCurrency,
@@ -571,7 +571,7 @@ describe('useDisplayCurrency', () => {
         convertMoneyAmount: mockConvertMoneyAmount,
       });
 
-      const { result } = renderHook(() => useDisplayCurrency());
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const formatted = result.current.moneyAmountToDisplayCurrencyString({
         moneyAmount: toBtcMoneyAmount(1000),
@@ -583,8 +583,8 @@ describe('useDisplayCurrency', () => {
   });
 
   describe('currency info', () => {
-    it('should return correct info for USD', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return correct info for USD', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       expect(result.current.currencyInfo[WalletCurrency.Usd]).toEqual({
         symbol: '$',
@@ -594,8 +594,8 @@ describe('useDisplayCurrency', () => {
       });
     });
 
-    it('should return correct info for BTC', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return correct info for BTC', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       expect(result.current.currencyInfo[WalletCurrency.Btc]).toEqual({
         symbol: '',
@@ -605,8 +605,8 @@ describe('useDisplayCurrency', () => {
       });
     });
 
-    it('should return correct info for display currency', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return correct info for display currency', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       const info = result.current.currencyInfo[DisplayCurrency];
 
@@ -617,26 +617,26 @@ describe('useDisplayCurrency', () => {
   });
 
   describe('properties', () => {
-    it('should return correct fraction digits', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return correct fraction digits', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       expect(result.current.fractionDigits).toBe(2);
     });
 
-    it('should return correct fiat symbol', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return correct fiat symbol', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       expect(result.current.fiatSymbol).toBe('$');
     });
 
-    it('should return correct display currency', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return correct display currency', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       expect(result.current.displayCurrency).toBe('USD');
     });
 
-    it('should return zero display amount', () => {
-      const { result } = renderHook(() => useDisplayCurrency());
+    it('should return zero display amount', async () => {
+      const { result } = await renderHook(() => useDisplayCurrency());
 
       expect(result.current.zeroDisplayAmount).toEqual({
         amount: 0,

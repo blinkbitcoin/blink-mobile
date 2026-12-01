@@ -38,66 +38,66 @@ describe('useReusablePendingWallet', () => {
     mockReloadSelfCustodialAccounts.mockResolvedValue(undefined);
   });
 
-  it('returns the pending wallet when it still exists on the device', () => {
+  it('returns the pending wallet when it still exists on the device', async () => {
     mockPendingForActiveAccount = 'sc-account-1';
     mockRegistryAccounts = [{ id: 'custodial-1' }, { id: 'sc-account-1' }];
 
-    const { result } = renderHook(() => useReusablePendingWallet());
+    const { result } = await renderHook(() => useReusablePendingWallet());
 
     expect(result.current.reusablePendingAccountId).toBe('sc-account-1');
   });
 
-  it('returns null when the pending record survives but its wallet is gone', () => {
+  it('returns null when the pending record survives but its wallet is gone', async () => {
     mockPendingForActiveAccount = 'sc-account-1';
     mockRegistryAccounts = [{ id: 'custodial-1' }];
 
-    const { result } = renderHook(() => useReusablePendingWallet());
+    const { result } = await renderHook(() => useReusablePendingWallet());
 
     expect(result.current.reusablePendingAccountId).toBeNull();
   });
 
-  it('returns null when no wallet is pending for the active account', () => {
+  it('returns null when no wallet is pending for the active account', async () => {
     mockRegistryAccounts = [{ id: 'custodial-1' }, { id: 'sc-account-1' }];
 
-    const { result } = renderHook(() => useReusablePendingWallet());
+    const { result } = await renderHook(() => useReusablePendingWallet());
 
     expect(result.current.reusablePendingAccountId).toBeNull();
   });
 
-  it('reports loading while the pending record is still being read', () => {
+  it('reports loading while the pending record is still being read', async () => {
     mockPendingLoading = true;
 
-    const { result } = renderHook(() => useReusablePendingWallet());
+    const { result } = await renderHook(() => useReusablePendingWallet());
 
     expect(result.current.loading).toBe(true);
   });
 
-  it('reports loading while the account registry is still being read', () => {
+  it('reports loading while the account registry is still being read', async () => {
     mockRegistryLoading = true;
 
-    const { result } = renderHook(() => useReusablePendingWallet());
+    const { result } = await renderHook(() => useReusablePendingWallet());
 
     expect(result.current.loading).toBe(true);
   });
 
-  it('settles to not loading once both sources have read', () => {
-    const { result } = renderHook(() => useReusablePendingWallet());
+  it('settles to not loading once both sources have read', async () => {
+    const { result } = await renderHook(() => useReusablePendingWallet());
 
     expect(result.current.loading).toBe(false);
   });
 
   /** The gate must not read a failed record read as "no wallet to reuse" — that is the
    *  wiped-device signature, and it ends at terminal support. */
-  it("surfaces the pending record's read error", () => {
+  it("surfaces the pending record's read error", async () => {
     mockPendingHasError = true;
 
-    const { result } = renderHook(() => useReusablePendingWallet());
+    const { result } = await renderHook(() => useReusablePendingWallet());
 
     expect(result.current.hasError).toBe(true);
   });
 
   it('reloads both halves of the predicate on refetch', async () => {
-    const { result } = renderHook(() => useReusablePendingWallet());
+    const { result } = await renderHook(() => useReusablePendingWallet());
 
     await result.current.refetch();
 

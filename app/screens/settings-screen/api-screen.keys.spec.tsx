@@ -64,7 +64,7 @@ describe('ApiScreen', () => {
   });
 
   it('renders an active key with scopes and expiry', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -78,7 +78,7 @@ describe('ApiScreen', () => {
   it('renders expiry date for keys that expire', async () => {
     apiKeysQueryMock.mockReturnValue(makeQueryResult([makeApiKey({ expiresAt: 1897776000 })]));
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -98,7 +98,7 @@ describe('ApiScreen', () => {
       ]),
     );
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -108,7 +108,7 @@ describe('ApiScreen', () => {
     expect(screen.getByText(/Expired/)).toBeTruthy();
 
     const alertSpy = jest.spyOn(Alert, 'alert');
-    fireEvent.press(screen.getByTestId('Old key-right'));
+    await fireEvent.press(screen.getByTestId('Old key-right'));
     expect(alertSpy).not.toHaveBeenCalled();
   });
 
@@ -119,7 +119,7 @@ describe('ApiScreen', () => {
       ]),
     );
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -140,7 +140,7 @@ describe('ApiScreen', () => {
       ]),
     );
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -155,7 +155,7 @@ describe('ApiScreen', () => {
   it('keeps the create row available while the key list is loading', async () => {
     apiKeysQueryMock.mockReturnValue({ loading: true, error: undefined, data: undefined });
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -167,7 +167,7 @@ describe('ApiScreen', () => {
   it('shows the empty state and the create row when there are no keys', async () => {
     apiKeysQueryMock.mockReturnValue(makeQueryResult([]));
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -180,14 +180,14 @@ describe('ApiScreen', () => {
   it('revokes a key after confirming the alert', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
     );
 
     await screen.findByText('BTCPay');
-    fireEvent.press(screen.getByTestId('BTCPay-right'));
+    await fireEvent.press(screen.getByTestId('BTCPay-right'));
 
     expect(alertSpy).toHaveBeenCalledWith(
       LL.ApiScreen.revokeTitle(),
@@ -219,14 +219,14 @@ describe('ApiScreen', () => {
     apiKeyRevokeMock.mockRejectedValueOnce(new Error('boom'));
     const alertSpy = jest.spyOn(Alert, 'alert');
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
     );
 
     await screen.findByText('BTCPay');
-    fireEvent.press(screen.getByTestId('BTCPay-right'));
+    await fireEvent.press(screen.getByTestId('BTCPay-right'));
 
     const buttons = alertSpy.mock.calls[0][2] as AlertButton[];
     buttons.find((button) => button.style === 'destructive')?.onPress?.();
@@ -248,7 +248,7 @@ describe('ApiScreen', () => {
       data: undefined,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,

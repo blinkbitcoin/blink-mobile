@@ -82,7 +82,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('renders without crashing', async () => {
-      const { toJSON } = render(
+      const { toJSON } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -94,7 +94,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays transaction amount', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -107,7 +107,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays merchant name', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -120,7 +120,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays status badge', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -141,7 +141,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays card information title', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -153,7 +153,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays formatted transaction time', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -165,7 +165,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays transaction ID', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -186,7 +186,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays merchant information title', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -207,7 +207,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays currency conversion title', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -228,7 +228,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays warning title', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -240,7 +240,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays warning description', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -265,7 +265,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('shows toast and navigates back for invalid transaction ID', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -281,7 +281,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('does not display transaction details for invalid ID', async () => {
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -303,7 +303,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays completed status badge', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -315,7 +315,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays different merchant for transaction 2', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -328,7 +328,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays different amount for transaction 2', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -341,7 +341,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays different payment method for transaction 2', async () => {
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -363,7 +363,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays amount label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -375,7 +375,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays time label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -387,7 +387,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays merchant label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -399,7 +399,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays category label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -411,7 +411,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays location label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -423,7 +423,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays bitcoin rate label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -435,7 +435,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays bitcoin spent label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -447,7 +447,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('displays conversion fee label', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -468,7 +468,7 @@ describe('CardTransactionDetailsScreen', () => {
     });
 
     it('splits the help text around a support team link', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -482,7 +482,7 @@ describe('CardTransactionDetailsScreen', () => {
 
     it('opens a mail to the feedback address when support team is pressed', async () => {
       const openURLSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardTransactionDetailsScreen />
         </ContextForScreen>,
@@ -491,7 +491,7 @@ describe('CardTransactionDetailsScreen', () => {
       await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByText('support team'));
+        await fireEvent.press(getByText('support team'));
       });
 
       expect(openURLSpy).toHaveBeenCalledTimes(1);

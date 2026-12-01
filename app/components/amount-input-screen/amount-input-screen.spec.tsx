@@ -116,22 +116,22 @@ const cents = (amount: number): Amount => ({
 
 const ui = () => mockUiProps;
 
-const pressKeys = (...keys: Key[]) => {
-  for (const key of keys) act(() => ui().onKeyPress(key));
+const pressKeys = async (...keys: Key[]) => {
+  for (const key of keys) await act(() => ui().onKeyPress(key));
 };
 
 /** Presses the submit button; fails the test if the screen offers none. */
-const pressSetAmount = () => {
+const pressSetAmount = async () => {
   const { onSetAmountPress } = ui();
   expect(onSetAmountPress).toBeDefined();
-  act(() => onSetAmountPress?.());
+  await act(() => onSetAmountPress?.());
 };
 
 /** Toggles the primary currency; fails the test if the screen offers no toggle. */
-const pressToggleCurrency = () => {
+const pressToggleCurrency = async () => {
   const { onToggleCurrency } = ui();
   expect(onToggleCurrency).toBeDefined();
-  act(() => onToggleCurrency?.());
+  await act(() => onToggleCurrency?.());
 };
 
 describe('AmountInputScreen', () => {
@@ -149,8 +149,8 @@ describe('AmountInputScreen', () => {
   });
 
   describe('starting amount', () => {
-    it('starts empty in display currency without an amount or a preference', () => {
-      render(
+    it('starts empty in display currency without an amount or a preference', async () => {
+      await render(
         <AmountInputScreen
           walletCurrency={WalletCurrency.Btc}
           convertMoneyAmount={convertMoneyAmount}
@@ -163,10 +163,10 @@ describe('AmountInputScreen', () => {
       expect(ui().disabledKeys).toEqual(new Set([Key.Backspace]));
     });
 
-    it('starts in display currency when that was the last one used', () => {
+    it('starts in display currency when that was the last one used', async () => {
       mockPreferred.data = { preferredAmountCurrency: 'display' };
 
-      render(
+      await render(
         <AmountInputScreen
           walletCurrency={WalletCurrency.Btc}
           convertMoneyAmount={convertMoneyAmount}
@@ -176,10 +176,10 @@ describe('AmountInputScreen', () => {
       expect(ui().primaryCurrencyCode).toBe('EUR');
     });
 
-    it('starts in the wallet currency when that was the last one used', () => {
+    it('starts in the wallet currency when that was the last one used', async () => {
       mockPreferred.data = { preferredAmountCurrency: 'default' };
 
-      render(
+      await render(
         <AmountInputScreen
           walletCurrency={WalletCurrency.Btc}
           convertMoneyAmount={convertMoneyAmount}
@@ -192,10 +192,10 @@ describe('AmountInputScreen', () => {
       expect(ui().disabledKeys).toEqual(new Set([Key.Backspace, Key.Decimal]));
     });
 
-    it('lets the preference win over an initial amount without an amount', () => {
+    it('lets the preference win over an initial amount without an amount', async () => {
       mockPreferred.data = { preferredAmountCurrency: 'default' };
 
-      render(
+      await render(
         <AmountInputScreen
           initialAmount={{ currency: DisplayCurrency, currencyCode: 'EUR' } as Amount}
           walletCurrency={WalletCurrency.Usd}
@@ -210,10 +210,10 @@ describe('AmountInputScreen', () => {
     // Looks off: with no preference, an initial amount whose amount is missing
     // is used as the starting state anyway, and reading its amount crashes the
     // render instead of falling back to the zero display amount.
-    it('crashes on an initial amount without an amount when there is no preference', () => {
+    it('crashes on an initial amount without an amount when there is no preference', async () => {
       const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
-      expect(() =>
+      await expect(
         render(
           <AmountInputScreen
             initialAmount={{ currency: WalletCurrency.Btc, currencyCode: 'SAT' } as Amount}
@@ -221,15 +221,15 @@ describe('AmountInputScreen', () => {
             convertMoneyAmount={convertMoneyAmount}
           />,
         ),
-      ).toThrow(TypeError);
+      ).rejects.toThrow(TypeError);
 
       consoleError.mockRestore();
     });
 
-    it('uses the initial amount over the preference', () => {
+    it('uses the initial amount over the preference', async () => {
       mockPreferred.data = { preferredAmountCurrency: 'display' };
 
-      render(
+      await render(
         <AmountInputScreen
           initialAmount={sats(1500)}
           walletCurrency={WalletCurrency.Btc}
@@ -241,8 +241,8 @@ describe('AmountInputScreen', () => {
       expect(ui().primaryCurrencyFormattedAmount).toBe('1,500 SAT');
     });
 
-    it('shows a cent amount below one unit with its leading zeros', () => {
-      render(
+    it('shows a cent amount below one unit with its leading zeros', async () => {
+      await render(
         <AmountInputScreen
           initialAmount={cents(5)}
           walletCurrency={WalletCurrency.Btc}
@@ -254,8 +254,8 @@ describe('AmountInputScreen', () => {
       expect(ui().disabledKeys).toEqual(new Set([Key.Decimal]));
     });
 
-    it('splits a larger cent amount into units and cents', () => {
-      render(
+    it('splits a larger cent amount into units and cents', async () => {
+      await render(
         <AmountInputScreen
           initialAmount={cents(123456)}
           walletCurrency={WalletCurrency.Btc}
@@ -281,8 +281,8 @@ describe('AmountInputScreen', () => {
 
       // Pinned as-is: with the fraction hidden, an amount below one unit shows
       // as a bare "0" and its minor units are lost from the number pad.
-      it('shows an amount below one unit as 0', () => {
-        render(
+      it('shows an amount below one unit as 0', async () => {
+        await render(
           <AmountInputScreen
             initialAmount={{ amount: 5, currency: DisplayCurrency, currencyCode: 'JPY' }}
             walletCurrency={WalletCurrency.Btc}
@@ -294,8 +294,8 @@ describe('AmountInputScreen', () => {
         expect(ui().disabledKeys).toEqual(new Set([Key.Decimal]));
       });
 
-      it('drops the minor units of a larger amount', () => {
-        render(
+      it('drops the minor units of a larger amount', async () => {
+        await render(
           <AmountInputScreen
             initialAmount={{
               amount: 12345,
@@ -311,8 +311,8 @@ describe('AmountInputScreen', () => {
       });
     });
 
-    it('follows a new initial amount passed in later', () => {
-      const { rerender } = render(
+    it('follows a new initial amount passed in later', async () => {
+      const { rerender } = await render(
         <AmountInputScreen
           initialAmount={sats(10)}
           walletCurrency={WalletCurrency.Btc}
@@ -320,7 +320,7 @@ describe('AmountInputScreen', () => {
         />,
       );
 
-      rerender(
+      await rerender(
         <AmountInputScreen
           initialAmount={cents(250)}
           walletCurrency={WalletCurrency.Btc}
@@ -334,9 +334,9 @@ describe('AmountInputScreen', () => {
   });
 
   describe('typing an amount', () => {
-    const renderAndSubmit = (initialAmount?: Amount) => {
+    const renderAndSubmit = async (initialAmount?: Amount) => {
       const setAmount = jest.fn();
-      render(
+      await render(
         <AmountInputScreen
           initialAmount={initialAmount}
           setAmount={setAmount}
@@ -347,64 +347,64 @@ describe('AmountInputScreen', () => {
       return setAmount;
     };
 
-    it('turns typed units and cents into a minor-unit amount', () => {
-      const setAmount = renderAndSubmit();
+    it('turns typed units and cents into a minor-unit amount', async () => {
+      const setAmount = await renderAndSubmit();
 
-      pressKeys(Key[1], Key[2], Key.Decimal, Key[3], Key[4]);
+      await pressKeys(Key[1], Key[2], Key.Decimal, Key[3], Key[4]);
       expect(ui().primaryCurrencyFormattedAmount).toBe('12.34');
-      pressSetAmount();
+      await pressSetAmount();
 
       expect(setAmount).toHaveBeenCalledWith(cents(1234));
     });
 
-    it('pads a single typed cent digit to tens of cents', () => {
-      const setAmount = renderAndSubmit();
+    it('pads a single typed cent digit to tens of cents', async () => {
+      const setAmount = await renderAndSubmit();
 
-      pressKeys(Key[3], Key.Decimal, Key[5]);
-      pressSetAmount();
+      await pressKeys(Key[3], Key.Decimal, Key[5]);
+      await pressSetAmount();
 
       expect(setAmount).toHaveBeenCalledWith(cents(350));
     });
 
-    it('turns typed sats into the same number of sats', () => {
-      const setAmount = renderAndSubmit(sats(0));
+    it('turns typed sats into the same number of sats', async () => {
+      const setAmount = await renderAndSubmit(sats(0));
 
-      pressKeys(Key[4], Key[2]);
-      pressSetAmount();
+      await pressKeys(Key[4], Key[2]);
+      await pressSetAmount();
 
       expect(setAmount).toHaveBeenCalledWith(sats(42));
     });
 
-    it('removes the last digit on backspace', () => {
-      renderAndSubmit(sats(0));
+    it('removes the last digit on backspace', async () => {
+      await renderAndSubmit(sats(0));
 
-      pressKeys(Key[4], Key[2], Key.Backspace);
+      await pressKeys(Key[4], Key[2], Key.Backspace);
 
       expect(ui().primaryCurrencyFormattedAmount).toBe('4 SAT');
     });
 
-    it("takes a pasted number, rounded to the currency's decimals", () => {
-      const setAmount = renderAndSubmit();
+    it("takes a pasted number, rounded to the currency's decimals", async () => {
+      const setAmount = await renderAndSubmit();
 
-      act(() => ui().onPaste(7.129));
+      await act(() => ui().onPaste(7.129));
       expect(ui().primaryCurrencyFormattedAmount).toBe('7.13');
-      pressSetAmount();
+      await pressSetAmount();
 
       expect(setAmount).toHaveBeenCalledWith(cents(713));
     });
 
-    it('empties the amount on clear', () => {
-      renderAndSubmit(cents(999));
+    it('empties the amount on clear', async () => {
+      await renderAndSubmit(cents(999));
 
-      act(() => ui().onClearAmount());
+      await act(() => ui().onClearAmount());
 
       expect(ui().primaryCurrencyFormattedAmount).toBe('');
     });
   });
 
   describe('submitting', () => {
-    it('offers no submit without a setAmount callback', () => {
-      render(
+    it('offers no submit without a setAmount callback', async () => {
+      await render(
         <AmountInputScreen
           walletCurrency={WalletCurrency.Btc}
           convertMoneyAmount={convertMoneyAmount}
@@ -415,9 +415,9 @@ describe('AmountInputScreen', () => {
       expect(ui().setAmountDisabled).toBe(false);
     });
 
-    it('remembers display currency as the preferred one', () => {
+    it('remembers display currency as the preferred one', async () => {
       const setAmount = jest.fn();
-      render(
+      await render(
         <AmountInputScreen
           initialAmount={cents(100)}
           setAmount={setAmount}
@@ -426,7 +426,7 @@ describe('AmountInputScreen', () => {
         />,
       );
 
-      pressSetAmount();
+      await pressSetAmount();
 
       expect(mockWriteQuery).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -436,8 +436,8 @@ describe('AmountInputScreen', () => {
       expect(setAmount).toHaveBeenCalledWith(cents(100));
     });
 
-    it('remembers the wallet currency as the preferred one', () => {
-      render(
+    it('remembers the wallet currency as the preferred one', async () => {
+      await render(
         <AmountInputScreen
           initialAmount={sats(100)}
           setAmount={jest.fn()}
@@ -446,7 +446,7 @@ describe('AmountInputScreen', () => {
         />,
       );
 
-      pressSetAmount();
+      await pressSetAmount();
 
       expect(mockWriteQuery).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -472,8 +472,8 @@ describe('AmountInputScreen', () => {
       );
     });
 
-    it('asks for the secondary amount with the wallet and display conversions', () => {
-      render(
+    it('asks for the secondary amount with the wallet and display conversions', async () => {
+      await render(
         <AmountInputScreen
           initialAmount={cents(250)}
           walletCurrency={WalletCurrency.Usd}
@@ -488,8 +488,8 @@ describe('AmountInputScreen', () => {
       });
     });
 
-    it('shows the secondary amount without symbol, and its currency', () => {
-      render(
+    it('shows the secondary amount without symbol, and its currency', async () => {
+      await render(
         <AmountInputScreen
           initialAmount={cents(250)}
           walletCurrency={WalletCurrency.Usd}
@@ -502,8 +502,8 @@ describe('AmountInputScreen', () => {
       expect(ui().secondaryCurrencyFormattedAmount).toBe('250 USD');
     });
 
-    it('swaps primary and secondary on toggle', () => {
-      render(
+    it('swaps primary and secondary on toggle', async () => {
+      await render(
         <AmountInputScreen
           initialAmount={cents(250)}
           walletCurrency={WalletCurrency.Usd}
@@ -511,16 +511,16 @@ describe('AmountInputScreen', () => {
         />,
       );
 
-      pressToggleCurrency();
+      await pressToggleCurrency();
 
       expect(ui().primaryCurrencyCode).toBe('USD');
       expect(ui().primaryCurrencyFormattedAmount).toBe('2.50');
       expect(ui().secondaryCurrencyCode).toBe('EUR');
     });
 
-    it('offers no toggle and no secondary row without a secondary amount', () => {
+    it('offers no toggle and no secondary row without a secondary amount', async () => {
       mockGetSecondaryAmount.mockReturnValue(undefined);
-      render(
+      await render(
         <AmountInputScreen
           initialAmount={cents(250)}
           walletCurrency={WalletCurrency.Usd}
@@ -536,7 +536,7 @@ describe('AmountInputScreen', () => {
   });
 
   describe('limits', () => {
-    const renderWithLimits = (
+    const renderWithLimits = async (
       initialAmount: Amount,
       limits: { maxAmount?: Amount; minAmount?: Amount; maxAmountIsBalance?: boolean },
     ) =>
@@ -550,49 +550,49 @@ describe('AmountInputScreen', () => {
         />,
       );
 
-    it('flags an amount above the maximum, in the primary currency', () => {
-      renderWithLimits(cents(5000), { maxAmount: sats(1000) });
+    it('flags an amount above the maximum, in the primary currency', async () => {
+      await renderWithLimits(cents(5000), { maxAmount: sats(1000) });
 
       expect(convertSpy).toHaveBeenCalledWith(sats(1000), DisplayCurrency);
       expect(ui().errorMessage).toBe('Maximum amount exceeded: fmt:1000 EUR');
       expect(ui().setAmountDisabled).toBe(true);
     });
 
-    it('flags an amount above the balance as exceeding it', () => {
-      renderWithLimits(sats(5000), { maxAmount: sats(1000), maxAmountIsBalance: true });
+    it('flags an amount above the balance as exceeding it', async () => {
+      await renderWithLimits(sats(5000), { maxAmount: sats(1000), maxAmountIsBalance: true });
 
       expect(ui().errorMessage).toBe('Exceeds available balance: fmt:1000 SAT');
     });
 
-    it('accepts an amount equal to the maximum', () => {
-      renderWithLimits(sats(1000), { maxAmount: sats(1000) });
+    it('accepts an amount equal to the maximum', async () => {
+      await renderWithLimits(sats(1000), { maxAmount: sats(1000) });
 
       expect(ui().errorMessage).toBe('');
       expect(ui().setAmountDisabled).toBe(false);
     });
 
-    it('flags a non-zero amount below the minimum', () => {
-      renderWithLimits(sats(5), { minAmount: sats(10) });
+    it('flags a non-zero amount below the minimum', async () => {
+      await renderWithLimits(sats(5), { minAmount: sats(10) });
 
       expect(ui().errorMessage).toBe('Minimum amount not met: fmt:10 SAT');
       expect(ui().setAmountDisabled).toBe(true);
     });
 
-    it('does not flag an empty amount as below the minimum', () => {
-      renderWithLimits(sats(0), { minAmount: sats(10) });
+    it('does not flag an empty amount as below the minimum', async () => {
+      await renderWithLimits(sats(0), { minAmount: sats(10) });
 
       expect(ui().errorMessage).toBe('');
     });
 
-    it('accepts an amount at the minimum', () => {
-      renderWithLimits(sats(10), { minAmount: sats(10), maxAmount: sats(100) });
+    it('accepts an amount at the minimum', async () => {
+      await renderWithLimits(sats(10), { minAmount: sats(10), maxAmount: sats(100) });
 
       expect(ui().errorMessage).toBe('');
     });
 
-    it('reports only the maximum when both limits are broken at once', () => {
+    it('reports only the maximum when both limits are broken at once', async () => {
       // Pinned as-is: an inverted range (min above max) only ever shows the max error.
-      renderWithLimits(sats(50), { minAmount: sats(100), maxAmount: sats(10) });
+      await renderWithLimits(sats(50), { minAmount: sats(100), maxAmount: sats(10) });
 
       expect(ui().errorMessage).toBe('Maximum amount exceeded: fmt:10 SAT');
     });

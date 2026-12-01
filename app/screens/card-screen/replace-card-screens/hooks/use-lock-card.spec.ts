@@ -43,10 +43,10 @@ describe('useLockCard', () => {
     mockLoading = false;
   });
 
-  it('exposes the mutation loading state', () => {
+  it('exposes the mutation loading state', async () => {
     mockLoading = true;
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     expect(result.current.loading).toBe(true);
   });
@@ -59,7 +59,7 @@ describe('useLockCard', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     let lockResult = false;
     await act(async () => {
@@ -78,7 +78,7 @@ describe('useLockCard', () => {
       error: graphQLErrors('Lock error'),
     });
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     let lockResult = true;
     await act(async () => {
@@ -95,7 +95,7 @@ describe('useLockCard', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     let lockResult = true;
     await act(async () => {
@@ -113,7 +113,7 @@ describe('useLockCard', () => {
   it('shows toast and returns false on network error', async () => {
     mockMutate.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     let lockResult = true;
     await act(async () => {
@@ -127,7 +127,7 @@ describe('useLockCard', () => {
   it('returns false without a toast when something other than an Error is thrown', async () => {
     mockMutate.mockRejectedValue('boom');
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     let lockResult = true;
     await act(async () => {
@@ -141,7 +141,7 @@ describe('useLockCard', () => {
   it('shows the lock-failed toast when the mutation returns no data', async () => {
     mockMutate.mockResolvedValue({ data: undefined });
 
-    const { result } = renderHook(() => useLockCard());
+    const { result } = await renderHook(() => useLockCard());
 
     let lockResult = true;
     await act(async () => {

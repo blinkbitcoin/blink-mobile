@@ -38,9 +38,9 @@ describe('useRegisterLightningAddress', () => {
 
   it('registers a valid available username, refreshes the account and reports success', async () => {
     const onRegistered = jest.fn();
-    const { result } = renderHook(() => useRegisterLightningAddress(onRegistered));
+    const { result } = await renderHook(() => useRegisterLightningAddress(onRegistered));
 
-    act(() => result.current.setLnAddress('alice'));
+    await act(() => result.current.setLnAddress('alice'));
     await act(async () => {
       await result.current.register();
     });
@@ -55,9 +55,9 @@ describe('useRegisterLightningAddress', () => {
 
   it('surfaces a validation error and never touches the SDK for an invalid username', async () => {
     const onRegistered = jest.fn();
-    const { result } = renderHook(() => useRegisterLightningAddress(onRegistered));
+    const { result } = await renderHook(() => useRegisterLightningAddress(onRegistered));
 
-    act(() => result.current.setLnAddress('ab'));
+    await act(() => result.current.setLnAddress('ab'));
     await act(async () => {
       await result.current.register();
     });
@@ -71,9 +71,9 @@ describe('useRegisterLightningAddress', () => {
   it('refuses to register when the backup is not completed', async () => {
     mockBackupStatus = 'none';
     const onRegistered = jest.fn();
-    const { result } = renderHook(() => useRegisterLightningAddress(onRegistered));
+    const { result } = await renderHook(() => useRegisterLightningAddress(onRegistered));
 
-    act(() => result.current.setLnAddress('alice'));
+    await act(() => result.current.setLnAddress('alice'));
     await act(async () => {
       await result.current.register();
     });
@@ -87,9 +87,9 @@ describe('useRegisterLightningAddress', () => {
 
   it('refuses to register while the backup is still pending', async () => {
     mockBackupStatus = 'pending';
-    const { result } = renderHook(() => useRegisterLightningAddress(jest.fn()));
+    const { result } = await renderHook(() => useRegisterLightningAddress(jest.fn()));
 
-    act(() => result.current.setLnAddress('alice'));
+    await act(() => result.current.setLnAddress('alice'));
     await act(async () => {
       await result.current.register();
     });
@@ -100,9 +100,9 @@ describe('useRegisterLightningAddress', () => {
 
   it('reports an unknown error when the SDK is not connected', async () => {
     mockSdk = null;
-    const { result } = renderHook(() => useRegisterLightningAddress(jest.fn()));
+    const { result } = await renderHook(() => useRegisterLightningAddress(jest.fn()));
 
-    act(() => result.current.setLnAddress('alice'));
+    await act(() => result.current.setLnAddress('alice'));
     await act(async () => {
       await result.current.register();
     });
@@ -114,9 +114,9 @@ describe('useRegisterLightningAddress', () => {
   it('reports address-unavailable and does not register when the username is taken', async () => {
     mockCheckAvailable.mockResolvedValue(false);
     const onRegistered = jest.fn();
-    const { result } = renderHook(() => useRegisterLightningAddress(onRegistered));
+    const { result } = await renderHook(() => useRegisterLightningAddress(onRegistered));
 
-    act(() => result.current.setLnAddress('alice'));
+    await act(() => result.current.setLnAddress('alice'));
     await act(async () => {
       await result.current.register();
     });
@@ -130,9 +130,9 @@ describe('useRegisterLightningAddress', () => {
   it('reports an unknown error when registration throws', async () => {
     mockRegister.mockRejectedValue(new Error('server down'));
     const onRegistered = jest.fn();
-    const { result } = renderHook(() => useRegisterLightningAddress(onRegistered));
+    const { result } = await renderHook(() => useRegisterLightningAddress(onRegistered));
 
-    act(() => result.current.setLnAddress('alice'));
+    await act(() => result.current.setLnAddress('alice'));
     await act(async () => {
       await result.current.register();
     });
@@ -143,23 +143,23 @@ describe('useRegisterLightningAddress', () => {
   });
 
   it('clears a previous error when the username is edited', async () => {
-    const { result } = renderHook(() => useRegisterLightningAddress(jest.fn()));
+    const { result } = await renderHook(() => useRegisterLightningAddress(jest.fn()));
 
-    act(() => result.current.setLnAddress('ab'));
+    await act(() => result.current.setLnAddress('ab'));
     await act(async () => {
       await result.current.register();
     });
     expect(result.current.error).toBe(SetUsernameError.TOO_SHORT);
 
-    act(() => result.current.setLnAddress('alice'));
+    await act(() => result.current.setLnAddress('alice'));
 
     expect(result.current.error).toBeUndefined();
   });
 
   it('surfaces the invalid-character error for a username with disallowed characters', async () => {
-    const { result } = renderHook(() => useRegisterLightningAddress(jest.fn()));
+    const { result } = await renderHook(() => useRegisterLightningAddress(jest.fn()));
 
-    act(() => result.current.setLnAddress('invalid!name'));
+    await act(() => result.current.setLnAddress('invalid!name'));
     await act(async () => {
       await result.current.register();
     });
@@ -169,9 +169,9 @@ describe('useRegisterLightningAddress', () => {
   });
 
   it('surfaces the too-long error for an over-length username', async () => {
-    const { result } = renderHook(() => useRegisterLightningAddress(jest.fn()));
+    const { result } = await renderHook(() => useRegisterLightningAddress(jest.fn()));
 
-    act(() => result.current.setLnAddress('a'.repeat(51)));
+    await act(() => result.current.setLnAddress('a'.repeat(51)));
     await act(async () => {
       await result.current.register();
     });
@@ -187,12 +187,12 @@ describe('useRegisterLightningAddress', () => {
       }),
     );
     const onRegistered = jest.fn();
-    const { result } = renderHook(() => useRegisterLightningAddress(onRegistered));
+    const { result } = await renderHook(() => useRegisterLightningAddress(onRegistered));
 
-    act(() => result.current.setLnAddress('alice'));
+    await act(() => result.current.setLnAddress('alice'));
 
     let calls: Promise<void>[] = [];
-    act(() => {
+    await act(() => {
       calls = [result.current.register(), result.current.register()];
     });
 
@@ -213,11 +213,11 @@ describe('useRegisterLightningAddress', () => {
         resolveCheck = resolve;
       }),
     );
-    const { result } = renderHook(() => useRegisterLightningAddress(jest.fn()));
+    const { result } = await renderHook(() => useRegisterLightningAddress(jest.fn()));
 
-    act(() => result.current.setLnAddress('alice'));
+    await act(() => result.current.setLnAddress('alice'));
     let pending: Promise<void> = Promise.resolve();
-    act(() => {
+    await act(() => {
       pending = result.current.register();
     });
 

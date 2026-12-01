@@ -68,8 +68,8 @@ describe('theme', () => {
       },
     );
 
-    it('styles a rendered Text through the provider', () => {
-      render(
+    it('styles a rendered Text through the provider', async () => {
+      await render(
         <ThemeProvider theme={theme}>
           <Text type="h1" bold>
             Hello

@@ -23,7 +23,7 @@ jest.mock('@app/config/feature-flags-context', () => ({
 
 const Stack = createNativeStackNavigator();
 
-const renderWithApolloMocks = (apolloMocks: readonly MockedResponse[]) =>
+const renderWithApolloMocks = async (apolloMocks: readonly MockedResponse[]) =>
   render(
     <ThemeProvider theme={theme}>
       <NavigationContainer>
@@ -49,7 +49,7 @@ describe('FeeRatesScreen', () => {
   });
 
   it('renders Send, Receive and Transfer sections with remote-config default rates', async () => {
-    const { getByText, getAllByText, queryByText, findByText } = render(
+    const { getByText, getAllByText, queryByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -78,7 +78,7 @@ describe('FeeRatesScreen', () => {
       lightningRoutingBps: 10,
     };
 
-    const { getByText, findByText } = render(
+    const { getByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -96,7 +96,7 @@ describe('FeeRatesScreen', () => {
       onchainEconomyBps: 40,
     };
 
-    const { getByText, findByText } = render(
+    const { getByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -111,7 +111,7 @@ describe('FeeRatesScreen', () => {
   });
 
   it('pairs the free lightning threshold row with a no-fee value', async () => {
-    const { getAllByText, findByText } = render(
+    const { getAllByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -137,7 +137,7 @@ describe('FeeRatesScreen', () => {
       onchainEconomyBps: 40,
     };
 
-    const { getAllByText, findByText } = render(
+    const { getAllByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -163,7 +163,7 @@ describe('FeeRatesScreen', () => {
   it('hides the free lightning threshold row when lightning sends are hidden', async () => {
     mockFeeRatesConfig = { ...defaultFeeRatesConfig, lightningSendBps: -1 };
 
-    const { queryByText, getByText, findByText } = render(
+    const { queryByText, getByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -179,7 +179,7 @@ describe('FeeRatesScreen', () => {
   it('hides the whole Transfer section when remote config sets a negative rate', async () => {
     mockFeeRatesConfig = { ...defaultFeeRatesConfig, transferBps: -1 };
 
-    const { queryByText, findByText } = render(
+    const { queryByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -192,7 +192,7 @@ describe('FeeRatesScreen', () => {
   });
 
   it('renders onchain receive fees from the API', async () => {
-    const { findByText } = render(
+    const { findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -205,11 +205,18 @@ describe('FeeRatesScreen', () => {
   });
 
   it('shows a loading indicator for onchain receive fees while the query is in flight', async () => {
-    const { getByTestId, findByText } = render(
-      <ContextForScreen>
-        <FeeRatesScreen />
-      </ContextForScreen>,
-    );
+    /** Render now settles everything already resolvable before returning, so the response is
+     *  held back long enough for the screen to be seen with the query still in flight. */
+    const { getByTestId, findByText } = await renderWithApolloMocks([
+      {
+        request: { query: FeeRatesDocument },
+        result: depositData([
+          { maxAmount: '1000000', amount: '2500' },
+          { maxAmount: null, amount: '5000' },
+        ]),
+        delay: 100,
+      },
+    ]);
 
     expect(getByTestId('fee-rates-loading')).toBeTruthy();
 
@@ -224,7 +231,7 @@ describe('FeeRatesScreen', () => {
       },
     ];
 
-    const { getByText, findByText } = renderWithApolloMocks(errorMocks);
+    const { getByText, findByText } = await renderWithApolloMocks(errorMocks);
 
     expect(await findByText('Unable to fetch fees at this time')).toBeTruthy();
     expect(getByText('Try Again')).toBeTruthy();
@@ -267,9 +274,9 @@ describe('FeeRatesScreen', () => {
       },
     ];
 
-    const { findByText, queryByText } = renderWithApolloMocks(errorThenSuccessMocks);
+    const { findByText, queryByText } = await renderWithApolloMocks(errorThenSuccessMocks);
 
-    fireEvent.press(await findByText('Try Again'));
+    await fireEvent.press(await findByText('Try Again'));
 
     expect(await findByText('2,500 SAT')).toBeTruthy();
     expect(queryByText('Unable to fetch fees at this time')).toBeNull();
@@ -310,7 +317,7 @@ describe('FeeRatesScreen', () => {
       },
     ];
 
-    const { findByText } = renderWithApolloMocks(threeTierMocks);
+    const { findByText } = await renderWithApolloMocks(threeTierMocks);
 
     expect(await findByText('Onchain below 1M SAT')).toBeTruthy();
     expect(await findByText('Onchain between 1M and 5M SAT')).toBeTruthy();
@@ -348,7 +355,7 @@ describe('FeeRatesScreen', () => {
       },
     ];
 
-    const { findByText } = renderWithApolloMocks(zeroOverFeeMocks);
+    const { findByText } = await renderWithApolloMocks(zeroOverFeeMocks);
 
     expect(await findByText('2,500 SAT')).toBeTruthy();
     expect(await findByText('0 SAT')).toBeTruthy();
@@ -371,7 +378,7 @@ describe('FeeRatesScreen', () => {
   });
 
   it('labels a lone unbounded tier as starting from zero', async () => {
-    const { findByText } = renderWithApolloMocks([
+    const { findByText } = await renderWithApolloMocks([
       {
         request: { query: FeeRatesDocument },
         result: depositData([{ maxAmount: null, amount: '5000' }]),
@@ -383,7 +390,7 @@ describe('FeeRatesScreen', () => {
   });
 
   it('shows only the lightning receive row when the API returns no globals', async () => {
-    const { findByText, queryByTestId, queryByText } = renderWithApolloMocks([
+    const { findByText, queryByTestId, queryByText } = await renderWithApolloMocks([
       { request: { query: FeeRatesDocument }, result: { data: { globals: null } } },
     ]);
 
@@ -394,12 +401,12 @@ describe('FeeRatesScreen', () => {
   });
 
   it('keeps the inline error when Try Again fails too', async () => {
-    const { findByText } = renderWithApolloMocks([
+    const { findByText } = await renderWithApolloMocks([
       { request: { query: FeeRatesDocument }, error: new Error('network error') },
       { request: { query: FeeRatesDocument }, error: new Error('still down') },
     ]);
 
-    fireEvent.press(await findByText('Try Again'));
+    await fireEvent.press(await findByText('Try Again'));
 
     expect(await findByText('Unable to fetch fees at this time')).toBeTruthy();
     expect(await findByText('Try Again')).toBeTruthy();
@@ -408,7 +415,7 @@ describe('FeeRatesScreen', () => {
   it('renders a zero onchain priority rate as no fee', async () => {
     mockFeeRatesConfig = { ...defaultFeeRatesConfig, onchainPriorityBps: 0 };
 
-    const { getByText, getAllByText, queryByText, findByText } = render(
+    const { getByText, getAllByText, queryByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -424,7 +431,7 @@ describe('FeeRatesScreen', () => {
   it('hides the onchain priority row when remote config sets a negative rate', async () => {
     mockFeeRatesConfig = { ...defaultFeeRatesConfig, onchainPriorityBps: -1 };
 
-    const { queryByText, getByText, findByText } = render(
+    const { queryByText, getByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -444,7 +451,7 @@ describe('FeeRatesScreen', () => {
       lightningRoutingBps: 10,
     };
 
-    const { getByText, findByText } = render(
+    const { getByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -462,7 +469,7 @@ describe('FeeRatesScreen', () => {
       lightningRoutingBps: -5,
     };
 
-    const { getByText, findByText } = render(
+    const { getByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,
@@ -476,7 +483,7 @@ describe('FeeRatesScreen', () => {
   it('renders a zero transfer rate as no fee', async () => {
     mockFeeRatesConfig = { ...defaultFeeRatesConfig, transferBps: 0 };
 
-    const { getByText, getAllByText, queryByText, findByText } = render(
+    const { getByText, getAllByText, queryByText, findByText } = await render(
       <ContextForScreen>
         <FeeRatesScreen />
       </ContextForScreen>,

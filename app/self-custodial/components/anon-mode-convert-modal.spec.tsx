@@ -25,8 +25,8 @@ const wrap = (ui: React.ReactElement) => (
 );
 
 describe('AnonModeConvertModal', () => {
-  it('renders the title, body and Transfer action', () => {
-    const { getByText } = render(
+  it('renders the title, body and Transfer action', async () => {
+    const { getByText } = await render(
       wrap(
         <AnonModeConvertModal isVisible={true} toggleModal={jest.fn()} onTransfer={jest.fn()} />,
       ),
@@ -37,21 +37,21 @@ describe('AnonModeConvertModal', () => {
     expect(getByText(LL.common.transfer())).toBeTruthy();
   });
 
-  it('runs the conversion callback from the Transfer button', () => {
+  it('runs the conversion callback from the Transfer button', async () => {
     const onTransfer = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(
         <AnonModeConvertModal isVisible={true} toggleModal={jest.fn()} onTransfer={onTransfer} />,
       ),
     );
 
-    fireEvent.press(getByText(LL.common.transfer()));
+    await fireEvent.press(getByText(LL.common.transfer()));
 
     expect(onTransfer).toHaveBeenCalledTimes(1);
   });
 
-  it('renders nothing while hidden', () => {
-    const { queryByText } = render(
+  it('renders nothing while hidden', async () => {
+    const { queryByText } = await render(
       wrap(
         <AnonModeConvertModal isVisible={false} toggleModal={jest.fn()} onTransfer={jest.fn()} />,
       ),

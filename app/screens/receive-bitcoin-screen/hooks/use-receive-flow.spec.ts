@@ -3,7 +3,7 @@ import { WalletCurrency } from '@app/graphql/generated';
 import { useReceiveFlow } from '@app/screens/receive-bitcoin-screen/hooks/use-receive-flow';
 import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockCopyToClipboard = jest.fn();
 const mockShare = jest.fn();
@@ -73,66 +73,66 @@ describe('useReceiveFlow', () => {
   });
 
   describe('handleSetAmount', () => {
-    it('calls setAmount on the request', () => {
+    it('calls setAmount on the request', async () => {
       const request = createMockRequest();
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleSetAmount(nonZeroAmount);
       });
 
       expect(request.setAmount).toHaveBeenCalledWith(nonZeroAmount);
     });
 
-    it('switches from PayCode to Lightning when amount is non-zero', () => {
+    it('switches from PayCode to Lightning when amount is non-zero', async () => {
       const request = createMockRequest({ type: Invoice.PayCode });
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleSetAmount(nonZeroAmount);
       });
 
       expect(request.setType).toHaveBeenCalledWith(Invoice.Lightning);
     });
 
-    it('switches from Lightning to PayCode when amount is zero and canUsePaycode', () => {
+    it('switches from Lightning to PayCode when amount is zero and canUsePaycode', async () => {
       const request = createMockRequest({
         type: Invoice.Lightning,
         canUsePaycode: true,
         memoChangeText: null,
       });
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleSetAmount(zeroAmount);
       });
 
       expect(request.setType).toHaveBeenCalledWith(Invoice.PayCode);
     });
 
-    it('does not switch to PayCode when memo is set', () => {
+    it('does not switch to PayCode when memo is set', async () => {
       const request = createMockRequest({
         type: Invoice.Lightning,
         canUsePaycode: true,
         memoChangeText: 'some memo',
       });
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleSetAmount(zeroAmount);
       });
 
       expect(request.setType).not.toHaveBeenCalled();
     });
 
-    it('does not switch to PayCode when canUsePaycode is false', () => {
+    it('does not switch to PayCode when canUsePaycode is false', async () => {
       const request = createMockRequest({
         type: Invoice.Lightning,
         canUsePaycode: false,
       });
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleSetAmount(zeroAmount);
       });
 
@@ -141,57 +141,57 @@ describe('useReceiveFlow', () => {
   });
 
   describe('handleMemoBlur', () => {
-    it('calls setMemo on the request', () => {
+    it('calls setMemo on the request', async () => {
       const request = createMockRequest();
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleMemoBlur();
       });
 
       expect(request.setMemo).toHaveBeenCalled();
     });
 
-    it('switches from PayCode to Lightning when memo is present', () => {
+    it('switches from PayCode to Lightning when memo is present', async () => {
       const request = createMockRequest({
         type: Invoice.PayCode,
         memoChangeText: 'test memo',
       });
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleMemoBlur();
       });
 
       expect(request.setType).toHaveBeenCalledWith(Invoice.Lightning);
     });
 
-    it('switches from Lightning to PayCode when memo cleared and canUsePaycode', () => {
+    it('switches from Lightning to PayCode when memo cleared and canUsePaycode', async () => {
       const request = createMockRequest({
         type: Invoice.Lightning,
         canUsePaycode: true,
         memoChangeText: null,
         unitOfAccountAmount: zeroAmount,
       });
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleMemoBlur();
       });
 
       expect(request.setType).toHaveBeenCalledWith(Invoice.PayCode);
     });
 
-    it('does not switch to PayCode when amount is non-zero', () => {
+    it('does not switch to PayCode when amount is non-zero', async () => {
       const request = createMockRequest({
         type: Invoice.Lightning,
         canUsePaycode: true,
         memoChangeText: null,
         unitOfAccountAmount: nonZeroAmount,
       });
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleMemoBlur();
       });
 
@@ -200,15 +200,15 @@ describe('useReceiveFlow', () => {
   });
 
   describe('handleToggleWallet', () => {
-    it('toggles from BTC to USD', () => {
+    it('toggles from BTC to USD', async () => {
       const request = createMockRequest({
         receivingWalletDescriptor: { currency: WalletCurrency.Btc },
       });
       const carousel = { ...defaultCarousel };
 
-      const { result } = renderHook(() => useReceiveFlow(request as never, carousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, carousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleToggleWallet();
       });
 
@@ -219,15 +219,15 @@ describe('useReceiveFlow', () => {
       expect(carousel.syncOnchainWallet).toHaveBeenCalledWith(WalletCurrency.Usd);
     });
 
-    it('toggles from USD to BTC', () => {
+    it('toggles from USD to BTC', async () => {
       const request = createMockRequest({
         receivingWalletDescriptor: { currency: WalletCurrency.Usd },
       });
       const carousel = { ...defaultCarousel };
 
-      const { result } = renderHook(() => useReceiveFlow(request as never, carousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, carousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleToggleWallet();
       });
 
@@ -238,16 +238,16 @@ describe('useReceiveFlow', () => {
       expect(carousel.syncOnchainWallet).toHaveBeenCalledWith(WalletCurrency.Btc);
     });
 
-    it('reverts to PayCode when switching to BTC with no content and canUsePaycode', () => {
+    it('reverts to PayCode when switching to BTC with no content and canUsePaycode', async () => {
       const request = createMockRequest({
         receivingWalletDescriptor: { currency: WalletCurrency.Usd },
         canUsePaycode: true,
         memoChangeText: null,
         unitOfAccountAmount: zeroAmount,
       });
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleToggleWallet();
       });
 
@@ -257,15 +257,15 @@ describe('useReceiveFlow', () => {
       );
     });
 
-    it('stays on Lightning when switching to BTC with non-zero amount', () => {
+    it('stays on Lightning when switching to BTC with non-zero amount', async () => {
       const request = createMockRequest({
         receivingWalletDescriptor: { currency: WalletCurrency.Usd },
         canUsePaycode: true,
         unitOfAccountAmount: nonZeroAmount,
       });
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleToggleWallet();
       });
 
@@ -275,7 +275,7 @@ describe('useReceiveFlow', () => {
       );
     });
 
-    it('uses onchainWalletCurrency when on chain page', () => {
+    it('uses onchainWalletCurrency when on chain page', async () => {
       const request = createMockRequest({
         receivingWalletDescriptor: { currency: WalletCurrency.Btc },
       });
@@ -285,9 +285,9 @@ describe('useReceiveFlow', () => {
         onchainWalletCurrency: WalletCurrency.Btc,
       };
 
-      const { result } = renderHook(() => useReceiveFlow(request as never, carousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, carousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleToggleWallet();
       });
 
@@ -297,11 +297,11 @@ describe('useReceiveFlow', () => {
       );
     });
 
-    it('does nothing when not ready (Loading state)', () => {
+    it('does nothing when not ready (Loading state)', async () => {
       const request = createMockRequest({ state: 'Loading' });
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleToggleWallet();
       });
 
@@ -310,31 +310,31 @@ describe('useReceiveFlow', () => {
   });
 
   describe('delegated actions', () => {
-    it('exposes handleCopy from usePaymentActions', () => {
+    it('exposes handleCopy from usePaymentActions', async () => {
       const request = createMockRequest();
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleCopy();
       });
 
       expect(mockCopyToClipboard).toHaveBeenCalled();
     });
 
-    it('exposes handleShare from usePaymentActions', () => {
+    it('exposes handleShare from usePaymentActions', async () => {
       const request = createMockRequest();
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
-      act(() => {
+      await act(() => {
         result.current.handleShare();
       });
 
       expect(mockShare).toHaveBeenCalled();
     });
 
-    it('exposes receiveViaNFC from useLnurlWithdraw', () => {
+    it('exposes receiveViaNFC from useLnurlWithdraw', async () => {
       const request = createMockRequest();
-      const { result } = renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
 
       expect(result.current.receiveViaNFC).toBe(mockReceiveViaNFC);
     });

@@ -51,10 +51,10 @@ describe('useSelfCustodialRollback', () => {
     mockGaloyAuthToken = 'auth-token';
   });
 
-  it('rolls back when flag disabled and active is self-custodial', () => {
+  it('rolls back when flag disabled and active is self-custodial', async () => {
     mockNonCustodialEnabled = false;
 
-    renderHook(() =>
+    await renderHook(() =>
       useSelfCustodialRollback({
         activeAccount: selfCustodialAccount,
         accounts: [custodialAccount, selfCustodialAccount],
@@ -65,10 +65,10 @@ describe('useSelfCustodialRollback', () => {
     expect(mockSetActiveAccountId).toHaveBeenCalledWith('custodial-default');
   });
 
-  it('does not roll back when flag is enabled', () => {
+  it('does not roll back when flag is enabled', async () => {
     mockNonCustodialEnabled = true;
 
-    renderHook(() =>
+    await renderHook(() =>
       useSelfCustodialRollback({
         activeAccount: selfCustodialAccount,
         accounts: [custodialAccount, selfCustodialAccount],
@@ -79,10 +79,10 @@ describe('useSelfCustodialRollback', () => {
     expect(mockSetActiveAccountId).not.toHaveBeenCalled();
   });
 
-  it('does not roll back when active account is custodial', () => {
+  it('does not roll back when active account is custodial', async () => {
     mockNonCustodialEnabled = false;
 
-    renderHook(() =>
+    await renderHook(() =>
       useSelfCustodialRollback({
         activeAccount: custodialAccount,
         accounts: [custodialAccount],
@@ -93,10 +93,10 @@ describe('useSelfCustodialRollback', () => {
     expect(mockSetActiveAccountId).not.toHaveBeenCalled();
   });
 
-  it('does not roll back when no custodial fallback exists', () => {
+  it('does not roll back when no custodial fallback exists', async () => {
     mockNonCustodialEnabled = false;
 
-    renderHook(() =>
+    await renderHook(() =>
       useSelfCustodialRollback({
         activeAccount: selfCustodialAccount,
         accounts: [selfCustodialAccount],
@@ -107,10 +107,10 @@ describe('useSelfCustodialRollback', () => {
     expect(mockSetActiveAccountId).not.toHaveBeenCalled();
   });
 
-  it('re-fires rollback on off→on→off flag toggle', () => {
+  it('re-fires rollback on off→on→off flag toggle', async () => {
     mockNonCustodialEnabled = false;
 
-    const { rerender } = renderHook(() =>
+    const { rerender } = await renderHook(() =>
       useSelfCustodialRollback({
         activeAccount: selfCustodialAccount,
         accounts: [custodialAccount, selfCustodialAccount],
@@ -122,22 +122,22 @@ describe('useSelfCustodialRollback', () => {
     mockSetActiveAccountId.mockClear();
 
     mockNonCustodialEnabled = true;
-    rerender({});
+    await rerender({});
 
     expect(mockSetActiveAccountId).not.toHaveBeenCalled();
 
     mockNonCustodialEnabled = false;
-    rerender({});
+    await rerender({});
 
     expect(mockSetActiveAccountId).toHaveBeenCalledWith('custodial-default');
   });
 
   describe('cold-start race', () => {
-    it('does not roll back while remoteConfigReady is false, even with the default flag value', () => {
+    it('does not roll back while remoteConfigReady is false, even with the default flag value', async () => {
       mockRemoteConfigReady = false;
       mockNonCustodialEnabled = false;
 
-      renderHook(() =>
+      await renderHook(() =>
         useSelfCustodialRollback({
           activeAccount: selfCustodialAccount,
           accounts: [custodialAccount, selfCustodialAccount],
@@ -148,11 +148,11 @@ describe('useSelfCustodialRollback', () => {
       expect(mockSetActiveAccountId).not.toHaveBeenCalled();
     });
 
-    it('does not roll back when remote config arrives with the flag enabled', () => {
+    it('does not roll back when remote config arrives with the flag enabled', async () => {
       mockRemoteConfigReady = false;
       mockNonCustodialEnabled = false;
 
-      const { rerender } = renderHook(() =>
+      const { rerender } = await renderHook(() =>
         useSelfCustodialRollback({
           activeAccount: selfCustodialAccount,
           accounts: [custodialAccount, selfCustodialAccount],
@@ -164,16 +164,16 @@ describe('useSelfCustodialRollback', () => {
 
       mockRemoteConfigReady = true;
       mockNonCustodialEnabled = true;
-      rerender({});
+      await rerender({});
 
       expect(mockSetActiveAccountId).not.toHaveBeenCalled();
     });
 
-    it('rolls back exactly once when remote config arrives with the flag disabled', () => {
+    it('rolls back exactly once when remote config arrives with the flag disabled', async () => {
       mockRemoteConfigReady = false;
       mockNonCustodialEnabled = false;
 
-      const { rerender } = renderHook(() =>
+      const { rerender } = await renderHook(() =>
         useSelfCustodialRollback({
           activeAccount: selfCustodialAccount,
           accounts: [custodialAccount, selfCustodialAccount],
@@ -184,7 +184,7 @@ describe('useSelfCustodialRollback', () => {
       expect(mockSetActiveAccountId).not.toHaveBeenCalled();
 
       mockRemoteConfigReady = true;
-      rerender({});
+      await rerender({});
 
       expect(mockSetActiveAccountId).toHaveBeenCalledTimes(1);
       expect(mockSetActiveAccountId).toHaveBeenCalledWith('custodial-default');
@@ -193,7 +193,7 @@ describe('useSelfCustodialRollback', () => {
 
   describe('shouldShowUnavailable matrix', () => {
     type AnyAccount = typeof selfCustodialAccount | typeof custodialAccount;
-    const renderWith = (overrides: { activeAccount?: AnyAccount; accounts?: AnyAccount[] }) =>
+    const renderWith = async (overrides: { activeAccount?: AnyAccount; accounts?: AnyAccount[] }) =>
       renderHook(() =>
         useSelfCustodialRollback({
           activeAccount: overrides.activeAccount ?? selfCustodialAccount,
@@ -202,40 +202,40 @@ describe('useSelfCustodialRollback', () => {
         }),
       );
 
-    it('flag=disabled, active=self-custodial, no custodial available → true (locks user out)', () => {
+    it('flag=disabled, active=self-custodial, no custodial available → true (locks user out)', async () => {
       mockNonCustodialEnabled = false;
       mockHasCustodialAccount = false;
 
-      const { result } = renderWith({ accounts: [selfCustodialAccount] });
+      const { result } = await renderWith({ accounts: [selfCustodialAccount] });
 
       expect(result.current.shouldShowUnavailable).toBe(true);
     });
 
-    it('flag=disabled, active=self-custodial, custodial available → false (rollback handles it)', () => {
+    it('flag=disabled, active=self-custodial, custodial available → false (rollback handles it)', async () => {
       mockNonCustodialEnabled = false;
       mockHasCustodialAccount = true;
 
-      const { result } = renderWith({
+      const { result } = await renderWith({
         accounts: [custodialAccount, selfCustodialAccount],
       });
 
       expect(result.current.shouldShowUnavailable).toBe(false);
     });
 
-    it('flag=enabled → false regardless of custodial fallback', () => {
+    it('flag=enabled → false regardless of custodial fallback', async () => {
       mockNonCustodialEnabled = true;
       mockHasCustodialAccount = false;
 
-      const { result } = renderWith({ accounts: [selfCustodialAccount] });
+      const { result } = await renderWith({ accounts: [selfCustodialAccount] });
 
       expect(result.current.shouldShowUnavailable).toBe(false);
     });
 
-    it('active account is custodial → false', () => {
+    it('active account is custodial → false', async () => {
       mockNonCustodialEnabled = false;
       mockHasCustodialAccount = true;
 
-      const { result } = renderWith({
+      const { result } = await renderWith({
         activeAccount: custodialAccount,
         accounts: [custodialAccount],
       });
@@ -243,22 +243,22 @@ describe('useSelfCustodialRollback', () => {
       expect(result.current.shouldShowUnavailable).toBe(false);
     });
 
-    it('remote config not ready yet → false (avoid lockout flap during boot)', () => {
+    it('remote config not ready yet → false (avoid lockout flap during boot)', async () => {
       mockRemoteConfigReady = false;
       mockNonCustodialEnabled = false;
       mockHasCustodialAccount = false;
 
-      const { result } = renderWith({ accounts: [selfCustodialAccount] });
+      const { result } = await renderWith({ accounts: [selfCustodialAccount] });
 
       expect(result.current.shouldShowUnavailable).toBe(false);
     });
 
-    it('transitions false → true on remote config arrival without flap', () => {
+    it('transitions false → true on remote config arrival without flap', async () => {
       mockRemoteConfigReady = false;
       mockNonCustodialEnabled = false;
       mockHasCustodialAccount = false;
 
-      const { result, rerender } = renderHook(() =>
+      const { result, rerender } = await renderHook(() =>
         useSelfCustodialRollback({
           activeAccount: selfCustodialAccount,
           accounts: [selfCustodialAccount],
@@ -269,7 +269,7 @@ describe('useSelfCustodialRollback', () => {
       expect(result.current.shouldShowUnavailable).toBe(false);
 
       mockRemoteConfigReady = true;
-      rerender({});
+      await rerender({});
 
       expect(result.current.shouldShowUnavailable).toBe(true);
     });

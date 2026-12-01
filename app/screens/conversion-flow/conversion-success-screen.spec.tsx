@@ -36,17 +36,17 @@ describe('ConversionSuccessScreen', () => {
     jest.useRealTimers();
   });
 
-  const renderScreen = () =>
+  const renderScreen = async () =>
     render(
       <ContextForScreen>
         <ConversionSuccessScreen />
       </ContextForScreen>,
     );
 
-  it('returns to Home after the delay for a standalone conversion', () => {
-    renderScreen();
+  it('returns to Home after the delay for a standalone conversion', async () => {
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -54,12 +54,12 @@ describe('ConversionSuccessScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('hands off to the migration entry for a migration conversion', () => {
+  it('hands off to the migration entry for a migration conversion', async () => {
     mockRouteParams = { returnTo: 'migration' };
 
-    renderScreen();
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -67,12 +67,12 @@ describe('ConversionSuccessScreen', () => {
     expect(mockPopToTop).not.toHaveBeenCalled();
   });
 
-  it('rebuilds the settings path with Anon preselected for an Anon-switch conversion', () => {
+  it('rebuilds the settings path with Anon preselected for an Anon-switch conversion', async () => {
     mockRouteParams = { returnTo: 'modeSelection' };
 
-    renderScreen();
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -96,10 +96,10 @@ describe('ConversionSuccessScreen', () => {
     expect(mockPopToTop).not.toHaveBeenCalled();
   });
 
-  it('does not navigate before the delay elapses', () => {
-    renderScreen();
+  it('does not navigate before the delay elapses', async () => {
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY - 1);
     });
 

@@ -29,30 +29,30 @@ describe('useContacts', () => {
     mockUseSelfCustodialAdapter.mockReturnValue(selfCustodialAdapter);
   });
 
-  it('returns the self-custodial adapter when active account is self-custodial', () => {
+  it('returns the self-custodial adapter when active account is self-custodial', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { type: AccountType.SelfCustodial },
     });
 
-    const { result } = renderHook(() => useContacts());
+    const { result } = await renderHook(() => useContacts());
 
     expect(result.current).toBe(selfCustodialAdapter);
   });
 
-  it('returns the custodial adapter when active account is custodial', () => {
+  it('returns the custodial adapter when active account is custodial', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { type: AccountType.Custodial },
     });
 
-    const { result } = renderHook(() => useContacts());
+    const { result } = await renderHook(() => useContacts());
 
     expect(result.current).toBe(custodialAdapter);
   });
 
-  it('returns the custodial adapter when no active account exists', () => {
+  it('returns the custodial adapter when no active account exists', async () => {
     mockUseAccountRegistry.mockReturnValue({ activeAccount: undefined });
 
-    const { result } = renderHook(() => useContacts());
+    const { result } = await renderHook(() => useContacts());
 
     expect(result.current).toBe(custodialAdapter);
   });

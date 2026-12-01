@@ -29,7 +29,7 @@ loadLocale('en');
 const LL = i18nObject('en');
 
 const renderScreen = async () => {
-  const utils = render(
+  const utils = await render(
     <ContextForScreen>
       <BackupSecurityChecksScreen />
     </ContextForScreen>,
@@ -38,10 +38,10 @@ const renderScreen = async () => {
   return utils;
 };
 
-const tickAllChecks = (getByText: ReturnType<typeof render>['getByText']) => {
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()));
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check2()));
-  fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check3()));
+const tickAllChecks = async (getByText: Awaited<ReturnType<typeof render>>['getByText']) => {
+  await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check1()));
+  await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check2()));
+  await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Alerts.check3()));
 };
 
 describe('BackupSecurityChecksScreen onboarding flow', () => {
@@ -62,14 +62,14 @@ describe('BackupSecurityChecksScreen onboarding flow', () => {
 
   it('Continue does not navigate while any check is missing', async () => {
     const { getByText } = await renderScreen();
-    fireEvent.press(getByText(LL.common.continue()));
+    await fireEvent.press(getByText(LL.common.continue()));
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('Continue navigates to the onboarding phrase screen on PhraseStep.First once all three are checked', async () => {
     const { getByText } = await renderScreen();
-    tickAllChecks(getByText);
-    fireEvent.press(getByText(LL.common.continue()));
+    await tickAllChecks(getByText);
+    await fireEvent.press(getByText(LL.common.continue()));
     expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupPhrase', {
       step: PhraseStep.First,
     });
@@ -77,8 +77,8 @@ describe('BackupSecurityChecksScreen onboarding flow', () => {
 
   it('never navigates to the Settings view-phrase screen, keeping onboarding separate from the Settings flow', async () => {
     const { getByText } = await renderScreen();
-    tickAllChecks(getByText);
-    fireEvent.press(getByText(LL.common.continue()));
+    await tickAllChecks(getByText);
+    await fireEvent.press(getByText(LL.common.continue()));
     expect(mockNavigate).not.toHaveBeenCalledWith(
       'selfCustodialViewBackupPhrase',
       expect.anything(),

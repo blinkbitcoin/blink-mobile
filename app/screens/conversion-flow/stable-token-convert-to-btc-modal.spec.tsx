@@ -101,7 +101,7 @@ const wrap = (ui: React.ReactElement) => (
   </ThemeProvider>
 );
 
-const renderModal = (props?: {
+const renderModal = async (props?: {
   toggleModal?: () => void;
   isVisible?: boolean;
   conversionMinimum?: number | null;
@@ -140,8 +140,8 @@ describe('StableTokenConvertToBtcModal', () => {
     mockRefreshStableBalanceActive.mockResolvedValue(undefined);
   });
 
-  it('wires the full balance into the conversion-flow pipeline', () => {
-    renderModal();
+  it('wires the full balance into the conversion-flow pipeline', async () => {
+    await renderModal();
 
     expect(mockUseSelfCustodialConversion).toHaveBeenCalledWith({
       fromCurrency: 'USD',
@@ -151,25 +151,25 @@ describe('StableTokenConvertToBtcModal', () => {
     });
   });
 
-  it('only quotes while the modal is visible', () => {
-    renderModal({ isVisible: false });
+  it('only quotes while the modal is visible', async () => {
+    await renderModal({ isVisible: false });
 
     expect(mockUseSelfCustodialConversion).toHaveBeenCalledWith(
       expect.objectContaining({ enabled: false }),
     );
   });
 
-  it('waits for the wallet startup sync before quoting', () => {
+  it('waits for the wallet startup sync before quoting', async () => {
     mockIsWalletReady = false;
-    renderModal();
+    await renderModal();
 
     expect(mockUseSelfCustodialConversion).toHaveBeenCalledWith(
       expect.objectContaining({ enabled: false }),
     );
   });
 
-  it('does not quote a transient zero balance', () => {
-    render(
+  it('does not quote a transient zero balance', async () => {
+    await render(
       wrap(
         <StableTokenConvertToBtcModal
           isVisible={true}
@@ -185,71 +185,71 @@ describe('StableTokenConvertToBtcModal', () => {
     );
   });
 
-  it('executes the conversion when Transfer is pressed', () => {
-    const { getByText } = renderModal();
+  it('executes the conversion when Transfer is pressed', async () => {
+    const { getByText } = await renderModal();
 
-    fireEvent.press(getByText('Transfer'));
+    await fireEvent.press(getByText('Transfer'));
 
     expect(mockExecute).toHaveBeenCalledTimes(1);
     expect(mockRequote).not.toHaveBeenCalled();
   });
 
-  it('stays busy and locked while no quote is executable yet, so the forced conversion cannot be skipped', () => {
+  it('stays busy and locked while no quote is executable yet, so the forced conversion cannot be skipped', async () => {
     mockConversionState.canExecute = false;
     mockConversionState.hasQuoteError = false;
-    const { queryByText, queryByTestId } = renderModal();
+    const { queryByText, queryByTestId } = await renderModal();
 
     expect(queryByText('Transfer')).toBeNull();
     expect(queryByTestId('icon-close')).toBeNull();
   });
 
-  it('shows the conversion in progress while executing', () => {
+  it('shows the conversion in progress while executing', async () => {
     mockConversionState.loading = true;
-    const { queryByText } = renderModal();
+    const { queryByText } = await renderModal();
 
     expect(queryByText('Transfer')).toBeNull();
   });
 
-  it('recovers from a failed quote: shows the error, allows dismissing and retries', () => {
+  it('recovers from a failed quote: shows the error, allows dismissing and retries', async () => {
     mockConversionState.hasQuoteError = true;
     mockConversionState.canExecute = false;
-    const { getByText, getByTestId } = renderModal();
+    const { getByText, getByTestId } = await renderModal();
 
     expect(getByText('There was an error.\nPlease try again later.')).toBeTruthy();
     expect(getByTestId('icon-close')).toBeTruthy();
 
-    fireEvent.press(getByText('Transfer'));
+    await fireEvent.press(getByText('Transfer'));
 
     expect(mockRequote).toHaveBeenCalledTimes(1);
     expect(mockExecute).not.toHaveBeenCalled();
   });
 
-  it('locks the modal while the quote has not failed', () => {
-    const { queryByTestId } = renderModal();
+  it('locks the modal while the quote has not failed', async () => {
+    const { queryByTestId } = await renderModal();
 
     expect(queryByTestId('icon-close')).toBeNull();
   });
 
-  it('shows the minimum transfer amount when the quote fails below the minimum', () => {
+  it('shows the minimum transfer amount when the quote fails below the minimum', async () => {
     mockConversionState.hasQuoteError = true;
     mockConversionState.canExecute = false;
-    const { getByText } = renderModal({ conversionMinimum: 20000 });
+    const { getByText } = await renderModal({ conversionMinimum: 20000 });
 
     expect(getByText('Minimum transfer: USD:20000')).toBeTruthy();
   });
 
-  it('keeps the generic quote error when the balance meets the minimum', () => {
+  it('keeps the generic quote error when the balance meets the minimum', async () => {
     mockConversionState.hasQuoteError = true;
     mockConversionState.canExecute = false;
-    const { getByText } = renderModal({ conversionMinimum: 500 });
+    const { getByText } = await renderModal({ conversionMinimum: 500 });
 
     expect(getByText('There was an error.\nPlease try again later.')).toBeTruthy();
   });
 
-  it('prefers the execution error over the quote error', () => {
+  it('prefers the execution error over the quote error', async () => {
     mockConversionState.hasQuoteError = true;
     mockConversionState.errorMessage = 'Insufficient balance';
-    const { getByText, queryByText } = renderModal();
+    const { getByText, queryByText } = await renderModal();
 
     expect(getByText('Insufficient balance')).toBeTruthy();
     expect(queryByText('There was an error.\nPlease try again later.')).toBeNull();
@@ -257,7 +257,7 @@ describe('StableTokenConvertToBtcModal', () => {
 
   it('closes before deactivating and refreshing after the conversion succeeds', async () => {
     const toggleModal = jest.fn();
-    renderModal({ toggleModal });
+    await renderModal({ toggleModal });
 
     await act(async () => capturedOnSuccess()());
 
@@ -276,7 +276,7 @@ describe('StableTokenConvertToBtcModal', () => {
   it('warns with a toast and still refreshes when the deactivation fails', async () => {
     mockDeactivateStableBalance.mockRejectedValue(new Error('deactivate failed'));
     const toggleModal = jest.fn();
-    renderModal({ toggleModal });
+    await renderModal({ toggleModal });
 
     await act(async () => capturedOnSuccess()());
 
@@ -294,7 +294,7 @@ describe('StableTokenConvertToBtcModal', () => {
   it('only reports when the refresh fails, because the modal already closed', async () => {
     mockRefreshWallets.mockRejectedValue(new Error('refresh failed'));
     const toggleModal = jest.fn();
-    renderModal({ toggleModal });
+    await renderModal({ toggleModal });
 
     await act(async () => capturedOnSuccess()());
 
@@ -305,7 +305,7 @@ describe('StableTokenConvertToBtcModal', () => {
   it('skips the deactivation and refresh without a connected SDK but still closes', async () => {
     mockHasSdk = false;
     const toggleModal = jest.fn();
-    renderModal({ toggleModal });
+    await renderModal({ toggleModal });
 
     await act(async () => capturedOnSuccess()());
 

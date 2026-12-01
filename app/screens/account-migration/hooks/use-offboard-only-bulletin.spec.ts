@@ -48,81 +48,81 @@ describe('useOffboardOnlyBulletin', () => {
     mockBalances.isSkipped = false;
   });
 
-  it('shows for a funded custodial account registered in an offboard-only country', () => {
-    const { result } = renderHook(() => useOffboardOnlyBulletin());
+  it('shows for a funded custodial account registered in an offboard-only country', async () => {
+    const { result } = await renderHook(() => useOffboardOnlyBulletin());
 
     expect(result.current.isVisible).toBe(true);
   });
 
-  it('never shows for a self-custodial account', () => {
+  it('never shows for a self-custodial account', async () => {
     mockAccountType = AccountType.SelfCustodial;
 
-    const { result } = renderHook(() => useOffboardOnlyBulletin());
+    const { result } = await renderHook(() => useOffboardOnlyBulletin());
 
     expect(result.current.isVisible).toBe(false);
   });
 
-  it('hides for a registered country outside the offboard list', () => {
+  it('hides for a registered country outside the offboard list', async () => {
     mockPhoneCountry = 'SV';
 
-    const { result } = renderHook(() => useOffboardOnlyBulletin());
+    const { result } = await renderHook(() => useOffboardOnlyBulletin());
 
     expect(result.current.isVisible).toBe(false);
   });
 
-  it('hides everywhere once ops empties the remote list after the deadline', () => {
+  it('hides everywhere once ops empties the remote list after the deadline', async () => {
     mockOffboardOnlyCountries = [];
 
-    const { result } = renderHook(() => useOffboardOnlyBulletin());
+    const { result } = await renderHook(() => useOffboardOnlyBulletin());
 
     expect(result.current.isVisible).toBe(false);
   });
 
-  it('hides once the funds are withdrawn: both balances settled at zero', () => {
+  it('hides once the funds are withdrawn: both balances settled at zero', async () => {
     mockBalances.btcBalanceSats = 0;
     mockBalances.usdBalanceCents = 0;
 
-    const { result } = renderHook(() => useOffboardOnlyBulletin());
+    const { result } = await renderHook(() => useOffboardOnlyBulletin());
 
     expect(result.current.isVisible).toBe(false);
   });
 
-  it('keeps showing while balances are unknown, never reading loading zeros as drained', () => {
+  it('keeps showing while balances are unknown, never reading loading zeros as drained', async () => {
     mockBalances.btcBalanceSats = 0;
     mockBalances.usdBalanceCents = 0;
     mockBalances.isReady = false;
 
-    const { result } = renderHook(() => useOffboardOnlyBulletin());
+    const { result } = await renderHook(() => useOffboardOnlyBulletin());
 
     expect(result.current.isVisible).toBe(true);
   });
 
-  it('hides when the phone country cannot be parsed', () => {
+  it('hides when the phone country cannot be parsed', async () => {
     mockPhoneCountry = undefined;
 
-    const { result } = renderHook(() => useOffboardOnlyBulletin());
+    const { result } = await renderHook(() => useOffboardOnlyBulletin());
 
     expect(result.current.isVisible).toBe(false);
   });
 
-  it('skips the balance query when the country gate already hides the card', () => {
+  it('skips the balance query when the country gate already hides the card', async () => {
     mockPhoneCountry = 'SV';
 
-    renderHook(() => useOffboardOnlyBulletin());
+    await renderHook(() => useOffboardOnlyBulletin());
 
     expect(mockUseCustodialWalletBalances).toHaveBeenCalledWith({ skip: true });
   });
 
-  it('skips the balance query for a self-custodial account', () => {
+  it('skips the balance query for a self-custodial account', async () => {
     mockAccountType = AccountType.SelfCustodial;
 
-    renderHook(() => useOffboardOnlyBulletin());
+    await renderHook(() => useOffboardOnlyBulletin());
 
     expect(mockUseCustodialWalletBalances).toHaveBeenCalledWith({ skip: true });
   });
 
-  it('runs the balance query only when the card can actually show', () => {
-    renderHook(() => useOffboardOnlyBulletin());
+  it('runs the balance query only when the card can actually show', async () => {
+    await renderHook(() => useOffboardOnlyBulletin());
 
     expect(mockUseCustodialWalletBalances).toHaveBeenCalledWith({ skip: false });
   });

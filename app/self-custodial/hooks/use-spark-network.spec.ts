@@ -9,25 +9,25 @@ jest.mock('@app/hooks/use-app-config', () => ({
 
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 
-const renderForInstance = (id: string): Network => {
+const renderForInstance = async (id: string): Promise<Network> => {
   mockUseAppConfig.mockReturnValue({ appConfig: { galoyInstance: { id } } });
-  return renderHook(() => useSparkNetwork()).result.current;
+  return (await renderHook(() => useSparkNetwork())).result.current;
 };
 
 describe('useSparkNetwork', () => {
-  it('uses mainnet for the Main instance', () => {
-    expect(renderForInstance('Main')).toBe(Network.Mainnet);
+  it('uses mainnet for the Main instance', async () => {
+    expect(await renderForInstance('Main')).toBe(Network.Mainnet);
   });
 
-  it('uses regtest for the Staging instance', () => {
-    expect(renderForInstance('Staging')).toBe(Network.Regtest);
+  it('uses regtest for the Staging instance', async () => {
+    expect(await renderForInstance('Staging')).toBe(Network.Regtest);
   });
 
-  it('uses regtest for the Local instance', () => {
-    expect(renderForInstance('Local')).toBe(Network.Regtest);
+  it('uses regtest for the Local instance', async () => {
+    expect(await renderForInstance('Local')).toBe(Network.Regtest);
   });
 
-  it('uses regtest for a Custom instance', () => {
-    expect(renderForInstance('Custom')).toBe(Network.Regtest);
+  it('uses regtest for a Custom instance', async () => {
+    expect(await renderForInstance('Custom')).toBe(Network.Regtest);
   });
 });

@@ -138,53 +138,53 @@ describe('NotificationHistoryScreen', () => {
     consoleError.mockRestore();
   });
 
-  it('skips the query when the user is not authed', () => {
+  it('skips the query when the user is not authed', async () => {
     mockUseQuery.mockReturnValue(queryResult({ noData: true }));
 
-    render(tree(false));
+    await render(tree(false));
 
     expect(mockUseQuery).toHaveBeenCalledWith({ skip: true });
   });
 
-  it('runs the query when the user is authed', () => {
+  it('runs the query when the user is authed', async () => {
     mockUseQuery.mockReturnValue(queryResult({ nodes: [] }));
 
-    render(tree(true));
+    await render(tree(true));
 
     expect(mockUseQuery).toHaveBeenCalledWith({ skip: false });
   });
 
-  it('shows the empty message when there are no notifications', () => {
+  it('shows the empty message when there are no notifications', async () => {
     mockUseQuery.mockReturnValue(queryResult({ nodes: [] }));
 
-    const { getByText } = render(tree());
+    const { getByText } = await render(tree());
 
     expect(getByText("You don't have any notifications right now")).toBeTruthy();
     expect(mockAcknowledge).not.toHaveBeenCalled();
   });
 
-  it('shows the empty message when there is no data at all', () => {
+  it('shows the empty message when there is no data at all', async () => {
     mockUseQuery.mockReturnValue(queryResult({ noData: true }));
 
-    const { getByText } = render(tree());
+    const { getByText } = await render(tree());
 
     expect(getByText("You don't have any notifications right now")).toBeTruthy();
   });
 
-  it('hides the empty message while loading and shows the refresh spinner', () => {
+  it('hides the empty message while loading and shows the refresh spinner', async () => {
     mockUseQuery.mockReturnValue(queryResult({ nodes: [], loading: true }));
 
-    const { queryByText, getByTestId } = render(tree());
+    const { queryByText, getByTestId } = await render(tree());
 
     expect(queryByText("You don't have any notifications right now")).toBeNull();
     expect(getByTestId('notification-screen').props.refreshControl.props.refreshing).toBe(true);
   });
 
-  it('does not show the refresh spinner while loading off screen', () => {
+  it('does not show the refresh spinner while loading off screen', async () => {
     mockIsFocused.mockReturnValue(false);
     mockUseQuery.mockReturnValue(queryResult({ nodes: [], loading: true }));
 
-    const { getByTestId } = render(tree());
+    const { getByTestId } = await render(tree());
 
     expect(getByTestId('notification-screen').props.refreshControl.props.refreshing).toBe(false);
   });
@@ -200,7 +200,7 @@ describe('NotificationHistoryScreen', () => {
       }),
     );
 
-    const { getByText, queryByText } = render(tree());
+    const { getByText, queryByText } = await render(tree());
     await flushEffects();
 
     expect(getByText('Title a')).toBeTruthy();
@@ -216,7 +216,7 @@ describe('NotificationHistoryScreen', () => {
       queryResult({ nodes: [node('a'), node('b', { acknowledgedAt: 5 }), node('c')] }),
     );
 
-    render(tree());
+    await render(tree());
     await flushEffects();
 
     expect(ackCalls()).toEqual(['a', 'c']);
@@ -229,7 +229,7 @@ describe('NotificationHistoryScreen', () => {
     mockIsFocused.mockReturnValue(false);
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a')] }));
 
-    render(tree());
+    await render(tree());
     await flushEffects();
 
     expect(mockAcknowledge).not.toHaveBeenCalled();
@@ -238,13 +238,13 @@ describe('NotificationHistoryScreen', () => {
   it('does not acknowledge the same set of unacknowledged ids twice', async () => {
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a')] }));
 
-    const { rerender } = render(tree());
+    const { rerender } = await render(tree());
     await flushEffects();
     expect(ackCalls()).toEqual(['a']);
 
     // A fresh nodes array with the same unacknowledged ids reruns the effect.
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a')] }));
-    rerender(tree());
+    await rerender(tree());
     await flushEffects();
 
     expect(ackCalls()).toEqual(['a']);
@@ -257,19 +257,19 @@ describe('NotificationHistoryScreen', () => {
     );
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a'), node('b')] }));
 
-    const { rerender } = render(tree());
+    const { rerender } = await render(tree());
     await flushEffects();
     expect(ackCalls()).toEqual(['a', 'b']);
 
     // "b" alone is a new key, but it is still in flight, so nothing is sent.
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('b')] }));
-    rerender(tree());
+    await rerender(tree());
     await flushEffects();
     expect(ackCalls()).toEqual(['a', 'b']);
 
     // "a" comes back unacknowledged but was already acknowledged by this screen.
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a')] }));
-    rerender(tree());
+    await rerender(tree());
     await flushEffects();
     expect(ackCalls()).toEqual(['a', 'b']);
 
@@ -283,7 +283,7 @@ describe('NotificationHistoryScreen', () => {
     mockAcknowledge.mockRejectedValue(error);
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a')] }));
 
-    render(tree());
+    await render(tree());
     await flushEffects();
 
     expect(consoleError).toHaveBeenCalledWith(error);
@@ -294,11 +294,11 @@ describe('NotificationHistoryScreen', () => {
     mockAcknowledge.mockRejectedValueOnce(new Error('ack failed'));
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a')] }));
 
-    const { rerender } = render(tree());
+    const { rerender } = await render(tree());
     await flushEffects();
 
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a'), node('b')] }));
-    rerender(tree());
+    await rerender(tree());
     await flushEffects();
 
     expect(ackCalls()).toEqual(['a', 'a', 'b']);
@@ -309,9 +309,9 @@ describe('NotificationHistoryScreen', () => {
     mockAcknowledge.mockReturnValue(pending.promise);
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a')] }));
 
-    const { unmount } = render(tree());
+    const { unmount } = await render(tree());
     await flushEffects();
-    unmount();
+    await unmount();
 
     await act(async () => {
       pending.resolve({});
@@ -325,9 +325,9 @@ describe('NotificationHistoryScreen', () => {
     mockAcknowledge.mockReturnValue(pending.promise);
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a')] }));
 
-    const { unmount } = render(tree());
+    const { unmount } = await render(tree());
     await flushEffects();
-    unmount();
+    await unmount();
 
     await act(async () => {
       pending.reject(new Error('late failure'));
@@ -336,7 +336,7 @@ describe('NotificationHistoryScreen', () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 
-  it('fetches the next page from the end cursor when there is one', () => {
+  it('fetches the next page from the end cursor when there is one', async () => {
     mockUseQuery.mockReturnValue(
       queryResult({
         nodes: [node('a', { acknowledgedAt: 1 })],
@@ -344,26 +344,26 @@ describe('NotificationHistoryScreen', () => {
       }),
     );
 
-    const { getByTestId } = render(tree());
-    fireEvent(getByTestId('notification-screen'), 'endReached');
+    const { getByTestId } = await render(tree());
+    await fireEvent(getByTestId('notification-screen'), 'endReached');
 
     expect(mockFetchMore).toHaveBeenCalledWith({ variables: { after: 'cursor-1' } });
   });
 
-  it('does not fetch more when there is no next page', () => {
+  it('does not fetch more when there is no next page', async () => {
     mockUseQuery.mockReturnValue(queryResult({ nodes: [node('a', { acknowledgedAt: 1 })] }));
 
-    const { getByTestId } = render(tree());
-    fireEvent(getByTestId('notification-screen'), 'endReached');
+    const { getByTestId } = await render(tree());
+    await fireEvent(getByTestId('notification-screen'), 'endReached');
 
     expect(mockFetchMore).not.toHaveBeenCalled();
   });
 
-  it('does not fetch more when there is no data', () => {
+  it('does not fetch more when there is no data', async () => {
     mockUseQuery.mockReturnValue(queryResult({ noData: true }));
 
-    const { getByTestId } = render(tree());
-    fireEvent(getByTestId('notification-screen'), 'endReached');
+    const { getByTestId } = await render(tree());
+    await fireEvent(getByTestId('notification-screen'), 'endReached');
 
     expect(mockFetchMore).not.toHaveBeenCalled();
   });
@@ -371,7 +371,7 @@ describe('NotificationHistoryScreen', () => {
   it('refetches when pulled to refresh', async () => {
     mockUseQuery.mockReturnValue(queryResult({ nodes: [] }));
 
-    const { getByTestId } = render(tree());
+    const { getByTestId } = await render(tree());
     await act(async () => {
       await getByTestId('notification-screen').props.refreshControl.props.onRefresh();
     });

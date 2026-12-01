@@ -26,7 +26,7 @@ beforeEach(() => jest.clearAllMocks());
 
 describe('useBtcMapPlaceDetails', () => {
   it('returns nothing for no place', async () => {
-    const { result } = renderHook(() => useBtcMapPlaceDetails(undefined));
+    const { result } = await renderHook(() => useBtcMapPlaceDetails(undefined));
 
     expect(result.current.details).toBeNull();
     expect(result.current.isLoading).toBe(false);
@@ -36,17 +36,25 @@ describe('useBtcMapPlaceDetails', () => {
   it("never pairs one place's identity with another's details", async () => {
     // Clearing in an effect would leave the first render after an id change
     // still holding the previous place's name, phone and links.
-    mockedFetch.mockImplementation(async (id) => detailsFor(id, `place-${id}`));
+    // The second place's request is held open: awaiting the rerender flushes
+    // settled work, so an instantly resolving fetch would already have landed.
+    const secondPlace = deferred<BtcMapPlaceDetails>();
+    mockedFetch.mockImplementation(async (id) =>
+      id === 2 ? secondPlace.promise : detailsFor(id, `place-${id}`),
+    );
 
-    const { result, rerender } = renderHook<
+    const { result, rerender } = await renderHook<
       ReturnType<typeof useBtcMapPlaceDetails>,
       { id: number }
     >(({ id }) => useBtcMapPlaceDetails(id), { initialProps: { id: 1 } });
     await waitFor(() => expect(result.current.details?.name).toBe('place-1'));
 
-    rerender({ id: 2 });
+    await rerender({ id: 2 });
     expect(result.current.details).toBeNull();
 
+    await act(async () => {
+      secondPlace.resolve(detailsFor(2, 'place-2'));
+    });
     await waitFor(() => expect(result.current.details?.name).toBe('place-2'));
   });
 
@@ -60,12 +68,12 @@ describe('useBtcMapPlaceDetails', () => {
       .mockResolvedValueOnce(detailsFor(2, 'place-2'))
       .mockReturnValueOnce(second.promise);
 
-    const { result, rerender } = renderHook<
+    const { result, rerender } = await renderHook<
       ReturnType<typeof useBtcMapPlaceDetails>,
       { id: number }
     >(({ id }) => useBtcMapPlaceDetails(id), { initialProps: { id: 1 } });
-    rerender({ id: 2 });
-    rerender({ id: 1 });
+    await rerender({ id: 2 });
+    await rerender({ id: 1 });
 
     await act(async () => {
       second.resolve(detailsFor(1, 'place-1'));
@@ -85,10 +93,10 @@ describe('useBtcMapPlaceDetails', () => {
     mockedFetch.mockRejectedValueOnce(new Error('network request failed'));
     mockedFetch.mockResolvedValue(detailsFor(1, 'place-1'));
 
-    const { result } = renderHook(() => useBtcMapPlaceDetails(1));
+    const { result } = await renderHook(() => useBtcMapPlaceDetails(1));
     await waitFor(() => expect(result.current.hasError).toBe(true));
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
 
     await waitFor(() => expect(result.current.details?.name).toBe('place-1'));
     expect(result.current.hasError).toBe(false);

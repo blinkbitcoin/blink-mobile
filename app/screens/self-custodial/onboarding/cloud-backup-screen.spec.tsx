@@ -7,7 +7,6 @@ import { MigrationCheckpoint } from '@app/screens/account-migration/hooks';
 import { CloudBackupScreen } from '@app/screens/self-custodial/onboarding/cloud-backup-screen';
 import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
-import { ActivityIndicator } from 'react-native';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
@@ -80,7 +79,7 @@ describe('CloudBackupScreen', () => {
   });
 
   it('renders title and subtitle', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -91,7 +90,7 @@ describe('CloudBackupScreen', () => {
   });
 
   it('renders checkbox and continue button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -103,7 +102,7 @@ describe('CloudBackupScreen', () => {
   });
 
   it('does not show password fields when encryption is off', async () => {
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -116,7 +115,7 @@ describe('CloudBackupScreen', () => {
   it('shows password fields and warning when encryption is on', async () => {
     mockIsEncrypted = true;
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -129,14 +128,14 @@ describe('CloudBackupScreen', () => {
   });
 
   it('calls handleBackup on continue press', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(getByText(LL.BackupScreen.CloudBackup.continueButton()));
+    await fireEvent.press(getByText(LL.BackupScreen.CloudBackup.continueButton()));
     expect(mockHandleBackup).toHaveBeenCalled();
   });
 
@@ -146,20 +145,20 @@ describe('CloudBackupScreen', () => {
   it('shows the button in its loading state while the hook reports loading', async () => {
     mockLoading = true;
 
-    const view = render(
+    const view = await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    expect(view.UNSAFE_queryByType(ActivityIndicator)).toBeTruthy();
+    expect(view.container.queryAll((node) => node.type === 'ActivityIndicator')).toHaveLength(1);
   });
 
   it('renders the Important InfoBanner with warning icon color', async () => {
     mockIsEncrypted = true;
 
-    render(
+    await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -175,7 +174,7 @@ describe('CloudBackupScreen', () => {
   });
 
   it('renders the hero icon with the green color', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,
@@ -190,7 +189,7 @@ describe('CloudBackupScreen', () => {
   });
 
   it('delegates the CloudBackup checkpoint to the migration backup hook', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <CloudBackupScreen />
       </ContextForScreen>,

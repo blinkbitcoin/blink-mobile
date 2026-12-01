@@ -22,7 +22,7 @@ const newClient = () => {
   return client;
 };
 
-const renderWith = (client: ApolloClient) =>
+const renderWith = async (client: ApolloClient) =>
   render(
     <ApolloProvider client={client}>
       <MessagingContainer />
@@ -38,8 +38,8 @@ beforeEach(() => {
 });
 
 describe('MessagingContainer', () => {
-  it('renders nothing and subscribes to foreground messages once', () => {
-    const view = renderWith(newClient());
+  it('renders nothing and subscribes to foreground messages once', async () => {
+    const view = await renderWith(newClient());
 
     expect(view.toJSON()).toBeNull();
     expect(mockOnMessage).toHaveBeenCalledTimes(1);
@@ -47,18 +47,18 @@ describe('MessagingContainer', () => {
 
   it('refetches the home screen query when a message arrives', async () => {
     const client = newClient();
-    renderWith(client);
+    await renderWith(client);
 
     await lastMessageHandler()({ data: {} });
 
     expect(client.refetchQueries).toHaveBeenCalledWith({ include: [HomeAuthedDocument] });
   });
 
-  it('unsubscribes on unmount', () => {
-    const view = renderWith(newClient());
+  it('unsubscribes on unmount', async () => {
+    const view = await renderWith(newClient());
     expect(mockUnsubscribe).not.toHaveBeenCalled();
 
-    view.unmount();
+    await view.unmount();
 
     expect(mockUnsubscribe).toHaveBeenCalledTimes(1);
   });
@@ -66,9 +66,9 @@ describe('MessagingContainer', () => {
   it('resubscribes against the new client when the client changes', async () => {
     const first = newClient();
     const second = newClient();
-    const view = renderWith(first);
+    const view = await renderWith(first);
 
-    view.rerender(
+    await view.rerender(
       <ApolloProvider client={second}>
         <MessagingContainer />
       </ApolloProvider>,

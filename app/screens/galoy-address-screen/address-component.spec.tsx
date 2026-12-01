@@ -17,7 +17,7 @@ loadLocale('en');
 
 type Props = React.ComponentProps<typeof AddressComponent>;
 
-const renderAddress = (overrides: Partial<Props> = {}) =>
+const renderAddress = async (overrides: Partial<Props> = {}) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -49,8 +49,8 @@ describe('AddressComponent', () => {
     shareSpy.mockRestore();
   });
 
-  it('renders the title, the help link and the address as given', () => {
-    renderAddress();
+  it('renders the title, the help link and the address as given', async () => {
+    await renderAddress();
 
     expect(screen.getByText('Your Lightning address')).toBeTruthy();
     expect(screen.getByText('How to use it?')).toBeTruthy();
@@ -58,8 +58,8 @@ describe('AddressComponent', () => {
     expect(screen.getByTestId('icon-question')).toBeTruthy();
   });
 
-  it('strips the https scheme from the displayed address', () => {
-    renderAddress({
+  it('strips the https scheme from the displayed address', async () => {
+    await renderAddress({
       address: 'https://terminal.blinkbtc.com/alice',
       addressType: 'pos',
     });
@@ -68,38 +68,38 @@ describe('AddressComponent', () => {
     expect(screen.queryByText('https://terminal.blinkbtc.com/alice')).toBeNull();
   });
 
-  it('keeps an http address unchanged on display', () => {
+  it('keeps an http address unchanged on display', async () => {
     // Looks off: http:// addresses enter the trim branch but only https:// is removed
-    renderAddress({ address: 'http://terminal.example/alice', addressType: 'pos' });
+    await renderAddress({ address: 'http://terminal.example/alice', addressType: 'pos' });
 
     expect(screen.getByText('http://terminal.example/alice')).toBeTruthy();
   });
 
-  it('calls onToggleDescription when the help link is pressed', () => {
+  it('calls onToggleDescription when the help link is pressed', async () => {
     const onToggleDescription = jest.fn();
-    renderAddress({ onToggleDescription });
+    await renderAddress({ onToggleDescription });
 
-    fireEvent.press(screen.getByText('How to use it?'));
+    await fireEvent.press(screen.getByText('How to use it?'));
 
     expect(onToggleDescription).toHaveBeenCalledTimes(1);
   });
 
-  it('hides the globe icon unless useGlobeIcon is set', () => {
-    renderAddress();
+  it('hides the globe icon unless useGlobeIcon is set', async () => {
+    await renderAddress();
 
     expect(screen.queryByTestId('icon-globe')).toBeNull();
     expect(screen.getByTestId('icon-copy-paste')).toBeTruthy();
     expect(screen.getByTestId('icon-share')).toBeTruthy();
   });
 
-  it('opens the full address in the browser when the globe icon is pressed', () => {
-    renderAddress({
+  it('opens the full address in the browser when the globe icon is pressed', async () => {
+    await renderAddress({
       address: 'https://terminal.blinkbtc.com/alice/print',
       addressType: 'paycode',
       useGlobeIcon: true,
     });
 
-    fireEvent.press(screen.getByTestId('icon-globe'));
+    await fireEvent.press(screen.getByTestId('icon-globe'));
 
     expect(openURLSpy).toHaveBeenCalledWith('https://terminal.blinkbtc.com/alice/print');
   });
@@ -110,19 +110,19 @@ describe('AddressComponent', () => {
     ['paycode', 'https://terminal.blinkbtc.com/alice/print', 'Copied Paycode to clipboard'],
   ] as const)(
     'copies the full %s address with its own message',
-    (addressType, address, message) => {
-      renderAddress({ addressType, address });
+    async (addressType, address, message) => {
+      await renderAddress({ addressType, address });
 
-      fireEvent.press(screen.getByTestId('icon-copy-paste'));
+      await fireEvent.press(screen.getByTestId('icon-copy-paste'));
 
       expect(mockCopyToClipboard).toHaveBeenCalledWith({ content: address, message });
     },
   );
 
-  it('shares the full address as both url and message', () => {
-    renderAddress({ address: 'https://terminal.blinkbtc.com/alice', addressType: 'pos' });
+  it('shares the full address as both url and message', async () => {
+    await renderAddress({ address: 'https://terminal.blinkbtc.com/alice', addressType: 'pos' });
 
-    fireEvent.press(screen.getByTestId('icon-share'));
+    await fireEvent.press(screen.getByTestId('icon-share'));
 
     expect(shareSpy).toHaveBeenCalledWith({
       url: 'https://terminal.blinkbtc.com/alice',

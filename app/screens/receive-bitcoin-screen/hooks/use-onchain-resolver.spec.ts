@@ -43,10 +43,10 @@ describe('useOnchainResolver', () => {
     });
   });
 
-  it('returns the custodial onchain address when not self-custodial', () => {
+  it('returns the custodial onchain address when not self-custodial', async () => {
     const state = buildState();
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainResolver(false, state as never, WalletCurrency.Btc),
     );
 
@@ -58,10 +58,10 @@ describe('useOnchainResolver', () => {
     });
   });
 
-  it('passes usd wallet id when receiving currency is USD', () => {
+  it('passes usd wallet id when receiving currency is USD', async () => {
     const state = buildState();
 
-    renderHook(() => useOnchainResolver(false, state as never, WalletCurrency.Usd));
+    await renderHook(() => useOnchainResolver(false, state as never, WalletCurrency.Usd));
 
     expect(mockUseOnChainAddress).toHaveBeenCalledWith(
       'usd-w',
@@ -69,10 +69,10 @@ describe('useOnchainResolver', () => {
     );
   });
 
-  it('forwards memo to the custodial hook when present', () => {
+  it('forwards memo to the custodial hook when present', async () => {
     const state = buildState({ memo: 'hello' });
 
-    renderHook(() => useOnchainResolver(false, state as never, WalletCurrency.Btc));
+    await renderHook(() => useOnchainResolver(false, state as never, WalletCurrency.Btc));
 
     expect(mockUseOnChainAddress).toHaveBeenCalledWith(
       'btc-w',
@@ -80,24 +80,24 @@ describe('useOnchainResolver', () => {
     );
   });
 
-  it('skips the custodial onchain hook (wallet id undefined) when self-custodial', () => {
+  it('skips the custodial onchain hook (wallet id undefined) when self-custodial', async () => {
     const state = buildState({
       onchainAddress: 'bc1qself',
       getOnchainFullUriFn: () => 'bitcoin:bc1qself',
     });
 
-    renderHook(() => useOnchainResolver(true, state as never, WalletCurrency.Btc));
+    await renderHook(() => useOnchainResolver(true, state as never, WalletCurrency.Btc));
 
     expect(mockUseOnChainAddress).toHaveBeenCalledWith(undefined, expect.any(Object));
   });
 
-  it('returns the self-custodial onchain address + loading=false once available', () => {
+  it('returns the self-custodial onchain address + loading=false once available', async () => {
     const state = buildState({
       onchainAddress: 'bc1qself',
       getOnchainFullUriFn: () => 'bitcoin:bc1qself',
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainResolver(true, state as never, WalletCurrency.Btc),
     );
 
@@ -106,10 +106,10 @@ describe('useOnchainResolver', () => {
     expect(result.current.getFullUriFn?.({ prefix: true })).toBe('bitcoin:bc1qself');
   });
 
-  it('reports loading=true while the self-custodial onchain address is still null', () => {
+  it('reports loading=true while the self-custodial onchain address is still null', async () => {
     const state = buildState({ onchainAddress: undefined });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useOnchainResolver(true, state as never, WalletCurrency.Btc),
     );
 

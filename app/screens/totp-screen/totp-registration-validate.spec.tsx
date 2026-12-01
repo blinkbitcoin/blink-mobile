@@ -5,7 +5,7 @@ import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { TotpRegistrationValidateScreen } from '@app/screens/totp-screen/totp-registration-validate';
 import type { RouteProp } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
 const mockReset = jest.fn();
@@ -67,7 +67,7 @@ const route: RouteProp<RootStackParamList, 'totpRegistrationValidate'> = {
   params: { totpRegistrationId: 'registration-1' },
 };
 
-const renderScreen = () =>
+const renderScreen = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -78,7 +78,7 @@ const renderScreen = () =>
 
 const submitCode = async () => {
   await act(async () => {
-    fireEvent.press(screen.getByTestId('submit-code'));
+    await fireEvent.press(screen.getByTestId('submit-code'));
   });
 };
 
@@ -99,8 +99,8 @@ describe('TotpRegistrationValidateScreen', () => {
     alertSpy.mockRestore();
   });
 
-  it('passes the validate header, no loading and no error to the code input', () => {
-    renderScreen();
+  it('passes the validate header, no loading and no error to the code input', async () => {
+    await renderScreen();
 
     expect(screen.getByTestId('header')).toHaveTextContent(
       'Enter the 6-digit code from your authenticator app to validate your two-factor authentication.',
@@ -109,17 +109,17 @@ describe('TotpRegistrationValidateScreen', () => {
     expect(screen.getByTestId('error')).toHaveTextContent(/^$/);
   });
 
-  it('lets the code input set the error message', () => {
-    renderScreen();
+  it('lets the code input set the error message', async () => {
+    await renderScreen();
 
-    fireEvent.press(screen.getByTestId('set-error'));
+    await fireEvent.press(screen.getByTestId('set-error'));
 
     expect(screen.getByTestId('error')).toHaveTextContent(/^manual error$/);
   });
 
   it('validates the code with the registration id and auth token, refetching settings', async () => {
     mockValidate.mockResolvedValue(result({ errors: null, me: { totpEnabled: false } }));
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -145,13 +145,16 @@ describe('TotpRegistrationValidateScreen', () => {
         finish = resolve;
       }),
     );
-    renderScreen();
+    await renderScreen();
 
-    await submitCode();
-    expect(screen.getByTestId('loading')).toHaveTextContent('true');
+    // fireEvent awaits the handler's promise, which is the pending mutation itself, so
+    // start the press without awaiting it and observe the state while it is in flight.
+    const pressing = fireEvent.press(screen.getByTestId('submit-code'));
+    await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('true'));
 
     await act(async () => {
       finish({ data: undefined });
+      await pressing;
     });
     expect(screen.getByTestId('loading')).toHaveTextContent('false');
     expect(alertSpy).not.toHaveBeenCalled();
@@ -161,7 +164,7 @@ describe('TotpRegistrationValidateScreen', () => {
     mockValidate.mockResolvedValue(
       result({ errors: [{ message: 'Invalid code' }, { message: 'second' }], me: null }),
     );
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -172,8 +175,8 @@ describe('TotpRegistrationValidateScreen', () => {
   it('sets the error message to undefined when the errors list is empty', async () => {
     // An empty errors array is truthy, so the message is replaced with undefined.
     mockValidate.mockResolvedValue(result({ errors: [], me: null }));
-    renderScreen();
-    fireEvent.press(screen.getByTestId('set-error'));
+    await renderScreen();
+    await fireEvent.press(screen.getByTestId('set-error'));
 
     await submitCode();
 
@@ -182,7 +185,7 @@ describe('TotpRegistrationValidateScreen', () => {
 
   it('confirms success and resets to the account screen once the user taps OK', async () => {
     mockValidate.mockResolvedValue(result({ errors: null, me: { totpEnabled: true } }));
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 
@@ -205,7 +208,7 @@ describe('TotpRegistrationValidateScreen', () => {
     const error = new Error('network down');
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
     mockValidate.mockRejectedValue(error);
-    renderScreen();
+    await renderScreen();
 
     await submitCode();
 

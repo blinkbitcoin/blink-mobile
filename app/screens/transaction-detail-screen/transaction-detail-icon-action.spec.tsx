@@ -3,7 +3,7 @@ import { IconAction } from '@app/screens/transaction-detail-screen/transaction-d
 import { ThemeProvider } from '@rn-vui/themed';
 import { fireEvent, render } from '@testing-library/react-native';
 
-const renderAction = (onPress: () => void) =>
+const renderAction = async (onPress: () => void) =>
   render(
     <ThemeProvider theme={theme}>
       <IconAction name="copy-paste" onPress={onPress} />
@@ -15,11 +15,11 @@ describe('IconAction', () => {
   // transaction detail rows must actually fire their handler when tapped.
   // Before the fix the handler was dropped (TouchableWithoutFeedback +
   // GaloyIcon), so pressing did nothing.
-  it('calls onPress when the icon is pressed', () => {
+  it('calls onPress when the icon is pressed', async () => {
     const onPress = jest.fn();
-    const { getByTestId } = renderAction(onPress);
+    const { getByTestId } = await renderAction(onPress);
 
-    fireEvent.press(getByTestId('copy-paste'));
+    await fireEvent.press(getByTestId('copy-paste'));
 
     expect(onPress).toHaveBeenCalledTimes(1);
   });

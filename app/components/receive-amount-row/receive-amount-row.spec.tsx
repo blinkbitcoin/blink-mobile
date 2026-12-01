@@ -8,7 +8,6 @@ import {
   type Text as ReactNativeText,
   type StyleProp,
   StyleSheet,
-  View,
   type ViewStyle,
 } from 'react-native';
 
@@ -123,6 +122,23 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
+/** The real Pressable, but every set of props it is rendered with is recorded, so a test
+ *  can reach a handler the host output no longer exposes. */
+type RecordedPressableProps = { accessibilityLabel?: string; onPress?: () => void };
+const mockPressableProps = jest.fn<void, [RecordedPressableProps]>();
+jest.mock('react-native/Libraries/Components/Pressable/Pressable', () => {
+  const actual = jest.requireActual('react-native/Libraries/Components/Pressable/Pressable');
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const RealPressable = actual.default;
+  const RecordingPressable = ReactActual.forwardRef(
+    (props: RecordedPressableProps, ref: React.Ref<unknown>) => {
+      mockPressableProps(props);
+      return <RealPressable ref={ref} {...props} />;
+    },
+  );
+  return { __esModule: true, ...actual, default: RecordingPressable };
+});
+
 const mockConvertMoneyAmount = jest.fn(() => ({
   amount: 100,
   currency: 'DisplayCurrency',
@@ -147,51 +163,51 @@ describe('ReceiveAmountRow', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<ReceiveAmountRow {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<ReceiveAmountRow {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('shows placeholder when no amount is set', () => {
-      const { getByText } = render(<ReceiveAmountRow {...defaultProps} />);
+    it('shows placeholder when no amount is set', async () => {
+      const { getByText } = await render(<ReceiveAmountRow {...defaultProps} />);
 
       expect(getByText('Tap to set amount')).toBeTruthy();
     });
 
-    it('renders currency pill with correct currency', () => {
-      const { getByTestId } = render(<ReceiveAmountRow {...defaultProps} />);
+    it('renders currency pill with correct currency', async () => {
+      const { getByTestId } = await render(<ReceiveAmountRow {...defaultProps} />);
 
       expect(getByTestId('currency-pill-BTC')).toBeTruthy();
     });
 
-    it('renders USD currency pill when walletCurrency is USD', () => {
-      const { getByTestId } = render(
+    it('renders USD currency pill when walletCurrency is USD', async () => {
+      const { getByTestId } = await render(
         <ReceiveAmountRow {...defaultProps} walletCurrency={WalletCurrency.Usd} />,
       );
 
       expect(getByTestId('currency-pill-USD')).toBeTruthy();
     });
 
-    it('renders refresh icon', () => {
-      const { getByTestId } = render(<ReceiveAmountRow {...defaultProps} />);
+    it('renders refresh icon', async () => {
+      const { getByTestId } = await render(<ReceiveAmountRow {...defaultProps} />);
 
       expect(getByTestId('galoy-icon-refresh')).toBeTruthy();
     });
   });
 
   describe('amount section interactions', () => {
-    it('amount section is pressable when canSetAmount is true', () => {
-      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} />);
+    it('amount section is pressable when canSetAmount is true', async () => {
+      const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} />);
 
       const button = getByLabelText('Tap to set amount');
-      fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(button).toBeTruthy();
     });
 
-    it('amount section is disabled when canSetAmount is false', () => {
-      const { getByLabelText } = render(
+    it('amount section is disabled when canSetAmount is false', async () => {
+      const { getByLabelText } = await render(
         <ReceiveAmountRow {...defaultProps} canSetAmount={false} />,
       );
 
@@ -202,20 +218,20 @@ describe('ReceiveAmountRow', () => {
   });
 
   describe('wallet toggle interactions', () => {
-    it('calls onToggleWallet when toggle is pressed', () => {
-      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} />);
+    it('calls onToggleWallet when toggle is pressed', async () => {
+      const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} />);
 
-      fireEvent.press(getByLabelText('Toggle wallet'));
+      await fireEvent.press(getByLabelText('Toggle wallet'));
 
       expect(mockOnToggleWallet).toHaveBeenCalledTimes(1);
     });
 
-    it('toggle is disabled when canToggleWallet is false', () => {
-      const { getByLabelText } = render(
+    it('toggle is disabled when canToggleWallet is false', async () => {
+      const { getByLabelText } = await render(
         <ReceiveAmountRow {...defaultProps} canToggleWallet={false} />,
       );
 
-      fireEvent.press(getByLabelText('Toggle wallet'));
+      await fireEvent.press(getByLabelText('Toggle wallet'));
 
       expect(mockOnToggleWallet).not.toHaveBeenCalled();
     });
@@ -235,7 +251,7 @@ describe('ReceiveAmountRow', () => {
       return (style as Record<string, unknown>) ?? {};
     };
 
-    const findAncestorOpacity = (testId: string, root: ReturnType<typeof render>) => {
+    const findAncestorOpacity = (testId: string, root: Awaited<ReturnType<typeof render>>) => {
       let node: { parent: typeof node; props: { style?: unknown } } | null =
         root.getByTestId(testId).parent;
       while (node) {
@@ -246,20 +262,20 @@ describe('ReceiveAmountRow', () => {
       return undefined;
     };
 
-    it('hides the refresh icon with opacity 0 when canToggleWallet is false', () => {
-      const rendered = render(<ReceiveAmountRow {...defaultProps} canToggleWallet={false} />);
+    it('hides the refresh icon with opacity 0 when canToggleWallet is false', async () => {
+      const rendered = await render(<ReceiveAmountRow {...defaultProps} canToggleWallet={false} />);
 
       expect(findAncestorOpacity('galoy-icon-refresh', rendered)).toBe(0);
     });
 
-    it("leaves the refresh icon's ancestor opacity unset when canToggleWallet is true", () => {
-      const rendered = render(<ReceiveAmountRow {...defaultProps} />);
+    it("leaves the refresh icon's ancestor opacity unset when canToggleWallet is true", async () => {
+      const rendered = await render(<ReceiveAmountRow {...defaultProps} />);
 
       expect(findAncestorOpacity('galoy-icon-refresh', rendered)).toBeUndefined();
     });
 
-    it('renders the currency pill even when the toggle is locked', () => {
-      const { getByTestId } = render(
+    it('renders the currency pill even when the toggle is locked', async () => {
+      const { getByTestId } = await render(
         <ReceiveAmountRow {...defaultProps} canToggleWallet={false} />,
       );
 
@@ -268,18 +284,18 @@ describe('ReceiveAmountRow', () => {
   });
 
   describe('disabled state', () => {
-    it('disables amount section when disabled prop is true', () => {
-      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} disabled />);
+    it('disables amount section when disabled prop is true', async () => {
+      const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} disabled />);
 
       const button = getByLabelText('Tap to set amount');
 
       expect(button.props.accessibilityState?.disabled).toBe(true);
     });
 
-    it('wallet toggle remains functional when disabled is true but canToggleWallet is true', () => {
-      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} disabled />);
+    it('wallet toggle remains functional when disabled is true but canToggleWallet is true', async () => {
+      const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} disabled />);
 
-      fireEvent.press(getByLabelText('Toggle wallet'));
+      await fireEvent.press(getByLabelText('Toggle wallet'));
 
       expect(mockOnToggleWallet).toHaveBeenCalledTimes(1);
     });
@@ -292,8 +308,8 @@ describe('ReceiveAmountRow', () => {
       currencyCode: 'BTC',
     } as MoneyAmount<WalletOrDisplayCurrency>;
 
-    it('shows the display amount instead of the placeholder', () => {
-      const { getByText, getByLabelText, queryByText } = render(
+    it('shows the display amount instead of the placeholder', async () => {
+      const { getByText, getByLabelText, queryByText } = await render(
         <ReceiveAmountRow {...defaultProps} unitOfAccountAmount={amount} />,
       );
 
@@ -304,14 +320,14 @@ describe('ReceiveAmountRow', () => {
       expect(mockConvertMoneyAmount).toHaveBeenCalledWith(amount, WalletCurrency.Btc);
     });
 
-    it('shows the secondary amount underneath when the currencies differ', () => {
+    it('shows the secondary amount underneath when the currencies differ', async () => {
       mockGetSecondary.mockReturnValueOnce({
         amount: 5000,
         currency: WalletCurrency.Btc,
         currencyCode: 'BTC',
       } as MoneyAmount<WalletOrDisplayCurrency>);
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ReceiveAmountRow {...defaultProps} unitOfAccountAmount={amount} />,
       );
 
@@ -319,16 +335,16 @@ describe('ReceiveAmountRow', () => {
       expect(getByText('$5000')).toBeTruthy();
     });
 
-    it('shows only the primary amount when there is no secondary one', () => {
-      const { queryByText } = render(
+    it('shows only the primary amount when there is no secondary one', async () => {
+      const { queryByText } = await render(
         <ReceiveAmountRow {...defaultProps} unitOfAccountAmount={amount} />,
       );
 
       expect(queryByText('$5000')).toBeNull();
     });
 
-    it('treats a zero amount as unset', () => {
-      const { getByText } = render(
+    it('treats a zero amount as unset', async () => {
+      const { getByText } = await render(
         <ReceiveAmountRow {...defaultProps} unitOfAccountAmount={{ ...amount, amount: 0 }} />,
       );
 
@@ -338,53 +354,58 @@ describe('ReceiveAmountRow', () => {
   });
 
   describe('amount modal', () => {
-    it('stays closed until the amount is pressed', () => {
-      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} />);
+    it('stays closed until the amount is pressed', async () => {
+      const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} />);
 
       expect(modal().isOpen).toBe(false);
 
-      fireEvent.press(getByLabelText('Tap to set amount'));
+      await fireEvent.press(getByLabelText('Tap to set amount'));
 
       expect(modal().isOpen).toBe(true);
     });
 
-    it('does not open when the caller cannot set an amount', () => {
-      const rendered = render(<ReceiveAmountRow {...defaultProps} canSetAmount={false} />);
+    it('does not open when the caller cannot set an amount', async () => {
+      const rendered = await render(<ReceiveAmountRow {...defaultProps} canSetAmount={false} />);
 
-      fireEvent.press(rendered.getByLabelText('Tap to set amount'));
+      await fireEvent.press(rendered.getByLabelText('Tap to set amount'));
       expect(modal().isOpen).toBe(false);
 
       /** The Pressable is disabled as well, so the handler's own guard is only reachable
        *  by calling it directly; it must still refuse to open the modal. */
-      const [amountPressable] = rendered.UNSAFE_root.findAll(
-        (node) =>
-          node.props.accessibilityLabel === 'Tap to set amount' &&
-          typeof node.props.onPress === 'function',
-      );
-      act(() => amountPressable.props.onPress());
+      // The latest render's props, so the handler closes over the current state.
+      const amountPressable = mockPressableProps.mock.calls
+        .map(([props]) => props)
+        .reverse()
+        .find(
+          (props) =>
+            props.accessibilityLabel === 'Tap to set amount' && typeof props.onPress === 'function',
+        );
+      const onPressAmount = amountPressable?.onPress;
+      if (!onPressAmount) throw new Error('the amount Pressable was not rendered with onPress');
+      await act(() => onPressAmount());
       expect(modal().isOpen).toBe(false);
     });
 
-    it('hands the chosen amount to the caller and closes', () => {
-      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} />);
-      fireEvent.press(getByLabelText('Tap to set amount'));
+    it('hands the chosen amount to the caller and closes', async () => {
+      const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} />);
+      await fireEvent.press(getByLabelText('Tap to set amount'));
 
       const chosen = {
         amount: 42,
         currency: WalletCurrency.Usd,
         currencyCode: 'USD',
       } as MoneyAmount<WalletOrDisplayCurrency>;
-      act(() => modal().onSetAmount(chosen));
+      await act(() => modal().onSetAmount(chosen));
 
       expect(mockSetAmount).toHaveBeenCalledWith(chosen);
       expect(modal().isOpen).toBe(false);
     });
 
-    it('closes without setting an amount when dismissed', () => {
-      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} />);
-      fireEvent.press(getByLabelText('Tap to set amount'));
+    it('closes without setting an amount when dismissed', async () => {
+      const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} />);
+      await fireEvent.press(getByLabelText('Tap to set amount'));
 
-      act(() => modal().close());
+      await act(() => modal().close());
 
       expect(modal().isOpen).toBe(false);
       expect(mockSetAmount).not.toHaveBeenCalled();
@@ -393,9 +414,9 @@ describe('ReceiveAmountRow', () => {
 
   describe('press feedback', () => {
     /** The row is the one view carrying the 67pt minimum height. */
-    const containerBackground = (root: ReturnType<typeof render>) => {
-      const row = root
-        .UNSAFE_getAllByType(View)
+    const containerBackground = (root: Awaited<ReturnType<typeof render>>) => {
+      const row = root.container
+        .queryAll((node) => node.type === 'View')
         .find(
           (node) => StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>)?.minHeight === 67,
         );
@@ -404,22 +425,22 @@ describe('ReceiveAmountRow', () => {
 
     it.each(['Tap to set amount', 'Toggle wallet'])(
       'darkens the whole row while %s is held',
-      (label) => {
-        const root = render(<ReceiveAmountRow {...defaultProps} />);
+      async (label) => {
+        const root = await render(<ReceiveAmountRow {...defaultProps} />);
         expect(containerBackground(root)).toBe('grey5');
 
-        fireEvent(root.getByLabelText(label), 'pressIn');
+        await fireEvent(root.getByLabelText(label), 'pressIn');
         expect(containerBackground(root)).toBe('grey6');
 
-        fireEvent(root.getByLabelText(label), 'pressOut');
+        await fireEvent(root.getByLabelText(label), 'pressOut');
         expect(containerBackground(root)).toBe('grey5');
       },
     );
 
-    it('spins the icon before toggling the wallet', () => {
-      const { getByLabelText } = render(<ReceiveAmountRow {...defaultProps} />);
+    it('spins the icon before toggling the wallet', async () => {
+      const { getByLabelText } = await render(<ReceiveAmountRow {...defaultProps} />);
 
-      fireEvent.press(getByLabelText('Toggle wallet'));
+      await fireEvent.press(getByLabelText('Toggle wallet'));
 
       expect(mockTriggerSpin).toHaveBeenCalledTimes(1);
       expect(mockTriggerSpin.mock.invocationCallOrder[0]).toBeLessThan(
@@ -428,11 +449,11 @@ describe('ReceiveAmountRow', () => {
     });
   });
 
-  it('lays a half-opaque overlay over the row when disabled', () => {
-    const rendered = render(<ReceiveAmountRow {...defaultProps} disabled />);
+  it('lays a half-opaque overlay over the row when disabled', async () => {
+    const rendered = await render(<ReceiveAmountRow {...defaultProps} disabled />);
 
-    const overlay = rendered
-      .UNSAFE_getAllByType(View)
+    const overlay = rendered.container
+      .queryAll((node) => node.type === 'View')
       .find((node) => node.props.pointerEvents === 'none');
     expect(overlay?.props.style).toEqual(
       expect.objectContaining({ backgroundColor: 'background', opacity: 0.5 }),

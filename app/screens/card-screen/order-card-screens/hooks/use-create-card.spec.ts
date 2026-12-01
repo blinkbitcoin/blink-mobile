@@ -65,7 +65,7 @@ describe('useCreateCard', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useCreateCard());
+    const { result } = await renderHook(() => useCreateCard());
 
     let createResult: { lastFour: string; cardType: string } | null = null;
     await act(async () => {
@@ -93,7 +93,7 @@ describe('useCreateCard', () => {
       error: graphQLErrors('Some error'),
     });
 
-    const { result } = renderHook(() => useCreateCard());
+    const { result } = await renderHook(() => useCreateCard());
 
     let createResult: { lastFour: string; cardType: string } | null = {
       lastFour: '',
@@ -116,7 +116,7 @@ describe('useCreateCard', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useCreateCard());
+    const { result } = await renderHook(() => useCreateCard());
 
     let createResult: { lastFour: string; cardType: string } | null = {
       lastFour: '',
@@ -140,7 +140,7 @@ describe('useCreateCard', () => {
   it('shows toast on non-Error throw', async () => {
     mockMutate.mockRejectedValue('string error');
 
-    const { result } = renderHook(() => useCreateCard());
+    const { result } = await renderHook(() => useCreateCard());
 
     let createResult: { lastFour: string; cardType: string } | null = {
       lastFour: '',
@@ -164,7 +164,7 @@ describe('useCreateCard', () => {
   it('shows toast on network error', async () => {
     mockMutate.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHook(() => useCreateCard());
+    const { result } = await renderHook(() => useCreateCard());
 
     let createResult: { lastFour: string; cardType: string } | null = {
       lastFour: '',

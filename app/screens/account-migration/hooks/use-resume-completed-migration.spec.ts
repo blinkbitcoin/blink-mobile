@@ -140,17 +140,17 @@ describe('useResumeCompletedMigration', () => {
    * funded wallet unused in the switcher.
    */
   it('finishes a swap the device never ran', async () => {
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
   });
 
   it('swaps once per launch, however often it re-renders', async () => {
-    const { rerender } = renderHook(() => useResumeCompletedMigration());
+    const { rerender } = await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
-    rerender({});
-    rerender({});
+    await rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
@@ -158,7 +158,7 @@ describe('useResumeCompletedMigration', () => {
 
   it('leaves a migration the server has not finished alone', async () => {
     mockStatus = MigrationStatus.Transferring;
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockCompleteMigration).not.toHaveBeenCalled();
@@ -169,7 +169,7 @@ describe('useResumeCompletedMigration', () => {
    *  fine — the custodial session stays intact and the gate keeps checking. */
   it('holds the swap while the receive is unconfirmed', async () => {
     mockReceiveConfirmation = { isReceiveConfirmed: false, isReceiveDelayed: false };
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockCompleteMigration).not.toHaveBeenCalled();
@@ -177,12 +177,12 @@ describe('useResumeCompletedMigration', () => {
 
   it('finishes the swap once the receive confirms', async () => {
     mockReceiveConfirmation = { isReceiveConfirmed: false, isReceiveDelayed: false };
-    const { rerender } = renderHook(() => useResumeCompletedMigration());
+    const { rerender } = await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
     expect(mockCompleteMigration).not.toHaveBeenCalled();
 
     mockReceiveConfirmation = { isReceiveConfirmed: true, isReceiveDelayed: false };
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
@@ -196,7 +196,7 @@ describe('useResumeCompletedMigration', () => {
       isReceiveProven: false,
       isReceiveDelayed: false,
     };
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledWith({ isReceiveProven: false });
@@ -206,7 +206,7 @@ describe('useResumeCompletedMigration', () => {
    *  the server reports the drain paid out. */
   it('keeps the receive gate off until the server completes', async () => {
     mockStatus = MigrationStatus.Transferring;
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockUseReceiveConfirmation).toHaveBeenLastCalledWith({
@@ -217,7 +217,7 @@ describe('useResumeCompletedMigration', () => {
   });
 
   it('arms the receive gate once the server has completed', async () => {
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockUseReceiveConfirmation).toHaveBeenLastCalledWith({
@@ -229,7 +229,7 @@ describe('useResumeCompletedMigration', () => {
 
   it('waits for the checkpoint before deciding there is a swap to finish', async () => {
     mockMigrationLoading = true;
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockCompleteMigration).not.toHaveBeenCalled();
@@ -239,7 +239,7 @@ describe('useResumeCompletedMigration', () => {
    *  least reported rather than leaving a stuck receive invisible. */
   it('reports a receive that has not landed within the notice window', async () => {
     mockReceiveConfirmation = { isReceiveConfirmed: false, isReceiveDelayed: true };
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledWith(
@@ -250,10 +250,10 @@ describe('useResumeCompletedMigration', () => {
 
   it('reports the delayed receive once, however often it re-renders', async () => {
     mockReceiveConfirmation = { isReceiveConfirmed: false, isReceiveDelayed: true };
-    const { rerender } = renderHook(() => useResumeCompletedMigration());
+    const { rerender } = await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
-    rerender({});
-    rerender({});
+    await rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledTimes(1);
@@ -261,7 +261,7 @@ describe('useResumeCompletedMigration', () => {
 
   it('stays quiet while the wait is still inside the notice window', async () => {
     mockReceiveConfirmation = { isReceiveConfirmed: false, isReceiveDelayed: false };
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockReportError).not.toHaveBeenCalled();
@@ -270,7 +270,7 @@ describe('useResumeCompletedMigration', () => {
   /** Nobody who cannot act on the answer should be asking for it on every launch. */
   it('does not ask the server when no checkpoint says a migration is unfinished', async () => {
     mockMigrationAccountId = null;
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockUseMigrationStatus).toHaveBeenCalledWith({ skip: true });
@@ -278,7 +278,7 @@ describe('useResumeCompletedMigration', () => {
   });
 
   it('asks the server when a checkpoint says one is unfinished', async () => {
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockUseMigrationStatus).toHaveBeenCalledWith({ skip: false });
@@ -288,7 +288,7 @@ describe('useResumeCompletedMigration', () => {
    *  is retried a few times rather than stranding the user, and each attempt is reported. */
   it('retries a throwing swap a bounded number of times', async () => {
     mockCompleteMigration.mockRejectedValue(new Error('keystore locked'));
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledTimes(3);
@@ -301,7 +301,7 @@ describe('useResumeCompletedMigration', () => {
   /** A completed swap is the funds landing on this device: the checkpoint clears and
    *  nobody is sent anywhere. */
   it('does not hand over when the swap succeeds', async () => {
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -315,7 +315,7 @@ describe('useResumeCompletedMigration', () => {
    */
   it('hands over to support when the destination account is not on the device', async () => {
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.AccountMissing);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledWith(
@@ -336,12 +336,12 @@ describe('useResumeCompletedMigration', () => {
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.AccountMissing);
     const secondSwap = jest.fn().mockResolvedValue(MigrationCompletion.AccountMissing);
 
-    const { rerender } = renderHook(() => useResumeCompletedMigration());
+    const { rerender } = await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
     expect(mockNavigate).toHaveBeenCalledTimes(1);
 
     mockCompleteMigrationRef = secondSwap;
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(secondSwap).not.toHaveBeenCalled();
@@ -357,7 +357,7 @@ describe('useResumeCompletedMigration', () => {
         mockMigrationAccountId = null;
         return MigrationCompletion.Completed;
       });
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledTimes(2);
@@ -368,7 +368,7 @@ describe('useResumeCompletedMigration', () => {
    *  milliseconds of each other and spend the launch for nothing. */
   it('tries an unsettled close once per launch instead of burning the attempts', async () => {
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.CloseUnavailable);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
@@ -378,7 +378,7 @@ describe('useResumeCompletedMigration', () => {
    *  already in the switcher, and the next launch tries the close again. */
   it('neither hands over nor reports when the close is deferred', async () => {
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.CloseUnavailable);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -389,11 +389,11 @@ describe('useResumeCompletedMigration', () => {
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.CloseUnavailable);
     const secondSwap = jest.fn().mockResolvedValue(MigrationCompletion.Completed);
 
-    const { rerender } = renderHook(() => useResumeCompletedMigration());
+    const { rerender } = await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     mockCompleteMigrationRef = secondSwap;
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(secondSwap).not.toHaveBeenCalled();
@@ -404,7 +404,7 @@ describe('useResumeCompletedMigration', () => {
    *  would leave the user on the emptied custodial account with no retry and no message. */
   it('retries a deferred close when the app returns to the foreground', async () => {
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.CloseUnavailable);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
 
@@ -418,7 +418,7 @@ describe('useResumeCompletedMigration', () => {
   it('retries a deferred close on a timer while the app stays foregrounded', async () => {
     withFakeTimers();
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.CloseUnavailable);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
 
@@ -431,7 +431,7 @@ describe('useResumeCompletedMigration', () => {
   it('stops the timed retries once the budget is spent', async () => {
     withFakeTimers();
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.CloseUnavailable);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     const beyondTheBudget = MAX_DEFERRED_CLOSE_TIMER_RETRIES + 2;
@@ -444,7 +444,7 @@ describe('useResumeCompletedMigration', () => {
 
   /** The retry is armed by a deferral, not by every trip through the app switcher. */
   it('does not re-run a completed swap on the next foreground', async () => {
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     await foregroundApp();
@@ -457,7 +457,7 @@ describe('useResumeCompletedMigration', () => {
    *  for the same migration is noise support has to sort through. */
   it('does not reopen a handover on the next foreground', async () => {
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.CloseRefused);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
     expect(mockNavigate).toHaveBeenCalledTimes(1);
 
@@ -472,7 +472,7 @@ describe('useResumeCompletedMigration', () => {
    *  until support removes it, and no retry changes that. */
   it('hands over to support when the close is refused for good', async () => {
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.CloseRefused);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
@@ -488,7 +488,7 @@ describe('useResumeCompletedMigration', () => {
   it('hands over without an id when the custodial owner is unknown', async () => {
     mockCustodialAccountId = null;
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.CloseRefused);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockNavigate).toHaveBeenCalledWith('accountMigrationContactSupport', {
@@ -501,7 +501,7 @@ describe('useResumeCompletedMigration', () => {
   /** The refusal is the server's settled answer, not a defect worth a crash report. */
   it('does not report a refused close', async () => {
     mockCompleteMigration.mockResolvedValue(MigrationCompletion.CloseRefused);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockReportError).not.toHaveBeenCalled();
@@ -512,7 +512,7 @@ describe('useResumeCompletedMigration', () => {
    *  if-chain's fallthrough, which would hand the user a ticket under the wrong reason. */
   it('reports an outcome it does not recognise instead of handing over', async () => {
     mockCompleteMigration.mockResolvedValue('newly-added-outcome' as MigrationCompletion);
-    renderHook(() => useResumeCompletedMigration());
+    await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
 
     expect(mockReportError).toHaveBeenCalledWith(
@@ -536,12 +536,12 @@ describe('useResumeCompletedMigration', () => {
     );
     const secondSwap = jest.fn().mockResolvedValue(MigrationCompletion.Completed);
 
-    const { rerender } = renderHook(() => useResumeCompletedMigration());
+    const { rerender } = await renderHook(() => useResumeCompletedMigration());
     await flushEffects();
     expect(mockCompleteMigration).toHaveBeenCalledTimes(1);
 
     mockCompleteMigrationRef = secondSwap;
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(secondSwap).not.toHaveBeenCalled();

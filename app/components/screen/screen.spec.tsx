@@ -1,12 +1,45 @@
 import { Screen } from '@app/components/screen';
 import { render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { KeyboardAvoidingView, ScrollView, StatusBar, Text } from 'react-native';
+import { Text } from 'react-native';
+import type { TestInstance } from 'test-renderer';
 
-// The gesture-handler ScrollView sets state on a timer after mount, which only adds act() noise here
-jest.mock('react-native-gesture-handler', () => ({
-  ScrollView: jest.requireActual('react-native').ScrollView,
-}));
+/** The scroll view, keyboard avoider and status bar are stood in by host elements carrying
+ *  the props Screen hands them, so the tree shows what each one was given. This also keeps
+ *  the gesture-handler ScrollView, which sets state on a timer after mount, out of the test. */
+jest.mock('react-native-gesture-handler', () => {
+  const ReactActual = jest.requireActual<typeof React>('react');
+  return {
+    ScrollView: (props: React.PropsWithChildren<object>) =>
+      ReactActual.createElement('ScrollView', props),
+  };
+});
+
+jest.mock('react-native/Libraries/Components/Keyboard/KeyboardAvoidingView', () => {
+  const ReactActual = jest.requireActual<typeof React>('react');
+  return {
+    __esModule: true,
+    default: (props: React.PropsWithChildren<object>) =>
+      ReactActual.createElement('KeyboardAvoidingView', props),
+  };
+});
+
+jest.mock('react-native/Libraries/Components/StatusBar/StatusBar', () => {
+  const ReactActual = jest.requireActual<typeof React>('react');
+  return {
+    __esModule: true,
+    default: (props: object) => ReactActual.createElement('StatusBar', props),
+  };
+});
+
+const allOfType = (type: string): TestInstance[] =>
+  screen.container.queryAll((node) => node.type === type);
+
+const oneOfType = (type: string): TestInstance => {
+  const found = allOfType(type);
+  expect(found).toHaveLength(1);
+  return found[0];
+};
 
 let mockThemeMode = 'light';
 jest.mock('@rn-vui/themed', () => ({
@@ -28,7 +61,7 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
-const renderScreen = (props: React.ComponentProps<typeof Screen> = {}) =>
+const renderScreen = async (props: React.ComponentProps<typeof Screen> = {}) =>
   render(
     <Screen {...props}>
       <Text>content</Text>
@@ -36,31 +69,31 @@ const renderScreen = (props: React.ComponentProps<typeof Screen> = {}) =>
   );
 
 describe('Screen safe-area edges', () => {
-  it('defaults to all edges when the header is hidden', () => {
-    const { getByTestId } = renderScreen({ headerShown: false });
+  it('defaults to all edges when the header is hidden', async () => {
+    const { getByTestId } = await renderScreen({ headerShown: false });
     expect(getByTestId('safe-area').props.edges).toEqual(['top', 'left', 'right', 'bottom']);
   });
 
-  it('defaults to side and bottom edges when a header is shown', () => {
-    const { getByTestId } = renderScreen();
+  it('defaults to side and bottom edges when a header is shown', async () => {
+    const { getByTestId } = await renderScreen();
     expect(getByTestId('safe-area').props.edges).toEqual(['left', 'right', 'bottom']);
   });
 
-  it('lets the edges prop override the derived edges', () => {
-    const { getByTestId } = renderScreen({
+  it('lets the edges prop override the derived edges', async () => {
+    const { getByTestId } = await renderScreen({
       headerShown: false,
       edges: ['top', 'left', 'right'],
     });
     expect(getByTestId('safe-area').props.edges).toEqual(['top', 'left', 'right']);
   });
 
-  it('applies the edges override on scrolling screens too', () => {
-    const { getByTestId } = renderScreen({ preset: 'scroll', edges: ['left', 'right'] });
+  it('applies the edges override on scrolling screens too', async () => {
+    const { getByTestId } = await renderScreen({ preset: 'scroll', edges: ['left', 'right'] });
     expect(getByTestId('safe-area').props.edges).toEqual(['left', 'right']);
   });
 
-  it('renders no SafeAreaView when unsafe, even with edges set', () => {
-    const { queryByTestId } = renderScreen({ unsafe: true, edges: ['bottom'] });
+  it('renders no SafeAreaView when unsafe, even with edges set', async () => {
+    const { queryByTestId } = await renderScreen({ unsafe: true, edges: ['bottom'] });
     expect(queryByTestId('safe-area')).toBeNull();
   });
 });
@@ -73,56 +106,56 @@ describe.each(presets)('Screen with preset %s', (preset) => {
     mockIsIos = false;
   });
 
-  it('renders its children', () => {
-    const { getByText } = renderScreen({ preset });
+  it('renders its children', async () => {
+    const { getByText } = await renderScreen({ preset });
     expect(getByText('content')).toBeTruthy();
   });
 
-  it('uses dark status bar content in light mode', () => {
-    renderScreen({ preset });
-    expect(screen.UNSAFE_getByType(StatusBar).props.barStyle).toBe('dark-content');
+  it('uses dark status bar content in light mode', async () => {
+    await renderScreen({ preset });
+    expect(oneOfType('StatusBar').props.barStyle).toBe('dark-content');
   });
 
-  it('uses light status bar content in dark mode', () => {
+  it('uses light status bar content in dark mode', async () => {
     mockThemeMode = 'dark';
-    renderScreen({ preset });
-    expect(screen.UNSAFE_getByType(StatusBar).props.barStyle).toBe('light-content');
+    await renderScreen({ preset });
+    expect(oneOfType('StatusBar').props.barStyle).toBe('light-content');
   });
 
-  it('lets the statusBar prop override the theme-derived bar style', () => {
+  it('lets the statusBar prop override the theme-derived bar style', async () => {
     mockThemeMode = 'dark';
-    renderScreen({ preset, statusBar: 'dark-content' });
-    expect(screen.UNSAFE_getByType(StatusBar).props.barStyle).toBe('dark-content');
+    await renderScreen({ preset, statusBar: 'dark-content' });
+    expect(oneOfType('StatusBar').props.barStyle).toBe('dark-content');
   });
 
-  it('defaults to the theme white background', () => {
-    renderScreen({ preset });
-    expect(screen.UNSAFE_getByType(KeyboardAvoidingView).props.style).toContainEqual({
+  it('defaults to the theme white background', async () => {
+    await renderScreen({ preset });
+    expect(oneOfType('KeyboardAvoidingView').props.style).toContainEqual({
       backgroundColor: '#FFFFFF',
     });
   });
 
-  it('uses the backgroundColor prop when given', () => {
-    renderScreen({ preset, backgroundColor: '#123456' });
-    expect(screen.UNSAFE_getByType(KeyboardAvoidingView).props.style).toContainEqual({
+  it('uses the backgroundColor prop when given', async () => {
+    await renderScreen({ preset, backgroundColor: '#123456' });
+    expect(oneOfType('KeyboardAvoidingView').props.style).toContainEqual({
       backgroundColor: '#123456',
     });
   });
 
-  it('has no keyboard offset and no avoiding behaviour on Android by default', () => {
-    renderScreen({ preset });
-    const avoider = screen.UNSAFE_getByType(KeyboardAvoidingView);
+  it('has no keyboard offset and no avoiding behaviour on Android by default', async () => {
+    await renderScreen({ preset });
+    const avoider = oneOfType('KeyboardAvoidingView');
     expect(avoider.props.keyboardVerticalOffset).toBe(0);
     expect(avoider.props.behavior).toBeUndefined();
   });
 
-  it('pads for the keyboard on iOS and applies the header offset', () => {
+  it('pads for the keyboard on iOS and applies the header offset', async () => {
     mockIsIos = true;
-    renderScreen({
+    await renderScreen({
       preset,
       keyboardOffset: 'navigationHeader',
     });
-    const avoider = screen.UNSAFE_getByType(KeyboardAvoidingView);
+    const avoider = oneOfType('KeyboardAvoidingView');
     expect(avoider.props.behavior).toBe('padding');
     expect(avoider.props.keyboardVerticalOffset).toBe(100);
   });
@@ -134,50 +167,50 @@ describe('Screen layout', () => {
     mockIsIos = false;
   });
 
-  it('applies the style prop to the safe area of a fixed screen', () => {
-    const { getByTestId } = renderScreen({ style: { padding: 7 } });
+  it('applies the style prop to the safe area of a fixed screen', async () => {
+    const { getByTestId } = await renderScreen({ style: { padding: 7 } });
     expect(getByTestId('safe-area').props.style).toContainEqual({ padding: 7 });
   });
 
-  it('applies an empty style to a fixed screen without a style prop', () => {
-    const { getByTestId } = renderScreen();
+  it('applies an empty style to a fixed screen without a style prop', async () => {
+    const { getByTestId } = await renderScreen();
     expect(getByTestId('safe-area').props.style).toContainEqual({});
   });
 
-  it('renders no scroll view for a fixed screen', () => {
-    renderScreen({ preset: 'fixed' });
-    expect(screen.UNSAFE_queryAllByType(ScrollView)).toHaveLength(0);
+  it('renders no scroll view for a fixed screen', async () => {
+    await renderScreen({ preset: 'fixed' });
+    expect(allOfType('ScrollView')).toHaveLength(0);
   });
 
-  it('puts the content of a scrolling screen in a scroll view with the style on its content', () => {
-    renderScreen({
+  it('puts the content of a scrolling screen in a scroll view with the style on its content', async () => {
+    await renderScreen({
       preset: 'scroll',
       style: { padding: 7 },
       keyboardShouldPersistTaps: 'handled',
     });
-    const scroll = screen.UNSAFE_getByType(ScrollView);
+    const scroll = oneOfType('ScrollView');
     expect(scroll.props.contentContainerStyle).toContainEqual({ padding: 7 });
     expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
   });
 
-  it('gives the scroll view content an empty style without a style prop', () => {
-    renderScreen({ preset: 'scroll' });
-    expect(screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle).toContainEqual({});
+  it('gives the scroll view content an empty style without a style prop', async () => {
+    await renderScreen({ preset: 'scroll' });
+    expect(oneOfType('ScrollView').props.contentContainerStyle).toContainEqual({});
   });
 
-  it('renders no SafeAreaView on an unsafe scrolling screen', () => {
-    const { queryByTestId, getByText } = renderScreen({ preset: 'scroll', unsafe: true });
+  it('renders no SafeAreaView on an unsafe scrolling screen', async () => {
+    const { queryByTestId, getByText } = await renderScreen({ preset: 'scroll', unsafe: true });
     expect(queryByTestId('safe-area')).toBeNull();
     expect(getByText('content')).toBeTruthy();
   });
 
-  it('uses all edges on a scrolling screen with the header hidden', () => {
-    const { getByTestId } = renderScreen({ preset: 'scroll', headerShown: false });
+  it('uses all edges on a scrolling screen with the header hidden', async () => {
+    const { getByTestId } = await renderScreen({ preset: 'scroll', headerShown: false });
     expect(getByTestId('safe-area').props.edges).toEqual(['top', 'left', 'right', 'bottom']);
   });
 
-  it('uses side and bottom edges on a scrolling screen with a header', () => {
-    const { getByTestId } = renderScreen({ preset: 'scroll' });
+  it('uses side and bottom edges on a scrolling screen with a header', async () => {
+    const { getByTestId } = await renderScreen({ preset: 'scroll' });
     expect(getByTestId('safe-area').props.edges).toEqual(['left', 'right', 'bottom']);
   });
 });

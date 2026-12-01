@@ -37,24 +37,24 @@ describe('ApiAccessSetting', () => {
     jest.clearAllMocks();
   });
 
-  it('navigates to the API screen when tapped on a custodial account', () => {
+  it('navigates to the API screen when tapped on a custodial account', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'c-1', type: AccountType.Custodial },
     });
 
-    render(<ApiAccessSetting />);
+    await render(<ApiAccessSetting />);
 
     expect(lastRowProps().title).toBe('API integration');
-    act(() => (lastRowProps().action as () => void)());
+    await act(() => (lastRowProps().action as () => void)());
     expect(mockNavigate).toHaveBeenCalledWith('apiScreen');
   });
 
-  it('renders nothing for a self-custodial account', () => {
+  it('renders nothing for a self-custodial account', async () => {
     mockUseAccountRegistry.mockReturnValue({
       activeAccount: { id: 'sc-1', type: AccountType.SelfCustodial },
     });
 
-    const { toJSON } = render(<ApiAccessSetting />);
+    const { toJSON } = await render(<ApiAccessSetting />);
 
     expect(toJSON()).toBeNull();
     expect(mockSettingsRow).not.toHaveBeenCalled();

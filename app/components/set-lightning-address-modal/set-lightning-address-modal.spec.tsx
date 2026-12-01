@@ -146,16 +146,16 @@ describe('SetLightningAddressModalUI error messages', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the backup-required message for a BACKUP_REQUIRED error', () => {
-    const { getByText } = render(
+  it('shows the backup-required message for a BACKUP_REQUIRED error', async () => {
+    const { getByText } = await render(
       <SetLightningAddressModalUI {...baseProps} error={SetUsernameError.BACKUP_REQUIRED} />,
     );
 
     expect(getByText('Back up your wallet before creating a Lightning address')).toBeTruthy();
   });
 
-  it('shows no error box when there is no error', () => {
-    const { queryByTestId } = render(<SetLightningAddressModalUI {...baseProps} />);
+  it('shows no error box when there is no error', async () => {
+    const { queryByTestId } = await render(<SetLightningAddressModalUI {...baseProps} />);
 
     expect(queryByTestId('error-box')).toBeNull();
   });
@@ -169,8 +169,10 @@ describe('SetLightningAddressModalUI error messages', () => {
     ],
     [SetUsernameError.ADDRESS_UNAVAILABLE, 'Sorry, this address is already taken'],
     [SetUsernameError.UNKNOWN_ERROR, 'An unknown error occurred, please try again later'],
-  ])('shows the matching message for a %s error', (error, message) => {
-    const { getByTestId } = render(<SetLightningAddressModalUI {...baseProps} error={error} />);
+  ])('shows the matching message for a %s error', async (error, message) => {
+    const { getByTestId } = await render(
+      <SetLightningAddressModalUI {...baseProps} error={error} />,
+    );
 
     expect(getByTestId('error-box').props.children).toBe(message);
   });
@@ -181,43 +183,47 @@ describe('SetLightningAddressModalUI layout', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the hostname suffix, the bank-specific explanation and the warning', () => {
-    const { getByText } = render(<SetLightningAddressModalUI {...baseProps} />);
+  it('renders the hostname suffix, the bank-specific explanation and the warning', async () => {
+    const { getByText } = await render(<SetLightningAddressModalUI {...baseProps} />);
 
     expect(getByText('@blink.sv')).toBeTruthy();
     expect(getByText(/Receive money from Blink users with this address\./)).toBeTruthy();
     expect(getByText(/It cannot be changed later!/)).toBeTruthy();
   });
 
-  it('shows the typed address in the input and reports edits', () => {
+  it('shows the typed address in the input and reports edits', async () => {
     const setLnAddress = jest.fn();
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <SetLightningAddressModalUI {...baseProps} setLnAddress={setLnAddress} />,
     );
 
     const input = getByPlaceholderText('SatoshiNakamoto');
     expect(input.props.value).toBe('alice');
 
-    fireEvent.changeText(input, 'bob');
+    await fireEvent.changeText(input, 'bob');
     expect(setLnAddress).toHaveBeenCalledWith('bob');
   });
 
-  it('calls onSetLightningAddress when the primary button is pressed', () => {
-    const { getByTestId } = render(<SetLightningAddressModalUI {...baseProps} />);
+  it('calls onSetLightningAddress when the primary button is pressed', async () => {
+    const { getByTestId } = await render(<SetLightningAddressModalUI {...baseProps} />);
 
-    fireEvent.press(getByTestId('primary-button'));
+    await fireEvent.press(getByTestId('primary-button'));
 
     expect(baseProps.onSetLightningAddress).toHaveBeenCalledTimes(1);
   });
 
-  it('disables the primary button while the address is empty', () => {
-    const { getByTestId } = render(<SetLightningAddressModalUI {...baseProps} lnAddress="" />);
+  it('disables the primary button while the address is empty', async () => {
+    const { getByTestId } = await render(
+      <SetLightningAddressModalUI {...baseProps} lnAddress="" />,
+    );
 
     expect(getByTestId('primary-button').props.accessibilityState.disabled).toBe(true);
   });
 
-  it('passes the loading state to the primary button', () => {
-    const { getByTestId } = render(<SetLightningAddressModalUI {...baseProps} loading={true} />);
+  it('passes the loading state to the primary button', async () => {
+    const { getByTestId } = await render(
+      <SetLightningAddressModalUI {...baseProps} loading={true} />,
+    );
 
     expect(getByTestId('primary-button').props.accessibilityState).toEqual({
       disabled: false,
@@ -225,8 +231,8 @@ describe('SetLightningAddressModalUI layout', () => {
     });
   });
 
-  it('renders nothing when not visible', () => {
-    const { queryByTestId } = render(
+  it('renders nothing when not visible', async () => {
+    const { queryByTestId } = await render(
       <SetLightningAddressModalUI {...baseProps} isVisible={false} />,
     );
 
@@ -237,13 +243,13 @@ describe('SetLightningAddressModalUI layout', () => {
 describe('SetLightningAddressModal', () => {
   const toggleModal = jest.fn();
 
-  const renderModal = () =>
+  const renderModal = async () =>
     render(<SetLightningAddressModal isVisible={true} toggleModal={toggleModal} />);
 
-  const typeAndSubmit = async (utils: ReturnType<typeof renderModal>, address: string) => {
-    fireEvent.changeText(utils.getByPlaceholderText('SatoshiNakamoto'), address);
+  const typeAndSubmit = async (utils: Awaited<ReturnType<typeof renderModal>>, address: string) => {
+    await fireEvent.changeText(utils.getByPlaceholderText('SatoshiNakamoto'), address);
     await act(async () => {
-      fireEvent.press(utils.getByTestId('primary-button'));
+      await fireEvent.press(utils.getByTestId('primary-button'));
     });
   };
 
@@ -253,9 +259,9 @@ describe('SetLightningAddressModal', () => {
     mockMutationOptions = undefined;
   });
 
-  it('uses the app config hostname and passes the mutation loading state', () => {
+  it('uses the app config hostname and passes the mutation loading state', async () => {
     mockMutationLoading = true;
-    const { getByText, getByTestId } = renderModal();
+    const { getByText, getByTestId } = await renderModal();
 
     expect(getByText('@blink.sv')).toBeTruthy();
     expect(getByText(/Receive money from Blink users/)).toBeTruthy();
@@ -263,7 +269,7 @@ describe('SetLightningAddressModal', () => {
   });
 
   it('shows a validation error without calling the mutation for an invalid address', async () => {
-    const utils = renderModal();
+    const utils = await renderModal();
 
     await typeAndSubmit(utils, 'ab');
 
@@ -275,14 +281,14 @@ describe('SetLightningAddressModal', () => {
   });
 
   it('clears the error once the address is edited', async () => {
-    const utils = renderModal();
+    const utils = await renderModal();
 
     await typeAndSubmit(utils, 'a!b');
     expect(utils.getByTestId('error-box').props.children).toBe(
       'Address can only contain letters, numbers, and underscores',
     );
 
-    fireEvent.changeText(utils.getByPlaceholderText('SatoshiNakamoto'), 'abc');
+    await fireEvent.changeText(utils.getByPlaceholderText('SatoshiNakamoto'), 'abc');
     expect(utils.queryByTestId('error-box')).toBeNull();
   });
 
@@ -290,7 +296,7 @@ describe('SetLightningAddressModal', () => {
     mockUpdateUsername.mockResolvedValue({
       data: { userUpdateUsername: { errors: [], user: { id: 'u1', username: 'alice' } } },
     });
-    const utils = renderModal();
+    const utils = await renderModal();
 
     await typeAndSubmit(utils, 'alice');
 
@@ -304,7 +310,7 @@ describe('SetLightningAddressModal', () => {
 
   it('treats a response without data as success', async () => {
     mockUpdateUsername.mockResolvedValue({ data: undefined });
-    const utils = renderModal();
+    const utils = await renderModal();
 
     await typeAndSubmit(utils, 'alice');
 
@@ -316,7 +322,7 @@ describe('SetLightningAddressModal', () => {
     mockUpdateUsername.mockResolvedValue({
       data: { userUpdateUsername: { errors: [{ code: 'USERNAME_ERROR' }], user: null } },
     });
-    const utils = renderModal();
+    const utils = await renderModal();
 
     await typeAndSubmit(utils, 'alice');
 
@@ -331,7 +337,7 @@ describe('SetLightningAddressModal', () => {
     mockUpdateUsername.mockResolvedValue({
       data: { userUpdateUsername: { errors: [{ code: 'SOMETHING_ELSE' }], user: null } },
     });
-    const utils = renderModal();
+    const utils = await renderModal();
 
     await typeAndSubmit(utils, 'alice');
 
@@ -348,9 +354,9 @@ describe('SetLightningAddressModal', () => {
       identify: jest.fn(({ id, __typename }) => `${__typename}:${id}`),
     });
 
-    it("writes the typed address as the cached user's username", () => {
-      const utils = renderModal();
-      fireEvent.changeText(utils.getByPlaceholderText('SatoshiNakamoto'), 'satoshi');
+    it("writes the typed address as the cached user's username", async () => {
+      const utils = await renderModal();
+      await fireEvent.changeText(utils.getByPlaceholderText('SatoshiNakamoto'), 'satoshi');
       const cache = makeCache('user-1');
 
       mockMutationOptions?.update(cache, {
@@ -366,8 +372,8 @@ describe('SetLightningAddressModal', () => {
       expect(modifyArg.fields.username()).toBe('satoshi');
     });
 
-    it('leaves the cache alone when the cache has no current user', () => {
-      renderModal();
+    it('leaves the cache alone when the cache has no current user', async () => {
+      await renderModal();
       const cache = makeCache();
 
       mockMutationOptions?.update(cache, {
@@ -378,8 +384,8 @@ describe('SetLightningAddressModal', () => {
       expect(cache.modify).not.toHaveBeenCalled();
     });
 
-    it('does not read the cache when the mutation returned no user', () => {
-      renderModal();
+    it('does not read the cache when the mutation returned no user', async () => {
+      await renderModal();
       const cache = makeCache('user-1');
 
       mockMutationOptions?.update(cache, {

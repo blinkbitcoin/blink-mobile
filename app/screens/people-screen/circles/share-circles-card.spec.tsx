@@ -29,7 +29,7 @@ jest.mock('@app/components/atomic/galoy-icon-button', () => {
 
 loadLocale('en');
 
-const renderCard = () =>
+const renderCard = async () =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -43,26 +43,26 @@ describe('ShareCircles', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the share image from the circles card hook and the share label', () => {
-    const { getByText, getByTestId } = renderCard();
+  it('renders the share image from the circles card hook and the share label', async () => {
+    const { getByText, getByTestId } = await renderCard();
 
     expect(getByText('share image')).toBeTruthy();
     expect(getByText('Share your circles')).toBeTruthy();
     expect(getByTestId('icon-button-share')).toBeTruthy();
   });
 
-  it('shares when the share icon is pressed', () => {
-    const { getByTestId } = renderCard();
+  it('shares when the share icon is pressed', async () => {
+    const { getByTestId } = await renderCard();
 
-    fireEvent.press(getByTestId('icon-button-share'));
+    await fireEvent.press(getByTestId('icon-button-share'));
 
     expect(mockShare).toHaveBeenCalledTimes(1);
   });
 
-  it('shares when the card is released', () => {
-    const { getByText } = renderCard();
+  it('shares when the card is released', async () => {
+    const { getByText } = await renderCard();
 
-    fireEvent(getByText('Share your circles'), 'pressOut');
+    await fireEvent(getByText('Share your circles'), 'pressOut');
 
     expect(mockShare).toHaveBeenCalledTimes(1);
   });

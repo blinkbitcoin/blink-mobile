@@ -38,7 +38,7 @@ describe('useBtcMapPlaceSearch', () => {
   it('costs nothing until the search is actually opened', async () => {
     // The map screen stays mounted for the life of the process, so an
     // unconditional fetch here would be a few hundred KB on every app start.
-    const { result } = renderHook(() => useBtcMapPlaceSearch(props({ enabled: false })));
+    const { result } = await renderHook(() => useBtcMapPlaceSearch(props({ enabled: false })));
 
     await act(async () => {});
 
@@ -48,7 +48,7 @@ describe('useBtcMapPlaceSearch', () => {
   });
 
   it('fetches the area once the search opens', async () => {
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (hookProps: Parameters<typeof useBtcMapPlaceSearch>[0]) => useBtcMapPlaceSearch(hookProps),
       { initialProps: props({ enabled: false }) },
     );
@@ -63,7 +63,7 @@ describe('useBtcMapPlaceSearch', () => {
   });
 
   it('asks about a grid cell rather than the exact spot on screen', async () => {
-    renderHook(() =>
+    await renderHook(() =>
       useBtcMapPlaceSearch(props({ center: { latitude: 51.50312, longitude: -0.12417 } })),
     );
 
@@ -74,14 +74,14 @@ describe('useBtcMapPlaceSearch', () => {
   it('caps the radius, since the endpoint honours no limit of its own', async () => {
     // Zoomed out to a whole country the viewport is hundreds of km across, and
     // the response grows with it — half a megabyte at 200 km.
-    renderHook(() => useBtcMapPlaceSearch(props({ viewportRadiusKm: 400 })));
+    await renderHook(() => useBtcMapPlaceSearch(props({ viewportRadiusKm: 400 })));
 
     await waitFor(() => expect(mockedFetch).toHaveBeenCalled());
     expect(radiusOf(0)).toBe(25);
   });
 
   it('keeps a floor under it, so a street-level view still finds the next street', async () => {
-    renderHook(() => useBtcMapPlaceSearch(props({ viewportRadiusKm: 0.3 })));
+    await renderHook(() => useBtcMapPlaceSearch(props({ viewportRadiusKm: 0.3 })));
 
     await waitFor(() => expect(mockedFetch).toHaveBeenCalled());
     expect(radiusOf(0)).toBe(5);
@@ -90,7 +90,7 @@ describe('useBtcMapPlaceSearch', () => {
   it('surfaces a failure and can be told to try again', async () => {
     mockedFetch.mockRejectedValueOnce(new Error('network request failed'));
 
-    const { result } = renderHook(() => useBtcMapPlaceSearch(props()));
+    const { result } = await renderHook(() => useBtcMapPlaceSearch(props()));
 
     await waitFor(() => expect(result.current.hasError).toBe(true));
     // Results from a previous area listed under a failure are worse than none.
@@ -105,7 +105,7 @@ describe('useBtcMapPlaceSearch', () => {
   });
 
   it('clears the list when the search reopens over somewhere else', async () => {
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (hookProps: Parameters<typeof useBtcMapPlaceSearch>[0]) => useBtcMapPlaceSearch(hookProps),
       { initialProps: props() },
     );
@@ -128,7 +128,7 @@ describe('useBtcMapPlaceSearch', () => {
   });
 
   it('keeps the list up while reopening refreshes the same area', async () => {
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (hookProps: Parameters<typeof useBtcMapPlaceSearch>[0]) => useBtcMapPlaceSearch(hookProps),
       { initialProps: props() },
     );
@@ -156,7 +156,7 @@ describe('useBtcMapPlaceSearch', () => {
       }),
     );
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (hookProps: Parameters<typeof useBtcMapPlaceSearch>[0]) => useBtcMapPlaceSearch(hookProps),
       { initialProps: props() },
     );
@@ -182,7 +182,7 @@ describe('useBtcMapPlaceSearch', () => {
       }),
     );
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (hookProps: Parameters<typeof useBtcMapPlaceSearch>[0]) => useBtcMapPlaceSearch(hookProps),
       { initialProps: props() },
     );
@@ -204,7 +204,7 @@ describe('useBtcMapPlaceSearch', () => {
   });
 
   it("drops the area's list after a failure, so a retry starts from empty", async () => {
-    const { result } = renderHook(() => useBtcMapPlaceSearch(props()));
+    const { result } = await renderHook(() => useBtcMapPlaceSearch(props()));
     await waitFor(() => expect(result.current.places).toEqual([PLACE]));
 
     mockedFetch.mockRejectedValueOnce(new Error('network request failed'));
@@ -224,7 +224,7 @@ describe('useBtcMapPlaceSearch', () => {
   });
 
   it('rounds the padded radius to a whole kilometre', async () => {
-    renderHook(() => useBtcMapPlaceSearch(props({ viewportRadiusKm: 8.4 })));
+    await renderHook(() => useBtcMapPlaceSearch(props({ viewportRadiusKm: 8.4 })));
 
     await waitFor(() => expect(mockedFetch).toHaveBeenCalled());
     expect(Number.isInteger(radiusOf(0))).toBe(true);

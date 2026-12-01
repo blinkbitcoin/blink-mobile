@@ -269,8 +269,8 @@ describe('TransactionHistoryScreen date formatting', () => {
     jest.setSystemTime(new Date('2026-01-20T12:00:00Z'));
   });
 
-  afterEach(() => {
-    cleanup();
+  afterEach(async () => {
+    await cleanup();
     currentMocks = [];
     jest.useRealTimers();
   });
@@ -294,7 +294,7 @@ describe('TransactionHistoryScreen date formatting', () => {
 
     currentMocks = buildTransactionMocks(edges);
 
-    const screen = render(
+    const screen = await render(
       <ContextForScreen>
         <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
       </ContextForScreen>,

@@ -71,7 +71,7 @@ const withUsername = (username: string | null) =>
     data: { me: { __typename: 'User', id: 'user-id', username } },
   });
 
-const renderModal = (setIsVisible = jest.fn(), isVisible = true) =>
+const renderModal = async (setIsVisible = jest.fn(), isVisible = true) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -100,14 +100,14 @@ describe('InviteModal', () => {
     setPlatformOS(originalPlatformOS);
   });
 
-  it('renders nothing while hidden', () => {
-    const { queryByText } = renderModal(jest.fn(), false);
+  it('renders nothing while hidden', async () => {
+    const { queryByText } = await renderModal(jest.fn(), false);
 
     expect(queryByText(LL.Circles.inviteFriendToBlink())).toBeNull();
   });
 
-  it("shows the invite link for the user's username as text and QR code", () => {
-    const { getByText } = renderModal();
+  it("shows the invite link for the user's username as text and QR code", async () => {
+    const { getByText } = await renderModal();
 
     expect(getByText(LL.Circles.inviteFriendToBlink())).toBeTruthy();
     expect(getByText('https://get.blink.sv/alice')).toBeTruthy();
@@ -116,48 +116,48 @@ describe('InviteModal', () => {
     );
   });
 
-  it('falls back to the bare invite link without a username', () => {
+  it('falls back to the bare invite link without a username', async () => {
     mockUseInviteQuery.mockReturnValue({ data: undefined });
 
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     expect(getByText('https://get.blink.sv')).toBeTruthy();
     expect(lastQrProps().value).toBe('https://get.blink.sv');
   });
 
   describe('QR code size', () => {
-    it('shrinks on dense Android screens', () => {
+    it('shrinks on dense Android screens', async () => {
       setPlatformOS('android');
       mockWindow.scale = 3.5;
 
-      renderModal();
+      await renderModal();
 
       expect(lastQrProps().size).toBe(195);
     });
 
-    it('stays full size on Android at a scale of 3 or less', () => {
+    it('stays full size on Android at a scale of 3 or less', async () => {
       setPlatformOS('android');
       mockWindow.scale = 3;
 
-      renderModal();
+      await renderModal();
 
       expect(lastQrProps().size).toBe(280);
     });
 
-    it('stays full size on iOS even on dense screens', () => {
+    it('stays full size on iOS even on dense screens', async () => {
       setPlatformOS('ios');
       mockWindow.scale = 3.5;
 
-      renderModal();
+      await renderModal();
 
       expect(lastQrProps().size).toBe(280);
     });
   });
 
-  it('copies the invite link from the Copy action', () => {
-    const { getByText } = renderModal();
+  it('copies the invite link from the Copy action', async () => {
+    const { getByText } = await renderModal();
 
-    fireEvent.press(getByText(LL.PeopleScreen.copy()));
+    await fireEvent.press(getByText(LL.PeopleScreen.copy()));
 
     expect(Clipboard.setString).toHaveBeenCalledWith('https://get.blink.sv/alice');
     expect(mockToastShow).toHaveBeenCalledWith(
@@ -168,11 +168,11 @@ describe('InviteModal', () => {
     );
   });
 
-  it('copies the invite link when the QR card is pressed', () => {
-    const { getByTestId } = renderModal();
+  it('copies the invite link when the QR card is pressed', async () => {
+    const { getByTestId } = await renderModal();
 
     // PressableCard fires its onPress on press-out; the event bubbles up from the QR code
-    fireEvent(getByTestId('invite-qr'), 'pressOut');
+    await fireEvent(getByTestId('invite-qr'), 'pressOut');
 
     expect(Clipboard.setString).toHaveBeenCalledWith('https://get.blink.sv/alice');
   });
@@ -184,10 +184,10 @@ describe('InviteModal', () => {
     ['an unknown action', { action: 'other' }],
   ])('shares the invite link and does nothing more when %s', async (_label, result) => {
     shareSpy.mockResolvedValue(result);
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.Circles.share()));
+      await fireEvent.press(getByText(LL.Circles.share()));
     });
 
     expect(shareSpy).toHaveBeenCalledWith({ message: 'https://get.blink.sv/alice' });
@@ -198,10 +198,10 @@ describe('InviteModal', () => {
   it('reports and alerts when sharing throws an Error', async () => {
     const error = new Error('share failed');
     shareSpy.mockRejectedValue(error);
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.Circles.share()));
+      await fireEvent.press(getByText(LL.Circles.share()));
     });
 
     expect(mockReportError).toHaveBeenCalledWith('invite-modal', error);
@@ -210,10 +210,10 @@ describe('InviteModal', () => {
 
   it('swallows a non-Error rejection from sharing silently', async () => {
     shareSpy.mockRejectedValue('not an error');
-    const { getByText } = renderModal();
+    const { getByText } = await renderModal();
 
     await act(async () => {
-      fireEvent.press(getByText(LL.Circles.share()));
+      await fireEvent.press(getByText(LL.Circles.share()));
     });
 
     expect(mockReportError).not.toHaveBeenCalled();
@@ -223,21 +223,21 @@ describe('InviteModal', () => {
   it.each([
     ['the close button', 'close'],
     ['the backdrop', 'backdrop'],
-  ])('closes when %s is pressed', (_label, testID) => {
+  ])('closes when %s is pressed', async (_label, testID) => {
     const setIsVisible = jest.fn();
-    const { getByTestId } = renderModal(setIsVisible);
+    const { getByTestId } = await renderModal(setIsVisible);
 
-    fireEvent.press(getByTestId(testID));
+    await fireEvent.press(getByTestId(testID));
 
     expect(setIsVisible).toHaveBeenCalledWith(false);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('closes and opens the circles dashboard from the Blink Circles link', () => {
+  it('closes and opens the circles dashboard from the Blink Circles link', async () => {
     const setIsVisible = jest.fn();
-    const { getByText } = renderModal(setIsVisible);
+    const { getByText } = await renderModal(setIsVisible);
 
-    fireEvent.press(getByText(LL.Circles.titleBlinkCircles()));
+    await fireEvent.press(getByText(LL.Circles.titleBlinkCircles()));
 
     expect(setIsVisible).toHaveBeenCalledWith(false);
     expect(mockNavigate).toHaveBeenCalledWith('circlesDashboard');

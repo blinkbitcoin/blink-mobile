@@ -157,7 +157,7 @@ const route = {
   params: { txid: TX_ID },
 } as never;
 
-const renderScreenWithTx = (tx: unknown) => {
+const renderScreenWithTx = async (tx: unknown) => {
   mockUseFragment.mockReturnValue(tx);
   return render(<TransactionDetailScreen route={route} />);
 };
@@ -176,53 +176,53 @@ describe('TransactionDetailScreen row icon actions', () => {
   });
 
   describe('broadcasted onchain transaction', () => {
-    it('opens the hex transaction hash on the block explorer', () => {
-      const { getByTestId } = renderScreenWithTx(broadcastedOnChainTx(ONCHAIN_TX_HASH));
+    it('opens the hex transaction hash on the block explorer', async () => {
+      const { getByTestId } = await renderScreenWithTx(broadcastedOnChainTx(ONCHAIN_TX_HASH));
 
-      fireEvent.press(getByTestId('arrow-square-out'));
+      await fireEvent.press(getByTestId('arrow-square-out'));
 
       expect(openURLSpy).toHaveBeenCalledWith(`https://mempool.space/tx/${ONCHAIN_TX_HASH}`);
     });
 
-    it('opens a spark transaction (UUID hash with dashes) on the spark explorer', () => {
-      const { getByTestId } = renderScreenWithTx(broadcastedOnChainTx(SPARK_TX_ID));
+    it('opens a spark transaction (UUID hash with dashes) on the spark explorer', async () => {
+      const { getByTestId } = await renderScreenWithTx(broadcastedOnChainTx(SPARK_TX_ID));
 
-      fireEvent.press(getByTestId('arrow-square-out'));
+      await fireEvent.press(getByTestId('arrow-square-out'));
 
       expect(openURLSpy).toHaveBeenCalledWith(`https://sparkscan.io/tx/${SPARK_TX_ID}`);
     });
 
-    it('copies the transaction hash, description and internal id', () => {
-      const { getAllByTestId } = renderScreenWithTx(broadcastedOnChainTx(ONCHAIN_TX_HASH));
+    it('copies the transaction hash, description and internal id', async () => {
+      const { getAllByTestId } = await renderScreenWithTx(broadcastedOnChainTx(ONCHAIN_TX_HASH));
 
       // rows in render order: transaction hash, description, Blink internal id
       const copyIcons = getAllByTestId('copy-paste');
       expect(copyIcons).toHaveLength(3);
-      for (const icon of copyIcons) fireEvent.press(icon);
+      for (const icon of copyIcons) await fireEvent.press(icon);
 
       expect(copiedContents()).toEqual([ONCHAIN_TX_HASH, 'some description', TX_ID]);
     });
   });
 
   describe('lightning transaction', () => {
-    it('opens the payment request in the lightning decoder', () => {
-      const { getByTestId } = renderScreenWithTx(lightningTx);
+    it('opens the payment request in the lightning decoder', async () => {
+      const { getByTestId } = await renderScreenWithTx(lightningTx);
 
-      fireEvent.press(getByTestId('arrow-square-out'));
+      await fireEvent.press(getByTestId('arrow-square-out'));
 
       expect(openURLSpy).toHaveBeenCalledWith(
         `https://dev.blink.sv/decode?invoice=${LN_PAYMENT_REQUEST}`,
       );
     });
 
-    it('copies description, payment hash, preimage, payment request and internal id', () => {
-      const { getAllByTestId } = renderScreenWithTx(lightningTx);
+    it('copies description, payment hash, preimage, payment request and internal id', async () => {
+      const { getAllByTestId } = await renderScreenWithTx(lightningTx);
 
       // rows in render order: description, hash, preimage, payment request,
       // Blink internal id
       const copyIcons = getAllByTestId('copy-paste');
       expect(copyIcons).toHaveLength(5);
-      for (const icon of copyIcons) fireEvent.press(icon);
+      for (const icon of copyIcons) await fireEvent.press(icon);
 
       expect(copiedContents()).toEqual([
         'some description',

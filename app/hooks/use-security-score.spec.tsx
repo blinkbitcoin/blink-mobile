@@ -65,19 +65,19 @@ describe('useSecurityScore', () => {
     mockAlwaysHideBalance.mockReturnValue(false);
   });
 
-  it('returns null when neither mode contributes: no active account', () => {
-    const { result } = renderHook(() => useSecurityScore(NO_LOCK));
+  it('returns null when neither mode contributes: no active account', async () => {
+    const { result } = await renderHook(() => useSecurityScore(NO_LOCK));
 
     expect(result.current).toBeNull();
   });
 
-  it('puts self-custodial signals before the shared device signals', () => {
+  it('puts self-custodial signals before the shared device signals', async () => {
     mockSelfCustodialSignals.mockReturnValue([
       { key: 'manualBackup', done: true, retriggerable: true },
       { key: 'cloudBackup', done: false, retriggerable: true },
     ]);
 
-    const { result } = renderHook(() => useSecurityScore(NO_LOCK));
+    const { result } = await renderHook(() => useSecurityScore(NO_LOCK));
 
     expect(result.current?.signals.map((s) => s.key)).toEqual([
       'manualBackup',
@@ -89,10 +89,10 @@ describe('useSecurityScore', () => {
     expect(result.current?.total).toBe(4);
   });
 
-  it('puts custodial signals before the shared device signals', () => {
+  it('puts custodial signals before the shared device signals', async () => {
     mockCustodialSignals.mockReturnValue([signal('twoFactor', true), signal('emailVerified')]);
 
-    const { result } = renderHook(() => useSecurityScore(NO_LOCK));
+    const { result } = await renderHook(() => useSecurityScore(NO_LOCK));
 
     expect(result.current?.signals.map((s) => s.key)).toEqual([
       'twoFactor',
@@ -102,34 +102,34 @@ describe('useSecurityScore', () => {
     ]);
   });
 
-  it('scores a level-0 custodial account on device signals alone', () => {
+  it('scores a level-0 custodial account on device signals alone', async () => {
     mockCustodialSignals.mockReturnValue([]);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSecurityScore({ isBiometricsEnabled: true, isPinEnabled: false }),
     );
 
     expect(result.current).toMatchObject({ done: 1, total: 2, level: 'medium' });
   });
 
-  it('reaches high on a level-0 custodial account with both device signals', () => {
+  it('reaches high on a level-0 custodial account with both device signals', async () => {
     mockCustodialSignals.mockReturnValue([]);
     mockAlwaysHideBalance.mockReturnValue(true);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useSecurityScore({ isBiometricsEnabled: false, isPinEnabled: true }),
     );
 
     expect(result.current).toMatchObject({ done: 2, total: 2, level: 'high' });
   });
 
-  it('treats either biometrics or PIN as app lock', () => {
+  it('treats either biometrics or PIN as app lock', async () => {
     mockCustodialSignals.mockReturnValue([]);
 
-    const { result: biometric } = renderHook(() =>
+    const { result: biometric } = await renderHook(() =>
       useSecurityScore({ isBiometricsEnabled: true, isPinEnabled: false }),
     );
-    const { result: pin } = renderHook(() =>
+    const { result: pin } = await renderHook(() =>
       useSecurityScore({ isBiometricsEnabled: false, isPinEnabled: true }),
     );
 
@@ -139,12 +139,12 @@ describe('useSecurityScore', () => {
 
   /** The setting moved out of the Apollo cache and into PersistentState (#4124),
    *  so the signal follows the persisted value rather than a query result. */
-  it('scores hide balance from the persisted setting', () => {
+  it('scores hide balance from the persisted setting', async () => {
     mockCustodialSignals.mockReturnValue([]);
 
-    const { result: off } = renderHook(() => useSecurityScore(NO_LOCK));
+    const { result: off } = await renderHook(() => useSecurityScore(NO_LOCK));
     mockAlwaysHideBalance.mockReturnValue(true);
-    const { result: on } = renderHook(() => useSecurityScore(NO_LOCK));
+    const { result: on } = await renderHook(() => useSecurityScore(NO_LOCK));
 
     expect(off.current?.signals.find((s) => s.key === 'hideBalance')?.done).toBe(false);
     expect(on.current?.signals.find((s) => s.key === 'hideBalance')?.done).toBe(true);

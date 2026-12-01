@@ -1,7 +1,7 @@
 import { useIncomingBadgeAutoSeen } from '@app/components/unseen-tx-amount-badge/use-incoming-badge-auto-seen';
 
 import { type TransactionFragment, TxDirection, WalletCurrency } from '@app/graphql/generated';
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 
 const EXIT_ANIMATION_MS = 180;
 
@@ -48,18 +48,22 @@ describe('useIncomingBadgeAutoSeen', () => {
     markTxSeen: jest.fn(),
   };
 
-  it('marks the transaction seen as soon as the badge is announced', () => {
+  it('marks the transaction seen as soon as the badge is announced', async () => {
     const markTxSeen = jest.fn();
-    const { result } = renderHook(() => useIncomingBadgeAutoSeen({ ...defaultProps, markTxSeen }));
+    const { result } = await renderHook(() =>
+      useIncomingBadgeAutoSeen({ ...defaultProps, markTxSeen }),
+    );
 
     expect(markTxSeen).toHaveBeenCalledWith(WalletCurrency.Btc);
     expect(markTxSeen).toHaveBeenCalledTimes(1);
     expect(result.current.visible).toBe(true);
   });
 
-  it('keeps the announcement while the badge is on screen and releases it after the exit animation', () => {
+  it('keeps the announcement while the badge is on screen and releases it after the exit animation', async () => {
     const markTxSeen = jest.fn();
-    const { result } = renderHook(() => useIncomingBadgeAutoSeen({ ...defaultProps, markTxSeen }));
+    const { result } = await renderHook(() =>
+      useIncomingBadgeAutoSeen({ ...defaultProps, markTxSeen }),
+    );
 
     expect(result.current.announcement).toEqual({
       txId: 'txid',
@@ -67,30 +71,30 @@ describe('useIncomingBadgeAutoSeen', () => {
       amountText: '+BTC 123',
     });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(5000);
     });
 
     expect(result.current.visible).toBe(false);
     expect(result.current.announcement).not.toBeNull();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(EXIT_ANIMATION_MS);
     });
 
     expect(result.current.announcement).toBeNull();
   });
 
-  it('holds what it announced after the transaction stops being unseen', () => {
+  it('holds what it announced after the transaction stops being unseen', async () => {
     const markTxSeen = jest.fn();
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: AutoSeenProps) => useIncomingBadgeAutoSeen(props),
       { initialProps: { ...defaultProps, markTxSeen } as AutoSeenProps },
     );
 
     /** What marking seen does to the caller: there is no unseen transaction left to
      *  derive the badge from, and the badge still has to finish its display. */
-    rerender({
+    await rerender({
       ...defaultProps,
       tx: undefined,
       amountText: null,
@@ -103,37 +107,40 @@ describe('useIncomingBadgeAutoSeen', () => {
     expect(result.current.announcement?.txId).toBe('txid');
   });
 
-  it('announces the same transaction only once', () => {
+  it('announces the same transaction only once', async () => {
     const markTxSeen = jest.fn();
-    const { rerender } = renderHook((props: AutoSeenProps) => useIncomingBadgeAutoSeen(props), {
-      initialProps: { ...defaultProps, markTxSeen } as AutoSeenProps,
-    });
+    const { rerender } = await renderHook(
+      (props: AutoSeenProps) => useIncomingBadgeAutoSeen(props),
+      {
+        initialProps: { ...defaultProps, markTxSeen } as AutoSeenProps,
+      },
+    );
 
-    rerender({ ...defaultProps, tx: tx({}), markTxSeen });
-    rerender({ ...defaultProps, tx: tx({}), markTxSeen });
+    await rerender({ ...defaultProps, tx: tx({}), markTxSeen });
+    await rerender({ ...defaultProps, tx: tx({}), markTxSeen });
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(5000 + EXIT_ANIMATION_MS);
     });
 
     expect(markTxSeen).toHaveBeenCalledTimes(1);
   });
 
-  it('announces a later transaction that arrives after the first one', () => {
+  it('announces a later transaction that arrives after the first one', async () => {
     const markTxSeen = jest.fn();
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: AutoSeenProps) => useIncomingBadgeAutoSeen(props),
       { initialProps: { ...defaultProps, markTxSeen } as AutoSeenProps },
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(5000);
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(EXIT_ANIMATION_MS);
     });
 
-    rerender({
+    await rerender({
       ...defaultProps,
       tx: tx({ id: 'txid-2', settlementCurrency: WalletCurrency.Usd }),
       amountText: '+USD 5',
@@ -145,16 +152,16 @@ describe('useIncomingBadgeAutoSeen', () => {
     expect(result.current.announcement?.txId).toBe('txid-2');
   });
 
-  it('does not overwrite a badge that is still on screen', () => {
+  it('does not overwrite a badge that is still on screen', async () => {
     const markTxSeen = jest.fn();
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: AutoSeenProps) => useIncomingBadgeAutoSeen(props),
       { initialProps: { ...defaultProps, markTxSeen } as AutoSeenProps },
     );
 
     /** What marking the first one seen does when both wallets have something unseen: the
      *  second currency becomes the newest unseen transaction right away. */
-    rerender({
+    await rerender({
       ...defaultProps,
       tx: tx({ id: 'txid-2', settlementCurrency: WalletCurrency.Usd }),
       amountText: '+USD 5',
@@ -164,10 +171,10 @@ describe('useIncomingBadgeAutoSeen', () => {
     expect(result.current.announcement?.txId).toBe('txid');
     expect(markTxSeen).toHaveBeenCalledTimes(1);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(5000);
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(EXIT_ANIMATION_MS);
     });
 
@@ -175,9 +182,9 @@ describe('useIncomingBadgeAutoSeen', () => {
     expect(markTxSeen).toHaveBeenLastCalledWith(WalletCurrency.Usd);
   });
 
-  it('does not announce outgoing transactions', () => {
+  it('does not announce outgoing transactions', async () => {
     const markTxSeen = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useIncomingBadgeAutoSeen({ ...defaultProps, isOutgoing: true, markTxSeen }),
     );
 
@@ -185,32 +192,36 @@ describe('useIncomingBadgeAutoSeen', () => {
     expect(result.current.announcement).toBeNull();
   });
 
-  it('does not announce when isOutgoing is undefined', () => {
+  it('does not announce when isOutgoing is undefined', async () => {
     const markTxSeen = jest.fn();
-    renderHook(() =>
+    await renderHook(() =>
       useIncomingBadgeAutoSeen({ ...defaultProps, isOutgoing: undefined, markTxSeen }),
     );
 
     expect(markTxSeen).not.toHaveBeenCalled();
   });
 
-  it('does not announce when the screen is not focused', () => {
+  it('does not announce when the screen is not focused', async () => {
     const markTxSeen = jest.fn();
-    renderHook(() => useIncomingBadgeAutoSeen({ ...defaultProps, isFocused: false, markTxSeen }));
+    await renderHook(() =>
+      useIncomingBadgeAutoSeen({ ...defaultProps, isFocused: false, markTxSeen }),
+    );
 
     expect(markTxSeen).not.toHaveBeenCalled();
   });
 
-  it('does not announce without a transaction', () => {
+  it('does not announce without a transaction', async () => {
     const markTxSeen = jest.fn();
-    renderHook(() => useIncomingBadgeAutoSeen({ ...defaultProps, tx: undefined, markTxSeen }));
+    await renderHook(() =>
+      useIncomingBadgeAutoSeen({ ...defaultProps, tx: undefined, markTxSeen }),
+    );
 
     expect(markTxSeen).not.toHaveBeenCalled();
   });
 
-  it('does not announce before the amount can be formatted', () => {
+  it('does not announce before the amount can be formatted', async () => {
     const markTxSeen = jest.fn();
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       (props: AutoSeenProps) => useIncomingBadgeAutoSeen(props),
       {
         initialProps: { ...defaultProps, amountText: null, markTxSeen } as AutoSeenProps,
@@ -219,42 +230,45 @@ describe('useIncomingBadgeAutoSeen', () => {
 
     expect(markTxSeen).not.toHaveBeenCalled();
 
-    rerender({ ...defaultProps, markTxSeen });
+    await rerender({ ...defaultProps, markTxSeen });
 
     expect(markTxSeen).toHaveBeenCalledWith(WalletCurrency.Btc);
     expect(result.current.announcement?.amountText).toBe('+BTC 123');
   });
 
-  it('announces when the screen regains focus', () => {
+  it('announces when the screen regains focus', async () => {
     const markTxSeen = jest.fn();
-    const { rerender } = renderHook((props: AutoSeenProps) => useIncomingBadgeAutoSeen(props), {
-      initialProps: { ...defaultProps, isFocused: false, markTxSeen } as AutoSeenProps,
-    });
+    const { rerender } = await renderHook(
+      (props: AutoSeenProps) => useIncomingBadgeAutoSeen(props),
+      {
+        initialProps: { ...defaultProps, isFocused: false, markTxSeen } as AutoSeenProps,
+      },
+    );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(10000);
     });
 
     expect(markTxSeen).not.toHaveBeenCalled();
 
-    rerender({ ...defaultProps, isFocused: true, markTxSeen });
+    await rerender({ ...defaultProps, isFocused: true, markTxSeen });
 
     expect(markTxSeen).toHaveBeenCalledWith(WalletCurrency.Btc);
   });
 
-  it('respects a custom delayMs for how long the badge stays up', () => {
+  it('respects a custom delayMs for how long the badge stays up', async () => {
     const markTxSeen = jest.fn();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useIncomingBadgeAutoSeen({ ...defaultProps, delayMs: 2000, markTxSeen }),
     );
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1999);
     });
 
     expect(result.current.visible).toBe(true);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1);
     });
 

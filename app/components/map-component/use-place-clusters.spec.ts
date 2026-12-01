@@ -41,43 +41,43 @@ const countClustered = (result: { clusters: { count: number }[] }) =>
   result.clusters.reduce((total, cluster) => total + cluster.count, 0);
 
 describe('usePlaceClusters', () => {
-  it('draws nothing before the places have loaded', () => {
-    const { result } = renderHook(() => usePlaceClusters([], CITY));
+  it('draws nothing before the places have loaded', async () => {
+    const { result } = await renderHook(() => usePlaceClusters([], CITY));
 
     expect(result.current.places).toEqual([]);
     expect(result.current.clusters).toEqual([]);
   });
 
-  it('draws nothing before the map has reported a region', () => {
-    const { result } = renderHook(() => usePlaceClusters(KNOT, undefined));
+  it('draws nothing before the map has reported a region', async () => {
+    const { result } = await renderHook(() => usePlaceClusters(KNOT, undefined));
 
     expect(result.current.places).toEqual([]);
     expect(result.current.clusters).toEqual([]);
   });
 
-  it('folds a crowd into a single disc when zoomed out', () => {
-    const { result } = renderHook(() => usePlaceClusters(KNOT, WORLD));
+  it('folds a crowd into a single disc when zoomed out', async () => {
+    const { result } = await renderHook(() => usePlaceClusters(KNOT, WORLD));
 
     expect(result.current.clusters).toHaveLength(1);
     expect(result.current.clusters[0].count).toBe(KNOT.length);
     expect(result.current.places).toEqual([]);
   });
 
-  it('draws individual pins once they are far enough apart on screen', () => {
-    const { result } = renderHook(() => usePlaceClusters(KNOT, STREET));
+  it('draws individual pins once they are far enough apart on screen', async () => {
+    const { result } = await renderHook(() => usePlaceClusters(KNOT, STREET));
 
     expect(result.current.clusters).toEqual([]);
     expect(result.current.places.length).toBeGreaterThan(0);
   });
 
-  it('leaves out places outside the viewport', () => {
+  it('leaves out places outside the viewport', async () => {
     const elsewhere: BtcMapPlace = {
       id: 999,
       latitude: -33.8688,
       longitude: 151.2093,
       icon: 'hotel',
     };
-    const { result } = renderHook(() => usePlaceClusters([...KNOT, elsewhere], CITY));
+    const { result } = await renderHook(() => usePlaceClusters([...KNOT, elsewhere], CITY));
 
     const drawn = [
       ...result.current.places.map((place) => place.id),
@@ -107,8 +107,8 @@ describe('usePlaceClusters', () => {
 
     afterEach(() => jest.restoreAllMocks());
 
-    it('keeps the pins nearest the middle of the screen', () => {
-      const { result } = renderHook(() => usePlaceClusters(SCATTERED, OVER));
+    it('keeps the pins nearest the middle of the screen', async () => {
+      const { result } = await renderHook(() => usePlaceClusters(SCATTERED, OVER));
 
       expect(countClustered(result.current)).toBe(0);
       expect(result.current.places).toHaveLength(400);
@@ -123,17 +123,17 @@ describe('usePlaceClusters', () => {
       expect(worstKept).toBeLessThanOrEqual(bestDropped);
     });
 
-    it('changes the set gradually as the map moves, rather than wholesale', () => {
+    it('changes the set gradually as the map moves, rather than wholesale', async () => {
       // The old arbitrary slice swapped which 400 survived on any pan, so pins
       // blinked in and out. A nudge should keep almost all of them.
-      const { result, rerender } = renderHook(
+      const { result, rerender } = await renderHook(
         ({ places, view }: { places: BtcMapPlace[]; view: Region }) =>
           usePlaceClusters(places, view),
         { initialProps: { places: SCATTERED, view: OVER } },
       );
       const before = new Set(result.current.places.map((place) => place.id));
 
-      rerender({
+      await rerender({
         places: SCATTERED,
         view: { ...OVER, latitude: OVER.latitude + SPACING / 6 },
       });
@@ -144,8 +144,8 @@ describe('usePlaceClusters', () => {
       expect(survivors / after.length).toBeGreaterThan(0.9);
     });
 
-    it('reports nothing dropped when everything fits', () => {
-      const { result } = renderHook(() => usePlaceClusters(KNOT, STREET));
+    it('reports nothing dropped when everything fits', async () => {
+      const { result } = await renderHook(() => usePlaceClusters(KNOT, STREET));
 
       expect(result.current.dropped).toBe(0);
     });
@@ -174,70 +174,76 @@ describe('usePlaceClusters', () => {
 
     afterEach(() => jest.restoreAllMocks());
 
-    it('indexes what is around the view, not the whole world', () => {
-      renderHook(() => usePlaceClusters(ALL, CITY));
+    it('indexes what is around the view, not the whole world', async () => {
+      await renderHook(() => usePlaceClusters(ALL, CITY));
 
       expect(pointsIndexed()).toBe(KNOT.length);
     });
 
-    it('reuses the index while the map stays inside the slice', () => {
+    it('reuses the index while the map stays inside the slice', async () => {
       // The padding exists to buy this: panning must not pay for indexing.
-      const { rerender } = renderHook(({ view }: { view: Region }) => usePlaceClusters(ALL, view), {
-        initialProps: { view: CITY },
-      });
+      const { rerender } = await renderHook(
+        ({ view }: { view: Region }) => usePlaceClusters(ALL, view),
+        {
+          initialProps: { view: CITY },
+        },
+      );
       expect(load).toHaveBeenCalledTimes(1);
 
-      rerender({ view: { ...CITY, latitude: CITY.latitude + CITY.latitudeDelta / 4 } });
+      await rerender({ view: { ...CITY, latitude: CITY.latitude + CITY.latitudeDelta / 4 } });
 
       expect(load).toHaveBeenCalledTimes(1);
     });
 
-    it('rebuilds once the map leaves it', () => {
-      const { rerender } = renderHook(({ view }: { view: Region }) => usePlaceClusters(ALL, view), {
-        initialProps: { view: CITY },
-      });
+    it('rebuilds once the map leaves it', async () => {
+      const { rerender } = await renderHook(
+        ({ view }: { view: Region }) => usePlaceClusters(ALL, view),
+        {
+          initialProps: { view: CITY },
+        },
+      );
 
-      rerender({ view: { ...CITY, latitude: 40.7128, longitude: -74.006 } });
+      await rerender({ view: { ...CITY, latitude: 40.7128, longitude: -74.006 } });
 
       expect(load).toHaveBeenCalledTimes(2);
       expect(pointsIndexed()).toBe(FARAWAY.length);
     });
 
-    it('rebuilds when the place list changes under it, wherever the map is', () => {
+    it('rebuilds when the place list changes under it, wherever the map is', async () => {
       // This is the filter: same view, fewer places, and the index has to stop
       // reflecting the ones that were switched off.
       const cafes: BtcMapPlace[] = [
         { id: 500, latitude: 51.5074, longitude: -0.1274, icon: 'local_cafe' },
         { id: 501, latitude: 51.5076, longitude: -0.1272, icon: 'local_cafe' },
       ];
-      const { rerender } = renderHook(
+      const { rerender } = await renderHook(
         ({ places }: { places: BtcMapPlace[] }) => usePlaceClusters(places, CITY),
         { initialProps: { places: [...ALL, ...cafes] } },
       );
       expect(pointsIndexed()).toBe(KNOT.length + cafes.length);
 
-      rerender({ places: cafes });
+      await rerender({ places: cafes });
 
       expect(load).toHaveBeenCalledTimes(2);
       expect(pointsIndexed()).toBe(cafes.length);
     });
 
-    it('indexes nothing at all when the filter empties the view', () => {
+    it('indexes nothing at all when the filter empties the view', async () => {
       // Not a smaller index — no index. Building one over nothing is work spent
       // to draw nothing.
-      const { result, rerender } = renderHook(
+      const { result, rerender } = await renderHook(
         ({ places }: { places: BtcMapPlace[] }) => usePlaceClusters(places, CITY),
         { initialProps: { places: ALL } },
       );
 
-      rerender({ places: FARAWAY });
+      await rerender({ places: FARAWAY });
 
       expect(load).toHaveBeenCalledTimes(1);
       expect(result.current.places).toEqual([]);
       expect(result.current.clusters).toEqual([]);
     });
 
-    it('keeps both sides of the date line when the slice runs past it', () => {
+    it('keeps both sides of the date line when the slice runs past it', async () => {
       // A padded box around Fiji reaches past 180°, where a plain longitude
       // comparison would throw away everything on one side of it.
       const dateline: BtcMapPlace[] = [
@@ -251,16 +257,16 @@ describe('usePlaceClusters', () => {
         longitudeDelta: 4,
       };
 
-      const { result } = renderHook(() => usePlaceClusters(dateline, overFiji));
+      const { result } = await renderHook(() => usePlaceClusters(dateline, overFiji));
 
       expect(pointsIndexed()).toBe(2);
       expect(result.current.places.map((place) => place.id).sort()).toEqual([1, 2]);
     });
   });
 
-  it('zooms a tapped cluster to where it breaks apart, keeping the aspect ratio', () => {
+  it('zooms a tapped cluster to where it breaks apart, keeping the aspect ratio', async () => {
     const wide: Region = { ...WORLD, latitudeDelta: 60, longitudeDelta: 120 };
-    const { result } = renderHook(() => usePlaceClusters(KNOT, wide));
+    const { result } = await renderHook(() => usePlaceClusters(KNOT, wide));
 
     const target = result.current.regionForCluster(result.current.clusters[0], wide);
 
@@ -269,10 +275,10 @@ describe('usePlaceClusters', () => {
     expect(target.latitudeDelta / target.longitudeDelta).toBeCloseTo(0.5, 5);
   });
 
-  it('zooms two levels in on a cluster when there is no index to ask', () => {
+  it('zooms two levels in on a cluster when there is no index to ask', async () => {
     // A cluster from a previous render can still be tapped after the places
     // have gone; with nothing indexed the hook steps in by a fixed two levels.
-    const { result } = renderHook(() => usePlaceClusters([], CITY));
+    const { result } = await renderHook(() => usePlaceClusters([], CITY));
     const cluster = { id: '7', latitude: 51.6, longitude: -0.2, count: 5 };
 
     const target = result.current.regionForCluster(cluster, CITY);
@@ -286,8 +292,8 @@ describe('usePlaceClusters', () => {
     });
   });
 
-  it('never zooms past the deepest level the map draws', () => {
-    const { result } = renderHook(() => usePlaceClusters([], STREET));
+  it('never zooms past the deepest level the map draws', async () => {
+    const { result } = await renderHook(() => usePlaceClusters([], STREET));
     const cluster = { id: '7', latitude: 51.5, longitude: -0.1, count: 3 };
 
     const target = result.current.regionForCluster(cluster, STREET);

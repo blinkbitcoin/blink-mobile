@@ -16,94 +16,94 @@ describe('useApolloRebuildLifecycle', () => {
     jest.clearAllMocks();
   });
 
-  it('does nothing on first mount — there is no previous client to clean up', () => {
-    renderHook(() => useApolloRebuildLifecycle('token-a'));
+  it('does nothing on first mount — there is no previous client to clean up', async () => {
+    await renderHook(() => useApolloRebuildLifecycle('token-a'));
 
     expect(mockCrashlyticsLog).not.toHaveBeenCalled();
   });
 
-  it('records a breadcrumb and stops the registered client when the token changes', () => {
+  it('records a breadcrumb and stops the registered client when the token changes', async () => {
     const stop = jest.fn();
     const clientA = buildClient('a', stop);
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ token }: { token: string }) => useApolloRebuildLifecycle(token),
       { initialProps: { token: 'token-a' } },
     );
 
-    act(() => {
+    await act(() => {
       result.current.registerActiveClient(clientA);
     });
 
-    rerender({ token: 'token-b' });
+    await rerender({ token: 'token-b' });
 
     expect(stop).toHaveBeenCalledTimes(1);
     expect(mockCrashlyticsLog).toHaveBeenCalledWith('Apollo client rebuild: token present=true');
   });
 
-  it('reports token-present=false when the rebuild strips the token (e.g. logout, switch to self-custodial)', () => {
+  it('reports token-present=false when the rebuild strips the token (e.g. logout, switch to self-custodial)', async () => {
     const clientA = buildClient('a');
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ token }: { token: string }) => useApolloRebuildLifecycle(token),
       { initialProps: { token: 'token-a' } },
     );
 
-    act(() => {
+    await act(() => {
       result.current.registerActiveClient(clientA);
     });
 
-    rerender({ token: '' });
+    await rerender({ token: '' });
 
     expect(mockCrashlyticsLog).toHaveBeenCalledWith('Apollo client rebuild: token present=false');
   });
 
-  it("swallows failures from stop() and reports them so the new client's construction is never blocked", () => {
+  it("swallows failures from stop() and reports them so the new client's construction is never blocked", async () => {
     const stopError = new Error('link teardown failed');
     const throwingClient = buildClient('a', () => {
       throw stopError;
     });
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ token }: { token: string }) => useApolloRebuildLifecycle(token),
       { initialProps: { token: 'token-a' } },
     );
 
-    act(() => {
+    await act(() => {
       result.current.registerActiveClient(throwingClient);
     });
 
-    expect(() => rerender({ token: 'token-b' })).not.toThrow();
+    await expect(rerender({ token: 'token-b' })).resolves.toBeUndefined();
     expect(mockRecordError).toHaveBeenCalledWith(stopError);
   });
 
-  it('does not re-run on identical token across renders — no spurious rebuild log', () => {
+  it('does not re-run on identical token across renders — no spurious rebuild log', async () => {
     const clientA = buildClient('a');
 
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ token }: { token: string }) => useApolloRebuildLifecycle(token),
       { initialProps: { token: 'token-a' } },
     );
 
-    act(() => {
+    await act(() => {
       result.current.registerActiveClient(clientA);
     });
 
-    rerender({ token: 'token-a' });
-    rerender({ token: 'token-a' });
+    await rerender({ token: 'token-a' });
+    await rerender({ token: 'token-a' });
 
     expect(mockCrashlyticsLog).not.toHaveBeenCalled();
   });
 
-  it('exposes a stable registerActiveClient callback identity so it can be safely listed in caller deps', () => {
-    const { result, rerender } = renderHook(
+  it('exposes a stable registerActiveClient callback identity so it can be safely listed in caller deps', async () => {
+    const { result, rerender } = await renderHook(
       ({ token }: { token: string }) => useApolloRebuildLifecycle(token),
       { initialProps: { token: 'token-a' } },
     );
 
     const first = result.current.registerActiveClient;
-    rerender({ token: 'token-b' });
-    rerender({ token: 'token-c' });
+    await rerender({ token: 'token-b' });
+    await rerender({ token: 'token-c' });
     const last = result.current.registerActiveClient;
 
     expect(last).toBe(first);

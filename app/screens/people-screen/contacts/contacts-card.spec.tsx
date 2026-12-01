@@ -92,6 +92,8 @@ type Deferred<T> = {
   resolve: (value: T) => void;
 };
 
+const spinners = () => screen.container.queryAll((node) => node.type === 'ActivityIndicator');
+
 const deferred = <T,>(): Deferred<T> => {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((res) => {
@@ -134,7 +136,7 @@ const selfCustodial = () =>
     activeAccount: { type: AccountType.SelfCustodial },
   });
 
-const renderCard = () =>
+const renderCard = async () =>
   render(
     <ThemeProvider theme={theme}>
       <ContactsCard />
@@ -151,8 +153,8 @@ describe('ContactsCard', () => {
   });
 
   describe('custodial account', () => {
-    it('queries contacts from the network while showing cached ones', () => {
-      renderCard();
+    it('queries contacts from the network while showing cached ones', async () => {
+      await renderCard();
 
       expect(mockUseContactsCardQuery).toHaveBeenCalledWith({
         skip: false,
@@ -161,20 +163,20 @@ describe('ContactsCard', () => {
       expect(mockListContacts).not.toHaveBeenCalled();
     });
 
-    it('skips the query when the user is not signed in', () => {
+    it('skips the query when the user is not signed in', async () => {
       mockUseIsAuthed.mockReturnValue(false);
 
-      renderCard();
+      await renderCard();
 
       expect(mockUseContactsCardQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: true }),
       );
     });
 
-    it('treats a missing active account as custodial', () => {
+    it('treats a missing active account as custodial', async () => {
       mockUseAccountRegistry.mockReturnValue({ activeAccount: undefined });
 
-      renderCard();
+      await renderCard();
 
       expect(screen.getByText('Frequent Contacts')).toBeTruthy();
       expect(mockUseContactsCardQuery).toHaveBeenCalledWith(
@@ -182,34 +184,32 @@ describe('ContactsCard', () => {
       );
     });
 
-    it('shows a spinner while the query loads', () => {
+    it('shows a spinner while the query loads', async () => {
       mockUseContactsCardQuery.mockReturnValue(queryResult({ loading: true }));
 
-      renderCard();
+      await renderCard();
 
       expect(screen.getByText('Frequent Contacts')).toBeTruthy();
-      expect(
-        screen.UNSAFE_getByType(jest.requireActual('react-native').ActivityIndicator),
-      ).toBeTruthy();
+      expect(spinners()).toHaveLength(1);
       expect(screen.queryByText('No Contacts Found')).toBeNull();
     });
 
-    it('says there are no contacts when the query has no data yet', () => {
-      renderCard();
+    it('says there are no contacts when the query has no data yet', async () => {
+      await renderCard();
 
       expect(screen.getByText('No Contacts Found')).toBeTruthy();
       expect(screen.queryByText('View all contacts')).toBeNull();
     });
 
-    it('says there are no contacts when the user has no `me`', () => {
+    it('says there are no contacts when the user has no `me`', async () => {
       mockUseContactsCardQuery.mockReturnValue(queryResult({ data: { me: null } }));
 
-      renderCard();
+      await renderCard();
 
       expect(screen.getByText('No Contacts Found')).toBeTruthy();
     });
 
-    it('lists the three contacts with the most transactions, most first', () => {
+    it('lists the three contacts with the most transactions, most first', async () => {
       mockUseContactsCardQuery.mockReturnValue(
         queryResult({
           data: {
@@ -226,7 +226,7 @@ describe('ContactsCard', () => {
         }),
       );
 
-      renderCard();
+      await renderCard();
 
       const handles = screen
         .getAllByText(/@blink\.sv$/)
@@ -235,7 +235,7 @@ describe('ContactsCard', () => {
       expect(screen.queryByText('one@blink.sv')).toBeNull();
     });
 
-    it('completes a bare handle with the instance hostname and trims it', () => {
+    it('completes a bare handle with the instance hostname and trims it', async () => {
       mockUseContactsCardQuery.mockReturnValue(
         queryResult({
           data: {
@@ -251,7 +251,7 @@ describe('ContactsCard', () => {
         }),
       );
 
-      renderCard();
+      await renderCard();
 
       expect(screen.getByText('alice@blink.sv')).toBeTruthy();
       expect(screen.getByText('bob@other.com')).toBeTruthy();
@@ -260,7 +260,7 @@ describe('ContactsCard', () => {
       expect(screen.getAllByTestId('icon-button-send')).toHaveLength(3);
     });
 
-    it('renders an empty handle when the contact has none', () => {
+    it('renders an empty handle when the contact has none', async () => {
       mockUseContactsCardQuery.mockReturnValue(
         queryResult({
           data: {
@@ -269,21 +269,21 @@ describe('ContactsCard', () => {
         }),
       );
 
-      renderCard();
+      await renderCard();
 
       expect(screen.getAllByTestId('icon-button-send')).toHaveLength(1);
       expect(screen.queryByText(/@/)).toBeNull();
     });
 
-    it('opens the send flow on the root stack with the untrimmed handle', () => {
+    it('opens the send flow on the root stack with the untrimmed handle', async () => {
       mockUseContactsCardQuery.mockReturnValue(
         queryResult({
           data: { me: { id: 'me', contacts: [gqlContact('1', ' alice ', 1)] } },
         }),
       );
 
-      renderCard();
-      fireEvent.press(screen.getByTestId('icon-button-send'));
+      await renderCard();
+      await fireEvent.press(screen.getByTestId('icon-button-send'));
 
       expect(mockRootNavigate).toHaveBeenCalledWith('sendBitcoinDestination', {
         username: ' alice ',
@@ -291,23 +291,23 @@ describe('ContactsCard', () => {
       expect(mockNavigate).not.toHaveBeenCalled();
     });
 
-    it('opens all contacts from the view-all button', () => {
+    it('opens all contacts from the view-all button', async () => {
       mockUseContactsCardQuery.mockReturnValue(
         queryResult({
           data: { me: { id: 'me', contacts: [gqlContact('1', 'a@blink.sv', 1)] } },
         }),
       );
 
-      renderCard();
-      fireEvent.press(screen.getByText('View all contacts'));
+      await renderCard();
+      await fireEvent.press(screen.getByText('View all contacts'));
 
       expect(mockNavigate).toHaveBeenCalledWith('allContacts');
     });
 
-    it('toasts the query error', () => {
+    it('toasts the query error', async () => {
       mockUseContactsCardQuery.mockReturnValue(queryResult({ error: new Error('network down') }));
 
-      renderCard();
+      await renderCard();
 
       expect(mockToastShow).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'network down' }),
@@ -320,8 +320,8 @@ describe('ContactsCard', () => {
       selfCustodial();
     });
 
-    it('skips the network query and heads the card as all contacts', () => {
-      renderCard();
+    it('skips the network query and heads the card as all contacts', async () => {
+      await renderCard();
 
       expect(mockUseContactsCardQuery).toHaveBeenCalledWith(
         expect.objectContaining({ skip: true }),
@@ -329,25 +329,25 @@ describe('ContactsCard', () => {
       expect(screen.getByText('All Contacts')).toBeTruthy();
     });
 
-    it('does not load contacts before the wallet sdk is ready', () => {
-      renderCard();
+    it('does not load contacts before the wallet sdk is ready', async () => {
+      await renderCard();
 
       expect(mockListContacts).not.toHaveBeenCalled();
       expect(screen.getByText('No Contacts Found')).toBeTruthy();
     });
 
-    it('does not toast a query error', () => {
+    it('does not toast a query error', async () => {
       mockUseContactsCardQuery.mockReturnValue(queryResult({ error: new Error('boom') }));
 
-      renderCard();
+      await renderCard();
 
       expect(mockToastShow).not.toHaveBeenCalled();
     });
 
-    it("ignores the query's loading state", () => {
+    it("ignores the query's loading state", async () => {
       mockUseContactsCardQuery.mockReturnValue(queryResult({ loading: true }));
 
-      renderCard();
+      await renderCard();
 
       expect(screen.getByText('No Contacts Found')).toBeTruthy();
     });
@@ -358,12 +358,10 @@ describe('ContactsCard', () => {
       const pending = deferred<ReturnType<typeof sdkContact>[]>();
       mockListContacts.mockReturnValue(pending.promise);
 
-      renderCard();
+      await renderCard();
 
       expect(mockListContacts).toHaveBeenCalledWith(sdk, { limit: 3 });
-      expect(
-        screen.UNSAFE_getByType(jest.requireActual('react-native').ActivityIndicator),
-      ).toBeTruthy();
+      expect(spinners()).toHaveLength(1);
 
       await act(async () => {
         pending.resolve([sdkContact('a', 'alice'), sdkContact('b', 'bob@spark.io')]);
@@ -374,7 +372,7 @@ describe('ContactsCard', () => {
       expect(screen.getByText('bob@spark.io')).toBeTruthy();
       expect(screen.queryByText('alice@blink.sv')).toBeNull();
 
-      fireEvent.press(screen.getAllByTestId('icon-button-send')[0]);
+      await fireEvent.press(screen.getAllByTestId('icon-button-send')[0]);
       expect(mockRootNavigate).toHaveBeenCalledWith('sendBitcoinDestination', {
         username: 'alice',
       });
@@ -384,7 +382,7 @@ describe('ContactsCard', () => {
       mockUseSelfCustodialWallet.mockReturnValue({ sdk: {} });
       mockListContacts.mockResolvedValue([]);
 
-      renderCard();
+      await renderCard();
       await act(async () => {});
 
       expect(screen.getByText('No Contacts Found')).toBeTruthy();
@@ -396,10 +394,10 @@ describe('ContactsCard', () => {
       mockListContacts.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
       mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: 'old' } });
 
-      const view = renderCard();
+      const view = await renderCard();
 
       mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: 'new' } });
-      view.rerender(
+      await view.rerender(
         <ThemeProvider theme={theme}>
           <ContactsCard />
         </ThemeProvider>,
@@ -418,16 +416,15 @@ describe('ContactsCard', () => {
     });
 
     it('keeps loading when a stale request settles before the current one', async () => {
-      const { ActivityIndicator } = jest.requireActual('react-native');
       const first = deferred<ReturnType<typeof sdkContact>[]>();
       const second = deferred<ReturnType<typeof sdkContact>[]>();
       mockListContacts.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
       mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: 'old' } });
 
-      const view = renderCard();
+      const view = await renderCard();
 
       mockUseSelfCustodialWallet.mockReturnValue({ sdk: { name: 'new' } });
-      view.rerender(
+      await view.rerender(
         <ThemeProvider theme={theme}>
           <ContactsCard />
         </ThemeProvider>,
@@ -437,7 +434,7 @@ describe('ContactsCard', () => {
         first.resolve([sdkContact('o', 'old-contact')]);
       });
 
-      expect(screen.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+      expect(spinners()).toHaveLength(1);
       expect(screen.queryByText('No Contacts Found')).toBeNull();
       expect(screen.queryByText('old-contact')).toBeNull();
 
@@ -445,7 +442,7 @@ describe('ContactsCard', () => {
         second.resolve([sdkContact('n', 'new-contact')]);
       });
 
-      expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+      expect(spinners()).toHaveLength(0);
       expect(screen.getByText('new-contact')).toBeTruthy();
       expect(screen.queryByText('old-contact')).toBeNull();
     });

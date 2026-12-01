@@ -3,7 +3,7 @@ import { MerchantSelectionScreen } from '@app/screens/send-bitcoin-screen/mercha
 import { DestinationDirection } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import { resolveMerchantChoiceDestination } from '@app/screens/send-bitcoin-screen/payment-destination/merchant';
 import { PaymentType } from '@blinkbitcoin/blink-client';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert, StyleSheet } from 'react-native';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
@@ -100,7 +100,7 @@ const route = {
   params: { merchants },
 } as const;
 
-const renderScreen = (mode: 'light' | 'dark' = 'light', routeParams = route.params) =>
+const renderScreen = async (mode: 'light' | 'dark' = 'light', routeParams = route.params) =>
   render(
     <ContextForScreenWithTheme mode={mode}>
       <MerchantSelectionScreen route={{ ...route, params: routeParams }} />
@@ -140,8 +140,8 @@ describe('MerchantSelectionScreen', () => {
     });
   });
 
-  it('renders merchant rows in order with titles, descriptions, and fallback icons', () => {
-    renderScreen();
+  it('renders merchant rows in order with titles, descriptions, and fallback icons', async () => {
+    await renderScreen();
 
     expect(screen.getByText(merchants[0].title)).toBeTruthy();
     expect(screen.getByText(merchants[0].description)).toBeTruthy();
@@ -160,9 +160,11 @@ describe('MerchantSelectionScreen', () => {
   });
 
   it('selects a row and continues directly to details with the selected merchant lnurl for custodial accounts', async () => {
-    renderScreen();
+    await renderScreen();
 
-    fireEvent.press(screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`));
+    await fireEvent.press(
+      screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`),
+    );
 
     expect(screen.getByTestId(`merchant-${merchants[1].id}-selected`)).toBeTruthy();
 
@@ -203,9 +205,11 @@ describe('MerchantSelectionScreen', () => {
       lnurlDomains: [],
     });
 
-    renderScreen();
+    await renderScreen();
 
-    fireEvent.press(screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`));
+    await fireEvent.press(
+      screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`),
+    );
 
     await waitFor(() =>
       expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalledWith(
@@ -240,9 +244,11 @@ describe('MerchantSelectionScreen', () => {
         valid: false,
       } as never,
     });
-    renderScreen();
+    await renderScreen();
 
-    fireEvent.press(screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`));
+    await fireEvent.press(
+      screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`),
+    );
 
     await waitFor(() =>
       expect(mockReplace).toHaveBeenCalledWith('sendBitcoinDestination', {
@@ -262,20 +268,29 @@ describe('MerchantSelectionScreen', () => {
         resolveSelectedMerchant = resolve;
       }),
     );
-    renderScreen();
+    await renderScreen();
 
-    fireEvent.press(screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`));
+    /** Not awaited: the press settles only once the resolution does. */
+    const selectingPress = fireEvent.press(
+      screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`),
+    );
+    await waitFor(() => expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalledTimes(1));
 
-    fireEvent.press(screen.getByLabelText(`${merchants[0].title}. ${merchants[0].description}`));
+    await fireEvent.press(
+      screen.getByLabelText(`${merchants[0].title}. ${merchants[0].description}`),
+    );
     expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalledTimes(1);
 
-    resolveSelectedMerchant({
-      valid: false,
-      invalidReason: 'UnknownDestination',
-      invalidPaymentDestination: {
-        paymentType: PaymentType.Lnurl,
+    await act(async () => {
+      resolveSelectedMerchant({
         valid: false,
-      } as never,
+        invalidReason: 'UnknownDestination',
+        invalidPaymentDestination: {
+          paymentType: PaymentType.Lnurl,
+          valid: false,
+        } as never,
+      });
+      await selectingPress;
     });
 
     await waitFor(() =>
@@ -288,9 +303,11 @@ describe('MerchantSelectionScreen', () => {
   it('clears selection and alerts if selected merchant resolution throws', async () => {
     const error = new Error('LNURL failed');
     resolveMerchantChoiceDestinationMock.mockRejectedValue(error);
-    renderScreen();
+    await renderScreen();
 
-    fireEvent.press(screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`));
+    await fireEvent.press(
+      screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`),
+    );
 
     await waitFor(() => expect(mockRecordError).toHaveBeenCalledWith(error));
     expect(Alert.alert).toHaveBeenCalledWith(error.toString(), '', [{ text: 'OK' }]);
@@ -304,7 +321,9 @@ describe('MerchantSelectionScreen', () => {
         valid: false,
       } as never,
     });
-    fireEvent.press(screen.getByLabelText(`${merchants[0].title}. ${merchants[0].description}`));
+    await fireEvent.press(
+      screen.getByLabelText(`${merchants[0].title}. ${merchants[0].description}`),
+    );
     await waitFor(() => expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalledTimes(2));
   });
 
@@ -319,25 +338,32 @@ describe('MerchantSelectionScreen', () => {
         resolveSelectedMerchant = resolve;
       }),
     );
-    renderScreen();
+    await renderScreen();
 
-    fireEvent.press(screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`));
+    /** Not awaited: the press settles only once the resolution does, after the blur. */
+    const selectingPress = fireEvent.press(
+      screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`),
+    );
+    await waitFor(() => expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalledTimes(1));
     for (const cleanup of mockFocusCleanups) {
       cleanup();
     }
     mockRecordError.mockClear();
-    resolveSelectedMerchant({
-      valid: true,
-      destinationDirection: DestinationDirection.Send,
-      validDestination: {
+    await act(async () => {
+      resolveSelectedMerchant({
         valid: true,
-        paymentType: PaymentType.Lnurl,
-        lnurl: merchants[1].lnurl,
-        isMerchant: true,
-        merchant: merchants[1],
-        lnurlParams: {} as never,
-      },
-      createPaymentDetail: jest.fn(),
+        destinationDirection: DestinationDirection.Send,
+        validDestination: {
+          valid: true,
+          paymentType: PaymentType.Lnurl,
+          lnurl: merchants[1].lnurl,
+          isMerchant: true,
+          merchant: merchants[1],
+          lnurlParams: {} as never,
+        },
+        createPaymentDetail: jest.fn(),
+      });
+      await selectingPress;
     });
 
     await waitFor(() => expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalled());
@@ -346,7 +372,7 @@ describe('MerchantSelectionScreen', () => {
     expect(Alert.alert).not.toHaveBeenCalled();
   });
 
-  it('limits long merchant text without dropping row content', () => {
+  it('limits long merchant text without dropping row content', async () => {
     const longMerchants = [
       {
         ...merchants[0],
@@ -356,7 +382,7 @@ describe('MerchantSelectionScreen', () => {
       },
     ];
 
-    renderScreen('light', { merchants: longMerchants });
+    await renderScreen('light', { merchants: longMerchants });
 
     expect(screen.getByTestId('merchant-0-title').props.numberOfLines).toBe(1);
     expect(screen.getByTestId('merchant-0-title').props.ellipsizeMode).toBe('tail');
@@ -366,8 +392,8 @@ describe('MerchantSelectionScreen', () => {
     expect(screen.getByText(longMerchants[0].description)).toBeTruthy();
   });
 
-  it('uses readable themed colors in light and dark mode', () => {
-    const lightRender = renderScreen('light');
+  it('uses readable themed colors in light and dark mode', async () => {
+    const lightRender = await renderScreen('light');
     const lightContainer = StyleSheet.flatten(
       screen.getByTestId('merchant-selection-screen').props.style,
     );
@@ -381,9 +407,9 @@ describe('MerchantSelectionScreen', () => {
     expect(lightDescription.color).toBeTruthy();
     expect(lightTitle.color).not.toBe(lightDescription.color);
 
-    lightRender.unmount();
+    await lightRender.unmount();
 
-    renderScreen('dark');
+    await renderScreen('dark');
     const darkContainer = StyleSheet.flatten(
       screen.getByTestId('merchant-selection-screen').props.style,
     );
@@ -403,9 +429,11 @@ describe('MerchantSelectionScreen', () => {
 
   it('opens the destination screen with the merchant lnurl when no bitcoin network is known', async () => {
     Object.assign(mockScanContext, { bitcoinNetwork: undefined });
-    renderScreen();
+    await renderScreen();
 
-    fireEvent.press(screen.getByLabelText(`${merchants[0].title}. ${merchants[0].description}`));
+    await fireEvent.press(
+      screen.getByLabelText(`${merchants[0].title}. ${merchants[0].description}`),
+    );
 
     await waitFor(() =>
       expect(mockReplace).toHaveBeenCalledWith('sendBitcoinDestination', {
@@ -425,13 +453,20 @@ describe('MerchantSelectionScreen', () => {
         rejectSelectedMerchant = reject;
       }),
     );
-    renderScreen();
+    await renderScreen();
 
-    fireEvent.press(screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`));
+    /** Not awaited: the press settles only once the resolution does, after the blur. */
+    const selectingPress = fireEvent.press(
+      screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`),
+    );
+    await waitFor(() => expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalledTimes(1));
     for (const cleanup of mockFocusCleanups) {
       cleanup();
     }
-    rejectSelectedMerchant(new Error('late failure'));
+    await act(async () => {
+      rejectSelectedMerchant(new Error('late failure'));
+      await selectingPress;
+    });
 
     await flushEffects();
     expect(resolveMerchantChoiceDestinationMock).toHaveBeenCalledTimes(1);
@@ -443,9 +478,11 @@ describe('MerchantSelectionScreen', () => {
 
   it('clears the selection without alerting when resolution throws a non-error value', async () => {
     resolveMerchantChoiceDestinationMock.mockRejectedValue('not an error');
-    renderScreen();
+    await renderScreen();
 
-    fireEvent.press(screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`));
+    await fireEvent.press(
+      screen.getByLabelText(`${merchants[1].title}. ${merchants[1].description}`),
+    );
 
     await flushEffects();
     expect(screen.queryByTestId(`merchant-${merchants[1].id}-selected`)).toBeNull();
@@ -455,7 +492,7 @@ describe('MerchantSelectionScreen', () => {
   });
 
   it('falls back to the company name and then the screen title for untitled merchants', async () => {
-    renderScreen('light', {
+    await renderScreen('light', {
       merchants: [
         { ...merchants[0], id: 'no-title', title: '' },
         {
@@ -476,18 +513,46 @@ describe('MerchantSelectionScreen', () => {
   });
 
   it('dims a row while it is pressed', async () => {
-    renderScreen();
+    await renderScreen();
     await flushEffects();
-    // The pressed style only exists inside Pressable's style callback, so read it there.
-    let row = screen.getByLabelText(`${merchants[0].title}. ${merchants[0].description}`);
-    while (typeof row.props.style !== 'function' && row.parent) row = row.parent;
+    /** Only host output is visible, so drive Pressable's real press-in through the touch
+     *  responder and read the style it renders, then cancel the touch so no press fires. */
+    const rowLabel = `${merchants[0].title}. ${merchants[0].description}`;
+    const touch = (registrationName: string) => ({
+      nativeEvent: {
+        changedTouches: [],
+        identifier: 0,
+        locationX: 0,
+        locationY: 0,
+        pageX: 0,
+        pageY: 0,
+        target: 0,
+        timestamp: Date.now(),
+        touches: [],
+      },
+      currentTarget: { measure: () => undefined },
+      persist: () => undefined,
+      dispatchConfig: { registrationName },
+    });
+    const rowOpacity = () =>
+      StyleSheet.flatten(screen.getByLabelText(rowLabel).props.style).opacity;
 
-    expect(StyleSheet.flatten(row.props.style({ pressed: false })).opacity).toBeUndefined();
-    expect(StyleSheet.flatten(row.props.style({ pressed: true })).opacity).toBe(0.7);
+    expect(rowOpacity()).toBeUndefined();
+
+    await fireEvent(screen.getByLabelText(rowLabel), 'responderGrant', touch('onResponderGrant'));
+    expect(rowOpacity()).toBe(0.7);
+
+    await fireEvent(
+      screen.getByLabelText(rowLabel),
+      'responderTerminate',
+      touch('onResponderTerminate'),
+    );
+    /** Pressability holds the pressed state for its minimum press duration before releasing. */
+    await waitFor(() => expect(rowOpacity()).toBeUndefined());
   });
 
   it('shows the empty message when there are no merchants', async () => {
-    renderScreen('light', { merchants: [] });
+    await renderScreen('light', { merchants: [] });
     await flushEffects();
 
     expect(screen.getByText('No payment options are available.')).toBeTruthy();

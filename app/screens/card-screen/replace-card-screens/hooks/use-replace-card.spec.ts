@@ -53,7 +53,7 @@ describe('useReplaceCard', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useReplaceCard());
+    const { result } = await renderHook(() => useReplaceCard());
 
     let replaceResult: { lastFour: string; cardType: string } | null = null;
     await act(async () => {
@@ -72,7 +72,7 @@ describe('useReplaceCard', () => {
       error: graphQLErrors('Some error'),
     });
 
-    const { result } = renderHook(() => useReplaceCard());
+    const { result } = await renderHook(() => useReplaceCard());
 
     let replaceResult: { lastFour: string; cardType: string } | null = {
       lastFour: '',
@@ -92,7 +92,7 @@ describe('useReplaceCard', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useReplaceCard());
+    const { result } = await renderHook(() => useReplaceCard());
 
     let replaceResult: { lastFour: string; cardType: string } | null = {
       lastFour: '',
@@ -113,7 +113,7 @@ describe('useReplaceCard', () => {
   it('shows toast on network error', async () => {
     mockMutate.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHook(() => useReplaceCard());
+    const { result } = await renderHook(() => useReplaceCard());
 
     let replaceResult: { lastFour: string; cardType: string } | null = {
       lastFour: '',
@@ -130,7 +130,7 @@ describe('useReplaceCard', () => {
   it('returns null without a toast when the mutation rejects with a non-Error value', async () => {
     mockMutate.mockRejectedValue('boom');
 
-    const { result } = renderHook(() => useReplaceCard());
+    const { result } = await renderHook(() => useReplaceCard());
 
     let replaceResult: { lastFour: string; cardType: string } | null = {
       lastFour: '',

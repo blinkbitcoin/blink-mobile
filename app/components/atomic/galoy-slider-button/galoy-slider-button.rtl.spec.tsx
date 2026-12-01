@@ -1,4 +1,3 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, render, screen } from '@testing-library/react-native';
@@ -66,17 +65,18 @@ const translateXOf = (style: unknown) =>
   )[0].translateX;
 
 describe('GaloySliderButton in a right-to-left layout', () => {
-  it("points the handle's arrow left", () => {
-    render(element());
+  it("points the handle's arrow left", async () => {
+    await render(element());
 
-    expect(screen.UNSAFE_getByType(GaloyIcon).props.name).toBe('arrow-left');
+    expect(screen.getByTestId('icon-arrow-left')).toBeTruthy();
+    expect(screen.queryByTestId('icon-arrow-right')).toBeNull();
   });
 
-  it('moves the handle and the label leftwards as it is dragged', () => {
-    const { rerender } = render(element());
+  it('moves the handle and the label leftwards as it is dragged', async () => {
+    const { rerender } = await render(element());
 
-    act(() => mockPanConfig?.onUpdate({ translationX: -100 }));
-    rerender(element());
+    await act(() => mockPanConfig?.onUpdate({ translationX: -100 }));
+    await rerender(element());
 
     const buttonWidth = Dimensions.get('window').width - 40;
     const swipeRange = buttonWidth - 50;

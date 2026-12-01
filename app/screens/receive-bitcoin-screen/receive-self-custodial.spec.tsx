@@ -29,7 +29,7 @@ import type React from 'react';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-const flushAsync = () =>
+const flushAsync = async () =>
   act(
     () =>
       new Promise<void>((resolve) => {
@@ -356,7 +356,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
   describe('UI structure', () => {
     it('renders the receive screen container with carousel', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -374,7 +374,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
   describe('PayCode QR by default (BTC + LN address)', () => {
     it('renders the PayCode QR on page 0', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -387,7 +387,7 @@ describe('ReceiveScreen — self-custodial', () => {
     });
 
     it('shows the lightning address as the payment identifier', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -399,7 +399,7 @@ describe('ReceiveScreen — self-custodial', () => {
     });
 
     it('does not generate a Lightning invoice while on PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -416,7 +416,7 @@ describe('ReceiveScreen — self-custodial', () => {
     });
 
     it('copies the lightning address when tapping the payment identifier', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -426,7 +426,7 @@ describe('ReceiveScreen — self-custodial', () => {
         expect(screen.getByText('alice@spark.tips')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByText('alice@spark.tips'));
+      await fireEvent.press(screen.getByText('alice@spark.tips'));
 
       expect(Clipboard.setString).toHaveBeenCalledTimes(1);
       expect(Clipboard.setString).toHaveBeenCalledWith('alice@spark.tips');
@@ -443,7 +443,7 @@ describe('ReceiveScreen — self-custodial', () => {
         },
       );
 
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -471,7 +471,7 @@ describe('ReceiveScreen — self-custodial', () => {
         },
       );
 
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -490,7 +490,7 @@ describe('ReceiveScreen — self-custodial', () => {
     it('falls back to Lightning when no lightning address is registered', async () => {
       setupSelfCustodial({ lightningAddress: undefined });
 
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -508,7 +508,7 @@ describe('ReceiveScreen — self-custodial', () => {
     it('falls back to Lightning when the lightning address is malformed', async () => {
       setupSelfCustodial({ lightningAddress: 'not-a-valid-address' });
 
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -526,7 +526,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
   describe('Wallet toggle BTC ↔ USD', () => {
     it('BTC PayCode → toggle to USD switches to Lightning Dollar invoice', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -536,7 +536,7 @@ describe('ReceiveScreen — self-custodial', () => {
         expect(screen.getByTestId('qr-view-PayCode')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -555,7 +555,7 @@ describe('ReceiveScreen — self-custodial', () => {
         },
       );
 
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -568,7 +568,7 @@ describe('ReceiveScreen — self-custodial', () => {
         expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -580,7 +580,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
   describe('Header title follows invoice type', () => {
     it('uses the lightning-address label while on PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -599,7 +599,7 @@ describe('ReceiveScreen — self-custodial', () => {
 
   describe('Action buttons (copy/share) on PayCode', () => {
     it('renders copy and share buttons', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -613,7 +613,7 @@ describe('ReceiveScreen — self-custodial', () => {
     });
 
     it('copies the LN address via the copy button', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -623,7 +623,7 @@ describe('ReceiveScreen — self-custodial', () => {
         expect(screen.getByText('alice@spark.tips')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
 
       expect(Clipboard.setString).toHaveBeenCalledWith('alice@spark.tips');
     });

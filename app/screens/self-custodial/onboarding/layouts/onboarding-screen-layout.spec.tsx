@@ -11,7 +11,7 @@ jest.mock('@app/components/screen', () => ({
 
 const screenMock = Screen as unknown as jest.Mock;
 
-const renderLayout = (props: { headerless?: boolean } = {}) =>
+const renderLayout = async (props: { headerless?: boolean } = {}) =>
   render(
     <OnboardingScreenLayout {...props}>
       <Text>body</Text>
@@ -23,20 +23,20 @@ describe('OnboardingScreenLayout', () => {
     jest.clearAllMocks();
   });
 
-  it('hides the navigation header when headerless is set', () => {
-    renderLayout({ headerless: true });
+  it('hides the navigation header when headerless is set', async () => {
+    await renderLayout({ headerless: true });
 
     expect(screenMock.mock.calls[0][0].headerShown).toBe(false);
   });
 
-  it('leaves the header to the navigator when headerless is not set', () => {
-    renderLayout();
+  it('leaves the header to the navigator when headerless is not set', async () => {
+    await renderLayout();
 
     expect(screenMock.mock.calls[0][0].headerShown).toBeUndefined();
   });
 
-  it('renders the footer below the body when one is passed', () => {
-    const { getByText } = render(
+  it('renders the footer below the body when one is passed', async () => {
+    const { getByText } = await render(
       <OnboardingScreenLayout footer={<Text>footer</Text>}>
         <Text>body</Text>
       </OnboardingScreenLayout>,

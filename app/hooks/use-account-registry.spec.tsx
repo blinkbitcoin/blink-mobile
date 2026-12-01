@@ -71,13 +71,29 @@ describe('useAccountRegistry', () => {
 
   it('reports loading=true on initial render and loading=false after async hydrations settle', async () => {
     mockUseIsAuthed.mockReturnValue(true);
+    // Hold both hydrations open so the initial render is observed before they settle
+    // (v14's awaited render would otherwise flush already-resolved reads).
+    let resolveSelfCustodial: (value: unknown) => void = () => undefined;
+    let resolveProfiles: (value: unknown) => void = () => undefined;
+    mockListSelfCustodialAccounts.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveSelfCustodial = resolve;
+      }),
+    );
+    mockGetSessionProfiles.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveProfiles = resolve;
+      }),
+    );
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
 
     expect(result.current.loading).toBe(true);
 
+    resolveSelfCustodial({ status: 'ok', entries: [] });
+    resolveProfiles([]);
     await flushAsyncEffects();
 
     expect(result.current.loading).toBe(false);
@@ -101,7 +117,7 @@ describe('useAccountRegistry', () => {
         }),
       );
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
@@ -132,7 +148,7 @@ describe('useAccountRegistry', () => {
   it('returns custodial account when authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(true);
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
@@ -146,7 +162,7 @@ describe('useAccountRegistry', () => {
   it('returns empty accounts when not authenticated and KeyStore empty', async () => {
     mockUseIsAuthed.mockReturnValue(false);
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
@@ -163,7 +179,7 @@ describe('useAccountRegistry', () => {
       { token: 'stale', identifier: 'esau', lnAddressHostname: 'blink.sv' },
     ]);
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
@@ -177,7 +193,7 @@ describe('useAccountRegistry', () => {
     mockGaloyAuthToken = '';
     mockGetSessionProfiles.mockResolvedValue([]);
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
@@ -192,7 +208,7 @@ describe('useAccountRegistry', () => {
       entries: [{ id: 'self-custodial-uuid-1', lightningAddress: null }],
     });
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
@@ -206,7 +222,7 @@ describe('useAccountRegistry', () => {
   it('selects first account by default when no activeAccountId', async () => {
     mockUseIsAuthed.mockReturnValue(true);
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
@@ -223,7 +239,7 @@ describe('useAccountRegistry', () => {
       entries: [{ id: 'self-custodial-uuid-1', lightningAddress: null }],
     });
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
@@ -235,12 +251,12 @@ describe('useAccountRegistry', () => {
   it('setActiveAccountId calls updateState with the new id', async () => {
     mockUseIsAuthed.mockReturnValue(true);
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
 
-    act(() => {
+    await act(() => {
       result.current.setActiveAccountId('self-custodial-uuid-1');
     });
 
@@ -262,7 +278,7 @@ describe('useAccountRegistry', () => {
       error: new Error('AsyncStorage unavailable'),
     });
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
@@ -279,12 +295,12 @@ describe('useAccountRegistry', () => {
     // which used a stale closure value and reverted in-flight token swaps.
     mockUseIsAuthed.mockReturnValue(true);
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
 
-    act(() => {
+    await act(() => {
       result.current.setActiveAccountId(DefaultAccountId.Custodial);
     });
 
@@ -294,12 +310,12 @@ describe('useAccountRegistry', () => {
   it('setActiveAccountId leaves a missing persistent state untouched', async () => {
     mockUseIsAuthed.mockReturnValue(true);
 
-    const { result } = renderHook(() => useAccountRegistry(), {
+    const { result } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
 
-    act(() => {
+    await act(() => {
       result.current.setActiveAccountId('self-custodial-uuid-1');
     });
 
@@ -323,7 +339,7 @@ describe('useAccountRegistry', () => {
         }),
       );
 
-    const { result, rerender } = renderHook(() => useAccountRegistry(), {
+    const { result, rerender } = await renderHook(() => useAccountRegistry(), {
       wrapper: AccountRegistryProvider,
     });
     await flushAsyncEffects();
@@ -331,7 +347,7 @@ describe('useAccountRegistry', () => {
 
     // A new token re-runs the effect, so the first read is now stale
     mockGaloyAuthToken = 'rotated-token';
-    rerender({});
+    await rerender({});
     await flushAsyncEffects();
     expect(mockGetSessionProfiles).toHaveBeenCalledTimes(2);
 
@@ -352,10 +368,10 @@ describe('useAccountRegistry', () => {
     expect(result.current.accounts).toEqual([]);
   });
 
-  it('throws when used outside an AccountRegistryProvider', () => {
+  it('throws when used outside an AccountRegistryProvider', async () => {
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(() => renderHook(() => useAccountRegistry())).toThrow(
+    await expect(renderHook(() => useAccountRegistry())).rejects.toThrow(
       'useAccountRegistry must be used within an AccountRegistryProvider',
     );
 

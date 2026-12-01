@@ -67,7 +67,7 @@ const limitStatus: AmountStatus = {
   limitType: LimitType.Withdrawal,
 };
 
-const renderExtraInfo = (props: {
+const renderExtraInfo = async (props: {
   errorMessage?: string;
   amountStatus: AmountStatus;
   currentLevel: AccountLevel;
@@ -88,8 +88,8 @@ describe('SendBitcoinDetailsExtraInfo', () => {
     mockFocusCallback = undefined;
   });
 
-  it('shows the error message ahead of any amount problem', () => {
-    renderExtraInfo({
+  it('shows the error message ahead of any amount problem', async () => {
+    await renderExtraInfo({
       errorMessage: 'Something failed',
       amountStatus: limitStatus,
       currentLevel: 'ZERO',
@@ -100,14 +100,14 @@ describe('SendBitcoinDetailsExtraInfo', () => {
     expect(screen.queryByText('limits-modal-hidden')).toBeNull();
   });
 
-  it('renders nothing for a valid amount', () => {
-    renderExtraInfo({ amountStatus: { validAmount: true }, currentLevel: 'ONE' });
+  it('renders nothing for a valid amount', async () => {
+    await renderExtraInfo({ amountStatus: { validAmount: true }, currentLevel: 'ONE' });
 
     expect(screen.toJSON()).toBeNull();
   });
 
-  it('renders nothing when no amount has been entered', () => {
-    renderExtraInfo({
+  it('renders nothing when no amount has been entered', async () => {
+    await renderExtraInfo({
       amountStatus: { validAmount: false, invalidReason: AmountInvalidReason.NoAmount },
       currentLevel: 'ONE',
     });
@@ -115,8 +115,8 @@ describe('SendBitcoinDetailsExtraInfo', () => {
     expect(screen.toJSON()).toBeNull();
   });
 
-  it('shows the formatted balance when the amount exceeds it', () => {
-    renderExtraInfo({
+  it('shows the formatted balance when the amount exceeds it', async () => {
+    await renderExtraInfo({
       amountStatus: {
         validAmount: false,
         invalidReason: AmountInvalidReason.InsufficientBalance,
@@ -132,49 +132,49 @@ describe('SendBitcoinDetailsExtraInfo', () => {
   });
 
   describe('when the amount exceeds the account limit', () => {
-    it('offers a level zero account to upgrade via the trial limits modal', () => {
-      renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'ZERO' });
+    it('offers a level zero account to upgrade via the trial limits modal', async () => {
+      await renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'ZERO' });
 
       expect(mockFormatMoneyAmount).toHaveBeenCalledWith({ moneyAmount: remainingLimit });
       expect(screen.getByText(limitText())).toBeTruthy();
       expect(screen.getByText('limits-modal-hidden')).toBeTruthy();
       expect(screen.queryByText(LL.TransactionLimitsScreen.increaseLimits())).toBeNull();
 
-      fireEvent.press(screen.getByText(LL.SendBitcoinScreen.upgradeAccountToIncreaseLimit()));
+      await fireEvent.press(screen.getByText(LL.SendBitcoinScreen.upgradeAccountToIncreaseLimit()));
       expect(screen.getByText('limits-modal-visible')).toBeTruthy();
 
-      fireEvent.press(screen.getByLabelText('limits-modal-close'));
+      await fireEvent.press(screen.getByLabelText('limits-modal-close'));
       expect(screen.getByText('limits-modal-hidden')).toBeTruthy();
     });
 
-    it('reopens the modal on refocus only after the modal started a submit', () => {
-      renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'ZERO' });
+    it('reopens the modal on refocus only after the modal started a submit', async () => {
+      await renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'ZERO' });
 
-      act(() => mockFocusCallback?.());
+      await act(() => mockFocusCallback?.());
       expect(screen.getByText('limits-modal-hidden')).toBeTruthy();
 
-      fireEvent.press(screen.getByLabelText('limits-modal-before-submit'));
-      act(() => mockFocusCallback?.());
+      await fireEvent.press(screen.getByLabelText('limits-modal-before-submit'));
+      await act(() => mockFocusCallback?.());
       expect(screen.getByText('limits-modal-visible')).toBeTruthy();
 
       // the reopen flag is consumed, so a later refocus after closing keeps it closed
-      fireEvent.press(screen.getByLabelText('limits-modal-close'));
-      act(() => mockFocusCallback?.());
+      await fireEvent.press(screen.getByLabelText('limits-modal-close'));
+      await act(() => mockFocusCallback?.());
       expect(screen.getByText('limits-modal-hidden')).toBeTruthy();
     });
 
-    it('sends a level one account to full onboarding to increase limits', () => {
-      renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'ONE' });
+    it('sends a level one account to full onboarding to increase limits', async () => {
+      await renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'ONE' });
 
       expect(screen.queryByText(LL.SendBitcoinScreen.upgradeAccountToIncreaseLimit())).toBeNull();
 
-      fireEvent.press(screen.getByText(LL.TransactionLimitsScreen.increaseLimits()));
+      await fireEvent.press(screen.getByText(LL.TransactionLimitsScreen.increaseLimits()));
 
       expect(mockNavigate).toHaveBeenCalledWith('fullOnboardingFlow');
     });
 
-    it('offers no upgrade action to a level two account', () => {
-      renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'TWO' });
+    it('offers no upgrade action to a level two account', async () => {
+      await renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'TWO' });
 
       expect(screen.getByText(limitText())).toBeTruthy();
       expect(screen.queryByText(LL.SendBitcoinScreen.upgradeAccountToIncreaseLimit())).toBeNull();

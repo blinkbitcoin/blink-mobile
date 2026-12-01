@@ -4,12 +4,24 @@ import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { SetLightningAddressScreen } from '@app/screens/lightning-address-screen/set-lightning-address-screen';
 import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Keyboard, Modal } from 'react-native';
+import { Keyboard } from 'react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
+/**
+ * The success Modal as rendered: the React Native Jest preset's Modal mock renders a host
+ * `Modal` element while visible and nothing at all while hidden.
+ */
+const successModals = () => screen.container.queryAll((node) => node.type === 'Modal');
+const expectSuccessModalShown = () => {
+  const modals = successModals();
+  expect(modals).toHaveLength(1);
+  expect(modals[0].props.visible).toBe(true);
+  return modals[0];
+};
+
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate, replace: mockReplace }),
@@ -59,7 +71,7 @@ describe('SetLightningAddressScreen', () => {
     jest.useRealTimers();
   });
 
-  const renderScreen = (onboarding = true) =>
+  const renderScreen = async (onboarding = true) =>
     render(
       <ContextForScreen>
         <SetLightningAddressScreen route={{ ...mockRoute, params: { onboarding } }} />
@@ -67,9 +79,9 @@ describe('SetLightningAddressScreen', () => {
     );
 
   const submit = async (username: string) => {
-    fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), username);
+    await fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), username);
     await act(async () => {
-      fireEvent.press(screen.getByText(LL.SetAddressModal.setLightningAddress()));
+      await fireEvent.press(screen.getByText(LL.SetAddressModal.setLightningAddress()));
     });
   };
 
@@ -83,7 +95,7 @@ describe('SetLightningAddressScreen', () => {
   };
 
   it('Renders screen texts', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <SetLightningAddressScreen route={mockRoute} />
       </ContextForScreen>,
@@ -97,14 +109,14 @@ describe('SetLightningAddressScreen', () => {
   });
 
   it('Shows error when lightning address is too short', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <SetLightningAddressScreen route={mockRoute} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'ab');
-    fireEvent.press(screen.getByText(LL.SetAddressModal.setLightningAddress()));
+    await fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'ab');
+    await fireEvent.press(screen.getByText(LL.SetAddressModal.setLightningAddress()));
 
     await waitFor(() => {
       expect(screen.getByText(LL.SetAddressModal.Errors.tooShort())).toBeTruthy();
@@ -112,22 +124,22 @@ describe('SetLightningAddressScreen', () => {
   });
 
   it('Shows error when lightning address is invalid', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <SetLightningAddressScreen route={mockRoute} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'invalid!@#');
-    fireEvent.press(screen.getByText(LL.SetAddressModal.setLightningAddress()));
+    await fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'invalid!@#');
+    await fireEvent.press(screen.getByText(LL.SetAddressModal.setLightningAddress()));
 
     await waitFor(() => {
       expect(screen.getByText(LL.SetAddressModal.Errors.invalidCharacter())).toBeTruthy();
     });
   });
 
-  it('Disables button when input is empty', () => {
-    render(
+  it('Disables button when input is empty', async () => {
+    await render(
       <ContextForScreen>
         <SetLightningAddressScreen route={mockRoute} />
       </ContextForScreen>,
@@ -138,15 +150,15 @@ describe('SetLightningAddressScreen', () => {
   });
 
   it('Shows error when lightning address is too long', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <SetLightningAddressScreen route={mockRoute} />
       </ContextForScreen>,
     );
 
     const longAddress = 'a'.repeat(51);
-    fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), longAddress);
-    fireEvent.press(screen.getByText(LL.SetAddressModal.setLightningAddress()));
+    await fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), longAddress);
+    await fireEvent.press(screen.getByText(LL.SetAddressModal.setLightningAddress()));
 
     await waitFor(() => {
       expect(screen.getByText(LL.SetAddressModal.Errors.tooLong())).toBeTruthy();
@@ -154,13 +166,13 @@ describe('SetLightningAddressScreen', () => {
   });
 
   it('Does not show error when lightning address is valid (no submit)', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <SetLightningAddressScreen route={mockRoute} />
       </ContextForScreen>,
     );
 
-    fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'validusername');
+    await fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'validusername');
 
     await waitFor(() => {
       expect(screen.queryByText(LL.SetAddressModal.Errors.invalidCharacter())).toBeNull();
@@ -170,14 +182,14 @@ describe('SetLightningAddressScreen', () => {
   });
 
   it('shows the lightning address hostname beside the input', async () => {
-    renderScreen();
+    await renderScreen();
 
     expect(await screen.findByText('@blink.sv')).toBeTruthy();
   });
 
   it('sends the typed username to the mutation', async () => {
     mockUpdateUsername.mockResolvedValue(successResult);
-    renderScreen();
+    await renderScreen();
 
     await submit('satoshi');
 
@@ -187,7 +199,7 @@ describe('SetLightningAddressScreen', () => {
   });
 
   it('does not call the mutation when validation fails', async () => {
-    renderScreen();
+    await renderScreen();
 
     await submit('ab');
 
@@ -198,7 +210,7 @@ describe('SetLightningAddressScreen', () => {
     mockUpdateUsername.mockResolvedValue({
       data: { userUpdateUsername: { errors: [{ code: 'USERNAME_ERROR' }], user: null } },
     });
-    renderScreen();
+    await renderScreen();
 
     await submit('satoshi');
 
@@ -209,7 +221,7 @@ describe('SetLightningAddressScreen', () => {
     mockUpdateUsername.mockResolvedValue({
       data: { userUpdateUsername: { errors: [{ code: 'INVALID_INPUT' }], user: null } },
     });
-    renderScreen();
+    await renderScreen();
 
     await submit('satoshi');
 
@@ -220,11 +232,11 @@ describe('SetLightningAddressScreen', () => {
     mockUpdateUsername.mockResolvedValue({
       data: { userUpdateUsername: { errors: [{ code: 'OTHER' }], user: null } },
     });
-    renderScreen();
+    await renderScreen();
     await submit('satoshi');
     expect(await screen.findByText(LL.SetAddressModal.Errors.unknownError())).toBeTruthy();
 
-    fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'satoshi2');
+    await fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'satoshi2');
 
     expect(screen.queryByText(LL.SetAddressModal.Errors.unknownError())).toBeNull();
   });
@@ -232,23 +244,23 @@ describe('SetLightningAddressScreen', () => {
   it('treats a response without data as success', async () => {
     // Looks off: an empty response (no data, no errors) is treated as a successful update.
     mockUpdateUsername.mockResolvedValue({ data: undefined });
-    renderScreen();
+    await renderScreen();
 
     await submit('satoshi');
 
-    expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(true);
+    expectSuccessModalShown();
   });
 
   it('dismisses the keyboard and shows the success modal after a successful update', async () => {
     const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
     mockUpdateUsername.mockResolvedValue(successResult);
-    renderScreen();
-    expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(false);
+    await renderScreen();
+    expect(successModals()).toHaveLength(0);
 
     await submit('satoshi');
 
     expect(dismissSpy).toHaveBeenCalled();
-    expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(true);
+    expectSuccessModalShown();
     expect(screen.getByText(LL.common.success())).toBeTruthy();
     dismissSpy.mockRestore();
   });
@@ -256,15 +268,15 @@ describe('SetLightningAddressScreen', () => {
   it('replaces the stack with the support screen 2s after success while onboarding', async () => {
     jest.useFakeTimers();
     mockUpdateUsername.mockResolvedValue(successResult);
-    renderScreen(true);
+    await renderScreen(true);
     await submit('satoshi');
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1999);
     });
     expect(mockReplace).not.toHaveBeenCalled();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1);
     });
     expect(mockReplace).toHaveBeenCalledWith('onboarding', {
@@ -277,10 +289,10 @@ describe('SetLightningAddressScreen', () => {
   it('navigates to settings 2s after success outside onboarding', async () => {
     jest.useFakeTimers();
     mockUpdateUsername.mockResolvedValue(successResult);
-    renderScreen(false);
+    await renderScreen(false);
     await submit('satoshi');
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2000);
     });
 
@@ -291,30 +303,30 @@ describe('SetLightningAddressScreen', () => {
   it('cancels the pending navigation when the success modal is closed', async () => {
     jest.useFakeTimers();
     mockUpdateUsername.mockResolvedValue(successResult);
-    renderScreen(false);
+    await renderScreen(false);
     await submit('satoshi');
 
-    act(() => {
-      screen.UNSAFE_getByType(Modal).props.onRequestClose();
+    await act(() => {
+      expectSuccessModalShown().props.onRequestClose();
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(5000);
     });
 
-    expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(false);
+    expect(successModals()).toHaveLength(0);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('offers a not now button only while onboarding, leading to support with back allowed', async () => {
-    renderScreen(true);
+    await renderScreen(true);
 
-    fireEvent.press(await screen.findByText(LL.common.notNow()));
+    await fireEvent.press(await screen.findByText(LL.common.notNow()));
 
     expect(mockNavigate).toHaveBeenCalledWith('onboarding', { screen: 'supportScreen' });
   });
 
   it('hides the not now button outside onboarding', async () => {
-    renderScreen(false);
+    await renderScreen(false);
 
     await screen.findByText(LL.SetAddressModal.setLightningAddress());
     expect(screen.queryByText(LL.common.notNow())).toBeNull();
@@ -322,7 +334,7 @@ describe('SetLightningAddressScreen', () => {
 
   it('passes the mutation loading state to the primary button', async () => {
     mockMutationLoading = true;
-    renderScreen();
+    await renderScreen();
 
     await waitFor(() => {
       expect(screen.queryByText(LL.SetAddressModal.setLightningAddress())).toBeNull();
@@ -337,8 +349,8 @@ describe('SetLightningAddressScreen', () => {
     });
 
     it('writes the new username onto the cached user', async () => {
-      renderScreen();
-      fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'satoshi');
+      await renderScreen();
+      await fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'satoshi');
       const cache = makeCache('user-id');
 
       mockMutationOptions?.update(cache, successResult);
@@ -351,8 +363,8 @@ describe('SetLightningAddressScreen', () => {
       expect(cache.modify.mock.calls[0][0].fields.username()).toBe('satoshi');
     });
 
-    it('leaves the cache alone when no user id is cached', () => {
-      renderScreen();
+    it('leaves the cache alone when no user id is cached', async () => {
+      await renderScreen();
       const cache = makeCache(undefined);
 
       mockMutationOptions?.update(cache, successResult);
@@ -361,8 +373,8 @@ describe('SetLightningAddressScreen', () => {
       expect(cache.modify).not.toHaveBeenCalled();
     });
 
-    it('leaves the cache alone when the mutation returned no user', () => {
-      renderScreen();
+    it('leaves the cache alone when the mutation returned no user', async () => {
+      await renderScreen();
       const cache = makeCache('user-id');
 
       mockMutationOptions?.update(cache, {

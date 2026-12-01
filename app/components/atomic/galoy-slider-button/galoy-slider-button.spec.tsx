@@ -1,19 +1,10 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 import GaloySliderButton from '@app/components/atomic/galoy-slider-button/galoy-slider-button';
 import theme from '@app/rne-theme/theme';
 import { type Colors, ThemeProvider, useTheme } from '@rn-vui/themed';
 import { act, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { useEffect } from 'react';
-import {
-  ActivityIndicator,
-  Dimensions,
-  StyleSheet,
-  Text,
-  type TextStyle,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { Dimensions, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
 type PanConfig = {
   enabled: boolean;
@@ -58,6 +49,18 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
+// Stands in for the handle's icon with a host element carrying the props the
+// slider handed it.
+jest.mock('@app/components/atomic/galoy-icon', () => {
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    GaloyIcon: (props: Record<string, unknown>) => <View testID="galoy-icon" {...props} />,
+  };
+});
+
+// Host instances of the given type, in render order.
+const hostElements = (type: string) => screen.container.queryAll((node) => node.type === type);
+
 let themeColors: Colors;
 const CaptureColors = () => {
   const { colors } = useTheme().theme;
@@ -81,7 +84,7 @@ const element = (props: Partial<Props> = {}) => (
   </ThemeProvider>
 );
 
-const renderSlider = (props: Partial<Props> = {}) => render(element(props));
+const renderSlider = async (props: Partial<Props> = {}) => render(element(props));
 
 const pan = () => {
   if (!mockPanConfig) throw new Error('usePanGesture was not called');
@@ -105,10 +108,10 @@ describe('GaloySliderButton', () => {
     mockWithSpring.mockClear();
   });
 
-  it('draws a track as wide as the screen less its padding, with the label and handle', () => {
-    renderSlider();
+  it('draws a track as wide as the screen less its padding, with the label and handle', async () => {
+    await renderSlider();
 
-    const track = screen.UNSAFE_getAllByType(View)[0];
+    const track = hostElements('View')[0];
     expect(flat<ViewStyle>(track.props.style)).toMatchObject({
       width: buttonWidth,
       height: 60,
@@ -119,11 +122,11 @@ describe('GaloySliderButton', () => {
     expect(labelStyle()).toMatchObject({ color: themeColors.grey2, opacity: 1 });
     expect(translateXOf(labelStyle())).toBe(0);
     expect(screen.queryByText('Sending')).toBeNull();
-    expect(screen.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(hostElements('ActivityIndicator')).toHaveLength(0);
   });
 
-  it('draws the handle in the primary colour with a right arrow, at the start', () => {
-    renderSlider();
+  it('draws the handle in the primary colour with a right arrow, at the start', async () => {
+    await renderSlider();
 
     expect(handleStyle()).toMatchObject({
       backgroundColor: themeColors.primary,
@@ -133,51 +136,51 @@ describe('GaloySliderButton', () => {
     expect(translateXOf(handleStyle())).toBe(0);
     expect(screen.getByTestId('slider').props.accessibilityLabel).toBe('slider');
     expect(screen.getByTestId('slider').props.exiting).toEqual({ fadeMs: 400 });
-    expect(screen.UNSAFE_getByType(GaloyIcon).props).toMatchObject({
+    expect(screen.getByTestId('galoy-icon').props).toMatchObject({
       name: 'arrow-right',
       size: 30,
       color: 'white',
     });
   });
 
-  it('springs the handle back to the start on mount', () => {
-    renderSlider();
+  it('springs the handle back to the start on mount', async () => {
+    await renderSlider();
 
     expect(mockWithSpring).toHaveBeenCalledWith(0);
   });
 
-  it('enables the pan gesture when neither loading nor disabled', () => {
-    renderSlider();
+  it('enables the pan gesture when neither loading nor disabled', async () => {
+    await renderSlider();
 
     expect(pan().enabled).toBe(true);
   });
 
-  it('moves the handle and slides and fades the label as it is dragged', () => {
-    const { rerender } = renderSlider();
+  it('moves the handle and slides and fades the label as it is dragged', async () => {
+    const { rerender } = await renderSlider();
 
-    act(() => pan().onUpdate({ translationX: 100 }));
-    rerender(element());
+    await act(() => pan().onUpdate({ translationX: 100 }));
+    await rerender(element());
 
     expect(translateXOf(handleStyle())).toBeCloseTo((80 / (buttonWidth - 20)) * buttonWidth);
     expect(translateXOf(labelStyle())).toBeCloseTo((80 / (swipeRange - 20)) * (buttonWidth / 3));
     expect(labelStyle().opacity).toBeCloseTo(1 - 100 / (buttonWidth / 4));
   });
 
-  it("follows the drag's distance whichever way it goes", () => {
-    const { rerender } = renderSlider();
+  it("follows the drag's distance whichever way it goes", async () => {
+    const { rerender } = await renderSlider();
 
-    act(() => pan().onUpdate({ translationX: -100 }));
-    rerender(element());
+    await act(() => pan().onUpdate({ translationX: -100 }));
+    await rerender(element());
 
     expect(translateXOf(handleStyle())).toBeCloseTo((80 / (buttonWidth - 20)) * buttonWidth);
   });
 
-  it('keeps the handle where it was when dragged past the end of its travel', () => {
-    const { rerender } = renderSlider();
+  it('keeps the handle where it was when dragged past the end of its travel', async () => {
+    const { rerender } = await renderSlider();
 
-    act(() => pan().onUpdate({ translationX: swipeRange }));
-    act(() => pan().onUpdate({ translationX: swipeRange + 1 }));
-    rerender(element());
+    await act(() => pan().onUpdate({ translationX: swipeRange }));
+    await act(() => pan().onUpdate({ translationX: swipeRange + 1 }));
+    await rerender(element());
 
     expect(translateXOf(handleStyle())).toBeCloseTo(
       ((swipeRange - 20) / (buttonWidth - 20)) * buttonWidth,
@@ -186,34 +189,34 @@ describe('GaloySliderButton', () => {
     expect(translateXOf(labelStyle())).toBeCloseTo(buttonWidth / 3);
   });
 
-  it('springs back without swiping when let go short of 60% of the travel', () => {
+  it('springs back without swiping when let go short of 60% of the travel', async () => {
     const onSwipe = jest.fn();
-    const { rerender } = renderSlider({ onSwipe });
+    const { rerender } = await renderSlider({ onSwipe });
     mockWithSpring.mockClear();
 
-    act(() => pan().onUpdate({ translationX: swipeRange * 0.6 - 1 }));
-    act(() => pan().onDeactivate());
-    rerender(element({ onSwipe }));
+    await act(() => pan().onUpdate({ translationX: swipeRange * 0.6 - 1 }));
+    await act(() => pan().onDeactivate());
+    await rerender(element({ onSwipe }));
 
     expect(onSwipe).not.toHaveBeenCalled();
     expect(mockWithSpring).toHaveBeenCalledWith(0);
     expect(translateXOf(handleStyle())).toBe(0);
   });
 
-  it('swipes when let go at 60% of the travel or more', () => {
+  it('swipes when let go at 60% of the travel or more', async () => {
     const onSwipe = jest.fn();
-    renderSlider({ onSwipe });
+    await renderSlider({ onSwipe });
     mockWithSpring.mockClear();
 
-    act(() => pan().onUpdate({ translationX: swipeRange * 0.6 }));
-    act(() => pan().onDeactivate());
+    await act(() => pan().onUpdate({ translationX: swipeRange * 0.6 }));
+    await act(() => pan().onDeactivate());
 
     expect(onSwipe).toHaveBeenCalledTimes(1);
     expect(mockWithSpring).not.toHaveBeenCalled();
   });
 
-  it('greys out the handle, hides the label and disables the gesture when disabled', () => {
-    renderSlider({ disabled: true });
+  it('greys out the handle, hides the label and disables the gesture when disabled', async () => {
+    await renderSlider({ disabled: true });
 
     expect(handleStyle().backgroundColor).toBe(themeColors.disabled);
     expect(themeColors.disabled).toEqual(expect.any(String));
@@ -221,13 +224,13 @@ describe('GaloySliderButton', () => {
     expect(pan().enabled).toBe(false);
   });
 
-  it('swaps the handle for the loading text and a spinner while loading', () => {
-    renderSlider({ isLoading: true });
+  it('swaps the handle for the loading text and a spinner while loading', async () => {
+    await renderSlider({ isLoading: true });
 
     expect(screen.queryByTestId('slider')).toBeNull();
     expect(screen.getByText('Sending')).toBeTruthy();
     expect(flat<TextStyle>(screen.getByText('Sending').props.style).color).toBe(themeColors.grey2);
-    expect(screen.UNSAFE_getByType(ActivityIndicator).props).toMatchObject({
+    expect(hostElements('ActivityIndicator')[0].props).toMatchObject({
       size: 'small',
       color: themeColors.primary,
     });
@@ -236,27 +239,25 @@ describe('GaloySliderButton', () => {
     expect(pan().enabled).toBe(false);
   });
 
-  it('does not spring back while loading, and springs back once loading ends', () => {
-    const { rerender } = renderSlider();
-    act(() => pan().onUpdate({ translationX: swipeRange }));
+  it('does not spring back while loading, and springs back once loading ends', async () => {
+    const { rerender } = await renderSlider();
+    await act(() => pan().onUpdate({ translationX: swipeRange }));
     mockWithSpring.mockClear();
 
-    rerender(element({ isLoading: true }));
+    await rerender(element({ isLoading: true }));
     expect(mockWithSpring).not.toHaveBeenCalled();
 
-    rerender(element({ isLoading: false }));
+    await rerender(element({ isLoading: false }));
     expect(mockWithSpring).toHaveBeenCalledWith(0);
     // The reset happens in an effect, after that render, so the next one shows it.
-    rerender(element({ isLoading: false }));
+    await rerender(element({ isLoading: false }));
     expect(translateXOf(handleStyle())).toBe(0);
   });
 
-  it('renders its loading row as a plain Text label beside the spinner', () => {
-    renderSlider({ isLoading: true, disabled: true });
+  it('renders its loading row as a plain Text label beside the spinner', async () => {
+    await renderSlider({ isLoading: true, disabled: true });
 
     expect(screen.queryByText('Slide to send')).toBeNull();
-    expect(screen.UNSAFE_getAllByType(Text).map((node) => node.props.children)).toContain(
-      'Sending',
-    );
+    expect(hostElements('Text').map((node) => node.props.children)).toContain('Sending');
   });
 });

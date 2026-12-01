@@ -32,7 +32,7 @@ describe('CloudBackupPicker', () => {
     const entries = [buildEntry({ fileId: 'file-1', walletIdentifier: 'pubkey-1' })];
     const onSelect = jest.fn();
 
-    const { getByText, queryAllByText } = render(
+    const { getByText, queryAllByText } = await render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={onSelect} />
       </ContextForScreen>,
@@ -53,7 +53,7 @@ describe('CloudBackupPicker', () => {
     ];
     const onSelect = jest.fn();
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={onSelect} />
       </ContextForScreen>,
@@ -80,7 +80,7 @@ describe('CloudBackupPicker', () => {
     ];
     const onSelect = jest.fn();
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={onSelect} />
       </ContextForScreen>,
@@ -103,14 +103,14 @@ describe('CloudBackupPicker', () => {
     ];
     const onSelect = jest.fn();
 
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={onSelect} />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(getByTestId('cloud-backup-entry-file-2'));
+    await fireEvent.press(getByTestId('cloud-backup-entry-file-2'));
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith(entries[1]);
@@ -119,7 +119,7 @@ describe('CloudBackupPicker', () => {
   it('renders no rows when entries is empty', async () => {
     const onSelect = jest.fn();
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <ContextForScreen>
         <CloudBackupPicker entries={[]} onSelect={onSelect} />
       </ContextForScreen>,
@@ -134,7 +134,7 @@ describe('CloudBackupPicker', () => {
     const entries = [buildEntry({ fileId: 'file-1', walletIdentifier: 'pubkey-1', createdAt })];
     const formattedDate = new Date(createdAt).toLocaleDateString();
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={jest.fn()} />
       </ContextForScreen>,
@@ -148,7 +148,7 @@ describe('CloudBackupPicker', () => {
     const entries = [buildEntry({ fileId: 'file-1', walletIdentifier: 'pubkey-1', createdAt: 0 })];
     const legacyFormatted = new Date(0).toLocaleDateString();
 
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <CloudBackupPicker entries={entries} onSelect={jest.fn()} />
       </ContextForScreen>,

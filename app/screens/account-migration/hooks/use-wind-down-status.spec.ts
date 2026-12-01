@@ -31,36 +31,36 @@ describe('useWindDownStatus', () => {
     mockIsAuthed = true;
   });
 
-  it("serves the account's wind-down state, mapped to the domain shape", () => {
+  it("serves the account's wind-down state, mapped to the domain shape", async () => {
     mockUseWindDownQuery.mockReturnValue({ data: { windDown: serverWindDown } });
 
-    const { result } = renderHook(() => useWindDownStatus());
+    const { result } = await renderHook(() => useWindDownStatus());
 
     const { __typename, ...domainWindDown } = serverWindDown;
     expect(result.current).toEqual(domainWindDown);
   });
 
-  it('returns null when the wind-down does not affect the account', () => {
+  it('returns null when the wind-down does not affect the account', async () => {
     mockUseWindDownQuery.mockReturnValue({ data: { windDown: null } });
 
-    const { result } = renderHook(() => useWindDownStatus());
+    const { result } = await renderHook(() => useWindDownStatus());
 
     expect(result.current).toBeNull();
   });
 
-  it('returns null while the query has no data yet', () => {
+  it('returns null while the query has no data yet', async () => {
     mockUseWindDownQuery.mockReturnValue({ data: undefined });
 
-    const { result } = renderHook(() => useWindDownStatus());
+    const { result } = await renderHook(() => useWindDownStatus());
 
     expect(result.current).toBeNull();
   });
 
-  it('skips the query and stays null while the user is not authenticated', () => {
+  it('skips the query and stays null while the user is not authenticated', async () => {
     mockIsAuthed = false;
     mockUseWindDownQuery.mockReturnValue({ data: undefined });
 
-    const { result } = renderHook(() => useWindDownStatus());
+    const { result } = await renderHook(() => useWindDownStatus());
 
     expect(mockUseWindDownQuery).toHaveBeenCalledWith({
       skip: true,
@@ -69,10 +69,10 @@ describe('useWindDownStatus', () => {
     expect(result.current).toBeNull();
   });
 
-  it("fetches without touching the cache so a switch never serves the previous account's status", () => {
+  it("fetches without touching the cache so a switch never serves the previous account's status", async () => {
     mockUseWindDownQuery.mockReturnValue({ data: { windDown: null } });
 
-    renderHook(() => useWindDownStatus());
+    await renderHook(() => useWindDownStatus());
 
     expect(mockUseWindDownQuery).toHaveBeenCalledWith({
       skip: false,
