@@ -5,7 +5,7 @@ import { defineConfig } from 'oxlint';
 
 const shared = createOxlintConfig({
   stack: 'bare',
-  ignores: ['app/graphql/generated.ts', 'app/i18n/i18n-*.ts', 'app/i18n/raw-i18n/**'],
+  ignores: ['app/graphql/generated.ts', 'app/i18n/i18n-*', 'app/i18n/raw-i18n/**'],
 });
 
 export default defineConfig({
