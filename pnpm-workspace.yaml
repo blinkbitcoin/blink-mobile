@@ -37,6 +37,9 @@ overrides:
   "bolt11>bitcoinjs-lib": "^6.1.8"
   "@react-native/codegen": "0.88.1"
   "protobufjs": ">=7.5.5"
+  # source-map-explorer 2.5.3 asks for ^0.7.4, whose Node fetch detection breaks the
+  # WebAssembly mappings on current Node ("computeColumnSpans is not a function").
+  "source-map-explorer>source-map": "^0.7.6"
   # React Native's Jest preset (still on Jest 29 up to the 0.90 nightlies) runs its own
   # test environment and transforms; keep them on the Jest the suite runs, rather
   # than a nested 29 copy inside Jest 30. Drop once the preset moves to Jest 30.
