@@ -1,5 +1,5 @@
 import { type RefObject, useCallback, useState } from 'react';
-import type { View } from 'react-native';
+import type { ViewInstance } from 'react-native';
 import Share from 'react-native-share';
 import { captureRef } from 'react-native-view-shot';
 
@@ -10,7 +10,7 @@ const delay = (ms: number): Promise<void> =>
     setTimeout(resolve, ms);
   });
 
-export const useScreenshot = (viewRef: RefObject<View | null>) => {
+export const useScreenshot = (viewRef: RefObject<ViewInstance | null>) => {
   const [isTakingScreenshot, setIsTakingScreenshot] = useState(false);
 
   const captureAndShare = useCallback(async () => {

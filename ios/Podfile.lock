@@ -1,9 +1,9 @@
 PODS:
-  - AppAuth (2.0.0):
-    - AppAuth/Core (= 2.0.0)
-    - AppAuth/ExternalUserAgent (= 2.0.0)
-  - AppAuth/Core (2.0.0)
-  - AppAuth/ExternalUserAgent (2.0.0):
+  - AppAuth (3.0.0):
+    - AppAuth/Core (= 3.0.0)
+    - AppAuth/ExternalUserAgent (= 3.0.0)
+  - AppAuth/Core (3.0.0)
+  - AppAuth/ExternalUserAgent (3.0.0):
     - AppAuth/Core
   - AppCheckCore (11.2.0):
     - GoogleUtilities/Environment (~> 8.0)
@@ -152,11 +152,11 @@ PODS:
   - GoogleDataTransport (10.1.0):
     - nanopb (~> 3.30910.0)
     - PromisesObjC (~> 2.4)
-  - GoogleSignIn (9.1.0):
-    - AppAuth (~> 2.0)
-    - AppCheckCore (~> 11.0)
-    - GTMAppAuth (~> 5.0)
-    - GTMSessionFetcher/Core (~> 3.3)
+  - GoogleSignIn (10.1.0):
+    - AppAuth (~> 3.0)
+    - AppCheckCore (< 13.0, >= 11.0)
+    - GTMAppAuth (~> 6.0)
+    - GTMSessionFetcher/Core (< 6.0, >= 3.3)
   - GoogleUtilities/AppDelegateSwizzler (8.1.0):
     - GoogleUtilities/Environment
     - GoogleUtilities/Logger
@@ -185,10 +185,10 @@ PODS:
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
   - GT3Captcha-iOS (0.15.9)
-  - GTMAppAuth (5.0.0):
-    - AppAuth/Core (~> 2.0)
-    - GTMSessionFetcher/Core (< 4.0, >= 3.3)
-  - GTMSessionFetcher/Core (3.5.0)
+  - GTMAppAuth (6.0.0):
+    - AppAuth/Core (~> 3.0)
+    - GTMSessionFetcher/Core (< 6.0, >= 3.3)
+  - GTMSessionFetcher/Core (5.3.1)
   - hermes-engine (260318099.0.5):
     - hermes-engine/Pre-built (= 260318099.0.5)
   - hermes-engine/Pre-built (260318099.0.5)
@@ -1799,7 +1799,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-credentials-manager (0.8.1):
+  - react-native-credentials-manager (0.9.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2059,7 +2059,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-view-shot (5.1.0):
+  - react-native-view-shot (6.4.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2081,7 +2081,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-webview (13.16.0):
+  - react-native-webview (13.16.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2596,7 +2596,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNDeviceInfo (14.0.4):
+  - RNDeviceInfo (15.0.2):
     - React-Core
   - RNFBAnalytics (23.3.1):
     - FirebaseAnalytics/Core (= 12.2.0)
@@ -2650,8 +2650,8 @@ PODS:
     - ReactNativeDependencies
     - RNWorklets (>= 0.8.0)
     - Yoga
-  - RNGoogleSignin (16.1.2):
-    - GoogleSignIn (~> 9.0)
+  - RNGoogleSignin (17.0.0):
+    - GoogleSignIn (= 10.1.0)
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2719,7 +2719,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNPermissions (4.1.5):
+  - RNPermissions (5.7.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2914,7 +2914,7 @@ PODS:
     - Yoga
   - RNSecureRandom (1.0.1):
     - React
-  - RNShare (11.1.0):
+  - RNShare (12.3.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3525,7 +3525,7 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
-  AppAuth: 3147509b510313b43ce49b34af43c5bded8d2ee7
+  AppAuth: b19b479e4e20f31869ce3fc2302312dc3fce98b8
   AppCheckCore: cc8fd0a3a230ddd401f326489c99990b013f0c4f
   boost: 2a9d6e1d9873337543f08d9dbc007b288f4e113b
   BreezSdkSparkReactNative: 4242425958f7f59ac224bcb52a2370d7ef6ba102
@@ -3552,11 +3552,11 @@ SPEC CHECKSUMS:
   glog: b4427c3119645da795ff09985ba9da909c940c96
   GoogleAppMeasurement: 09f341dfa8527d1612a09cbfe809a242c0b737af
   GoogleDataTransport: aae35b7ea0c09004c3797d53c8c41f66f219d6a7
-  GoogleSignIn: ddc94fbec7fcc7422d470b8febd1b3b54d34ee39
+  GoogleSignIn: 6c0681460b202440022a4029ac0cbd71ef72068f
   GoogleUtilities: 00c88b9a86066ef77f0da2fab05f65d7768ed8e1
   GT3Captcha-iOS: aeb6fed2e8594099821430a89208679e5a55b740
-  GTMAppAuth: 9566e1a3451fd6967b58188fa15286fb6ae7914f
-  GTMSessionFetcher: 5aea5ba6bd522a239e236100971f10cb71b96ab6
+  GTMAppAuth: d5a53b9611d30bb40d92293f72f12c3ac3a08321
+  GTMSessionFetcher: a6d2b2aa203485893d4511ff64642dc811f7c09f
   hermes-engine: 79484fc4e58f328d01b9339ef899ca633d3702ee
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   NitroModules: a702f20c6a6cfff728edfc83cbdff24f68d7d57d
@@ -3605,7 +3605,7 @@ SPEC CHECKSUMS:
   react-native-blur: d23c1d9c6bc8e6e52ef595a57e53561bcef9def5
   react-native-cloud-storage: 4bf8c13463165cba292aca3d1403e9a8fdc0913b
   react-native-config: 608cd3099d57b4fe20d7ed23fba18e94a5a1865c
-  react-native-credentials-manager: 899ccdbf75bea96a1b4479262ffe5dfa967a6dd5
+  react-native-credentials-manager: fa4f4443607a48e7adc1d8b54540e915300372e3
   react-native-fingerprint-scanner: ac6656f18c8e45a7459302b84da41a44ad96dbbe
   react-native-geetest-module: 13f90857830fb6715db21ea4dc4c805647ab6e69
   react-native-geolocation: 39c547517ce436a8b141f54878481ac28f028e5c
@@ -3617,8 +3617,8 @@ SPEC CHECKSUMS:
   react-native-screenguard: edd94f20d5f7a7f5d2442f1f67da9a9ad41a0ea3
   react-native-secure-key-store: 910e6df6bc33cb790aba6ee24bc7818df1fe5898
   react-native-skia: abdf6515682380d5573069a16799fe4cb587eb63
-  react-native-view-shot: ce9986de992e06bd66d985faf2e957bf2d09f071
-  react-native-webview: 635ab0de470ffd5e534e49e59092fe1ba64cb225
+  react-native-view-shot: 24b7e7e2085af344bbc200aa8f8ae96441f5d245
+  react-native-webview: 9baa598c78b2db01ed0eea246c8f251670d23923
   React-NativeModulesApple: 895d67195ba32d28f89b07aa822b0f0850ba7532
   React-networking: a3a356f6bf5581d7bc9ccac092a6679fb30268ae
   React-oscompat: 5e429dd5cf5f4f7c7af8f935d73d5212796c3c46
@@ -3660,7 +3660,7 @@ SPEC CHECKSUMS:
   RNBootSplash: 5a8dcef5a7262ebf661cd2dc7352494f0adb5ea6
   RNCAsyncStorage: a1d34357ad16ec3cb5b22cb52699a216990686f5
   RNCClipboard: 545ab953cf2c1200d684c2fb121a04b93e6df1f4
-  RNDeviceInfo: feea80a690d2bde1fe51461cf548039258bd03f2
+  RNDeviceInfo: d79872e11c8e9c4de0d65b0ee6e0cee719f37fea
   RNFBAnalytics: e4f35ccbc991648eeabe98d5c64e3d6652e7a5f3
   RNFBApp: 8806c1d7dcdb983faf42b0a728d9753f4697e9a1
   RNFBAppCheck: 6da132e1d7dd7a1b2ec23470f6deee5539542cd6
@@ -3669,17 +3669,17 @@ SPEC CHECKSUMS:
   RNFBRemoteConfig: e87deb4a657e59df2e61866a714f38c9c1310cff
   RNFS: 4ac0f0ea233904cb798630b3c077808c06931688
   RNGestureHandler: 10d7f6d625062ccac4b3423c4327f49a484b45e3
-  RNGoogleSignin: 0ba63e8ff3cc6b2b81647df2bbc2666d8840bb2d
+  RNGoogleSignin: 39c8386ce556fc158d537ba012b92d89346a24bf
   RNInAppBrowser: b53e6f6072c931115bc22ac9dc9510ac2cbea62d
   RNKeychain: 66bd5da276859822cbb4309a81ad0ef1e67a772c
   RNLocalize: 637d0b053b3a0f96db3e8f35bd874606b1be6de5
-  RNPermissions: d9805e1097d981048db34aadf12ceb100eeaa5ce
+  RNPermissions: e39ea86a0e5afefb84f86abbffe400b1597b3fd2
   RNQrGenerator: f0290f5c21125359c7cb62888052962abfba3973
   RNReactNativeHapticFeedback: d233a02e2ae9d28a1339da9880c974c3e6aedc8a
   RNReanimated: be0d8d14e1f3f118190fe7b39fc6ac0a55d6a384
   RNScreens: dc446a8f4aaee0be68af29db704d156bd4cc8a80
   RNSecureRandom: 07efbdf2cd99efe13497433668e54acd7df49fef
-  RNShare: ff6071c21bb2ec069bc01aa1c804c949f3bf30f2
+  RNShare: 26af37102321692b1b6bc3aef3d972719020cc8e
   RNSVG: 43dbc4f6ed768600ee626278930a5c8c815d7567
   RNVectorIcons: 62dc78f82fd6aaefb6ca762580a7109d0f7ff4e6
   RNWorklets: 3ee483d0858e2c0f510b92fbe27d0d5369c824d0

@@ -89,7 +89,6 @@ patchedDependencies:
   '@rn-vui/base@5.1.10': patches/@rn-vui__base@5.1.10.patch
   '@rn-vui/themed@5.1.10': patches/@rn-vui__themed@5.1.10.patch
   'react-native-camera-kit@18.0.1': patches/react-native-camera-kit@18.0.1.patch
-  'react-native-credentials-manager@0.8.1': patches/react-native-credentials-manager@0.8.1.patch
   'react-native-fingerprint-scanner@6.0.0': patches/react-native-fingerprint-scanner@6.0.0.patch
   'react-native-image-picker@7.1.2': patches/react-native-image-picker@7.1.2.patch
   'react-native-modal@13.0.2': patches/react-native-modal@13.0.2.patch
@@ -98,6 +97,10 @@ patchedDependencies:
   'react-native-nitro-modules@0.37.2': patches/react-native-nitro-modules@0.37.2.patch
   'react-native-secure-key-store@2.0.10': patches/react-native-secure-key-store@2.0.10.patch
   'react-native-securerandom@1.0.1': patches/react-native-securerandom@1.0.1.patch
+  # 12.1.1 dropped the root-path FileProvider entry, leaving the app's external cache
+  # (share-csv's file, some view-shot captures) unshareable on Android; the patch covers
+  # that one directory again. Guarded by __tests__/patches/share-fileprovider-patch.spec.ts.
+  'react-native-share@12.3.1': patches/react-native-share@12.3.1.patch
   'react-native-text-size-latest@1.9.0': patches/react-native-text-size-latest@1.9.0.patch
   'rn-qr-generator@1.4.5': patches/rn-qr-generator@1.4.5.patch
   'uniffi-bindgen-react-native@0.29.3-1': patches/uniffi-bindgen-react-native@0.29.3-1.patch

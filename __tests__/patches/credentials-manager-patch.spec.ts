@@ -2,25 +2,20 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Pins the credentials-manager patch so it cannot silently stop applying on a
- * dependency bump. The artifact under test is a source patch, so source-coupling
- * here is intentional.
+ * Guards the credentials-manager signUpWithPassword fix. blink carried it as a patch
+ * until 0.8.2 shipped the same fix upstream; this keeps a downgrade, or a release that
+ * reverts it, from bringing the bug back unnoticed. The artifact under test is the
+ * library's Android source, so source-coupling here is intentional.
  * Upstream: https://github.com/benjamineruvieru/react-native-credentials-manager/issues/23
  */
 
 const REPO_ROOT = join(__dirname, '..', '..');
 const PKG = 'react-native-credentials-manager';
 
-const installedVersion = (): string =>
-  JSON.parse(readFileSync(join(REPO_ROOT, 'node_modules', PKG, 'package.json'), 'utf8')).version;
-
-const patchVersion = (): string => {
-  const file = readdirSync(join(REPO_ROOT, 'patches')).find(
+const leftoverPatches = (): string[] =>
+  readdirSync(join(REPO_ROOT, 'patches')).filter(
     (name) => name.startsWith(`${PKG}@`) && name.endsWith('.patch'),
   );
-  if (!file) throw new Error(`No patch file found for ${PKG}`);
-  return file.slice(`${PKG}@`.length, -'.patch'.length);
-};
 
 const newarchModule = (): string =>
   readFileSync(
@@ -33,12 +28,12 @@ const newarchModule = (): string =>
     'utf8',
   );
 
-describe('react-native-credentials-manager patch', () => {
-  it('targets the installed package version (bumping the dep without re-pinning fails here)', () => {
-    expect(patchVersion()).toBe(installedVersion());
+describe('react-native-credentials-manager signUpWithPassword fix', () => {
+  it('comes from the release itself, with no local patch left over', () => {
+    expect(leftoverPatches()).toEqual([]);
   });
 
-  it('applied the WritableMap fix to signUpWithPassword (no raw promise.resolve(mapOf))', () => {
+  it('has the WritableMap fix to signUpWithPassword (no raw promise.resolve(mapOf))', () => {
     const source = newarchModule();
     expect(source).toContain('Arguments.createMap()');
     expect(source).not.toMatch(/promise\.resolve\(\s*mapOf/);
