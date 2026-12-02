@@ -1,5 +1,5 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { NumericKey, NumericKeypad } from '@app/components/numeric-keypad';
 
 import { Screen } from '@app/components/screen';
@@ -100,7 +100,7 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
 
         <View style={styles.mainContent}>
           <View style={styles.iconContainer}>
-            <GaloyIcon
+            <BlinkIcon
               name="key-outline"
               size={28}
               color={colors.primary}
@@ -120,7 +120,7 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
 
       {showConfirmButton && confirmButtonLabel && onConfirm && (
         <View style={styles.buttonWrapper}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={confirmButtonLabel}
             onPress={onConfirm}
             loading={loading}

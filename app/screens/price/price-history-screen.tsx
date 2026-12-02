@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { usePriceHistoryScreenQuery } from '@app/graphql/generated';
 import { useLevel } from '@app/graphql/level-context';
 import { useAppConfig } from '@app/hooks/use-app-config';
@@ -35,7 +35,7 @@ export const PriceHistoryScreen: React.FC = () => {
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { fiatUrl },
+      blinkInstance: { fiatUrl },
     },
   } = useAppConfig();
 
@@ -52,7 +52,7 @@ export const PriceHistoryScreen: React.FC = () => {
     <Screen preset="scroll" style={styles.screen}>
       <PriceHistory />
       {(isAtLeastLevelTwo || !isIos) && (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.PriceHistoryScreen.buyAndSell()}
           onPress={() =>
             navigate('webView', {

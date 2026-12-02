@@ -1,5 +1,5 @@
 {
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "Receive payment by using:",
         "buttonTitle": "Set your address",
         "yourLightningAddress": "Your Lightning address",

@@ -14,7 +14,7 @@ export const useScanContext = (): ScanContextAdapter => {
   const { isSelfCustodial, wallets } = useActiveWallet();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
   const { data } = useScanningQrCodeScreenQuery({ skip: !isAuthed });

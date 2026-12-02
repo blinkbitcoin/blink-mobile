@@ -1,5 +1,5 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button/galoy-icon-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button/blink-icon-button';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -148,7 +148,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
           containerStyle={[styles.listStyle, isFirstItem && styles.firstItem]}
         >
           {isActive ? (
-            <GaloyIcon name="check-circle" size={20} color={colors._green} />
+            <BlinkIcon name="check-circle" size={20} color={colors._green} />
           ) : (
             <View style={styles.spacer} />
           )}
@@ -167,7 +167,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
               {...testProps(`probe-spinner-${accountId}`)}
             />
           ) : (
-            <GaloyIconButton
+            <BlinkIconButton
               name="close"
               size="small"
               onPress={handleRemovePress}

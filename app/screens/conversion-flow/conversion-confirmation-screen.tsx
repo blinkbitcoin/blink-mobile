@@ -1,6 +1,6 @@
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import BlinkSliderButton from '@app/components/atomic/blink-slider-button/blink-slider-button';
 import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency-pill';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import GaloySliderButton from '@app/components/atomic/galoy-slider-button/galoy-slider-button';
 import { Screen } from '@app/components/screen';
 import { useConversionScreenQuery, WalletCurrency } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
@@ -208,7 +208,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
           <View style={styles.walletSeparator}>
             <View style={styles.line}></View>
             <TouchableOpacity style={styles.switchButton} disabled>
-              <GaloyIcon name="arrow-down" color={colors.grey3} size={25} />
+              <BlinkIcon name="arrow-down" color={colors.grey3} size={25} />
             </TouchableOpacity>
           </View>
           <View style={styles.toFieldContainer}>
@@ -246,7 +246,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
       </ScrollView>
       <GestureDetector gesture={sliderAreaPan}>
         <View style={styles.sliderContainer}>
-          <GaloySliderButton
+          <BlinkSliderButton
             isLoading={isLoading}
             initialText={LL.ConversionConfirmationScreen.transferButtonText({
               fromWallet: fromWalletLabel,

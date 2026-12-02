@@ -13,9 +13,8 @@ import React from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Modal from 'react-native-modal';
-
+import { BlinkIconButton } from '../atomic/blink-icon-button';
 import { CurrencyPill, useEqualPillWidth } from '../atomic/currency-pill';
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
 
 gql`
   query setDefaultAccountModal {
@@ -146,7 +145,7 @@ export const SetDefaultAccountModalUI: React.FC<SetDefaultAccountModalUIProps> =
       onBackButtonPress={toggleModal}
     >
       <View style={styles.container}>
-        <GaloyIconButton
+        <BlinkIconButton
           style={styles.closeIcon}
           name="close"
           size="medium"

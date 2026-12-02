@@ -38,9 +38,9 @@ jest.mock('@app/graphql/level-context', () => ({
   useLevel: () => ({ currentLevel: mockCurrentLevel }),
 }));
 
-let mockGaloyInstanceId = 'Main';
+let mockBlinkInstanceId = 'Main';
 jest.mock('@app/hooks/use-app-config', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { id: mockGaloyInstanceId } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { id: mockBlinkInstanceId } } }),
 }));
 
 let mockHasCustodialAccount = false;
@@ -98,7 +98,7 @@ describe('FeatureFlagContextProvider', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockCurrentLevel = 'ONE';
-    mockGaloyInstanceId = 'Main';
+    mockBlinkInstanceId = 'Main';
     mockHasCustodialAccount = false;
     flagsProbe.flags = undefined;
     configProbe.config = undefined;
@@ -342,7 +342,7 @@ describe('FeatureFlagContextProvider', () => {
     });
 
     it('enables device accounts on the Local instance even when remote config disables them', async () => {
-      mockGaloyInstanceId = 'Local';
+      mockBlinkInstanceId = 'Local';
 
       await render(
         <FeatureFlagContextProvider>

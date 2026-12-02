@@ -7,13 +7,13 @@ let mockActiveAccountId: string | undefined;
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { token: mockToken, galoyInstance: { id: 'Main' } },
+    appConfig: { token: mockToken, blinkInstance: { id: 'Main' } },
   }),
 }));
 
 jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
-    persistentState: { activeAccountId: mockActiveAccountId, galoyAuthToken: mockToken },
+    persistentState: { activeAccountId: mockActiveAccountId, blinkAuthToken: mockToken },
   }),
 }));
 

@@ -38,8 +38,8 @@ jest.mock('@rn-vui/themed', () => ({
     React.createElement('Text', props, children),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ title, onPress, ...props }: { title: string; onPress: () => void }) =>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ title, onPress, ...props }: { title: string; onPress: () => void }) =>
     React.createElement('Pressable', { onPress, ...props }, React.createElement('Text', {}, title)),
 }));
 

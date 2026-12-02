@@ -10,7 +10,7 @@ import { getBuildNumber } from 'react-native-device-info';
 import Modal from 'react-native-modal';
 
 import { isIos } from '../../utils/helper';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
 import { isUpdateAvailableOrRequired } from './app-update.logic';
 
 gql`
@@ -102,7 +102,7 @@ export const AppUpdateModal = ({
       <View style={styles.main}>
         <Text style={styles.lightningText}>{LL.AppUpdate.versionNotSupported()}</Text>
         <Text style={styles.lightningText}>{LL.AppUpdate.updateMandatory()}</Text>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           buttonStyle={styles.button}
           onPress={linkUpgrade}
           title={LL.AppUpdate.tapHereUpdate()}

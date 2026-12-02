@@ -91,7 +91,7 @@ describe('useMigrationLnAddressTransfer', () => {
     });
   });
 
-  /** The backend verifies the proof against the real Galoy account id, so the challenge
+  /** The backend verifies the proof against the real Blink account id, so the challenge
    *  must name the custodial owner id, not the registry's shared placeholder. */
   it('builds the challenge from the custodial owner id and the wallet pubkey', async () => {
     await renderTransfer();

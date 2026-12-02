@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useSelfCustodialAccountInfo } from '@app/self-custodial/hooks/use-self-custodial-account-info';
@@ -47,7 +47,7 @@ const CopyButton: React.FC<{ value: string; testID: string }> = ({ value, testID
       onPress={() => copyToClipboard({ content: value })}
       {...testProps(testID)}
     >
-      <GaloyIcon name="copy-paste" size={16} color={colors.primary} />
+      <BlinkIcon name="copy-paste" size={16} color={colors.primary} />
     </TouchableOpacity>
   );
 };

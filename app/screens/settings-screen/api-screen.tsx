@@ -1,5 +1,5 @@
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { Screen } from '@app/components/screen';
 import { ApiKeysDocument, useApiKeyRevokeMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -61,19 +61,19 @@ export const ApiScreen: React.FC = () => {
     () => (
       <SettingsRow
         title={LL.ApiScreen.createKey()}
-        leftGaloyIcon="key-outline"
+        leftBlinkIcon="key-outline"
         action={() => navigate('apiKeyCreateScreen')}
       />
     ),
   ];
 
-  const LinkIcon = <GaloyIcon name="arrow-square-out" size={20} color={colors.primary} />;
+  const LinkIcon = <BlinkIcon name="arrow-square-out" size={20} color={colors.primary} />;
 
   const apiSettings = [
     () => (
       <SettingsRow
         title={LL.SettingsScreen.apiDocumentation()}
-        leftGaloyIcon="document-outline"
+        leftBlinkIcon="document-outline"
         rightIcon={LinkIcon}
         action={() => Linking.openURL(DASHBOARD_LINK)}
       />
@@ -81,7 +81,7 @@ export const ApiScreen: React.FC = () => {
     () => (
       <SettingsRow
         title={LL.SettingsScreen.apiDashboard()}
-        leftGaloyIcon="house-outline"
+        leftBlinkIcon="house-outline"
         rightIcon={LinkIcon}
         action={() => Linking.openURL(DASHBOARD_LINK)}
       />
@@ -90,7 +90,7 @@ export const ApiScreen: React.FC = () => {
 
   return (
     <Screen style={styles.container} preset="scroll">
-      {hasError && <GaloyErrorBox errorMessage={LL.ApiScreen.loadError()} />}
+      {hasError && <BlinkErrorBox errorMessage={LL.ApiScreen.loadError()} />}
       <SettingsGroup name={LL.ApiScreen.keysGroupTitle()} items={apiKeyItems} />
       <SettingsGroup items={apiSettings} />
     </Screen>

@@ -91,7 +91,7 @@ const ShareImageComponent: React.FC<ShareImageProps & React.RefAttributes<ViewIn
     const { LL } = useI18nContext();
 
     const appConfig = useAppConfig().appConfig;
-    const lnAddressHostname = appConfig.galoyInstance.lnAddressHostname;
+    const lnAddressHostname = appConfig.blinkInstance.lnAddressHostname;
     const lnAddress = `${username}@${lnAddressHostname}`;
 
     const Logo = mode === 'dark' ? LogoDarkMode : LogoLightMode;

@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import {
   type ContactsCardQuery,
   type UserContact,
@@ -51,7 +51,7 @@ const Contact = ({
   const rootNavigation = navigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -62,7 +62,7 @@ const Contact = ({
   return (
     <View style={styles.contactContainer}>
       <Text type="p1">{displayHandle}</Text>
-      <GaloyIconButton
+      <BlinkIconButton
         onPress={() =>
           rootNavigation.navigate('sendBitcoinDestination', {
             username: contact.handle,
@@ -155,7 +155,7 @@ export const ContactsCard = () => {
               />
             ))}
           </View>
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.PeopleScreen.viewAllContacts()}
             onPress={() => navigation.navigate('allContacts')}
           />

@@ -10,7 +10,7 @@ const mockUseLoginMethods = jest.fn();
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: 'blink.sv' } },
+    appConfig: { blinkInstance: { lnAddressHostname: 'blink.sv' } },
   }),
   useClipboard: () => ({ copyToClipboard: mockCopyToClipboard }),
 }));
@@ -26,7 +26,7 @@ jest.mock('@app/screens/settings-screen/account/login-methods-hook', () => ({
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
-      GaloyAddressScreen: {
+      BlinkAddressScreen: {
         copiedLightningAddressToClipboard: () => 'Copied Lightning address to clipboard',
       },
     },

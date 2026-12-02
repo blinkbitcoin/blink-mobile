@@ -15,10 +15,10 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => {
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => {
     const ReactNative = jest.requireActual('react-native');
-    return <ReactNative.View testID="galoy-icon" />;
+    return <ReactNative.View testID="blink-icon" />;
   },
 }));
 

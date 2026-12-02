@@ -1,4 +1,4 @@
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { testProps } from '@app/utils/testProps';
 
 import { makeStyles, useTheme } from '@rn-vui/themed';
@@ -23,7 +23,7 @@ export const MigrationCloseHeader: React.FC<MigrationCloseHeaderProps> = ({ onCl
   return (
     <View style={styles.header}>
       {onClose ? (
-        <GaloyIconButton
+        <BlinkIconButton
           name="close"
           size="medium"
           backgroundColor={colors.grey5}

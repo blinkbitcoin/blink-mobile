@@ -7,9 +7,9 @@ import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: { name: string; size: number; color?: string }) => (
-    <View testID={`galoy-icon-${props.name}`} {...props} />
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: { name: string; size: number; color?: string }) => (
+    <View testID={`blink-icon-${props.name}`} {...props} />
   ),
 }));
 
@@ -43,7 +43,7 @@ describe('NoteInput', () => {
     expect(input.props.accessibilityLabel).toBe('add-note');
     expect(StyleSheet.flatten(input.props.style).fontSize).toBe(16);
 
-    const icon = getByTestId('galoy-icon-note');
+    const icon = getByTestId('blink-icon-note');
     expect(icon.props.size).toBe(18);
     expect(icon.props.color).toBe(light.primary);
   });
@@ -73,7 +73,7 @@ describe('NoteInput', () => {
 
     expect(outerStyle(toJSON()).marginTop).toBe(7);
     expect(StyleSheet.flatten(getByTestId('add-note').props.style).fontSize).toBe(20);
-    expect(getByTestId('galoy-icon-note').props.size).toBe(30);
+    expect(getByTestId('blink-icon-note').props.size).toBe(30);
   });
 
   it('shows the value and forwards text changes and blur', async () => {
@@ -96,7 +96,7 @@ describe('NoteInput', () => {
     const focus = jest.spyOn(TextInput.prototype, 'focus');
     const { getByTestId } = await renderNote(<NoteInput editable />);
 
-    await fireEvent.press(getByTestId('galoy-icon-note'));
+    await fireEvent.press(getByTestId('blink-icon-note'));
 
     expect(focus).toHaveBeenCalledTimes(1);
     focus.mockRestore();

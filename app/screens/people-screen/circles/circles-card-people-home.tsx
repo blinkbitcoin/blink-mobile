@@ -1,4 +1,4 @@
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { getcBackValue } from '@app/components/circle';
 import { PressableCard } from '@app/components/pressable-card';
 import { useCirclesQuery } from '@app/graphql/generated';
@@ -85,7 +85,7 @@ export const CirclesCardPeopleHome = () => {
             {LL.Circles.peopleYouWelcomed()}
           </Text>
         </View>
-        <GaloySecondaryButton
+        <BlinkSecondaryButton
           style={styles.viewCirclescta}
           title={LL.Circles.viewMyCircles()}
           onPress={openBlinkCirclesDashboard}

@@ -35,9 +35,9 @@ jest.mock('@rn-vui/themed', () => ({
     factory({ colors: { grey1: 'grey1' } }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, ...props }: { name: string }) => (
-    <View {...props} testID={`galoy-icon-${name}`} />
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, ...props }: { name: string }) => (
+    <View {...props} testID={`blink-icon-${name}`} />
   ),
 }));
 
@@ -321,7 +321,7 @@ describe('ContextualInfo', () => {
         />,
       );
 
-      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+      expect(getByTestId('blink-icon-warning')).toBeTruthy();
     });
   });
 
@@ -374,7 +374,7 @@ describe('ContextualInfo', () => {
         />,
       );
 
-      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+      expect(getByTestId('blink-icon-warning')).toBeTruthy();
     });
 
     it('does NOT render the warning when the flag is false', async () => {

@@ -14,7 +14,7 @@ jest.mock('@app/graphql/generated', () => ({
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: 'blink.sv' } },
+    appConfig: { blinkInstance: { lnAddressHostname: 'blink.sv' } },
   }),
 }));
 

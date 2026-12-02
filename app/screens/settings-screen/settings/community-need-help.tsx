@@ -17,7 +17,7 @@ export const NeedHelpSetting: React.FC = () => {
   const { promptEnhancedMode } = useEnhancedModePrompt();
 
   const { appConfig } = useAppConfig();
-  const bankName = appConfig.galoyInstance.name;
+  const bankName = appConfig.blinkInstance.name;
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const toggleModal = () => setIsModalVisible((x) => !x);
@@ -39,7 +39,7 @@ export const NeedHelpSetting: React.FC = () => {
         onDisabledPress={promptEnhancedMode}
         accessibilityLabel={LL.support.contactUs()}
       >
-        <SettingsRow title={LL.support.contactUs()} leftGaloyIcon="headset" action={toggleModal} />
+        <SettingsRow title={LL.support.contactUs()} leftBlinkIcon="headset" action={toggleModal} />
       </DisabledFeature>
       <ContactModal
         isVisible={isModalVisible}

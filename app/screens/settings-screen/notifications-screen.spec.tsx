@@ -55,9 +55,9 @@ jest.mock('@app/components/screen', () => ({
     jest.requireActual('react').createElement('View', null, children),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: Record<string, unknown>) =>
-    jest.requireActual('react').createElement('GaloyIcon', props),
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: Record<string, unknown>) =>
+    jest.requireActual('react').createElement('BlinkIcon', props),
 }));
 
 jest.mock('@app/components/atomic/switch', () => ({
@@ -116,7 +116,7 @@ describe('NotificationSettingsScreen', () => {
     await renderScreen();
 
     const iconNames = screen.container
-      .queryAll((node) => node.type === 'GaloyIcon')
+      .queryAll((node) => node.type === 'BlinkIcon')
       .map((icon) => icon.props.name);
     expect(iconNames).toEqual(['receive', 'people', 'graph', 'upgrade']);
     expect(screen.getByText('Payments')).toBeTruthy();

@@ -33,7 +33,7 @@
     "loadError": "Imeshindwa kupakia funguo zako za API. Tafadhali jaribu tena baadaye.",
     "done": "Imekamilika"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Pokea malipo kwa kutumia:",
     "buttonTitle": "Weka anwani yako",
     "yourLightningAddress": "anwani yako ya umeme",

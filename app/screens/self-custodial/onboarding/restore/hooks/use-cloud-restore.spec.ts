@@ -10,7 +10,7 @@ const mockResolveErrorMessage = jest.fn((reason: string) => `Resolved message fo
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: 'Main' } },
+    appConfig: { blinkInstance: { name: 'Main' } },
   }),
 }));
 

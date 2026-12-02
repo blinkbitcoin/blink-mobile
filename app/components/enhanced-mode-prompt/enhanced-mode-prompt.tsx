@@ -9,7 +9,7 @@ import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 import CustomModal from '../custom-modal/custom-modal';
 
 type EnhancedModePromptContextType = {
@@ -56,7 +56,7 @@ const EnhancedModePromptModal: React.FC<PromptModalProps> = ({ onDismiss }) => {
       toggleModal={onDismiss}
       showCloseIconButton={true}
       image={
-        <GaloyIcon
+        <BlinkIcon
           name="warning"
           size={52}
           color={colors.primary}

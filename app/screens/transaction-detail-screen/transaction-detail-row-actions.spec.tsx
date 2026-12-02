@@ -12,10 +12,10 @@ jest.mock('react-native-safe-area-context', () =>
 jest.mock('@app/components/screen', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockScreen(),
 );
-// IconAction renders a GaloyIconButton; the shared mock reduces it to a plain
+// IconAction renders a BlinkIconButton; the shared mock reduces it to a plain
 // Pressable so the explorer / copy icons can be pressed by testID.
-jest.mock('@app/components/atomic/galoy-icon-button', () =>
-  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockGaloyIconButton(),
+jest.mock('@app/components/atomic/blink-icon-button', () =>
+  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockBlinkIconButton(),
 );
 jest.mock('@app/graphql/generated', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockGeneratedGraphql(),
@@ -39,8 +39,8 @@ jest.mock('@app/components/transaction-date', () => ({
   TransactionDate: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-info', () => ({
-  GaloyInfo: () => null,
+jest.mock('@app/components/atomic/blink-info', () => ({
+  BlinkInfo: () => null,
 }));
 
 jest.mock('@app/components/transaction-item', () => ({

@@ -14,7 +14,7 @@ jest.mock('@react-native-firebase/crashlytics', () => () => ({
 }));
 
 jest.mock('@app/hooks', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { name: 'Blink' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { name: 'Blink' } } }),
 }));
 
 const mockLogout = jest.fn();

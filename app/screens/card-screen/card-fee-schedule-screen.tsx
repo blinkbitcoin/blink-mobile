@@ -1,5 +1,5 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { WalletCurrency } from '@app/graphql/generated';
@@ -130,7 +130,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
 
         <View style={styles.noticeCard}>
           <View style={styles.noticeTitleRow}>
-            <GaloyIcon name="info" size={16} color={colors.black} />
+            <BlinkIcon name="info" size={16} color={colors.black} />
             <Text style={styles.noticeTitle}>{btcConversion.title()}</Text>
           </View>
           <Text style={styles.noticeBody}>{btcConversion.body()}</Text>
@@ -157,7 +157,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
           style={styles.expandTitleRow}
           onPress={() => setIsDetailsExpanded(!isDetailsExpanded)}
         >
-          <GaloyIcon
+          <BlinkIcon
             name={isDetailsExpanded ? 'caret-up' : 'caret-down'}
             size={16}
             color={colors.black}
@@ -186,7 +186,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
       </ScrollView>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton title={feeSchedule.backButton()} onPress={() => navigation.goBack()} />
+        <BlinkPrimaryButton title={feeSchedule.backButton()} onPress={() => navigation.goBack()} />
       </View>
     </Screen>
   );

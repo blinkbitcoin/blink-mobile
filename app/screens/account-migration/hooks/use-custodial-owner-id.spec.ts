@@ -32,15 +32,15 @@ describe('useCustodialOwnerId', () => {
     }));
   });
 
-  it('returns the Galoy account id for a custodial session', async () => {
+  it('returns the Blink account id for a custodial session', async () => {
     mockQueryResult = {
-      data: { me: { defaultAccount: { id: 'galoy-account-1' } } },
+      data: { me: { defaultAccount: { id: 'blink-account-1' } } },
       loading: false,
     };
 
     const { result } = await renderHook(() => useCustodialOwnerId());
 
-    expect(result.current.ownerId).toBe('galoy-account-1');
+    expect(result.current.ownerId).toBe('blink-account-1');
     expect(result.current.loading).toBe(false);
     expect(mockUseMigrationOwnerQuery).toHaveBeenCalledWith({
       skip: false,
@@ -130,7 +130,7 @@ describe('useCustodialOwnerId', () => {
 
   it('reports no error on a query that answered', async () => {
     mockQueryResult = {
-      data: { me: { defaultAccount: { id: 'galoy-account-1' } } },
+      data: { me: { defaultAccount: { id: 'blink-account-1' } } },
       loading: false,
     };
 

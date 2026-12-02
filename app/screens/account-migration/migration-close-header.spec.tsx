@@ -8,8 +8,8 @@ import { Pressable } from 'react-native';
 
 const mockIconButtonProps = jest.fn();
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: (props: Record<string, unknown> & { onPress: () => void }) => {
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: (props: Record<string, unknown> & { onPress: () => void }) => {
     mockIconButtonProps(props);
     return (
       <Pressable

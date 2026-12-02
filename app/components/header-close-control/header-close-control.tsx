@@ -4,7 +4,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
 import { headerRightNoGlass } from '../header-no-glass';
 
 type HeaderCloseControlParams = {
@@ -19,7 +19,7 @@ const HeaderCloseButton: React.FC<HeaderCloseControlParams> = ({ navigateTo = 'P
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
-    <GaloyIconButton
+    <BlinkIconButton
       onPress={() => navigation.navigate(navigateTo as never)}
       size="medium"
       name="close"

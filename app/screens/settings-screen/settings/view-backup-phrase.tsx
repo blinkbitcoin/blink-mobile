@@ -21,7 +21,7 @@ export const ViewBackupPhraseSetting: React.FC = () => {
   return (
     <SettingsRow
       title={LL.BackupScreen.ManualBackup.Phrase.headerTitle()}
-      leftGaloyIcon="key-outline"
+      leftBlinkIcon="key-outline"
       action={() => navigate('selfCustodialViewBackupSecurityChecks')}
     />
   );

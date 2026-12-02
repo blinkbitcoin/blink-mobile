@@ -18,11 +18,11 @@ jest.mock('@app/screens/people-screen/circles/use-circles-card', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => {
+jest.mock('@app/components/atomic/blink-icon-button', () => {
   const ReactActual = jest.requireActual<typeof React>('react');
   const { Pressable } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    GaloyIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
+    BlinkIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
       ReactActual.createElement(Pressable, { testID: `icon-button-${name}`, onPress }),
   };
 });

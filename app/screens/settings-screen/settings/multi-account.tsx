@@ -13,7 +13,7 @@ export const SwitchAccountSetting: React.FC = () => {
   return (
     <SettingsRow
       title={LL.AccountScreen.switchAccount()}
-      leftGaloyIcon="refresh"
+      leftBlinkIcon="refresh"
       action={() => navigate('profileScreen')}
     />
   );

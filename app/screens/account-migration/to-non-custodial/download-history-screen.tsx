@@ -1,5 +1,5 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { useExportTransactionsCsv } from '@app/custodial/hooks/use-export-transactions-csv';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -56,14 +56,14 @@ export const MigrationDownloadHistoryScreen: React.FC = () => {
     <MigrationStepLayout
       footer={
         <>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.AccountMigration.downloadHistoryDownloadCta()}
             loading={isDownloading}
             disabled={isDownloadDisabled}
             onPress={handleDownload}
             {...testProps('migration-download-history-cta')}
           />
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={secondaryButtonTitle}
             disabled={isBusy}
             onPress={goToNextStep}

@@ -19,10 +19,10 @@ const PersistentStateWrapper: React.FC<PropsWithChildren> = ({ children }) => (
     value={{
       persistentState: {
         schemaVersion: 21,
-        galoyInstance: {
+        blinkInstance: {
           id: 'Main',
         },
-        galoyAuthToken: '',
+        blinkAuthToken: '',
       },
       updateState: () => {},
       resetState: () => {},

@@ -11,9 +11,9 @@ import {
 import { ScrollView } from 'react-native-gesture-handler';
 import Modal from 'react-native-modal';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '../atomic/galoy-secondary-button';
+import { BlinkIcon } from '../atomic/blink-icon';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '../atomic/blink-secondary-button';
 
 export type CustomModalProps = {
   isVisible: boolean;
@@ -107,7 +107,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
 
           {showCloseIconButton && (
             <TouchableOpacity onPress={toggleModal}>
-              <GaloyIcon name="close" size={30} color={colors.grey0} />
+              <BlinkIcon name="close" size={30} color={colors.grey0} />
             </TouchableOpacity>
           )}
         </View>
@@ -134,7 +134,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
                 {primaryButtonTextAbove}
               </Text>
             )}
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={primaryButtonTitle}
               onPress={primaryButtonOnPress}
               loading={primaryButtonLoading}
@@ -142,7 +142,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
             />
           </View>
           {secondaryButtonTitle && secondaryButtonOnPress && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={secondaryButtonTitle}
               loading={secondaryButtonLoading}
               onPress={secondaryButtonOnPress}

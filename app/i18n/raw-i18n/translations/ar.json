@@ -33,7 +33,7 @@
     "loadError": "تعذّر تحميل مفاتيح API الخاصة بك. يرجى المحاولة لاحقًا.",
     "done": "تم"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Receive payment by using:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "عنوان Lightning الخاص بك",

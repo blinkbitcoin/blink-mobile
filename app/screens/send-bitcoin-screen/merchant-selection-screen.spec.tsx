@@ -35,7 +35,7 @@ jest.mock('@app/hooks', () => ({
   ...jest.requireActual('@app/hooks'),
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: { lnAddressHostname: 'blink.sv' },
+      blinkInstance: { lnAddressHostname: 'blink.sv' },
     },
   }),
   useDisplayCurrency: () => ({ displayCurrency: 'USD' }),

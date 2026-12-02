@@ -22,6 +22,7 @@ import {
 import { useMigrationBlocker } from '@app/screens/account-migration/hooks/use-migration-blocker';
 import { useResumeCompletedMigration } from '@app/screens/account-migration/hooks/use-resume-completed-migration';
 import { WindDownReceiveGate } from '@app/screens/account-migration/wind-down-receive-gate';
+import { BlinkAddressScreen } from '@app/screens/blink-address-screen';
 import {
   CardAddToMobileWalletScreen,
   CardChangePinScreen,
@@ -65,7 +66,6 @@ import {
   EmailRegistrationValidateScreen,
 } from '@app/screens/email-registration-screen';
 import { FullOnboardingFlowScreen } from '@app/screens/full-onboarding-flow';
-import { GaloyAddressScreen } from '@app/screens/galoy-address-screen';
 import { SetLightningAddressScreen } from '@app/screens/lightning-address-screen/set-lightning-address-screen';
 import { NotificationHistoryScreen } from '@app/screens/notification-history-screen/notification-history-screen';
 import {
@@ -455,7 +455,7 @@ export const RootStack = () => {
       />
       <RootNavigator.Screen
         name="addressScreen"
-        component={GaloyAddressScreen}
+        component={BlinkAddressScreen}
         options={() => ({
           title: '',
         })}

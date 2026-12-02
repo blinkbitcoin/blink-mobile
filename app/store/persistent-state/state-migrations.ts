@@ -1,13 +1,14 @@
-import { GALOY_INSTANCES, type GaloyInstance, type GaloyInstanceInput } from '@app/config';
+import { BLINK_INSTANCES, type BlinkInstance, type BlinkInstanceInput } from '@app/config';
 import type { AccountMode } from '@app/types/account';
 import { DefaultAccountId } from '@app/types/wallet';
+import { STORED_AUTH_TOKEN_FIELD, STORED_INSTANCE_FIELD } from '@app/utils/storage/stored-names';
 
 type PersistentState_3 = {
   schemaVersion: 3;
   hasShownStableSatsWelcome: boolean;
   isUsdDisabled: boolean;
-  galoyInstance: GaloyInstance;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstance;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   isAnalyticsEnabled: boolean;
 };
 
@@ -15,50 +16,50 @@ type PersistentState_4 = {
   schemaVersion: 4;
   hasShownStableSatsWelcome: boolean;
   isUsdDisabled: boolean;
-  galoyInstance: GaloyInstance;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstance;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   isAnalyticsEnabled: boolean;
 };
 
 type PersistentState_5 = {
   schemaVersion: 5;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
 };
 
 type PersistentState_6 = {
   schemaVersion: 6;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
 };
 
 type PersistentState_7 = {
   schemaVersion: 7;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
 };
 
 type PersistentState_8 = {
   schemaVersion: 8;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
 };
 
 type PersistentState_9 = {
   schemaVersion: 9;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
 };
 
 type PersistentState_10 = {
   schemaVersion: 10;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   // Legacy fallback for pre-schema-10 users; new writes go to the per-account map.
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
@@ -67,8 +68,8 @@ type PersistentState_10 = {
 
 type PersistentState_11 = {
   schemaVersion: 11;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -78,8 +79,8 @@ type PersistentState_11 = {
 
 type PersistentState_12 = {
   schemaVersion: 12;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -90,8 +91,8 @@ type PersistentState_12 = {
 
 type PersistentState_13 = {
   schemaVersion: 13;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -103,8 +104,8 @@ type PersistentState_13 = {
 
 type PersistentState_14 = {
   schemaVersion: 14;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -120,8 +121,8 @@ type PersistentState_14 = {
 
 type PersistentState_15 = {
   schemaVersion: 15;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -139,8 +140,8 @@ type PersistentState_15 = {
 
 type PersistentState_16 = {
   schemaVersion: 16;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -165,8 +166,8 @@ type PersistentState_16 = {
 
 type PersistentState_17 = {
   schemaVersion: 17;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -187,8 +188,8 @@ type PersistentState_17 = {
 
 type PersistentState_18 = {
   schemaVersion: 18;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -210,8 +211,8 @@ type PersistentState_18 = {
 
 type PersistentState_19 = {
   schemaVersion: 19;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -235,8 +236,8 @@ type PersistentState_19 = {
 
 type PersistentState_20 = {
   schemaVersion: 20;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -263,8 +264,8 @@ type PersistentState_20 = {
 
 type PersistentState_21 = {
   schemaVersion: 21;
-  galoyInstance: GaloyInstanceInput;
-  galoyAuthToken: string;
+  [STORED_INSTANCE_FIELD]: BlinkInstanceInput;
+  [STORED_AUTH_TOKEN_FIELD]: string;
   activeAccountId?: string;
   selfCustodialDefaultWalletCurrency?: 'BTC' | 'USD';
   selfCustodialDefaultWalletCurrencyByAccountId?: Record<string, 'BTC' | 'USD'>;
@@ -292,25 +293,25 @@ type PersistentState_21 = {
   txLastSeenByAccountId?: Record<string, { btcId: string; usdId: string }>;
 };
 
-const migrate21ToCurrent = (state: PersistentState_21): Promise<PersistentState> =>
+const migrate21ToCurrent = (state: PersistentState_21): Promise<StoredPersistentState> =>
   Promise.resolve(state);
 
 /** Adds the per-account self-custodial last-seen transaction; nothing to backfill. */
-const migrate20ToCurrent = (state: PersistentState_20): Promise<PersistentState> =>
+const migrate20ToCurrent = (state: PersistentState_20): Promise<StoredPersistentState> =>
   migrate21ToCurrent({ ...state, schemaVersion: 21 });
 
 /** Adds the optional per-account server-confirmed mode. Deliberately not backfilled from
  *  the local mode: an account that chose one before this version has never told the
  *  server, so leaving it empty is what makes the first push happen. */
-const migrate19ToCurrent = (state: PersistentState_19): Promise<PersistentState> =>
+const migrate19ToCurrent = (state: PersistentState_19): Promise<StoredPersistentState> =>
   migrate20ToCurrent({ ...state, schemaVersion: 20 });
 
 /** Adds the optional per-account Anon pause marker; nothing to backfill. */
-const migrate18ToCurrent = (state: PersistentState_18): Promise<PersistentState> =>
+const migrate18ToCurrent = (state: PersistentState_18): Promise<StoredPersistentState> =>
   migrate19ToCurrent({ ...state, schemaVersion: 19 });
 
 /** Adds the optional per-account self-custodial region mode; nothing to backfill. */
-const migrate17ToCurrent = (state: PersistentState_17): Promise<PersistentState> =>
+const migrate17ToCurrent = (state: PersistentState_17): Promise<StoredPersistentState> =>
   migrate18ToCurrent({ ...state, schemaVersion: 18 });
 
 /**
@@ -319,7 +320,7 @@ const migrate17ToCurrent = (state: PersistentState_17): Promise<PersistentState>
  * forward: a user previously latched into a restricted region is re-evaluated live on
  * the next launch, with no action on their part.
  */
-const migrate16ToCurrent = (state: PersistentState_16): Promise<PersistentState> => {
+const migrate16ToCurrent = (state: PersistentState_16): Promise<StoredPersistentState> => {
   const {
     stablesatsRestrictedCustodial,
     stableTokenTransferBlocked,
@@ -330,19 +331,19 @@ const migrate16ToCurrent = (state: PersistentState_16): Promise<PersistentState>
   return migrate17ToCurrent({ ...withoutLatches, schemaVersion: 17 });
 };
 
-const migrate15ToCurrent = (state: PersistentState_15): Promise<PersistentState> =>
+const migrate15ToCurrent = (state: PersistentState_15): Promise<StoredPersistentState> =>
   migrate16ToCurrent({ ...state, schemaVersion: 16 });
 
-const migrate14ToCurrent = (state: PersistentState_14): Promise<PersistentState> =>
+const migrate14ToCurrent = (state: PersistentState_14): Promise<StoredPersistentState> =>
   migrate15ToCurrent({ ...state, schemaVersion: 15 });
 
-const migrate13ToCurrent = (state: PersistentState_13): Promise<PersistentState> =>
+const migrate13ToCurrent = (state: PersistentState_13): Promise<StoredPersistentState> =>
   migrate14ToCurrent({ ...state, schemaVersion: 14 });
 
-const migrate12ToCurrent = (state: PersistentState_12): Promise<PersistentState> =>
+const migrate12ToCurrent = (state: PersistentState_12): Promise<StoredPersistentState> =>
   migrate13ToCurrent({ ...state, schemaVersion: 13 });
 
-const migrate11ToCurrent = (state: PersistentState_11): Promise<PersistentState> =>
+const migrate11ToCurrent = (state: PersistentState_11): Promise<StoredPersistentState> =>
   migrate12ToCurrent({ ...state, schemaVersion: 12 });
 
 const migrateLegacyDefaultCurrencyToActiveAccount = (
@@ -363,105 +364,108 @@ const migrateLegacyDefaultCurrencyToActiveAccount = (
   };
 };
 
-const migrate10ToCurrent = (state: PersistentState_10): Promise<PersistentState> =>
+const migrate10ToCurrent = (state: PersistentState_10): Promise<StoredPersistentState> =>
   migrate11ToCurrent({
     ...migrateLegacyDefaultCurrencyToActiveAccount(state),
     schemaVersion: 11,
   });
 
-const migrate9ToCurrent = (state: PersistentState_9): Promise<PersistentState> =>
+const migrate9ToCurrent = (state: PersistentState_9): Promise<StoredPersistentState> =>
   migrate10ToCurrent({ ...state, schemaVersion: 10 });
 
-const migrate8ToCurrent = (state: PersistentState_8): Promise<PersistentState> =>
+const migrate8ToCurrent = (state: PersistentState_8): Promise<StoredPersistentState> =>
   migrate9ToCurrent({ ...state, schemaVersion: 9 });
 
-const migrate7ToCurrent = (state: PersistentState_7): Promise<PersistentState> =>
+const migrate7ToCurrent = (state: PersistentState_7): Promise<StoredPersistentState> =>
   migrate8ToCurrent({ ...state, schemaVersion: 8 });
 
-const migrate6ToCurrent = (state: PersistentState_6): Promise<PersistentState> =>
+const migrate6ToCurrent = (state: PersistentState_6): Promise<StoredPersistentState> =>
   migrate7ToCurrent({
     ...state,
     schemaVersion: 7,
   });
 
-const migrate5ToCurrent = (state: PersistentState_5): Promise<PersistentState> => {
+const migrate5ToCurrent = (state: PersistentState_5): Promise<StoredPersistentState> => {
   return migrate6ToCurrent({
     ...state,
     schemaVersion: 6,
   });
 };
 
-const migrate4ToCurrent = (state: PersistentState_4): Promise<PersistentState> => {
-  const newGaloyInstance = GALOY_INSTANCES.find(
-    (instance) => instance.name === state.galoyInstance.name,
+const migrate4ToCurrent = (state: PersistentState_4): Promise<StoredPersistentState> => {
+  const newBlinkInstance = BLINK_INSTANCES.find(
+    (instance) => instance.name === state[STORED_INSTANCE_FIELD].name,
   );
 
-  if (!newGaloyInstance) {
-    if (state.galoyInstance.name === 'BBW') {
-      const newGaloyInstanceTest = GALOY_INSTANCES.find((instance) => instance.name === 'Blink');
+  if (!newBlinkInstance) {
+    if (state[STORED_INSTANCE_FIELD].name === 'BBW') {
+      const newBlinkInstanceTest = BLINK_INSTANCES.find((instance) => instance.name === 'Blink');
 
-      if (!newGaloyInstanceTest) {
-        throw new Error('Galoy instance not found');
+      if (!newBlinkInstanceTest) {
+        throw new Error('Blink instance not found');
       }
     }
   }
 
-  let galoyInstance: GaloyInstanceInput;
+  let instance: BlinkInstanceInput;
 
-  if (state.galoyInstance.name === 'Custom') {
+  if (state[STORED_INSTANCE_FIELD].name === 'Custom') {
     // we only keep the full object if we are on Custom
-    // otherwise data will be stored in GaloyInstancesInput[]
-    galoyInstance = { ...state.galoyInstance, id: 'Custom' };
-  } else if (state.galoyInstance.name === 'BBW' || state.galoyInstance.name === 'Blink') {
+    // otherwise data will be stored in BlinkInstancesInput[]
+    instance = { ...state[STORED_INSTANCE_FIELD], id: 'Custom' };
+  } else if (
+    state[STORED_INSTANCE_FIELD].name === 'BBW' ||
+    state[STORED_INSTANCE_FIELD].name === 'Blink'
+  ) {
     // we are using "Main" instead of "BBW", so that the bankName is not hardcoded in the saved json
-    galoyInstance = { id: 'Main' } as const;
+    instance = { id: 'Main' } as const;
   } else {
-    galoyInstance = { id: state.galoyInstance.name as 'Staging' | 'Local' };
+    instance = { id: state[STORED_INSTANCE_FIELD].name as 'Staging' | 'Local' };
   }
 
   return migrate5ToCurrent({
     schemaVersion: 5,
-    galoyAuthToken: state.galoyAuthToken,
-    galoyInstance,
+    [STORED_AUTH_TOKEN_FIELD]: state[STORED_AUTH_TOKEN_FIELD],
+    [STORED_INSTANCE_FIELD]: instance,
   });
 };
 
-const migrate3ToCurrent = (state: PersistentState_3): Promise<PersistentState> => {
-  const newGaloyInstance = GALOY_INSTANCES.find(
-    (instance) => instance.name === state.galoyInstance.name,
+const migrate3ToCurrent = (state: PersistentState_3): Promise<StoredPersistentState> => {
+  const newBlinkInstance = BLINK_INSTANCES.find(
+    (instance) => instance.name === state[STORED_INSTANCE_FIELD].name,
   );
 
-  if (!newGaloyInstance) {
-    throw new Error('Galoy instance not found');
+  if (!newBlinkInstance) {
+    throw new Error('Blink instance not found');
   }
 
   return migrate4ToCurrent({
     ...state,
-    galoyInstance: newGaloyInstance,
+    [STORED_INSTANCE_FIELD]: newBlinkInstance,
     schemaVersion: 4,
   });
 };
 
 type StateMigrations = {
-  3: (state: PersistentState_3) => Promise<PersistentState>;
-  4: (state: PersistentState_4) => Promise<PersistentState>;
-  5: (state: PersistentState_5) => Promise<PersistentState>;
-  6: (state: PersistentState_6) => Promise<PersistentState>;
-  7: (state: PersistentState_7) => Promise<PersistentState>;
-  8: (state: PersistentState_8) => Promise<PersistentState>;
-  9: (state: PersistentState_9) => Promise<PersistentState>;
-  10: (state: PersistentState_10) => Promise<PersistentState>;
-  11: (state: PersistentState_11) => Promise<PersistentState>;
-  12: (state: PersistentState_12) => Promise<PersistentState>;
-  13: (state: PersistentState_13) => Promise<PersistentState>;
-  14: (state: PersistentState_14) => Promise<PersistentState>;
-  15: (state: PersistentState_15) => Promise<PersistentState>;
-  16: (state: PersistentState_16) => Promise<PersistentState>;
-  17: (state: PersistentState_17) => Promise<PersistentState>;
-  18: (state: PersistentState_18) => Promise<PersistentState>;
-  19: (state: PersistentState_19) => Promise<PersistentState>;
-  20: (state: PersistentState_20) => Promise<PersistentState>;
-  21: (state: PersistentState_21) => Promise<PersistentState>;
+  3: (state: PersistentState_3) => Promise<StoredPersistentState>;
+  4: (state: PersistentState_4) => Promise<StoredPersistentState>;
+  5: (state: PersistentState_5) => Promise<StoredPersistentState>;
+  6: (state: PersistentState_6) => Promise<StoredPersistentState>;
+  7: (state: PersistentState_7) => Promise<StoredPersistentState>;
+  8: (state: PersistentState_8) => Promise<StoredPersistentState>;
+  9: (state: PersistentState_9) => Promise<StoredPersistentState>;
+  10: (state: PersistentState_10) => Promise<StoredPersistentState>;
+  11: (state: PersistentState_11) => Promise<StoredPersistentState>;
+  12: (state: PersistentState_12) => Promise<StoredPersistentState>;
+  13: (state: PersistentState_13) => Promise<StoredPersistentState>;
+  14: (state: PersistentState_14) => Promise<StoredPersistentState>;
+  15: (state: PersistentState_15) => Promise<StoredPersistentState>;
+  16: (state: PersistentState_16) => Promise<StoredPersistentState>;
+  17: (state: PersistentState_17) => Promise<StoredPersistentState>;
+  18: (state: PersistentState_18) => Promise<StoredPersistentState>;
+  19: (state: PersistentState_19) => Promise<StoredPersistentState>;
+  20: (state: PersistentState_20) => Promise<StoredPersistentState>;
+  21: (state: PersistentState_21) => Promise<StoredPersistentState>;
 };
 
 const stateMigrations: StateMigrations = {
@@ -486,12 +490,41 @@ const stateMigrations: StateMigrations = {
   21: migrate21ToCurrent,
 };
 
-export type PersistentState = PersistentState_21;
+/** The current schema as it is stored on disk, under the names in stored-names.ts. */
+type StoredPersistentState = PersistentState_21;
+
+/** The current schema as the app uses it. */
+export type PersistentState = Omit<
+  StoredPersistentState,
+  typeof STORED_INSTANCE_FIELD | typeof STORED_AUTH_TOKEN_FIELD
+> & {
+  blinkInstance: BlinkInstanceInput;
+  blinkAuthToken: string;
+};
+
+/** Stored names to app names, after a blob is read and migrated. */
+export const fromStoredState = ({
+  [STORED_INSTANCE_FIELD]: blinkInstance,
+  [STORED_AUTH_TOKEN_FIELD]: blinkAuthToken,
+  ...rest
+}: StoredPersistentState): PersistentState => ({ ...rest, blinkInstance, blinkAuthToken });
+
+/**
+ * App names to stored names, for the blob the provider writes. The token never goes
+ * back into the blob (it lives in the keychain), so it has no stored counterpart here.
+ */
+export const toStoredBlob = ({
+  blinkInstance,
+  ...rest
+}: Omit<PersistentState, 'blinkAuthToken'>): Omit<
+  StoredPersistentState,
+  typeof STORED_AUTH_TOKEN_FIELD
+> => ({ ...rest, [STORED_INSTANCE_FIELD]: blinkInstance });
 
 export const defaultPersistentState: PersistentState = {
   schemaVersion: 21,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 export const MigrationStatus = {
@@ -528,8 +561,8 @@ export const migratePersistentState = async (data: unknown): Promise<MigrationRe
     // Each migration takes the blob of its own schema version, which the key above selects.
     const migration = stateMigrations[schemaVersion] as (
       state: unknown,
-    ) => Promise<PersistentState>;
-    const state = await migration(data);
+    ) => Promise<StoredPersistentState>;
+    const state = fromStoredState(await migration(data));
     return { status: MigrationStatus.Ok, state };
   } catch (err) {
     return {

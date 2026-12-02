@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import ContactModal, { SupportChannels } from '@app/components/contact-modal/contact-modal';
 import { Screen } from '@app/components/screen';
 import { useAppConfig } from '@app/hooks';
@@ -18,7 +18,7 @@ export const ErrorScreen = ({ error, resetError }: { error: Error; resetError: (
   const { logout } = useLogout();
   const { LL } = useI18nContext();
   const { appConfig } = useAppConfig();
-  const { name: bankName } = appConfig.galoyInstance;
+  const { name: bankName } = appConfig.blinkInstance;
   const styles = useStyles();
 
   useEffect(() => recordAppError(error, { alwaysRecord: true }), [error]);
@@ -48,22 +48,22 @@ export const ErrorScreen = ({ error, resetError }: { error: Error; resetError: (
         <HoneyBadgerShovel />
       </View>
       <Text type="p1">{LL.errors.fatalError()}</Text>
-      <GaloyPrimaryButton
+      <BlinkPrimaryButton
         title={LL.errors.showError()}
         onPress={() => Alert.alert(LL.common.error(), String(error))}
         containerStyle={styles.buttonContainer}
       />
-      <GaloyPrimaryButton
+      <BlinkPrimaryButton
         title={LL.support.contactUs()}
         onPress={() => toggleIsContactModalVisible()}
         containerStyle={styles.buttonContainer}
       />
-      <GaloyPrimaryButton
+      <BlinkPrimaryButton
         title={LL.common.tryAgain()}
         onPress={() => resetError()}
         containerStyle={styles.buttonContainer}
       />
-      <GaloyPrimaryButton
+      <BlinkPrimaryButton
         title={LL.errors.clearAppData()}
         onPress={() => resetApp()}
         containerStyle={styles.buttonContainer}

@@ -1,5 +1,5 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
 import { AccountLevel, useLevel } from '@app/graphql/level-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -46,11 +46,11 @@ export const UpgradeTrialAccount: React.FC = () => {
           <Text type="h2" bold>
             {LL.common.trialAccount()}
           </Text>
-          <GaloyIcon name="warning" size={20} />
+          <BlinkIcon name="warning" size={20} />
         </View>
         <Text type="p3">{LL.AccountScreen.itsATrialAccount()}</Text>
         {hasBalance && <Text type="p3">⚠️ {LL.AccountScreen.fundsMoreThan5Dollars()}</Text>}
-        <GaloySecondaryButton
+        <BlinkSecondaryButton
           title={LL.common.backupAccount()}
           iconName="caret-right"
           iconPosition="right"

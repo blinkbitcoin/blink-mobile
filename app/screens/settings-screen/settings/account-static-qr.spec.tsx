@@ -64,8 +64,8 @@ describe('AccountStaticQR', () => {
         subtitleShorter: true,
       }),
     );
-    expect(props.leftGaloyIcon.type).toBe(QrCodeIcon);
-    expect(props.leftGaloyIcon.props.size).toBe(20);
+    expect(props.leftBlinkIcon.type).toBe(QrCodeIcon);
+    expect(props.leftBlinkIcon.props.size).toBe(20);
     expect(props.rightIcon.props).toEqual(
       expect.objectContaining({ name: 'arrow-square-out', size: 20 }),
     );

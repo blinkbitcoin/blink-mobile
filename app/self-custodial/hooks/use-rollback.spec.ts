@@ -6,7 +6,7 @@ import { renderHook } from '@testing-library/react-native';
 let mockNonCustodialEnabled = true;
 let mockRemoteConfigReady = true;
 let mockHasCustodialAccount = true;
-let mockGaloyAuthToken = '';
+let mockBlinkAuthToken = '';
 
 jest.mock('@app/config/feature-flags-context', () => ({
   useFeatureFlags: () => ({
@@ -21,7 +21,7 @@ jest.mock('@app/hooks/use-has-custodial-account', () => ({
 
 jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
-    persistentState: { galoyAuthToken: mockGaloyAuthToken },
+    persistentState: { blinkAuthToken: mockBlinkAuthToken },
   }),
 }));
 
@@ -48,7 +48,7 @@ describe('useSelfCustodialRollback', () => {
     mockNonCustodialEnabled = true;
     mockRemoteConfigReady = true;
     mockHasCustodialAccount = true;
-    mockGaloyAuthToken = 'auth-token';
+    mockBlinkAuthToken = 'auth-token';
   });
 
   it('rolls back when flag disabled and active is self-custodial', async () => {

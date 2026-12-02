@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
 import { headerRightNoGlass } from '@app/components/header-no-glass';
 import { RestrictedRegionBanner, useRestrictedRegion } from '@app/components/restricted-region';
@@ -162,7 +162,7 @@ export const SettingsScreen: React.FC = () => {
     navigation.setOptions(
       headerRightNoGlass(() => (
         <TouchableOpacity onPress={() => navigation.navigate('notificationHistory')}>
-          <GaloyIcon name="bell" size={24} style={styles.headerRight} />
+          <BlinkIcon name="bell" size={24} style={styles.headerRight} />
           {count !== 0 && (
             <Text type="p4" style={styles.notificationCount} testID="notification-badge" />
           )}

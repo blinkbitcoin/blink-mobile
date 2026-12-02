@@ -27,22 +27,22 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-const mockGaloyIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
+const mockBlinkIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: Record<string, unknown>) => {
-    mockGaloyIcon(props);
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: Record<string, unknown>) => {
+    mockBlinkIcon(props);
     return null;
   },
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: ({ onPress }: { onPress: () => void }) =>
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: ({ onPress }: { onPress: () => void }) =>
     React.createElement('Pressable', { onPress, testID: 'close-button' }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
     React.createElement(
       'Pressable',
       { onPress, testID: 'secure-button' },
@@ -50,8 +50,8 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => ({
     ),
 }));
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
-  GaloySecondaryButton: () => null,
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: () => null,
 }));
 
 jest.mock('react-native-modal', () => {
@@ -127,7 +127,7 @@ describe('BackupNudgeModal', () => {
   });
 
   // The close affordance is CustomModal's own TouchableOpacity around a "close"
-  // GaloyIcon, which this suite mocks away - hence matching the touchable's host
+  // BlinkIcon, which this suite mocks away - hence matching the touchable's host
   // View (accessible, with an onClick handler). This is the path the original bug
   // report could not escape, so it stays covered here.
   it('dismisses on close button press', async () => {
@@ -149,7 +149,7 @@ describe('BackupNudgeModal', () => {
   it('uses primary color for warning icon', async () => {
     await render(<BackupNudgeModal isVisible={true} onClose={jest.fn()} />);
 
-    expect(mockGaloyIcon).toHaveBeenCalledWith(
+    expect(mockBlinkIcon).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'warning',
         size: 52,

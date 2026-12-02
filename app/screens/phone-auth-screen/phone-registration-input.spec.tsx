@@ -39,30 +39,30 @@ jest.mock('@app/screens/phone-auth-screen/request-phone-code-registration', () =
 
 /** The buttons and rn-vui's `Input` are composite, so each is wrapped in a host element
  *  that carries the props the screen hands it; the real component still renders inside. */
-jest.mock('@app/components/atomic/galoy-primary-button', () => {
+jest.mock('@app/components/atomic/blink-primary-button', () => {
   const ReactActual = jest.requireActual<typeof import('react')>('react');
-  const actual = jest.requireActual('@app/components/atomic/galoy-primary-button');
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
   return {
     ...actual,
-    GaloyPrimaryButton: (props: Record<string, unknown>) =>
+    BlinkPrimaryButton: (props: Record<string, unknown>) =>
       ReactActual.createElement(
         'View',
-        { testID: 'mock-galoy-primary-button', componentProps: props },
-        ReactActual.createElement(actual.GaloyPrimaryButton, props),
+        { testID: 'mock-blink-primary-button', componentProps: props },
+        ReactActual.createElement(actual.BlinkPrimaryButton, props),
       ),
   };
 });
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => {
+jest.mock('@app/components/atomic/blink-secondary-button', () => {
   const ReactActual = jest.requireActual<typeof import('react')>('react');
-  const actual = jest.requireActual('@app/components/atomic/galoy-secondary-button');
+  const actual = jest.requireActual('@app/components/atomic/blink-secondary-button');
   return {
     ...actual,
-    GaloySecondaryButton: (props: Record<string, unknown>) =>
+    BlinkSecondaryButton: (props: Record<string, unknown>) =>
       ReactActual.createElement(
         'View',
-        { testID: 'mock-galoy-secondary-button', componentProps: props },
-        ReactActual.createElement(actual.GaloySecondaryButton, props),
+        { testID: 'mock-blink-secondary-button', componentProps: props },
+        ReactActual.createElement(actual.BlinkSecondaryButton, props),
       ),
   };
 });
@@ -82,8 +82,8 @@ jest.mock('@rn-vui/themed', () => {
 
 /** Props a wrapped composite received, read off its host stand-in. */
 const propsOf = (testID: string) => screen.getByTestId(testID).props.componentProps;
-const PRIMARY = 'mock-galoy-primary-button';
-const SECONDARY = 'mock-galoy-secondary-button';
+const PRIMARY = 'mock-blink-primary-button';
+const SECONDARY = 'mock-blink-secondary-button';
 
 /** The one host element of a type, as the removed type queries guaranteed. */
 const getOnlyHost = (type: string) => {

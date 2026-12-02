@@ -5,7 +5,7 @@
  * Later on, this will support switching between accounts
  */
 
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
 import { useRestrictedRegion } from '@app/components/restricted-region';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
@@ -41,7 +41,7 @@ const CustodialAccountBanner: React.FC = () => {
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -121,7 +121,7 @@ const SelfCustodialAccountBanner: React.FC = () => {
     }
     copyToClipboard({
       content: lightningAddress,
-      message: LL.GaloyAddressScreen.copiedLightningAddressToClipboard(),
+      message: LL.BlinkAddressScreen.copiedLightningAddressToClipboard(),
     });
   };
 
@@ -146,7 +146,7 @@ const SelfCustodialAccountBanner: React.FC = () => {
           style={isRestrictedRegion && styles.gatedCopyIcon}
           {...testProps('account-banner-copy')}
         >
-          <GaloyIcon name="copy-paste" size={20} color={colors.primary} />
+          <BlinkIcon name="copy-paste" size={20} color={colors.primary} />
         </View>
       )}
     </TouchableOpacity>
@@ -157,7 +157,7 @@ const AccountIcon: React.FC<{ size: number }> = ({ size }) => {
   const {
     theme: { colors },
   } = useTheme();
-  return <GaloyIcon name="user" size={size} backgroundColor={colors.grey4} />;
+  return <BlinkIcon name="user" size={size} backgroundColor={colors.grey4} />;
 };
 
 const useStyles = makeStyles((theme) => ({

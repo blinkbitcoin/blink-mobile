@@ -55,7 +55,7 @@ const getLogError = () => jest.requireMock('@app/utils/log-error').logError as j
 
 const loggedMessages = () => getLogError().mock.calls.map((call) => String(call[0]?.error ?? ''));
 
-// The test context pins the Main galoy instance:
+// The test context pins the Main blink instance:
 // kycUrl = https://kyc.blink.sv, fiatUrl = https://fiat.blink.sv
 const FIAT_URL = 'https://fiat.blink.sv?accountId=test';
 const KYC_URL = 'https://kyc.blink.sv/webflow?token=test&lang=en';

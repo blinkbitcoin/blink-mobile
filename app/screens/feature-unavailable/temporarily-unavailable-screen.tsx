@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
@@ -16,7 +16,7 @@ export const TemporarilyUnavailableScreen: React.FC = () => {
   return (
     <Screen preset="fixed" headerShown={false}>
       <View style={styles.container} {...testProps('temporarily-unavailable-screen')}>
-        <GaloyIcon name="warning" size={64} color={colors.warning} />
+        <BlinkIcon name="warning" size={64} color={colors.warning} />
         <Text type="h1" style={styles.title}>
           {LL.FeatureUnavailable.SelfCustodial.title()}
         </Text>

@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import {
@@ -38,7 +38,7 @@ export const WalletToggleButton: React.FC<WalletToggleButtonProps> = ({
       {loading ? (
         <ActivityIndicator color={colors.primary} />
       ) : (
-        <GaloyIcon name="transfer" color={colors.primary} size={25} />
+        <BlinkIcon name="transfer" color={colors.primary} size={25} />
       )}
     </TouchableHighlight>
   );

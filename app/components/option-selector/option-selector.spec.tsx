@@ -5,14 +5,14 @@ import type React from 'react';
 import { StyleSheet } from 'react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-// Host stand-in for GaloyIcon carrying the props the selector hands it: the name
+// Host stand-in for BlinkIcon carrying the props the selector hands it: the name
 // as its accessibility label and the colour as its accessibility hint.
-jest.mock('@app/components/atomic/galoy-icon', () => {
+jest.mock('@app/components/atomic/blink-icon', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    ...jest.requireActual<object>('@app/components/atomic/galoy-icon'),
-    GaloyIcon: ({ name, color }: { name: string; color: string }) => (
-      <View testID="galoy-icon" accessibilityLabel={name} accessibilityHint={color} />
+    ...jest.requireActual<object>('@app/components/atomic/blink-icon'),
+    BlinkIcon: ({ name, color }: { name: string; color: string }) => (
+      <View testID="blink-icon" accessibilityLabel={name} accessibilityHint={color} />
     ),
   };
 });
@@ -119,7 +119,7 @@ describe('OptionSelector', () => {
     const label = StyleSheet.flatten(getByText('Fast').props.style);
     const suffix = StyleSheet.flatten(getByText('(Recommended)').props.style);
     const unselectedLabel = StyleSheet.flatten(getByText('Slow').props.style);
-    const icon = getByTestId('galoy-icon');
+    const icon = getByTestId('blink-icon');
 
     expect(label.color).toBe(suffix.color);
     expect(label.color).toBe(icon.props.accessibilityHint);
@@ -134,7 +134,7 @@ describe('OptionSelector', () => {
 
     const selectedColor = StyleSheet.flatten(getByText('Slow').props.style).color;
     const suffix = StyleSheet.flatten(getByText('(Recommended)').props.style);
-    const icon = getByTestId('galoy-icon');
+    const icon = getByTestId('blink-icon');
 
     expect(suffix.color).not.toBe(selectedColor);
     expect(icon.props.accessibilityHint).not.toBe(selectedColor);
@@ -147,7 +147,7 @@ describe('OptionSelector', () => {
       selected: 'slow',
     });
 
-    expect(queryByTestId('galoy-icon')).toBeNull();
+    expect(queryByTestId('blink-icon')).toBeNull();
   });
 
   it('applies the given container style', async () => {

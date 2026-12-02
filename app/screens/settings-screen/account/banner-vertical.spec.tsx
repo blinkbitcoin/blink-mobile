@@ -24,7 +24,7 @@ jest.mock('@app/self-custodial/providers/wallet', () => ({
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: 'blink.sv' } },
+    appConfig: { blinkInstance: { lnAddressHostname: 'blink.sv' } },
   }),
 }));
 

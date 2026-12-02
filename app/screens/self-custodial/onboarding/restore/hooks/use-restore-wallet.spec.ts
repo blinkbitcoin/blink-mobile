@@ -158,8 +158,8 @@ describe('useRestoreWallet', () => {
   describe('the mode a restored wallet comes back with', () => {
     const baseState: PersistentState = {
       schemaVersion: 21,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
       activeAccountId: TEST_ACCOUNT_ID,
     };
 

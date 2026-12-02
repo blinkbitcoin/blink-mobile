@@ -122,7 +122,7 @@ jest.mock('@app/hooks', () => {
     }),
     useAppConfig: () => ({
       appConfig: {
-        galoyInstance: {
+        blinkInstance: {
           lnAddressHostname: 'spark.tips',
           name: 'Blink',
           posUrl: 'https://pay.blink.sv',
@@ -314,8 +314,8 @@ const baseSelfCustodialWallet = {
 
 const basePersistentState = {
   schemaVersion: 8,
-  galoyInstance: { id: 'Main' as const },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' as const },
+  blinkAuthToken: '',
 };
 
 const setupSelfCustodial = (

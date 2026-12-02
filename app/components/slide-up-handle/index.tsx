@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useEffect, useState } from 'react';
@@ -118,7 +118,7 @@ const SlideUpHandle: React.FC<SlideUpHandleProps> = ({
                 {isLoading ? (
                   <ActivityIndicator size="small" color={colors.grey2} />
                 ) : (
-                  <GaloyIcon name="caret-up" size={18} color={colors.grey2} />
+                  <BlinkIcon name="caret-up" size={18} color={colors.grey2} />
                 )}
               </Animated.View>
             )}

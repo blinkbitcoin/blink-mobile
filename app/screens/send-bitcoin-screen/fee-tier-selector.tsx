@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -58,7 +58,7 @@ export const FeeTierSelector = <T extends string>({
                 {...testProps('fee-tier-spinner')}
               />
             ) : (
-              <GaloyIcon name="caret-down" size={24} color={colors.primary} />
+              <BlinkIcon name="caret-down" size={24} color={colors.primary} />
             )}
           </View>
         </View>
@@ -94,7 +94,7 @@ export const FeeTierSelector = <T extends string>({
                       <Text style={styles.optionDetail}>{option.detail}</Text>
                     )}
                   </View>
-                  {isSelected && <GaloyIcon name="check" size={16} color={colors.primary} />}
+                  {isSelected && <BlinkIcon name="check" size={16} color={colors.primary} />}
                 </View>
               </TouchableOpacity>
             );

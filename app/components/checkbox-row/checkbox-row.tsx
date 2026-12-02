@@ -2,7 +2,7 @@ import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { Pressable, View } from 'react-native';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 type CheckboxRowProps = {
   label: string;
@@ -33,7 +33,7 @@ export const CheckboxRow: React.FC<CheckboxRowProps> = ({
       testID={testID}
     >
       <View style={[styles.checkbox, isChecked && styles.checkboxChecked]}>
-        {isChecked && <GaloyIcon name="check" size={14} color={colors.white} />}
+        {isChecked && <BlinkIcon name="check" size={14} color={colors.white} />}
       </View>
       <Text style={[styles.label, centered && styles.labelCentered]}>{label}</Text>
     </Pressable>

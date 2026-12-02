@@ -51,7 +51,7 @@ describe('AccountLevelSetting', () => {
     expect(readRowProps()).toEqual(
       expect.objectContaining({
         title: 'Your account: Level TWO',
-        leftGaloyIcon: 'user',
+        leftBlinkIcon: 'user',
       }),
     );
   });

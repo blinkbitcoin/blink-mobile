@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkCard } from '@app/components/blink-card/blink-card';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -46,7 +46,7 @@ export const CardIntroducingScreen: React.FC = () => {
         </View>
       </View>
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.CardFlow.Onboarding.CardIntroducing.buttonText()}
           onPress={() => navigation.navigate('cardOnboardingDetailsScreen')}
         />

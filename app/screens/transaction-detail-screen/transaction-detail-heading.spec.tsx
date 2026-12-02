@@ -11,13 +11,13 @@ jest.mock('react-native-safe-area-context', () =>
 jest.mock('@app/components/screen', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockScreen(),
 );
-jest.mock('@app/components/atomic/galoy-icon-button', () =>
-  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockGaloyIconButton(),
+jest.mock('@app/components/atomic/blink-icon-button', () =>
+  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockBlinkIconButton(),
 );
-jest.mock('@app/components/atomic/galoy-primary-button', () =>
+jest.mock('@app/components/atomic/blink-primary-button', () =>
   jest
     .requireActual('../../../__tests__/helpers/transaction-detail-mocks')
-    .mockGaloyPrimaryButton(),
+    .mockBlinkPrimaryButton(),
 );
 jest.mock('@app/graphql/generated', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockGeneratedGraphql(),
@@ -48,7 +48,7 @@ jest.mock('@app/self-custodial/providers/wallet', () => ({
 jest.mock('@app/components/icon-transactions', () => ({ IconTransaction: () => null }));
 jest.mock('@app/components/wallet-summary', () => ({ WalletSummary: () => null }));
 jest.mock('@app/components/transaction-date', () => ({ TransactionDate: () => null }));
-jest.mock('@app/components/atomic/galoy-info', () => ({ GaloyInfo: () => null }));
+jest.mock('@app/components/atomic/blink-info', () => ({ BlinkInfo: () => null }));
 jest.mock('@app/components/transaction-item', () => ({
   useDescriptionDisplay: () => 'some description',
 }));

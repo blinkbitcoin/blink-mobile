@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { headerLeftNoGlass } from '@app/components/header-no-glass';
 import { useAppConfig } from '@app/hooks/use-app-config';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -34,7 +34,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
 
   const {
     appConfig: {
-      galoyInstance: { kycUrl, fiatUrl },
+      blinkInstance: { kycUrl, fiatUrl },
     },
   } = useAppConfig();
 
@@ -50,7 +50,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
     theme: { colors, mode },
   } = useTheme();
 
-  // Only origins owned by the active Galoy instance may load in this WebView
+  // Only origins owned by the active Blink instance may load in this WebView
   // (the developer screen's free-text entry bypasses this via allowArbitraryUrl).
   const entryOrigins = React.useMemo(() => originsFromUrls([kycUrl, fiatUrl]), [kycUrl, fiatUrl]);
   const entryAllowed = allowArbitraryUrl === true || isAllowedOrigin(url, entryOrigins);
@@ -98,7 +98,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
     navigation.setOptions({
       ...headerLeftNoGlass(() => (
         <TouchableOpacity style={styles.iconContainer} onPress={handleBackPress}>
-          <GaloyIcon name="caret-left" size={20} color={colors.black} />
+          <BlinkIcon name="caret-left" size={20} color={colors.black} />
         </TouchableOpacity>
       )),
     });
@@ -116,7 +116,7 @@ export const WebViewScreen: React.FC<Props> = ({ route }) => {
       expected: true,
       dedupKey: 'webview-entry-refused',
     });
-    Alert.alert(LL.common.error(), LL.GaloyAddressScreen.somethingWentWrong(), [
+    Alert.alert(LL.common.error(), LL.BlinkAddressScreen.somethingWentWrong(), [
       { text: LL.common.ok(), onPress: () => navigation.goBack() },
     ]);
   }, [entryAllowed, url, entryOrigins, LL, navigation]);

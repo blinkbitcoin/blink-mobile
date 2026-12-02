@@ -20,10 +20,10 @@ type IconButtonProps = {
 };
 
 const mockIconButtonProps = jest.fn<void, [IconButtonProps]>();
-jest.mock('@app/components/atomic/galoy-icon-button', () => {
+jest.mock('@app/components/atomic/blink-icon-button', () => {
   const { Pressable } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    GaloyIconButton: (props: IconButtonProps) => {
+    BlinkIconButton: (props: IconButtonProps) => {
       mockIconButtonProps(props);
       return React.createElement(Pressable, {
         onPress: props.onPress,

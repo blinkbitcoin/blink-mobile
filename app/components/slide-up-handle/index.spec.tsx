@@ -53,10 +53,10 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => {
+jest.mock('@app/components/atomic/blink-icon', () => {
   const ReactNs = jest.requireActual<typeof import('react')>('react');
   return {
-    GaloyIcon: ({ name, size, color }: { name: string; size: number; color: string }) =>
+    BlinkIcon: ({ name, size, color }: { name: string; size: number; color: string }) =>
       ReactNs.createElement('View', { testID: `icon-${name}`, size, color }),
   };
 });

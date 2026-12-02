@@ -1,10 +1,10 @@
 import { gql } from '@apollo/client';
 import { useBadgeSlotContent } from '@app/components/amount-badge';
 import { AppUpdate } from '@app/components/app-update/app-update';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyIcon, type icons } from '@app/components/atomic/galoy-icon';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkIcon, type icons } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BackupNudgeBanner } from '@app/components/backup-nudge-banner';
 import { BackupNudgeModal } from '@app/components/backup-nudge-modal';
 import {
@@ -224,7 +224,7 @@ export const HomeScreen: React.FC = () => {
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { id: galoyInstanceId },
+      blinkInstance: { id: blinkInstanceId },
     },
   } = useAppConfig();
 
@@ -312,7 +312,7 @@ export const HomeScreen: React.FC = () => {
    * every instance; then drop `isCardBackendAvailable` and query unconditionally.
    * Ref PR #3899.
    */
-  const isCardBackendAvailable = galoyInstanceId === 'Staging';
+  const isCardBackendAvailable = blinkInstanceId === 'Staging';
   const { card: homeCard } = useCardData({ skip: !isCardBackendAvailable });
   const hasCard = homeCard !== undefined && isCardUsable(homeCard.status);
   const cardLastFour = homeCard?.lastFour;
@@ -618,7 +618,7 @@ export const HomeScreen: React.FC = () => {
       target === 'receiveBitcoin' &&
       !defaultAccountModalShown &&
       numberOfTxs >= TransactionCountToTriggerSetDefaultAccountModal &&
-      galoyInstanceId === 'Main'
+      blinkInstanceId === 'Main'
     ) {
       toggleSetDefaultAccountModal();
       return;
@@ -748,10 +748,10 @@ export const HomeScreen: React.FC = () => {
         </Pressable>
       </View>
       <View style={styles.viewModal}>
-        <GaloyIcon name="minus" size={64} color={colors.grey3} style={styles.icon} />
+        <BlinkIcon name="minus" size={64} color={colors.grey3} style={styles.icon} />
         <Text type="h1">{LL.common.needWallet()}</Text>
         <View style={styles.openWalletContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.GetStartedScreen.logInCreateAccount()}
             onPress={activateWallet}
           />
@@ -811,7 +811,7 @@ export const HomeScreen: React.FC = () => {
       />
       <View {...testProps('home-header')} style={styles.balanceContainer}>
         <View {...testProps('home-header-row')} style={styles.header}>
-          <GaloyIconButton
+          <BlinkIconButton
             onPress={() => navigation.navigate('priceHistory')}
             size={'medium'}
             name="graph"
@@ -829,12 +829,12 @@ export const HomeScreen: React.FC = () => {
                   >
                     {usernameTitle}
                   </Text>
-                  {canSwitchAccount && <GaloyIcon name={'caret-down'} size={18} />}
+                  {canSwitchAccount && <BlinkIcon name={'caret-down'} size={18} />}
                 </View>
               </Pressable>
             )}
           </View>
-          <GaloyIconButton
+          <BlinkIconButton
             {...testProps('home-settings-button')}
             onPress={() => navigation.navigate('settings')}
             size={'medium'}
@@ -892,7 +892,7 @@ export const HomeScreen: React.FC = () => {
           showBtcNotification={isOutgoing ? false : hasUnseenBtcTx}
           showUsdNotification={isOutgoing ? false : hasUnseenUsdTx}
         />
-        {error && <GaloyErrorBox errorMessage={getErrorMessages(error)} />}
+        {error && <BlinkErrorBox errorMessage={getErrorMessages(error)} />}
         <View style={styles.listItemsContainer}>
           {buttons.map((item) => (
             <React.Fragment key={item.icon}>
@@ -903,7 +903,7 @@ export const HomeScreen: React.FC = () => {
                   onDisabledPress={item.onDisabledPress}
                   accessibilityLabel={item.title}
                 >
-                  <GaloyIconButton
+                  <BlinkIconButton
                     name={item.icon}
                     size="large"
                     weight="regular"

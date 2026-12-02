@@ -33,7 +33,7 @@
     "loadError": "Ձեր API բանալիները չհաջողվեց բեռնել: Փորձեք ավելի ուշ:",
     "done": "Պատրաստ է"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Ստացեք վճարում՝ օգտագործելով",
     "buttonTitle": "Գրանցեք Ձեր հասցեն",
     "yourLightningAddress": "Ձեր Lightning հասցեն",

@@ -6,7 +6,7 @@ import {
   useHomeUnauthedQuery,
   useTransactionsByPaymentHashLazyQuery,
 } from '@app/graphql/generated';
-import { getHashFromInvoice, type Network as NetworkLibGaloy } from '@blinkbitcoin/blink-client';
+import { getHashFromInvoice, type Network as NetworkLibBlink } from '@blinkbitcoin/blink-client';
 import { useCallback } from 'react';
 
 import type { PaymentSendCompletedStatus } from '../use-send-payment';
@@ -54,7 +54,7 @@ export const getPaymentHashFromInvoice = (
   network: Network,
 ): string | undefined => {
   try {
-    return getHashFromInvoice(paymentRequest, network as NetworkLibGaloy);
+    return getHashFromInvoice(paymentRequest, network as NetworkLibBlink);
   } catch {
     return undefined;
   }

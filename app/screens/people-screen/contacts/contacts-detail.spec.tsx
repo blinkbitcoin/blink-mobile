@@ -14,7 +14,7 @@ const mockLnAddressHostname = jest.fn();
 jest.mock('@app/hooks', () => ({
   ...jest.requireActual('@app/hooks'),
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: mockLnAddressHostname() } },
+    appConfig: { blinkInstance: { lnAddressHostname: mockLnAddressHostname() } },
   }),
 }));
 

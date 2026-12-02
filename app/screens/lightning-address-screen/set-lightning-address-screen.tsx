@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
 import { SetUsernameError, validateUsername } from '@app/components/set-lightning-address-modal';
 import { SuccessIconAnimation } from '@app/components/success-animation';
@@ -62,7 +62,7 @@ export const SetLightningAddressScreen: React.FC<{
 
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname, name: bankName },
+      blinkInstance: { lnAddressHostname, name: bankName },
     },
   } = useAppConfig();
 
@@ -178,7 +178,7 @@ export const SetLightningAddressScreen: React.FC<{
       >
         <View style={styles.successAnimationContainer}>
           <SuccessIconAnimation>
-            <GaloyIcon name="lightning-address" size={110} />
+            <BlinkIcon name="lightning-address" size={110} />
             <Text type="h2" style={styles.successText}>
               {LL.common.success()}
             </Text>
@@ -205,18 +205,18 @@ export const SetLightningAddressScreen: React.FC<{
           <Text type={'p1'}>{`@${lnAddressHostname}`}</Text>
         </View>
 
-        {errorMessage && <GaloyErrorBox errorMessage={errorMessage} />}
+        {errorMessage && <BlinkErrorBox errorMessage={errorMessage} />}
       </View>
 
       <View style={styles.bottom}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.SetAddressModal.setLightningAddress()}
           loading={loading}
           disabled={!username}
           onPress={onSetLightningAddress}
         />
         {onboarding && (
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.common.notNow()}
             onPress={navigateSupportAllowBack}
             containerStyle={styles.secondaryButtonContainer}

@@ -31,7 +31,7 @@ export const HideAmountContainer: React.FC<PropsWithChildren> = ({ children }) =
     () => persistentState.alwaysHideBalance ?? readLegacyAlwaysHideBalance(client),
   );
 
-  // PersistentStateProvider renders nothing until it has loaded and GaloyClient renders
+  // PersistentStateProvider renders nothing until it has loaded and BlinkClient renders
   // nothing until the cache is restored, so this seed is already final: no loading state
   // and no frame where a hidden balance flashes into view.
   const [hideAmount, setHideAmount] = useState(

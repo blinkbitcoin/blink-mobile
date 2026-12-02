@@ -336,7 +336,7 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
   const rolloutLoggedRef = useRef(false);
 
   const {
-    appConfig: { galoyInstance },
+    appConfig: { blinkInstance },
   } = useAppConfig();
   const hasCustodialAccount = useHasCustodialAccount();
 
@@ -580,7 +580,7 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
   }, []);
 
   const featureFlags: FeatureFlags = {
-    deviceAccountEnabled: remoteConfig.deviceAccountEnabledRestAuth || galoyInstance.id === 'Local',
+    deviceAccountEnabled: remoteConfig.deviceAccountEnabledRestAuth || blinkInstance.id === 'Local',
     nonCustodialEnabled: remoteConfig.nonCustodialEnabled,
     stableBalanceEnabled: remoteConfig.nonCustodialEnabled && remoteConfig.stableBalanceEnabled,
     remoteConfigReady,

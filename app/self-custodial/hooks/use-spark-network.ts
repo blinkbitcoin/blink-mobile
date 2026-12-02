@@ -5,5 +5,5 @@ import { networkForInstance } from '../config';
 
 export const useSparkNetwork = (): Network => {
   const { appConfig } = useAppConfig();
-  return networkForInstance(appConfig.galoyInstance.id);
+  return networkForInstance(appConfig.blinkInstance.id);
 };

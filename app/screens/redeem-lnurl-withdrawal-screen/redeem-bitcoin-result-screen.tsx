@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { Screen } from '@app/components/screen';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -67,7 +67,7 @@ const RedeemBitcoinResultScreen: React.FC<Prop> = ({ route }) => {
     return (
       <View style={styles.container}>
         <View {...testProps('Success Icon')} style={styles.container}>
-          <GaloyIcon name={'payment-success'} size={128} />
+          <BlinkIcon name={'payment-success'} size={128} />
         </View>
       </View>
     );

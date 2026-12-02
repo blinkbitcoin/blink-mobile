@@ -9,8 +9,8 @@ import { AccountMode } from '@app/types/account';
 
 const baseState: PersistentState = {
   schemaVersion: 21,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 describe('withSelfCustodialServerAccountMode', () => {

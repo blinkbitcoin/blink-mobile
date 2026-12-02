@@ -32,7 +32,7 @@ export const NotificationSetting: React.FC = () => {
   return (
     <SettingsRow
       title={`${LL.common.notifications()}: ${getStatusLabel()}`}
-      leftGaloyIcon="bell"
+      leftBlinkIcon="bell"
       action={() => navigate('notificationSettingsScreen')}
     />
   );

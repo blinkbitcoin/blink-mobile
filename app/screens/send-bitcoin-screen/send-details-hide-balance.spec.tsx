@@ -29,8 +29,8 @@ jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: {
       schemaVersion: 12,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
     },
     updateState: jest.fn(),
     resetState: jest.fn(),

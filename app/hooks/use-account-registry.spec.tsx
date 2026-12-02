@@ -32,7 +32,7 @@ jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: {
       activeAccountId: mockActiveAccountId,
-      galoyAuthToken: mockGaloyAuthToken,
+      blinkAuthToken: mockBlinkAuthToken,
     },
     updateState: mockUpdateState,
   }),
@@ -52,7 +52,7 @@ jest.mock('@app/self-custodial/storage/account-index', () => ({
 }));
 
 let mockActiveAccountId: string | undefined;
-let mockGaloyAuthToken = 'token';
+let mockBlinkAuthToken = 'token';
 
 const flushAsyncEffects = async () => {
   await act(async () => {
@@ -64,7 +64,7 @@ describe('useAccountRegistry', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockActiveAccountId = undefined;
-    mockGaloyAuthToken = 'token';
+    mockBlinkAuthToken = 'token';
     mockListSelfCustodialAccounts.mockResolvedValue({ status: 'ok', entries: [] });
     mockGetSessionProfiles.mockResolvedValue([]);
   });
@@ -174,7 +174,7 @@ describe('useAccountRegistry', () => {
   it('includes custodial descriptor when KeyStore has a saved profile even if token is empty', async () => {
     // Repro of the asymmetry where switch-account showed custodial but home did not.
     mockUseIsAuthed.mockReturnValue(false);
-    mockGaloyAuthToken = '';
+    mockBlinkAuthToken = '';
     mockGetSessionProfiles.mockResolvedValue([
       { token: 'stale', identifier: 'esau', lnAddressHostname: 'blink.sv' },
     ]);
@@ -190,7 +190,7 @@ describe('useAccountRegistry', () => {
 
   it('excludes custodial descriptor when both token and KeyStore are empty', async () => {
     mockUseIsAuthed.mockReturnValue(false);
-    mockGaloyAuthToken = '';
+    mockBlinkAuthToken = '';
     mockGetSessionProfiles.mockResolvedValue([]);
 
     const { result } = await renderHook(() => useAccountRegistry(), {
@@ -291,7 +291,7 @@ describe('useAccountRegistry', () => {
 
   it('setActiveAccountId is a single state mutation (no token rewrite)', async () => {
     // Regression: a previous version of setActiveAccountId called
-    // saveToken(persistentState.galoyAuthToken) when switching to custodial,
+    // saveToken(persistentState.blinkAuthToken) when switching to custodial,
     // which used a stale closure value and reverted in-flight token swaps.
     mockUseIsAuthed.mockReturnValue(true);
 
@@ -346,7 +346,7 @@ describe('useAccountRegistry', () => {
     expect(result.current.loading).toBe(true);
 
     // A new token re-runs the effect, so the first read is now stale
-    mockGaloyAuthToken = 'rotated-token';
+    mockBlinkAuthToken = 'rotated-token';
     await rerender({});
     await flushAsyncEffects();
     expect(mockGetSessionProfiles).toHaveBeenCalledTimes(2);

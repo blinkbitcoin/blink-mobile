@@ -56,7 +56,7 @@ describe('AccountBtcpay', () => {
 
     const props = lastRowProps();
     expect(props.title).toBe('BTCPay Server');
-    expect(props.leftGaloyIcon).toBe('btcpay');
+    expect(props.leftBlinkIcon).toBe('btcpay');
     expect(props.loading).toBe(false);
     const rightIcon = props.rightIcon as React.ReactElement<{
       name: string;

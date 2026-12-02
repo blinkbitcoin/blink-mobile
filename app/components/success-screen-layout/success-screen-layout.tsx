@@ -2,7 +2,7 @@ import { makeStyles } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
 
-import { GaloyIcon, type IconNamesType } from '../atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 import { SuccessIconAnimation } from '../success-animation/success-icon-animation';
 import { CompletedTextAnimation } from '../success-animation/success-text-animation';
 
@@ -27,7 +27,7 @@ export const SuccessScreenLayout: React.FC<SuccessScreenLayoutProps> = ({
     <View style={styles.container}>
       <View style={styles.content}>
         <SuccessIconAnimation>
-          <GaloyIcon name={icon} size={iconSize} />
+          <BlinkIcon name={icon} size={iconSize} />
         </SuccessIconAnimation>
         <CompletedTextAnimation onComplete={onAnimationComplete}>{children}</CompletedTextAnimation>
       </View>

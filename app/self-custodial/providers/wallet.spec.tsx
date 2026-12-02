@@ -142,8 +142,8 @@ jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: {
       activeAccountId: mockState.activeAccountId,
-      galoyAuthToken: '',
-      galoyInstance: { id: 'Main' },
+      blinkAuthToken: '',
+      blinkInstance: { id: 'Main' },
       schemaVersion: 9,
     },
     updateState: mockUpdateState,
@@ -153,7 +153,7 @@ jest.mock('@app/store/persistent-state', () => ({
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
     saveToken: mockSaveToken,
-    appConfig: { token: '', galoyInstance: { id: 'Main' } },
+    appConfig: { token: '', blinkInstance: { id: 'Main' } },
   }),
 }));
 

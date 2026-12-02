@@ -12,7 +12,7 @@ jest.mock('@react-navigation/native', () => ({
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: 'Blink Test' } },
+    appConfig: { blinkInstance: { name: 'Blink Test' } },
   }),
 }));
 

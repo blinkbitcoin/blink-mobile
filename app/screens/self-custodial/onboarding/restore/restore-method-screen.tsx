@@ -1,5 +1,5 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
@@ -76,21 +76,21 @@ export const RestoreMethodScreen: React.FC = () => {
     <OnboardingScreenLayout
       footer={
         <>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={cloudProvider}
             onPress={() => navigation.navigate('selfCustodialCloudRestore')}
             {...testProps('restore-cloud-button')}
           />
           {/* TODO: disabled on iOS while credential-based restore integration is completed */}
           {Platform.OS !== 'ios' && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.BackupScreen.BackupMethod.passwordManager()}
               onPress={handleCredentialRestore}
               loading={credentialLoading}
               {...testProps('restore-credential-button')}
             />
           )}
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.BackupScreen.BackupMethod.manualBackup()}
             onPress={() =>
               navigation.navigate('selfCustodialRestorePhrase', {

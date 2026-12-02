@@ -1,4 +1,4 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -23,7 +23,7 @@ export const ModalTooltip: React.FC<ModalTooltipProps> = ({ size, type, title, t
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { name: bankName },
+      blinkInstance: { name: bankName },
     },
   } = useAppConfig();
   const [isVisible, setIsVisible] = React.useState(false);
@@ -47,7 +47,7 @@ export const ModalTooltip: React.FC<ModalTooltipProps> = ({ size, type, title, t
   return (
     <>
       <TouchableOpacity onPress={toggleModal}>
-        <GaloyIcon
+        <BlinkIcon
           name={iconName}
           size={size ?? 24}
           color={type === 'info' ? colors.black : colors.error}
@@ -64,7 +64,7 @@ export const ModalTooltip: React.FC<ModalTooltipProps> = ({ size, type, title, t
         <TouchableOpacity style={styles.fillerOpacity} onPress={toggleModal} />
         <View style={styles.modalCard}>
           <View style={styles.modalTitleContainer}>
-            <GaloyIcon name={iconName} size={24} style={styles.iconContainer} />
+            <BlinkIcon name={iconName} size={24} style={styles.iconContainer} />
             <Text type={'h1'}>{modalTitle}</Text>
           </View>
           <ScrollView>

@@ -1,4 +1,4 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Skeleton, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -9,7 +9,7 @@ type Props = {
   title: string;
   subtitle?: string;
   subtitleShorter?: boolean;
-  leftGaloyIcon?: IconNamesType | React.ReactElement;
+  leftBlinkIcon?: IconNamesType | React.ReactElement;
   rightIcon?: IconNamesType | null | React.ReactElement;
   extraComponentBesideTitle?: React.ReactElement;
   action: (() => void | Promise<void>) | null;
@@ -23,7 +23,7 @@ export const SettingsRow: React.FC<Props> = ({
   title,
   subtitle,
   subtitleShorter,
-  leftGaloyIcon,
+  leftBlinkIcon,
   rightIcon = '',
   action,
   rightIconAction = action,
@@ -47,19 +47,19 @@ export const SettingsRow: React.FC<Props> = ({
     );
 
   const defaultIcon: IconNamesType = expanded ? 'caret-down' : 'caret-right';
-  const hasLeftIcon = Boolean(leftGaloyIcon);
+  const hasLeftIcon = Boolean(leftBlinkIcon);
   const LeftIcon =
     hasLeftIcon &&
-    leftGaloyIcon &&
-    (typeof leftGaloyIcon === 'string' ? (
-      <GaloyIcon name={leftGaloyIcon as IconNamesType} size={20} />
+    leftBlinkIcon &&
+    (typeof leftBlinkIcon === 'string' ? (
+      <BlinkIcon name={leftBlinkIcon as IconNamesType} size={20} />
     ) : (
-      leftGaloyIcon
+      leftBlinkIcon
     ));
   const RightIcon =
     rightIcon !== null &&
     (typeof rightIcon === 'string' ? (
-      <GaloyIcon
+      <BlinkIcon
         name={(rightIcon as IconNamesType) || defaultIcon}
         size={20}
         color={colors.primary}

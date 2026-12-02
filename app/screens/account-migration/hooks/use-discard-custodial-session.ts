@@ -22,23 +22,23 @@ type DiscardCustodialSessionArgs = {
  */
 export const useDiscardCustodialSession = () => {
   const {
-    persistentState: { galoyAuthToken },
+    persistentState: { blinkAuthToken },
   } = usePersistentStateContext();
   const { saveToken } = useAppConfig();
   const { logout } = useLogout();
 
   const discardCustodialSession = useCallback(
     async ({ isSessionAlive }: DiscardCustodialSessionArgs): Promise<void> => {
-      if (galoyAuthToken) {
+      if (blinkAuthToken) {
         await logout({
           stateToDefault: false,
-          token: galoyAuthToken,
+          token: blinkAuthToken,
           isValidToken: isSessionAlive,
         });
       }
       await saveToken('');
     },
-    [galoyAuthToken, logout, saveToken],
+    [blinkAuthToken, logout, saveToken],
   );
 
   return { discardCustodialSession };

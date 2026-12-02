@@ -1,5 +1,5 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkCard } from '@app/components/blink-card/blink-card';
 import { Screen } from '@app/components/screen';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -55,7 +55,7 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
       <View style={styles.content}>
         <View style={styles.heroSection}>
           <View style={styles.iconContainer}>
-            <GaloyIcon name={iconName} size={34} color={resolvedIconColor} />
+            <BlinkIcon name={iconName} size={34} color={resolvedIconColor} />
           </View>
           <View style={styles.textContainer}>
             <Text style={styles.title}>{title}</Text>
@@ -78,7 +78,7 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
       </View>
 
       <View style={styles.bottomSection}>
-        <GaloyPrimaryButton title={buttonLabel} onPress={onPrimaryButtonPress} />
+        <BlinkPrimaryButton title={buttonLabel} onPress={onPrimaryButtonPress} />
       </View>
     </Screen>
   );

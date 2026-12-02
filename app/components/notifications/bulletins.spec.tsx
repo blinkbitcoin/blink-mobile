@@ -67,20 +67,20 @@ jest.mock('@rn-vui/themed', () => ({
   makeStyles: () => () => ({}),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, ...props }: { name: string }) => (
-    <View {...props} testID={`galoy-icon-${name}`} />
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, ...props }: { name: string }) => (
+    <View {...props} testID={`blink-icon-${name}`} />
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: ({ name, onPress }: { name: string; onPress?: () => void }) => (
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: ({ name, onPress }: { name: string; onPress?: () => void }) => (
     <TouchableOpacity testID={`icon-button-${name}`} onPress={onPress} />
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress?: () => void }) => (
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress?: () => void }) => (
     <TouchableOpacity testID="primary-button" onPress={onPress}>
       <ReactNativeText>{title}</ReactNativeText>
     </TouchableOpacity>
@@ -173,7 +173,7 @@ describe('BulletinsCard', () => {
     const bulletins = makeBulletinsQuery([makeBulletin({ icon: 'PAYMENT_SUCCESS' as Icon })]);
     const { queryByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-    expect(queryByTestId('galoy-icon-payment-success')).toBeTruthy();
+    expect(queryByTestId('blink-icon-payment-success')).toBeTruthy();
   });
 
   it('replaces every underscore in a multi-word icon enum', async () => {
@@ -182,14 +182,14 @@ describe('BulletinsCard', () => {
     ]);
     const { queryByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-    expect(queryByTestId('galoy-icon-warning-with-background')).toBeTruthy();
+    expect(queryByTestId('blink-icon-warning-with-background')).toBeTruthy();
   });
 
   it('does not render icon when icon is null', async () => {
     const bulletins = makeBulletinsQuery([makeBulletin()]);
     const { queryByTestId } = await render(<BulletinsCard loading={false} bulletins={bulletins} />);
 
-    expect(queryByTestId(/galoy-icon/)).toBeNull();
+    expect(queryByTestId(/blink-icon/)).toBeNull();
   });
 
   it('calls ack and opens deep link on action press', async () => {
@@ -339,7 +339,7 @@ describe('BulletinsCard', () => {
 
     expect(getByText('Card title')).toBeTruthy();
     expect(getByText('Card text')).toBeTruthy();
-    expect(getByTestId('galoy-icon-info')).toBeTruthy();
+    expect(getByTestId('blink-icon-info')).toBeTruthy();
 
     await fireEvent.press(getByText('Card title'));
     await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
@@ -414,7 +414,7 @@ describe('BulletinsCard', () => {
       );
 
       expect(getByText('Deep Link Test')).toBeTruthy();
-      expect(queryByTestId('galoy-icon-bitcoin')).toBeTruthy();
+      expect(queryByTestId('blink-icon-bitcoin')).toBeTruthy();
     });
 
     it('opens deep link on test bulletin action press', async () => {
@@ -498,7 +498,7 @@ describe('BulletinsCard', () => {
         <BulletinsCard loading={false} bulletins={undefined} />,
       );
 
-      expect(queryByTestId('galoy-icon-info')).toBeTruthy();
+      expect(queryByTestId('blink-icon-info')).toBeTruthy();
     });
   });
 });

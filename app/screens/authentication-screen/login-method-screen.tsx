@@ -1,6 +1,6 @@
 import AppLogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
 import AppLogoLightMode from '@app/assets/logo/blink-logo-light.svg';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { type Option, OptionSelector } from '@app/components/option-selector';
 import { Screen } from '@app/components/screen';
 import type { PhoneCodeChannelType } from '@app/graphql/generated';
@@ -130,7 +130,7 @@ export const LoginMethodScreen: React.FC<LoginMethodScreenProps> = ({ route }) =
 
         <View style={styles.bottom}>
           {selected && (
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={loginChanneltitles[selected]}
               onPress={handleSubmit}
               disabled={!selected}

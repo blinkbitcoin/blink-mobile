@@ -972,7 +972,7 @@ describe('MigrationBalancesOverviewScreen lightning-address re-point gating', ()
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  /** The re-point signs its proof against the real Galoy owner id, not the registry's
+  /** The re-point signs its proof against the real Blink owner id, not the registry's
    *  shared placeholder, so the challenge names the account the backend verifies against. */
   it('drives the re-point with the custodial owner id and the provisioned account', async () => {
     await renderScreen();

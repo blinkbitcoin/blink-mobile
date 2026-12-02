@@ -33,7 +33,7 @@
     "loadError": "Ayikwazanga ukulayisha izitshixo zakho ze-API. Nceda uzame kamva.",
     "done": "Kwenziwe"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Receive payment by using:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "Idilesi yakho ye-Lightning",

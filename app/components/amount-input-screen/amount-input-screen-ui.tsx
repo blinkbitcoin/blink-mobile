@@ -2,9 +2,9 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type * as React from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { BlinkIcon } from '../atomic/blink-icon/blink-icon';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
 import { CurrencyPill } from '../atomic/currency-pill/currency-pill';
-import { GaloyIcon } from '../atomic/galoy-icon/galoy-icon';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
 import { CurrencyKeyboard } from '../currency-keyboard';
 import type { Key } from './number-pad-reducer';
 
@@ -103,7 +103,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
                   pressed && styles.toggleButtonPressed,
                 ]}
               >
-                <GaloyIcon name="transfer" size={34} color={theme.colors.primary} />
+                <BlinkIcon name="transfer" size={34} color={theme.colors.primary} />
               </Pressable>
             </View>
           </>
@@ -112,7 +112,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
 
       <View>
         <View style={styles.errorRow}>
-          <GaloyIcon
+          <BlinkIcon
             name="warning"
             size={14}
             color={hasError ? theme.colors.error : 'transparent'}
@@ -127,7 +127,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
       </View>
 
       <View style={styles.ctaSection}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           disabled={!onSetAmountPress || setAmountDisabled}
           onPress={onSetAmountPress}
           title={LL.AmountInputScreen.setAmount()}

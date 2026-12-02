@@ -1,6 +1,6 @@
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInput } from '@app/components/atomic/galoy-input';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInput } from '@app/components/atomic/blink-input';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Switch } from '@app/components/atomic/switch';
 import { Screen } from '@app/components/screen';
 import { ApiKeysDocument, Scope, useApiKeyCreateMutation } from '@app/graphql/generated';
@@ -71,7 +71,7 @@ export const ApiKeyCreateScreen: React.FC = () => {
 
   return (
     <Screen style={styles.container} preset="scroll" keyboardShouldPersistTaps="handled">
-      <GaloyInput
+      <BlinkInput
         {...testProps(LL.ApiScreen.keyName())}
         label={LL.ApiScreen.keyName()}
         placeholder={LL.ApiScreen.keyNamePlaceholder()}
@@ -129,12 +129,12 @@ export const ApiKeyCreateScreen: React.FC = () => {
 
       {hasError && (
         <View style={styles.errorContainer}>
-          <GaloyErrorBox errorMessage={LL.ApiScreen.createError()} />
+          <BlinkErrorBox errorMessage={LL.ApiScreen.createError()} />
         </View>
       )}
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           {...testProps(LL.ApiScreen.createKey())}
           title={LL.ApiScreen.createKey()}
           disabled={!canSubmit}

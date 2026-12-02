@@ -14,13 +14,13 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 44, bottom: 0, left: 0, right: 0 }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name }: { name: string }) =>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name }: { name: string }) =>
     React.createElement('View', { testID: `icon-${name}` }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
     React.createElement('Pressable', { onPress, testID: `icon-button-${name}` }),
 }));
 

@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { RevealedCheckboxList } from '@app/components/revealed-checkbox-list';
 import { Screen } from '@app/components/screen';
@@ -45,7 +45,7 @@ export const BackupPhraseSecurityChecks: React.FC<Props> = ({ onContinue }) => {
         </View>
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.continue()}
             disabled={!areAllChecked}
             onPress={onContinue}

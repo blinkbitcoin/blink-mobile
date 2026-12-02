@@ -24,17 +24,17 @@ jest.mock('@app/components/transaction-date', () => ({
   TransactionDate: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-info', () => ({
-  GaloyInfo: () => null,
+jest.mock('@app/components/atomic/blink-info', () => ({
+  BlinkInfo: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button', () =>
-  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockGaloyIconButton(),
+jest.mock('@app/components/atomic/blink-icon-button', () =>
+  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockBlinkIconButton(),
 );
-jest.mock('@app/components/atomic/galoy-primary-button', () =>
+jest.mock('@app/components/atomic/blink-primary-button', () =>
   jest
     .requireActual('../../../__tests__/helpers/transaction-detail-mocks')
-    .mockGaloyPrimaryButton(),
+    .mockBlinkPrimaryButton(),
 );
 
 jest.mock('@app/components/transaction-item', () => ({

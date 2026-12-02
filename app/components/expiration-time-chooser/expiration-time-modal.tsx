@@ -6,8 +6,8 @@ import type * as React from 'react';
 import { Platform, View } from 'react-native';
 import Modal from 'react-native-modal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GaloyIcon } from '../atomic/galoy-icon';
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
+import { BlinkIcon } from '../atomic/blink-icon';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
 
 export type ExpirationTimeModalProps = {
   value?: string | number;
@@ -73,7 +73,7 @@ export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
       >
         <View style={styles.headerContainer}>
           <Text type={'h1'}>{LL.common.expirationTime()}</Text>
-          <GaloyIconButton iconOnly={true} size={'medium'} name="close" onPress={close} />
+          <BlinkIconButton iconOnly={true} size={'medium'} name="close" onPress={close} />
         </View>
         {expirationList.map(({ name, minutes }) => (
           <ListItem
@@ -82,7 +82,7 @@ export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
             bottomDivider
           >
             {value === minutes ? (
-              <GaloyIcon name="check-circle" size={18} color={colors._green} />
+              <BlinkIcon name="check-circle" size={18} color={colors._green} />
             ) : (
               <View style={styles.emptySpacer} />
             )}

@@ -33,7 +33,7 @@
         "loadError": "Impossibile caricare le tue chiavi API. Riprova più tardi.",
         "done": "Fatto"
     },
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "Ricevi il pagamento utilizzando:",
         "buttonTitle": "Imposta il tuo indirizzo",
         "yourLightningAddress": "Il tuo indirizzo Lightning",

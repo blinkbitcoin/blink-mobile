@@ -1,4 +1,4 @@
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { IconHero } from '@app/components/icon-hero';
 import type { UserContact } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
@@ -45,7 +45,7 @@ export const ContactsDetailScreenJSX: React.FC<ContactDetailScreenProps> = ({ co
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -65,7 +65,7 @@ export const ContactsDetailScreenJSX: React.FC<ContactDetailScreenProps> = ({ co
       <View style={styles.body}>
         <ContactTransactions contact={contact} />
         <View style={styles.sendContainer}>
-          <GaloyIconButton
+          <BlinkIconButton
             name={'send'}
             size="large"
             text={LL.HomeScreen.send()}

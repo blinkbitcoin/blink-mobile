@@ -9,14 +9,7 @@ import {
   removeThrough,
   writeThrough,
 } from './secure-store-migration';
-
-// The keychain slot and the legacy persisted-blob field share this name.
-// Pinned forever: existing installs already store entries under it.
-const GALOY_AUTH_TOKEN_KEY = 'galoyAuthToken';
-// Type-level handle so other modules can pin their own copy of the literal to
-// this one at compile time without a runtime import (specs mock this module
-// wholesale, which would erase a runtime named export).
-export type GaloyAuthTokenKey = typeof GALOY_AUTH_TOKEN_KEY;
+import { AUTH_TOKEN_KEYCHAIN_SLOT } from './stored-names';
 
 /**
  * The outcome of a keychain read, with "nothing stored" kept distinct from
@@ -86,7 +79,8 @@ export default class KeyStoreWrapper {
    *  erased — see getPinFailureState. */
   private static readonly LEGACY_PIN_ATTEMPTS = 'pinAttempts';
   private static readonly SESSION_PROFILES = 'sessionProfiles';
-  private static readonly ACTIVE_TOKEN = GALOY_AUTH_TOKEN_KEY;
+  // Existing installs hold the token under this slot name; see stored-names.ts.
+  private static readonly ACTIVE_TOKEN = AUTH_TOKEN_KEYCHAIN_SLOT;
   private static readonly MNEMONIC = 'mnemonic';
   private static readonly MNEMONIC_NETWORK = 'mnemonic_network';
 

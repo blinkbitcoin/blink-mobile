@@ -3,7 +3,7 @@
 import type { BaseTranslation } from '../i18n-types';
 
 const en: BaseTranslation = {
-  GaloyAddressScreen: {
+  BlinkAddressScreen: {
     title: 'Receive payment by using:',
     buttonTitle: 'Set your address',
     yourLightningAddress: 'Your Lightning address',

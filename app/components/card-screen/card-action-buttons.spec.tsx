@@ -38,8 +38,8 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button/galoy-icon-button', () => ({
-  GaloyIconButton: ({
+jest.mock('@app/components/atomic/blink-icon-button/blink-icon-button', () => ({
+  BlinkIconButton: ({
     text,
     onPress,
   }: {

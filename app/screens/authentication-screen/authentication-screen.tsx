@@ -1,5 +1,5 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { recordAppError } from '@app/utils/error-reporting';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
@@ -103,7 +103,7 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
 
   if (isPinEnabled) {
     PinButtonContent = (
-      <GaloySecondaryButton
+      <BlinkSecondaryButton
         title={LL.AuthenticationScreen.usePin()}
         onPress={() =>
           navigation.navigate('pin', {
@@ -122,7 +122,7 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
     AlternateContent = (
       <>
         {PinButtonContent}
-        <GaloySecondaryButton
+        <BlinkSecondaryButton
           title={LL.common.logout()}
           onPress={confirmLogout}
           containerStyle={styles.buttonContainer}
@@ -131,7 +131,7 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
     );
   } else if (screenPurpose === AuthenticationScreenPurpose.TurnOnAuthentication) {
     AlternateContent = (
-      <GaloySecondaryButton
+      <BlinkSecondaryButton
         title={LL.AuthenticationScreen.skip()}
         onPress={() => navigation.replace('Primary')}
         containerStyle={styles.buttonContainer}
@@ -157,7 +157,7 @@ export const AuthenticationScreen: React.FC<Props> = ({ route }) => {
           </View>
         </View>
         <View style={styles.bottom}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={buttonTitle}
             onPress={attemptAuthentication}
             containerStyle={styles.buttonContainer}

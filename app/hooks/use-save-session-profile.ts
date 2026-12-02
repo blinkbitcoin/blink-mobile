@@ -38,7 +38,7 @@ export const useSaveSessionProfile = () => {
     saveToken,
     appConfig: {
       token: currentToken,
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 

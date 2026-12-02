@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { InviteModal } from '@app/components/invite-modal';
 import { PressableCard } from '@app/components/pressable-card';
 import { getInviteLink } from '@app/config/appinfo';
@@ -55,8 +55,8 @@ export const InviteFriendsCard = () => {
         <InviteModal isVisible={isInviteModalVisible} setIsVisible={setIsInviteModalVisible} />
         <Text type="p1">{LL.Circles.inviteFriends()}</Text>
         <View style={styles.iconContainer}>
-          <GaloyIconButton name="share" size="medium" iconOnly onPress={share} />
-          <GaloyIconButton name="qr-code" size="medium" iconOnly onPress={openInviteModal} />
+          <BlinkIconButton name="share" size="medium" iconOnly onPress={share} />
+          <BlinkIconButton name="qr-code" size="medium" iconOnly onPress={openInviteModal} />
         </View>
       </View>
     </PressableCard>

@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -98,7 +98,7 @@ const KeypadKey: React.FC<KeypadKeyProps> = ({ keyValue, onPress, disabled }) =>
       {...testProps(`${KEY_TEST_ID_PREFIX}-${keyValue}`)}
     >
       {isBackspace ? (
-        <GaloyIcon name="back-space" size={28} color={iconColor} />
+        <BlinkIcon name="back-space" size={28} color={iconColor} />
       ) : (
         <Text style={textStyle}>{keyValue}</Text>
       )}

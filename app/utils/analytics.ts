@@ -1,5 +1,5 @@
 /* eslint-disable camelcase */
-import type { GaloyInstanceName } from '@app/config/galoy-instances';
+import type { BlinkInstanceName } from '@app/config/blink-instances';
 import type {
   PaymentSendResult,
   PhoneCodeChannelType,
@@ -15,7 +15,7 @@ export const logRequestAuthCode = ({
   instance,
   channel,
 }: {
-  instance: GaloyInstanceName;
+  instance: BlinkInstanceName;
   channel: PhoneCodeChannelType;
 }) => {
   analytics().logEvent('request_auth_code', { instance, channel });

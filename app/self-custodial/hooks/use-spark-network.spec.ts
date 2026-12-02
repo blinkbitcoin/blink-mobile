@@ -10,7 +10,7 @@ jest.mock('@app/hooks/use-app-config', () => ({
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 
 const renderForInstance = async (id: string): Promise<Network> => {
-  mockUseAppConfig.mockReturnValue({ appConfig: { galoyInstance: { id } } });
+  mockUseAppConfig.mockReturnValue({ appConfig: { blinkInstance: { id } } });
   return (await renderHook(() => useSparkNetwork())).result.current;
 };
 

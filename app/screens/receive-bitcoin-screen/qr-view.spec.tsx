@@ -40,14 +40,14 @@ jest.mock('@app/components/animations', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-tertiary-button', () => {
+jest.mock('@app/components/atomic/blink-tertiary-button', () => {
   const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    GaloyTertiaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
+    BlinkTertiaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
       React.createElement(
         'Button',
         { testID: 'tertiary-button', onPress },

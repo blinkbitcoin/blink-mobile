@@ -21,16 +21,16 @@ jest.mock('@app/graphql/generated', () => ({
 
 /** The primary button is composite, so it is wrapped in a host element that carries the
  *  props the screen hands it; the real button still renders inside and takes the presses. */
-jest.mock('@app/components/atomic/galoy-primary-button', () => {
+jest.mock('@app/components/atomic/blink-primary-button', () => {
   const ReactActual = jest.requireActual<typeof import('react')>('react');
-  const actual = jest.requireActual('@app/components/atomic/galoy-primary-button');
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
   return {
     ...actual,
-    GaloyPrimaryButton: (props: Record<string, unknown>) =>
+    BlinkPrimaryButton: (props: Record<string, unknown>) =>
       ReactActual.createElement(
         'View',
-        { testID: 'mock-galoy-primary-button', buttonProps: props },
-        ReactActual.createElement(actual.GaloyPrimaryButton, props),
+        { testID: 'mock-blink-primary-button', buttonProps: props },
+        ReactActual.createElement(actual.BlinkPrimaryButton, props),
       ),
   };
 });
@@ -61,7 +61,7 @@ const renderScreen = async (params: Params) =>
   );
 
 const primaryButton = () => ({
-  props: screen.getByTestId('mock-galoy-primary-button').props.buttonProps,
+  props: screen.getByTestId('mock-blink-primary-button').props.buttonProps,
 });
 
 const typeEmail = async (email: string) => {

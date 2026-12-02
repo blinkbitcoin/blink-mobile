@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import BlinkSliderButton from '@app/components/atomic/blink-slider-button/blink-slider-button';
 import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency-pill';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import GaloySliderButton from '@app/components/atomic/galoy-slider-button/galoy-slider-button';
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
 import { PaymentDestinationDisplay } from '@app/components/payment-destination-display';
 import { Screen } from '@app/components/screen';
@@ -486,7 +486,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
               onPress={handleCopyToClipboard}
               hitSlop={30}
             >
-              <GaloyIcon name={'copy-paste'} size={18} color={colors.primary} />
+              <BlinkIcon name={'copy-paste'} size={18} color={colors.primary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -600,7 +600,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         <View style={styles.buttonContainer}>
           <GestureDetector gesture={sliderAreaPan}>
             <View style={styles.sliderContainer}>
-              <GaloySliderButton
+              <BlinkSliderButton
                 isLoading={sendPaymentLoading || isVerifying}
                 initialText={LL.SendBitcoinConfirmationScreen.slideToConfirm()}
                 loadingText={LL.SendBitcoinConfirmationScreen.slideConfirming()}

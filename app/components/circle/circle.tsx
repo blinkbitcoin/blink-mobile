@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { forwardRef, useImperativeHandle } from 'react';
@@ -90,7 +90,7 @@ export const Circle = forwardRef<CircleRef, CircleProps>(
             <View style={styles.helpBtn}>
               {helpBtnModal}
               <TouchableOpacity onPress={helpBtnModalEnable}>
-                <GaloyIcon name="question" size={23} color={colors.primary} />
+                <BlinkIcon name="question" size={23} color={colors.primary} />
               </TouchableOpacity>
             </View>
           )}

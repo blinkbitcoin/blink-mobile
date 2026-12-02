@@ -16,9 +16,9 @@ jest.mock('@rn-vui/themed', () => ({
     factory({ colors: { grey4: 'grey4', grey5: 'grey5', primary: 'primary' } }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, ...props }: { name: string }) => (
-    <View {...props} testID={`galoy-icon-${name}`} />
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, ...props }: { name: string }) => (
+    <View {...props} testID={`blink-icon-${name}`} />
   ),
 }));
 
@@ -53,7 +53,7 @@ describe('CurrencyKeyboard', () => {
   it('renders backspace icon', async () => {
     const { getByTestId } = await render(<CurrencyKeyboard onPress={mockOnPress} />);
 
-    expect(getByTestId('galoy-icon-back-space')).toBeTruthy();
+    expect(getByTestId('blink-icon-back-space')).toBeTruthy();
   });
 
   it('calls onPress when numeric key is pressed', async () => {
@@ -249,7 +249,7 @@ describe('CurrencyKeyboard key styles', () => {
   it('draws the backspace icon in the primary color', async () => {
     const { getByTestId } = await render(<CurrencyKeyboard onPress={jest.fn()} />);
 
-    expect(getByTestId('galoy-icon-back-space').props.color).toBe('primary');
+    expect(getByTestId('blink-icon-back-space').props.color).toBe('primary');
   });
 });
 

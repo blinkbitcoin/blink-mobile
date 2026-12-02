@@ -67,8 +67,8 @@ jest.mock('@app/components/currency-keyboard', () => ({
   },
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({
     title,
     disabled,
     onPress,
@@ -95,10 +95,10 @@ jest.mock('@app/components/atomic/currency-pill/currency-pill', () => ({
   },
 }));
 
-jest.mock('@app/components/atomic/galoy-icon/galoy-icon', () => ({
-  GaloyIcon: ({ name }: { name: string }) => {
+jest.mock('@app/components/atomic/blink-icon/blink-icon', () => ({
+  BlinkIcon: ({ name }: { name: string }) => {
     const ReactNative = jest.requireActual('react-native');
-    return <ReactNative.View testID={`galoy-icon-${name}`} />;
+    return <ReactNative.View testID={`blink-icon-${name}`} />;
   },
 }));
 
@@ -141,7 +141,7 @@ describe('AmountInputScreenUI', () => {
   it('renders single row when no secondary currency', async () => {
     const { queryByTestId } = await render(<AmountInputScreenUI {...defaultProps} />);
 
-    expect(queryByTestId('galoy-icon-transfer')).toBeNull();
+    expect(queryByTestId('blink-icon-transfer')).toBeNull();
   });
 
   it('renders dual rows when secondary exists', async () => {
@@ -155,7 +155,7 @@ describe('AmountInputScreenUI', () => {
       />,
     );
 
-    expect(getByTestId('galoy-icon-transfer')).toBeTruthy();
+    expect(getByTestId('blink-icon-transfer')).toBeTruthy();
   });
 
   it('toggle button calls onToggleCurrency on press', async () => {
@@ -168,14 +168,14 @@ describe('AmountInputScreenUI', () => {
       />,
     );
 
-    await fireEvent.press(getByTestId('galoy-icon-transfer'));
+    await fireEvent.press(getByTestId('blink-icon-transfer'));
     expect(mockOnToggleCurrency).toHaveBeenCalledTimes(1);
   });
 
   it('does not render error text when no error message', async () => {
     const { getByTestId } = await render(<AmountInputScreenUI {...defaultProps} />);
 
-    expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+    expect(getByTestId('blink-icon-warning')).toBeTruthy();
   });
 
   it('renders error message text', async () => {

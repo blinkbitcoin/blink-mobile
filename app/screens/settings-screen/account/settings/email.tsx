@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useUserEmailDeleteMutation } from '@app/graphql/generated';
 import { useEmailReverification } from '@app/hooks/use-email-reverification';
 import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
@@ -85,10 +85,10 @@ export const EmailSetting: React.FC = () => {
   const RightIcon = email ? (
     emailVerified ? (
       bothEmailAndPhoneVerified ? (
-        <GaloyIcon name="close" size={20} color={colors.red} />
+        <BlinkIcon name="close" size={20} color={colors.red} />
       ) : null
     ) : (
-      <GaloyIcon name="refresh" size={20} color={colors.primary} />
+      <BlinkIcon name="refresh" size={20} color={colors.primary} />
     )
   ) : undefined;
 
@@ -97,7 +97,7 @@ export const EmailSetting: React.FC = () => {
       loading={loading}
       spinner={emDelLoading || reverifying}
       title={title(email, emailVerified, LL)}
-      leftGaloyIcon="email-add"
+      leftBlinkIcon="email-add"
       action={email ? null : () => navigate('emailRegistrationInitiate')}
       rightIcon={RightIcon}
       rightIconAction={rightIconAction}

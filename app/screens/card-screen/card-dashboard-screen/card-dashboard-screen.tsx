@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BackendFeatureGate } from '@app/components/backend-feature-gate';
 import { BlinkCard } from '@app/components/blink-card';
 import {
@@ -71,7 +71,7 @@ const CardDashboardScreenContent: React.FC = () => {
     navigation.setOptions(
       headerRightNoGlass(() => (
         <TouchableOpacity style={styles.headerRight} onPress={handleSettingsPress}>
-          <GaloyIcon name="settings" size={24} color={colors.black} />
+          <BlinkIcon name="settings" size={24} color={colors.black} />
         </TouchableOpacity>
       )),
     );
@@ -205,7 +205,7 @@ export const CardDashboardScreen: React.FC = () => {
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureCard()}
-      icon={<GaloyIcon name="physical-card" size={64} />}
+      icon={<BlinkIcon name="physical-card" size={64} />}
     >
       <CardDashboardScreenContent />
     </BackendFeatureGate>

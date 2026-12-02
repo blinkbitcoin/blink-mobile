@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useEffectiveDisplayCurrency } from '@app/hooks/use-effective-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { getPosUrl } from '@app/utils/pay-links';
@@ -37,8 +37,8 @@ export const AccountPOS: React.FC = () => {
       loading={loading || displayCurrencyLoading}
       title={LL.SettingsScreen.pos()}
       subtitleShorter={username.length > 22}
-      leftGaloyIcon="calculator"
-      rightIcon={<GaloyIcon name="arrow-square-out" size={20} color={colors.primary} />}
+      leftBlinkIcon="calculator"
+      rightIcon={<BlinkIcon name="arrow-square-out" size={20} color={colors.primary} />}
       action={() => {
         Linking.openURL(pos);
       }}

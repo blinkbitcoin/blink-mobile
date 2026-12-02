@@ -17,8 +17,8 @@ jest.mock('react-native-permissions', () => ({
 }));
 
 const mockIcon = jest.fn();
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: Record<string, unknown>) => {
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: Record<string, unknown>) => {
     mockIcon(props);
     return null;
   },

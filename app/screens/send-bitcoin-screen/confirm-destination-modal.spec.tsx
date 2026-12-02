@@ -16,7 +16,7 @@ jest.mock('@app/hooks', () => ({
   ...jest.requireActual('@app/hooks'),
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: { lnAddressHostname: 'blink.sv', name: 'Blink' },
+      blinkInstance: { lnAddressHostname: 'blink.sv', name: 'Blink' },
     },
   }),
 }));

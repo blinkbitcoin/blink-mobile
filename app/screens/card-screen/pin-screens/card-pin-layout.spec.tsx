@@ -43,8 +43,8 @@ jest.mock('@app/components/screen', () => ({
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({
     name,
     size,
     color,
@@ -55,14 +55,14 @@ jest.mock('@app/components/atomic/galoy-icon', () => ({
     backgroundColor: string;
     containerSize: number;
   }) => (
-    <View testID={`galoy-icon-${name}`} accessibilityHint={`${size}-${color}`}>
+    <View testID={`blink-icon-${name}`} accessibilityHint={`${size}-${color}`}>
       <RNText>{name}</RNText>
     </View>
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
     <View testID="primary-button">
       <RNText onPress={onPress}>{title}</RNText>
     </View>
@@ -158,7 +158,7 @@ describe('CardPinLayout', () => {
     it('renders the key icon', async () => {
       const { getByTestId } = await render(<CardPinLayout {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-key-outline')).toBeTruthy();
+      expect(getByTestId('blink-icon-key-outline')).toBeTruthy();
     });
 
     it('renders the steps progress bar', async () => {

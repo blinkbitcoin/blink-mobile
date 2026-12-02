@@ -7,7 +7,7 @@ import {
   useBtcMapPlaceNames,
   useBtcMapPlaces,
 } from '@app/btcmap';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { updateMapLastCoords } from '@app/graphql/client-only-query';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { getUserRegion, LOCATION_PERMISSION } from '@app/screens/map-screen/functions';
@@ -355,7 +355,7 @@ export default function MapComponent({
 
       {hasError && (
         <Pressable style={styles.statusPill} onPress={refresh}>
-          <GaloyIcon name="warning" size={16} color={colors.error} />
+          <BlinkIcon name="warning" size={16} color={colors.error} />
           <Text style={styles.statusText}>{LL.MapScreen.placesError()}</Text>
           <Text style={styles.retryText}>{LL.common.tryAgain()}</Text>
         </Pressable>

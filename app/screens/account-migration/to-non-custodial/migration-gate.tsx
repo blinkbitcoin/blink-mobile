@@ -1,5 +1,5 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { DollarBalanceMigrationModal } from '@app/components/dollar-balance-migration-modal';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -251,11 +251,11 @@ export const MigrationGate: React.FC = () => {
     return (
       <Screen preset="fixed" headerShown={false}>
         <View style={styles.messageContainer}>
-          <GaloyIcon name="warning" size={64} color={colors.warning} />
+          <BlinkIcon name="warning" size={64} color={colors.warning} />
           <Text type="p1" style={styles.messageText}>
             {LL.errors.generic()}
           </Text>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.tryAgain()}
             onPress={retryGateData}
             loading={isRetrying}

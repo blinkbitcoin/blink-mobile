@@ -23,7 +23,7 @@ export const AccountLevelSetting: React.FC = () => {
   return (
     <SettingsRow
       title={`${LL.common.yourAccount()}: ${accountTypeLabel}`}
-      leftGaloyIcon="user"
+      leftBlinkIcon="user"
       action={() => {
         navigate('accountScreen');
       }}

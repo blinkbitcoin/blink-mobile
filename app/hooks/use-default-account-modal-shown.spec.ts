@@ -14,8 +14,8 @@ jest.mock('@app/store/persistent-state', () => ({
 
 const baseState: PersistentState = {
   schemaVersion: 21,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 describe('useDefaultAccountModalShown', () => {

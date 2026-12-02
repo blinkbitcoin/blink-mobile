@@ -21,7 +21,7 @@ export const ApiAccessSetting: React.FC = () => {
   return (
     <SettingsRow
       title={LL.SettingsScreen.apiAcess()}
-      leftGaloyIcon="document-outline"
+      leftBlinkIcon="document-outline"
       action={() => navigate('apiScreen')}
     />
   );

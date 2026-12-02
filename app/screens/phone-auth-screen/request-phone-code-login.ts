@@ -106,7 +106,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
 
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 
@@ -189,7 +189,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
         } as const;
         resetValidationData();
         logRequestAuthCode({
-          instance: appConfig.galoyInstance.id,
+          instance: appConfig.blinkInstance.id,
           channel: phoneCodeChannel,
         });
 
@@ -251,7 +251,7 @@ export const useRequestPhoneCodeLogin = (): UseRequestPhoneCodeReturn => {
     };
 
     const skipRequestPhoneCode =
-      appConfig.galoyInstance.name === 'Local' || appConfig.galoyInstance.name === 'Staging';
+      appConfig.blinkInstance.name === 'Local' || appConfig.blinkInstance.name === 'Staging';
 
     if (skipRequestPhoneCode) {
       // oxlint-disable-next-line react/set-state-in-effect -- this effect drives the request state machine off the captcha SDK's results and the publicly settable status (setStatus(CompletingCaptchaOrAppcheck) must still resolve here); moving it into the submit handler would change that contract

@@ -24,16 +24,16 @@ jest.mock('@app/components/screen', () => ({
   Screen: ({ children }: { children: React.ReactNode }) => <View>{children}</View>,
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`} accessibilityHint={color}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, color }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`} accessibilityHint={color}>
       <Text>{name}</Text>
     </View>
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({
     title,
     onPress,
     disabled,
@@ -99,7 +99,7 @@ describe('SteppedCardLayout', () => {
     it('displays icon', async () => {
       const { getByTestId } = await render(<SteppedCardLayout {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-report-flag')).toBeTruthy();
+      expect(getByTestId('blink-icon-report-flag')).toBeTruthy();
     });
 
     it('displays title', async () => {
@@ -193,14 +193,14 @@ describe('SteppedCardLayout', () => {
         <SteppedCardLayout {...defaultProps} iconColor="#00FF00" />,
       );
 
-      const icon = getByTestId('galoy-icon-report-flag');
+      const icon = getByTestId('blink-icon-report-flag');
       expect(icon.props.accessibilityHint).toBe('#00FF00');
     });
 
     it('uses primary color by default', async () => {
       const { getByTestId } = await render(<SteppedCardLayout {...defaultProps} />);
 
-      const icon = getByTestId('galoy-icon-report-flag');
+      const icon = getByTestId('blink-icon-report-flag');
       expect(icon.props.accessibilityHint).toBe('#3B82F6');
     });
   });

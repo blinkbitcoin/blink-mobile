@@ -63,7 +63,7 @@ let mockGeetest: MockGeetest = { loadingRegisterCaptcha: false };
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: { id: 'Main', name: mockInstanceName, authUrl: 'https://auth.test' },
+      blinkInstance: { id: 'Main', name: mockInstanceName, authUrl: 'https://auth.test' },
     },
     saveToken: jest.fn(),
   }),

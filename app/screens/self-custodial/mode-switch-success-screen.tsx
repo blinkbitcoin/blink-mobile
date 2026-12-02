@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { Screen } from '@app/components/screen';
 import { CompletedTextAnimation, SuccessIconAnimation } from '@app/components/success-animation';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -36,7 +36,7 @@ export const ModeSwitchSuccessScreen = () => {
     <Screen preset="scroll" style={styles.screen} headerShown={false}>
       <View style={styles.container}>
         <SuccessIconAnimation>
-          <GaloyIcon name={'payment-success'} size={128} />
+          <BlinkIcon name={'payment-success'} size={128} />
         </SuccessIconAnimation>
         <CompletedTextAnimation>
           <Text type="h2" style={styles.successText}>

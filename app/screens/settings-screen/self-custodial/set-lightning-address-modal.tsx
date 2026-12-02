@@ -16,7 +16,7 @@ export const SetSelfCustodialLightningAddressModal = ({
   const network = useSparkNetwork();
   const {
     appConfig: {
-      galoyInstance: { name: bankName },
+      blinkInstance: { name: bankName },
     },
   } = useAppConfig();
   const { lnAddress, error, loading, setLnAddress, register } =

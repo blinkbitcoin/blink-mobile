@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useLevel1DailyLimit } from '@app/hooks';
 
@@ -49,7 +49,7 @@ export const TrialAccountLimitsModal: React.FC<TrialAccountLimitsModalProps> = (
     <CustomModal
       isVisible={isVisible}
       toggleModal={closeModal}
-      image={<GaloyIcon name="upgrade" color={colors.primary} size={100} />}
+      image={<BlinkIcon name="upgrade" color={colors.primary} size={100} />}
       title={LL.GetStartedScreen.trialAccountLimits.modalTitle()}
       titleFontSize={21}
       body={

@@ -60,7 +60,7 @@ export const useTelegramLogin = (phone: string, onboarding: boolean = false) => 
 
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 

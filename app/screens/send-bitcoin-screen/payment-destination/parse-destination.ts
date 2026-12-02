@@ -1,5 +1,5 @@
 import {
-  type Network as NetworkGaloyClient,
+  type Network as NetworkBlinkClient,
   PaymentType,
   parsePaymentDestination,
 } from '@blinkbitcoin/blink-client';
@@ -34,7 +34,7 @@ export const parseDestination = async ({
   const intraledgerDomains = canPayIntraledger ? lnurlDomains : [];
   const parsedDestination = parsePaymentDestination({
     destination,
-    network: bitcoinNetwork as NetworkGaloyClient,
+    network: bitcoinNetwork as NetworkBlinkClient,
     lnAddressDomains: lnurlDomains,
     inputSource,
     displayCurrency,

@@ -1,5 +1,5 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { StepsProgressBar } from '@app/components/steps-progress-bar';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -48,7 +48,7 @@ export const SteppedCardLayout: React.FC<SteppedCardLayoutProps> = ({
         </View>
 
         <View style={styles.headerSection}>
-          <GaloyIcon
+          <BlinkIcon
             name={icon}
             size={34}
             color={resolvedIconColor}
@@ -66,7 +66,7 @@ export const SteppedCardLayout: React.FC<SteppedCardLayoutProps> = ({
       </ScrollView>
 
       <View style={styles.buttonContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={buttonLabel}
           onPress={onButtonPress}
           disabled={isButtonDisabled || loading}

@@ -1,4 +1,4 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useState } from 'react';
@@ -50,7 +50,7 @@ export const SettingItemRow: React.FC<SettingItemRowProps> = ({
 
   const renderLeftIcon = () => {
     if (leftIcon) {
-      return <GaloyIcon name={leftIcon} size={leftIconSize} color={iconColor} />;
+      return <BlinkIcon name={leftIcon} size={leftIconSize} color={iconColor} />;
     }
     return null;
   };
@@ -63,7 +63,7 @@ export const SettingItemRow: React.FC<SettingItemRowProps> = ({
         {subtitle && <Text style={[styles.subtitle, subtitleStyle]}>{subtitle}</Text>}
       </View>
       {rightIcon && (
-        <GaloyIcon name={rightIcon} size={ICON_SIZE} color={rightIconColor ?? colors.primary} />
+        <BlinkIcon name={rightIcon} size={ICON_SIZE} color={rightIconColor ?? colors.primary} />
       )}
     </>
   );

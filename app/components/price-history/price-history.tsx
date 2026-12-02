@@ -23,7 +23,7 @@ import Reanimated, {
   useDerivedValue,
 } from 'react-native-reanimated';
 import { CartesianChart, Line, useChartPressState } from 'victory-native';
-import { GaloyErrorBox } from '../atomic/galoy-error-box';
+import { BlinkErrorBox } from '../atomic/blink-error-box';
 
 const GraphRange = {
   ONE_DAY: 'ONE_DAY',
@@ -213,7 +213,7 @@ export const PriceHistory = () => {
           onPress={() => setGraphRange(GraphRange.FIVE_YEARS)}
         />
       </View>
-      {error && <GaloyErrorBox errorMessage={error.message} />}
+      {error && <BlinkErrorBox errorMessage={error.message} />}
     </View>
   );
 };

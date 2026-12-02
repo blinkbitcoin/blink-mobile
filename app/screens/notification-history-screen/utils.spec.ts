@@ -1,6 +1,6 @@
-import { icons } from '@app/components/atomic/galoy-icon';
+import { icons } from '@app/components/atomic/blink-icon';
 import { Icon } from '@app/graphql/generated';
-import { timeAgo, toGaloyIconName } from '@app/screens/notification-history-screen/utils';
+import { timeAgo, toBlinkIconName } from '@app/screens/notification-history-screen/utils';
 
 import { UNMAPPED_ICON } from '../../../__tests__/screens/notification-history-screen/helpers';
 
@@ -11,24 +11,24 @@ const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 60 * SECONDS_PER_MINUTE;
 const SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR;
 
-describe('toGaloyIconName', () => {
+describe('toBlinkIconName', () => {
   it('replaces every underscore of the enum value', () => {
-    expect(toGaloyIconName(Icon.WarningWithBackground)).toBe('warning-with-background');
-    expect(toGaloyIconName(Icon.CloseCrossWithBackground)).toBe('close-cross-with-background');
+    expect(toBlinkIconName(Icon.WarningWithBackground)).toBe('warning-with-background');
+    expect(toBlinkIconName(Icon.CloseCrossWithBackground)).toBe('close-cross-with-background');
   });
 
   it('returns the mapped name for a single word enum value', () => {
-    expect(toGaloyIconName(Icon.Bell)).toBe('bell');
+    expect(toBlinkIconName(Icon.Bell)).toBe('bell');
   });
 
   it('returns undefined for an icon the app has no asset for', () => {
     expect(UNMAPPED_ICON.toLowerCase() in icons).toBe(false);
-    expect(toGaloyIconName(UNMAPPED_ICON)).toBeUndefined();
+    expect(toBlinkIconName(UNMAPPED_ICON)).toBeUndefined();
   });
 
   it('returns undefined when the notification carries no icon', () => {
-    expect(toGaloyIconName(null)).toBeUndefined();
-    expect(toGaloyIconName(undefined)).toBeUndefined();
+    expect(toBlinkIconName(null)).toBeUndefined();
+    expect(toBlinkIconName(undefined)).toBeUndefined();
   });
 });
 

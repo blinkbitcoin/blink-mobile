@@ -1,7 +1,7 @@
 import Logo from '@app/assets/logo/blink-logo-icon.png';
 import { usePressScale } from '@app/components/animations';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import { SuccessIconAnimation } from '@app/components/success-animation';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -124,7 +124,7 @@ const QRViewBase: React.FC<Props> = ({
       return (
         <View {...testProps('Success Icon')} style={[styles.container, style]}>
           <SuccessIconAnimation>
-            <GaloyIcon name="payment-success" size={128} />
+            <BlinkIcon name="payment-success" size={128} />
           </SuccessIconAnimation>
         </View>
       );
@@ -188,7 +188,7 @@ const QRViewBase: React.FC<Props> = ({
           <Text type="p2" style={styles.expiredInvoice}>
             {LL.ReceiveScreen.invoiceHasExpired()}
           </Text>
-          <GaloyTertiaryButton
+          <BlinkTertiaryButton
             title={LL.ReceiveScreen.regenerateInvoiceButtonTitle()}
             onPress={regenerateInvoiceFn}
           />
@@ -202,7 +202,7 @@ const QRViewBase: React.FC<Props> = ({
           <Text type="p2" style={styles.cantUsePayCodeText}>
             {LL.ReceiveScreen.setUsernameToAcceptViaPaycode()}
           </Text>
-          <GaloyTertiaryButton
+          <BlinkTertiaryButton
             title={LL.ReceiveScreen.setUsernameButtonTitle()}
             onPress={toggleIsSetLightningAddressModalVisible}
           />

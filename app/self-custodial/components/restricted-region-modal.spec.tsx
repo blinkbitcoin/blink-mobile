@@ -6,10 +6,10 @@ import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { InAppBrowser } from 'react-native-inappbrowser-reborn';
 
-const mockGaloyIcon = jest.fn();
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: { name: string; color?: string }) => {
-    mockGaloyIcon(props);
+const mockBlinkIcon = jest.fn();
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: { name: string; color?: string }) => {
+    mockBlinkIcon(props);
     return null;
   },
 }));
@@ -80,7 +80,7 @@ describe('RestrictedRegionModal', () => {
   it('tints the icon with the theme primary', async () => {
     await renderModal(jest.fn());
 
-    expect(mockGaloyIcon).toHaveBeenCalledWith(
+    expect(mockBlinkIcon).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'warning',
         color: mockThemeColors.mock.lastCall?.[0]?.primary,

@@ -103,7 +103,7 @@ jest.mock('@app/hooks/use-clipboard', () => ({
 
 jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
-    persistentState: { galoyInstance: { id: 'Main' } },
+    persistentState: { blinkInstance: { id: 'Main' } },
     updateState: jest.fn(),
   }),
 }));
@@ -180,11 +180,11 @@ jest.mock('@app/components/hidden-balance-placeholder/hidden-balance-placeholder
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => {
+jest.mock('@app/components/atomic/blink-icon', () => {
   const ReactActual = jest.requireActual('react');
   const { Text } = jest.requireActual('react-native');
   return {
-    GaloyIcon: ({ name }: { name: string }) =>
+    BlinkIcon: ({ name }: { name: string }) =>
       ReactActual.createElement(Text, null, `icon:${name}`),
   };
 });
@@ -194,22 +194,22 @@ jest.mock('@app/components/atomic/currency-pill', () => ({
   useEqualPillWidth: () => ({ widthStyle: {}, onPillLayout: () => undefined }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => {
+jest.mock('@app/components/atomic/blink-primary-button', () => {
   const ReactActual = jest.requireActual('react');
   const { Text } = jest.requireActual('react-native');
   return {
-    GaloyPrimaryButton: (props: { title: string }) => {
+    BlinkPrimaryButton: (props: { title: string }) => {
       mockCapture('nextButton', props);
       return ReactActual.createElement(Text, null, props.title);
     },
   };
 });
 
-jest.mock('@app/components/atomic/galoy-tertiary-button', () => {
+jest.mock('@app/components/atomic/blink-tertiary-button', () => {
   const ReactActual = jest.requireActual('react');
   const { Pressable, Text } = jest.requireActual('react-native');
   return {
-    GaloyTertiaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
+    BlinkTertiaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
       ReactActual.createElement(
         Pressable,
         { onPress },

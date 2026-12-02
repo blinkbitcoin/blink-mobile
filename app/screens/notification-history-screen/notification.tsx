@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BLINK_DEEP_LINK_PREFIX } from '@app/config';
 import type { StatefulNotification } from '@app/graphql/generated';
 import { Icon, makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -6,7 +6,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
-import { timeAgo, toGaloyIconName } from './utils';
+import { timeAgo, toBlinkIconName } from './utils';
 
 /** Only the fields this row renders, so a field the schema adds (and the query
  * does not select) never makes the query's nodes unassignable to it. */
@@ -34,7 +34,7 @@ export const Notification: React.FC<NotificationProps> = ({
     setIsAcknowledged(true);
   }
 
-  const iconName = toGaloyIconName(icon);
+  const iconName = toBlinkIconName(icon);
   const iconColor = isAcknowledged ? colors.grey2 : colors.black;
 
   return (
@@ -47,7 +47,7 @@ export const Notification: React.FC<NotificationProps> = ({
     >
       <View style={styles.container}>
         {iconName ? (
-          <GaloyIcon name={iconName} color={iconColor} size={26} />
+          <BlinkIcon name={iconName} color={iconColor} size={26} />
         ) : (
           <Icon
             type="ionicon"

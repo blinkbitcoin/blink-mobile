@@ -70,11 +70,11 @@ jest.mock('@app/components/screen', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => {
+jest.mock('@app/components/atomic/blink-icon', () => {
   const ReactActual = jest.requireActual('react');
   const { View } = jest.requireActual('react-native');
   return {
-    GaloyIcon: ({ name }: { name: string }) =>
+    BlinkIcon: ({ name }: { name: string }) =>
       ReactActual.createElement(View, { testID: `icon-${name}` }),
   };
 });

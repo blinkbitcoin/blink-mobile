@@ -1,8 +1,8 @@
 import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
 import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { SuccessActionComponent } from '@app/components/success-action';
 import { SuccessActionTag } from '@app/components/success-action/success-action';
@@ -115,11 +115,11 @@ const SuccessIconComponent: React.FC<{
   const getStatusIcon = () => {
     switch (status) {
       case 'SUCCESS':
-        return <GaloyIcon name="payment-success" size={100} />;
+        return <BlinkIcon name="payment-success" size={100} />;
       case 'QUEUED':
-        return <GaloyIcon name="payment-pending" size={100} />;
+        return <BlinkIcon name="payment-pending" size={100} />;
       case 'PENDING':
-        return <GaloyIcon name="warning" color={colors._orange} size={100} />;
+        return <BlinkIcon name="warning" color={colors._orange} size={100} />;
     }
   };
 
@@ -259,7 +259,7 @@ const HeaderSection: React.FC<{
 
   return (
     <View style={styles.headerContainer}>
-      <GaloyIconButton iconOnly size="large" name="close" onPress={onClose} />
+      <BlinkIconButton iconOnly size="large" name="close" onPress={onClose} />
     </View>
   );
 };
@@ -379,7 +379,7 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
           </View>
 
           {!isTakingScreenshot && (
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               style={styles.shareButton}
               onPress={captureAndShare}
               title={LL.common.share()}

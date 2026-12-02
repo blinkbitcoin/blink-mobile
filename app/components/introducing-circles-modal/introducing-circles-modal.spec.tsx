@@ -9,10 +9,10 @@ import type React from 'react';
 
 jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
 
-const mockGaloyIcon = jest.fn();
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: { name: string; color?: string; size?: number }) => {
-    mockGaloyIcon(props);
+const mockBlinkIcon = jest.fn();
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: { name: string; color?: string; size?: number }) => {
+    mockBlinkIcon(props);
     return null;
   },
 }));
@@ -97,7 +97,7 @@ describe('IntroducingCirclesModal', () => {
     expect(getByText(LL.Circles.introducingCircles())).toBeTruthy();
     expect(getByText(LL.Circles.circlesExplainer())).toBeTruthy();
     expect(getByText(LL.Circles.viewMyCircles())).toBeTruthy();
-    expect(mockGaloyIcon).toHaveBeenCalledWith(
+    expect(mockBlinkIcon).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'people', size: 50 }),
     );
   });

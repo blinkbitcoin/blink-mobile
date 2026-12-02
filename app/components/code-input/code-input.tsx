@@ -1,4 +1,4 @@
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
 import { testProps } from '@app/utils/testProps';
 import { useTheme } from '@react-navigation/native';
 import { Input, makeStyles, Text } from '@rn-vui/themed';
@@ -109,7 +109,7 @@ export const CodeInput: React.FC<Props> = ({
         />
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
           </View>
         )}
         {loading && (

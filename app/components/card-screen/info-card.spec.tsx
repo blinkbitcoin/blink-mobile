@@ -22,11 +22,11 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, color }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`}>
       <Text>{name}</Text>
-      <Text testID={`galoy-icon-${name}-color`}>{color}</Text>
+      <Text testID={`blink-icon-${name}-color`}>{color}</Text>
     </View>
   ),
 }));
@@ -64,7 +64,7 @@ describe('InfoCard', () => {
     it('renders the default warning icon', async () => {
       const { getByTestId } = await render(<InfoCard {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+      expect(getByTestId('blink-icon-warning')).toBeTruthy();
     });
   });
 
@@ -72,20 +72,20 @@ describe('InfoCard', () => {
     it('renders with custom icon', async () => {
       const { getByTestId } = await render(<InfoCard {...defaultProps} icon="info" />);
 
-      expect(getByTestId('galoy-icon-info')).toBeTruthy();
+      expect(getByTestId('blink-icon-info')).toBeTruthy();
     });
 
     it('renders with question icon', async () => {
       const { getByTestId } = await render(<InfoCard {...defaultProps} icon="question" />);
 
-      expect(getByTestId('galoy-icon-question')).toBeTruthy();
+      expect(getByTestId('blink-icon-question')).toBeTruthy();
     });
 
     it('uses default warning icon when not specified', async () => {
       const { getByTestId, queryByTestId } = await render(<InfoCard {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
-      expect(queryByTestId('galoy-icon-info')).toBeNull();
+      expect(getByTestId('blink-icon-warning')).toBeTruthy();
+      expect(queryByTestId('blink-icon-info')).toBeNull();
     });
   });
 
@@ -126,7 +126,7 @@ describe('InfoCard', () => {
     it('renders icon with warning color', async () => {
       const { getByTestId } = await render(<InfoCard {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-warning-color').props.children).toBe('#FFA726');
+      expect(getByTestId('blink-icon-warning-color').props.children).toBe('#FFA726');
     });
   });
 
@@ -195,12 +195,12 @@ describe('InfoCard', () => {
     it('updates icon when prop changes', async () => {
       const { getByTestId, queryByTestId, rerender } = await render(<InfoCard {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+      expect(getByTestId('blink-icon-warning')).toBeTruthy();
 
       await rerender(<InfoCard {...defaultProps} icon="info" />);
 
-      expect(getByTestId('galoy-icon-info')).toBeTruthy();
-      expect(queryByTestId('galoy-icon-warning')).toBeNull();
+      expect(getByTestId('blink-icon-info')).toBeTruthy();
+      expect(queryByTestId('blink-icon-warning')).toBeNull();
     });
   });
 

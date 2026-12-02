@@ -14,8 +14,8 @@ jest.mock('@app/self-custodial/lnurl-server-mode', () => ({
 
 let mockPersistentState: PersistentState = {
   schemaVersion: 21,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: 'sc-1',
 };
 const mockUpdateState = jest.fn();
@@ -69,8 +69,8 @@ describe('useAccountModeSync', () => {
     mockConnectedAccountId = 'sc-1';
     mockPersistentState = {
       schemaVersion: 21,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
       activeAccountId: 'sc-1',
     };
     mockSetLnurlServerMode.mockResolvedValue(undefined);

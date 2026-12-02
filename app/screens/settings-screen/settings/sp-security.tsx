@@ -24,7 +24,7 @@ export const OnDeviceSecuritySetting: React.FC = () => {
   return (
     <SettingsRow
       title={LL.common.onDeviceSecurity()}
-      leftGaloyIcon="shield"
+      leftBlinkIcon="shield"
       action={securityAction}
     />
   );

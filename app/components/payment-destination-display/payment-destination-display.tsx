@@ -23,7 +23,7 @@ export const PaymentDestinationDisplay = ({
 
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname: lnDomain },
+      blinkInstance: { lnAddressHostname: lnDomain },
     },
   } = useAppConfig();
 

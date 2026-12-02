@@ -46,7 +46,7 @@ const CustodialExportCsvRow: React.FC = () => {
       loading={loading}
       spinner={spinner}
       title={LL.common.csvExport()}
-      leftGaloyIcon="menu"
+      leftBlinkIcon="menu"
       rightIcon={'download'}
       action={handleExportCsv}
     />
@@ -76,7 +76,7 @@ const SelfCustodialExportCsvRow: React.FC = () => {
       loading={!sdk}
       spinner={spinner}
       title={LL.common.csvExport()}
-      leftGaloyIcon="menu"
+      leftBlinkIcon="menu"
       rightIcon={'download'}
       action={handleExportCsv}
     />

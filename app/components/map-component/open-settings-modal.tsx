@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -40,7 +40,7 @@ export const OpenSettingsModal = React.forwardRef<OpenSettingsElement, Record<ne
         isVisible={isVisible}
         toggleModal={() => toggleVisible(!isVisible)}
         title={LL.MapScreen.navToSettingsTitle()}
-        image={<GaloyIcon name="info" size={100} color={colors.primary3} />}
+        image={<BlinkIcon name="info" size={100} color={colors.primary3} />}
         body={
           <View style={styles.body}>
             <Text type={'p2'} style={styles.warningText}>

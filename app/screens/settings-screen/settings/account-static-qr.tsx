@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { getPrintableQrCodeUrl } from '@app/utils/pay-links';
 import { useTheme } from '@rn-vui/themed';
@@ -25,8 +25,8 @@ export const AccountStaticQR: React.FC = () => {
       loading={loading}
       title={LL.SettingsScreen.staticQr()}
       subtitleShorter={true}
-      leftGaloyIcon={<QrCodeIcon size={20} color={colors.black} />}
-      rightIcon={<GaloyIcon name="arrow-square-out" size={20} color={colors.primary} />}
+      leftBlinkIcon={<QrCodeIcon size={20} color={colors.black} />}
+      rightIcon={<BlinkIcon name="arrow-square-out" size={20} color={colors.primary} />}
       action={() => {
         Linking.openURL(qrUrl);
       }}

@@ -33,7 +33,7 @@
     "loadError": "No s'han pogut carregar les teves claus API. Torna-ho a provar més tard.",
     "done": "Fet"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Rep el pagament utilitzant:",
     "buttonTitle": "Estableix la teva adreça",
     "yourLightningAddress": "La teva adreça Lightning",

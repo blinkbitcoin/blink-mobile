@@ -1,5 +1,5 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
@@ -25,7 +25,7 @@ export const PaymentOfflineNotice: React.FC = () => {
     <Screen>
       <View style={styles.container} {...testProps('payment-offline-notice')}>
         <View style={styles.iconWrapper}>
-          <GaloyIcon name="warning" size={48} color={colors.warning} />
+          <BlinkIcon name="warning" size={48} color={colors.warning} />
         </View>
         <Text type="h2" style={styles.title}>
           {LL.SelfCustodialOffline.title()}
@@ -33,7 +33,7 @@ export const PaymentOfflineNotice: React.FC = () => {
         <Text type="p1" style={styles.description}>
           {LL.SelfCustodialOffline.description()}
         </Text>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.SelfCustodialOffline.retry()}
           onPress={handleRetry}
           containerStyle={styles.retryButton}

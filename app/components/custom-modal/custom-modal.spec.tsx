@@ -29,13 +29,13 @@ jest.mock('react-native-gesture-handler', () => {
   return { ScrollView: RN.View };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name }: { name: string }) =>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name }: { name: string }) =>
     React.createElement('View', { testID: `icon-${name}` }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({
     onPress,
     title,
     loading,
@@ -54,8 +54,8 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => ({
     }),
 }));
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
-  GaloySecondaryButton: ({
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: ({
     onPress,
     title,
     loading,

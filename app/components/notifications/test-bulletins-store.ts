@@ -1,6 +1,6 @@
 import React from 'react';
 
-import type { IconNamesType } from '../atomic/galoy-icon';
+import type { IconNamesType } from '../atomic/blink-icon';
 
 export type TestBulletin = {
   id: string;

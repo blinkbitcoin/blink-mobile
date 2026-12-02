@@ -33,7 +33,7 @@
     "loadError": "Vaše klíče API se nepodařilo načíst. Zkuste to později.",
     "done": "Hotovo"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Přijměte platbu pomocí:",
     "buttonTitle": "Nastavte svou adresu",
     "yourLightningAddress": "Vaše Lightning adresa",

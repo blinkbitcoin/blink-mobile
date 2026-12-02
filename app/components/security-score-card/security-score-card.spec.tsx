@@ -171,7 +171,7 @@ describe('SecurityScoreCard', () => {
       />,
     );
 
-    // Every GaloyIcon puts an `icon-<name>` testID on the icon it renders.
+    // Every BlinkIcon puts an `icon-<name>` testID on the icon it renders.
     expect(
       screen.container.queryAll((node) => String(node.props.testID).startsWith('icon-')),
     ).toHaveLength(1);

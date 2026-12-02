@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { InfoCard, InfoSection, StatusBadge } from '@app/components/card-screen';
 import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
@@ -198,7 +198,7 @@ const TransactionHero: React.FC<TransactionHeroProps> = ({ transaction, formatte
   return (
     <View style={styles.heroContainer}>
       <View style={styles.iconContainer}>
-        <GaloyIcon name="storefront" size={34} color={colors.primary} />
+        <BlinkIcon name="storefront" size={34} color={colors.primary} />
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.amount}>{formattedAmount}</Text>

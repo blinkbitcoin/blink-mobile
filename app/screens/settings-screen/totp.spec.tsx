@@ -37,11 +37,11 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 /** Stands in for the icon button so the delete control can be found by testID. */
-jest.mock('@app/components/atomic/galoy-icon-button', () => {
+jest.mock('@app/components/atomic/blink-icon-button', () => {
   const { Pressable } = jest.requireActual<typeof import('react-native')>('react-native');
   const ReactActual = jest.requireActual<typeof import('react')>('react');
   return {
-    GaloyIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
+    BlinkIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
       ReactActual.createElement(Pressable, { testID: `icon-button-${name}`, onPress }),
   };
 });

@@ -1,7 +1,8 @@
 import { reportError } from '@app/utils/error-logging';
 import { recordAppError } from '@app/utils/error-reporting';
 import { getAllKeys, loadString, saveJson, saveString } from '@app/utils/storage';
-import KeyStoreWrapper, { type GaloyAuthTokenKey } from '@app/utils/storage/secureStorage';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { STORED_AUTH_TOKEN_FIELD } from '@app/utils/storage/stored-names';
 import * as React from 'react';
 import { createContext, type PropsWithChildren, useContext } from 'react';
 
@@ -10,6 +11,7 @@ import {
   MigrationStatus,
   migratePersistentState,
   type PersistentState,
+  toStoredBlob,
 } from './state-migrations';
 
 const PERSISTENT_STATE_KEY = 'persistentState';
@@ -17,14 +19,13 @@ const PERSISTENT_STATE_QUARANTINE_PREFIX = 'persistentStateQuarantine';
 
 const TOKEN_REDACTED = '[REDACTED]';
 
-// One name, three roles: the blob field, the duck-type checks below, and the
-// keychain slot. The type annotation pins this literal to secureStorage's
-// GALOY_AUTH_TOKEN_KEY at compile time (a mismatch is a tsc error).
-const GALOY_AUTH_TOKEN_KEY: GaloyAuthTokenKey = 'galoyAuthToken';
+// Raw blobs (before migration, and quarantined copies) carry the token under its
+// stored name; the redaction and the scrub check below work on those.
+const STORED_TOKEN = STORED_AUTH_TOKEN_FIELD;
 
 const redactToken = (rawData: unknown): unknown => {
-  if (rawData && typeof rawData === 'object' && GALOY_AUTH_TOKEN_KEY in rawData) {
-    return { ...rawData, [GALOY_AUTH_TOKEN_KEY]: TOKEN_REDACTED };
+  if (rawData && typeof rawData === 'object' && STORED_TOKEN in rawData) {
+    return { ...rawData, [STORED_TOKEN]: TOKEN_REDACTED };
   }
   return rawData;
 };
@@ -90,9 +91,9 @@ const scrubQuarantinedTokens = async (): Promise<void> => {
         if (
           parsed &&
           typeof parsed === 'object' &&
-          GALOY_AUTH_TOKEN_KEY in parsed &&
-          parsed[GALOY_AUTH_TOKEN_KEY] &&
-          parsed[GALOY_AUTH_TOKEN_KEY] !== TOKEN_REDACTED
+          STORED_TOKEN in parsed &&
+          parsed[STORED_TOKEN] &&
+          parsed[STORED_TOKEN] !== TOKEN_REDACTED
         ) {
           const ok = await saveString(key, JSON.stringify(redactToken(parsed)));
           if (!ok) {
@@ -120,16 +121,16 @@ const scrubQuarantinedTokens = async (): Promise<void> => {
   }
 };
 
-type PersistentStateBlob = Omit<PersistentState, 'galoyAuthToken'> & {
+type PersistentStateBlob = Omit<PersistentState, 'blinkAuthToken'> & {
   // Structural typing would let a full PersistentState satisfy a plain Omit;
   // `never` turns passing the token into a compile error.
-  galoyAuthToken?: never;
+  blinkAuthToken?: never;
 };
 
 // The ONLY writer of the persisted blob: the token must never reach plaintext
 // storage again, and this signature makes that a compile-time guarantee.
 const savePersistentStateBlob = (blob: PersistentStateBlob): Promise<void> =>
-  saveJson(PERSISTENT_STATE_KEY, blob);
+  saveJson(PERSISTENT_STATE_KEY, toStoredBlob(blob));
 
 type LoadedPersistentState = {
   state: PersistentState;
@@ -144,7 +145,7 @@ const handleMigratedState = async (state: PersistentState): Promise<LoadedPersis
   const keychainToken = read.status === 'found' ? read.token : '';
   // Blobs written before the token moved to the keychain still carry it;
   // post-scrub blobs don't, and migrations just spread the field through.
-  const blobToken = state.galoyAuthToken ?? '';
+  const blobToken = state.blinkAuthToken ?? '';
   // The keychain is the source of truth once populated; the blob copy is
   // only adopted while the keychain slot is empty.
   let adopted = read.status === 'found';
@@ -162,7 +163,7 @@ const handleMigratedState = async (state: PersistentState): Promise<LoadedPersis
   }
   if (blobToken) {
     if (adopted) {
-      const { galoyAuthToken: _, ...scrubbed } = state;
+      const { blinkAuthToken: _, ...scrubbed } = state;
       try {
         await savePersistentStateBlob(scrubbed);
       } catch (err) {
@@ -176,7 +177,7 @@ const handleMigratedState = async (state: PersistentState): Promise<LoadedPersis
     }
   }
   return {
-    state: { ...state, galoyAuthToken: keychainToken || blobToken },
+    state: { ...state, blinkAuthToken: keychainToken || blobToken },
     persistedToken: keychainToken || (adopted ? blobToken : ''),
   };
 };
@@ -205,7 +206,7 @@ const handleUnusableBlob = async (
   // losing settings must not cost the session.
   const keychainToken = await KeyStoreWrapper.getActiveToken();
   return {
-    state: { ...defaultPersistentState, galoyAuthToken: keychainToken },
+    state: { ...defaultPersistentState, blinkAuthToken: keychainToken },
     persistedToken: keychainToken,
   };
 };
@@ -282,22 +283,22 @@ const savePersistentState = async (
   state: PersistentState,
   lastPersistedTokenRef: React.MutableRefObject<string>,
 ): Promise<void> => {
-  const { galoyAuthToken, ...stateWithoutToken } = state;
+  const { blinkAuthToken, ...stateWithoutToken } = state;
   try {
     await savePersistentStateBlob(stateWithoutToken);
   } catch (err) {
     // Storage failures are crash-adjacent: never downgrade on message wording.
     reportError('Persistent state save', err, { alwaysRecord: true });
   }
-  if (galoyAuthToken !== lastPersistedTokenRef.current) {
-    if (!galoyAuthToken) {
+  if (blinkAuthToken !== lastPersistedTokenRef.current) {
+    if (!blinkAuthToken) {
       await removeActiveTokenDurably(lastPersistedTokenRef);
       return;
     }
-    const ok = await KeyStoreWrapper.setActiveToken(galoyAuthToken);
+    const ok = await KeyStoreWrapper.setActiveToken(blinkAuthToken);
     if (ok) {
       // eslint-disable-next-line require-atomic-updates -- single writer; the provider's save queue serializes saves
-      lastPersistedTokenRef.current = galoyAuthToken;
+      lastPersistedTokenRef.current = blinkAuthToken;
     } else {
       // Ref stays stale so the next state change retries the keychain write.
       reportError('Active token keychain write', new Error('keystore write failed'), {
@@ -380,7 +381,7 @@ export const PersistentStateProvider: React.FC<PropsWithChildren> = ({ children 
       removeActiveTokenDurably(lastPersistedTokenRef),
     );
     saveQueueRef.current = removal;
-    setPersistentState((prev) => (prev ? { ...prev, galoyAuthToken: '' } : prev));
+    setPersistentState((prev) => (prev ? { ...prev, blinkAuthToken: '' } : prev));
     await removal;
   }, []);
 

@@ -436,7 +436,7 @@ describe('PhoneLoginInitiateScreen', () => {
   });
 
   it('prefills the test phone number on the local instance', async () => {
-    mockAppConfigOverride = { value: { galoyInstance: { id: 'Local' } } };
+    mockAppConfigOverride = { value: { blinkInstance: { id: 'Local' } } };
     await renderScreen();
 
     expect(hookState().setPhoneNumber).toHaveBeenCalledWith('66667777');

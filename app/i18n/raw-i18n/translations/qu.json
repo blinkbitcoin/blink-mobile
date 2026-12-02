@@ -33,7 +33,7 @@
     "loadError": "API llavekuna mana cargayta atikurqanchu. Qhipaman ruray.",
     "done": "Tukusqa"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Allinmi kaypi kawsanakuy:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "Lightning tinkunayki",

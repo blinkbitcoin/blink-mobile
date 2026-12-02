@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { MenuSelect, MenuSelectItem } from '@app/components/menu-select';
 import { type Currency, useCurrencyListQuery } from '@app/graphql/generated';
 import { useEffectiveDisplayCurrency } from '@app/hooks/use-effective-display-currency';
@@ -122,10 +122,10 @@ export const DisplayCurrencyScreen: React.FC = () => {
         inputContainerStyle={styles.searchBarInputContainerStyle}
         inputStyle={styles.searchBarText}
         rightIconContainerStyle={styles.searchBarRightIconStyle}
-        searchIcon={<GaloyIcon name="magnifying-glass" size={24} />}
+        searchIcon={<BlinkIcon name="magnifying-glass" size={24} />}
         clearIcon={
           <TouchableOpacity onPress={reset}>
-            <GaloyIcon name="close" size={24} />
+            <BlinkIcon name="close" size={24} />
           </TouchableOpacity>
         }
       />

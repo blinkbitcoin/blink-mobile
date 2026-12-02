@@ -1,5 +1,5 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -28,7 +28,7 @@ export const CardPreapprovedScreen: React.FC = () => {
         <View style={styles.contentContainer}>
           <View style={styles.iconContainer}>
             <View style={styles.iconCircle}>
-              <GaloyIcon name={'check-badge'} color={colors._green} size={45} />
+              <BlinkIcon name={'check-badge'} color={colors._green} size={45} />
             </View>
           </View>
 
@@ -38,7 +38,7 @@ export const CardPreapprovedScreen: React.FC = () => {
         </View>
       </ScrollView>
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.CardFlow.Onboarding.CardPreapproved.buttonText()}
           onPress={handleNext}
         />

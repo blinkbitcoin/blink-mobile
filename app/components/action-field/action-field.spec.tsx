@@ -3,8 +3,8 @@ import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as RNText, View } from 'react-native';
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, size }: { name: string; size: number }) => (
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, size }: { name: string; size: number }) => (
     <View testID={`icon-${name}`} accessibilityLabel={`icon-size-${size}`} />
   ),
 }));

@@ -1,6 +1,6 @@
 import type { Network } from '@app/graphql/generated';
 import { buildBitcoinUri } from '@app/utils/bitcoin-uri';
-import { decodeInvoiceString, type Network as NetworkLibGaloy } from '@blinkbitcoin/blink-client';
+import { decodeInvoiceString, type Network as NetworkLibBlink } from '@blinkbitcoin/blink-client';
 
 import { type GetFullUriInput, Invoice } from './index.types';
 
@@ -80,7 +80,7 @@ export const prToDateString = (paymentRequest: string, network: Network) => {
   try {
     dateString = decodeInvoiceString(
       paymentRequest,
-      network as NetworkLibGaloy,
+      network as NetworkLibBlink,
     ).timeExpireDateString;
   } catch (e) {
     // biome-ignore lint/suspicious/noConsole: intentional error report when an invoice cannot be decoded

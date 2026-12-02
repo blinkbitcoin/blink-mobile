@@ -1,5 +1,5 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { BLOCKED_COUNTRIES_FAQ_LINK } from '@app/config';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -79,20 +79,20 @@ export const AcceptTermsAndConditionsScreen: React.FC = () => {
         </View>
 
         <View style={styles.textContainer}>
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.AcceptTermsAndConditionsScreen.termsAndConditions()}
             onPress={() => InAppBrowser.open('https://www.blink.sv/en/terms-conditions')}
           />
         </View>
         <View style={styles.textContainer}>
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.AcceptTermsAndConditionsScreen.prohibitedCountry()}
             onPress={() => InAppBrowser.open(BLOCKED_COUNTRIES_FAQ_LINK)}
           />
         </View>
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.AcceptTermsAndConditionsScreen.accept()}
             onPress={action}
             loading={loading}

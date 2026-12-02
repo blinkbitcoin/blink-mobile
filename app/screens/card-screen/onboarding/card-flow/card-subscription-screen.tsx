@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { CheckboxRow } from '@app/components/card-screen/checkbox-row';
 import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
@@ -163,7 +163,7 @@ export const CardSubscriptionScreen: React.FC = () => {
       </View>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={
             isSubscribeVariant
               ? LL.CardFlow.Onboarding.CardSubscription.acceptButton()

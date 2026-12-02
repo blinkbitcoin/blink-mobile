@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { RevealedCheckboxList } from '@app/components/revealed-checkbox-list';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -42,7 +42,7 @@ export const MigrationExplainerScreen: React.FC = () => {
   return (
     <MigrationStepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.AccountMigration.explainerCta()}
           disabled={isMoveDisabled}
           loading={isProvisioning}

@@ -33,7 +33,7 @@
     "loadError": "Није могуће учитати ваше API кључеве. Покушајте касније.",
     "done": "Готово"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Примите уплату помоћу:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "Ваша Lightning адреса",

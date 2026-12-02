@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
 import Logo from '@app/assets/logo/blink-logo-icon.png';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { getInviteLink } from '@app/config/appinfo';
 import { useInviteQuery } from '@app/graphql/generated';
 import { useClipboard } from '@app/hooks';
@@ -15,8 +15,8 @@ import { Alert, Platform, Share, TouchableOpacity, useWindowDimensions, View } f
 import Modal from 'react-native-modal';
 import QRCode from 'react-native-qrcode-svg';
 
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
-import { GaloyToast } from '../galoy-toast';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
+import { BlinkToast } from '../blink-toast';
 import { PressableCard } from '../pressable-card';
 
 type Props = {
@@ -105,7 +105,7 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
               {LL.Circles.inviteFriendToBlink()}
             </Text>
             <View style={styles.cross}>
-              <GaloyIconButton name="close" size="medium" onPress={acknowledgeModal} />
+              <BlinkIconButton name="close" size="medium" onPress={acknowledgeModal} />
             </View>
           </View>
           <PressableCard onPress={handleCopyToClipboard}>
@@ -130,7 +130,7 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
             <View style={styles.copyContainer}>
               <TouchableOpacity onPress={handleCopyToClipboard}>
                 <Text color={colors.grey2}>
-                  <GaloyIcon name="copy-paste" size={16} color={colors.grey2} />
+                  <BlinkIcon name="copy-paste" size={16} color={colors.grey2} />
                   <Text> </Text>
                   {LL.PeopleScreen.copy()}
                 </Text>
@@ -139,7 +139,7 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
             <View style={styles.shareContainer}>
               <TouchableOpacity onPress={share}>
                 <Text color={colors.grey2}>
-                  <GaloyIcon name="share" size={16} color={colors.grey2} />
+                  <BlinkIcon name="share" size={16} color={colors.grey2} />
                   <Text> </Text>
                   {LL.Circles.share()}
                 </Text>
@@ -164,7 +164,7 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
           </View>
         </View>
       </View>
-      <GaloyToast />
+      <BlinkToast />
     </Modal>
   );
 };

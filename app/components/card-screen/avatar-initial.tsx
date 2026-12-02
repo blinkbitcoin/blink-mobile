@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -23,7 +23,7 @@ export const AvatarInitial: React.FC<AvatarInitialProps> = ({ name, size = 52 })
           {initial}
         </Text>
       ) : (
-        <GaloyIcon name="user" size={size * 0.5} color={colors.primary} />
+        <BlinkIcon name="user" size={size * 0.5} color={colors.primary} />
       )}
     </View>
   );

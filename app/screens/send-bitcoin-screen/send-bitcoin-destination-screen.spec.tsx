@@ -110,7 +110,7 @@ jest.mock('@app/hooks/use-device-location', () => ({
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: { lnAddressHostname: 'blink.sv', name: 'Blink' },
+      blinkInstance: { lnAddressHostname: 'blink.sv', name: 'Blink' },
     },
   }),
 }));

@@ -14,7 +14,7 @@ let mockLoading = false;
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: 'Blink' } },
+    appConfig: { blinkInstance: { name: 'Blink' } },
   }),
 }));
 

@@ -1,6 +1,6 @@
 import { ApolloClient, type ErrorLike, gql, type Operation } from '@apollo/client';
 import { useApolloClient } from '@apollo/client/react';
-import { GaloyClient } from '@app/graphql/client';
+import { BlinkClient } from '@app/graphql/client';
 import { useRealtimePriceQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useNetworkError } from '@app/graphql/network-error-context';
@@ -28,7 +28,7 @@ type WsClientOptions = {
 
 const mockAppConfig = {
   token: 'app-config-token',
-  galoyInstance: {
+  blinkInstance: {
     graphqlUri: 'https://api.test/graphql',
     graphqlWsUri: 'wss://ws.test/graphql',
   },
@@ -172,9 +172,9 @@ const Probe = () => {
 
 const renderClient = async () => {
   const utils = await render(
-    <GaloyClient>
+    <BlinkClient>
       <Probe />
-    </GaloyClient>,
+    </BlinkClient>,
   );
   await screen.findByText('child rendered');
   return utils;
@@ -238,7 +238,7 @@ const lastFetchInit = () => {
   return calls[calls.length - 1][1] as { headers: Record<string, string>; body: string };
 };
 
-describe('GaloyClient', () => {
+describe('BlinkClient', () => {
   it('renders nothing until the client is built, then the children inside it', async () => {
     let resolveSchemaVersion: (value: string) => void = () => {};
     mockLoadString.mockReturnValue(
@@ -248,9 +248,9 @@ describe('GaloyClient', () => {
     );
 
     await render(
-      <GaloyClient>
+      <BlinkClient>
         <Probe />
-      </GaloyClient>,
+      </BlinkClient>,
     );
     expect(screen.queryByText('child rendered')).toBeNull();
 
@@ -285,9 +285,9 @@ describe('GaloyClient', () => {
 
     mockToken = 'new-token';
     rerender(
-      <GaloyClient>
+      <BlinkClient>
         <Probe />
-      </GaloyClient>,
+      </BlinkClient>,
     );
 
     await waitFor(() => expect(screen.getByText('authed: true')).toBeTruthy());

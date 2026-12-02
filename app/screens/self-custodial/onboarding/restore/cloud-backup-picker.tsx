@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
 import { ListItem, makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -36,7 +36,7 @@ export const CloudBackupPicker: React.FC<Props> = ({ entries, onSelect }) => {
               bottomDivider
               containerStyle={[styles.listStyle, index === 0 && styles.firstItem]}
             >
-              <GaloyIcon name="key-outline" size={20} color={colors.grey1} />
+              <BlinkIcon name="key-outline" size={20} color={colors.grey1} />
               <ListItem.Content>
                 <ListItem.Title numberOfLines={1} ellipsizeMode="middle">
                   {hasLightningAddress ? lightningAddress : walletIdentifier}

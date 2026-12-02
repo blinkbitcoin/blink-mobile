@@ -23,7 +23,7 @@ export const BackupWalletSetting: React.FC = () => {
   return (
     <SettingsRow
       title={LL.BackupScreen.title()}
-      leftGaloyIcon="cloud"
+      leftBlinkIcon="cloud"
       action={() => navigate('selfCustodialBackupMethod')}
     />
   );

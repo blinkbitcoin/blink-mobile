@@ -4,17 +4,17 @@ import { Text } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-const mockGaloyIcon = jest.fn();
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: { name: string; color?: string }) => {
-    mockGaloyIcon(props);
+const mockBlinkIcon = jest.fn();
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: { name: string; color?: string }) => {
+    mockBlinkIcon(props);
     const { Text } = jest.requireActual('react-native');
-    return <Text testID="galoy-icon">{props.name}</Text>;
+    return <Text testID="blink-icon">{props.name}</Text>;
   },
 }));
 
 beforeEach(() => {
-  mockGaloyIcon.mockClear();
+  mockBlinkIcon.mockClear();
 });
 
 describe('StatusScreenLayout', () => {
@@ -29,7 +29,7 @@ describe('StatusScreenLayout', () => {
     await flushEffects();
 
     expect(screen.getByText('Loading message')).toBeTruthy();
-    expect(screen.getByTestId('galoy-icon')).toBeTruthy();
+    expect(screen.getByTestId('blink-icon')).toBeTruthy();
   });
 
   it('renders without icon background when not provided', async () => {
@@ -68,6 +68,6 @@ describe('StatusScreenLayout', () => {
     );
     await flushEffects();
 
-    expect(mockGaloyIcon).toHaveBeenCalledWith(expect.objectContaining({ color: '#F59E0B' }));
+    expect(mockBlinkIcon).toHaveBeenCalledWith(expect.objectContaining({ color: '#F59E0B' }));
   });
 });

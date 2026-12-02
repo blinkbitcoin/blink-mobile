@@ -67,7 +67,7 @@ describe('AccountPOS', () => {
         loading: false,
         title: 'Point of Sale',
         subtitleShorter: false,
-        leftGaloyIcon: 'calculator',
+        leftBlinkIcon: 'calculator',
       }),
     );
     expect(props.rightIcon.props).toEqual(

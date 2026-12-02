@@ -1,12 +1,12 @@
 import { gql } from '@apollo/client';
 import { useApolloClient } from '@apollo/client/react';
-import { GaloyInput } from '@app/components/atomic/galoy-input';
+import { BlinkInput } from '@app/components/atomic/blink-input';
 import {
   testBulletinsStore,
   useTestBulletins,
 } from '@app/components/notifications/test-bulletins-store';
 import { Screen } from '@app/components/screen';
-import { GALOY_INSTANCES, possibleGaloyInstanceNames, SPARK_EXPLORER_TX_URL } from '@app/config';
+import { BLINK_INSTANCES, possibleBlinkInstanceNames, SPARK_EXPLORER_TX_URL } from '@app/config';
 import { activateBeta } from '@app/graphql/client-only-query';
 import { useBetaQuery, useDebugScreenQuery, useLevelQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
@@ -60,57 +60,57 @@ export const DeveloperScreen: React.FC = () => {
   const { data: dataDebug } = useDebugScreenQuery();
   const accountId = dataDebug?.me?.defaultAccount?.id;
 
-  const currentGaloyInstance = appConfig.galoyInstance;
+  const currentBlinkInstance = appConfig.blinkInstance;
 
   const [urlWebView, setUrlWebView] = React.useState(
-    () => `${currentGaloyInstance.fiatUrl}?accountId=${accountId}`,
+    () => `${currentBlinkInstance.fiatUrl}?accountId=${accountId}`,
   );
   const [urlInAppBrowser, setUrlInAppBrowser] = React.useState(
-    () => `${currentGaloyInstance.kycUrl}?accountId=${accountId}`,
+    () => `${currentBlinkInstance.kycUrl}?accountId=${accountId}`,
   );
 
   // Reset both URLs whenever the account or the instance's URLs change, overriding any edit.
   const urlSources = [
     accountId,
-    currentGaloyInstance.fiatUrl,
-    currentGaloyInstance.kycUrl,
+    currentBlinkInstance.fiatUrl,
+    currentBlinkInstance.kycUrl,
   ] as const;
   const [prevUrlSources, setPrevUrlSources] = React.useState(urlSources);
   if (urlSources.some((value, index) => !Object.is(value, prevUrlSources[index]))) {
     setPrevUrlSources(urlSources);
-    setUrlWebView(`${currentGaloyInstance.fiatUrl}?accountId=${accountId}`);
-    setUrlInAppBrowser(`${currentGaloyInstance.kycUrl}?accountId=${accountId}`);
+    setUrlWebView(`${currentBlinkInstance.fiatUrl}?accountId=${accountId}`);
+    setUrlInAppBrowser(`${currentBlinkInstance.kycUrl}?accountId=${accountId}`);
   }
 
   const [newToken, setNewToken] = React.useState(token);
 
   const [newGraphqlUri, setNewGraphqlUri] = React.useState(
-    currentGaloyInstance.id === 'Custom' ? currentGaloyInstance.graphqlUri : '',
+    currentBlinkInstance.id === 'Custom' ? currentBlinkInstance.graphqlUri : '',
   );
   const [newGraphqlWslUri, setNewGraphqlWslUri] = React.useState(
-    currentGaloyInstance.id === 'Custom' ? currentGaloyInstance.graphqlWsUri : '',
+    currentBlinkInstance.id === 'Custom' ? currentBlinkInstance.graphqlWsUri : '',
   );
   const [newPosUrl, setNewPosUrl] = React.useState(
-    currentGaloyInstance.id === 'Custom' ? currentGaloyInstance.posUrl : '',
+    currentBlinkInstance.id === 'Custom' ? currentBlinkInstance.posUrl : '',
   );
 
   const [newKycUrl, setNewKycUrl] = React.useState(
-    currentGaloyInstance.id === 'Custom' ? currentGaloyInstance.kycUrl : '',
+    currentBlinkInstance.id === 'Custom' ? currentBlinkInstance.kycUrl : '',
   );
 
   const [newFiatUrl, setNewFiatUrl] = React.useState(
-    currentGaloyInstance.id === 'Custom' ? currentGaloyInstance.fiatUrl : '',
+    currentBlinkInstance.id === 'Custom' ? currentBlinkInstance.fiatUrl : '',
   );
 
   const [newRestUrl, setNewRestUrl] = React.useState(
-    currentGaloyInstance.id === 'Custom' ? currentGaloyInstance.authUrl : '',
+    currentBlinkInstance.id === 'Custom' ? currentBlinkInstance.authUrl : '',
   );
 
   const [newLnAddressHostname, setNewLnAddressHostname] = React.useState(
-    currentGaloyInstance.id === 'Custom' ? currentGaloyInstance.lnAddressHostname : '',
+    currentBlinkInstance.id === 'Custom' ? currentBlinkInstance.lnAddressHostname : '',
   );
 
-  const [newGaloyInstance, setNewGaloyInstance] = React.useState(currentGaloyInstance.id);
+  const [newBlinkInstance, setNewBlinkInstance] = React.useState(currentBlinkInstance.id);
 
   const isAuthed = useIsAuthed();
   const dataBeta = useBetaQuery({ skip: !isAuthed });
@@ -118,26 +118,26 @@ export const DeveloperScreen: React.FC = () => {
 
   const changesHaveBeenMade =
     newToken !== token ||
-    (newGaloyInstance !== currentGaloyInstance.id && newGaloyInstance !== 'Custom') ||
-    (newGaloyInstance === 'Custom' &&
+    (newBlinkInstance !== currentBlinkInstance.id && newBlinkInstance !== 'Custom') ||
+    (newBlinkInstance === 'Custom' &&
       Boolean(newGraphqlUri) &&
       Boolean(newGraphqlWslUri) &&
       Boolean(newPosUrl) &&
       Boolean(newRestUrl) &&
-      (newGraphqlUri !== currentGaloyInstance.graphqlUri ||
-        newGraphqlWslUri !== currentGaloyInstance.graphqlWsUri ||
-        newPosUrl !== currentGaloyInstance.posUrl ||
-        newKycUrl !== currentGaloyInstance.kycUrl ||
-        newFiatUrl !== currentGaloyInstance.fiatUrl ||
-        newRestUrl !== currentGaloyInstance.authUrl ||
-        newLnAddressHostname !== currentGaloyInstance.lnAddressHostname));
+      (newGraphqlUri !== currentBlinkInstance.graphqlUri ||
+        newGraphqlWslUri !== currentBlinkInstance.graphqlWsUri ||
+        newPosUrl !== currentBlinkInstance.posUrl ||
+        newKycUrl !== currentBlinkInstance.kycUrl ||
+        newFiatUrl !== currentBlinkInstance.fiatUrl ||
+        newRestUrl !== currentBlinkInstance.authUrl ||
+        newLnAddressHostname !== currentBlinkInstance.lnAddressHostname));
 
   // Reset the token field whenever the selected instance, the current instance or the token change.
-  const tokenSources = [newGaloyInstance, currentGaloyInstance, token] as const;
+  const tokenSources = [newBlinkInstance, currentBlinkInstance, token] as const;
   const [prevTokenSources, setPrevTokenSources] = React.useState(tokenSources);
   if (tokenSources.some((value, index) => !Object.is(value, prevTokenSources[index]))) {
     setPrevTokenSources(tokenSources);
-    setNewToken(newGaloyInstance === currentGaloyInstance.id ? token : '');
+    setNewToken(newBlinkInstance === currentBlinkInstance.id ? token : '');
   }
 
   const appCheckToken = useAppCheckToken({});
@@ -191,7 +191,7 @@ export const DeveloperScreen: React.FC = () => {
   const handleSave = async () => {
     await logout({ stateToDefault: false });
 
-    if (newGaloyInstance === 'Custom') {
+    if (newBlinkInstance === 'Custom') {
       await saveTokenAndInstance({
         instance: {
           id: 'Custom',
@@ -211,13 +211,13 @@ export const DeveloperScreen: React.FC = () => {
       await saveProfile(newToken || '');
     }
 
-    const newGaloyInstanceObject = GALOY_INSTANCES.find(
-      (instance) => instance.id === newGaloyInstance,
+    const newBlinkInstanceObject = BLINK_INSTANCES.find(
+      (instance) => instance.id === newBlinkInstance,
     );
 
-    if (newGaloyInstanceObject) {
+    if (newBlinkInstanceObject) {
       await saveTokenAndInstance({
-        instance: newGaloyInstanceObject,
+        instance: newBlinkInstanceObject,
         token: newToken || '',
       });
       await saveProfile(newToken || '');
@@ -271,7 +271,7 @@ export const DeveloperScreen: React.FC = () => {
               />
             </>
           )}
-          <GaloyInput
+          <BlinkInput
             {...testProps('Url in app browser')}
             label="Url in app browser"
             value={urlInAppBrowser}
@@ -284,7 +284,7 @@ export const DeveloperScreen: React.FC = () => {
             {...testProps('Open in app browser')}
             onPress={openInAppBrowser}
           />
-          <GaloyInput
+          <BlinkInput
             {...testProps('Url webview')}
             label="Url webview"
             value={urlWebView}
@@ -332,11 +332,11 @@ export const DeveloperScreen: React.FC = () => {
             <Text>Level: {level}</Text>
             <Text>Token Present: {String(Boolean(token))}</Text>
             <Text style={styles.textHeader}>Environment Information</Text>
-            <Text selectable>Galoy Instance: {appConfig.galoyInstance.id}</Text>
-            <Text selectable>GQL_URL: {appConfig.galoyInstance.graphqlUri}</Text>
-            <Text selectable>GQL_WS_URL: {appConfig.galoyInstance.graphqlWsUri}</Text>
-            <Text selectable>POS URL: {appConfig.galoyInstance.posUrl}</Text>
-            <Text selectable>LN Address Hostname: {appConfig.galoyInstance.lnAddressHostname}</Text>
+            <Text selectable>Blink Instance: {appConfig.blinkInstance.id}</Text>
+            <Text selectable>GQL_URL: {appConfig.blinkInstance.graphqlUri}</Text>
+            <Text selectable>GQL_WS_URL: {appConfig.blinkInstance.graphqlWsUri}</Text>
+            <Text selectable>POS URL: {appConfig.blinkInstance.posUrl}</Text>
+            <Text selectable>LN Address Hostname: {appConfig.blinkInstance.lnAddressHostname}</Text>
             <Text selectable>USD per 1 sat: {usdPerSat ? `$${usdPerSat}` : 'No price data'}</Text>
             <Text>Hermes: {String(Boolean(usingHermes))}</Text>
             <Button
@@ -347,33 +347,33 @@ export const DeveloperScreen: React.FC = () => {
               disabled={!changesHaveBeenMade}
             />
             <Text style={styles.textHeader}>Update Environment</Text>
-            {possibleGaloyInstanceNames.map((instanceName) => (
+            {possibleBlinkInstanceNames.map((instanceName) => (
               <Button
                 key={instanceName}
                 title={instanceName}
                 onPress={() => {
-                  setNewGaloyInstance(instanceName);
+                  setNewBlinkInstance(instanceName);
                 }}
                 {...testProps(`${instanceName} button`)}
                 buttonStyle={
-                  instanceName === newGaloyInstance
+                  instanceName === newBlinkInstance
                     ? styles.selectedInstanceButton
                     : styles.notSelectedInstanceButton
                 }
                 titleStyle={
-                  instanceName === newGaloyInstance
+                  instanceName === newBlinkInstance
                     ? styles.selectedInstanceButton
                     : styles.notSelectedInstanceButton
                 }
                 containerStyle={
-                  instanceName === newGaloyInstance
+                  instanceName === newBlinkInstance
                     ? styles.selectedInstanceButton
                     : styles.notSelectedInstanceButton
                 }
                 {...testProps(`${instanceName} Button`)}
               />
             ))}
-            <GaloyInput
+            <BlinkInput
               {...testProps('Input access token')}
               label="Access Token"
               placeholder={'Access token'}
@@ -401,9 +401,9 @@ export const DeveloperScreen: React.FC = () => {
               }}
               disabled={!newToken}
             />
-            {newGaloyInstance === 'Custom' && (
+            {newBlinkInstance === 'Custom' && (
               <>
-                <GaloyInput
+                <BlinkInput
                   label="Graphql Uri"
                   placeholder={'Graphql Uri'}
                   autoCapitalize="none"
@@ -412,7 +412,7 @@ export const DeveloperScreen: React.FC = () => {
                   onChangeText={setNewGraphqlUri}
                   selectTextOnFocus
                 />
-                <GaloyInput
+                <BlinkInput
                   label="Graphql Ws Uri"
                   placeholder={'Graphql Ws Uri'}
                   autoCapitalize="none"
@@ -421,7 +421,7 @@ export const DeveloperScreen: React.FC = () => {
                   onChangeText={setNewGraphqlWslUri}
                   selectTextOnFocus
                 />
-                <GaloyInput
+                <BlinkInput
                   label="POS Url"
                   placeholder={'POS Url'}
                   autoCapitalize="none"
@@ -430,7 +430,7 @@ export const DeveloperScreen: React.FC = () => {
                   onChangeText={setNewPosUrl}
                   selectTextOnFocus
                 />
-                <GaloyInput
+                <BlinkInput
                   label="Kyc Url"
                   placeholder={'Kyc Url'}
                   autoCapitalize="none"
@@ -439,7 +439,7 @@ export const DeveloperScreen: React.FC = () => {
                   onChangeText={setNewKycUrl}
                   selectTextOnFocus
                 />
-                <GaloyInput
+                <BlinkInput
                   label="Fiat Url"
                   placeholder={'Fiat Url'}
                   autoCapitalize="none"
@@ -448,7 +448,7 @@ export const DeveloperScreen: React.FC = () => {
                   onChangeText={setNewFiatUrl}
                   selectTextOnFocus
                 />
-                <GaloyInput
+                <BlinkInput
                   label="Rest Url"
                   placeholder={'Rest Url'}
                   autoCapitalize="none"
@@ -457,7 +457,7 @@ export const DeveloperScreen: React.FC = () => {
                   onChangeText={setNewRestUrl}
                   selectTextOnFocus
                 />
-                <GaloyInput
+                <BlinkInput
                   label="LN Address Hostname"
                   placeholder={'LN Address Hostname'}
                   autoCapitalize="none"

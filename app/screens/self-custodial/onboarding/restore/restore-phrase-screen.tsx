@@ -1,6 +1,6 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import { headerRightNoGlass, noHeaderRight } from '@app/components/header-no-glass';
 import {
   MnemonicWordInput,
@@ -106,7 +106,7 @@ export const RestorePhraseScreen: React.FC = () => {
     }
     navigation.setOptions(
       headerRightNoGlass(() => (
-        <GaloyTertiaryButton
+        <BlinkTertiaryButton
           clear
           title={pasteLabel}
           onPress={handlePasteFromClipboard}
@@ -136,7 +136,7 @@ export const RestorePhraseScreen: React.FC = () => {
     return (
       <OnboardingScreenLayout
         footer={
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.tryAgain()}
             onPress={handleRestore}
             {...testProps('restore-retry-button')}
@@ -171,7 +171,7 @@ export const RestorePhraseScreen: React.FC = () => {
       footer={
         <>
           <SuggestionBar suggestions={suggestions} onSelect={selectSuggestion} />
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={buttonTitle}
             disabled={buttonDisabled}
             onPress={isStep1 ? handleContinue : handleRestore}
@@ -218,7 +218,7 @@ export const RestorePhraseScreen: React.FC = () => {
       <View style={styles.errorContainer}>
         {showError && (
           <>
-            <GaloyIcon name="warning" size={14} color={colors.error} />
+            <BlinkIcon name="warning" size={14} color={colors.error} />
             <Text style={styles.errorText} {...testProps('restore-error')}>
               {validationError ?? LL.RestoreScreen.invalidMnemonic()}
             </Text>

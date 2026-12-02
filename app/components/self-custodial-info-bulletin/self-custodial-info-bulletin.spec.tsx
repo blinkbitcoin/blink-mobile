@@ -27,17 +27,17 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: ({ onPress }: { onPress: () => void }) =>
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: ({ onPress }: { onPress: () => void }) =>
     React.createElement('Pressable', { onPress, testID: 'dismiss-button' }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
     React.createElement(
       'Pressable',
       { onPress, testID: 'cta-button' },

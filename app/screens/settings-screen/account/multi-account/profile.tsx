@@ -1,7 +1,7 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button/galoy-icon-button';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button/blink-icon-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { useAppConfig } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import useLogout from '@app/hooks/use-logout';
@@ -143,14 +143,14 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
           </Text>
         </View>
         <View style={styles.actionButtons}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.confirm()}
             onPress={async () => {
               await handleLogout();
               setLogoutLoading(false);
             }}
           />
-          <GaloySecondaryButton title={LL.common.cancel()} onPress={closeModal} />
+          <BlinkSecondaryButton title={LL.common.cancel()} onPress={closeModal} />
         </View>
       </View>
     </Modal>
@@ -167,7 +167,7 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
           containerStyle={[styles.listStyle, isFirstItem && styles.firstItem]}
         >
           {isCurrentlyActive ? (
-            <GaloyIcon name="check-circle" size={20} color={colors._green} />
+            <BlinkIcon name="check-circle" size={20} color={colors._green} />
           ) : (
             <View style={styles.spacerStyle} />
           )}
@@ -182,7 +182,7 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
           {logoutLoading ? (
             <ActivityIndicator size="small" color={colors.primary} />
           ) : (
-            <GaloyIconButton
+            <BlinkIconButton
               name="close"
               size="small"
               onPress={openModal}

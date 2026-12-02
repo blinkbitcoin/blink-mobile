@@ -14,8 +14,8 @@ jest.mock('@app/self-custodial/bridge', () => ({
 
 let mockPersistentState: PersistentState = {
   schemaVersion: 21,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: 'sc-1',
 };
 const mockUpdateState = jest.fn();
@@ -80,8 +80,8 @@ describe('useAnonStableBalanceDeactivation', () => {
     mockStableBalanceEnabled = true;
     mockPersistentState = {
       schemaVersion: 21,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
       activeAccountId: 'sc-1',
     };
     mockDeactivateStableBalance.mockResolvedValue(undefined);

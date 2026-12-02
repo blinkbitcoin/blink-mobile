@@ -40,7 +40,7 @@ const mockSessionProfile = {
 };
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { authUrl: 'https://api.blink.sv' } },
+    appConfig: { blinkInstance: { authUrl: 'https://api.blink.sv' } },
   }),
   useSaveSessionProfile: () => mockSessionProfile,
 }));

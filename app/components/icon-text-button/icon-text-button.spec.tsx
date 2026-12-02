@@ -20,11 +20,11 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, color }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`}>
       <RNText>{name}</RNText>
-      <RNText testID={`galoy-icon-${name}-color`}>{color}</RNText>
+      <RNText testID={`blink-icon-${name}-color`}>{color}</RNText>
     </View>
   ),
 }));
@@ -58,13 +58,13 @@ describe('IconTextButton', () => {
     it('renders the icon', async () => {
       const { getByTestId } = await render(<IconTextButton {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-map')).toBeTruthy();
+      expect(getByTestId('blink-icon-map')).toBeTruthy();
     });
 
     it('renders with different icon', async () => {
       const { getByTestId } = await render(<IconTextButton {...defaultProps} icon="download" />);
 
-      expect(getByTestId('galoy-icon-download')).toBeTruthy();
+      expect(getByTestId('blink-icon-download')).toBeTruthy();
     });
 
     it('renders with different label', async () => {
@@ -121,7 +121,7 @@ describe('IconTextButton', () => {
         <IconTextButton {...defaultProps} iconColor="#FF0000" />,
       );
 
-      expect(getByTestId('galoy-icon-map-color').props.children).toBe('#FF0000');
+      expect(getByTestId('blink-icon-map-color').props.children).toBe('#FF0000');
     });
 
     it('renders with custom text color', async () => {
@@ -136,13 +136,13 @@ describe('IconTextButton', () => {
       );
 
       expect(getByText('View on map')).toBeTruthy();
-      expect(getByTestId('galoy-icon-map-color').props.children).toBe('#FF0000');
+      expect(getByTestId('blink-icon-map-color').props.children).toBe('#FF0000');
     });
 
     it('uses default colors when not provided', async () => {
       const { getByTestId } = await render(<IconTextButton {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-map-color').props.children).toBe('#F7931A');
+      expect(getByTestId('blink-icon-map-color').props.children).toBe('#F7931A');
     });
   });
 
@@ -173,7 +173,7 @@ describe('IconTextButton', () => {
       );
 
       expect(getByText('Report issue')).toBeTruthy();
-      expect(getByTestId('galoy-icon-report-flag')).toBeTruthy();
+      expect(getByTestId('blink-icon-report-flag')).toBeTruthy();
     });
   });
 });

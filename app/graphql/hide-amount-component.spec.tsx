@@ -16,8 +16,8 @@ jest.mock('@apollo/client/react', () => ({
 
 const baseState: PersistentState = {
   schemaVersion: 21,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 let capturedContext: ReturnType<typeof useHideAmount> | null = null;
@@ -75,7 +75,7 @@ const settingChangedTo = (alwaysHideBalance: boolean) => (prev: PersistentState)
   alwaysHideBalance,
 });
 
-const tokenChanged = (prev: PersistentState) => ({ ...prev, galoyAuthToken: 'new-token' });
+const tokenChanged = (prev: PersistentState) => ({ ...prev, blinkAuthToken: 'new-token' });
 
 /** What the container actually persisted, in call order. */
 const persistedWrites = () =>

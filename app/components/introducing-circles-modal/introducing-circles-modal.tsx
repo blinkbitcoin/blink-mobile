@@ -8,9 +8,9 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import Modal from 'react-native-modal';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
+import { BlinkIcon } from '../atomic/blink-icon';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
 
 type Props = {
   isVisible: boolean;
@@ -49,9 +49,9 @@ export const IntroducingCirclesModal: React.FC<Props> = ({ isVisible, setIsVisib
       <View style={styles.modalCard}>
         <View style={styles.containerStyle}>
           <View style={styles.cross}>
-            <GaloyIconButton name="close" size="medium" onPress={acknowledgeModal} />
+            <BlinkIconButton name="close" size="medium" onPress={acknowledgeModal} />
           </View>
-          <GaloyIcon name="people" color={colors.primary} size={50} />
+          <BlinkIcon name="people" color={colors.primary} size={50} />
           <View style={styles.cardTitleContainer}>
             <Text type="h1" bold>
               {LL.Circles.introducingCircles()}
@@ -62,7 +62,7 @@ export const IntroducingCirclesModal: React.FC<Props> = ({ isVisible, setIsVisib
           </View>
           <View style={styles.cardActionsContainer}>
             <View>
-              <GaloyPrimaryButton title={LL.Circles.viewMyCircles()} onPress={acknowledgeModal} />
+              <BlinkPrimaryButton title={LL.Circles.viewMyCircles()} onPress={acknowledgeModal} />
             </View>
           </View>
         </View>

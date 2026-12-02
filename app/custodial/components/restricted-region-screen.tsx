@@ -1,6 +1,6 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { RestrictedRegionBody } from '@app/components/restricted-region/restricted-region-body';
 import { BLOCKED_COUNTRIES_FAQ_LINK } from '@app/config';
 import { useWalletOverviewScreenQuery } from '@app/graphql/generated';
@@ -55,7 +55,7 @@ export const RestrictedRegionScreen: React.FC = () => {
         <SafeAreaView style={styles.safeArea}>
           <View style={styles.headerSpacer} />
           <View style={styles.hero}>
-            <GaloyIcon
+            <BlinkIcon
               name="warning"
               size={32}
               color={colors.primary}
@@ -104,7 +104,7 @@ export const RestrictedRegionScreen: React.FC = () => {
 
           <View style={styles.spacer} />
           <View style={styles.actions}>
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LL.RestrictedRegion.contactSupport()}
               onPress={openSupport}
               {...testProps('restricted-region-contact-support')}
@@ -112,7 +112,7 @@ export const RestrictedRegionScreen: React.FC = () => {
             {/* The external browser is deliberate here: this block renders inside a
                 native Modal, which nothing (InAppBrowser included) can present above.
                 The dismissible self-custodial modal uses the in-app browser instead. */}
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.RestrictedRegion.learnMore()}
               onPress={() => Linking.openURL(BLOCKED_COUNTRIES_FAQ_LINK)}
             />

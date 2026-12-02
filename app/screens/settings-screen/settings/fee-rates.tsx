@@ -18,7 +18,7 @@ export const FeeRatesSetting: React.FC = () => {
   return (
     <SettingsRow
       title={LL.common.feeRates()}
-      leftGaloyIcon="info"
+      leftBlinkIcon="info"
       action={() => navigate('feeRatesScreen')}
     />
   );

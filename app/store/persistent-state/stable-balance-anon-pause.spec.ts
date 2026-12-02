@@ -6,8 +6,8 @@ import type { PersistentState } from '@app/store/persistent-state/state-migratio
 
 const baseState: PersistentState = {
   schemaVersion: 21,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 describe('withStableBalanceAnonPaused', () => {

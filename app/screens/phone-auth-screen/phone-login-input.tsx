@@ -1,5 +1,5 @@
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { ContactSupportButton } from '@app/components/contact-support-button/contact-support-button';
 import { CountryCodePicker } from '@app/components/phone-input/country-code-picker';
 import { PhoneCodeChannelType } from '@app/graphql/generated';
@@ -190,7 +190,7 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
   ]);
 
   useEffect(() => {
-    if (appConfig?.galoyInstance.id !== 'Local') {
+    if (appConfig?.blinkInstance.id !== 'Local') {
       return;
     }
 
@@ -277,12 +277,12 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
         </View>
         {info && (
           <View style={styles.infoContainer}>
-            <GaloyInfo>{info}</GaloyInfo>
+            <BlinkInfo>{info}</BlinkInfo>
           </View>
         )}
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
             <ContactSupportButton containerStyle={styles.contactSupportButton} />
           </View>
         )}

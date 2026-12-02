@@ -159,8 +159,8 @@ type SecurityScreenProps = React.ComponentProps<typeof SecurityScreen>;
 
 const baseState: PersistentState = {
   schemaVersion: 21,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 /** Declared at module scope so `rerender(screenElement())` re-renders the same

@@ -27,17 +27,17 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-const mockGaloyIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
+const mockBlinkIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: Record<string, unknown>) => {
-    mockGaloyIcon(props);
-    return React.createElement('View', { testID: `galoy-icon-${props.name}` });
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: Record<string, unknown>) => {
+    mockBlinkIcon(props);
+    return React.createElement('View', { testID: `blink-icon-${props.name}` });
   },
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
     React.createElement(
       'Pressable',
       { onPress, testID: 'backup-button' },
@@ -45,8 +45,8 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => ({
     ),
 }));
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
-  GaloySecondaryButton: () => null,
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: () => null,
 }));
 
 jest.mock('react-native-modal', () => {
@@ -137,7 +137,7 @@ describe('BackupRequiredModal', () => {
       <BackupRequiredModal isVisible={true} onClose={onClose} />,
     );
 
-    await fireEvent.press(getByTestId('galoy-icon-close'));
+    await fireEvent.press(getByTestId('blink-icon-close'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -146,7 +146,7 @@ describe('BackupRequiredModal', () => {
   it('uses primary color for warning icon', async () => {
     await render(<BackupRequiredModal isVisible={true} onClose={jest.fn()} />);
 
-    expect(mockGaloyIcon).toHaveBeenCalledWith(
+    expect(mockBlinkIcon).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'warning',
         size: 52,

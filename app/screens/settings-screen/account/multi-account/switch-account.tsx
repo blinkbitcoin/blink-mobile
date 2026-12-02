@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
@@ -82,7 +82,7 @@ export const SwitchAccount: React.FC = () => {
         ))}
       </ScrollView>
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton onPress={handleAddNew} title={LL.ProfileScreen.addAccount()} />
+        <BlinkPrimaryButton onPress={handleAddNew} title={LL.ProfileScreen.addAccount()} />
       </View>
     </Screen>
   );

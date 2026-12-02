@@ -12,7 +12,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 export type NoteInputProps = {
   onBlur?: (() => void) | undefined;
@@ -64,7 +64,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
           ref={textInputRef}
         />
         <TouchableOpacity style={styles.noteIconContainer} onPress={focusTextInput}>
-          <GaloyIcon name={'note'} size={iconSize} color={colors.primary} />
+          <BlinkIcon name={'note'} size={iconSize} color={colors.primary} />
         </TouchableOpacity>
       </View>
     </View>

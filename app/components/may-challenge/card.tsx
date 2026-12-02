@@ -8,7 +8,7 @@ import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 import { PressableCard } from '../pressable-card';
 import { MayChallengeModal } from './modal';
 
@@ -66,7 +66,7 @@ export const MayChallengeCard: React.FC = () => {
           <Text type="p2">{LL.Circles.mayChallenge.description()}</Text>
         </View>
         <View>
-          <GaloyIcon color={colors.primary} size={28} name="rank" />
+          <BlinkIcon color={colors.primary} size={28} name="rank" />
         </View>
       </View>
     </PressableCard>

@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { useEqualPillWidth } from '@app/components/atomic/currency-pill/use-equal-pill-width';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
 import { CurrencyInput } from '@app/components/currency-input';
 import { PERCENTAGE_OPTIONS, PercentageSelector } from '@app/components/percentage-selector';
 import { Screen } from '@app/components/screen';
@@ -774,7 +774,7 @@ const ConversionDetailsScreenContent = ({
         </View>
 
         <View style={styles.errorRow}>
-          <GaloyIcon name="warning" size={14} color={hasError ? colors.error : 'transparent'} />
+          <BlinkIcon name="warning" size={14} color={hasError ? colors.error : 'transparent'} />
           <Text
             type="p3"
             color={hasError ? colors.error : 'transparent'}
@@ -835,7 +835,7 @@ const ConversionDetailsScreenContent = ({
           />
         </View>
 
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.ConversionDetailsScreen.reviewTransfer()}
           containerStyle={styles.buttonContainer}
           disabled={isReviewDisabled}

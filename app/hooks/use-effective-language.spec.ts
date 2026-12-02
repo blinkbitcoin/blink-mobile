@@ -14,8 +14,8 @@ const mockUseUserUpdateLanguageMutation = jest.fn(
 const mockUpdateState = jest.fn();
 let mockPersistentState = {
   schemaVersion: 12,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: undefined as string | undefined,
   selfCustodialLanguageByAccountId: undefined as Record<string, string> | undefined,
 };
@@ -47,8 +47,8 @@ describe('useEffectiveLanguage', () => {
     jest.clearAllMocks();
     mockPersistentState = {
       schemaVersion: 12,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
       activeAccountId: undefined,
       selfCustodialLanguageByAccountId: undefined,
     };

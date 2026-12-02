@@ -27,12 +27,12 @@ jest.mock('react-native-qrcode-svg', () => ({
   },
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
-jest.mock('@app/components/galoy-toast', () => ({
-  GaloyToast: () => null,
+jest.mock('@app/components/blink-toast', () => ({
+  BlinkToast: () => null,
 }));
 
 const mockToastShow = jest.fn();

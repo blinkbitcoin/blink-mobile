@@ -17,7 +17,7 @@ gql`
 `;
 
 type UseCustodialOwnerId = {
-  /** The real per-profile Galoy account id, unlike the registry's shared `custodial-default`
+  /** The real per-profile Blink account id, unlike the registry's shared `custodial-default`
    *  constant. Null for a non-custodial session or before the query resolves. */
   ownerId: string | null;
   loading: boolean;
@@ -41,7 +41,7 @@ type UseCustodialOwnerId = {
 /**
  * The owner id the migration keys its per-profile state by. The registry gives every
  * custodial profile the same `custodial-default` id, so two profiles on one device would
- * share a pending wallet, a checkpoint, and dismissals; the Galoy account id is what
+ * share a pending wallet, a checkpoint, and dismissals; the Blink account id is what
  * actually tells them apart.
  */
 export const useCustodialOwnerId = (): UseCustodialOwnerId => {

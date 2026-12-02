@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -27,7 +27,7 @@ export const ConfirmFeesModal: React.FC<ConfirmFeesModalProps> = ({
       isVisible={isVisible}
       toggleModal={cancel}
       title={LL.SendBitcoinScreen.confirmFeesModal.title()}
-      image={<GaloyIcon name="info" size={80} color={colors.primary3} />}
+      image={<BlinkIcon name="info" size={80} color={colors.primary3} />}
       body={
         <View style={styles.body}>
           <Text type={'p2'} style={styles.warningText}>

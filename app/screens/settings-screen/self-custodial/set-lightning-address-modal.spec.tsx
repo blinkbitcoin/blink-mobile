@@ -37,7 +37,7 @@ jest.mock('@app/self-custodial/hooks/use-spark-network', () => ({
 }));
 
 jest.mock('@app/hooks', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { name: 'Blink' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { name: 'Blink' } } }),
 }));
 
 import { SetSelfCustodialLightningAddressModal } from '@app/screens/settings-screen/self-custodial/set-lightning-address-modal';

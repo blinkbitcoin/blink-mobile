@@ -14,18 +14,18 @@ jest.mock('react-native-linear-gradient', () => ({
 const mockNavigate = jest.fn();
 
 type PrimaryButtonProps = React.ComponentProps<
-  typeof import('@app/components/atomic/galoy-primary-button').GaloyPrimaryButton
+  typeof import('@app/components/atomic/blink-primary-button').BlinkPrimaryButton
 >;
 
 /** Records the props the screen hands its primary button, and still renders the real one. */
 const mockPrimaryButton = jest.fn<void, [PrimaryButtonProps]>();
-jest.mock('@app/components/atomic/galoy-primary-button', () => {
-  const actual = jest.requireActual('@app/components/atomic/galoy-primary-button');
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
   return {
     ...actual,
-    GaloyPrimaryButton: (props: PrimaryButtonProps) => {
+    BlinkPrimaryButton: (props: PrimaryButtonProps) => {
       mockPrimaryButton(props);
-      return <actual.GaloyPrimaryButton {...props} />;
+      return <actual.BlinkPrimaryButton {...props} />;
     },
   };
 });
@@ -33,7 +33,7 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => {
 /** The props of the button as last rendered. */
 const primaryButton = (): PrimaryButtonProps => {
   const { calls } = mockPrimaryButton.mock;
-  if (calls.length === 0) throw new Error('GaloyPrimaryButton was never rendered');
+  if (calls.length === 0) throw new Error('BlinkPrimaryButton was never rendered');
   return calls[calls.length - 1][0];
 };
 

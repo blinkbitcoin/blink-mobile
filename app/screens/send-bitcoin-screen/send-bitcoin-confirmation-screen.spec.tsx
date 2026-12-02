@@ -39,8 +39,8 @@ jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: {
       schemaVersion: 12,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
     },
     updateState: jest.fn(),
     resetState: jest.fn(),
@@ -255,7 +255,7 @@ jest.mock('@app/components/hidden-balance-placeholder/hidden-balance-placeholder
   return { HiddenBalancePlaceholder: MockHiddenBalancePlaceholder };
 });
 
-jest.mock('@app/components/atomic/galoy-slider-button/galoy-slider-button', () => {
+jest.mock('@app/components/atomic/blink-slider-button/blink-slider-button', () => {
   type Props = {
     onSwipe: () => void;
     testID?: string;
@@ -263,7 +263,7 @@ jest.mock('@app/components/atomic/galoy-slider-button/galoy-slider-button', () =
     disabled?: boolean;
   };
 
-  const MockGaloySliderButton = ({
+  const MockBlinkSliderButton = ({
     onSwipe,
     testID = 'slider',
     initialText = 'Slide',
@@ -274,7 +274,7 @@ jest.mock('@app/components/atomic/galoy-slider-button/galoy-slider-button', () =
     </TouchableOpacity>
   );
 
-  return { __esModule: true, default: MockGaloySliderButton };
+  return { __esModule: true, default: MockBlinkSliderButton };
 });
 
 describe('SendBitcoinConfirmationScreen', () => {
@@ -1123,7 +1123,7 @@ describe('SendBitcoinConfirmationScreen — fee error messages', () => {
 });
 
 describe('SendBitcoinConfirmationScreen — 409 idempotency conflict recovery', () => {
-  const conflictError = Object.assign(new Error("HTTP fetch failed from 'galoy': 409: Conflict"), {
+  const conflictError = Object.assign(new Error("HTTP fetch failed from 'blink': 409: Conflict"), {
     statusCode: 409,
   });
 

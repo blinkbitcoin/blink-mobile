@@ -3,7 +3,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 type PasswordInputProps = {
   label: string;
@@ -45,13 +45,13 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           autoCorrect={false}
         />
         <Pressable onPress={() => setSecure((prev) => !prev)} style={styles.eyeButton}>
-          <GaloyIcon name={secure ? 'eye' : 'eye-slash'} size={16} color={colors.primary} />
+          <BlinkIcon name={secure ? 'eye' : 'eye-slash'} size={16} color={colors.primary} />
         </Pressable>
       </View>
       <View style={styles.errorRow}>
         {error ? (
           <>
-            <GaloyIcon name="warning-circle" size={12} color={colors.error} />
+            <BlinkIcon name="warning-circle" size={12} color={colors.error} />
             <Text style={styles.errorText}>{error}</Text>
           </>
         ) : null}

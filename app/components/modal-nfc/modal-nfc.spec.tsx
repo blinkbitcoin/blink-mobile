@@ -119,15 +119,15 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
-jest.mock('../atomic/galoy-secondary-button', () => {
+jest.mock('../atomic/blink-secondary-button', () => {
   const ReactActual = jest.requireActual<typeof import('react')>('react');
   const RN = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    GaloySecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
+    BlinkSecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
       ReactActual.createElement(
         RN.Pressable,
         { testID: 'cancel-button', onPress },

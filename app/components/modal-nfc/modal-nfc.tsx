@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { LNURL_DOMAINS } from '@app/config';
 import {
   useAccountDefaultWalletLazyQuery,
@@ -23,7 +23,7 @@ import Modal from 'react-native-modal';
 import NfcManager, { Ndef, type NdefRecord, NfcTech } from 'react-native-nfc-manager';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { GaloySecondaryButton } from '../atomic/galoy-secondary-button';
+import { BlinkSecondaryButton } from '../atomic/blink-secondary-button';
 
 export const ModalNfc: React.FC<{
   isActive: boolean;
@@ -195,16 +195,16 @@ export const ModalNfc: React.FC<{
       <Pressable style={styles.flex} onPress={dismiss}></Pressable>
       <SafeAreaView style={styles.modalForeground}>
         <View style={styles.iconContainer}>
-          <GaloyIcon name="minus" size={72} color={colors.grey3} style={styles.icon} />
+          <BlinkIcon name="minus" size={72} color={colors.grey3} style={styles.icon} />
         </View>
         <Text type="h1" bold style={styles.message}>
           {LL.SettingsScreen.nfcScanNow()}
         </Text>
         <View style={styles.scanIconContainer}>
-          <GaloyIcon name="scan" size={140} color={colors.grey1} />
+          <BlinkIcon name="scan" size={140} color={colors.grey1} />
         </View>
         <View style={styles.buttonContainer}>
-          <GaloySecondaryButton title={LL.common.cancel()} onPress={dismiss} />
+          <BlinkSecondaryButton title={LL.common.cancel()} onPress={dismiss} />
         </View>
       </SafeAreaView>
     </Modal>

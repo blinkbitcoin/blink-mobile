@@ -31,11 +31,11 @@ jest.mock('react-native-modal', () => {
   return { __esModule: true, default: MockModal };
 });
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => {
+jest.mock('@app/components/atomic/blink-icon-button', () => {
   const ReactNs = jest.requireActual<typeof import('react')>('react');
   const RN = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    GaloyIconButton: ({ onPress, name }: { onPress: () => void; name: string }) =>
+    BlinkIconButton: ({ onPress, name }: { onPress: () => void; name: string }) =>
       ReactNs.createElement(RN.Pressable, { testID: `icon-${name}`, onPress }),
   };
 });

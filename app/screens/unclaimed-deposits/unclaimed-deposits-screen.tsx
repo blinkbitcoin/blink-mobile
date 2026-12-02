@@ -1,5 +1,5 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import { CheckboxRow } from '@app/components/checkbox-row';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -104,7 +104,7 @@ export const UnclaimedDepositsScreen: React.FC = () => {
                 <Text style={styles.txLink} numberOfLines={1} ellipsizeMode="middle">
                   {deposit.txid}
                 </Text>
-                <GaloyIcon name="link" size={12} color={colors.primary} />
+                <BlinkIcon name="link" size={12} color={colors.primary} />
               </Pressable>
 
               {deposit.status === DepositStatus.Immature && (
@@ -116,14 +116,14 @@ export const UnclaimedDepositsScreen: React.FC = () => {
                   {isProcessing(deposit.id, DepositActionType.Claim) ? (
                     <ActivityIndicator size="small" color={colors.primary} />
                   ) : (
-                    <GaloyTertiaryButton
+                    <BlinkTertiaryButton
                       title={LL.UnclaimedDeposit.claim()}
                       onPress={() => handleClaim(deposit)}
                       disabled={isClaimDisabled}
                       {...testProps(`claim-${deposit.id}`)}
                     />
                   )}
-                  <GaloyTertiaryButton
+                  <BlinkTertiaryButton
                     title={LL.UnclaimedDeposit.refund()}
                     outline
                     onPress={() => setRefundDepositId(deposit.id)}
@@ -171,7 +171,7 @@ export const UnclaimedDepositsScreen: React.FC = () => {
                   </View>
 
                   <View style={styles.actions}>
-                    <GaloyTertiaryButton
+                    <BlinkTertiaryButton
                       title={LL.common.cancel()}
                       outline
                       onPress={resetRefund}
@@ -181,7 +181,7 @@ export const UnclaimedDepositsScreen: React.FC = () => {
                     {isProcessing(deposit.id, DepositActionType.Refund) ? (
                       <ActivityIndicator size="small" color={colors.primary} />
                     ) : (
-                      <GaloyTertiaryButton
+                      <BlinkTertiaryButton
                         title={LL.UnclaimedDeposit.refundNow()}
                         onPress={() => onRefund(deposit.id)}
                         disabled={isRefundSubmitDisabled}

@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
 import { Animated, Easing, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
@@ -30,7 +30,7 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
     <View style={styles.content}>
       {title ? (
         <View style={styles.titleBox}>
-          <GaloyIcon name="warning" size={16} color={colors.warning} />
+          <BlinkIcon name="warning" size={16} color={colors.warning} />
           <Text color={colors.warning} style={styles.titleText}>
             {title}
           </Text>
@@ -38,7 +38,7 @@ export const WarningCard: React.FC<React.PropsWithChildren<WarningCardProps>> = 
       ) : null}
       {children ? (
         <View style={styles.row}>
-          {!title && <GaloyIcon name="warning" size={18} color={colors.warning} />}
+          {!title && <BlinkIcon name="warning" size={18} color={colors.warning} />}
           <Text type="p3" style={styles.body} numberOfLines={numberOfLines} ellipsizeMode="tail">
             {children}
           </Text>

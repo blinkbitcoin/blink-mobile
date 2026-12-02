@@ -33,7 +33,7 @@
     "loadError": "Kan je API-sleutels niet laden. Probeer het later opnieuw.",
     "done": "Klaar"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Betaling ontvangen door gebruik te maken van:",
     "buttonTitle": "Stel je adres in",
     "yourLightningAddress": "Jouw Lightning-adres",

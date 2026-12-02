@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -24,8 +24,8 @@ export const AccountWoocommerce: React.FC = () => {
     <SettingsRow
       loading={loading}
       title={LL.SettingsScreen.woocommerce()}
-      leftGaloyIcon="woocommerce"
-      rightIcon={<GaloyIcon name="arrow-square-out" size={20} color={colors.primary} />}
+      leftBlinkIcon="woocommerce"
+      rightIcon={<BlinkIcon name="arrow-square-out" size={20} color={colors.primary} />}
       action={() => {
         Linking.openURL(WOOCOMMERCE_URL);
       }}

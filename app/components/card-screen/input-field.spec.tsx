@@ -49,10 +49,10 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => {
+jest.mock('@app/components/atomic/blink-icon', () => {
   const { View: MockView } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    GaloyIcon: ({ name, color }: { name: string; color: string }) => (
+    BlinkIcon: ({ name, color }: { name: string; color: string }) => (
       <MockView testID={`icon-${name}`} accessibilityHint={color} />
     ),
   };

@@ -35,7 +35,7 @@ jest.mock('@app/graphql/level-context', () => ({
 }));
 
 jest.mock('@app/hooks/use-app-config', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { fiatUrl: mockFiatUrl } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { fiatUrl: mockFiatUrl } } }),
 }));
 
 jest.mock('@app/components/price-history', () => {

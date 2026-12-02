@@ -1,5 +1,5 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
 import { StatusScreenLayout } from '@app/components/status-screen-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -244,14 +244,14 @@ export const MigrationTransferringFundsScreen: React.FC = () => {
     : clockOrConnectionTestId;
 
   const recoverableFooter = (
-    <GaloyPrimaryButton title={retryTitle} onPress={retryRecoverable} {...testProps(retryTestId)} />
+    <BlinkPrimaryButton title={retryTitle} onPress={retryRecoverable} {...testProps(retryTestId)} />
   );
 
   /** Secondary, not primary: waiting stays the recommended path — the completion still
    *  fires the moment the receive lands, including while the support screen sits on top
    *  (this screen stays mounted beneath it, exactly like the failure handover). */
   const delayedFooter = (
-    <GaloySecondaryButton
+    <BlinkSecondaryButton
       title={LLMigration.transferDelayed.contactSupportCta()}
       onPress={goToDelayedSupport}
       {...testProps('migration-receive-delayed-contact-support')}

@@ -1,6 +1,6 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
 import { QrCodeComponent } from '@app/components/totp-export';
 import { useClipboard } from '@app/hooks';
@@ -75,7 +75,7 @@ export const ApiKeySecretReveal: React.FC<Props> = ({ secret, name }) => {
   return (
     <Screen style={styles.container} preset="scroll">
       <View style={styles.header}>
-        <GaloyIcon name="check-circle" size={40} color={colors.primary} />
+        <BlinkIcon name="check-circle" size={40} color={colors.primary} />
         <Text type="p1" style={styles.name}>
           {name}
         </Text>
@@ -97,10 +97,10 @@ export const ApiKeySecretReveal: React.FC<Props> = ({ secret, name }) => {
         <Text type="p2" style={styles.secretText} numberOfLines={1} ellipsizeMode="middle">
           {secret}
         </Text>
-        <GaloyIcon name="copy-paste" size={20} color={colors.primary} />
+        <BlinkIcon name="copy-paste" size={20} color={colors.primary} />
       </TouchableOpacity>
 
-      <GaloySecondaryButton
+      <BlinkSecondaryButton
         {...testProps(LL.common.share())}
         title={LL.common.share()}
         iconName="share"
@@ -108,7 +108,7 @@ export const ApiKeySecretReveal: React.FC<Props> = ({ secret, name }) => {
       />
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           {...testProps(LL.ApiScreen.done())}
           title={LL.ApiScreen.done()}
           onPress={finish}

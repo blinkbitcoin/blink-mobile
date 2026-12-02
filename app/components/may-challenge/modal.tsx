@@ -5,10 +5,10 @@ import type * as React from 'react';
 import { Linking, View } from 'react-native';
 import Modal from 'react-native-modal';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
-import { GaloyToast } from '../galoy-toast';
+import { BlinkIcon } from '../atomic/blink-icon';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
+import { BlinkToast } from '../blink-toast';
 
 const CHALLENGE_PAGE = 'blink.sv/circles';
 const CHALLENGE_PAGE_URL = 'https://www.blink.sv/circles';
@@ -43,13 +43,13 @@ export const MayChallengeModal: React.FC<Props> = ({ isVisible, setIsVisible }) 
     >
       <View style={styles.modalCard}>
         <View style={styles.container}>
-          <GaloyIconButton
+          <BlinkIconButton
             style={styles.cross}
             name="close"
             size="medium"
             onPress={acknowledgeModal}
           />
-          <GaloyIcon style={styles.top} name="rank" size={40} color={colors.primary} />
+          <BlinkIcon style={styles.top} name="rank" size={40} color={colors.primary} />
           <Text type="h1" bold>
             {LL.Circles.mayChallenge.title()}
           </Text>
@@ -57,7 +57,7 @@ export const MayChallengeModal: React.FC<Props> = ({ isVisible, setIsVisible }) 
             {LL.Circles.mayChallenge.details()}
           </Text>
           {ShareImg}
-          <GaloyPrimaryButton onPress={share} title={LL.Circles.shareCircles()} />
+          <BlinkPrimaryButton onPress={share} title={LL.Circles.shareCircles()} />
           <Text style={styles.reminder} type="p3" color={colors.grey3}>
             {LL.Circles.connectOnSocial()}
             <Text
@@ -80,7 +80,7 @@ export const MayChallengeModal: React.FC<Props> = ({ isVisible, setIsVisible }) 
           </Text>
         </View>
       </View>
-      <GaloyToast />
+      <BlinkToast />
     </Modal>
   );
 };

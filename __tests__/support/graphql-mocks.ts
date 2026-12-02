@@ -209,8 +209,8 @@ const mocks = [
               __typename: 'UserContact',
             },
             {
-              id: 'galoytest',
-              username: 'galoytest',
+              id: 'blinktest',
+              username: 'blinktest',
               __typename: 'UserContact',
             },
           ],
@@ -693,12 +693,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -729,12 +729,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -765,12 +765,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -801,12 +801,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -837,12 +837,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -873,12 +873,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -909,12 +909,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -951,7 +951,7 @@ const mocks = [
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -988,7 +988,7 @@ const mocks = [
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -1025,7 +1025,7 @@ const mocks = [
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -1056,12 +1056,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -1092,12 +1092,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -1134,7 +1134,7 @@ const mocks = [
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -1171,7 +1171,7 @@ const mocks = [
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -1208,7 +1208,7 @@ const mocks = [
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -1311,12 +1311,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -1347,12 +1347,12 @@ const mocks = [
                     },
                     initiationVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       __typename: 'InitiationViaIntraLedger',
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -1389,7 +1389,7 @@ const mocks = [
                     },
                     settlementVia: {
                       counterPartyWalletId: null,
-                      counterPartyUsername: 'galoytest',
+                      counterPartyUsername: 'blinktest',
                       preImage: null,
                       __typename: 'SettlementViaIntraLedger',
                     },
@@ -1711,9 +1711,9 @@ const mocks = [
               __typename: 'UserContact',
             },
             {
-              id: 'galoytest',
-              handle: 'galoytest',
-              username: 'galoytest',
+              id: 'blinktest',
+              handle: 'blinktest',
+              username: 'blinktest',
               __typename: 'UserContact',
             },
           ],
@@ -1748,9 +1748,9 @@ const mocks = [
               __typename: 'UserContact',
             },
             {
-              id: 'galoytest',
-              handle: 'galoytest',
-              username: 'galoytest',
+              id: 'blinktest',
+              handle: 'blinktest',
+              username: 'blinktest',
               alias: null,
               transactionsCount: 1,
               __typename: 'UserContact',

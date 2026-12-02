@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
 import { useUserEmailRegistrationInitiateMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -176,19 +176,19 @@ export const EmailRegistrationInitiateScreen: React.FC<EmailRegistrationInitiate
         </View>
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
           </View>
         )}
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.EmailRegistrationInitiateScreen.send()}
             loading={loading}
             disabled={!validator.isEmail(emailInput)}
             onPress={submit}
           />
           {onboarding && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.common.notNow()}
               onPress={onboardingNavigate}
               containerStyle={styles.secondaryButtonContainer}

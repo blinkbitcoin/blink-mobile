@@ -1,4 +1,4 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -133,7 +133,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   const isError = Boolean(validationError) || error;
 
   const rightIconElement = rightIcon ? (
-    <GaloyIcon name={rightIcon} size={20} color={colors.primary} />
+    <BlinkIcon name={rightIcon} size={20} color={colors.primary} />
   ) : null;
 
   if (isEditable) {
@@ -169,7 +169,7 @@ export const InputField: React.FC<InputFieldProps> = ({
         <View style={styles.helperTextContainer}>
           {displayHelperText ? (
             <View style={styles.helperTextRow}>
-              {isError && <GaloyIcon name="warning-circle" size={12} color={colors.error} />}
+              {isError && <BlinkIcon name="warning-circle" size={12} color={colors.error} />}
               <Text style={[styles.helperText, isError && styles.helperTextError]}>
                 {displayHelperText}
               </Text>

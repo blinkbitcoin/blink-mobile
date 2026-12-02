@@ -33,8 +33,8 @@ jest.mock('@app/screens/account-migration/hooks', () => ({
   useMigrationBackupCheckpoint: (step: string) => mockUseMigrationBackupCheckpoint(step),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({
     title,
     onPress,
     disabled,
@@ -53,8 +53,8 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => ({
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
-  GaloySecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
     <Pressable testID={`secondary-${title}`} onPress={onPress}>
       <Text>{title}</Text>
     </Pressable>

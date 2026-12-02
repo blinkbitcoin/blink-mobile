@@ -18,9 +18,9 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`}>
       <RNText>{name}</RNText>
     </View>
   ),
@@ -54,19 +54,19 @@ describe('WarningCard', () => {
     it('shows the warning icon next to the title', async () => {
       const { getByTestId } = await render(<WarningCard title="Warning title" />);
 
-      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+      expect(getByTestId('blink-icon-warning')).toBeTruthy();
     });
 
     it('shows the warning icon next to the body when there is no title', async () => {
       const { getByTestId } = await render(<WarningCard>Body only</WarningCard>);
 
-      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+      expect(getByTestId('blink-icon-warning')).toBeTruthy();
     });
 
     it('shows a single warning icon when both title and body are present', async () => {
       const { getAllByTestId } = await render(<WarningCard title="Heading">Body</WarningCard>);
 
-      expect(getAllByTestId('galoy-icon-warning')).toHaveLength(1);
+      expect(getAllByTestId('blink-icon-warning')).toHaveLength(1);
     });
   });
 
@@ -141,7 +141,7 @@ describe('WarningCard', () => {
     it('renders neither title nor body when both are missing', async () => {
       const { queryByTestId } = await render(<WarningCard />);
 
-      expect(queryByTestId('galoy-icon-warning')).toBeNull();
+      expect(queryByTestId('blink-icon-warning')).toBeNull();
     });
   });
 

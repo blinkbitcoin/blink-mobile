@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -36,7 +36,7 @@ export const WalletCreationScreen: React.FC = () => {
             <Text style={styles.description}>{LL.WalletCreationScreen.errorDescription()}</Text>
           </View>
           <View style={styles.ctaContainer}>
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LL.WalletCreationScreen.retry()}
               onPress={() => create(mode)}
               {...testProps('retry-button')}

@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { type OptionCard, OptionCardGroup } from '@app/components/option-card-group';
 import { WalletCurrency } from '@app/graphql/generated';
@@ -253,7 +253,7 @@ export const ChooseExperienceScreen: React.FC = () => {
   return (
     <OnboardingScreenLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LLScreen.continueButton()}
           onPress={handleContinue}
           disabled={isContinueWaiting}

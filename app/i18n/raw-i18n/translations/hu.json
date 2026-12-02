@@ -33,7 +33,7 @@
     "loadError": "Az API-kulcsok betöltése nem sikerült. Próbálja később.",
     "done": "Kész"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Fizetés fogadása így:",
     "buttonTitle": "Állítsd be a címed",
     "yourLightningAddress": "A Lightning címed",

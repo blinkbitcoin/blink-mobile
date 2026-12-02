@@ -20,10 +20,10 @@ import {
   verificationStateAt,
   webUrl,
 } from '@app/btcmap';
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 import { openExternalUrl } from '@app/utils/external';
@@ -331,7 +331,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
       disabled={!onPress}
       accessibilityRole={onPress ? 'link' : 'text'}
     >
-      <GaloyIcon name={icon} size={16} color={onPress ? colors.primary : colors.grey1} />
+      <BlinkIcon name={icon} size={16} color={onPress ? colors.primary : colors.grey1} />
       <Text style={onPress ? styles.rowLink : styles.rowText}>{text}</Text>
     </Pressable>
   );
@@ -412,20 +412,20 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
                   accessibilityLabel={LL.common.share()}
                   hitSlop={12}
                 >
-                  <GaloyIcon name="share" size={22} color={colors.primary} />
+                  <BlinkIcon name="share" size={22} color={colors.primary} />
                 </Pressable>
               </View>
 
-              <GaloyPrimaryButton title={LL.MapScreen.navigate()} onPress={navigate} />
+              <BlinkPrimaryButton title={LL.MapScreen.navigate()} onPress={navigate} />
 
               {/* Sits with the header rather than down among the contact rows:
                   "you cannot pay here with this wallet" is worth knowing before
                   setting off, so it has to be visible without expanding. */}
               {Boolean(appUrl) && (
                 <View testID="requires-app-card">
-                  <GaloyInfo>
+                  <BlinkInfo>
                     {LL.MapScreen.requiresApp()}
-                    {/* biome-ignore lint/correctness/noReactNativeRawText: GaloyInfo renders its children inside its own Text; wrapping the break in another themed Text would restyle the line it ends */}
+                    {/* biome-ignore lint/correctness/noReactNativeRawText: BlinkInfo renders its children inside its own Text; wrapping the break in another themed Text would restyle the line it ends */}
                     {'\n'}
                     {/* The scheme is noise here — what is worth reading is
                         where it goes, path and all. */}
@@ -437,7 +437,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
                     >
                       {(appUrl ?? '').replace(/^https?:\/\//i, '')}
                     </Text>
-                  </GaloyInfo>
+                  </BlinkInfo>
                 </View>
               )}
 
@@ -462,7 +462,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
                 )}
                 {Boolean(details) && (
                   <View style={styles.verification}>
-                    <GaloyIcon
+                    <BlinkIcon
                       name={
                         verification === VerificationState.Verified ? 'check-circle' : 'warning'
                       }
@@ -497,7 +497,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
             >
               {hasError && (
                 <Pressable style={styles.errorRow} onPress={retry}>
-                  <GaloyIcon name="warning" size={16} color={colors.error} />
+                  <BlinkIcon name="warning" size={16} color={colors.error} />
                   <Text style={styles.errorText}>{LL.MapScreen.detailsError()}</Text>
                   <Text style={styles.retryText}>{LL.common.tryAgain()}</Text>
                 </Pressable>
@@ -548,7 +548,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
               {/* Dragging the sheet down closes it, but that is a gesture you
                   have to know about. This is the same thing, spelled out, and
                   it is the last thing you reach going down the detail. */}
-              <GaloySecondaryButton
+              <BlinkSecondaryButton
                 testID="close-place-sheet"
                 title={LL.common.close()}
                 onPress={onClose}
@@ -651,7 +651,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   },
   requiresAppLink: {
     // Restated rather than inherited: the themed Text falls back to black, not
-    // to the surrounding GaloyInfo tint.
+    // to the surrounding BlinkInfo tint.
     color: colors.blue5,
     fontWeight: '700',
     textDecorationLine: 'underline',

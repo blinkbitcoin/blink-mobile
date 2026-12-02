@@ -148,7 +148,7 @@ const TransactionItem: React.FC<Props> = ({
   });
 
   const {
-    appConfig: { galoyInstance },
+    appConfig: { blinkInstance },
   } = useAppConfig();
   const { formatMoneyAmount, formatCurrency } = useDisplayCurrency();
 
@@ -156,7 +156,7 @@ const TransactionItem: React.FC<Props> = ({
 
   const description = useDescriptionDisplay({
     tx,
-    bankName: galoyInstance.name,
+    bankName: blinkInstance.name,
   });
 
   const handlePress = React.useCallback(() => onPress?.(txid), [onPress, txid]);

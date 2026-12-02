@@ -22,7 +22,7 @@ jest.mock('@app/screens/settings-screen/row', () => ({
 }));
 
 jest.mock('@app/hooks', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { name: 'Blink' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { name: 'Blink' } } }),
 }));
 
 jest.mock('@app/components/contact-modal/contact-modal', () => ({
@@ -64,7 +64,7 @@ describe('JoinCommunitySetting', () => {
     await render(<JoinCommunitySetting />);
 
     expect(lastRowProps()).toEqual(
-      expect.objectContaining({ title: 'Join the community', leftGaloyIcon: 'people' }),
+      expect.objectContaining({ title: 'Join the community', leftBlinkIcon: 'people' }),
     );
     expect(mockContactModal).toHaveBeenLastCalledWith(
       expect.objectContaining({

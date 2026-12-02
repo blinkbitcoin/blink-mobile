@@ -1,6 +1,6 @@
-import type { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { IconTextButton } from '@app/components/icon-text-button';
 import { Screen } from '@app/components/screen';
@@ -252,12 +252,12 @@ export const MigrationContactSupportScreen: React.FC = () => {
         </ScrollView>
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={variant.primary.title}
             onPress={handlePrimaryPress}
             {...testProps(variant.primary.testID)}
           />
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={variant.secondary.title}
             onPress={handleSecondaryPress}
             {...testProps(variant.secondary.testID)}

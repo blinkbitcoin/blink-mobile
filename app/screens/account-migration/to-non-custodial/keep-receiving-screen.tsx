@@ -1,6 +1,6 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
 import { useAddressScreenQuery } from '@app/graphql/generated';
@@ -30,7 +30,7 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
 
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -110,18 +110,18 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
     return (
       <Screen preset="fixed">
         <View style={styles.messageContainer}>
-          <GaloyIcon name="warning" size={64} color={colors.warning} />
+          <BlinkIcon name="warning" size={64} color={colors.warning} />
           <Text type="p1" style={styles.messageText}>
             {LL.errors.generic()}
           </Text>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.tryAgain()}
             onPress={retryAddress}
             loading={isRetrying}
             disabled={isRetrying}
             {...testProps('migration-keep-receiving-retry')}
           />
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.common.continue()}
             onPress={goToNextStep}
             disabled={isRetrying}
@@ -137,7 +137,7 @@ export const MigrationKeepReceivingScreen: React.FC = () => {
   return (
     <MigrationStepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.AccountMigration.keepReceivingCta()}
           onPress={goToMerchantTools}
           {...testProps('migration-keep-receiving-cta')}

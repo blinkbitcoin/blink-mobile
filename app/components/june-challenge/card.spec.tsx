@@ -5,8 +5,8 @@ import { JULY_1_2024_12_AM_UTC_MINUS_6, JUNE_1_2024_12_AM_UTC_MINUS_6 } from '@a
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 /** The modal is specified in its own spec; here only the visibility the card hands it

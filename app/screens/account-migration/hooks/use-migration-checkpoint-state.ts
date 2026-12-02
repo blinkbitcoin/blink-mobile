@@ -37,7 +37,7 @@ export const useMigrationCheckpointState = () => {
 
   const {
     appConfig: {
-      galoyInstance: { name: environment },
+      blinkInstance: { name: environment },
     },
   } = useAppConfig();
 

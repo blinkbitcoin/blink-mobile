@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { testProps } from '@app/utils/testProps';
 import { ListItem, type ListItemProps, makeStyles, useTheme } from '@rn-vui/themed';
 import React from 'react';
@@ -49,7 +49,7 @@ export const Item: React.FC<ItemProps> = ({
     <ListItem {...props} key={value} bottomDivider onPress={onPress}>
       <View style={styles.iconContainer}>
         {showActivityIndicator && <ActivityIndicator />}
-        {selected && <GaloyIcon name="check-circle" size={18} color={colors._green} />}
+        {selected && <BlinkIcon name="check-circle" size={18} color={colors._green} />}
       </View>
       <ListItem.Title {...(testPropId ? testProps(testPropId) : {})}>{children}</ListItem.Title>
     </ListItem>

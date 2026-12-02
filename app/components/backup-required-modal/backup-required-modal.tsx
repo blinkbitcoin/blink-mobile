@@ -6,7 +6,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 import CustomModal from '../custom-modal/custom-modal';
 
 type BackupRequiredModalProps = {
@@ -33,7 +33,7 @@ export const BackupRequiredModal: React.FC<BackupRequiredModalProps> = ({ isVisi
       toggleModal={onClose}
       showCloseIconButton={true}
       image={
-        <GaloyIcon
+        <BlinkIcon
           name="warning"
           size={52}
           color={colors.primary}

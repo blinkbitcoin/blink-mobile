@@ -58,8 +58,8 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon/galoy-icon', () => ({
-  GaloyIcon: ({ name }: { name: string }) => <View testID={`icon-${name}`} />,
+jest.mock('@app/components/atomic/blink-icon/blink-icon', () => ({
+  BlinkIcon: ({ name }: { name: string }) => <View testID={`icon-${name}`} />,
 }));
 
 const renderWithProviders = async (component: React.ReactElement) => {

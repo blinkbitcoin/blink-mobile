@@ -48,10 +48,10 @@ jest.mock('@app/components/custom-modal/custom-modal', () => {
   return { __esModule: true, default: Recorded };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name }: { name: string }) => {
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name }: { name: string }) => {
     const RNs = jest.requireActual<typeof import('react-native')>('react-native');
-    return <RNs.View testID={`galoy-icon-${name}`} />;
+    return <RNs.View testID={`blink-icon-${name}`} />;
   },
 }));
 
@@ -275,7 +275,7 @@ describe('EarnQuiz flows', () => {
       await renderQuiz();
 
       await act(async () => {
-        await fireEvent.press(screen.getByTestId('galoy-icon-close'));
+        await fireEvent.press(screen.getByTestId('blink-icon-close'));
       });
 
       expect(mockGoBack).toHaveBeenCalledTimes(1);

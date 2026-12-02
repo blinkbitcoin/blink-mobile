@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BackendFeatureGate } from '@app/components/backend-feature-gate';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
@@ -471,7 +471,7 @@ export const EarnMapScreen: React.FC = () => {
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureEarn()}
-      icon={<GaloyIcon name="map" size={64} />}
+      icon={<BlinkIcon name="map" size={64} />}
     >
       <EarnMapScreenContent />
     </BackendFeatureGate>

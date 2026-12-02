@@ -214,12 +214,12 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: (props: { title: string; onPress: () => void }) => mockPrimaryButton(props),
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: (props: { title: string; onPress: () => void }) => mockPrimaryButton(props),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 jest.mock('@app/utils/error-logging', () => ({

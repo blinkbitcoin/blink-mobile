@@ -3,7 +3,7 @@ import { statusCodeOf } from './transport-error';
 const CONFLICT_STATUS = 409;
 
 /**
- * Matches both the raw galoy body ("the idempotency key already exist") and the
+ * Matches both the raw blink body ("the idempotency key already exist") and the
  * historical "409: Conflict" wrapper, for errors where the status code was lost in
  * transit (e.g. re-thrown as a plain Error). Kept tight — no bare "409" — so message
  * text like "409 sats" can never match.

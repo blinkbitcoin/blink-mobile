@@ -1,4 +1,4 @@
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { PressableCard } from '@app/components/pressable-card';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text } from '@rn-vui/themed';
@@ -19,7 +19,7 @@ export const ShareCircles = () => {
         <View style={styles.container}>
           <Text type="p1">{LL.Circles.shareCircles()}</Text>
           <View style={styles.iconContainer}>
-            <GaloyIconButton name="share" size="medium" iconOnly onPress={share} />
+            <BlinkIconButton name="share" size="medium" iconOnly onPress={share} />
           </View>
         </View>
       </PressableCard>

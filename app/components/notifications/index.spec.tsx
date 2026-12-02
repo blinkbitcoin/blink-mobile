@@ -16,10 +16,10 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, size, color }: { name: string; size: number; color: string }) => (
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, size, color }: { name: string; size: number; color: string }) => (
     <View
-      testID={`galoy-icon-${name}`}
+      testID={`blink-icon-${name}`}
       accessibilityHint={color}
       accessibilityLabel={String(size)}
     />
@@ -178,7 +178,7 @@ describe('NotificationsProvider modal notifications', () => {
     expect(body.props.type).toBe('h2');
     expect(body.props.style).toEqual({ textAlign: 'center' });
 
-    const icon = utils.getByTestId('galoy-icon-warning');
+    const icon = utils.getByTestId('blink-icon-warning');
     expect(icon.props.accessibilityHint).toBe('primary3-color');
     expect(icon.props.accessibilityLabel).toBe('100');
   });

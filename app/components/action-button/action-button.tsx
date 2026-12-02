@@ -1,4 +1,4 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { testProps } from '@app/utils/testProps';
 
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -32,7 +32,7 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
       accessibilityHint={accessibilityHint}
     >
       <Text style={styles.label}>{label}</Text>
-      <GaloyIcon name={icon} size={16} color={colors.primary} />
+      <BlinkIcon name={icon} size={16} color={colors.primary} />
     </Pressable>
   );
 };

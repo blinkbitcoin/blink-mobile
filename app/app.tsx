@@ -15,13 +15,13 @@ import 'react-native-url-polyfill/auto';
 import '@react-native-firebase/app';
 import '@react-native-firebase/crashlytics';
 
-import { GaloyThemeProvider } from './components/galoy-theme-provider';
-import { GaloyToast } from './components/galoy-toast';
+import { BlinkThemeProvider } from './components/blink-theme-provider';
+import { BlinkToast } from './components/blink-toast';
 import { NotificationsProvider } from './components/notifications/index';
 import { PushNotificationComponent } from './components/push-notification';
 import { FeatureFlagContextProvider } from './config/feature-flags-context';
 import { CustodialWalletProvider } from './custodial/providers/wallet';
-import { GaloyClient } from './graphql/client';
+import { BlinkClient } from './graphql/client';
 import { NetworkErrorComponent } from './graphql/network-error-component';
 import TypesafeI18n from './i18n/i18n-react';
 import { loadLocale } from './i18n/i18n-util.sync';
@@ -69,8 +69,8 @@ export const App = () => (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <PersistentStateProvider>
         <TypesafeI18n locale={detectDefaultLocale()}>
-          <GaloyClient>
-            <GaloyThemeProvider>
+          <BlinkClient>
+            <BlinkThemeProvider>
               <FeatureFlagContextProvider>
                 <CustodialWalletProvider>
                   <SelfCustodialWalletProvider>
@@ -95,7 +95,7 @@ export const App = () => (
                                       </NotificationsProvider>
                                     </RestrictedRegionProvider>
                                   </EnhancedModePromptProvider>
-                                  <GaloyToast />
+                                  <BlinkToast />
                                 </RootSiblingParent>
                               </ErrorBoundary>
                             </NavigationContainerWrapper>
@@ -106,8 +106,8 @@ export const App = () => (
                   </SelfCustodialWalletProvider>
                 </CustodialWalletProvider>
               </FeatureFlagContextProvider>
-            </GaloyThemeProvider>
-          </GaloyClient>
+            </BlinkThemeProvider>
+          </BlinkClient>
         </TypesafeI18n>
       </PersistentStateProvider>
     </SafeAreaProvider>

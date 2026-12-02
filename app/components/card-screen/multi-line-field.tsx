@@ -1,4 +1,4 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { TouchableOpacity, View } from 'react-native';
@@ -23,7 +23,7 @@ export const MultiLineField: React.FC<MultiLineFieldProps> = ({
 
   const content = (
     <View style={styles.container}>
-      {leftIcon && <GaloyIcon name={leftIcon} size={16} />}
+      {leftIcon && <BlinkIcon name={leftIcon} size={16} />}
       <View style={styles.textContainer}>
         {lines.map((line, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: lines are plain strings that may repeat; a content key would change reconciliation
@@ -32,7 +32,7 @@ export const MultiLineField: React.FC<MultiLineFieldProps> = ({
           </Text>
         ))}
       </View>
-      {rightIcon && <GaloyIcon name={rightIcon} size={20} color={colors.primary} />}
+      {rightIcon && <BlinkIcon name={rightIcon} size={20} color={colors.primary} />}
     </View>
   );
 

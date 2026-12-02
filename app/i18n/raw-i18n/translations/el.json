@@ -33,7 +33,7 @@
     "loadError": "Δεν ήταν δυνατή η φόρτωση των κλειδιών API σας. Προσπαθήστε αργότερα.",
     "done": "Έτοιμο"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Λάβετε πληρωμή χρησιμοποιώντας:",
     "buttonTitle": "Ορίστε την διεύθυνσή σας",
     "yourLightningAddress": "Η διεύθυνσή σας στο Lightning",

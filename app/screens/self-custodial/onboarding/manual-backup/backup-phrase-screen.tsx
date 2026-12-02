@@ -1,5 +1,5 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import { headerRightNoGlass } from '@app/components/header-no-glass';
 import { Screen } from '@app/components/screen';
 import { SparkCompatibleInfo } from '@app/components/spark-compatible-info';
@@ -67,7 +67,7 @@ export const BackupPhraseScreen: React.FC = () => {
   useLayoutEffect(() => {
     navigation.setOptions(
       headerRightNoGlass(() => (
-        <GaloyTertiaryButton
+        <BlinkTertiaryButton
           clear
           title={copyLabel}
           onPress={handleCopy}
@@ -109,7 +109,7 @@ export const BackupPhraseScreen: React.FC = () => {
       </ScrollView>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={buttonTitle}
           disabled={isButtonDisabled}
           onPress={handleContinue}

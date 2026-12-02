@@ -146,7 +146,7 @@ export const useCloudRestore = () => {
     setErrorMessage(null);
 
     try {
-      const prefix = getCloudBackupFilenamePrefix(appConfig.galoyInstance.name);
+      const prefix = getCloudBackupFilenamePrefix(appConfig.blinkInstance.name);
       const listResult = await listBackups(prefix);
       if (!listResult.success) {
         showFailure(listResult.reason);
@@ -227,7 +227,7 @@ export const useCloudRestore = () => {
       setStep(CloudStep.Error);
     }
   }, [
-    appConfig.galoyInstance.name,
+    appConfig.blinkInstance.name,
     listBackups,
     downloadById,
     proceedWithBackup,

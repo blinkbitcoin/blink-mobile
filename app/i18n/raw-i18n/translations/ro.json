@@ -33,7 +33,7 @@
     "loadError": "Cheile tale API nu au putut fi încărcate. Încearcă mai târziu.",
     "done": "Gata"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Primiți plată utilizând:",
     "buttonTitle": "Setați adresa dvs.",
     "yourLightningAddress": "Adresa dvs. Lightning",

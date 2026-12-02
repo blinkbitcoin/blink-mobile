@@ -222,7 +222,7 @@ beforeEach(() => {
   });
 
   mockUseAppConfig.mockReturnValue({
-    appConfig: { galoyInstance: { name: 'Blink' } },
+    appConfig: { blinkInstance: { name: 'Blink' } },
   });
 
   mockUseDisplayCurrency.mockReturnValue({

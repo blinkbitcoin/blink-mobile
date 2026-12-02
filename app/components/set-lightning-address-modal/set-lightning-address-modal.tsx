@@ -10,7 +10,7 @@ import {
   type MyUserIdQuery,
   useUserUpdateUsernameMutation,
 } from '../../graphql/generated';
-import { GaloyErrorBox } from '../atomic/galoy-error-box';
+import { BlinkErrorBox } from '../atomic/blink-error-box';
 import CustomModal from '../custom-modal/custom-modal';
 import { SetUsernameError, validateUsername } from './username-validation';
 
@@ -105,7 +105,7 @@ export const SetLightningAddressModal = ({
 
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname, name: bankName },
+      blinkInstance: { lnAddressHostname, name: bankName },
     },
   } = useAppConfig();
 
@@ -209,7 +209,7 @@ export const SetLightningAddressModalUI = ({
             />
             <Text type={'p1'}>{`@${hostname}`}</Text>
           </View>
-          {errorMessage && <GaloyErrorBox errorMessage={errorMessage} />}
+          {errorMessage && <BlinkErrorBox errorMessage={errorMessage} />}
           <Text type={'p1'} style={styles.centerAlign}>
             {LL.SetAddressModal.receiveMoney({ bankName })}
             <Text color={colors.warning} bold={true}>

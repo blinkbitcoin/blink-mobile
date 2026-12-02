@@ -25,7 +25,7 @@ jest.mock('@app/graphql/level-context', () => ({
 }));
 
 jest.mock('@app/hooks/use-app-config', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { id: 'Main' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { id: 'Main' } } }),
 }));
 
 jest.mock('@app/hooks/use-has-custodial-account', () => ({

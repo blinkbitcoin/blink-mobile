@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useAccountDefaultWalletLazyQuery } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
@@ -140,7 +140,7 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
           style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
         >
           <View {...testProps(`merchant-${item.id}-icon`)} style={styles.iconContainer}>
-            <GaloyIcon
+            <BlinkIcon
               name={iconForMerchant(item)}
               size={24}
               color={colors.primary}
@@ -167,7 +167,7 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
           </View>
           {isSelected ? (
             <View {...testProps(`merchant-${item.id}-selected`)}>
-              <GaloyIcon name="check" size={22} color={colors._green} weight="bold" />
+              <BlinkIcon name="check" size={22} color={colors._green} weight="bold" />
             </View>
           ) : (
             <View style={styles.checkPlaceholder} />

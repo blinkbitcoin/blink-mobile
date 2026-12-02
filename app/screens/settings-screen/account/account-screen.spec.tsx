@@ -73,8 +73,8 @@ jest.mock('react-native-gesture-handler', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 const mockNavigate = jest.fn();
@@ -108,7 +108,7 @@ const mockCopyToClipboard = jest.fn();
 jest.mock('@app/hooks', () => ({
   useClipboard: () => ({ copyToClipboard: mockCopyToClipboard }),
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: 'blink.sv' } },
+    appConfig: { blinkInstance: { lnAddressHostname: 'blink.sv' } },
   }),
 }));
 

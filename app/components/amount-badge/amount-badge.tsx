@@ -1,5 +1,5 @@
 import { useDropInOutAnimation } from '@app/components/animations';
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { makeStyles } from '@rn-vui/themed';
 import * as React from 'react';
 // RN's Text, not the themed one: only the plain component honours
@@ -100,7 +100,7 @@ export const AmountBadge: React.FC<Props> = ({
         {shouldRender ? (
           <>
             {iconName ? (
-              <GaloyIcon name={iconName} size={ICON_SIZE} color={styles.text.color} />
+              <BlinkIcon name={iconName} size={ICON_SIZE} color={styles.text.color} />
             ) : null}
             <Text
               style={styles.text}

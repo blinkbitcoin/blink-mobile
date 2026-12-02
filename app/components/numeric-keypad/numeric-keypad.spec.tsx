@@ -19,9 +19,9 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`} accessibilityHint={color}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, color }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`} accessibilityHint={color}>
       <RNText>{name}</RNText>
     </View>
   ),
@@ -69,7 +69,7 @@ describe('NumericKeypad', () => {
     it('renders backspace icon', async () => {
       const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-back-space')).toBeTruthy();
+      expect(getByTestId('blink-icon-back-space')).toBeTruthy();
     });
 
     it('displays numeric values on keys', async () => {
@@ -243,14 +243,14 @@ describe('NumericKeypad', () => {
     it('renders backspace icon with primary color when not disabled', async () => {
       const { getByTestId } = await render(<NumericKeypad {...defaultProps} />);
 
-      const icon = getByTestId('galoy-icon-back-space');
+      const icon = getByTestId('blink-icon-back-space');
       expect(icon.props.accessibilityHint).toBe('#F7931A');
     });
 
     it('renders backspace icon with grey color when disabled', async () => {
       const { getByTestId } = await render(<NumericKeypad {...defaultProps} disabled={true} />);
 
-      const icon = getByTestId('galoy-icon-back-space');
+      const icon = getByTestId('blink-icon-back-space');
       expect(icon.props.accessibilityHint).toBe('#999999');
     });
 
@@ -259,7 +259,7 @@ describe('NumericKeypad', () => {
         <NumericKeypad {...defaultProps} disabledKeys={[NumericKey.Backspace]} />,
       );
 
-      const icon = getByTestId('galoy-icon-back-space');
+      const icon = getByTestId('blink-icon-back-space');
       expect(icon.props.accessibilityHint).toBe('#999999');
     });
   });

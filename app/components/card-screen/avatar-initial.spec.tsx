@@ -19,9 +19,9 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`} accessibilityHint={color}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, color }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`} accessibilityHint={color}>
       <RNText>{name}</RNText>
     </View>
   ),
@@ -62,19 +62,19 @@ describe('AvatarInitial', () => {
     it('renders user icon when name is empty', async () => {
       const { getByTestId } = await render(<AvatarInitial name="" />);
 
-      expect(getByTestId('galoy-icon-user')).toBeTruthy();
+      expect(getByTestId('blink-icon-user')).toBeTruthy();
     });
 
     it('renders user icon when name is only whitespace', async () => {
       const { getByTestId } = await render(<AvatarInitial name="   " />);
 
-      expect(getByTestId('galoy-icon-user')).toBeTruthy();
+      expect(getByTestId('blink-icon-user')).toBeTruthy();
     });
 
     it('does not render user icon when name is provided', async () => {
       const { queryByTestId } = await render(<AvatarInitial {...defaultProps} />);
 
-      expect(queryByTestId('galoy-icon-user')).toBeNull();
+      expect(queryByTestId('blink-icon-user')).toBeNull();
     });
   });
 
@@ -162,11 +162,11 @@ describe('AvatarInitial', () => {
       );
 
       expect(getByText('A')).toBeTruthy();
-      expect(queryByTestId('galoy-icon-user')).toBeNull();
+      expect(queryByTestId('blink-icon-user')).toBeNull();
 
       await rerender(<AvatarInitial name="" />);
 
-      expect(getByTestId('galoy-icon-user')).toBeTruthy();
+      expect(getByTestId('blink-icon-user')).toBeTruthy();
     });
 
     it('switches from icon to initial when name is provided', async () => {
@@ -174,12 +174,12 @@ describe('AvatarInitial', () => {
         <AvatarInitial name="" />,
       );
 
-      expect(getByTestId('galoy-icon-user')).toBeTruthy();
+      expect(getByTestId('blink-icon-user')).toBeTruthy();
 
       await rerender(<AvatarInitial name="Charlie" />);
 
       expect(getByText('C')).toBeTruthy();
-      expect(queryByTestId('galoy-icon-user')).toBeNull();
+      expect(queryByTestId('blink-icon-user')).toBeNull();
     });
   });
 });

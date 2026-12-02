@@ -31,7 +31,7 @@ export const StableBalanceSetting: React.FC = () => {
     >
       <SettingsRow
         title={LL.StableBalance.settingsRowTitle()}
-        leftGaloyIcon="dollar"
+        leftBlinkIcon="dollar"
         action={() => navigate('stableBalanceSettings')}
       />
     </DisabledFeature>

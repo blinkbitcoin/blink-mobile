@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -30,7 +30,7 @@ export const ConfirmDestinationModal: React.FC<ConfirmDestinationModalProps> = (
   } = useTheme();
   const { LL } = useI18nContext();
   const { appConfig } = useAppConfig();
-  const { lnAddressHostname: lnDomain, name: bankName } = appConfig.galoyInstance;
+  const { lnAddressHostname: lnDomain, name: bankName } = appConfig.blinkInstance;
   const [confirmationEnabled, setConfirmationEnabled] = useState(false);
   const confirmDestination = useCallback(() => {
     dispatchDestinationStateAction({
@@ -58,7 +58,7 @@ export const ConfirmDestinationModal: React.FC<ConfirmDestinationModalProps> = (
       }
       toggleModal={goBack}
       title={LL.SendBitcoinDestinationScreen.confirmUsernameModal.title()}
-      image={<GaloyIcon name="info" size={100} color={colors.primary3} />}
+      image={<BlinkIcon name="info" size={100} color={colors.primary3} />}
       body={
         <View style={styles.body}>
           <Text type={'p2'} color={colors.warning} style={styles.warningText}>

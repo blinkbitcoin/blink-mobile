@@ -33,7 +33,7 @@ jest.mock('@app/config/feature-flags-context', () => ({
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { id: mockInstanceId } },
+    appConfig: { blinkInstance: { id: mockInstanceId } },
   }),
 }));
 
@@ -82,11 +82,11 @@ jest.mock('@app/utils/testProps', () => ({
   testProps: (id: string) => ({ testID: id }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => {
+jest.mock('@app/components/atomic/blink-primary-button', () => {
   const ReactActual = jest.requireActual('react');
   const { TouchableOpacity, Text } = jest.requireActual('react-native');
   return {
-    GaloyPrimaryButton: ({
+    BlinkPrimaryButton: ({
       title,
       onPress,
       disabled,
@@ -108,11 +108,11 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => {
+jest.mock('@app/components/atomic/blink-secondary-button', () => {
   const ReactActual = jest.requireActual('react');
   const { TouchableOpacity, Text } = jest.requireActual('react-native');
   return {
-    GaloySecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
+    BlinkSecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
       ReactActual.createElement(
         TouchableOpacity,
         { onPress, testID: 'login-button' },

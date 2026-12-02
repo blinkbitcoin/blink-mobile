@@ -79,12 +79,12 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => React.createElement('View', { testID: 'galoy-icon' }),
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => React.createElement('View', { testID: 'blink-icon' }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ title, onPress, ...props }: { title: string; onPress: () => void }) =>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ title, onPress, ...props }: { title: string; onPress: () => void }) =>
     React.createElement('Pressable', { onPress, ...props }, React.createElement('Text', {}, title)),
 }));
 

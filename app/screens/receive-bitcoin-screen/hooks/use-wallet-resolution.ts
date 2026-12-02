@@ -84,8 +84,8 @@ export const useWalletResolution = (): WalletResolution | null => {
   const username = data?.me?.username;
 
   const appConfig = useAppConfig().appConfig;
-  const posUrl = appConfig.galoyInstance.posUrl;
-  const lnAddressHostname = appConfig.galoyInstance.lnAddressHostname;
+  const posUrl = appConfig.blinkInstance.posUrl;
+  const lnAddressHostname = appConfig.blinkInstance.lnAddressHostname;
 
   const { convertMoneyAmount } = usePriceConversion();
 

@@ -4,11 +4,11 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 
 import { Item, type ItemProps } from './item';
 
-const mockGaloyIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
+const mockBlinkIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: Record<string, unknown>) => {
-    mockGaloyIcon(props);
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: Record<string, unknown>) => {
+    mockBlinkIcon(props);
     return null;
   },
 }));
@@ -45,21 +45,21 @@ const renderItem = async (overrides: Partial<ItemProps> = {}) => {
 
 describe('Item', () => {
   beforeEach(() => {
-    mockGaloyIcon.mockClear();
+    mockBlinkIcon.mockClear();
   });
 
   it('renders its label without a check mark or spinner when not selected', async () => {
     await renderItem();
 
     expect(screen.getByText('English')).toBeTruthy();
-    expect(mockGaloyIcon).not.toHaveBeenCalled();
+    expect(mockBlinkIcon).not.toHaveBeenCalled();
     expect(spinners()).toHaveLength(0);
   });
 
   it('shows a green check-circle when selected', async () => {
     await renderItem({ selected: true });
 
-    expect(mockGaloyIcon).toHaveBeenCalledWith(
+    expect(mockBlinkIcon).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'check-circle',
         size: 18,

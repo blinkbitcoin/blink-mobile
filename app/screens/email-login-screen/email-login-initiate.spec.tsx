@@ -13,7 +13,7 @@ jest.mock('@react-navigation/native', () => ({
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { authUrl: 'https://auth.example.test' } },
+    appConfig: { blinkInstance: { authUrl: 'https://auth.example.test' } },
   }),
 }));
 

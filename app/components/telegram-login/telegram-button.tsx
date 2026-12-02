@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { testProps } from '@app/utils/testProps';
 import { TouchableHighlight } from '@app/utils/touchable-wrapper';
 import { Button, type ButtonProps, makeStyles } from '@rn-vui/themed';
@@ -8,7 +8,7 @@ export const TelegramLoginButton: FC<PropsWithChildren<ButtonProps>> = (props) =
   const styles = useStyles();
 
   const icon = (
-    <GaloyIcon name="telegram" size={26} color={styles.titleStyle.color} style={styles.iconStyle} />
+    <BlinkIcon name="telegram" size={26} color={styles.titleStyle.color} style={styles.iconStyle} />
   );
 
   return (

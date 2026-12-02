@@ -131,8 +131,8 @@ const lastCallProps = <P,>(mock: jest.Mock<null, [P]>): P => {
   expect(lastCall).toBeDefined();
   return (lastCall as [P])[0];
 };
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: (props: PrimaryButtonProps) => {
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: (props: PrimaryButtonProps) => {
     mockPrimaryButton(props);
     return (
       <Pressable

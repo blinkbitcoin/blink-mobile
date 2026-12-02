@@ -14,7 +14,7 @@ jest.mock('@app/utils/helper', () => ({
 }));
 
 jest.mock('@app/hooks', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { name: 'TestBank' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { name: 'TestBank' } } }),
 }));
 
 type MockModalProps = {
@@ -40,8 +40,8 @@ jest.mock('@app/components/contact-modal/contact-modal', () => ({
   },
 }));
 
-jest.mock('@app/components/atomic/galoy-tertiary-button', () => ({
-  GaloyTertiaryButton: ({
+jest.mock('@app/components/atomic/blink-tertiary-button', () => ({
+  BlinkTertiaryButton: ({
     title,
     onPress,
     containerStyle,

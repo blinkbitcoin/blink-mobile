@@ -43,7 +43,7 @@ jest.mock('@react-navigation/native', () => {
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: {
+      blinkInstance: {
         kycUrl: 'https://kyc.example.com',
       },
     },

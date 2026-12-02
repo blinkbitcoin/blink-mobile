@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { getDonationButtonUrl } from '@app/utils/pay-links';
 import { useTheme } from '@rn-vui/themed';
@@ -21,8 +21,8 @@ export const AccountDonationButton: React.FC = () => {
     <SettingsRow
       loading={loading}
       title={LL.SettingsScreen.donationButton()}
-      leftGaloyIcon="donation-button"
-      rightIcon={<GaloyIcon name="arrow-square-out" size={20} color={colors.primary} />}
+      leftBlinkIcon="donation-button"
+      rightIcon={<BlinkIcon name="arrow-square-out" size={20} color={colors.primary} />}
       action={() => {
         Linking.openURL(getDonationButtonUrl(username));
       }}

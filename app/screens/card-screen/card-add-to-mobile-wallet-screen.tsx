@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkCard } from '@app/components/blink-card/blink-card';
 import { AddToWalletButton, InfoCard } from '@app/components/card-screen';
 import { Screen } from '@app/components/screen';
@@ -38,7 +38,7 @@ export const CardAddToMobileWalletScreen: React.FC = () => {
       <View style={styles.content}>
         <View style={styles.heroSection}>
           <View style={styles.iconContainer}>
-            <GaloyIcon name="physical-card" size={34} color={colors._green} />
+            <BlinkIcon name="physical-card" size={34} color={colors._green} />
           </View>
           <Text style={styles.title}>{LL.CardFlow.AddToMobileWallet.addYourCard()}</Text>
           <Text style={styles.subtitle}>

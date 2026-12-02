@@ -81,7 +81,7 @@ describe('Telegram Login Screen', () => {
     });
   });
 
-  it('renders GaloyInfo while polling', async () => {
+  it('renders BlinkInfo while polling', async () => {
     mockUseTelegramLogin.mockReturnValueOnce({
       loading: false,
       error: null,
@@ -100,7 +100,7 @@ describe('Telegram Login Screen', () => {
     });
   });
 
-  it('renders GaloyErrorBox when error exists', async () => {
+  it('renders BlinkErrorBox when error exists', async () => {
     mockUseTelegramLogin.mockReturnValueOnce({
       loading: false,
       error: ErrorType.OpenAppError,

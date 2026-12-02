@@ -24,7 +24,7 @@ export const AnalyticsContainer = () => {
   const level = useLevel();
   const {
     appConfig: {
-      galoyInstance: { name: galoyInstanceName },
+      blinkInstance: { name: blinkInstanceName },
     },
   } = useAppConfig();
 
@@ -54,8 +54,8 @@ export const AnalyticsContainer = () => {
   }, [level]);
 
   useEffect(() => {
-    analytics().setUserProperty('galoyInstance', galoyInstanceName);
-  }, [galoyInstanceName]);
+    analytics().setUserProperty('galoyInstance', blinkInstanceName);
+  }, [blinkInstanceName]);
 
   return null;
 };

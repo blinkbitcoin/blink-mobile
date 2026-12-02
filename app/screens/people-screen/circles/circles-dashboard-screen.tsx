@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
 import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BackendFeatureGate } from '@app/components/backend-feature-gate';
 import { Circle, type CircleRef } from '@app/components/circle';
 import { IntroducingCirclesModal } from '@app/components/introducing-circles-modal';
@@ -214,7 +214,7 @@ export const CirclesDashboardScreen: React.FC = () => {
   return (
     <BackendFeatureGate
       featureName={LL.BackendFeatureGate.featureCircles()}
-      icon={<GaloyIcon name="people" size={64} />}
+      icon={<BlinkIcon name="people" size={64} />}
     >
       <CirclesDashboardScreenContent />
     </BackendFeatureGate>

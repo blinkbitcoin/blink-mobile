@@ -3,7 +3,7 @@ import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { TextInput, type TextInputInstance, View } from 'react-native';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 type MnemonicWordInputProps = {
   index: number;
@@ -52,7 +52,7 @@ export const MnemonicWordInput = forwardRef<MnemonicWordInputHandle, MnemonicWor
           keyboardType="visible-password"
           {...testProps(testID ?? `word-input-${index}`)}
         />
-        <GaloyIcon name="pencil" size={16} color={colors.primary} />
+        <BlinkIcon name="pencil" size={16} color={colors.primary} />
       </View>
     );
   },

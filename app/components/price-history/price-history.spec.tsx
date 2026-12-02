@@ -78,11 +78,11 @@ jest.mock('@shopify/react-native-skia', () => ({
   },
 }));
 
-jest.mock('@app/components/atomic/galoy-error-box', () => {
+jest.mock('@app/components/atomic/blink-error-box', () => {
   const ReactActual = jest.requireActual('react');
   const { Text: RNText } = jest.requireActual('react-native');
   return {
-    GaloyErrorBox: ({ errorMessage }: { errorMessage: string }) =>
+    BlinkErrorBox: ({ errorMessage }: { errorMessage: string }) =>
       ReactActual.createElement(RNText, { testID: 'error-box' }, errorMessage),
   };
 });

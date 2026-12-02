@@ -1,5 +1,5 @@
 import { AmountInput } from '@app/components/amount-input';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { usePaymentRequestQuery, WalletCurrency } from '@app/graphql/generated';
 import { getBtcWallet } from '@app/graphql/wallets-utils';
@@ -171,7 +171,7 @@ const RedeemBitcoinDetailScreen: React.FC<Prop> = ({ route }) => {
           )}
         </View>
 
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.RedeemBitcoinScreen.redeemBitcoin()}
           disabled={!validAmount}
           onPress={navigate}

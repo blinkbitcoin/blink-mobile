@@ -5,9 +5,9 @@ import { render } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as RNText, View } from 'react-native';
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, size, color }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`} accessibilityHint={`${size}|${color}`}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, size, color }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`} accessibilityHint={`${size}|${color}`}>
       <RNText>{name}</RNText>
     </View>
   ),
@@ -28,7 +28,7 @@ describe('WarningBanner', () => {
     const label = 'Careful';
     const { getByTestId } = await renderWithTheme(<WarningBanner>{label}</WarningBanner>);
 
-    expect(getByTestId('galoy-icon-warning').props.accessibilityHint).toBe('18|#E18E02');
+    expect(getByTestId('blink-icon-warning').props.accessibilityHint).toBe('18|#E18E02');
   });
 
   it('colours the text with the warning colour and tail-ellipsizes it', async () => {

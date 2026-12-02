@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { ExpirationTimeModal } from '@app/components/expiration-time-chooser/expiration-time-modal';
 import type { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -94,7 +94,7 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
   if (shouldShowAutoConvertMinWarning && autoConvertMinSats !== undefined) {
     stackedMessages.push(
       <View key="auto-convert-min" style={styles.depositFeeContainer}>
-        <GaloyIcon name="warning" size={16} color={colors.grey1} />
+        <BlinkIcon name="warning" size={16} color={colors.grey1} />
         <Text style={styles.depositFeeText}>
           {LL.ReceiveScreen.autoConvertMinAmount({
             minSats: autoConvertMinSats,
@@ -124,7 +124,7 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
             {LL.common.expirationTime()}
             {formattedTime ? `: ${formattedTime}` : ''}
           </Text>
-          <GaloyIcon name="caret-down" size={12} color={colors.grey1} />
+          <BlinkIcon name="caret-down" size={12} color={colors.grey1} />
         </Pressable>
         <ExpirationTimeModal
           value={expirationTime}
@@ -142,7 +142,7 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
 
     return (
       <View style={styles.depositFeeContainer}>
-        <GaloyIcon name="warning" size={16} color={colors.grey1} />
+        <BlinkIcon name="warning" size={16} color={colors.grey1} />
         <Text style={styles.depositFeeText}>{depositFeeText(LL, tiers)}</Text>
       </View>
     );

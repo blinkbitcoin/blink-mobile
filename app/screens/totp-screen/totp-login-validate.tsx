@@ -25,7 +25,7 @@ export const TotpLoginValidateScreen: React.FC<Props> = ({ route }) => {
 
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 

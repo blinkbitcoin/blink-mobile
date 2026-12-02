@@ -37,8 +37,8 @@ jest.mock('@app/utils/helper', () => ({
   },
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({
     name,
     color,
     width,
@@ -49,7 +49,7 @@ jest.mock('@app/components/atomic/galoy-icon', () => ({
     width: number;
     height: number;
   }) => (
-    <View testID={`galoy-icon-${name}`} accessibilityHint={`${color}-${width}-${height}`}>
+    <View testID={`blink-icon-${name}`} accessibilityHint={`${color}-${width}-${height}`}>
       <RNText>{name}</RNText>
     </View>
   ),
@@ -98,14 +98,14 @@ describe('AddToWalletButton', () => {
       mockIsIos = false;
       const { getByTestId } = await render(<AddToWalletButton {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-google-pay')).toBeTruthy();
+      expect(getByTestId('blink-icon-google-pay')).toBeTruthy();
     });
 
     it('renders apple pay icon on ios', async () => {
       mockIsIos = true;
       const { getByTestId } = await render(<AddToWalletButton {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-apple-pay')).toBeTruthy();
+      expect(getByTestId('blink-icon-apple-pay')).toBeTruthy();
     });
   });
 
@@ -114,7 +114,7 @@ describe('AddToWalletButton', () => {
       mockIsIos = false;
       const { getByTestId } = await render(<AddToWalletButton {...defaultProps} />);
 
-      const icon = getByTestId('galoy-icon-google-pay');
+      const icon = getByTestId('blink-icon-google-pay');
       expect(icon.props.accessibilityHint).toContain('62');
       expect(icon.props.accessibilityHint).toContain('24');
     });
@@ -123,7 +123,7 @@ describe('AddToWalletButton', () => {
       mockIsIos = true;
       const { getByTestId } = await render(<AddToWalletButton {...defaultProps} />);
 
-      const icon = getByTestId('galoy-icon-apple-pay');
+      const icon = getByTestId('blink-icon-apple-pay');
       expect(icon.props.accessibilityHint).toContain('55');
       expect(icon.props.accessibilityHint).toContain('22');
     });
@@ -254,14 +254,14 @@ describe('AddToWalletButton', () => {
         <AddToWalletButton {...defaultProps} />,
       );
 
-      expect(getByTestId('galoy-icon-google-pay')).toBeTruthy();
-      expect(queryByTestId('galoy-icon-apple-pay')).toBeNull();
+      expect(getByTestId('blink-icon-google-pay')).toBeTruthy();
+      expect(queryByTestId('blink-icon-apple-pay')).toBeNull();
 
       mockIsIos = true;
       await rerender(<AddToWalletButton {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-apple-pay')).toBeTruthy();
-      expect(queryByTestId('galoy-icon-google-pay')).toBeNull();
+      expect(getByTestId('blink-icon-apple-pay')).toBeTruthy();
+      expect(queryByTestId('blink-icon-google-pay')).toBeNull();
     });
   });
 
@@ -318,7 +318,7 @@ describe('AddToWalletButton', () => {
         fontSize: 20,
         fontWeight: '700',
       });
-      expect(getByTestId('galoy-icon-google-pay').props.accessibilityHint).toBe('#1d1d1d-62-24');
+      expect(getByTestId('blink-icon-google-pay').props.accessibilityHint).toBe('#1d1d1d-62-24');
     });
   });
 });

@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { Screen } from '@app/components/screen';
 import { type UserContact, useContactsQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
@@ -63,7 +63,7 @@ export const AllContactsScreen: React.FC = () => {
 
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -172,10 +172,10 @@ export const AllContactsScreen: React.FC = () => {
         inputContainerStyle={styles.searchBarInputContainerStyle}
         inputStyle={styles.searchBarText}
         rightIconContainerStyle={styles.searchBarRightIconStyle}
-        searchIcon={<GaloyIcon name="magnifying-glass" size={24} color={styles.icon.color} />}
+        searchIcon={<BlinkIcon name="magnifying-glass" size={24} color={styles.icon.color} />}
         clearIcon={
           <TouchableOpacity onPress={reset}>
-            <GaloyIcon name="close" size={24} color={styles.icon.color} />
+            <BlinkIcon name="close" size={24} color={styles.icon.color} />
           </TouchableOpacity>
         }
       />
@@ -226,7 +226,7 @@ export const AllContactsScreen: React.FC = () => {
               containerStyle={styles.itemContainer}
               onPress={() => navigation.navigate('contactDetail', { contact: item })}
             >
-              <GaloyIcon name={'user'} size={24} color={colors.primary} />
+              <BlinkIcon name={'user'} size={24} color={colors.primary} />
               <ListItem.Content>
                 <ListItem.Title style={styles.itemText}>{displayHandle}</ListItem.Title>
               </ListItem.Content>

@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BackupRequiredModal } from '@app/components/backup-required-modal';
 import { SetLightningAddressModal } from '@app/components/set-lightning-address-modal';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
@@ -55,7 +55,7 @@ const LightningAddressRow: React.FC<LightningAddressRowProps> = ({
   const copyAddress = (value: string) =>
     copyToClipboard({
       content: value,
-      message: LL.GaloyAddressScreen.copiedLightningAddressToClipboard(),
+      message: LL.BlinkAddressScreen.copiedLightningAddressToClipboard(),
     });
 
   const isAddressCopyable = Boolean(address) && !isDisabled;
@@ -82,10 +82,10 @@ const LightningAddressRow: React.FC<LightningAddressRowProps> = ({
         loading={loading}
         title={displayedTitle}
         subtitleShorter={displayedTitle.length > SUBTITLE_SHORTER_LENGTH}
-        leftGaloyIcon="lightning-address"
+        leftBlinkIcon="lightning-address"
         rightIcon={
           isAddressCopyable ? (
-            <GaloyIcon name="copy-paste" size={20} color={colors.primary} />
+            <BlinkIcon name="copy-paste" size={20} color={colors.primary} />
           ) : undefined
         }
         action={handleAction}
@@ -102,7 +102,7 @@ const CustodialLightningAddressRow: React.FC = () => {
 
   const username = data?.me?.username;
   const address = username
-    ? getLightningAddress(appConfig.galoyInstance.lnAddressHostname, username)
+    ? getLightningAddress(appConfig.blinkInstance.lnAddressHostname, username)
     : null;
 
   return (

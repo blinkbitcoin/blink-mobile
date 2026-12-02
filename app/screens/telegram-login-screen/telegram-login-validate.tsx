@@ -1,5 +1,5 @@
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { Screen } from '@app/components/screen';
 import { TelegramLoginButton } from '@app/components/telegram-login';
 
@@ -63,13 +63,13 @@ export const TelegramLoginScreen: React.FC<{
 
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
           </View>
         )}
 
         {isPollingForAuth && (
           <View style={styles.infoContainer}>
-            <GaloyInfo>{LL.TelegramValidationScreen.waitingForAuthorization()}</GaloyInfo>
+            <BlinkInfo>{LL.TelegramValidationScreen.waitingForAuthorization()}</BlinkInfo>
           </View>
         )}
 

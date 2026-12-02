@@ -37,7 +37,7 @@ describe('TxLimits', () => {
     await render(<TxLimits />);
 
     expect(readRowProps()).toEqual(
-      expect.objectContaining({ title: 'Transaction limits', leftGaloyIcon: 'limits' }),
+      expect.objectContaining({ title: 'Transaction limits', leftBlinkIcon: 'limits' }),
     );
   });
 

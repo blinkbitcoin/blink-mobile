@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { type OptionCard, OptionCardGroup } from '@app/components/option-card-group';
 import { Screen } from '@app/components/screen';
 import {
@@ -137,7 +137,7 @@ export const AccountTypeSelectionScreen: React.FC = () => {
         </View>
 
         <View style={styles.ctaContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={
               selected
                 ? LL.AccountTypeSelectionScreen.continueButton()

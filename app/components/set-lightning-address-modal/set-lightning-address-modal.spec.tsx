@@ -22,12 +22,12 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: () => null,
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({
     title,
     onPress,
     disabled,
@@ -49,12 +49,12 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => ({
     ),
 }));
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
-  GaloySecondaryButton: () => null,
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-error-box', () => ({
-  GaloyErrorBox: ({ errorMessage }: { errorMessage: string }) =>
+jest.mock('@app/components/atomic/blink-error-box', () => ({
+  BlinkErrorBox: ({ errorMessage }: { errorMessage: string }) =>
     React.createElement('Text', { testID: 'error-box' }, errorMessage),
 }));
 
@@ -99,7 +99,7 @@ const mockUpdateCurrentProfile = jest.fn();
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: 'Blink', lnAddressHostname: 'blink.sv' } },
+    appConfig: { blinkInstance: { name: 'Blink', lnAddressHostname: 'blink.sv' } },
   }),
   useSaveSessionProfile: () => ({ updateCurrentProfile: mockUpdateCurrentProfile }),
 }));

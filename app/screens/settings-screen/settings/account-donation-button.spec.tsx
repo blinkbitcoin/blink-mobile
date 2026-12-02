@@ -60,7 +60,7 @@ describe('AccountDonationButton', () => {
       expect.objectContaining({
         loading: false,
         title: 'Donate Button',
-        leftGaloyIcon: 'donation-button',
+        leftBlinkIcon: 'donation-button',
       }),
     );
     expect(props.rightIcon.props).toEqual(

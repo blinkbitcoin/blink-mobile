@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { PhoneCodeChannelType } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles } from '@rn-vui/themed';
@@ -31,7 +31,7 @@ export const PhoneChannelButton: React.FC<Props> = ({
 
   return (
     <View style={[styles.container, customStyle]}>
-      <GaloyPrimaryButton
+      <BlinkPrimaryButton
         title={channelLabels[phoneCodeChannel]}
         loading={captchaLoading}
         onPress={() => submit(phoneCodeChannel)}

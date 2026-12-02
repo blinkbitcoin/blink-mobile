@@ -34,7 +34,7 @@ const mockConvertMoneyAmount = jest.fn();
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: {
+      blinkInstance: {
         posUrl: 'https://pay.blink.sv',
         lnAddressHostname: 'blink.sv',
       },

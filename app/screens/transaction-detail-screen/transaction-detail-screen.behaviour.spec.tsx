@@ -13,8 +13,8 @@ jest.mock('react-native-safe-area-context', () =>
 jest.mock('@app/components/screen', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockScreen(),
 );
-jest.mock('@app/components/atomic/galoy-icon-button', () =>
-  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockGaloyIconButton(),
+jest.mock('@app/components/atomic/blink-icon-button', () =>
+  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockBlinkIconButton(),
 );
 jest.mock('@app/hooks/use-display-currency', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockDisplayCurrency(),
@@ -41,11 +41,11 @@ jest.mock('@app/graphql/generated', () => ({
 jest.mock('@app/components/icon-transactions', () => ({ IconTransaction: () => null }));
 jest.mock('@app/components/wallet-summary', () => ({ WalletSummary: () => null }));
 jest.mock('@app/components/transaction-date', () => ({ TransactionDate: () => null }));
-jest.mock('@app/components/atomic/galoy-info', () => {
+jest.mock('@app/components/atomic/blink-info', () => {
   const { Text } = jest.requireActual('react-native');
   return {
-    GaloyInfo: ({ children }: { children: React.ReactNode }) => (
-      <Text testID="galoy-info">{children}</Text>
+    BlinkInfo: ({ children }: { children: React.ReactNode }) => (
+      <Text testID="blink-info">{children}</Text>
     ),
   };
 });
@@ -183,7 +183,7 @@ describe('TransactionDetailScreen behaviour', () => {
       );
 
       expect(getByText('Sending')).toBeTruthy();
-      expect(getByTestId('galoy-info')).toHaveTextContent('Queued, mempool in 5 minutes');
+      expect(getByTestId('blink-info')).toHaveTextContent('Queued, mempool in 5 minutes');
     });
 
     it('refetches on the first tick, then waits while the estimate is still ahead', async () => {
@@ -199,7 +199,7 @@ describe('TransactionDetailScreen behaviour', () => {
     it('refetches on every tick once the estimated arrival has passed', async () => {
       const { getByTestId } = await renderWithTx(pendingOnChainTx(NOW_MS / 1000 - 60));
 
-      expect(getByTestId('galoy-info')).toHaveTextContent('Queued, mempool momentarily');
+      expect(getByTestId('blink-info')).toHaveTextContent('Queued, mempool momentarily');
 
       await tick(3);
       expect(mockRefetch).toHaveBeenCalledTimes(3);
@@ -208,7 +208,7 @@ describe('TransactionDetailScreen behaviour', () => {
     it('refetches on every tick when there is no arrival estimate, with an empty countdown', async () => {
       const { getByTestId } = await renderWithTx(pendingOnChainTx(null));
 
-      expect(getByTestId('galoy-info')).toHaveTextContent(/^Queued, mempool$/);
+      expect(getByTestId('blink-info')).toHaveTextContent(/^Queued, mempool$/);
 
       await tick(2);
       expect(mockRefetch).toHaveBeenCalledTimes(2);

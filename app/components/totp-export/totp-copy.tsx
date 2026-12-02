@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useClipboard } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { Text, useTheme } from '@rn-vui/themed';
@@ -38,7 +38,7 @@ export const CopySecretComponent: React.FC<Props> = ({ secret }) => {
           >
             {secret}
           </Text>
-          <GaloyIcon name="copy-paste" size={20} color={colors.primary} />
+          <BlinkIcon name="copy-paste" size={20} color={colors.primary} />
         </TouchableOpacity>
       </View>
     </View>

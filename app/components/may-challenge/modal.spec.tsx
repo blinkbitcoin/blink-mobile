@@ -18,7 +18,7 @@ jest.mock('@app/screens/people-screen/circles/use-circles-card', () => ({
 }));
 
 // The toast host has its own spec and plays no part in this dialog.
-jest.mock('@app/components/galoy-toast', () => ({ GaloyToast: () => null }));
+jest.mock('@app/components/blink-toast', () => ({ BlinkToast: () => null }));
 
 loadLocale('en');
 
@@ -81,7 +81,7 @@ describe('MayChallengeModal', () => {
     const setIsVisible = jest.fn();
     const view = await renderModal(true, setIsVisible);
 
-    // GaloyIconButton takes its testID from its icon name.
+    // BlinkIconButton takes its testID from its icon name.
     await fireEvent.press(view.getByTestId('close'));
 
     expect(setIsVisible).toHaveBeenCalledWith(false);

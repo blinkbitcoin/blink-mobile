@@ -48,7 +48,7 @@ jest.mock('@app/screens/account-migration/hooks/use-custodial-owner-id', () => (
 
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: 'Staging' } },
+    appConfig: { blinkInstance: { name: 'Staging' } },
   }),
 }));
 

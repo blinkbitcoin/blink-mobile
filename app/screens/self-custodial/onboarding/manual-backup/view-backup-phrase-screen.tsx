@@ -1,5 +1,5 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import { headerRightNoGlass, noHeaderRight } from '@app/components/header-no-glass';
 import { MnemonicWordsGrid } from '@app/components/mnemonic-words-grid';
 import { Screen } from '@app/components/screen';
@@ -55,7 +55,7 @@ export const ViewBackupPhraseScreen: React.FC = () => {
 
     navigation.setOptions(
       headerRightNoGlass(() => (
-        <GaloyTertiaryButton
+        <BlinkTertiaryButton
           clear
           title={copyLabel}
           onPress={handleCopy}
@@ -87,7 +87,7 @@ export const ViewBackupPhraseScreen: React.FC = () => {
       </ScrollView>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.BackupScreen.ManualBackup.Phrase.testBackup()}
           onPress={handleTestBackup}
           disabled={words.length === 0}

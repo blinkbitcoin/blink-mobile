@@ -10,8 +10,8 @@ jest.mock('@app/components/screen', () => ({
   Screen: ({ children }: React.PropsWithChildren) => <View>{children}</View>,
 }));
 
-jest.mock('@app/components/atomic/galoy-error-box', () => ({
-  GaloyErrorBox: ({ errorMessage }: { errorMessage: string }) => (
+jest.mock('@app/components/atomic/blink-error-box', () => ({
+  BlinkErrorBox: ({ errorMessage }: { errorMessage: string }) => (
     <ReactNativeText testID="error-box">{errorMessage}</ReactNativeText>
   ),
 }));

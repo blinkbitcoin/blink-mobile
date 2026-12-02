@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { useSettingsScreenQuery, useUserTotpDeleteMutation } from '@app/graphql/generated';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -88,7 +88,7 @@ export const TotpSetting: React.FC = () => {
       spinner={spinner}
       title={LL.AccountScreen.totp()}
       subtitle={totpEnabled ? LL.common.enabled() : undefined}
-      leftGaloyIcon="lock-closed"
+      leftBlinkIcon="lock-closed"
       action={
         totpEnabled
           ? null
@@ -98,7 +98,7 @@ export const TotpSetting: React.FC = () => {
       }
       rightIcon={
         totpEnabled ? (
-          <GaloyIconButton name="close" size="medium" onPress={totpDelete} />
+          <BlinkIconButton name="close" size="medium" onPress={totpDelete} />
         ) : undefined
       }
     />

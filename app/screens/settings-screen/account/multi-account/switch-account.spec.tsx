@@ -116,7 +116,7 @@ jest.mock('@app/screens/settings-screen/self-custodial/profile-row', () => ({
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: {
+      blinkInstance: {
         authUrl: 'https://api.blink.sv',
       },
       token: mockAppConfigToken,

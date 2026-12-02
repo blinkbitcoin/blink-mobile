@@ -148,11 +148,11 @@ jest.mock('@app/screens/people-screen/circles/invite-friends-card', () => ({
 jest.mock('@app/screens/people-screen/circles/share-circles-card', () => ({
   ShareCircles: mockStub('share circles card'),
 }));
-jest.mock('@app/components/atomic/galoy-icon', () => {
+jest.mock('@app/components/atomic/blink-icon', () => {
   const ReactActual = jest.requireActual<typeof import('react')>('react');
   const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    GaloyIcon: ({ name, size }: { name: string; size: number }) =>
+    BlinkIcon: ({ name, size }: { name: string; size: number }) =>
       ReactActual.createElement(Text, null, `icon ${name} ${size}`),
   };
 });

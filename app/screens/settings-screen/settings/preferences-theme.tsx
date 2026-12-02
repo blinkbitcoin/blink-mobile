@@ -26,7 +26,7 @@ export const ThemeSetting: React.FC = () => {
   return (
     <SettingsRow
       title={`${LL.SettingsScreen.theme()}: ${label}`}
-      leftGaloyIcon="brush"
+      leftBlinkIcon="brush"
       action={() => navigate('theme')}
     />
   );

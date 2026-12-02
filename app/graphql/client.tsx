@@ -66,7 +66,7 @@ const getAuthorizationHeader = (token: string): string => {
   return `Bearer ${token}`;
 };
 
-const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
+const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
   const { appConfig } = useAppConfig();
   const effectiveToken = useEffectiveAuthToken();
 
@@ -92,7 +92,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
       // biome-ignore lint/suspicious/noConsole: deliberate diagnostic of each client rebuild, asserted by the spec
       console.log(
         `creating new apollo client, token: ${Boolean(token)}, uri: ${
-          appConfig.galoyInstance.graphqlUri
+          appConfig.blinkInstance.graphqlUri
         }`,
       );
 
@@ -123,7 +123,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
 
       const wsLink = new GraphQLWsLink(
         createClient({
-          url: appConfig.galoyInstance.graphqlWsUri,
+          url: appConfig.blinkInstance.graphqlWsUri,
           retryAttempts: 12,
           connectionParams: wsLinkConnectionParams,
           shouldRetry: (errOrCloseEvent) => {
@@ -224,7 +224,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
       const persistedQueryLink = createPersistedQueryLink({ sha256 });
 
       const httpLink = new HttpLink({
-        uri: appConfig.galoyInstance.graphqlUri,
+        uri: appConfig.blinkInstance.graphqlUri,
         // Apollo Client 4 asks for application/graphql-response+json by default, and it
         // reads such a response's errors as GraphQL errors whatever the HTTP status: a 401
         // or 5xx would stop being a ServerError, and the 401 retry, the transient retries
@@ -327,7 +327,7 @@ const GaloyClient: React.FC<PropsWithChildren> = ({ children }) => {
 
       return () => client.cache.reset();
     })();
-  }, [effectiveToken, appConfig.galoyInstance, clearNetworkError, registerActiveClient]);
+  }, [effectiveToken, appConfig.blinkInstance, clearNetworkError, registerActiveClient]);
 
   // Before we show the app, we have to wait for our state to be ready.
   // In the meantime, don't render anything. This will be the background
@@ -406,4 +406,4 @@ const LanguageSync = () => {
   return null;
 };
 
-export { GaloyClient };
+export { BlinkClient };

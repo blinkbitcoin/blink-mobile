@@ -148,7 +148,7 @@ jest.mock('@app/hooks', () => {
     usePriceConversion: () => priceConversionMock(),
     useAppConfig: () => ({
       appConfig: {
-        galoyInstance: {
+        blinkInstance: {
           lnAddressHostname: 'blink.sv',
           name: 'Blink',
           posUrl: 'https://pay.blink.sv',

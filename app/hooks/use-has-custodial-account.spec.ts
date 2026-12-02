@@ -8,9 +8,9 @@ jest.mock('@app/store/persistent-state', () => ({
 }));
 
 describe('useHasCustodialAccount', () => {
-  it('returns true when galoyAuthToken is set', async () => {
+  it('returns true when blinkAuthToken is set', async () => {
     mockUsePersistentStateContext.mockReturnValue({
-      persistentState: { galoyAuthToken: 'abc123' },
+      persistentState: { blinkAuthToken: 'abc123' },
     });
 
     const { result } = await renderHook(() => useHasCustodialAccount());
@@ -18,9 +18,9 @@ describe('useHasCustodialAccount', () => {
     expect(result.current).toBe(true);
   });
 
-  it('returns false when galoyAuthToken is empty', async () => {
+  it('returns false when blinkAuthToken is empty', async () => {
     mockUsePersistentStateContext.mockReturnValue({
-      persistentState: { galoyAuthToken: '' },
+      persistentState: { blinkAuthToken: '' },
     });
 
     const { result } = await renderHook(() => useHasCustodialAccount());

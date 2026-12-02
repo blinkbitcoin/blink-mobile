@@ -1,7 +1,7 @@
 import { AmountInputModal } from '@app/components/amount-input/amount-input-modal';
 import { useAlternatingSpin } from '@app/components/animations';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency-pill';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -137,7 +137,7 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
           accessibilityLabel="Toggle wallet"
         >
           <Animated.View style={[spinStyle, !canToggleWallet && styles.iconHidden]}>
-            <GaloyIcon name="refresh" size={16} color={colors.grey1} />
+            <BlinkIcon name="refresh" size={16} color={colors.grey1} />
           </Animated.View>
           <CurrencyPill
             currency={walletCurrency}

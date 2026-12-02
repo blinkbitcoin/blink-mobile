@@ -33,7 +33,7 @@
     "loadError": "ไม่สามารถโหลดคีย์ API ของคุณได้ โปรดลองอีกครั้งในภายหลัง",
     "done": "เสร็จสิ้น"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Receive payment by using:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "แอดเดรส Lightning ของคุณ",

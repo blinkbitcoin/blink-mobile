@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { useClipboard } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
@@ -43,7 +43,7 @@ export const AccountId: React.FC = () => {
         loading={loading}
         title={maskId(accountId)}
         action={null}
-        rightIcon={<GaloyIcon name="copy-paste" size={20} color={colors.primary} />}
+        rightIcon={<BlinkIcon name="copy-paste" size={20} color={colors.primary} />}
         rightIconAction={() =>
           copyToClipboard({
             content: accountId,

@@ -10,8 +10,8 @@ jest.mock('@app/screens/settings-screen/row', () => ({
   },
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 jest.mock('phosphor-react-native', () => ({
@@ -107,7 +107,7 @@ describe('ways to get paid rows', () => {
   });
 
   // The POS and its printable QR are served by the terminal for custodial accounts
-  // too, not by the galoy instance pay-server they used to be built from.
+  // too, not by the blink instance pay-server they used to be built from.
   describe('custodial links use the terminal and the account username', () => {
     beforeEach(asCustodial);
 

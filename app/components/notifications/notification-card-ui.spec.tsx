@@ -22,20 +22,20 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, ...props }: { name: string }) => (
-    <View {...props} testID={`galoy-icon-${name}`} />
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, ...props }: { name: string }) => (
+    <View {...props} testID={`blink-icon-${name}`} />
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: ({ name, onPress }: { name: string; onPress?: () => void }) => (
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: ({ name, onPress }: { name: string; onPress?: () => void }) => (
     <TouchableOpacity testID={`icon-button-${name}`} onPress={onPress} />
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress?: () => void }) => (
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress?: () => void }) => (
     <TouchableOpacity testID="primary-button" onPress={onPress}>
       <ReactNativeText>{title}</ReactNativeText>
     </TouchableOpacity>
@@ -80,13 +80,13 @@ describe('NotificationCardUI', () => {
   it('renders icon when provided', async () => {
     const { queryByTestId } = await render(<NotificationCardUI {...defaultProps} icon="warning" />);
 
-    expect(queryByTestId('galoy-icon-warning')).toBeTruthy();
+    expect(queryByTestId('blink-icon-warning')).toBeTruthy();
   });
 
   it('does not render icon when not provided', async () => {
     const { queryByTestId } = await render(<NotificationCardUI {...defaultProps} />);
 
-    expect(queryByTestId('galoy-icon-warning')).toBeNull();
+    expect(queryByTestId('blink-icon-warning')).toBeNull();
   });
 
   it('renders close button when dismissAction is provided', async () => {
@@ -153,7 +153,7 @@ describe('NotificationCardUI', () => {
       <NotificationCardUI {...defaultProps} icon="bell" buttonLabel="Go to settings" />,
     );
 
-    expect(queryByTestId('galoy-icon-bell')).toBeTruthy();
+    expect(queryByTestId('blink-icon-bell')).toBeTruthy();
     expect(queryByTestId('primary-button')).toBeTruthy();
     expect(getByText('Go to settings')).toBeTruthy();
   });

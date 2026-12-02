@@ -1,7 +1,7 @@
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { ContactSupportButton } from '@app/components/contact-support-button/contact-support-button';
 import { CountryCodePicker } from '@app/components/phone-input/country-code-picker';
 import { PhoneCodeChannelType } from '@app/graphql/generated';
@@ -81,7 +81,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
   switch (true) {
     case isSmsSupported && isWhatsAppSupported:
       PrimaryButton = (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.PhoneRegistrationInitiateScreen.sms()}
           loading={
             status === RequestPhoneCodeStatus.RequestingCode &&
@@ -91,7 +91,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
         />
       );
       SecondaryButton = (
-        <GaloySecondaryButton
+        <BlinkSecondaryButton
           title={LL.PhoneRegistrationInitiateScreen.whatsapp()}
           containerStyle={styles.whatsAppButton}
           loading={
@@ -104,7 +104,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
       break;
     case isSmsSupported && !isWhatsAppSupported:
       PrimaryButton = (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.PhoneRegistrationInitiateScreen.sms()}
           loading={
             status === RequestPhoneCodeStatus.RequestingCode &&
@@ -116,7 +116,7 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
       break;
     case !isSmsSupported && isWhatsAppSupported:
       PrimaryButton = (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.PhoneRegistrationInitiateScreen.whatsapp()}
           loading={
             status === RequestPhoneCodeStatus.RequestingCode &&
@@ -169,12 +169,12 @@ export const PhoneRegistrationInitiateScreen: React.FC = () => {
         </View>
         {info && (
           <View style={styles.infoContainer}>
-            <GaloyInfo>{info}</GaloyInfo>
+            <BlinkInfo>{info}</BlinkInfo>
           </View>
         )}
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
             <ContactSupportButton containerStyle={styles.contactSupportButton} />
           </View>
         )}

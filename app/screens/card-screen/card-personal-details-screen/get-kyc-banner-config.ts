@@ -1,4 +1,4 @@
-import type { IconNamesType } from '@app/components/atomic/galoy-icon';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
 import { OnboardingStatus } from '@app/graphql/generated';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 

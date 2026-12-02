@@ -111,7 +111,7 @@ jest.mock('@app/hooks/use-clipboard', () => ({
 }));
 
 const PERSISTENT_STATE = {
-  persistentState: { galoyInstance: { id: 'Main' } },
+  persistentState: { blinkInstance: { id: 'Main' } },
   updateState: jest.fn(),
 };
 

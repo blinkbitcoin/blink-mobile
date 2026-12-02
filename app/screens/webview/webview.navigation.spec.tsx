@@ -38,7 +38,7 @@ jest.mock('@react-navigation/native', () => ({
 
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { kycUrl: mockKycUrl, fiatUrl: mockFiatUrl } },
+    appConfig: { blinkInstance: { kycUrl: mockKycUrl, fiatUrl: mockFiatUrl } },
   }),
 }));
 
@@ -46,7 +46,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       common: { error: () => 'Error', ok: () => 'OK' },
-      GaloyAddressScreen: { somethingWentWrong: () => 'Something went wrong' },
+      BlinkAddressScreen: { somethingWentWrong: () => 'Something went wrong' },
     },
   }),
 }));

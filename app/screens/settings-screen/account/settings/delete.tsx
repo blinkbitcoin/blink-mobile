@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { CONTACT_EMAIL_ADDRESS } from '@app/config';
 import { useAccountDeleteMutation, useSettingsScreenQuery } from '@app/graphql/generated';
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
@@ -204,7 +204,7 @@ export const Delete = () => {
           <Text type="h1" bold>
             {LL.support.deleteAccount()}
           </Text>
-          <GaloyIconButton name="close" onPress={closeModal} size={'medium'} />
+          <BlinkIconButton name="close" onPress={closeModal} size={'medium'} />
         </View>
         <Text type="p1">{LL.support.typeDelete({ delete: LL.support.delete() })}</Text>
         <TextInput
@@ -216,7 +216,7 @@ export const Delete = () => {
           placeholderTextColor={colors.grey3}
         />
         <View style={styles.actionButtons}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title="Confirm"
             disabled={!userWroteDelete}
             onPress={() => {
@@ -231,7 +231,7 @@ export const Delete = () => {
               );
             }}
           />
-          <GaloySecondaryButton title="Cancel" onPress={closeModal} />
+          <BlinkSecondaryButton title="Cancel" onPress={closeModal} />
         </View>
       </View>
     </Modal>

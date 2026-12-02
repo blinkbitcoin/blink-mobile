@@ -1,6 +1,6 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { DollarBalanceMigrationModal } from '@app/components/dollar-balance-migration-modal';
 import { IconHero } from '@app/components/icon-hero';
 import { RichText } from '@app/components/rich-text';
@@ -289,7 +289,7 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
             <RichText text={preview.networkFeeLine} style={styles.networkFee} />
 
             <View style={styles.arrowCircle}>
-              <GaloyIcon name="arrow-down" size={24} color={colors.grey3} />
+              <BlinkIcon name="arrow-down" size={24} color={colors.grey3} />
             </View>
 
             <BalancePairCard
@@ -322,20 +322,20 @@ export const MigrationBalancesOverviewScreen: React.FC = () => {
           ) : null}
 
           {isRetryable ? (
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LLOverview.retryCta()}
               onPress={handleRetry}
               {...testProps('migration-balances-overview-retry')}
             />
           ) : (
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LLOverview.approveCta()}
               onPress={handleApprove}
               disabled={isApproveDisabled}
               {...testProps('migration-balances-overview-approve')}
             />
           )}
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LLOverview.contactSupportCta()}
             onPress={openSupport}
             {...testProps('migration-balances-overview-contact-support')}

@@ -9,8 +9,8 @@ import type React from 'react';
 import { StyleSheet } from 'react-native';
 
 const mockIcon = jest.fn();
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: Record<string, unknown>) => {
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: Record<string, unknown>) => {
     mockIcon(props);
     return null;
   },

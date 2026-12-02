@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
 import {
   useAccountUpdateDefaultWalletIdMutation,
   useSetDefaultWalletScreenQuery,
@@ -115,7 +115,7 @@ const DefaultWalletPicker: React.FC<DefaultWalletPickerProps> = ({ options, info
         })}
       </View>
       <View style={styles.containerInfo}>
-        <GaloyInfo>{info}</GaloyInfo>
+        <BlinkInfo>{info}</BlinkInfo>
       </View>
     </>
   );

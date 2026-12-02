@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { ContactSupportButton } from '@app/components/contact-support-button/contact-support-button';
 import { Screen } from '@app/components/screen';
 import { OnboardingStatus, useFullOnboardingScreenQuery } from '@app/graphql/generated';
@@ -121,7 +121,7 @@ export const FullOnboardingFlowScreen: React.FC = () => {
           onChangeText={(text) => setLastName(text)}
         />
         <View style={styles.buttonContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             onPress={confirmNames}
             title={LL.common.next()}
             disabled={!firstName || !lastName}

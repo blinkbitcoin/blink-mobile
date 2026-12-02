@@ -28,17 +28,17 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`}>
       <Text>{name}</Text>
     </View>
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
-    <View testID="galoy-primary-button" onTouchEnd={onPress}>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
+    <View testID="blink-primary-button" onTouchEnd={onPress}>
       <Text>{title}</Text>
     </View>
   ),
@@ -98,7 +98,7 @@ describe('CardStatusLayout', () => {
     it('renders the icon', async () => {
       const { getByTestId } = await render(<CardStatusLayout {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-check-badge')).toBeTruthy();
+      expect(getByTestId('blink-icon-check-badge')).toBeTruthy();
     });
   });
 
@@ -106,7 +106,7 @@ describe('CardStatusLayout', () => {
     it('calls onPrimaryButtonPress when button pressed', async () => {
       const { getByTestId } = await render(<CardStatusLayout {...defaultProps} />);
 
-      await fireEvent(getByTestId('galoy-primary-button'), 'touchEnd');
+      await fireEvent(getByTestId('blink-primary-button'), 'touchEnd');
 
       expect(mockOnPrimaryButtonPress).toHaveBeenCalledTimes(1);
     });

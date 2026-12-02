@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { CheckboxRow } from '@app/components/card-screen/checkbox-row';
 import { IconHero } from '@app/components/icon-hero';
 import { Screen } from '@app/components/screen';
@@ -101,7 +101,7 @@ export const CardAcknowledgementScreen: React.FC = () => {
       </ScrollView>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={acknowledgementLL.acceptButton()}
           onPress={handleAccept}
           disabled={isAcceptDisabled}

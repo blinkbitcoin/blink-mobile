@@ -8,7 +8,7 @@ import {
 } from '@app/graphql/generated';
 import React from 'react';
 import { Animated, Linking } from 'react-native';
-import type { IconNamesType } from '../atomic/galoy-icon';
+import type { IconNamesType } from '../atomic/blink-icon';
 import { useNotifications } from '.';
 import { NotificationCardUI } from './notification-card-ui';
 import { testBulletinsStore, useTestBulletins } from './test-bulletins-store';

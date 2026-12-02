@@ -38,7 +38,7 @@ export const AccountModeSetting: React.FC = () => {
       onDisabledPress={presentRestrictedRegionModal}
       accessibilityLabel={title}
     >
-      <SettingsRow title={title} leftGaloyIcon="spinner" action={openModeSelection} />
+      <SettingsRow title={title} leftBlinkIcon="spinner" action={openModeSelection} />
     </DisabledFeature>
   );
 };

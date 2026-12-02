@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { CodeInput } from '@app/components/code-input';
 import { SuccessIconAnimation } from '@app/components/success-animation';
 import { useUserEmailRegistrationValidateMutation } from '@app/graphql/generated';
@@ -132,7 +132,7 @@ export const EmailRegistrationValidateScreen: React.FC<Props> = ({ route }) => {
       >
         <View style={styles.successAnimationContainer}>
           <SuccessIconAnimation>
-            <GaloyIcon name="email-add" size={110} />
+            <BlinkIcon name="email-add" size={110} />
             <Text type="h2" style={styles.successText}>
               {LL.common.success()}
             </Text>

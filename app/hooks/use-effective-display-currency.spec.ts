@@ -14,8 +14,8 @@ const mockUseAccountUpdateDisplayCurrencyMutation = jest.fn(
 const mockUpdateState = jest.fn();
 let mockPersistentState = {
   schemaVersion: 12,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: undefined as string | undefined,
   selfCustodialDisplayCurrencyByAccountId: undefined as Record<string, string> | undefined,
 };
@@ -48,8 +48,8 @@ describe('useEffectiveDisplayCurrency', () => {
     jest.clearAllMocks();
     mockPersistentState = {
       schemaVersion: 12,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
       activeAccountId: undefined,
       selfCustodialDisplayCurrencyByAccountId: undefined,
     };

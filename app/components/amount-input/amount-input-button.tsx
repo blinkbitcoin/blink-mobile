@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -92,7 +92,7 @@ export const AmountInputButton: React.FC<AmountInputButtonProps> = ({
           {primaryText}
         </Text>
         {iconName && (
-          <GaloyIcon name={iconName} size={20} color={error ? colors.error : colors.primary} />
+          <BlinkIcon name={iconName} size={20} color={error ? colors.error : colors.primary} />
         )}
       </View>
       {secondaryValue && (

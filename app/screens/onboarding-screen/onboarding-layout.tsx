@@ -1,6 +1,6 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type * as React from 'react';
@@ -78,18 +78,18 @@ export const OnboardingLayout: React.FC<OnboardingLayoutProps> = ({
 
         {iconName && (
           <View style={styles.iconWrapper}>
-            <GaloyIcon name={iconName} color={colors.primary} size={110} />
+            <BlinkIcon name={iconName} color={colors.primary} size={110} />
           </View>
         )}
 
         <View style={styles.bottom}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={primaryLabel}
             onPress={onPrimaryAction}
             loading={primaryLoading}
           />
           {secondaryLabel && onSecondaryAction && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={secondaryLabel}
               onPress={onSecondaryAction}
               loading={secondaryLoading}

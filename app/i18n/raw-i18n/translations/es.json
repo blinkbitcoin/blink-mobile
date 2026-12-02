@@ -33,7 +33,7 @@
         "loadError": "No se pudieron cargar tus claves API. Inténtalo más tarde.",
         "done": "Listo"
     },
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "Recibe pagos usando: ",
         "buttonTitle": "Establece tu dirección ",
         "yourLightningAddress": "Tu dirección Lightning",

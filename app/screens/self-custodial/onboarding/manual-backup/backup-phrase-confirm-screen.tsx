@@ -1,5 +1,5 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { SuggestionBar } from '@app/components/suggestion-bar';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -136,7 +136,7 @@ export const BackupPhraseConfirmScreen: React.FC = () => {
                       keyboardType="visible-password"
                       {...testProps(`confirm-word-${challenge.index}`)}
                     />
-                    <GaloyIcon name="pencil" size={16} color={colors.primary} />
+                    <BlinkIcon name="pencil" size={16} color={colors.primary} />
                   </View>
                 </View>
               );
@@ -146,7 +146,7 @@ export const BackupPhraseConfirmScreen: React.FC = () => {
           <View style={styles.errorContainer}>
             {anyWrong && (
               <>
-                <GaloyIcon name="warning" size={14} color={colors.error} />
+                <BlinkIcon name="warning" size={14} color={colors.error} />
                 <Text style={styles.errorText}>
                   {LL.BackupScreen.ManualBackup.Confirm.incorrectWord()}
                 </Text>
@@ -163,7 +163,7 @@ export const BackupPhraseConfirmScreen: React.FC = () => {
         )}
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={
               allFilled
                 ? LL.BackupScreen.ManualBackup.Confirm.confirm()

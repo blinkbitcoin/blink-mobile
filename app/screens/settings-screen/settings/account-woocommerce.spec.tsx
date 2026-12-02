@@ -60,7 +60,7 @@ describe('AccountWoocommerce', () => {
       expect.objectContaining({
         loading: false,
         title: 'WooCommerce',
-        leftGaloyIcon: 'woocommerce',
+        leftBlinkIcon: 'woocommerce',
       }),
     );
     expect(props.rightIcon.props).toEqual(

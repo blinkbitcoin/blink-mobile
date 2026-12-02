@@ -1,9 +1,9 @@
 import { gql } from '@apollo/client';
 import { AmountInput } from '@app/components/amount-input/amount-input';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkTertiaryButton } from '@app/components/atomic/blink-tertiary-button';
 import { CurrencyPill, useEqualPillWidth } from '@app/components/atomic/currency-pill';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloyTertiaryButton } from '@app/components/atomic/galoy-tertiary-button';
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
 import { NoteInput } from '@app/components/note-input';
 import { PaymentDestinationDisplay } from '@app/components/payment-destination-display';
@@ -29,7 +29,7 @@ import {
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import { reportError } from '@app/utils/error-logging';
-import { decodeInvoiceString, type Network as NetworkLibGaloy } from '@blinkbitcoin/blink-client';
+import { decodeInvoiceString, type Network as NetworkLibBlink } from '@blinkbitcoin/blink-client';
 import { type NavigationProp, type RouteProp, useNavigation } from '@react-navigation/native';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import {
@@ -414,7 +414,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
 
           setIsLoadingLnurl(false);
           const invoice = result.invoice;
-          const decodedInvoice = decodeInvoiceString(invoice, network as NetworkLibGaloy);
+          const decodedInvoice = decodeInvoiceString(invoice, network as NetworkLibBlink);
 
           if (Math.round(Number(decodedInvoice.millisatoshis) / 1000) !== btcAmount.amount) {
             setAsyncErrorMessage(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount());
@@ -524,7 +524,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               onPress={handleCopyToClipboard}
               hitSlop={30}
             >
-              <GaloyIcon name={'copy-paste'} size={18} color={colors.primary} />
+              <BlinkIcon name={'copy-paste'} size={18} color={colors.primary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -574,7 +574,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               </View>
 
               <View style={styles.pickWalletIcon}>
-                <GaloyIcon name={'caret-down'} size={24} color={colors.primary} />
+                <BlinkIcon name={'caret-down'} size={24} color={colors.primary} />
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -586,7 +586,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
               {LL.SendBitcoinScreen.amount()}
             </Text>
             {paymentDetail.canSendMax && !paymentDetail.isSendingMax && (
-              <GaloyTertiaryButton
+              <BlinkTertiaryButton
                 clear
                 title={LL.SendBitcoinScreen.maxAmount()}
                 onPress={sendAll}
@@ -636,7 +636,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
           currentLevel={currentLevel}
         />
         <View style={styles.buttonContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             onPress={goToNextScreen || undefined}
             loading={isLoadingLnurl}
             disabled={isNextDisabled}

@@ -1,5 +1,5 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useAppConfig } from '@app/hooks';
 import {
@@ -125,7 +125,7 @@ export const GetStartedScreen: React.FC = () => {
 
   const {
     appConfig: {
-      galoyInstance: { id },
+      blinkInstance: { id },
     },
   } = useAppConfig();
 
@@ -152,13 +152,13 @@ export const GetStartedScreen: React.FC = () => {
           </Pressable>
         </View>
         <View style={styles.bottom}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.GetStartedScreen.createAccount()}
             onPress={handleCreateAccount}
             disabled={isCreateWaiting}
             loading={isCreateWaiting}
           />
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={
               nonCustodialEnabled
                 ? LL.GetStartedScreen.loginOrRestore()

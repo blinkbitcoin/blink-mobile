@@ -23,7 +23,7 @@ jest.mock('@app/components/enhanced-mode-prompt', () => ({
 }));
 
 jest.mock('@app/hooks', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { name: 'Blink' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { name: 'Blink' } } }),
 }));
 
 const mockContactModal = jest.fn();

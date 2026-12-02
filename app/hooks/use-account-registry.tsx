@@ -123,7 +123,7 @@ export const AccountRegistryProvider = ({ children }: { children: ReactNode }) =
     return () => {
       mounted = false;
     };
-  }, [persistentState.galoyAuthToken, persistentState.activeAccountId]);
+  }, [persistentState.blinkAuthToken, persistentState.activeAccountId]);
 
   const accounts = useMemo(() => {
     const list: AccountDescriptor[] = [];

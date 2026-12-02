@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { RestrictedRegionBody } from '@app/components/restricted-region/restricted-region-body';
 import { BLOCKED_COUNTRIES_FAQ_LINK } from '@app/config';
@@ -29,7 +29,7 @@ export const RestrictedRegionModal: React.FC<RestrictedRegionModalProps> = ({
       isVisible={isVisible}
       toggleModal={onDismiss}
       showCloseIconButton={true}
-      image={<GaloyIcon name="warning" size={80} color={colors.primary} />}
+      image={<BlinkIcon name="warning" size={80} color={colors.primary} />}
       title={LL.RestrictedRegion.title()}
       body={<RestrictedRegionBody style={styles.body} />}
       primaryButtonTitle={LL.common.close()}

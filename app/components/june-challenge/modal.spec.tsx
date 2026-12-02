@@ -7,16 +7,16 @@ import { Linking } from 'react-native';
 
 jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
 
-const mockGaloyIcon = jest.fn();
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: { name: string; size?: number }) => {
-    mockGaloyIcon(props);
+const mockBlinkIcon = jest.fn();
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: { name: string; size?: number }) => {
+    mockBlinkIcon(props);
     return null;
   },
 }));
 
-jest.mock('@app/components/galoy-toast', () => ({
-  GaloyToast: () => null,
+jest.mock('@app/components/blink-toast', () => ({
+  BlinkToast: () => null,
 }));
 
 const mockShare = jest.fn();
@@ -75,7 +75,7 @@ describe('JuneChallengeModal', () => {
     expect(getByText('share-image')).toBeTruthy();
     expect(getByText(LL.Circles.shareCircles())).toBeTruthy();
     expect(getByText(LEARN_MORE_PAGE_URL)).toBeTruthy();
-    expect(mockGaloyIcon).toHaveBeenCalledWith(expect.objectContaining({ name: 'rank', size: 40 }));
+    expect(mockBlinkIcon).toHaveBeenCalledWith(expect.objectContaining({ name: 'rank', size: 40 }));
   });
 
   it('prefixes the learn-more link with the learn more copy', async () => {

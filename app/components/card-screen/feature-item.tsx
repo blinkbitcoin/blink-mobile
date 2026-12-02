@@ -1,8 +1,8 @@
 import {
+  BlinkIcon,
   circleDiameterThatContainsSquare,
-  GaloyIcon,
   type IconNamesType,
-} from '@app/components/atomic/galoy-icon';
+} from '@app/components/atomic/blink-icon';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -24,7 +24,7 @@ export const FeatureItem: React.FC<FeatureItemProps> = ({ feature }) => {
 
   return (
     <View style={styles.featureContainer}>
-      <GaloyIcon
+      <BlinkIcon
         name={feature.icon}
         color={colors._black}
         backgroundColor={colors.primary}

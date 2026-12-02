@@ -3370,7 +3370,7 @@ describe('HomeScreen header and actions', () => {
     );
     await flushEffects();
 
-    // GaloyIconButton takes its testID from its icon name.
+    // BlinkIconButton takes its testID from its icon name.
     const graph = queryByTestId('graph') ?? undefined;
     expect(graph).toBeDefined();
     if (!graph) return;

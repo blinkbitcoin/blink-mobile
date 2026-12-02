@@ -140,16 +140,16 @@ jest.mock('@app/screens/conversion-flow/hooks/self-custodial/use-conversion', ()
   useSelfCustodialConversion: (...args: unknown[]) => mockSelfCustodialConversion(...args),
 }));
 
-jest.mock('@app/components/atomic/galoy-slider-button/galoy-slider-button', () => {
+jest.mock('@app/components/atomic/blink-slider-button/blink-slider-button', () => {
   type Props = { onSwipe: () => void; initialText: string; disabled?: boolean };
 
-  const MockGaloySliderButton = ({ onSwipe, initialText, disabled }: Props) => (
+  const MockBlinkSliderButton = ({ onSwipe, initialText, disabled }: Props) => (
     <TouchableOpacity onPress={onSwipe} disabled={disabled}>
       <Text>{initialText}</Text>
     </TouchableOpacity>
   );
 
-  return { __esModule: true, default: MockGaloySliderButton };
+  return { __esModule: true, default: MockBlinkSliderButton };
 });
 
 describe('conversion-confirmation-screen', () => {

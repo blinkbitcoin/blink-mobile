@@ -88,10 +88,10 @@ jest.mock('@app/components/atomic/currency-pill', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => {
+jest.mock('@app/components/atomic/blink-icon', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    GaloyIcon: ({ name }: { name: string }) => <View testID={`galoy-icon-${name}`} />,
+    BlinkIcon: ({ name }: { name: string }) => <View testID={`blink-icon-${name}`} />,
   };
 });
 
@@ -192,7 +192,7 @@ describe('ReceiveAmountRow', () => {
     it('renders refresh icon', async () => {
       const { getByTestId } = await render(<ReceiveAmountRow {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-refresh')).toBeTruthy();
+      expect(getByTestId('blink-icon-refresh')).toBeTruthy();
     });
   });
 
@@ -265,13 +265,13 @@ describe('ReceiveAmountRow', () => {
     it('hides the refresh icon with opacity 0 when canToggleWallet is false', async () => {
       const rendered = await render(<ReceiveAmountRow {...defaultProps} canToggleWallet={false} />);
 
-      expect(findAncestorOpacity('galoy-icon-refresh', rendered)).toBe(0);
+      expect(findAncestorOpacity('blink-icon-refresh', rendered)).toBe(0);
     });
 
     it("leaves the refresh icon's ancestor opacity unset when canToggleWallet is true", async () => {
       const rendered = await render(<ReceiveAmountRow {...defaultProps} />);
 
-      expect(findAncestorOpacity('galoy-icon-refresh', rendered)).toBeUndefined();
+      expect(findAncestorOpacity('blink-icon-refresh', rendered)).toBeUndefined();
     });
 
     it('renders the currency pill even when the toggle is locked', async () => {

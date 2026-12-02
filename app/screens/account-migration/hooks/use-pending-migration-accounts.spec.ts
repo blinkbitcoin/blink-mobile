@@ -41,7 +41,7 @@ jest.mock('@app/hooks/use-account-registry', () => ({
 
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: 'Main' } },
+    appConfig: { blinkInstance: { name: 'Main' } },
   }),
 }));
 
@@ -82,7 +82,7 @@ describe('usePendingMigrationAccounts', () => {
     expect(result.current.pendingForActiveAccount).toBeNull();
   });
 
-  /** Two custodial profiles on one device each key by their own Galoy account id, so one
+  /** Two custodial profiles on one device each key by their own Blink account id, so one
    *  profile never sees the other's provisioned wallet. */
   it("keeps each custodial profile's pending wallet separate", async () => {
     mockLoadPendingProvisionedAccounts.mockResolvedValue({

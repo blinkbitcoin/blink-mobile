@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { AccountLevel, useLevel } from '@app/graphql/level-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -27,7 +27,7 @@ export const DangerZoneSettings: React.FC = () => {
   return (
     <View style={styles.verticalSpacing}>
       <TouchableOpacity style={styles.titleStyle} onPress={() => setExpanded(!expanded)}>
-        <GaloyIcon name={expanded ? 'caret-down' : 'caret-right'} size={20} />
+        <BlinkIcon name={expanded ? 'caret-down' : 'caret-right'} size={20} />
         <Text type="p2" bold>
           {LL.AccountScreen.dangerZone()}
         </Text>

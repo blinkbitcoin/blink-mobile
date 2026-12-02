@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { PaginationItem } from '@app/components/pagination';
 import { useLevel } from '@app/graphql/level-context';
 import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
@@ -263,7 +263,7 @@ export const EarnSection = ({ route }: Props) => {
               }
               icon={
                 item.completed ? (
-                  <GaloyIcon
+                  <BlinkIcon
                     name="check-circle"
                     size={36}
                     color={colors._white}

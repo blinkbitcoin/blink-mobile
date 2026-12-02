@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useCallback, useRef, useState } from 'react';
@@ -50,7 +50,7 @@ const YearOptionItem: React.FC<YearOptionItemProps> = ({
       disabled={isDisabled}
       activeOpacity={isDisabled ? 1 : 0.7}
     >
-      <GaloyIcon name="calendar" size={20} color={isDisabled ? colors.grey3 : colors.black} />
+      <BlinkIcon name="calendar" size={20} color={isDisabled ? colors.grey3 : colors.black} />
       <View style={styles.yearOptionContent}>
         <Text
           style={[
@@ -67,7 +67,7 @@ const YearOptionItem: React.FC<YearOptionItemProps> = ({
           </Text>
         )}
       </View>
-      {isSelected && !isDisabled && <GaloyIcon name="check" size={20} color={colors.primary} />}
+      {isSelected && !isDisabled && <BlinkIcon name="check" size={20} color={colors.primary} />}
     </TouchableOpacity>
   );
 };
@@ -118,9 +118,9 @@ export const YearSelector: React.FC<YearSelectorProps> = ({
         accessibilityRole="button"
         accessibilityLabel={`${selectedYear}`}
       >
-        <GaloyIcon name="calendar" size={20} color={colors.black} />
+        <BlinkIcon name="calendar" size={20} color={colors.black} />
         <Text style={styles.yearText}>{selectedYear}</Text>
-        <GaloyIcon name="caret-down" size={20} color={colors.primary} />
+        <BlinkIcon name="caret-down" size={20} color={colors.primary} />
       </TouchableOpacity>
 
       <Modal

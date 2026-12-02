@@ -84,7 +84,7 @@ export const resolveLnurlDestination = async ({
   accountDefaultWalletQuery,
   myWalletIds,
 }: ResolveLnurlDestinationParams): Promise<ParseDestinationResult> => {
-  // TODO: Move all logic to galoy client or out of galoy client, currently lnurl pay is handled by galoy client
+  // TODO: Move all logic to blink client or out of blink client, currently lnurl pay is handled by blink client
   // but lnurl withdraw is handled here
 
   if (parsedLnurlDestination.valid) {
@@ -215,7 +215,7 @@ type tryGetIntraLedgerDestinationFromLnurlParams = {
   myWalletIds: string[];
 };
 
-// TODO: move to galoy-client
+// TODO: move to blink-client
 const tryGetIntraLedgerDestinationFromLnurl = ({
   lnurlPayParams,
   lnurlDomains,

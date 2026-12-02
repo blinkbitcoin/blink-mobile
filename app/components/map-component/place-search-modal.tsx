@@ -7,7 +7,7 @@ import {
   searchPlaces,
   useBtcMapPlaceSearch,
 } from '@app/btcmap';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
@@ -124,7 +124,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
         onPress={() => onSelect(item.place)}
         accessibilityRole="button"
       >
-        <GaloyIcon name="map-pin" size={20} color={colors.grey1} />
+        <BlinkIcon name="map-pin" size={20} color={colors.grey1} />
         <View style={styles.rowText}>
           <Text style={styles.name} numberOfLines={1}>
             {item.place.name}
@@ -153,7 +153,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
     if (hasError) {
       return (
         <Pressable style={styles.notice} onPress={retry} accessibilityRole="button">
-          <GaloyIcon name="warning" size={16} color={colors.error} />
+          <BlinkIcon name="warning" size={16} color={colors.error} />
           <Text style={styles.noticeText}>{LL.MapScreen.searchError()}</Text>
           <Text style={styles.retry}>{LL.common.tryAgain()}</Text>
         </Pressable>
@@ -162,7 +162,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
 
     return (
       <View style={styles.notice}>
-        <GaloyIcon name="info" size={16} color={colors.grey2} />
+        <BlinkIcon name="info" size={16} color={colors.grey2} />
         <Text style={styles.noticeText}>{LL.MapScreen.nothingToShow()}</Text>
       </View>
     );
@@ -205,7 +205,7 @@ export const PlaceSearchModal: React.FC<Props> = ({
             accessibilityLabel={query ? LL.MapScreen.clearSearch() : LL.common.close()}
             hitSlop={12}
           >
-            <GaloyIcon name="close" size={20} color={colors.primary} />
+            <BlinkIcon name="close" size={20} color={colors.primary} />
           </Pressable>
         </View>
 

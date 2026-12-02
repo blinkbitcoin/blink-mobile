@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { Switch } from '@app/components/atomic/switch';
 import { Screen } from '@app/components/screen';
 import {
@@ -230,7 +230,7 @@ const NotificationRow: React.FC<NotificationRowProps> = ({
   const styles = useStyles();
   return (
     <ListItem containerStyle={styles.listItemContainer}>
-      <GaloyIcon name={CategoryIcons[category]} size={24} />
+      <BlinkIcon name={CategoryIcons[category]} size={24} />
       <ListItem.Content>
         <ListItem.Title>
           <Text type="p2">{title}</Text>

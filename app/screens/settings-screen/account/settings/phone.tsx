@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useUserPhoneDeleteMutation } from '@app/graphql/generated';
 import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -77,13 +77,13 @@ export const PhoneSetting: React.FC = () => {
     <SettingsRow
       loading={loading}
       title={phoneVerified ? phone || '' : LL.AccountScreen.tapToAddPhoneNumber()}
-      leftGaloyIcon="phone"
+      leftBlinkIcon="phone"
       action={phoneVerified ? null : () => navigate('phoneRegistrationInitiate')}
       spinner={phoneDeleteLoading}
       rightIcon={
         phoneVerified ? (
           emailVerified ? (
-            <GaloyIcon name="close" size={20} color={colors.red} />
+            <BlinkIcon name="close" size={20} color={colors.red} />
           ) : null
         ) : (
           'caret-right'

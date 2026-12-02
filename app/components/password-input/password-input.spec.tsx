@@ -3,7 +3,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import type { TestInstance } from 'test-renderer';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-/** GaloyIcon tags its host output `icon-<name>`; these are the icons rendered, in tree order. */
+/** BlinkIcon tags its host output `icon-<name>`; these are the icons rendered, in tree order. */
 const ICON_TEST_ID = /^icon-/;
 const iconNames = (icons: TestInstance[]) =>
   icons.map((icon) => String(icon.props.testID).replace(ICON_TEST_ID, ''));

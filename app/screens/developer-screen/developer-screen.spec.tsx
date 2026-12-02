@@ -1,4 +1,4 @@
-import { GALOY_INSTANCES, SPARK_EXPLORER_TX_URL } from '@app/config';
+import { BLINK_INSTANCES, SPARK_EXPLORER_TX_URL } from '@app/config';
 import { DeveloperScreen } from '@app/screens/developer-screen/developer-screen';
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -48,12 +48,12 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-// GaloyInput reduced to a bare TextInput addressable by its label
-jest.mock('@app/components/atomic/galoy-input', () => {
+// BlinkInput reduced to a bare TextInput addressable by its label
+jest.mock('@app/components/atomic/blink-input', () => {
   const ReactActual = jest.requireActual<typeof React>('react');
   const { TextInput } = jest.requireActual('react-native');
   return {
-    GaloyInput: ({
+    BlinkInput: ({
       label,
       value,
       onChangeText,
@@ -149,9 +149,9 @@ const customInstance = {
 };
 
 const mockSaveTokenAndInstance = jest.fn().mockResolvedValue(undefined);
-let mockAppConfig: { token: string | undefined; galoyInstance: typeof mainInstance } = {
+let mockAppConfig: { token: string | undefined; blinkInstance: typeof mainInstance } = {
   token: 'current-token',
-  galoyInstance: mainInstance,
+  blinkInstance: mainInstance,
 };
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
@@ -223,7 +223,7 @@ beforeEach(() => {
   mockIsAuthed = true;
   mockUsdPerSat = undefined;
   mockTestBulletins = [];
-  mockAppConfig = { token: 'current-token', galoyInstance: mainInstance };
+  mockAppConfig = { token: 'current-token', blinkInstance: mainInstance };
   mockBetaQuery.mockReturnValue({ data: { beta: false } });
   mockDebugQuery.mockReturnValue({ data: undefined });
   mockLevelQuery.mockReturnValue({ data: undefined });
@@ -273,7 +273,7 @@ describe('DeveloperScreen custom instance save', () => {
       token: '',
     });
     // Looks off: a Custom save stores the session profile twice (inside the Custom branch
-    // and again after the GALOY_INSTANCES lookup misses).
+    // and again after the BLINK_INSTANCES lookup misses).
     await waitFor(() => expect(mockSaveProfile).toHaveBeenCalledTimes(2));
     expect(mockSaveProfile).toHaveBeenNthCalledWith(1, '');
     expect(mockSaveProfile).toHaveBeenNthCalledWith(2, '');
@@ -301,7 +301,7 @@ describe('DeveloperScreen custom instance save', () => {
     expect(mockSaveProfile).toHaveBeenCalledWith('custom-token');
   });
 
-  it('saves a standard instance straight from GALOY_INSTANCES', async () => {
+  it('saves a standard instance straight from BLINK_INSTANCES', async () => {
     await render(<DeveloperScreen />);
 
     await fireEvent.press(screen.getByTestId('Staging Button'));
@@ -312,7 +312,7 @@ describe('DeveloperScreen custom instance save', () => {
     });
 
     expect(mockSaveTokenAndInstance).toHaveBeenCalledWith({
-      instance: GALOY_INSTANCES.find((instance) => instance.id === 'Staging'),
+      instance: BLINK_INSTANCES.find((instance) => instance.id === 'Staging'),
       token: '',
     });
     await waitFor(() => expect(mockSaveProfile).toHaveBeenCalledTimes(1));
@@ -327,7 +327,7 @@ describe('DeveloperScreen custom instance save', () => {
 
     await waitFor(() => expect(mockSaveProfile).toHaveBeenCalledTimes(1));
     expect(mockSaveTokenAndInstance).toHaveBeenCalledWith({
-      instance: GALOY_INSTANCES.find((instance) => instance.id === 'Main'),
+      instance: BLINK_INSTANCES.find((instance) => instance.id === 'Main'),
       token: 'fresh-token',
     });
     expect(mockSaveProfile).toHaveBeenCalledWith('fresh-token');
@@ -355,7 +355,7 @@ describe('DeveloperScreen save button state', () => {
   });
 
   it('stays disabled for Custom until every required URL is filled', async () => {
-    mockAppConfig = { token: '', galoyInstance: mainInstance };
+    mockAppConfig = { token: '', blinkInstance: mainInstance };
     await render(<DeveloperScreen />);
 
     await fireEvent.press(screen.getByTestId('Custom Button'));
@@ -373,7 +373,7 @@ describe('DeveloperScreen save button state', () => {
 
   describe('when the current instance is Custom', () => {
     beforeEach(() => {
-      mockAppConfig = { token: '', galoyInstance: customInstance };
+      mockAppConfig = { token: '', blinkInstance: customInstance };
     });
 
     it('prefills the custom fields from the current instance', async () => {
@@ -444,7 +444,7 @@ describe('DeveloperScreen account info', () => {
     expect(hasText('acct-1')).toBe(true);
     expect(hasText('Level: TWO')).toBe(true);
     expect(hasText('Token Present: true')).toBe(true);
-    expect(hasText('Galoy Instance: Main')).toBe(true);
+    expect(hasText('Blink Instance: Main')).toBe(true);
     expect(hasText(`GQL_URL: ${mainInstance.graphqlUri}`)).toBe(true);
     expect(hasText(`GQL_WS_URL: ${mainInstance.graphqlWsUri}`)).toBe(true);
     expect(hasText(`POS URL: ${mainInstance.posUrl}`)).toBe(true);
@@ -461,7 +461,7 @@ describe('DeveloperScreen account info', () => {
   });
 
   it('shows placeholders when there is no account, level, token or price', async () => {
-    mockAppConfig = { token: '', galoyInstance: mainInstance };
+    mockAppConfig = { token: '', blinkInstance: mainInstance };
 
     await render(<DeveloperScreen />);
 
@@ -494,7 +494,7 @@ describe('DeveloperScreen actions', () => {
     expect(mockAddDeviceToken).toHaveBeenCalledWith(mockClient);
 
     mockAddDeviceToken.mockClear();
-    mockAppConfig = { token: '', galoyInstance: mainInstance };
+    mockAppConfig = { token: '', blinkInstance: mainInstance };
     await screen.rerender(<DeveloperScreen />);
     await act(async () => {
       await fireEvent.press(screen.getByTestId('Send device token'));
@@ -618,7 +618,7 @@ describe('DeveloperScreen actions', () => {
   });
 
   it('disables copying and sharing when there is no token', async () => {
-    mockAppConfig = { token: undefined, galoyInstance: mainInstance };
+    mockAppConfig = { token: undefined, blinkInstance: mainInstance };
     await render(<DeveloperScreen />);
 
     expect(isDisabled('Copy access token')).toBe(true);

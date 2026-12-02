@@ -25,9 +25,9 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`} accessibilityHint={color}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, color }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`} accessibilityHint={color}>
       <RNText>{name}</RNText>
     </View>
   ),
@@ -74,7 +74,7 @@ describe('SelectableOptionRow', () => {
     it('displays the icon', async () => {
       const { getByTestId } = await render(<SelectableOptionRow {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-bank')).toBeTruthy();
+      expect(getByTestId('blink-icon-bank')).toBeTruthy();
     });
 
     it('has accessibility role radio', async () => {

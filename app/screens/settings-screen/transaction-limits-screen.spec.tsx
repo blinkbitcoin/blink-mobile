@@ -26,7 +26,7 @@ jest.mock('@app/graphql/is-authed-context', () => ({
 }));
 
 jest.mock('@app/hooks', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { name: 'Blink' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { name: 'Blink' } } }),
   usePriceConversion: () => mockPriceConversion(),
 }));
 

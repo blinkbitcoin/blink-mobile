@@ -26,7 +26,7 @@ export const MoveToNonCustodialSetting: React.FC = () => {
   return (
     <SettingsRow
       title={LL.AccountMigration.moveToNonCustodial()}
-      leftGaloyIcon="arrow-right"
+      leftBlinkIcon="arrow-right"
       action={handleMove}
     />
   );

@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -16,7 +16,7 @@ export const WarningBanner: React.FC<WarningBannerProps> = ({ children, numberOf
 
   return (
     <View style={styles.container}>
-      <GaloyIcon name="warning" size={18} color={colors.warning} />
+      <BlinkIcon name="warning" size={18} color={colors.warning} />
       <Text type="p3" style={styles.text} numberOfLines={numberOfLines} ellipsizeMode="tail">
         {children}
       </Text>

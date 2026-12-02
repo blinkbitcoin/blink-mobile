@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { RichText } from '@app/components/rich-text';
 import { useAddressScreenQuery } from '@app/graphql/generated';
@@ -140,7 +140,7 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
       header={<MigrationCloseHeader onClose={closeAction} testID="migration-close" />}
       contentStyle={styles.contentGap}
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.common.continue()}
           onPress={handleMigrate}
           loading={isMigrateLoading}

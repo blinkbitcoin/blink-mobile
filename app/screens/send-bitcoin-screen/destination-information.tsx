@@ -144,7 +144,7 @@ export const DestinationInformation = ({
   const {
     theme: { colors },
   } = useTheme();
-  const { lnAddressHostname, name } = appConfig.galoyInstance;
+  const { lnAddressHostname, name } = appConfig.blinkInstance;
   const bankDetails = { lnDomain: lnAddressHostname, bankName: name };
   const information = destinationStateToInformation(destinationState, LL, bankDetails);
 

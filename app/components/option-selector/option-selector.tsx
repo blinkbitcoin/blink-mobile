@@ -4,7 +4,7 @@ import type React from 'react';
 import { useEffect } from 'react';
 import { type StyleProp, TouchableOpacity, View, type ViewStyle } from 'react-native';
 
-import type { IconNamesType } from '../atomic/galoy-icon';
+import type { IconNamesType } from '../atomic/blink-icon';
 import { OptionIcon } from './option-icon';
 
 export type Option = {

@@ -22,7 +22,7 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 const mockSaveProfile = jest.fn();
-let mockAppConfig: { galoyInstance: { id: string } } | undefined;
+let mockAppConfig: { blinkInstance: { id: string } } | undefined;
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({ appConfig: mockAppConfig }),
   useSaveSessionProfile: () => ({ saveProfile: mockSaveProfile }),
@@ -569,7 +569,7 @@ describe('PhoneLoginValidationScreen', () => {
 
   describe('local development instance', () => {
     it('submits 000000 on its own when the app points at a Local instance', async () => {
-      mockAppConfig = { galoyInstance: { id: 'Local' } };
+      mockAppConfig = { blinkInstance: { id: 'Local' } };
       mockUserLogin.mockResolvedValue({ data: { userLogin: { authToken: 'dev' } } });
       await renderScreen();
 
@@ -582,7 +582,7 @@ describe('PhoneLoginValidationScreen', () => {
     });
 
     it("waits for the user's code on any other instance", async () => {
-      mockAppConfig = { galoyInstance: { id: 'Main' } };
+      mockAppConfig = { blinkInstance: { id: 'Main' } };
       await renderScreen();
 
       await act(async () => {});

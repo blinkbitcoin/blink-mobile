@@ -33,7 +33,7 @@
         "loadError": "APIキーを読み込めませんでした。後でもう一度お試しください。",
         "done": "完了"
     },
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "以下の方法で受金できます：",
         "buttonTitle": "アドレスを設定",
         "yourLightningAddress": "あなたのLightningアドレス",

@@ -1,5 +1,5 @@
 import { LNURL_DOMAINS } from '@app/config/appinfo';
-import type { GaloyInstanceName } from '@app/config/galoy-instances';
+import type { BlinkInstanceName } from '@app/config/blink-instances';
 import { Network } from '@breeztech/breez-sdk-spark-react-native';
 import RNConfig from 'react-native-config';
 import { DocumentDirectoryPath } from 'react-native-fs';
@@ -25,7 +25,7 @@ export type SparkNetworkLabel = 'mainnet' | 'regtest';
  * Self-custodial follows the same environment mapping as custodial. Breez only
  * supports mainnet and regtest, so every non-Main instance maps to regtest.
  */
-export const networkForInstance = (instanceId: GaloyInstanceName): Network =>
+export const networkForInstance = (instanceId: BlinkInstanceName): Network =>
   instanceId === 'Main' ? Network.Mainnet : Network.Regtest;
 
 export const networkLabelFor = (network: Network): SparkNetworkLabel =>

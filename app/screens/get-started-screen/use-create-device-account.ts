@@ -27,7 +27,7 @@ export const useCreateDeviceAccount = () => {
 
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 

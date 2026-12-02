@@ -27,16 +27,16 @@ describe('isIdempotencyConflict', () => {
   });
 
   it("falls back to the historical '409: Conflict' message", () => {
-    expect(isIdempotencyConflict(new Error("HTTP fetch failed from 'galoy': 409: Conflict"))).toBe(
+    expect(isIdempotencyConflict(new Error("HTTP fetch failed from 'blink': 409: Conflict"))).toBe(
       true,
     );
   });
 
-  it('falls back to the raw galoy body message', () => {
+  it('falls back to the raw blink body message', () => {
     expect(
       isIdempotencyConflict(
         new Error(
-          "service 'galoy' response was malformed: " +
+          "service 'blink' response was malformed: " +
             '{"error":"the idempotency key already exist"}',
         ),
       ),

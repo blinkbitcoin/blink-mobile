@@ -57,7 +57,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         logInOrCreateAccount: () => 'Login',
       },
       DefaultWalletScreen: { title: () => 'Default wallet' },
-      GaloyAddressScreen: { copiedLightningAddressToClipboard: () => 'Copied' },
+      BlinkAddressScreen: { copiedLightningAddressToClipboard: () => 'Copied' },
     },
   }),
 }));
@@ -65,7 +65,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: {
+      blinkInstance: {
         lnAddressHostname: 'blink.sv',
         posUrl: 'https://pos.test',
       },
@@ -89,8 +89,8 @@ jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
     persistentState: {
       schemaVersion: 12,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
     },
     updateState: jest.fn(),
     resetState: jest.fn(),

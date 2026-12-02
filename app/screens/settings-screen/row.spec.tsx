@@ -5,9 +5,9 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: Record<string, unknown>) =>
-    jest.requireActual('react').createElement('GaloyIcon', props),
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: Record<string, unknown>) =>
+    jest.requireActual('react').createElement('BlinkIcon', props),
 }));
 
 // Skeleton stands in as a host element carrying the props the row hands it
@@ -54,7 +54,7 @@ const renderRow = async (overrides: Partial<RowProps> = {}) =>
     </ThemeProvider>,
   );
 
-const icons = () => hostsOfType('GaloyIcon').map((icon) => icon.props.name);
+const icons = () => hostsOfType('BlinkIcon').map((icon) => icon.props.name);
 
 /** The outer row container: the first host View whose style carries the 58px min height. */
 const rowBackground = () => {
@@ -110,14 +110,14 @@ describe('SettingsRow', () => {
   });
 
   it('draws a named left icon and a named right icon', async () => {
-    await renderRow({ leftGaloyIcon: 'globe', rightIcon: 'copy-paste' });
+    await renderRow({ leftBlinkIcon: 'globe', rightIcon: 'copy-paste' });
 
     expect(icons()).toEqual(['globe', 'copy-paste']);
   });
 
   it('renders element icons as given on both sides', async () => {
     await renderRow({
-      leftGaloyIcon: <Text>left-element</Text>,
+      leftBlinkIcon: <Text>left-element</Text>,
       rightIcon: <Text>right-element</Text>,
     });
 

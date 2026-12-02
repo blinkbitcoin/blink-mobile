@@ -1,4 +1,4 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { CheckboxRow } from '@app/components/checkbox-row';
 import { IconHero } from '@app/components/icon-hero';
 import { InfoBanner } from '@app/components/info-banner';
@@ -107,7 +107,7 @@ export const CloudBackupScreen: React.FC = () => {
         </View>
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.BackupScreen.CloudBackup.continueButton()}
             disabled={!isValid}
             loading={loading}

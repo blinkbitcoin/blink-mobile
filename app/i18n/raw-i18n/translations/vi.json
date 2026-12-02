@@ -33,7 +33,7 @@
     "loadError": "Không thể tải các khóa API của bạn. Vui lòng thử lại sau.",
     "done": "Xong"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Receive payment by using:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "Địa chỉ Lightning của bạn",

@@ -25,7 +25,7 @@ jest.mock('@app/self-custodial/providers/wallet', () => ({
 const mockCopyToClipboard = jest.fn();
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: 'blink.sv' } },
+    appConfig: { blinkInstance: { lnAddressHostname: 'blink.sv' } },
   }),
   useClipboard: () => ({ copyToClipboard: mockCopyToClipboard }),
 }));
@@ -98,7 +98,7 @@ describe('SelfCustodialAccountBanner', () => {
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
       content: 'satoshi@blink.sv',
-      message: LL.GaloyAddressScreen.copiedLightningAddressToClipboard(),
+      message: LL.BlinkAddressScreen.copiedLightningAddressToClipboard(),
     });
   });
 

@@ -40,7 +40,7 @@ let mockInstanceName = 'Main';
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: { name: mockInstanceName, authUrl: 'https://auth.test' },
+      blinkInstance: { name: mockInstanceName, authUrl: 'https://auth.test' },
     },
     saveToken: jest.fn(),
   }),

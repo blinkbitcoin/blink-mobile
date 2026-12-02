@@ -15,7 +15,7 @@ jest.mock('@react-navigation/native', () => ({
 const mockSaveProfile = jest.fn();
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { authUrl: 'https://auth.example.test' } },
+    appConfig: { blinkInstance: { authUrl: 'https://auth.example.test' } },
   }),
   useSaveSessionProfile: () => ({ saveProfile: mockSaveProfile }),
 }));

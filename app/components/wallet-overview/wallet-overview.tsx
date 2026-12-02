@@ -21,8 +21,8 @@ import type React from 'react';
 import { useState } from 'react';
 import ContentLoader, { Rect } from 'react-content-loader/native';
 import { Pressable, View } from 'react-native';
+import { BlinkIcon } from '../atomic/blink-icon';
 import { CurrencyPill, useEqualPillWidth } from '../atomic/currency-pill';
-import { GaloyIcon } from '../atomic/galoy-icon';
 
 const CARD_NUMBER_MASK = '••••';
 
@@ -175,7 +175,7 @@ const WalletOverview: React.FC<Props> = ({
           {LL.HomeScreen.myAccounts()}
         </Text>
         <Pressable onPress={toggleHideAmount}>
-          <GaloyIcon name={hideAmount ? 'eye-slash' : 'eye'} size={24} />
+          <BlinkIcon name={hideAmount ? 'eye-slash' : 'eye'} size={24} />
         </Pressable>
       </View>
 
@@ -245,7 +245,7 @@ const WalletOverview: React.FC<Props> = ({
                 <NotificationBadge visible={showUsdNotification} />
               </View>
               <Pressable onPress={() => setIsStablesatModalVisible(true)}>
-                <GaloyIcon color={colors.grey1} name="question" size={18} />
+                <BlinkIcon color={colors.grey1} name="question" size={18} />
               </Pressable>
             </View>
             {isDollarBalanceLoading ? (

@@ -33,7 +33,7 @@
     "loadError": "Ebisumuluzo byo bya API tebisoboye kutikkulwa. Gezaako oluvannyuma.",
     "done": "Kimaze"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Funa okusasula nga okozesa:",
     "buttonTitle": "Teeketeeka endagiriro yo",
     "yourLightningAddress": "Endagiriro yo eya Lightning",

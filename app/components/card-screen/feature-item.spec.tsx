@@ -19,9 +19,9 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`}>
       <RNText>{name}</RNText>
     </View>
   ),
@@ -57,7 +57,7 @@ describe('FeatureItem', () => {
         <FeatureItem feature={{ icon: 'check-badge', title: 'Feature A' }} />,
       );
 
-      expect(getByTestId('galoy-icon-check-badge')).toBeTruthy();
+      expect(getByTestId('blink-icon-check-badge')).toBeTruthy();
     });
 
     it('renders with btc-hand icon', async () => {
@@ -65,7 +65,7 @@ describe('FeatureItem', () => {
         <FeatureItem feature={{ icon: 'btc-hand', title: 'Feature B' }} />,
       );
 
-      expect(getByTestId('galoy-icon-btc-hand')).toBeTruthy();
+      expect(getByTestId('blink-icon-btc-hand')).toBeTruthy();
     });
 
     it('renders with heart-outline icon', async () => {
@@ -73,7 +73,7 @@ describe('FeatureItem', () => {
         <FeatureItem feature={{ icon: 'heart-outline', title: 'Feature C' }} />,
       );
 
-      expect(getByTestId('galoy-icon-heart-outline')).toBeTruthy();
+      expect(getByTestId('blink-icon-heart-outline')).toBeTruthy();
     });
   });
 

@@ -32,8 +32,8 @@ import { useSeedMigratedAccountSettings } from '@app/screens/account-migration/h
 
 const baseState: PersistentState = {
   schemaVersion: 21,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: DefaultAccountId.Custodial,
 };
 

@@ -42,7 +42,7 @@ jest.mock('@app/utils/toast', () => ({
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: 'blink.sv' } },
+    appConfig: { blinkInstance: { lnAddressHostname: 'blink.sv' } },
   }),
 }));
 
@@ -57,19 +57,19 @@ jest.mock('@react-navigation/native', () => {
 });
 
 /** The buttons have their own specs; here they only have to be pressable. */
-jest.mock('@app/components/atomic/galoy-icon-button', () => {
+jest.mock('@app/components/atomic/blink-icon-button', () => {
   const { Pressable } = jest.requireActual('react-native');
   return {
-    GaloyIconButton: ({ onPress, name }: { onPress: () => void; name: string }) => (
+    BlinkIconButton: ({ onPress, name }: { onPress: () => void; name: string }) => (
       <Pressable testID={`icon-button-${name}`} onPress={onPress} />
     ),
   };
 });
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => {
+jest.mock('@app/components/atomic/blink-secondary-button', () => {
   const { Pressable, Text } = jest.requireActual('react-native');
   return {
-    GaloySecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
+    BlinkSecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
       <Pressable onPress={onPress}>
         <Text>{title}</Text>
       </Pressable>

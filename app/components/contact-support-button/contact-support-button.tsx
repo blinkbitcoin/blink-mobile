@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { getReadableVersion } from 'react-native-device-info';
 
-import { GaloyTertiaryButton } from '../atomic/galoy-tertiary-button';
+import { BlinkTertiaryButton } from '../atomic/blink-tertiary-button';
 import ContactModal, { SupportChannels } from '../contact-modal/contact-modal';
 
 export const ContactSupportButton = ({
@@ -16,7 +16,7 @@ export const ContactSupportButton = ({
   const [showContactSupport, setShowContactSupport] = useState(false);
   const { LL } = useI18nContext();
   const { appConfig } = useAppConfig();
-  const { name: bankName } = appConfig.galoyInstance;
+  const { name: bankName } = appConfig.blinkInstance;
 
   const messageBody = LL.support.defaultSupportMessage({
     os: isIos ? 'iOS' : 'Android',
@@ -37,7 +37,7 @@ export const ContactSupportButton = ({
         toggleModal={() => setShowContactSupport(!showContactSupport)}
         supportChannels={[SupportChannels.Faq, SupportChannels.StatusPage, SupportChannels.Email]}
       />
-      <GaloyTertiaryButton
+      <BlinkTertiaryButton
         containerStyle={containerStyle}
         title={LL.support.contactUs()}
         onPress={() => setShowContactSupport(true)}

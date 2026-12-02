@@ -1,4 +1,5 @@
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { AUTH_TOKEN_KEYCHAIN_SLOT } from './stored-names';
 
 const mockGet = jest.fn();
 const mockSet = jest.fn();
@@ -946,13 +947,13 @@ describe('KeyStoreWrapper active-token methods', () => {
   });
 
   describe('getActiveToken', () => {
-    it("returns the stored token from the 'galoyAuthToken' key", async () => {
+    it(`returns the stored token from the '${AUTH_TOKEN_KEYCHAIN_SLOT}' key`, async () => {
       mockGet.mockResolvedValue('ory_st_secret');
 
       const result = await KeyStoreWrapper.getActiveToken();
 
       expect(result).toBe('ory_st_secret');
-      expect(mockGet).toHaveBeenCalledWith('galoyAuthToken');
+      expect(mockGet).toHaveBeenCalledWith(AUTH_TOKEN_KEYCHAIN_SLOT);
     });
 
     it('returns an empty string when the key is missing or the keystore fails', async () => {
@@ -1015,21 +1016,21 @@ describe('KeyStoreWrapper active-token methods', () => {
 
   describe('migrating the active-token slot', () => {
     it('moves a token that still lives in the legacy store', async () => {
-      onlyInLegacyStore({ galoyAuthToken: 'ory_st_secret' });
+      onlyInLegacyStore({ [AUTH_TOKEN_KEYCHAIN_SLOT]: 'ory_st_secret' });
 
       expect(await KeyStoreWrapper.readActiveToken()).toEqual({
         status: 'found',
         token: 'ory_st_secret',
       });
-      expectMigratedWrite('galoyAuthToken', 'ory_st_secret');
-      expect(mockRemove).toHaveBeenCalledWith('galoyAuthToken');
+      expectMigratedWrite(AUTH_TOKEN_KEYCHAIN_SLOT, 'ory_st_secret');
+      expect(mockRemove).toHaveBeenCalledWith(AUTH_TOKEN_KEYCHAIN_SLOT);
     });
 
     // The steady state after migration: the legacy library is never touched
     // again, which is what keeps its unscoped reinstall wipe from firing.
     it('stops reading the legacy store once the token has moved', async () => {
       mockGetInternet.mockResolvedValue({
-        username: 'galoyAuthToken',
+        username: AUTH_TOKEN_KEYCHAIN_SLOT,
         password: 'ory_st_secret',
       });
 
@@ -1046,7 +1047,7 @@ describe('KeyStoreWrapper active-token methods', () => {
       const result = await KeyStoreWrapper.setActiveToken('ory_st_secret');
 
       expect(result).toBe(true);
-      expectMigratedWrite('galoyAuthToken', 'ory_st_secret');
+      expectMigratedWrite(AUTH_TOKEN_KEYCHAIN_SLOT, 'ory_st_secret');
       expect(mockSet).not.toHaveBeenCalled();
     });
 
@@ -1066,7 +1067,7 @@ describe('KeyStoreWrapper active-token methods', () => {
       const result = await KeyStoreWrapper.removeActiveToken();
 
       expect(result).toBe(true);
-      expect(mockRemove).toHaveBeenCalledWith('galoyAuthToken');
+      expect(mockRemove).toHaveBeenCalledWith(AUTH_TOKEN_KEYCHAIN_SLOT);
     });
 
     it('returns false when the keystore rejects', async () => {
@@ -1105,7 +1106,7 @@ describe('KeyStoreWrapper clearUninstallSurvivingCredentials', () => {
     await KeyStoreWrapper.clearUninstallSurvivingCredentials(onFailure);
 
     for (const slot of [
-      'galoyAuthToken',
+      AUTH_TOKEN_KEYCHAIN_SLOT,
       'sessionProfiles',
       // The app lock survives an uninstall in the new store exactly as the
       // session did, and a reinstall booting into someone else's PIN strands
@@ -1125,22 +1126,22 @@ describe('KeyStoreWrapper clearUninstallSurvivingCredentials', () => {
   });
 
   it('retries a failed removal once and stays silent when the retry lands', async () => {
-    onlyInLegacyStore({ galoyAuthToken: 'still here' });
+    onlyInLegacyStore({ [AUTH_TOKEN_KEYCHAIN_SLOT]: 'still here' });
     mockRemove
       .mockRejectedValueOnce(new Error('keystore busy')) // token, attempt 1
       .mockResolvedValue(undefined);
 
     await KeyStoreWrapper.clearUninstallSurvivingCredentials(onFailure);
 
-    const tokenAttempts = mockRemove.mock.calls.filter(([k]) => k === 'galoyAuthToken');
+    const tokenAttempts = mockRemove.mock.calls.filter(([k]) => k === AUTH_TOKEN_KEYCHAIN_SLOT);
     expect(tokenAttempts).toHaveLength(2);
     expect(onFailure).not.toHaveBeenCalled();
   });
 
   it('reports a persistently failing token removal and still wipes the profiles', async () => {
-    legacyRefusesToDrop('galoyAuthToken');
+    legacyRefusesToDrop(AUTH_TOKEN_KEYCHAIN_SLOT);
     mockRemove.mockImplementation((key: string) =>
-      key === 'galoyAuthToken'
+      key === AUTH_TOKEN_KEYCHAIN_SLOT
         ? Promise.reject(new Error('keystore unavailable'))
         : Promise.resolve(undefined),
     );

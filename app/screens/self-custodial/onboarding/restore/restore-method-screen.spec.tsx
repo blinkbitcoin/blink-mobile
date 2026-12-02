@@ -47,16 +47,16 @@ jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: readonly unknown[]) => mockReportError(...args),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
     <Pressable testID={`primary-${title}`} onPress={onPress}>
       <Text>{title}</Text>
     </Pressable>
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
-  GaloySecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
     <Pressable testID={`secondary-${title}`} onPress={onPress}>
       <Text>{title}</Text>
     </Pressable>

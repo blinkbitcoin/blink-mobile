@@ -19,24 +19,24 @@ jest.mock('@app/utils/external', () => ({ openExternalUrl: jest.fn() }));
 
 /** The shared buttons record the props the sheet hands them and still render for real. */
 const mockPrimaryButtonProps = jest.fn<void, [{ title?: string }]>();
-jest.mock('@app/components/atomic/galoy-primary-button', () => {
-  const actual = jest.requireActual('@app/components/atomic/galoy-primary-button');
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
   return {
     ...actual,
-    GaloyPrimaryButton: (props: { title?: string }) => {
+    BlinkPrimaryButton: (props: { title?: string }) => {
       mockPrimaryButtonProps(props);
-      return <actual.GaloyPrimaryButton {...props} />;
+      return <actual.BlinkPrimaryButton {...props} />;
     },
   };
 });
 const mockSecondaryButtonProps = jest.fn<void, [{ title?: string }]>();
-jest.mock('@app/components/atomic/galoy-secondary-button', () => {
-  const actual = jest.requireActual('@app/components/atomic/galoy-secondary-button');
+jest.mock('@app/components/atomic/blink-secondary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-secondary-button');
   return {
     ...actual,
-    GaloySecondaryButton: (props: { title?: string }) => {
+    BlinkSecondaryButton: (props: { title?: string }) => {
       mockSecondaryButtonProps(props);
-      return <actual.GaloySecondaryButton {...props} />;
+      return <actual.BlinkSecondaryButton {...props} />;
     },
   };
 });
@@ -534,7 +534,7 @@ describe('PlaceSheet contact and payment rows', () => {
 
     const card = within(getByTestId('requires-app-card'));
     // Substring match: the message and the link are one Text tree inside the
-    // standard GaloyInfo box, so no node carries the message text alone.
+    // standard BlinkInfo box, so no node carries the message text alone.
     expect(card.getByText('Needs a specific app to pay', { exact: false })).toBeTruthy();
     // Shown without the scheme, but still the whole path.
     expect(card.getByText('www.moneybadger.co.za/pay')).toBeTruthy();

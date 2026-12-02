@@ -4,7 +4,8 @@ import {
   PersistentStateProvider,
   usePersistentStateContext,
 } from '@app/store/persistent-state';
-import { defaultPersistentState } from '@app/store/persistent-state/state-migrations';
+import { defaultPersistentState, toStoredBlob } from '@app/store/persistent-state/state-migrations';
+import { STORED_AUTH_TOKEN_FIELD, STORED_INSTANCE_FIELD } from '@app/utils/storage/stored-names';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';
@@ -64,10 +65,10 @@ jest.mock('@react-native-firebase/crashlytics', () => () => ({
 // A persisted blob as new builds write it: the token lives in the keychain, not here.
 const scrubbedBlob = {
   schemaVersion: 6,
-  galoyInstance: { id: 'Main' },
+  [STORED_INSTANCE_FIELD]: { id: 'Main' },
 };
 
-const { galoyAuthToken: _defaultToken, ...defaultStateWithoutToken } = defaultPersistentState;
+const { blinkAuthToken: _defaultToken, ...defaultStateWithoutToken } = defaultPersistentState;
 
 const TestConsumer: React.FC = () => {
   const ctx = React.useContext(PersistentStateContext);
@@ -75,12 +76,12 @@ const TestConsumer: React.FC = () => {
 
   return (
     <>
-      <Text testID="token">{ctx.persistentState.galoyAuthToken}</Text>
+      <Text testID="token">{ctx.persistentState.blinkAuthToken}</Text>
       <Text testID="schema">{ctx.persistentState.schemaVersion}</Text>
       <TouchableOpacity
         testID="update-btn"
         onPress={() =>
-          ctx.updateState((prev) => (prev ? { ...prev, galoyAuthToken: 'new-token' } : prev))
+          ctx.updateState((prev) => (prev ? { ...prev, blinkAuthToken: 'new-token' } : prev))
         }
       />
       <TouchableOpacity
@@ -164,7 +165,7 @@ describe('PersistentStateProvider', () => {
       expect(screen.getByTestId('token')).toBeTruthy();
     });
 
-    expect(screen.getByTestId('token').props.children).toBe(defaultPersistentState.galoyAuthToken);
+    expect(screen.getByTestId('token').props.children).toBe(defaultPersistentState.blinkAuthToken);
   });
 
   it('clears uninstall-surviving credentials when no persisted data exists (reinstall)', async () => {
@@ -217,7 +218,7 @@ describe('PersistentStateProvider', () => {
   it('does not clear credentials for an unrecognized schema version', async () => {
     // A downgrade from a future build is not a reinstall: the blob exists but
     // can't be read. The session must survive the round trip.
-    setPersistedBlob({ schemaVersion: 99, galoyInstance: { id: 'Main' } });
+    setPersistedBlob({ schemaVersion: 99, [STORED_INSTANCE_FIELD]: { id: 'Main' } });
     mockGetActiveToken.mockResolvedValue('kc-token');
 
     await render(
@@ -285,7 +286,7 @@ describe('PersistentStateProvider', () => {
     expect(mockSaveJson).toHaveBeenCalledTimes(1);
     const [key, payload] = mockSaveJson.mock.calls[0];
     expect(key).toBe('persistentState');
-    expect(payload).not.toHaveProperty('galoyAuthToken');
+    expect(payload).not.toHaveProperty(STORED_AUTH_TOKEN_FIELD);
     expect(payload.schemaVersion).toBe(defaultPersistentState.schemaVersion);
     expect(mockSetActiveToken).toHaveBeenCalledWith('new-token');
   });
@@ -336,15 +337,16 @@ describe('PersistentStateProvider', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('token').props.children).toBe(
-        defaultPersistentState.galoyAuthToken,
+        defaultPersistentState.blinkAuthToken,
       );
     });
 
     expect(mockSaveJson).toHaveBeenCalledWith(
       'persistentState',
-      expect.objectContaining(defaultStateWithoutToken),
+      // The blob is written under the stored names (stored-names.ts).
+      expect.objectContaining(toStoredBlob(defaultStateWithoutToken)),
     );
-    expect(mockSaveJson.mock.calls[0][1]).not.toHaveProperty('galoyAuthToken');
+    expect(mockSaveJson.mock.calls[0][1]).not.toHaveProperty(STORED_AUTH_TOKEN_FIELD);
     await waitFor(() => {
       expect(mockRemoveActiveToken).toHaveBeenCalledTimes(1);
     });
@@ -463,8 +465,8 @@ describe('PersistentStateProvider', () => {
   describe('legacy blob token adoption', () => {
     const legacyBlob = {
       schemaVersion: 6,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'legacy-token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'legacy-token',
     };
 
     it('adopts a legacy blob token into the keychain and re-saves the blob without it', async () => {
@@ -487,7 +489,7 @@ describe('PersistentStateProvider', () => {
       expect(mockSaveJson).toHaveBeenCalledTimes(1);
       const [key, payload] = mockSaveJson.mock.calls[0];
       expect(key).toBe('persistentState');
-      expect(payload).not.toHaveProperty('galoyAuthToken');
+      expect(payload).not.toHaveProperty(STORED_AUTH_TOKEN_FIELD);
     });
 
     it('does not scrub the blob when keychain adoption fails', async () => {
@@ -542,7 +544,7 @@ describe('PersistentStateProvider', () => {
       });
       // …while the blob it writes stays token-free.
       const lastBlob = mockSaveJson.mock.calls[mockSaveJson.mock.calls.length - 1][1];
-      expect(lastBlob).not.toHaveProperty('galoyAuthToken');
+      expect(lastBlob).not.toHaveProperty(STORED_AUTH_TOKEN_FIELD);
     });
 
     it('reports but survives a saveJson failure during the boot-time blob scrub', async () => {
@@ -583,7 +585,7 @@ describe('PersistentStateProvider', () => {
       expect(screen.getByTestId('token').props.children).toBe('keychain-token');
       expect(mockSetActiveToken).not.toHaveBeenCalled();
       expect(mockSaveJson).toHaveBeenCalledTimes(1);
-      expect(mockSaveJson.mock.calls[0][1]).not.toHaveProperty('galoyAuthToken');
+      expect(mockSaveJson.mock.calls[0][1]).not.toHaveProperty(STORED_AUTH_TOKEN_FIELD);
     });
   });
 });
@@ -605,7 +607,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
     mockQuarantineEntries({
       'persistentStateQuarantine.123': JSON.stringify({
         schemaVersion: 5,
-        galoyAuthToken: 'old-secret',
+        [STORED_AUTH_TOKEN_FIELD]: 'old-secret',
       }),
     });
 
@@ -618,7 +620,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
     await waitFor(() => {
       expect(mockSaveString).toHaveBeenCalledWith(
         'persistentStateQuarantine.123',
-        JSON.stringify({ schemaVersion: 5, galoyAuthToken: '[REDACTED]' }),
+        JSON.stringify({ schemaVersion: 5, [STORED_AUTH_TOKEN_FIELD]: '[REDACTED]' }),
       );
     });
     expect(mockLoadString).toHaveBeenCalledWith('persistentStateQuarantine.123');
@@ -631,7 +633,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
     mockQuarantineEntries({
       'persistentStateQuarantine.123': JSON.stringify({
         schemaVersion: 5,
-        galoyAuthToken: '[REDACTED]',
+        [STORED_AUTH_TOKEN_FIELD]: '[REDACTED]',
       }),
     });
 
@@ -666,7 +668,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
     ]);
     mockQuarantineEntries({
       'persistentStateQuarantine.100': '{truncated',
-      'persistentStateQuarantine.200': JSON.stringify({ galoyAuthToken: 'raw-token' }),
+      'persistentStateQuarantine.200': JSON.stringify({ [STORED_AUTH_TOKEN_FIELD]: 'raw-token' }),
     });
 
     await render(
@@ -678,7 +680,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
     await waitFor(() => {
       expect(mockSaveString).toHaveBeenCalledWith(
         'persistentStateQuarantine.200',
-        JSON.stringify({ galoyAuthToken: '[REDACTED]' }),
+        JSON.stringify({ [STORED_AUTH_TOKEN_FIELD]: '[REDACTED]' }),
       );
     });
     // The corrupt entry was reported, and an unclean sweep is never marked done.
@@ -690,7 +692,7 @@ describe('PersistentStateProvider quarantine token hygiene', () => {
     setPersistedBlob(scrubbedBlob);
     mockGetAllKeys.mockResolvedValue(['persistentStateQuarantine.100']);
     mockQuarantineEntries({
-      'persistentStateQuarantine.100': JSON.stringify({ galoyAuthToken: 'raw-token' }),
+      'persistentStateQuarantine.100': JSON.stringify({ [STORED_AUTH_TOKEN_FIELD]: 'raw-token' }),
     });
     mockSaveString.mockResolvedValue(false);
 
@@ -739,8 +741,8 @@ describe('PersistentStateProvider migration failure handling', () => {
     schemaVersion: 3,
     hasShownStableSatsWelcome: false,
     isUsdDisabled: false,
-    galoyInstance: { id: 'Main', name: 'DefinitelyNotARealInstance' },
-    galoyAuthToken: 'token-v3',
+    [STORED_INSTANCE_FIELD]: { id: 'Main', name: 'DefinitelyNotARealInstance' },
+    [STORED_AUTH_TOKEN_FIELD]: 'token-v3',
     isAnalyticsEnabled: true,
   };
 
@@ -781,7 +783,7 @@ describe('PersistentStateProvider migration failure handling', () => {
 
     expect(mockRecordError).toHaveBeenCalledTimes(1);
     expect(mockRecordError.mock.calls[0][0]).toBeInstanceOf(Error);
-    expect(mockRecordError.mock.calls[0][0].message).toContain('Galoy instance not found');
+    expect(mockRecordError.mock.calls[0][0].message).toContain('Blink instance not found');
   });
 
   it('quarantines the raw input with the token redacted before falling back to defaults', async () => {
@@ -812,11 +814,11 @@ describe('PersistentStateProvider migration failure handling', () => {
     // The quarantine copy keeps everything except the credential itself.
     expect(JSON.parse(payload)).toEqual({
       ...corruptedState3,
-      galoyAuthToken: '[REDACTED]',
+      [STORED_AUTH_TOKEN_FIELD]: '[REDACTED]',
     });
 
     // Provider must still mount with defaults so the app can launch.
-    expect(screen.getByTestId('token').props.children).toBe(defaultPersistentState.galoyAuthToken);
+    expect(screen.getByTestId('token').props.children).toBe(defaultPersistentState.blinkAuthToken);
   });
 
   it('records a second error when the quarantine write itself fails, but still mounts with defaults', async () => {
@@ -841,7 +843,7 @@ describe('PersistentStateProvider migration failure handling', () => {
     // failure. Both surfaced to crashlytics — neither silent.
     expect(mockRecordError).toHaveBeenCalledTimes(2);
     expect(mockRecordError.mock.calls[1][0].message).toContain('Quarantine write failed');
-    expect(screen.getByTestId('token').props.children).toBe(defaultPersistentState.galoyAuthToken);
+    expect(screen.getByTestId('token').props.children).toBe(defaultPersistentState.blinkAuthToken);
   });
 
   it('does NOT touch crashlytics or the quarantine key on a successful migration', async () => {
@@ -891,7 +893,7 @@ describe('PersistentStateProvider migration failure handling', () => {
 describe('PersistentStateProvider unreadable blob handling', () => {
   beforeEach(setupStorageMockDefaults);
 
-  const truncatedBlob = '{"schemaVersion":16,"galoyInstance":{"id":"Main"},"galoyAu';
+  const truncatedBlob = `{"schemaVersion":16,"${STORED_INSTANCE_FIELD}":{"id":"Main"},"${STORED_AUTH_TOKEN_FIELD.slice(0, 7)}`;
 
   it('keeps the keychain session when the blob does not parse', async () => {
     setRawPersistedBlob(truncatedBlob);
@@ -917,7 +919,7 @@ describe('PersistentStateProvider unreadable blob handling', () => {
   it('quarantines a description of an unparseable blob, never its bytes', async () => {
     // The parsed path can redact a known field; here the bytes may be cut
     // mid-token, so nothing can promise a redaction pass caught the credential.
-    setRawPersistedBlob(`{"galoyAuthToken":"super-secret-token`);
+    setRawPersistedBlob(`{"${STORED_AUTH_TOKEN_FIELD}":"super-secret-token`);
 
     await render(
       <PersistentStateProvider>
@@ -935,7 +937,7 @@ describe('PersistentStateProvider unreadable blob handling', () => {
     expect(payload).not.toContain('super-secret-token');
     const quarantined = JSON.parse(payload);
     expect(quarantined.unparseable).toBe(true);
-    expect(quarantined.byteLength).toBe(`{"galoyAuthToken":"super-secret-token`.length);
+    expect(quarantined.byteLength).toBe(`{"${STORED_AUTH_TOKEN_FIELD}":"super-secret-token`.length);
     expect(typeof quarantined.parseError).toBe('string');
   });
 
@@ -994,8 +996,8 @@ describe('PersistentStateProvider keychain read and removal failures', () => {
 
   const legacyBlob = {
     schemaVersion: 16,
-    galoyInstance: { id: 'Main' },
-    galoyAuthToken: 'legacy-blob-token',
+    [STORED_INSTANCE_FIELD]: { id: 'Main' },
+    [STORED_AUTH_TOKEN_FIELD]: 'legacy-blob-token',
   };
 
   it('skips adoption when the keychain read fails, leaving both copies intact', async () => {
@@ -1375,7 +1377,7 @@ describe('loadPersistentState', () => {
     const loaded = await loadPersistentState();
 
     expect(loaded.persistedToken).toBe('keychain-token');
-    expect(loaded.state.galoyAuthToken).toBe('keychain-token');
+    expect(loaded.state.blinkAuthToken).toBe('keychain-token');
     expect(loaded.state.schemaVersion).toBe(defaultPersistentState.schemaVersion);
     expect(mockClearUninstallSurvivingCredentials).not.toHaveBeenCalled();
   });

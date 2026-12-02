@@ -18,7 +18,7 @@ export const TxLimits: React.FC = () => {
   return (
     <SettingsRow
       title={LL.common.transactionLimits()}
-      leftGaloyIcon="limits"
+      leftBlinkIcon="limits"
       action={() => navigate('transactionLimitsScreen')}
     />
   );

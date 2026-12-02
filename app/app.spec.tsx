@@ -91,10 +91,10 @@ jest.mock('@app/utils/locale-detector', () => ({
   detectDefaultLocale: jest.fn(() => 'es'),
 }));
 
-jest.mock('@app/components/galoy-theme-provider', () => ({
-  GaloyThemeProvider: mockProvider('GaloyThemeProvider'),
+jest.mock('@app/components/blink-theme-provider', () => ({
+  BlinkThemeProvider: mockProvider('BlinkThemeProvider'),
 }));
-jest.mock('@app/components/galoy-toast', () => ({ GaloyToast: mockLeaf('GaloyToast') }));
+jest.mock('@app/components/blink-toast', () => ({ BlinkToast: mockLeaf('BlinkToast') }));
 jest.mock('@app/components/notifications/index', () => ({
   NotificationsProvider: mockProvider('NotificationsProvider'),
 }));
@@ -121,7 +121,7 @@ jest.mock('@app/self-custodial/providers/backup-state', () => ({
 jest.mock('@app/self-custodial/providers/wallet', () => ({
   SelfCustodialWalletProvider: mockProvider('SelfCustodialWalletProvider'),
 }));
-jest.mock('@app/graphql/client', () => ({ GaloyClient: mockProvider('GaloyClient') }));
+jest.mock('@app/graphql/client', () => ({ BlinkClient: mockProvider('BlinkClient') }));
 jest.mock('@app/graphql/network-error-component', () => ({
   NetworkErrorComponent: mockLeaf('NetworkErrorComponent'),
 }));
@@ -188,8 +188,8 @@ const PROVIDER_CHAIN = [
   'SafeAreaProvider',
   'PersistentStateProvider',
   'TypesafeI18n',
-  'GaloyClient',
-  'GaloyThemeProvider',
+  'BlinkClient',
+  'BlinkThemeProvider',
   'FeatureFlagContextProvider',
   'CustodialWalletProvider',
   'SelfCustodialWalletProvider',
@@ -290,7 +290,7 @@ describe('App', () => {
     const { App } = loadApp();
     const { getByTestId } = await render(<App />);
 
-    expect(ancestorIds(getByTestId('GaloyToast'))).toEqual(PROVIDER_CHAIN);
+    expect(ancestorIds(getByTestId('BlinkToast'))).toEqual(PROVIDER_CHAIN);
   });
 
   it('fills the screen with the gesture root', async () => {

@@ -1,4 +1,4 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -45,7 +45,7 @@ export const InfoCard: React.FC<InfoCardProps> = ({
   const styles = useStyles({ titleColor: resolvedTitleColor, isLg, bulletSpacing });
 
   const renderIcon = () => {
-    return <GaloyIcon name={icon} size={16} color={resolvedIconColor} />;
+    return <BlinkIcon name={icon} size={16} color={resolvedIconColor} />;
   };
 
   const renderBulletItems = () => {

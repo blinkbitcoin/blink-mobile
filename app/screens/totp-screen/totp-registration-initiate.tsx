@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { CopySecretComponent, QrCodeComponent } from '@app/components/totp-export';
 import {
@@ -65,7 +65,7 @@ export const TotpRegistrationInitiateScreen = () => {
   const [totpRegistrationId, setTotpRegistrationId] = useState('');
 
   const { appConfig } = useAppConfig();
-  const service = appConfig.galoyInstance.name;
+  const service = appConfig.blinkInstance.name;
 
   const otpauth = generateOtpAuthURI(username, service, secret);
 
@@ -109,7 +109,7 @@ export const TotpRegistrationInitiateScreen = () => {
           </Text>
 
           <View style={styles.buttonsContainer}>
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               containerStyle={styles.buttonContainer}
               title={LL.common.next()}
               onPress={() =>

@@ -40,8 +40,8 @@ jest.mock('@app/self-custodial/hooks/use-self-custodial-account-mode', () => ({
   useSelfCustodialAccountMode: () => ({ isAnonMode: mockIsAnonMode }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 const mockUseAccountRegistry = jest.fn();
@@ -57,7 +57,7 @@ jest.mock('@app/self-custodial/providers/wallet', () => ({
 const mockCopyToClipboard = jest.fn();
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { lnAddressHostname: 'blink.sv' } },
+    appConfig: { blinkInstance: { lnAddressHostname: 'blink.sv' } },
   }),
   useClipboard: () => ({ copyToClipboard: mockCopyToClipboard }),
 }));
@@ -79,7 +79,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
         createAddress: () => 'Create address',
         addressDisabled: () => '(disabled)',
       },
-      GaloyAddressScreen: { copiedLightningAddressToClipboard: () => 'Copied' },
+      BlinkAddressScreen: { copiedLightningAddressToClipboard: () => 'Copied' },
     },
   }),
 }));

@@ -65,7 +65,7 @@ describe('Notification', () => {
     expect(contentStyle).toMatchObject({ flex: 1 });
   });
 
-  it('renders the mapped galoy icon when the notification has one', async () => {
+  it('renders the mapped blink icon when the notification has one', async () => {
     const { getByTestId } = await renderNotification(makeNotification({ icon: Icon.Bell }));
 
     expect(getByTestId('icon-bell')).toBeTruthy();

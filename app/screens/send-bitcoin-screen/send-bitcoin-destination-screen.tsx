@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { PhoneInput, type PhoneInputInfo } from '@app/components/phone-input';
 import { Screen } from '@app/components/screen';
 import {
@@ -215,7 +215,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
 
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -761,7 +761,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           />
           {destinationState.unparsedDestination && activeInput === InputType.Search ? (
             <TouchableOpacity onPress={resetInput} style={styles.iconContainer}>
-              <GaloyIcon name="close" size={24} color={styles.icon.color} />
+              <BlinkIcon name="close" size={24} color={styles.icon.color} />
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={handlePaste}>
@@ -828,7 +828,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
                   ]}
                   onPress={() => handleContactPress(item)}
                 >
-                  <GaloyIcon name={'user'} size={20} />
+                  <BlinkIcon name={'user'} size={20} />
                   <ListItem.Content>
                     <ListItem.Title style={styles.itemText} numberOfLines={1} ellipsizeMode="tail">
                       {displayHandle}
@@ -841,7 +841,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           keyExtractor={(item) => item.handle}
         />
         <View style={styles.buttonContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={
               destinationState.unparsedDestination
                 ? LL.common.next()
@@ -1026,7 +1026,7 @@ const PhoneInputSection: React.FC<PhoneInputSectionProps> = ({
           rightIcon={
             rawPhoneNumber && activeInput === InputType.Phone ? (
               <TouchableOpacity onPress={resetInput}>
-                <GaloyIcon name="close" size={24} color={colors.primary} />
+                <BlinkIcon name="close" size={24} color={colors.primary} />
               </TouchableOpacity>
             ) : (
               <TouchableOpacity onPress={handlePastePhone}>

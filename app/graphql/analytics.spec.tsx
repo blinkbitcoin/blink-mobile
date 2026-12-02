@@ -21,10 +21,10 @@ jest.mock('@app/graphql/generated', () => ({
   useAnalyticsQuery: jest.fn(),
 }));
 
-let mockGaloyInstanceName = 'Blink';
+let mockBlinkInstanceName = 'Blink';
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: mockGaloyInstanceName } },
+    appConfig: { blinkInstance: { name: mockBlinkInstanceName } },
   }),
 }));
 
@@ -65,7 +65,7 @@ const setData = (data: AnalyticsData | undefined) => {
 describe('AnalyticsContainer', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGaloyInstanceName = 'Blink';
+    mockBlinkInstanceName = 'Blink';
     setData(undefined);
   });
 
@@ -124,8 +124,8 @@ describe('AnalyticsContainer', () => {
     expect(mockSetUserProperties).not.toHaveBeenCalled();
   });
 
-  it('reports the account level and the galoy instance name', async () => {
-    mockGaloyInstanceName = 'Staging';
+  it('reports the account level and the blink instance name', async () => {
+    mockBlinkInstanceName = 'Staging';
 
     await renderContainer({ level: levelValue(AccountLevel.Zero) });
 

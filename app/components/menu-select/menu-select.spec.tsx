@@ -6,11 +6,11 @@ import type React from 'react';
 import { MenuSelect } from './menu-select';
 import { MenuSelectItem } from './menu-select-item';
 
-const mockGaloyIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
+const mockBlinkIcon = jest.fn<null, [Record<string, unknown>]>(() => null);
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: Record<string, unknown>) => {
-    mockGaloyIcon(props);
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: Record<string, unknown>) => {
+    mockBlinkIcon(props);
     return null;
   },
 }));
@@ -23,7 +23,7 @@ const renderWithTheme = async (ui: React.ReactElement) =>
 
 describe('MenuSelect', () => {
   beforeEach(() => {
-    mockGaloyIcon.mockClear();
+    mockBlinkIcon.mockClear();
   });
 
   it('renders each option and marks only the one matching value as selected', async () => {
@@ -45,8 +45,8 @@ describe('MenuSelect', () => {
     expect(screen.getByTestId('lang-en')).toBeTruthy();
     expect(screen.getByTestId('lang-es')).toBeTruthy();
     // One check mark, for the selected option only
-    expect(mockGaloyIcon).toHaveBeenCalledTimes(1);
-    expect(mockGaloyIcon).toHaveBeenCalledWith(expect.objectContaining({ name: 'check-circle' }));
+    expect(mockBlinkIcon).toHaveBeenCalledTimes(1);
+    expect(mockBlinkIcon).toHaveBeenCalledWith(expect.objectContaining({ name: 'check-circle' }));
   });
 
   it('accepts a single child', async () => {
@@ -57,7 +57,7 @@ describe('MenuSelect', () => {
     );
 
     expect(screen.getByText('English')).toBeTruthy();
-    expect(mockGaloyIcon).toHaveBeenCalledTimes(1);
+    expect(mockBlinkIcon).toHaveBeenCalledTimes(1);
   });
 
   it("calls onChange with the pressed option's value", async () => {

@@ -97,15 +97,15 @@ jest.mock('@app/screens/settings-screen/self-custodial/delete-account-has-funds-
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button/galoy-icon-button', () => {
+jest.mock('@app/components/atomic/blink-icon-button/blink-icon-button', () => {
   const ReactActual = jest.requireActual('react');
   const { TouchableOpacity } = jest.requireActual('react-native');
   return {
-    GaloyIconButton: ({ onPress, ...props }: { onPress?: () => void; [key: string]: unknown }) =>
+    BlinkIconButton: ({ onPress, ...props }: { onPress?: () => void; [key: string]: unknown }) =>
       ReactActual.createElement(TouchableOpacity, { onPress, ...props }),
   };
 });

@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useAppConfig, useClipboard } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -14,7 +14,7 @@ export const PhoneLnAddress: React.FC = () => {
   const {
     theme: { colors },
   } = useTheme();
-  const hostName = appConfig.galoyInstance.lnAddressHostname;
+  const hostName = appConfig.blinkInstance.lnAddressHostname;
 
   const { activeAccount } = useAccountRegistry();
   const { loading, phone, phoneVerified } = useLoginMethods();
@@ -30,12 +30,12 @@ export const PhoneLnAddress: React.FC = () => {
     <SettingsRow
       loading={loading}
       title={lnAddress}
-      leftGaloyIcon="phone"
-      rightIcon={<GaloyIcon name="copy-paste" size={20} color={colors.primary} />}
+      leftBlinkIcon="phone"
+      rightIcon={<BlinkIcon name="copy-paste" size={20} color={colors.primary} />}
       action={() =>
         copyToClipboard({
           content: lnAddress,
-          message: LL.GaloyAddressScreen.copiedLightningAddressToClipboard(),
+          message: LL.BlinkAddressScreen.copiedLightningAddressToClipboard(),
         })
       }
     />

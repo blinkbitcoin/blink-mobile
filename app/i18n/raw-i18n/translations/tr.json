@@ -33,7 +33,7 @@
     "loadError": "API anahtarlarınız yüklenemedi. Lütfen daha sonra tekrar deneyin.",
     "done": "Tamam"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Şunu kullanarak ödeme alın:",
     "buttonTitle": "Adresinizi belirleyin",
     "yourLightningAddress": "Lightning Adresin",

@@ -87,7 +87,7 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
     PhoneCodeChannelType.Sms,
   );
   const { appConfig } = useAppConfig();
-  const skipRequestPhoneCode = appConfig.galoyInstance.name === 'Local';
+  const skipRequestPhoneCode = appConfig.blinkInstance.name === 'Local';
 
   const [registerPhone] = useUserPhoneRegistrationInitiateMutation();
 

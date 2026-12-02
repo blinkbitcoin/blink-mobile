@@ -1,5 +1,5 @@
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
 import type { AccountLevel } from '@app/graphql/level-context';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
@@ -44,7 +44,7 @@ export const SendBitcoinDetailsExtraInfo = ({
   const styles = useStyles();
 
   if (errorMessage) {
-    return <GaloyErrorBox errorMessage={errorMessage} />;
+    return <BlinkErrorBox errorMessage={errorMessage} />;
   }
 
   if (amountStatus.validAmount) {
@@ -55,7 +55,7 @@ export const SendBitcoinDetailsExtraInfo = ({
     case AmountInvalidReason.InsufficientLimit:
       return (
         <>
-          <GaloyErrorBox
+          <BlinkErrorBox
             errorMessage={LL.SendBitcoinScreen.amountExceedsLimit({
               limit: formatMoneyAmount({
                 moneyAmount: amountStatus.remainingLimit,
@@ -75,7 +75,7 @@ export const SendBitcoinDetailsExtraInfo = ({
             </Text>
           ) : null}
           {currentLevel === 'ONE' ? (
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={LL.TransactionLimitsScreen.increaseLimits()}
               onPress={() => navigation.navigate('fullOnboardingFlow')}
             />
@@ -84,7 +84,7 @@ export const SendBitcoinDetailsExtraInfo = ({
       );
     case AmountInvalidReason.InsufficientBalance:
       return (
-        <GaloyErrorBox
+        <BlinkErrorBox
           errorMessage={LL.SendBitcoinScreen.amountExceed({
             balance: formatMoneyAmount({ moneyAmount: amountStatus.balance }),
           })}

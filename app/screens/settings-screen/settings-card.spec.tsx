@@ -28,13 +28,13 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: (props: { name: string; color: string }) => React.createElement('GaloyIcon', props),
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: (props: { name: string; color: string }) => React.createElement('BlinkIcon', props),
 }));
 
 const iconColors = (root: Awaited<ReturnType<typeof render>>) =>
   root.container
-    .queryAll((node) => node.type === 'GaloyIcon')
+    .queryAll((node) => node.type === 'BlinkIcon')
     .map((node) => [node.props.name, node.props.color]);
 
 const flatStyle = (style: unknown): Record<string, unknown> =>

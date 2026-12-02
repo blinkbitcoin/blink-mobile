@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, useTheme } from '@rn-vui/themed';
@@ -83,7 +83,7 @@ export const WalletFilterDropdown: React.FC<{
           </View>
 
           <View style={styles.pickWalletIcon}>
-            <GaloyIcon name="caret-down" size={24} color={colors.black} />
+            <BlinkIcon name="caret-down" size={24} color={colors.black} />
           </View>
         </View>
       </TouchableWithoutFeedback>

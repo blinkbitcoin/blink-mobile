@@ -1,4 +1,4 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { SegmentedProgressBar } from '@app/components/segmented-progress-bar';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type {
@@ -51,7 +51,7 @@ export const SecurityScoreCard: React.FC<SecurityScoreCardProps> = ({ score, onS
     <View style={styles.container} testID="security-score-card">
       <View style={styles.surface}>
         <View style={styles.header} accessible accessibilityLabel={headlineAccessibilityLabel}>
-          <GaloyIcon name={level.icon} size={20} color={level.color} />
+          <BlinkIcon name={level.icon} size={20} color={level.color} />
           <Text type="p2" bold color={level.color} style={styles.headline}>
             {headline}
           </Text>

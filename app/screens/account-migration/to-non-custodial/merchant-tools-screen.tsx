@@ -1,5 +1,5 @@
-import type { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { SettingItemRow } from '@app/components/card-screen';
 import { IconHero } from '@app/components/icon-hero';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -58,7 +58,7 @@ export const MigrationMerchantToolsScreen: React.FC = () => {
   return (
     <MigrationStepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={merchantToolsLL.cta()}
           onPress={goToNextStep}
           loading={nextStepLoading}

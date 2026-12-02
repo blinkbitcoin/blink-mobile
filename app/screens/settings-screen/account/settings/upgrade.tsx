@@ -17,7 +17,7 @@ export const UpgradeAccountLevelOne: React.FC = () => {
   return (
     <SettingsRow
       title={LL.AccountScreen.identityVerification()}
-      leftGaloyIcon="upgrade"
+      leftBlinkIcon="upgrade"
       action={() => navigate('fullOnboardingFlow')}
     />
   );

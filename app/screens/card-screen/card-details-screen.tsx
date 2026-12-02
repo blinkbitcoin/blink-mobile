@@ -1,5 +1,5 @@
 import { ActionField } from '@app/components/action-field';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkCard } from '@app/components/blink-card';
 import { InfoCard, InfoSection } from '@app/components/card-screen';
 import { headerRightNoGlass } from '@app/components/header-no-glass';
@@ -64,7 +64,7 @@ export const CardDetailsScreen: React.FC = () => {
     navigation.setOptions(
       headerRightNoGlass(() => (
         <TouchableOpacity style={styles.headerRight} onPress={handleSettingsPress}>
-          <GaloyIcon name="settings" size={24} color={colors.black} />
+          <BlinkIcon name="settings" size={24} color={colors.black} />
         </TouchableOpacity>
       )),
     );

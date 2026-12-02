@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import {
   PhoneCodeChannelType,
   useUserPhoneRegistrationValidateMutation,
@@ -262,11 +262,11 @@ export const PhoneRegistrationValidateScreen: React.FC<PhoneRegistrationValidate
         <>
           {errorMessage && (
             <View style={styles.marginBottom}>
-              <GaloyErrorBox errorMessage={errorMessage} />
+              <BlinkErrorBox errorMessage={errorMessage} />
             </View>
           )}
           <View style={styles.marginBottom}>
-            <GaloyInfo>
+            <BlinkInfo>
               {LL.PhoneLoginValidationScreen.sendViaOtherChannel({
                 channel: PhoneCodeChannelToFriendlyName[channel],
                 other:
@@ -276,9 +276,9 @@ export const PhoneRegistrationValidateScreen: React.FC<PhoneRegistrationValidate
                       : PhoneCodeChannelType.Sms
                   ],
               })}
-            </GaloyInfo>
+            </BlinkInfo>
           </View>
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.PhoneLoginValidationScreen.sendAgain()}
             onPress={() => navigation.goBack()}
           />

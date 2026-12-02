@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import {
   PhoneCodeChannelType,
   useUserLoginMutation,
@@ -337,7 +337,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
     }
 
     // oxlint-disable-next-line react/set-state-in-effect -- dev-only autofill for the Local instance: setCode also fires the login mutation, and it re-runs whenever setCode's identity changes with status; moving it into render or a handler would change when (and how often) that network call happens
-    appConfig.galoyInstance.id === 'Local' && setCode('000000');
+    appConfig.blinkInstance.id === 'Local' && setCode('000000');
   }, [appConfig, setCode]);
 
   const errorMessage = error && mapValidatePhoneCodeErrorsToMessage(error, LL);
@@ -348,12 +348,12 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
         <>
           {errorMessage && (
             <View style={styles.marginBottom}>
-              <GaloyErrorBox errorMessage={errorMessage} />
+              <BlinkErrorBox errorMessage={errorMessage} />
             </View>
           )}
           {error?.type === ValidatePhoneCodeErrors.CannotUpgradeToExistingAccount ? null : (
             <View style={styles.marginBottom}>
-              <GaloyInfo>
+              <BlinkInfo>
                 {LL.PhoneLoginValidationScreen.sendViaOtherChannel({
                   channel: PhoneCodeChannelToFriendlyName[channel],
                   other:
@@ -363,10 +363,10 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
                         : PhoneCodeChannelType.Sms
                     ],
                 })}
-              </GaloyInfo>
+              </BlinkInfo>
             </View>
           )}
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.PhoneLoginValidationScreen.sendAgain()}
             onPress={() => navigation.goBack()}
           />

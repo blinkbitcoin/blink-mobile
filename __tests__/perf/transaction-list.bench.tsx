@@ -131,8 +131,8 @@ const Harness: React.FC = () => {
           value={{
             persistentState: {
               schemaVersion: 15,
-              galoyInstance: { id: 'Main' },
-              galoyAuthToken: '',
+              blinkInstance: { id: 'Main' },
+              blinkAuthToken: '',
             } as unknown as PersistentState,
             updateState: () => {},
             resetState: () => {},

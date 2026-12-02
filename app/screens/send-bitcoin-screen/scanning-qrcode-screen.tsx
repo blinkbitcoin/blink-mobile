@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { useAccountDefaultWalletLazyQuery, useRealtimePriceQuery } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
@@ -112,7 +112,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
   const sparkNetwork = useSparkNetwork();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -428,7 +428,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
           <Text type="h1" style={styles.permissionMissingText}>
             {LL.ScanningQRCodeScreen.permissionCamera()}
           </Text>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.ScanningQRCodeScreen.openSettings()}
             onPress={openSettings}
           />
@@ -466,16 +466,16 @@ export const ScanningQRCodeScreen: React.FC = () => {
             <Svg viewBox="0 0 100 100">
               <Circle cx={50} cy={50} r={50} fill={colors._white} opacity={0.5} />
             </Svg>
-            <GaloyIcon name="close" size={64} style={styles.iconClose} />
+            <BlinkIcon name="close" size={64} style={styles.iconClose} />
           </View>
         </Pressable>
         <View style={[styles.openGallery, bottomControlsInsetStyle]}>
           <Pressable {...testProps('open-gallery')} disabled={pending} onPress={showImagePicker}>
-            <GaloyIcon name="image" size={64} color={colors._lightGrey} style={galleryIconStyle} />
+            <BlinkIcon name="image" size={64} color={colors._lightGrey} style={galleryIconStyle} />
           </Pressable>
           <Pressable onPress={handleInvoicePaste}>
             {/* we could Paste from "FontAwesome" but as svg*/}
-            <GaloyIcon
+            <BlinkIcon
               name="clipboard"
               size={64}
               color={colors._lightGrey}

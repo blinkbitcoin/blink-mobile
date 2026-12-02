@@ -133,7 +133,7 @@ const HANDLES_ITS_OWN_INSETS = new Set([
   'MigrationEntryScreen',
   // An icon, not a screen: send-bitcoin-completed-screen's status icon returns one directly,
   // which reads as a hand-off; it draws no chrome.
-  'GaloyIcon',
+  'BlinkIcon',
   // Full-bleed map; MapComponent offsets its own controls by insets.top.
   'MapScreen',
   // Decorative full-bleed maps and quiz backdrops, unchanged by this rule.

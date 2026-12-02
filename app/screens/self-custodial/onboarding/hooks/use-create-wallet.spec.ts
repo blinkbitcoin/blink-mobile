@@ -99,8 +99,8 @@ describe('useCreateWallet', () => {
 
     const updater = mockUpdateState.mock.calls[0][0];
     expect(updater(null)).toBeNull();
-    expect(updater({ galoyAuthToken: 't' })).toEqual({
-      galoyAuthToken: 't',
+    expect(updater({ blinkAuthToken: 't' })).toEqual({
+      blinkAuthToken: 't',
       activeAccountId: TEST_ACCOUNT_ID,
     });
   });
@@ -113,8 +113,8 @@ describe('useCreateWallet', () => {
     });
 
     const updater = mockUpdateState.mock.calls[0][0];
-    expect(updater({ galoyAuthToken: 't' })).toEqual({
-      galoyAuthToken: 't',
+    expect(updater({ blinkAuthToken: 't' })).toEqual({
+      blinkAuthToken: 't',
       activeAccountId: TEST_ACCOUNT_ID,
       selfCustodialAccountModeByAccountId: { [TEST_ACCOUNT_ID]: AccountMode.Anon },
     });

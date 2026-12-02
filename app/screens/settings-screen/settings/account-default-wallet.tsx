@@ -53,7 +53,7 @@ export const DefaultWallet: React.FC = () => {
     <SettingsRow
       loading={isRowLoading}
       title={`${title}: ${currencyLabel}`}
-      leftGaloyIcon="wallet"
+      leftBlinkIcon="wallet"
       action={() => {
         navigate('defaultWallet');
       }}

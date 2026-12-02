@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-inline-styles */
 
 import { type FetchResult, gql } from '@apollo/client';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { type QuizClaimMutation, useQuizClaimMutation } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
@@ -462,7 +462,7 @@ export const EarnQuiz = ({ route }: Props) => {
         </View>
         <View style={styles.modalBackground}>
           <View style={{ height: 14 }}>
-            <GaloyIcon
+            <BlinkIcon
               name="minus"
               size={72}
               color={colors._lightGrey}

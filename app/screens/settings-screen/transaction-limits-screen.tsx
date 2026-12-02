@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
 import { TrialAccountLimitsModal } from '@app/components/upgrade-account-modal';
 import { useAccountLimitsQuery } from '@app/graphql/generated';
@@ -131,7 +131,7 @@ export const TransactionLimitsScreen = () => {
   });
 
   const { appConfig } = useAppConfig();
-  const { name: bankName } = appConfig.galoyInstance;
+  const { name: bankName } = appConfig.blinkInstance;
   const { currentLevel } = useLevel();
 
   const [isUpgradeModalVisible, setIsUpgradeModalVisible] = useState(false);
@@ -228,7 +228,7 @@ export const TransactionLimitsScreen = () => {
         ))}
       </View>
       {currentLevel === AccountLevel.Zero && (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.TransactionLimitsScreen.increaseLimits()}
           onPress={() => {
             openUpgradeModal();
@@ -237,7 +237,7 @@ export const TransactionLimitsScreen = () => {
         />
       )}
       {currentLevel === AccountLevel.One && (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.TransactionLimitsScreen.increaseLimits()}
           onPress={() => navigation.navigate('fullOnboardingFlow')}
           containerStyle={styles.increaseLimitsButtonContainer}

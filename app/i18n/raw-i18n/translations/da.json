@@ -33,7 +33,7 @@
     "loadError": "Dine API-nøgler kunne ikke indlæses. Prøv igen senere.",
     "done": "Færdig"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Modtag betaling via:",
     "buttonTitle": "Indtast din adresse",
     "yourLightningAddress": "Din Lightning-adresse",

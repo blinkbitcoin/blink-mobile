@@ -40,12 +40,12 @@ jest.mock('@app/components/screen', () => ({
 jest.mock('@app/components/icon-transactions', () => ({ IconTransaction: () => null }));
 jest.mock('@app/components/wallet-summary', () => ({ WalletSummary: () => null }));
 jest.mock('@app/components/transaction-date', () => ({ TransactionDate: () => null }));
-jest.mock('@app/components/atomic/galoy-info', () => ({ GaloyInfo: () => null }));
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: () => null,
+jest.mock('@app/components/atomic/blink-info', () => ({ BlinkInfo: () => null }));
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: () => null,
 }));
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: () => null,
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: () => null,
 }));
 jest.mock('@app/components/transaction-item', () => ({
   useDescriptionDisplay: () => 'some description',
@@ -80,7 +80,7 @@ jest.mock('@app/config/feature-flags-context', () => ({
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: {
+      blinkInstance: {
         name: 'Blink',
         blockExplorer: 'https://mempool.space/tx/',
         sparkExplorer: 'https://sparkscan.io/tx/',

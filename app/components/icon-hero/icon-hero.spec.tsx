@@ -4,10 +4,10 @@ import { Text } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
-jest.mock('@app/components/atomic/galoy-icon', () => {
+jest.mock('@app/components/atomic/blink-icon', () => {
   const { Text } = jest.requireActual('react-native');
   return {
-    GaloyIcon: ({ name }: { name: string }) => <Text testID={`icon-${name}`}>{name}</Text>,
+    BlinkIcon: ({ name }: { name: string }) => <Text testID={`icon-${name}`}>{name}</Text>,
   };
 });
 

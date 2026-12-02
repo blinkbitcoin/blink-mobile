@@ -87,7 +87,7 @@ export const useCloudBackup = ({
       return;
     }
 
-    const filename = getCloudBackupFilename(appConfig.galoyInstance.name, identityPubkey);
+    const filename = getCloudBackupFilename(appConfig.blinkInstance.name, identityPubkey);
 
     const sessionResult = await startSession(filename);
     if (!sessionResult.success) {
@@ -154,7 +154,7 @@ export const useCloudBackup = ({
     resolveErrorMessage,
     completeBackup,
     LL,
-    appConfig.galoyInstance.name,
+    appConfig.blinkInstance.name,
     mnemonic,
     identityPubkey,
     identityPending,

@@ -119,7 +119,7 @@ describe('DefaultWallet', () => {
     expect(readRowProps()).toEqual(
       expect.objectContaining({
         title: 'Default wallet: Bitcoin',
-        leftGaloyIcon: 'wallet',
+        leftBlinkIcon: 'wallet',
         loading: false,
       }),
     );

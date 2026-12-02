@@ -2,7 +2,7 @@ import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
 
-import { GaloyIcon, type IconNamesType } from '../atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 type IconHeroProps = {
   icon: IconNamesType;
@@ -32,7 +32,7 @@ export const IconHero: React.FC<IconHeroProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.iconContainer}>
-        <GaloyIcon name={icon} size={34} color={iconColor} />
+        <BlinkIcon name={icon} size={34} color={iconColor} />
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.title} numberOfLines={titleLines} ellipsizeMode="middle">

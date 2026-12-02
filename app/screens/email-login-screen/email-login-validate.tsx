@@ -21,7 +21,7 @@ export const EmailLoginValidateScreen: React.FC<EmailLoginValidateScreenProps> =
 
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 

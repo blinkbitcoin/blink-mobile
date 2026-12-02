@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -50,7 +50,7 @@ export const MapSearchBar: React.FC<Props> = ({
         accessibilityLabel={LL.common.search()}
       >
         <Text style={styles.placeholder}>{LL.common.search()}</Text>
-        <GaloyIcon name="magnifying-glass" size={20} color={colors.primary} />
+        <BlinkIcon name="magnifying-glass" size={20} color={colors.primary} />
       </Pressable>
 
       <Pressable
@@ -66,7 +66,7 @@ export const MapSearchBar: React.FC<Props> = ({
         {/* Bold, because the design's dots are chunkier than a regular-weight
             Phosphor set draws them, and three small dots are easy to lose
             against a map. */}
-        <GaloyIcon
+        <BlinkIcon
           name="ellipsis"
           size={22}
           weight="bold"

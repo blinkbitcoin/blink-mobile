@@ -224,7 +224,7 @@ jest.mock('@app/screens/email-registration-screen', () =>
   mockStubModule(['EmailRegistrationInitiateScreen', 'EmailRegistrationValidateScreen']),
 );
 jest.mock('@app/screens/full-onboarding-flow', () => mockStubModule(['FullOnboardingFlowScreen']));
-jest.mock('@app/screens/galoy-address-screen', () => mockStubModule(['GaloyAddressScreen']));
+jest.mock('@app/screens/blink-address-screen', () => mockStubModule(['BlinkAddressScreen']));
 jest.mock('@app/screens/people-screen/circles/circles-dashboard-screen', () =>
   mockStubModule(['CirclesDashboardScreen']),
 );
@@ -1221,7 +1221,7 @@ describe('route wiring', () => {
     ['earnsSection', '@app/screens/earns-screen', 'EarnSection'],
     ['earnsQuiz', '@app/screens/earns-screen', 'EarnQuiz'],
     ['settings', '@app/screens/settings-screen', 'SettingsScreen'],
-    ['addressScreen', '@app/screens/galoy-address-screen', 'GaloyAddressScreen'],
+    ['addressScreen', '@app/screens/blink-address-screen', 'BlinkAddressScreen'],
     ['defaultWallet', '@app/screens/settings-screen/default-wallet', 'DefaultWalletScreen'],
     ['theme', '@app/screens/settings-screen/theme-screen', 'ThemeScreen'],
     ['language', '@app/screens/settings-screen/language-screen', 'LanguageScreen'],

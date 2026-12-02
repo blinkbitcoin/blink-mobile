@@ -1,5 +1,5 @@
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
@@ -38,21 +38,21 @@ export const BackupMethodScreen: React.FC = () => {
     <OnboardingScreenLayout
       footer={
         <>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={cloudProvider}
             onPress={handleCloudBackup}
             {...testProps('backup-cloud-button')}
           />
           {/* TODO: disabled on iOS while credential-based backup integration is completed */}
           {canShowCredentialBackup && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.BackupScreen.BackupMethod.passwordManager()}
               onPress={handleCredentialBackup}
               loading={credentialLoading}
               {...testProps('backup-credential-button')}
             />
           )}
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.BackupScreen.BackupMethod.manualBackup()}
             onPress={handleManualBackup}
             {...testProps('backup-manual-button')}

@@ -15,8 +15,8 @@ jest.mock('react-native/Libraries/Components/TextInput/TextInput', () => {
   return { __esModule: true, default: RefIgnoringTextInput };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 import { NoteInput } from '@app/components/note-input/note-input';

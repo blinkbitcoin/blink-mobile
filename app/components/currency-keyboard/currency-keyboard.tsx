@@ -4,7 +4,7 @@ import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Key as KeyType } from '../amount-input-screen/number-pad-reducer';
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 const KEY_ROW_PREFIX = 'row-';
 const KEY_TEST_ID_PREFIX = 'Key';
@@ -107,7 +107,7 @@ const Key = ({
       {...testProps(`${KEY_TEST_ID_PREFIX} ${numberPadKey}`)}
     >
       {isBackspace ? (
-        <GaloyIcon name="back-space" size={28} color={styles.backspaceIcon.color} />
+        <BlinkIcon name="back-space" size={28} color={styles.backspaceIcon.color} />
       ) : (
         <Text style={styles.keyText}>{numberPadKey}</Text>
       )}

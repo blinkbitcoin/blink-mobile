@@ -23,10 +23,10 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => {
+jest.mock('@app/components/atomic/blink-icon', () => {
   const { View: RNView } = jest.requireActual('react-native');
   return {
-    GaloyIcon: ({ name }: { name: string }) => <RNView testID={`icon-${name}`} />,
+    BlinkIcon: ({ name }: { name: string }) => <RNView testID={`icon-${name}`} />,
   };
 });
 

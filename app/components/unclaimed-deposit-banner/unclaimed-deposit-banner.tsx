@@ -9,7 +9,7 @@ import type React from 'react';
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 type Props = {
   deposits: readonly PendingDeposit[];
@@ -51,14 +51,14 @@ export const UnclaimedDepositBanner: React.FC<Props> = ({ deposits }) => {
       {...testProps('unclaimed-deposit-banner')}
     >
       <View style={styles.content}>
-        <GaloyIcon name="receive" size={20} />
+        <BlinkIcon name="receive" size={20} />
         <View style={styles.textContainer}>
           <Text style={styles.title}>{LL.UnclaimedDeposit.title({ count })}</Text>
           <Text style={styles.description}>
             {LL.UnclaimedDeposit.description({ sats: totalSats })}
           </Text>
         </View>
-        <GaloyIcon name="caret-right" size={20} color={colors.primary} />
+        <BlinkIcon name="caret-right" size={20} color={colors.primary} />
       </View>
     </Pressable>
   );

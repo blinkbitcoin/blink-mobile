@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -32,7 +32,7 @@ export const DeleteAccountHasFundsModal: React.FC<Props> = ({ isVisible, onClose
       isVisible={isVisible}
       toggleModal={onClose}
       showCloseIconButton={true}
-      image={<GaloyIcon name="warning" size={48} color={colors.warning} />}
+      image={<BlinkIcon name="warning" size={48} color={colors.warning} />}
       title={LL.SelfCustodialDelete.hasFundsWarningTitle()}
       body={
         <View style={styles.body}>

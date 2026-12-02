@@ -25,8 +25,8 @@ jest.mock('@app/components/screen', () => ({
     React.createElement('Screen', null, children),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 jest.mock('@app/i18n/i18n-react', () => ({

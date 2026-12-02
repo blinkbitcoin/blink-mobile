@@ -1,6 +1,6 @@
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import { View } from 'react-native';
-import { GaloyIcon, type IconNamesType } from '../atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 export const OptionIcon = ({ icon, isSelected }: { icon?: IconNamesType; isSelected: boolean }) => {
   const styles = useStyles();
@@ -11,7 +11,7 @@ export const OptionIcon = ({ icon, isSelected }: { icon?: IconNamesType; isSelec
   if (icon) {
     return (
       <View style={styles.iconContainer}>
-        <GaloyIcon name={icon} size={24} color={isSelected ? colors.primary : colors.grey3} />
+        <BlinkIcon name={icon} size={24} color={isSelected ? colors.primary : colors.grey3} />
       </View>
     );
   }

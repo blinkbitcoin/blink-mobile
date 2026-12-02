@@ -87,11 +87,11 @@ jest.mock('@app/components/screen', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => {
+jest.mock('@app/components/atomic/blink-primary-button', () => {
   const ReactActual = jest.requireActual('react');
   const { TouchableOpacity, Text } = jest.requireActual('react-native');
   return {
-    GaloyPrimaryButton: ({
+    BlinkPrimaryButton: ({
       title,
       onPress,
       disabled,

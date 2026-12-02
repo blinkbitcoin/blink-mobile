@@ -14,7 +14,7 @@ describe('IconAction', () => {
   // Regression guard for #3732: the copy / open-in-explorer icons in the
   // transaction detail rows must actually fire their handler when tapped.
   // Before the fix the handler was dropped (TouchableWithoutFeedback +
-  // GaloyIcon), so pressing did nothing.
+  // BlinkIcon), so pressing did nothing.
   it('calls onPress when the icon is pressed', async () => {
     const onPress = jest.fn();
     const { getByTestId } = await renderAction(onPress);

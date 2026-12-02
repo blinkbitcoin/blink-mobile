@@ -1,8 +1,8 @@
 import { useFragment } from '@apollo/client/react';
-import type { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
 import { IconTransaction } from '@app/components/icon-transactions';
 import { Screen } from '@app/components/screen';
@@ -39,12 +39,12 @@ import type { RootStackParamList } from '../../navigation/stack-param-lists';
 import { formatTimeToMempool, timeToMempool } from './format-time';
 
 // Tappable icon action used in the detail rows (copy / open-in-explorer).
-// Built on GaloyIconButton (a Pressable) so taps register inside the
+// Built on BlinkIconButton (a Pressable) so taps register inside the
 // gesture-handler ScrollView and the icon gets pressed-state feedback —
 // unlike the previous TouchableWithoutFeedback, whose injected responder
-// props were dropped by GaloyIcon (regressed in #3703, see #3732).
+// props were dropped by BlinkIcon (regressed in #3703, see #3732).
 export const IconAction = ({ name, onPress }: { name: IconNamesType; onPress: () => void }) => (
-  <GaloyIconButton name={name} size={22} iconOnly onPress={onPress} />
+  <BlinkIconButton name={name} size={22} iconOnly onPress={onPress} />
 );
 
 const Row = ({
@@ -122,7 +122,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const { hideAmount, toggleHideAmount } = useHideAmount();
   const { formatMoneyAmount } = useDisplayCurrency();
   const {
-    appConfig: { galoyInstance },
+    appConfig: { blinkInstance },
   } = useAppConfig();
   const { txid } = route.params;
 
@@ -131,10 +131,10 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const viewInExplorer = (hash: string): Promise<void> => {
     if (hash.includes('-')) {
       // if the "hash" contains a dash then it's actually a UUID from spark
-      return Linking.openURL(galoyInstance.sparkExplorer + hash);
+      return Linking.openURL(blinkInstance.sparkExplorer + hash);
     }
 
-    return Linking.openURL(galoyInstance.blockExplorer + hash);
+    return Linking.openURL(blinkInstance.blockExplorer + hash);
   };
 
   const viewInLightningDecoder = (invoice: string): Promise<void> =>
@@ -183,7 +183,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const description = useDescriptionDisplay({
     tx,
-    bankName: galoyInstance.name,
+    bankName: blinkInstance.name,
   });
 
   const onChainTxBroadcasted =
@@ -265,7 +265,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
           <View style={[styles.amountDetailsContainer, { paddingTop: insets.top }]}>
             <View accessible={false} style={styles.closeIconContainer}>
-              <GaloyIconButton
+              <BlinkIconButton
                 name="close"
                 onPress={navigation.goBack}
                 iconOnly={true}
@@ -290,7 +290,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 <Text type="p1" style={styles.resolveText}>
                   {LL.TransactionDetailScreen.txLoadFailed()}
                 </Text>
-                <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={retryResolve} />
+                <BlinkPrimaryButton title={LL.common.tryAgain()} onPress={retryResolve} />
               </>
             )}
           </View>
@@ -389,7 +389,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
       <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
         <View style={[styles.amountDetailsContainer, { paddingTop: insets.top }]}>
           <View accessible={false} style={styles.closeIconContainer}>
-            <GaloyIconButton
+            <BlinkIconButton
               name="close"
               onPress={navigation.goBack}
               iconOnly={true}
@@ -429,7 +429,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         <ScrollView contentContainerStyle={styles.transactionDetailView}>
           {onChainTxNotBroadcasted && (
             <View style={styles.txNotBroadcast}>
-              <GaloyInfo>{LL.TransactionDetailScreen.txNotBroadcast({ countdown })}</GaloyInfo>
+              <BlinkInfo>{LL.TransactionDetailScreen.txNotBroadcast({ countdown })}</BlinkInfo>
             </View>
           )}
           {onChainTxBroadcasted && (
@@ -497,7 +497,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
           {settlementVia?.__typename === 'SettlementViaIntraLedger' && (
             <Row
               entry={LL.TransactionDetailScreen.paid()}
-              value={settlementVia.counterPartyUsername || galoyInstance.name}
+              value={settlementVia.counterPartyUsername || blinkInstance.name}
             />
           )}
           <Row

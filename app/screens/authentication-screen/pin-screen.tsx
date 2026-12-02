@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -215,7 +215,7 @@ export const PinScreen: React.FC<Props> = ({ route }) => {
               buttonStyle={styles.pinPadButton}
               disabled={lockout.isInputDisabled}
               disabledStyle={styles.pinPadButton}
-              icon={<GaloyIcon name="arrow-left" size={32} color="white" />}
+              icon={<BlinkIcon name="arrow-left" size={32} color="white" />}
               onPress={removeDigit}
             />
           </View>

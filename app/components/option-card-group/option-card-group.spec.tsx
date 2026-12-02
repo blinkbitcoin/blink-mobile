@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { type OptionCard, OptionCardGroup } from '@app/components/option-card-group';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
@@ -22,8 +22,8 @@ jest.mock('@rn-vui/themed', () => ({
     React.createElement('Text', props, children),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: jest.fn(() => React.createElement('View', { testID: 'galoy-icon' })),
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: jest.fn(() => React.createElement('View', { testID: 'blink-icon' })),
 }));
 
 jest.mock('@app/utils/testProps', () => ({
@@ -108,12 +108,12 @@ describe('OptionCardGroup', () => {
   });
 
   it('renders icons at the 20px default size', async () => {
-    const galoyIconMock = GaloyIcon as unknown as jest.Mock;
-    galoyIconMock.mockClear();
+    const blinkIconMock = BlinkIcon as unknown as jest.Mock;
+    blinkIconMock.mockClear();
 
     await render(<OptionCardGroup options={options} selectedKey={null} onSelect={jest.fn()} />);
 
-    const iconProps = galoyIconMock.mock.calls.map((call) => call[0]);
+    const iconProps = blinkIconMock.mock.calls.map((call) => call[0]);
     expect(iconProps).toEqual([
       expect.objectContaining({ name: 'cloud', size: 20 }),
       expect.objectContaining({ name: 'key-outline', size: 20 }),
@@ -121,13 +121,13 @@ describe('OptionCardGroup', () => {
   });
 
   it('honors a per-card icon size over the default', async () => {
-    const galoyIconMock = GaloyIcon as unknown as jest.Mock;
-    galoyIconMock.mockClear();
+    const blinkIconMock = BlinkIcon as unknown as jest.Mock;
+    blinkIconMock.mockClear();
 
     const sized: OptionCard[] = [{ ...options[0], iconSize: 32 }];
     await render(<OptionCardGroup options={sized} selectedKey={null} onSelect={jest.fn()} />);
 
-    expect(galoyIconMock.mock.calls[0][0]).toEqual(
+    expect(blinkIconMock.mock.calls[0][0]).toEqual(
       expect.objectContaining({ name: 'cloud', size: 32 }),
     );
   });

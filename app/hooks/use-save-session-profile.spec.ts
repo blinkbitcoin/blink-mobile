@@ -35,7 +35,7 @@ jest.mock('@app/hooks/use-app-config', () => ({
     saveToken: mockSaveToken,
     appConfig: {
       token: 'current-token',
-      galoyInstance: { lnAddressHostname: 'blink.sv' },
+      blinkInstance: { lnAddressHostname: 'blink.sv' },
     },
   }),
 }));
@@ -106,8 +106,8 @@ describe('useSaveSessionProfile', () => {
 
       const updater = mockUpdateState.mock.calls[0][0];
       expect(updater(null)).toBeNull();
-      expect(updater({ galoyAuthToken: 'x' })).toEqual({
-        galoyAuthToken: 'x',
+      expect(updater({ blinkAuthToken: 'x' })).toEqual({
+        blinkAuthToken: 'x',
         activeAccountId: DefaultAccountId.Custodial,
       });
     });
@@ -121,7 +121,7 @@ describe('useSaveSessionProfile', () => {
 
       const updater = mockUpdateState.mock.calls[0][0];
       const next = updater({
-        galoyAuthToken: 'x',
+        blinkAuthToken: 'x',
         activeAccountId: 'self-custodial-uuid',
       });
       expect(next.activeAccountId).toBe(DefaultAccountId.Custodial);
@@ -149,7 +149,7 @@ describe('useSaveSessionProfile', () => {
 
       expect(mockUpdateState).toHaveBeenCalledTimes(1);
       const updater = mockUpdateState.mock.calls[0][0];
-      expect(updater({ galoyAuthToken: 'x' }).activeAccountId).toBe(DefaultAccountId.Custodial);
+      expect(updater({ blinkAuthToken: 'x' }).activeAccountId).toBe(DefaultAccountId.Custodial);
     });
 
     it('returns early without saving the new profile when the token is already stored', async () => {

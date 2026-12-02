@@ -1,4 +1,4 @@
-import { GaloyIcon } from '@app/components/atomic/galoy-icon/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { formatCardValidThruDisplay } from '@app/utils/date';
 import { formatCardDisplayNumber } from '@app/utils/helper';
@@ -50,8 +50,8 @@ export const BlinkCard: React.FC<BlinkCardProps> = ({
         style={[styles.card, { width: cardWidth, height: cardHeight }]}
       >
         <View style={styles.topRow}>
-          <GaloyIcon name="blink-icon" width={98} height={30} color={colors._white} />
-          <GaloyIcon name="visa-platinum" width={69} height={35} color={colors._white} />
+          <BlinkIcon name="blink-icon" width={98} height={30} color={colors._white} />
+          <BlinkIcon name="visa-platinum" width={69} height={35} color={colors._white} />
         </View>
 
         <View style={styles.cardNumberSpacer} />
@@ -75,7 +75,7 @@ export const BlinkCard: React.FC<BlinkCardProps> = ({
           <View style={styles.frozenOverlay}>
             <View style={styles.lockCircle}>
               <View style={styles.lockCircleBackground} />
-              <GaloyIcon name="lock-closed" size={32} color={colors.error} />
+              <BlinkIcon name="lock-closed" size={32} color={colors.error} />
             </View>
             <Text style={styles.frozenTitle}>{LL.CardFlow.cardFrozenTitle()}</Text>
             <Text style={styles.frozenSubtitle}>{LL.CardFlow.cardFrozenSubtitle()}</Text>

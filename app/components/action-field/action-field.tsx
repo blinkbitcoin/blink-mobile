@@ -1,4 +1,4 @@
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { TouchableOpacity, View } from 'react-native';
@@ -39,7 +39,7 @@ export const ActionField: React.FC<ActionFieldProps> = ({
       >
         <Text style={styles.value}>{value ?? PLACEHOLDER}</Text>
         <View style={styles.actionButton}>
-          <GaloyIcon name={icon} size={20} color={iconColor} />
+          <BlinkIcon name={icon} size={20} color={iconColor} />
         </View>
       </TouchableOpacity>
     </View>

@@ -41,7 +41,7 @@ export type Translation = RootTranslation
 export type Translations = RootTranslation
 
 type RootTranslation = {
-	GaloyAddressScreen: {
+	BlinkAddressScreen: {
 		/**
 		 * R​e​c​e​i​v​e​ ​p​a​y​m​e​n​t​ ​b​y​ ​u​s​i​n​g​:
 		 */
@@ -13676,7 +13676,7 @@ type RootTranslation = {
 }
 
 export type TranslationFunctions = {
-	GaloyAddressScreen: {
+	BlinkAddressScreen: {
 		/**
 		 * Receive payment by using:
 		 */

@@ -33,7 +33,7 @@
     "loadError": "Tidak dapat memuatkan kunci API anda. Sila cuba lagi kemudian.",
     "done": "Selesai"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Terima Bayaran Dengan Menggunakan:",
     "buttonTitle": "Tetapkan Alamat LN Anda",
     "yourLightningAddress": "Alamat Lightning anda",

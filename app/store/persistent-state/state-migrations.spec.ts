@@ -5,6 +5,7 @@ import {
   type PersistentState,
 } from '@app/store/persistent-state/state-migrations';
 import { AccountMode } from '@app/types/account';
+import { STORED_AUTH_TOKEN_FIELD, STORED_INSTANCE_FIELD } from '@app/utils/storage/stored-names';
 
 // Backwards-compat shim for the existing happy-path tests: prior signature
 // returned the migrated state directly, falling back to defaults. New API
@@ -14,27 +15,34 @@ const migrateAndGetPersistentState = async (data: unknown): Promise<PersistentSt
   return result.status === MigrationStatus.Ok ? result.state : defaultPersistentState;
 };
 
+// A stored blob as the app sees it after loading: what fromStoredState does.
+const asApp = ({
+  [STORED_INSTANCE_FIELD]: blinkInstance,
+  [STORED_AUTH_TOKEN_FIELD]: blinkAuthToken,
+  ...rest
+}: Record<string, unknown>) => ({ ...rest, blinkInstance, blinkAuthToken });
+
 describe('state-migrations schema 10', () => {
   it('migrates schema 6 to current with activeAccountId undefined', async () => {
     const state6 = {
       schemaVersion: 6,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'test-token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'test-token',
     };
 
     const result = await migrateAndGetPersistentState(state6);
 
     expect(result.schemaVersion).toBe(21);
-    expect(result.galoyAuthToken).toBe('test-token');
-    expect(result.galoyInstance).toEqual({ id: 'Main' });
+    expect(result.blinkAuthToken).toBe('test-token');
+    expect(result.blinkInstance).toEqual({ id: 'Main' });
     expect(result.activeAccountId).toBeUndefined();
   });
 
   it('preserves schema 7 data as-is', async () => {
     const state7 = {
       schemaVersion: 7,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'custodial-default',
     };
 
@@ -47,22 +55,22 @@ describe('state-migrations schema 10', () => {
   it('migrates schema 5 through to current', async () => {
     const state5 = {
       schemaVersion: 5,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'old-token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'old-token',
     };
 
     const result = await migrateAndGetPersistentState(state5);
 
     expect(result.schemaVersion).toBe(21);
-    expect(result.galoyAuthToken).toBe('old-token');
+    expect(result.blinkAuthToken).toBe('old-token');
     expect(result.activeAccountId).toBeUndefined();
   });
 
   it('moves legacy single-account currency into the active self-custodial slot and clears the legacy field', async () => {
     const state9 = {
       schemaVersion: 9,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id',
       selfCustodialDefaultWalletCurrency: 'USD',
     };
@@ -79,8 +87,8 @@ describe('state-migrations schema 10', () => {
   it('preserves schema 10 per-account currency map as-is', async () => {
     const state10 = {
       schemaVersion: 10,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       selfCustodialDefaultWalletCurrencyByAccountId: {
         'self-custodial-id-1': 'USD',
@@ -100,8 +108,8 @@ describe('state-migrations schema 10', () => {
   it('migrates schema 10 to 11 leaving the new per-account maps undefined', async () => {
     const state10 = {
       schemaVersion: 10,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
     };
 
     const result = await migrateAndGetPersistentState(state10);
@@ -114,8 +122,8 @@ describe('state-migrations schema 10', () => {
   it('preserves per-account display currency and language maps when migrating v12 to v13', async () => {
     const state12 = {
       schemaVersion: 12,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       selfCustodialDisplayCurrencyByAccountId: {
         'self-custodial-id-1': 'EUR',
@@ -143,8 +151,8 @@ describe('state-migrations schema 10', () => {
   it('migrates a v12 state to v13 preserving themeByAccountId', async () => {
     const state12 = {
       schemaVersion: 12,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       themeByAccountId: {
         'self-custodial-id-1': 'dark' as const,
@@ -164,8 +172,8 @@ describe('state-migrations schema 10', () => {
   it('migrates a v13 state to current preserving defaultAccountModalShownByAccountId', async () => {
     const state13 = {
       schemaVersion: 13,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       defaultAccountModalShownByAccountId: {
         'self-custodial-id-1': true,
@@ -185,8 +193,8 @@ describe('state-migrations schema 10', () => {
   it('drops the four persisted region latches when migrating v14 to current', async () => {
     const state14 = {
       schemaVersion: 14,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       stablesatsRestrictedCustodial: true,
       stableTokenRestricted: true,
       stablesatsTransferBlocked: true,
@@ -205,8 +213,8 @@ describe('state-migrations schema 10', () => {
   it('preserves completedQuizIdsByAccountId while dropping the v15 latches', async () => {
     const state15 = {
       schemaVersion: 15,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       stablesatsRestrictedCustodial: true,
       completedQuizIdsByAccountId: {
@@ -226,8 +234,8 @@ describe('state-migrations schema 10', () => {
   it('carries completedQuizIdsByAccountId through the v16 latch drop untouched', async () => {
     const state16 = {
       schemaVersion: 16,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       completedQuizIdsByAccountId: {
         'self-custodial-id-1': ['whatIsBitcoin', 'sat'],
@@ -245,8 +253,8 @@ describe('state-migrations schema 10', () => {
   it('leaves the balance visibility fields undefined when migrating from v15', async () => {
     const state15 = {
       schemaVersion: 15,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
     };
 
     const result = await migrateAndGetPersistentState(state15);
@@ -259,8 +267,8 @@ describe('state-migrations schema 10', () => {
   it('carries the balance visibility fields through the v16 latch drop untouched', async () => {
     const state16 = {
       schemaVersion: 16,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       alwaysHideBalance: true,
       balanceHidden: true,
     };
@@ -275,8 +283,8 @@ describe('state-migrations schema 10', () => {
   it('drops the four persisted region latches when migrating v16 to current', async () => {
     const state16 = {
       schemaVersion: 16,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       stablesatsRestrictedCustodial: true,
       stableTokenRestricted: true,
       stablesatsTransferBlocked: true,
@@ -295,8 +303,8 @@ describe('state-migrations schema 10', () => {
   it('carries a whole v18 state to current, bumping only the schema version', async () => {
     const state18 = {
       schemaVersion: 18,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       alwaysHideBalance: true,
       balanceHidden: false,
@@ -310,14 +318,14 @@ describe('state-migrations schema 10', () => {
 
     const result = await migrateAndGetPersistentState(state18);
 
-    expect(result).toEqual({ ...state18, schemaVersion: 21 });
+    expect(result).toEqual(asApp({ ...state18, schemaVersion: 21 }));
   });
 
   it('leaves txLastSeenByAccountId undefined when migrating from v20', async () => {
     const state20 = {
       schemaVersion: 20,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
     };
 
@@ -330,8 +338,8 @@ describe('state-migrations schema 10', () => {
   it('v21 identity migration preserves txLastSeenByAccountId untouched', async () => {
     const state21 = {
       schemaVersion: 21,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       txLastSeenByAccountId: {
         'self-custodial-id-1': { btcId: 'btc-1', usdId: 'usd-1' },
@@ -349,8 +357,8 @@ describe('state-migrations schema 10', () => {
   it('leaves completedQuizIdsByAccountId undefined when migrating from v14', async () => {
     const state14 = {
       schemaVersion: 14,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
     };
 
     const result = await migrateAndGetPersistentState(state14);
@@ -362,8 +370,8 @@ describe('state-migrations schema 10', () => {
   it('carries no latch fields forward when migrating from a pre-latch v13 state', async () => {
     const state13 = {
       schemaVersion: 13,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
     };
 
     const result = await migrateAndGetPersistentState(state13);
@@ -375,8 +383,8 @@ describe('state-migrations schema 10', () => {
   it('migrates a v16 state to current, leaving the account mode undefined', async () => {
     const state16 = {
       schemaVersion: 16,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
     };
 
@@ -389,8 +397,8 @@ describe('state-migrations schema 10', () => {
   it('migrates a v18 state to current leaving the Anon pause marker unset', async () => {
     const state18 = {
       schemaVersion: 18,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       selfCustodialAccountModeByAccountId: { 'self-custodial-id-1': 'anon' },
     };
@@ -407,8 +415,8 @@ describe('state-migrations schema 10', () => {
   it('carries a v19 state to current, preserving the stored account modes', async () => {
     const state19 = {
       schemaVersion: 19,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       selfCustodialAccountModeByAccountId: {
         'self-custodial-id-1': 'anon',
@@ -437,8 +445,8 @@ describe('state-migrations schema 10', () => {
   it('migrates a v19 state to current leaving the server-confirmed mode unset', async () => {
     const state19 = {
       schemaVersion: 19,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       selfCustodialAccountModeByAccountId: {
         'self-custodial-id-1': AccountMode.Enhanced,
@@ -453,8 +461,8 @@ describe('state-migrations schema 10', () => {
   it('carries a whole v20 state to current, bumping only the schema version', async () => {
     const state20 = {
       schemaVersion: 20,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       selfCustodialAccountModeByAccountId: {
         'self-custodial-id-1': AccountMode.Anon,
@@ -467,7 +475,7 @@ describe('state-migrations schema 10', () => {
 
     const result = await migrateAndGetPersistentState(state20);
 
-    expect(result).toEqual({ ...state20, schemaVersion: 21 });
+    expect(result).toEqual(asApp({ ...state20, schemaVersion: 21 }));
   });
 
   it('returns default state for invalid data', async () => {
@@ -487,7 +495,7 @@ describe('state-migrations schema 10', () => {
       schemaVersion: 4,
       hasShownStableSatsWelcome: false,
       isUsdDisabled: false,
-      galoyInstance: {
+      [STORED_INSTANCE_FIELD]: {
         id: 'Main',
         name: 'Blink',
         graphqlUri: 'https://api.blink.sv/graphql',
@@ -500,15 +508,15 @@ describe('state-migrations schema 10', () => {
         sparkExplorer: 'https://sparkscan.io/tx/',
         fiatUrl: 'https://fiat.blink.sv',
       },
-      galoyAuthToken: 'token-v4',
+      [STORED_AUTH_TOKEN_FIELD]: 'token-v4',
       isAnalyticsEnabled: true,
     };
 
     const result = await migrateAndGetPersistentState(state4);
 
     expect(result.schemaVersion).toBe(21);
-    expect(result.galoyAuthToken).toBe('token-v4');
-    expect(result.galoyInstance).toEqual({ id: 'Main' });
+    expect(result.blinkAuthToken).toBe('token-v4');
+    expect(result.blinkInstance).toEqual({ id: 'Main' });
     expect(result.activeAccountId).toBeUndefined();
   });
 
@@ -517,7 +525,7 @@ describe('state-migrations schema 10', () => {
       schemaVersion: 3,
       hasShownStableSatsWelcome: false,
       isUsdDisabled: false,
-      galoyInstance: {
+      [STORED_INSTANCE_FIELD]: {
         id: 'Main',
         name: 'Blink',
         graphqlUri: 'https://api.blink.sv/graphql',
@@ -530,15 +538,15 @@ describe('state-migrations schema 10', () => {
         sparkExplorer: 'https://sparkscan.io/tx/',
         fiatUrl: 'https://fiat.blink.sv',
       },
-      galoyAuthToken: 'token-v3',
+      [STORED_AUTH_TOKEN_FIELD]: 'token-v3',
       isAnalyticsEnabled: true,
     };
 
     const result = await migrateAndGetPersistentState(state3);
 
     expect(result.schemaVersion).toBe(21);
-    expect(result.galoyAuthToken).toBe('token-v3');
-    expect(result.galoyInstance).toEqual({ id: 'Main' });
+    expect(result.blinkAuthToken).toBe('token-v3');
+    expect(result.blinkInstance).toEqual({ id: 'Main' });
     expect(result.activeAccountId).toBeUndefined();
   });
 
@@ -551,8 +559,8 @@ describe('state-migrations schema 10', () => {
   it("attributes legacy 'USD' from schema 8 to the active self-custodial slot and clears the legacy field", async () => {
     const state8 = {
       schemaVersion: 8,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id',
       selfCustodialDefaultWalletCurrency: 'USD',
     };
@@ -570,8 +578,8 @@ describe('state-migrations schema 10', () => {
   it("attributes legacy 'BTC' from schema 8 to the active self-custodial slot and clears the legacy field", async () => {
     const state8 = {
       schemaVersion: 8,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id',
       selfCustodialDefaultWalletCurrency: 'BTC',
     };
@@ -588,8 +596,8 @@ describe('state-migrations schema 10', () => {
   it('leaves selfCustodialDefaultWalletCurrency undefined when absent from schema 8', async () => {
     const state8 = {
       schemaVersion: 8,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
     };
 
     const result = await migrateAndGetPersistentState(state8);
@@ -602,8 +610,8 @@ describe('state-migrations schema 10', () => {
   it('clears the legacy field on schema 9 → 11 even when no active account is set', async () => {
     const state9 = {
       schemaVersion: 9,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       selfCustodialDefaultWalletCurrency: 'USD',
     };
 
@@ -617,8 +625,8 @@ describe('state-migrations schema 10', () => {
   it('clears the legacy field when active is custodial — preference cannot be attributed', async () => {
     const state10 = {
       schemaVersion: 10,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'custodial-default',
       selfCustodialDefaultWalletCurrency: 'USD',
     };
@@ -633,8 +641,8 @@ describe('state-migrations schema 10', () => {
   it('does NOT overwrite an existing per-account entry with the legacy value', async () => {
     const state10 = {
       schemaVersion: 10,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: 'token',
+      [STORED_INSTANCE_FIELD]: { id: 'Main' },
+      [STORED_AUTH_TOKEN_FIELD]: 'token',
       activeAccountId: 'self-custodial-id-1',
       selfCustodialDefaultWalletCurrency: 'USD',
       selfCustodialDefaultWalletCurrencyByAccountId: {
@@ -655,14 +663,14 @@ describe('state-migrations schema 10', () => {
 
   describe('migratePersistentState — discriminated result', () => {
     it("returns status='failed' with the thrown Error and the original rawData when a migration throws", async () => {
-      // Schema 3 with a galoyInstance.name not in GALOY_INSTANCES triggers
-      // migrate3ToCurrent's `throw new Error("Galoy instance not found")`.
+      // Schema 3 with a stored instance name not in BLINK_INSTANCES triggers
+      // migrate3ToCurrent's `throw new Error("Blink instance not found")`.
       const corruptedState3 = {
         schemaVersion: 3,
         hasShownStableSatsWelcome: false,
         isUsdDisabled: false,
-        galoyInstance: { id: 'Main', name: 'DefinitelyNotARealInstance' },
-        galoyAuthToken: 'token-v3',
+        [STORED_INSTANCE_FIELD]: { id: 'Main', name: 'DefinitelyNotARealInstance' },
+        [STORED_AUTH_TOKEN_FIELD]: 'token-v3',
         isAnalyticsEnabled: true,
       };
 
@@ -671,7 +679,7 @@ describe('state-migrations schema 10', () => {
       expect(result.status).toBe(MigrationStatus.Failed);
       if (result.status === MigrationStatus.Failed) {
         expect(result.error).toBeInstanceOf(Error);
-        expect(result.error.message).toContain('Galoy instance not found');
+        expect(result.error.message).toContain('Blink instance not found');
         expect(result.rawData).toEqual(corruptedState3);
       }
     });
@@ -679,7 +687,7 @@ describe('state-migrations schema 10', () => {
     it("returns status='failed', not 'no-data', for an unrecognized schemaVersion", async () => {
       // A blob we can't read is not a fresh install: a downgrade from a future
       // schema must not be treated as a reinstall (which wipes the keychain).
-      const futureBlob = { schemaVersion: 999, galoyInstance: { id: 'Main' } };
+      const futureBlob = { schemaVersion: 999, [STORED_INSTANCE_FIELD]: { id: 'Main' } };
       const result = await migratePersistentState(futureBlob);
 
       expect(result.status).toBe(MigrationStatus.Failed);
@@ -704,8 +712,8 @@ describe('state-migrations schema 10', () => {
         schemaVersion: 3,
         hasShownStableSatsWelcome: false,
         isUsdDisabled: false,
-        galoyInstance: { id: 'Main', name: 'definitely-not-real' },
-        galoyAuthToken: 'token',
+        [STORED_INSTANCE_FIELD]: { id: 'Main', name: 'definitely-not-real' },
+        [STORED_AUTH_TOKEN_FIELD]: 'token',
         isAnalyticsEnabled: false,
       };
 
@@ -720,13 +728,13 @@ describe('state-migrations schema 10', () => {
     it('wraps a thrown string into an Error carrying that string as its message', async () => {
       const state = {
         schemaVersion: 4,
-        galoyInstance: {
+        [STORED_INSTANCE_FIELD]: {
           get name(): string {
             // eslint-disable-next-line no-throw-literal
             throw 'primitive failure';
           },
         },
-        galoyAuthToken: 'token',
+        [STORED_AUTH_TOKEN_FIELD]: 'token',
       };
 
       const result = await migratePersistentState(state);
@@ -740,24 +748,24 @@ describe('state-migrations schema 10', () => {
     });
 
     it('names an undefined schemaVersion in the unrecognized-version error', async () => {
-      const result = await migratePersistentState({ galoyAuthToken: 'token' });
+      const result = await migratePersistentState({ [STORED_AUTH_TOKEN_FIELD]: 'token' });
 
       expect(result).toEqual({
         status: MigrationStatus.Failed,
         error: new Error('Unrecognized persistent state schemaVersion: undefined'),
-        rawData: { galoyAuthToken: 'token' },
+        rawData: { [STORED_AUTH_TOKEN_FIELD]: 'token' },
       });
     });
   });
 });
 
-describe('state-migrations schema 4 galoy instance mapping', () => {
-  const state4With = (galoyInstance: Record<string, unknown>) => ({
+describe('state-migrations schema 4 blink instance mapping', () => {
+  const state4With = (instance: Record<string, unknown>) => ({
     schemaVersion: 4,
     hasShownStableSatsWelcome: false,
     isUsdDisabled: false,
-    galoyInstance,
-    galoyAuthToken: 'token-v4',
+    [STORED_INSTANCE_FIELD]: instance,
+    [STORED_AUTH_TOKEN_FIELD]: 'token-v4',
     isAnalyticsEnabled: true,
   });
 
@@ -770,8 +778,8 @@ describe('state-migrations schema 4 galoy instance mapping', () => {
       status: MigrationStatus.Ok,
       state: {
         schemaVersion: 21,
-        galoyAuthToken: 'token-v4',
-        galoyInstance: { id: 'Main' },
+        blinkAuthToken: 'token-v4',
+        blinkInstance: { id: 'Main' },
       },
     });
   });
@@ -788,8 +796,8 @@ describe('state-migrations schema 4 galoy instance mapping', () => {
 
     expect(result.status).toBe(MigrationStatus.Ok);
     if (result.status === MigrationStatus.Ok) {
-      expect(result.state.galoyInstance).toEqual({ ...custom, id: 'Custom' });
-      expect(result.state.galoyAuthToken).toBe('token-v4');
+      expect(result.state.blinkInstance).toEqual({ ...custom, id: 'Custom' });
+      expect(result.state.blinkAuthToken).toBe('token-v4');
     }
   });
 
@@ -798,7 +806,7 @@ describe('state-migrations schema 4 galoy instance mapping', () => {
 
     expect(result.status).toBe(MigrationStatus.Ok);
     if (result.status === MigrationStatus.Ok) {
-      expect(result.state.galoyInstance).toEqual({ id: 'Staging' });
+      expect(result.state.blinkInstance).toEqual({ id: 'Staging' });
     }
   });
 
@@ -809,8 +817,8 @@ describe('state-migrations schema 4 galoy instance mapping', () => {
     if (result.status === MigrationStatus.Ok) {
       expect(result.state).toEqual({
         schemaVersion: 21,
-        galoyAuthToken: 'token-v4',
-        galoyInstance: { id: 'Local' },
+        blinkAuthToken: 'token-v4',
+        blinkInstance: { id: 'Local' },
       });
     }
   });
@@ -822,14 +830,14 @@ describe('state-migrations schema 4 galoy instance mapping', () => {
 
     expect(result.status).toBe(MigrationStatus.Ok);
     if (result.status === MigrationStatus.Ok) {
-      expect(result.state.galoyInstance).toEqual({ id: 'Gone' });
+      expect(result.state.blinkInstance).toEqual({ id: 'Gone' });
     }
   });
 
   it('fails a BBW state when no Blink instance exists to map it onto', async () => {
     let isolated: typeof import('@app/store/persistent-state/state-migrations') | undefined;
     jest.isolateModules(() => {
-      jest.doMock('@app/config', () => ({ GALOY_INSTANCES: [] }));
+      jest.doMock('@app/config', () => ({ BLINK_INSTANCES: [] }));
       isolated = jest.requireActual('@app/store/persistent-state/state-migrations');
     });
     if (!isolated) throw new Error('state-migrations failed to load in isolation');
@@ -839,7 +847,7 @@ describe('state-migrations schema 4 galoy instance mapping', () => {
 
     expect(result).toEqual({
       status: MigrationStatus.Failed,
-      error: new Error('Galoy instance not found'),
+      error: new Error('Blink instance not found'),
       rawData: state,
     });
     jest.dontMock('@app/config');

@@ -21,9 +21,9 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, color }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`} accessibilityHint={color}>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, color }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`} accessibilityHint={color}>
       <RNText>{name}</RNText>
     </View>
   ),
@@ -73,19 +73,19 @@ describe('MultiLineField', () => {
     it('renders without left icon by default', async () => {
       const { queryByTestId } = await render(<MultiLineField {...defaultProps} />);
 
-      expect(queryByTestId('galoy-icon-map-pin')).toBeNull();
+      expect(queryByTestId('blink-icon-map-pin')).toBeNull();
     });
 
     it('renders with left icon when provided', async () => {
       const { getByTestId } = await render(<MultiLineField {...defaultProps} leftIcon="map-pin" />);
 
-      expect(getByTestId('galoy-icon-map-pin')).toBeTruthy();
+      expect(getByTestId('blink-icon-map-pin')).toBeTruthy();
     });
 
     it('renders with different left icon', async () => {
       const { getByTestId } = await render(<MultiLineField {...defaultProps} leftIcon="info" />);
 
-      expect(getByTestId('galoy-icon-info')).toBeTruthy();
+      expect(getByTestId('blink-icon-info')).toBeTruthy();
     });
   });
 
@@ -93,13 +93,13 @@ describe('MultiLineField', () => {
     it('renders without right icon by default', async () => {
       const { queryByTestId } = await render(<MultiLineField {...defaultProps} />);
 
-      expect(queryByTestId('galoy-icon-pencil')).toBeNull();
+      expect(queryByTestId('blink-icon-pencil')).toBeNull();
     });
 
     it('renders with right icon when provided', async () => {
       const { getByTestId } = await render(<MultiLineField {...defaultProps} rightIcon="pencil" />);
 
-      expect(getByTestId('galoy-icon-pencil')).toBeTruthy();
+      expect(getByTestId('blink-icon-pencil')).toBeTruthy();
     });
 
     it('renders with different right icon', async () => {
@@ -107,13 +107,13 @@ describe('MultiLineField', () => {
         <MultiLineField {...defaultProps} rightIcon="caret-right" />,
       );
 
-      expect(getByTestId('galoy-icon-caret-right')).toBeTruthy();
+      expect(getByTestId('blink-icon-caret-right')).toBeTruthy();
     });
 
     it('renders with primary color for right icon', async () => {
       const { getByTestId } = await render(<MultiLineField {...defaultProps} rightIcon="pencil" />);
 
-      const icon = getByTestId('galoy-icon-pencil');
+      const icon = getByTestId('blink-icon-pencil');
       expect(icon.props.accessibilityHint).toBe('#F7931A');
     });
   });
@@ -124,8 +124,8 @@ describe('MultiLineField', () => {
         <MultiLineField {...defaultProps} leftIcon="map-pin" rightIcon="pencil" />,
       );
 
-      expect(getByTestId('galoy-icon-map-pin')).toBeTruthy();
-      expect(getByTestId('galoy-icon-pencil')).toBeTruthy();
+      expect(getByTestId('blink-icon-map-pin')).toBeTruthy();
+      expect(getByTestId('blink-icon-pencil')).toBeTruthy();
     });
   });
 
@@ -225,7 +225,7 @@ describe('MultiLineField', () => {
       );
 
       expect(getByText('123 Main Street')).toBeTruthy();
-      expect(getByTestId('galoy-icon-map-pin')).toBeTruthy();
+      expect(getByTestId('blink-icon-map-pin')).toBeTruthy();
     });
 
     it('renders editable shipping address', async () => {
@@ -241,8 +241,8 @@ describe('MultiLineField', () => {
       );
 
       expect(getByText('456 Oak Street')).toBeTruthy();
-      expect(getByTestId('galoy-icon-map-pin')).toBeTruthy();
-      expect(getByTestId('galoy-icon-pencil')).toBeTruthy();
+      expect(getByTestId('blink-icon-map-pin')).toBeTruthy();
+      expect(getByTestId('blink-icon-pencil')).toBeTruthy();
       expect(getByRole('button')).toBeTruthy();
     });
   });
@@ -268,13 +268,13 @@ describe('MultiLineField', () => {
         <MultiLineField {...defaultProps} leftIcon="map-pin" />,
       );
 
-      expect(getByTestId('galoy-icon-map-pin')).toBeTruthy();
-      expect(queryByTestId('galoy-icon-pencil')).toBeNull();
+      expect(getByTestId('blink-icon-map-pin')).toBeTruthy();
+      expect(queryByTestId('blink-icon-pencil')).toBeNull();
 
       await rerender(<MultiLineField {...defaultProps} rightIcon="pencil" />);
 
-      expect(queryByTestId('galoy-icon-map-pin')).toBeNull();
-      expect(getByTestId('galoy-icon-pencil')).toBeTruthy();
+      expect(queryByTestId('blink-icon-map-pin')).toBeNull();
+      expect(getByTestId('blink-icon-pencil')).toBeTruthy();
     });
   });
 });
