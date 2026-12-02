@@ -6,7 +6,7 @@ const buildQueryData = (overrides: {
   walletIds?: string[];
 }): ScanningQrCodeScreenQuery => ({
   __typename: 'Query',
-  globals: overrides.network ? { __typename: 'Globals', network: overrides.network } : undefined,
+  globals: overrides.network ? { __typename: 'Globals', network: overrides.network } : null,
   me: {
     __typename: 'User',
     id: 'me-id',

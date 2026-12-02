@@ -75,13 +75,13 @@ pnpm ios             # iOS (terminal 2)
 
 ## Key Entry Points
 
-| File                                | Purpose                      |
-| ----------------------------------- | ---------------------------- |
-| `index.tsx`                         | React Native entry point     |
-| `app/app.tsx`                       | Root React component         |
-| `app/navigation/root-navigator.tsx` | Navigation structure         |
-| `app/graphql/client.tsx`            | Apollo Client setup          |
-| `app/graphql/generated.ts`          | Auto-generated GraphQL types |
+| File                                | Purpose                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| `index.tsx`                         | React Native entry point                                                   |
+| `app/app.tsx`                       | Root React component                                                       |
+| `app/navigation/root-navigator.tsx` | Navigation structure                                                       |
+| `app/graphql/client.tsx`            | Apollo Client setup                                                        |
+| `app/graphql/generated.ts`          | Auto-generated GraphQL operations, hooks; re-exports `generated-schema.ts` |
 
 ## Architecture Overview
 

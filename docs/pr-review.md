@@ -317,7 +317,7 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 
 ### GraphQL
 
-- [ ] `app/graphql/generated.ts` (and `generated.gql`) never hand-edited — regenerate with
+- [ ] `app/graphql/generated.ts` (and `generated-schema.ts`, `generated.gql`) never hand-edited — regenerate with
       `pnpm dev:codegen`; CI's `Checks / Generated` (`check:generated`) catches drift (#3859).
 - [ ] Apollo Client 4 errors: GraphQL errors via `CombinedGraphQLErrors.is(error)`, and
       "did the request reach the server" via `isNetworkFailure` (`app/graphql/transport-error.ts`),
@@ -433,7 +433,7 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 
 | File / dir                                                                                      | Regenerate with            |
 | ----------------------------------------------------------------------------------------------- | -------------------------- |
-| `app/graphql/generated.ts`, `app/graphql/generated.gql`                                         | `pnpm dev:codegen`         |
+| `app/graphql/generated.ts`, `generated-schema.ts`, `app/graphql/generated.gql`                  | `pnpm dev:codegen`         |
 | `app/i18n/i18n-types.ts`, `app/i18n/<locale>/` (all non-en), `app/i18n/raw-i18n/source/en.json` | `pnpm update-translations` |
 | `supergraph.graphql`                                                                            | `supergraph.sh`            |
 | `dev/vendor/`                                                                                   | vendir (`dev/vendir.yml`)  |

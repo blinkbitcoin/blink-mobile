@@ -62,6 +62,7 @@ const config: Config = {
   collectCoverageFrom: [
     'app/**/*.{ts,tsx}',
     '!app/graphql/generated.*',
+    '!app/graphql/generated-schema.ts',
     '!app/i18n/i18n-*',
     '!app/i18n/raw-i18n/**',
     '!app/**/index.ts',

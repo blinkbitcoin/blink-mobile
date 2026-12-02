@@ -6,7 +6,7 @@
       "utils/*.{mts,ts}": [".test.mts"]
     },
     "exclude": [
-      "app/graphql/generated.*",
+      "app/graphql/generated*",
       "app/i18n/i18n-*.ts",
       "app/i18n/raw-i18n/**",
       "app/**/index.ts",

@@ -38,7 +38,8 @@ blink-mobile/
 │   ├── graphql/                  # GraphQL layer
 │   │   ├── client.tsx            # Apollo Client setup
 │   │   ├── cache.ts              # Cache configuration
-│   │   ├── generated.ts          # Auto-generated types/hooks (10K+ lines)
+│   │   ├── generated.ts          # Auto-generated operations and hooks (re-exports generated-schema.ts)
+│   │   ├── generated-schema.ts   # Auto-generated schema types and resolvers
 │   │   ├── generated.gql         # Generated GraphQL operations
 │   │   ├── fragments.ts          # Shared GraphQL fragments
 │   │   ├── local-schema.gql      # Client-side schema extensions
@@ -127,7 +128,7 @@ blink-mobile/
 The GraphQL directory contains the entire data layer:
 
 - `client.tsx`: Apollo Client setup with WebSocket, caching, auth
-- `generated.ts`: 10,469 lines of auto-generated types and hooks
+- `generated.ts` and `generated-schema.ts`: about 12,000 lines of auto-generated operations, hooks and schema types
 - 192 queries, 50 mutations, 1 subscription
 
 ### `/app/screens/` - User Interface

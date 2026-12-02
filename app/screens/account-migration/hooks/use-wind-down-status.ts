@@ -46,5 +46,5 @@ export const useWindDownStatus = (): WindDown | null => {
    */
   const { data } = useWindDownQuery({ skip: !isAuthed, fetchPolicy: 'no-cache' });
 
-  return toWindDown(data?.windDown);
+  return toWindDown(data?.windDown ?? null);
 };

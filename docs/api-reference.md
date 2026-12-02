@@ -8,7 +8,7 @@
 
 ## Overview
 
-The app communicates with the Blink backend via GraphQL. All types and hooks are auto-generated in `app/graphql/generated.ts`.
+The app communicates with the Blink backend via GraphQL. All types and hooks are auto-generated: operations and hooks in `app/graphql/generated.ts`, schema types in `app/graphql/generated-schema.ts`. `generated.ts` re-exports the schema types, so import everything from `@app/graphql/generated`.
 
 - **192 Query hooks** for data fetching
 - **50 Mutation hooks** for data modifications

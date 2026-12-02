@@ -70,7 +70,7 @@ export const useMigrationPreview = (): UseMigrationPreview => {
   });
 
   return {
-    preview: toMigrationPreview(data?.migration),
+    preview: toMigrationPreview(data?.migration ?? null),
     loading,
     isSkipped,
     hasConnectionIssue: isNetworkFailure(error),
