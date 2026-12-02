@@ -9,6 +9,7 @@ import {
   entryAmountFontSize,
   SEND_HERO_CAPTION_TEST_ID,
   SEND_HERO_PRIMARY_TEST_ID,
+  SEND_HERO_SECONDARY_FOLD_TEST_ID,
   SEND_HERO_SECONDARY_TEST_ID,
   SendHero,
   sentHeroGrowth,
@@ -16,8 +17,14 @@ import {
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { AccessibilityInfo, PixelRatio, processColor, StyleSheet } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
+import {
+  AccessibilityInfo,
+  PixelRatio,
+  processColor,
+  StyleSheet,
+  type ViewStyle,
+} from 'react-native';
+import { getAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 /** RNTL 14 renders host elements only, so the badge stands in as one that carries the
@@ -384,6 +391,121 @@ describe('SendHero', () => {
       await renderHero({ active: true, isAmountBounced: true, primaryCurrency: 'USD' });
 
       expect(scaleOf(SEND_HERO_PRIMARY_TEST_ID)).not.toEqual({ scale: BOUNCE_PEAK });
+    });
+  });
+
+  /** Picking a wallet in the display currency takes the second line away; amount entry
+   *  folds it over 120 ms so the slider and the error line under it glide, not jump. */
+  describe('second line folding', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(1);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    });
+
+    // reanimated types getAnimatedStyle as taking no arguments, though it reads the
+    // animated style off the rendered node it is given
+    const readAnimatedStyle = getAnimatedStyle as unknown as (node: ReactTestInstance) => ViewStyle;
+    const fold = () => readAnimatedStyle(screen.getByTestId(SEND_HERO_SECONDARY_FOLD_TEST_ID));
+    const activeHero = (secondaryAmount?: string) =>
+      hero({ active: true, primaryCurrency: 'BTC', secondaryAmount });
+    /** Frame by frame, so the animation steps as it would on a device. */
+    const advance = async (ms: number) => {
+      for (let elapsed = 0; elapsed < ms; elapsed += 16) {
+        await act(() => {
+          jest.advanceTimersByTime(16);
+        });
+      }
+    };
+
+    it('stands the line at its full height to begin with', async () => {
+      await render(activeHero('$0.57'));
+
+      expect(fold()).toEqual(expect.objectContaining({ height: 24, opacity: 1 }));
+    });
+
+    it('keeps the last line on screen as it fades and shrinks, then drops it', async () => {
+      const { rerender } = await render(activeHero('$0.57'));
+
+      await rerender(activeHero(undefined));
+
+      expect(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID).props.children).toBe('$0.57');
+      await advance(60);
+      const halfway = fold();
+      expect(halfway.height).toBeGreaterThan(0);
+      expect(halfway.height).toBeLessThan(24);
+      expect(halfway.opacity).toBeGreaterThan(0);
+      expect(halfway.opacity).toBeLessThan(1);
+
+      await advance(100);
+      expect(screen.queryByTestId(SEND_HERO_SECONDARY_TEST_ID)).toBeNull();
+    });
+
+    it('unfolds a returning line from nothing to its full height', async () => {
+      const { rerender } = await render(activeHero(undefined));
+
+      await rerender(activeHero('$0.57'));
+
+      expect(fold()).toEqual(expect.objectContaining({ height: 0, opacity: 0 }));
+      await advance(160);
+      expect(fold()).toEqual(expect.objectContaining({ height: 24, opacity: 1 }));
+    });
+
+    it('turns back with the new line when it returns mid-fold', async () => {
+      const { rerender } = await render(activeHero('$0.57'));
+
+      await rerender(activeHero(undefined));
+      await advance(60);
+      await rerender(activeHero('$0.60'));
+      await advance(160);
+
+      expect(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID).props.children).toBe('$0.60');
+      expect(fold()).toEqual(expect.objectContaining({ height: 24, opacity: 1 }));
+    });
+
+    it('follows the OS text size, up to the ceiling', async () => {
+      jest.mocked(PixelRatio.getFontScale).mockReturnValue(3);
+      await render(activeHero('$0.57'));
+
+      expect(fold().height).toBeCloseTo(24 * MAX_FONT_SIZE_MULTIPLIER, 5);
+    });
+
+    it('folds an emptied line as it does a missing one', async () => {
+      const { rerender } = await render(activeHero('$0.57'));
+
+      await rerender(activeHero(''));
+
+      expect(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID).props.children).toBe('$0.57');
+      await advance(160);
+      expect(screen.queryByTestId(SEND_HERO_SECONDARY_TEST_ID)).toBeNull();
+    });
+
+    /** Before an amount is typed the line is muted, and it folds all the same. */
+    it('folds the muted line of an empty amount too', async () => {
+      const emptyHero = (secondaryAmount?: string) =>
+        hero({ active: true, isEmpty: true, primaryCurrency: 'BTC', secondaryAmount });
+      const { rerender } = await render(emptyHero('0 SAT'));
+
+      await rerender(emptyHero(undefined));
+
+      expect(style(screen.getByTestId(SEND_HERO_SECONDARY_TEST_ID)).color).toBe(light.grey3);
+      expect(fold().opacity).toBe(1);
+      await advance(60);
+      expect(fold().opacity).toBeLessThan(1);
+      await advance(100);
+      expect(screen.queryByTestId(SEND_HERO_SECONDARY_TEST_ID)).toBeNull();
+    });
+
+    it("drops review's line at once, where nothing folds", async () => {
+      const { rerender } = await render(hero({ secondaryAmount: '$0.57' }));
+
+      await rerender(hero({ secondaryAmount: undefined }));
+
+      expect(screen.queryByTestId(SEND_HERO_SECONDARY_TEST_ID)).toBeNull();
     });
   });
 
