@@ -2,19 +2,21 @@ import { gql } from '@apollo/client';
 import {
   type GraphQlApplicationError,
   useLnInvoiceFeeProbeMutation,
+  useLnInvoiceSendAllFeeProbeMutation,
   useLnNoAmountInvoiceFeeProbeMutation,
   useLnNoAmountUsdInvoiceFeeProbeMutation,
   useLnUsdInvoiceFeeProbeMutation,
   useOnChainTxFeeLazyQuery,
   useOnChainUsdTxFeeAsBtcDenominatedLazyQuery,
   useOnChainUsdTxFeeLazyQuery,
+  useSendBitcoinConfirmationScreenLazyQuery,
   type WalletCurrency,
 } from '@app/graphql/generated';
 import type { SelfCustodialFeeResult } from '@app/self-custodial/payment-details/send-helpers';
 import type { WalletAmount } from '@app/types/amounts';
 import type { ConvertAmountAdjustment } from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import type { GetFee } from './payment-details/index.types';
 
@@ -27,6 +29,8 @@ export type FeeType =
       amount: WalletAmount<WalletCurrency>;
       status: 'set';
       amountAdjustment?: ConvertAmountAdjustment;
+      /** What the recipient gets, when the quote names it (a custodial send-all). */
+      quotedAmount?: WalletAmount<WalletCurrency>;
     }
   // The only arm that carries errors: a quote that failed, with the classified reason.
   // `null` because GetFee may report a failure alongside an absent amount.
@@ -61,6 +65,17 @@ gql`
         message
       }
       amount
+    }
+  }
+
+  mutation lnInvoiceSendAllFeeProbe($input: LnInvoiceSendAllFeeProbeInput!) {
+    lnInvoiceSendAllFeeProbe(input: $input) {
+      errors {
+        message
+        code
+      }
+      amount
+      fee
     }
   }
 
@@ -125,6 +140,7 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
 
   const [lnInvoiceFeeProbe] = useLnInvoiceFeeProbeMutation();
   const [lnNoAmountInvoiceFeeProbe] = useLnNoAmountInvoiceFeeProbeMutation();
+  const [lnInvoiceSendAllFeeProbe] = useLnInvoiceSendAllFeeProbeMutation();
   const [lnUsdInvoiceFeeProbe] = useLnUsdInvoiceFeeProbeMutation();
   const [lnNoAmountUsdInvoiceFeeProbe] = useLnNoAmountUsdInvoiceFeeProbeMutation();
   /**
@@ -137,11 +153,29 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
   const [onChainUsdTxFeeAsBtcDenominated] = useOnChainUsdTxFeeAsBtcDenominatedLazyQuery({
     fetchPolicy: 'no-cache',
   });
+  /** An LNURL send-all asks for an invoice for the whole balance, which core checks against
+   *  the balance it holds now: read from the network, never the cache. */
+  const [walletBalancesQuery] = useSendBitcoinConfirmationScreenLazyQuery({
+    fetchPolicy: 'network-only',
+  });
+  const walletBalanceSats = useCallback(
+    async (walletId: string) => {
+      const { data } = await walletBalancesQuery();
+      return data?.me?.defaultAccount?.wallets.find(({ id }) => id === walletId)?.balance;
+    },
+    [walletBalancesQuery],
+  );
 
   useEffect(() => {
     if (!getFeeFn) {
       return;
     }
+
+    /** A quote asked for again, or by a review that has gone, answers too late to show. */
+    let isCurrent = true;
+    const setCurrentFee = (next: FeeType) => {
+      if (isCurrent) setFee(next);
+    };
 
     const getFee = async () => {
       setFee({
@@ -152,6 +186,8 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
         const feeResponse = await getFeeFn({
           lnInvoiceFeeProbe,
           lnNoAmountInvoiceFeeProbe,
+          lnInvoiceSendAllFeeProbe,
+          walletBalanceSats,
           lnUsdInvoiceFeeProbe,
           lnNoAmountUsdInvoiceFeeProbe,
           onChainTxFee,
@@ -160,7 +196,7 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
         });
 
         if (feeResponse.errors?.length || !feeResponse.amount) {
-          return setFee({
+          return setCurrentFee({
             status: 'error',
             amount: feeResponse.amount,
             errors: feeResponse.errors,
@@ -168,26 +204,32 @@ const useFee = <T extends WalletCurrency>(getFeeFn?: GetFee<T> | null, quoteRoun
         }
 
         const { amountAdjustment } = feeResponse as SelfCustodialFeeResult<T>;
-        return setFee({
+        return setCurrentFee({
           status: 'set',
           amount: feeResponse.amount,
           amountAdjustment,
+          quotedAmount: feeResponse.quotedAmount ?? undefined,
         });
       } catch (err) {
         reportError('use-fee', err);
-        return setFee({
+        return setCurrentFee({
           status: 'error',
         });
       }
     };
 
     getFee();
+    return () => {
+      isCurrent = false;
+    };
   }, [
     getFeeFn,
     quoteRound,
     setFee,
     lnInvoiceFeeProbe,
     lnNoAmountInvoiceFeeProbe,
+    lnInvoiceSendAllFeeProbe,
+    walletBalanceSats,
     lnUsdInvoiceFeeProbe,
     lnNoAmountUsdInvoiceFeeProbe,
     onChainTxFee,

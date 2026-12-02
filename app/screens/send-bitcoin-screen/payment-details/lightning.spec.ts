@@ -34,6 +34,8 @@ const doublingConvert: ConvertMoneyAmount = (amount, currency) => ({
 
 const feeMocks = (): GetFeeParams => ({
   lnInvoiceFeeProbe: jest.fn(),
+  lnInvoiceSendAllFeeProbe: jest.fn(),
+  walletBalanceSats: jest.fn().mockResolvedValue(undefined),
   lnUsdInvoiceFeeProbe: jest.fn(),
   lnNoAmountInvoiceFeeProbe: jest.fn(),
   lnNoAmountUsdInvoiceFeeProbe: jest.fn(),
@@ -44,6 +46,7 @@ const feeMocks = (): GetFeeParams => ({
 
 const sendMocks = (): SendPaymentMutationParams => ({
   lnInvoicePaymentSend: jest.fn(),
+  lnInvoicePaymentSendAll: jest.fn(),
   lnNoAmountInvoicePaymentSend: jest.fn(),
   lnNoAmountUsdInvoicePaymentSend: jest.fn(),
   onChainPaymentSend: jest.fn(),

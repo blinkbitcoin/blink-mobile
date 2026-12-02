@@ -1,9 +1,12 @@
 import { WalletCurrency } from '@app/graphql/generated';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import { createNoAmountOnchainPaymentDetails } from '@app/screens/send-bitcoin-screen/payment-details/onchain';
 import { useReviewQuote } from '@app/screens/send-bitcoin-screen/review/use-review-quote';
 import type { FeeType } from '@app/screens/send-bitcoin-screen/use-fee';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import { it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 
 import {
@@ -21,6 +24,8 @@ const mockToastShow = jest.fn();
 jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: unknown[]) => mockToastShow(...args),
 }));
+
+loadLocale('en');
 
 const getFee = jest.fn();
 const settlementAmount = toBtcMoneyAmount(1000);
@@ -118,6 +123,70 @@ describe('useReviewQuote', () => {
 
     expect(mockUseFee).toHaveBeenLastCalledWith(getFee, 1);
     expect(mockToastShow).toHaveBeenCalledWith(expect.objectContaining({ type: 'warning' }));
+    expect(result.current.requoteCount).toBe(1);
+  });
+
+  /** blink-wip#2048 SA8: core's quote names what the recipient gets. */
+  it('leads with the quoted amount when the quote names it', async () => {
+    mockUseFee.mockReturnValue({
+      status: 'set',
+      amount: toBtcMoneyAmount(80),
+      quotedAmount: toBtcMoneyAmount(9_900),
+    });
+
+    expect(await run(true)).toMatchObject({
+      recipientAmount: { amount: 9_900, currency: WalletCurrency.Btc },
+      isFeeOverAmount: false,
+    });
+  });
+
+  it('keeps the last quoted amount while a requote loads, not the amount slid to', async () => {
+    mockUseFee.mockReturnValue({
+      status: 'set',
+      amount: toBtcMoneyAmount(80),
+      quotedAmount: toBtcMoneyAmount(900),
+    });
+    const { result, rerender } = await renderHook(() => useReviewQuote(detail(true)));
+    expect(result.current.recipientAmount).toMatchObject({ amount: 900 });
+
+    mockUseFee.mockReturnValue({ status: 'loading' });
+    await act(() => result.current.requote({ reason: 'balance' }));
+    await rerender({});
+
+    expect(result.current.recipientAmount).toMatchObject({
+      amount: 900,
+      currency: WalletCurrency.Btc,
+    });
+    expect(result.current.isAwaitingIncludedFee).toBe(true);
+
+    mockUseFee.mockReturnValue({
+      status: 'set',
+      amount: toBtcMoneyAmount(90),
+      quotedAmount: toBtcMoneyAmount(950),
+    });
+    await rerender({});
+
+    expect(result.current.recipientAmount).toMatchObject({ amount: 950 });
+  });
+
+  it('leads with the amount slid to while the first quote loads', async () => {
+    mockUseFee.mockReturnValue({ status: 'loading' });
+
+    expect((await run(true)).recipientAmount).toBe(settlementAmount);
+  });
+
+  it.each([
+    ['balance', 'balanceUpdated'],
+    ['fee', 'feeUpdated'],
+    ['price', 'priceUpdated'],
+  ] as const)('says the %s moved when the quote is asked again', async (reason, key) => {
+    mockUseFee.mockReturnValue({ status: 'loading' });
+    const { result } = await renderHook(() => useReviewQuote(detail(true)));
+
+    await act(() => result.current.requote({ reason }));
+
+    const { message } = mockToastShow.mock.calls[0][0];
+    expect(message(i18nObject('en'))).toBe(i18nObject('en').SendBitcoinConfirmationScreen[key]());
   });
 
   /** The real send-all detail, not one with `isFeeIncluded` handed in, so a factory that

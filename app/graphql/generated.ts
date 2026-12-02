@@ -816,6 +816,13 @@ export type LnUsdInvoiceFeeProbeMutationVariables = Exact<{
 
 export type LnUsdInvoiceFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnUsdInvoiceFeeProbe: { readonly __typename: 'SatAmountPayload', readonly amount: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
 
+export type LnInvoiceSendAllFeeProbeMutationVariables = Exact<{
+  input: Types.LnInvoiceSendAllFeeProbeInput;
+}>;
+
+
+export type LnInvoiceSendAllFeeProbeMutation = { readonly __typename: 'Mutation', readonly lnInvoiceSendAllFeeProbe: { readonly __typename: 'LnInvoiceSendAllFeeProbePayload', readonly amount: number | null, readonly fee: number | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code: string | null }> } };
+
 export type LnNoAmountUsdInvoiceFeeProbeMutationVariables = Exact<{
   input: Types.LnNoAmountUsdInvoiceFeeProbeInput;
 }>;
@@ -887,6 +894,17 @@ export type LnInvoicePaymentSendMutationVariables = Exact<{
 
 
 export type LnInvoicePaymentSendMutation = { readonly __typename: 'Mutation', readonly lnInvoicePaymentSend: { readonly __typename: 'PaymentSendPayload', readonly status: Types.PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }>, readonly transaction: { readonly __typename: 'Transaction', readonly createdAt: number, readonly settlementVia:
+        | { readonly __typename: 'SettlementViaIntraLedger', readonly preImage: string | null }
+        | { readonly __typename: 'SettlementViaLn', readonly preImage: string | null }
+        | { readonly __typename: 'SettlementViaOnChain' }
+       } | null } };
+
+export type LnInvoicePaymentSendAllMutationVariables = Exact<{
+  input: Types.LnInvoicePaymentSendAllInput;
+}>;
+
+
+export type LnInvoicePaymentSendAllMutation = { readonly __typename: 'Mutation', readonly lnInvoicePaymentSendAll: { readonly __typename: 'PaymentSendPayload', readonly status: Types.PaymentSendResult | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string, readonly code: string | null }>, readonly transaction: { readonly __typename: 'Transaction', readonly createdAt: number, readonly settlementVia:
         | { readonly __typename: 'SettlementViaIntraLedger', readonly preImage: string | null }
         | { readonly __typename: 'SettlementViaLn', readonly preImage: string | null }
         | { readonly __typename: 'SettlementViaOnChain' }
@@ -5726,6 +5744,42 @@ export function useLnUsdInvoiceFeeProbeMutation(baseOptions?: ApolloReactHooks.M
       }
 export type LnUsdInvoiceFeeProbeMutationHookResult = ReturnType<typeof useLnUsdInvoiceFeeProbeMutation>;
 export type LnUsdInvoiceFeeProbeMutationResult = ApolloReactCommon.MutationResult<LnUsdInvoiceFeeProbeMutation>;
+export const LnInvoiceSendAllFeeProbeDocument = gql`
+    mutation lnInvoiceSendAllFeeProbe($input: LnInvoiceSendAllFeeProbeInput!) {
+  lnInvoiceSendAllFeeProbe(input: $input) {
+    errors {
+      message
+      code
+    }
+    amount
+    fee
+  }
+}
+    `;
+
+/**
+ * __useLnInvoiceSendAllFeeProbeMutation__
+ *
+ * To run a mutation, you first call `useLnInvoiceSendAllFeeProbeMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useLnInvoiceSendAllFeeProbeMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [lnInvoiceSendAllFeeProbeMutation, { data, loading, error }] = useLnInvoiceSendAllFeeProbeMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useLnInvoiceSendAllFeeProbeMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<LnInvoiceSendAllFeeProbeMutation, LnInvoiceSendAllFeeProbeMutationVariables>(LnInvoiceSendAllFeeProbeDocument, options);
+      }
+export type LnInvoiceSendAllFeeProbeMutationHookResult = ReturnType<typeof useLnInvoiceSendAllFeeProbeMutation>;
+export type LnInvoiceSendAllFeeProbeMutationResult = ApolloReactCommon.MutationResult<LnInvoiceSendAllFeeProbeMutation>;
 export const LnNoAmountUsdInvoiceFeeProbeDocument = gql`
     mutation lnNoAmountUsdInvoiceFeeProbe($input: LnNoAmountUsdInvoiceFeeProbeInput!) {
   lnNoAmountUsdInvoiceFeeProbe(input: $input) {
@@ -6081,6 +6135,52 @@ export function useLnInvoicePaymentSendMutation(baseOptions?: ApolloReactHooks.M
       }
 export type LnInvoicePaymentSendMutationHookResult = ReturnType<typeof useLnInvoicePaymentSendMutation>;
 export type LnInvoicePaymentSendMutationResult = ApolloReactCommon.MutationResult<LnInvoicePaymentSendMutation>;
+export const LnInvoicePaymentSendAllDocument = gql`
+    mutation lnInvoicePaymentSendAll($input: LnInvoicePaymentSendAllInput!) {
+  lnInvoicePaymentSendAll(input: $input) {
+    errors {
+      message
+      code
+    }
+    status
+    transaction {
+      createdAt
+      settlementVia {
+        ... on SettlementViaLn {
+          preImage
+        }
+        ... on SettlementViaIntraLedger {
+          preImage
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useLnInvoicePaymentSendAllMutation__
+ *
+ * To run a mutation, you first call `useLnInvoicePaymentSendAllMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useLnInvoicePaymentSendAllMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [lnInvoicePaymentSendAllMutation, { data, loading, error }] = useLnInvoicePaymentSendAllMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useLnInvoicePaymentSendAllMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<LnInvoicePaymentSendAllMutation, LnInvoicePaymentSendAllMutationVariables>(LnInvoicePaymentSendAllDocument, options);
+      }
+export type LnInvoicePaymentSendAllMutationHookResult = ReturnType<typeof useLnInvoicePaymentSendAllMutation>;
+export type LnInvoicePaymentSendAllMutationResult = ApolloReactCommon.MutationResult<LnInvoicePaymentSendAllMutation>;
 export const LnNoAmountUsdInvoicePaymentSendDocument = gql`
     mutation lnNoAmountUsdInvoicePaymentSend($input: LnNoAmountUsdInvoicePaymentInput!) {
   lnNoAmountUsdInvoicePaymentSend(input: $input) {

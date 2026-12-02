@@ -1,5 +1,6 @@
 import theme from '@app/rne-theme/theme';
 import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
+import { fetchLnurlPayJson } from '@app/utils/lnurl-fetch';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, render, screen } from '@testing-library/react-native';
 import type React from 'react';
@@ -1445,6 +1446,8 @@ describe('SendBitcoinDetailsScreen lnurl invoice', () => {
       params: LNURL_PARAMS,
       tokens: 2000,
       comment: 'lunch',
+      // The shared fetcher, bounded by a timeout, rather than lnurl-pay's own.
+      fetchGet: fetchLnurlPayJson,
     });
     expect(mockDecodeInvoiceString).toHaveBeenCalledWith('lnbc20u1invoice', 'mainnet');
   });
@@ -1458,6 +1461,7 @@ describe('SendBitcoinDetailsScreen lnurl invoice', () => {
     expect(mockRequestInvoiceWithServiceParams).toHaveBeenCalledWith({
       params: { callback: 'https://pay.example/cb', commentAllowed: 0 },
       tokens: 2000,
+      fetchGet: fetchLnurlPayJson,
     });
   });
 

@@ -717,6 +717,28 @@ describe('lnurl service failures', () => {
     );
   });
 
+  /** What axios rejects with once the shared fetcher's timeout runs out: the request was
+   *  made and nothing came back. */
+  it('reports a service that timed out as a service error', async () => {
+    mockAxiosGet.mockRejectedValue(
+      Object.assign(new Error('timeout of 15000ms exceeded'), {
+        code: 'ECONNABORTED',
+        request: {},
+      }),
+    );
+    mockRequestPayServiceParams.mockImplementation(async ({ fetchGet }) => {
+      await fetchGet?.({ url: 'https://merchant.example/bill/1' });
+      throw new Error('unreachable: the fetcher rejects on a timeout');
+    });
+
+    expect(await resolveMerchantLnurl()).toEqual(
+      expect.objectContaining({
+        valid: false,
+        invalidReason: InvalidDestinationReason.LnurlServiceError,
+      }),
+    );
+  });
+
   it('keeps reporting a destination the service does not know as unsupported', async () => {
     mockRequestPayServiceParams.mockRejectedValue(httpError(404));
 
@@ -832,7 +854,7 @@ describe('lnurl resolution edge cases', () => {
     expect(mockRequestPayServiceParams).not.toHaveBeenCalled();
   });
 
-  it('fetches the pay request over axios and hands the body back to lnurl-pay', async () => {
+  it('fetches the pay request over axios, bounded, and hands the body back to lnurl-pay', async () => {
     const body = { tag: 'payRequest', callback: 'https://external.com/cb' };
     mockAxiosGet.mockResolvedValue({ data: body });
     let fetched: unknown;
@@ -852,6 +874,7 @@ describe('lnurl resolution edge cases', () => {
 
     expect(mockAxiosGet).toHaveBeenCalledWith('https://external.com/.well-known/lnurlp/bob', {
       params: { amount: 1 },
+      timeout: 15_000,
     });
     expect(fetched).toBe(body);
     expect(destination.valid).toBe(true);

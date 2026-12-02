@@ -43,6 +43,8 @@ extend-exclude = [
   "earns-utils.test.ts",
   # Every locale's unknown-region copy, checked word by word.
   "__tests__/i18n/unknown-region-copy.spec.ts",
+  # Every locale's send-all requote toasts, pinned word for word.
+  "__tests__/i18n/send-all-requote-copy.spec.ts",
   "*.plist",
   "*.pbxproj",
   "google-services.json",

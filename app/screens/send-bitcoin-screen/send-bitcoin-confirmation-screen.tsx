@@ -50,7 +50,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SendWalletSummary } from './amount-entry/send-wallet-summary';
-import { isAmountFixableError, isQuoteMovedError } from './amount-fixable-error';
+import { isAmountFixableError, isQuoteMovedError, shouldRequote } from './amount-fixable-error';
 import { feeTierLabels, formatEta } from './fee-tier-options';
 import {
   CUSTODIAL_PAYOUT_ETA_MINUTES,
@@ -71,6 +71,7 @@ import { useReviewFeeText } from './review/use-review-fee-text';
 import { useReviewQuote } from './review/use-review-quote';
 import { useSentTransition } from './review/use-sent-transition';
 import { useSettledAmountText } from './review/use-settled-amount-text';
+import { requoteReasonFor } from './send-all-error';
 import { SendHero } from './send-hero';
 import { useSettledSendHold } from './settled-send-hold';
 import { useSaveLnAddressContact } from './use-save-lnaddress-contact';
@@ -166,7 +167,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const tierLabels = feeTierLabels(LL);
   const reviewDestination = useReviewDestination({ destination, paymentType });
 
-  const { fee, recipientAmount, isAwaitingIncludedFee, isFeeOverAmount, requote } =
+  const { fee, recipientAmount, isAwaitingIncludedFee, isFeeOverAmount, requote, requoteCount } =
     useReviewQuote(paymentDetail);
 
   /** The receipt a landed payment opens from Sent, kept until the sender asks for it. */
@@ -449,11 +450,14 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       }
 
       /** Refused before anything went out (blink-wip#2048 E4), so review is as it was
-       *  before the slide: back, the balance check and the high-fee sheet included. */
+       *  before the slide: back, the balance check and the high-fee sheet included. A
+       *  custodial send-all whose balance keeps moving shows its error instead (SA8). */
       if (isQuoteMovedError(errorsMessage)) {
         forgetAttempt();
-        requote();
-        return;
+        if (shouldRequote(errorsMessage, requoteCount)) {
+          requote({ reason: requoteReasonFor(errorsMessage) });
+          return;
+        }
       }
 
       setFailedSend(extraInfo);
@@ -464,12 +468,13 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
         if (isIdempotencyConflict(err)) {
           // The server already processed a first attempt of this payment, so it may well
-          // have succeeded — check the ledger before claiming failure.
+          // have succeeded — check the ledger before claiming failure, by the invoice the
+          // send paid (an LNURL send-all's is invoice #2, from its quote).
           const paymentRequest =
             paymentDetail.paymentType === 'lightning'
               ? destination
               : paymentDetail.paymentType === 'lnurl'
-                ? paymentDetail.paymentRequest
+                ? (paymentDetail.sentPaymentRequest?.() ?? paymentDetail.paymentRequest)
                 : undefined;
 
           if (paymentRequest) {
@@ -492,6 +497,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
               await navigateToCompleted({
                 status: verified.status,
                 transaction: { createdAt: verified.createdAt },
+                // An LNURL send-all's success action is invoice #2's, from its quote.
+                extraInfo: { successAction: paymentDetail.sentSuccessAction?.() },
               });
               return;
             }
@@ -528,6 +535,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     errorMsgActionFor,
     forgetAttempt,
     requote,
+    requoteCount,
   ]);
 
   let validAmount = true;
@@ -548,9 +556,12 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   const totalAmount = addMoneyAmounts({ a: settlementAmount, b: feeAddedToTotal });
 
   /** The backend's own send-all (custodial on-chain) settles whatever the balance holds, so
-   *  review leaves it to it. One whose fee comes out of the amount sends the balance the
-   *  slider read, which may have dropped since, so that one is still checked. */
-  const isBackendSendAll = isSendingMax && !paymentDetail.isFeeIncluded;
+   *  review leaves it to it, as it does a custodial Lightning send-all, which core sends
+   *  only when the balance is its quote's amount plus fee. Any other send-all whose fee
+   *  comes out of the amount sends the balance the slider read, which may have dropped
+   *  since, so that one is still checked. */
+  const isBackendSendAll =
+    (isSendingMax && !paymentDetail.isFeeIncluded) || Boolean(paymentDetail.isBalanceCheckedBySend);
   const skipBalanceCheck = isBackendSendAll || hasAttemptedSend;
 
   if (

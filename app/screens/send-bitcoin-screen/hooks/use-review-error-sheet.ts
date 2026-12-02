@@ -6,6 +6,7 @@ import { isSelfCustodialErrorCode } from '@app/types/sdk-error-code';
 import { useMemo, useState } from 'react';
 
 import type { ErrorMsgAction, FailureOutcome } from '../error-msg-action';
+import { isSendAllErrorCode } from '../send-all-error';
 import { useDismissibleErrorMsg } from './use-dismissible-error-msg';
 import { useReviewExits } from './use-review-exits';
 
@@ -37,8 +38,8 @@ type Args = {
  * - a send failure
  * - a total over the balance (R4): Change amount, or Try again when the invoice fixes the
  *   amount. Nothing has been sent, so its action can never pay twice.
- * - a self-custodial fee quote that failed with a classified code (R2). Custodial fee
- *   failures carry raw text and stay inline.
+ * - a fee quote that failed with a classified code (R2): self-custodial, or a custodial
+ *   send-all's. Other custodial fee failures carry raw text and stay inline.
  * - the USD dust sweep notice (R5), with OK only closing the sheet
  *
  * It also formats the dust sweep text for the notice slot under the amount.
@@ -78,15 +79,24 @@ export const useReviewErrorSheet = ({
     [amountError, canSetAmount],
   );
 
+  const isClassifiedFeeError =
+    isSelfCustodialErrorCode(feeErrorCode) || isSendAllErrorCode(feeErrorCode);
   const feeError = useMemo<SheetContent | undefined>(
     () =>
-      isFeeFailed && isSelfCustodialErrorCode(feeErrorCode)
+      isFeeFailed && isClassifiedFeeError
         ? {
             message: feeErrorText,
             action: errorMsgActionFor(feeErrorCode, hasAttemptedSend ? 'failed' : 'notSent'),
           }
         : undefined,
-    [isFeeFailed, feeErrorCode, feeErrorText, errorMsgActionFor, hasAttemptedSend],
+    [
+      isFeeFailed,
+      isClassifiedFeeError,
+      feeErrorCode,
+      feeErrorText,
+      errorMsgActionFor,
+      hasAttemptedSend,
+    ],
   );
 
   // Keyed on whether the notice shows, not on its text: the amounts in it follow the
@@ -107,11 +117,7 @@ export const useReviewErrorSheet = ({
   // A sheet error, even a dismissed one, already buzzed: an over-balance amount usually
   // fails the custodial fee probe too, and the two must not buzz together.
   const hasSheetError = Boolean(paymentFailure ?? overBalance);
-  useErrorHaptic(
-    isFeeFailed && !isSelfCustodialErrorCode(feeErrorCode) && !hasSheetError
-      ? feeErrorText
-      : undefined,
-  );
+  useErrorHaptic(isFeeFailed && !isClassifiedFeeError && !hasSheetError ? feeErrorText : undefined);
 
   // The sheet stays mounted and only toggles `isVisible`, as `BottomSheet` expects. With
   // nothing to show it is hidden, so the fallbacks are never on screen.
