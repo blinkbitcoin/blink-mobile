@@ -3576,6 +3576,11 @@ export type WindDownQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type WindDownQuery = { readonly __typename: 'Query', readonly windDown?: { readonly __typename: 'AccountWindDown', readonly status: WindDownStatus, readonly receiveDisabledAt: number, readonly finalDeadline: number, readonly gateArmsAt: number, readonly timezone: string } | null };
 
+export type AddressScreenQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AddressScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly username?: string | null } | null };
+
 export type CardBalanceQueryVariables = Exact<{
   cardId: Scalars['ID']['input'];
 }>;
@@ -3677,11 +3682,6 @@ export type FullOnboardingScreenQueryVariables = Exact<{ [key: string]: never; }
 
 
 export type FullOnboardingScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly onboardingStatus?: OnboardingStatus | null } } | null };
-
-export type AddressScreenQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type AddressScreenQuery = { readonly __typename: 'Query', readonly me?: { readonly __typename: 'User', readonly id: string, readonly username?: string | null } | null };
 
 export type HomeAuthedQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6027,6 +6027,41 @@ export function useWindDownLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHoo
 export type WindDownQueryHookResult = ReturnType<typeof useWindDownQuery>;
 export type WindDownLazyQueryHookResult = ReturnType<typeof useWindDownLazyQuery>;
 export type WindDownQueryResult = ApolloReactCommon.QueryResult<WindDownQuery, WindDownQueryVariables>;
+export const AddressScreenDocument = gql`
+    query addressScreen {
+  me {
+    id
+    username
+  }
+}
+    `;
+
+/**
+ * __useAddressScreenQuery__
+ *
+ * To run a query within a React component, call `useAddressScreenQuery` and pass it any options that fit your needs.
+ * When your component renders, `useAddressScreenQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useAddressScreenQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useAddressScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
+      }
+export function useAddressScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
+        }
+export type AddressScreenQueryHookResult = ReturnType<typeof useAddressScreenQuery>;
+export type AddressScreenLazyQueryHookResult = ReturnType<typeof useAddressScreenLazyQuery>;
+export type AddressScreenQueryResult = ApolloReactCommon.QueryResult<AddressScreenQuery, AddressScreenQueryVariables>;
 export const CardBalanceDocument = gql`
     query cardBalance($cardId: ID!) {
   cardBalance(cardId: $cardId) {
@@ -6668,41 +6703,6 @@ export function useFullOnboardingScreenLazyQuery(baseOptions?: ApolloReactHooks.
 export type FullOnboardingScreenQueryHookResult = ReturnType<typeof useFullOnboardingScreenQuery>;
 export type FullOnboardingScreenLazyQueryHookResult = ReturnType<typeof useFullOnboardingScreenLazyQuery>;
 export type FullOnboardingScreenQueryResult = ApolloReactCommon.QueryResult<FullOnboardingScreenQuery, FullOnboardingScreenQueryVariables>;
-export const AddressScreenDocument = gql`
-    query addressScreen {
-  me {
-    id
-    username
-  }
-}
-    `;
-
-/**
- * __useAddressScreenQuery__
- *
- * To run a query within a React component, call `useAddressScreenQuery` and pass it any options that fit your needs.
- * When your component renders, `useAddressScreenQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useAddressScreenQuery({
- *   variables: {
- *   },
- * });
- */
-export function useAddressScreenQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
-      }
-export function useAddressScreenLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<AddressScreenQuery, AddressScreenQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<AddressScreenQuery, AddressScreenQueryVariables>(AddressScreenDocument, options);
-        }
-export type AddressScreenQueryHookResult = ReturnType<typeof useAddressScreenQuery>;
-export type AddressScreenLazyQueryHookResult = ReturnType<typeof useAddressScreenLazyQuery>;
-export type AddressScreenQueryResult = ApolloReactCommon.QueryResult<AddressScreenQuery, AddressScreenQueryVariables>;
 export const HomeAuthedDocument = gql`
     query homeAuthed {
   me {
