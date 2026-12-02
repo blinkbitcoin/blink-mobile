@@ -25,17 +25,12 @@
     }
     // flake-utils.lib.eachSystem ["aarch64-darwin" "x86_64-darwin" "x86_64-linux"] (
       system: let
-        nodejsOverlay = self: super: {
-          nodejs = super.nodejs_26;
-        };
-
         inherit (nixpkgs) lib;
         pkgs = import nixpkgs {
           inherit system;
           overlays = [
             self.overlay
             ruby-nix.overlays.default
-            nodejsOverlay
           ];
         };
 
@@ -66,7 +61,10 @@
 
             # Overlays
             android-sdk
-            nodejs
+            # Node 26 for the shell only. An overlay (nodejs = nodejs_26) would also swap
+            # the Node every other package is built with, so none of them (mise among
+            # them) would match cache.nixos.org and each would compile from source.
+            nodejs_26
             # Keep in step with .ruby-version and ruby in .mise.toml.
             pkgs."ruby-3.3.12"
             bundler
