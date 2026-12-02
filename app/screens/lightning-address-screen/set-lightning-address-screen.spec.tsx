@@ -1,3 +1,4 @@
+import { SUCCESS_SCREEN_EXIT_MS } from '@app/components/success-screen';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -262,18 +263,18 @@ describe('SetLightningAddressScreen', () => {
 
     expect(dismissSpy).toHaveBeenCalled();
     expectSuccessModalShown();
-    expect(screen.getByText(LL.common.success())).toBeTruthy();
+    expect(screen.getByText(LL.SetAddressModal.addressSet())).toBeTruthy();
     dismissSpy.mockRestore();
   });
 
-  it('replaces the stack with the support screen 2s after success while onboarding', async () => {
+  it('replaces the stack with the support screen once the success screen has held, while onboarding', async () => {
     jest.useFakeTimers();
     mockUpdateUsername.mockResolvedValue(successResult);
     await renderScreen(true);
     await submit('satoshi');
 
     await act(() => {
-      jest.advanceTimersByTime(1999);
+      jest.advanceTimersByTime(SUCCESS_SCREEN_EXIT_MS - 1);
     });
     expect(mockReplace).not.toHaveBeenCalled();
 
@@ -287,14 +288,14 @@ describe('SetLightningAddressScreen', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('navigates to settings 2s after success outside onboarding', async () => {
+  it('navigates to settings once the success screen has held, outside onboarding', async () => {
     jest.useFakeTimers();
     mockUpdateUsername.mockResolvedValue(successResult);
     await renderScreen(false);
     await submit('satoshi');
 
     await act(() => {
-      jest.advanceTimersByTime(2000);
+      jest.advanceTimersByTime(SUCCESS_SCREEN_EXIT_MS);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('settings');
@@ -311,7 +312,7 @@ describe('SetLightningAddressScreen', () => {
       expectSuccessModalShown().props.onRequestClose();
     });
     await act(() => {
-      jest.advanceTimersByTime(5000);
+      jest.advanceTimersByTime(SUCCESS_SCREEN_EXIT_MS * 2);
     });
 
     expect(successModals()).toHaveLength(0);
@@ -404,6 +405,67 @@ describe('SetLightningAddressScreen', () => {
       surfaces: () => [renderedBox(field())],
       focus: () => fireEvent(field(), 'focus'),
       blur: () => fireEvent(field(), 'blur'),
+    });
+  });
+
+  describe('once the address is set', () => {
+    const settingsRoute: RouteProp<RootStackParamList, 'setLightningAddress'> = {
+      ...mockRoute,
+      params: { onboarding: false },
+    };
+
+    const setAddress = async (route = settingsRoute) => {
+      await render(
+        <ContextForScreen>
+          <SetLightningAddressScreen route={route} />
+        </ContextForScreen>,
+      );
+      await fireEvent.changeText(screen.getByPlaceholderText('SatoshiNakamoto'), 'satoshi');
+      await act(async () => {
+        await fireEvent.press(screen.getByText(LL.SetAddressModal.setLightningAddress()));
+      });
+    };
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.clearAllMocks();
+      mockUpdateUsername.mockResolvedValue({
+        data: {
+          userUpdateUsername: { errors: [], user: { id: '1', username: 'satoshi' } },
+        },
+      });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('shows the success screen with the new address', async () => {
+      await setAddress();
+
+      expect(screen.getByText(LL.SetAddressModal.addressSet())).toBeTruthy();
+      expect(screen.getByText(/^satoshi@/)).toBeTruthy();
+    });
+
+    it('returns to Settings once the success screen has held', async () => {
+      await setAddress();
+
+      await act(() => jest.advanceTimersByTime(SUCCESS_SCREEN_EXIT_MS - 1));
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      await act(() => jest.advanceTimersByTime(1));
+      expect(mockNavigate).toHaveBeenCalledWith('settings');
+    });
+
+    it('moves on to support, with no way back, during onboarding', async () => {
+      await setAddress(mockRoute);
+
+      await act(() => jest.advanceTimersByTime(SUCCESS_SCREEN_EXIT_MS));
+
+      expect(mockReplace).toHaveBeenCalledWith('onboarding', {
+        screen: 'supportScreen',
+        params: { canGoBack: false },
+      });
     });
   });
 });

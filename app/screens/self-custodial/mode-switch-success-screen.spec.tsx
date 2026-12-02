@@ -1,3 +1,4 @@
+import { SUCCESS_SHORT_HOLD_MS, successScreenExitMs } from '@app/components/success-screen';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ModeSwitchSuccessScreen } from '@app/screens/self-custodial/mode-switch-success-screen';
@@ -21,7 +22,7 @@ jest.mock('@react-navigation/native', () => {
 loadLocale('en');
 const LL = i18nObject('en');
 
-const SUCCESS_DELAY = 3000;
+const SUCCESS_DELAY = successScreenExitMs(SUCCESS_SHORT_HOLD_MS);
 
 describe('ModeSwitchSuccessScreen', () => {
   beforeEach(() => {

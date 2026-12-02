@@ -5,6 +5,7 @@ import type { RouteProp } from '@react-navigation/native';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { TestInstance } from 'test-renderer';
 
 const mockPopTo = jest.fn();
@@ -31,14 +32,6 @@ jest.mock('@app/graphql/generated', () => ({
   useUserEmailRegistrationValidateMutation: () => [mockEmailVerify, { loading: false }],
 }));
 
-jest.mock('@app/components/success-animation', () => {
-  const ReactActual = jest.requireActual('react');
-  return {
-    SuccessIconAnimation: ({ children }: { children: React.ReactNode }) =>
-      ReactActual.createElement(ReactActual.Fragment, null, children),
-  };
-});
-
 jest.mock('@app/components/code-input', () => {
   const ReactActual = jest.requireActual('react');
   const { Pressable, Text } = jest.requireActual('react-native');
@@ -62,7 +55,12 @@ jest.mock('@app/components/code-input', () => {
         ReactActual.createElement(Text, { testID: 'code-error' }, errorMessage),
         ReactActual.createElement(
           Pressable,
-          { testID: 'submit-code', onPress: () => send('123456') },
+          {
+            testID: 'submit-code',
+            onPress: () => {
+              send('123456');
+            },
+          },
           ReactActual.createElement(Text, null, 'submit'),
         ),
       ),
@@ -71,11 +69,12 @@ jest.mock('@app/components/code-input', () => {
 
 // The success Modal stands in as a host element that is always rendered and
 // carries the props the screen hands it (the preset's mock renders nothing at all
-// while hidden), so its visibility and close handler can be read.
+// while hidden), so its visibility and close handler can be read. Its content mounts
+// only while it is visible, as a real Modal's does.
 jest.mock('react-native/Libraries/Modal/Modal', () => {
   const ReactActual = jest.requireActual('react');
-  const MockModal = (props: { children?: React.ReactNode }) =>
-    ReactActual.createElement('Modal', props, props.children);
+  const MockModal = (props: { children?: React.ReactNode; visible?: boolean }) =>
+    ReactActual.createElement('Modal', props, props.visible ? props.children : null);
   return { __esModule: true, default: MockModal };
 });
 
@@ -85,18 +84,26 @@ const getModal = (): TestInstance => {
   return modals[0];
 };
 
+import { SUCCESS_SCREEN_EXIT_MS } from '@app/components/success-screen';
 import { EmailRegistrationValidateScreen } from '@app/screens/email-registration-screen/email-registration-validate';
 
 jest.useFakeTimers();
 
 loadLocale('en');
 
-const SUCCESS_DELAY = 2000;
+const SUCCESS_DELAY = SUCCESS_SCREEN_EXIT_MS;
+
+const SAFE_AREA = {
+  frame: { x: 0, y: 0, width: 360, height: 800 },
+  insets: { top: 0, left: 0, right: 0, bottom: 0 },
+};
 
 const wrap = (ui: React.ReactElement) => (
-  <ThemeProvider>
-    <TypesafeI18n locale="en">{ui}</TypesafeI18n>
-  </ThemeProvider>
+  <SafeAreaProvider initialMetrics={SAFE_AREA}>
+    <ThemeProvider>
+      <TypesafeI18n locale="en">{ui}</TypesafeI18n>
+    </ThemeProvider>
+  </SafeAreaProvider>
 );
 
 const makeRoute = (
@@ -121,6 +128,42 @@ describe('EmailRegistrationValidateScreen — navigation after success', () => {
     jest.clearAllMocks();
     mockEmailVerify.mockResolvedValue(verifiedResponse);
     mockUpdateCurrentProfile.mockResolvedValue(undefined);
+  });
+
+  it('shows the success screen with the verified email', async () => {
+    const { getByTestId, getByText } = await render(
+      wrap(
+        <EmailRegistrationValidateScreen
+          route={makeRoute({ emailRegistrationId: 'id', email: 'a@b.com' })}
+        />,
+      ),
+    );
+
+    await act(async () => {
+      await fireEvent.press(getByTestId('submit-code'));
+    });
+
+    expect(getByText('Email verified')).toBeTruthy();
+    expect(getByText('a@b.com')).toBeTruthy();
+  });
+
+  it('stays put until the success screen has held', async () => {
+    const { getByTestId } = await render(
+      wrap(
+        <EmailRegistrationValidateScreen
+          route={makeRoute({ emailRegistrationId: 'id', email: 'a@b.com' })}
+        />,
+      ),
+    );
+
+    await act(async () => {
+      await fireEvent.press(getByTestId('submit-code'));
+    });
+    await act(() => {
+      jest.advanceTimersByTime(SUCCESS_DELAY - 1);
+    });
+
+    expect(mockPopTo).not.toHaveBeenCalled();
   });
 
   it('pops back to the existing Settings screen when the flow started from Settings', async () => {

@@ -1,6 +1,11 @@
+import { SUCCESS_SHORT_HOLD_MS, successScreenExitMs } from '@app/components/success-screen';
+import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
+import { useIntraLedgerConversion } from '@app/hooks/use-intra-ledger-conversion';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ConversionSuccessScreen } from '@app/screens/conversion-flow/conversion-success-screen';
 import { act, render } from '@testing-library/react-native';
+import { useState } from 'react';
+import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -22,7 +27,29 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
-const SUCCESS_DELAY = 3000;
+const mockBtcSend = jest.fn();
+jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
+  useIntraLedgerPaymentSendMutation: () => [mockBtcSend, { loading: false }],
+  useIntraLedgerUsdPaymentSendMutation: () => [jest.fn(), { loading: false }],
+}));
+
+const SUCCESS_DELAY = successScreenExitMs(SUCCESS_SHORT_HOLD_MS);
+
+/** The confirm screen's path in small: the conversion hook succeeds, then the success
+ *  screen takes over, as `navigateToSuccess` does. */
+const ConvertThenSucceed = ({ onReady }: { onReady: (execute: () => Promise<void>) => void }) => {
+  const [succeeded, setSucceeded] = useState(false);
+  const { execute } = useIntraLedgerConversion({ onSuccess: () => setSucceeded(true) });
+  onReady(() =>
+    execute({
+      fromWallet: { id: 'btc-wallet-id', currency: WalletCurrency.Btc },
+      toWallet: { id: 'usd-wallet-id', currency: WalletCurrency.Usd },
+      fromAmount: 10000,
+    }),
+  );
+  return succeeded ? <ConversionSuccessScreen /> : null;
+};
 
 describe('ConversionSuccessScreen', () => {
   beforeEach(() => {
@@ -94,6 +121,28 @@ describe('ConversionSuccessScreen', () => {
     );
     expect(mockReplace).not.toHaveBeenCalled();
     expect(mockPopToTop).not.toHaveBeenCalled();
+  });
+
+  it('buzzes the success haptic once for a conversion that lands here', async () => {
+    mockBtcSend.mockResolvedValue({
+      data: { intraLedgerPaymentSend: { status: PaymentSendResult.Success, errors: [] } },
+    });
+    let convert = async () => {};
+    const { findByText } = await render(
+      <ContextForScreen>
+        <ConvertThenSucceed onReady={(execute) => (convert = execute)} />
+      </ContextForScreen>,
+    );
+
+    await act(async () => {
+      await convert();
+    });
+    await findByText('Transfer successful');
+
+    const successBuzzes = jest
+      .mocked(triggerHapticFeedback)
+      .mock.calls.filter(([type]) => type === 'notificationSuccess');
+    expect(successBuzzes).toHaveLength(1);
   });
 
   it('does not navigate before the delay elapses', async () => {

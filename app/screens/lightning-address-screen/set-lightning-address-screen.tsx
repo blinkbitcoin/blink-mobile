@@ -1,11 +1,10 @@
 import { gql } from '@apollo/client';
 import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
-import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
 import { SetUsernameError, validateUsername } from '@app/components/set-lightning-address-modal';
-import { SuccessIconAnimation } from '@app/components/success-animation';
+import { SuccessScreen } from '@app/components/success-screen';
 import {
   MyUserIdDocument,
   type MyUserIdQuery,
@@ -21,7 +20,7 @@ import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Keyboard, Modal, TextInput, View } from 'react-native';
 
 gql`
@@ -45,8 +44,6 @@ gql`
     }
   }
 `;
-
-const SUCCESS_DELAY = 2000;
 
 export const SetLightningAddressScreen: React.FC<{
   route: RouteProp<RootStackParamList, 'setLightningAddress'>;
@@ -139,19 +136,13 @@ export const SetLightningAddressScreen: React.FC<{
     setShowSuccess(true);
   };
 
-  useEffect(() => {
-    if (!showSuccess) return;
-
-    const time = setTimeout(() => {
-      if (onboarding) {
-        navigateSupportNoBackAllow();
-        return;
-      }
-      navigation.navigate('settings');
-    }, SUCCESS_DELAY);
-
-    return () => clearTimeout(time);
-  }, [showSuccess, onboarding, navigation, navigateSupportNoBackAllow]);
+  const leaveAfterSuccess = useCallback(() => {
+    if (onboarding) {
+      navigateSupportNoBackAllow();
+      return;
+    }
+    navigation.navigate('settings');
+  }, [onboarding, navigation, navigateSupportNoBackAllow]);
 
   let errorMessage = '';
   switch (error) {
@@ -179,18 +170,16 @@ export const SetLightningAddressScreen: React.FC<{
     <Screen>
       <Modal
         visible={showSuccess}
-        transparent
         animationType="fade"
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={() => setShowSuccess(false)}
       >
-        <View style={styles.successAnimationContainer}>
-          <SuccessIconAnimation>
-            <BlinkIcon name="lightning-address" size={110} />
-            <Text type="h2" style={styles.successText}>
-              {LL.common.success()}
-            </Text>
-          </SuccessIconAnimation>
-        </View>
+        <SuccessScreen
+          title={LL.SetAddressModal.addressSet()}
+          subtitle={`${username}@${lnAddressHostname}`}
+          onHoldEnd={leaveAfterSuccess}
+        />
       </Modal>
 
       <View style={styles.content}>
@@ -238,17 +227,6 @@ export const SetLightningAddressScreen: React.FC<{
 };
 
 const useStyles = makeStyles(({ colors }) => ({
-  successText: {
-    marginTop: 20,
-    textAlign: 'center',
-    alignSelf: 'center',
-  },
-  successAnimationContainer: {
-    flex: 1,
-    backgroundColor: colors.backgroundDefault,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   content: {
     flex: 1,
     paddingHorizontal: 20,
