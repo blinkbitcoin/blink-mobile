@@ -55,7 +55,7 @@ ios/vendor/bundle
 *.jsbundle
 
 
-ios/GaloyApp.app.dSYM.zip
+ios/BlinkApp.app.dSYM.zip
 ios/AppStore_io.galoy.app.mobileprovision
 app/services/lnd/generated/*
 android/api-8350101450647692243-59029-b9bec84a7e5a.json
@@ -76,7 +76,7 @@ yalc.lock
 
 .dependencies
 ios/assets
-ios/GaloyApp/assets
+ios/BlinkApp/assets
 android/app/src/main/assets
 
 # Temporary files created by Metro to check the health of the file watcher

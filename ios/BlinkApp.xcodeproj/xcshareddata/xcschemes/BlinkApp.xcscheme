@@ -16,8 +16,8 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
                BuildableName = "Blink.app"
-               BlueprintName = "GaloyApp"
-               ReferencedContainer = "container:GaloyApp.xcodeproj">
+               BlueprintName = "BlinkApp"
+               ReferencedContainer = "container:BlinkApp.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "GaloyAppTests.xctest"
-               BlueprintName = "GaloyAppTests"
-               ReferencedContainer = "container:GaloyApp.xcodeproj">
+               BuildableName = "BlinkAppTests.xctest"
+               BlueprintName = "BlinkAppTests"
+               ReferencedContainer = "container:BlinkApp.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -56,8 +56,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
             BuildableName = "Blink.app"
-            BlueprintName = "GaloyApp"
-            ReferencedContainer = "container:GaloyApp.xcodeproj">
+            BlueprintName = "BlinkApp"
+            ReferencedContainer = "container:BlinkApp.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -79,8 +79,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
             BuildableName = "Blink.app"
-            BlueprintName = "GaloyApp"
-            ReferencedContainer = "container:GaloyApp.xcodeproj">
+            BlueprintName = "BlinkApp"
+            ReferencedContainer = "container:BlinkApp.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

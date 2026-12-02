@@ -25,7 +25,7 @@ If you wish to contribute see [CONTRIBUTING.MD](./CONTRIBUTING.MD)
 
 ### _Notes for Running on M1 Mac:_
 
-The app currently only builds for x86_64 simulators. Simulators prior to IOS 13.7 are x86_64 by default, however starting with 13.7 they become platform specific. In order to get an x86_64 simulator of a newer IOS version, one must set XCode to open in [emulation using Rosetta](https://www.macworld.com/article/338843/how-to-force-a-native-m1-mac-app-to-run-as-an-intel-app-instead.html). To run the project, open [GaloyApp.xcworkspace](./ios/GaloyApp.xcworkspace/) in XCode, choose an x86_64 simulator, and click the play button. This should start the Metro bundler in a new terminal as well as launch the simulator with the app.
+The app currently only builds for x86_64 simulators. Simulators prior to IOS 13.7 are x86_64 by default, however starting with 13.7 they become platform specific. In order to get an x86_64 simulator of a newer IOS version, one must set XCode to open in [emulation using Rosetta](https://www.macworld.com/article/338843/how-to-force-a-native-m1-mac-app-to-run-as-an-intel-app-instead.html). To run the project, open [BlinkApp.xcworkspace](./ios/BlinkApp.xcworkspace/) in XCode, choose an x86_64 simulator, and click the play button. This should start the Metro bundler in a new terminal as well as launch the simulator with the app.
 
 ## E2E testing:
 
@@ -49,7 +49,7 @@ When you are finished developing locally and are ready to push to github you wil
 
 1. Add the new fonts to the `app/assets/fonts` directory.
 2. Run `pnpm fonts` to link the font files to the native projects.
-3. You should see the new font in the `ios/GaloyApp/Info.plist` file and the `android/app/src/main/assets/fonts` directory.
+3. You should see the new font in the `ios/BlinkApp/Info.plist` file and the `android/app/src/main/assets/fonts` directory.
 
 ## Adding translation keys
 

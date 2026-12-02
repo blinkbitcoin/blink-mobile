@@ -32,7 +32,7 @@ LogBox.ignoreAllLogs(true);
 /**
  * This needs to match what's found in your app_delegate.m and MainActivity.java.
  */
-const APP_NAME = 'GaloyApp';
+const APP_NAME = 'BlinkApp';
 
 const RootComponent = () => <App />;
 

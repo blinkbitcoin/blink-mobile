@@ -33,7 +33,7 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
-target 'GaloyApp' do
+target 'BlinkApp' do
   config = use_native_modules!
 
   use_frameworks! :linkage => :static

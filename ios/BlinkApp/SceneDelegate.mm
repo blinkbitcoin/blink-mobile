@@ -23,7 +23,7 @@
 
   // A deep link or universal link that launched the app arrives in the connection
   // options; React Native's scene entry point hands it to Linking.getInitialURL().
-  [appDelegate.reactNativeFactory startReactNativeWithModuleName:@"GaloyApp"
+  [appDelegate.reactNativeFactory startReactNativeWithModuleName:@"BlinkApp"
                                                         inWindow:self.window
                                                initialProperties:@{}
                                                connectionOptions:connectionOptions];
