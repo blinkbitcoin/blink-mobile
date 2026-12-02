@@ -9,6 +9,7 @@ const mockParseSparkAddress = jest.fn();
 const mockResolveSparkDestination = jest.fn();
 const mockWrapDestination = jest.fn();
 const mockResolveUsername = jest.fn();
+const mockIsIssuedOnchainAddressOf = jest.fn();
 
 jest.mock('@app/screens/send-bitcoin-screen/payment-destination/index', () => ({
   parseDestination: (...args: unknown[]) => mockParseDestination(...args),
@@ -28,6 +29,10 @@ jest.mock('@app/self-custodial/payment-details/wrap-destination', () => ({
 
 jest.mock('@app/screens/send-bitcoin-screen/payment-destination/resolve-username', () => ({
   resolveUsername: (...args: unknown[]) => mockResolveUsername(...args),
+}));
+
+jest.mock('@app/self-custodial/storage/onchain-address', () => ({
+  isIssuedOnchainAddressOf: (...args: unknown[]) => mockIsIssuedOnchainAddressOf(...args),
 }));
 
 const baseParams = {
@@ -59,7 +64,7 @@ describe('resolveDestination', () => {
 
       const result = await resolveDestination(
         baseParams,
-        { sdk: null, network: SparkNetwork.Regtest },
+        { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
@@ -77,7 +82,7 @@ describe('resolveDestination', () => {
 
       const result = await resolveDestination(
         baseParams,
-        { sdk: null, network: SparkNetwork.Regtest },
+        { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
@@ -96,7 +101,7 @@ describe('resolveDestination', () => {
 
       const result = await resolveDestination(
         baseParams,
-        { sdk: null, network: SparkNetwork.Regtest },
+        { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
@@ -110,7 +115,7 @@ describe('resolveDestination', () => {
 
       const result = await resolveDestination(
         { ...baseParams, rawInput: '  lnbc1...  ' },
-        { sdk: null, network: SparkNetwork.Regtest },
+        { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
@@ -123,7 +128,7 @@ describe('resolveDestination', () => {
 
       await resolveDestination(
         baseParams,
-        { sdk: null, network: SparkNetwork.Regtest },
+        { sdk: null, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
@@ -147,7 +152,7 @@ describe('resolveDestination', () => {
 
       const result = await resolveDestination(
         { ...baseParams, rawInput: 'sparkrt1qabc' },
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
@@ -178,7 +183,7 @@ describe('resolveDestination', () => {
 
       const result = await resolveDestination(
         { ...baseParams, rawInput: 'spark1qabc' },
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
@@ -200,7 +205,7 @@ describe('resolveDestination', () => {
 
       const result = await resolveDestination(
         baseParams,
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
@@ -224,7 +229,7 @@ describe('resolveDestination', () => {
 
       await resolveDestination(
         baseParams,
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
@@ -248,7 +253,7 @@ describe('resolveDestination', () => {
 
       await resolveDestination(
         { ...baseParams, rawInput: '  sparkrt1qabc  ' },
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
@@ -273,12 +278,108 @@ describe('resolveDestination', () => {
 
       const result = await resolveDestination(
         baseParams,
-        { sdk: fakeSdk, network: SparkNetwork.Regtest },
+        { sdk: fakeSdk, network: SparkNetwork.Regtest, accountId: null },
         lnAddressHostname,
       );
 
       expect(mockWrapDestination).toHaveBeenCalledWith(invalid, fakeSdk);
       expect(result).toBe(invalid);
     });
+  });
+
+  it('never checks own addresses for a custodial sender', async () => {
+    mockParseDestination.mockResolvedValue({
+      valid: true,
+      validDestination: { paymentType: 'onchain', valid: true, address: 'bc1pown' },
+    });
+
+    await resolveDestination(
+      baseParams,
+      { sdk: null, network: SparkNetwork.Regtest, accountId: 'sc-account-1' },
+      lnAddressHostname,
+    );
+
+    expect(mockIsIssuedOnchainAddressOf).not.toHaveBeenCalled();
+  });
+});
+
+describe('resolveDestination: own on-chain address (self-custodial)', () => {
+  const onchain = {
+    valid: true,
+    validDestination: { paymentType: 'onchain', valid: true, address: 'bc1pown' },
+  };
+  const session = {
+    sdk: fakeSdk,
+    network: SparkNetwork.Regtest,
+    accountId: 'sc-account-1',
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockParseSparkAddress.mockResolvedValue(null);
+    mockParseDestination.mockResolvedValue(onchain);
+    mockResolveUsername.mockResolvedValue(onchain);
+    mockWrapDestination.mockImplementation((result) => result);
+  });
+
+  it('rejects an address the wallet handed out', async () => {
+    mockIsIssuedOnchainAddressOf.mockResolvedValue(true);
+
+    const result = await resolveDestination(
+      { ...baseParams, rawInput: 'bc1pown' },
+      session,
+      lnAddressHostname,
+    );
+
+    expect(mockIsIssuedOnchainAddressOf).toHaveBeenCalledWith('sc-account-1', 'bc1pown');
+    expect(result).toEqual({
+      valid: false,
+      invalidReason: 'OwnOnchainAddress',
+      invalidPaymentDestination: onchain.validDestination,
+    });
+  });
+
+  it('lets an address the wallet never handed out through', async () => {
+    mockIsIssuedOnchainAddressOf.mockResolvedValue(false);
+
+    const result = await resolveDestination(
+      { ...baseParams, rawInput: 'bc1pown' },
+      session,
+      lnAddressHostname,
+    );
+
+    expect(result).toBe(onchain);
+  });
+
+  it('does not check before the SDK is connected as an account', async () => {
+    const result = await resolveDestination(
+      { ...baseParams, rawInput: 'bc1pown' },
+      { ...session, accountId: null },
+      lnAddressHostname,
+    );
+
+    expect(mockIsIssuedOnchainAddressOf).not.toHaveBeenCalled();
+    expect(result).toBe(onchain);
+  });
+
+  it('does not check a destination that is already invalid', async () => {
+    const invalid = { valid: false, invalidReason: 'UnknownDestination' };
+    mockParseDestination.mockResolvedValue(invalid);
+    mockResolveUsername.mockResolvedValue(invalid);
+
+    const result = await resolveDestination(baseParams, session, lnAddressHostname);
+
+    expect(mockIsIssuedOnchainAddressOf).not.toHaveBeenCalled();
+    expect(result).toBe(invalid);
+  });
+
+  it('does not check a destination that is not on-chain', async () => {
+    const lightning = { valid: true, validDestination: { paymentType: 'lightning' } };
+    mockParseDestination.mockResolvedValue(lightning);
+    mockResolveUsername.mockResolvedValue(lightning);
+
+    await resolveDestination(baseParams, session, lnAddressHostname);
+
+    expect(mockIsIssuedOnchainAddressOf).not.toHaveBeenCalled();
   });
 });

@@ -1,8 +1,11 @@
 import { Network } from '@app/graphql/generated';
 import { parseDestination } from '@app/screens/send-bitcoin-screen/payment-destination';
+import { InvalidDestinationReason } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import { resolveDestination } from '@app/screens/send-bitcoin-screen/payment-destination/resolve-destination';
+import { saveIssuedOnchainAddress } from '@app/self-custodial/storage/onchain-address';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 import { getParams } from 'js-lnurl';
 import { requestPayServiceParams } from 'lnurl-pay';
 
@@ -35,6 +38,17 @@ jest.mock('@app/self-custodial/payment-details/wrap-destination', () => ({
 jest.mock('@app/screens/send-bitcoin-screen/payment-details', () => ({
   createIntraledgerPaymentDetails: jest.fn(),
   createLnurlPaymentDetails: jest.fn(),
+}));
+
+const mockStore = new Map<string, string>();
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: async (key: string) => mockStore.get(key) ?? null,
+    setItem: async (key: string, value: string) => {
+      mockStore.set(key, value);
+    },
+  },
 }));
 
 const mockGetParams = getParams as jest.MockedFunction<typeof getParams>;
@@ -80,7 +94,7 @@ describe('resolveDestination (integration: real parser)', () => {
         lnurlDomains: [],
         accountDefaultWalletQuery: accountDefaultWalletQuery as never,
       },
-      { sdk: fakeSdk, network: mockSparkNetwork.Regtest },
+      { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     );
 
@@ -108,7 +122,7 @@ describe('resolveDestination (integration: real parser)', () => {
         lnurlDomains: [lnAddressHostname, 'pay.blink.sv'],
         accountDefaultWalletQuery: accountDefaultWalletQuery as never,
       },
-      { sdk: fakeSdk, network: mockSparkNetwork.Regtest },
+      { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     );
 
@@ -129,7 +143,7 @@ describe('resolveDestination (integration: real parser)', () => {
         lnurlDomains: [lnAddressHostname, 'pay.blink.sv'],
         accountDefaultWalletQuery: accountDefaultWalletQuery as never,
       },
-      { sdk: null, network: mockSparkNetwork.Regtest },
+      { sdk: null, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     );
 
@@ -150,7 +164,7 @@ describe('resolveDestination (integration: real parser)', () => {
         lnurlDomains: [lnAddressHostname],
         accountDefaultWalletQuery: accountDefaultWalletQuery as never,
       },
-      { sdk: null, network: mockSparkNetwork.Regtest },
+      { sdk: null, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     );
 
@@ -171,7 +185,7 @@ describe('resolveDestination (integration: real parser)', () => {
         lnurlDomains: [lnAddressHostname],
         accountDefaultWalletQuery: accountDefaultWalletQuery as never,
       },
-      { sdk: null, network: mockSparkNetwork.Regtest },
+      { sdk: null, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     );
 
@@ -200,7 +214,7 @@ describe('resolveDestination (integration: real parser)', () => {
         lnurlDomains: [],
         accountDefaultWalletQuery: jest.fn() as never,
       },
-      { sdk: fakeSdk, network: mockSparkNetwork.Regtest },
+      { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     );
 
@@ -223,7 +237,7 @@ describe('resolveDestination (integration: real parser)', () => {
         lnurlDomains: [],
         accountDefaultWalletQuery: jest.fn() as never,
       },
-      { sdk: fakeSdk, network: mockSparkNetwork.Regtest },
+      { sdk: fakeSdk, network: mockSparkNetwork.Regtest, accountId: null },
       lnAddressHostname,
     );
 
@@ -254,5 +268,78 @@ describe('parseDestination (integration: real parser)', () => {
         result.validDestination.paymentType === PaymentType.Intraledger &&
         result.validDestination.handle,
     ).toBe('esaudeveloper');
+  });
+});
+
+/**
+ * The own-address check with the real parser and the addresses Receive recorded: a
+ * payment URI, its upper case form, an earlier address and another account's address.
+ */
+describe("resolveDestination (integration: the wallet's own on-chain address)", () => {
+  /** Synthetic taproot addresses (x-only keys G, 2G and 3G), not anyone's wallet. */
+  const currentAddress = 'bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0';
+  const previousAddress = 'bc1pccz8l9zpa47k6vz9gphftsrumpw80rjt3nhnefat4symjhrsnmjsj88cv0';
+  const externalAddress = 'bc1plycg5qvjtrp3qjf5f7zl382j9x6nrjz9sdhenvyxq8c3808qxmusegupjc';
+
+  const resolveAs = (accountId: string, rawInput: string) =>
+    resolveDestination(
+      {
+        rawInput,
+        myWalletIds: ['my-wallet-id'],
+        bitcoinNetwork: Network.Mainnet,
+        lnurlDomains: [],
+        accountDefaultWalletQuery: jest.fn() as never,
+      },
+      { sdk: { id: 'sdk' } as never, network: mockSparkNetwork.Mainnet, accountId },
+      'blink.sv',
+    );
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    mockStore.clear();
+    mockParseSparkAddress.mockResolvedValue(null);
+    mockWrapDestination.mockImplementation((result) => result);
+    await saveIssuedOnchainAddress('account-a', {
+      address: previousAddress,
+      depositMarker: null,
+    });
+    await saveIssuedOnchainAddress('account-a', {
+      address: currentAddress,
+      depositMarker: null,
+    });
+  });
+
+  it.each([
+    { name: 'the bare current address', rawInput: currentAddress },
+    {
+      name: 'a payment URI with an amount',
+      rawInput: `bitcoin:${currentAddress}?amount=0.0001`,
+    },
+    {
+      name: 'the payment URI in upper case',
+      rawInput: `BITCOIN:${currentAddress.toUpperCase()}`,
+    },
+    { name: 'an address handed out before', rawInput: previousAddress },
+  ])('rejects $name', async ({ rawInput }) => {
+    const result = await resolveAs('account-a', rawInput);
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        valid: false,
+        invalidReason: InvalidDestinationReason.OwnOnchainAddress,
+      }),
+    );
+  });
+
+  it("lets another account's address through", async () => {
+    const result = await resolveAs('account-b', currentAddress);
+
+    expect(result.valid).toBe(true);
+  });
+
+  it('lets an address the wallet never handed out through', async () => {
+    const result = await resolveAs('account-a', externalAddress);
+
+    expect(result.valid).toBe(true);
   });
 });

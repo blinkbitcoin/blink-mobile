@@ -159,7 +159,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
   const isAuthed = useIsAuthed();
   const activeWallet = useActiveWallet();
   const { isSelfCustodial, isReady: isWalletReady } = activeWallet;
-  const { sdk } = useSelfCustodialWallet();
+  const { sdk, connectedAccountId } = useSelfCustodialWallet();
   const sparkNetwork = useSparkNetwork();
 
   const [destinationState, dispatchDestinationStateAction] = useReducer(
@@ -319,7 +319,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
           accountDefaultWalletQuery,
           displayCurrency,
         },
-        { sdk, network: sparkNetwork },
+        { sdk, network: sparkNetwork, accountId: connectedAccountId },
         lnAddressHostname,
       );
       logParseDestinationResult(wrappedDestination);
@@ -431,6 +431,7 @@ const SendBitcoinDestinationScreen: React.FC<Props> = ({ route }) => {
       contacts,
       parseValidPhone,
       sdk,
+      connectedAccountId,
       sparkNetwork,
       lnAddressHostname,
       displayCurrency,

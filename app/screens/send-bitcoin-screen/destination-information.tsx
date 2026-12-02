@@ -104,6 +104,10 @@ const destinationStateToInformation = (
             text: translate.SendBitcoinDestinationScreen.selfPaymentAdvice(),
           },
         };
+      case InvalidDestinationReason.OwnOnchainAddress:
+        return {
+          error: translate.SendBitcoinDestinationScreen.ownOnchainAddress(),
+        };
       case InvalidDestinationReason.LnurlServiceError:
         return {
           error: translate.SendBitcoinDestinationScreen.lnurlServiceError(),

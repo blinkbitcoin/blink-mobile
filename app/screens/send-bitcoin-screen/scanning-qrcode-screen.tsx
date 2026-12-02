@@ -37,6 +37,7 @@ import { Screen } from '../../components/screen';
 import type { RootStackParamList } from '../../navigation/stack-param-lists';
 import {
   DestinationDirection,
+  InvalidDestinationReason,
   isMerchantChoiceDestination,
 } from './payment-destination/index.types';
 
@@ -108,7 +109,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
   const { LL } = useI18nContext();
   const insets = useSafeAreaInsets();
   const { displayCurrency } = useDisplayCurrency();
-  const { sdk } = useSelfCustodialWallet();
+  const { sdk, connectedAccountId } = useSelfCustodialWallet();
   const sparkNetwork = useSparkNetwork();
   const {
     appConfig: {
@@ -179,7 +180,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
             inputSource: 'qr',
             displayCurrency,
           },
-          { sdk, network: sparkNetwork },
+          { sdk, network: sparkNetwork, accountId: connectedAccountId },
           lnAddressHostname,
         );
         logParseDestinationResult(destination);
@@ -235,6 +236,18 @@ export const ScanningQRCodeScreen: React.FC = () => {
               LL.ScanningQRCodeScreen.unresolvedContent({
                 found: data.toString(),
               }),
+              [
+                {
+                  text: LL.common.ok(),
+                  onPress: () => setPending(false),
+                },
+              ],
+            );
+            break;
+          case InvalidDestinationReason.OwnOnchainAddress:
+            Alert.alert(
+              LL.ScanningQRCodeScreen.invalidTitle(),
+              LL.SendBitcoinDestinationScreen.ownOnchainAddress(),
               [
                 {
                   text: LL.common.ok(),
@@ -309,6 +322,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
     };
   }, [
     LL.ScanningQRCodeScreen,
+    LL.SendBitcoinDestinationScreen,
     LL.common,
     LL.errors,
     navigation,
@@ -319,6 +333,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
     accountDefaultWalletQuery,
     displayCurrency,
     sdk,
+    connectedAccountId,
     sparkNetwork,
     lnAddressHostname,
   ]);

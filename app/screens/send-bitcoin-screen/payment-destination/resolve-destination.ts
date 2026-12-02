@@ -1,9 +1,12 @@
 import { parseSparkAddress } from '@app/self-custodial/bridge';
 import { wrapDestination } from '@app/self-custodial/payment-details/wrap-destination';
+import { isIssuedOnchainAddressOf } from '@app/self-custodial/storage/onchain-address';
+import { PaymentType } from '@blinkbitcoin/blink-client';
 import type { BreezSdkInterface, Network } from '@breeztech/breez-sdk-spark-react-native';
 
 import { parseDestination } from './index';
 import {
+  InvalidDestinationReason,
   isUnresolvedUsername,
   type ParseDestinationParams,
   type ParseDestinationResult,
@@ -14,6 +17,34 @@ import { resolveSparkDestination } from './spark';
 export type SparkSession = {
   sdk: BreezSdkInterface | null;
   network: Network;
+  /**
+   * The account the SDK is connected as, whose issued on-chain addresses are its own.
+   * Required, null before the SDK is connected, so a caller cannot leave the own-address
+   * check out by omission.
+   */
+  accountId: string | null;
+};
+
+/**
+ * Rejects an on-chain destination that is one of the wallet's own deposit addresses.
+ * The check reads only what the receive screen recorded, so an address it cannot place
+ * goes through as before.
+ */
+const rejectOwnOnchainAddress = async (
+  destination: ParseDestinationResult,
+  accountId: string | null,
+): Promise<ParseDestinationResult> => {
+  if (!accountId) return destination;
+  if (!destination.valid) return destination;
+  const { validDestination } = destination;
+  if (validDestination.paymentType !== PaymentType.Onchain) return destination;
+  const isOwnAddress = await isIssuedOnchainAddressOf(accountId, validDestination.address);
+  if (!isOwnAddress) return destination;
+  return {
+    valid: false,
+    invalidReason: InvalidDestinationReason.OwnOnchainAddress,
+    invalidPaymentDestination: validDestination,
+  };
 };
 
 /**
@@ -28,7 +59,7 @@ export const resolveDestination = async (
   lnAddressHostname: string,
 ): Promise<ParseDestinationResult> => {
   const params = { ...rawParams, rawInput: rawParams.rawInput.trim() };
-  const { sdk, network } = session;
+  const { sdk, network, accountId } = session;
   if (!sdk) {
     const parsed = await parseDestination(params);
     if (isUnresolvedUsername(parsed)) {
@@ -58,5 +89,6 @@ export const resolveDestination = async (
   const destination = await resolveUsername(parsed, lnAddressHostname, (rawInput) =>
     parseDestination({ ...selfCustodialParams, rawInput }),
   );
-  return wrapDestination(destination, sdk);
+  const checked = await rejectOwnOnchainAddress(destination, accountId);
+  return wrapDestination(checked, sdk);
 };
