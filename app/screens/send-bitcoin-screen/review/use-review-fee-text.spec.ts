@@ -1,7 +1,10 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import type {
+  PaymentDetail,
+  PaymentDetailType,
+} from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import { useReviewFeeText } from '@app/screens/send-bitcoin-screen/review/use-review-fee-text';
 import type { FeeType } from '@app/screens/send-bitcoin-screen/use-fee';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
@@ -10,8 +13,11 @@ import {
   DisplayCurrency,
   type MoneyAmount,
   toBtcMoneyAmount,
+  toUsdMoneyAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { it } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
 
 loadLocale('en');
@@ -25,8 +31,13 @@ jest.mock('@app/hooks/use-translate-sdk-error', () => ({
   useTranslateSdkError: () => (code: string) => `translated ${code}`,
 }));
 
-const format = ({ moneyAmount }: { moneyAmount: MoneyAmount<WalletOrDisplayCurrency> }) =>
-  `${moneyAmount.amount} ${moneyAmount.currency}`;
+const format = ({
+  moneyAmount,
+  isApproximate,
+}: {
+  moneyAmount: MoneyAmount<WalletOrDisplayCurrency>;
+  isApproximate?: boolean;
+}) => `${isApproximate ? '~ ' : ''}${moneyAmount.amount} ${moneyAmount.currency}`;
 
 /** The real hook's pairing: the secondary is whichever of display and wallet the primary
  *  isn't, and nothing when both are the same currency. */
@@ -76,13 +87,27 @@ const convertMoneyAmount = <W extends WalletOrDisplayCurrency>(
   currencyCode: toCurrency === DisplayCurrency ? 'EUR' : toCurrency,
 });
 
-const detailFor = (currency: WalletCurrency) =>
+const detailFor = (
+  currency: WalletCurrency,
+  displayCode = 'EUR',
+  paymentType: PaymentDetailType = PaymentType.Lightning,
+) =>
   ({
-    convertMoneyAmount,
+    paymentType,
+    convertMoneyAmount: <W extends WalletOrDisplayCurrency>(
+      moneyAmount: MoneyAmount<WalletOrDisplayCurrency>,
+      toCurrency: W,
+    ) => {
+      const converted = convertMoneyAmount(moneyAmount, toCurrency);
+      return toCurrency === DisplayCurrency
+        ? { ...converted, currencyCode: displayCode }
+        : converted;
+    },
     sendingWalletDescriptor: { id: 'wallet', currency },
   }) as unknown as PaymentDetail<WalletCurrency>;
 
 const fee11Sats = toBtcMoneyAmount(11);
+const zeroSatsFee = toBtcMoneyAmount(0);
 
 /** A failed quote with the reason it carries, and the maximum fee when the probe had one. */
 const failedFee = (message: string, amount?: BtcMoneyAmount): FeeType => ({
@@ -96,13 +121,20 @@ const run = async (
   {
     currency = WalletCurrency.Btc,
     leadsWithWalletCurrency = false,
-  }: { currency?: WalletCurrency; leadsWithWalletCurrency?: boolean } = {},
+    displayCode,
+    paymentType,
+  }: {
+    currency?: WalletCurrency;
+    leadsWithWalletCurrency?: boolean;
+    displayCode?: string;
+    paymentType?: PaymentDetailType;
+  } = {},
 ) =>
   (
     await renderHook(() =>
       useReviewFeeText({
         fee,
-        paymentDetail: detailFor(currency),
+        paymentDetail: detailFor(currency, displayCode, paymentType),
         leadsWithWalletCurrency,
       }),
     )
@@ -136,10 +168,12 @@ describe('useReviewFeeText', () => {
     expect(result.feeErrorText).toBe(feeError);
   });
 
-  it('leads the Fee row with the display currency, the wallet amount in brackets', async () => {
+  /** A fee paid in sats is exact only in sats; its fiat figure is a conversion, so it
+   *  reads "~" (blink-wip#2354). */
+  it('leads the Fee row with the approximate display amount, the sats in brackets', async () => {
     const result = await run({ status: 'set', amount: fee11Sats });
 
-    expect(result.feeDisplayText).toBe(`110 ${DisplayCurrency} (11 BTC)`);
+    expect(result.feeDisplayText).toBe(`~ 110 ${DisplayCurrency} (11 BTC)`);
     expect(result.feeErrorCode).toBeUndefined();
   });
 
@@ -149,16 +183,68 @@ describe('useReviewFeeText', () => {
       { leadsWithWalletCurrency: true },
     );
 
-    expect(result.feeDisplayText).toBe(`11 BTC (110 ${DisplayCurrency})`);
+    expect(result.feeDisplayText).toBe(`11 BTC (~ 110 ${DisplayCurrency})`);
   });
 
-  it("brackets a Dollar wallet's fee in dollars, not sats", async () => {
+  it("writes a Dollar wallet's fee paid in dollars as exact, bracketed in dollars", async () => {
+    const result = await run(
+      { status: 'set', amount: toUsdMoneyAmount(3) },
+      { currency: WalletCurrency.Usd },
+    );
+
+    expect(result.feeDisplayText).toBe(`30 ${DisplayCurrency} (9 USD)`);
+  });
+
+  /** A self-custodial Dollar wallet pays its fee in sats, so its fiat figure is converted. */
+  it("marks a Dollar wallet's fee charged in sats with ~, bracketed in sats", async () => {
     const result = await run(
       { status: 'set', amount: fee11Sats },
       { currency: WalletCurrency.Usd },
     );
 
-    expect(result.feeDisplayText).toBe(`110 ${DisplayCurrency} (33 USD)`);
+    expect(result.feeDisplayText).toBe(`~ 110 ${DisplayCurrency} (11 BTC)`);
+  });
+
+  it("leads a Dollar wallet's fee charged in sats with its dollars when the sender typed in them", async () => {
+    const result = await run(
+      { status: 'set', amount: fee11Sats },
+      { currency: WalletCurrency.Usd, leadsWithWalletCurrency: true },
+    );
+
+    expect(result.feeDisplayText).toBe('~ 33 USD (11 BTC)');
+  });
+
+  it.each([PaymentType.Intraledger, PaymentType.Onchain])(
+    'writes a zero %s fee as exact, with no ~',
+    async (paymentType) => {
+      const result = await run({ status: 'set', amount: zeroSatsFee }, { paymentType });
+
+      expect(result.feeDisplayText).toBe(`0 ${DisplayCurrency} (0 BTC)`);
+    },
+  );
+
+  it.each([PaymentType.Lightning, PaymentType.Lnurl])(
+    'keeps the ~ on a zero %s fee, since the route is only estimated',
+    async (paymentType) => {
+      const result = await run({ status: 'set', amount: zeroSatsFee }, { paymentType });
+
+      expect(result.feeDisplayText).toBe(`~ 0 ${DisplayCurrency} (0 BTC)`);
+    },
+  );
+
+  it('keeps the ~ on any fee converted from sats that is not zero', async () => {
+    const result = await run(
+      { status: 'set', amount: fee11Sats },
+      { paymentType: PaymentType.Onchain },
+    );
+
+    expect(result.feeDisplayText).toBe(`~ 110 ${DisplayCurrency} (11 BTC)`);
+  });
+
+  it('writes no ~ when the display currency is sats', async () => {
+    const result = await run({ status: 'set', amount: fee11Sats }, { displayCode: 'SAT' });
+
+    expect(result.feeDisplayText).not.toContain('~');
   });
 
   it("keeps the receipt's fee in display currency and sats, whatever the row leads with", async () => {
@@ -174,7 +260,7 @@ describe('useReviewFeeText', () => {
   it('writes a max fee from its amount and still hands back why the probe failed', async () => {
     const result = await run(failedFee('no route', fee11Sats));
 
-    expect(result.feeDisplayText).toBe(`110 ${DisplayCurrency} (11 BTC)`);
+    expect(result.feeDisplayText).toBe(`~ 110 ${DisplayCurrency} (11 BTC)`);
     expect(result.feeErrorCode).toBe('no route');
   });
 });

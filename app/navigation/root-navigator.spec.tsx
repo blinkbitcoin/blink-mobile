@@ -1,7 +1,7 @@
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { fonts } from '@app/rne-theme/fonts';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import type * as React from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -171,6 +171,10 @@ jest.mock('@app/components/header-back-control/header-back-control', () => {
     headerBackControl: jest.fn(tagged),
     defaultHeaderBack: tagged(),
     suppressedHeaderBack: tagged({ canGoBack: false }),
+    HeaderBackOverlay: ({ children }: { children: React.ReactNode }) => {
+      const { View } = jest.requireActual('react-native');
+      return <View testID="header-back-overlay">{children}</View>;
+    },
   };
 });
 jest.mock('@app/components/header-close-control', () => ({
@@ -667,7 +671,7 @@ describe('RootStack', () => {
       Primary: { headerShown: false, title: LL.PrimaryScreen.title() },
       scanningQRCode: { title: LL.ScanningQRCodeScreen.title(), headerShown: false },
       // The screen leads with its own send icon and destination, so the bar stays bare.
-      sendBitcoinDetails: { title: '' },
+      sendBitcoinDetails: { headerShown: false },
       merchantSelection: { title: LL.MerchantSelectionScreen.title() },
       sendBitcoinConfirmation: { headerShown: false },
       receiveBitcoin: { title: LL.ReceiveScreen.title() },
@@ -1061,8 +1065,22 @@ describe('RootStack', () => {
         (registration(nav, route).component as { displayName?: string }).displayName;
 
       expect(displayNameOf('scanningQRCode')).toBe('OfflineGated(ScanQR)');
-      expect(displayNameOf('sendBitcoinDetails')).toBe('OfflineGated(Stub)');
+      expect(displayNameOf('sendBitcoinDestination')).toBe('OfflineGated(Stub)');
       expect(displayNameOf('unclaimedDepositsScreen')).toBe('OfflineGated(Screen)');
+    });
+
+    /** The arrow stays outside the gate, so the offline notice standing in for the screen
+     *  keeps it. */
+    it('draws the back arrow over the send amount step, outside its offline gate', async () => {
+      const nav = await navigatorFor(<RootStack />);
+      const Component = registration(nav, 'sendBitcoinDetails').component;
+
+      await render(<Component />);
+
+      const overlay = screen.getByTestId('header-back-overlay');
+      expect(within(overlay).getByTestId('offline-gate')).toHaveTextContent(
+        'SendBitcoinDetailsScreen',
+      );
     });
 
     it('puts receive behind both the wind-down gate and the offline gate', async () => {

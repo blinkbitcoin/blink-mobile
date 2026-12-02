@@ -211,6 +211,18 @@ describe('AmountSlider', () => {
 
       expect(onHoldChange.mock.calls).toEqual([[true], [false]]);
     });
+
+    /** Figma's pressed thumb: an 18 thumb inside a ring reaching 20 past it all round. */
+    it('rings the held thumb 20 out all round', async () => {
+      await renderSlider();
+
+      const ring = screen.container
+        .queryAll(() => true)
+        .map((node) => StyleSheet.flatten(node.props.style) as ViewStyle | undefined)
+        .find((style) => style?.position === 'absolute' && style.borderRadius === 29);
+
+      expect(ring).toEqual(expect.objectContaining({ width: 58, height: 58 }));
+    });
   });
 
   describe('screen reader', () => {

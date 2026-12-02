@@ -66,3 +66,61 @@ describe('BlinkErrorBox', () => {
     expect(iconProps(view)).toBeUndefined();
   });
 });
+
+/** The Send error row under the amount: the warning glyph, P3's own 18 line so one line
+ *  fills its 24 slot; one line sits centred, a wrapped one reads left-aligned. The plain
+ *  unfilled line keeps its info look. */
+describe("BlinkErrorBox's centred line", () => {
+  const unfilled = async (centered?: boolean, isWarning?: boolean) => {
+    const view = await renderInMode(
+      'light',
+      <BlinkErrorBox
+        errorMessage="Low funds"
+        filled={false}
+        centered={centered}
+        isWarning={isWarning}
+      />,
+    );
+    const text = view.getByText('Low funds');
+    let row = text.parent;
+    while (row && (row.type as string) !== 'View') row = row.parent;
+    const [icon] = view.container.queryAll((node) =>
+      String(node.props.testID ?? '').startsWith('icon-'),
+    );
+    return {
+      icon: String(icon?.props.testID).replace(/^icon-/, ''),
+      iconColor: icon?.props.color,
+      row: StyleSheet.flatten(row?.props.style),
+      text: StyleSheet.flatten(text.props.style),
+    };
+  };
+
+  /** The text hugs its width rather than filling the row, so the row centres one line with
+   *  its glyph, and a wrapped message keeps a straight left edge. */
+  it('centres the warning glyph and a hugging, left-aligned message on an 18 line', async () => {
+    const { icon, row, text } = await unfilled(true);
+
+    expect(icon).toBe('warning');
+    expect(row.justifyContent).toBe('center');
+    expect(text).toMatchObject({ textAlign: 'left', lineHeight: 18, flexShrink: 1 });
+    expect(text.flex).toBeUndefined();
+  });
+
+  it('draws an alert in the warning colour and an error in the error colour', async () => {
+    const warning = await unfilled(true, true);
+    const error = await unfilled(true);
+
+    expect(warning.iconColor).toBe(light.warning);
+    expect(warning.text.color).toBe(light.warning);
+    expect(error.iconColor).toBe(light.error);
+    expect(error.text.color).toBe(light.error);
+  });
+
+  it('leaves the plain unfilled line as it was', async () => {
+    const { icon, row, text } = await unfilled();
+
+    expect(icon).toBe('info');
+    expect(row.justifyContent).toBe('flex-start');
+    expect(text).toMatchObject({ textAlign: 'left', lineHeight: 20 });
+  });
+});

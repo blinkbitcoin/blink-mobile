@@ -1,8 +1,5 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import type { AccountLevel } from '@app/graphql/level-context';
-import TypesafeI18n from '@app/i18n/i18n-react';
-import { i18nObject } from '@app/i18n/i18n-util';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
+import theme from '@app/rne-theme/theme';
 import {
   AmountInvalidReason,
   type AmountStatus,
@@ -10,175 +7,103 @@ import {
 } from '@app/screens/send-bitcoin-screen/payment-details';
 import { SendBitcoinDetailsExtraInfo } from '@app/screens/send-bitcoin-screen/send-bitcoin-details-extra-info';
 import { ThemeProvider } from '@rn-vui/themed';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
+import type React from 'react';
 
-const mockNavigate = jest.fn();
-let mockFocusCallback: (() => void) | undefined;
-
-jest.mock('@react-navigation/native', () => ({
-  ...jest.requireActual('@react-navigation/native'),
-  useNavigation: () => ({ navigate: mockNavigate }),
-  useFocusEffect: (callback: () => void) => {
-    mockFocusCallback = callback;
-  },
-}));
-
-const mockFormatMoneyAmount = jest.fn(
-  ({ moneyAmount }: { moneyAmount: { amount: number; currency: string } }) =>
-    `${moneyAmount.amount} ${moneyAmount.currency}`,
-);
-jest.mock('@app/hooks/use-display-currency', () => ({
-  useDisplayCurrency: () => ({ formatMoneyAmount: mockFormatMoneyAmount }),
-}));
-
-// Stand-in for the trial limits modal: exposes its props so the screen's wiring
-// (visibility, close, and the before-submit hook) can be driven directly.
-jest.mock('@app/components/upgrade-account-modal', () => {
-  const { Text, TouchableOpacity, View } = jest.requireActual('react-native');
+/** RNTL 14 renders host elements only, so the error box stands in as one that records the
+ *  props it is handed and shows its message. */
+const mockErrorBoxProps = jest.fn();
+jest.mock('@app/components/atomic/blink-error-box', () => {
+  const { Text } = jest.requireActual('react-native');
   return {
-    TrialAccountLimitsModal: ({
-      isVisible,
-      closeModal,
-      beforeSubmit,
-    }: {
-      isVisible: boolean;
-      closeModal: () => void;
-      beforeSubmit: () => void;
-    }) => (
-      <View>
-        <Text>{isVisible ? 'limits-modal-visible' : 'limits-modal-hidden'}</Text>
-        <TouchableOpacity accessibilityLabel="limits-modal-close" onPress={closeModal} />
-        <TouchableOpacity accessibilityLabel="limits-modal-before-submit" onPress={beforeSubmit} />
-      </View>
-    ),
+    BlinkErrorBox: (props: { errorMessage: string }) => {
+      mockErrorBoxProps(props);
+      return <Text testID="blink-error-box">{props.errorMessage}</Text>;
+    },
   };
 });
 
-loadLocale('en');
-const LL = i18nObject('en');
+jest.mock('@app/hooks/use-display-currency', () => ({
+  useDisplayCurrency: () => ({ formatMoneyAmount: () => '$418.90' }),
+}));
 
-const remainingLimit = { amount: 1500, currency: WalletCurrency.Usd, currencyCode: 'USD' };
-const balance = { amount: 200, currency: WalletCurrency.Btc, currencyCode: 'BTC' };
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({
+    LL: {
+      SendBitcoinScreen: {
+        amountExceedsLimit: ({ limit }: { limit: string }) =>
+          `Amount exceeds your remaining daily limit of ${limit}`,
+        amountExceed: ({ balance }: { balance: string }) =>
+          `Amount exceeds your balance of ${balance}`,
+      },
+    },
+  }),
+}));
 
-const limitStatus: AmountStatus = {
+const overLimit: AmountStatus = {
   validAmount: false,
   invalidReason: AmountInvalidReason.InsufficientLimit,
-  remainingLimit,
+  remainingLimit: { amount: 41890, currency: WalletCurrency.Usd, currencyCode: 'USD' },
   limitType: LimitType.Withdrawal,
 };
 
-const renderExtraInfo = async (props: {
-  errorMessage?: string;
-  amountStatus: AmountStatus;
-  currentLevel: AccountLevel;
-}) =>
+const overBalance: AmountStatus = {
+  validAmount: false,
+  invalidReason: AmountInvalidReason.InsufficientBalance,
+  balance: { amount: 41890, currency: WalletCurrency.Usd, currencyCode: 'USD' },
+};
+
+const renderInfo = (props: React.ComponentProps<typeof SendBitcoinDetailsExtraInfo>) =>
   render(
-    <ThemeProvider>
-      <TypesafeI18n locale="en">
-        <SendBitcoinDetailsExtraInfo {...props} />
-      </TypesafeI18n>
+    <ThemeProvider theme={theme}>
+      <SendBitcoinDetailsExtraInfo {...props} />
     </ThemeProvider>,
   );
 
-const limitText = () => LL.SendBitcoinScreen.amountExceedsLimit({ limit: '1500 USD' });
-
+/** The amount step's error is one centred line in the slot under the amount
+ *  (blink-wip#2354); the daily limit's upgrade actions were dropped with the move. */
 describe('SendBitcoinDetailsExtraInfo', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    mockFocusCallback = undefined;
+    mockErrorBoxProps.mockClear();
   });
 
-  it('shows the error message ahead of any amount problem', async () => {
-    await renderExtraInfo({
-      errorMessage: 'Something failed',
-      amountStatus: limitStatus,
-      currentLevel: 'ZERO',
+  it('shows only the message over the daily limit, with no upgrade action', async () => {
+    await renderInfo({ amountStatus: overLimit });
+
+    expect(screen.getAllByTestId('blink-error-box')).toHaveLength(1);
+    expect(screen.getByText('Amount exceeds your remaining daily limit of $418.90')).toBeTruthy();
+    expect(screen.queryByText('Upgrade your account')).toBeNull();
+    expect(screen.queryByText('Increase your limits')).toBeNull();
+  });
+
+  it('draws the error as the centred, unfilled, announced line', async () => {
+    await renderInfo({ amountStatus: overBalance });
+
+    expect(mockErrorBoxProps.mock.lastCall?.[0]).toMatchObject({
+      errorMessage: 'Amount exceeds your balance of $418.90',
+      filled: false,
+      centered: true,
+      announce: true,
     });
-
-    expect(screen.getByText('Something failed')).toBeTruthy();
-    expect(screen.queryByText(limitText())).toBeNull();
-    expect(screen.queryByText('limits-modal-hidden')).toBeNull();
   });
 
-  it('renders nothing for a valid amount', async () => {
-    await renderExtraInfo({ amountStatus: { validAmount: true }, currentLevel: 'ONE' });
+  it("shows a passed error ahead of the amount's own", async () => {
+    await renderInfo({ errorMessage: 'Network error', amountStatus: overBalance });
 
-    expect(screen.toJSON()).toBeNull();
+    expect(screen.getByTestId('blink-error-box')).toHaveTextContent('Network error');
   });
 
-  it('renders nothing when no amount has been entered', async () => {
-    await renderExtraInfo({
+  it('leaves the slot empty for a valid amount', async () => {
+    await renderInfo({ amountStatus: { validAmount: true } });
+
+    expect(screen.queryByTestId('blink-error-box')).toBeNull();
+  });
+
+  it('leaves the slot empty before an amount is entered', async () => {
+    await renderInfo({
       amountStatus: { validAmount: false, invalidReason: AmountInvalidReason.NoAmount },
-      currentLevel: 'ONE',
     });
 
-    expect(screen.toJSON()).toBeNull();
-  });
-
-  it('shows the formatted balance when the amount exceeds it', async () => {
-    await renderExtraInfo({
-      amountStatus: {
-        validAmount: false,
-        invalidReason: AmountInvalidReason.InsufficientBalance,
-        balance,
-      },
-      currentLevel: 'ONE',
-    });
-
-    expect(mockFormatMoneyAmount).toHaveBeenCalledWith({ moneyAmount: balance });
-    expect(
-      screen.getByText(LL.SendBitcoinScreen.amountExceed({ balance: '200 BTC' })),
-    ).toBeTruthy();
-  });
-
-  describe('when the amount exceeds the account limit', () => {
-    it('offers a level zero account to upgrade via the trial limits modal', async () => {
-      await renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'ZERO' });
-
-      expect(mockFormatMoneyAmount).toHaveBeenCalledWith({ moneyAmount: remainingLimit });
-      expect(screen.getByText(limitText())).toBeTruthy();
-      expect(screen.getByText('limits-modal-hidden')).toBeTruthy();
-      expect(screen.queryByText(LL.TransactionLimitsScreen.increaseLimits())).toBeNull();
-
-      await fireEvent.press(screen.getByText(LL.SendBitcoinScreen.upgradeAccountToIncreaseLimit()));
-      expect(screen.getByText('limits-modal-visible')).toBeTruthy();
-
-      await fireEvent.press(screen.getByLabelText('limits-modal-close'));
-      expect(screen.getByText('limits-modal-hidden')).toBeTruthy();
-    });
-
-    it('reopens the modal on refocus only after the modal started a submit', async () => {
-      await renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'ZERO' });
-
-      await act(() => mockFocusCallback?.());
-      expect(screen.getByText('limits-modal-hidden')).toBeTruthy();
-
-      await fireEvent.press(screen.getByLabelText('limits-modal-before-submit'));
-      await act(() => mockFocusCallback?.());
-      expect(screen.getByText('limits-modal-visible')).toBeTruthy();
-
-      // the reopen flag is consumed, so a later refocus after closing keeps it closed
-      await fireEvent.press(screen.getByLabelText('limits-modal-close'));
-      await act(() => mockFocusCallback?.());
-      expect(screen.getByText('limits-modal-hidden')).toBeTruthy();
-    });
-
-    it('sends a level one account to full onboarding to increase limits', async () => {
-      await renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'ONE' });
-
-      expect(screen.queryByText(LL.SendBitcoinScreen.upgradeAccountToIncreaseLimit())).toBeNull();
-
-      await fireEvent.press(screen.getByText(LL.TransactionLimitsScreen.increaseLimits()));
-
-      expect(mockNavigate).toHaveBeenCalledWith('fullOnboardingFlow');
-    });
-
-    it('offers no upgrade action to a level two account', async () => {
-      await renderExtraInfo({ amountStatus: limitStatus, currentLevel: 'TWO' });
-
-      expect(screen.getByText(limitText())).toBeTruthy();
-      expect(screen.queryByText(LL.SendBitcoinScreen.upgradeAccountToIncreaseLimit())).toBeNull();
-      expect(screen.queryByText(LL.TransactionLimitsScreen.increaseLimits())).toBeNull();
-    });
+    expect(screen.queryByTestId('blink-error-box')).toBeNull();
   });
 });

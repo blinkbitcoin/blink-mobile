@@ -2,6 +2,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { isIos } from '@app/utils/helper';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -135,7 +136,9 @@ const useStyles = makeStyles(
       flex: 1,
       color: colors.textOnBackground,
       fontFamily: fonts.regular,
-      lineHeight: 20,
+      /** iOS lays a single-line input's text out from its baseline, so a fixed line height
+       *  only adds room above it and the text sits low; its own font metrics centre it. */
+      ...(isIos ? {} : { lineHeight: 20 }),
       /** No platform padding, so the field's min height and font scale set its size. */
       paddingVertical: 0,
     },

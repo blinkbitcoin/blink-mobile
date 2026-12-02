@@ -720,13 +720,14 @@ describe('SendBitcoinDetailsScreen destination', () => {
     expect(mockCaptured.hero.caption).toBe(caption);
   });
 
-  it('copies the destination to the clipboard on a long press of the caption', async () => {
+  /** A tap, as on review; a username goes with its host, so it pastes as an address. */
+  it('copies the destination, as an address, to the clipboard on a tap of the caption', async () => {
     await renderScreen();
 
-    await act(() => mockCaptured.hero.onCaptionLongPress());
+    await act(() => mockCaptured.hero.onCaptionPress());
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith({
-      content: 'alice',
+      content: `alice@${LN_ADDRESS_HOSTNAME}`,
       message: 'SendBitcoinScreen.copiedDestination',
     });
   });
@@ -1207,7 +1208,7 @@ describe('SendBitcoinDetailsScreen note', () => {
 });
 
 describe('SendBitcoinDetailsScreen extra info and next button', () => {
-  it('passes the amount status and level to the extra info', async () => {
+  it('passes the amount status to the extra info', async () => {
     const amountStatus = { validAmount: false, invalidReason: 'NoAmount' };
     mockIsValidAmount.mockReturnValue(amountStatus);
 
@@ -1216,7 +1217,6 @@ describe('SendBitcoinDetailsScreen extra info and next button', () => {
     expect(mockCaptured.extraInfo).toEqual({
       errorMessage: undefined,
       amountStatus,
-      currentLevel: 'ONE',
     });
   });
 

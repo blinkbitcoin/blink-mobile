@@ -3,7 +3,7 @@ import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
@@ -16,6 +16,14 @@ jest.mock('@app/components/atomic/blink-icon', () => ({
 import { NoteInput } from '@app/components/note-input/note-input';
 
 loadLocale('en');
+
+let mockIsIos = false;
+jest.mock('@app/utils/helper', () => ({
+  ...jest.requireActual('@app/utils/helper'),
+  get isIos() {
+    return mockIsIos;
+  },
+}));
 
 const renderNote = async (ui: React.ReactElement) =>
   render(
@@ -103,5 +111,31 @@ describe('NoteInput', () => {
 
     expect(focus).toHaveBeenCalledTimes(1);
     focus.mockRestore();
+  });
+});
+
+/** iOS lays a single-line input out from its baseline, so a fixed line height pushes the
+ *  text below the field's centre; there the font's own metrics set the line. */
+describe('NoteInput text line', () => {
+  const renderEditableNote = () =>
+    renderNote(<NoteInput editable value="" onChangeText={jest.fn()} />);
+  const inputStyle = () => StyleSheet.flatten(screen.getByTestId('add-note').props.style);
+
+  afterEach(() => {
+    mockIsIos = false;
+  });
+
+  it('keeps a 20 line on Android', async () => {
+    await renderEditableNote();
+
+    expect(inputStyle()).toEqual(expect.objectContaining({ lineHeight: 20, paddingVertical: 0 }));
+  });
+
+  it('sets no line height on iOS', async () => {
+    mockIsIos = true;
+    await renderEditableNote();
+
+    expect(inputStyle().lineHeight).toBeUndefined();
+    expect(inputStyle().paddingVertical).toBe(0);
   });
 });

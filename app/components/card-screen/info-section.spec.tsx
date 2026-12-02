@@ -33,22 +33,20 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
+/** Records the props each row is handed, since only host elements are rendered. */
+const mockInfoRowProps = jest.fn();
 jest.mock('@app/components/card-screen/info-row', () => ({
-  InfoRow: ({
-    label,
-    value,
-    valueColor,
-  }: {
-    label: string;
-    value: string;
-    valueColor?: string;
-  }) => (
-    <View testID={`info-row-${label}`}>
-      <RNText testID={`label-${label}`}>{label}</RNText>
-      <RNText testID={`value-${label}`}>{value}</RNText>
-      {valueColor && <RNText testID={`value-color-${label}`}>{valueColor}</RNText>}
-    </View>
-  ),
+  InfoRow: (props: { label: string; value: string; valueColor?: string }) => {
+    mockInfoRowProps(props);
+    const { label, value, valueColor } = props;
+    return (
+      <View testID={`info-row-${label}`}>
+        <RNText testID={`label-${label}`}>{label}</RNText>
+        <RNText testID={`value-${label}`}>{value}</RNText>
+        {valueColor && <RNText testID={`value-color-${label}`}>{valueColor}</RNText>}
+      </View>
+    );
+  },
 }));
 
 describe('InfoSection', () => {
@@ -65,6 +63,18 @@ describe('InfoSection', () => {
       const { toJSON } = await render(<InfoSection {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
+    });
+
+    /** Send's review card stands on its own, untitled as drawn (blink-wip#2354). */
+    it('draws no title row without a title', async () => {
+      const { title: _title, ...untitled } = defaultProps;
+      await render(<InfoSection {...untitled} />);
+
+      expect(
+        screen.container
+          .queryAll((node: ReactTestInstance) => node.type === 'Text')
+          .map((text) => text.props.children),
+      ).toEqual(['Amount', '-$12.50', 'Time', 'Jan 30, 10:58 AM']);
     });
 
     it('displays the section title', async () => {
@@ -298,6 +308,31 @@ describe('InfoSection', () => {
       expect(
         cardStyle(screen.container.queryAll((node) => node.type === 'View'))?.borderWidth,
       ).toBeUndefined();
+    });
+  });
+
+  /** Send review asks for caption labels; every other section keeps the rows' own. */
+  describe('label style', () => {
+    /** The props of the rows the last render drew, one per item. */
+    const rowProps = () =>
+      mockInfoRowProps.mock.calls.slice(-defaultProps.items.length).map(([props]) => props);
+
+    it('hands every row a regular label in the colour given', async () => {
+      await render(<InfoSection {...defaultProps} isLabelRegular labelColor="#E9E8E8" />);
+
+      expect(rowProps()).toEqual([
+        expect.objectContaining({ isLabelRegular: true, labelColor: '#E9E8E8' }),
+        expect.objectContaining({ isLabelRegular: true, labelColor: '#E9E8E8' }),
+      ]);
+    });
+
+    it("leaves the rows' own label style by default", async () => {
+      await render(<InfoSection {...defaultProps} />);
+
+      for (const props of rowProps()) {
+        expect(props.isLabelRegular).toBeUndefined();
+        expect(props.labelColor).toBeUndefined();
+      }
     });
   });
 });

@@ -12,6 +12,13 @@ type BlinkErrorBoxProps = {
   /** The unfilled variant is a bare left-aligned line, for an error that sits right above the
    *  field it is about (which carries the red outline) rather than in a box of its own. */
   filled?: boolean;
+  /** Unfilled only: the Send error row under the amount, with the warning glyph at P3's own
+   *  18 line, so one line fills the 24 slot as drawn. One line sits centred; a message that
+   *  wraps reads left-aligned. */
+  centered?: boolean;
+  /** Unfilled only: draws the line in the warning colour, for an alert rather than an
+   *  error, as Send's slot does for its amber advisories. */
+  isWarning?: boolean;
   /** Speaks the error as it appears, for an error that shows without moving focus. Off by
    *  default, since a screen that opens with an error is already read. */
   announce?: boolean;
@@ -21,6 +28,8 @@ export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({
   errorMessage,
   noIcon,
   filled = true,
+  centered = false,
+  isWarning = false,
   announce = false,
 }) => {
   const {
@@ -30,12 +39,22 @@ export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({
   useAccessibilityAnnouncement(announce ? errorMessage : undefined);
 
   if (!filled) {
+    const lineColor = isWarning ? colors.warning : colors.error;
     return (
-      <View style={styles.unfilledContainer}>
+      <View style={[styles.unfilledContainer, centered && styles.centeredContainer]}>
         {!noIcon && (
-          <BlinkIcon name="info" size={16} color={colors.error} style={styles.unfilledIcon} />
+          <BlinkIcon
+            name={centered ? 'warning' : 'info'}
+            size={16}
+            color={lineColor}
+            style={styles.unfilledIcon}
+          />
         )}
-        <Text style={styles.unfilledText} type="p3" color={colors.error}>
+        <Text
+          style={[styles.unfilledText, centered && styles.centeredText]}
+          type="p3"
+          color={lineColor}
+        >
           {errorMessage}
         </Text>
       </View>
@@ -84,5 +103,13 @@ const useStyles = makeStyles(({ colors }) => ({
     flexShrink: 1,
     textAlign: 'left',
     lineHeight: 20,
+  },
+  centeredContainer: {
+    justifyContent: 'center',
+  },
+  /** Left-aligned and hugging its text, so one line sits centred with its glyph and a
+   *  wrapped message reads from a straight left edge. */
+  centeredText: {
+    lineHeight: 18,
   },
 }));
