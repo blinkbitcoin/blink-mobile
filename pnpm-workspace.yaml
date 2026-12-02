@@ -36,7 +36,26 @@ overrides:
   # declares) is past it; bolt11 (and lnurl-pay through it) still asks for 6.x.
   'bolt11>bitcoinjs-lib': '^6.1.8'
   '@react-native/codegen': '0.88.1'
-  'protobufjs': '>=7.5.5'
+  # High advisories (pnpm audit --audit-level=high, the shared check:audit), each
+  # lifted only within its own major. Most are build-time helpers native modules pull
+  # in (nfc-manager's and bootsplash's config tooling, Metro, React Native devtools);
+  # secp256k1 (private key extraction over ECDH, GHSA-584q-6j8j-r5pm) and base-x
+  # (homograph bypass, 4.0.0 only) are crypto code inside @blinkbitcoin/blink-client.
+  'protobufjs@>=8 <8.6.6': '^8.6.6'
+  'protobufjs@<7.5.5': '^7.5.5'
+  '@grpc/grpc-js@<1.13.6': '^1.13.6'
+  '@xmldom/xmldom@<0.8.15': '^0.8.15'
+  'minimatch@>=3 <3.1.4': '^3.1.4'
+  'brace-expansion@<1.1.20': '^1.1.20'
+  'tar-fs@>=2 <2.1.4': '^2.1.4'
+  'tar-fs@>=3 <3.1.1': '^3.1.1'
+  'browserslist@<4.28.7': '^4.28.7'
+  'picomatch@<2.3.2': '^2.3.2'
+  'ws@>=7 <7.5.14': '^7.5.14'
+  'lodash@<4.18.1': '^4.18.1'
+  'sjcl@<1.0.9': '^1.0.9'
+  'secp256k1@>=4 <4.0.4': '^4.0.4'
+  'base-x@4.0.0': '^4.0.1'
   # >=0.8.0: draft75/76 frame parsing corrupts messages or crashes a server (critical
   # advisory GHSA-v36f-rjg3-3v46). Reached through the Firebase JS SDK's realtime
   # database (faye-websocket), which the app never opens; the override clears the audit.
@@ -50,6 +69,24 @@ overrides:
   '@react-native/jest-preset>babel-jest': '^30.5.2'
   '@react-native/jest-preset>jest-environment-node': '^30.5.2'
   '@react-native/jest-preset>@jest/create-cache-key-function': '^30.5.1'
+
+# Advisories pnpm audit accepts, each with why it cannot be lifted yet.
+auditConfig:
+  ignoreGhsas:
+    # decode-uri-component <=0.5.0, denial of service through quadratic replacement of
+    # percent-encoded runs. Reached through js-lnurl > query-string 6, which require()s
+    # it; the fixed 0.5.1 is ESM-only, so an override would hand query-string a module
+    # namespace instead of the function and break LNURL parsing. Lift it with js-lnurl
+    # or a query-string that loads the ESM build. Reachability and impact:
+    # docs/dependency-holds.md, "Accepted audit advisories".
+    - GHSA-qr28-fpjm-wq7f
+    # sharp 0.32, advisories in its bundled libvips, libheif and librsvg. Only
+    # react-native-bootsplash's asset generator (pnpm splash) loads it, by hand, on the
+    # app's own logo; it is not in the app. The fixed 0.35 ships libvips as an
+    # LGPL-3.0-or-later package, which the license allowlist does not include.
+    - GHSA-f88m-g3jw-g9cj
+    - GHSA-rgj7-g3m4-5g8c
+    - GHSA-wq5f-xc86-pv6w
 
 # Dependency install scripts pnpm may run (it blocks every one not listed).
 # true: the app needs what the script produces. false: the script only prints
@@ -89,6 +126,9 @@ patchedDependencies:
   '@rn-vui/base@5.1.10': patches/@rn-vui__base@5.1.10.patch
   '@rn-vui/themed@5.1.10': patches/@rn-vui__themed@5.1.10.patch
   'react-native-camera-kit@18.0.1': patches/react-native-camera-kit@18.0.1.patch
+  # npm's 6.0.0 plus the hieuvp/react-native-fingerprint-scanner commit 9cecc0d the app
+  # used to install from GitHub (Android module and build fixes, the split JS sources)
+  # and blink's own fixes: the same files, from the registry, as check-lockfile requires.
   'react-native-fingerprint-scanner@6.0.0': patches/react-native-fingerprint-scanner@6.0.0.patch
   'react-native-image-picker@7.1.2': patches/react-native-image-picker@7.1.2.patch
   'react-native-modal@13.0.2': patches/react-native-modal@13.0.2.patch

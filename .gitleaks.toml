@@ -19,4 +19,5 @@ paths = [
 [[allowlists]]
 description = "Not secrets: the earn quiz's 'privateKey' section named next to its artwork file"
 regexTarget = "line"
-regexes = ['''\['privateKey', '302-03-private-key\.svg'\]''']
+# Either quote style: the history has the line before and after Biome's single quotes.
+regexes = ['''\[["']privateKey["'], ["']302-03-private-key\.svg["']\]''']

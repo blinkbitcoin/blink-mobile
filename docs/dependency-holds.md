@@ -40,9 +40,44 @@ Last reviewed: 2026-12-01.
 | `@babel/core`, `@babel/runtime`                                 | 7                     | 8                     | Metro needs Babel 7.                                                                                                                  |
 | `@biomejs/biome`, `oxlint`, `knip`, `lefthook`, `@commitlint/*` | shared-workflows pins | —                     | Move only with the shared-workflows pin; `pnpm exec check-contract` fails otherwise.                                                  |
 
-## Stale tooling
+## Accepted audit advisories
 
-`pnpm deps:check` (`@rnx-kit/align-deps`, configured under `rnx-kit` in
-package.json) no longer matches this project: it expects Jest 29,
-`react-test-renderer` and caret ranges throughout, and nothing (CI, `make ci`, the
-hooks) runs it. Remove it or bring its profile up to date.
+`check:audit` (`pnpm audit --audit-level=high --prod`) fails on any high advisory in a
+production dependency. One cannot be lifted yet; it is listed under
+`auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, which is the only place to add one.
+
+### GHSA-qr28-fpjm-wq7f: decode-uri-component, denial of service
+
+- **What:** `decode-uri-component` up to 0.5.0 decodes runs of percent-encoded bytes in
+  quadratic time, so a long crafted string keeps the JavaScript thread busy.
+- **Path:** `js-lnurl` 0.6.0 → `query-string` 6 → `decode-uri-component` 0.2.2.
+  `getParams()` (used in `app/screens/send-bitcoin-screen/payment-destination/lnurl.ts`)
+  bech32-decodes the LNURL and passes the URL's query string to `query-string.parse`.
+- **Reachable:** yes, with input a stranger controls. `js-lnurl` accepts LNURLs up to
+  20,000 characters. A QR code holds at most about 4,300, which bounds a scanned code
+  to a short stall; a pasted LNURL or a `lightning:` deep link can carry the full length
+  and freeze the UI for seconds.
+- **Impact:** a temporary freeze of the app on the device that opened the code. No funds,
+  keys or data are exposed, and restarting the app recovers.
+- **Why not lifted:** the fixed 0.5.1 is ESM-only, and `query-string` 6 loads it with
+  `require()`; an override would hand it a module namespace instead of the function and
+  break every LNURL. `query-string` 7 is still CommonJS but
+  depends on the same vulnerable 0.2 line, and 8 and later are ESM-only.
+- **Ways out:** update or replace `js-lnurl` (its last release keeps `query-string` 6);
+  `pnpm patch` `query-string` to decode with `decodeURIComponent` (plus its own fallback
+  for malformed input); or cap the LNURL length before `getParams()`. Then drop the
+  entry from `ignoreGhsas`.
+
+### GHSA-f88m-g3jw-g9cj, GHSA-rgj7-g3m4-5g8c, GHSA-wq5f-xc86-pv6w: sharp 0.32
+
+- **What:** vulnerabilities in the image libraries sharp 0.32 bundles (libvips, libheif,
+  librsvg), triggered by crafted images.
+- **Path:** `react-native-bootsplash` → `sharp`. Only bootsplash's asset generator
+  (`pnpm splash`) loads it, run by a developer on the app's own logo. It is not part of
+  the app bundle or the native builds.
+- **Impact:** none for users; a developer would have to feed the generator a crafted image.
+- **Why not lifted:** sharp 0.35 fixes them but ships libvips as a separate
+  LGPL-3.0-or-later package, which the organisation's license allowlist does not accept.
+  Allowing it (`check-licenses --allow LGPL-3.0-or-later`) is a licensing decision; with
+  it, the override `'sharp@<0.35.5': '^0.35.5'` lifts all three (0.35 runs every
+  operation the generator uses).

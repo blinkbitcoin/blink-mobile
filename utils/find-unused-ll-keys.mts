@@ -20,7 +20,10 @@ type ObjectLiteral = Parameters<typeof isObjectLiteralExpression>[0] & {
 
 const LOCALE_FILE = 'app/i18n/en/index.ts';
 
-function extractKeysFromObjectLiteral(objLiteral: ObjectLiteral, keyPath: string[] = []): string[] {
+export function extractKeysFromObjectLiteral(
+  objLiteral: ObjectLiteral,
+  keyPath: string[] = [],
+): string[] {
   let keys: string[] = [];
 
   for (const property of objLiteral.properties) {
@@ -41,9 +44,13 @@ function extractKeysFromObjectLiteral(objLiteral: ObjectLiteral, keyPath: string
   return keys;
 }
 
-function parseLocalizationFile(filePath: string): string[] {
+// The api is a parameter only so the test can reach the no-project guard:
+// TypeScript 7 throws from createSnapshot itself for any real file it cannot place.
+export function parseLocalizationFile(
+  filePath: string,
+  api: Pick<API, 'createSnapshot' | 'close'> = new API({ cwd: process.cwd() }),
+): string[] {
   const file = path.resolve(filePath).replaceAll('\\', '/');
-  const api = new API({ cwd: process.cwd() });
   try {
     const snapshot = api.createSnapshot({ openFiles: [file] });
     const sourceFile = snapshot.getDefaultProjectForFile(file)?.program.getSourceFile(file);
@@ -70,7 +77,7 @@ function parseLocalizationFile(filePath: string): string[] {
   }
 }
 
-function scanDirectory(directory: string, callback: (filePath: string) => void): void {
+export function scanDirectory(directory: string, callback: (filePath: string) => void): void {
   for (const file of fs.readdirSync(directory)) {
     const fullPath = path.join(directory, file);
     if (fs.statSync(fullPath).isDirectory()) {
@@ -81,11 +88,11 @@ function scanDirectory(directory: string, callback: (filePath: string) => void):
   }
 }
 
-function findUnusedKeys(): void {
-  const localizationKeys = parseLocalizationFile(LOCALE_FILE);
+export function findUnusedKeys(localeFile: string, sourceDirectory: string): string[] {
+  const localizationKeys = parseLocalizationFile(localeFile);
   const usedKeys = new Set<string>();
 
-  scanDirectory('app', (filePath) => {
+  scanDirectory(sourceDirectory, (filePath) => {
     const fileContent = fs.readFileSync(filePath, 'utf8');
     for (const key of localizationKeys) {
       // A call to the key with any arguments, through each name the app reads LL by.
@@ -100,15 +107,17 @@ function findUnusedKeys(): void {
     }
   });
 
-  const unusedKeys = localizationKeys
-    .filter((key) => !usedKeys.has(key))
-    .filter((key) => key.includes('.'))
-    // sections that have complex logic and not via LL.xxx in code
-    .filter((key) => !key.includes('EarnScreen'))
-    .filter((key) => !key.includes('NotificationSettingsScreen'));
-
-  // biome-ignore lint/suspicious/noConsole: the CLI script's output is this report
-  console.log('Unused Keys:', unusedKeys);
+  return (
+    localizationKeys
+      .filter((key) => !usedKeys.has(key))
+      .filter((key) => key.includes('.'))
+      // sections that have complex logic and not via LL.xxx in code
+      .filter((key) => !key.includes('EarnScreen'))
+      .filter((key) => !key.includes('NotificationSettingsScreen'))
+  );
 }
 
-findUnusedKeys();
+if (import.meta.main) {
+  // biome-ignore lint/suspicious/noConsole: the CLI script's output is this report
+  console.log('Unused Keys:', findUnusedKeys(LOCALE_FILE, 'app'));
+}

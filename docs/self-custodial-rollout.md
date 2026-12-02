@@ -10,7 +10,7 @@ the rest require scripted manual or QA verification.
 
 ## Pre-merge gate (CI / scripted)
 
-- `pnpm check-code` clean (TypeScript, ESLint, i18n freshness, GraphQL schema).
+- `make check-code` clean (types, lint, format, unused code, spelling).
 - `pnpm test` full suite green.
 - `pnpm update-translations` run on the merge branch — `app/i18n/i18n-types.ts`
   must be in sync with `app/i18n/raw-i18n/source/en.json` (FR-NFR17).

@@ -9,7 +9,7 @@
     "app/i18n/i18n-*"
   ],
   // System tools the scripts call, not packages.
-  "ignoreBinaries": ["watchman", "mise", "adb", "pod"],
+  "ignoreBinaries": ["watchman", "adb", "pod", "typos", "make"],
   "ignoreDependencies": [
     // @react-native/babel-preset's transform-runtime imports its helpers into the bundle.
     "@babel/runtime",

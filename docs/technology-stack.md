@@ -184,7 +184,7 @@ pnpm ios            # Run on iOS
 pnpm test           # Unit tests
 
 # Code quality
-pnpm check-code     # Lint + type check
+make check-code     # Types, lint, format, unused code, spelling
 pnpm check:lint         # ESLint
 pnpm check:types          # TypeScript check
 

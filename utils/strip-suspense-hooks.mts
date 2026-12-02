@@ -23,7 +23,7 @@ const HOOK =
 const RESULT_TYPE =
   /^export type (\w+)SuspenseQueryHookResult = ReturnType<typeof use\w+SuspenseQuery>;\n/gm;
 
-const strip = (file: string): void => {
+export const strip = (file: string): void => {
   const source = fs.readFileSync(file, 'utf8');
   const hooks = source.match(HOOK)?.length ?? 0;
   const resultTypes = source.match(RESULT_TYPE)?.length ?? 0;
@@ -42,6 +42,10 @@ const strip = (file: string): void => {
 };
 
 // Only generated.ts carries hooks; any other path is left alone.
-for (const file of process.argv.slice(2).map((arg) => path.resolve(arg))) {
-  if (file === GENERATED) strip(file);
-}
+export const run = (args: readonly string[], generated: string = GENERATED): void => {
+  for (const file of args.map((arg) => path.resolve(arg))) {
+    if (file === generated) strip(file);
+  }
+};
+
+if (import.meta.main) run(process.argv.slice(2));

@@ -1,7 +1,9 @@
 {
   "testSiblings": {
     "sources": {
-      "app/**/*.{ts,tsx}": [".spec.ts", ".spec.tsx"]
+      "app/**/*.{ts,tsx}": [".spec.ts", ".spec.tsx"],
+      "scripts/*.mts": [".test.mts"],
+      "utils/*.{mts,ts}": [".test.mts"]
     },
     "exclude": [
       "app/graphql/generated.*",
@@ -16,5 +18,9 @@
       "**/*.spec.ts",
       "**/*.spec.tsx"
     ]
+  },
+  "testScripts": {
+    "sources": ["scripts/*.mts", "utils/*.mts", "utils/*.ts"],
+    "tests": ["scripts/*.test.mts", "utils/*.test.mts"]
   }
 }

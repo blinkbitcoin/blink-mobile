@@ -418,7 +418,7 @@ Deep reviews label structural findings by principle, and authors answer per-prin
       `pnpm patch-commit <that directory>`; it writes `patches/<pkg>@<version>.patch`
       and the `pnpm-workspace.yaml` entry. A version bump means re-running both steps,
       since the old key no longer matches and `pnpm install` fails.
-- [ ] Audit fixes via `overrides` in `pnpm-workspace.yaml` (#3833); run `pnpm deps:check` for RN ecosystem
+- [ ] Audit fixes via `overrides` in `pnpm-workspace.yaml` (#3833), each lifted within its major; an advisory that cannot be lifted goes in `auditConfig.ignoreGhsas` with its reason
       alignment.
 - [ ] New env vars: consider R8 embedding/extractability before adding secrets (#3877).
 

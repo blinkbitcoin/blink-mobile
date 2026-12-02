@@ -9,6 +9,11 @@ process.env.NODE_ENV = 'test';
 
 const config: Config = {
   preset: '@react-native/jest-preset',
+  // Some suites leave timers or handles behind; exit when the run is done (was --forceExit
+  // on the command line, so the package scripts match the shared ones).
+  forceExit: true,
+  // json-summary feeds check-coverage-empty (a file with no statements reads as 0%).
+  coverageReporters: ['clover', 'json', 'json-summary', 'lcov', 'text'],
   setupFiles: [
     './node_modules/@react-native/jest-preset/jest/setup.js',
     './node_modules/react-native-gesture-handler/jestSetup.js',

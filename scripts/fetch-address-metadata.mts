@@ -48,13 +48,15 @@ type NormalizedCountry = {
   subNames?: string[];
 };
 
-const fetchJSON = async <T,>(url: string): Promise<T> => {
-  const response = await fetch(url);
+type FetchFn = (url: string) => Promise<Response>;
+
+export const fetchJSON = async <T,>(url: string, fetchFn: FetchFn = fetch): Promise<T> => {
+  const response = await fetchFn(url);
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
   return (await response.json()) as T;
 };
 
-const normalizeCountry = ({
+export const normalizeCountry = ({
   key,
   name,
   fmt,
@@ -85,13 +87,16 @@ const normalizeCountry = ({
   return normalized;
 };
 
-const fetchAllCountries = async (countryCodes: string[]): Promise<RawCountry[]> => {
+export const fetchAllCountries = async (
+  countryCodes: string[],
+  fetchFn: FetchFn = fetch,
+): Promise<RawCountry[]> => {
   const results: RawCountry[] = [];
 
   for (let offset = 0; offset < countryCodes.length; offset += BATCH_SIZE) {
     const batch = countryCodes.slice(offset, offset + BATCH_SIZE);
     const batchResults = await Promise.all(
-      batch.map((code) => fetchJSON<RawCountry>(`${API_BASE_URL}/${code}`)),
+      batch.map((code) => fetchJSON<RawCountry>(`${API_BASE_URL}/${code}`, fetchFn)),
     );
     results.push(...batchResults);
 
@@ -103,17 +108,24 @@ const fetchAllCountries = async (countryCodes: string[]): Promise<RawCountry[]> 
   return results;
 };
 
-const main = async () => {
+export const main = async ({
+  fetchFn = fetch,
+  outputPath = OUTPUT_PATH,
+}: {
+  fetchFn?: FetchFn;
+  outputPath?: string;
+} = {}) => {
   console.log('Fetching country list...');
-  const root = await fetchJSON<{ countries: string }>(API_BASE_URL);
+  const root = await fetchJSON<{ countries: string }>(API_BASE_URL, fetchFn);
   const countryCodes = root.countries.split('~');
 
   console.log(`Fetching metadata for ${countryCodes.length} countries...`);
-  const rawCountries = await fetchAllCountries(countryCodes);
+  const rawCountries = await fetchAllCountries(countryCodes, fetchFn);
 
   console.log('Fetching fallback (ZZ)...');
   const fetchedFallback = await fetchJSON<Partial<RawCountry>>(
     `${API_BASE_URL}/${FALLBACK_COUNTRY_CODE}`,
+    fetchFn,
   );
   const rawFallback: RawCountry = {
     ...fetchedFallback,
@@ -131,11 +143,13 @@ const main = async () => {
     countries,
   };
 
-  fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(output, null, 2)}\n`);
-  console.log(`Done! ${Object.keys(countries).length} countries → ${OUTPUT_PATH}`);
+  fs.writeFileSync(outputPath, `${JSON.stringify(output, null, 2)}\n`);
+  console.log(`Done! ${Object.keys(countries).length} countries → ${outputPath}`);
 };
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

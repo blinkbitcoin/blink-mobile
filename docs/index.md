@@ -120,7 +120,7 @@ pnpm android         # or pnpm ios
 ### Before Committing
 
 ```bash
-pnpm check-code      # Lint + type check
+make check-code      # Types, lint, format, unused code, spelling
 pnpm test            # Unit tests
 ```
 

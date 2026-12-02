@@ -1,9 +1,6 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
-// These packages ship CommonJS without an exports map: Node's ES-module loader
-// cannot see their named exports (and rejects "@apollo/client/utilities" as a
-// directory), so they load through require, typed as their imports would be.
 const require = createRequire(import.meta.url);
 const { gql } = require('@apollo/client') as typeof import('@apollo/client');
 const { addTypenameToDocument } =
@@ -12,15 +9,22 @@ const { gqlPluckFromCodeStringSync } =
   require('@graphql-tools/graphql-tag-pluck') as typeof import('@graphql-tools/graphql-tag-pluck');
 const { print: printGql } = require('graphql') as typeof import('graphql');
 
-const filepath = 'app/graphql/generated.ts';
+/** Plucks the gql documents from `source` (skipping @client ones) and prints them with __typename added. */
+export function buildGql(filepath: string, source: string): string {
+  const result = gqlPluckFromCodeStringSync(filepath, source);
+  const asStr = result
+    .filter((item: { body: string }) => !item.body.includes('@client'))
+    .map((item: { body: string }) => `${item.body}\n\n`)
+    .sort()
+    .join('');
 
-const result = gqlPluckFromCodeStringSync(filepath, fs.readFileSync(filepath, 'utf8'));
-const asStr = result
-  .filter((item: { body: string }) => !item.body.includes('@client'))
-  .map((item: { body: string }) => `${item.body}\n\n`)
-  .sort()
-  .join('');
+  return printGql(addTypenameToDocument(gql(asStr)));
+}
 
-const withTypename = printGql(addTypenameToDocument(gql(asStr)));
+export function createGql(filepath: string, outputPath: string): void {
+  fs.writeFileSync(outputPath, buildGql(filepath, fs.readFileSync(filepath, 'utf8')));
+}
 
-fs.writeFileSync('app/graphql/generated.gql', withTypename);
+if (import.meta.main) {
+  createGql('app/graphql/generated.ts', 'app/graphql/generated.gql');
+}

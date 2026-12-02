@@ -7,5 +7,5 @@ Blink is an open source project and so contributions to this repository are welc
 1. Fork our repository.
 2. Create a branch in your forked repository.
 3. Make the required code changes.
-4. Ensure you run `pnpm check-code` and run the fix commands if necessary.
+4. Ensure you run `make check-code` and run the fix commands if necessary.
 5. Open a pull request from your forked branch to main branch of the blink-mobile repository.
