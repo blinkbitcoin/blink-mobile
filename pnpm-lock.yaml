@@ -254,6 +254,7 @@ patchedDependencies:
   react-native-securerandom@1.0.1: ab805cf7f69c8878392d974880f4239b7ec6c8af1d7063aeae91b481bf85b341
   react-native-share@12.3.1: b90621e1c285e0753772f179c7333bb8257e11f31929fe621552456e45538ca2
   react-native-text-size-latest@1.9.0: edec2ee769872d0913ca0a899956dca794da23aad20f2459fbbda4eb5ce94710
+  react-native-webview@14.0.1: 580324a646ccfdcd2266728b35f8c4943b65f3084babadbb053154bb77f0590f
   rn-qr-generator@1.4.5: 209d24606d04396ca0932ba002b54c7dc97990150bad56ce2a96be8278933ae7
   typesafe-i18n@5.27.1: 895b219fed5e05e690093df7471118bbe6506bfed0f648fb52e977aafed5d635
   uniffi-bindgen-react-native@0.29.3-1: b8915f904b1a781cef3e951f38d23f1b9107a8e2724688c519bf02c6bc237143
@@ -278,11 +279,11 @@ importers:
         specifier: 0.22.0
         version: 0.22.0(patch_hash=f0ff53aeff12045e569198aa4eff2d0b458e6ff9c3c3a605d5d73524cb6daaac)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@formatjs/intl-getcanonicallocales':
-        specifier: ^2.3.0
-        version: 2.5.6
+        specifier: ^3.4.2
+        version: 3.4.2
       '@formatjs/intl-locale':
-        specifier: ^3.4.5
-        version: 3.4.6
+        specifier: ^5.5.2
+        version: 5.5.2
       '@formatjs/intl-numberformat':
         specifier: ^9.2.4
         version: 9.2.4
@@ -536,8 +537,8 @@ importers:
         specifier: ^0.1.11
         version: 0.1.11
       react-native-webview:
-        specifier: 13.16.1
-        version: 13.16.1(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+        specifier: 14.0.1
+        version: 14.0.1(patch_hash=580324a646ccfdcd2266728b35f8c4943b65f3084babadbb053154bb77f0590f)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-worklets:
         specifier: 0.14.0
         version: 0.14.0(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)
@@ -569,6 +570,9 @@ importers:
       '@babel/core':
         specifier: ^7.29.16
         version: 7.29.16(supports-color@8.1.1)
+      '@babel/plugin-transform-class-static-block':
+        specifier: ^7.29.14
+        version: 7.29.14(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
       '@babel/runtime':
         specifier: ^7.29.16
         version: 7.29.16
@@ -805,6 +809,12 @@ packages:
     resolution: {integrity: sha512-ilAZCdOOlOVA7dQbaFNw2f/59p6GW33NxTopc3DvEE3efp3ZXTrGX/yZScaKw8/vd9bq31Ag0EcXiLw32bAgJg==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
+  '@babel/helper-create-class-features-plugin@7.29.16':
+    resolution: {integrity: sha512-WtgkoMdh0RChZDUirmEzuMRHzswXUyIIiq13tHBgP0mvYuaDWlMK73vsatiba0Q1dsxWCeIceg9q8GE5GynFlw==}
+    engines: {node: '>=6.9.0'}
+    peerDependencies:
+      '@babel/core': ^7.0.0
+
   '@babel/helper-create-class-features-plugin@7.29.7':
     resolution: {integrity: sha512-IY3ZD9Tmooqr3TUhc3DUWxiuo8xx1DWLhd5M7hQ+ZWJamqM2BbalrBJb2MisSLoYorOj75U03qULCxQTY9r3hg==}
     engines: {node: '>=6.9.0'}
@@ -829,6 +839,10 @@ packages:
   '@babel/helper-globals@8.0.6':
     resolution: {integrity: sha512-OdnA/N52LhzFpeUuVz5YGuSWjc7TPHiFmVYZbPlSgExocO2GwbxVpSni9MVs5wwW+wZ4kPuwBEBN9pIPDYz1mA==}
     engines: {node: ^22.18.0 || >=24.11.0}
+
+  '@babel/helper-member-expression-to-functions@7.29.14':
+    resolution: {integrity: sha512-FuTSn8mXKAP+aHXnbkCYQsQAdlEIJptEutwc2NaPd28hyVqsjRDmBnI2EPJX6HCodKIqOHfayQHqtxQCkqwthA==}
+    engines: {node: '>=6.9.0'}
 
   '@babel/helper-member-expression-to-functions@7.29.7':
     resolution: {integrity: sha512-j+7JYmk1JYDtACIGj0QJqqWZjoUpMoEikQGADMaHgCMCSDqd2+P32rfcibUNrGOMWrlzK1WJBdxrB3JJQZwWtg==}
@@ -860,6 +874,12 @@ packages:
 
   '@babel/helper-remap-async-to-generator@7.27.1':
     resolution: {integrity: sha512-7fiA521aVw8lSPeI4ZOD3vRFkoqkJcS+z4hFo82bFSH/2tNd6eJ5qCVMS5OzDmZh/kaHQeBaeyxK6wljcPtveA==}
+    engines: {node: '>=6.9.0'}
+    peerDependencies:
+      '@babel/core': ^7.0.0
+
+  '@babel/helper-replace-supers@7.29.16':
+    resolution: {integrity: sha512-dO04oKhF0qDY0xnuZPF8t34lYkuhimqJ4skwGHEPPAmtxMKH2KS5lGdIbFrgz5tQPWqtyPMBbHfpyJLQacpE1Q==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0
@@ -1067,6 +1087,12 @@ packages:
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
+
+  '@babel/plugin-transform-class-static-block@7.29.14':
+    resolution: {integrity: sha512-4rr6WKSu9DzMYpcTlbjHw6hFRk0Gkys3D54mqNE4tOyYQFOTrf3RBhntYH62ec/fbvgGEVATh5cqGZjM2Yc3gw==}
+    engines: {node: '>=6.9.0'}
+    peerDependencies:
+      '@babel/core': ^7.12.0
 
   '@babel/plugin-transform-classes@7.29.7':
     resolution: {integrity: sha512-qV0OGGBVacduzQHE649JyCneOFI/maT+YKsO+K4Yi3xv2wTPNjM/W2o2gdzMwEAZz7fXNTHAe0NcSg30bIN69g==}
@@ -1702,27 +1728,20 @@ packages:
   '@formatjs/ecma402-abstract@1.18.2':
     resolution: {integrity: sha512-+QoPW4csYALsQIl8GbN14igZzDbuwzcpWrku9nyMXlaqAlwRBgl5V+p0vWMGFqHOw37czNXaP/lEk4wbLgcmtA==}
 
-  '@formatjs/ecma402-abstract@1.18.3':
-    resolution: {integrity: sha512-J961RbhyjHWeCIv+iOceNxpoZ/qomJOs5lH+rUJCeKNa59gME4KC0LJVMeWODjHsnv/hTH8Hvd6sevzcAzjuaQ==}
-
   '@formatjs/ecma402-abstract@3.1.2':
     resolution: {integrity: sha512-ApPcse35dtr+snmBbDtnBkc9bvAZCxr9DDzgUR3nXiHZgpwU+85g1Mz0KRqjh7kIgJ6rgIQLQVqYx56rf58XZg==}
 
   '@formatjs/fast-memoize@3.1.1':
     resolution: {integrity: sha512-CbNbf+tlJn1baRnPkNePnBqTLxGliG6DDgNa/UtV66abwIjwsliPMOt0172tzxABYzSuxZBZfcp//qI8AvBWPg==}
 
-  '@formatjs/intl-enumerator@1.4.6':
-    resolution: {integrity: sha512-O2YMcE3SuBy4jL8r6YNq/8hvFrQ92QGLawdmzFbOi8D1r3VOfEMr8ifnOMp3zt8XemfTLrma+aF6yRCVeEbVLw==}
-    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+  '@formatjs/fast-memoize@3.1.8':
+    resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
 
-  '@formatjs/intl-getcanonicallocales@2.3.0':
-    resolution: {integrity: sha512-BOXbLwqQ7nKua/l7tKqDLRN84WupDXFDhGJQMFvsMVA2dKuOdRaWTxWpL3cJ7qPkoNw11Jf+Xpj4OSPBBvW0eQ==}
+  '@formatjs/intl-getcanonicallocales@3.4.2':
+    resolution: {integrity: sha512-b0Ywtqh1DS5bc3NXqm2VMbtDN9mYQPVVIEDPkxIi8SlV5eq7NkE0ZET0IHDWgl1lLh74hjGJv8iPy7D/y/SNNA==}
 
-  '@formatjs/intl-getcanonicallocales@2.5.6':
-    resolution: {integrity: sha512-CnBbc4St61RL06gDXlCZG08Gt41uiySgsdZNBExh8/c0FBONJCrAlQ9FsyalUdq9ze0nCeknJtMmO8JnB9xHgQ==}
-
-  '@formatjs/intl-locale@3.4.6':
-    resolution: {integrity: sha512-2TI0sBmIBhtM/BI/ePWuQhoqmMWveeKF4bUphs9YLHmFf4XmmlpWKzbPV8jR/fTK/KFidEuZsF+IgbOAL/OVGQ==}
+  '@formatjs/intl-locale@5.5.2':
+    resolution: {integrity: sha512-4v0ZW2KQ8874I4L74zTqk1sWwxogxJzvJV3asaIyyAOJAK5Rjwe9r+SGmLm2HleDq60reuaSRxuiUKIFalWlUw==}
 
   '@formatjs/intl-localematcher@0.5.4':
     resolution: {integrity: sha512-zTwEpWOzZ2CiKcB93BLngUX59hQkuZjT2+SAQEscSm52peDW/getsawMcWF1rGRpMCX6D7nSJA3CzJ8gn13N/g==}
@@ -1735,6 +1754,9 @@ packages:
 
   '@formatjs/intl-relativetimeformat@11.2.12':
     resolution: {integrity: sha512-Pdj8DkkiuaInJUs0arW8EyluGaSDq2eHccIi4Oc2JIGEKbMmIj6NapqyjWZUjPOI3mRqV3thhEERC+lfKqJT0w==}
+
+  '@formatjs/intl-supportedvaluesof@3.1.2':
+    resolution: {integrity: sha512-PKUOWdNCTmQ9JTKdvsmWYwNRb78dfkb4hKY7XqCFc5sPH2c079NTR9G6VeDEnno+BEMAowAvrQcd0fAjziUXIw==}
 
   '@graphql-codegen/add@5.0.3':
     resolution: {integrity: sha512-SxXPmramkth8XtBlAHu4H4jYcYXM/o3p01+psU+0NADQowA8jtYkK6MW5rV6T+CxkEaNZItfSmZRPgIuypcqnA==}
@@ -7110,8 +7132,8 @@ packages:
   react-native-webln@0.1.11:
     resolution: {integrity: sha512-nHk6YG6RIkQLev4r7W/+dkjm57Y5R7fO57Ay/yLMQ+r3g8wSSEQP4PsJb2PmqKUomHVrODhgVJEVtu6OYR2CAg==}
 
-  react-native-webview@13.16.1:
-    resolution: {integrity: sha512-If0eHhoEdOYDcHsX+xBFwHMbWBGK1BvGDQDQdVkwtSIXiq1uiqjkpWVP2uQ1as94J0CzvFE9PUNDuhiX0Z6ubw==}
+  react-native-webview@14.0.1:
+    resolution: {integrity: sha512-lBUuvFk459Mo+5vUNqwzGvn+I8rDJE6zvOulG2hWWudeEOJfWTsQwOfuYnRu+27djUIXrESFfC+EQE3PGu+FWA==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -8358,6 +8380,19 @@ snapshots:
       flru: 1.0.2
       verkit: 0.5.0
 
+  '@babel/helper-create-class-features-plugin@7.29.16(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)':
+    dependencies:
+      '@babel/core': 7.29.16(supports-color@8.1.1)
+      '@babel/helper-annotate-as-pure': 7.29.7
+      '@babel/helper-member-expression-to-functions': 7.29.14(supports-color@8.1.1)
+      '@babel/helper-optimise-call-expression': 7.29.7
+      '@babel/helper-replace-supers': 7.29.16(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
+      '@babel/helper-skip-transparent-expression-wrappers': 7.29.13(supports-color@8.1.1)
+      '@babel/traverse': 7.29.16(supports-color@8.1.1)
+      semver: 6.3.1
+    transitivePeerDependencies:
+      - supports-color
+
   '@babel/helper-create-class-features-plugin@7.29.7(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
       '@babel/core': 7.29.16(supports-color@8.1.1)
@@ -8392,6 +8427,14 @@ snapshots:
   '@babel/helper-globals@7.29.7': {}
 
   '@babel/helper-globals@8.0.6': {}
+
+  '@babel/helper-member-expression-to-functions@7.29.14(supports-color@8.1.1)':
+    dependencies:
+      '@babel/helper-skip-transparent-expression-wrappers': 7.29.13(supports-color@8.1.1)
+      '@babel/traverse': 7.29.16(supports-color@8.1.1)
+      '@babel/types': 7.29.15
+    transitivePeerDependencies:
+      - supports-color
 
   '@babel/helper-member-expression-to-functions@7.29.7(supports-color@8.1.1)':
     dependencies:
@@ -8436,6 +8479,15 @@ snapshots:
       '@babel/core': 7.29.16(supports-color@8.1.1)
       '@babel/helper-annotate-as-pure': 7.29.7
       '@babel/helper-wrap-function': 7.28.3(supports-color@8.1.1)
+      '@babel/traverse': 7.29.16(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - supports-color
+
+  '@babel/helper-replace-supers@7.29.16(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)':
+    dependencies:
+      '@babel/core': 7.29.16(supports-color@8.1.1)
+      '@babel/helper-member-expression-to-functions': 7.29.14(supports-color@8.1.1)
+      '@babel/helper-optimise-call-expression': 7.29.7
       '@babel/traverse': 7.29.16(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
@@ -8638,6 +8690,14 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.16(supports-color@8.1.1)
       '@babel/helper-create-class-features-plugin': 7.29.7(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
+      '@babel/helper-plugin-utils': 7.29.7
+    transitivePeerDependencies:
+      - supports-color
+
+  '@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)':
+    dependencies:
+      '@babel/core': 7.29.16(supports-color@8.1.1)
+      '@babel/helper-create-class-features-plugin': 7.29.16(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
       '@babel/helper-plugin-utils': 7.29.7
     transitivePeerDependencies:
       - supports-color
@@ -9510,11 +9570,6 @@ snapshots:
       '@formatjs/intl-localematcher': 0.5.4
       tslib: 2.8.1
 
-  '@formatjs/ecma402-abstract@1.18.3':
-    dependencies:
-      '@formatjs/intl-localematcher': 0.5.4
-      tslib: 2.9.1
-
   '@formatjs/ecma402-abstract@3.1.2':
     dependencies:
       '@formatjs/fast-memoize': 3.1.1
@@ -9523,24 +9578,14 @@ snapshots:
 
   '@formatjs/fast-memoize@3.1.1': {}
 
-  '@formatjs/intl-enumerator@1.4.6':
-    dependencies:
-      tslib: 2.9.1
+  '@formatjs/fast-memoize@3.1.8': {}
 
-  '@formatjs/intl-getcanonicallocales@2.3.0':
-    dependencies:
-      tslib: 2.9.1
+  '@formatjs/intl-getcanonicallocales@3.4.2': {}
 
-  '@formatjs/intl-getcanonicallocales@2.5.6':
+  '@formatjs/intl-locale@5.5.2':
     dependencies:
-      tslib: 2.9.1
-
-  '@formatjs/intl-locale@3.4.6':
-    dependencies:
-      '@formatjs/ecma402-abstract': 1.18.3
-      '@formatjs/intl-enumerator': 1.4.6
-      '@formatjs/intl-getcanonicallocales': 2.3.0
-      tslib: 2.9.1
+      '@formatjs/intl-getcanonicallocales': 3.4.2
+      '@formatjs/intl-supportedvaluesof': 3.1.2
 
   '@formatjs/intl-localematcher@0.5.4':
     dependencies:
@@ -9561,6 +9606,10 @@ snapshots:
       '@formatjs/ecma402-abstract': 1.18.2
       '@formatjs/intl-localematcher': 0.5.4
       tslib: 2.8.1
+
+  '@formatjs/intl-supportedvaluesof@3.1.2':
+    dependencies:
+      '@formatjs/fast-memoize': 3.1.8
 
   '@graphql-codegen/add@5.0.3(graphql@16.8.1)':
     dependencies:
@@ -15686,7 +15735,7 @@ snapshots:
 
   react-native-webln@0.1.11: {}
 
-  react-native-webview@13.16.1(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
+  react-native-webview@14.0.1(patch_hash=580324a646ccfdcd2266728b35f8c4943b65f3084babadbb053154bb77f0590f)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
     dependencies:
       escape-string-regexp: 4.0.0
       invariant: 2.2.4

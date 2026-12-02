@@ -142,6 +142,10 @@ patchedDependencies:
   # that one directory again. Guarded by __tests__/patches/share-fileprovider-patch.spec.ts.
   'react-native-share@12.3.1': patches/react-native-share@12.3.1.patch
   'react-native-text-size-latest@1.9.0': patches/react-native-text-size-latest@1.9.0.patch
+  # Types only: 14.0.1's index.d.ts defaults WebView's prop parameter to undefined, which
+  # makes every WebView element's props never; the patch restores 13.x's {} default.
+  # Guarded by __tests__/patches/webview-types-patch.spec.ts.
+  'react-native-webview@14.0.1': patches/react-native-webview@14.0.1.patch
   'rn-qr-generator@1.4.5': patches/rn-qr-generator@1.4.5.patch
   # TypeScript 7 has no compiler API, so the generator, exporter and importer can no
   # longer emit the base locale with ts.createProgram; they import the .ts source and

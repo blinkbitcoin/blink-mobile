@@ -2081,7 +2081,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-webview (13.16.1):
+  - react-native-webview (14.0.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3618,7 +3618,7 @@ SPEC CHECKSUMS:
   react-native-secure-key-store: 910e6df6bc33cb790aba6ee24bc7818df1fe5898
   react-native-skia: abdf6515682380d5573069a16799fe4cb587eb63
   react-native-view-shot: 24b7e7e2085af344bbc200aa8f8ae96441f5d245
-  react-native-webview: 9baa598c78b2db01ed0eea246c8f251670d23923
+  react-native-webview: ea9450eb01b712dc649bca6af53541434f0667ac
   React-NativeModulesApple: 895d67195ba32d28f89b07aa822b0f0850ba7532
   React-networking: a3a356f6bf5581d7bc9ccac092a6679fb30268ae
   React-oscompat: 5e429dd5cf5f4f7c7af8f935d73d5212796c3c46
