@@ -85,6 +85,7 @@ jest.mock('@app/hooks/use-keyboard-visible', () => ({
 
 const LEVEL = { currentLevel: 'ONE' };
 jest.mock('@app/graphql/level-context', () => ({
+  ...jest.requireActual('@app/graphql/level-context'),
   useLevel: () => LEVEL,
 }));
 
@@ -1048,7 +1049,7 @@ describe('SendBitcoinDetailsScreen amount', () => {
     it("holds next over the service's maximum", async () => {
       await typeLnurlAmount(901);
 
-      expect(mockCaptured.extraInfo.errorMessage).toBe('AmountInputScreen.maxAmountExceeded');
+      expect(mockCaptured.extraInfo.errorMessage).toBe('SendBitcoinScreen.amountMaximum');
       expect(mockCaptured.nextButton.disabled).toBe(true);
       expect(mockCaptured.walletSummary.hasError).toBe(true);
     });
@@ -1056,7 +1057,7 @@ describe('SendBitcoinDetailsScreen amount', () => {
     it("holds next under the service's minimum", async () => {
       await typeLnurlAmount(9);
 
-      expect(mockCaptured.extraInfo.errorMessage).toBe('AmountInputScreen.minAmountNotMet');
+      expect(mockCaptured.extraInfo.errorMessage).toBe('SendBitcoinScreen.amountMinimum');
       expect(mockCaptured.nextButton.disabled).toBe(true);
       expect(mockCaptured.walletSummary.hasError).toBe(true);
     });
@@ -1423,7 +1424,13 @@ describe('SendBitcoinDetailsScreen lnurl invoice', () => {
     await pressNext();
 
     expect(mockRequestInvoiceWithServiceParams).not.toHaveBeenCalled();
-    expect(mockCaptured.extraInfo.errorMessage).toBe('SendBitcoinScreen.failedToFetchLnurlInvoice');
+    // Too long for the line under the amount: the line says so, the sheet tells it.
+    expect(mockCaptured.extraInfo.errorMessage).toBe(
+      'SendBitcoinConfirmationScreen.somethingWentWrong',
+    );
+    expect(mockCaptured.errorSheet.lnurlError).toEqual(
+      expect.objectContaining({ message: 'SendBitcoinScreen.failedToFetchLnurlInvoice' }),
+    );
     expect(mockCaptured.nextButton.loading).toBe(false);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
@@ -1507,8 +1514,12 @@ describe('SendBitcoinDetailsScreen lnurl invoice', () => {
 
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockSetInvoice).not.toHaveBeenCalled();
+    // Too long for the line under the amount: the line says so, the sheet tells it.
     expect(mockCaptured.extraInfo.errorMessage).toBe(
-      'SendBitcoinScreen.lnurlInvoiceIncorrectAmount',
+      'SendBitcoinConfirmationScreen.somethingWentWrong',
+    );
+    expect(mockCaptured.errorSheet.lnurlError).toEqual(
+      expect.objectContaining({ message: 'SendBitcoinScreen.lnurlInvoiceIncorrectAmount' }),
     );
   });
 
@@ -1521,7 +1532,13 @@ describe('SendBitcoinDetailsScreen lnurl invoice', () => {
     await pressNext();
 
     expect(mockReportError).toHaveBeenCalledWith('send-bitcoin-details', failure);
-    expect(mockCaptured.extraInfo.errorMessage).toBe('SendBitcoinScreen.failedToFetchLnurlInvoice');
+    // Too long for the line under the amount: the line says so, the sheet tells it.
+    expect(mockCaptured.extraInfo.errorMessage).toBe(
+      'SendBitcoinConfirmationScreen.somethingWentWrong',
+    );
+    expect(mockCaptured.errorSheet.lnurlError).toEqual(
+      expect.objectContaining({ message: 'SendBitcoinScreen.failedToFetchLnurlInvoice' }),
+    );
     expect(mockCaptured.nextButton.loading).toBe(false);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
@@ -1534,7 +1551,13 @@ describe('SendBitcoinDetailsScreen lnurl invoice', () => {
 
     await pressNext();
 
-    expect(mockCaptured.extraInfo.errorMessage).toBe('SendBitcoinScreen.failedToFetchLnurlInvoice');
+    // Too long for the line under the amount: the line says so, the sheet tells it.
+    expect(mockCaptured.extraInfo.errorMessage).toBe(
+      'SendBitcoinConfirmationScreen.somethingWentWrong',
+    );
+    expect(mockCaptured.errorSheet.lnurlError).toEqual(
+      expect.objectContaining({ message: 'SendBitcoinScreen.failedToFetchLnurlInvoice' }),
+    );
   });
 
   it('does not navigate when the invoiced payment still has no way to send', async () => {

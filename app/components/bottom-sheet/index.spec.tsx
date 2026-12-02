@@ -9,7 +9,7 @@ import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { light } from '@app/rne-theme/colors';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import type React from 'react';
-import { BackHandler, Dimensions, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
 import type { LegacyPanGesture as PanGesture } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
@@ -55,11 +55,46 @@ const settle = async () =>
     });
   });
 
-jest.mock('react-native-reanimated', () => ({
-  __esModule: true,
-  ...jest.requireActual('react-native-reanimated'),
-  useScrollViewOffset: () => mockScrollOffset,
-}));
+/**
+ * On a device a flag written from JS reaches the UI thread first: a read in the
+ * same tick still returns the old value. Under jest a shared value is a plain
+ * box, so a test that needs that lag turns this on and gets boolean shared
+ * values whose writes land a microtask later.
+ */
+let mockLagFlags = false;
+jest.mock('react-native-reanimated', () => {
+  const actual = jest.requireActual('react-native-reanimated');
+  const { useRef } = jest.requireActual('react');
+  return {
+    __esModule: true,
+    ...actual,
+    useScrollViewOffset: () => mockScrollOffset,
+    useSharedValue: (initial: unknown) => {
+      const real = actual.useSharedValue(initial);
+      const lagged = useRef(null);
+      if (!mockLagFlags || typeof initial !== 'boolean') return real;
+      if (!lagged.current) {
+        let seen = initial;
+        const write = (next: boolean) => {
+          Promise.resolve().then(() => {
+            seen = next;
+          });
+        };
+        lagged.current = {
+          get value() {
+            return seen;
+          },
+          set value(next: boolean) {
+            write(next);
+          },
+          get: () => seen,
+          set: write,
+        };
+      }
+      return lagged.current;
+    },
+  };
+});
 
 const SHEET_TEST_ID = 'sheet';
 
@@ -204,6 +239,63 @@ describe('BottomSheet', () => {
     expect(modal.props.navigationBarTranslucent).toBe(true);
   });
 
+  /** React Native can't present a modal while another is still leaving (blink-wip#2357). */
+  describe('once its window has gone', () => {
+    /** The Modal mock renders nothing once hidden, so its props are recorded on the way
+     *  in. The registry instance is the one the sheet reads Modal from. */
+    const mockModalProps = jest.fn();
+    beforeEach(() => {
+      const reactNative = jest.requireActual<typeof import('react-native')>('react-native');
+      const RealModal = reactNative.Modal;
+      const RecordingModal = (props: React.ComponentProps<typeof RealModal>) => {
+        mockModalProps(props);
+        return <RealModal {...props} />;
+      };
+      jest
+        .spyOn(reactNative as unknown as { Modal: unknown }, 'Modal', 'get')
+        .mockReturnValue(RecordingModal);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+      mockModalProps.mockClear();
+    });
+
+    it("reports it on iOS when the Modal's window is dismissed, not before", async () => {
+      const onHidden = jest.fn();
+      const view = await renderSheet({ onHidden });
+      await view.rerender(sheetElement({ onHidden, isVisible: false }));
+      expect(onHidden).not.toHaveBeenCalled();
+
+      const onDismiss = mockModalProps.mock.lastCall?.[0]?.onDismiss as (() => void) | undefined;
+      if (!onDismiss) throw new Error('the Modal was handed no onDismiss');
+      await act(async () => onDismiss());
+
+      expect(onHidden).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports it on Android once the close is committed, its window going with it', async () => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      const onHidden = jest.fn();
+      const view = await renderSheet({ onHidden });
+      expect(onHidden).not.toHaveBeenCalled();
+
+      await view.rerender(sheetElement({ onHidden, isVisible: false }));
+
+      expect(onHidden).toHaveBeenCalledTimes(1);
+      jest.restoreAllMocks();
+    });
+
+    it('reports nothing for a sheet that mounts hidden', async () => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      const onHidden = jest.fn();
+      await renderSheet({ onHidden, isVisible: false });
+
+      expect(onHidden).not.toHaveBeenCalled();
+      jest.restoreAllMocks();
+    });
+  });
+
   it('closes when it is dragged down past the dismiss distance', async () => {
     const onClose = jest.fn();
     const { getByTestId } = await renderSheet({ onClose });
@@ -279,6 +371,27 @@ describe('BottomSheet', () => {
     await waitFor(() =>
       expect(getAnimatedStyle(sheet)).toMatchObject({ transform: [{ translateY: 0 }] }),
     );
+  });
+
+  /** The race a sender met on Send's amount step (blink-wip#2357): a sheet that had
+   *  closed came back with its flag still reading "on its way out", skipped its spring
+   *  and stayed off the bottom of the screen. */
+  it('comes back up when shown again after it has closed', async () => {
+    mockLagFlags = true;
+    try {
+      const onClose = jest.fn();
+      const { getByTestId, rerender } = await renderSheet({ onClose });
+      await settle();
+
+      await rerender(sheetElement({ isVisible: false, onClose }));
+      await settle();
+      await rerender(sheetElement({ isVisible: true, onClose }));
+
+      const sheet = await waitFor(() => getByTestId(SHEET_TEST_ID));
+      await waitFor(() => expect(translateYOf(sheet)).toBeLessThan(1));
+    } finally {
+      mockLagFlags = false;
+    }
   });
 
   it('takes itself off the screen once it is no longer visible', async () => {

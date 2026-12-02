@@ -1,4 +1,6 @@
+import { SCRIM_TEST_ID } from '@app/components/bottom-sheet';
 import { WalletCurrency } from '@app/graphql/generated';
+import { AccountLevel, LevelContextProvider } from '@app/graphql/level-context';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
@@ -18,6 +20,7 @@ import type {
 import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
 import { ZeroBtcMoneyAmount } from '@app/types/amounts';
 import { PaymentType } from '@blinkbitcoin/blink-client';
+import { it } from '@jest/globals';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import type { LnUrlPayServiceResponse, Satoshis } from 'lnurl-pay';
 import React from 'react';
@@ -679,7 +682,9 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
 
     const sheet = within(screen.getByTestId(ERROR_SHEET_TEST_ID));
     expect(sheet.getByText(LL.SendBitcoinScreen.recipientUnreachableTitle())).toBeTruthy();
-    expect(screen.getAllByText(LL.SendBitcoinScreen.failedToFetchLnurlInvoice())).toHaveLength(2);
+    // The sentence is the sheet's; the line under the amount has room for the short one.
+    expect(sheet.getByText(LL.SendBitcoinScreen.failedToFetchLnurlInvoice())).toBeTruthy();
+    expect(screen.getByText(LL.SendBitcoinConfirmationScreen.somethingWentWrong())).toBeTruthy();
     expect(mockRequestInvoiceWithServiceParams).toHaveBeenCalledTimes(1);
 
     await act(async () => {
@@ -692,7 +697,7 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
     expect(errorSheet()).toBeTruthy();
   });
 
-  it("titles the sheet 'Recipient sent the wrong amount' and only offers Close (L3)", async () => {
+  it("titles the sheet 'Recipient sent the wrong amount' and starts over on Change destination (L3)", async () => {
     const LL = i18nObject('en');
     mockRequestInvoiceWithServiceParams.mockResolvedValue({
       invoice: 'lnbc-wrong-amount',
@@ -705,13 +710,14 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
     const sheet = within(screen.getByTestId(ERROR_SHEET_TEST_ID));
     expect(sheet.getByText(LL.SendBitcoinScreen.recipientWrongAmountTitle())).toBeTruthy();
     expect(sheet.queryByText(LL.SendBitcoinConfirmationScreen.tryAgain())).toBeNull();
+    mockDispatch.mockClear();
 
+    // Asking the same service again could only bring another wrong invoice.
     await act(async () => {
-      await fireEvent.press(sheet.getByText(LL.common.close()));
+      await fireEvent.press(sheet.getByText(LL.SendBitcoinScreen.changeDestination()));
     });
 
-    expect(errorSheet()).toBeNull();
-    expect(screen.getByText(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount())).toBeTruthy();
+    expect(mockDispatch).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -725,18 +731,16 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
     await renderLnurl();
     await pressNext(LL);
     await act(async () => {
-      await fireEvent.press(
-        within(screen.getByTestId(ERROR_SHEET_TEST_ID)).getByText(LL.common.close()),
-      );
+      await fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
     });
-    expect(screen.getByText(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount())).toBeTruthy();
+    expect(screen.getByText(LL.SendBitcoinConfirmationScreen.somethingWentWrong())).toBeTruthy();
 
     await act(async () => {
       mockAmountSliderProps.mock.calls.at(-1)?.[0].onSlide(50);
     });
     await flushAsync();
 
-    expect(screen.queryByText(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount())).toBeNull();
+    expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.somethingWentWrong())).toBeNull();
   });
 
   /** Over the limit Next is off, so only a new amount can clear the old request's error. */
@@ -750,9 +754,7 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
     await renderLnurl();
     await pressNext(LL);
     await act(async () => {
-      await fireEvent.press(
-        within(screen.getByTestId(ERROR_SHEET_TEST_ID)).getByText(LL.common.close()),
-      );
+      await fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
     });
     expect(errorSheet()).toBeNull();
 
@@ -763,7 +765,7 @@ describe('SendBitcoinDetailsScreen — LNURL invoice errors', () => {
     });
     await flushAsync();
 
-    expect(screen.queryByText(LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount())).toBeNull();
+    expect(screen.queryByText(LL.SendBitcoinConfirmationScreen.somethingWentWrong())).toBeNull();
     const sheet = within(screen.getByTestId(ERROR_SHEET_TEST_ID));
     expect(sheet.getByText(LL.SendBitcoinScreen.problemSheetTitle())).toBeTruthy();
     expect(sheet.getByText(LL.SendBitcoinConfirmationScreen.changeAmount())).toBeTruthy();
@@ -1060,10 +1062,12 @@ describe('onchain fee tier gating', () => {
       limit: '',
     }).trim();
 
-    // Inline, and in the sheet that opened on top of it when the amount crossed the limit.
+    // Short inline, and in full in the sheet that opened on top of it when the amount
+    // crossed the limit.
     await waitFor(() => {
-      expect(screen.getAllByText(new RegExp(`^${amountExceedsLimitOpening}`))).toHaveLength(2);
+      expect(screen.getByText(new RegExp(`^${amountExceedsLimitOpening}`))).toBeTruthy();
     });
+    expect(screen.getByText(LL.SendBitcoinScreen.exceedsDailyLimit())).toBeTruthy();
     expect(screen.queryByText(LL.common.feeError())).toBeNull();
     expect(screen.getByTestId(LL.common.next()).props.accessibilityState?.disabled).toBe(true);
   });
@@ -1094,7 +1098,93 @@ describe('onchain fee tier gating', () => {
 
     expect(errorSheet()).toBeNull();
     expect(screen.getByText(LL.SendBitcoinScreen.addAmount())).toBeTruthy();
+    // The emptied amount is under every limit, so the limit's line goes with it.
+    expect(screen.queryByText(LL.SendBitcoinScreen.exceedsDailyLimit())).toBeNull();
   });
+
+  /** blink-wip#2357: the line keeps the error short, and a tap brings its details back. */
+  it("shows the limit's sheet again on a tap on the line, once it has been closed", async () => {
+    loadLocale('en');
+    const LL = i18nObject('en');
+    mockWithdrawalAllowance.remaining = 500;
+
+    await render(
+      <ContextForScreen>
+        <Onchain />
+      </ContextForScreen>,
+    );
+    await screen.findByTestId('fee-tier-dropdown');
+    await flushAsync();
+    for (let i = 0; i < 4; i += 1) await fireEvent.press(screen.getByTestId('Key 9'));
+    await flushAsync();
+    await flushAsync();
+
+    await screen.findByTestId(ERROR_SHEET_TEST_ID);
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId(SCRIM_TEST_ID, { includeHiddenElements: true }));
+    });
+    await flushAsync();
+    expect(errorSheet()).toBeNull();
+
+    const line = screen.getByText(LL.SendBitcoinScreen.exceedsDailyLimit());
+    await act(async () => {
+      await fireEvent.press(line);
+    });
+
+    const sheet = within(await screen.findByTestId(ERROR_SHEET_TEST_ID));
+    expect(sheet.getByText(LL.SendBitcoinScreen.problemSheetTitle())).toBeTruthy();
+  });
+});
+
+/** The level as the app's provider gives it; only the current level matters here. */
+const levelOf = (currentLevel: AccountLevel) => ({
+  isAtLeastLevelZero: true,
+  isAtLeastLevelOne: false,
+  isAtLeastLevelTwo: false,
+  isAtLeastLevelThree: false,
+  currentLevel,
+});
+
+/** blink-wip#2357: a cold cache reads the level after the screen opens, so the limit's
+ *  sheet offers no way up until it does, rather than one the account may not have. */
+describe("daily limit's way up while the account level is read", () => {
+  const OnchainAtLevel = ({ level }: { level: AccountLevel }) => (
+    <ContextForScreen>
+      <LevelContextProvider value={levelOf(level)}>
+        <Onchain />
+      </LevelContextProvider>
+    </ContextForScreen>
+  );
+
+  it.each([
+    [AccountLevel.One, 'Upgrade'],
+    [AccountLevel.Two, 'Contact support'],
+  ])(
+    'offers no link before the level lands, then the way for level %s',
+    async (level, linkName) => {
+      loadLocale('en');
+      const LL = i18nObject('en');
+      mockWithdrawalAllowance.remaining = 500;
+
+      const { rerender } = await render(<OnchainAtLevel level={AccountLevel.NonAuth} />);
+      await screen.findByTestId('fee-tier-dropdown');
+      await flushAsync();
+      for (let i = 0; i < 4; i += 1) await fireEvent.press(screen.getByTestId('Key 9'));
+      await flushAsync();
+      await flushAsync();
+
+      const before = within(await screen.findByTestId(ERROR_SHEET_TEST_ID));
+      const limitOpening = LL.SendBitcoinScreen.amountExceedsLimit({ limit: '' }).trim();
+      expect(before.getByText(new RegExp(`^${limitOpening}`))).toBeTruthy();
+      expect(before.queryByRole('link')).toBeNull();
+
+      await rerender(<OnchainAtLevel level={level} />);
+      await flushAsync();
+
+      const after = within(await screen.findByTestId(ERROR_SHEET_TEST_ID));
+      expect(after.getByRole('link', { name: linkName })).toBeTruthy();
+    },
+  );
 });
 
 describe('daily limit that could not be read', () => {
@@ -1147,12 +1237,13 @@ describe('daily limit that could not be read', () => {
       await fireEvent.press(sheet.getByText(LL.SendBitcoinConfirmationScreen.tryAgain()));
     });
 
-    // The sheet may still hold its copy as it slides out; the error slot holds the other.
+    // The sheet may still hold its copy as it slides out; the error slot keeps the short
+    // line, which has no room for the full sentence (blink-wip#2357).
     const isInSheet = (node: ReactTestInstance | null): boolean =>
       Boolean(node) &&
       (node?.props.testID === ERROR_SHEET_TEST_ID || isInSheet(node?.parent ?? null));
     const inline = screen
-      .queryAllByText(LL.SendBitcoinScreen.limitsUnavailable(), {
+      .queryAllByText(LL.SendBitcoinConfirmationScreen.somethingWentWrong(), {
         includeHiddenElements: true,
       })
       .filter((node) => !isInSheet(node));

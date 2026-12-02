@@ -1,11 +1,13 @@
 import { fonts } from '@app/rne-theme/fonts';
 import { makeStyles, Text } from '@rn-vui/themed';
 import type React from 'react';
-import type { StyleProp, TextStyle } from 'react-native';
+import type { AccessibilityRole, StyleProp, TextStyle } from 'react-native';
 
 type TagHandler = {
   style?: StyleProp<TextStyle>;
   onPress?: () => void;
+  /** A tag that acts when pressed says so to a screen reader, e.g. `"link"`. */
+  accessibilityRole?: AccessibilityRole;
 };
 
 type RichTextProps = {
@@ -33,8 +35,13 @@ export const RichText: React.FC<RichTextProps> = ({ text, tags, style }) => {
     const [, tag, inner] = match;
     const handler = allTags[tag];
     return (
-      // biome-ignore lint/suspicious/noArrayIndexKey: split segments have no stable identity (repeats are allowed); a new key would change React's reconciliation
-      <Text key={i} style={handler?.style} onPress={handler?.onPress}>
+      <Text
+        // biome-ignore lint/suspicious/noArrayIndexKey: split segments have no stable identity (repeats are allowed); a new key would change React's reconciliation
+        key={i}
+        style={handler?.style}
+        onPress={handler?.onPress}
+        accessibilityRole={handler?.accessibilityRole}
+      >
         {inner}
       </Text>
     );

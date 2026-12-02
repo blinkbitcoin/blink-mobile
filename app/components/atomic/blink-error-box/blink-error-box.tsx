@@ -3,7 +3,7 @@ import { radius } from '@app/rne-theme/radius';
 
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { BlinkIcon } from '../blink-icon';
 
 type BlinkErrorBoxProps = {
@@ -22,6 +22,10 @@ type BlinkErrorBoxProps = {
   /** Speaks the error as it appears, for an error that shows without moving focus. Off by
    *  default, since a screen that opens with an error is already read. */
   announce?: boolean;
+  /** Unfilled only: makes the line a button, for an error whose details are a tap away.
+   *  `pressHint` tells screen readers what the tap does. */
+  onPress?: () => void;
+  pressHint?: string;
 };
 
 export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({
@@ -31,6 +35,8 @@ export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({
   centered = false,
   isWarning = false,
   announce = false,
+  onPress,
+  pressHint,
 }) => {
   const {
     theme: { colors, mode },
@@ -40,8 +46,16 @@ export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({
 
   if (!filled) {
     const lineColor = isWarning ? colors.warning : colors.error;
+    const Container = onPress ? Pressable : View;
     return (
-      <View style={[styles.unfilledContainer, centered && styles.centeredContainer]}>
+      <Container
+        style={[styles.unfilledContainer, centered && styles.centeredContainer]}
+        {...(onPress && {
+          onPress,
+          accessibilityRole: 'button' as const,
+          accessibilityHint: pressHint,
+        })}
+      >
         {!noIcon && (
           <BlinkIcon
             name={centered ? 'warning' : 'info'}
@@ -57,7 +71,7 @@ export const BlinkErrorBox: React.FC<BlinkErrorBoxProps> = ({
         >
           {errorMessage}
         </Text>
-      </View>
+      </Container>
     );
   }
 

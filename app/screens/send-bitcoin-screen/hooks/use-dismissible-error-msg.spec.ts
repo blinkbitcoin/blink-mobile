@@ -53,4 +53,25 @@ describe('useDismissibleErrorMsg', () => {
     expect(result.current.isVisible).toBe(false);
     expect(result.current.shown).toBe(error);
   });
+
+  it('shows a dismissed error again on reopen', async () => {
+    const error = { message: 'Low funds' };
+    const { result, rerender } = await renderSheetState(error);
+    await act(() => result.current.dismiss());
+    await rerender({ error });
+
+    await act(() => result.current.reopen());
+
+    expect(result.current.isVisible).toBe(true);
+  });
+
+  it('shows nothing on reopen once the error is gone', async () => {
+    const { result, rerender } = await renderSheetState({ message: 'Low funds' });
+    await act(() => result.current.dismiss());
+    await rerender({ error: undefined });
+
+    await act(() => result.current.reopen());
+
+    expect(result.current.isVisible).toBe(false);
+  });
 });

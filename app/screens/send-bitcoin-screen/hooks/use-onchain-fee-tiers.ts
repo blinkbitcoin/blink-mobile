@@ -34,6 +34,9 @@ type OnchainFeeTiers = Record<FeeTierOption, FeeTierInfo>;
 type OnchainFeeTiersResult = {
   tiers: OnchainFeeTiers;
   error: SdkFeeError | null;
+  /** How many quotes have failed, so a failure for the same reason as the last is still
+   *  told apart from it. */
+  failures: number;
   hasQuote: boolean;
   isQuoting: boolean;
   /** Quotes the inputs on screen once. Resolves to the tiers, or null when it failed or
@@ -101,6 +104,7 @@ export const useOnchainFeeTiers = ({
   const [quotedTiers, setQuotedTiers] = useState(DEFAULT_TIERS);
   /** Holds only the reason; whether it still applies is decided by the keyed failure flag. */
   const [failureReason, setFailureReason] = useState<SdkFeeError | null>(null);
+  const [failures, setFailures] = useState(0);
   const [quotingKey, setQuotingKey] = useState<string | null>(null);
   /** The SDK instance cannot be keyed by value, so its absence gates the quote instead. */
   const inputsKey =
@@ -164,6 +168,7 @@ export const useOnchainFeeTiers = ({
             new Error('prepareSend returned no BitcoinAddress fee quote'),
           );
           setFailureReason(SdkFeeError.Generic);
+          setFailures((count) => count + 1);
           markFailed();
           return null;
         }
@@ -180,6 +185,7 @@ export const useOnchainFeeTiers = ({
         if (isStale()) return null;
 
         setFailureReason(reason);
+        setFailures((count) => count + 1);
         markFailed();
         return null;
       } finally {
@@ -199,5 +205,5 @@ export const useOnchainFeeTiers = ({
   /** Tiers quoted for other inputs are not this payment's, so they read as unquoted. */
   const tiers = hasQuote ? quotedTiers : DEFAULT_TIERS;
 
-  return { tiers, error, hasQuote, isQuoting, quote };
+  return { tiers, error, failures, hasQuote, isQuoting, quote };
 };

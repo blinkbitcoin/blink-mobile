@@ -4,7 +4,7 @@ import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
@@ -49,6 +49,21 @@ describe('ErrorMsgBottomSheet', () => {
     expect(screen.getByText('A small problem')).toBeTruthy();
     expect(screen.getByText('The payment could not be completed.')).toBeTruthy();
     expect(screen.getByText('Try again')).toBeTruthy();
+  });
+
+  it('draws a body given as a node, for one that carries a link', async () => {
+    const onLink = jest.fn();
+    await renderSheet({
+      body: (
+        <Text>
+          Over the limit. <Text onPress={onLink}>Upgrade</Text>
+        </Text>
+      ),
+    });
+
+    await fireEvent.press(screen.getByText('Upgrade'));
+
+    expect(onLink).toHaveBeenCalledTimes(1);
   });
 
   it('runs the action without closing on its own', async () => {

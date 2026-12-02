@@ -2,7 +2,7 @@ import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
 import { dark, light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
 import { ThemeProvider } from '@rn-vui/themed';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -122,5 +122,36 @@ describe("BlinkErrorBox's centred line", () => {
     expect(icon).toBe('info');
     expect(row.justifyContent).toBe('flex-start');
     expect(text).toMatchObject({ textAlign: 'left', lineHeight: 20 });
+  });
+});
+
+/** Send's line under the amount opens its sheet again on a tap (blink-wip#2357). */
+describe("BlinkErrorBox's tappable line", () => {
+  it('is a button that tells a screen reader what the tap does', async () => {
+    const onPress = jest.fn();
+    const screen = await renderInMode(
+      'light',
+      <BlinkErrorBox
+        errorMessage="Something went wrong"
+        filled={false}
+        centered
+        onPress={onPress}
+        pressHint="Shows the details"
+      />,
+    );
+
+    const button = screen.getByRole('button');
+    expect(button.props.accessibilityHint).toBe('Shows the details');
+    await fireEvent.press(screen.getByText('Something went wrong'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('is no button without an action', async () => {
+    const screen = await renderInMode(
+      'light',
+      <BlinkErrorBox errorMessage="Low funds" filled={false} centered />,
+    );
+
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

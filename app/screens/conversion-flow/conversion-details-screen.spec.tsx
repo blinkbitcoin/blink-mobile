@@ -2152,7 +2152,7 @@ describe('Comprehensive conversion scenarios', () => {
     });
 
     if (scenario.expectError) {
-      const errorNode = queryByText(/Amount exceeds your balance of/i);
+      const errorNode = queryByText(/Exceeds available balance/i);
       if (errorNode) {
         expect(errorNode).toBeTruthy();
       }

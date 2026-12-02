@@ -10,6 +10,7 @@ import {
   WalletCurrency,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useLevel } from '@app/graphql/level-context';
 import { useAppConfig, useClipboard, usePriceConversion } from '@app/hooks';
 import { useAmountSliderHint } from '@app/hooks/use-amount-slider-hint';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
@@ -51,6 +52,7 @@ import {
   type ScrollViewInstance,
   View,
 } from 'react-native';
+import { amountEntryErrorLine } from './amount-entry/amount-entry-error-line';
 import {
   AmountEntryErrorSheet,
   type LnurlInvoiceError,
@@ -161,6 +163,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   } = useAppConfig();
   const [isLoadingLnurl, setIsLoadingLnurl] = useState(false);
   const [isHighFeeSheetVisible, setIsHighFeeSheetVisible] = useState(false);
+  const [errorSheetReopens, setErrorSheetReopens] = useState(0);
   /** The thumb is held: the screen holds its scroll so the drag stays a drag, and the
    *  on-chain fee is quoted once it is let go. */
   const [isSliding, setIsSliding] = useState(false);
@@ -197,6 +200,8 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     feeTierErrorMessage,
     isSelfPayment,
     isFeeTierAmountTooLow,
+    feeTierSdkError,
+    feeTierSdkFailures,
     isQuotingFees,
     isQuotingFeesForNext,
     isOnchain,
@@ -224,6 +229,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     if (rebuilt) setPaymentDetail(rebuilt);
   };
 
+  const { currentLevel } = useLevel();
   /** Blink's daily limits govern the custodial account only. A self-custodial send settles
    *  in the device's own wallet, so a signed-in user on that rail is not asked for them. */
   const skipLimits = !useIsAuthed() || isSelfCustodial || !paymentDetail?.paymentType;
@@ -403,7 +409,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       const max = toBtcMoneyAmount(lnurlParams.max);
       if (greaterThan({ value: btcAmount, greaterThan: max })) {
         return {
-          message: LL.AmountInputScreen.maxAmountExceeded({
+          message: LL.SendBitcoinScreen.amountMaximum({
             maxAmount: formatMoneyAmount({ moneyAmount: max }),
           }),
           isOverMax: true,
@@ -414,7 +420,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       const min = toBtcMoneyAmount(lnurlParams.min);
       if (lessThan({ value: btcAmount, lessThan: min })) {
         return {
-          message: LL.AmountInputScreen.minAmountNotMet({
+          message: LL.SendBitcoinScreen.amountMinimum({
             minAmount: formatMoneyAmount({ moneyAmount: min }),
           }),
           isOverMax: false,
@@ -625,18 +631,20 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const isNextLoading =
     isLoadingLnurl || isQuotingFeesForNext || (isQuotingFees && !isNextDisabled);
 
-  /**
-   * The extra-info box shows one message, and an invalid amount is the one the sender can
-   * act on, so a fee error only takes the box once the amount is valid. An unread limit
-   * stays in the box after its sheet is closed, unless an amount problem holds it.
-   */
-  const isAmountBlocked =
-    !amountStatus.validAmount && amountStatus.invalidReason !== AmountInvalidReason.NoAmount;
-  const extraInfoErrorMessage =
-    lnurlError?.message ||
-    lnurlBoundsErrorMessage ||
-    (amountStatus.validAmount ? feeTierErrorMessage : undefined) ||
-    (retryLimits && !isAmountBlocked ? LL.SendBitcoinScreen.limitsUnavailable() : undefined);
+  const errorLine = amountEntryErrorLine({
+    lnurlError,
+    lnurlBoundsErrorMessage,
+    amountStatus,
+    feeErrorMessage: feeTierErrorMessage,
+    feeSdkError: feeTierSdkError,
+    feeFailures: feeTierSdkFailures,
+    isRequotingFee: isQuotingFeesForNext,
+    isSelfPayment,
+    hasLimitsError: Boolean(retryLimits),
+    accountLevel: currentLevel,
+    formatMoneyAmount,
+    LL,
+  });
 
   const walletCurrency = sendingWalletDescriptor.currency;
 
@@ -717,15 +725,12 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     >
       <AmountEntryErrorSheet
         lnurlError={lnurlError}
-        limitMessage={
-          !amountStatus.validAmount &&
-          amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit
-            ? LL.SendBitcoinScreen.amountExceedsLimit({
-                limit: formatMoneyAmount({ moneyAmount: amountStatus.remainingLimit }),
-              })
-            : undefined
-        }
+        limitMessage={errorLine.limitMessage}
+        limitLink={errorLine.limitLink}
         selfPaymentMessage={isSelfPayment ? feeTierErrorMessage : undefined}
+        feeError={errorLine.sheetFeeError}
+        canSetAmount={paymentDetail.canSetAmount}
+        reopenRequest={errorSheetReopens}
         onRetryLimits={retryLimits}
         onRetry={canGoToNextScreen ? goToNextScreen : undefined}
         onChangeAmount={clearAmount}
@@ -776,8 +781,9 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
           />
           <View style={styles.errorSlot}>
             <SendBitcoinDetailsExtraInfo
-              errorMessage={extraInfoErrorMessage}
+              errorMessage={errorLine.message}
               amountStatus={amountStatus}
+              onPress={errorLine.isInSheet ? () => setErrorSheetReopens((n) => n + 1) : undefined}
             />
           </View>
           {paymentDetail.canSetAmount && (

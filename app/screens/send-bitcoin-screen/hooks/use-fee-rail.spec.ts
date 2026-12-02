@@ -56,6 +56,7 @@ describe('useSelfCustodialFeeRail', () => {
     mockUseOnchainFeeTiers.mockReturnValue({
       tiers: TIERS,
       error: null,
+      failures: 0,
       hasQuote: true,
       isQuoting: false,
       quote: QUOTE,
@@ -79,6 +80,8 @@ describe('useSelfCustodialFeeRail', () => {
       errorMessage: undefined,
       isSelfPayment: false,
       isAmountTooLow: false,
+      sdkError: null,
+      sdkFailures: 0,
       hasQuote: true,
       isQuoting: false,
       quote: QUOTE,
@@ -142,14 +145,15 @@ describe('useSelfCustodialFeeRail', () => {
   });
 
   it.each([
-    [SdkFeeError.InsufficientFunds, 'Not enough funds for this transaction.'],
-    [SdkFeeError.InvalidInput, 'Amount is too low for an on-chain transaction.'],
+    [SdkFeeError.InsufficientFunds, 'Insufficient funds'],
+    [SdkFeeError.InvalidInput, 'Too low for on-chain'],
     [SdkFeeError.NetworkError, 'Network error. Please check your connection and try again.'],
     [SdkFeeError.Generic, 'Unable to estimate fees. Please try a different amount.'],
   ])('maps the %s sdk error to its message', async (error, message) => {
     mockUseOnchainFeeTiers.mockReturnValue({
       tiers: TIERS,
       error,
+      failures: 2,
       hasQuote: false,
       isQuoting: false,
       quote: QUOTE,
@@ -165,6 +169,9 @@ describe('useSelfCustodialFeeRail', () => {
       isSelfPayment: false,
       // Too low is the one fee error the sender fixes on amount entry.
       isAmountTooLow: error === SdkFeeError.InvalidInput,
+      // The reason and the failure count pass through, for the amount step's sheet.
+      sdkError: error,
+      sdkFailures: 2,
       hasQuote: false,
       isQuoting: false,
       quote: QUOTE,

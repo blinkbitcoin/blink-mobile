@@ -22,19 +22,13 @@ jest.mock('@app/components/atomic/blink-error-box', () => {
     },
   };
 });
-
-jest.mock('@app/hooks/use-display-currency', () => ({
-  useDisplayCurrency: () => ({ formatMoneyAmount: () => '$418.90' }),
-}));
-
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       SendBitcoinScreen: {
-        amountExceedsLimit: ({ limit }: { limit: string }) =>
-          `Amount exceeds your remaining daily limit of ${limit}`,
-        amountExceed: ({ balance }: { balance: string }) =>
-          `Amount exceeds your balance of ${balance}`,
+        exceedsDailyLimit: () => 'Exceeds your daily limit',
+        amountExceed: () => 'Exceeds available balance',
+        errorLineHint: () => 'Shows the details',
       },
     },
   }),
@@ -61,7 +55,7 @@ const renderInfo = (props: React.ComponentProps<typeof SendBitcoinDetailsExtraIn
   );
 
 /** The amount step's error is one centred line in the slot under the amount
- *  (blink-wip#2354); the daily limit's upgrade actions were dropped with the move. */
+ *  (blink-wip#2354); the daily limit's upgrade action lives in its sheet (blink-wip#2357). */
 describe('SendBitcoinDetailsExtraInfo', () => {
   beforeEach(() => {
     mockErrorBoxProps.mockClear();
@@ -71,7 +65,7 @@ describe('SendBitcoinDetailsExtraInfo', () => {
     await renderInfo({ amountStatus: overLimit });
 
     expect(screen.getAllByTestId('blink-error-box')).toHaveLength(1);
-    expect(screen.getByText('Amount exceeds your remaining daily limit of $418.90')).toBeTruthy();
+    expect(screen.getByText('Exceeds your daily limit')).toBeTruthy();
     expect(screen.queryByText('Upgrade your account')).toBeNull();
     expect(screen.queryByText('Increase your limits')).toBeNull();
   });
@@ -80,7 +74,7 @@ describe('SendBitcoinDetailsExtraInfo', () => {
     await renderInfo({ amountStatus: overBalance });
 
     expect(mockErrorBoxProps.mock.lastCall?.[0]).toMatchObject({
-      errorMessage: 'Amount exceeds your balance of $418.90',
+      errorMessage: 'Exceeds available balance',
       filled: false,
       centered: true,
       announce: true,
@@ -105,5 +99,22 @@ describe('SendBitcoinDetailsExtraInfo', () => {
     });
 
     expect(screen.queryByTestId('blink-error-box')).toBeNull();
+  });
+
+  /** blink-wip#2357: a line whose details are in the error sheet opens it again. */
+  it('makes the line a button that shows its details when it has some', async () => {
+    const onPress = jest.fn();
+    await renderInfo({ amountStatus: overLimit, onPress });
+
+    expect(mockErrorBoxProps.mock.lastCall?.[0]).toMatchObject({
+      onPress,
+      pressHint: 'Shows the details',
+    });
+  });
+
+  it('leaves a line with nothing more to show as text', async () => {
+    await renderInfo({ amountStatus: overBalance });
+
+    expect(mockErrorBoxProps.mock.lastCall?.[0].onPress).toBeUndefined();
   });
 });
