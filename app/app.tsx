@@ -27,6 +27,7 @@ import { TwoFactorEnforcementProvider } from './custodial/providers/two-factor-e
 import { CustodialWalletProvider } from './custodial/providers/wallet';
 import { BlinkClient } from './graphql/client';
 import { NetworkErrorComponent } from './graphql/network-error-component';
+import { UsableHeightProvider } from './hooks/use-is-small-device';
 import TypesafeI18n from './i18n/i18n-react';
 import { loadLocale } from './i18n/i18n-util.sync';
 import { WindDownStatusProvider } from './screens/account-migration/hooks/use-wind-down-status';
@@ -113,7 +114,11 @@ export const App = () => (
                                                 <DisplayCurrencyFromRegionMount />
                                                 <RecoveryBundleListenerMount />
                                                 <LaunchCleanupMount />
-                                                <RootStack />
+                                                {/* Every screen that sizes itself to the
+                                                    device reads its usable height from here. */}
+                                                <UsableHeightProvider>
+                                                  <RootStack />
+                                                </UsableHeightProvider>
                                                 <NetworkErrorComponent />
                                                 <ActionModals />
                                               </NotificationsProvider>

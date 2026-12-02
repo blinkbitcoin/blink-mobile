@@ -1,7 +1,8 @@
-import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
+import { UsableHeightProvider, useIsSmallDevice } from '@app/hooks/use-is-small-device';
 import { it } from '@jest/globals';
-import { renderHook } from '@testing-library/react-native';
+import { render, renderHook, screen } from '@testing-library/react-native';
 import React from 'react';
+import { Text, TextInput } from 'react-native';
 import {
   type EdgeInsets,
   type Rect,
@@ -13,6 +14,11 @@ const mockWindow = { width: 375, height: 667, scale: 2, fontScale: 1 };
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   __esModule: true,
   default: () => mockWindow,
+}));
+
+let mockIsKeyboardVisible = false;
+jest.mock('@app/hooks/use-keyboard-visible', () => ({
+  useKeyboardVisible: () => mockIsKeyboardVisible,
 }));
 
 const NO_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -28,11 +34,19 @@ const SafeArea = ({ children }: { children: React.ReactNode }) =>
     React.createElement(SafeAreaInsetsContext.Provider, { value: insets }, children),
   );
 
-const renderFlag = () => renderHook(() => useIsSmallDevice(), { wrapper: SafeArea });
+/** The app root: the safe area, and the UsableHeightProvider under it. */
+const AppRoot = ({ children }: { children: React.ReactNode }) =>
+  React.createElement(SafeArea, null, React.createElement(UsableHeightProvider, null, children));
+
+const renderFlag = () => renderHook(() => useIsSmallDevice(), { wrapper: AppRoot });
 
 const withHeight = (height: number, edges: Partial<EdgeInsets> = {}) => {
   frame = { x: 0, y: 0, width: 375, height };
   insets = { ...NO_INSETS, ...edges };
+};
+
+const withFrame = (width: number, height: number) => {
+  frame = { x: 0, y: 0, width, height };
 };
 
 describe('useIsSmallDevice', () => {
@@ -40,6 +54,7 @@ describe('useIsSmallDevice', () => {
     withHeight(667);
     mockWindow.height = 667;
     mockWindow.width = 375;
+    mockIsKeyboardVisible = false;
   });
 
   it.each([
@@ -118,6 +133,179 @@ describe('useIsSmallDevice', () => {
     expect(result.current).toBe(true);
   });
 
+  /** A new width with the keyboard closed is a rotation or a resize, taken as it comes. */
+  it('follows a rotation', async () => {
+    withHeight(812, { top: 24, bottom: 48 });
+    const { result, rerender } = await renderFlag();
+    expect(result.current).toBe(false);
+
+    withFrame(812, 375);
+    await rerender({});
+
+    expect(result.current).toBe(true);
+  });
+
+  /**
+   * Android 14 and lower resize the window under the keyboard, so typing a note shrinks
+   * the frame by the keyboard's height: a regular phone must stay regular (blink-wip#2421).
+   */
+  describe('with the keyboard', () => {
+    const openKeyboard = (height: number, edges: Partial<EdgeInsets> = {}) => {
+      mockIsKeyboardVisible = true;
+      withHeight(height, edges);
+    };
+    const closeKeyboard = () => {
+      mockIsKeyboardVisible = false;
+    };
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('keeps the regular layout while the keyboard shrinks the frame', async () => {
+      withHeight(900, { top: 24, bottom: 48 });
+      const { result, rerender } = await renderFlag();
+      expect(result.current).toBe(false);
+
+      openKeyboard(500, { top: 24 });
+      await rerender({});
+      await rerender({});
+
+      expect(result.current).toBe(false);
+    });
+
+    /** Android reports the keyboard gone before the frame grows back, so for a render the
+     *  frame is still the shrunk one. */
+    it('stays regular after the keyboard closes until the frame grows back', async () => {
+      withHeight(900, { top: 24, bottom: 48 });
+      const { result, rerender } = await renderFlag();
+      openKeyboard(500, { top: 24 });
+      await rerender({});
+
+      closeKeyboard();
+      await rerender({});
+      expect(result.current).toBe(false);
+
+      withHeight(900, { top: 24, bottom: 48 });
+      await rerender({});
+      expect(result.current).toBe(false);
+    });
+
+    /** Switching to a taller keyboard, emoji say, shrinks the frame again. */
+    it("holds through the keyboard's own resizes and the last one after it closes", async () => {
+      withHeight(900, { top: 24, bottom: 48 });
+      const { result, rerender } = await renderFlag();
+      openKeyboard(500, { top: 24 });
+      await rerender({});
+      openKeyboard(450, { top: 24 });
+      await rerender({});
+
+      closeKeyboard();
+      await rerender({});
+
+      expect(result.current).toBe(false);
+    });
+
+    /** Once the frame has grown back, a shrink with the keyboard closed is the window's. */
+    it('takes a shrink as it comes once the frame has grown back', async () => {
+      withHeight(900, { top: 24, bottom: 48 });
+      const { result, rerender } = await renderFlag();
+      openKeyboard(500, { top: 24 });
+      await rerender({});
+      closeKeyboard();
+      withHeight(900, { top: 24, bottom: 48 });
+      await rerender({});
+
+      withHeight(600, { top: 24 });
+      await rerender({});
+
+      expect(result.current).toBe(true);
+    });
+
+    /** A focused input with no keyboard up, `showSoftInputOnFocus={false}` say, or a split
+     *  screen resize while one is focused: the window changed, not the keyboard. */
+    it('takes a shrink as it comes with an input focused but no keyboard up', async () => {
+      type FocusedInput = ReturnType<typeof TextInput.State.currentlyFocusedInput>;
+      jest.spyOn(TextInput.State, 'currentlyFocusedInput').mockReturnValue({} as FocusedInput);
+      withHeight(900, { top: 24, bottom: 48 });
+      const { result, rerender } = await renderFlag();
+
+      withHeight(600, { top: 24 });
+      await rerender({});
+
+      expect(result.current).toBe(true);
+    });
+
+    /** The height from before the keyboard stands across a new width, so the shrunk frame
+     *  never becomes the baseline; the frame the keyboard leaves is taken as it comes. */
+    it('keeps the height from before the keyboard when the width changes under it', async () => {
+      withFrame(375, 900);
+      const { result, rerender } = await renderFlag();
+
+      mockIsKeyboardVisible = true;
+      withFrame(500, 450);
+      await rerender({});
+      expect(result.current).toBe(false);
+
+      closeKeyboard();
+      await rerender({});
+      expect(result.current).toBe(false);
+
+      withFrame(500, 600);
+      await rerender({});
+      expect(result.current).toBe(true);
+    });
+
+    /** After the keyboard closes, only the very frame it shrank stands for it: a new width
+     *  is the window. */
+    it('takes a new width as it comes once the keyboard has closed', async () => {
+      withHeight(900, { top: 24, bottom: 48 });
+      const { result, rerender } = await renderFlag();
+      openKeyboard(500, { top: 24 });
+      await rerender({});
+      closeKeyboard();
+      await rerender({});
+
+      withFrame(400, 500);
+      await rerender({});
+
+      expect(result.current).toBe(true);
+    });
+
+    /** A frame that grows with the keyboard open is the window, and the new baseline. */
+    it('takes a taller frame as it comes with the keyboard open', async () => {
+      withHeight(600, { top: 24 });
+      const { result, rerender } = await renderFlag();
+      expect(result.current).toBe(true);
+
+      openKeyboard(900, { top: 24, bottom: 48 });
+      await rerender({});
+
+      expect(result.current).toBe(false);
+    });
+
+    /** A component mounted while the keyboard is open, like the keypad the send screen
+     *  remounts, reads the height from before it rather than the shrunk frame. */
+    it('gives a component mounted while the keyboard is open the height from before it', async () => {
+      const Probe = ({ testID }: { testID: string }) =>
+        React.createElement(Text, { testID }, String(useIsSmallDevice()));
+      const tree = (ids: string[]) =>
+        React.createElement(
+          AppRoot,
+          null,
+          ids.map((id) => React.createElement(Probe, { key: id, testID: id })),
+        );
+      withHeight(900, { top: 24, bottom: 48 });
+      const { rerender } = await render(tree(['mounted-before']));
+
+      openKeyboard(500, { top: 24 });
+      await rerender(tree(['mounted-before', 'mounted-during']));
+
+      expect(screen.getByTestId('mounted-before').props.children).toBe('false');
+      expect(screen.getByTestId('mounted-during').props.children).toBe('false');
+    });
+  });
+
   /** Without a provider (a component rendered on its own) the whole window counts. */
   it('falls back to the window height outside a SafeAreaProvider', async () => {
     mockWindow.height = 681;
@@ -125,5 +313,20 @@ describe('useIsSmallDevice', () => {
 
     mockWindow.height = 680;
     expect((await renderHook(() => useIsSmallDevice())).result.current).toBe(true);
+  });
+
+  /** Outside the UsableHeightProvider the frame counts as it is, keyboard and all. */
+  it('takes the frame as it is outside a UsableHeightProvider', async () => {
+    withHeight(900, { top: 24, bottom: 48 });
+    const { result, rerender } = await renderHook(() => useIsSmallDevice(), {
+      wrapper: SafeArea,
+    });
+    expect(result.current).toBe(false);
+
+    mockIsKeyboardVisible = true;
+    withHeight(500, { top: 24 });
+    await rerender({});
+
+    expect(result.current).toBe(true);
   });
 });

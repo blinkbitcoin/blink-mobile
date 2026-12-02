@@ -157,6 +157,9 @@ jest.mock('@app/navigation/navigation-container-wrapper', () => ({
   NavigationContainerWrapper: mockProvider('NavigationContainerWrapper'),
 }));
 jest.mock('@app/navigation/root-navigator', () => ({ RootStack: mockLeaf('RootStack') }));
+jest.mock('@app/hooks/use-is-small-device', () => ({
+  UsableHeightProvider: mockProvider('UsableHeightProvider'),
+}));
 jest.mock('@app/screens/account-migration/hooks/use-migration-blocker', () => ({
   MigrationBlockerProvider: mockProvider('MigrationBlockerProvider'),
 }));
@@ -309,6 +312,8 @@ describe('App', () => {
       'EnhancedModePromptProvider',
       'RestrictedRegionProvider',
       'NotificationsProvider',
+      // Screens size themselves from one usable height, the keyboard left out.
+      'UsableHeightProvider',
     ]);
   });
 
