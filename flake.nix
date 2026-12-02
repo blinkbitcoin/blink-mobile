@@ -1,5 +1,5 @@
 {
-  description = "Galoy Mobile dev environment";
+  description = "Blink Mobile dev environment";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";

@@ -1,6 +1,6 @@
 # Source Tree Analysis
 
-## Project: blink-mobile (GaloyApp)
+## Project: blink-mobile (BlinkApp)
 
 **Generated:** 2025-12-12
 **Scan Level:** Exhaustive
@@ -25,15 +25,15 @@ blink-mobile/
 │   │   ├── balance-header/       # Balance display header
 │   │   ├── circle/               # Circle/social components
 │   │   ├── currency-keyboard/    # Custom currency input
-│   │   ├── galoy-theme-provider/ # Theme provider wrapper
-│   │   ├── galoy-toast/          # Toast notifications
+│   │   ├── blink-theme-provider/ # Theme provider wrapper
+│   │   ├── blink-toast/          # Toast notifications
 │   │   ├── map-component/        # Map view, pins, clusters, place sheet
 │   │   ├── notifications/        # Push notification handling
 │   │   └── ...                   # 45+ more component dirs
 │   ├── config/                   # App configuration
 │   │   ├── appinfo.ts            # App metadata
 │   │   ├── feature-flags-context.tsx  # Feature flag provider
-│   │   ├── galoy-instances.ts    # Backend environment configs
+│   │   ├── blink-instances.ts    # Backend environment configs
 │   │   └── index.ts              # Config exports
 │   ├── graphql/                  # GraphQL layer
 │   │   ├── client.tsx            # Apollo Client setup
@@ -92,9 +92,9 @@ blink-mobile/
 │   │   └── build.gradle          # App build config
 │   └── gradle/                   # Gradle wrapper
 ├── ios/                          # iOS native code
-│   ├── GaloyApp/                 # iOS app target
-│   ├── GaloyApp.xcodeproj/       # Xcode project
-│   ├── GaloyApp.xcworkspace/     # Xcode workspace
+│   ├── BlinkApp/                 # iOS app target
+│   ├── BlinkApp.xcodeproj/       # Xcode project
+│   ├── BlinkApp.xcworkspace/     # Xcode workspace
 │   └── Pods/                     # CocoaPods dependencies
 ├── __tests__/                    # What tests share, and tests of no single module
 │   ├── helpers/                  # Render and timing helpers
@@ -160,7 +160,7 @@ The GraphQL directory contains the entire data layer:
 
 ### iOS (`/ios/`)
 
-- Native module: `GaloyApp`
+- Native module: `BlinkApp`
 - Build system: CocoaPods + Xcode
 
 ### Android (`/android/`)

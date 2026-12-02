@@ -1,6 +1,6 @@
 # Technology Stack
 
-## Project: blink-mobile (GaloyApp)
+## Project: blink-mobile (BlinkApp)
 
 **Generated:** 2025-12-12
 

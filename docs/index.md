@@ -4,7 +4,7 @@
 
 | Property                    | Value                           |
 | --------------------------- | ------------------------------- |
-| **Name**                    | blink-mobile (GaloyApp)         |
+| **Name**                    | blink-mobile (BlinkApp)         |
 | **Type**                    | React Native Mobile Application |
 | **Platforms**               | iOS, Android                    |
 | **Language**                | TypeScript                      |

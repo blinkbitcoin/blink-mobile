@@ -29,7 +29,7 @@ Once Nix and direnv are set up, follow these steps to set up the blink-mobile pr
    direnv allow
    ```
 
-   This would download all of the dependencies needed to work with the Galoy Mobile.
+   This would download all of the dependencies needed to work with Blink Mobile.
    This step sets up the NodeJS runtime, Android SDKs and creates the Emulator AVD for you in it's own separate chamber.
    It also builds Ruby which is needed for some dependencies.
    If you're on a Mac, it also lets you know if you're on an unsupported XCode version and gives you instructions on how to switch to a supported one.

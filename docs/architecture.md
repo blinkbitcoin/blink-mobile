@@ -1,6 +1,6 @@
 # Architecture Documentation
 
-## Project: blink-mobile (GaloyApp)
+## Project: blink-mobile (BlinkApp)
 
 **Generated:** 2025-12-12
 **Type:** React Native Mobile Application
@@ -57,8 +57,8 @@
 GestureHandlerRootView
 └── PersistentStateProvider          # Local persistent state
     └── TypesafeI18n                  # Internationalization
-        └── GaloyClient               # Apollo GraphQL client
-            └── GaloyThemeProvider    # UI theming
+        └── BlinkClient               # Apollo GraphQL client
+            └── BlinkThemeProvider    # UI theming
                 └── FeatureFlagContextProvider
                     └── ActionsProvider
                         └── NavigationContainerWrapper
@@ -224,7 +224,7 @@ cache, `AsyncStorage_db_size_in_MB` is raised from the 6 MB default in
 | Staging     | api.staging.blink.sv/graphql | wss://ws.staging.blink.sv/graphql | api.staging.blink.sv |
 | Local       | localhost:4455/graphql       | localhost:4455/graphqlws          | localhost:4455       |
 
-> **Note:** Local dev uses `/graphqlws` path while prod/staging use `/graphql`. See `galoy-instances.ts`.
+> **Note:** Local dev uses `/graphqlws` path while prod/staging use `/graphql`. See `blink-instances.ts`.
 
 ### External Services
 
