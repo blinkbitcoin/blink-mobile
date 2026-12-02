@@ -164,13 +164,13 @@ CI/CD is pending migration to [blinkbitcoin/shared-workflows](https://github.com
 
 ### Build Tools
 
-| Tool           | Purpose                   |
-| -------------- | ------------------------- |
-| Xcode 26.5     | iOS builds                |
-| Android SDK 35 | Android builds            |
-| JDK 17         | Android compilation       |
-| CocoaPods      | iOS dependency management |
-| Gradle         | Android build system      |
+| Tool                      | Purpose                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| Xcode 27.2 (iOS SDK 27.2) | iOS builds; the app supports iOS 27.0 and later, with the UIKit scene lifecycle |
+| Android SDK 37            | Android builds: compile and target SDK 37, minimum SDK 26                       |
+| JDK 17                    | Android compilation                                                             |
+| CocoaPods                 | iOS dependency management                                                       |
+| Gradle                    | Android build system                                                            |
 
 ## Development Scripts
 

@@ -122,7 +122,7 @@ in to Apple:
 ```bash
 brew install xcodes
 xcodes install 27.2 --experimental-unxip
-xcodes runtimes install "iOS 18.6"   # a simulator runtime; add "iOS 17.5" to test the oldest supported iOS
+xcodes runtimes install "iOS 27.2"   # a simulator runtime; the app needs iOS 27.0 or later
 ```
 
 Xcode 27.2 asks for macOS 26.6, but command-line builds also work on macOS 26.4.

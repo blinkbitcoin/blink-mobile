@@ -24,10 +24,12 @@ Logged-in flows could not be driven automatically; these need a device and a tes
 - [ ] **Conversion:** quote, details and confirmation in both directions.
 - [ ] **Onboarding and settings:** choose experience, backup nudge, display currency, language, developer screen.
 - [ ] **Android release build:** cold start of a minified release APK (AGP 9 strict keep rules were turned off so WorkManager's Room database keeps its constructor).
-- [ ] **Android release config (react-native-config 1.7):** in a minified release APK, `BREEZ_API_KEY` and the other `.env` values are still present (see docs/android-env-config-r8.md).
+- [x] **Android release config (react-native-config 1.7):** checked locally on 2026-12-02: a minified release APK kept `BREEZ_API_KEY` and `SPARK_TOKEN_IDENTIFIER` in its `BuildConfig` and reached the get-started screen on an emulator with no fatal exception.
 - [ ] **Sharing on Android (react-native-share 12, with blink's FileProvider patch):** CSV export (custodial and self-custodial), the payment-completed screenshot share, the circles card share.
 - [ ] **Google sign-in (google-signin 17):** the Android Google Drive backup sign-in, and that the iOS build still starts with the new GoogleSignIn 10.1 pods.
 - [ ] **Permissions (react-native-permissions 5):** camera for QR scanning, location for the map, notifications; deny once and allow from Settings.
+- [ ] **iOS 27 minimum and the scene lifecycle:** install on an iOS 27 device; cold start, background and foreground, then open a `blink:` or `lightning:` link with the app closed and with it running (checked on an iOS 26.5 simulator with the minimum still at 16), a `pay.blink.sv` universal link (needs a signed build), and a push notification tap.
+- [ ] **Android target SDK 37:** on an Android 17 device, the flows that touch the platform: notifications, camera, location, sharing and the WebView screens.
 - [ ] **Keychain upgrade (react-native-keychain 11):** checked on a simulator and an emulator (items written by 10 read back under 11); on a real device, update over an install that is logged in with a PIN set, and stay logged in.
 
 ## Behaviour changes from the lint refactor (kept on purpose)
