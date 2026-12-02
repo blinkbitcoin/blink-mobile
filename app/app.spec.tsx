@@ -124,6 +124,7 @@ jest.mock('@app/self-custodial/components', () => ({
   DisplayCurrencyFromRegionMount: mockLeaf('DisplayCurrencyFromRegionMount'),
   LaunchCleanupMount: mockLeaf('LaunchCleanupMount'),
   RecoveryBundleListenerMount: mockLeaf('RecoveryBundleListenerMount'),
+  SelfCustodialSplashMount: mockLeaf('SelfCustodialSplashMount'),
   TelemetryContextMount: mockLeaf('TelemetryContextMount'),
 }));
 jest.mock('@app/self-custodial/providers/auto-convert-status', () => ({
@@ -162,6 +163,12 @@ jest.mock('@app/hooks/use-is-small-device', () => ({
 }));
 jest.mock('@app/screens/account-migration/hooks/use-migration-blocker', () => ({
   MigrationBlockerProvider: mockProvider('MigrationBlockerProvider'),
+}));
+jest.mock('@app/screens/receive-bitcoin-screen/incoming-transaction-splash', () => ({
+  IncomingTransactionSplashProvider: mockProvider('IncomingTransactionSplashProvider'),
+}));
+jest.mock('@app/screens/receive-bitcoin-screen/my-ln-updates-sub', () => ({
+  MyLnUpdateSub: mockProvider('MyLnUpdateSub'),
 }));
 jest.mock('@app/screens/error-screen', () => ({ ErrorScreen: mockLeaf('ErrorScreen') }));
 jest.mock('@app/store/persistent-state', () => ({
@@ -246,6 +253,7 @@ const SCREEN_LEAVES = [
   'RootStack',
   'NetworkErrorComponent',
   'ActionModals',
+  'SelfCustodialSplashMount',
 ];
 
 describe('app entry point', () => {
@@ -312,6 +320,9 @@ describe('App', () => {
       'EnhancedModePromptProvider',
       'RestrictedRegionProvider',
       'NotificationsProvider',
+      // Payments are heard, and their splash shown, on every screen.
+      'IncomingTransactionSplashProvider',
+      'MyLnUpdateSub',
       // Screens size themselves from one usable height, the keyboard left out.
       'UsableHeightProvider',
     ]);

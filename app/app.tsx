@@ -37,6 +37,7 @@ import {
   DisplayCurrencyFromRegionMount,
   LaunchCleanupMount,
   RecoveryBundleListenerMount,
+  SelfCustodialSplashMount,
   TelemetryContextMount,
 } from './self-custodial/components';
 import { AutoConvertStatusProvider } from './self-custodial/providers/auto-convert-status';
@@ -49,6 +50,8 @@ import { NavigationContainerWrapper } from './navigation/navigation-container-wr
 import { RootStack } from './navigation/root-navigator';
 import { MigrationBlockerProvider } from './screens/account-migration/hooks/use-migration-blocker';
 import { ErrorScreen } from './screens/error-screen';
+import { IncomingTransactionSplashProvider } from './screens/receive-bitcoin-screen/incoming-transaction-splash';
+import { MyLnUpdateSub } from './screens/receive-bitcoin-screen/my-ln-updates-sub';
 import { PersistentStateProvider } from './store/persistent-state';
 import { detectDefaultLocale } from './utils/locale-detector';
 import './utils/logs';
@@ -106,21 +109,26 @@ export const App = () => (
                                           <EnhancedModePromptProvider>
                                             <RestrictedRegionProvider>
                                               <NotificationsProvider>
-                                                <AppStateWrapper />
-                                                <PushNotificationComponent />
-                                                <AutoConvertListenerMount />
-                                                <AccountModeSyncMount />
-                                                <TelemetryContextMount />
-                                                <DisplayCurrencyFromRegionMount />
-                                                <RecoveryBundleListenerMount />
-                                                <LaunchCleanupMount />
-                                                {/* Every screen that sizes itself to the
-                                                    device reads its usable height from here. */}
-                                                <UsableHeightProvider>
-                                                  <RootStack />
-                                                </UsableHeightProvider>
-                                                <NetworkErrorComponent />
-                                                <ActionModals />
+                                                <IncomingTransactionSplashProvider>
+                                                  <MyLnUpdateSub>
+                                                    <AppStateWrapper />
+                                                    <PushNotificationComponent />
+                                                    <AutoConvertListenerMount />
+                                                    <AccountModeSyncMount />
+                                                    <TelemetryContextMount />
+                                                    <DisplayCurrencyFromRegionMount />
+                                                    <RecoveryBundleListenerMount />
+                                                    <LaunchCleanupMount />
+                                                    {/* Every screen that sizes itself to the
+                                                        device reads its usable height from here. */}
+                                                    <UsableHeightProvider>
+                                                      <RootStack />
+                                                    </UsableHeightProvider>
+                                                    <NetworkErrorComponent />
+                                                    <ActionModals />
+                                                    <SelfCustodialSplashMount />
+                                                  </MyLnUpdateSub>
+                                                </IncomingTransactionSplashProvider>
                                               </NotificationsProvider>
                                             </RestrictedRegionProvider>
                                           </EnhancedModePromptProvider>

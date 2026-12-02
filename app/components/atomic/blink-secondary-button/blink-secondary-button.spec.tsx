@@ -111,14 +111,22 @@ describe('BlinkSecondaryButton', () => {
     await renderButton({ grey: true, iconName: 'close' });
 
     expect(titleStyle().color).toBe(light.textDisabled);
-    expect(buttonProps().disabledTitleStyle).toEqual({ color: light.textDisabled });
+    expect(StyleSheet.flatten(buttonProps().disabledTitleStyle)).toEqual({
+      color: light.textDisabled,
+    });
     expect(blinkIcon().props.color).toBe(light.textDisabled);
   });
 
   it('keeps the disabled title in the primary colour when not grey', async () => {
     await renderButton({ disabled: true });
 
-    expect(buttonProps().disabledTitleStyle).toEqual({ color: light.accent });
+    expect(StyleSheet.flatten(buttonProps().disabledTitleStyle)).toEqual({ color: light.accent });
+  });
+
+  it("puts the caller's disabled title style after its own", async () => {
+    await renderButton({ disabled: true, disabledTitleStyle: { color: '#123456' } });
+
+    expect(StyleSheet.flatten(buttonProps().disabledTitleStyle)).toEqual({ color: '#123456' });
   });
 
   it("puts the caller's title style after its own", async () => {

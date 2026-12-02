@@ -6,11 +6,11 @@ jest.mock('@rn-vui/themed', () => ({
     (
       factory: (
         theme: { colors: Record<string, string> },
-        props: { diameter: number; gap: number },
+        props: { diameter: number; gap: number; color?: string },
       ) => object,
     ) =>
-    (props: { diameter: number; gap: number }) =>
-      factory({ colors: { border: '#CCCCCC' } }, props),
+    (props: { diameter: number; gap: number; color?: string }) =>
+      factory({ colors: { neutral: '#CCCCCC' } }, props),
 }));
 
 const getCircles = (result: Awaited<ReturnType<typeof render>>) =>
@@ -42,6 +42,22 @@ describe('HiddenBalancePlaceholder', () => {
         expect(circle.props.style.width).toBe(17);
         expect(circle.props.style.height).toBe(17);
       });
+    });
+  });
+
+  describe('color', () => {
+    it('defaults to grey4', async () => {
+      getCircles(await render(<HiddenBalancePlaceholder size="large" />)).forEach((circle) => {
+        expect(circle.props.style.backgroundColor).toBe('#CCCCCC');
+      });
+    });
+
+    it('uses the color it is given', async () => {
+      getCircles(await render(<HiddenBalancePlaceholder size="large" color="#FFFFFF" />)).forEach(
+        (circle) => {
+          expect(circle.props.style.backgroundColor).toBe('#FFFFFF');
+        },
+      );
     });
   });
 });

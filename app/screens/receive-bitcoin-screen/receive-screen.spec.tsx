@@ -22,6 +22,7 @@ const mockUseReceiveCarousel = jest.fn();
 const mockUseOnchainResolver = jest.fn();
 const mockUseDisplayPaymentRequest = jest.fn();
 const mockUseReceiveFlow = jest.fn();
+const mockUsePaidDismiss = jest.fn();
 const mockNavigation = { navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() };
 let mockFocusEffect: (() => void) | undefined;
 let mockDollarBalanceGated = false;
@@ -131,6 +132,7 @@ jest.mock('@app/screens/receive-bitcoin-screen/hooks', () => ({
   useDisplayPaymentRequest: () => mockUseDisplayPaymentRequest(),
   useNfcReceive: jest.fn(() => ({})),
   useOnchainResolver: () => mockUseOnchainResolver(),
+  usePaidDismiss: (...args: unknown[]) => mockUsePaidDismiss(...args),
   usePaymentRequest: () => mockUsePaymentRequest(),
   useReceiveCarousel: (...args: unknown[]) => mockUseReceiveCarousel(...args),
   useReceiveFlow: () => mockUseReceiveFlow(),
@@ -156,10 +158,6 @@ jest.mock('@app/hooks', () => ({
         currencyCode: toCurrency,
       }),
     },
-}));
-
-jest.mock('@app/screens/receive-bitcoin-screen/my-ln-updates-sub', () => ({
-  withMyLnUpdateSub: (Comp: unknown) => Comp,
 }));
 
 jest.mock('@app/screens/receive-bitcoin-screen/qr-view', () => ({
@@ -195,6 +193,7 @@ describe('ReceiveScreen — routing', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockPriceConversionOverride = null;
+    mockUsePaidDismiss.mockReturnValue({ completed: false, converting: false });
     mockUseReceiveCarousel.mockReturnValue({ items: [], setIndex: jest.fn() });
     mockUseOnchainResolver.mockReturnValue({});
     mockUseDisplayPaymentRequest.mockReturnValue({});
@@ -332,6 +331,7 @@ describe('ReceiveScreen — content', () => {
     jest.useFakeTimers();
     mockFocusEffect = undefined;
     mockDollarBalanceGated = false;
+    mockUsePaidDismiss.mockReturnValue({ completed: false, converting: false });
     mockPriceConversionOverride = null;
     mockUseActiveWallet.mockReturnValue({
       isSelfCustodial: false,
@@ -478,11 +478,13 @@ describe('ReceiveScreen — content', () => {
     expect(qrPages().page0).toEqual(expect.objectContaining({ err: '', expired: true }));
   });
 
-  it('shows the conversion on both pages while converting', async () => {
+  it('shows the conversion on both pages while the paid dismissal says it converts', async () => {
     mockUsePaymentRequest.mockReturnValue(buildRequest({ state: PaymentRequestState.Converting }));
+    mockUsePaidDismiss.mockReturnValue({ completed: false, converting: true });
 
     await renderScreen();
 
+    expect(mockUsePaidDismiss).toHaveBeenLastCalledWith(PaymentRequestState.Converting);
     const { page0, page1 } = qrPages();
     expect(page0.converting).toBe(true);
     expect(page1.converting).toBe(true);
@@ -549,35 +551,16 @@ describe('ReceiveScreen — content', () => {
     });
   });
 
-  it('goes back five seconds after the payment lands', async () => {
+  it('hands the request state to the paid dismissal and shows its success on both pages', async () => {
     mockUsePaymentRequest.mockReturnValue(buildRequest({ state: PaymentRequestState.Paid }));
+    mockUsePaidDismiss.mockReturnValue({ completed: true, converting: false });
 
     await renderScreen();
-    expect(qrPages().page0.completed).toBe(true);
 
-    await act(() => jest.advanceTimersByTime(4999));
-    expect(mockNavigation.goBack).not.toHaveBeenCalled();
-
-    await act(() => jest.advanceTimersByTime(1));
-    expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
-  });
-
-  it('cancels the pending dismissal when the screen unmounts', async () => {
-    mockUsePaymentRequest.mockReturnValue(buildRequest({ state: PaymentRequestState.Paid }));
-
-    const { unmount } = await renderScreen();
-    await unmount();
-    await act(() => jest.advanceTimersByTime(5000));
-
-    expect(mockNavigation.goBack).not.toHaveBeenCalled();
-  });
-
-  it('does not auto-dismiss an unpaid request', async () => {
-    await renderScreen();
-
-    await act(() => jest.advanceTimersByTime(10_000));
-
-    expect(mockNavigation.goBack).not.toHaveBeenCalled();
+    expect(mockUsePaidDismiss).toHaveBeenLastCalledWith(PaymentRequestState.Paid);
+    const { page0, page1 } = qrPages();
+    expect(page0.completed).toBe(true);
+    expect(page1.completed).toBe(true);
   });
 
   it.each([

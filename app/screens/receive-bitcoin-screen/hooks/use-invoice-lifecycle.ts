@@ -1,9 +1,9 @@
 import type { WalletCurrency } from '@app/graphql/generated';
 import { useLnUpdateHashPaid } from '@app/graphql/ln-update-context';
 import { useCountdown } from '@app/hooks';
+import { useIncomingTransactionSplash } from '@app/hooks/use-incoming-transaction-splash';
 import { haptics } from '@app/utils/haptics';
 import { useCallback, useEffect, useState } from 'react';
-
 import {
   type GeneratePaymentRequestMutations,
   Invoice,
@@ -50,6 +50,7 @@ export const useInvoiceLifecycle = (
   }, []);
 
   const lastHash = useLnUpdateHashPaid();
+  const { isSplashShownForHash } = useIncomingTransactionSplash();
   useEffect(() => {
     if (
       pr?.state === PaymentRequestState.Created &&
@@ -58,9 +59,11 @@ export const useInvoiceLifecycle = (
     ) {
       // oxlint-disable-next-line react/set-state-in-effect -- reacts to the paid hash pushed by the ln-update subscription; deriving Paid during render would revert it when a later hash arrives
       setPR((current) => current?.setState(PaymentRequestState.Paid) ?? null);
+      // One payment, one buzz: the splash plays its own haptic on impact.
+      if (isSplashShownForHash(lastHash)) return;
       haptics.success();
     }
-  }, [lastHash, pr]);
+  }, [lastHash, pr, isSplashShownForHash]);
 
   const expiresAt =
     pr?.info?.data?.invoiceType === Invoice.Lightning && pr.info?.data?.expiresAt

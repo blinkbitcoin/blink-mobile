@@ -83,6 +83,7 @@ const CustodialTwoFactorThresholdsKey = 'custodialTwoFactorThresholds';
 const FeeRatesConfigKey = 'feeRatesConfig';
 const InactivityFeeEnabledKey = 'inactivityFeeEnabled';
 const CloudBundleStaleAfterMsKey = 'cloudBundleStaleAfterMs';
+const IncomingTransactionSplashMinSatsKey = 'incomingTransactionSplashMinSats';
 
 type DeliveryOptionConfig = {
   minDays: number;
@@ -162,6 +163,7 @@ type RemoteConfig = {
   [FeeRatesConfigKey]: FeeRatesConfig;
   [InactivityFeeEnabledKey]: boolean;
   [CloudBundleStaleAfterMsKey]: number;
+  [IncomingTransactionSplashMinSatsKey]: number;
 };
 
 const defaultReplaceCardDeliveryConfig = {
@@ -382,6 +384,9 @@ export const defaultRemoteConfig: RemoteConfig = {
    *  before the home says so. An upload lands within seconds, so a week behind means
    *  uploads stopped: a lapsed sign-in, or the cloud drive turned off (#4337). */
   cloudBundleStaleAfterMs: 7 * 24 * 60 * 60 * 1000,
+  /** Incoming payments below this many sats get no splash, unless the user set their
+   *  own minimum in Settings › Notifications (blink-wip#1897). */
+  incomingTransactionSplashMinSats: 100,
 };
 
 const defaultFeatureFlags: FeatureFlags = {
@@ -782,6 +787,11 @@ const readRemoteConfig = (): RemoteConfig => {
     defaultRemoteConfig.cloudBundleStaleAfterMs,
   );
 
+  const incomingTransactionSplashMinSats = getRemoteConfigPositiveNumber(
+    IncomingTransactionSplashMinSatsKey,
+    defaultRemoteConfig.incomingTransactionSplashMinSats,
+  );
+
   return {
     deviceAccountEnabledRestAuth,
     balanceLimitToTriggerUpgradeModal,
@@ -830,6 +840,7 @@ const readRemoteConfig = (): RemoteConfig => {
     feeRatesConfig,
     inactivityFeeEnabled,
     cloudBundleStaleAfterMs,
+    incomingTransactionSplashMinSats,
   };
 };
 

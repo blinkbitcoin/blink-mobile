@@ -45,10 +45,27 @@ jest.mock('@app/i18n/i18n-react', () => ({
           Price: { title: () => 'Price changes' },
           Marketing: { title: () => 'Features and updates' },
         },
+        splashGroup: () => 'Incoming payments',
+        incomingTransactionSplash: () => 'Show a splash screen',
+        splashMinimum: () => 'Minimum amount (sats)',
       },
     },
   }),
 }));
+
+let mockSplashEnabled = true;
+jest.mock(
+  '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/use-splash-settings',
+  () => ({
+    useSplashSettings: () => ({
+      enabled: mockSplashEnabled,
+      minSats: 100,
+      setEnabled: jest.fn(),
+      setMinSats: jest.fn(),
+    }),
+    toastSplashSetting: jest.fn(),
+  }),
+);
 
 jest.mock('@app/components/screen', () => ({
   Screen: ({ children }: { children: React.ReactNode }) =>
@@ -98,6 +115,7 @@ describe('NotificationSettingsScreen', () => {
     mutationOptions.enable = undefined;
     mutationOptions.disable = undefined;
     mockIsAuthed.mockReturnValue(true);
+    mockSplashEnabled = true;
     mockQuery.mockReturnValue({ data: settingsData([]) });
     mockEnable.mockResolvedValue({});
     mockDisable.mockResolvedValue({});
@@ -118,11 +136,29 @@ describe('NotificationSettingsScreen', () => {
     const iconNames = screen.container
       .queryAll((node) => node.type === 'BlinkIcon')
       .map((icon) => icon.props.name);
-    expect(iconNames).toEqual(['receive', 'people', 'graph', 'upgrade']);
+    // The categories, then the splash toggle in its own group.
+    expect(iconNames).toEqual(['receive', 'people', 'graph', 'upgrade', 'receive']);
     expect(screen.getByText('Payments')).toBeTruthy();
     expect(screen.getByText('Circles')).toBeTruthy();
     expect(screen.getByText('Price changes')).toBeTruthy();
     expect(screen.getByText('Features and updates')).toBeTruthy();
+  });
+
+  it('puts the splash toggle and its minimum in a group of their own', async () => {
+    await renderScreen();
+
+    expect(screen.getByText('Incoming payments')).toBeTruthy();
+    expect(screen.getByText('Show a splash screen')).toBeTruthy();
+    expect(screen.getByText('Minimum amount (sats)')).toBeTruthy();
+  });
+
+  it('drops the minimum row while the splash is off', async () => {
+    mockSplashEnabled = false;
+
+    await renderScreen();
+
+    expect(screen.getByText('Show a splash screen')).toBeTruthy();
+    expect(screen.queryByText('Minimum amount (sats)')).toBeNull();
   });
 
   it('reads the settings from the cache first while signed in', async () => {
@@ -138,7 +174,7 @@ describe('NotificationSettingsScreen', () => {
     await renderScreen();
 
     expect(mockQuery).toHaveBeenCalledWith({ fetchPolicy: 'cache-first', skip: true });
-    expect(switchValues()).toEqual([true, true, true, true]);
+    expect(switchValues()).toEqual([true, true, true, true, true]);
     // Without settings there is nothing to build an optimistic answer from.
     expect(mutationOptions.enable?.optimisticResponse).toBeUndefined();
     expect(mutationOptions.disable?.optimisticResponse).toBeUndefined();
@@ -149,7 +185,7 @@ describe('NotificationSettingsScreen', () => {
 
     await renderScreen();
 
-    expect(switchValues()).toEqual([true, false, true, false]);
+    expect(switchValues()).toEqual([true, false, true, false, true]);
   });
 
   it('enables a category on the push channel when its switch is turned on', async () => {

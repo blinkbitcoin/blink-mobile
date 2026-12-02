@@ -243,6 +243,7 @@ describe('FeatureFlagContextProvider', () => {
         migrationReceiveDelayedNoticeMs: 90000,
         migrationDelayedRedirectEnabled: true,
         feeRatesConfig: JSON.stringify({ transferBps: 25, lightningSendBps: 10 }),
+        incomingTransactionSplashMinSats: 250,
       });
 
       await render(
@@ -308,6 +309,7 @@ describe('FeatureFlagContextProvider', () => {
           transferBps: 25,
           lightningSendBps: 10,
         },
+        incomingTransactionSplashMinSats: 250,
       });
       expect(flagsProbe.flags).toEqual({
         deviceAccountEnabled: true,

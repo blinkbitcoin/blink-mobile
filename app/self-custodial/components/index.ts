@@ -4,4 +4,5 @@ export { DisplayCurrencyFromRegionMount } from './display-currency-from-region-m
 export { LaunchCleanupMount } from './launch-cleanup-mount';
 export { OfflineGate } from './offline-gate';
 export { RecoveryBundleListenerMount } from './recovery-bundle-listener-mount';
+export { SelfCustodialSplashMount } from './self-custodial-splash-mount';
 export { TelemetryContextMount } from './telemetry-context-mount';
