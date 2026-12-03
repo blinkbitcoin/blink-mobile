@@ -32,6 +32,7 @@ Logged-in flows could not be driven automatically; these need a device and a tes
 - [ ] **Simulators run the app under Rosetta only:** the Geetest captcha SDK (GT3Captcha-iOS 0.15.9, the newest) ships no arm64-simulator slice, so CocoaPods builds the app's simulator binary for x86_64 alone. Simulator runtimes with Rosetta run it; the arm64-only runtime variant (`xcodebuild -downloadPlatform iOS` picks it by default on Apple Silicon) refuses it. Install the universal variant (`-architectureVariant universal`) until Geetest ships an arm64-simulator build or the module is replaced.
 - [ ] **Android target SDK 37:** on an Android 17 device, the flows that touch the platform: notifications, camera, location, sharing and the WebView screens.
 - [ ] **Keychain upgrade (react-native-keychain 11):** checked on a simulator and an emulator (items written by 10 read back under 11); on a real device, update over an install that is logged in with a PIN set, and stay logged in.
+- [ ] **Haptics (react-native-haptic-feedback 3):** on a real iPhone (simulators and emulators do not vibrate), send and receive a payment and confirm the success vibration, then make a payment fail and confirm the error vibration. Version 3 plays its own Core Haptics patterns on iOS instead of the system notification feedback, so the feel may differ slightly from the current release; Android keeps the same patterns.
 
 ## Behaviour changes from the lint refactor (kept on purpose)
 
