@@ -228,4 +228,26 @@ describe('SteppedCardLayout', () => {
       expect(button.props.accessibilityValue).toEqual({ text: 'idle' });
     });
   });
+
+  describe('subtitle', () => {
+    it("shows the step's subtitle under its title", async () => {
+      const { getByText } = await render(
+        <SteppedCardLayout {...defaultProps} subtitle="Review your order before submitting." />,
+      );
+
+      expect(getByText('Report card Issue')).toBeTruthy();
+      expect(getByText('Review your order before submitting.')).toBeTruthy();
+    });
+
+    /** A step the design draws with its title alone leaves no empty line under it. */
+    it('leaves no empty line under the title of a step without a subtitle', async () => {
+      await render(<SteppedCardLayout {...defaultProps} subtitle={undefined} />);
+
+      const emptyTexts = screen.container
+        .queryAll((node) => node.type === 'Text')
+        .filter((text) => text.props.children === undefined || text.props.children === '');
+
+      expect(emptyTexts).toHaveLength(0);
+    });
+  });
 });

@@ -3,6 +3,7 @@ import theme from '@app/rne-theme/theme';
 import { CardPreapprovedScreen } from '@app/screens/card-screen/onboarding/card-flow/preapproved-screen';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
+import { trigger } from 'react-native-haptic-feedback';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 /** The burst itself is covered by the confetti spec; here only its presence matters. */
@@ -96,6 +97,27 @@ describe('CardPreapprovedScreen', () => {
     await act(async () => {});
 
     expect(getByTestId('confetti')).toBeTruthy();
+  });
+
+  it('celebrates the approval with one small haptic', async () => {
+    const { rerender } = await render(
+      <ContextForScreen>
+        <CardPreapprovedScreen />
+      </ContextForScreen>,
+    );
+
+    await act(async () => {});
+
+    await rerender(
+      <ContextForScreen>
+        <CardPreapprovedScreen />
+      </ContextForScreen>,
+    );
+
+    await act(async () => {});
+
+    expect(trigger).toHaveBeenCalledTimes(1);
+    expect(trigger).toHaveBeenCalledWith('notificationSuccess', expect.anything());
   });
 
   it('goes back to the Home under it on Close, rather than stacking another', async () => {

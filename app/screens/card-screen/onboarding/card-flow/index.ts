@@ -4,7 +4,6 @@ export * from './card-introducing-screen';
 export * from './card-subscription-screen';
 export * from './card-verify-identity-screen';
 export * from './declined-screen';
-export * from './loading-card-screen';
 export * from './personal-information-screen';
 export * from './preapproved-screen';
 export * from './processing-screen';

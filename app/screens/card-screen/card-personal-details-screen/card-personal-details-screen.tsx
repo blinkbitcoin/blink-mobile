@@ -79,7 +79,7 @@ export const CardPersonalDetailsScreen: React.FC = () => {
           <AvatarInitial name={fullName} />
           <View style={styles.nameContainer}>
             <Text style={styles.fullName}>{fullName}</Text>
-            <Text style={styles.cardholderLabel}>{LLPersonalDetails.blinkVisaCardholder()}</Text>
+            <Text style={styles.cardholderLabel}>{LLPersonalDetails.blinkCardholder()}</Text>
           </View>
         </View>
 

@@ -40,7 +40,7 @@ describe('useSubscriptionOffer', () => {
 
   it('offers the membership for free when the price is zero', async () => {
     mockPriceUsd = 0;
-    const { result } = await renderHook(() => useSubscriptionOffer({ isSubscribeVariant: true }));
+    const { result } = await renderHook(() => useSubscriptionOffer());
 
     expect(result.current).toEqual({
       isFree: true,
@@ -55,8 +55,8 @@ describe('useSubscriptionOffer', () => {
     });
   });
 
-  it('shows the yearly price with the first year free while subscribing', async () => {
-    const { result } = await renderHook(() => useSubscriptionOffer({ isSubscribeVariant: true }));
+  it('shows the yearly price with the first year free', async () => {
+    const { result } = await renderHook(() => useSubscriptionOffer());
 
     expect(result.current).toMatchObject({
       isFree: false,
@@ -73,16 +73,6 @@ describe('useSubscriptionOffer', () => {
     expect(result.current.rows[1]).toMatchObject({
       label: 'Renewal date',
       tone: 'default',
-    });
-  });
-
-  it('shows the payment as pending on the payment step', async () => {
-    const { result } = await renderHook(() => useSubscriptionOffer({ isSubscribeVariant: false }));
-
-    expect(result.current.rows[0]).toEqual({
-      label: 'Status',
-      value: 'Payment Pending',
-      tone: 'accent',
     });
   });
 });

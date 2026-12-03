@@ -429,7 +429,6 @@ jest.mock('@app/screens/card-screen/onboarding', () =>
     'CardVerifyIdentityScreen',
     'WelcomeOnboardScreen',
     'CardSubscriptionScreen',
-    'LoadingCardScreen',
     'CardPersonalInformationScreen',
     'CardAcknowledgementScreen',
     'CardPreapprovedScreen',
@@ -658,7 +657,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialOperatorUnreachable');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(128);
+    expect(names).toHaveLength(126);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -744,9 +743,6 @@ describe('RootStack', () => {
       orderCardScreen: { title: LL.CardFlow.OrderPhysicalCard.title() },
       replaceCardScreen: { title: LL.CardFlow.ReplaceCard.title() },
       onboarding: { headerShown: false },
-      cardOnboardingPaymentScreen: {
-        title: LL.CardFlow.Onboarding.CardSubscription.paymentTitle(),
-      },
       selfCustodialBackupMethod: { title: '' },
       selfCustodialCloudBackup: { title: '' },
       selfCustodialBackupSecurityChecks: { title: '' },
@@ -850,10 +846,6 @@ describe('RootStack', () => {
       ...noHeaderBack,
       headerRight: 'close-control',
     });
-    expect(optionsFor(nav, 'cardOnboardingLoadingScreen')).toEqual({
-      title: '',
-      headerRight: 'close-control',
-    });
     expect(optionsFor(nav, 'cardOnboardingPersonalInfoScreen')).toEqual({
       title: LL.CardFlow.Onboarding.PersonalInformation.title(),
       ...noHeaderBack,
@@ -883,14 +875,6 @@ describe('RootStack', () => {
       title: LL.CardFlow.CardStatus.title(),
       headerRight: 'close-control',
     });
-  });
-
-  it('reuses the subscription screen for both subscribe and payment steps', async () => {
-    const nav = await navigatorFor(<RootStack />);
-
-    expect(registration(nav, 'cardOnboardingSubscribeScreen').component).toBe(
-      registration(nav, 'cardOnboardingPaymentScreen').component,
-    );
   });
 
   it('hides the header right control on the restore phrase screen', async () => {
@@ -1505,12 +1489,6 @@ describe('route wiring', () => {
       '@app/screens/card-screen/onboarding',
       'CardSubscriptionScreen',
     ],
-    [
-      'cardOnboardingPaymentScreen',
-      '@app/screens/card-screen/onboarding',
-      'CardSubscriptionScreen',
-    ],
-    ['cardOnboardingLoadingScreen', '@app/screens/card-screen/onboarding', 'LoadingCardScreen'],
     [
       'cardOnboardingPersonalInfoScreen',
       '@app/screens/card-screen/onboarding',

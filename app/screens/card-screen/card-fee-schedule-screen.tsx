@@ -10,6 +10,7 @@ import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { groupTitleGap } from '@app/rne-theme/tokens';
+import { toUsdMoneyAmount } from '@app/types/amounts';
 import { openExternalUrl } from '@app/utils/external';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -64,9 +65,8 @@ export const CardFeeScheduleScreen: React.FC = () => {
   const feeSchedule = LL.CardFlow.CardFeeSchedule;
   const { fees, sections, btcConversion, feesUpdateNotice, additionalDetails } = feeSchedule;
 
-  const { formatCurrency } = useDisplayCurrency();
+  const { formatCurrency, formatMoneyAmount } = useDisplayCurrency();
   const {
-    cardSubscriptionPriceUsd,
     cardReplacementFeeUsd,
     cardUsdTransactionFeePercent,
     cardForeignTransactionFeePercent,
@@ -78,7 +78,12 @@ export const CardFeeScheduleScreen: React.FC = () => {
   const formatUsd = (amountInMajorUnits: number) =>
     formatCurrency({ amountInMajorUnits, currency: WalletCurrency.Usd });
 
-  const annualFeeAmount = formatUsd(cardSubscriptionPriceUsd);
+  /** The card has no annual fee; the membership, if it ever costs anything, is billed
+   *  apart and is not part of this schedule. */
+  const annualFeeAmount = formatMoneyAmount({
+    moneyAmount: toUsdMoneyAmount(0),
+    noFractionDigits: true,
+  });
   const cardReplacementAmount = formatUsd(cardReplacementFeeUsd);
   const usdTransactionFeeAmount = `${cardUsdTransactionFeePercent}%`;
   const foreignTransactionFeeAmount = `${cardForeignTransactionFeePercent}%`;
@@ -91,7 +96,7 @@ export const CardFeeScheduleScreen: React.FC = () => {
     {
       title: fees.annualFee.title(),
       subtitle: fees.annualFee.subtitle(),
-      value: fees.annualFee.value({ amount: annualFeeAmount }),
+      value: annualFeeAmount,
     },
     {
       title: fees.cardReplacement.title(),

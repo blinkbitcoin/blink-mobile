@@ -5,7 +5,7 @@ import { View } from 'react-native';
 
 export type OfferTone = 'default' | 'positive' | 'accent';
 
-export type OfferSummaryRow = {
+type OfferSummaryRow = {
   label: string;
   value: string;
   tone: OfferTone;

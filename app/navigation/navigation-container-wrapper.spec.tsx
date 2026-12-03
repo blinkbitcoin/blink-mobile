@@ -39,11 +39,13 @@ type MockLinking = {
   config: { screens: unknown };
   getInitialURL: () => Promise<string | null>;
   subscribe: (listener: (url: string) => void) => () => void;
+  getStateFromPath?: (path: string, options?: object) => unknown;
 };
 let mockLinking: MockLinking | undefined;
 let mockTheme: unknown;
 let mockIsAuthed = true;
 let mockIsSelfCustodial = false;
+let mockIsCustodialAccountConfirmed = true;
 let mockThemeMode = 'light';
 const mockSetActiveAction = jest.fn();
 
@@ -122,6 +124,10 @@ jest.mock('@app/graphql/is-authed-context', () => ({
 
 jest.mock('@app/hooks/use-active-wallet', () => ({
   useActiveWallet: () => ({ isSelfCustodial: mockIsSelfCustodial }),
+}));
+
+jest.mock('@app/hooks/use-is-custodial-account-confirmed', () => ({
+  useIsCustodialAccountConfirmed: () => mockIsCustodialAccountConfirmed,
 }));
 
 jest.mock('@app/components/actions', () => ({
@@ -1652,5 +1658,94 @@ describe('NavigationContainerWrapper two-factor gate', () => {
     await rerenderWrapper(rendered, <UnlockProbe />);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK));
+  });
+});
+
+describe('NavigationContainerWrapper card links', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockBlockerVisible = false;
+    mockLinking = undefined;
+    mockIsSelfCustodial = false;
+    mockIsCustodialAccountConfirmed = true;
+  });
+
+  afterAll(() => {
+    mockIsSelfCustodial = false;
+    mockIsCustodialAccountConfirmed = true;
+  });
+
+  const resolveLink = (path: string) => mockLinking?.getStateFromPath?.(path, mockLinking.config);
+
+  /** The card exists in custodial mode only: unless the account is known to be
+   *  custodial, nothing of it opens, from a link either, as the home already shows
+   *  nothing of it there. */
+  const CARD_PATHS = [
+    'card',
+    'card/details',
+    'card/onboarding',
+    'card/onboarding/approved',
+    '/card/onboarding',
+  ];
+  it.each(CARD_PATHS)('opens nothing at %s in non-custodial mode', async (path) => {
+    mockIsCustodialAccountConfirmed = false;
+    mockIsSelfCustodial = true;
+    await renderWrapper(<Text>child</Text>);
+
+    expect(mockLinking?.getStateFromPath).toBeDefined();
+    expect(resolveLink(path)).toBeUndefined();
+  });
+
+  /** Right after a switch to a self-custodial account, or with no mnemonic, the wallet
+   *  is Unavailable and `isSelfCustodial` reads false while the outgoing custodial
+   *  session can still be authed. Live and queued links both resolve here. */
+  it('opens nothing at a card link while the self-custodial wallet is unavailable', async () => {
+    mockIsCustodialAccountConfirmed = false;
+    mockIsSelfCustodial = false;
+    await renderWrapper(<Text>child</Text>);
+
+    expect(resolveLink('card/onboarding')).toBeUndefined();
+  });
+
+  /** A persisted self-custodial selection that the loaded registry no longer holds
+   *  reads as a custodial placeholder in `useActiveWallet`; the account is not known to
+   *  be custodial, so the link stays closed. */
+  it('opens nothing at a card link when the selection matches no loaded account', async () => {
+    mockIsCustodialAccountConfirmed = false;
+    mockIsSelfCustodial = false;
+    await renderWrapper(<Text>child</Text>);
+
+    expect(resolveLink('card/onboarding')).toBeUndefined();
+  });
+
+  it('opens the card link again once the account is confirmed custodial', async () => {
+    mockIsCustodialAccountConfirmed = false;
+    const rendered = await renderWrapper(<Text>child</Text>);
+    expect(resolveLink('card/onboarding')).toBeUndefined();
+
+    mockIsCustodialAccountConfirmed = true;
+    await rerenderWrapper(rendered, <Text>child</Text>);
+
+    expect(resolveLink('card/onboarding')).toMatchObject({
+      routes: [expect.objectContaining({ name: 'cardOnboardingWelcomeScreen' })],
+    });
+  });
+
+  it('still opens the links outside the card in non-custodial mode', async () => {
+    mockIsCustodialAccountConfirmed = false;
+    mockIsSelfCustodial = true;
+    await renderWrapper(<Text>child</Text>);
+
+    expect(resolveLink('settings')).toMatchObject({
+      routes: [expect.objectContaining({ name: 'settings' })],
+    });
+  });
+
+  it('opens the card links in custodial mode', async () => {
+    await renderWrapper(<Text>child</Text>);
+
+    expect(resolveLink('card/onboarding')).toMatchObject({
+      routes: [expect.objectContaining({ name: 'cardOnboardingWelcomeScreen' })],
+    });
   });
 });

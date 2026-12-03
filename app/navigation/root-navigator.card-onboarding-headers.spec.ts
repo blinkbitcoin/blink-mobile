@@ -14,6 +14,12 @@ describe('card onboarding header controls in root-navigator', () => {
     return navigatorSource.slice(routeIndex, nextRouteIndex);
   };
 
+  /** Nothing is bought in the join flow: the membership is free for now, and a fee, if it
+   *  ever comes, is billed apart. The payment step had no way in and only logged a TODO. */
+  it('registers no payment step in the card onboarding', () => {
+    expect(navigatorSource).not.toMatch(/name=["']cardOnboardingPaymentScreen["']/);
+  });
+
   /** `headerBackVisible: false` alone hides only the native button: the navigator also
    *  draws its own back through `headerLeft`, which kept showing on these screens. */
   it('clears both back controls in one shared option set', () => {
