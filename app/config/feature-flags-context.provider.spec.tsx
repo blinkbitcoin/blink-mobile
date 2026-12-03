@@ -215,8 +215,7 @@ describe('FeatureFlagContextProvider', () => {
         cardUsdTransactionFeePercent: 1.5,
         cloudBundleStaleAfterMs: 86400000,
         cardForeignTransactionFeePercent: 2.5,
-        cardMaxOverdraftUsd: 100,
-        cardLateRepaymentFeeUsd: 20,
+        cardFeeScheduleEffectiveDate: '2026-09-15',
         replaceCardDeliveryConfig: JSON.stringify({
           express: { minDays: 2, maxDays: 3, priceUsd: 20 },
           overnight: { minDays: 1, maxDays: 1, priceUsd: 40 },
@@ -273,8 +272,7 @@ describe('FeatureFlagContextProvider', () => {
         cardUsdTransactionFeePercent: 1.5,
         cloudBundleStaleAfterMs: 86400000,
         cardForeignTransactionFeePercent: 2.5,
-        cardMaxOverdraftUsd: 100,
-        cardLateRepaymentFeeUsd: 20,
+        cardFeeScheduleEffectiveDate: '2026-09-15',
         replaceCardDeliveryConfig: {
           standard: { minDays: 7, maxDays: 10, priceUsd: 0 },
           express: { minDays: 2, maxDays: 3, priceUsd: 20 },

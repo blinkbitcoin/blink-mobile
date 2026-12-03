@@ -3,10 +3,13 @@ import { InfoCard, InfoSection, StatusBadge } from '@app/components/card-screen'
 import { Screen } from '@app/components/screen';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import type { CardTransactionDetailsFragment } from '@app/graphql/generated';
+import { useCardData } from '@app/hooks/use-card-data';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
+import { getCountryLabel } from '@app/utils/address-metadata';
+import { toMajorUnit } from '@app/utils/helper';
 import { toastShow } from '@app/utils/toast';
 import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -15,6 +18,7 @@ import type React from 'react';
 import { useEffect, useMemo, useRef } from 'react';
 import { Linking, View } from 'react-native';
 
+import { merchantIcon } from '../utils/card-display';
 import { useCardTransaction } from './hooks/use-card-transaction';
 
 // Temporary constant used as a placeholder for fields not yet available in Phase 2/3.
@@ -37,9 +41,10 @@ export const CardTransactionDetailsScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<CardTransactionDetailsScreenRouteProp>();
 
-  const { transactionId } = route.params;
+  const { transactionId, cardId } = route.params;
 
   const { transaction } = useCardTransaction(transactionId);
+  const { cards } = useCardData();
   const hasNavigatedBack = useRef(false);
 
   const timeFormatter = useMemo(
@@ -69,12 +74,30 @@ export const CardTransactionDetailsScreen: React.FC = () => {
     return null;
   }
 
+  /** blink-card sends the amount in cents. */
   const formattedAmount = formatCurrency({
-    amountInMajorUnits: transaction.amount,
+    amountInMajorUnits: toMajorUnit(transaction.amount),
     currency: transaction.currency,
   });
 
   const formattedTime = timeFormatter.format(new Date(transaction.createdAt));
+
+  /** A transaction names its card by the issuer's id, which the app's cards don't carry,
+   *  so the card used is the one whose list the transaction was opened from. */
+  const cardUsed = cards?.find(({ id }) => id === cardId);
+  const cardUsedLabel = cardUsed
+    ? LL.CardFlow.TransactionDetails.cardUsedValue({ lastFour: cardUsed.lastFour })
+    : UNAVAILABLE;
+  /** The enriched category is stored as the card network sends it, so an empty one falls
+   *  back as a missing one does. */
+  const category =
+    transaction.enrichedMerchantCategory || transaction.merchantCategory || UNAVAILABLE;
+  const merchantCountry = transaction.merchantCountry
+    ? getCountryLabel(transaction.merchantCountry)
+    : undefined;
+  const location =
+    [transaction.merchantCity, merchantCountry].filter(Boolean).join(', ') || UNAVAILABLE;
+  const mccCode = transaction.merchantCategoryCode ?? UNAVAILABLE;
 
   const supportTeam = LL.CardFlow.TransactionDetails.supportTeam();
   const helpText = LL.CardFlow.TransactionDetails.transactionHelpDescription({
@@ -104,7 +127,7 @@ export const CardTransactionDetailsScreen: React.FC = () => {
             },
             {
               label: LL.CardFlow.TransactionDetails.cardUsed(),
-              value: UNAVAILABLE,
+              value: cardUsedLabel,
             },
             {
               label: LL.CardFlow.TransactionDetails.paymentMethod(),
@@ -122,15 +145,15 @@ export const CardTransactionDetailsScreen: React.FC = () => {
             },
             {
               label: LL.CardFlow.TransactionDetails.category(),
-              value: UNAVAILABLE,
+              value: category,
             },
             {
               label: LL.CardFlow.TransactionDetails.location(),
-              value: UNAVAILABLE,
+              value: location,
             },
             {
               label: LL.CardFlow.TransactionDetails.mccCode(),
-              value: UNAVAILABLE,
+              value: mccCode,
             },
           ]}
         />
@@ -199,7 +222,11 @@ const TransactionHero: React.FC<TransactionHeroProps> = ({ transaction, formatte
   return (
     <View style={styles.heroContainer}>
       <View style={styles.iconContainer}>
-        <BlinkIcon name="storefront" size={34} color={colors.accent} />
+        <BlinkIcon
+          name={merchantIcon(transaction.merchantCategoryCode)}
+          size={34}
+          color={colors.accent}
+        />
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.amount}>{formattedAmount}</Text>

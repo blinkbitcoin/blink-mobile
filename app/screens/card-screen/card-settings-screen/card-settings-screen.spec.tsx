@@ -121,6 +121,13 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
+/** The Danger zone starts closed, so its row is reached through the toggle. */
+const pressDangerZone = async (getByRole: Awaited<ReturnType<typeof render>>['getByRole']) => {
+  await act(async () => {
+    await fireEvent.press(getByRole('button', { name: 'Danger zone' }));
+  });
+};
+
 describe('CardSettingsScreen', () => {
   beforeEach(() => {
     loadLocale('en');
@@ -357,8 +364,8 @@ describe('CardSettingsScreen', () => {
   });
 
   describe('danger zone section', () => {
-    it('displays danger zone section title', async () => {
-      const { getByText } = await render(
+    it('starts closed, with only its toggle shown', async () => {
+      const { getByRole, queryByText } = await render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
@@ -366,20 +373,45 @@ describe('CardSettingsScreen', () => {
 
       await flushEffects();
 
-      expect(getByText('Danger zone')).toBeTruthy();
+      expect(getByRole('button', { name: 'Danger zone' }).props.accessibilityState).toEqual({
+        expanded: false,
+      });
+      expect(queryByText('Close card account')).toBeNull();
     });
 
-    it('displays close card account row', async () => {
-      const { getByText } = await render(
+    it('opens on a tap, showing Close card account under its title', async () => {
+      const { getByRole, getAllByText, getByText } = await render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
       );
 
       await flushEffects();
+      await pressDangerZone(getByRole);
 
+      expect(getByRole('button', { name: 'Danger zone' }).props.accessibilityState).toEqual({
+        expanded: true,
+      });
+      expect(getAllByText('Danger zone')).toHaveLength(2);
       expect(getByText('Close card account')).toBeTruthy();
       expect(getByText('Permanently close your Blink Card')).toBeTruthy();
+    });
+
+    it('closes again on a second tap', async () => {
+      const { getByRole, queryByText } = await render(
+        <ContextForScreen>
+          <CardSettingsScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+      await pressDangerZone(getByRole);
+      await pressDangerZone(getByRole);
+
+      expect(getByRole('button', { name: 'Danger zone' }).props.accessibilityState).toEqual({
+        expanded: false,
+      });
+      expect(queryByText('Close card account')).toBeNull();
     });
   });
 
@@ -528,13 +560,14 @@ describe('CardSettingsScreen', () => {
     it('opens close modal directly when no blockers', async () => {
       const alertSpy = jest.spyOn(Alert, 'alert');
 
-      const { getByText } = await render(
+      const { getByRole, getByText } = await render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
       );
 
       await flushEffects();
+      await pressDangerZone(getByRole);
 
       await act(async () => {
         await fireEvent.press(getByText('Close card account'));
@@ -557,13 +590,14 @@ describe('CardSettingsScreen', () => {
       };
       const alertSpy = jest.spyOn(Alert, 'alert');
 
-      const { getByText } = await render(
+      const { getByRole, getByText } = await render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
       );
 
       await flushEffects();
+      await pressDangerZone(getByRole);
 
       await act(async () => {
         await fireEvent.press(getByText('Close card account'));
@@ -585,13 +619,14 @@ describe('CardSettingsScreen', () => {
       };
       const alertSpy = jest.spyOn(Alert, 'alert');
 
-      const { getByText } = await render(
+      const { getByRole, getByText } = await render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
       );
 
       await flushEffects();
+      await pressDangerZone(getByRole);
 
       await act(async () => {
         await fireEvent.press(getByText('Close card account'));
@@ -623,6 +658,7 @@ describe('CardSettingsScreen', () => {
       );
 
       await flushEffects();
+      await pressDangerZone(view.getByRole);
 
       await act(async () => {
         await fireEvent.press(view.getByText('Close card account'));
@@ -652,6 +688,7 @@ describe('CardSettingsScreen', () => {
       );
 
       await flushEffects();
+      await pressDangerZone(view.getByRole);
 
       await act(async () => {
         await fireEvent.press(view.getByText('Close card account'));

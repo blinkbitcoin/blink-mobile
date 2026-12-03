@@ -136,7 +136,7 @@ const CardDashboardScreenContent: React.FC = () => {
         <BlinkCard cardId={card?.id} cardNumber={cardNumber} validThruDate="" isFrozen={isFrozen} />
 
         <CardBalanceSection
-          balanceUsd={balancePrimary}
+          balancePrimary={balancePrimary}
           balanceSecondary={balanceSecondary}
           isDisabled={isFrozen}
           onAddFunds={() =>
@@ -157,7 +157,10 @@ const CardDashboardScreenContent: React.FC = () => {
         <CardTransactionsSection
           groups={transactions}
           onTransactionPress={(transactionId) =>
-            navigation.navigate('cardTransactionDetailsScreen', { transactionId })
+            navigation.navigate('cardTransactionDetailsScreen', {
+              transactionId,
+              cardId: card.id,
+            })
           }
         />
 

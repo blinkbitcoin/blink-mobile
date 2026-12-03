@@ -12,6 +12,11 @@ const TRANSACTION = {
   amount: 12.5,
   currency: 'USD',
   merchantName: 'SuperSelectos',
+  merchantCategory: null,
+  enrichedMerchantCategory: null,
+  merchantCategoryCode: null,
+  merchantCity: null,
+  merchantCountry: null,
   status: TransactionStatus.Pending,
   createdAt: '2025-01-30T10:58:00.000Z',
 };

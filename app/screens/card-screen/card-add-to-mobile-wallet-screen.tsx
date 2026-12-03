@@ -1,6 +1,6 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkCard } from '@app/components/blink-card/blink-card';
-import { AddToWalletButton, InfoCard } from '@app/components/card-screen';
+import { AddToWalletButton } from '@app/components/card-screen';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
@@ -40,18 +40,6 @@ export const CardAddToMobileWalletScreen: React.FC = () => {
         <BlinkCard cardId={cardId} cardNumber={lastFour} validThruDate="" isFrozen={false} />
 
         {canAddToWallet ? <AddToWalletButton onPress={addToWallet} disabled={isAdding} /> : null}
-
-        <InfoCard
-          title={LL.CardFlow.AddToMobileWallet.Benefits.title()}
-          bulletItems={[
-            LL.CardFlow.AddToMobileWallet.Benefits.contactless(),
-            LL.CardFlow.AddToMobileWallet.Benefits.security(),
-            LL.CardFlow.AddToMobileWallet.Benefits.noPhysicalCard(),
-            LL.CardFlow.AddToMobileWallet.Benefits.worksLocked(),
-          ]}
-          showIcon={false}
-          size="lg"
-        />
       </View>
     </Screen>
   );

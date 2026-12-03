@@ -525,14 +525,42 @@ describe('CardLimitsScreen', () => {
     });
   });
 
-  describe('coming soon section', () => {
-    it('keeps online and contactless payments as coming soon', async () => {
-      const { getByText, getByRole } = await renderScreen();
+  describe('transaction types', () => {
+    it('lists online purchases, ATM withdrawals and contactless payments in that order', async () => {
+      const { getByText, getAllByRole } = await renderScreen();
 
-      expect(getByText('Coming soon!')).toBeTruthy();
       expect(getByText('Transaction types')).toBeTruthy();
-      expect(getByRole('switch', { name: 'Online purchases' })).toBeTruthy();
-      expect(getByRole('switch', { name: 'Contactless payments' })).toBeTruthy();
+      expect(getAllByRole('switch').map((row) => row.props.accessibilityLabel)).toEqual([
+        'Online purchases',
+        'ATM withdrawals',
+        'Contactless payments',
+      ]);
+    });
+
+    it('keeps online and contactless payments coming soon, their switches locked', async () => {
+      const { getAllByText, getByRole } = await renderScreen();
+
+      expect(getAllByText('Coming soon!')).toHaveLength(2);
+      expect(
+        getByRole('switch', { name: 'Online purchases' }).props.accessibilityState.disabled,
+      ).toBe(true);
+      expect(
+        getByRole('switch', { name: 'Contactless payments' }).props.accessibilityState.disabled,
+      ).toBe(true);
+      expect(
+        getByRole('switch', { name: 'ATM withdrawals' }).props.accessibilityState.disabled,
+      ).toBe(false);
+    });
+
+    it('keeps the coming soon rows while the ATM controls load', async () => {
+      setupMocks({ atmControls: { hasAtmControls: false, isAtmControlsLoading: true } });
+
+      const { getAllByRole } = await renderScreen();
+
+      expect(getAllByRole('switch').map((row) => row.props.accessibilityLabel)).toEqual([
+        'Online purchases',
+        'Contactless payments',
+      ]);
     });
   });
 });
