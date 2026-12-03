@@ -2744,7 +2744,7 @@ PODS:
   - RNQrGenerator (1.4.5):
     - React
     - ZXingObjC
-  - RNReactNativeHapticFeedback (2.3.3):
+  - RNReactNativeHapticFeedback (3.0.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3675,7 +3675,7 @@ SPEC CHECKSUMS:
   RNLocalize: 637d0b053b3a0f96db3e8f35bd874606b1be6de5
   RNPermissions: e39ea86a0e5afefb84f86abbffe400b1597b3fd2
   RNQrGenerator: f0290f5c21125359c7cb62888052962abfba3973
-  RNReactNativeHapticFeedback: d233a02e2ae9d28a1339da9880c974c3e6aedc8a
+  RNReactNativeHapticFeedback: 5f8d909d5cf660a01174366bae55d0c59d14a90a
   RNReanimated: be0d8d14e1f3f118190fe7b39fc6ac0a55d6a384
   RNScreens: dc446a8f4aaee0be68af29db704d156bd4cc8a80
   RNSecureRandom: 07efbdf2cd99efe13497433668e54acd7df49fef
