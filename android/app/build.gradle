@@ -8,7 +8,10 @@ apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.grad
 
 // https://github.com/react-native-community/discussions-and-proposals/issues/602
 import com.android.build.OutputFile
-def enableSeparateBuildPerCPUArchitecture = true
+// One APK per ABI for release builds. A debug build makes the single app-debug.apk
+// instead, which is the file shared-workflows' test-e2e.yml builds, caches and
+// installs (android/app/build/outputs/apk/debug/app-debug.apk).
+def enableSeparateBuildPerCPUArchitecture = !gradle.startParameter.taskNames.any { it.toLowerCase().contains("debug") }
 def reactNativeArchitectures() {
   def value = project.getProperties().get("reactNativeArchitectures")
   return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]

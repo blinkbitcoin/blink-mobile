@@ -23,6 +23,7 @@
     "check:generated": "I18N_PATHS='app/i18n' GRAPHQL_PATHS='app/graphql/generated.ts app/graphql/generated-schema.ts app/graphql/generated.gql' bash node_modules/@blinkbitcoin/app-tooling/checks/generated.sh && pnpm graphql-check",
     "test": "jest",
     "graphql-check": "graphql-inspector validate app/graphql/generated.gql app/graphql/schema.graphql --apollo --noStrictFragments",
+    "test:e2e:android": "WORKFLOWS_DEV_CLIENT=false WORKFLOWS_OUT=\"${WORKFLOWS_OUT:-$PWD/.maestro/output}\" bash node_modules/@blinkbitcoin/app-tooling/e2e/android-maestro.sh",
     "update-schema": "graphql-inspector introspect \"${SCHEMA_URL:-https://api.staging.blink.sv/graphql}\" --header apollo-require-preflight:true --write app/graphql/schema.graphql && pnpm dev:codegen",
     "check:schema-production": "graphql-inspector introspect https://api.blink.sv/graphql --header apollo-require-preflight:true --write \"${TMPDIR:-/tmp}/blink-production-schema.graphql\" && graphql-inspector validate app/graphql/generated.gql \"${TMPDIR:-/tmp}/blink-production-schema.graphql\" --apollo --noStrictFragments --onlyErrors",
     "test:coverage": "jest --coverage && check-coverage-empty",

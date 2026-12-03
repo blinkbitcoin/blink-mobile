@@ -1,18 +1,48 @@
 # E2E Testing
 
-There is currently **no end-to-end suite** in this repository.
+End-to-end tests are [Maestro](https://maestro.mobile.dev) flows in `.maestro/`, run by
+[blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows)' `test-e2e.yml`
+(the `E2E` job in `.github/workflows/ci.yml`). The launch, the suite run, the retry and the
+forensics are the shared tooling's (`node_modules/@blinkbitcoin/app-tooling/e2e/`); this
+repository holds only the flows.
 
-The legacy E2E stacks have been removed:
+## What runs
 
-- Detox (`e2e/detox`, `.detoxrc.js`, the Android `DetoxTest`)
-- Appium/WebdriverIO with BrowserStack (`e2e/*.e2e.spec.ts`, `e2e/config`)
-- their Tilt fixture seeding (`dev/bin/dev-setup.sh`)
+- **Platform:** Android, on every PR and push to `main` that changes app code (a test-only or
+  docs-only change skips it). iOS stays off: the simulator build is x86_64 only, because
+  GT3Captcha (Geetest v3) ships no arm64 simulator slice.
+- **Build:** the debug build (`app-debug.apk`; ABI splits are off for debug builds), loading
+  its bundle from Metro.
+- **Backend:** staging. A debug build starts a fresh install on staging
+  (`defaultBlinkInstanceId` in `app/store/persistent-state/state-migrations.ts`), so E2E never
+  sends traffic to production. App Check answers 403 on an emulator, as it does in development.
+- **Flows** (`.maestro/flows/`, in the order `.maestro/config.yaml` pins):
+  - `00-launch`: cold start through the boot splash to the get-started screen.
+  - `phone-login-country`: phone login as far as the country picker: open it, search, pick a
+    country. Nothing is submitted.
 
-E2E will be rebuilt on [Maestro](https://maestro.mobile.dev) through the
-[blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows)
-`test-e2e.yml` workflow. That means `.maestro/` flows, plus an
-`e2e-setup-script`/`e2e-teardown-script` hook for the backend the flows run against.
+## Writing a flow
 
-The local backend in `dev/` (`make tilt-up`) is unchanged and is the natural
-backend for that hook. The `testID`s applied through `app/utils/testProps.ts`
-stay in place for Maestro to target.
+- Add it to `flowsOrder` in `.maestro/config.yaml`; each flow starts where the previous one
+  left the app.
+- Find elements the way a person does: by their visible text, or by their accessibility
+  label when there is no text (an icon button). Not by `testID`: a flow that taps something no
+  one can see or name proves less about the app. The suite runs in English, against staging,
+  so write the text staging shows (a button can differ between backends: staging's
+  "Continue" is production's "Choose method").
+- Flows that log in or move money need a test account on staging and are not written yet.
+
+## Running locally
+
+Inside the Nix shell, which provides Maestro and the Android tools, with an emulator running
+and Metro up (`pnpm start`):
+
+```bash
+cd android && ./gradlew :app:assembleDebug && cd ..   # android/app/build/outputs/apk/debug/app-debug.apk
+make test-e2e-android
+```
+
+The script installs the APK, launches the app and runs the suite, once more on a failure.
+Reports, the screen recording and logcat land in `.maestro/output/` (gitignored). Clear the
+app's data first (`adb shell pm clear com.galoyapp`) so it starts on staging: a backend chosen
+earlier is kept.

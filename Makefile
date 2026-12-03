@@ -25,6 +25,9 @@ reset-ios: ## Clear the caches (Metro, Pods, all of Xcode's DerivedData), reinst
 	pnpm install
 	pnpm ios
 
+test-e2e-android: ## Maestro flows on a running emulator, with the debug build installed and Metro up (docs/e2e-testing.md)
+	pnpm test:e2e:android
+
 start: ## Start Metro
 	pnpm start
 

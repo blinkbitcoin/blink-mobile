@@ -108,3 +108,6 @@ bmad-custom-src
 # local git worktrees (other checkouts of this repo); listed on their own so they
 # stay ignored whatever happens to the .claude line above
 /.claude/worktrees/
+
+# Maestro reports, recordings and forensics from local E2E runs
+.maestro/output/

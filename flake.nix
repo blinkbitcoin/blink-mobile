@@ -49,6 +49,8 @@
             # .mise.toml and shared-workflows pin
             mise
             jdk17
+            # E2E flows (.maestro/); CI installs the version shared-workflows pins
+            maestro
             tilt
             alejandra
             gnumake
