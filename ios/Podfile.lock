@@ -2530,7 +2530,7 @@ PODS:
     - ReactNativeDependencies
     - Yoga
   - ReactNativeDependencies (0.88.1)
-  - RNBootSplash (5.5.3):
+  - RNBootSplash (7.4.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3657,7 +3657,7 @@ SPEC CHECKSUMS:
   ReactCommon: 3c0bed5e4f5ffe65482d9fb9d68cb9af70854d5c
   ReactNativeCameraKit: a922554a45811e2fe01cd9e2819fca93d4171401
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
-  RNBootSplash: 5a8dcef5a7262ebf661cd2dc7352494f0adb5ea6
+  RNBootSplash: add06cfaca8dbb499a3390cfcf65eb795ba821f1
   RNCAsyncStorage: a1d34357ad16ec3cb5b22cb52699a216990686f5
   RNCClipboard: 545ab953cf2c1200d684c2fb121a04b93e6df1f4
   RNDeviceInfo: d79872e11c8e9c4de0d65b0ee6e0cee719f37fea

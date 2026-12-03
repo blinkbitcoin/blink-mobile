@@ -15,7 +15,6 @@ Last reviewed: 2026-12-02.
 | `@react-native-async-storage/async-storage`                                                   | 2           | 3           | API changes in three modules, and on Android it silently migrates all stored data into a new Room database and drops the 16 MB size setting.                                                                                                                                                                                                                                                   |
 | `@formatjs/intl-numberformat`                                                                 | 9           | 10          | A rewrite of the engine that formats every amount the wallet shows, with CLDR 49 data that deliberately changes output.                                                                                                                                                                                                                                                                        |
 | `@bitcoinerlab/secp256k1`, `@noble/hashes`, `@scure/base`                                     | 1           | 2           | Not used directly: they satisfy `@blinkbitcoin/blink-client`, whose latest release still asks for the 1.x lines. Move with blink-client.                                                                                                                                                                                                                                                       |
-| `react-native-bootsplash`                                                                     | 5           | 7           | Changes how the Android splash is drawn (edge-to-edge, a View instead of a Dialog) at every cold start.                                                                                                                                                                                                                                                                                        |
 | `react-native-cloud-storage`                                                                  | 2           | 3           | Changes iCloud file discovery and download for the calls the wallet's iCloud backup and restore depend on.                                                                                                                                                                                                                                                                                     |
 | `react-native-image-picker`                                                                   | 7           | 8           | Android switches to the system Photo Picker (different UI and permission path), HEIC images become JPEG before QR decoding, and blink's patch needs porting.                                                                                                                                                                                                                                   |
 | `react-native-nfc-manager`                                                                    | 3           | 4           | A full native rewrite of the NFC reader that feeds LNURL-withdraw; the maintainers ask for physical-device testing.                                                                                                                                                                                                                                                                            |
@@ -60,16 +59,12 @@ production dependency. One cannot be lifted yet; it is listed under
   for malformed input); or cap the LNURL length before `getParams()`. Then drop the
   entry from `ignoreGhsas`.
 
-### GHSA-f88m-g3jw-g9cj, GHSA-rgj7-g3m4-5g8c, GHSA-wq5f-xc86-pv6w: sharp 0.32
+## Licenses allowed beyond the shared allowlist
 
-- **What:** vulnerabilities in the image libraries sharp 0.32 bundles (libvips, libheif,
-  librsvg), triggered by crafted images.
-- **Path:** `react-native-bootsplash` → `sharp`. Only bootsplash's asset generator
-  (`pnpm splash`) loads it, run by a developer on the app's own logo. It is not part of
-  the app bundle or the native builds.
-- **Impact:** none for users; a developer would have to feed the generator a crafted image.
-- **Why not lifted:** sharp 0.35 fixes them but ships libvips as a separate
-  LGPL-3.0-or-later package, which the organisation's license allowlist does not accept.
-  Allowing it (`check-licenses --allow LGPL-3.0-or-later`) is a licensing decision; with
-  it, the override `'sharp@<0.35.5': '^0.35.5'` lifts all three (0.35 runs every
-  operation the generator uses).
+`check:licenses` adds these with `--allow` (in `package.json`):
+
+- **Zlib:** permissive.
+- **LGPL-3.0-or-later:** only `@img/sharp-libvips-*`, the libvips that sharp 0.35 installs
+  as a separate package. sharp is used by `react-native-bootsplash`'s asset generator
+  (`pnpm splash:ios`, `pnpm splash:android`), which a developer runs on the app's own
+  logo. It is not in the app bundle or the native builds, so no LGPL code ships to users.
