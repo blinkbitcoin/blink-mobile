@@ -529,11 +529,52 @@ export type Card = {
   readonly id: Scalars['ID']['output'];
   readonly lastFour: Scalars['String']['output'];
   readonly monthlyLimitCents?: Maybe<Scalars['Int']['output']>;
+  /** When a PIN change through `cardPinUpdate` last succeeded; null if never. */
+  readonly pinSetAt?: Maybe<Scalars['DateTime']['output']>;
   readonly shippingAddress?: Maybe<ShippingAddress>;
   readonly spendingLimitStatus: ReadonlyArray<SpendingLimitStatus>;
   readonly spendingLimits: ReadonlyArray<SpendingLimit>;
   readonly spendingToggles: ReadonlyArray<SpendingToggle>;
   readonly status: CardStatus;
+  /**
+   * When the app first reported the card added to Apple Pay or Google Pay;
+   * null if never.
+   */
+  readonly walletAddedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+/**
+ * The member's card activation. It runs once, starting with their first card,
+ * so a physical card or a replacement doesn't start it again.
+ */
+export type CardActivation = {
+  readonly __typename: 'CardActivation';
+  /** When the member finished the activation; null until then. */
+  readonly setupCompletedAt?: Maybe<Scalars['DateTime']['output']>;
+  /**
+   * Where the member is in the activation. Only meaningful while
+   * `setupCompletedAt` is null.
+   */
+  readonly step: CardActivationStep;
+};
+
+/** The steps of the card activation, in the order the app shows them. */
+export const CardActivationStep = {
+  /** The card is active; the app offers a wallet or the physical card. */
+  Activated: 'ACTIVATED',
+  /** Choosing bitcoin or dollars for the Card Balance. */
+  BalanceUnit: 'BALANCE_UNIT',
+  /** The offer of the way not taken first: the physical card or a wallet. */
+  OfferOtherWay: 'OFFER_OTHER_WAY',
+  /** Setting the card's PIN. */
+  Pin: 'PIN',
+  /** The first top-up of the Card Balance. */
+  TopUp: 'TOP_UP'
+} as const;
+
+export type CardActivationStep = typeof CardActivationStep[keyof typeof CardActivationStep];
+export type CardActivationStepUpdateInput = {
+  readonly step: CardActivationStep;
 };
 
 /** Balance in satoshis */
@@ -544,25 +585,104 @@ export type CardBalance = {
   readonly posted: Scalars['Int']['output'];
 };
 
+/** The member's Card Balance: the bitcoin held as collateral for their card. */
 export type CardCollateralBalance = {
   readonly __typename: 'CardCollateralBalance';
+  /** Sats the card can spend now: the figure to show as the Card Balance. */
   readonly availableSats: Scalars['Int']['output'];
+  /** Sats held by card payments that haven't settled yet. */
   readonly pendingSats: Scalars['Int']['output'];
+  /** Sats settled into the Card Balance. */
   readonly settledSats: Scalars['Int']['output'];
 };
 
-export type CardCollateralDeposit = {
-  readonly __typename: 'CardCollateralDeposit';
-  readonly newAvailableBalance: Scalars['Int']['output'];
-  readonly satAmount: Scalars['Int']['output'];
-  readonly transferId: Scalars['ID']['output'];
+/** A deposit into the Card Balance and how far it got. */
+export type CardCollateralDepositIntent = {
+  readonly __typename: 'CardCollateralDepositIntent';
+  /**
+   * The sats credited to the Card Balance for the payment that consumed the
+   * deposit; null until it is CONSUMED. An onchain deposit credits what
+   * settled, which can differ from the declared amount. Payments after that
+   * one are in `lateCredits`.
+   */
+  readonly creditedSats?: Maybe<Scalars['Int']['output']>;
+  /** The amount the member said they would send. */
+  readonly declaredAmountSats: Scalars['Int']['output'];
+  readonly expiresAt: Scalars['DateTime']['output'];
+  readonly id: Scalars['ID']['output'];
+  /**
+   * Payments that arrived after the deposit stopped waiting for one, oldest
+   * first.
+   */
+  readonly lateCredits: ReadonlyArray<CardCollateralLateCredit>;
+  readonly method: CardCollateralDepositMethod;
+  readonly status: CardCollateralDepositIntentStatus;
 };
 
-export type CardCollateralDepositInput = {
+export type CardCollateralDepositIntentCreateInput = {
   readonly amountSats: Scalars['Int']['input'];
-  readonly blinkTxId: Scalars['String']['input'];
+  readonly method: CardCollateralDepositMethod;
 };
 
+export type CardCollateralDepositIntentCreatePayload = {
+  readonly __typename: 'CardCollateralDepositIntentCreatePayload';
+  readonly destination: Scalars['String']['output'];
+  readonly expiresAt: Scalars['DateTime']['output'];
+  readonly intentId: Scalars['ID']['output'];
+  readonly method: CardCollateralDepositMethod;
+};
+
+/** Where a deposit into the Card Balance stands. */
+export const CardCollateralDepositIntentStatus = {
+  /** The Card Balance was credited. */
+  Consumed: 'CONSUMED',
+  /**
+   * No payment arrived while the intent was waiting: it expired, or a newer
+   * Lightning invoice replaced it. A payment that arrives afterwards is
+   * still credited and shows in `lateCredits`.
+   */
+  Expired: 'EXPIRED',
+  /** Crediting the Card Balance failed; it needs a look from support. */
+  Failed: 'FAILED',
+  /** Waiting for the member's payment. */
+  Pending: 'PENDING',
+  /** The payment arrived and the Card Balance is being credited. */
+  Processing: 'PROCESSING'
+} as const;
+
+export type CardCollateralDepositIntentStatus = typeof CardCollateralDepositIntentStatus[keyof typeof CardCollateralDepositIntentStatus];
+export const CardCollateralDepositMethod = {
+  Lightning: 'LIGHTNING',
+  Onchain: 'ONCHAIN'
+} as const;
+
+export type CardCollateralDepositMethod = typeof CardCollateralDepositMethod[keyof typeof CardCollateralDepositMethod];
+/**
+ * A payment to a deposit's invoice or address after the deposit stopped
+ * waiting for one: after it expired, after a newer invoice replaced it, or
+ * after an earlier payment was credited. It's credited to the Card Balance
+ * on its own.
+ */
+export type CardCollateralLateCredit = {
+  readonly __typename: 'CardCollateralLateCredit';
+  /** The sats that settled, which is what the Card Balance is credited. */
+  readonly amountSats: Scalars['Int']['output'];
+  /** When the Card Balance was credited; null until CREDITED. */
+  readonly creditedAt?: Maybe<Scalars['DateTime']['output']>;
+  readonly status: CardCollateralLateCreditStatus;
+};
+
+/** Where a late payment's credit to the Card Balance stands. */
+export const CardCollateralLateCreditStatus = {
+  /** The Card Balance was credited. */
+  Credited: 'CREDITED',
+  /** The Card Balance is being credited. */
+  Crediting: 'CREDITING',
+  /** Crediting the Card Balance failed; it needs a look from support. */
+  Failed: 'FAILED'
+} as const;
+
+export type CardCollateralLateCreditStatus = typeof CardCollateralLateCreditStatus[keyof typeof CardCollateralLateCreditStatus];
 export type CardConsumerApplicationCreateInput = {
   readonly accountPurpose: Scalars['String']['input'];
   readonly annualSalary: Scalars['String']['input'];
@@ -622,8 +742,34 @@ export type CardCreateInput = {
   readonly status?: InputMaybe<CardStatus>;
 };
 
+/**
+ * Why the network declined a card payment, normalized from what Rain reports
+ * to the reasons a member can act on or understand.
+ */
+export const CardDeclineReason = {
+  CardExpired: 'CARD_EXPIRED',
+  CardLocked: 'CARD_LOCKED',
+  IncorrectPin: 'INCORRECT_PIN',
+  InsufficientFunds: 'INSUFFICIENT_FUNDS',
+  LimitExceeded: 'LIMIT_EXCEEDED',
+  /** Any other reason. */
+  Other: 'OTHER',
+  SuspectedFraud: 'SUSPECTED_FRAUD'
+} as const;
+
+export type CardDeclineReason = typeof CardDeclineReason[keyof typeof CardDeclineReason];
 export type CardHolder = {
   readonly __typename: 'CardHolder';
+  /**
+   * The address Rain keeps from the application (the KYC address), with the
+   * cardholder's phone; null when Rain has none.
+   */
+  readonly address?: Maybe<CardholderAddress>;
+  /**
+   * The date of birth Rain keeps from the application (`YYYY-MM-DD`); null
+   * when Rain has none.
+   */
+  readonly dateOfBirth?: Maybe<Scalars['String']['output']>;
   readonly firstName: Scalars['String']['output'];
   readonly lastName: Scalars['String']['output'];
 };
@@ -645,11 +791,48 @@ export type CardMerchant = {
   readonly website?: Maybe<Scalars['String']['output']>;
 };
 
+/** How a card payment was authorized, normalized from what Rain reports. */
+export const CardPaymentMethod = {
+  Chip: 'CHIP',
+  Contactless: 'CONTACTLESS',
+  Online: 'ONLINE',
+  /** A method outside this list. */
+  Other: 'OTHER',
+  Swipe: 'SWIPE'
+} as const;
+
+export type CardPaymentMethod = typeof CardPaymentMethod[keyof typeof CardPaymentMethod];
 export type CardPinUpdateInput = {
   readonly cardId: Scalars['ID']['input'];
   readonly encryptedPin: Scalars['String']['input'];
   readonly iv: Scalars['String']['input'];
   readonly sessionId: Scalars['String']['input'];
+};
+
+/**
+ * What Apple Pay and Google Pay need to take a card, for the app's wallet
+ * SDK. It carries a card secret and the cardholder's details, so it is never
+ * logged.
+ */
+export type CardProvisioningData = {
+  readonly __typename: 'CardProvisioningData';
+  /**
+   * Rain's time-based secret for the card. It expires soon, so fetch it right
+   * before adding the card, and don't keep it.
+   */
+  readonly cardSecret: Scalars['String']['output'];
+  /**
+   * The cardholder's address and phone, which Google Pay asks for; null when
+   * Rain has no address for the cardholder.
+   */
+  readonly cardholderAddress?: Maybe<CardholderAddress>;
+  /**
+   * The name printed on the card, or the cardholder's name when the card has
+   * none.
+   */
+  readonly displayName: Scalars['String']['output'];
+  /** The card id the wallet SDK takes: Rain's processor card id, not `Card.id`. */
+  readonly processorCardId: Scalars['String']['output'];
 };
 
 export type CardReplaceInput = {
@@ -660,6 +843,10 @@ export type CardSecretsEncrypted = {
   readonly __typename: 'CardSecretsEncrypted';
   readonly encryptedCvc: EncryptedData;
   readonly encryptedPan: EncryptedData;
+  /** The card's expiry month (`MM`); null until Rain issued the card. */
+  readonly expirationMonth?: Maybe<Scalars['String']['output']>;
+  /** The card's expiry year (`YYYY`); null until Rain issued the card. */
+  readonly expirationYear?: Maybe<Scalars['String']['output']>;
 };
 
 export type CardSpendingLimitRemoveInput = {
@@ -711,10 +898,23 @@ export const CardStatus = {
 export type CardStatus = typeof CardStatus[keyof typeof CardStatus];
 export type CardTransaction = {
   readonly __typename: 'CardTransaction';
+  /**
+   * In cents of `currency`: the settled amount once settled, the authorized
+   * amount before.
+   */
   readonly amount: Scalars['Int']['output'];
+  /**
+   * The bitcoin price the payment was converted at, in dollars per BTC, from
+   * its amount and sats; null without sats.
+   */
+  readonly btcRate?: Maybe<Scalars['Float']['output']>;
   readonly cardId: Scalars['String']['output'];
+  /** The last four digits of the card that paid. */
+  readonly cardLastFour?: Maybe<Scalars['String']['output']>;
   readonly createdAt: Scalars['DateTime']['output'];
   readonly currency: Scalars['String']['output'];
+  /** Why the network declined the payment; null when Rain didn't say. */
+  readonly declineReason?: Maybe<CardDeclineReason>;
   readonly enrichedMerchantCategory?: Maybe<Scalars['String']['output']>;
   readonly enrichedMerchantName?: Maybe<Scalars['String']['output']>;
   readonly id: Scalars['ID']['output'];
@@ -726,6 +926,13 @@ export type CardTransaction = {
   readonly merchantCity?: Maybe<Scalars['String']['output']>;
   readonly merchantCountry?: Maybe<Scalars['String']['output']>;
   readonly merchantName: Scalars['String']['output'];
+  /** How the payment was authorized; null when Rain didn't say. */
+  readonly paymentMethod?: Maybe<CardPaymentMethod>;
+  /**
+   * The sats the payment took: the settled sats once settled, the authorized
+   * sats before; null when not known.
+   */
+  readonly satsAmount?: Maybe<Scalars['Int']['output']>;
   readonly status: TransactionStatus;
 };
 
@@ -764,6 +971,25 @@ export type CardUpdateInput = {
   readonly virtualCardArt?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type CardWalletAddConfirmInput = {
+  readonly cardId: Scalars['ID']['input'];
+};
+
+/** The cardholder's address and phone, as Rain keeps them from the application. */
+export type CardholderAddress = {
+  readonly __typename: 'CardholderAddress';
+  readonly city: Scalars['String']['output'];
+  readonly countryCode: Scalars['String']['output'];
+  readonly line1: Scalars['String']['output'];
+  readonly line2?: Maybe<Scalars['String']['output']>;
+  /** The cardholder's full name */
+  readonly name: Scalars['String']['output'];
+  /** `+<country code><number>` when Rain has both; null without a phone. */
+  readonly phoneNumber?: Maybe<Scalars['String']['output']>;
+  readonly postalCode: Scalars['String']['output'];
+  readonly region: Scalars['String']['output'];
+};
+
 export type CentAmountPayload = {
   readonly __typename: 'CentAmountPayload';
   readonly amount?: Maybe<Scalars['CentAmount']['output']>;
@@ -775,6 +1001,8 @@ export type ConsumerAccount = Account & {
   readonly btcWallet?: Maybe<BtcWallet>;
   readonly callbackEndpoints: ReadonlyArray<CallbackEndpoint>;
   readonly callbackPortalUrl: Scalars['String']['output'];
+  /** The member's card activation; null until they have a card. */
+  readonly cardActivation?: Maybe<CardActivation>;
   readonly cardConsumerApplications: ReadonlyArray<ConsumerApplication>;
   readonly cards: ReadonlyArray<Card>;
   /** return CSV stream, base64 encoded, of the list of transactions in the wallet */
@@ -1271,6 +1499,23 @@ export type LnInvoicePaymentInput = {
   readonly walletId: Scalars['WalletId']['input'];
 };
 
+export type LnInvoicePaymentSendAllInput = {
+  /** Amount from lnInvoiceSendAllFeeProbe. Required for an invoice with no amount; must be omitted for an invoice with an amount, which is paid at its own amount. */
+  readonly amount?: InputMaybe<Scalars['SatAmount']['input']>;
+  /** Fee from lnInvoiceSendAllFeeProbe. It includes a routing allowance; the part the payment does not use is not refunded. */
+  readonly fee: Scalars['SatAmount']['input'];
+  /** Optional memo to associate with the lightning invoice. */
+  readonly memo?: InputMaybe<Scalars['Memo']['input']>;
+  /**
+   * Invoice to pay. For an invoice with no amount, the invoice used with lnInvoiceSendAllFeeProbe.
+   * For an invoice with an amount (such as LNURL), not the first invoice used to quote
+   * but a second invoice requested for the amount returned by lnInvoiceSendAllFeeProbe.
+   */
+  readonly paymentRequest: Scalars['LnPaymentRequest']['input'];
+  /** BTC wallet ID to empty. Must belong to the account of the current user. */
+  readonly walletId: Scalars['WalletId']['input'];
+};
+
 export type LnInvoicePaymentStatus = {
   readonly __typename: 'LnInvoicePaymentStatus';
   readonly paymentHash?: Maybe<Scalars['PaymentHash']['output']>;
@@ -1298,6 +1543,28 @@ export type LnInvoicePaymentStatusPayload = {
   readonly paymentPreimage?: Maybe<Scalars['LnPaymentPreImage']['output']>;
   readonly paymentRequest?: Maybe<Scalars['LnPaymentRequest']['output']>;
   readonly status?: Maybe<InvoicePaymentStatus>;
+};
+
+export type LnInvoiceSendAllFeeProbeInput = {
+  /**
+   * Invoice to quote. An invoice with no amount is quoted directly.
+   * An invoice with an amount (such as an LNURL invoice) is only used to quote: request it for exactly the wallet balance.
+   * A larger invoice is accepted but is probed at its own amount and may quote a smaller amount;
+   * a smaller one fails with SEND_ALL_INVOICE_AMOUNT_TOO_LOW.
+   * The payment then needs a second invoice for the returned amount.
+   */
+  readonly paymentRequest: Scalars['LnPaymentRequest']['input'];
+  /** BTC wallet ID to empty. Must belong to the account of the current user. */
+  readonly walletId: Scalars['WalletId']['input'];
+};
+
+export type LnInvoiceSendAllFeeProbePayload = {
+  readonly __typename: 'LnInvoiceSendAllFeeProbePayload';
+  /** Largest amount the wallet balance can send to the invoice. */
+  readonly amount?: Maybe<Scalars['SatAmount']['output']>;
+  readonly errors: ReadonlyArray<Error>;
+  /** Fee charged for the send, equal to the wallet balance minus amount. */
+  readonly fee?: Maybe<Scalars['SatAmount']['output']>;
 };
 
 export type LnNoAmountInvoice = Invoice & {
@@ -1550,7 +1817,17 @@ export type Mutation = {
   readonly callbackEndpointDelete: SuccessPayload;
   readonly captchaCreateChallenge: CaptchaCreateChallengePayload;
   readonly captchaRequestAuthCode: SuccessPayload;
-  readonly cardCollateralDeposit: CardCollateralDeposit;
+  /**
+   * Records that the member finished their card activation. Refused without
+   * a card. Idempotent: the first time is kept.
+   */
+  readonly cardActivationComplete: CardActivation;
+  /**
+   * Moves the member's card activation to `step`, forward or back. Refused
+   * without a card, and once the activation is complete.
+   */
+  readonly cardActivationStepUpdate: CardActivation;
+  readonly cardCollateralDepositIntentCreate: CardCollateralDepositIntentCreatePayload;
   readonly cardConsumerApplicationCreate: ConsumerApplication;
   readonly cardConsumerApplicationManualCreate: ConsumerApplication;
   readonly cardConsumerApplicationUpdate: ConsumerApplication;
@@ -1561,6 +1838,11 @@ export type Mutation = {
   readonly cardSpendingLimitSet: CardSpendingLimitSetPayload;
   readonly cardSpendingToggleSet: CardSpendingToggleSetPayload;
   readonly cardUpdate: Card;
+  /**
+   * Records that the app added the card to Apple Pay or Google Pay.
+   * Idempotent: the first time is kept.
+   */
+  readonly cardWalletAddConfirm: Card;
   readonly contactCreate: ContactPayload;
   readonly deviceNotificationTokenCreate: SuccessPayload;
   readonly feedbackSubmit: SuccessPayload;
@@ -1600,6 +1882,36 @@ export type Mutation = {
    * Returns payment status (success, failed, pending, already_paid).
    */
   readonly lnInvoicePaymentSend: PaymentSendPayload;
+  /**
+   * Pay a lightning invoice with the whole balance of a BTC wallet, using a quote from lnInvoiceSendAllFeeProbe.
+   * For an invoice with no amount, pass the probed invoice with the quoted amount and fee.
+   * For an invoice with an amount (such as LNURL), the quote comes from a first invoice for exactly the wallet balance;
+   * pass a second invoice requested for the quoted amount, the quoted fee and no amount.
+   * The fee includes a routing allowance; the part the payment does not use is not refunded.
+   * The wallet ends at zero when it succeeds. Returns payment status (success, failed, pending, already_paid).
+   * Error codes: SEND_ALL_REQUOTE_REQUIRED (the balance no longer equals amount plus fee; nothing was paid),
+   * SEND_ALL_INVALID_FEE (the fee is not a valid quote for the invoice; nothing was paid),
+   * SEND_ALL_DISABLED (send-all is turned off).
+   * Request a new quote after SEND_ALL_REQUOTE_REQUIRED or SEND_ALL_INVALID_FEE.
+   * A wallet emptied since the quote fails with SEND_ALL_REQUOTE_REQUIRED.
+   * A USD wallet is refused; only BTC wallets can be emptied this way.
+   */
+  readonly lnInvoicePaymentSendAll: PaymentSendPayload;
+  /**
+   * Quote a Lightning payment of the whole BTC wallet balance.
+   * Returns the largest amount the balance can send and the fee, which together equal the balance.
+   * The fee includes the service fee and a routing allowance; the part of the allowance the payment does not use is not refunded.
+   * For an invoice with no amount, pass the same invoice, amount and fee to lnInvoicePaymentSendAll.
+   * For an invoice with an amount (such as LNURL): request a first invoice for exactly the wallet balance and probe with it
+   * (a larger invoice is accepted but probes a larger amount and may quote less), request a second invoice for the returned amount,
+   * and pay the second invoice with lnInvoicePaymentSendAll, passing the fee and no amount.
+   * The wallet ends at zero when the payment succeeds.
+   * Error codes: SEND_ALL_DISABLED (send-all is turned off), SEND_ALL_INVOICE_AMOUNT_TOO_LOW (the invoice amount is below the balance);
+   * lnInvoicePaymentSendAll can also return SEND_ALL_REQUOTE_REQUIRED and SEND_ALL_INVALID_FEE.
+   * An empty wallet, or one too small to cover any amount plus fees, is refused with INSUFFICIENT_BALANCE.
+   * A USD wallet is refused; only BTC wallets can be emptied this way.
+   */
+  readonly lnInvoiceSendAllFeeProbe: LnInvoiceSendAllFeeProbePayload;
   /**
    * Returns a lightning invoice for an associated wallet.
    * Can be used to receive any supported currency value (currently USD or BTC).
@@ -1756,8 +2068,13 @@ export type MutationCaptchaRequestAuthCodeArgs = {
 };
 
 
-export type MutationCardCollateralDepositArgs = {
-  input: CardCollateralDepositInput;
+export type MutationCardActivationStepUpdateArgs = {
+  input: CardActivationStepUpdateInput;
+};
+
+
+export type MutationCardCollateralDepositIntentCreateArgs = {
+  input: CardCollateralDepositIntentCreateInput;
 };
 
 
@@ -1808,6 +2125,11 @@ export type MutationCardSpendingToggleSetArgs = {
 
 export type MutationCardUpdateArgs = {
   input: CardUpdateInput;
+};
+
+
+export type MutationCardWalletAddConfirmArgs = {
+  input: CardWalletAddConfirmInput;
 };
 
 
@@ -1868,6 +2190,16 @@ export type MutationLnInvoiceFeeProbeArgs = {
 
 export type MutationLnInvoicePaymentSendArgs = {
   input: LnInvoicePaymentInput;
+};
+
+
+export type MutationLnInvoicePaymentSendAllArgs = {
+  input: LnInvoicePaymentSendAllInput;
+};
+
+
+export type MutationLnInvoiceSendAllFeeProbeArgs = {
+  input: LnInvoiceSendAllFeeProbeInput;
 };
 
 
@@ -2347,10 +2679,38 @@ export type Query = {
   readonly beta: Scalars['Boolean']['output'];
   readonly btcPriceList?: Maybe<ReadonlyArray<Maybe<PricePoint>>>;
   readonly businessMapMarkers: ReadonlyArray<MapMarker>;
+  /** @deprecated A stub with fixed values. The Card Balance is cardCollateralBalance. */
   readonly cardBalance: CardBalance;
+  /**
+   * The member's Card Balance: the bitcoin held as collateral for their
+   * card. Show `availableSats`.
+   */
   readonly cardCollateralBalance: CardCollateralBalance;
+  /**
+   * Where the member's deposit into the Card Balance stands, and the sats it
+   * credited; null when the member has no deposit with this id.
+   */
+  readonly cardCollateralDepositIntent?: Maybe<CardCollateralDepositIntent>;
+  /**
+   * Rain's public key, which encrypts the secret the app sends as
+   * `cardSecretsEncrypted`'s `sessionId`; only for a token that can write.
+   */
   readonly cardEncryptionPublicKey: Scalars['String']['output'];
+  /**
+   * The cardholder's name, date of birth and KYC address; only for a token
+   * that can write.
+   */
   readonly cardHolder: CardHolder;
+  /**
+   * What Apple Pay and Google Pay need to take the caller's card: Rain's
+   * processor card id and secret, the name on the card, and the
+   * cardholder's address. Only the card's owner, allowed to write, gets it.
+   */
+  readonly cardProvisioningData: CardProvisioningData;
+  /**
+   * The card's PAN and CVC, encrypted for the caller's session; only for a
+   * token that can write.
+   */
   readonly cardSecretsEncrypted: CardSecretsEncrypted;
   readonly cardTransactionsPaginated: CardTransactionConnection;
   readonly countryCode: Scalars['String']['output'];
@@ -2407,7 +2767,17 @@ export type QueryCardBalanceArgs = {
 };
 
 
+export type QueryCardCollateralDepositIntentArgs = {
+  intentId: Scalars['ID']['input'];
+};
+
+
 export type QueryCardHolderArgs = {
+  cardId: Scalars['ID']['input'];
+};
+
+
+export type QueryCardProvisioningDataArgs = {
   cardId: Scalars['ID']['input'];
 };
 
@@ -3467,17 +3837,28 @@ export type ResolversTypes = {
   CaptchaCreateChallengeResult: ResolverTypeWrapper<CaptchaCreateChallengeResult>;
   CaptchaRequestAuthCodeInput: CaptchaRequestAuthCodeInput;
   Card: ResolverTypeWrapper<Card>;
+  CardActivation: ResolverTypeWrapper<CardActivation>;
+  CardActivationStep: CardActivationStep;
+  CardActivationStepUpdateInput: CardActivationStepUpdateInput;
   CardBalance: ResolverTypeWrapper<CardBalance>;
   CardCollateralBalance: ResolverTypeWrapper<CardCollateralBalance>;
-  CardCollateralDeposit: ResolverTypeWrapper<CardCollateralDeposit>;
-  CardCollateralDepositInput: CardCollateralDepositInput;
+  CardCollateralDepositIntent: ResolverTypeWrapper<CardCollateralDepositIntent>;
+  CardCollateralDepositIntentCreateInput: CardCollateralDepositIntentCreateInput;
+  CardCollateralDepositIntentCreatePayload: ResolverTypeWrapper<CardCollateralDepositIntentCreatePayload>;
+  CardCollateralDepositIntentStatus: CardCollateralDepositIntentStatus;
+  CardCollateralDepositMethod: CardCollateralDepositMethod;
+  CardCollateralLateCredit: ResolverTypeWrapper<CardCollateralLateCredit>;
+  CardCollateralLateCreditStatus: CardCollateralLateCreditStatus;
   CardConsumerApplicationCreateInput: CardConsumerApplicationCreateInput;
   CardConsumerApplicationManualCreateInput: CardConsumerApplicationManualCreateInput;
   CardConsumerApplicationUpdateInput: CardConsumerApplicationUpdateInput;
   CardCreateInput: CardCreateInput;
+  CardDeclineReason: CardDeclineReason;
   CardHolder: ResolverTypeWrapper<CardHolder>;
   CardMerchant: ResolverTypeWrapper<CardMerchant>;
+  CardPaymentMethod: CardPaymentMethod;
   CardPinUpdateInput: CardPinUpdateInput;
+  CardProvisioningData: ResolverTypeWrapper<CardProvisioningData>;
   CardReplaceInput: CardReplaceInput;
   CardSecretsEncrypted: ResolverTypeWrapper<CardSecretsEncrypted>;
   CardSpendingLimitRemoveInput: CardSpendingLimitRemoveInput;
@@ -3493,6 +3874,8 @@ export type ResolversTypes = {
   CardTransactionPageInfo: ResolverTypeWrapper<CardTransactionPageInfo>;
   CardType: CardType;
   CardUpdateInput: CardUpdateInput;
+  CardWalletAddConfirmInput: CardWalletAddConfirmInput;
+  CardholderAddress: ResolverTypeWrapper<CardholderAddress>;
   CentAmount: ResolverTypeWrapper<Scalars['CentAmount']['output']>;
   CentAmountPayload: ResolverTypeWrapper<Omit<CentAmountPayload, 'errors'> & { errors: ReadonlyArray<ResolversTypes['Error']> }>;
   ConsumerAccount: ResolverTypeWrapper<Omit<ConsumerAccount, 'btcWallet' | 'invoices' | 'limits' | 'pendingIncomingTransactions' | 'transactions' | 'usdWallet' | 'walletById' | 'wallets'> & { btcWallet?: Maybe<ResolversTypes['BTCWallet']>, invoices?: Maybe<ResolversTypes['InvoiceConnection']>, limits: ResolversTypes['AccountLimits'], pendingIncomingTransactions: ReadonlyArray<ResolversTypes['Transaction']>, transactions?: Maybe<ResolversTypes['TransactionConnection']>, usdWallet?: Maybe<ResolversTypes['UsdWallet']>, walletById: ResolversTypes['Wallet'], wallets: ReadonlyArray<ResolversTypes['Wallet']> }>;
@@ -3558,11 +3941,14 @@ export type ResolversTypes = {
   LnInvoiceFeeProbeInput: LnInvoiceFeeProbeInput;
   LnInvoicePayload: ResolverTypeWrapper<Omit<LnInvoicePayload, 'errors'> & { errors: ReadonlyArray<ResolversTypes['Error']> }>;
   LnInvoicePaymentInput: LnInvoicePaymentInput;
+  LnInvoicePaymentSendAllInput: LnInvoicePaymentSendAllInput;
   LnInvoicePaymentStatus: ResolverTypeWrapper<LnInvoicePaymentStatus>;
   LnInvoicePaymentStatusByHashInput: LnInvoicePaymentStatusByHashInput;
   LnInvoicePaymentStatusByPaymentRequestInput: LnInvoicePaymentStatusByPaymentRequestInput;
   LnInvoicePaymentStatusInput: LnInvoicePaymentStatusInput;
   LnInvoicePaymentStatusPayload: ResolverTypeWrapper<Omit<LnInvoicePaymentStatusPayload, 'errors'> & { errors: ReadonlyArray<ResolversTypes['Error']> }>;
+  LnInvoiceSendAllFeeProbeInput: LnInvoiceSendAllFeeProbeInput;
+  LnInvoiceSendAllFeeProbePayload: ResolverTypeWrapper<Omit<LnInvoiceSendAllFeeProbePayload, 'errors'> & { errors: ReadonlyArray<ResolversTypes['Error']> }>;
   LnNoAmountInvoice: ResolverTypeWrapper<LnNoAmountInvoice>;
   LnNoAmountInvoiceCreateInput: LnNoAmountInvoiceCreateInput;
   LnNoAmountInvoiceCreateOnBehalfOfRecipientInput: LnNoAmountInvoiceCreateOnBehalfOfRecipientInput;
@@ -3783,10 +4169,14 @@ export type ResolversParentTypes = {
   CaptchaCreateChallengeResult: CaptchaCreateChallengeResult;
   CaptchaRequestAuthCodeInput: CaptchaRequestAuthCodeInput;
   Card: Card;
+  CardActivation: CardActivation;
+  CardActivationStepUpdateInput: CardActivationStepUpdateInput;
   CardBalance: CardBalance;
   CardCollateralBalance: CardCollateralBalance;
-  CardCollateralDeposit: CardCollateralDeposit;
-  CardCollateralDepositInput: CardCollateralDepositInput;
+  CardCollateralDepositIntent: CardCollateralDepositIntent;
+  CardCollateralDepositIntentCreateInput: CardCollateralDepositIntentCreateInput;
+  CardCollateralDepositIntentCreatePayload: CardCollateralDepositIntentCreatePayload;
+  CardCollateralLateCredit: CardCollateralLateCredit;
   CardConsumerApplicationCreateInput: CardConsumerApplicationCreateInput;
   CardConsumerApplicationManualCreateInput: CardConsumerApplicationManualCreateInput;
   CardConsumerApplicationUpdateInput: CardConsumerApplicationUpdateInput;
@@ -3794,6 +4184,7 @@ export type ResolversParentTypes = {
   CardHolder: CardHolder;
   CardMerchant: CardMerchant;
   CardPinUpdateInput: CardPinUpdateInput;
+  CardProvisioningData: CardProvisioningData;
   CardReplaceInput: CardReplaceInput;
   CardSecretsEncrypted: CardSecretsEncrypted;
   CardSpendingLimitRemoveInput: CardSpendingLimitRemoveInput;
@@ -3807,6 +4198,8 @@ export type ResolversParentTypes = {
   CardTransactionEdge: CardTransactionEdge;
   CardTransactionPageInfo: CardTransactionPageInfo;
   CardUpdateInput: CardUpdateInput;
+  CardWalletAddConfirmInput: CardWalletAddConfirmInput;
+  CardholderAddress: CardholderAddress;
   CentAmount: Scalars['CentAmount']['output'];
   CentAmountPayload: Omit<CentAmountPayload, 'errors'> & { errors: ReadonlyArray<ResolversParentTypes['Error']> };
   ConsumerAccount: Omit<ConsumerAccount, 'btcWallet' | 'invoices' | 'limits' | 'pendingIncomingTransactions' | 'transactions' | 'usdWallet' | 'walletById' | 'wallets'> & { btcWallet?: Maybe<ResolversParentTypes['BTCWallet']>, invoices?: Maybe<ResolversParentTypes['InvoiceConnection']>, limits: ResolversParentTypes['AccountLimits'], pendingIncomingTransactions: ReadonlyArray<ResolversParentTypes['Transaction']>, transactions?: Maybe<ResolversParentTypes['TransactionConnection']>, usdWallet?: Maybe<ResolversParentTypes['UsdWallet']>, walletById: ResolversParentTypes['Wallet'], wallets: ReadonlyArray<ResolversParentTypes['Wallet']> };
@@ -3866,11 +4259,14 @@ export type ResolversParentTypes = {
   LnInvoiceFeeProbeInput: LnInvoiceFeeProbeInput;
   LnInvoicePayload: Omit<LnInvoicePayload, 'errors'> & { errors: ReadonlyArray<ResolversParentTypes['Error']> };
   LnInvoicePaymentInput: LnInvoicePaymentInput;
+  LnInvoicePaymentSendAllInput: LnInvoicePaymentSendAllInput;
   LnInvoicePaymentStatus: LnInvoicePaymentStatus;
   LnInvoicePaymentStatusByHashInput: LnInvoicePaymentStatusByHashInput;
   LnInvoicePaymentStatusByPaymentRequestInput: LnInvoicePaymentStatusByPaymentRequestInput;
   LnInvoicePaymentStatusInput: LnInvoicePaymentStatusInput;
   LnInvoicePaymentStatusPayload: Omit<LnInvoicePaymentStatusPayload, 'errors'> & { errors: ReadonlyArray<ResolversParentTypes['Error']> };
+  LnInvoiceSendAllFeeProbeInput: LnInvoiceSendAllFeeProbeInput;
+  LnInvoiceSendAllFeeProbePayload: Omit<LnInvoiceSendAllFeeProbePayload, 'errors'> & { errors: ReadonlyArray<ResolversParentTypes['Error']> };
   LnNoAmountInvoice: LnNoAmountInvoice;
   LnNoAmountInvoiceCreateInput: LnNoAmountInvoiceCreateInput;
   LnNoAmountInvoiceCreateOnBehalfOfRecipientInput: LnNoAmountInvoiceCreateOnBehalfOfRecipientInput;
@@ -4209,11 +4605,18 @@ export type CardResolvers<ContextType = any, ParentType extends ResolversParentT
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   lastFour?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   monthlyLimitCents?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  pinSetAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   shippingAddress?: Resolver<Maybe<ResolversTypes['ShippingAddress']>, ParentType, ContextType>;
   spendingLimitStatus?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimitStatus']>, ParentType, ContextType>;
   spendingLimits?: Resolver<ReadonlyArray<ResolversTypes['SpendingLimit']>, ParentType, ContextType>;
   spendingToggles?: Resolver<ReadonlyArray<ResolversTypes['SpendingToggle']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['CardStatus'], ParentType, ContextType>;
+  walletAddedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+};
+
+export type CardActivationResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardActivation'] = ResolversParentTypes['CardActivation']> = {
+  setupCompletedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  step?: Resolver<ResolversTypes['CardActivationStep'], ParentType, ContextType>;
 };
 
 export type CardBalanceResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardBalance'] = ResolversParentTypes['CardBalance']> = {
@@ -4228,13 +4631,32 @@ export type CardCollateralBalanceResolvers<ContextType = any, ParentType extends
   settledSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
-export type CardCollateralDepositResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralDeposit'] = ResolversParentTypes['CardCollateralDeposit']> = {
-  newAvailableBalance?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  satAmount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  transferId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+export type CardCollateralDepositIntentResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralDepositIntent'] = ResolversParentTypes['CardCollateralDepositIntent']> = {
+  creditedSats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  declaredAmountSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  expiresAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  lateCredits?: Resolver<ReadonlyArray<ResolversTypes['CardCollateralLateCredit']>, ParentType, ContextType>;
+  method?: Resolver<ResolversTypes['CardCollateralDepositMethod'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['CardCollateralDepositIntentStatus'], ParentType, ContextType>;
+};
+
+export type CardCollateralDepositIntentCreatePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralDepositIntentCreatePayload'] = ResolversParentTypes['CardCollateralDepositIntentCreatePayload']> = {
+  destination?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  expiresAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  intentId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  method?: Resolver<ResolversTypes['CardCollateralDepositMethod'], ParentType, ContextType>;
+};
+
+export type CardCollateralLateCreditResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardCollateralLateCredit'] = ResolversParentTypes['CardCollateralLateCredit']> = {
+  amountSats?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  creditedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['CardCollateralLateCreditStatus'], ParentType, ContextType>;
 };
 
 export type CardHolderResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardHolder'] = ResolversParentTypes['CardHolder']> = {
+  address?: Resolver<Maybe<ResolversTypes['CardholderAddress']>, ParentType, ContextType>;
+  dateOfBirth?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   firstName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   lastName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
@@ -4255,9 +4677,18 @@ export type CardMerchantResolvers<ContextType = any, ParentType extends Resolver
   website?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 };
 
+export type CardProvisioningDataResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardProvisioningData'] = ResolversParentTypes['CardProvisioningData']> = {
+  cardSecret?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  cardholderAddress?: Resolver<Maybe<ResolversTypes['CardholderAddress']>, ParentType, ContextType>;
+  displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  processorCardId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
 export type CardSecretsEncryptedResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardSecretsEncrypted'] = ResolversParentTypes['CardSecretsEncrypted']> = {
   encryptedCvc?: Resolver<ResolversTypes['EncryptedData'], ParentType, ContextType>;
   encryptedPan?: Resolver<ResolversTypes['EncryptedData'], ParentType, ContextType>;
+  expirationMonth?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  expirationYear?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 };
 
 export type CardSpendingLimitRemovePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardSpendingLimitRemovePayload'] = ResolversParentTypes['CardSpendingLimitRemovePayload']> = {
@@ -4277,9 +4708,12 @@ export type CardSpendingToggleSetPayloadResolvers<ContextType = any, ParentType 
 
 export type CardTransactionResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardTransaction'] = ResolversParentTypes['CardTransaction']> = {
   amount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  btcRate?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   cardId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  cardLastFour?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   currency?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  declineReason?: Resolver<Maybe<ResolversTypes['CardDeclineReason']>, ParentType, ContextType>;
   enrichedMerchantCategory?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   enrichedMerchantName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -4291,6 +4725,8 @@ export type CardTransactionResolvers<ContextType = any, ParentType extends Resol
   merchantCity?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   merchantCountry?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   merchantName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  paymentMethod?: Resolver<Maybe<ResolversTypes['CardPaymentMethod']>, ParentType, ContextType>;
+  satsAmount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['TransactionStatus'], ParentType, ContextType>;
 };
 
@@ -4311,6 +4747,17 @@ export type CardTransactionPageInfoResolvers<ContextType = any, ParentType exten
   startCursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 };
 
+export type CardholderAddressResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardholderAddress'] = ResolversParentTypes['CardholderAddress']> = {
+  city?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  countryCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  line1?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  line2?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  phoneNumber?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  postalCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  region?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
 export interface CentAmountScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['CentAmount'], any> {
   name: 'CentAmount';
 }
@@ -4324,6 +4771,7 @@ export type ConsumerAccountResolvers<ContextType = any, ParentType extends Resol
   btcWallet?: Resolver<Maybe<ResolversTypes['BTCWallet']>, ParentType, ContextType>;
   callbackEndpoints?: Resolver<ReadonlyArray<ResolversTypes['CallbackEndpoint']>, ParentType, ContextType>;
   callbackPortalUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  cardActivation?: Resolver<Maybe<ResolversTypes['CardActivation']>, ParentType, ContextType>;
   cardConsumerApplications?: Resolver<ReadonlyArray<ResolversTypes['ConsumerApplication']>, ParentType, ContextType>;
   cards?: Resolver<ReadonlyArray<ResolversTypes['Card']>, ParentType, ContextType>;
   csvTransactions?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<ConsumerAccountCsvTransactionsArgs, 'walletIds'>>;
@@ -4606,6 +5054,12 @@ export type LnInvoicePaymentStatusPayloadResolvers<ContextType = any, ParentType
   status?: Resolver<Maybe<ResolversTypes['InvoicePaymentStatus']>, ParentType, ContextType>;
 };
 
+export type LnInvoiceSendAllFeeProbePayloadResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnInvoiceSendAllFeeProbePayload'] = ResolversParentTypes['LnInvoiceSendAllFeeProbePayload']> = {
+  amount?: Resolver<Maybe<ResolversTypes['SatAmount']>, ParentType, ContextType>;
+  errors?: Resolver<ReadonlyArray<ResolversTypes['Error']>, ParentType, ContextType>;
+  fee?: Resolver<Maybe<ResolversTypes['SatAmount']>, ParentType, ContextType>;
+};
+
 export type LnNoAmountInvoiceResolvers<ContextType = any, ParentType extends ResolversParentTypes['LnNoAmountInvoice'] = ResolversParentTypes['LnNoAmountInvoice']> = {
   createdAt?: Resolver<ResolversTypes['Timestamp'], ParentType, ContextType>;
   externalId?: Resolver<ResolversTypes['TxExternalId'], ParentType, ContextType>;
@@ -4712,7 +5166,9 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   callbackEndpointDelete?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationCallbackEndpointDeleteArgs, 'input'>>;
   captchaCreateChallenge?: Resolver<ResolversTypes['CaptchaCreateChallengePayload'], ParentType, ContextType>;
   captchaRequestAuthCode?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationCaptchaRequestAuthCodeArgs, 'input'>>;
-  cardCollateralDeposit?: Resolver<ResolversTypes['CardCollateralDeposit'], ParentType, ContextType, RequireFields<MutationCardCollateralDepositArgs, 'input'>>;
+  cardActivationComplete?: Resolver<ResolversTypes['CardActivation'], ParentType, ContextType>;
+  cardActivationStepUpdate?: Resolver<ResolversTypes['CardActivation'], ParentType, ContextType, RequireFields<MutationCardActivationStepUpdateArgs, 'input'>>;
+  cardCollateralDepositIntentCreate?: Resolver<ResolversTypes['CardCollateralDepositIntentCreatePayload'], ParentType, ContextType, RequireFields<MutationCardCollateralDepositIntentCreateArgs, 'input'>>;
   cardConsumerApplicationCreate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationCreateArgs, 'input'>>;
   cardConsumerApplicationManualCreate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationManualCreateArgs, 'input'>>;
   cardConsumerApplicationUpdate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationUpdateArgs, 'input'>>;
@@ -4723,6 +5179,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   cardSpendingLimitSet?: Resolver<ResolversTypes['CardSpendingLimitSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitSetArgs, 'input'>>;
   cardSpendingToggleSet?: Resolver<ResolversTypes['CardSpendingToggleSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingToggleSetArgs, 'input'>>;
   cardUpdate?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardUpdateArgs, 'input'>>;
+  cardWalletAddConfirm?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardWalletAddConfirmArgs, 'input'>>;
   contactCreate?: Resolver<ResolversTypes['ContactPayload'], ParentType, ContextType, RequireFields<MutationContactCreateArgs, 'input'>>;
   deviceNotificationTokenCreate?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationDeviceNotificationTokenCreateArgs, 'input'>>;
   feedbackSubmit?: Resolver<ResolversTypes['SuccessPayload'], ParentType, ContextType, RequireFields<MutationFeedbackSubmitArgs, 'input'>>;
@@ -4735,6 +5192,8 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   lnInvoiceCreateOnBehalfOfRecipient?: Resolver<ResolversTypes['LnInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceCreateOnBehalfOfRecipientArgs, 'input'>>;
   lnInvoiceFeeProbe?: Resolver<ResolversTypes['SatAmountPayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceFeeProbeArgs, 'input'>>;
   lnInvoicePaymentSend?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnInvoicePaymentSendArgs, 'input'>>;
+  lnInvoicePaymentSendAll?: Resolver<ResolversTypes['PaymentSendPayload'], ParentType, ContextType, RequireFields<MutationLnInvoicePaymentSendAllArgs, 'input'>>;
+  lnInvoiceSendAllFeeProbe?: Resolver<ResolversTypes['LnInvoiceSendAllFeeProbePayload'], ParentType, ContextType, RequireFields<MutationLnInvoiceSendAllFeeProbeArgs, 'input'>>;
   lnNoAmountInvoiceCreate?: Resolver<ResolversTypes['LnNoAmountInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceCreateArgs, 'input'>>;
   lnNoAmountInvoiceCreateOnBehalfOfRecipient?: Resolver<ResolversTypes['LnNoAmountInvoicePayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceCreateOnBehalfOfRecipientArgs, 'input'>>;
   lnNoAmountInvoiceFeeProbe?: Resolver<ResolversTypes['SatAmountPayload'], ParentType, ContextType, RequireFields<MutationLnNoAmountInvoiceFeeProbeArgs, 'input'>>;
@@ -4949,8 +5408,10 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   businessMapMarkers?: Resolver<ReadonlyArray<ResolversTypes['MapMarker']>, ParentType, ContextType>;
   cardBalance?: Resolver<ResolversTypes['CardBalance'], ParentType, ContextType, RequireFields<QueryCardBalanceArgs, 'cardId'>>;
   cardCollateralBalance?: Resolver<ResolversTypes['CardCollateralBalance'], ParentType, ContextType>;
+  cardCollateralDepositIntent?: Resolver<Maybe<ResolversTypes['CardCollateralDepositIntent']>, ParentType, ContextType, RequireFields<QueryCardCollateralDepositIntentArgs, 'intentId'>>;
   cardEncryptionPublicKey?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   cardHolder?: Resolver<ResolversTypes['CardHolder'], ParentType, ContextType, RequireFields<QueryCardHolderArgs, 'cardId'>>;
+  cardProvisioningData?: Resolver<ResolversTypes['CardProvisioningData'], ParentType, ContextType, RequireFields<QueryCardProvisioningDataArgs, 'cardId'>>;
   cardSecretsEncrypted?: Resolver<ResolversTypes['CardSecretsEncrypted'], ParentType, ContextType, RequireFields<QueryCardSecretsEncryptedArgs, 'cardId' | 'sessionId'>>;
   cardTransactionsPaginated?: Resolver<ResolversTypes['CardTransactionConnection'], ParentType, ContextType, RequireFields<QueryCardTransactionsPaginatedArgs, 'cardId' | 'first'>>;
   countryCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -5386,11 +5847,15 @@ export type Resolvers<ContextType = any> = {
   CaptchaCreateChallengePayload?: CaptchaCreateChallengePayloadResolvers<ContextType>;
   CaptchaCreateChallengeResult?: CaptchaCreateChallengeResultResolvers<ContextType>;
   Card?: CardResolvers<ContextType>;
+  CardActivation?: CardActivationResolvers<ContextType>;
   CardBalance?: CardBalanceResolvers<ContextType>;
   CardCollateralBalance?: CardCollateralBalanceResolvers<ContextType>;
-  CardCollateralDeposit?: CardCollateralDepositResolvers<ContextType>;
+  CardCollateralDepositIntent?: CardCollateralDepositIntentResolvers<ContextType>;
+  CardCollateralDepositIntentCreatePayload?: CardCollateralDepositIntentCreatePayloadResolvers<ContextType>;
+  CardCollateralLateCredit?: CardCollateralLateCreditResolvers<ContextType>;
   CardHolder?: CardHolderResolvers<ContextType>;
   CardMerchant?: CardMerchantResolvers<ContextType>;
+  CardProvisioningData?: CardProvisioningDataResolvers<ContextType>;
   CardSecretsEncrypted?: CardSecretsEncryptedResolvers<ContextType>;
   CardSpendingLimitRemovePayload?: CardSpendingLimitRemovePayloadResolvers<ContextType>;
   CardSpendingLimitSetPayload?: CardSpendingLimitSetPayloadResolvers<ContextType>;
@@ -5399,6 +5864,7 @@ export type Resolvers<ContextType = any> = {
   CardTransactionConnection?: CardTransactionConnectionResolvers<ContextType>;
   CardTransactionEdge?: CardTransactionEdgeResolvers<ContextType>;
   CardTransactionPageInfo?: CardTransactionPageInfoResolvers<ContextType>;
+  CardholderAddress?: CardholderAddressResolvers<ContextType>;
   CentAmount?: GraphQLScalarType;
   CentAmountPayload?: CentAmountPayloadResolvers<ContextType>;
   ConsumerAccount?: ConsumerAccountResolvers<ContextType>;
@@ -5448,6 +5914,7 @@ export type Resolvers<ContextType = any> = {
   LnInvoicePayload?: LnInvoicePayloadResolvers<ContextType>;
   LnInvoicePaymentStatus?: LnInvoicePaymentStatusResolvers<ContextType>;
   LnInvoicePaymentStatusPayload?: LnInvoicePaymentStatusPayloadResolvers<ContextType>;
+  LnInvoiceSendAllFeeProbePayload?: LnInvoiceSendAllFeeProbePayloadResolvers<ContextType>;
   LnNoAmountInvoice?: LnNoAmountInvoiceResolvers<ContextType>;
   LnNoAmountInvoicePayload?: LnNoAmountInvoicePayloadResolvers<ContextType>;
   LnPaymentPreImage?: GraphQLScalarType;
