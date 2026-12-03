@@ -17,7 +17,7 @@ Based on the PR's changed files, read relevant docs thoroughly:
 
 ## Critical Rules (Always Apply)
 
-- `app/graphql/generated.ts` and `generated-schema.ts` are AUTO-GENERATED - never modify manually
+- `app/graphql/generated.ts` and `generated-schema.ts` are AUTO-GENERATED - never modify manually. The backend schema they come from is the committed `app/graphql/schema.graphql`; refresh it only with `pnpm update-schema`
 - Payment mutations must NOT have retry logic (handled specially in client.tsx)
 - Sensitive data → react-native-keychain, not AsyncStorage
 - All user-facing strings via typesafe-i18n

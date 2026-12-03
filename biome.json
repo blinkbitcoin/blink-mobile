@@ -8,6 +8,7 @@
       "!app/i18n/i18n-*",
       "!app/i18n/raw-i18n",
       "!app/graphql/local-schema.gql",
+      "!app/graphql/schema.graphql",
       "!supergraph.graphql",
       "!dev/vendor",
       "!dev/vendir.yml",

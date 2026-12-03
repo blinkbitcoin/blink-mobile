@@ -319,6 +319,9 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 
 - [ ] `app/graphql/generated.ts` (and `generated-schema.ts`, `generated.gql`) never hand-edited — regenerate with
       `pnpm dev:codegen`; CI's `Checks / Generated` (`check:generated`) catches drift (#3859).
+- [ ] A change to `app/graphql/schema.graphql` comes from `pnpm update-schema`, with the
+      regenerated files in the same commit. An operation that production does not support yet
+      (`pnpm check:schema-production`) is behind a feature flag.
 - [ ] Apollo Client 4 errors: GraphQL errors via `CombinedGraphQLErrors.is(error)`, and
       "did the request reach the server" via `isNetworkFailure` (`app/graphql/transport-error.ts`),
       never `instanceof` or the v3 `networkError` / `graphQLErrors` fields. That check
@@ -434,6 +437,7 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 | File / dir                                                                                      | Regenerate with            |
 | ----------------------------------------------------------------------------------------------- | -------------------------- |
 | `app/graphql/generated.ts`, `generated-schema.ts`, `app/graphql/generated.gql`                  | `pnpm dev:codegen`         |
+| `app/graphql/schema.graphql`                                                                    | `pnpm update-schema`       |
 | `app/i18n/i18n-types.ts`, `app/i18n/<locale>/` (all non-en), `app/i18n/raw-i18n/source/en.json` | `pnpm update-translations` |
 | `supergraph.graphql`                                                                            | `supergraph.sh`            |
 | `dev/vendor/`                                                                                   | vendir (`dev/vendir.yml`)  |

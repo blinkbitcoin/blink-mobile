@@ -1,6 +1,8 @@
 overwrite: true
-schema: 'https://api.staging.blink.sv/graphql'
-# schema: "./supergraph.graphql"
+# The backend schema, committed so codegen and its CI check give the same answer every
+# run: a backend deploy can't change them. Refresh it on purpose with
+# `pnpm update-schema` (staging by default; see docs/api-reference.md, "Schema").
+schema: 'app/graphql/schema.graphql'
 documents:
   - 'app/**/*.ts'
   - 'app/**/*.tsx'

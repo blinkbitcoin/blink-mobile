@@ -4,7 +4,7 @@
 
 **Generated:** 2025-12-12
 **API Type:** GraphQL
-**Schema Source:** https://api.staging.blink.sv/graphql
+**Schema Source:** `app/graphql/schema.graphql`, a committed snapshot of https://api.staging.blink.sv/graphql (see [Schema](#schema))
 
 ## Overview
 
@@ -339,6 +339,24 @@ Key features configured in `app/graphql/client.tsx`:
 4. **WebSocket**: Real-time subscriptions for price updates
 5. **App Check**: Firebase device attestation header
 6. **Auth**: Bearer token in Authorization header
+
+## Schema
+
+Codegen reads the backend schema from `app/graphql/schema.graphql`, a snapshot committed
+to the repository, never from a live server. A backend deploy therefore can't change the
+generated types or turn CI's `check:generated` red; the schema moves only in a commit
+that says so.
+
+- **Refresh it** with `pnpm update-schema`: it introspects staging, writes the snapshot
+  and regenerates the types. Commit the snapshot and the generated files together, as
+  their own change. `SCHEMA_URL=<url> pnpm update-schema` reads another backend.
+- **Why staging:** the app is built ahead of production. Card operations, for instance,
+  exist on staging only and stay behind feature flags until the backend releases them,
+  so codegen against production's schema would fail.
+- **Before a release**, `pnpm check:schema-production` validates every operation the app
+  sends against production's live schema and lists the ones it doesn't support. Each one
+  must be unreachable in the release (behind a flag) or the backend must ship it first.
+  It reads a live server, so it is not part of CI.
 
 ## API Environments
 
