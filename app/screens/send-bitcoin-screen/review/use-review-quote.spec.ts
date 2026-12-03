@@ -126,6 +126,18 @@ describe('useReviewQuote', () => {
     expect(result.current.requoteCount).toBe(1);
   });
 
+  /** blink-wip#2426 R5: a dollar send's sheet tells the sender, so no toast on top. */
+  it('quotes again without a toast when the screen tells the sender itself', async () => {
+    mockUseFee.mockReturnValue({ status: 'loading' });
+    const { result } = await renderHook(() => useReviewQuote(detail(true)));
+
+    await act(() => result.current.requote({ quiet: true }));
+
+    expect(mockUseFee).toHaveBeenLastCalledWith(getFee, 1);
+    expect(mockToastShow).not.toHaveBeenCalled();
+    expect(result.current.requoteCount).toBe(1);
+  });
+
   /** blink-wip#2048 SA8: core's quote names what the recipient gets. */
   it('leads with the quoted amount when the quote names it', async () => {
     mockUseFee.mockReturnValue({

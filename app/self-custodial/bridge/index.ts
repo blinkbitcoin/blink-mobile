@@ -53,9 +53,13 @@ export {
   resolveSendTokenIdentifier,
   toSdkSendAmount,
 } from './send';
-export { activateStableBalance, deactivateStableBalance } from './stable-balance';
+export {
+  activateStableBalance,
+  deactivateStableBalance,
+  isStableBalanceActive,
+} from './stable-balance';
 export { getSparkStatus } from './status';
-export { fetchUsdbDecimals, findUsdbToken } from './token-balance';
+export { fetchUsdbBalance, fetchUsdbDecimals, findUsdbToken } from './token-balance';
 export {
   checkLightningAddressAvailable,
   deriveWalletIdentityPubkey,

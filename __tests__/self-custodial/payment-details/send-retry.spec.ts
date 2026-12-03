@@ -34,6 +34,12 @@ jest.mock('@app/self-custodial/measurement', () => ({
   ...jest.requireActual('@app/self-custodial/measurement'),
 }));
 
+/** Whether a dollar send converted without paying is read from the wallet's history too,
+ *  with its own spec; here it found nothing, so the history reads stay this file's own. */
+jest.mock('@app/self-custodial/payment-details/unpaid-conversion', () => ({
+  hasConversionLeftUnpaid: async () => false,
+}));
+
 jest.mock('@app/self-custodial/payment-details/lost-send', () => ({
   ...jest.requireActual('@app/self-custodial/payment-details/lost-send'),
   findLostSend: (...args: unknown[]) => mockFindLostSend(...args),

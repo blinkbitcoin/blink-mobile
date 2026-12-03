@@ -49,6 +49,7 @@ import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import type { LNURLPaySuccessAction, Satoshis } from 'lnurl-pay';
 import type React from 'react';
+import { isValidElement } from 'react';
 import { AccessibilityInfo, AppState, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
 
@@ -415,6 +416,7 @@ const renderedTexts = (): string[] => {
 const textPosition = (prefix: string) =>
   renderedTexts().findIndex((text) => text.startsWith(prefix));
 const navigationGoBackMock = jest.fn();
+const mockNavigate = jest.fn();
 const navigationPopToTopMock = jest.fn();
 const navigationSetOptionsMock = jest.fn();
 const mockBeforeRemoveListeners: BeforeRemoveListener[] = [];
@@ -422,7 +424,7 @@ jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({
     dispatch: navigationDispatchMock,
-    navigate: jest.fn(),
+    navigate: (...args: unknown[]) => mockNavigate(...args),
     goBack: navigationGoBackMock,
     popToTop: navigationPopToTopMock,
     setOptions: navigationSetOptionsMock,
@@ -2152,12 +2154,29 @@ describe('SendBitcoinConfirmationScreen — haptics', () => {
 /** blink-wip#2048 E4: a send-all quoted again at the slide that moved since review sends
  *  nothing; review quotes it again and a toast asks the sender to look. */
 describe('SendBitcoinConfirmationScreen — a send-all whose quote moved', () => {
-  const lnurlRoute = () =>
+  /** The element a query found, or the test fails there. */
+  const present = <T,>(node: T | null | undefined): T => {
+    if (node === null || node === undefined) throw new Error('expected it on screen');
+    return node;
+  };
+  type SendingWallet = { currency: WalletCurrency; id: string };
+  const bitcoinWallet: SendingWallet = {
+    currency: WalletCurrency.Btc,
+    id: 'btc-wallet-id',
+  };
+  const dollarWallet: SendingWallet = {
+    currency: WalletCurrency.Usd,
+    id: 'usd-wallet-id',
+  };
+  const lnurlRoute = (sendingWalletDescriptor = bitcoinWallet) =>
     ({
       key: 'sendBitcoinConfirmationScreen',
       name: 'sendBitcoinConfirmation',
       params: {
-        paymentDetail: PaymentDetailsLightning.createLnurlPaymentDetails(defaultLightningParams),
+        paymentDetail: PaymentDetailsLightning.createLnurlPaymentDetails({
+          ...defaultLightningParams,
+          sendingWalletDescriptor,
+        }),
       },
     }) as const;
 
@@ -2200,21 +2219,216 @@ describe('SendBitcoinConfirmationScreen — a send-all whose quote moved', () =>
     });
   });
 
+  /** The Modal getter spy of `recordWindows`, put back after each test that set it. */
+  let windowSpy: jest.SpyInstance | undefined;
+
   afterEach(() => {
     mockUseSendPayment.mockReset();
     sendPaymentMock.mockReset();
+    windowSpy?.mockRestore();
+    windowSpy = undefined;
   });
 
-  const renderAndSlide = async () => {
+  const renderAndSlide = async (sendingWalletDescriptor = bitcoinWallet) => {
     await render(
       <ContextForScreen>
-        <LightningLnURL route={lnurlRoute()} />
+        <LightningLnURL route={lnurlRoute(sendingWalletDescriptor)} />
       </ContextForScreen>,
     );
     await act(async () => {
       await fireEvent.press(screen.getByTestId('slider'));
     });
   };
+
+  const priceMovedSheet = () => screen.queryByTestId('review-price-moved-bottom-sheet');
+
+  /** blink-wip#2426 R5: a dollar send stopped because the price moved says so in a sheet,
+   *  with nothing sent, and review quotes it again without the toast on top. */
+  it('tells a dollar sender in a sheet that the price changed, with no toast', async () => {
+    sendPaymentMock.mockImplementationOnce(quoteMoved);
+    await renderAndSlide(dollarWallet);
+
+    const LL = i18nObject('en');
+    const sheet = priceMovedSheet();
+    expect(sheet).toBeTruthy();
+    expect(
+      within(present(sheet)).getByText(LL.SendBitcoinConfirmationScreen.priceMovedTitle()),
+    ).toBeTruthy();
+    expect(
+      within(present(sheet)).getByText(LL.SendBitcoinConfirmationScreen.priceMovedBody()),
+    ).toBeTruthy();
+    expect(forgetAttemptMock).toHaveBeenCalledTimes(1);
+    expect(mockUseFee.mock.calls[mockUseFee.mock.calls.length - 1][1]).toBe(1);
+    expect(mockToastShow).not.toHaveBeenCalled();
+    expect(errorSheet()).toBeNull();
+  });
+
+  /** blink-mobile#4476 review: the USDB a send-all would spend moved, not the price. */
+  it('tells a dollar sender whose balance moved so in the toast, not the price sheet', async () => {
+    sendPaymentMock.mockImplementationOnce(() => {
+      hasAttemptedSend = true;
+      return Promise.resolve({ status: 'FAILURE', errorsMessage: 'sc_balance_moved' });
+    });
+    await renderAndSlide(dollarWallet);
+
+    expect(priceMovedSheet()).toBeNull();
+    expect(forgetAttemptMock).toHaveBeenCalledTimes(1);
+    expect(mockUseFee.mock.calls[mockUseFee.mock.calls.length - 1][1]).toBe(1);
+    const { message } = mockToastShow.mock.calls[0][0];
+    expect(message(i18nObject('en'))).toBe(
+      i18nObject('en').SendBitcoinConfirmationScreen.balanceUpdated(),
+    );
+    expect(errorSheet()).toBeNull();
+  });
+
+  it('closes the price sheet on its action, so the sender can slide again', async () => {
+    sendPaymentMock.mockImplementationOnce(quoteMoved);
+    await renderAndSlide(dollarWallet);
+
+    await act(async () => {
+      await fireEvent.press(
+        within(present(priceMovedSheet())).getByText(
+          i18nObject('en').SendBitcoinConfirmationScreen.priceMovedAction(),
+        ),
+      );
+    });
+
+    expect(priceMovedSheet()).toBeNull();
+  });
+
+  const unpaidConversionSheet = () => screen.queryByTestId('review-unpaid-conversion-bottom-sheet');
+  const convertedNotSent = (code: string) => () => {
+    hasAttemptedSend = true;
+    return Promise.resolve({ status: 'FAILURE', errorsMessage: code });
+  };
+  /** Every window React Native's Modal was drawn with, in order. A hidden window draws
+   *  nothing, so its props are read from here rather than from the rendered tree. */
+  type WindowProps = { visible?: boolean; onDismiss?: () => void; children?: React.ReactNode };
+  const windows: WindowProps[] = [];
+  /** Whether a React element, or one under it, carries the test ID. */
+  const holdsTestId = (node: React.ReactNode, testID: string): boolean => {
+    if (Array.isArray(node)) return node.some((child) => holdsTestId(child, testID));
+    if (!isValidElement(node)) return false;
+    const props = node.props as { testID?: string; children?: React.ReactNode };
+    return props.testID === testID || holdsTestId(props.children, testID);
+  };
+  const recordWindows = () => {
+    windows.length = 0;
+    const reactNative = jest.requireActual<typeof import('react-native')>('react-native');
+    const RealModal = reactNative.Modal;
+    const RecordingModal = (props: React.ComponentProps<typeof RealModal>) => {
+      windows.push(props as WindowProps);
+      return <RealModal {...props} />;
+    };
+    windowSpy = jest
+      .spyOn(reactNative as unknown as { Modal: unknown }, 'Modal', 'get')
+      .mockReturnValue(RecordingModal);
+  };
+  /** The unpaid sheet's own window as last drawn, which says when it has gone. */
+  const unpaidConversionWindow = () =>
+    [...windows]
+      .reverse()
+      .find((props) => holdsTestId(props.children, 'review-unpaid-conversion-bottom-sheet'));
+
+  /** blink-wip#2426 R6: the dollars were converted and nothing was paid. */
+  it('tells a dollar sender their dollars are now bitcoin, offering to convert them back', async () => {
+    sendPaymentMock.mockImplementationOnce(convertedNotSent('sc_converted_not_sent'));
+    await renderAndSlide(dollarWallet);
+
+    const LL = i18nObject('en').SendBitcoinConfirmationScreen;
+    const sheet = unpaidConversionSheet();
+    expect(sheet).toBeTruthy();
+    expect(within(present(sheet)).getByText(LL.unpaidConversionTitle())).toBeTruthy();
+    expect(within(present(sheet)).getByText(LL.unpaidConversionBody())).toBeTruthy();
+    expect(errorSheet()).toBeNull();
+    expect(forgetAttemptMock).not.toHaveBeenCalled();
+  });
+
+  /** blink-mobile#4476 review: review stays under Transfer, and so would its sheet. React
+   *  Native can't present Transfer while the sheet's window is still leaving. */
+  it('closes the sheet first, and opens Transfer once it has gone', async () => {
+    recordWindows();
+    sendPaymentMock.mockImplementationOnce(convertedNotSent('sc_converted_not_sent'));
+    await renderAndSlide(dollarWallet);
+    expect(unpaidConversionWindow()?.visible).toBe(true);
+
+    await act(async () => {
+      await fireEvent.press(
+        within(present(unpaidConversionSheet())).getByText(
+          i18nObject('en').SendBitcoinConfirmationScreen.convertToDollars(),
+        ),
+      );
+    });
+
+    expect(unpaidConversionWindow()?.visible).toBe(false);
+    expect(mockNavigate).not.toHaveBeenCalled();
+
+    await act(() => unpaidConversionWindow()?.onDismiss?.());
+    await act(() => unpaidConversionWindow()?.onDismiss?.());
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith('conversionDetails');
+  });
+
+  it('opens nothing when the sheet goes without Transfer asked for', async () => {
+    sendPaymentMock.mockImplementationOnce(convertedNotSent('sc_converted_not_sent'));
+    recordWindows();
+    await renderAndSlide(dollarWallet);
+    expect(unpaidConversionWindow()).toBeDefined();
+
+    await act(() => unpaidConversionWindow()?.onDismiss?.());
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('tells them the dollars are being converted back when stable balance is on', async () => {
+    sendPaymentMock.mockImplementationOnce(
+      convertedNotSent('sc_converted_not_sent_converting_back'),
+    );
+    await renderAndSlide(dollarWallet);
+
+    const LL = i18nObject('en');
+    const sheet = unpaidConversionSheet();
+    expect(
+      within(present(sheet)).getByText(
+        LL.SendBitcoinConfirmationScreen.unpaidConversionConvertingBackBody(),
+      ),
+    ).toBeTruthy();
+    expect(
+      within(present(sheet)).queryByText(LL.SendBitcoinConfirmationScreen.convertToDollars()),
+    ).toBeNull();
+    expect(within(present(sheet)).getByText(LL.common.okay())).toBeTruthy();
+  });
+
+  it('holds back the high-fee warning while the price sheet is open', async () => {
+    // As the high-fee test below: a balance that covers the new quote's fee.
+    mockUseSendBalances.mockReturnValue({
+      btcWallet: {
+        id: 'btc-wallet-id',
+        balance: 500000,
+        walletCurrency: WalletCurrency.Btc,
+      },
+      usdWallet: {
+        id: 'usd-wallet-id',
+        balance: 1000000,
+        walletCurrency: WalletCurrency.Usd,
+      },
+    });
+    mockUseFee.mockImplementation((_getFee: unknown, round: number) => ({
+      status: 'set',
+      amount: {
+        amount: round > 0 ? 5000 : 1,
+        currency: WalletCurrency.Usd,
+        currencyCode: 'USD',
+      },
+    }));
+    sendPaymentMock.mockImplementationOnce(quoteMoved);
+    await renderAndSlide(dollarWallet);
+    await flushEffects();
+
+    expect(priceMovedSheet()).toBeTruthy();
+    expect(screen.queryByTestId('high-fee-sheet')).toBeNull();
+  });
 
   const pressBack = (type: string) => {
     const preventDefault = jest.fn();

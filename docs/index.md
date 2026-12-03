@@ -45,22 +45,23 @@ pnpm ios             # iOS (terminal 2)
 
 ### Existing Documentation
 
-| Document                                                                        | Description                                                                                                                                 |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Development Setup](./dev.md)                                                   | Development environment setup guide                                                                                                         |
-| [PR Review Guide](./pr-review.md)                                               | Review conventions, checklists, and enforced standards for pull requests                                                                    |
-| [E2E Testing](./e2e-testing.md)                                                 | Maestro flows on Android against staging, through shared-workflows' test-e2e.yml                                                            |
-| [Local Backend](./local-backend.md)                                             | Blink core's quickstart in Docker Compose, the app's `Local` instance; per-checkout ports                                                   |
-| [Android env config & R8](./android-env-config-r8.md)                           | Verifying `react-native-config` values survive R8 in release builds                                                                         |
-| [Firebase ad libraries on Android](./android-firebase-ad-libraries.md)          | Why the release build leaves out Firebase's ad libraries and how to re-audit that after a Firebase upgrade                                  |
-| [Self-Custodial Rollout](./self-custodial-rollout.md)                           | Release-gate checklist for promoting a self-custodial build                                                                                 |
-| [Self-Custodial Backend Independence](./self-custodial-backend-independence.md) | Phased plan for keeping self-custodial usable while Blink services are down                                                                 |
-| [Self-custodial wallet logs](./self-custodial-logs.md)                          | Where users download the Breez SDK log, what it contains, and how support reads it                                                          |
-| [CI migration QA](./CI_MIGRATION_QA.md)                                         | Device QA for the CI migration stack: behaviour changes, pinned suspected bugs, unreachable code                                            |
-| [Universal busy-state screen](./universal-busy-state-screen.md)                 | Shared pending/error screen (`BusyStateScreen`): caller API, route options, lifecycle, design rulings                                       |
-| [Haptics](./haptics.md)                                                         | The `haptics` helper: intent vocabulary, per-platform feel and silent-mode rules, call sites, the import lint rule, how to add and test one |
-| [README](../README.md)                                                          | Project overview and basic instructions                                                                                                     |
-| [Contributing](../CONTRIBUTING.MD)                                              | Contribution guidelines                                                                                                                     |
+| Document                                                                        | Description                                                                                                                                                        |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Development Setup](./dev.md)                                                   | Development environment setup guide                                                                                                                                |
+| [PR Review Guide](./pr-review.md)                                               | Review conventions, checklists, and enforced standards for pull requests                                                                                           |
+| [E2E Testing](./e2e-testing.md)                                                 | Maestro flows on Android against staging, through shared-workflows' test-e2e.yml                                                                                   |
+| [Local Backend](./local-backend.md)                                             | Blink core's quickstart in Docker Compose, the app's `Local` instance; per-checkout ports                                                                          |
+| [Android env config & R8](./android-env-config-r8.md)                           | Verifying `react-native-config` values survive R8 in release builds                                                                                                |
+| [Firebase ad libraries on Android](./android-firebase-ad-libraries.md)          | Why the release build leaves out Firebase's ad libraries and how to re-audit that after a Firebase upgrade                                                         |
+| [Self-Custodial Rollout](./self-custodial-rollout.md)                           | Release-gate checklist for promoting a self-custodial build                                                                                                        |
+| [Self-Custodial Backend Independence](./self-custodial-backend-independence.md) | Phased plan for keeping self-custodial usable while Blink services are down                                                                                        |
+| [Self-custodial wallet logs](./self-custodial-logs.md)                          | Where users download the Breez SDK log, what it contains, and how support reads it                                                                                 |
+| [Self-custodial sends, rail by rail](./self-custodial-sends.md)                 | How each self-custodial send is built for the SDK on each rail, for both wallets: amount unit, token, conversion, fee policy, review's fee, the check at the slide |
+| [CI migration QA](./CI_MIGRATION_QA.md)                                         | Device QA for the CI migration stack: behaviour changes, pinned suspected bugs, unreachable code                                                                   |
+| [Universal busy-state screen](./universal-busy-state-screen.md)                 | Shared pending/error screen (`BusyStateScreen`): caller API, route options, lifecycle, design rulings                                                              |
+| [Haptics](./haptics.md)                                                         | The `haptics` helper: intent vocabulary, per-platform feel and silent-mode rules, call sites, the import lint rule, how to add and test one                        |
+| [README](../README.md)                                                          | Project overview and basic instructions                                                                                                                            |
+| [Contributing](../CONTRIBUTING.MD)                                              | Contribution guidelines                                                                                                                                            |
 
 ### Quick Reference
 

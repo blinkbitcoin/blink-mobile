@@ -50,7 +50,14 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SendWalletSummary } from './amount-entry/send-wallet-summary';
-import { isAmountFixableError, isQuoteMovedError, shouldRequote } from './amount-fixable-error';
+import {
+  isAmountFixableError,
+  isDollarPriceMoved,
+  isQuoteMovedError,
+  isUnpaidConversion,
+  movedQuoteReason,
+  shouldRequote,
+} from './amount-fixable-error';
 import { feeTierLabels, formatEta } from './fee-tier-options';
 import {
   CUSTODIAL_PAYOUT_ETA_MINUTES,
@@ -64,6 +71,7 @@ import { useSendBalances } from './hooks/use-send-wallets';
 import { useVerifyPaymentSettled } from './hooks/use-verify-payment-settled';
 import type { PaymentSendExtraInfo } from './payment-details/index.types';
 import { PaymentErrorActions } from './payment-error-actions';
+import { DollarSendSheets, useDollarSendSheets } from './review/dollar-send-sheets';
 import { ReviewHighFeeSheet } from './review/review-high-fee-sheet';
 import { usePaymentFailure } from './review/use-payment-failure';
 import { useReviewDestination } from './review/use-review-destination';
@@ -71,7 +79,6 @@ import { useReviewFeeText } from './review/use-review-fee-text';
 import { useReviewQuote } from './review/use-review-quote';
 import { useSentTransition } from './review/use-sent-transition';
 import { useSettledAmountText } from './review/use-settled-amount-text';
-import { requoteReasonFor } from './send-all-error';
 import { SendHero } from './send-hero';
 import { useSettledSendHold } from './settled-send-hold';
 import { useSaveLnAddressContact } from './use-save-lnaddress-contact';
@@ -160,6 +167,15 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     sendAnyway,
   } = usePaymentFailure(paymentDetail);
   const [isVerifying, setIsVerifying] = useState(false);
+  const {
+    isPriceMovedVisible,
+    showPriceMoved,
+    closePriceMoved,
+    unpaidConversionCode,
+    isUnpaidConversionVisible,
+    showUnpaidConversion,
+    closeUnpaidConversion,
+  } = useDollarSendSheets();
   const verifyPaymentSettled = useVerifyPaymentSettled();
   const { LL, locale } = useI18nContext();
   const failureCopy = useSendFailureCopy();
@@ -455,9 +471,16 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
       if (isQuoteMovedError(errorsMessage)) {
         forgetAttempt();
         if (shouldRequote(errorsMessage, requoteCount)) {
-          requote({ reason: requoteReasonFor(errorsMessage) });
+          const isPriceMoved = isDollarPriceMoved(errorsMessage, sendingWalletDescriptor.currency);
+          if (isPriceMoved) showPriceMoved();
+          requote({ reason: movedQuoteReason(errorsMessage), quiet: isPriceMoved });
           return;
         }
+      }
+
+      if (isUnpaidConversion(errorsMessage)) {
+        showUnpaidConversion(errorsMessage);
+        return;
       }
 
       setFailedSend(extraInfo);
@@ -527,6 +550,8 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     sendPayment,
     setPaymentError,
     setFailedSend,
+    showPriceMoved,
+    showUnpaidConversion,
     sendingWalletDescriptor,
     destination,
     navigateToCompleted,
@@ -688,6 +713,9 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
   /** What blocks the send, shown red in the slot under the amount. */
   const blockingError =
     paymentFailure?.message || invalidAmountErrorMessage || (isFeeFailed ? feeErrorText : '');
+  /** The high-fee sheet waits while anything else is in the sender's way. */
+  const isHighFeeSheetBlocked =
+    Boolean(blockingError) || errorSheet.isVisible || isPriceMovedVisible || hasAttemptedSend;
   // Offered only when the error on show is about the amount; a network or invoice failure
   // is not fixed by going back to change it. Never after a send attempt: back goes Home
   // from then on (useHomeOnBackAfterSend), and an amount code on a send is the SDK's word
@@ -867,10 +895,17 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         {...errorSheet.button}
         testID="review-error-msg-bottom-sheet"
       />
+      <DollarSendSheets
+        isPriceMovedVisible={isPriceMovedVisible}
+        closePriceMoved={closePriceMoved}
+        unpaidConversionCode={unpaidConversionCode}
+        isUnpaidConversionVisible={isUnpaidConversionVisible}
+        closeUnpaidConversion={closeUnpaidConversion}
+      />
       <ReviewHighFeeSheet
         paymentDetail={paymentDetail}
         fee={fee}
-        isBlocked={Boolean(blockingError) || errorSheet.isVisible || hasAttemptedSend}
+        isBlocked={isHighFeeSheetBlocked}
       />
     </Screen>
   );

@@ -9,15 +9,33 @@ import type {
   SetAmount,
   SetSendingWalletDescriptor,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
-import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import {
+  type MoneyAmount,
+  toUsdMoneyAmount,
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
 import { ConvertDirection } from '@app/types/payment';
+import { tokenBaseUnitsToCentsExact } from '@app/utils/amounts';
 import { PaymentType } from '@blinkbitcoin/blink-client';
-import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
+import { type BreezSdkInterface, FeePolicy } from '@breeztech/breez-sdk-spark-react-native';
 
-import { buildConversionType } from '../bridge';
+import {
+  buildConversionType,
+  fetchUsdbBalance,
+  resolveSendTokenIdentifier,
+  toSdkSendAmount,
+} from '../bridge';
+import { SparkToken } from '../config';
 import { ScRail } from '../measurement';
 
-import { createGetFee, createSendMutation, requestedAsOf, sendAllFeePolicy } from './send-helpers';
+import { centMovedSats } from './dollar-quote';
+import {
+  createGetFee,
+  createSendMutation,
+  type DollarQuotePolicy,
+  requestedAsOf,
+  sendAllFeePolicy,
+} from './send-helpers';
 
 type CreateLightningParams<T extends WalletCurrency> = {
   sdk: BreezSdkInterface;
@@ -57,21 +75,59 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
 
   const memo = destinationSpecifiedMemo || senderSpecifiedMemo;
   // An invoice with its own amount can't be a send-all.
-  const feePolicy = hasAmount
-    ? undefined
-    : sendAllFeePolicy(params.sendMax, sendingWalletDescriptor.currency);
-  const isSendingMax = feePolicy !== undefined;
+  const isSendingMax = !hasAmount && Boolean(params.sendMax);
   const settlementAmount = convertMoneyAmount(
     unitOfAccountAmount,
     sendingWalletDescriptor.currency,
   );
   const btcAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc);
   const isUsdSend = sendingWalletDescriptor.currency === WalletCurrency.Usd;
+  /**
+   * An invoice with no amount, paid from dollars, is sent as the USDB amount with the fee
+   * taken out, as a Lightning address is: the Dollar wallet spends exactly that, so it
+   * can send all of it (blink-wip#2426 SA5-I).
+   */
+  const isDollarAmountless = isUsdSend && !hasAmount;
+  const isFeeIncluded = isSendingMax || isDollarAmountless;
+  const isBitcoinSendAll = isSendingMax && !isUsdSend;
+  const sendAllPolicy = hasAmount
+    ? undefined
+    : sendAllFeePolicy(params.sendMax, sendingWalletDescriptor.currency);
+  const feePolicy = isDollarAmountless ? FeePolicy.FeesIncluded : sendAllPolicy;
+  /** Only an invoice with no amount takes one: read then, never for one that fixes it. */
+  const sdkAmount = (): bigint =>
+    isDollarAmountless
+      ? toSdkSendAmount(settlementAmount.amount, WalletCurrency.Usd)
+      : BigInt(btcAmount.amount);
+  const isDollarSendAll = isDollarAmountless && isSendingMax;
+  const usdbToSats = (baseUnits: bigint) =>
+    convertMoneyAmount(
+      toUsdMoneyAmount(tokenBaseUnitsToCentsExact(Number(baseUnits), SparkToken.DefaultDecimals)),
+      WalletCurrency.Btc,
+    ).amount;
+  /**
+   * With no amount, the fee comes out of the USDB amount and the quote is held to a cent
+   * at the slide. An invoice that fixes the amount in sats lets the conversion take what
+   * it needs, and review's fee is what the conversion takes and the routing fee: sats it
+   * buys on top stay in the Bitcoin wallet (SA5-IA).
+   */
+  const dollarAmountlessPolicy: DollarQuotePolicy = {
+    kind: 'feeIncluded',
+    spentSats: btcAmount.amount,
+    quoteRef: { movedSats: centMovedSats(convertMoneyAmount) },
+  };
+  const dollarFixedAmountPolicy: DollarQuotePolicy = { kind: 'fixedAmount', usdbToSats };
+  const dollarPolicy = isDollarAmountless ? dollarAmountlessPolicy : dollarFixedAmountPolicy;
 
   const prepareParams = {
     sdk,
     paymentRequest,
-    amount: hasAmount ? undefined : BigInt(btcAmount.amount),
+    amount: hasAmount ? undefined : sdkAmount(),
+    tokenIdentifier: isDollarAmountless
+      ? resolveSendTokenIdentifier(WalletCurrency.Usd)
+      : undefined,
+    readAmount: isDollarSendAll ? () => fetchUsdbBalance(sdk) : undefined,
+    dollar: isUsdSend ? dollarPolicy : undefined,
     conversionOptions: isUsdSend
       ? {
           conversionType: buildConversionType(ConvertDirection.UsdToBtc),
@@ -80,7 +136,7 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
         }
       : undefined,
     feePolicy,
-    quoteRef: isSendingMax ? {} : undefined,
+    quoteRef: isBitcoinSendAll ? {} : undefined,
   };
 
   /** An invoice with an amount fixes it: there is no other amount to tell a send by. */
@@ -152,9 +208,9 @@ export const createSelfCustodialLightningPaymentDetails = <T extends WalletCurre
       : {
           canSetAmount: true as const,
           setAmount,
-          canSendMax: !isUsdSend,
+          canSendMax: true,
           isSendingMax,
-          isFeeIncluded: isSendingMax,
+          isFeeIncluded,
         }),
     ...setMemo,
     ...sendPaymentAndGetFee,

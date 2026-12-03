@@ -31,13 +31,14 @@ import type {
   WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 import type { FeeTierOption } from '@app/types/fee-tiers';
+import type { PaymentSendExtraInfo, PaymentSettled } from '@app/types/payment';
 import type { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
 import type { WalletDescriptor } from '@app/types/wallets.types';
 import type { PaymentType } from '@blinkbitcoin/blink-client';
 import type { LNURLPaySuccessAction, LnUrlPayServiceResponse } from 'lnurl-pay';
 
 /** Lives in app/types, so shared code reaches it without a screen. */
-export type { ConvertMoneyAmount };
+export type { ConvertMoneyAmount, PaymentSendExtraInfo, PaymentSettled };
 
 /**
  * Carrier for the payment's X-Idempotency-Key. It is a mutable holder rather than a
@@ -112,27 +113,6 @@ export type SendPaymentMutation = (
   errors?: readonly GraphQlApplicationError[];
   extraInfo?: PaymentSendExtraInfo;
 }>;
-
-/** What the self-custodial SDK says went out: the amount that reached the recipient and
- *  the fee, in sats. */
-export type PaymentSettled = { amountSats: number; feeSats: number };
-
-export type PaymentSendExtraInfo = {
-  arrivalAtMempoolEstimate?: number;
-  preimage?: string | null;
-  successAction?: LNURLPaySuccessAction;
-  /** A self-custodial send found that an earlier attempt to the destination paid, for
-   *  another amount: that payment's id, for the sender to look at. It is not this send. */
-  earlierPaymentId?: string;
-  /** A self-custodial send whose outcome could not be checked: the sender is pointed at
-   *  their history. */
-  checkHistory?: boolean;
-  /** ...and, when their history is what can answer it, lets them send to the destination
-   *  again once they have checked. */
-  sendAnyway?: () => void;
-  /** Set for a send whose fee came out of the amount, where review only had a quote. */
-  settled?: PaymentSettled;
-};
 
 export type SetAmount<T extends WalletCurrency> = (
   unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>,
