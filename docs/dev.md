@@ -40,7 +40,7 @@ Once Nix and direnv are set up, follow these steps to set up the blink-mobile pr
    pnpm install
    ```
 
-   The Nix shell provides the toolchain CI uses: Node 24, pnpm 12 (through corepack, at the
+   The Nix shell provides the toolchain CI uses: Node 26, pnpm 12 (through corepack, at the
    version `packageManager` in `package.json` pins), Ruby 3.3 and Java 17. CI installs the same
    versions from `.mise.toml`. Without Nix, use mise (`mise install`), or rbenv with the Ruby in
    `.ruby-version`: `pnpm install` runs `pod install`, which needs that Ruby.

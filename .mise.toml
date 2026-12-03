@@ -1,3 +1,5 @@
+min_version = "2026.9.7"
+
 # Tool versions CI installs: the blinkbitcoin/shared-workflows jobs install the
 # toolchain from this file (jdx/mise-action, and ruby/setup-ruby reads the Ruby
 # version from it). Local development uses the Nix flake (flake.nix), which must
