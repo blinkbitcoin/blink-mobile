@@ -428,7 +428,7 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 ### Docs
 
 - [ ] New dependency, directory, architecture change, or GraphQL surface → corresponding
-      doc update (see `.github/instructions/docs-review.instructions.md`).
+      doc update (see the table in `AGENTS.md`).
 
 ---
 
