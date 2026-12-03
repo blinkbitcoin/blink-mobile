@@ -114,6 +114,8 @@
           LD_LIBRARY_PATH = "${pkgs.stdenv.cc.cc.lib}/lib";
 
           shellHook = ''
+            # Maestro (E2E) sends anonymous usage analytics unless told not to
+            export MAESTRO_CLI_NO_ANALYTICS=1
             export HOST_PROJECT_PATH="$(pwd)"
             export COMPOSE_PROJECT_NAME=galoy-quickstart
             export GALOY_QUICKSTART_PATH="dev/vendor/galoy-quickstart"
