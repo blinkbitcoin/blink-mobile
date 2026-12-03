@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { Alert, Text, useWindowDimensions, View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
-import Carousel from 'react-native-reanimated-carousel';
+import { Carousel } from 'react-native-reanimated-carousel';
 
 import { Screen } from '../../components/screen';
 import type { RootStackParamList } from '../../navigation/stack-param-lists';
@@ -290,16 +290,11 @@ export const EarnSection = ({ route }: Props) => {
         <Carousel
           data={cards}
           renderItem={renderCardItem}
-          width={screenWidth}
           style={{ width: screenWidth }}
-          mode="parallax"
+          layout={{ type: 'parallax', scale: 0.82, offset: 80 }}
           defaultIndex={firstItem}
           loop={false}
-          modeConfig={{
-            parallaxScrollingScale: 0.82,
-            parallaxScrollingOffset: 80,
-          }}
-          onProgressChange={progressValue}
+          progress={progressValue}
         />
         {Boolean(progressValue) && (
           <View style={styles.paginationContainer}>

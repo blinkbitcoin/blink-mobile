@@ -103,6 +103,8 @@ const config: Config = {
       '|react-native-phone-number-input' +
       '|react-native-ratings' +
       '|react-native-reanimated' +
+      // reanimated-carousel 5 resolves to its TypeScript source under the react-native condition
+      '|react-native-reanimated-carousel' +
       // gesture-handler 3.x ships ES modules only
       '|react-native-gesture-handler' +
       '|react-native-worklets' +

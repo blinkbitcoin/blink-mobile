@@ -49,7 +49,7 @@ jest.mock('react-native-reanimated-carousel', () => {
       ),
     );
   };
-  return MockedCarousel;
+  return { Carousel: MockedCarousel };
 });
 
 jest.mock('@app/components/pagination', () => {
@@ -183,8 +183,8 @@ describe('EarnSection', () => {
     expect(props.data.map(({ id }: { id: string }) => id)).toEqual(introIds);
     expect(props.defaultIndex).toBe(2);
     expect(props.loop).toBe(false);
-    expect(props.mode).toBe('parallax');
-    expect(props.width).toBe(750);
+    expect(props.layout.type).toBe('parallax');
+    expect(props.style).toEqual({ width: 750 });
     expect(screen.getByText('svg sat 750')).toBeTruthy();
     expect(
       screen.getByText(LL.EarnScreen.earnSections.bitcoinWhatIsIt.questions.sat.title()),

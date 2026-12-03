@@ -125,7 +125,7 @@
     "react-native-quick-base64": "3.0.3",
     "react-native-quick-crypto": "1.1.10",
     "react-native-reanimated": "4.8.0",
-    "react-native-reanimated-carousel": "4.0.3",
+    "react-native-reanimated-carousel": "^5.2.2",
     "react-native-root-siblings": "^5.0.1",
     "react-native-safe-area-context": "5.11.1",
     "react-native-screenguard": "^2.0.0-beta5",

@@ -233,7 +233,7 @@ jest.mock('react-native-reanimated-carousel', () => {
 
   type CarouselRenderInfo = {
     index: number;
-    animationValue: { value: number };
+    relativeProgress: { value: number };
   };
 
   type CarouselProps = {
@@ -251,14 +251,14 @@ jest.mock('react-native-reanimated-carousel', () => {
           testID={`carousel-page-${index}`}
           onPress={() => props.onSnapToItem(index)}
         >
-          {props.renderItem({ index, animationValue: { value: 0 } })}
+          {props.renderItem({ index, relativeProgress: { value: 0 } })}
         </RNPressable>
       ))}
     </RNView>
   ));
   Carousel.displayName = 'MockCarousel';
 
-  return { __esModule: true, default: Carousel };
+  return { __esModule: true, Carousel };
 });
 
 jest.mock('@app/screens/receive-bitcoin-screen/qr-view', () => {
