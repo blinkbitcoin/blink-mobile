@@ -521,9 +521,18 @@ export const toStoredBlob = ({
   typeof STORED_AUTH_TOKEN_FIELD
 > => ({ ...rest, [STORED_INSTANCE_FIELD]: blinkInstance });
 
+/**
+ * The backend a fresh install (and a reset after logout) starts on: production for a
+ * release build, staging for a debug build. Debug builds are what developers and the
+ * E2E suite run, and neither should send traffic to production by default; the
+ * developer screen still switches either way.
+ */
+export const defaultBlinkInstanceId = (isDevBuild: boolean): 'Main' | 'Staging' =>
+  isDevBuild ? 'Staging' : 'Main';
+
 export const defaultPersistentState: PersistentState = {
   schemaVersion: 21,
-  blinkInstance: { id: 'Main' },
+  blinkInstance: { id: defaultBlinkInstanceId(__DEV__) },
   blinkAuthToken: '',
 };
 

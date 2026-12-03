@@ -1,4 +1,5 @@
 import {
+  defaultBlinkInstanceId,
   defaultPersistentState,
   MigrationStatus,
   migratePersistentState,
@@ -851,5 +852,15 @@ describe('state-migrations schema 4 blink instance mapping', () => {
       rawData: state,
     });
     jest.dontMock('@app/config');
+  });
+});
+
+describe('defaultBlinkInstanceId', () => {
+  it('starts a release build on production', () => {
+    expect(defaultBlinkInstanceId(false)).toBe('Main');
+  });
+
+  it('starts a debug build on staging, so development and E2E never default to production', () => {
+    expect(defaultBlinkInstanceId(true)).toBe('Staging');
   });
 });
