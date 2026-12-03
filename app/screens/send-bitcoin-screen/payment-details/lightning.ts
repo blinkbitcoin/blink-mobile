@@ -7,6 +7,7 @@ import {
   type WalletAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import type { SendAttemptTarget } from '@app/types/send-attempt';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 import type { LNURLPaySuccessAction, LnUrlPayServiceResponse } from 'lnurl-pay';
 
@@ -30,6 +31,12 @@ import {
   createSendAllMutation,
   type SendAllQuoteRef,
 } from './send-all';
+
+/** A send to an invoice is found by the invoice's payment hash. */
+const invoiceTargetOf = (paymentRequest: string) => (): SendAttemptTarget => ({
+  kind: 'invoice',
+  paymentRequest,
+});
 
 export type CreateNoAmountLightningPaymentDetailsParams<T extends WalletCurrency> = {
   paymentRequest: string;
@@ -234,6 +241,7 @@ export const createNoAmountLightningPaymentDetails = <T extends WalletCurrency>(
 
   return {
     idempotencyKeyRef,
+    sendAttemptTarget: invoiceTargetOf(paymentRequest),
     destination: paymentRequest,
     memo,
     convertMoneyAmount,
@@ -397,6 +405,7 @@ export const createAmountLightningPaymentDetails = <T extends WalletCurrency>(
 
   return {
     idempotencyKeyRef,
+    sendAttemptTarget: invoiceTargetOf(paymentRequest),
     destination: paymentRequest,
     destinationSpecifiedAmount: paymentRequestAmount,
     convertMoneyAmount,
@@ -576,8 +585,17 @@ export const createLnurlPaymentDetails = <T extends WalletCurrency>(
     });
   };
 
+  /** The invoice the send pays, read as it goes out: an LNURL send-all's comes from the
+   *  quote review stands on. */
+  const sendAttemptTarget = (): SendAttemptTarget | undefined => {
+    const sentInvoice = isSendingMax ? quoteRef.current?.paymentRequest : paymentRequest;
+    if (!sentInvoice) return undefined;
+    return invoiceTargetOf(sentInvoice)();
+  };
+
   return {
     idempotencyKeyRef,
+    sendAttemptTarget,
     lnurlParams,
     canSendMax,
     isSendingMax,

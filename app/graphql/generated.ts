@@ -81,6 +81,80 @@ export type CustodialRestrictionsQueryVariables = Exact<{ [key: string]: never; 
 
 export type CustodialRestrictionsQuery = { readonly __typename: 'Query', readonly custodialRestrictions: { readonly __typename: 'CustodialRestrictions', readonly dollarBalance: boolean, readonly transfer: boolean } };
 
+export type SendAttemptAccountQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SendAttemptAccountQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string } } | null };
+
+export type SendAttemptNetworkQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SendAttemptNetworkQuery = { readonly __typename: 'Query', readonly globals: { readonly __typename: 'Globals', readonly network: Types.Network } | null };
+
+export type SendAttemptKnownTransactionsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SendAttemptKnownTransactionsQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly transactions: { readonly __typename: 'TransactionConnection', readonly edges: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly createdAt: number } }> | null } | null } } | null };
+
+export type SendAttemptTransactionFragment = { readonly __typename: 'Transaction', readonly id: string, readonly status: Types.TxStatus, readonly direction: Types.TxDirection, readonly createdAt: number, readonly initiationVia:
+    | { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId: string | null, readonly counterPartyUsername: string | null }
+    | { readonly __typename: 'InitiationViaLn' }
+    | { readonly __typename: 'InitiationViaOnChain' }
+   };
+
+export type SendAttemptByPaymentHashQueryVariables = Exact<{
+  walletId: string;
+  paymentHash: string;
+}>;
+
+
+export type SendAttemptByPaymentHashQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly walletById:
+        | { readonly __typename: 'BTCWallet', readonly id: string, readonly transactionsByPaymentHash: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: Types.TxStatus, readonly direction: Types.TxDirection, readonly createdAt: number, readonly initiationVia:
+              | { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId: string | null, readonly counterPartyUsername: string | null }
+              | { readonly __typename: 'InitiationViaLn' }
+              | { readonly __typename: 'InitiationViaOnChain' }
+             }> }
+        | { readonly __typename: 'UsdWallet', readonly id: string, readonly transactionsByPaymentHash: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: Types.TxStatus, readonly direction: Types.TxDirection, readonly createdAt: number, readonly initiationVia:
+              | { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId: string | null, readonly counterPartyUsername: string | null }
+              | { readonly __typename: 'InitiationViaLn' }
+              | { readonly __typename: 'InitiationViaOnChain' }
+             }> }
+       } } | null };
+
+export type SendAttemptsToAddressQueryVariables = Exact<{
+  walletId: string;
+  address: string;
+  first?: number | null | undefined;
+  after?: string | null | undefined;
+}>;
+
+
+export type SendAttemptsToAddressQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly walletById:
+        | { readonly __typename: 'BTCWallet', readonly id: string, readonly transactionsByAddress: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly endCursor: string | null }, readonly edges: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: Types.TxStatus, readonly direction: Types.TxDirection, readonly createdAt: number, readonly initiationVia:
+                  | { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId: string | null, readonly counterPartyUsername: string | null }
+                  | { readonly __typename: 'InitiationViaLn' }
+                  | { readonly __typename: 'InitiationViaOnChain' }
+                 } }> | null } | null }
+        | { readonly __typename: 'UsdWallet', readonly id: string, readonly transactionsByAddress: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly endCursor: string | null }, readonly edges: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: Types.TxStatus, readonly direction: Types.TxDirection, readonly createdAt: number, readonly initiationVia:
+                  | { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId: string | null, readonly counterPartyUsername: string | null }
+                  | { readonly __typename: 'InitiationViaLn' }
+                  | { readonly __typename: 'InitiationViaOnChain' }
+                 } }> | null } | null }
+       } } | null };
+
+export type SendAttemptsFromWalletQueryVariables = Exact<{
+  walletIds?: ReadonlyArray<string> | string | null | undefined;
+  first?: number | null | undefined;
+  after?: string | null | undefined;
+}>;
+
+
+export type SendAttemptsFromWalletQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly transactions: { readonly __typename: 'TransactionConnection', readonly pageInfo: { readonly __typename: 'PageInfo', readonly hasNextPage: boolean, readonly endCursor: string | null }, readonly edges: ReadonlyArray<{ readonly __typename: 'TransactionEdge', readonly node: { readonly __typename: 'Transaction', readonly id: string, readonly status: Types.TxStatus, readonly direction: Types.TxDirection, readonly createdAt: number, readonly initiationVia:
+              | { readonly __typename: 'InitiationViaIntraLedger', readonly counterPartyWalletId: string | null, readonly counterPartyUsername: string | null }
+              | { readonly __typename: 'InitiationViaLn' }
+              | { readonly __typename: 'InitiationViaOnChain' }
+             } }> | null } | null } } | null };
+
 export type AnalyticsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -758,17 +832,6 @@ export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables = Exact<{
 
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery = { readonly __typename: 'Query', readonly fast: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number }, readonly medium: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number }, readonly slow: { readonly __typename: 'OnChainUsdTxFee', readonly amount: number } };
 
-export type TransactionsByPaymentHashQueryVariables = Exact<{
-  walletId: string;
-  paymentHash: string;
-}>;
-
-
-export type TransactionsByPaymentHashQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly walletById:
-        | { readonly __typename: 'BTCWallet', readonly id: string, readonly transactionsByPaymentHash: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: Types.TxStatus, readonly direction: Types.TxDirection, readonly createdAt: number }> }
-        | { readonly __typename: 'UsdWallet', readonly id: string, readonly transactionsByPaymentHash: ReadonlyArray<{ readonly __typename: 'Transaction', readonly id: string, readonly status: Types.TxStatus, readonly direction: Types.TxDirection, readonly createdAt: number }> }
-       } } | null };
-
 export type ScanningQrCodeScreenQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1168,6 +1231,20 @@ export type DeviceNotificationTokenCreateMutationVariables = Exact<{
 
 export type DeviceNotificationTokenCreateMutation = { readonly __typename: 'Mutation', readonly deviceNotificationTokenCreate: { readonly __typename: 'SuccessPayload', readonly success: boolean | null, readonly errors: ReadonlyArray<{ readonly __typename: 'GraphQLApplicationError', readonly message: string }> } };
 
+export const SendAttemptTransactionFragmentDoc = gql`
+    fragment SendAttemptTransaction on Transaction {
+  id
+  status
+  direction
+  createdAt
+  initiationVia {
+    ... on InitiationViaIntraLedger {
+      counterPartyWalletId
+      counterPartyUsername
+    }
+  }
+}
+    `;
 export const TransactionFragmentDoc = gql`
     fragment Transaction on Transaction {
   __typename
@@ -1676,6 +1753,273 @@ export function useCustodialRestrictionsLazyQuery(baseOptions?: ApolloReactHooks
 export type CustodialRestrictionsQueryHookResult = ReturnType<typeof useCustodialRestrictionsQuery>;
 export type CustodialRestrictionsLazyQueryHookResult = ReturnType<typeof useCustodialRestrictionsLazyQuery>;
 export type CustodialRestrictionsQueryResult = ApolloReactCommon.QueryResult<CustodialRestrictionsQuery, CustodialRestrictionsQueryVariables>;
+export const SendAttemptAccountDocument = gql`
+    query sendAttemptAccount {
+  me {
+    id
+    defaultAccount {
+      id
+    }
+  }
+}
+    `;
+
+/**
+ * __useSendAttemptAccountQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptAccountQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptAccountQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptAccountQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useSendAttemptAccountQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(SendAttemptAccountDocument, options);
+      }
+export function useSendAttemptAccountLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>(SendAttemptAccountDocument, options);
+        }
+export type SendAttemptAccountQueryHookResult = ReturnType<typeof useSendAttemptAccountQuery>;
+export type SendAttemptAccountLazyQueryHookResult = ReturnType<typeof useSendAttemptAccountLazyQuery>;
+export type SendAttemptAccountQueryResult = ApolloReactCommon.QueryResult<SendAttemptAccountQuery, SendAttemptAccountQueryVariables>;
+export const SendAttemptNetworkDocument = gql`
+    query sendAttemptNetwork {
+  globals {
+    network
+  }
+}
+    `;
+
+/**
+ * __useSendAttemptNetworkQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptNetworkQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptNetworkQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptNetworkQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useSendAttemptNetworkQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(SendAttemptNetworkDocument, options);
+      }
+export function useSendAttemptNetworkLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>(SendAttemptNetworkDocument, options);
+        }
+export type SendAttemptNetworkQueryHookResult = ReturnType<typeof useSendAttemptNetworkQuery>;
+export type SendAttemptNetworkLazyQueryHookResult = ReturnType<typeof useSendAttemptNetworkLazyQuery>;
+export type SendAttemptNetworkQueryResult = ApolloReactCommon.QueryResult<SendAttemptNetworkQuery, SendAttemptNetworkQueryVariables>;
+export const SendAttemptKnownTransactionsDocument = gql`
+    query sendAttemptKnownTransactions {
+  me {
+    id
+    defaultAccount {
+      id
+      transactions(first: 20) {
+        edges {
+          node {
+            id
+            createdAt
+          }
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useSendAttemptKnownTransactionsQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptKnownTransactionsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptKnownTransactionsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptKnownTransactionsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useSendAttemptKnownTransactionsQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>(SendAttemptKnownTransactionsDocument, options);
+      }
+export function useSendAttemptKnownTransactionsLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>(SendAttemptKnownTransactionsDocument, options);
+        }
+export type SendAttemptKnownTransactionsQueryHookResult = ReturnType<typeof useSendAttemptKnownTransactionsQuery>;
+export type SendAttemptKnownTransactionsLazyQueryHookResult = ReturnType<typeof useSendAttemptKnownTransactionsLazyQuery>;
+export type SendAttemptKnownTransactionsQueryResult = ApolloReactCommon.QueryResult<SendAttemptKnownTransactionsQuery, SendAttemptKnownTransactionsQueryVariables>;
+export const SendAttemptByPaymentHashDocument = gql`
+    query sendAttemptByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
+  me {
+    id
+    defaultAccount {
+      id
+      walletById(walletId: $walletId) {
+        id
+        transactionsByPaymentHash(paymentHash: $paymentHash) {
+          ...SendAttemptTransaction
+        }
+      }
+    }
+  }
+}
+    ${SendAttemptTransactionFragmentDoc}`;
+
+/**
+ * __useSendAttemptByPaymentHashQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptByPaymentHashQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptByPaymentHashQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptByPaymentHashQuery({
+ *   variables: {
+ *      walletId: // value for 'walletId'
+ *      paymentHash: // value for 'paymentHash'
+ *   },
+ * });
+ */
+export function useSendAttemptByPaymentHashQuery(baseOptions: ApolloReactHooks.QueryHookOptions<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables> & ({ variables: SendAttemptByPaymentHashQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>(SendAttemptByPaymentHashDocument, options);
+      }
+export function useSendAttemptByPaymentHashLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>(SendAttemptByPaymentHashDocument, options);
+        }
+export type SendAttemptByPaymentHashQueryHookResult = ReturnType<typeof useSendAttemptByPaymentHashQuery>;
+export type SendAttemptByPaymentHashLazyQueryHookResult = ReturnType<typeof useSendAttemptByPaymentHashLazyQuery>;
+export type SendAttemptByPaymentHashQueryResult = ApolloReactCommon.QueryResult<SendAttemptByPaymentHashQuery, SendAttemptByPaymentHashQueryVariables>;
+export const SendAttemptsToAddressDocument = gql`
+    query sendAttemptsToAddress($walletId: WalletId!, $address: OnChainAddress!, $first: Int, $after: String) {
+  me {
+    id
+    defaultAccount {
+      id
+      walletById(walletId: $walletId) {
+        id
+        transactionsByAddress(address: $address, first: $first, after: $after) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+          edges {
+            node {
+              ...SendAttemptTransaction
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    ${SendAttemptTransactionFragmentDoc}`;
+
+/**
+ * __useSendAttemptsToAddressQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptsToAddressQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptsToAddressQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptsToAddressQuery({
+ *   variables: {
+ *      walletId: // value for 'walletId'
+ *      address: // value for 'address'
+ *      first: // value for 'first'
+ *      after: // value for 'after'
+ *   },
+ * });
+ */
+export function useSendAttemptsToAddressQuery(baseOptions: ApolloReactHooks.QueryHookOptions<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables> & ({ variables: SendAttemptsToAddressQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(SendAttemptsToAddressDocument, options);
+      }
+export function useSendAttemptsToAddressLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>(SendAttemptsToAddressDocument, options);
+        }
+export type SendAttemptsToAddressQueryHookResult = ReturnType<typeof useSendAttemptsToAddressQuery>;
+export type SendAttemptsToAddressLazyQueryHookResult = ReturnType<typeof useSendAttemptsToAddressLazyQuery>;
+export type SendAttemptsToAddressQueryResult = ApolloReactCommon.QueryResult<SendAttemptsToAddressQuery, SendAttemptsToAddressQueryVariables>;
+export const SendAttemptsFromWalletDocument = gql`
+    query sendAttemptsFromWallet($walletIds: [WalletId!], $first: Int, $after: String) {
+  me {
+    id
+    defaultAccount {
+      id
+      transactions(first: $first, after: $after, walletIds: $walletIds) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        edges {
+          node {
+            ...SendAttemptTransaction
+          }
+        }
+      }
+    }
+  }
+}
+    ${SendAttemptTransactionFragmentDoc}`;
+
+/**
+ * __useSendAttemptsFromWalletQuery__
+ *
+ * To run a query within a React component, call `useSendAttemptsFromWalletQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSendAttemptsFromWalletQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useSendAttemptsFromWalletQuery({
+ *   variables: {
+ *      walletIds: // value for 'walletIds'
+ *      first: // value for 'first'
+ *      after: // value for 'after'
+ *   },
+ * });
+ */
+export function useSendAttemptsFromWalletQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(SendAttemptsFromWalletDocument, options);
+      }
+export function useSendAttemptsFromWalletLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>(SendAttemptsFromWalletDocument, options);
+        }
+export type SendAttemptsFromWalletQueryHookResult = ReturnType<typeof useSendAttemptsFromWalletQuery>;
+export type SendAttemptsFromWalletLazyQueryHookResult = ReturnType<typeof useSendAttemptsFromWalletLazyQuery>;
+export type SendAttemptsFromWalletQueryResult = ApolloReactCommon.QueryResult<SendAttemptsFromWalletQuery, SendAttemptsFromWalletQueryVariables>;
 export const AnalyticsDocument = gql`
     query analytics {
   me {
@@ -5332,54 +5676,6 @@ export function useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery(baseOptions?:
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedQuery>;
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQueryHookResult = ReturnType<typeof useOnChainUsdTxFeeAsBtcDenominatedBySpeedLazyQuery>;
 export type OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryResult = ApolloReactCommon.QueryResult<OnChainUsdTxFeeAsBtcDenominatedBySpeedQuery, OnChainUsdTxFeeAsBtcDenominatedBySpeedQueryVariables>;
-export const TransactionsByPaymentHashDocument = gql`
-    query transactionsByPaymentHash($walletId: WalletId!, $paymentHash: PaymentHash!) {
-  me {
-    id
-    defaultAccount {
-      id
-      walletById(walletId: $walletId) {
-        id
-        transactionsByPaymentHash(paymentHash: $paymentHash) {
-          id
-          status
-          direction
-          createdAt
-        }
-      }
-    }
-  }
-}
-    `;
-
-/**
- * __useTransactionsByPaymentHashQuery__
- *
- * To run a query within a React component, call `useTransactionsByPaymentHashQuery` and pass it any options that fit your needs.
- * When your component renders, `useTransactionsByPaymentHashQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useTransactionsByPaymentHashQuery({
- *   variables: {
- *      walletId: // value for 'walletId'
- *      paymentHash: // value for 'paymentHash'
- *   },
- * });
- */
-export function useTransactionsByPaymentHashQuery(baseOptions: ApolloReactHooks.QueryHookOptions<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables> & ({ variables: TransactionsByPaymentHashQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>(TransactionsByPaymentHashDocument, options);
-      }
-export function useTransactionsByPaymentHashLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>) {
-          const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>(TransactionsByPaymentHashDocument, options);
-        }
-export type TransactionsByPaymentHashQueryHookResult = ReturnType<typeof useTransactionsByPaymentHashQuery>;
-export type TransactionsByPaymentHashLazyQueryHookResult = ReturnType<typeof useTransactionsByPaymentHashLazyQuery>;
-export type TransactionsByPaymentHashQueryResult = ApolloReactCommon.QueryResult<TransactionsByPaymentHashQuery, TransactionsByPaymentHashQueryVariables>;
 export const ScanningQrCodeScreenDocument = gql`
     query scanningQRCodeScreen {
   globals {

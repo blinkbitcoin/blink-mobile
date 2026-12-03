@@ -5,6 +5,7 @@ import {
   toWalletAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
+import type { SendAttemptTarget } from '@app/types/send-attempt';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 
 import {
@@ -19,6 +20,12 @@ import {
   type SetAmount,
   type SetSendingWalletDescriptor,
 } from './index.types';
+
+/** A send to a bitcoin address is found among the wallet's sends to it. */
+const addressTargetOf = (address: string) => (): SendAttemptTarget => ({
+  kind: 'address',
+  address,
+});
 
 export type CreateNoAmountOnchainPaymentDetailsParams<T extends WalletCurrency> = {
   address: string;
@@ -362,6 +369,7 @@ export const createNoAmountOnchainPaymentDetails = <T extends WalletCurrency>(
 
   return {
     idempotencyKeyRef,
+    sendAttemptTarget: addressTargetOf(address),
     destination: address,
     settlementAmount,
     settlementAmountIsEstimated: sendingWalletDescriptor.currency !== WalletCurrency.Btc,
@@ -579,6 +587,7 @@ export const createAmountOnchainPaymentDetails = <T extends WalletCurrency>(
 
   return {
     idempotencyKeyRef,
+    sendAttemptTarget: addressTargetOf(address),
     destination: address,
     destinationSpecifiedAmount,
     settlementAmount,

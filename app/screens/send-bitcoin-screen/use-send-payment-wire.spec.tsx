@@ -18,6 +18,12 @@ import { of } from 'rxjs';
  * The generated module is deliberately NOT mocked here — these are the real hooks.
  */
 
+/** The send guard picks its account from the account registry, which is no part of what
+ *  this spec pins: a custodial account sending a payment the guard has no attempt for. */
+jest.mock('@app/hooks/use-is-self-custodial-account', () => ({
+  useIsSelfCustodialAccount: () => false,
+}));
+
 const KEY = '11111111-1111-4111-8111-111111111111';
 
 const captured: Operation[] = [];

@@ -48,6 +48,7 @@ import {
   hasIdempotencyKey,
   shouldRetryOperation,
 } from './retry-policy';
+import { sendFaultInjectionLinksFor } from './send-fault-injection-link';
 import { createServerTimeLink } from './server-time';
 import { createNetworkFailureLink } from './transport-error';
 
@@ -243,6 +244,10 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
        *  the backend later rejects for device clock skew can be told from a real failure. */
       const serverTimeLink = createServerTimeLink();
 
+      /** Dev builds against staging only: breaks custodial sends on the developer
+       *  screen's say, to try a lost outcome on a real backend. */
+      const sendFaultLinks = sendFaultInjectionLinksFor(appConfig.blinkInstance.id);
+
       const link = ApolloLink.split(
         ({ query }) => {
           const definition = getMainDefinition(query);
@@ -258,6 +263,7 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
           appCheckLink,
           authLink,
           retry401ErrorLink,
+          ...sendFaultLinks,
           persistedQueryLink,
           httpLink,
         ]),

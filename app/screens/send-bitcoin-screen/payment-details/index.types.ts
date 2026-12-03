@@ -32,6 +32,7 @@ import type {
 } from '@app/types/amounts';
 import type { FeeTierOption } from '@app/types/fee-tiers';
 import type { PaymentSendExtraInfo, PaymentSettled } from '@app/types/payment';
+import type { SendAttemptTarget } from '@app/types/send-attempt';
 import type { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
 import type { WalletDescriptor } from '@app/types/wallets.types';
 import type { PaymentType } from '@blinkbitcoin/blink-client';
@@ -171,6 +172,13 @@ type BasePaymentDetail<T extends WalletCurrency> = {
   sendPaymentMutation?: SendPaymentMutation;
   canSendPayment: boolean;
   idempotencyKeyRef?: IdempotencyKeyRef;
+  /**
+   * What finds this custodial send in the wallet's history should its outcome be lost,
+   * read as it goes out: an LNURL send-all knows the invoice it pays only then. Left out
+   * of a self-custodial send, which guards itself. A send that answers nothing could
+   * never be looked for, so it does not go out.
+   */
+  sendAttemptTarget?: () => SendAttemptTarget | undefined;
   destinationSpecifiedAmount?: BtcMoneyAmount;
   unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>; // destinationSpecifiedAmount if the invoice has an amount, otherwise the amount that the user is denominating the payment in
   settlementAmount: WalletAmount<T>; // the amount that will be subtracted from the sending wallet
