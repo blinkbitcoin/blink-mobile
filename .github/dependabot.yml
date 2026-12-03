@@ -1,19 +1,79 @@
 version: 2
+
+# Follows react-native-mobile-template's configuration, the shared-workflows
+# reference app, without its Expo ignores (this app is bare React Native).
+#
+# Conventions
+#   - `chore(deps)` / `chore(deps-dev)` / `chore(ci)` match the commitlint scope
+#     enum, and `chore` does not bump the release version.
+#   - Minor/patch updates are grouped into one PR per ecosystem per week; a
+#     major update always arrives on its own so it can be reviewed alone.
+#     Majors held on purpose are listed, with why, in docs/dependency-holds.md.
+#   - A 7-day cooldown on every ecosystem: a release has a week to be yanked
+#     before it is proposed here. Security updates skip the cooldown. (pnpm's
+#     own `minimumReleaseAge` is the one-day floor under a hand-run install.)
 updates:
-  # Moves the shared-workflows pins in .github/workflows. On its pull request,
-  # run `pnpm exec fix-tooling-pin` so @blinkbitcoin/app-tooling follows the
-  # same commit (check-contract blocks until it does).
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-    # Never be the first to take a release (zizmor dependabot-cooldown).
-    cooldown:
-      default-days: 7
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 10
     cooldown:
       default-days: 7
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    labels: ['dependencies']
+    commit-message:
+      prefix: 'chore(deps)'
+      prefix-development: 'chore(deps-dev)'
+    groups:
+      npm-minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+    ignore:
+      # A dependency on shared-workflows at the commit the workflow pins name,
+      # never moved on its own: the github-actions group below moves the pins,
+      # and `pnpm exec fix-tooling-pin` on that PR moves this to match
+      # (https://github.com/blinkbitcoin/shared-workflows/blob/main/docs/decisions/app-0024-shared-tooling-at-the-workflows-pin.md).
+      - dependency-name: '@blinkbitcoin/app-tooling'
+      # The shared tools, at the exact versions shared-workflows pins
+      # (packages/app-tooling/sync/dev-dependencies/package.json). They move
+      # with the shared-workflows pin through sync-tooling, and the contract's
+      # dev-dependency-pins row rejects any other version, so a PR from here
+      # could only fail.
+      - dependency-name: '@biomejs/biome'
+      - dependency-name: '@commitlint/cli'
+      - dependency-name: '@commitlint/config-conventional'
+      - dependency-name: '@typescript/native'
+      - dependency-name: knip
+      - dependency-name: lefthook
+      - dependency-name: oxlint
+      # Aliased to the same TypeScript 7 release as @typescript/native (see
+      # docs/dev.md, "Editors"), so it moves with it.
+      - dependency-name: typescript
+
+  # Third-party actions, and the shared workflows every caller is pinned to by
+  # commit SHA. A shared-workflows release arrives here as one PR moving all
+  # of the pins together, and that PR's CI runs the shared code against this
+  # repository (Checks / Contract) before anything else uses it. That PR stays
+  # red until `pnpm exec fix-tooling-pin` moves the shared tooling package to
+  # the new pin and pushes onto it.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      # Our own release: the reason to wait out a third-party release does
+      # not apply, and the PR's CI is the check.
+      exclude: ['blinkbitcoin/shared-workflows']
+    labels: ['dependencies', 'ci']
+    commit-message:
+      prefix: 'chore(ci)'
+    groups:
+      # Listed first: a dependency joins the first group it matches, and every
+      # pin must move in the same PR (the contract check's one-commit rule fails on two).
+      shared-workflows:
+        patterns: ['blinkbitcoin/shared-workflows*']
+      actions-minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
