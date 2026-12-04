@@ -1,9 +1,12 @@
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { useReplaceCard } from '@app/screens/card-screen/replace-card-screens/hooks/use-replace-card';
+import { Issue } from '@app/screens/card-screen/replace-card-screens/steps/types';
+import { it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 
 const mockMutate = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
+  ...jest.requireActual('@app/graphql/generated'),
   useCardReplaceMutation: () => [mockMutate, { loading: false }],
 }));
 
@@ -34,35 +37,74 @@ jest.mock('@app/i18n/i18n-react', () => ({
 import { toastShow } from '@app/utils/toast';
 import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
+const ADDRESS = {
+  firstName: 'Satoshi',
+  lastName: 'Nakamoto',
+  line1: '123 Main Street',
+  line2: 'Apt 4B',
+  city: 'New York',
+  region: 'NY',
+  postalCode: '10001',
+  countryCode: 'US',
+};
+
+const REQUEST = {
+  cardId: 'card-123',
+  issue: Issue.Damaged,
+  shippingAddress: ADDRESS,
+  phoneNumber: '+15555550123',
+};
+
 describe('useReplaceCard', () => {
   beforeEach(() => {
     loadLocale('en');
     jest.clearAllMocks();
   });
 
-  it('returns card data on successful replace', async () => {
+  it('requests the replacement with its reason, address and the courier', async () => {
     mockMutate.mockResolvedValue({
-      data: {
-        cardReplace: {
-          lastFour: '4321',
-          cardType: 'VIRTUAL',
-          id: 'new-id',
-          status: 'ACTIVE',
-        },
-      },
-      errors: undefined,
+      data: { cardReplace: { id: 'replacement-1' } },
+      error: undefined,
     });
 
     const { result } = await renderHook(() => useReplaceCard());
 
-    let replaceResult: { id: string; lastFour: string; cardType: string } | null = null;
+    let isRequested = false;
     await act(async () => {
-      replaceResult = await result.current.replaceCard('card-123');
+      isRequested = await result.current.replaceCard(REQUEST);
     });
 
-    expect(replaceResult).toEqual({ id: 'new-id', lastFour: '4321', cardType: 'VIRTUAL' });
+    expect(isRequested).toBe(true);
     expect(mockMutate).toHaveBeenCalledWith({
-      variables: { input: { cardId: 'card-123' } },
+      variables: {
+        input: {
+          cardId: 'card-123',
+          reason: 'DAMAGED',
+          shippingAddress: { ...ADDRESS, phoneNumber: '+15555550123' },
+          deliveryOption: 'COURIER',
+        },
+      },
+    });
+  });
+
+  it.each([
+    [Issue.Lost, 'LOST'],
+    [Issue.Stolen, 'STOLEN'],
+    [Issue.Damaged, 'DAMAGED'],
+  ])('sends a %s card as the %s reason', async (issue, reason) => {
+    mockMutate.mockResolvedValue({
+      data: { cardReplace: { id: 'replacement-1' } },
+      error: undefined,
+    });
+
+    const { result } = await renderHook(() => useReplaceCard());
+
+    await act(async () => {
+      await result.current.replaceCard({ ...REQUEST, issue });
+    });
+
+    expect(mockMutate).toHaveBeenCalledWith({
+      variables: { input: expect.objectContaining({ reason }) },
     });
   });
 
@@ -74,37 +116,29 @@ describe('useReplaceCard', () => {
 
     const { result } = await renderHook(() => useReplaceCard());
 
-    let replaceResult: { id: string; lastFour: string; cardType: string } | null = {
-      id: '',
-      lastFour: '',
-      cardType: '',
-    };
+    let isRequested = true;
     await act(async () => {
-      replaceResult = await result.current.replaceCard('card-123');
+      isRequested = await result.current.replaceCard(REQUEST);
     });
 
-    expect(replaceResult).toBeNull();
+    expect(isRequested).toBe(false);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Some error' }));
   });
 
   it('shows toast when cardReplace is null', async () => {
     mockMutate.mockResolvedValue({
       data: { cardReplace: null },
-      errors: undefined,
+      error: undefined,
     });
 
     const { result } = await renderHook(() => useReplaceCard());
 
-    let replaceResult: { id: string; lastFour: string; cardType: string } | null = {
-      id: '',
-      lastFour: '',
-      cardType: '',
-    };
+    let isRequested = true;
     await act(async () => {
-      replaceResult = await result.current.replaceCard('card-123');
+      isRequested = await result.current.replaceCard(REQUEST);
     });
 
-    expect(replaceResult).toBeNull();
+    expect(isRequested).toBe(false);
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({
         message: 'Failed to replace card. Please try again.',
@@ -117,33 +151,26 @@ describe('useReplaceCard', () => {
 
     const { result } = await renderHook(() => useReplaceCard());
 
-    let replaceResult: { id: string; lastFour: string; cardType: string } | null = {
-      id: '',
-      lastFour: '',
-      cardType: '',
-    };
+    let isRequested = true;
     await act(async () => {
-      replaceResult = await result.current.replaceCard('card-123');
+      isRequested = await result.current.replaceCard(REQUEST);
     });
 
-    expect(replaceResult).toBeNull();
+    expect(isRequested).toBe(false);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Network error' }));
   });
 
-  it('returns null without a toast when the mutation rejects with a non-Error value', async () => {
+  it('fails without a toast when the mutation rejects with a non-Error value', async () => {
     mockMutate.mockRejectedValue('boom');
 
     const { result } = await renderHook(() => useReplaceCard());
 
-    let replaceResult: { lastFour: string; cardType: string } | null = {
-      lastFour: '',
-      cardType: '',
-    };
+    let replaced: boolean | undefined;
     await act(async () => {
-      replaceResult = await result.current.replaceCard('card-123');
+      replaced = await result.current.replaceCard(REQUEST);
     });
 
-    expect(replaceResult).toBeNull();
+    expect(replaced).toBe(false);
     expect(toastShow).not.toHaveBeenCalled();
   });
 });

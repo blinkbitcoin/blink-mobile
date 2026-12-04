@@ -758,6 +758,12 @@ export const CardDeclineReason = {
 } as const;
 
 export type CardDeclineReason = typeof CardDeclineReason[keyof typeof CardDeclineReason];
+/** How the new card travels to the member. Courier is the one way today. */
+export const CardDeliveryOption = {
+  Courier: 'COURIER'
+} as const;
+
+export type CardDeliveryOption = typeof CardDeliveryOption[keyof typeof CardDeliveryOption];
 export type CardHolder = {
   readonly __typename: 'CardHolder';
   /**
@@ -837,8 +843,43 @@ export type CardProvisioningData = {
 
 export type CardReplaceInput = {
   readonly cardId: Scalars['ID']['input'];
+  readonly deliveryOption: CardDeliveryOption;
+  readonly reason: CardReplacementReason;
+  /** Where the new card is shipped: the KYC address or another one. */
+  readonly shippingAddress: ShippingAddressInput;
 };
 
+/** A member's request to replace a card. */
+export type CardReplacement = {
+  readonly __typename: 'CardReplacement';
+  /** The card being replaced. */
+  readonly cardId: Scalars['ID']['output'];
+  readonly deliveryOption: CardDeliveryOption;
+  readonly id: Scalars['ID']['output'];
+  readonly reason: CardReplacementReason;
+  readonly requestedAt: Scalars['DateTime']['output'];
+  readonly shippingAddress: ShippingAddress;
+  readonly status: CardReplacementStatus;
+};
+
+/** Why the member replaces their card. */
+export const CardReplacementReason = {
+  Damaged: 'DAMAGED',
+  Lost: 'LOST',
+  Stolen: 'STOLEN'
+} as const;
+
+export type CardReplacementReason = typeof CardReplacementReason[keyof typeof CardReplacementReason];
+/** Where a replacement request stands. */
+export const CardReplacementStatus = {
+  /**
+   * Kept with what the member chose. Nothing is sent to Rain until the
+   * replacement's payment and Rain's rule per reason are defined.
+   */
+  Requested: 'REQUESTED'
+} as const;
+
+export type CardReplacementStatus = typeof CardReplacementStatus[keyof typeof CardReplacementStatus];
 export type CardSecretsEncrypted = {
   readonly __typename: 'CardSecretsEncrypted';
   readonly encryptedCvc: EncryptedData;
@@ -1833,7 +1874,11 @@ export type Mutation = {
   readonly cardConsumerApplicationUpdate: ConsumerApplication;
   readonly cardCreate: Card;
   readonly cardPinUpdate: Scalars['Boolean']['output'];
-  readonly cardReplace: Card;
+  /**
+   * Asks to replace the member's card: the reason, where to ship the new
+   * one and how. The request is kept; blink-card doesn't call Rain yet.
+   */
+  readonly cardReplace: CardReplacement;
   readonly cardSpendingLimitRemove: CardSpendingLimitRemovePayload;
   readonly cardSpendingLimitSet: CardSpendingLimitSetPayload;
   readonly cardSpendingToggleSet: CardSpendingToggleSetPayload;
@@ -3854,12 +3899,16 @@ export type ResolversTypes = {
   CardConsumerApplicationUpdateInput: CardConsumerApplicationUpdateInput;
   CardCreateInput: CardCreateInput;
   CardDeclineReason: CardDeclineReason;
+  CardDeliveryOption: CardDeliveryOption;
   CardHolder: ResolverTypeWrapper<CardHolder>;
   CardMerchant: ResolverTypeWrapper<CardMerchant>;
   CardPaymentMethod: CardPaymentMethod;
   CardPinUpdateInput: CardPinUpdateInput;
   CardProvisioningData: ResolverTypeWrapper<CardProvisioningData>;
   CardReplaceInput: CardReplaceInput;
+  CardReplacement: ResolverTypeWrapper<CardReplacement>;
+  CardReplacementReason: CardReplacementReason;
+  CardReplacementStatus: CardReplacementStatus;
   CardSecretsEncrypted: ResolverTypeWrapper<CardSecretsEncrypted>;
   CardSpendingLimitRemoveInput: CardSpendingLimitRemoveInput;
   CardSpendingLimitRemovePayload: ResolverTypeWrapper<CardSpendingLimitRemovePayload>;
@@ -4186,6 +4235,7 @@ export type ResolversParentTypes = {
   CardPinUpdateInput: CardPinUpdateInput;
   CardProvisioningData: CardProvisioningData;
   CardReplaceInput: CardReplaceInput;
+  CardReplacement: CardReplacement;
   CardSecretsEncrypted: CardSecretsEncrypted;
   CardSpendingLimitRemoveInput: CardSpendingLimitRemoveInput;
   CardSpendingLimitRemovePayload: CardSpendingLimitRemovePayload;
@@ -4684,6 +4734,16 @@ export type CardProvisioningDataResolvers<ContextType = any, ParentType extends 
   processorCardId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
+export type CardReplacementResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardReplacement'] = ResolversParentTypes['CardReplacement']> = {
+  cardId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  deliveryOption?: Resolver<ResolversTypes['CardDeliveryOption'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  reason?: Resolver<ResolversTypes['CardReplacementReason'], ParentType, ContextType>;
+  requestedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  shippingAddress?: Resolver<ResolversTypes['ShippingAddress'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['CardReplacementStatus'], ParentType, ContextType>;
+};
+
 export type CardSecretsEncryptedResolvers<ContextType = any, ParentType extends ResolversParentTypes['CardSecretsEncrypted'] = ResolversParentTypes['CardSecretsEncrypted']> = {
   encryptedCvc?: Resolver<ResolversTypes['EncryptedData'], ParentType, ContextType>;
   encryptedPan?: Resolver<ResolversTypes['EncryptedData'], ParentType, ContextType>;
@@ -5174,7 +5234,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   cardConsumerApplicationUpdate?: Resolver<ResolversTypes['ConsumerApplication'], ParentType, ContextType, RequireFields<MutationCardConsumerApplicationUpdateArgs, 'input'>>;
   cardCreate?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardCreateArgs, 'input'>>;
   cardPinUpdate?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCardPinUpdateArgs, 'input'>>;
-  cardReplace?: Resolver<ResolversTypes['Card'], ParentType, ContextType, RequireFields<MutationCardReplaceArgs, 'input'>>;
+  cardReplace?: Resolver<ResolversTypes['CardReplacement'], ParentType, ContextType, RequireFields<MutationCardReplaceArgs, 'input'>>;
   cardSpendingLimitRemove?: Resolver<ResolversTypes['CardSpendingLimitRemovePayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitRemoveArgs, 'input'>>;
   cardSpendingLimitSet?: Resolver<ResolversTypes['CardSpendingLimitSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingLimitSetArgs, 'input'>>;
   cardSpendingToggleSet?: Resolver<ResolversTypes['CardSpendingToggleSetPayload'], ParentType, ContextType, RequireFields<MutationCardSpendingToggleSetArgs, 'input'>>;
@@ -5856,6 +5916,7 @@ export type Resolvers<ContextType = any> = {
   CardHolder?: CardHolderResolvers<ContextType>;
   CardMerchant?: CardMerchantResolvers<ContextType>;
   CardProvisioningData?: CardProvisioningDataResolvers<ContextType>;
+  CardReplacement?: CardReplacementResolvers<ContextType>;
   CardSecretsEncrypted?: CardSecretsEncryptedResolvers<ContextType>;
   CardSpendingLimitRemovePayload?: CardSpendingLimitRemovePayloadResolvers<ContextType>;
   CardSpendingLimitSetPayload?: CardSpendingLimitSetPayloadResolvers<ContextType>;

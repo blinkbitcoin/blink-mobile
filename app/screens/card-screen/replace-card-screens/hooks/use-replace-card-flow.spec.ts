@@ -132,6 +132,57 @@ describe('useReplaceCardFlow', () => {
     });
   });
 
+  describe('registered address that arrives late', () => {
+    const otherAddress: ShippingAddress = { ...mockAddress, line1: '1 Other Street' };
+
+    const renderLoadingFlow = () =>
+      renderHook(
+        ({ initialAddress }: { initialAddress: ShippingAddress | null }) =>
+          useReplaceCardFlow({ isVirtualCard: false, initialAddress }),
+        { initialProps: { initialAddress: null as ShippingAddress | null } },
+      );
+
+    it('takes it as the address to ship to', async () => {
+      const { result, rerender } = await renderLoadingFlow();
+
+      await rerender({ initialAddress: mockAddress });
+
+      expect(result.current.state.useRegisteredAddress).toBe(true);
+      expect(result.current.state.customAddress).toEqual(mockAddress);
+    });
+
+    it('takes it only once', async () => {
+      const { result, rerender } = await renderLoadingFlow();
+
+      await rerender({ initialAddress: mockAddress });
+      await rerender({ initialAddress: otherAddress });
+
+      expect(result.current.state.customAddress).toEqual(mockAddress);
+    });
+
+    it('keeps an address the member typed before it arrived', async () => {
+      const typed: ShippingAddress = { ...emptyAddress, line1: '500 Market Street' };
+      const { result, rerender } = await renderLoadingFlow();
+
+      await act(() => result.current.setCustomAddress(typed));
+      await rerender({ initialAddress: mockAddress });
+
+      expect(result.current.state.useRegisteredAddress).toBe(false);
+      expect(result.current.state.customAddress).toEqual(typed);
+    });
+
+    it("keeps the member's choice of the checkbox before it arrived", async () => {
+      const { result, rerender } = await renderLoadingFlow();
+
+      await act(() => result.current.toggleUseRegisteredAddress());
+      await act(() => result.current.toggleUseRegisteredAddress());
+      await rerender({ initialAddress: mockAddress });
+
+      expect(result.current.state.useRegisteredAddress).toBe(false);
+      expect(result.current.state.customAddress).toEqual(emptyAddress);
+    });
+  });
+
   describe('setSelectedIssue', () => {
     it('sets lost issue', async () => {
       const { result } = await renderPhysicalFlow();

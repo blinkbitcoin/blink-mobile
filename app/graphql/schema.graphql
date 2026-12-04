@@ -654,6 +654,11 @@ enum CardDeclineReason {
   SUSPECTED_FRAUD
 }
 
+"""How the new card travels to the member. Courier is the one way today."""
+enum CardDeliveryOption {
+  COURIER
+}
+
 type CardHolder {
   """
   The address Rain keeps from the application (the KYC address), with the
@@ -736,6 +741,39 @@ type CardProvisioningData {
 
 input CardReplaceInput {
   cardId: ID!
+  deliveryOption: CardDeliveryOption!
+  reason: CardReplacementReason!
+
+  """Where the new card is shipped: the KYC address or another one."""
+  shippingAddress: ShippingAddressInput!
+}
+
+"""A member's request to replace a card."""
+type CardReplacement {
+  """The card being replaced."""
+  cardId: ID!
+  deliveryOption: CardDeliveryOption!
+  id: ID!
+  reason: CardReplacementReason!
+  requestedAt: DateTime!
+  shippingAddress: ShippingAddress!
+  status: CardReplacementStatus!
+}
+
+"""Why the member replaces their card."""
+enum CardReplacementReason {
+  DAMAGED
+  LOST
+  STOLEN
+}
+
+"""Where a replacement request stands."""
+enum CardReplacementStatus {
+  """
+  Kept with what the member chose. Nothing is sent to Rain until the
+  replacement's payment and Rain's rule per reason are defined.
+  """
+  REQUESTED
 }
 
 type CardSecretsEncrypted {
@@ -1851,7 +1889,12 @@ type Mutation {
   cardConsumerApplicationUpdate(input: CardConsumerApplicationUpdateInput!): ConsumerApplication!
   cardCreate(input: CardCreateInput!): Card!
   cardPinUpdate(input: CardPinUpdateInput!): Boolean!
-  cardReplace(input: CardReplaceInput!): Card!
+
+  """
+  Asks to replace the member's card: the reason, where to ship the new
+  one and how. The request is kept; blink-card doesn't call Rain yet.
+  """
+  cardReplace(input: CardReplaceInput!): CardReplacement!
   cardSpendingLimitRemove(input: CardSpendingLimitRemoveInput!): CardSpendingLimitRemovePayload!
   cardSpendingLimitSet(input: CardSpendingLimitSetInput!): CardSpendingLimitSetPayload!
   cardSpendingToggleSet(input: CardSpendingToggleSetInput!): CardSpendingToggleSetPayload!
