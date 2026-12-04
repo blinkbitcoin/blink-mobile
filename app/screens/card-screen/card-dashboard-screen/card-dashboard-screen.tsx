@@ -51,7 +51,7 @@ const CardDashboardScreenContent: React.FC = () => {
   } = useTheme();
 
   const { card, loading: cardLoading, error: cardError } = useCardData();
-  const { balancePrimary, balanceSecondary, error: balanceError } = useCardBalance(card?.id);
+  const { balancePrimary, balanceSecondary, error: balanceError } = useCardBalance({ skip: !card });
   const {
     transactions,
     loading: txLoading,

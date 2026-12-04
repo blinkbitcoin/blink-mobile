@@ -1,5 +1,7 @@
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardSettingsScreen } from '@app/screens/card-screen/card-settings-screen';
+import { CloseCardBlock } from '@app/screens/card-screen/card-settings-screen/hooks/use-close-card-account';
+import { it } from '@jest/globals';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
 import { Alert, Linking } from 'react-native';
@@ -58,12 +60,18 @@ jest.mock('react-native-inappbrowser-reborn', () => ({
 const mockToggleCategory = jest.fn();
 const mockIsCategoryEnabled = jest.fn((category: string) => category === 'Payments');
 const mockCloseCard = jest.fn();
-let mockCloseCardAccountReturn = {
+const mockShowCloseBlock = jest.fn();
+type CloseCardAccountReturn = {
+  closeCard: jest.Mock;
+  loading: boolean;
+  closeBlock: CloseCardBlock | undefined;
+  showCloseBlock: jest.Mock;
+};
+const closeCardAccountClear: CloseCardAccountReturn = {
   closeCard: mockCloseCard,
   loading: false,
-  hasPendingTransactions: false,
-  hasPositiveBalance: false,
-  balanceDisplay: '',
+  closeBlock: undefined,
+  showCloseBlock: mockShowCloseBlock,
 };
 const defaultCardData = {
   card: { id: 'card-123', lastFour: '1234', cardType: 'PHYSICAL' } as
@@ -73,6 +81,7 @@ const defaultCardData = {
   loading: false,
 };
 let mockCardData = defaultCardData;
+let mockCloseCardAccountReturn = closeCardAccountClear;
 jest.mock('@app/hooks/use-card-data', () => ({
   useCardData: () => mockCardData,
 }));
@@ -135,13 +144,7 @@ describe('CardSettingsScreen', () => {
     mockNavigate.mockClear();
     mockIsIos = false;
     mockCardData = defaultCardData;
-    mockCloseCardAccountReturn = {
-      closeCard: mockCloseCard,
-      loading: false,
-      hasPendingTransactions: false,
-      hasPositiveBalance: false,
-      balanceDisplay: '',
-    };
+    mockCloseCardAccountReturn = closeCardAccountClear;
   });
 
   // The Switch and the ~300ms close-account modal animations run on real
@@ -574,6 +577,7 @@ describe('CardSettingsScreen', () => {
       });
 
       expect(alertSpy).not.toHaveBeenCalled();
+      expect(mockShowCloseBlock).not.toHaveBeenCalled();
       expect(
         getByText(
           'This action is permanent. Your Blink Card will be canceled and cannot be reactivated.',
@@ -583,14 +587,15 @@ describe('CardSettingsScreen', () => {
       alertSpy.mockRestore();
     });
 
-    it('shows alert when there are pending transactions', async () => {
-      mockCloseCardAccountReturn = {
-        ...mockCloseCardAccountReturn,
-        hasPendingTransactions: true,
-      };
-      const alertSpy = jest.spyOn(Alert, 'alert');
+    it.each([
+      CloseCardBlock.BalanceUnknown,
+      CloseCardBlock.PendingTransactions,
+      CloseCardBlock.PositiveBalance,
+      CloseCardBlock.NegativeBalance,
+    ])('tells why the card cannot close, and opens no modal, when %s', async (block) => {
+      mockCloseCardAccountReturn = { ...closeCardAccountClear, closeBlock: block };
 
-      const { getByRole, getByText } = await render(
+      const { getByRole, getByText, queryByText } = await render(
         <ContextForScreen>
           <CardSettingsScreen />
         </ContextForScreen>,
@@ -603,51 +608,20 @@ describe('CardSettingsScreen', () => {
         await fireEvent.press(getByText('Close card account'));
       });
 
-      expect(alertSpy).toHaveBeenCalledWith(
-        'Warning',
-        'You have pending transactions. Please wait until they are settled before closing your card.',
-      );
-
-      alertSpy.mockRestore();
-    });
-
-    it('shows balance warning alert when has positive balance', async () => {
-      mockCloseCardAccountReturn = {
-        ...mockCloseCardAccountReturn,
-        hasPositiveBalance: true,
-        balanceDisplay: '~$15.00',
-      };
-      const alertSpy = jest.spyOn(Alert, 'alert');
-
-      const { getByRole, getByText } = await render(
-        <ContextForScreen>
-          <CardSettingsScreen />
-        </ContextForScreen>,
-      );
-
-      await flushEffects();
-      await pressDangerZone(getByRole);
-
-      await act(async () => {
-        await fireEvent.press(getByText('Close card account'));
-      });
-
-      expect(alertSpy).toHaveBeenCalledWith(
-        'Warning',
-        expect.stringContaining('~$15.00'),
-        expect.any(Array),
-      );
-
-      alertSpy.mockRestore();
+      expect(mockShowCloseBlock).toHaveBeenCalledWith(block);
+      expect(
+        queryByText(
+          'This action is permanent. Your Blink Card will be canceled and cannot be reactivated.',
+        ),
+      ).toBeNull();
     });
   });
 
   describe('close card flow', () => {
-    it('opens the close modal only once the balance warning is confirmed', async () => {
+    it('keeps the close modal shut while the balance holds the card, with no prompt to go on', async () => {
       mockCloseCardAccountReturn = {
-        ...mockCloseCardAccountReturn,
-        hasPositiveBalance: true,
-        balanceDisplay: '~$15.00',
+        ...closeCardAccountClear,
+        closeBlock: CloseCardBlock.PositiveBalance,
       };
       const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
@@ -664,22 +638,16 @@ describe('CardSettingsScreen', () => {
         await fireEvent.press(view.getByText('Close card account'));
       });
 
+      expect(mockShowCloseBlock).toHaveBeenCalledWith(CloseCardBlock.PositiveBalance);
       expect(closeCardModal().props.isVisible).toBe(false);
-      const [title, , buttons] = alertSpy.mock.calls[0];
-      expect(title).toBe('Warning');
-      expect(buttons).toEqual([{ text: 'Cancel' }, { text: 'Yes', onPress: expect.any(Function) }]);
-
-      await act(async () => {
-        buttons?.[1].onPress?.();
-      });
-
-      expect(closeCardModal().props.isVisible).toBe(true);
+      // The screen asks nothing itself: the hook's alert says why, with no way past it
+      expect(alertSpy).not.toHaveBeenCalled();
 
       alertSpy.mockRestore();
     });
 
     it('hands the modal the close action and loading state, and hides it on cancel', async () => {
-      mockCloseCardAccountReturn = { ...mockCloseCardAccountReturn, loading: true };
+      mockCloseCardAccountReturn = { ...closeCardAccountClear, loading: true };
 
       const view = await render(
         <ContextForScreen>

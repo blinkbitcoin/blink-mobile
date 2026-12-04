@@ -58,7 +58,7 @@ jest.mock('@app/hooks/use-card-data', () => ({
 
 const mockUseCardBalance = jest.fn();
 jest.mock('@app/hooks/use-card-balance', () => ({
-  useCardBalance: (cardId: string | undefined) => mockUseCardBalance(cardId),
+  useCardBalance: (options: { skip?: boolean }) => mockUseCardBalance(options),
 }));
 
 const mockUseCardFreeze = jest.fn();
@@ -266,6 +266,27 @@ describe('CardDashboardScreen', () => {
 
       expect(getByText('150,000 SAT')).toBeTruthy();
       expect(getByText('~ $100.00')).toBeTruthy();
+    });
+
+    it('shows a loader, and no zero, while the balance is loading', async () => {
+      setupMocks({
+        balance: {
+          balancePrimary: undefined,
+          balanceSecondary: undefined,
+          loading: true,
+        },
+      });
+
+      const { getByTestId, queryByText } = await render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+
+      expect(getByTestId('card-balance-loading')).toBeTruthy();
+      expect(queryByText(/^0|SAT|\$0/)).toBeNull();
     });
 
     it('displays all action buttons', async () => {
@@ -531,6 +552,30 @@ describe('CardDashboardScreen', () => {
         expect.objectContaining({ message: 'Balance failed' }),
       );
     });
+
+    it('shows no zero when the balance failed to load', async () => {
+      setupMocks({
+        balance: {
+          balancePrimary: undefined,
+          balanceSecondary: undefined,
+          error: new Error('Balance failed') as ReturnType<typeof mockUseCardBalance>['error'],
+        },
+      });
+
+      const { getByTestId, queryByText } = await render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+
+      expect(getByTestId('card-balance-loading')).toBeTruthy();
+      expect(queryByText(/^0|SAT|\$0/)).toBeNull();
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Balance failed' }),
+      );
+    });
   });
 
   describe('scroll pagination', () => {
@@ -550,7 +595,7 @@ describe('CardDashboardScreen', () => {
   });
 
   describe('hook calls', () => {
-    it('passes card id to useCardBalance', async () => {
+    it('reads the Card Balance for a member with a card', async () => {
       await render(
         <ContextForScreen>
           <CardDashboardScreen />
@@ -559,7 +604,7 @@ describe('CardDashboardScreen', () => {
 
       await act(async () => {});
 
-      expect(mockUseCardBalance).toHaveBeenCalledWith('card-1');
+      expect(mockUseCardBalance).toHaveBeenCalledWith({ skip: false });
     });
 
     it('passes card id to useCardTransactions', async () => {
@@ -585,7 +630,7 @@ describe('CardDashboardScreen', () => {
 
       await act(async () => {});
 
-      expect(mockUseCardBalance).toHaveBeenCalledWith(undefined);
+      expect(mockUseCardBalance).toHaveBeenCalledWith({ skip: true });
       expect(mockUseCardTransactions).toHaveBeenCalledWith(undefined);
     });
   });

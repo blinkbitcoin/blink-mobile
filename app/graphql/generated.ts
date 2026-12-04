@@ -254,12 +254,10 @@ export type LevelQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type LevelQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly level: Types.AccountLevel } } | null };
 
-export type CardBalanceQueryVariables = Exact<{
-  cardId: string | number;
-}>;
+export type CardCollateralBalanceQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CardBalanceQuery = { readonly __typename: 'Query', readonly cardBalance: { readonly __typename: 'CardBalance', readonly available: number, readonly pending: number, readonly posted: number } };
+export type CardCollateralBalanceQuery = { readonly __typename: 'Query', readonly cardCollateralBalance: { readonly __typename: 'CardCollateralBalance', readonly availableSats: number, readonly pendingSats: number } };
 
 export type CardQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -493,6 +491,13 @@ export type PersonalDetailsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type PersonalDetailsQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly phone: string | null, readonly email: { readonly __typename: 'Email', readonly address: string | null } | null, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly firstName: string | null, readonly lastName: string | null, readonly onboardingStatus: Types.OnboardingStatus | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly shippingAddress: { readonly __typename: 'ShippingAddress', readonly firstName: string | null, readonly lastName: string | null, readonly line1: string, readonly line2: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly country: string | null, readonly countryCode: string, readonly phoneNumber: string } | null }> } } | null };
+
+export type CardCloseMutationVariables = Exact<{
+  input: Types.CardUpdateInput;
+}>;
+
+
+export type CardCloseMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly status: Types.CardStatus } };
 
 export type CardTransactionDetailsFragment = { readonly __typename: 'CardTransaction', readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory: string | null, readonly enrichedMerchantCategory: string | null, readonly merchantCategoryCode: string | null, readonly merchantCity: string | null, readonly merchantCountry: string | null, readonly status: Types.TransactionStatus, readonly createdAt: string };
 
@@ -2555,43 +2560,41 @@ export function useLevelLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOp
 export type LevelQueryHookResult = ReturnType<typeof useLevelQuery>;
 export type LevelLazyQueryHookResult = ReturnType<typeof useLevelLazyQuery>;
 export type LevelQueryResult = ApolloReactCommon.QueryResult<LevelQuery, LevelQueryVariables>;
-export const CardBalanceDocument = gql`
-    query cardBalance($cardId: ID!) {
-  cardBalance(cardId: $cardId) {
-    available
-    pending
-    posted
+export const CardCollateralBalanceDocument = gql`
+    query cardCollateralBalance {
+  cardCollateralBalance {
+    availableSats
+    pendingSats
   }
 }
     `;
 
 /**
- * __useCardBalanceQuery__
+ * __useCardCollateralBalanceQuery__
  *
- * To run a query within a React component, call `useCardBalanceQuery` and pass it any options that fit your needs.
- * When your component renders, `useCardBalanceQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * To run a query within a React component, call `useCardCollateralBalanceQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardCollateralBalanceQuery` returns an object from Apollo Client that contains loading, error, and data properties
  * you can use to render your UI.
  *
  * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
  *
  * @example
- * const { data, loading, error } = useCardBalanceQuery({
+ * const { data, loading, error } = useCardCollateralBalanceQuery({
  *   variables: {
- *      cardId: // value for 'cardId'
  *   },
  * });
  */
-export function useCardBalanceQuery(baseOptions: ApolloReactHooks.QueryHookOptions<CardBalanceQuery, CardBalanceQueryVariables> & ({ variables: CardBalanceQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useCardCollateralBalanceQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>) {
         const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useQuery<CardBalanceQuery, CardBalanceQueryVariables>(CardBalanceDocument, options);
+        return ApolloReactHooks.useQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(CardCollateralBalanceDocument, options);
       }
-export function useCardBalanceLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CardBalanceQuery, CardBalanceQueryVariables>) {
+export function useCardCollateralBalanceLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return ApolloReactHooks.useLazyQuery<CardBalanceQuery, CardBalanceQueryVariables>(CardBalanceDocument, options);
+          return ApolloReactHooks.useLazyQuery<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>(CardCollateralBalanceDocument, options);
         }
-export type CardBalanceQueryHookResult = ReturnType<typeof useCardBalanceQuery>;
-export type CardBalanceLazyQueryHookResult = ReturnType<typeof useCardBalanceLazyQuery>;
-export type CardBalanceQueryResult = ApolloReactCommon.QueryResult<CardBalanceQuery, CardBalanceQueryVariables>;
+export type CardCollateralBalanceQueryHookResult = ReturnType<typeof useCardCollateralBalanceQuery>;
+export type CardCollateralBalanceLazyQueryHookResult = ReturnType<typeof useCardCollateralBalanceLazyQuery>;
+export type CardCollateralBalanceQueryResult = ApolloReactCommon.QueryResult<CardCollateralBalanceQuery, CardCollateralBalanceQueryVariables>;
 export const CardDocument = gql`
     query card {
   me {
@@ -3939,6 +3942,38 @@ export function usePersonalDetailsLazyQuery(baseOptions?: ApolloReactHooks.LazyQ
 export type PersonalDetailsQueryHookResult = ReturnType<typeof usePersonalDetailsQuery>;
 export type PersonalDetailsLazyQueryHookResult = ReturnType<typeof usePersonalDetailsLazyQuery>;
 export type PersonalDetailsQueryResult = ApolloReactCommon.QueryResult<PersonalDetailsQuery, PersonalDetailsQueryVariables>;
+export const CardCloseDocument = gql`
+    mutation cardClose($input: CardUpdateInput!) {
+  cardUpdate(input: $input) {
+    id
+    status
+  }
+}
+    `;
+
+/**
+ * __useCardCloseMutation__
+ *
+ * To run a mutation, you first call `useCardCloseMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardCloseMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardCloseMutation, { data, loading, error }] = useCardCloseMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardCloseMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardCloseMutation, CardCloseMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<CardCloseMutation, CardCloseMutationVariables>(CardCloseDocument, options);
+      }
+export type CardCloseMutationHookResult = ReturnType<typeof useCardCloseMutation>;
+export type CardCloseMutationResult = ApolloReactCommon.MutationResult<CardCloseMutation>;
 export const CardEncryptionPublicKeyDocument = gql`
     query cardEncryptionPublicKey {
   cardEncryptionPublicKey
