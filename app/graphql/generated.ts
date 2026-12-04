@@ -271,6 +271,8 @@ export type CardActivationCompleteMutationVariables = Exact<{ [key: string]: nev
 
 export type CardActivationCompleteMutation = { readonly __typename: 'Mutation', readonly cardActivationComplete: { readonly __typename: 'CardActivation', readonly step: Types.CardActivationStep, readonly setupCompletedAt: string | null } };
 
+export type CardActivationOnAccountFragment = { readonly __typename: 'ConsumerAccount', readonly cardActivation: { readonly __typename: 'CardActivation', readonly step: Types.CardActivationStep, readonly setupCompletedAt: string | null } | null };
+
 export type CardCollateralBalanceQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1345,6 +1347,14 @@ export const TransactionListFragmentDoc = gql`
     node {
       ...Transaction
     }
+  }
+}
+    `;
+export const CardActivationOnAccountFragmentDoc = gql`
+    fragment CardActivationOnAccount on ConsumerAccount {
+  cardActivation {
+    step
+    setupCompletedAt
   }
 }
     `;
