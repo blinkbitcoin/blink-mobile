@@ -7,11 +7,11 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useShippingAddressData } from '../card-shipping-address-screen/hooks';
 import { SteppedCardLayout } from '../stepped-card-layout';
-import { EMPTY_ADDRESS, type ShippingAddress } from '../types';
+import type { ShippingAddress } from '../types';
 import { Step, useCreateCard, useOrderCardFlow } from './hooks';
 import { ConfirmStep, ShippingStep } from './steps';
 
@@ -47,7 +47,7 @@ export const OrderCardScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const { applicationId, loading: cardLoading, error: cardError } = useCardData();
-  const { initialAddress, phone, loading: addressLoading } = useShippingAddressData();
+  const { initialAddress, kycAddress, phone, loading: addressLoading } = useShippingAddressData();
   const { createCard, loading: createLoading } = useCreateCard();
   const [isFormValid, setIsFormValid] = useState(false);
   const hasHandledErrorRef = useRef(false);
@@ -73,7 +73,7 @@ export const OrderCardScreen: React.FC = () => {
     }
   }, [cardLoading, cardError, applicationId, LL, navigation]);
 
-  const { step, state, toggleUseRegisteredAddress, setCustomAddress, goToNextStep, completeFlow } =
+  const { step, state, toggleUseKycAddress, setCustomAddress, goToNextStep, completeFlow } =
     useOrderCardFlow({ initialAddress });
 
   const steps = [
@@ -81,15 +81,15 @@ export const OrderCardScreen: React.FC = () => {
     LL.CardFlow.OrderPhysicalCard.steps.confirm(),
   ];
 
-  const registeredAddress = useMemo(() => initialAddress ?? EMPTY_ADDRESS, [initialAddress]);
+  const chosenKycAddress = state.useKycAddress ? kycAddress : null;
+  const shippingAddress = chosenKycAddress ?? state.customAddress;
 
   const handleSubmit = useCallback(async () => {
     if (!applicationId) return;
 
-    const address = state.useRegisteredAddress ? registeredAddress : state.customAddress;
     const result = await createCard({
       applicationId,
-      shippingAddress: mapToShippingInput(address, phone),
+      shippingAddress: mapToShippingInput(shippingAddress, phone),
     });
     if (!result) return;
 
@@ -101,14 +101,13 @@ export const OrderCardScreen: React.FC = () => {
       navigateTo: 'cardCreatePinScreen',
       iconName: 'delivery',
       iconColor: colors.success,
+      isWalletPrimary: true,
       lastFour: result.lastFour,
       cardId: result.id,
     });
   }, [
     applicationId,
-    state.useRegisteredAddress,
-    state.customAddress,
-    registeredAddress,
+    shippingAddress,
     phone,
     createCard,
     completeFlow,
@@ -116,6 +115,9 @@ export const OrderCardScreen: React.FC = () => {
     LL,
     colors.success,
   ]);
+
+  /** The form has to be complete unless the KYC address is the one chosen. */
+  const isShippingIncomplete = chosenKycAddress === null && !isFormValid;
 
   const getStepConfig = (): StepConfig => {
     switch (step) {
@@ -126,7 +128,7 @@ export const OrderCardScreen: React.FC = () => {
           title: LL.CardFlow.OrderPhysicalCard.Shipping.title(),
           buttonLabel: LL.common.continue(),
           onButtonPress: goToNextStep,
-          isButtonDisabled: !state.useRegisteredAddress && !isFormValid,
+          isButtonDisabled: isShippingIncomplete,
         };
       case Step.Confirm:
         return {
@@ -150,22 +152,16 @@ export const OrderCardScreen: React.FC = () => {
       case Step.Shipping:
         return (
           <ShippingStep
-            hasRegisteredAddress={initialAddress !== null}
-            registeredAddress={registeredAddress}
-            useRegisteredAddress={state.useRegisteredAddress}
-            onToggleUseRegisteredAddress={toggleUseRegisteredAddress}
+            kycAddress={kycAddress}
+            useKycAddress={state.useKycAddress}
+            onToggleUseKycAddress={toggleUseKycAddress}
             customAddress={state.customAddress}
             onCustomAddressChange={setCustomAddress}
             onFormValidityChange={setIsFormValid}
           />
         );
       case Step.Confirm:
-        return (
-          <ConfirmStep
-            deliveryType={state.selectedDelivery}
-            shippingAddress={state.useRegisteredAddress ? registeredAddress : state.customAddress}
-          />
-        );
+        return <ConfirmStep shippingAddress={shippingAddress} />;
       default: {
         const _exhaustive: never = step;
         throw new Error(`Unknown step: ${_exhaustive}`);

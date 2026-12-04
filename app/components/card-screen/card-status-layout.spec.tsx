@@ -1,5 +1,5 @@
 import { CardStatusLayout } from '@app/components/card-screen/card-status-layout';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import type React from 'react';
 import { Text, View } from 'react-native';
 
@@ -39,6 +39,14 @@ jest.mock('@app/components/atomic/blink-icon', () => ({
 jest.mock('@app/components/atomic/blink-primary-button', () => ({
   BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
     <View testID="blink-primary-button" onTouchEnd={onPress}>
+      <Text>{title}</Text>
+    </View>
+  ),
+}));
+
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
+    <View testID="blink-secondary-button" onTouchEnd={onPress}>
       <Text>{title}</Text>
     </View>
   ),
@@ -165,6 +173,60 @@ describe('CardStatusLayout', () => {
       expect(getByTestId('add-to-wallet-button').props.accessibilityState).toEqual({
         disabled: true,
       });
+    });
+  });
+
+  /** The designs stack the wallet button right above the screen's action, both at the
+   *  bottom, with an optional secondary action as text under them. */
+  describe('actions', () => {
+    it('puts the wallet button at the bottom, with the action', async () => {
+      const { getByTestId } = await render(
+        <CardStatusLayout {...defaultProps} showAddToWallet={true} />,
+      );
+
+      const actions = within(getByTestId('card-status-actions'));
+
+      expect(actions.getByTestId('add-to-wallet-button')).toBeTruthy();
+      expect(actions.getByTestId('blink-primary-button')).toBeTruthy();
+    });
+
+    it('shows a secondary action under the others when given', async () => {
+      const mockOnSecondaryButtonPress = jest.fn();
+      const { getByTestId } = await render(
+        <CardStatusLayout
+          {...defaultProps}
+          secondaryButtonLabel="Back to dashboard"
+          onSecondaryButtonPress={mockOnSecondaryButtonPress}
+        />,
+      );
+
+      const secondary = within(getByTestId('card-status-actions')).getByTestId(
+        'blink-secondary-button',
+      );
+      await fireEvent(secondary, 'touchEnd');
+
+      expect(within(secondary).getByText('Back to dashboard')).toBeTruthy();
+      expect(mockOnSecondaryButtonPress).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows no secondary action by default', async () => {
+      const { queryByTestId } = await render(<CardStatusLayout {...defaultProps} />);
+
+      expect(queryByTestId('blink-secondary-button')).toBeNull();
+    });
+
+    it('shows no primary button when the screen has no primary action', async () => {
+      const { queryByTestId } = await render(
+        <CardStatusLayout
+          {...defaultProps}
+          buttonLabel={undefined}
+          onPrimaryButtonPress={undefined}
+          secondaryButtonLabel="Back to dashboard"
+          onSecondaryButtonPress={jest.fn()}
+        />,
+      );
+
+      expect(queryByTestId('blink-primary-button')).toBeNull();
     });
   });
 });

@@ -1,6 +1,6 @@
 import { DeliveryStep } from '@app/screens/card-screen/replace-card-screens/steps/delivery-step';
 import type { ShippingAddress } from '@app/screens/card-screen/types';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as RNText, View } from 'react-native';
 
@@ -31,40 +31,25 @@ jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       CardFlow: {
-        ReplaceCard: {
-          Delivery: {
-            standardDelivery: () => 'Standard delivery',
-            expressDelivery: () => 'Express delivery',
-            businessDays: ({ day1, day2 }: { day1: string; day2: string }) =>
-              `${day1}-${day2} business days`,
-            free: () => 'FREE',
-            shippingAddress: () => 'Shipping address',
-            useRegisteredAddress: () => 'Use registered address as shipping address',
-          },
+        Delivery: {
+          snailMail: () => 'Snail mail delivery',
+          snailMailUnavailable: () => 'Too unreliable to support',
         },
       },
     },
   }),
 }));
 
-jest.mock('@app/config/feature-flags-context', () => ({
-  useRemoteConfig: () => ({
-    replaceCardDeliveryConfig: {
-      standard: { minDays: 7, maxDays: 10, priceUsd: 0 },
-      express: { minDays: 1, maxDays: 2, priceUsd: 15 },
-    },
-  }),
-}));
+let mockCourier = {
+  title: 'Courier delivery',
+  businessDays: '3-7 business days',
+  firstCardPrice: 'FREE',
+  replacementPrice: '$100.00',
+  isReplacementFree: false,
+};
 
-jest.mock('@app/hooks/use-display-currency', () => ({
-  useDisplayCurrency: () => ({
-    formatCurrency: ({ amountInMajorUnits }: { amountInMajorUnits: number; currency: string }) =>
-      `$${amountInMajorUnits.toFixed(2)}`,
-  }),
-}));
-
-jest.mock('@app/graphql/generated', () => ({
-  WalletCurrency: { Usd: 'USD' },
+jest.mock('@app/screens/card-screen/hooks', () => ({
+  useCourierDelivery: () => mockCourier,
 }));
 
 jest.mock('@app/screens/card-screen/utils', () => ({
@@ -73,60 +58,59 @@ jest.mock('@app/screens/card-screen/utils', () => ({
   >('../../../../../__tests__/screens/card-screen/helpers/mock-address-utils').mockAddressToLines,
 }));
 
-jest.mock('@app/components/checkbox-row', () => {
-  const { View, Text: RNText } = jest.requireActual('react-native');
-  return {
-    CheckboxRow: ({
-      label,
-      isChecked,
-      onPress,
-    }: {
-      label: string;
-      isChecked: boolean;
-      onPress: () => void;
-    }) => (
-      <View
-        testID="checkbox-row"
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: isChecked }}
-        onTouchEnd={onPress}
-      >
-        <RNText>{label}</RNText>
-      </View>
-    ),
-  };
-});
+jest.mock('@app/screens/card-screen/kyc-address-choice', () => ({
+  KycAddressChoice: ({
+    kycAddress,
+    isKycAddressUsed,
+    onToggle,
+    children,
+  }: {
+    kycAddress: ShippingAddress | null;
+    isKycAddressUsed: boolean;
+    onToggle: () => void;
+    children: React.ReactNode;
+  }) => (
+    <View
+      testID="kyc-address-choice"
+      accessibilityState={{ checked: isKycAddressUsed }}
+      accessibilityHint={kycAddress?.line1}
+      onTouchEnd={onToggle}
+    >
+      {children}
+    </View>
+  ),
+}));
 
 jest.mock('@app/components/card-screen', () => ({
+  PrivacyTipCard: () => <View testID="privacy-tip-card" />,
   SelectableOptionRow: ({
     title,
     subtitle,
     value,
+    valueColor,
     isSelected,
     onPress,
+    isDisabled,
   }: {
     title: string;
     subtitle: string;
     value: string;
+    valueColor?: string;
     isSelected: boolean;
-    onPress: () => void;
+    onPress?: () => void;
+    isDisabled?: boolean;
   }) => (
     <View
       testID={`option-${title}`}
       accessibilityRole="radio"
-      accessibilityState={{ selected: isSelected }}
-      onTouchEnd={onPress}
+      accessibilityState={{ selected: isSelected, disabled: Boolean(isDisabled) }}
+      onTouchEnd={isDisabled ? undefined : onPress}
     >
       <RNText>{title}</RNText>
       <RNText>{subtitle}</RNText>
-      <RNText testID={`value-${title}`}>{value}</RNText>
-    </View>
-  ),
-  MultiLineField: ({ lines }: { lines: string[] }) => (
-    <View testID="multi-line-field">
-      {lines.map((line: string) => (
-        <RNText key={line}>{line}</RNText>
-      ))}
+      <RNText testID={`value-${title}`} accessibilityHint={valueColor}>
+        {value}
+      </RNText>
     </View>
   ),
   ShippingAddressForm: ({ address }: { address: ShippingAddress }) => (
@@ -159,18 +143,30 @@ describe('DeliveryStep', () => {
     countryCode: 'US',
   };
 
+  const mockKycAddress: ShippingAddress = {
+    ...mockCustomAddress,
+    line1: '789 Verified Road',
+  };
+
   const defaultProps = {
-    selectedDelivery: null,
+    selectedDelivery: 'courier' as const,
     onSelectDelivery: jest.fn(),
-    hasRegisteredAddress: true,
-    registeredAddress: mockCustomAddress,
-    useRegisteredAddress: true,
-    onToggleUseRegisteredAddress: jest.fn(),
+    kycAddress: mockKycAddress,
+    useKycAddress: false,
+    onToggleUseKycAddress: jest.fn(),
     customAddress: mockCustomAddress,
     onCustomAddressChange: jest.fn(),
   };
 
   beforeEach(jest.clearAllMocks);
+
+  afterEach(() => {
+    mockCourier = {
+      ...mockCourier,
+      replacementPrice: '$100.00',
+      isReplacementFree: false,
+    };
+  });
 
   describe('rendering', () => {
     it('renders without crashing', async () => {
@@ -182,166 +178,105 @@ describe('DeliveryStep', () => {
     it('displays delivery options', async () => {
       const { getByText } = await render(<DeliveryStep {...defaultProps} />);
 
-      expect(getByText('Standard delivery')).toBeTruthy();
-      expect(getByText('Express delivery')).toBeTruthy();
+      expect(getByText('Snail mail delivery')).toBeTruthy();
+      expect(getByText('Courier delivery')).toBeTruthy();
     });
 
-    it('displays shipping address section', async () => {
-      const { getByText } = await render(<DeliveryStep {...defaultProps} />);
+    /** Under the options: where the card goes, and an address other than home. */
+    it('shows the privacy tip between the options and the address', async () => {
+      const tree = JSON.stringify((await render(<DeliveryStep {...defaultProps} />)).toJSON());
 
-      expect(getByText('Shipping address')).toBeTruthy();
-    });
-
-    it('displays use registered address checkbox', async () => {
-      const { getByText } = await render(<DeliveryStep {...defaultProps} />);
-
-      expect(getByText('Use registered address as shipping address')).toBeTruthy();
+      expect(tree.indexOf('settings-group')).toBeLessThan(tree.indexOf('privacy-tip-card'));
+      expect(tree.indexOf('privacy-tip-card')).toBeLessThan(tree.indexOf('kyc-address-choice'));
     });
   });
 
+  /** Cards ship by courier; snail mail is shown greyed as not offered (D124, D128). */
   describe('delivery options', () => {
-    it('displays standard delivery with business days', async () => {
-      const { getByText } = await render(<DeliveryStep {...defaultProps} />);
+    it('shows snail mail as not offered', async () => {
+      const { getByTestId, getByText } = await render(<DeliveryStep {...defaultProps} />);
 
-      expect(getByText('7-10 business days')).toBeTruthy();
+      expect(getByText('Too unreliable to support')).toBeTruthy();
+      expect(getByTestId('option-Snail mail delivery').props.accessibilityState).toEqual({
+        selected: false,
+        disabled: true,
+      });
     });
 
-    it('displays standard delivery as free', async () => {
+    it("shows the courier with its business days and the replacement's price", async () => {
+      const { getByText, getByTestId } = await render(<DeliveryStep {...defaultProps} />);
+
+      expect(getByText('3-7 business days')).toBeTruthy();
+      expect(getByTestId('value-Courier delivery').props.children).toBe('$100.00');
+    });
+
+    it('shows a free replacement in the success color', async () => {
+      mockCourier = { ...mockCourier, replacementPrice: 'FREE', isReplacementFree: true };
       const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      expect(getByTestId('value-Standard delivery')).toBeTruthy();
-      expect(getByTestId('value-Standard delivery').props.children).toBe('FREE');
+      expect(getByTestId('value-Courier delivery').props.children).toBe('FREE');
+      expect(getByTestId('value-Courier delivery').props.accessibilityHint).toBe('#00C853');
     });
 
-    it('displays express delivery with business days', async () => {
-      const { getByText } = await render(<DeliveryStep {...defaultProps} />);
-
-      expect(getByText('1-2 business days')).toBeTruthy();
-    });
-
-    it('displays express delivery price', async () => {
+    it('shows a paid replacement in the text color', async () => {
       const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      expect(getByTestId('value-Express delivery').props.children).toBe('$15.00');
+      expect(getByTestId('value-Courier delivery').props.accessibilityHint).toBe('#000000');
     });
   });
 
-  describe('checkbox toggle', () => {
-    it('hides shipping address form when using registered address', async () => {
-      const { queryByTestId } = await render(
-        <DeliveryStep {...defaultProps} useRegisteredAddress={true} />,
-      );
-
-      expect(queryByTestId('shipping-address-form')).toBeNull();
-    });
-
-    it('shows shipping address form when not using registered address', async () => {
-      const { getByTestId } = await render(
-        <DeliveryStep {...defaultProps} useRegisteredAddress={false} />,
-      );
-
-      expect(getByTestId('shipping-address-form')).toBeTruthy();
-    });
-
-    it('calls onToggleUseRegisteredAddress when checkbox pressed', async () => {
+  /** The KYC address is a choice, unticked by default (D42, D123). */
+  describe('the KYC address', () => {
+    it('is offered as it is, unticked', async () => {
       const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      await fireEvent(getByTestId('checkbox-row'), 'touchEnd');
-
-      expect(defaultProps.onToggleUseRegisteredAddress).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('address display', () => {
-    it('displays registered address when checkbox checked', async () => {
-      const { getByText } = await render(
-        <DeliveryStep {...defaultProps} useRegisteredAddress={true} />,
-      );
-
-      expect(getByText('123 Main Street')).toBeTruthy();
-      expect(getByText('New York, NY, 10001')).toBeTruthy();
-      expect(getByText('United States')).toBeTruthy();
+      const choice = getByTestId('kyc-address-choice');
+      expect(choice.props.accessibilityState).toEqual({ checked: false });
+      expect(choice.props.accessibilityHint).toBe('789 Verified Road');
     });
 
-    it('hides address preview and shows form when checkbox unchecked', async () => {
-      const { queryByTestId, getByTestId } = await render(
-        <DeliveryStep {...defaultProps} useRegisteredAddress={false} />,
-      );
+    it('toggles from the choice', async () => {
+      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      expect(queryByTestId('multi-line-field')).toBeNull();
-      expect(getByTestId('shipping-address-form')).toBeTruthy();
+      await fireEvent(getByTestId('kyc-address-choice'), 'touchEnd');
+
+      expect(defaultProps.onToggleUseKycAddress).toHaveBeenCalledTimes(1);
+    });
+
+    it('puts the address form under the choice', async () => {
+      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
+
+      const form = within(getByTestId('kyc-address-choice')).getByTestId('shipping-address-form');
+      expect(within(form).getByText('123 Main Street')).toBeTruthy();
     });
   });
 
   describe('interactions', () => {
-    it('calls onSelectDelivery with standard when pressed', async () => {
+    it('chooses the courier when pressed', async () => {
       const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      await fireEvent(getByTestId('option-Standard delivery'), 'touchEnd');
+      await fireEvent(getByTestId('option-Courier delivery'), 'touchEnd');
 
-      expect(defaultProps.onSelectDelivery).toHaveBeenCalledWith('standard');
+      expect(defaultProps.onSelectDelivery).toHaveBeenCalledWith('courier');
     });
 
-    it('calls onSelectDelivery with express when pressed', async () => {
+    it('cannot choose snail mail', async () => {
       const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      await fireEvent(getByTestId('option-Express delivery'), 'touchEnd');
+      await fireEvent(getByTestId('option-Snail mail delivery'), 'touchEnd');
 
-      expect(defaultProps.onSelectDelivery).toHaveBeenCalledWith('express');
+      expect(defaultProps.onSelectDelivery).not.toHaveBeenCalled();
     });
   });
 
   describe('selection state', () => {
-    it('highlights standard delivery when selected', async () => {
-      const { getByTestId } = await render(
-        <DeliveryStep {...defaultProps} selectedDelivery="standard" />,
-      );
+    it('highlights the courier when chosen', async () => {
+      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      const option = getByTestId('option-Standard delivery');
-      expect(option.props.accessibilityState).toEqual({ selected: true });
-    });
-
-    it('highlights express delivery when selected', async () => {
-      const { getByTestId } = await render(
-        <DeliveryStep {...defaultProps} selectedDelivery="express" />,
-      );
-
-      const option = getByTestId('option-Express delivery');
-      expect(option.props.accessibilityState).toEqual({ selected: true });
-    });
-  });
-
-  describe('no registered address', () => {
-    it('hides checkbox when hasRegisteredAddress is false', async () => {
-      const { queryByTestId } = await render(
-        <DeliveryStep
-          {...defaultProps}
-          hasRegisteredAddress={false}
-          useRegisteredAddress={false}
-        />,
-      );
-
-      expect(queryByTestId('checkbox-row')).toBeNull();
-    });
-
-    it('shows form when hasRegisteredAddress is false', async () => {
-      const { getByTestId } = await render(
-        <DeliveryStep
-          {...defaultProps}
-          hasRegisteredAddress={false}
-          useRegisteredAddress={false}
-        />,
-      );
-
-      expect(getByTestId('shipping-address-form')).toBeTruthy();
-    });
-
-    it('shows checkbox when hasRegisteredAddress is true', async () => {
-      const { getByTestId } = await render(
-        <DeliveryStep {...defaultProps} hasRegisteredAddress={true} />,
-      );
-
-      expect(getByTestId('checkbox-row')).toBeTruthy();
+      expect(getByTestId('option-Courier delivery').props.accessibilityState).toEqual({
+        selected: true,
+        disabled: false,
+      });
     });
   });
 });

@@ -2,7 +2,7 @@ import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { OrderCardScreen } from '@app/screens/card-screen/order-card-screens/order-card-screen';
 import { toastShow } from '@app/utils/toast';
 import { act, fireEvent, render } from '@testing-library/react-native';
-import type React from 'react';
+import React from 'react';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
@@ -24,8 +24,7 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('@app/config/feature-flags-context', () => ({
   useRemoteConfig: () => ({
     replaceCardDeliveryConfig: {
-      standard: { minDays: 7, maxDays: 10, priceUsd: 0 },
-      express: { minDays: 1, maxDays: 2, priceUsd: 15 },
+      courier: { minDays: 3, maxDays: 7, priceUsd: 0 },
     },
   }),
 }));
@@ -57,6 +56,46 @@ jest.mock('@app/screens/card-screen/utils', () => ({
 jest.mock('@app/utils/toast', () => ({
   toastShow: jest.fn(),
 }));
+
+const mockTypedAddress = {
+  firstName: 'Satoshi',
+  lastName: 'Nakamoto',
+  line1: '456 Office Park',
+  line2: 'Suite 9',
+  city: 'Austin',
+  region: 'TX',
+  postalCode: '73301',
+  countryCode: 'US',
+};
+
+let mockIsFormValid = true;
+
+/** The form itself is covered by its own spec: here it reports its validity and lets a
+ *  test type the whole address in one press. */
+jest.mock('@app/components/card-screen/shipping-address-form', () => {
+  const { Text, View: RNView } = jest.requireActual('react-native');
+  return {
+    ShippingAddressForm: ({
+      address,
+      onAddressChange,
+      onValidityChange,
+    }: {
+      address: { line1: string };
+      onAddressChange: (address: typeof mockTypedAddress) => void;
+      onValidityChange?: (isValid: boolean) => void;
+    }) => {
+      React.useEffect(() => {
+        onValidityChange?.(mockIsFormValid);
+      }, [onValidityChange]);
+      return (
+        <RNView testID="shipping-address-form">
+          <Text>{address.line1 || 'empty address'}</Text>
+          <Text onPress={() => onAddressChange(mockTypedAddress)}>type address</Text>
+        </RNView>
+      );
+    },
+  };
+});
 
 jest.mock('@app/utils/helper', () => ({
   isIos: false,
@@ -176,9 +215,11 @@ describe('OrderCardScreen', () => {
     });
     mockUseShippingAddressData.mockReturnValue({
       initialAddress: mockAddress,
+      kycAddress: null,
       phone: '+1234567890',
       loading: false,
     });
+    mockIsFormValid = true;
   });
 
   afterEach(async () => {
@@ -237,8 +278,9 @@ describe('OrderCardScreen', () => {
   });
 
   describe('step 1 - shipping', () => {
-    it('displays registered address', async () => {
-      const { getByText } = await render(
+    /** A new address, never the one on file, with the tip first (D42, D123). */
+    it('opens with the privacy tip and an empty address form', async () => {
+      const { getByText, queryByText } = await render(
         <ContextForScreen>
           <OrderCardScreen />
         </ContextForScreen>,
@@ -246,11 +288,41 @@ describe('OrderCardScreen', () => {
 
       await flushEffects();
 
-      expect(getByText('Registered address')).toBeTruthy();
-      expect(getByText('123 Main Street')).toBeTruthy();
+      expect(getByText('Privacy tip')).toBeTruthy();
+      expect(getByText('empty address')).toBeTruthy();
+      expect(queryByText('123 Main Street')).toBeNull();
     });
 
-    it('displays standard delivery', async () => {
+    /** Until the API returns it (blink-wip#2279) there is no KYC address to offer. */
+    it('offers no KYC address while there is none', async () => {
+      const { queryByRole } = await render(
+        <ContextForScreen>
+          <OrderCardScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+
+      expect(queryByRole('checkbox', { name: 'Use KYC address as shipping address' })).toBeNull();
+    });
+
+    it('keeps Continue disabled until the form is complete', async () => {
+      mockIsFormValid = false;
+      const { getByText, queryByText } = await render(
+        <ContextForScreen>
+          <OrderCardScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+      await act(async () => {
+        await fireEvent.press(getByText('Continue'));
+      });
+
+      expect(queryByText('Confirm your order')).toBeNull();
+    });
+
+    it('offers the courier', async () => {
       const { getByText } = await render(
         <ContextForScreen>
           <OrderCardScreen />
@@ -259,8 +331,8 @@ describe('OrderCardScreen', () => {
 
       await flushEffects();
 
-      expect(getByText('Standard delivery')).toBeTruthy();
-      expect(getByText('7-10 business days')).toBeTruthy();
+      expect(getByText('Courier delivery')).toBeTruthy();
+      expect(getByText('3-7 business days')).toBeTruthy();
     });
 
     it('advances to step 2 on continue press', async () => {
@@ -324,6 +396,9 @@ describe('OrderCardScreen', () => {
       );
 
       await flushEffects();
+      await act(async () => {
+        await fireEvent.press(getByText('type address'));
+      });
 
       await advanceToStep2(getByText);
 
@@ -333,17 +408,7 @@ describe('OrderCardScreen', () => {
 
       expect(mockCreateCard).toHaveBeenCalledWith({
         applicationId: 'app-123',
-        shippingAddress: {
-          firstName: 'Satoshi',
-          lastName: 'Nakamoto',
-          line1: '123 Main Street',
-          line2: 'Apt 4B',
-          city: 'New York',
-          region: 'NY',
-          postalCode: '10001',
-          countryCode: 'US',
-          phoneNumber: '+1234567890',
-        },
+        shippingAddress: { ...mockTypedAddress, phoneNumber: '+1234567890' },
       });
 
       expect(mockReplace).toHaveBeenCalledWith('cardStatusScreen', {
@@ -353,6 +418,7 @@ describe('OrderCardScreen', () => {
         navigateTo: 'cardCreatePinScreen',
         iconName: 'delivery',
         iconColor: expect.any(String),
+        isWalletPrimary: true,
         lastFour: '1234',
         cardId: 'new-card',
       });
@@ -502,33 +568,30 @@ describe('OrderCardScreen', () => {
       line2: '',
     };
 
-    const renderAndSwitchToCustomAddress = async () => {
+    // The form is where the order starts: the KYC address is only a choice (D42, D123).
+    const renderOnCustomAddress = async () => {
       const utils = await render(
         <ContextForScreen>
           <OrderCardScreen />
         </ContextForScreen>,
       );
       await flushEffects();
-
-      await act(async () => {
-        shippingStep().props.onToggleUseRegisteredAddress();
-      });
       return utils;
     };
 
     it('keeps continue disabled while the custom address form is invalid', async () => {
-      await renderAndSwitchToCustomAddress();
+      await renderOnCustomAddress();
 
       await act(async () => {
         shippingStep().props.onFormValidityChange(false);
       });
 
-      expect(shippingStep().props.useRegisteredAddress).toBe(false);
+      expect(shippingStep().props.useKycAddress).toBe(false);
       expect(steppedCardLayout().props.isButtonDisabled).toBe(true);
     });
 
     it('submits the custom address once the form is valid', async () => {
-      const { getByText } = await renderAndSwitchToCustomAddress();
+      const { getByText } = await renderOnCustomAddress();
 
       await act(async () => {
         shippingStep().props.onCustomAddressChange(customAddress);
@@ -556,14 +619,16 @@ describe('OrderCardScreen', () => {
   });
 
   describe('no registered address', () => {
-    it('starts on the custom address form with continue disabled', async () => {
+    it('starts on an empty address form with continue disabled', async () => {
+      mockIsFormValid = false;
       mockUseShippingAddressData.mockReturnValue({
         initialAddress: null,
+        kycAddress: null,
         phone: '',
         loading: false,
       });
 
-      const { queryByText } = await render(
+      await render(
         <ContextForScreen>
           <OrderCardScreen />
         </ContextForScreen>,
@@ -572,20 +637,13 @@ describe('OrderCardScreen', () => {
       await flushEffects();
 
       const step = shippingStep();
-      expect(step.props.hasRegisteredAddress).toBe(false);
-      expect(step.props.useRegisteredAddress).toBe(false);
-      // With no address on file the "registered" address falls back to an empty one
-      expect(step.props.registeredAddress).toEqual({
-        firstName: '',
-        lastName: '',
-        line1: '',
-        line2: '',
-        city: '',
-        region: '',
-        postalCode: '',
-        countryCode: '',
-      });
-      expect(queryByText('Registered address')).toBeNull();
+      expect(step.props.kycAddress).toBeNull();
+      expect(step.props.useKycAddress).toBe(false);
+      // With no cardholder on file the draft has no name to carry over
+      expect(step.props.customAddress).toEqual(
+        expect.objectContaining({ firstName: '', lastName: '', line1: '' }),
+      );
+      expect(steppedCardLayout().props.isButtonDisabled).toBe(true);
     });
   });
 
@@ -772,6 +830,60 @@ describe('OrderCardScreen', () => {
       ).rejects.toThrow('Unknown step: 3');
 
       consoleError.mockRestore();
+    });
+  });
+
+  /** The KYC address, once the API returns it, is a choice the member can make. */
+  describe('the KYC address', () => {
+    beforeEach(() => {
+      mockUseShippingAddressData.mockReturnValue({
+        initialAddress: mockAddress,
+        kycAddress: mockAddress,
+        phone: '+1234567890',
+        loading: false,
+      });
+      mockIsFormValid = false;
+    });
+
+    it('is offered unticked', async () => {
+      const { getByRole } = await render(
+        <ContextForScreen>
+          <OrderCardScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+
+      expect(
+        getByRole('checkbox', { name: 'Use KYC address as shipping address' }).props
+          .accessibilityState,
+      ).toMatchObject({ checked: false });
+    });
+
+    it('is sent once chosen, with no form to fill in', async () => {
+      const { getByRole, getByText } = await render(
+        <ContextForScreen>
+          <OrderCardScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+      await act(async () => {
+        await fireEvent.press(
+          getByRole('checkbox', { name: 'Use KYC address as shipping address' }),
+        );
+      });
+      await act(async () => {
+        await fireEvent.press(getByText('Continue'));
+      });
+      await act(async () => {
+        await fireEvent.press(getByText('Place order'));
+      });
+
+      expect(mockCreateCard).toHaveBeenCalledWith({
+        applicationId: 'app-123',
+        shippingAddress: { ...mockAddress, phoneNumber: '+1234567890' },
+      });
     });
   });
 });

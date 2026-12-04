@@ -1,7 +1,7 @@
 import { OptionRow } from '@app/components/card-screen/option-row';
 import { render } from '@testing-library/react-native';
 import type React from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => ({
   Text: (props: React.ComponentProps<typeof Text>) => <Text {...props} />,
@@ -11,6 +11,7 @@ jest.mock('@rn-vui/themed', () => ({
         textOnBackground: '#000000',
         accent: '#3B82F6',
         textMuted: '#666666',
+        textDisabled: '#AEAEB8',
         neutral: '#E0E0E0',
         transparent: 'transparent',
       },
@@ -111,6 +112,23 @@ describe('OptionRow', () => {
         : valueElement.props.style;
 
       expect(flatStyle.color).toBe('#00FF00');
+    });
+  });
+
+  describe('disabled', () => {
+    it('greys out its title, subtitle and icon', async () => {
+      const { getByText, getByTestId } = await render(<OptionRow {...defaultProps} isDisabled />);
+
+      expect(StyleSheet.flatten(getByText('Standard Delivery').props.style).color).toBe('#AEAEB8');
+      expect(StyleSheet.flatten(getByText('5-7 business days').props.style).color).toBe('#AEAEB8');
+      expect(getByTestId('blink-icon-bank').props.accessibilityHint).toBe('#AEAEB8');
+    });
+
+    it('keeps its own colors when enabled', async () => {
+      const { getByText, getByTestId } = await render(<OptionRow {...defaultProps} />);
+
+      expect(StyleSheet.flatten(getByText('Standard Delivery').props.style).color).toBeUndefined();
+      expect(getByTestId('blink-icon-bank').props.accessibilityHint).toBe('#FF0000');
     });
   });
 });

@@ -54,38 +54,20 @@ describe('useOrderCardFlow', () => {
       expect(result.current.step).toBe(Step.Shipping);
     });
 
-    it('has selectedDelivery as standard', async () => {
+    /** The KYC address is a choice, unticked by default (D42, D123). */
+    it('starts without the KYC address chosen', async () => {
       const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
-      expect(result.current.state.selectedDelivery).toBe('standard');
+      expect(result.current.state.useKycAddress).toBe(false);
     });
 
-    it('has useRegisteredAddress as true when address exists', async () => {
+    /** A new address, never the one on file: only the cardholder's name carries over. */
+    it("starts the address form with the cardholder's name and empty lines", async () => {
       const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
-
-      expect(result.current.state.useRegisteredAddress).toBe(true);
-    });
-
-    it('has customAddress from initial address', async () => {
-      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
-
-      expect(result.current.state.customAddress).toEqual(mockAddress);
-    });
-  });
-
-  describe('initial state with null address', () => {
-    it('has useRegisteredAddress as false when no address', async () => {
-      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: null }));
-
-      expect(result.current.state.useRegisteredAddress).toBe(false);
-    });
-
-    it('has default customAddress with country and region when no address', async () => {
-      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: null }));
 
       expect(result.current.state.customAddress).toEqual({
-        firstName: '',
-        lastName: '',
+        firstName: 'Satoshi',
+        lastName: 'Nakamoto',
         line1: '',
         line2: '',
         city: '',
@@ -96,82 +78,19 @@ describe('useOrderCardFlow', () => {
     });
   });
 
-  describe('device location default', () => {
-    it('uses detected country as default when no initial address', async () => {
-      mockDeviceLocation.mockReturnValue({ countryCode: 'AR', loading: false });
-
-      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: null }));
-
-      expect(result.current.state.customAddress.countryCode).toBe('AR');
-      expect(result.current.state.customAddress.region).toBe('AL');
-    });
-
-    it('ignores detected country when initial address is provided', async () => {
-      mockDeviceLocation.mockReturnValue({ countryCode: 'AR', loading: false });
-
-      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
-
-      expect(result.current.state.customAddress.countryCode).toBe('US');
-    });
-  });
-
-  describe('late initialAddress sync', () => {
-    it('syncs when initialAddress transitions from null to a value', async () => {
-      const { result, rerender } = await renderHook(
-        ({ initialAddress }: { initialAddress: ShippingAddress | null }) =>
-          useOrderCardFlow({ initialAddress }),
-        { initialProps: { initialAddress: null as ShippingAddress | null } },
-      );
-
-      expect(result.current.state.useRegisteredAddress).toBe(false);
-
-      await rerender({ initialAddress: mockAddress });
-
-      expect(result.current.state.useRegisteredAddress).toBe(true);
-      expect(result.current.state.customAddress).toEqual(mockAddress);
-    });
-
-    it('does not re-sync if already initialized with an address', async () => {
-      const newAddress: ShippingAddress = {
-        ...mockAddress,
-        firstName: 'Different',
-      };
-
-      const { result, rerender } = await renderHook(
-        ({ initialAddress }: { initialAddress: ShippingAddress | null }) =>
-          useOrderCardFlow({ initialAddress }),
-        { initialProps: { initialAddress: mockAddress as ShippingAddress | null } },
-      );
-
-      await rerender({ initialAddress: newAddress });
-
-      expect(result.current.state.customAddress).toEqual(mockAddress);
-    });
-  });
-
-  describe('toggleUseRegisteredAddress', () => {
-    it('toggles from true to false', async () => {
+  describe('toggleUseKycAddress', () => {
+    it('chooses the KYC address, then lets it go', async () => {
       const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
 
       await act(() => {
-        result.current.toggleUseRegisteredAddress();
+        result.current.toggleUseKycAddress();
       });
-
-      expect(result.current.state.useRegisteredAddress).toBe(false);
-    });
-
-    it('toggles back to true', async () => {
-      const { result } = await renderHook(() => useOrderCardFlow({ initialAddress: mockAddress }));
+      expect(result.current.state.useKycAddress).toBe(true);
 
       await act(() => {
-        result.current.toggleUseRegisteredAddress();
+        result.current.toggleUseKycAddress();
       });
-
-      await act(() => {
-        result.current.toggleUseRegisteredAddress();
-      });
-
-      expect(result.current.state.useRegisteredAddress).toBe(true);
+      expect(result.current.state.useKycAddress).toBe(false);
     });
   });
 

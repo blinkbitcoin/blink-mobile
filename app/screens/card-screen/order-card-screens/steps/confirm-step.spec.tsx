@@ -26,13 +26,6 @@ jest.mock('@app/i18n/i18n-react', () => ({
     LL: {
       CardFlow: {
         OrderPhysicalCard: {
-          Shipping: {
-            standardDelivery: () => 'Standard delivery',
-            expressDelivery: () => 'Express delivery',
-            businessDays: ({ day1, day2 }: { day1: string; day2: string }) =>
-              `${day1}-${day2} business days`,
-            free: () => 'FREE',
-          },
           Confirm: {
             orderSummary: () => 'Order summary',
             cardDesign: () => 'Card design',
@@ -52,24 +45,14 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-jest.mock('@app/config/feature-flags-context', () => ({
-  useRemoteConfig: () => ({
-    replaceCardDeliveryConfig: {
-      standard: { minDays: 7, maxDays: 10, priceUsd: 0 },
-      express: { minDays: 1, maxDays: 2, priceUsd: 15 },
-    },
+jest.mock('@app/screens/card-screen/hooks', () => ({
+  useCourierDelivery: () => ({
+    title: 'Courier delivery',
+    businessDays: '3-7 business days',
+    firstCardPrice: 'FREE',
+    replacementPrice: '$100.00',
+    isReplacementFree: false,
   }),
-}));
-
-jest.mock('@app/hooks/use-display-currency', () => ({
-  useDisplayCurrency: () => ({
-    formatCurrency: ({ amountInMajorUnits }: { amountInMajorUnits: number; currency: string }) =>
-      `$${amountInMajorUnits.toFixed(2)}`,
-  }),
-}));
-
-jest.mock('@app/graphql/generated', () => ({
-  WalletCurrency: { Usd: 'USD' },
 }));
 
 jest.mock('@app/screens/card-screen/utils', () => ({
@@ -129,25 +112,19 @@ describe('ConfirmStep', () => {
 
   describe('rendering', () => {
     it('renders without crashing', async () => {
-      const { toJSON } = await render(
-        <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
-      );
+      const { toJSON } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
     it('displays order summary title', async () => {
-      const { getByText } = await render(
-        <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
-      );
+      const { getByText } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
       expect(getByText('Order summary')).toBeTruthy();
     });
 
     it('displays summary labels', async () => {
-      const { getByText } = await render(
-        <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
-      );
+      const { getByText } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
       expect(getByText('Card design')).toBeTruthy();
       expect(getByText('Delivery')).toBeTruthy();
@@ -156,52 +133,35 @@ describe('ConfirmStep', () => {
     });
 
     it('displays shipping address section', async () => {
-      const { getByText } = await render(
-        <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
-      );
+      const { getByText } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
       expect(getByText('Shipping address')).toBeTruthy();
     });
 
-    it('displays important info card with bullets', async () => {
-      const { getByText } = await render(
-        <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
-      );
+    /** The Important box of the export is gone from the design (DS30, RV2). */
+    it('shows no Important box', async () => {
+      const { queryByTestId } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
-      expect(getByText('Important')).toBeTruthy();
-      expect(getByText('Your card will be shipped to the address provided')).toBeTruthy();
-      expect(getByText('Delivery times are estimates and may vary')).toBeTruthy();
-      expect(getByText('You will receive a notification when your card ships')).toBeTruthy();
+      expect(queryByTestId('info-card')).toBeNull();
     });
   });
 
-  describe('combinations', () => {
-    it('displays standard delivery with free shipping and card design', async () => {
-      const { getByTestId } = await render(
-        <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
-      );
+  describe('delivery', () => {
+    /** The first physical card ships by courier, free (D124, D129). */
+    it('shows the courier, its business days and the free first card', async () => {
+      const { getByTestId } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
-      expect(getByTestId('info-value-Card design').props.children).toBe('Maxi orange');
-      expect(getByTestId('info-value-Delivery').props.children).toBe('Standard delivery');
-      expect(getByTestId('info-value-Delivery time').props.children).toBe('7-10 business days');
+      expect(getByTestId('info-value-Card design').props.children).toBe('Blink Orange');
+      expect(getByTestId('info-value-Delivery').props.children).toBe('Courier delivery');
+      expect(getByTestId('info-value-Delivery time').props.children).toBe('3-7 business days');
       expect(getByTestId('info-value-Shipping cost').props.children).toBe('FREE');
-    });
-
-    it('displays express delivery with paid shipping', async () => {
-      const { getByTestId } = await render(
-        <ConfirmStep deliveryType="express" shippingAddress={mockAddress} />,
-      );
-
-      expect(getByTestId('info-value-Delivery').props.children).toBe('Express delivery');
-      expect(getByTestId('info-value-Delivery time').props.children).toBe('1-2 business days');
-      expect(getByTestId('info-value-Shipping cost').props.children).toBe('$15.00');
     });
   });
 
   describe('address display', () => {
     it('shows address lines via MultiLineField', async () => {
       const { getByTestId, getByText } = await render(
-        <ConfirmStep deliveryType="standard" shippingAddress={mockAddress} />,
+        <ConfirmStep shippingAddress={mockAddress} />,
       );
 
       expect(getByTestId('multi-line-field')).toBeTruthy();

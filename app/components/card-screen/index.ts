@@ -15,6 +15,7 @@ export * from './info-section';
 export * from './input-field';
 export * from './multi-line-field';
 export * from './option-row';
+export * from './privacy-tip-card';
 export * from './selectable-option-row';
 export * from './setting-item-row';
 export * from './shipping-address-form';

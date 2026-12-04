@@ -1,23 +1,9 @@
-import useDeviceLocation from '@app/hooks/use-device-location';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { Delivery, type DeliveryType, type ShippingAddress } from '@app/screens/card-screen/types';
-import { getRegionsByCountry } from '@app/utils/address-metadata';
+import { useShippingAddressDraft } from '@app/screens/card-screen/hooks/use-shipping-address-draft';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useRef, useState } from 'react';
-
-const FALLBACK_COUNTRY = 'US';
-
-const buildDefaultAddress = (countryCode: string): ShippingAddress => ({
-  firstName: '',
-  lastName: '',
-  line1: '',
-  line2: '',
-  city: '',
-  region: getRegionsByCountry(countryCode)[0]?.value ?? '',
-  postalCode: '',
-  countryCode,
-});
 
 export const Step = {
   Shipping: 1,
@@ -27,8 +13,7 @@ export const Step = {
 export type StepType = (typeof Step)[keyof typeof Step];
 
 type FlowState = {
-  selectedDelivery: DeliveryType;
-  useRegisteredAddress: boolean;
+  useKycAddress: boolean;
   customAddress: ShippingAddress;
 };
 
@@ -39,7 +24,7 @@ type UseOrderCardFlowParams = {
 type UseOrderCardFlowReturn = {
   step: StepType;
   state: FlowState;
-  toggleUseRegisteredAddress: () => void;
+  toggleUseKycAddress: () => void;
   setCustomAddress: (address: ShippingAddress) => void;
   goToNextStep: () => void;
   completeFlow: () => void;
@@ -52,33 +37,12 @@ export const useOrderCardFlow = ({
   initialAddress,
 }: UseOrderCardFlowParams): UseOrderCardFlowReturn => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { countryCode: detectedCountry } = useDeviceLocation();
 
   const [step, setStep] = useState<StepType>(FIRST_STEP);
-  const [selectedDelivery] = useState<DeliveryType>(Delivery.Standard);
-  const [useRegisteredAddress, setUseRegisteredAddress] = useState(initialAddress !== null);
-  const [customAddress, setCustomAddress] = useState<ShippingAddress>(
-    initialAddress ?? buildDefaultAddress(FALLBACK_COUNTRY),
-  );
+  /** Unticked by default: the KYC address is a choice, never the default (D42, D123). */
+  const [useKycAddress, setUseKycAddress] = useState(false);
+  const [customAddress, setCustomAddress] = useShippingAddressDraft(initialAddress);
   const isCompleteRef = useRef(false);
-  const [hasInitialized, setHasInitialized] = useState(initialAddress !== null);
-  const [hasAppliedLocation, setHasAppliedLocation] = useState(false);
-
-  // Adjust state during render (instead of in effects) once the registered
-  // address arrives, or else once a non-fallback device country is detected.
-  if (!hasInitialized && initialAddress) {
-    setHasInitialized(true);
-    setUseRegisteredAddress(true);
-    setCustomAddress(initialAddress);
-  } else if (
-    !hasInitialized &&
-    !hasAppliedLocation &&
-    detectedCountry &&
-    detectedCountry !== FALLBACK_COUNTRY
-  ) {
-    setHasAppliedLocation(true);
-    setCustomAddress(buildDefaultAddress(detectedCountry));
-  }
 
   const goToNextStep = useCallback(() => {
     setStep((prev) => (prev >= LAST_STEP ? prev : ((prev + 1) as StepType)));
@@ -90,8 +54,8 @@ export const useOrderCardFlow = ({
     return true;
   }, [step]);
 
-  const toggleUseRegisteredAddress = useCallback(() => {
-    setUseRegisteredAddress((prev) => !prev);
+  const toggleUseKycAddress = useCallback(() => {
+    setUseKycAddress((prev) => !prev);
   }, []);
 
   const completeFlow = useCallback(() => {
@@ -111,11 +75,10 @@ export const useOrderCardFlow = ({
   return {
     step,
     state: {
-      selectedDelivery,
-      useRegisteredAddress,
+      useKycAddress,
       customAddress,
     },
-    toggleUseRegisteredAddress,
+    toggleUseKycAddress,
     setCustomAddress,
     goToNextStep,
     completeFlow,

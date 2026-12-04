@@ -28,14 +28,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
       CardFlow: {
         OrderPhysicalCard: {
           Shipping: {
-            registeredAddress: () => 'Registered address',
-            useRegisteredAddress: () => 'Use registered address as shipping address',
             delivery: () => 'Delivery',
-            standardDelivery: () => 'Standard delivery',
-            expressDelivery: () => 'Express delivery',
-            businessDays: ({ day1, day2 }: { day1: string; day2: string }) =>
-              `${day1}-${day2} business days`,
-            free: () => 'FREE',
             deliveryInformation: () => 'Delivery information',
             bullet1: () => 'Delivery bullet 1',
             bullet2: () => 'Delivery bullet 2',
@@ -60,25 +53,14 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-let mockStandardPriceUsd = 0;
-jest.mock('@app/config/feature-flags-context', () => ({
-  useRemoteConfig: () => ({
-    replaceCardDeliveryConfig: {
-      standard: { minDays: 7, maxDays: 10, priceUsd: mockStandardPriceUsd },
-      express: { minDays: 1, maxDays: 2, priceUsd: 15 },
-    },
+jest.mock('@app/screens/card-screen/hooks', () => ({
+  useCourierDelivery: () => ({
+    title: 'Courier delivery',
+    businessDays: '3-7 business days',
+    firstCardPrice: 'FREE',
+    replacementPrice: '$100.00',
+    isReplacementFree: false,
   }),
-}));
-
-jest.mock('@app/hooks/use-display-currency', () => ({
-  useDisplayCurrency: () => ({
-    formatCurrency: ({ amountInMajorUnits }: { amountInMajorUnits: number; currency: string }) =>
-      `$${amountInMajorUnits.toFixed(2)}`,
-  }),
-}));
-
-jest.mock('@app/graphql/generated', () => ({
-  WalletCurrency: { Usd: 'USD' },
 }));
 
 jest.mock('@app/screens/card-screen/utils', () => ({
@@ -87,31 +69,31 @@ jest.mock('@app/screens/card-screen/utils', () => ({
   >('../../../../../__tests__/screens/card-screen/helpers/mock-address-utils').mockAddressToLines,
 }));
 
-jest.mock('@app/components/checkbox-row', () => {
-  const { View, Text: RNText } = jest.requireActual('react-native');
-  return {
-    CheckboxRow: ({
-      label,
-      isChecked,
-      onPress,
-    }: {
-      label: string;
-      isChecked: boolean;
-      onPress: () => void;
-    }) => (
-      <View
-        testID="checkbox-row"
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: isChecked }}
-        onTouchEnd={onPress}
-      >
-        <RNText>{label}</RNText>
-      </View>
-    ),
-  };
-});
+jest.mock('@app/screens/card-screen/kyc-address-choice', () => ({
+  KycAddressChoice: ({
+    kycAddress,
+    isKycAddressUsed,
+    onToggle,
+    children,
+  }: {
+    kycAddress: ShippingAddress | null;
+    isKycAddressUsed: boolean;
+    onToggle: () => void;
+    children: React.ReactNode;
+  }) => (
+    <View
+      testID="kyc-address-choice"
+      accessibilityState={{ checked: isKycAddressUsed }}
+      accessibilityHint={kycAddress?.line1}
+      onTouchEnd={onToggle}
+    >
+      {children}
+    </View>
+  ),
+}));
 
 jest.mock('@app/components/card-screen', () => ({
+  PrivacyTipCard: () => <View testID="privacy-tip-card" />,
   OptionRow: ({ title, subtitle, value }: { title: string; subtitle: string; value: string }) => (
     <View testID="option-row">
       <RNText>{title}</RNText>
@@ -156,27 +138,29 @@ describe('ShippingStep', () => {
   const mockCustomAddress: ShippingAddress = {
     firstName: 'Satoshi',
     lastName: 'Nakamoto',
-    line1: '123 Main Street',
-    line2: 'Apt 4B',
+    line1: '456 Office Park',
+    line2: 'Suite 9',
     city: 'New York',
     region: 'NY',
     postalCode: '10001',
     countryCode: 'US',
   };
 
+  const mockKycAddress: ShippingAddress = {
+    ...mockCustomAddress,
+    line1: '123 Main Street',
+    line2: 'Apt 4B',
+  };
+
   const defaultProps = {
-    hasRegisteredAddress: true,
-    registeredAddress: mockCustomAddress,
-    useRegisteredAddress: true,
-    onToggleUseRegisteredAddress: jest.fn(),
+    kycAddress: mockKycAddress,
+    useKycAddress: false,
+    onToggleUseKycAddress: jest.fn(),
     customAddress: mockCustomAddress,
     onCustomAddressChange: jest.fn(),
   };
 
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockStandardPriceUsd = 0;
-  });
+  beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
     it('renders without crashing', async () => {
@@ -185,181 +169,65 @@ describe('ShippingStep', () => {
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays registered address section title', async () => {
-      const { getByText } = await render(<ShippingStep {...defaultProps} />);
+    /** The tip comes first: where the card goes, and an address other than home. */
+    it('opens with the privacy tip, above the address', async () => {
+      const tree = JSON.stringify((await render(<ShippingStep {...defaultProps} />)).toJSON());
 
-      expect(getByText('Registered address')).toBeTruthy();
+      expect(tree.indexOf('privacy-tip-card')).toBeGreaterThan(-1);
+      expect(tree.indexOf('privacy-tip-card')).toBeLessThan(tree.indexOf('kyc-address-choice'));
     });
 
-    it('displays registered address', async () => {
-      const { getByText } = await render(<ShippingStep {...defaultProps} />);
-
-      expect(getByText('123 Main Street')).toBeTruthy();
-      expect(getByText('New York, NY, 10001')).toBeTruthy();
-      expect(getByText('United States')).toBeTruthy();
-    });
-
-    it('displays checkbox', async () => {
-      const { getByText } = await render(<ShippingStep {...defaultProps} />);
-
-      expect(getByText('Use registered address as shipping address')).toBeTruthy();
-    });
-
-    it('displays standard delivery OptionRow with business days and FREE', async () => {
+    /** The first physical card ships by courier, free (D124, D129). */
+    it('offers the courier, with its business days and the free first card', async () => {
       const { getByText, getByTestId } = await render(<ShippingStep {...defaultProps} />);
 
-      expect(getByText('Standard delivery')).toBeTruthy();
-      expect(getByText('7-10 business days')).toBeTruthy();
+      expect(getByText('Courier delivery')).toBeTruthy();
+      expect(getByText('3-7 business days')).toBeTruthy();
       expect(getByTestId('option-value').props.children).toBe('FREE');
     });
 
-    it('displays delivery information card', async () => {
-      const { getByText } = await render(<ShippingStep {...defaultProps} />);
+    /** The design drops the tracking, signature, packaging and card-features bullets
+     *  and the Important box: Rain's rules are checked on the address, not recited. */
+    it('shows none of the old bullets nor the Important box', async () => {
+      const { queryByTestId } = await render(<ShippingStep {...defaultProps} />);
 
-      expect(getByText('Delivery information')).toBeTruthy();
-      expect(getByText('Delivery bullet 1')).toBeTruthy();
-      expect(getByText('Delivery bullet 2')).toBeTruthy();
-      expect(getByText('Delivery bullet 3')).toBeTruthy();
-      expect(getByText('Delivery bullet 4')).toBeTruthy();
-    });
-
-    it('displays card features card', async () => {
-      const { getByText } = await render(<ShippingStep {...defaultProps} />);
-
-      expect(getByText('Card features')).toBeTruthy();
-      expect(getByText('Feature 1')).toBeTruthy();
-      expect(getByText('Feature 2')).toBeTruthy();
-      expect(getByText('Feature 3')).toBeTruthy();
-      expect(getByText('Feature 4')).toBeTruthy();
+      expect(queryByTestId('info-card')).toBeNull();
     });
   });
 
-  describe('checkbox toggle', () => {
-    it('hides form when checked', async () => {
-      const { queryByTestId } = await render(
-        <ShippingStep {...defaultProps} useRegisteredAddress={true} />,
-      );
-
-      expect(queryByTestId('shipping-address-form')).toBeNull();
-    });
-
-    it('shows form when unchecked', async () => {
-      const { getByTestId } = await render(
-        <ShippingStep {...defaultProps} useRegisteredAddress={false} />,
-      );
-
-      expect(getByTestId('shipping-address-form')).toBeTruthy();
-    });
-
-    it('calls onToggleUseRegisteredAddress when pressed', async () => {
+  /** The KYC address is a choice, unticked by default (D42, D123). */
+  describe('the KYC address', () => {
+    it('is offered as it is, unticked', async () => {
       const { getByTestId } = await render(<ShippingStep {...defaultProps} />);
 
-      await fireEvent(getByTestId('checkbox-row'), 'touchEnd');
+      const choice = getByTestId('kyc-address-choice');
+      expect(choice.props.accessibilityState).toEqual({ checked: false });
+      expect(choice.props.accessibilityHint).toBe('123 Main Street');
+    });
 
-      expect(defaultProps.onToggleUseRegisteredAddress).toHaveBeenCalledTimes(1);
+    it('shows the choice ticked once the member picks it', async () => {
+      const { getByTestId } = await render(<ShippingStep {...defaultProps} useKycAddress />);
+
+      expect(getByTestId('kyc-address-choice').props.accessibilityState).toEqual({
+        checked: true,
+      });
+    });
+
+    it('toggles from the choice', async () => {
+      const { getByTestId } = await render(<ShippingStep {...defaultProps} />);
+
+      await fireEvent(getByTestId('kyc-address-choice'), 'touchEnd');
+
+      expect(defaultProps.onToggleUseKycAddress).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe('address display', () => {
-    it('shows registered address when checked', async () => {
-      const { getByText } = await render(
-        <ShippingStep {...defaultProps} useRegisteredAddress={true} />,
-      );
+  describe('the address form', () => {
+    it('sits under the KYC choice, filled with the new address', async () => {
+      const { getByTestId } = await render(<ShippingStep {...defaultProps} />);
 
-      expect(getByText('123 Main Street')).toBeTruthy();
-      expect(getByText('Apt 4B')).toBeTruthy();
-      expect(getByText('New York, NY, 10001')).toBeTruthy();
-      expect(getByText('United States')).toBeTruthy();
-    });
-
-    it('shows address form with custom address when unchecked', async () => {
-      const customAddr: ShippingAddress = {
-        firstName: 'Joe',
-        lastName: 'Nakamoto',
-        line1: '456 Oak Avenue',
-        line2: '',
-        city: 'Austin',
-        region: 'TX',
-        postalCode: '73301',
-        countryCode: 'US',
-      };
-
-      const { getByTestId } = await render(
-        <ShippingStep {...defaultProps} useRegisteredAddress={false} customAddress={customAddr} />,
-      );
-
-      expect(getByTestId('shipping-address-form')).toBeTruthy();
-    });
-  });
-
-  describe('shipping form', () => {
-    it('shows ShippingAddressForm when unchecked', async () => {
-      const { getByTestId } = await render(
-        <ShippingStep {...defaultProps} useRegisteredAddress={false} />,
-      );
-
-      expect(getByTestId('shipping-address-form')).toBeTruthy();
-    });
-
-    it('shows Important InfoCard when unchecked', async () => {
-      const { getByText } = await render(
-        <ShippingStep {...defaultProps} useRegisteredAddress={false} />,
-      );
-
-      expect(getByText('Important')).toBeTruthy();
-      expect(getByText('No PO Boxes')).toBeTruthy();
-      expect(getByText('Signature required')).toBeTruthy();
-      expect(getByText('US only')).toBeTruthy();
-    });
-  });
-
-  describe('no registered address', () => {
-    const noAddressProps = {
-      ...defaultProps,
-      hasRegisteredAddress: false,
-      useRegisteredAddress: false,
-    };
-
-    it('hides registered address section', async () => {
-      const { queryByText } = await render(<ShippingStep {...noAddressProps} />);
-
-      expect(queryByText('Registered address')).toBeNull();
-    });
-
-    it('hides checkbox', async () => {
-      const { queryByTestId } = await render(<ShippingStep {...noAddressProps} />);
-
-      expect(queryByTestId('checkbox-row')).toBeNull();
-    });
-
-    it('shows shipping form', async () => {
-      const { getByTestId } = await render(<ShippingStep {...noAddressProps} />);
-
-      expect(getByTestId('shipping-address-form')).toBeTruthy();
-    });
-  });
-
-  describe('standard delivery price', () => {
-    it('shows the formatted USD price when standard delivery is not free', async () => {
-      mockStandardPriceUsd = 4.5;
-
-      const { getByTestId, queryByText } = await render(<ShippingStep {...defaultProps} />);
-
-      expect(getByTestId('option-value').props.children).toBe('$4.50');
-      expect(queryByText('FREE')).toBeNull();
-    });
-  });
-
-  describe('registered address chosen but not available', () => {
-    it('shows neither the registered address, the checkbox nor the form', async () => {
-      const { queryByText, queryByTestId, getByText } = await render(
-        <ShippingStep {...defaultProps} hasRegisteredAddress={false} useRegisteredAddress={true} />,
-      );
-
-      expect(queryByText('Registered address')).toBeNull();
-      expect(queryByTestId('checkbox-row')).toBeNull();
-      expect(queryByTestId('shipping-address-form')).toBeNull();
-      expect(getByText('Standard delivery')).toBeTruthy();
+      const form = within(getByTestId('kyc-address-choice')).getByTestId('shipping-address-form');
+      expect(within(form).getByText('456 Office Park')).toBeTruthy();
     });
   });
 
@@ -367,13 +235,7 @@ describe('ShippingStep', () => {
     it('passes the validity callback through to the address form', async () => {
       const onFormValidityChange = jest.fn();
 
-      await render(
-        <ShippingStep
-          {...defaultProps}
-          useRegisteredAddress={false}
-          onFormValidityChange={onFormValidityChange}
-        />,
-      );
+      await render(<ShippingStep {...defaultProps} onFormValidityChange={onFormValidityChange} />);
 
       expect(onFormValidityChange).toHaveBeenCalledWith(true);
     });
@@ -388,23 +250,17 @@ describe('ShippingStep', () => {
       );
     });
 
-    it('rounds the delivery card and spaces the checkbox group', async () => {
+    it('rounds the delivery card', async () => {
       await render(<ShippingStep {...defaultProps} />);
 
-      const viewWithStyle = (style: object) => {
-        const matches = screen.container.queryAll(
-          (node) =>
-            node.type === 'View' && JSON.stringify(node.props.style) === JSON.stringify(style),
-        );
-        expect(matches).toHaveLength(1);
-        return matches[0];
-      };
-
-      const deliveryCard = viewWithStyle({ borderRadius: 12, overflow: 'hidden' });
-      expect(within(deliveryCard).getByTestId('option-row')).toBeTruthy();
-
-      const checkboxGroup = viewWithStyle({ gap: 17 });
-      expect(within(checkboxGroup).getByTestId('checkbox-row')).toBeTruthy();
+      const deliveryCards = screen.container.queryAll(
+        (node) =>
+          node.type === 'View' &&
+          JSON.stringify(node.props.style) ===
+            JSON.stringify({ borderRadius: 12, overflow: 'hidden' }),
+      );
+      expect(deliveryCards).toHaveLength(1);
+      expect(within(deliveryCards[0]).getByTestId('option-row')).toBeTruthy();
     });
   });
 });

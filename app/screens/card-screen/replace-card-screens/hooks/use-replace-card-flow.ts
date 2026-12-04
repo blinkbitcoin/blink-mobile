@@ -1,9 +1,6 @@
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import {
-  type DeliveryType,
-  EMPTY_ADDRESS,
-  type ShippingAddress,
-} from '@app/screens/card-screen/types';
+import { useShippingAddressDraft } from '@app/screens/card-screen/hooks/use-shipping-address-draft';
+import { Delivery, type DeliveryType, type ShippingAddress } from '@app/screens/card-screen/types';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -23,8 +20,8 @@ const VIRTUAL_STEPS: StepName[] = [Step.ReportIssue, Step.Confirm];
 
 type FlowState = {
   selectedIssue: IssueType | null;
-  selectedDelivery: DeliveryType | null;
-  useRegisteredAddress: boolean;
+  selectedDelivery: DeliveryType;
+  useKycAddress: boolean;
   customAddress: ShippingAddress;
 };
 
@@ -41,7 +38,7 @@ type UseReplaceCardFlowReturn = {
   state: FlowState;
   setSelectedIssue: (issue: IssueType) => void;
   setSelectedDelivery: (delivery: DeliveryType) => void;
-  toggleUseRegisteredAddress: () => void;
+  toggleUseKycAddress: () => void;
   setCustomAddress: (address: ShippingAddress) => void;
   goToNextStep: () => void;
   completeFlow: () => void;
@@ -60,23 +57,12 @@ export const useReplaceCardFlow = ({
 
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [selectedIssue, setSelectedIssue] = useState<IssueType | null>(null);
-  const [selectedDelivery, setSelectedDelivery] = useState<DeliveryType | null>(null);
-  const [useRegisteredAddress, setUseRegisteredAddress] = useState(initialAddress !== null);
-  const [customAddress, setCustomAddress] = useState<ShippingAddress>(
-    initialAddress ?? EMPTY_ADDRESS,
-  );
+  /** The courier is the only delivery offered, so it starts chosen. */
+  const [selectedDelivery, setSelectedDelivery] = useState<DeliveryType>(Delivery.Courier);
+  /** Unticked by default: the KYC address is a choice, never the default (D42, D123). */
+  const [useKycAddress, setUseKycAddress] = useState(false);
+  const [customAddress, setCustomAddress] = useShippingAddressDraft(initialAddress);
   const isCompleteRef = useRef(false);
-  /** True once the flow holds the registered address or the member made a choice. */
-  const [isAddressChosen, setIsAddressChosen] = useState(initialAddress !== null);
-
-  /** The registered address can arrive after the first render, while the screen still
-   *  loads: the flow takes it then, once, unless the member already chose. Adopted while
-   *  rendering, so the screen never draws a frame without it. */
-  if (!isAddressChosen && initialAddress) {
-    setIsAddressChosen(true);
-    setUseRegisteredAddress(true);
-    setCustomAddress(initialAddress);
-  }
 
   const currentStep = stepOrder[currentStepIndex];
   const stepNumber = currentStepIndex + 1;
@@ -92,14 +78,8 @@ export const useReplaceCardFlow = ({
     return true;
   }, [currentStepIndex]);
 
-  const toggleUseRegisteredAddress = useCallback(() => {
-    setIsAddressChosen(true);
-    setUseRegisteredAddress((prev) => !prev);
-  }, []);
-
-  const updateCustomAddress = useCallback((address: ShippingAddress) => {
-    setIsAddressChosen(true);
-    setCustomAddress(address);
+  const toggleUseKycAddress = useCallback(() => {
+    setUseKycAddress((prev) => !prev);
   }, []);
 
   const completeFlow = useCallback(() => {
@@ -124,13 +104,13 @@ export const useReplaceCardFlow = ({
     state: {
       selectedIssue,
       selectedDelivery,
-      useRegisteredAddress,
+      useKycAddress,
       customAddress,
     },
     setSelectedIssue,
     setSelectedDelivery,
-    toggleUseRegisteredAddress,
-    setCustomAddress: updateCustomAddress,
+    toggleUseKycAddress,
+    setCustomAddress,
     goToNextStep,
     completeFlow,
   };

@@ -10,28 +10,18 @@ export type ShippingAddress = {
 };
 
 export const CardDesign = {
-  MaxiOrange: 'Maxi orange',
+  BlinkOrange: 'Blink Orange',
 } as const;
 
 export type CardDesignType = (typeof CardDesign)[keyof typeof CardDesign];
 
+/** Cards ship by courier. Snail mail is shown, greyed, as an option not offered. */
 export const Delivery = {
-  Standard: 'standard',
-  Express: 'express',
+  Courier: 'courier',
+  SnailMail: 'snailMail',
 } as const;
 
 export type DeliveryType = (typeof Delivery)[keyof typeof Delivery];
-
-export const EMPTY_ADDRESS: ShippingAddress = {
-  firstName: '',
-  lastName: '',
-  line1: '',
-  line2: '',
-  city: '',
-  region: '',
-  postalCode: '',
-  countryCode: '',
-};
 
 export const WalletAddResult = {
   Added: 'added',

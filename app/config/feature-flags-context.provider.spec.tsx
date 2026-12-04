@@ -217,8 +217,7 @@ describe('FeatureFlagContextProvider', () => {
         cardForeignTransactionFeePercent: 2.5,
         cardFeeScheduleEffectiveDate: '2026-09-15',
         replaceCardDeliveryConfig: JSON.stringify({
-          express: { minDays: 2, maxDays: 3, priceUsd: 20 },
-          overnight: { minDays: 1, maxDays: 1, priceUsd: 40 },
+          courier: { minDays: 2, maxDays: 5, priceUsd: 100 },
         }),
         sparkCompatibleWalletsUrl: 'https://spark.example',
         cardInvestmentDepositBtcWalletId: 'btc-wallet-1',
@@ -274,9 +273,7 @@ describe('FeatureFlagContextProvider', () => {
         cardForeignTransactionFeePercent: 2.5,
         cardFeeScheduleEffectiveDate: '2026-09-15',
         replaceCardDeliveryConfig: {
-          standard: { minDays: 7, maxDays: 10, priceUsd: 0 },
-          express: { minDays: 2, maxDays: 3, priceUsd: 20 },
-          overnight: { minDays: 1, maxDays: 1, priceUsd: 40 },
+          courier: { minDays: 2, maxDays: 5, priceUsd: 100 },
         },
         sparkCompatibleWalletsUrl: 'https://spark.example',
         cardInvestmentDepositBtcWalletId: 'btc-wallet-1',
