@@ -1,5 +1,6 @@
 import { Screen } from '@app/components/screen';
 import { useCardActivation, useCardData } from '@app/hooks';
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toastShow } from '@app/utils/toast';
@@ -7,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useShippingAddressData } from '../card-shipping-address-screen/hooks';
 import { SteppedCardLayout } from '../stepped-card-layout';
@@ -48,8 +49,13 @@ export const OrderCardScreen: React.FC = () => {
 
   const { applicationId, loading: cardLoading, error: cardError } = useCardData();
   const { initialAddress, kycAddress, phone, loading: addressLoading } = useShippingAddressData();
-  const { createCard, loading: createLoading } = useCreateCard();
+  const { createCard } = useCreateCard();
   const { showOrderPlaced } = useCardActivation();
+  /** One order at a time, from the press until the confirmation is shown: the order is
+   *  placed before the activation's first read may have answered, and pressing again
+   *  meanwhile would order a second card. */
+  const { run, isRunning, subscribe } = useInFlightGuard();
+  const isPlacingOrder = useSyncExternalStore(subscribe, isRunning);
   const [isFormValid, setIsFormValid] = useState(false);
   const hasHandledErrorRef = useRef(false);
 
@@ -88,26 +94,29 @@ export const OrderCardScreen: React.FC = () => {
   const handleSubmit = useCallback(async () => {
     if (!applicationId) return;
 
-    const result = await createCard({
-      applicationId,
-      shippingAddress: mapToShippingInput(shippingAddress, phone),
-    });
-    if (!result) return;
+    await run(async () => {
+      const result = await createCard({
+        applicationId,
+        shippingAddress: mapToShippingInput(shippingAddress, phone),
+      });
+      if (!result) return;
 
-    completeFlow();
-    const orderPlaced: RootStackParamList['cardStatusScreen'] = {
-      title: LL.CardFlow.CardStatus.PhysicalCardOrdered.title(),
-      subtitle: LL.CardFlow.CardStatus.PhysicalCardOrdered.subtitle(),
-      buttonLabel: LL.CardFlow.CardStatus.PhysicalCardOrdered.buttonLabel(),
-      navigateTo: 'cardCreatePinScreen',
-      iconName: 'delivery',
-      iconColor: colors.success,
-      isWalletPrimary: true,
-      lastFour: result.lastFour,
-      cardId: result.id,
-    };
-    showOrderPlaced(orderPlaced);
+      completeFlow();
+      const orderPlaced: RootStackParamList['cardStatusScreen'] = {
+        title: LL.CardFlow.CardStatus.PhysicalCardOrdered.title(),
+        subtitle: LL.CardFlow.CardStatus.PhysicalCardOrdered.subtitle(),
+        buttonLabel: LL.CardFlow.CardStatus.PhysicalCardOrdered.buttonLabel(),
+        navigateTo: 'cardCreatePinScreen',
+        iconName: 'delivery',
+        iconColor: colors.success,
+        isWalletPrimary: true,
+        lastFour: result.lastFour,
+        cardId: result.id,
+      };
+      await showOrderPlaced(orderPlaced);
+    });
   }, [
+    run,
     applicationId,
     shippingAddress,
     phone,
@@ -140,7 +149,7 @@ export const OrderCardScreen: React.FC = () => {
           subtitle: LL.CardFlow.OrderPhysicalCard.Confirm.subtitle(),
           buttonLabel: LL.CardFlow.OrderPhysicalCard.Confirm.placeOrder(),
           onButtonPress: handleSubmit,
-          isButtonDisabled: !applicationId || createLoading,
+          isButtonDisabled: !applicationId,
         };
       default: {
         const _exhaustive: never = step;
@@ -194,7 +203,7 @@ export const OrderCardScreen: React.FC = () => {
       buttonLabel={stepConfig.buttonLabel}
       onButtonPress={stepConfig.onButtonPress}
       isButtonDisabled={stepConfig.isButtonDisabled}
-      loading={createLoading}
+      loading={isPlacingOrder}
     >
       {renderStepContent()}
     </SteppedCardLayout>
