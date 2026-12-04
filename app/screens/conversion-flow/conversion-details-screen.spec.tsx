@@ -20,9 +20,10 @@ import {
   armMigrationConversion,
   resetDrainConversionArmed,
 } from '@app/screens/conversion-flow/drain-conversion';
+import type { TransferCard } from '@app/screens/conversion-flow/hooks/use-transfer-card';
 import { getLastTransferChoice } from '@app/store/persistent-state/last-transfer-choice';
 import type { PersistentState } from '@app/store/persistent-state/state-migrations';
-import { DisplayCurrency as DisplayCurrencyType } from '@app/types/amounts';
+import { CARD, DisplayCurrency as DisplayCurrencyType } from '@app/types/amounts';
 import { haptics } from '@app/utils/haptics';
 import { describe, it } from '@jest/globals';
 import { NavigationContainer } from '@react-navigation/native';
@@ -112,10 +113,12 @@ jest.mock('@react-navigation/native', () => ({
   }),
 }));
 
-/** No case here has a card, and the card balance query keeps its 30 s poll even while
- *  skipped, which the scenarios' runAllTimers would chase forever. */
-jest.mock('@app/hooks/use-card-balance', () => ({
-  useCardBalance: () => ({ availableSats: undefined }),
+/** No card unless a case gives one. Stubbing the lookup also keeps out the card balance
+ *  query, whose 30 s poll the scenarios' runAllTimers would chase forever. */
+const NO_CARD = { card: undefined, isPending: false };
+const mockUseTransferCard = jest.fn((): { card?: TransferCard; isPending: boolean } => NO_CARD);
+jest.mock('@app/screens/conversion-flow/hooks/use-transfer-card', () => ({
+  useTransferCard: () => mockUseTransferCard(),
 }));
 
 const mockUseActiveWallet = jest.fn();
@@ -2896,6 +2899,7 @@ describe('Last transfer choice', () => {
   afterEach(() => {
     jest.useRealTimers();
     resetDrainConversionArmed();
+    mockUseTransferCard.mockReturnValue(NO_CARD);
   });
 
   it('saves the direction the user flips to', async () => {
@@ -2909,6 +2913,30 @@ describe('Last transfer choice', () => {
     });
 
     expect(savedChoice().fromCurrency).toBe(WalletCurrency.Usd);
+  });
+
+  it('leaves a flip into a move off the card out of the saved direction', async () => {
+    mockUseTransferCard.mockReturnValue({
+      card: { id: 'card-1', availableSats: 125000 },
+      isPending: false,
+    });
+    const screen = await renderScreen(100000, 50000);
+    const [, toRow] = screen.UNSAFE_getAllByType(WalletAmountRow);
+
+    act(() => {
+      toRow.props.onPillPress();
+    });
+    expect(rowCurrencies(screen)).toEqual([WalletCurrency.Btc, CARD]);
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('wallet-toggle-button'));
+    });
+    act(() => {
+      jest.advanceTimersByTime(200);
+    });
+
+    expect(rowCurrencies(screen)).toEqual([CARD, WalletCurrency.Btc]);
+    expect(savedChoice().fromCurrency).toBeUndefined();
   });
 
   it('opens from dollars when that was the last direction', async () => {
