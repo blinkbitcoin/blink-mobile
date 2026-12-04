@@ -4,8 +4,6 @@ import { createCache } from '@app/graphql/cache';
 import {
   activateBeta,
   markTxLastSeenId,
-  PreferredAmountCurrency,
-  savePreferredAmountCurrency,
   setDeviceSessionCount,
   setInnerCircleCachedValue,
   setIntroducingCirclesModalShown,
@@ -20,67 +18,13 @@ import {
   DeviceSessionCountDocument,
   InnerCircleValueDocument,
   IntroducingCirclesModalShownDocument,
-  PreferredAmountCurrencyDocument,
   RegionDocument,
   TxLastSeenDocument,
   UpgradeModalLastShownAtDocument,
   WalletCurrency,
 } from '@app/graphql/generated';
 
-type ClientArg = Parameters<typeof savePreferredAmountCurrency>[0];
-
-const createMockClient = (writeQueryImpl?: ClientArg['writeQuery']) => {
-  const client = {
-    writeQuery: writeQueryImpl ?? jest.fn(),
-  } as ClientArg;
-  return client;
-};
-
-describe('PreferredAmountCurrency', () => {
-  it("Display is 'display'", () => {
-    expect(PreferredAmountCurrency.Display).toBe('display');
-  });
-
-  it("Default is 'default'", () => {
-    expect(PreferredAmountCurrency.Default).toBe('default');
-  });
-});
-
-describe('savePreferredAmountCurrency', () => {
-  it('writes Display preference and returns it', () => {
-    const client = createMockClient();
-    const result = savePreferredAmountCurrency(client, PreferredAmountCurrency.Display);
-
-    expect(result).toBe(PreferredAmountCurrency.Display);
-    expect(client.writeQuery).toHaveBeenCalledTimes(1);
-  });
-
-  it('writes Default preference and returns it', () => {
-    const client = createMockClient();
-    const result = savePreferredAmountCurrency(client, PreferredAmountCurrency.Default);
-
-    expect(result).toBe(PreferredAmountCurrency.Default);
-    expect(client.writeQuery).toHaveBeenCalledTimes(1);
-  });
-
-  it('returns null when writeQuery throws', () => {
-    const client = createMockClient(() => {
-      throw new Error('cache error');
-    });
-    const result = savePreferredAmountCurrency(client, PreferredAmountCurrency.Display);
-
-    expect(result).toBeNull();
-  });
-
-  it('passes PreferredAmountCurrencyDocument as query arg', () => {
-    const client = createMockClient();
-    savePreferredAmountCurrency(client, PreferredAmountCurrency.Display);
-
-    expect(client.writeQuery).toHaveBeenCalledWith(
-      expect.objectContaining({ query: PreferredAmountCurrencyDocument }),
-    );
-  });
-});
+type ClientArg = Parameters<typeof setDeviceSessionCount>[0];
 
 const createRealClient = () => new ApolloClient({ cache: createCache(), link: ApolloLink.empty() });
 
@@ -226,16 +170,6 @@ describe('writers against a real cache', () => {
       const { client } = createThrowingClient();
       expect(setUpgradeModalLastShownAt(client, '2024-05-01T10:00:00.000Z')).toBeNull();
       expect(warnSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('savePreferredAmountCurrency', () => {
-    it('stores the preference in the cache', () => {
-      const client = createRealClient();
-      savePreferredAmountCurrency(client, PreferredAmountCurrency.Display);
-      expect(client.readQuery({ query: PreferredAmountCurrencyDocument })).toEqual({
-        preferredAmountCurrency: 'display',
-      });
     });
   });
 

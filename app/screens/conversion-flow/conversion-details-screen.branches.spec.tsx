@@ -61,6 +61,16 @@ type MockLatest = {
 const mockLatest = {} as MockLatest;
 const mockInputRefs: Record<string, { focus: jest.Mock; setNativeProps: jest.Mock }> = {};
 
+// No last Transfer choice: the screen opens on its own defaults.
+jest.mock('@app/store/persistent-state', () => ({
+  ...jest.requireActual('@app/store/persistent-state'),
+  usePersistentStateContext: () => ({
+    persistentState: { schemaVersion: 24, blinkInstance: { id: 'Main' }, blinkAuthToken: '' },
+    updateState: jest.fn(),
+    resetState: jest.fn(),
+  }),
+}));
+
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),

@@ -14,20 +14,11 @@ const mockPreferredCurrencyData = {
   data: null as { preferredAmountCurrency: string } | null,
 };
 
-jest.mock('@apollo/client/react', () => ({
-  ...jest.requireActual('@apollo/client/react'),
-  useApolloClient: () => ({ writeQuery: jest.fn() }),
-}));
-
-jest.mock('@app/graphql/generated', () => ({
-  ...jest.requireActual('@app/graphql/generated'),
-  usePreferredAmountCurrencyQuery: () => mockPreferredCurrencyData,
-}));
-
-jest.mock('@app/graphql/client-only-query', () => ({
-  PreferredAmountCurrency: { Display: 'display', Default: 'default' },
-  savePreferredAmountCurrency: (_client: unknown, currency: string) =>
-    mockSavePreferredAmountCurrency(currency),
+jest.mock('@app/hooks/use-preferred-amount-currency', () => ({
+  usePreferredAmountCurrency: () => ({
+    preferredAmountCurrency: mockPreferredCurrencyData.data?.preferredAmountCurrency,
+    savePreferredAmountCurrency: mockSavePreferredAmountCurrency,
+  }),
 }));
 
 const mockCurrencyInfo = {

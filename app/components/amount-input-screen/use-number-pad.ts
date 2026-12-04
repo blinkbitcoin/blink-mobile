@@ -1,10 +1,7 @@
-import { useApolloClient } from '@apollo/client/react';
-import {
-  PreferredAmountCurrency,
-  savePreferredAmountCurrency,
-} from '@app/graphql/client-only-query';
-import { usePreferredAmountCurrencyQuery, type WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { usePreferredAmountCurrency } from '@app/hooks/use-preferred-amount-currency';
+import { PreferredAmountCurrency } from '@app/store/persistent-state/preferred-amount-currency';
 import {
   type ConvertMoneyAmount,
   DisplayCurrency,
@@ -50,14 +47,13 @@ export const useNumberPad = ({
   amountOfRecord,
   onAmountChange,
 }: UseNumberPadArgs) => {
-  const client = useApolloClient();
   const { currencyInfo } = useDisplayCurrency();
-  const { data: preferredData } = usePreferredAmountCurrencyQuery();
+  const { preferredAmountCurrency, savePreferredAmountCurrency } = usePreferredAmountCurrency();
 
   const [padState, setPadState] = useState<NumberPadReducerState>(() => {
     /** Typed in the currency the user last chose, wherever they last chose it. */
     const currency: WalletOrDisplayCurrency =
-      preferredData?.preferredAmountCurrency === PreferredAmountCurrency.Default
+      preferredAmountCurrency === PreferredAmountCurrency.Default
         ? walletCurrency
         : DisplayCurrency;
     return moneyAmountToNumberPadReducerState({
@@ -134,7 +130,6 @@ export const useNumberPad = ({
       if (!convertMoneyAmount) return;
       if (currency !== padState.currency) {
         savePreferredAmountCurrency(
-          client,
           currency === DisplayCurrency
             ? PreferredAmountCurrency.Display
             : PreferredAmountCurrency.Default,
@@ -147,7 +142,7 @@ export const useNumberPad = ({
         }),
       );
     },
-    [client, padState.currency, convertMoneyAmount, currencyInfo],
+    [savePreferredAmountCurrency, padState.currency, convertMoneyAmount, currencyInfo],
   );
 
   const padAmount = toMoneyAmount(padState);

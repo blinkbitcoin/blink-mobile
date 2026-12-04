@@ -1,6 +1,5 @@
 import { SCRIM_TEST_ID } from '@app/components/bottom-sheet';
 import { INFO_SECTION_OUTLINE_TEST_ID } from '@app/components/card-screen/info-section';
-import { PreferredAmountCurrency } from '@app/graphql/client-only-query';
 import { PayoutSpeed, WalletCurrency } from '@app/graphql/generated';
 import { HideAmountContextProvider } from '@app/graphql/hide-amount-context';
 import * as InitialAccessibilityFocus from '@app/hooks/use-initial-accessibility-focus';
@@ -41,6 +40,7 @@ import { IDEMPOTENCY_KEY_UNAVAILABLE } from '@app/screens/send-bitcoin-screen/us
 import type { useNonCustodialConversionLimits } from '@app/self-custodial/hooks/use-non-custodial-conversion-limits';
 import { createSelfCustodialSparkPaymentDetails } from '@app/self-custodial/payment-details/spark';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
+import { PreferredAmountCurrency } from '@app/store/persistent-state/preferred-amount-currency';
 import { DisplayCurrency, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { FeeTierOption } from '@app/types/fee-tiers';
 import { ConvertAmountAdjustment } from '@app/types/payment';
@@ -132,13 +132,15 @@ jest.mock('@app/hooks/use-effective-display-currency', () => ({
  *  display currency. */
 const mockPreferredAmountCurrency: { current?: string } = {};
 
+jest.mock('@app/hooks/use-preferred-amount-currency', () => ({
+  usePreferredAmountCurrency: () => ({
+    preferredAmountCurrency: mockPreferredAmountCurrency.current,
+    savePreferredAmountCurrency: jest.fn(),
+  }),
+}));
+
 jest.mock('@app/graphql/generated', () => ({
   ...jest.requireActual('@app/graphql/generated'),
-  usePreferredAmountCurrencyQuery: () => ({
-    data: mockPreferredAmountCurrency.current
-      ? { preferredAmountCurrency: mockPreferredAmountCurrency.current }
-      : undefined,
-  }),
   useSendBitcoinConfirmationScreenQuery: jest.fn(() => ({
     data: {
       me: {

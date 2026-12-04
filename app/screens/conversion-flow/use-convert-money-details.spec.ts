@@ -153,7 +153,7 @@ describe('useConvertMoneyDetails', () => {
       expect(result.current.toWallet).toBe(usdWallet);
     });
 
-    it('swaps the wallets when the from wallet is empty', async () => {
+    it('opens in the direction it is given, even from an empty balance', async () => {
       const emptyBtc = { ...btcWallet, balance: 0 };
       const { result } = await renderHook(() =>
         useConvertMoneyDetails({
@@ -162,8 +162,14 @@ describe('useConvertMoneyDetails', () => {
         }),
       );
 
-      expect(result.current.fromWallet).toBe(usdWallet);
-      expect(result.current.toWallet).toBe(emptyBtc);
+      expect(result.current.fromWallet).toBe(emptyBtc);
+      expect(result.current.toWallet).toBe(usdWallet);
+    });
+
+    it('has no wallets until they are known', async () => {
+      const { result } = await renderHook(() => useConvertMoneyDetails());
+
+      expect(result.current.fromWallet).toBeUndefined();
     });
   });
 

@@ -14,8 +14,7 @@ import { withDeviceLocale } from '../../../__tests__/helpers/device-locale';
 
 type Amount = MoneyAmount<WalletOrDisplayCurrency>;
 
-const mockWriteQuery = jest.fn();
-const mockClient = { writeQuery: mockWriteQuery };
+const mockSavePreferredAmountCurrency = jest.fn();
 const mockPreferred: { data?: { preferredAmountCurrency: string } } = {};
 const mockFormatMoneyAmount = jest.fn();
 const mockGetSecondaryAmount = jest.fn();
@@ -49,14 +48,11 @@ const defaultCurrencyInfo: Record<WalletOrDisplayCurrency, CurrencyInfo> = {
 // Swapped per test; must stay the same object across renders of one test.
 let mockCurrencyInfo = defaultCurrencyInfo;
 
-jest.mock('@apollo/client/react', () => ({
-  ...jest.requireActual('@apollo/client/react'),
-  useApolloClient: () => mockClient,
-}));
-
-jest.mock('@app/graphql/generated', () => ({
-  ...jest.requireActual('@app/graphql/generated'),
-  usePreferredAmountCurrencyQuery: () => mockPreferred,
+jest.mock('@app/hooks/use-preferred-amount-currency', () => ({
+  usePreferredAmountCurrency: () => ({
+    preferredAmountCurrency: mockPreferred.data?.preferredAmountCurrency,
+    savePreferredAmountCurrency: mockSavePreferredAmountCurrency,
+  }),
 }));
 
 jest.mock('@app/hooks/use-display-currency', () => ({
@@ -428,11 +424,7 @@ describe('AmountInputScreen', () => {
 
       await pressSetAmount();
 
-      expect(mockWriteQuery).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: { __typename: 'Query', preferredAmountCurrency: 'display' },
-        }),
-      );
+      expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith('display');
       expect(setAmount).toHaveBeenCalledWith(cents(100));
     });
 
@@ -448,11 +440,7 @@ describe('AmountInputScreen', () => {
 
       await pressSetAmount();
 
-      expect(mockWriteQuery).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: { __typename: 'Query', preferredAmountCurrency: 'default' },
-        }),
-      );
+      expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith('default');
     });
   });
 
@@ -511,11 +499,15 @@ describe('AmountInputScreen', () => {
         />,
       );
 
+      expect(mockSavePreferredAmountCurrency).not.toHaveBeenCalled();
+
       await pressToggleCurrency();
 
       expect(ui().primaryCurrencyCode).toBe('USD');
       expect(ui().primaryCurrencyFormattedAmount).toBe('2.50');
       expect(ui().secondaryCurrencyCode).toBe('EUR');
+      // The swap is saved at once, so the next keypad opens in it without a submit
+      expect(mockSavePreferredAmountCurrency).toHaveBeenCalledWith('default');
     });
 
     it('offers no toggle and no secondary row without a secondary amount', async () => {

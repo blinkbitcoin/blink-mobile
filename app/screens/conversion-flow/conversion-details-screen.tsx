@@ -55,6 +55,8 @@ import { BTC_SUFFIX, findBtcSuffixIndex } from './btc-format';
 import {
   useConversionFormatting,
   useConversionOverlayFocus,
+  useInitialTransferFocus,
+  useLastTransferChoice,
   useSelfCustodialConversionGuard,
   useSyncedInputValues,
 } from './hooks';
@@ -188,9 +190,14 @@ const ConversionDetailsScreenContent = ({
   const usdWallet =
     selfCustodialWalletsForConvert?.usd ?? getUsdWallet(data?.me?.defaultAccount?.wallets);
 
+  const { openingChoice, saveChoice } = useLastTransferChoice();
   const initialWallets = useMemo(
-    () => resolveInitialConvertWallets(btcWallet, usdWallet, isDrainConversion),
-    [btcWallet, usdWallet, isDrainConversion],
+    () =>
+      resolveInitialConvertWallets(btcWallet, usdWallet, {
+        isMigrationConversion: isDrainConversion,
+        lastFromCurrency: openingChoice.fromCurrency,
+      }),
+    [btcWallet, usdWallet, isDrainConversion, openingChoice.fromCurrency],
   );
 
   const {
@@ -267,7 +274,6 @@ const ConversionDetailsScreenContent = ({
   /** Mirrors toggleInitiated for rendering; both are set and cleared together. */
   const [isToggleRecalculating, setIsToggleRecalculating] = useState(false);
   const pendingFocusId = useRef<ConvertInputType | null>(null);
-  const hadInitialFocus = useRef(false);
   /** Created once and kept for the screen's lifetime, so the row animations never restart. */
   const [inputAnimations] = useState(() =>
     Object.fromEntries(
@@ -340,33 +346,16 @@ const ConversionDetailsScreenContent = ({
     [],
   );
 
-  useEffect(() => {
-    if (hadInitialFocus.current || !overlaysReady) return;
-
-    const initialId = isCurrencyVisible ? ConvertInputType.CURRENCY : ConvertInputType.FROM;
-
-    const baseTarget =
-      initialId === ConvertInputType.CURRENCY
-        ? (inputFormattedValues?.currencyInput ?? { ...inputValues.currencyInput })
-        : (inputFormattedValues?.fromInput ?? { ...inputValues.fromInput });
-
-    setFocusedInputValues({
-      ...baseTarget,
-      id: initialId,
-      isFocused: true,
-    });
-
-    if (initialId === ConvertInputType.FROM && fromInputRef.current) {
-      const value = (baseTarget.formattedAmount ?? '') as string;
-      const pos = findBtcSuffixIndex(value);
-      setTimeout(() => {
-        fromInputRef.current?.focus();
-        fromInputRef.current?.setNativeProps({ selection: { start: pos, end: pos } });
-      }, 10);
-    }
-
-    hadInitialFocus.current = true;
-  }, [overlaysReady, isCurrencyVisible, inputFormattedValues, inputValues]);
+  useInitialTransferFocus({
+    overlaysReady,
+    isCurrencyVisible,
+    fromCurrency: fromWallet?.walletCurrency,
+    lastInputCurrency: openingChoice.inputCurrency,
+    inputFormattedValues,
+    inputValues,
+    focusPhysically,
+    setFocusedInputValues,
+  });
 
   /** Moving focus to another input releases the formatting lock held by the typed one. */
   if (
@@ -455,6 +444,12 @@ const ConversionDetailsScreenContent = ({
   }, [displayCurrency, renderValue]);
 
   if ((!isSelfCustodial && !data?.me?.defaultAccount) || !fromWallet) return null;
+
+  /** Swaps the direction and saves it, so the next visit opens the same way round. */
+  const flipWallets = () => {
+    toggleWallet();
+    saveChoice({ fromCurrency: toWallet.walletCurrency });
+  };
 
   const toggleInputs = () => {
     if (uiLocked) return;
@@ -547,7 +542,7 @@ const ConversionDetailsScreenContent = ({
     });
 
     if (!hasValidAmountToRecalc) {
-      if (toggleWallet) toggleWallet();
+      flipWallets();
       focusPhysically(newFocusedId);
       pendingFocusId.current = null;
     }
@@ -663,9 +658,11 @@ const ConversionDetailsScreenContent = ({
               }
               selection={caretSelectionFor(ConvertInputType.FROM)}
               isLocked={uiLocked}
-              onOverlayPress={() =>
-                overlaysReady && !uiLocked && handleInputPress(ConvertInputType.FROM)
-              }
+              onOverlayPress={() => {
+                if (!overlaysReady || uiLocked) return;
+                saveChoice({ inputCurrency: fromWallet.walletCurrency });
+                handleInputPress(ConvertInputType.FROM);
+              }}
               onFocus={() => {
                 const baseInput = inputFormattedValues?.fromInput ?? inputValues.fromInput;
                 setFocusedInputValues({
@@ -723,9 +720,11 @@ const ConversionDetailsScreenContent = ({
               }
               selection={caretSelectionFor(ConvertInputType.TO)}
               isLocked={uiLocked}
-              onOverlayPress={() =>
-                overlaysReady && !uiLocked && handleInputPress(ConvertInputType.TO)
-              }
+              onOverlayPress={() => {
+                if (!overlaysReady || uiLocked) return;
+                saveChoice({ inputCurrency: toWallet.walletCurrency });
+                handleInputPress(ConvertInputType.TO);
+              }}
               onFocus={() => {
                 const baseInput = inputFormattedValues?.toInput ?? inputValues.toInput;
                 setFocusedInputValues({
@@ -757,6 +756,10 @@ const ConversionDetailsScreenContent = ({
               inputRef={currencyInputRef}
               isFocused={focusedInputValues?.id === ConvertInputType.CURRENCY}
               onFocus={() => {
+                /** Saved here, not on the From/To fields' focus: theirs also fires when the
+                 *  screen focuses them itself, which is not the user's choice. This field
+                 *  only gains focus from a tap. */
+                saveChoice({ inputCurrency: 'display' });
                 const baseInput = inputFormattedValues?.currencyInput ?? inputValues.currencyInput;
                 setFocusedInputValues({
                   ...baseInput,
@@ -826,7 +829,7 @@ const ConversionDetailsScreenContent = ({
               if (toggleInitiated.current) {
                 toggleInitiated.current = false;
                 setIsToggleRecalculating(false);
-                if (toggleWallet) toggleWallet();
+                flipWallets();
                 if (moneyAmount) handleSetMoneyAmount(moneyAmount);
                 const id = pendingFocusId.current;
                 if (id) {

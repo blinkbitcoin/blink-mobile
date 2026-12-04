@@ -1,4 +1,3 @@
-import { PreferredAmountCurrency } from '@app/graphql/client-only-query';
 import { WalletCurrency } from '@app/graphql/generated';
 import { HideAmountContextProvider } from '@app/graphql/hide-amount-context';
 import { INITIAL_FOCUS_DELAY_MS } from '@app/hooks/use-initial-accessibility-focus';
@@ -20,6 +19,7 @@ import {
 } from '@app/screens/send-bitcoin-screen/payment-details';
 import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
 import { createSelfCustodialOnchainPaymentDetails } from '@app/self-custodial/payment-details/onchain';
+import { PreferredAmountCurrency } from '@app/store/persistent-state/preferred-amount-currency';
 import {
   type MoneyAmount,
   type WalletOrDisplayCurrency,
@@ -162,19 +162,11 @@ const mockDisplayCurrency = { current: 'NGN' };
 const mockPreferredAmountCurrency: { current?: string } = {};
 const mockSavePreferredAmountCurrency = jest.fn();
 
-jest.mock('@app/graphql/generated', () => ({
-  ...jest.requireActual('@app/graphql/generated'),
-  usePreferredAmountCurrencyQuery: () => ({
-    data: mockPreferredAmountCurrency.current
-      ? { preferredAmountCurrency: mockPreferredAmountCurrency.current }
-      : undefined,
+jest.mock('@app/hooks/use-preferred-amount-currency', () => ({
+  usePreferredAmountCurrency: () => ({
+    preferredAmountCurrency: mockPreferredAmountCurrency.current,
+    savePreferredAmountCurrency: mockSavePreferredAmountCurrency,
   }),
-}));
-
-jest.mock('@app/graphql/client-only-query', () => ({
-  ...jest.requireActual('@app/graphql/client-only-query'),
-  savePreferredAmountCurrency: (_client: unknown, currency: string) =>
-    mockSavePreferredAmountCurrency(currency),
 }));
 
 /**
