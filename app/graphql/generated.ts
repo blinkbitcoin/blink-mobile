@@ -450,7 +450,7 @@ export type CardTransactionsPaginatedQueryVariables = Exact<{
 }>;
 
 
-export type CardTransactionsPaginatedQuery = { readonly __typename: 'Query', readonly cardTransactionsPaginated: { readonly __typename: 'CardTransactionConnection', readonly edges: ReadonlyArray<{ readonly __typename: 'CardTransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'CardTransaction', readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory: string | null, readonly enrichedMerchantCategory: string | null, readonly merchantCategoryCode: string | null, readonly merchantCity: string | null, readonly merchantCountry: string | null, readonly status: Types.TransactionStatus, readonly createdAt: string, readonly cardId: string } }>, readonly pageInfo: { readonly __typename: 'CardTransactionPageInfo', readonly endCursor: string | null, readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor: string | null } } };
+export type CardTransactionsPaginatedQuery = { readonly __typename: 'Query', readonly cardTransactionsPaginated: { readonly __typename: 'CardTransactionConnection', readonly edges: ReadonlyArray<{ readonly __typename: 'CardTransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'CardTransaction', readonly cardId: string, readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory: string | null, readonly enrichedMerchantCategory: string | null, readonly merchantCategoryCode: string | null, readonly merchantCity: string | null, readonly merchantCountry: string | null, readonly status: Types.TransactionStatus, readonly createdAt: string, readonly satsAmount: number | null, readonly btcRate: number | null, readonly cardLastFour: string | null, readonly paymentMethod: Types.CardPaymentMethod | null, readonly declineReason: Types.CardDeclineReason | null } }>, readonly pageInfo: { readonly __typename: 'CardTransactionPageInfo', readonly endCursor: string | null, readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor: string | null } } };
 
 export type CardSpendingControlsFragment = { readonly __typename: 'Card', readonly id: string, readonly spendingLimits: ReadonlyArray<{ readonly __typename: 'SpendingLimit', readonly category: Types.SpendingCategory, readonly period: Types.SpendingPeriod, readonly limitCents: number }>, readonly spendingToggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: Types.SpendingCategory, readonly enabled: boolean }> };
 
@@ -487,6 +487,13 @@ export type CardUpdateLimitsMutationVariables = Exact<{
 
 export type CardUpdateLimitsMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly dailyLimitCents: number | null, readonly monthlyLimitCents: number | null } };
 
+export type CardHolderKycQueryVariables = Exact<{
+  cardId: string | number;
+}>;
+
+
+export type CardHolderKycQuery = { readonly __typename: 'Query', readonly cardHolder: { readonly __typename: 'CardHolder', readonly dateOfBirth: string | null, readonly address: { readonly __typename: 'CardholderAddress', readonly line1: string, readonly line2: string | null, readonly city: string, readonly region: string, readonly postalCode: string, readonly countryCode: string } | null } };
+
 export type PersonalDetailsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -501,6 +508,8 @@ export type CardCloseMutation = { readonly __typename: 'Mutation', readonly card
 
 export type CardTransactionDetailsFragment = { readonly __typename: 'CardTransaction', readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory: string | null, readonly enrichedMerchantCategory: string | null, readonly merchantCategoryCode: string | null, readonly merchantCity: string | null, readonly merchantCountry: string | null, readonly status: Types.TransactionStatus, readonly createdAt: string };
 
+export type CardTransactionEnrichmentFragment = { readonly __typename: 'CardTransaction', readonly satsAmount: number | null, readonly btcRate: number | null, readonly cardLastFour: string | null, readonly paymentMethod: Types.CardPaymentMethod | null, readonly declineReason: Types.CardDeclineReason | null };
+
 export type CardEncryptionPublicKeyQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -512,7 +521,7 @@ export type CardSecretsEncryptedQueryVariables = Exact<{
 }>;
 
 
-export type CardSecretsEncryptedQuery = { readonly __typename: 'Query', readonly cardSecretsEncrypted: { readonly __typename: 'CardSecretsEncrypted', readonly encryptedPan: { readonly __typename: 'EncryptedData', readonly iv: string, readonly data: string }, readonly encryptedCvc: { readonly __typename: 'EncryptedData', readonly iv: string, readonly data: string } } };
+export type CardSecretsEncryptedQuery = { readonly __typename: 'Query', readonly cardSecretsEncrypted: { readonly __typename: 'CardSecretsEncrypted', readonly expirationMonth: string | null, readonly expirationYear: string | null, readonly encryptedPan: { readonly __typename: 'EncryptedData', readonly iv: string, readonly data: string }, readonly encryptedCvc: { readonly __typename: 'EncryptedData', readonly iv: string, readonly data: string } } };
 
 export type CardApplicationStatusQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1342,6 +1351,15 @@ export const CardTransactionDetailsFragmentDoc = gql`
   merchantCountry
   status
   createdAt
+}
+    `;
+export const CardTransactionEnrichmentFragmentDoc = gql`
+    fragment CardTransactionEnrichment on CardTransaction {
+  satsAmount
+  btcRate
+  cardLastFour
+  paymentMethod
+  declineReason
 }
     `;
 export const BtcMapPlaceSubmitDocument = gql`
@@ -3649,17 +3667,8 @@ export const CardTransactionsPaginatedDocument = gql`
     edges {
       cursor
       node {
-        id
-        amount
-        currency
-        merchantName
-        merchantCategory
-        enrichedMerchantCategory
-        merchantCategoryCode
-        merchantCity
-        merchantCountry
-        status
-        createdAt
+        ...CardTransactionDetails
+        ...CardTransactionEnrichment
         cardId
       }
     }
@@ -3671,7 +3680,8 @@ export const CardTransactionsPaginatedDocument = gql`
     }
   }
 }
-    `;
+    ${CardTransactionDetailsFragmentDoc}
+${CardTransactionEnrichmentFragmentDoc}`;
 
 /**
  * __useCardTransactionsPaginatedQuery__
@@ -3881,6 +3891,49 @@ export function useCardUpdateLimitsMutation(baseOptions?: ApolloReactHooks.Mutat
       }
 export type CardUpdateLimitsMutationHookResult = ReturnType<typeof useCardUpdateLimitsMutation>;
 export type CardUpdateLimitsMutationResult = ApolloReactCommon.MutationResult<CardUpdateLimitsMutation>;
+export const CardHolderKycDocument = gql`
+    query cardHolderKyc($cardId: ID!) {
+  cardHolder(cardId: $cardId) {
+    dateOfBirth
+    address {
+      line1
+      line2
+      city
+      region
+      postalCode
+      countryCode
+    }
+  }
+}
+    `;
+
+/**
+ * __useCardHolderKycQuery__
+ *
+ * To run a query within a React component, call `useCardHolderKycQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardHolderKycQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardHolderKycQuery({
+ *   variables: {
+ *      cardId: // value for 'cardId'
+ *   },
+ * });
+ */
+export function useCardHolderKycQuery(baseOptions: ApolloReactHooks.QueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables> & ({ variables: CardHolderKycQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
+      }
+export function useCardHolderKycLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CardHolderKycQuery, CardHolderKycQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<CardHolderKycQuery, CardHolderKycQueryVariables>(CardHolderKycDocument, options);
+        }
+export type CardHolderKycQueryHookResult = ReturnType<typeof useCardHolderKycQuery>;
+export type CardHolderKycLazyQueryHookResult = ReturnType<typeof useCardHolderKycLazyQuery>;
+export type CardHolderKycQueryResult = ApolloReactCommon.QueryResult<CardHolderKycQuery, CardHolderKycQueryVariables>;
 export const PersonalDetailsDocument = gql`
     query personalDetails {
   me {
@@ -4017,6 +4070,8 @@ export const CardSecretsEncryptedDocument = gql`
       iv
       data
     }
+    expirationMonth
+    expirationYear
   }
 }
     `;

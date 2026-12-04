@@ -94,6 +94,7 @@ describe('usePersonalDetailsData', () => {
       email: 'satoshi@example.com',
       phone: '+50370000000',
       shippingAddress,
+      cardId: 'card-1',
       loading: false,
       error: undefined,
     });
@@ -112,6 +113,7 @@ describe('usePersonalDetailsData', () => {
       email: '',
       phone: '',
       shippingAddress: null,
+      cardId: undefined,
       loading: true,
       error: undefined,
     });
@@ -233,5 +235,26 @@ describe('usePersonalDetailsData', () => {
     await rerender(undefined);
 
     expect(mockToastShow).toHaveBeenCalledTimes(1);
+  });
+
+  /** The cardholder the KYC details are read from is the one behind the card on file. */
+  it('names the card on file', async () => {
+    const { result } = await renderHook(() => usePersonalDetailsData());
+
+    expect(result.current.cardId).toBe('card-1');
+  });
+
+  it('names no card for a member without one', async () => {
+    mockUseQuery.mockReturnValue(
+      queryResult({
+        data: {
+          me: { ...fullData.me, defaultAccount: { ...fullData.me.defaultAccount, cards: [] } },
+        },
+      }),
+    );
+
+    const { result } = await renderHook(() => usePersonalDetailsData());
+
+    expect(result.current.cardId).toBeUndefined();
   });
 });

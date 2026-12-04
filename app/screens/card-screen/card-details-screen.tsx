@@ -21,7 +21,12 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
 import { useCardSecrets } from './hooks/use-card-secrets';
-import { formatCardType, formatIssuedDate, isCardFrozen } from './utils/card-display';
+import {
+  formatCardExpiry,
+  formatCardType,
+  formatIssuedDate,
+  isCardFrozen,
+} from './utils/card-display';
 
 const CLIPBOARD_CLEAR_MS = 60_000;
 
@@ -153,6 +158,10 @@ const CardDetailsContent: React.FC<{ card: DetailsCard }> = ({ card }) => {
   const copyCvv = secrets
     ? () => handleCopy(secrets.cvc, LL.CardFlow.CardDetails.cvv())
     : undefined;
+  const expiry = formatCardExpiry(secrets?.expiry ?? null);
+  const copyExpiry = expiry
+    ? () => handleCopy(expiry, LL.CardFlow.CardDetails.expiryDate())
+    : undefined;
 
   return (
     <Screen preset="scroll">
@@ -160,7 +169,7 @@ const CardDetailsContent: React.FC<{ card: DetailsCard }> = ({ card }) => {
         <BlinkCard
           cardId={card.id}
           cardNumber={visibleCardNumber}
-          validThruDate=""
+          validThruDate={secrets?.expiry ?? ''}
           isFrozen={isFrozen}
           showCardDetails
         />
@@ -189,8 +198,10 @@ const CardDetailsContent: React.FC<{ card: DetailsCard }> = ({ card }) => {
             <View style={styles.halfField}>
               <ActionField
                 label={LL.CardFlow.CardDetails.expiryDate()}
-                value={null}
+                value={expiry}
                 icon="copy-paste"
+                testID="card-expiry-field"
+                onAction={copyExpiry}
               />
             </View>
             <View style={styles.halfField}>

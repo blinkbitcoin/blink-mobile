@@ -1,8 +1,11 @@
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import {
   AvatarInitial,
   ContactSupportRow,
   InfoCard,
   InputField,
+  MultiLineField,
   SettingItemRow,
 } from '@app/components/card-screen';
 import { IconTextButton } from '@app/components/icon-text-button';
@@ -15,8 +18,9 @@ import { SettingsGroup } from '@app/screens/settings-screen/group';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { addressToLines } from '../utils/address';
 import { getKycBannerConfig } from './get-kyc-banner-config';
-import { usePersonalDetailsData } from './hooks';
+import { useCardHolderKyc, usePersonalDetailsData } from './hooks';
 
 export const CardPersonalDetailsScreen: React.FC = () => {
   const styles = useStyles();
@@ -35,8 +39,16 @@ export const CardPersonalDetailsScreen: React.FC = () => {
     phone,
     // TODO: uncomment when shipping address section is enabled
     // shippingAddress,
+    cardId,
     loading,
   } = usePersonalDetailsData();
+  const {
+    dateOfBirth,
+    address: kycAddress,
+    loading: isKycLoading,
+    hasFailed: hasKycFailed,
+    retry: retryKyc,
+  } = useCardHolderKyc(cardId);
 
   const kycBanner = getKycBannerConfig({
     status: onboardingStatus,
@@ -103,13 +115,16 @@ export const CardPersonalDetailsScreen: React.FC = () => {
 
         <InputField label={LLPersonalDetails.lastName()} value={lastName} />
 
-        {/*
-         * TODO: uncomment when dateOfBirth is available via the API
-         * <InputField
-         *   label={LLPersonalDetails.dateOfBirth()}
-         *   value={...}
-         * />
-         */}
+        {/* The KYC details are left out only once the issuer answers that it keeps none. */}
+        {isKycLoading && <ActivityIndicator testID="kyc-details-loading" color={colors.accent} />}
+        {hasKycFailed && (
+          <View style={styles.kycFailure}>
+            <BlinkErrorBox errorMessage={LL.errors.unexpectedError()} />
+            <BlinkPrimaryButton title={LL.common.tryAgain()} onPress={retryKyc} />
+          </View>
+        )}
+
+        {dateOfBirth && <InputField label={LLPersonalDetails.dateOfBirth()} value={dateOfBirth} />}
 
         <SettingsGroup
           name={LLPersonalDetails.contactInformation()}
@@ -121,16 +136,12 @@ export const CardPersonalDetailsScreen: React.FC = () => {
           ]}
         />
 
-        {/*
-         * TODO: uncomment when registeredAddress is available via the API
-         * <View style={styles.section}>
-         *   <Text style={styles.sectionTitle}>{LLPersonalDetails.registeredAddress()}</Text>
-         *   <MultiLineField
-         *     lines={addressToLines(...)}
-         *     leftIcon="map-pin"
-         *   />
-         * </View>
-         */}
+        {kycAddress && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{LLPersonalDetails.registeredAddress()}</Text>
+            <MultiLineField lines={addressToLines(kycAddress, false)} leftIcon="map-pin" />
+          </View>
+        )}
 
         {/*
          * TODO: uncomment when shipping address section is enabled
@@ -198,5 +209,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   dividerStyle: {
     marginHorizontal: 18,
+  },
+  kycFailure: {
+    gap: 10,
   },
 }));
