@@ -29,7 +29,6 @@ import {
 } from '@app/screens/conversion-flow/use-convert-money-details';
 import { useNonCustodialConversionLimits } from '@app/self-custodial/hooks';
 import {
-  CARD,
   type CardCurrency,
   DisplayCurrency,
   lessThan,
@@ -64,6 +63,7 @@ import {
   useSelfCustodialConversionGuard,
   useSyncedInputValues,
   useTransferAccess,
+  useTransferSides,
   useTransferWallets,
 } from './hooks';
 import { resolveInitialTransferInput } from './initial-transfer-input';
@@ -246,6 +246,13 @@ const ConversionDetailsScreenContent = ({
     canToggleWallet,
     toggleWallet,
   } = useConvertMoneyDetails<TransferWallet>(initialWallets);
+  const { saveSource } = useTransferSides({
+    transferWallets,
+    fromWallet,
+    toWallet,
+    setWallets,
+    saveChoice,
+  });
 
   const convertDirection =
     isSelfCustodial && fromWallet
@@ -483,13 +490,10 @@ const ConversionDetailsScreenContent = ({
 
   if ((!isSelfCustodial && !data?.me?.defaultAccount) || !fromWallet) return <></>;
 
-  /** Swaps the direction and saves it, so the next visit opens the same way round. Only a
-   *  wallet is saved as the source: the Transfer never opens on a move off the card. */
+  /** Swaps the direction and saves it, so the next visit opens the same way round. */
   const flipWallets = () => {
     toggleWallet();
-    const isCardNewSource = toWallet.kind === CARD;
-    if (isCardNewSource) return;
-    saveChoice({ fromCurrency: toWallet.walletCurrency });
+    saveSource(toWallet);
   };
 
   const toggleInputs = () => {
@@ -605,6 +609,7 @@ const ConversionDetailsScreenContent = ({
     setIsTyping,
     setSelectedPercent,
     setInitialAmount,
+    saveSource,
   });
 
   const exceedsBalance = lessThan({

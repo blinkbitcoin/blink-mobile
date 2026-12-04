@@ -10,4 +10,5 @@ export * from './use-last-transfer-choice';
 export * from './use-synced-input-values';
 export * from './use-transfer-access';
 export * from './use-transfer-card';
+export * from './use-transfer-sides';
 export * from './use-transfer-wallets';
