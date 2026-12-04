@@ -2,7 +2,6 @@ import { ConvertInputType } from '@app/components/transfer-amount-input';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useInitialTransferFocus } from '@app/screens/conversion-flow/hooks/use-initial-transfer-focus';
 import type { InputValues } from '@app/screens/conversion-flow/use-convert-money-details';
-import type { TransferInputCurrency } from '@app/store/persistent-state/last-transfer-choice';
 import { act, renderHook } from '@testing-library/react-native';
 
 const field = (id: ConvertInputType, formattedAmount: string) => ({
@@ -27,9 +26,7 @@ const formattedValues = {
 
 type Props = {
   overlaysReady: boolean;
-  fromCurrency: WalletCurrency | undefined;
-  lastInputCurrency?: TransferInputCurrency;
-  isCurrencyVisible?: boolean;
+  initialId: ConvertInputType | undefined;
   inputFormattedValues?: InputValues | null;
 };
 
@@ -38,18 +35,10 @@ const setFocusedInputValues = jest.fn();
 
 const renderFocus = (initialProps: Props) =>
   renderHook(
-    ({
-      overlaysReady,
-      fromCurrency,
-      lastInputCurrency,
-      isCurrencyVisible = false,
-      inputFormattedValues = null,
-    }: Props) =>
+    ({ overlaysReady, initialId, inputFormattedValues = null }: Props) =>
       useInitialTransferFocus({
         overlaysReady,
-        isCurrencyVisible,
-        fromCurrency,
-        lastInputCurrency,
+        initialId,
         inputFormattedValues,
         inputValues,
         focusPhysically,
@@ -71,15 +60,15 @@ describe('useInitialTransferFocus', () => {
   it('waits for the overlays and the direction before focusing anything', async () => {
     const { rerender } = await renderFocus({
       overlaysReady: false,
-      fromCurrency: WalletCurrency.Btc,
+      initialId: ConvertInputType.FROM,
     });
-    await rerender({ overlaysReady: true, fromCurrency: undefined });
+    await rerender({ overlaysReady: true, initialId: undefined });
 
     expect(setFocusedInputValues).not.toHaveBeenCalled();
   });
 
-  it('focuses the From field by default, from its raw values before any are formatted', async () => {
-    await renderFocus({ overlaysReady: true, fromCurrency: WalletCurrency.Btc });
+  it('focuses a wallet field from its raw values before any are formatted', async () => {
+    await renderFocus({ overlaysReady: true, initialId: ConvertInputType.FROM });
 
     expect(setFocusedInputValues).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -95,11 +84,10 @@ describe('useInitialTransferFocus', () => {
     expect(focusPhysically).toHaveBeenCalledWith(ConvertInputType.FROM);
   });
 
-  it('focuses the field in the last-typed currency, from its formatted values', async () => {
+  it('focuses a wallet field from its formatted values once they exist', async () => {
     await renderFocus({
       overlaysReady: true,
-      fromCurrency: WalletCurrency.Btc,
-      lastInputCurrency: WalletCurrency.Usd,
+      initialId: ConvertInputType.TO,
       inputFormattedValues: formattedValues,
     });
 
@@ -113,11 +101,7 @@ describe('useInitialTransferFocus', () => {
   });
 
   it('raises no keyboard for the display currency field', async () => {
-    await renderFocus({
-      overlaysReady: true,
-      fromCurrency: WalletCurrency.Btc,
-      isCurrencyVisible: true,
-    });
+    await renderFocus({ overlaysReady: true, initialId: ConvertInputType.CURRENCY });
 
     expect(setFocusedInputValues).toHaveBeenCalledWith(
       expect.objectContaining({ id: ConvertInputType.CURRENCY }),
@@ -131,11 +115,11 @@ describe('useInitialTransferFocus', () => {
   it('focuses only once, whatever changes after', async () => {
     const { rerender } = await renderFocus({
       overlaysReady: true,
-      fromCurrency: WalletCurrency.Btc,
+      initialId: ConvertInputType.FROM,
     });
     await rerender({
       overlaysReady: true,
-      fromCurrency: WalletCurrency.Usd,
+      initialId: ConvertInputType.TO,
       inputFormattedValues: formattedValues,
     });
 

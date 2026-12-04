@@ -34,8 +34,6 @@ import { AccountType } from '@app/types/wallet';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
-import { StyleSheet } from 'react-native';
-import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 type RowProps = React.ComponentProps<typeof WalletAmountRow>;
 type ToggleProps = React.ComponentProps<typeof WalletToggleButton>;
@@ -326,19 +324,6 @@ const nextDisabled = () => screen.getByTestId('next-button').props.accessibility
 
 const errorText = () => screen.getByTestId('amount-field-error').props.children;
 
-/** Walks up from a row stub to the animated row that owns its onLayout handler. */
-const animatedRowOf = (testID: string): ReactTestInstance => {
-  let node: ReactTestInstance | null = screen.getByTestId(testID);
-  while (node && !node.props.onLayout) node = node.parent;
-  if (!node) throw new Error(`no layout owner for ${testID}`);
-  return node;
-};
-
-const layout = async (testID: string, height: number) =>
-  fireEvent(screen.getByTestId(testID), 'layout', {
-    nativeEvent: { layout: { x: 0, y: 0, width: 300, height } },
-  });
-
 beforeEach(() => {
   jest.clearAllMocks();
   jest.useFakeTimers();
@@ -446,29 +431,6 @@ describe('ConversionDetailsScreen wallet loading', () => {
     // Looks off: the convert state keeps the old wallets, so the rows stay up with NaN balances.
     expect(screen.getByTestId('from-balance').props.children).toBe('BTC:NaN|display:BTC:NaN');
     expect(screen.getByTestId('to-balance').props.children).toBe('USD:NaN|none');
-  });
-});
-
-describe('ConversionDetailsScreen row heights', () => {
-  it('gives both rows the taller measured height as their minimum', async () => {
-    await renderScreen();
-
-    expect(StyleSheet.flatten(animatedRowOf('from-row').props.style).minHeight).toBe(undefined);
-
-    await act(async () => {
-      await layout('from-row', 40);
-      await layout('to-row', 60);
-    });
-
-    expect(StyleSheet.flatten(animatedRowOf('from-row').props.style).minHeight).toBe(60);
-    expect(StyleSheet.flatten(animatedRowOf('to-row').props.style).minHeight).toBe(60);
-
-    await act(async () => {
-      await layout('to-row', 60);
-      await layout('from-row', 80);
-    });
-
-    expect(StyleSheet.flatten(animatedRowOf('to-row').props.style).minHeight).toBe(80);
   });
 });
 

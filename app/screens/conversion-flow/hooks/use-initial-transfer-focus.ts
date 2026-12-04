@@ -1,11 +1,8 @@
 import { ConvertInputType } from '@app/components/transfer-amount-input';
-import type { WalletCurrency } from '@app/graphql/generated';
-import { resolveInitialTransferInput } from '@app/screens/conversion-flow/initial-transfer-input';
 import type {
   InputField,
   InputValues,
 } from '@app/screens/conversion-flow/use-convert-money-details';
-import type { TransferInputCurrency } from '@app/store/persistent-state/last-transfer-choice';
 import { useEffect, useRef } from 'react';
 
 const INPUT_KEY = {
@@ -16,9 +13,8 @@ const INPUT_KEY = {
 
 type Params = {
   overlaysReady: boolean;
-  isCurrencyVisible: boolean;
-  fromCurrency: WalletCurrency | undefined;
-  lastInputCurrency: TransferInputCurrency | undefined;
+  /** From resolveInitialTransferInput; undefined until the direction is known. */
+  initialId: ConvertInputType | undefined;
   inputFormattedValues: InputValues | null;
   inputValues: InputValues;
   focusPhysically: (id: InputField['id']) => void;
@@ -27,13 +23,13 @@ type Params = {
 
 /**
  * Focuses the first amount field once the overlays are ready and the direction is known:
- * the one in the currency the user last typed in, otherwise the screen's default.
+ * the one in the currency the user last typed in, otherwise the screen's default. The
+ * screen draws that input highlighted until then from its own focus state, which render
+ * can read where this hook's ref could not.
  */
 export const useInitialTransferFocus = ({
   overlaysReady,
-  isCurrencyVisible,
-  fromCurrency,
-  lastInputCurrency,
+  initialId,
   inputFormattedValues,
   inputValues,
   focusPhysically,
@@ -42,13 +38,8 @@ export const useInitialTransferFocus = ({
   const hadInitialFocus = useRef(false);
 
   useEffect(() => {
-    if (hadInitialFocus.current || !overlaysReady || !fromCurrency) return;
+    if (hadInitialFocus.current || !overlaysReady || !initialId) return;
 
-    const initialId = resolveInitialTransferInput({
-      lastInputCurrency,
-      isCurrencyVisible,
-      fromCurrency,
-    });
     const key = INPUT_KEY[initialId];
 
     setFocusedInputValues({
@@ -65,9 +56,7 @@ export const useInitialTransferFocus = ({
     hadInitialFocus.current = true;
   }, [
     overlaysReady,
-    isCurrencyVisible,
-    fromCurrency,
-    lastInputCurrency,
+    initialId,
     inputFormattedValues,
     inputValues,
     focusPhysically,

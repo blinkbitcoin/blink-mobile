@@ -3,7 +3,7 @@ import { WalletCurrency } from '@app/graphql/generated';
 import type { InputRef } from '@app/types/themed-input.types';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
-import type { Text as ReactNativeText } from 'react-native';
+import { type Text as ReactNativeText, StyleSheet } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => {
   const React = jest.requireActual<typeof import('react')>('react');
@@ -170,6 +170,36 @@ describe('WalletAmountRow', () => {
     );
 
     expect(queryByText(/~/)).toBeNull();
+  });
+
+  it('keeps an invisible secondary line when there is no secondary balance', async () => {
+    const { getByTestId } = await render(
+      <WalletAmountRow
+        inputRef={mockInputRef}
+        value="100"
+        placeholder="0"
+        selection={{ start: 0, end: 0 }}
+        isLocked={false}
+        onOverlayPress={mockOnOverlayPress}
+        onFocus={mockOnFocus}
+        currency={WalletCurrency.Usd}
+        balancePrimary="$1.00"
+        balanceSecondary={null}
+      />,
+    );
+
+    const placeholder = getByTestId('wallet-amount-row-secondary-placeholder', {
+      includeHiddenElements: true,
+    });
+    expect(placeholder.props).toMatchObject({
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no',
+    });
+    expect(StyleSheet.flatten(placeholder.props.style)).toMatchObject({
+      opacity: 0,
+      fontSize: 10,
+      lineHeight: 14,
+    });
   });
 
   it('renders placeholder when value is empty', async () => {
