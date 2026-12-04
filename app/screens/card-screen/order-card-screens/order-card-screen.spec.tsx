@@ -220,7 +220,6 @@ describe('OrderCardScreen', () => {
       refetch: jest.fn(),
     });
     mockUseCardActivation.mockReturnValue({
-      isPending: false,
       showOrderPlaced: mockShowOrderPlaced,
     });
     mockUseShippingAddressData.mockReturnValue({
@@ -398,7 +397,7 @@ describe('OrderCardScreen', () => {
       expect(getByText('Place order')).toBeTruthy();
     });
 
-    it('calls createCard and navigates to status screen on submit', async () => {
+    it('calls createCard and hands the confirmation to the card activation on submit', async () => {
       const { getByText } = await render(
         <ContextForScreen>
           <OrderCardScreen />
@@ -421,7 +420,7 @@ describe('OrderCardScreen', () => {
         shippingAddress: { ...mockTypedAddress, phoneNumber: '+1234567890' },
       });
 
-      expect(mockReplace).toHaveBeenCalledWith('cardStatusScreen', {
+      expect(mockShowOrderPlaced).toHaveBeenCalledWith({
         title: 'Your physical card is on the way!',
         subtitle: 'Order for delivery of your Blink Card has been submitted.',
         buttonLabel: 'Create PIN',
@@ -432,11 +431,13 @@ describe('OrderCardScreen', () => {
         lastFour: '1234',
         cardId: 'new-card',
       });
+      expect(mockReplace).not.toHaveBeenCalled();
     });
 
-    it('hands the confirmation to the card activation while it runs', async () => {
+    it("hands the confirmation over while the activation's first read is out", async () => {
       mockUseCardActivation.mockReturnValue({
-        isPending: true,
+        isPending: false,
+        isWaiting: true,
         showOrderPlaced: mockShowOrderPlaced,
       });
       const { getByText } = render(
@@ -513,7 +514,7 @@ describe('OrderCardScreen', () => {
         await fireEvent.press(getByText('Place order'));
       });
 
-      expect(mockReplace).toHaveBeenCalledTimes(1);
+      expect(mockShowOrderPlaced).toHaveBeenCalledTimes(1);
     });
   });
 
