@@ -5,9 +5,13 @@ import { act, renderHook } from '@testing-library/react-native';
 import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
 const mockMutate = jest.fn();
+const mockUseCardCreateMutation = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
   CardType: { Physical: 'PHYSICAL' },
-  useCardCreateMutation: () => [mockMutate, { loading: false }],
+  useCardCreateMutation: (options: object) => {
+    mockUseCardCreateMutation(options);
+    return [mockMutate, { loading: false }];
+  },
 }));
 
 jest.mock('@app/graphql/utils', () => ({
@@ -84,6 +88,14 @@ describe('useCreateCard', () => {
           shippingAddress: mockShippingAddress,
         },
       },
+    });
+  });
+
+  it('reads the cards and the activation again once the order lands', () => {
+    renderHook(() => useCreateCard());
+
+    expect(mockUseCardCreateMutation).toHaveBeenCalledWith({
+      refetchQueries: ['card', 'cardActivation'],
     });
   });
 
