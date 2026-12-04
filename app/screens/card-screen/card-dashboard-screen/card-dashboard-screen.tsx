@@ -27,7 +27,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { isCardFrozen, isCardUsable } from '../utils/card-display';
+import { isCardFrozen } from '../utils/card-display';
 
 import { useCardFreeze, useCardTransactions } from './hooks';
 
@@ -51,7 +51,7 @@ const CardDashboardScreenContent: React.FC = () => {
     theme: { colors },
   } = useTheme();
 
-  const { card, loading: cardLoading, error: cardError } = useCardData();
+  const { card, usableCard, loading: cardLoading, error: cardError } = useCardData();
   const { balancePrimary, balanceSecondary, error: balanceError } = useCardBalance({ skip: !card });
   const {
     transactions,
@@ -179,8 +179,7 @@ const CardDashboardScreenContent: React.FC = () => {
 
   if (!card) return <EmptyScreen message={LL.CardFlow.CardDashboard.noCardAvailable()} />;
 
-  if (!isCardUsable(card.status))
-    return <EmptyScreen message={LL.CardFlow.CardDashboard.cardNotUsable()} />;
+  if (!usableCard) return <EmptyScreen message={LL.CardFlow.CardDashboard.cardNotUsable()} />;
 
   const cardNumber = card.lastFour;
   const isFrozen = isCardFrozen(card.status);

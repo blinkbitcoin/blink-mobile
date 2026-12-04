@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 import { ApplicationStatus, CardType, useCardQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { activationCards } from '@app/utils/card-activation';
+import { activationCards, isCardUsable } from '@app/utils/card-activation';
 
 gql`
   query card {
@@ -44,7 +44,12 @@ export const useCardData = ({ skip = false }: { skip?: boolean } = {}) => {
   const account = data?.me?.defaultAccount;
 
   const cards = account?.cards;
-  const card = cards?.[0];
+  /** The card the member pays with, the one Home's Card line and the card screens show:
+   *  the newest usable one, so a newer row blink-card gave up on, or a physical card
+   *  still waiting for its PIN, never hides it. */
+  const usableCard = cards?.find(({ status }) => isCardUsable(status));
+  /** With no usable card, the newest one, so the card screens can say it can't be used. */
+  const card = usableCard ?? cards?.[0];
   /** A failed order or a canceled card is no card to hold or to set a PIN on. */
   const liveCards = activationCards(cards ?? []);
   const hasPhysicalCard = liveCards.some((c) => c.cardType === CardType.Physical);
@@ -58,6 +63,7 @@ export const useCardData = ({ skip = false }: { skip?: boolean } = {}) => {
 
   return {
     card,
+    usableCard,
     cards,
     pinCard,
     hasPhysicalCard,

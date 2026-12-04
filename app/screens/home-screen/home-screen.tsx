@@ -78,7 +78,6 @@ import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 /** Deep import on purpose: keeps the migration hooks barrel out of the home graph. */
 import { useWindDownHomeNudges } from '@app/screens/account-migration/hooks/use-wind-down-home-nudges';
-import { isCardUsable } from '@app/screens/card-screen/utils/card-display';
 import { StableTokenConvertToBtcModal } from '@app/screens/conversion-flow/stable-token-convert-to-btc-modal';
 import { useTwoFactorSessionPrompt } from '@app/screens/home-screen/hooks/use-two-factor-session-prompt';
 import { StaleCloudBundleBulletin } from '@app/self-custodial/components/stale-cloud-bundle-bulletin';
@@ -356,15 +355,15 @@ export const HomeScreen: React.FC = () => {
    *  card to its own total. */
   const isCardQueryEnabled = isCardBackendAvailable && !isSelfCustodial;
   const {
-    cards: homeCards,
+    usableCard: homeCard,
     hasLoaded: hasCardDataLoaded,
     loading: cardDataLoading,
     error: cardDataError,
     refetch: refetchCardData,
   } = useCardData({ skip: !isCardQueryEnabled });
-  /** The newest card the member can pay with: a physical card ordered on top, still
-   *  waiting for its PIN, keeps the Card line and its way back into the activation. */
-  const homeCard = homeCards?.find(({ status }) => isCardUsable(status));
+  /** The card the member pays with, the one the card screens show too: a physical card
+   *  ordered on top, still waiting for its PIN, keeps the Card line and its way back into
+   *  the activation. */
   const showCardRow = homeCard !== undefined;
   const {
     availableSats: cardBalanceSats,
