@@ -57,6 +57,10 @@ jest.mock('@app/graphql/hide-amount-component', () => ({
 jest.mock('@app/graphql/messaging', () => ({ MessagingContainer: () => null }));
 jest.mock('@app/graphql/analytics', () => ({ AnalyticsContainer: () => null }));
 jest.mock('@app/graphql/generated', () => ({ useRealtimePriceQuery: jest.fn() }));
+const mockUsePhoneLanguageSync = jest.fn();
+jest.mock('@app/hooks/use-phone-language-sync', () => ({
+  usePhoneLanguageSync: () => mockUsePhoneLanguageSync(),
+}));
 jest.mock('@app/hooks/use-effective-language', () => ({
   useEffectiveLanguage: () => ({ language: 'en' }),
 }));
@@ -208,5 +212,23 @@ describe('BlinkClient cache persistence', () => {
     await unmount();
 
     expect(mockBuilds[0].retire).toHaveBeenCalled();
+  });
+});
+
+describe('BlinkClient language', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    mockToken = '';
+    mockBuilds.length = 0;
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it("keeps core's copy of the phone's language in step while it shows the app", async () => {
+    const { findByText } = await renderClient();
+
+    expect(await findByText('app')).toBeTruthy();
+    expect(mockUsePhoneLanguageSync).toHaveBeenCalled();
   });
 });

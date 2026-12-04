@@ -82,6 +82,10 @@ jest.mock('@app/hooks/use-account-registry', () => ({
 jest.mock('@app/hooks/use-effective-language', () => ({
   useEffectiveLanguage: () => ({ language: mockLanguage }),
 }));
+const mockUsePhoneLanguageSync = jest.fn();
+jest.mock('@app/hooks/use-phone-language-sync', () => ({
+  usePhoneLanguageSync: () => mockUsePhoneLanguageSync(),
+}));
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({ locale: 'en', setLocale: mockSetLocale }),
 }));
