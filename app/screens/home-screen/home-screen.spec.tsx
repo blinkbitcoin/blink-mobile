@@ -3,6 +3,7 @@ import {
   AccountLevel,
   BulletinsDocument,
   CardStatus,
+  CardType,
   HomeAuthedDocument,
   HomeUnauthedDocument,
   Network,
@@ -292,8 +293,9 @@ jest.mock('@app/config/feature-flags-context', () => {
 let mockIsAnonMode = false;
 let mockIsTokenMissing = false;
 
+const mockResumeCardActivation = jest.fn();
 jest.mock('@app/hooks/use-card-activation', () => ({
-  useCardActivation: () => ({ resume: jest.fn() }),
+  useCardActivation: () => ({ resume: mockResumeCardActivation }),
 }));
 
 jest.mock('@app/hooks/use-transfer-blocked', () => ({
@@ -361,7 +363,7 @@ let mockIsRestrictedRegionEvaluationPending = false;
 let mockCanShowUpgradeModal = false;
 /** Unset keeps the real hook's answer; a spec sets it to price Home off an old rate. */
 let mockPriceFreshness: string | undefined;
-let mockHomeCard: { id: string; status: CardStatus } | undefined;
+let mockHomeCards: { id: string; status: CardStatus; cardType?: CardType }[] | undefined;
 let mockHomeCardLoaded = false;
 let mockHomeCardLoading = false;
 let mockHomeCardError: Error | undefined;
@@ -371,7 +373,7 @@ let mockBlinkInstanceId: string | undefined;
 const mockRefetchCardData = jest.fn();
 const mockRefetchCardBalance = jest.fn();
 const mockUseCardData = jest.fn((_options: { skip?: boolean }) => ({
-  card: mockHomeCard,
+  cards: mockHomeCards,
   hasLoaded: mockHomeCardLoaded,
   loading: mockHomeCardLoading,
   error: mockHomeCardError,
@@ -1279,7 +1281,7 @@ const resetHomeScreenMocks = () => {
   mockIsRestrictedRegion = false;
   mockIsRestrictedRegionEvaluationPending = false;
   mockCanShowUpgradeModal = false;
-  mockHomeCard = undefined;
+  mockHomeCards = undefined;
   mockHomeCardLoaded = false;
   mockHomeCardLoading = false;
   mockHomeCardError = undefined;
@@ -2515,7 +2517,7 @@ describe('HomeScreen card account', () => {
     );
 
   it('lists a usable card as another account with its balance', async () => {
-    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
     mockHomeCardBalanceSats = 50_000;
 
     const { getByTestId } = await renderHome();
@@ -2524,6 +2526,28 @@ describe('HomeScreen card account', () => {
     const cardBalance = getByTestId('card-balance', { includeHiddenElements: true });
     expect(cardBalance.props.children).toBe('50,000 SAT');
     expect(getByTestId('balance-value', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('keeps the Card line and the way back into the activation while a physical card ordered on top waits for its PIN', async () => {
+    mockHomeCards = [
+      {
+        id: 'card-physical',
+        status: CardStatus.NotActivated,
+        cardType: CardType.Physical,
+      },
+      { id: 'card-virtual', status: CardStatus.Active, cardType: CardType.Virtual },
+    ];
+    mockHomeCardBalanceSats = 50_000;
+
+    const { getByTestId } = renderHome();
+    await flushEffects();
+
+    const cardBalance = getByTestId('card-balance', { includeHiddenElements: true });
+    expect(cardBalance.props.children).toBe('50,000 SAT');
+    await act(async () => {
+      fireEvent.press(cardBalance);
+    });
+    expect(mockResumeCardActivation).toHaveBeenCalledTimes(1);
   });
 
   it('holds the total back while the card itself loads', async () => {
@@ -2543,7 +2567,7 @@ describe('HomeScreen card account', () => {
   });
 
   it('holds the card row and the total back while the card balance loads', async () => {
-    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
     mockHomeCardBalanceSats = undefined;
 
     const { queryByTestId } = await renderHome();
@@ -2554,7 +2578,7 @@ describe('HomeScreen card account', () => {
   });
 
   it('shows the card balance error instead of a zero balance', async () => {
-    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
     mockHomeCardBalanceSats = undefined;
     mockHomeCardBalanceError = networkFailure('card balance unavailable');
 
@@ -2567,7 +2591,7 @@ describe('HomeScreen card account', () => {
   });
 
   it('keeps a known card balance even when a later poll fails', async () => {
-    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
     mockHomeCardBalanceSats = 50_000;
     mockHomeCardBalanceError = networkFailure('card balance unavailable');
 
@@ -2590,7 +2614,7 @@ describe('HomeScreen card account', () => {
 
   it('keeps a card already on hand when a later card lookup fails', async () => {
     mockHomeCardLoaded = true;
-    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
     mockHomeCardBalanceSats = 50_000;
     mockHomeCardError = networkFailure('card unavailable');
 
@@ -2657,7 +2681,7 @@ describe('HomeScreen card account', () => {
 
     it('asks for the card and its balance again on Staging', async () => {
       mockBlinkInstanceId = 'Staging';
-      mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+      mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
       mockHomeCardBalanceSats = 50_000;
 
       await pull();
@@ -2668,7 +2692,7 @@ describe('HomeScreen card account', () => {
 
     it('keeps the spinner until the card balance comes back', async () => {
       mockBlinkInstanceId = 'Staging';
-      mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+      mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
       mockHomeCardBalanceSats = 50_000;
       let resolveCardBalance: (value: undefined) => void = () => {};
       mockRefetchCardBalance.mockReturnValueOnce(
@@ -2695,7 +2719,7 @@ describe('HomeScreen card account', () => {
 
     it('keeps the spinner for the card balance even when the card refetch fails', async () => {
       mockBlinkInstanceId = 'Staging';
-      mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+      mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
       mockHomeCardBalanceSats = 50_000;
       mockRefetchCardData.mockRejectedValueOnce(new Error('card unavailable'));
       let resolveCardBalance: (value: undefined) => void = () => {};
@@ -2723,7 +2747,7 @@ describe('HomeScreen card account', () => {
 
     it('does not ask for the balance of a card that is not usable', async () => {
       mockBlinkInstanceId = 'Staging';
-      mockHomeCard = { id: 'card-1', status: CardStatus.Canceled };
+      mockHomeCards = [{ id: 'card-1', status: CardStatus.Canceled }];
 
       await pull();
 
@@ -2732,7 +2756,7 @@ describe('HomeScreen card account', () => {
     });
 
     it('leaves the card alone off Staging', async () => {
-      mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+      mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
       mockHomeCardBalanceSats = 50_000;
 
       await pull();
@@ -2744,7 +2768,7 @@ describe('HomeScreen card account', () => {
     it('leaves the card alone in a self-custodial session', async () => {
       mockBlinkInstanceId = 'Staging';
       mockActiveWalletOverride = selfCustodialReadyWalletOverride(0);
-      mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+      mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
       mockHomeCardBalanceSats = 50_000;
 
       await pull();
@@ -2760,7 +2784,7 @@ describe('HomeScreen card account', () => {
     await flushEffects();
     expect(mockUseCardBalance).toHaveBeenLastCalledWith({ skip: true });
 
-    mockHomeCard = { id: 'card-1', status: CardStatus.Canceled };
+    mockHomeCards = [{ id: 'card-1', status: CardStatus.Canceled }];
     await rerender(
       <ContextForScreen>
         <HomeScreen />
@@ -2769,7 +2793,7 @@ describe('HomeScreen card account', () => {
     await flushEffects();
     expect(mockUseCardBalance).toHaveBeenLastCalledWith({ skip: true });
 
-    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
     await rerender(
       <ContextForScreen>
         <HomeScreen />
@@ -2780,7 +2804,7 @@ describe('HomeScreen card account', () => {
   });
 
   it('leaves a card that is not usable out of the accounts', async () => {
-    mockHomeCard = { id: 'card-1', status: CardStatus.Canceled };
+    mockHomeCards = [{ id: 'card-1', status: CardStatus.Canceled }];
 
     const { queryByTestId } = await renderHome();
     await flushEffects();
@@ -4587,7 +4611,7 @@ describe('HomeScreen header and actions', () => {
   });
 
   it('passes a usable card to the wallet overview as another account', async () => {
-    mockHomeCard = { id: 'card-1', status: CardStatus.Active };
+    mockHomeCards = [{ id: 'card-1', status: CardStatus.Active }];
     mockHomeCardBalanceSats = 50_000;
 
     const { container } = await render(
@@ -4605,7 +4629,7 @@ describe('HomeScreen header and actions', () => {
   });
 
   it('leaves a canceled card out of the accounts the wallet overview lists', async () => {
-    mockHomeCard = { id: 'card-1', status: CardStatus.Canceled };
+    mockHomeCards = [{ id: 'card-1', status: CardStatus.Canceled }];
 
     const { container } = await render(
       <ContextForScreen>
