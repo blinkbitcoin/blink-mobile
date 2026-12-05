@@ -65,7 +65,7 @@ import { ETA_MINUTES } from './hooks/use-onchain-fee-tiers';
 import { useReviewErrorSheet } from './hooks/use-review-error-sheet';
 import { useSendFailureCopy } from './hooks/use-send-failure-copy';
 import { useSendBalances } from './hooks/use-send-wallets';
-import type { PaymentSendExtraInfo } from './payment-details/index.types';
+import type { PaymentDetailType, PaymentSendExtraInfo } from './payment-details/index.types';
 import { PaymentErrorActions } from './payment-error-actions';
 import { DollarSendSheets, useDollarSendSheets } from './review/dollar-send-sheets';
 import { ReviewHighFeeSheet } from './review/review-high-fee-sheet';
@@ -198,6 +198,22 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
     (params: RootStackParamList['sendBitcoinCompleted']) =>
       navigation.dispatch((state) => {
         const routes = [{ name: 'Primary' }, { name: 'sendBitcoinCompleted', params }];
+        return CommonActions.reset({
+          ...state,
+          routes,
+          index: routes.length - 1,
+        });
+      }),
+    [navigation],
+  );
+
+  const resetToPending = React.useCallback(
+    (paymentType: PaymentDetailType) =>
+      navigation.dispatch((state) => {
+        const routes = [
+          { name: 'Primary' },
+          { name: 'sendBitcoinPending', params: { paymentType } },
+        ];
         return CommonActions.reset({
           ...state,
           routes,
@@ -393,8 +409,7 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
 
       if (usedAmountSlider) markAmountSliderLearned();
       /** A payment that landed plays Sent in place and holds there until the sender opens
-       *  the receipt or closes; the receipt then skips its own success icon. Pending keeps
-       *  today's screen until its design lands. */
+       *  the receipt or closes; the receipt then skips its own success icon. */
       if (isSuccess) {
         haptics.success();
         saveContact();
@@ -416,13 +431,24 @@ const SendBitcoinConfirmationScreen: React.FC<Props> = ({ route }) => {
         return;
       }
 
-      /** Pending: no success haptic, no Sent, and no reset once the sender has left. */
-      if (isMountedRef.current || isRouteLive()) resetToCompleted(params);
+      /** Pending is not a success: no success haptic, no Sent, and no reset once the
+       *  sender has left. A send queued for the mempool keeps the receipt's countdown; any
+       *  other pending send gets the pending screen, which shows no receipt for a payment
+       *  that may still fail. That is a Lightning payment slower than it should be, or an
+       *  on-chain one a retry found unconfirmed, which comes back with no estimate. */
+      if (isMountedRef.current || isRouteLive()) {
+        if (params.arrivalAtMempoolEstimate) {
+          resetToCompleted(params);
+        } else {
+          resetToPending(paymentType);
+        }
+      }
       saveContact();
     },
     [
       playSent,
       resetToCompleted,
+      resetToPending,
       holdSettledSend,
       isRouteLive,
       usedAmountSlider,

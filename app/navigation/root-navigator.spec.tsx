@@ -274,6 +274,9 @@ jest.mock('@app/screens/redeem-lnurl-withdrawal-screen/redeem-bitcoin-result-scr
 jest.mock('@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen', () =>
   mockStubModule([], 'SendBitcoinCompletedScreen'),
 );
+jest.mock('@app/screens/send-bitcoin-screen/send-bitcoin-pending-screen', () =>
+  mockStubModule([], 'SendBitcoinPendingScreen'),
+);
 jest.mock('@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-screen', () =>
   mockStubModule([], 'SendBitcoinConfirmationScreen'),
 );
@@ -657,7 +660,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialOperatorUnreachable');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(126);
+    expect(names).toHaveLength(127);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -673,6 +676,8 @@ describe('RootStack', () => {
       sendBitcoinDetails: { headerShown: false },
       merchantSelection: { title: LL.MerchantSelectionScreen.title() },
       sendBitcoinConfirmation: { headerShown: false },
+      // The busy-state screen for a pending send: no bar and no swipe back into the send.
+      sendBitcoinPending: { headerShown: false, gestureEnabled: false },
       receiveBitcoin: { title: LL.ReceiveScreen.title() },
       setLightningAddress: { title: LL.SetAddressModal.mainTitle() },
       redeemBitcoinDetail: { title: LL.RedeemBitcoinScreen.title() },
@@ -1358,6 +1363,11 @@ describe('route wiring', () => {
     [
       'sendBitcoinCompleted',
       '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen',
+      'default',
+    ],
+    [
+      'sendBitcoinPending',
+      '@app/screens/send-bitcoin-screen/send-bitcoin-pending-screen',
       'default',
     ],
     [

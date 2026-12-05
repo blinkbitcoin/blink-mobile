@@ -126,6 +126,7 @@ import SendBitcoinCompletedScreen from '@app/screens/send-bitcoin-screen/send-bi
 import { SendBitcoinConfirmationGated } from '@app/screens/send-bitcoin-screen/send-bitcoin-confirmation-gated';
 import SendBitcoinDestinationScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-destination-screen';
 import SendBitcoinDetailsScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-details-screen';
+import SendBitcoinPendingScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-pending-screen';
 import { AccountScreen, SwitchAccount } from '@app/screens/settings-screen/account';
 import { ApiKeyCreateScreen } from '@app/screens/settings-screen/api/api-key-create-screen';
 import { ApiScreen } from '@app/screens/settings-screen/api-screen';
@@ -583,6 +584,11 @@ export const RootStack = () => {
           // Sent already played on review, so the receipt replaces it in one cut.
           animation: route.params.hasShownSuccess ? 'none' : 'default',
         })}
+      />
+      <RootNavigator.Screen
+        name="sendBitcoinPending"
+        component={SendBitcoinPendingScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
       />
       <RootNavigator.Screen
         name="receiveBitcoin"

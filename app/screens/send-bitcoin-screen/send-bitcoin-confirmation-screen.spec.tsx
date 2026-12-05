@@ -870,7 +870,19 @@ describe('SendBitcoinConfirmationScreen', () => {
       expect(navigationDispatchMock).toHaveBeenCalled();
     });
 
-    it('goes straight to the receipt, with no Sent on review', async () => {
+    const resetRoutes = () => {
+      const reducer = navigationDispatchMock.mock.calls
+        .map(([action]) => action)
+        .find((action) => typeof action === 'function');
+      if (!reducer) throw new Error('no reset was dispatched');
+      return (
+        reducer({ key: 'root', index: 2, routes: [] }) as {
+          payload: { routes: { name: string; params?: unknown }[] };
+        }
+      ).payload.routes;
+    };
+
+    it('goes straight to the pending screen over Home, with no Sent and no receipt', async () => {
       await sendPending();
 
       expect(
@@ -880,6 +892,75 @@ describe('SendBitcoinConfirmationScreen', () => {
         PaymentDetailsLightning.createLnurlPaymentDetails(defaultLightningParams).destination,
       );
       expect(navigationDispatchMock).toHaveBeenCalledTimes(1);
+      expect(resetRoutes().map(({ name }) => name)).toEqual(['Primary', 'sendBitcoinPending']);
+      expect(resetRoutes()[1].params).toEqual({ paymentType: 'lnurl' });
+    });
+
+    /** An earlier attempt of the same on-chain send that a retry finds unconfirmed comes
+     *  back PENDING with no estimate: it gets the pending screen, told the rail. */
+    it('tells the pending screen an on-chain send found unconfirmed is on-chain', async () => {
+      sendPaymentMock.mockResolvedValueOnce({ status: 'PENDING' });
+
+      await render(
+        <ContextForScreen>
+          <LightningLnURL
+            route={{
+              key: 'sendBitcoinConfirmationScreen',
+              name: 'sendBitcoinConfirmation',
+              params: {
+                paymentDetail:
+                  PaymentDetailsOnchain.createAmountOnchainPaymentDetails<WalletCurrency>({
+                    address: 'bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297',
+                    destinationSpecifiedAmount: toBtcMoneyAmount(10000),
+                    convertMoneyAmount: convertMoneyAmountMock,
+                    sendingWalletDescriptor: btcSendingWalletDescriptor,
+                  }),
+              },
+            }}
+          />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {
+        await fireEvent.press(screen.getByTestId('slider'));
+      });
+
+      const routes = resetRoutes();
+      expect(routes.map(({ name }) => name)).toEqual(['Primary', 'sendBitcoinPending']);
+      expect(routes[1].params).toEqual({ paymentType: 'onchain' });
+    });
+
+    it("keeps the receipt's mempool countdown for a send queued for the mempool", async () => {
+      const { createLnurlPaymentDetails } = PaymentDetailsLightning;
+      sendPaymentMock.mockResolvedValueOnce({
+        status: 'PENDING',
+        extraInfo: { arrivalAtMempoolEstimate: 1_700_000_000 },
+      });
+
+      await render(
+        <ContextForScreen>
+          <LightningLnURL
+            route={{
+              key: 'sendBitcoinConfirmationScreen',
+              name: 'sendBitcoinConfirmation',
+              params: {
+                paymentDetail: createLnurlPaymentDetails(defaultLightningParams),
+              },
+            }}
+          />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {
+        await fireEvent.press(screen.getByTestId('slider'));
+      });
+
+      const routes = resetRoutes();
+      expect(routes.map(({ name }) => name)).toEqual(['Primary', 'sendBitcoinCompleted']);
+      expect(routes[1].params).toMatchObject({
+        status: 'PENDING',
+        arrivalAtMempoolEstimate: 1_700_000_000,
+      });
     });
 
     it('still reaches its outcome when saving the contact fails', async () => {
@@ -2976,11 +3057,13 @@ describe('SendBitcoinConfirmationScreen — outcomes and labels', () => {
     // The receipt prints the recipient in full; it wraps rather than being cut.
     it('hands a long non-intraledger destination to the receipt in full', async () => {
       const destination = `bc1q${'a'.repeat(60)}`;
-      sendPaymentMock.mockResolvedValueOnce({ status: 'PENDING' });
+      sendPaymentMock.mockResolvedValueOnce({ status: 'SUCCESS' });
       await renderDetail(
         intraledgerDetail({ paymentType: 'onchain', destination } as Partial<Detail>),
       );
-      await swipe();
+      // A pending send with no mempool estimate gets the pending screen, not the receipt,
+      // so this one lands: Sent plays first and the receipt opens from it.
+      await slideAndOpenReceipt();
 
       expect(completedParams().destination).toBe(destination);
     });
@@ -5274,7 +5357,7 @@ describe('a settled self-custodial send under the offline gate', () => {
     expect(saveLnAddressContactMock).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the pending receipt when the gate dropped review before pending', async () => {
+  it('opens the pending screen when the gate dropped review before pending', async () => {
     const { view, answer } = await renderLnurlInFlight();
     useActiveWalletMock.mockReturnValue(selfCustodialWallet(ActiveWalletStatus.Offline));
     await view.rerender(
@@ -5294,10 +5377,7 @@ describe('a settled self-custodial send under the offline gate', () => {
     const reset = reducer({ key: 'root', index: 2, routes: [] }) as {
       payload: { routes: { name: string; params?: { status?: string } }[] };
     };
-    expect(reset.payload.routes[1]).toMatchObject({
-      name: 'sendBitcoinCompleted',
-      params: { status: 'PENDING' },
-    });
+    expect(reset.payload.routes[1]).toMatchObject({ name: 'sendBitcoinPending' });
   });
 
   it('keeps Sent when the wallet goes offline during a screen-reader hold', async () => {
