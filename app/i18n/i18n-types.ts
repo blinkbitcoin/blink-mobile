@@ -11874,6 +11874,41 @@ type RootTranslation = {
 				skip: string
 			}
 		}
+		CardBalanceTransfer: {
+			/**
+			 * P​l​e​a​s​e​ ​w​a​i​t​ ​{​s​e​c​o​n​d​s​}​ ​s​e​c​o​n​d​s​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+			 * @param {number} seconds
+			 */
+			waitAndRetry: RequiredParams<'seconds'>
+			/**
+			 * Y​o​u​ ​h​a​v​e​ ​t​o​o​ ​m​a​n​y​ ​t​o​p​-​u​p​s​ ​w​a​i​t​i​n​g​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+			 */
+			tooManyPending: string
+			/**
+			 * Y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​ ​d​o​e​s​n​'​t​ ​c​o​v​e​r​ ​t​h​i​s​ ​a​m​o​u​n​t​.
+			 */
+			insufficient: string
+			/**
+			 * W​e​'​r​e​ ​c​h​e​c​k​i​n​g​ ​t​h​i​s​ ​t​r​a​n​s​f​e​r​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​d​o​e​s​n​'​t​ ​a​r​r​i​v​e​ ​s​o​o​n​.
+			 */
+			inReview: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​a​l​r​e​a​d​y​ ​w​e​n​t​ ​t​h​r​o​u​g​h​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​b​a​l​a​n​c​e​s​ ​b​e​f​o​r​e​ ​y​o​u​ ​m​o​v​e​ ​m​o​r​e​.
+			 */
+			earlierTransferArrived: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​i​s​ ​s​t​i​l​l​ ​b​e​i​n​g​ ​c​o​n​f​i​r​m​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​.
+			 */
+			earlierTransferPending: string
+			/**
+			 * T​h​i​s​ ​t​r​a​n​s​f​e​r​ ​w​a​s​ ​r​e​f​u​s​e​d​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​k​e​e​p​s​ ​h​a​p​p​e​n​i​n​g​.
+			 */
+			refused: string
+			/**
+			 * M​o​v​i​n​g​ ​f​u​n​d​s​ ​o​f​f​ ​y​o​u​r​ ​c​a​r​d​ ​i​s​n​'​t​ ​a​v​a​i​l​a​b​l​e​ ​y​e​t​.
+			 */
+			unavailable: string
+		}
 		ShippingAddress: {
 			/**
 			 * S​h​i​p​p​i​n​g​ ​a​d​d​r​e​s​s
@@ -26507,6 +26542,40 @@ export type TranslationFunctions = {
 				 */
 				skip: () => LocalizedString
 			}
+		}
+		CardBalanceTransfer: {
+			/**
+			 * Please wait {seconds} seconds and try again.
+			 */
+			waitAndRetry: (arg: { seconds: number }) => LocalizedString
+			/**
+			 * You have too many top-ups waiting. Try again later.
+			 */
+			tooManyPending: () => LocalizedString
+			/**
+			 * Your Card Balance doesn't cover this amount.
+			 */
+			insufficient: () => LocalizedString
+			/**
+			 * We're checking this transfer. Contact support if it doesn't arrive soon.
+			 */
+			inReview: () => LocalizedString
+			/**
+			 * Your last transfer already went through. Check your balances before you move more.
+			 */
+			earlierTransferArrived: () => LocalizedString
+			/**
+			 * Your last transfer is still being confirmed. Try again in a few minutes.
+			 */
+			earlierTransferPending: () => LocalizedString
+			/**
+			 * This transfer was refused. Contact support if it keeps happening.
+			 */
+			refused: () => LocalizedString
+			/**
+			 * Moving funds off your card isn't available yet.
+			 */
+			unavailable: () => LocalizedString
 		}
 		ShippingAddress: {
 			/**

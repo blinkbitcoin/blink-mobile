@@ -3571,6 +3571,16 @@
         "skip": "Recargata saltay"
       }
     },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "{seconds} segundokunata suyay, hinaspa wakmanta ruray.",
+      "tooManyPending": "Nisyu recargakunam suyachkan. Qhipaman wakmanta ruray.",
+      "insufficient": "Tarjetaykiq saldonqa manam kay qullqipaq aypanchu.",
+      "inReview": "Kay apachiytam qhawachkayku. Mana pisillapi chayamuptinqa, yanapaqkunawan rimay.",
+      "earlierTransferArrived": "Qhipa apachiyniykiqa ñam chayamurqanña. Astawan apachinaykipaq saldoykikunata qhawariy.",
+      "earlierTransferPending": "Qhipa apachiyniykiqa manaraqmi takyachisqachu. Huk iskay minutomanta yapamanta ruray.",
+      "refused": "Kay apachiyqa mana chaskisqachu karqan. Kutipayaptinqa, yanapaqkunawan rimay.",
+      "unavailable": "Tarjetaykimanta qullqi hurquyqa manaraq kanchu."
+    },
     "ShippingAddress": {
       "title": "Apachina tiyay",
       "firstName": "Ñawpaq suti",

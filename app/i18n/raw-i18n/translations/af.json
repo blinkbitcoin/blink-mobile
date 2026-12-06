@@ -3571,6 +3571,16 @@
         "skip": "Slaan oplaai oor"
       }
     },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Wag asseblief {seconds} sekondes en probeer weer.",
+      "tooManyPending": "Jy het te veel aanvullings wat wag. Probeer later weer.",
+      "insufficient": "Jou kaartsaldo dek nie hierdie bedrag nie.",
+      "inReview": "Ons kontroleer hierdie oordrag. Kontak ondersteuning as dit nie gou aankom nie.",
+      "earlierTransferArrived": "Jou vorige oordrag het reeds deurgegaan. Kyk na jou saldo's voordat jy meer skuif.",
+      "earlierTransferPending": "Jou vorige oordrag word nog bevestig. Probeer weer oor 'n paar minute.",
+      "refused": "Hierdie oordrag is geweier. Kontak ondersteuning as dit aanhou gebeur.",
+      "unavailable": "Om geld van jou kaart af te skuif is nog nie beskikbaar nie."
+    },
     "ShippingAddress": {
       "title": "Afleweringsadres",
       "firstName": "Voornaam",

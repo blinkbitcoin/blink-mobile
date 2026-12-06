@@ -3571,6 +3571,16 @@
         "skip": "Přeskočit dobití"
       }
     },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Počkejte prosím {seconds} sekund a zkuste to znovu.",
+      "tooManyPending": "Máte příliš mnoho čekajících dobití. Zkuste to později.",
+      "insufficient": "Zůstatek karty tuto částku nepokryje.",
+      "inReview": "Tento převod kontrolujeme. Pokud brzy nedorazí, kontaktujte podporu.",
+      "earlierTransferArrived": "Váš poslední převod už proběhl. Než převedete další, zkontrolujte své zůstatky.",
+      "earlierTransferPending": "Váš poslední převod se ještě potvrzuje. Zkuste to znovu za pár minut.",
+      "refused": "Tento převod byl zamítnut. Pokud se to bude opakovat, kontaktujte podporu.",
+      "unavailable": "Přesun peněz z karty zatím není k dispozici."
+    },
     "ShippingAddress": {
       "title": "Doručovací adresa",
       "firstName": "Jméno",
