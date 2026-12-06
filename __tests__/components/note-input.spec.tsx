@@ -97,6 +97,38 @@ describe("NoteInput focus", () => {
   })
 })
 
+describe("NoteInput with its own placeholder", () => {
+  /** A field that is not a note (the transaction's custom label) must not read as one. */
+  it("shows and reads the placeholder instead of Add note", () => {
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable value="" placeholder="Custom label" maxLength={140} />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+    const input = screen.getByTestId("add-note")
+
+    expect(input.props.placeholder).toBe("Custom label")
+    expect(input.props.accessibilityLabel).toBe("Custom label")
+    expect(input.props.maxLength).toBe(140)
+  })
+
+  it("keeps Add note and the 500 cap when the caller sets neither", () => {
+    render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable value="" />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    )
+    const input = screen.getByTestId("add-note")
+
+    expect(input.props.placeholder).toBe("Add note")
+    expect(input.props.maxLength).toBe(500)
+  })
+})
+
 /** iOS lays a single-line input out from its baseline, so a fixed line height pushes the
  *  text below the field's centre; there the font's own metrics set the line. */
 describe("NoteInput text line", () => {
