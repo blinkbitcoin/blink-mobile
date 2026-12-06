@@ -1,4 +1,6 @@
 import { WalletCurrency } from "@app/graphql/generated"
+
+import { PaymentRequestState } from "../payment/index.types"
 import {
   NewOnchainAddressResult,
   type ReceivePaymentRequestState,
@@ -8,8 +10,10 @@ import { useOnChainAddress } from "./use-onchain-address"
 
 type RequestState = ReceivePaymentRequestState
 
+/** `isOnchainFromRequest`: the request brings its own address (a self-custodial
+ *  wallet, or the Card Balance's) instead of the custodial wallet's. */
 export const useOnchainResolver = (
-  isSelfCustodial: boolean,
+  isOnchainFromRequest: boolean,
   requestState: RequestState,
   onchainWalletCurrency: WalletCurrency,
 ) => {
@@ -18,7 +22,7 @@ export const useOnchainResolver = (
     [WalletCurrency.Usd]: requestState.usdWalletId,
   }
 
-  const custodialWalletId = isSelfCustodial
+  const custodialWalletId = isOnchainFromRequest
     ? undefined
     : onchainWalletIds[onchainWalletCurrency]
   const custodialOnchain = useOnChainAddress(custodialWalletId, {
@@ -28,12 +32,15 @@ export const useOnchainResolver = (
 
   // `failed` is a request that settled without an address: nothing more is coming,
   // so the screen offers New as the way to retry instead of waiting on a spinner.
-  if (isSelfCustodial) {
-    const failed =
-      !requestState.onchainAddress && Boolean(requestState.onchainAddressFailed)
+  // An address whose own deposit failed is failed too, and no longer one to pay.
+  if (isOnchainFromRequest) {
+    const isDepositFailed = requestState.onchainState === PaymentRequestState.Error
+    const address = isDepositFailed ? null : requestState.onchainAddress ?? null
+    const isSettledWithoutAddress = !address && Boolean(requestState.onchainAddressFailed)
+    const failed = isDepositFailed || isSettledWithoutAddress
     return {
-      address: requestState.onchainAddress ?? null,
-      loading: !requestState.onchainAddress && !failed,
+      address,
+      loading: !address && !failed,
       failed,
       getFullUriFn: requestState.getOnchainFullUriFn,
       generateNewAddress:
