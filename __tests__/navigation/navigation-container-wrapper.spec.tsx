@@ -146,6 +146,7 @@ import {
   processLinkForAction,
   useAuthenticationContext,
 } from "@app/navigation/navigation-container-wrapper"
+import { CARD } from "@app/types/amounts"
 import { MigrationSupportOrigin, MigrationSupportReason } from "@app/types/migration"
 import { AuthenticationScreenPurpose, PinScreenPurpose } from "@app/utils/enum"
 
@@ -459,6 +460,30 @@ describe("NavigationContainerWrapper boot splash", () => {
     })
 
     expect(RNBootSplash.hide).toHaveBeenCalledWith({ fade: true })
+  })
+})
+
+/** blink-wip#2271: a bulletin's or push's card/add-funds link opens the Transfer into the
+ *  Card Balance, which the screens config alone cannot give its params. */
+describe("NavigationContainerWrapper deep links", () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockBlockerVisible = false
+    mockIsReady = true
+    mockLinking = undefined
+    mockRootState = STACK_AT_BLOCKER
+    mockIsCustodialAccountConfirmed = true
+  })
+
+  it("opens a card/add-funds link on the Transfer into the Card Balance", async () => {
+    renderWrapper(<Text testID="child">child</Text>)
+
+    await waitFor(() => expect(mockLinking).toBeDefined())
+    expect(mockLinking?.getStateFromPath?.("card/add-funds", mockLinking.config)).toEqual(
+      {
+        routes: [{ name: "conversionDetails", params: { destination: CARD } }],
+      },
+    )
   })
 })
 
@@ -1330,6 +1355,32 @@ describe("NavigationContainerWrapper two-factor gate", () => {
     rerenderWrapper(rendered, <UnlockProbe />)
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK))
+  })
+
+  /** blink-wip#2271: a bulletin's link and a push's both come in like any other link. */
+  it("passes a bulletin's card/add-funds link straight to navigation once unlocked", async () => {
+    const rendered = await renderUnlocked()
+    rerenderWrapper(rendered, <UnlockProbe />)
+    const { listener, receive } = subscribeToLinks()
+
+    receive("blink://card/add-funds")
+
+    expect(listener).toHaveBeenCalledWith("blink://card/add-funds")
+  })
+
+  it("keeps a push's card/add-funds link that arrives while locked, and opens it after the unlock", async () => {
+    renderWrapper(<UnlockProbe />)
+    const { listener, receive } = subscribeToLinks()
+
+    receive("blink:/card/add-funds")
+    expect(listener).not.toHaveBeenCalled()
+    expect(Linking.openURL).not.toHaveBeenCalled()
+
+    unlock()
+
+    await waitFor(() =>
+      expect(Linking.openURL).toHaveBeenCalledWith("blink:/card/add-funds"),
+    )
   })
 })
 
