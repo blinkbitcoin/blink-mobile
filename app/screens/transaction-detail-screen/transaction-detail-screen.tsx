@@ -30,6 +30,7 @@ import { useI18nContext } from "@app/i18n/i18n-react"
 import { TranslationFunctions } from "@app/i18n/i18n-types"
 import { useSelfCustodialTransactionFragments } from "@app/self-custodial/hooks/use-self-custodial-transaction-fragments"
 import { useSelfCustodialWallet } from "@app/self-custodial/providers/wallet"
+import { TransactionLabelNoticeModal } from "@app/self-custodial/components/transaction-label-notice-modal"
 import { toWalletAmount } from "@app/types/amounts"
 import { NO_TRANSACTIONS, PaymentType } from "@app/types/transaction"
 import { TRANSACTION_LABEL_MAX_LENGTH } from "@app/types/transaction-label"
@@ -106,6 +107,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     label: customLabel,
     setLabel: setCustomLabel,
     save: saveLabel,
+    onFocus: onLabelFocus,
+    isNoticeVisible: isLabelNoticeVisible,
+    dismissNotice: dismissLabelNotice,
   } = useTransactionLabel(txid)
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: "cache-only" })
@@ -585,6 +589,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 if (!text) saveLabel()
               }}
               onBlur={saveLabel}
+              onFocus={onLabelFocus}
               editable
               big={false}
               fontSize={14}
@@ -629,6 +634,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         {/* What Share captures: the send receipt, drawn off screen at the size of the
             screen and only while the capture runs. */}
         {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
+
+        <TransactionLabelNoticeModal
+          isVisible={isLabelNoticeVisible}
+          onDismiss={dismissLabelNotice}
+        />
 
         <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
       </View>
