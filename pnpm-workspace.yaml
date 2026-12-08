@@ -87,8 +87,6 @@ auditConfig:
 allowBuilds:
   # downloads the SDK's prebuilt Android/iOS binaries (checksum-verified)
   '@breeztech/breez-sdk-spark-react-native': true
-  # installs Skia's prebuilt native libraries
-  '@shopify/react-native-skia': true
   # installs the esbuild binary (tsx)
   esbuild: true
   # builds the native addon (falls back to JS without it)

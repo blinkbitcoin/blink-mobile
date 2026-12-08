@@ -2035,7 +2035,7 @@ PODS:
     - Yoga
   - react-native-secure-key-store (2.0.10):
     - React-Core
-  - react-native-skia (2.14.0):
+  - react-native-skia (2.15.7):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3172,7 +3172,7 @@ DEPENDENCIES:
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - react-native-screenguard (from `../node_modules/react-native-screenguard`)
   - react-native-secure-key-store (from `../node_modules/react-native-secure-key-store`)
-  - "react-native-skia (from `../node_modules/@shopify/react-native-skia`)"
+  - react-native-skia (from `../node_modules/react-native-skia`)
   - react-native-view-shot (from `../node_modules/react-native-view-shot`)
   - react-native-webview (from `../node_modules/react-native-webview`)
   - React-NativeModulesApple (from `../node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios`)
@@ -3406,7 +3406,7 @@ EXTERNAL SOURCES:
   react-native-secure-key-store:
     :path: "../node_modules/react-native-secure-key-store"
   react-native-skia:
-    :path: "../node_modules/@shopify/react-native-skia"
+    :path: "../node_modules/react-native-skia"
   react-native-view-shot:
     :path: "../node_modules/react-native-view-shot"
   react-native-webview:
@@ -3636,7 +3636,7 @@ SPEC CHECKSUMS:
   react-native-safe-area-context: 2a79e6e82f60879dd32ced24c1ef6b81ce638dfa
   react-native-screenguard: 74516be489f2a42461d3d820fa0417ba293e74ee
   react-native-secure-key-store: eb45b44bdec3f48e9be5cdfca0f49ddf64892ea6
-  react-native-skia: fdcabb4ec68cb285c63a56b2eb7276d29819d7ed
+  react-native-skia: 846a95b56aa9b263b4598972f1dff63aa4e6c35e
   react-native-view-shot: ef7317366b7e9ec4e756d4b79df1491d9f1fe831
   react-native-webview: 75c5c1575abec4c98759d8d913a2574085e97f49
   React-NativeModulesApple: a3c1f1d4d48b27ecabe9ccf8624bac4b4a7dce86

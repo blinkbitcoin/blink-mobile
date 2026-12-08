@@ -71,7 +71,7 @@ jest.mock('victory-native', () => {
 const mockChartPress = { isActive: false, y: 0 };
 
 const mockCircle = jest.fn();
-jest.mock('@shopify/react-native-skia', () => ({
+jest.mock('react-native-skia', () => ({
   Circle: (props: Record<string, unknown>) => {
     mockCircle(props);
     return null;

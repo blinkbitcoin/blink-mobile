@@ -25,6 +25,7 @@
 | react-native-svg               | -       | Vector graphics                                                                                                                                         |
 | react-native-safe-area-context | -       | Safe area handling                                                                                                                                      |
 | victory-native                 | -       | Charts and data visualization                                                                                                                           |
+| react-native-skia              | -       | 2D drawing (Skia) that victory-native draws its charts with; the unscoped package, formerly `@shopify/react-native-skia`                                |
 
 ### Navigation
 
