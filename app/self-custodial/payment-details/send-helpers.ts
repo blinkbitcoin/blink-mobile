@@ -296,17 +296,24 @@ const prepareFrom = async (params: PrepareParams) => {
  * recipient, and the SDK must have quoted the conversion it was asked for. With the fee
  * taken out, the SDK's `amount` is what the conversion buys, and the Lightning fee comes
  * off it before the payment goes out (spark-sdk 0.27.1, `prepare_token_denominated`).
+ * `routingFeeSats` is the rail's own fee: Lightning's, or the chosen on-chain tier's.
  */
 const quoteOfDollarSend = (
   dollar: DollarQuotePolicy,
-  amount: bigint | undefined,
-  prepared: PrepareSendPaymentResponse,
+  {
+    amount,
+    prepared,
+    routingFeeSats,
+  }: {
+    amount: bigint | undefined
+    prepared: PrepareSendPaymentResponse
+    routingFeeSats: number
+  },
 ): DollarQuote => {
   if (dollar.kind === "transfer") {
-    return { usdbIn: prepared.amount, feeSats: extractLightningFee(prepared) ?? 0 }
+    return { usdbIn: prepared.amount, feeSats: routingFeeSats }
   }
   const { amountIn, amountOut } = requireConversionEstimate(prepared.conversionEstimate)
-  const routingFeeSats = extractLightningFee(prepared) ?? 0
   if (dollar.kind === "fixedAmount") {
     return fixedAmountDollarQuote({
       usdbIn: amountIn,
@@ -375,7 +382,11 @@ export const createGetFee = <T extends WalletCurrency>(
         prepared.conversionEstimate?.amountAdjustment,
       )
       if (params.dollar) {
-        const quote = quoteOfDollarSend(params.dollar, amount, prepared)
+        const quote = quoteOfDollarSend(params.dollar, {
+          amount,
+          prepared,
+          routingFeeSats: extractLightningFee(prepared) ?? 0,
+        })
         recordDollarQuote(params.dollar.quoteRef, quote)
         return { amount: asGetFeeAmount<T>(quote.feeSats), amountAdjustment }
       }
@@ -406,7 +417,15 @@ export const createGetFeeOnchain = <T extends WalletCurrency>(
 
       recordSendAllQuote(params.quoteRef, fees[feeTier])
       recordQuoteClock(params.quoteClockRef, prepared)
-      return { amount: asGetFeeAmount<T>(fees[feeTier]) }
+      /** From dollars, review's fee is what the conversion takes and the tier's fee. */
+      const feeSats = params.dollar
+        ? quoteOfDollarSend(params.dollar, {
+            amount: params.amount,
+            prepared,
+            routingFeeSats: fees[feeTier],
+          }).feeSats
+        : fees[feeTier]
+      return { amount: asGetFeeAmount<T>(feeSats) }
     } catch (err) {
       return feeFailure<T>("Self-custodial onchain fee", err)
     }
@@ -524,7 +543,11 @@ const runSendMutation = async (
       const { prepared, amount } = await prepareFrom(params)
       assertFeePolicyApplied(params.feePolicy, prepared)
       if (params.dollar) {
-        const fresh = quoteOfDollarSend(params.dollar, amount, prepared)
+        const fresh = quoteOfDollarSend(params.dollar, {
+          amount,
+          prepared,
+          routingFeeSats: feeOf(prepared) ?? 0,
+        })
         if (params.dollar.kind === "fixedAmount") {
           assertDollarSpendHolds(params.dollar.quoteRef, fresh)
         } else {
