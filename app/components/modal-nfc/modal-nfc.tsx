@@ -92,7 +92,8 @@ export const ModalNfc: React.FC<{
           return;
         }
 
-        NfcManager.start();
+        // v4 asks for start() to settle before a technology request.
+        await NfcManager.start();
 
         await NfcManager.requestTechnology(NfcTech.Ndef);
 

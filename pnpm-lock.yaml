@@ -467,8 +467,8 @@ importers:
         specifier: ^13.0.0
         version: 13.0.2(patch_hash=d85044694f7bafa7728d00c96937c722f3269ffd900d80273ea330b8ad114b37)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-nfc-manager:
-        specifier: ^3.14.14
-        version: 3.14.14(supports-color@8.1.1)
+        specifier: ^4.3.1
+        version: 4.3.1(@expo/config-plugins@7.9.1(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       react-native-nitro-modules:
         specifier: 0.37.2
         version: 0.37.2(patch_hash=ab4b166c05e61c4421694832c9b85fba93bc5c36722f3dd3d244df1673d7fa6f)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -1500,9 +1500,6 @@ packages:
   '@envelop/types@6.0.1':
     resolution: {integrity: sha512-3XOc8X4FRZdKFMmSVDlHJSBIK4jKtzBpnnoKwI7Qoq1k8aqpYHJg2IXnNKpdOubB9xKsWZvIlqSCOWtAg4td+A==}
     engines: {node: '>=22.15.0'}
-
-  '@expo/config-plugins@7.8.4':
-    resolution: {integrity: sha512-hv03HYxb/5kX8Gxv/BTI8TLc9L06WzqAfHRRXdbar4zkLcP2oTzvsLEF4/L/TIpD3rsnYa0KU42d0gWRxzPCJg==}
 
   '@expo/config-plugins@7.9.1':
     resolution: {integrity: sha512-ICt6Jed1J0tPYMQrJ8K5Qusgih2I6pZ2PU4VSvxsN3T4n97L13XpYV1vyq1Uc/HMl3UhOwldipmgpEbCfeDqsQ==}
@@ -7132,8 +7129,15 @@ packages:
       react: '*'
       react-native: '>=0.70.0'
 
-  react-native-nfc-manager@3.14.14:
-    resolution: {integrity: sha512-e0MjBz1yDpIGCBUUxwbx25K51eaSS4cy0OQgCiA+EOlXHjwfmp5tFEyaBI/X4pI6ifpsUOBCUX0hqSCC7/IQDg==}
+  react-native-nfc-manager@4.3.1:
+    resolution: {integrity: sha512-/aOmqEPZ/urMZe8eKvZRUOIYSKJxj4kzwNmNhTIvpV2I+qzxVvPHMmMUpRL5Va1Z3pnbPbVk2wa+GYjGRg7G5Q==}
+    peerDependencies:
+      '@expo/config-plugins': '*'
+      react: '>=18.2'
+      react-native: '>=0.76'
+    peerDependenciesMeta:
+      '@expo/config-plugins':
+        optional: true
 
   react-native-nitro-modules@0.37.2:
     resolution: {integrity: sha512-Odnrq/p6/q0R01qZlkqeXu9VHHMuGEnZZmyxMvehEu6QiACNHhBCmAHgyBDqOSo9Lb3G0TscFAT+HG0uxsR/GA==}
@@ -9324,28 +9328,6 @@ snapshots:
     dependencies:
       '@whatwg-node/promise-helpers': 2.0.2
       tslib: 2.9.1
-
-  '@expo/config-plugins@7.8.4(supports-color@8.1.1)':
-    dependencies:
-      '@expo/config-types': 50.0.1
-      '@expo/fingerprint': 0.6.1(supports-color@8.1.1)
-      '@expo/json-file': 8.3.1
-      '@expo/plist': 0.1.1
-      '@expo/sdk-runtime-versions': 1.0.0
-      '@react-native/normalize-color': 2.1.0
-      chalk: 4.1.2
-      debug: 4.4.3(supports-color@8.1.1)
-      find-up: 5.0.0
-      getenv: 1.0.0
-      glob: 7.1.6
-      resolve-from: 5.0.0
-      semver: 7.8.5
-      slash: 3.0.0
-      slugify: 1.6.6
-      xcode: 3.0.1
-      xml2js: 0.6.0
-    transitivePeerDependencies:
-      - supports-color
 
   '@expo/config-plugins@7.9.1(supports-color@8.1.1)':
     dependencies:
@@ -15792,11 +15774,12 @@ snapshots:
       react-native: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       react-native-animatable: 1.4.0
 
-  react-native-nfc-manager@3.14.14(supports-color@8.1.1):
+  react-native-nfc-manager@4.3.1(@expo/config-plugins@7.9.1(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
     dependencies:
-      '@expo/config-plugins': 7.8.4(supports-color@8.1.1)
-    transitivePeerDependencies:
-      - supports-color
+      react: 19.3.1
+      react-native: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
+    optionalDependencies:
+      '@expo/config-plugins': 7.9.1(supports-color@8.1.1)
 
   react-native-nitro-modules@0.37.2(patch_hash=ab4b166c05e61c4421694832c9b85fba93bc5c36722f3dd3d244df1673d7fa6f)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@7.1.0-beta))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1):
     dependencies:

@@ -398,6 +398,25 @@ describe('ModalNfc', () => {
       expect(mockParseDestination).not.toHaveBeenCalled();
     });
 
+    it('requests the NDEF technology only once start() has settled', async () => {
+      let settleStart: () => void = () => undefined;
+      mockStart.mockReturnValueOnce(
+        new Promise<void>((resolve) => {
+          settleStart = resolve;
+        }),
+      );
+      await renderModal();
+      await flush();
+
+      expect(mockStart).toHaveBeenCalled();
+      expect(mockRequestTechnology).not.toHaveBeenCalled();
+
+      settleStart();
+      await flush();
+
+      expect(mockRequestTechnology).toHaveBeenCalledWith('Ndef');
+    });
+
     it('alerts not-compatible when no tag is read', async () => {
       mockGetTag.mockResolvedValue(null);
       await renderModal();
