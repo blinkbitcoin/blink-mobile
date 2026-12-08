@@ -97,7 +97,7 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
       );
 
       const appCheckLink = new SetContextLink(async ({ headers }) => {
-        const appCheckToken = await getAppCheckToken();
+        const appCheckToken = await getAppCheckToken(appConfig.blinkInstance.id);
         return appCheckToken
           ? {
               headers: {
@@ -112,7 +112,7 @@ const BlinkClient: React.FC<PropsWithChildren> = ({ children }) => {
 
       const wsLinkConnectionParams = async () => {
         const authHeaders = token ? { Authorization: getAuthorizationHeader(token) } : {};
-        const appCheckToken = await getAppCheckToken();
+        const appCheckToken = await getAppCheckToken(appConfig.blinkInstance.id);
         const appCheckHeaders = appCheckToken ? { Appcheck: appCheckToken } : {};
 
         return {

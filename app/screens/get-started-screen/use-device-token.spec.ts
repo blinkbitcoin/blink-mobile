@@ -21,6 +21,16 @@ jest.mock('react-native-config', () => ({
   },
 }));
 
+let mockInstanceId = 'Main';
+jest.mock('@app/hooks/use-app-config', () => ({
+  useAppConfig: () => ({ appConfig: { blinkInstance: { id: mockInstanceId } } }),
+}));
+
+const mockSignLocalAppCheckToken = jest.fn();
+jest.mock('@app/utils/local-app-check', () => ({
+  signLocalAppCheckToken: (key: unknown) => mockSignLocalAppCheckToken(key),
+}));
+
 type DeviceTokenModule = typeof import('@app/screens/get-started-screen/use-device-token');
 
 // Required here rather than imported, because the module calls App Check on load and
@@ -60,6 +70,56 @@ const deferred = <T>() => {
 describe('use-device-token', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockInstanceId = 'Main';
+  });
+
+  describe('the Local instance', () => {
+    it("signs its own token with core's dev key in a debug build, and never asks Firebase", async () => {
+      mockSignLocalAppCheckToken.mockResolvedValueOnce('local-token');
+
+      await expect(getAppCheckToken('Local')).resolves.toBe('local-token');
+      expect(mockSignLocalAppCheckToken).toHaveBeenCalledWith(
+        expect.objectContaining({ kid: '1b97b221-ca08-4eb2-9d09-a5770fcceb37', kty: 'RSA' }),
+      );
+      expect(mockGetToken).not.toHaveBeenCalled();
+    });
+
+    it('logs and returns undefined when the local token cannot be signed', async () => {
+      const error = new Error('no subtle');
+      mockSignLocalAppCheckToken.mockRejectedValueOnce(error);
+      const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+
+      await expect(getAppCheckToken('Local')).resolves.toBeUndefined();
+      expect(logSpy).toHaveBeenCalledWith('local App Check token error', error);
+
+      logSpy.mockRestore();
+    });
+
+    it('asks Firebase for every other instance', async () => {
+      mockGetToken.mockResolvedValueOnce({ token: 'firebase-token' });
+
+      await expect(getAppCheckToken('Staging')).resolves.toBe('firebase-token');
+      expect(mockSignLocalAppCheckToken).not.toHaveBeenCalled();
+    });
+
+    it('has no dev key in a release build: Local asks Firebase too', async () => {
+      const release = loadModule(false);
+      mockGetToken.mockResolvedValueOnce({ token: 'firebase-token' });
+
+      await expect(release.getAppCheckToken('Local')).resolves.toBe('firebase-token');
+      expect(mockSignLocalAppCheckToken).not.toHaveBeenCalled();
+    });
+
+    it("the hook asks for the selected instance's token", async () => {
+      mockInstanceId = 'Local';
+      mockSignLocalAppCheckToken.mockResolvedValueOnce('local-token');
+
+      const { result } = await renderHook(() => useAppCheckToken({}));
+      await act(async () => {});
+
+      expect(result.current).toBe('local-token');
+      expect(mockGetToken).not.toHaveBeenCalled();
+    });
   });
 
   describe('App Check setup on import', () => {
