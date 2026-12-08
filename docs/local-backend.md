@@ -16,9 +16,27 @@ make show-ports     # this checkout's ports
 
 ## Using it from the app
 
-Start the backend and Metro (`pnpm start`) in the same checkout, open the app, tap the
-logo on the get-started screen three times, choose **Local** on the developer screen and
-save. Debug builds only: release builds have no developer screen.
+1. `make backend-up` and `pnpm start` (Metro) in the same checkout.
+2. Install a debug build once (`pnpm android` / `pnpm ios`). Any checkout's build will do:
+   builds keep Metro's default port, so one build serves every checkout.
+3. `pnpm connect:android` (or `connect:ios`) points the device's app at this checkout's
+   Metro and restarts it. Re-run it to switch the device to another checkout.
+   `ANDROID_SERIAL` / `SIMULATOR` pick the device when there are several.
+4. In the app, tap the logo on the get-started screen three times, choose **Local** on
+   the developer screen and save. Debug builds only: release builds have no developer
+   screen.
+5. **Log in / Restore** → Custodial → SMS, with any valid phone number. On `Local` the
+   app asks for no code (the backend's is always `000000`), and a number it has not seen
+   becomes a new account.
+
+App Check needs no Firebase here: a debug build on `Local` signs its own App Check
+tokens with the dev key core's quickstart ships (`app/utils/local-app-check.ts`), which
+only the local gateway trusts. Release builds carry neither the key nor the signer.
+
+**Create new account** stops at "Region not determined" on the local backend: core
+resolves the region from the request's IP, which from a device is a private Docker
+address it cannot place, and the app does not create an account in an unknown region.
+Log in with a new number instead (step 5).
 
 ## Ports: one block per checkout
 
@@ -30,9 +48,11 @@ has its own Metro, its own backend on its own port, and its own containers and v
 the backend 8082, the ports shared-workflows' E2E job reverses into the emulator.
 
 The app finds its checkout's backend one port above Metro's, which it reads from the
-bundle URL. `pnpm start`, `pnpm android`, `pnpm ios` and `pnpm adb` all take their ports
-from `ports`, so a build made with them talks to its own Metro and backend. Set
-`APP_PORT_BASE` yourself to pick other ports.
+bundle URL. Builds keep Metro's default port; `pnpm connect:android` / `connect:ios` tell
+the app on a device where this checkout's Metro is, the way React Native's dev menu
+("Change bundle location") does: the `debug_http_host` preference on Android (with both
+ports reversed; an emulator would otherwise ask `10.0.2.2:8081`, which no reverse can
+redirect), `RCT_jsLocation` on iOS. Set `APP_PORT_BASE` yourself to pick other ports.
 
 Only the gateway is published to the host. Every other service (bitcoind, lnd, kratos,
 the databases) stays on the Compose network, where `docker exec` reaches it; core's

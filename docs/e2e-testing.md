@@ -30,7 +30,9 @@ repository holds only the flows.
   one can see or name proves less about the app. The suite runs in English, against staging,
   so write the text staging shows (a button can differ between backends: staging's
   "Continue" is production's "Choose method").
-- Flows that log in or move money need a test account on staging and are not written yet.
+- Flows that log in or move money are not written yet. They are meant to run against the
+  local backend ([Local backend](./local-backend.md)): any phone number logs in there, no
+  captcha or SMS, and regtest funds are free.
 
 ## Running locally
 
@@ -42,7 +44,12 @@ cd android && ./gradlew :app:assembleDebug && cd ..   # android/app/build/output
 make test-e2e-android
 ```
 
+Start Metro with `pnpm start`, which runs it on this checkout's port.
+
 The script installs the APK, launches the app and runs the suite, once more on a failure.
+It runs on this checkout's own ports (`pnpm exec ports`), so two checkouts can run their
+suites side by side on two emulators; the APK keeps Metro's default port, and the launch
+points it at this checkout's Metro.
 Reports, the screen recording and logcat land in `.maestro/output/` (gitignored). Clear the
 app's data first (`adb shell pm clear com.galoyapp`) so it starts on staging: a backend chosen
 earlier is kept.
