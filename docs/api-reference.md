@@ -360,10 +360,10 @@ that says so.
 
 ## API Environments
 
-| Environment | Endpoint                             | WebSocket                         |
-| ----------- | ------------------------------------ | --------------------------------- |
-| Production  | https://api.blink.sv/graphql         | wss://ws.blink.sv/graphql         |
-| Staging     | https://api.staging.blink.sv/graphql | wss://ws.staging.blink.sv/graphql |
-| Local       | http://localhost:4455/graphql        | ws://localhost:4455/graphqlws     |
+| Environment | Endpoint                             | WebSocket                          |
+| ----------- | ------------------------------------ | ---------------------------------- |
+| Production  | https://api.blink.sv/graphql         | wss://ws.blink.sv/graphql          |
+| Staging     | https://api.staging.blink.sv/graphql | wss://ws.staging.blink.sv/graphql  |
+| Local       | http://localhost:<Metro+1>/graphql   | ws://localhost:<Metro+1>/graphqlws |
 
-> **Note:** Local dev uses `/graphqlws` path while prod/staging use `/graphql`. See `blink-instances.ts`.
+> **Note:** Local dev uses `/graphqlws` path while prod/staging use `/graphql`. See `blink-instances.ts`. The local backend listens one port above Metro's, per checkout ([Local backend](./local-backend.md)).

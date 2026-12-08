@@ -159,9 +159,9 @@ af, ar, ca, cs, da, de, el, en, es, fr, hr, hu, hy, id, it, ja, lg, ms, nl, pt, 
 
 CI/CD is pending migration to [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/shared-workflows); the legacy Concourse pipeline, GitHub Actions workflows and fastlane lanes have been removed.
 
-| Tool | Purpose                         |
-| ---- | ------------------------------- |
-| Tilt | Local development orchestration |
+| Tool           | Purpose                                                                          |
+| -------------- | -------------------------------------------------------------------------------- |
+| Docker Compose | The local backend: blink core's quickstart ([Local backend](./local-backend.md)) |
 
 ### Build Tools
 
@@ -203,4 +203,4 @@ pnpm update-translations  # Update i18n
 | ----------- | -------------------- | ----------- |
 | Main        | api.blink.sv         | Production  |
 | Staging     | api.staging.blink.sv | Testing     |
-| Local       | localhost:4455       | Development |
+| Local       | localhost:<Metro+1>  | Development |

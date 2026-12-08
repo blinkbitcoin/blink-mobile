@@ -31,11 +31,17 @@ test-e2e-android: ## Maestro flows on a running emulator, with the debug build i
 start: ## Start Metro
 	pnpm start
 
-tilt-up: ## Start the local backend (dev/Tiltfile)
-	cd dev && tilt up
+backend-up: ## Start the local backend: blink core's quickstart on regtest, the app's Local instance (docs/local-backend.md)
+	bash dev/bin/backend.sh up
 
-tilt-down: ## Stop the local backend
-	cd dev && tilt down
+backend-down: ## Stop the local backend and delete its data
+	bash dev/bin/backend.sh down
+
+backend-lock: ## Pin the local backend's images by digest in dev/docker-compose.lock.yml (new ones only; REFRESH=1 re-resolves every tag)
+	bash dev/bin/backend.sh lock
+
+backend-update: ## Vendor another core release for the local backend, then re-lock: make backend-update REF=<tag>
+	bash dev/bin/backend.sh update
 
 emulator: ## Boot the Pixel_API_36 emulator with wiped data
 	emulator -avd Pixel_API_36 -gpu swiftshader -wipe-data -no-boot-anim

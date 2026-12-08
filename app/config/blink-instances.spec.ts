@@ -158,9 +158,9 @@ describe('Local instance host resolution', () => {
     expect(local).toEqual({
       id: 'Local',
       name: 'Local',
-      graphqlUri: 'http://192.168.1.20:4455/graphql',
-      graphqlWsUri: 'ws://192.168.1.20:4455/graphqlws',
-      authUrl: 'http://192.168.1.20:4455',
+      graphqlUri: 'http://192.168.1.20:8082/graphql',
+      graphqlWsUri: 'ws://192.168.1.20:8082/graphqlws',
+      authUrl: 'http://192.168.1.20:8082',
       posUrl: 'http://192.168.1.20:3000',
       kycUrl: 'http://192.168.1.20:3000',
       lnAddressHostname: '192.168.1.20:3000',
@@ -176,7 +176,7 @@ describe('Local instance host resolution', () => {
       nativeSourceCode: { scriptURL: 'http://10.0.2.2:8081/index.bundle' },
     });
 
-    expect(local.graphqlUri).toBe('http://10.0.2.2:4455/graphql');
+    expect(local.graphqlUri).toBe('http://10.0.2.2:8082/graphql');
   });
 
   it('falls back to the legacy native module when the turbo module has no constants', () => {
@@ -185,13 +185,13 @@ describe('Local instance host resolution', () => {
       nativeSourceCode: { scriptURL: 'https://dev.example:8081/index.bundle' },
     });
 
-    expect(local.authUrl).toBe('http://dev.example:4455');
+    expect(local.authUrl).toBe('http://dev.example:8082');
   });
 
   it('uses localhost when no script URL is known', () => {
     const local = loadLocalInstance({ turboModule: { getConstants: () => ({}) } });
 
-    expect(local.graphqlUri).toBe('http://localhost:4455/graphql');
+    expect(local.graphqlUri).toBe('http://localhost:8082/graphql');
   });
 
   it('uses localhost when the script URL has no scheme', () => {
@@ -200,6 +200,26 @@ describe('Local instance host resolution', () => {
     });
 
     expect(local.lnAddressHostname).toBe('localhost:3000');
+  });
+
+  it("puts the backend one port above Metro's, so each worktree finds its own", () => {
+    const local = loadLocalInstance({
+      turboModule: {
+        getConstants: () => ({ scriptURL: 'http://localhost:24891/index.bundle?platform=android' }),
+      },
+    });
+
+    expect(local.graphqlUri).toBe('http://localhost:24892/graphql');
+    expect(local.graphqlWsUri).toBe('ws://localhost:24892/graphqlws');
+    expect(local.authUrl).toBe('http://localhost:24892');
+  });
+
+  it("uses the port above Metro's default when the script URL names no port", () => {
+    const local = loadLocalInstance({
+      turboModule: { getConstants: () => ({ scriptURL: 'http://devbox/index.bundle' }) },
+    });
+
+    expect(local.authUrl).toBe('http://devbox/index.bundle:8082');
   });
 
   it('keeps a host without a port', () => {

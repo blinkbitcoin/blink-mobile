@@ -434,13 +434,14 @@ Deep reviews label structural findings by principle, and authors answer per-prin
 
 ## 4. Generated files — never hand-edit
 
-| File / dir                                                                                      | Regenerate with            |
-| ----------------------------------------------------------------------------------------------- | -------------------------- |
-| `app/graphql/generated.ts`, `generated-schema.ts`, `app/graphql/generated.gql`                  | `pnpm dev:codegen`         |
-| `app/graphql/schema.graphql`                                                                    | `pnpm update-schema`       |
-| `app/i18n/i18n-types.ts`, `app/i18n/<locale>/` (all non-en), `app/i18n/raw-i18n/source/en.json` | `pnpm update-translations` |
-| `supergraph.graphql`                                                                            | `supergraph.sh`            |
-| `dev/vendor/`                                                                                   | vendir (`dev/vendir.yml`)  |
+| File / dir                                                                                      | Regenerate with                 |
+| ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| `app/graphql/generated.ts`, `generated-schema.ts`, `app/graphql/generated.gql`                  | `pnpm dev:codegen`              |
+| `app/graphql/schema.graphql`                                                                    | `pnpm update-schema`            |
+| `app/i18n/i18n-types.ts`, `app/i18n/<locale>/` (all non-en), `app/i18n/raw-i18n/source/en.json` | `pnpm update-translations`      |
+| `supergraph.graphql`                                                                            | `supergraph.sh`                 |
+| `dev/vendor/`                                                                                   | `make backend-update REF=<tag>` |
+| `dev/docker-compose.lock.yml`                                                                   | `make backend-lock`             |
 
 A hand edit to any of these is an automatic finding; the drift checks
 (`check:generated`, the `Checks / Generated` job) back this up.

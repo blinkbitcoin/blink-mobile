@@ -222,7 +222,7 @@ cache, `AsyncStorage_db_size_in_MB` is raised from the 6 MB default in
 | ----------- | ---------------------------- | --------------------------------- | -------------------- |
 | Production  | api.blink.sv/graphql         | wss://ws.blink.sv/graphql         | api.blink.sv         |
 | Staging     | api.staging.blink.sv/graphql | wss://ws.staging.blink.sv/graphql | api.staging.blink.sv |
-| Local       | localhost:4455/graphql       | localhost:4455/graphqlws          | localhost:4455       |
+| Local       | localhost:<Metro+1>/graphql  | localhost:<Metro+1>/graphqlws     | localhost:<Metro+1>  |
 
 > **Note:** Local dev uses `/graphqlws` path while prod/staging use `/graphql`. See `blink-instances.ts`.
 

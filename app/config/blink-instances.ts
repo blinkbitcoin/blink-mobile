@@ -6,14 +6,19 @@ interface SourceCodeTurboModule {
   };
 }
 
-// this is used for local development
-// will typically return localhost
-const scriptHostname = (): string => {
+/** The URL Metro served the bundle from, in a debug build; undefined otherwise. */
+const scriptURL = (): string | undefined => {
   const turboModule = TurboModuleRegistry.getEnforcing<SourceCodeTurboModule>('SourceCode');
   const turboScriptURL = turboModule?.getConstants?.()?.scriptURL;
 
-  const { scriptURL } = NativeModules.SourceCode || {};
-  const urlToUse = turboScriptURL || scriptURL;
+  const { scriptURL: nativeScriptURL } = NativeModules.SourceCode || {};
+  return turboScriptURL || nativeScriptURL;
+};
+
+// this is used for local development
+// will typically return localhost
+const scriptHostname = (): string => {
+  const urlToUse = scriptURL();
 
   if (!urlToUse) {
     return 'localhost';
@@ -26,6 +31,24 @@ const scriptHostname = (): string => {
 
   const hostPart = parts[1]?.split(':')[0];
   return hostPart ?? 'localhost';
+};
+
+/** Metro's default port; the local backend's follows it (LOCAL_API_OFFSET). */
+const METRO_DEFAULT_PORT = 8081;
+
+/**
+ * The local backend (dev/bin/backend.sh) listens one port above Metro: the family's
+ * port table puts Metro at APP_PORT_BASE+1 and the mock API at +2, and every
+ * worktree gets its own base (`pnpm exec ports`). Reading Metro's port off the bundle
+ * URL is how the app finds its own worktree's backend; CI's are 8081 and 8082.
+ */
+const LOCAL_API_OFFSET = 1;
+
+const localApiPort = (): number => {
+  const metroPort = Number(
+    /^[a-z]+:\/\/[^/:]+:(\d+)/i.exec(scriptURL() ?? '')?.[1] ?? METRO_DEFAULT_PORT,
+  );
+  return metroPort + LOCAL_API_OFFSET;
 };
 
 // sparkscan indexes spark transfers by their UUID id; there is no signet
@@ -131,9 +154,9 @@ export const BLINK_INSTANCES: readonly BlinkInstance[] = [
   {
     id: 'Local',
     name: 'Local',
-    graphqlUri: `http://${scriptHostname()}:4455/graphql`,
-    graphqlWsUri: `ws://${scriptHostname()}:4455/graphqlws`,
-    authUrl: `http://${scriptHostname()}:4455`,
+    graphqlUri: `http://${scriptHostname()}:${localApiPort()}/graphql`,
+    graphqlWsUri: `ws://${scriptHostname()}:${localApiPort()}/graphqlws`,
+    authUrl: `http://${scriptHostname()}:${localApiPort()}`,
     posUrl: `http://${scriptHostname()}:3000`,
     kycUrl: `http://${scriptHostname()}:3000`,
     lnAddressHostname: `${scriptHostname()}:3000`,

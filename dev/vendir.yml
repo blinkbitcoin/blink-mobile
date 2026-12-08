@@ -1,19 +1,20 @@
 apiVersion: vendir.k14s.io/v1alpha1
 kind: Config
 
+# The local backend: blink core's quickstart (docker compose, regtest bitcoin and
+# lightning, prebuilt core images) at a core release. Move `ref` to a newer core
+# release with `make backend-update REF=<tag>`; see docs/local-backend.md.
 directories:
   - path: vendor
     contents:
-      - path: galoy-quickstart
+      - path: blink-quickstart
         git:
-          url: https://github.com/GaloyMoney/galoy.git
-          ref: "0.20.151"
+          url: https://github.com/blinkbitcoin/blink.git
+          ref: '0.22.108'
         includePaths:
-          - quickstart/bin/*
-          - quickstart/dev/**/*
-          - quickstart/graphql/**/*
-          - quickstart/galoy/test/**/*
           - quickstart/docker-compose.yml
-          - quickstart/.env.galoy
+          - quickstart/dev/**/*
+          - quickstart/bin/**/*
+          - quickstart/graphql/**/*
           - quickstart/.gitignore
         newRootPath: quickstart

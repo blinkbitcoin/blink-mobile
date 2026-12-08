@@ -50,6 +50,7 @@ pnpm ios             # iOS (terminal 2)
 | [Development Setup](./dev.md)                         | Development environment setup guide                                                              |
 | [PR Review Guide](./pr-review.md)                     | Review conventions, checklists, and enforced standards for pull requests                         |
 | [E2E Testing](./e2e-testing.md)                       | Maestro flows on Android against staging, through shared-workflows' test-e2e.yml                 |
+| [Local Backend](./local-backend.md)                   | Blink core's quickstart in Docker Compose, the app's `Local` instance; per-checkout ports        |
 | [Android env config & R8](./android-env-config-r8.md) | Verifying `react-native-config` values survive R8 in release builds                              |
 | [CI migration QA](./CI_MIGRATION_QA.md)               | Device QA for the CI migration stack: behaviour changes, pinned suspected bugs, unreachable code |
 | [README](../README.md)                                | Project overview and basic instructions                                                          |
@@ -164,7 +165,7 @@ CI runs on [blinkbitcoin/shared-workflows](https://github.com/blinkbitcoin/share
 | ----------- | -------------------- | ----------- |
 | Production  | api.blink.sv         | Live app    |
 | Staging     | api.staging.blink.sv | Testing     |
-| Local       | localhost:4455       | Development |
+| Local       | localhost:<Metro+1>  | Development |
 
 ## Key Features
 

@@ -51,7 +51,6 @@
             jdk17
             # E2E flows (.maestro/); CI installs the version shared-workflows pins
             maestro
-            tilt
             alejandra
             gnumake
             docker-compose
@@ -116,9 +115,6 @@
           shellHook = ''
             # Maestro (E2E) sends anonymous usage analytics unless told not to
             export MAESTRO_CLI_NO_ANALYTICS=1
-            export HOST_PROJECT_PATH="$(pwd)"
-            export COMPOSE_PROJECT_NAME=galoy-quickstart
-            export GALOY_QUICKSTART_PATH="dev/vendor/galoy-quickstart"
 
             # Check if the AVD already exists
             if ! avdmanager list avd -c | grep -q Pixel_API_36; then

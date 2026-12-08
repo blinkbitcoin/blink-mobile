@@ -7,8 +7,8 @@ useDefault = true
 [[allowlists]]
 description = "Not secrets: vendored regtest fixtures, CocoaPods checksums, file hashes"
 paths = [
-  # galoy-quickstart, vendored by vendir: regtest TLS keys, local JWTs and a fake
-  # service account for the local Tilt backend only.
+  # blink core's quickstart, vendored by vendir: regtest TLS keys, local JWTs and a
+  # fake service account for the local backend only (docs/local-backend.md).
   '''^dev/vendor/''',
   # SPEC CHECKSUMS (sha1 of each podspec) read as generic API keys.
   '''^ios/Podfile\.lock$''',
