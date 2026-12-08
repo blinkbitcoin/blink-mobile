@@ -1848,7 +1848,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-image-picker (7.1.2):
+  - react-native-image-picker (8.3.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2741,8 +2741,28 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNQrGenerator (1.4.5):
-    - React
+  - RNQrGenerator (2.0.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
     - ZXingObjC
   - RNReactNativeHapticFeedback (3.0.0):
     - hermes-engine
@@ -3609,7 +3629,7 @@ SPEC CHECKSUMS:
   react-native-fingerprint-scanner: 91bf6825709dd7bd3abc4588a4772eb097a2b2d8
   react-native-geetest-module: b3328b667007ca0a83a36e95859fa714df1eb4b6
   react-native-geolocation: 3410906eee67661a2b09acbdec59b9b815fb28a6
-  react-native-image-picker: 1438a7c419678ed1cf498d06456bc3d2e0939a48
+  react-native-image-picker: 57ce8881cf79b2ed4fe2c9a39b8f7be4d52c2b0e
   react-native-maps: 0c610d09b7573cc4b861f34d8833cce107104004
   react-native-nfc-manager: f74a1e52807a916d27c2f428633e474cf661d611
   react-native-quick-base64: 712d50733ac9b117e3b0004594519ebb5995f4c9
@@ -3674,7 +3694,7 @@ SPEC CHECKSUMS:
   RNKeychain: c9973317a467de888188b517073767336a2fd3ca
   RNLocalize: d64bc5d19b812eadb7d2009897bde698eb0176cd
   RNPermissions: c60c32e32df26bc828907da089e18fc9a9fccfd0
-  RNQrGenerator: b467624cdcb0e88108a8b4ca74c94b0978efa265
+  RNQrGenerator: 3551607db915a9745db707812c7c8ffecf2f3436
   RNReactNativeHapticFeedback: d14585717421838f12abe26f4ffe5febf5cfc831
   RNReanimated: e7a6cbdd6f20c7f3e6a341875d4d1a1354b96f7a
   RNScreens: c821bff9cbd93855233009fb77d2637f30c7ef67

@@ -33,6 +33,7 @@ Logged-in flows could not be driven automatically; these need a device and a tes
 - [ ] **Android target SDK 37:** on an Android 17 device, the flows that touch the platform: notifications, camera, location, sharing and the WebView screens.
 - [ ] **Keychain upgrade (react-native-keychain 11):** checked on a simulator and an emulator (items written by 10 read back under 11); on a real device, update over an install that is logged in with a PIN set, and stay logged in.
 - [ ] **Haptics (react-native-haptic-feedback 3):** on a real iPhone (simulators and emulators do not vibrate), send and receive a payment and confirm the success vibration, then make a payment fail and confirm the error vibration. Version 3 plays its own Core Haptics patterns on iOS instead of the system notification feedback, so the feel may differ slightly from the current release; Android keeps the same patterns.
+- [ ] **Scanning a QR code from a photo (react-native-image-picker 8, rn-qr-generator 2):** on the Scan screen, pick a photo of a QR code from the gallery, once with a small image and once with a large camera photo (12 MP or more), on iOS and Android, and confirm the code is read. Blink's patch moved to 8.3.0: Android decodes the photo downsampled and answers the callback once, and iOS bounds the image with a thumbnail. Not checked on an emulator, because reaching the Scan screen needs a logged-in staging account. Cancelling the picker must leave the Scan screen as it was.
 
 ## Behaviour changes from the lint refactor (kept on purpose)
 
