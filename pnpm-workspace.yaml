@@ -56,10 +56,12 @@ overrides:
   'sjcl@<1.0.9': '^1.0.9'
   'secp256k1@>=4 <4.0.4': '^4.0.4'
   'base-x@4.0.0': '^4.0.1'
-  # >=0.8.0: draft75/76 frame parsing corrupts messages or crashes a server (critical
-  # advisory GHSA-v36f-rjg3-3v46). Reached through the Firebase JS SDK's realtime
-  # database (faye-websocket), which the app never opens; the override clears the audit.
-  'websocket-driver': '^0.8.2'
+  # >=0.8.3: draft75/76 frame parsing corrupts messages or crashes a server (critical
+  # advisory GHSA-v36f-rjg3-3v46, fixed in 0.8.2), and two high advisories fixed in
+  # 0.8.3 (GHSA-mxfr-rg9v-vp3c, GHSA-pgmr-8h6h-x8vv). Reached through the Firebase JS
+  # SDK's realtime database (faye-websocket), which the app never opens; the override
+  # clears the audit.
+  'websocket-driver': '^0.8.3'
   # source-map-explorer 2.5.3 asks for ^0.7.4, whose Node fetch detection breaks the
   # WebAssembly mappings on current Node ("computeColumnSpans is not a function").
   'source-map-explorer>source-map': '^0.7.6'
