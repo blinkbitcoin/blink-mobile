@@ -131,6 +131,30 @@ describe('useRequestPhoneCodeRegistration — country detection settle', () => {
   });
 });
 
+describe('useRequestPhoneCodeRegistration — detection racing the user', () => {
+  it('applies the detected country when the user typed before detection settled', async () => {
+    mockDeviceLocation = { countryCode: undefined, loading: true };
+    const { result, rerender } = await renderHook(() => useRequestPhoneCodeRegistration());
+
+    await act(() => result.current.setPhoneNumber('6502530000'));
+    mockDeviceLocation = { countryCode: 'US', loading: false };
+    await rerender({});
+
+    expect(result.current.phoneInputInfo?.countryCode).toBe('US');
+  });
+
+  it('keeps a country picked before detection settled', async () => {
+    mockDeviceLocation = { countryCode: undefined, loading: true };
+    const { result, rerender } = await renderHook(() => useRequestPhoneCodeRegistration());
+
+    await act(() => result.current.setCountryCode('SV'));
+    mockDeviceLocation = { countryCode: 'US', loading: false };
+    await rerender({});
+
+    expect(result.current.phoneInputInfo?.countryCode).toBe('SV');
+  });
+});
+
 describe('useRequestPhoneCodeRegistration — supported countries', () => {
   it('lists every supported country id and the channels of the selected one', async () => {
     const { result } = await renderReady('US');

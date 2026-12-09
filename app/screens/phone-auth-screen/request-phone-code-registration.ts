@@ -120,11 +120,20 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
     };
   }, [data?.globals, countryCode]);
 
+  /** The detected country is applied once, the first time detection settles, and only
+   *  when the user has not chosen one: typing before it settles must not lose it, a
+   *  country picked meanwhile must not be overwritten, and a later re-settle must not
+   *  change it mid-flow. Adjusted during render. */
+  const [detectionApplied, setDetectionApplied] = useState(false);
+  if (!detectionApplied && !loadingDetectedCountryCode) {
+    setDetectionApplied(true);
+    if (detectedCountryCode && !countryCode) setCountryCode(detectedCountryCode);
+  }
+
   /** One-shot advance once detection settles, so a late re-settle cannot yank an
    *  in-progress captcha or request back to the input step. Adjusted during
    *  render: the status guard makes it fire once per LoadingCountryCode phase. */
   if (status === RequestPhoneCodeStatus.LoadingCountryCode && !loadingDetectedCountryCode) {
-    if (detectedCountryCode) setCountryCode(detectedCountryCode);
     setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber);
   }
 

@@ -177,6 +177,32 @@ describe('useRequestPhoneCodeLogin — country detection settle', () => {
     expect(result.current.phoneInputInfo).toBeUndefined();
   });
 
+  it('applies the detected country when the user typed before detection settled', async () => {
+    mockDeviceLocation = { countryCode: undefined, loading: true };
+    const { result, rerender } = await renderHook(() => useRequestPhoneCodeLogin());
+
+    // Typing (or the Local prefill) moves the flow to input before the country is known.
+    await act(() => result.current.setPhoneNumber(US_NUMBER));
+    mockDeviceLocation = { countryCode: 'US', loading: false };
+    await rerender({});
+
+    expect(result.current.phoneInputInfo?.countryCode).toBe('US');
+    expect(result.current.isSmsSupported).toBe(true);
+    await act(() => result.current.userSubmitPhoneNumber(PhoneCodeChannelType.Sms));
+    expect(result.current.error).not.toBe(ErrorType.UnsupportedCountryError);
+  });
+
+  it('keeps a country picked before detection settled', async () => {
+    mockDeviceLocation = { countryCode: undefined, loading: true };
+    const { result, rerender } = await renderHook(() => useRequestPhoneCodeLogin());
+
+    await act(() => result.current.setCountryCode('SV'));
+    mockDeviceLocation = { countryCode: 'US', loading: false };
+    await rerender({});
+
+    expect(result.current.phoneInputInfo?.countryCode).toBe('SV');
+  });
+
   it('does not drag a later flow status back to input when detection re-settles', async () => {
     mockDeviceLocation = { countryCode: 'SV', loading: false };
 

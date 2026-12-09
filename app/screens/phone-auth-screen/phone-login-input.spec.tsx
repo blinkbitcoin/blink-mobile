@@ -435,10 +435,12 @@ describe('PhoneLoginInitiateScreen', () => {
     expect(hookState().setStatus).not.toHaveBeenCalled();
   });
 
-  it('prefills the test phone number on the local instance', async () => {
+  it('prefills the test phone number on the local instance, with its country', async () => {
     mockAppConfigOverride = { value: { blinkInstance: { id: 'Local' } } };
     await renderScreen();
 
+    // A Salvadoran number: chosen with it, so a detected country cannot make it invalid.
+    expect(hookState().setCountryCode).toHaveBeenCalledWith('SV');
     expect(hookState().setPhoneNumber).toHaveBeenCalledWith('66667777');
   });
 
@@ -446,6 +448,7 @@ describe('PhoneLoginInitiateScreen', () => {
     await renderScreen();
 
     expect(hookState().setPhoneNumber).not.toHaveBeenCalled();
+    expect(hookState().setCountryCode).not.toHaveBeenCalled();
   });
 
   it('does not prefill when there is no app config', async () => {

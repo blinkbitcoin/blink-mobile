@@ -194,7 +194,12 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
       return;
     }
 
-    setTimeout(() => setPhoneNumber('66667777'), 0);
+    // The backend's test number is Salvadoran: choose its country with it, or a detected
+    // country would make it invalid.
+    setTimeout(() => {
+      setCountryCode('SV');
+      setPhoneNumber('66667777');
+    }, 0);
     // we intentionally do not want to add setPhoneNumber so that we can use other phone if needed
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appConfig]);
