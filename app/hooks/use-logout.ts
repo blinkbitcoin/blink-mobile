@@ -80,7 +80,7 @@ const useLogout = () => {
           context = { headers: { authorization: `Bearer ${token}` } };
         } else {
           if (!preserveStoredCredentials) {
-            await AsyncStorage.multiRemove([SCHEMA_VERSION_KEY]);
+            await AsyncStorage.removeMany([SCHEMA_VERSION_KEY]);
             await KeyStoreWrapper.removeIsBiometricsEnabled();
             await KeyStoreWrapper.removePin();
             await KeyStoreWrapper.clearPinFailureState();

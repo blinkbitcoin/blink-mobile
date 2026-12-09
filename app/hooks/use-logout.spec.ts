@@ -6,7 +6,7 @@ const mockClearToken = jest.fn();
 const mockResetState = jest.fn();
 const mockLogoutMutation = jest.fn();
 const mockGetDeviceToken = jest.fn();
-const mockAsyncStorage = { multiRemove: jest.fn() };
+const mockAsyncStorage = { removeMany: jest.fn() };
 const mockReportError = jest.fn();
 
 jest.mock('@app/store/persistent-state', () => ({
@@ -34,7 +34,7 @@ jest.mock('@app/utils/error-logging', () => ({
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
-  default: { multiRemove: (...args: unknown[]) => mockAsyncStorage.multiRemove(...args) },
+  default: { removeMany: (...args: unknown[]) => mockAsyncStorage.removeMany(...args) },
 }));
 
 jest.mock('@app/utils/storage/secureStorage', () => ({
@@ -64,7 +64,7 @@ beforeEach(() => {
   mockedStore.removeSessionProfiles.mockResolvedValue(true);
   mockedStore.getActiveToken.mockResolvedValue('');
   mockGetDeviceToken.mockResolvedValue('');
-  mockAsyncStorage.multiRemove.mockResolvedValue(undefined);
+  mockAsyncStorage.removeMany.mockResolvedValue(undefined);
   mockLogoutMutation.mockResolvedValue({ data: {} });
 });
 
@@ -104,7 +104,7 @@ describe('useLogout', () => {
     expect(mockedStore.removePin).not.toHaveBeenCalled();
     expect(mockedStore.removeIsBiometricsEnabled).not.toHaveBeenCalled();
     expect(mockedStore.clearPinFailureState).not.toHaveBeenCalled();
-    expect(mockAsyncStorage.multiRemove).not.toHaveBeenCalled();
+    expect(mockAsyncStorage.removeMany).not.toHaveBeenCalled();
     // The active session still ends.
     expect(mockClearToken).toHaveBeenCalledTimes(1);
     expect(mockResetState).toHaveBeenCalledTimes(1);

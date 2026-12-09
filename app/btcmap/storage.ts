@@ -78,11 +78,12 @@ export const readSnapshot = async (): Promise<BtcMapSnapshot | null> => {
   if (!meta) return null;
 
   const keys = Array.from({ length: meta.chunkCount }, (_, index) => chunkKey(index));
-  const rows = await AsyncStorage.multiGet(keys);
+  // getMany answers by key, so the chunks are read back in the order they were written.
+  const rows = await AsyncStorage.getMany(keys);
 
   const places: BtcMapPlace[] = [];
-  for (const [, value] of rows) {
-    const chunk = parseJson(value);
+  for (const key of keys) {
+    const chunk = parseJson(rows[key]);
     // A missing or unreadable chunk means a torn snapshot, and half a map is
     // worse than no map — fall back to a cold load from the CDN.
     if (!Array.isArray(chunk) || !chunk.every(isStoredPlace)) return null;
@@ -115,11 +116,11 @@ export const writeSnapshot = async (snapshot: BtcMapSnapshot): Promise<void> => 
 
   await AsyncStorage.removeItem(META_KEY);
 
-  await AsyncStorage.multiSet(
-    chunks.map((chunk, index) => [chunkKey(index), JSON.stringify(chunk)]),
+  await AsyncStorage.setMany(
+    Object.fromEntries(chunks.map((chunk, index) => [chunkKey(index), JSON.stringify(chunk)])),
   );
 
-  if (staleKeys.length) await AsyncStorage.multiRemove(staleKeys);
+  if (staleKeys.length) await AsyncStorage.removeMany(staleKeys);
 
   const meta: StoredMeta = {
     version: SCHEMA_VERSION,
