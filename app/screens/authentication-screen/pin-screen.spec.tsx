@@ -602,7 +602,8 @@ describe('PinScreen', () => {
       await enterPin(WRONG_PIN);
 
       expect(screen.getByTestId('pinPadBackspace')).toBeDisabled();
-      expect(screen.getByText('1')).toBeDisabled();
+      // The key itself, not its label: toBeDisabled checks the element, as React Native does.
+      expect(screen.getByRole('button', { name: '1' })).toBeDisabled();
 
       await release();
     });

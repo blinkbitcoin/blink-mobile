@@ -145,7 +145,7 @@ describe('SetLightningAddressScreen', () => {
       </ContextForScreen>,
     );
 
-    const button = screen.getByText(LL.SetAddressModal.setLightningAddress());
+    const button = screen.getByRole('button', { name: LL.SetAddressModal.setLightningAddress() });
     expect(button).toBeDisabled();
   });
 

@@ -35,7 +35,7 @@ overrides:
   # 7.0.2. The app's own bitcoinjs-lib (^7.0.5, the peer @blinkbitcoin/blink-client
   # declares) is past it; bolt11 (and lnurl-pay through it) still asks for 6.x.
   'bolt11>bitcoinjs-lib': '^6.1.8'
-  '@react-native/codegen': '0.88.1'
+  '@react-native/codegen': '0.88.2'
   # High advisories (pnpm audit --audit-level=high, the shared check:audit), each
   # lifted only within its own major. Most are build-time helpers native modules pull
   # in (nfc-manager's and bootsplash's config tooling, Metro, React Native devtools);
