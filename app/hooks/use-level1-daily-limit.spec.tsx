@@ -143,13 +143,22 @@ describe('useLevel1DailyLimit', () => {
       },
     });
 
-    const { result } = await renderHook(() => useLevel1DailyLimit(), {
-      wrapper: wrapper([limitsMock([{ level: 'ONE', withdrawal: 150000 }])], staleCache),
-    });
+    // Every value the hook renders, in order: the network answer can land before the
+    // first assertion under load, so the check reads the first render, not the latest.
+    const rendered: string[] = [];
+    const { result } = await renderHook(
+      () => {
+        const value = useLevel1DailyLimit();
+        rendered.push(value.limit);
+        return value;
+      },
+      { wrapper: wrapper([limitsMock([{ level: 'ONE', withdrawal: 150000 }])], staleCache) },
+    );
 
-    // the persisted value renders immediately — no loading flash of the
-    // fallback, which would read "999"
-    expect(result.current.limit).toBe('2,500');
+    // the persisted value renders first — no loading flash of the fallback,
+    // which would read "999"
+    expect(rendered[0]).toBe('2,500');
+    expect(rendered).not.toContain('999');
 
     await waitFor(() => expect(result.current.limit).toBe('1,500'));
   });
