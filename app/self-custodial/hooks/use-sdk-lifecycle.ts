@@ -319,6 +319,9 @@ export const useSdkLifecycle = (
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
+      /* istanbul ignore next -- refreshWallets cannot reject today (its loop catches every
+       * failure and the waiter promise only ever resolves), so this net is unreachable; it
+       * stays so a future refactor that lets it reject is reported, not left unhandled */
       refreshWallets().catch((err) => {
         reportError('AppState refresh', err);
       });
@@ -331,6 +334,8 @@ export const useSdkLifecycle = (
     const interval = setInterval(() => {
       if (!sdkRef.current) return;
       if (AppState.currentState !== 'active') return;
+      /* istanbul ignore next -- unreachable for the same reason as the AppState refresh
+       * above; kept so a future rejecting refreshWallets is reported, not left unhandled */
       refreshWallets().catch((err) => {
         reportError('Polling refresh', err);
       });

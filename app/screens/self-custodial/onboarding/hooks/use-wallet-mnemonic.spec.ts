@@ -1,4 +1,5 @@
 import {
+  useLoadWalletMnemonic,
   useWalletIdentity,
   useWalletMnemonic,
   useWalletMnemonicState,
@@ -129,6 +130,56 @@ describe('useWalletMnemonic', () => {
     });
     expect(mockGetMnemonicForAccount).toHaveBeenCalledWith(ACCOUNT_ID);
     expect(mockGetMnemonicForAccount).not.toHaveBeenCalledWith(MIGRATION_ACCOUNT_ID);
+  });
+});
+
+describe('useLoadWalletMnemonic', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUseMigrationCheckpoint.mockReturnValue({ accountId: null });
+  });
+
+  it('reads nothing until the returned loader is called', async () => {
+    setActiveSelfCustodial();
+
+    await renderHook(() => useLoadWalletMnemonic());
+
+    expect(mockGetMnemonicForAccount).not.toHaveBeenCalled();
+  });
+
+  it("loads the active self-custodial account's phrase on demand", async () => {
+    setActiveSelfCustodial();
+    mockGetMnemonicForAccount.mockResolvedValue('word1 word2 word3');
+    const { result } = await renderHook(() => useLoadWalletMnemonic());
+
+    await expect(result.current()).resolves.toBe('word1 word2 word3');
+    expect(mockGetMnemonicForAccount).toHaveBeenCalledWith(ACCOUNT_ID);
+  });
+
+  it('loads the provisioned migration account while the active account is custodial', async () => {
+    setNoActiveAccount();
+    mockUseMigrationCheckpoint.mockReturnValue({ accountId: MIGRATION_ACCOUNT_ID });
+    mockGetMnemonicForAccount.mockResolvedValue('migration words');
+    const { result } = await renderHook(() => useLoadWalletMnemonic());
+
+    await expect(result.current()).resolves.toBe('migration words');
+    expect(mockGetMnemonicForAccount).toHaveBeenCalledWith(MIGRATION_ACCOUNT_ID);
+  });
+
+  it('answers an empty phrase without reading when there is no account to read', async () => {
+    setNoActiveAccount();
+    const { result } = await renderHook(() => useLoadWalletMnemonic());
+
+    await expect(result.current()).resolves.toBe('');
+    expect(mockGetMnemonicForAccount).not.toHaveBeenCalled();
+  });
+
+  it('answers an empty phrase when the keychain holds none', async () => {
+    setActiveSelfCustodial();
+    mockGetMnemonicForAccount.mockResolvedValue(null);
+    const { result } = await renderHook(() => useLoadWalletMnemonic());
+
+    await expect(result.current()).resolves.toBe('');
   });
 });
 

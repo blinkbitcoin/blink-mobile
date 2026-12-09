@@ -76,6 +76,21 @@ const config: Config = {
   // The floor: 95% on every measure, over the whole app.
   coverageThreshold: {
     global: { lines: 95, branches: 95, functions: 95, statements: 95 },
+    // The self-custodial wallet holds users' funds: every file in it stays fully covered,
+    // so a gap cannot hide under the global average. Code no test can reach carries an
+    // `istanbul ignore` with its reason (docs/CI_MIGRATION_QA.md, "Code no test can reach").
+    './app/self-custodial/**/*.{ts,tsx}': {
+      lines: 100,
+      branches: 100,
+      functions: 100,
+      statements: 100,
+    },
+    './app/screens/self-custodial/**/*.{ts,tsx}': {
+      lines: 100,
+      branches: 100,
+      functions: 100,
+      statements: 100,
+    },
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   rootDir: '.',

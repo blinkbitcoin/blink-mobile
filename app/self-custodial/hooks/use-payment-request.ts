@@ -187,10 +187,16 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
 
   // Lets the settle handler below re-enter the newest generateRequest, whose runGeneration
   // closure carries the current memo and amount, instead of the one it was created with.
-  const generateRequestRef = useRef<(attempt: GenerationInputs) => void>(() => {});
+  const generateRequestRef = useRef<(attempt: GenerationInputs) => void>(
+    /* istanbul ignore next -- placeholder: the effect below assigns the real generateRequest
+     * before anything calls through the ref */
+    () => {},
+  );
 
   /** Performs the SDK call itself; guards and bookkeeping live in generateRequest. */
   const runGeneration = useCallback(async () => {
+    /* istanbul ignore if -- narrows sdk for TypeScript; generateRequest, the only caller,
+     * already returns without one */
     if (!sdk) return;
 
     try {
@@ -374,6 +380,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
   const onchainRequestIdRef = useRef(0);
 
   const issueOnchainAddress = useCallback(async () => {
+    /* istanbul ignore if -- narrows sdk for TypeScript; the effect that calls this already
+     * returns without one */
     if (!sdk) return;
     const pendingIds = pendingDepositIdsRef.current;
     onchainRequestIdRef.current += 1;
@@ -506,6 +514,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
           prefix: params.prefix,
         });
       }
+      /* istanbul ignore if -- buildInvoiceData hands this function out only with a
+       * paymentRequest or for a PayCode with a lightning address, answered above */
       if (!paymentRequest) return '';
       return getPaymentRequestFullUri({
         type: Invoice.Lightning,
@@ -519,6 +529,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
 
   const getCopyableInvoiceFn = useCallback(() => {
     if (type === Invoice.PayCode && lightningAddress) return lightningAddress;
+    /* istanbul ignore next -- the '' side is unreachable for the same reason as in
+     * getFullUriFn */
     return paymentRequest ?? '';
   }, [type, lightningAddress, paymentRequest]);
 

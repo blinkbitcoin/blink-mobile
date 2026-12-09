@@ -1797,6 +1797,31 @@ describe('SelfCustodialWalletProvider — lightning address refresh and teardown
     );
   });
 
+  it("clears the previous account's lightning address as soon as the active account switches", async () => {
+    mockListSelfCustodialAccounts.mockResolvedValue({
+      status: 'ok',
+      entries: [
+        { id: 'test-self-custodial-uuid', lightningAddress: null },
+        { id: 'other-self-custodial-uuid', lightningAddress: null },
+      ],
+    });
+    mockGetLightningAddress.mockResolvedValueOnce({ lightningAddress: 'alice@blink.sv' });
+
+    const { result, rerender } = await renderHook(() => useSelfCustodialWallet(), { wrapper });
+    await waitFor(() => expect(result.current.lightningAddress).toBe('alice@blink.sv'));
+
+    // The second account's address never resolves, so whatever shows after the switch can only
+    // be a leftover from the first account.
+    mockGetLightningAddress.mockImplementation(() => new Promise(() => {}));
+    mockState.activeAccountId = 'other-self-custodial-uuid';
+    await rerender({});
+
+    await waitFor(() =>
+      expect(result.current.connectedAccountId).not.toBe('test-self-custodial-uuid'),
+    );
+    expect(result.current.lightningAddress).toBeNull();
+  });
+
   it('drops a lightning address that resolves after the provider unmounted', async () => {
     let resolveAddress: (value: { lightningAddress: string }) => void = () => {};
     mockGetLightningAddress.mockImplementationOnce(
