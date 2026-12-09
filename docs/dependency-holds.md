@@ -4,7 +4,7 @@ Every dependency is on its newest release except the ones below. Each is held on
 purpose; the reason says what would have to change first. Releases younger than pnpm's
 `minimumReleaseAge` (one day) are skipped until they are old enough.
 
-Last reviewed: 2026-12-02.
+Last reviewed: 2026-12-09.
 
 ## Runtime
 
@@ -17,6 +17,7 @@ Last reviewed: 2026-12-02.
 | `react-native-cloud-storage`                                                                  | 2           | 3           | Changes iCloud file discovery and download for the calls the wallet's iCloud backup and restore depend on.                                                                                                                                                                                                                                                                                     |
 | `react-native-screenguard`                                                                    | 2.0.0-beta5 | —           | Has no stable 2.x release; the app is already on a beta.                                                                                                                                                                                                                                                                                                                                       |
 | `react-native-modal`                                                                          | 13.0.2      | 14.0.0-rc.1 | 13.0.2 is the latest stable; 14 is a release candidate.                                                                                                                                                                                                                                                                                                                                        |
+| `react-native-skia`                                                                           | 2.15        | 3           | victory-native 44 (the price chart) supports Skia 2 only (`react-native-skia >=2.15.5 <3.0.0`); moves when victory-native does.                                                                                                                                                                                                                                                                |
 
 ## Dev
 
