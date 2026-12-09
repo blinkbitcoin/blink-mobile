@@ -5,7 +5,7 @@ import { AccountLevel, useLevel } from '@app/graphql/level-context';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { formatPublicKey } from '@app/utils/format-public-key';
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logLogin } from '@react-native-firebase/analytics';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import axios from 'axios';
@@ -165,7 +165,7 @@ export const useTelegramLogin = (phone: string, onboarding: boolean = false) => 
 
         setHasLoggedInTrue();
         clearPolling();
-        analytics().logLogin({ method: 'telegram' });
+        logLogin(getAnalytics(), { method: 'telegram' });
 
         if (result.totpRequired) {
           navigation.navigate('totpLoginValidate', { authToken: result.authToken });

@@ -19,10 +19,12 @@ const mockUseAccountRegistry = jest.fn();
 const mockCrashlyticsLog = jest.fn();
 const mockReportError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: mockCrashlyticsLog,
-  recordError: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: mockCrashlyticsLog,
+    recordError: jest.fn(),
+  })),
+);
 
 jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: unknown[]) => mockReportError(...args),

@@ -24,9 +24,11 @@ jest.mock('@app/utils/analytics', () => ({
   logLogout: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/messaging', () => () => ({
-  getToken: () => mockGetDeviceToken(),
-}));
+jest.mock('@react-native-firebase/messaging', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getMessaging', () => ({
+    getToken: () => mockGetDeviceToken(),
+  })),
+);
 
 jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: unknown[]) => mockReportError(...args),

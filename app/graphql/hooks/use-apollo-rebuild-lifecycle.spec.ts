@@ -2,10 +2,12 @@ import { act, renderHook } from '@testing-library/react-native';
 
 const mockCrashlyticsLog = jest.fn();
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (...args: unknown[]) => mockCrashlyticsLog(...args),
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (...args: unknown[]) => mockCrashlyticsLog(...args),
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+  })),
+);
 
 import { useApolloRebuildLifecycle } from '@app/graphql/hooks/use-apollo-rebuild-lifecycle';
 

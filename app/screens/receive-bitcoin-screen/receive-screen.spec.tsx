@@ -110,9 +110,11 @@ jest.mock('@react-native-firebase/app-check', () => ({
   }),
 }));
 
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logScreenView: jest.fn(),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logScreenView: jest.fn(),
+  })),
+);
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => mockNavigation,

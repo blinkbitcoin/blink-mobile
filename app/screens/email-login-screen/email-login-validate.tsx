@@ -2,7 +2,7 @@ import { CodeInput } from '@app/components/code-input';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logLogin } from '@react-native-firebase/analytics';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import axios, { isAxiosError } from 'axios';
@@ -56,7 +56,7 @@ export const EmailLoginValidateScreen: React.FC<EmailLoginValidateScreenProps> =
               authToken,
             });
           } else {
-            analytics().logLogin({ method: 'email' });
+            logLogin(getAnalytics(), { method: 'email' });
             saveProfile(authToken);
             navigation.replace('Primary');
           }

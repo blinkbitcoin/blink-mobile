@@ -13,10 +13,12 @@ const mockFetchLimits = jest.fn();
 const mockRequireTokenId = jest.fn(() => 'usdb-token-id');
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: jest.fn() }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: jest.fn() }),
+  }),
+);
 
 jest.mock('@app/self-custodial/bridge/limits', () => {
   const actual = jest.requireActual('@app/self-custodial/bridge/limits');

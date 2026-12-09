@@ -5,7 +5,7 @@ import { reportError } from '@app/utils/error-logging';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { withTimeout } from '@app/utils/with-timeout';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, log } from '@react-native-firebase/crashlytics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
@@ -157,7 +157,10 @@ export const useSdkLifecycle = (
             if (OFFLINE_EXEMPT_STATUSES.includes(prev)) return prev;
             if (onlineState === OnlineState.Offline) return ActiveWalletStatus.Offline;
             if (onlineState === OnlineState.Unknown) {
-              crashlytics().log(`[SparkSDK] connectivity check failed; preserving previous status`);
+              log(
+                getCrashlytics(),
+                `[SparkSDK] connectivity check failed; preserving previous status`,
+              );
               if (prev === ActiveWalletStatus.Loading) return ActiveWalletStatus.Error;
               return prev;
             }

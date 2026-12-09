@@ -26,10 +26,12 @@ jest.mock('@react-native-clipboard/clipboard', () => ({
 }));
 
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: readonly Error[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: readonly Error[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 // toastShow receives the message as a function of LL; resolve it the way toastShow would
 const toastMessage = (): string => {

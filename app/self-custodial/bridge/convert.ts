@@ -22,7 +22,7 @@ import {
   ReceivePaymentRequest,
   SendPaymentRequest,
 } from '@breeztech/breez-sdk-spark-react-native';
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, log } from '@react-native-firebase/crashlytics';
 
 import { MAX_SLIPPAGE_BPS, requireSparkTokenIdentifier } from '../config';
 
@@ -55,7 +55,8 @@ class ConvertError extends Error {
 }
 
 const recordConvertError = (err: unknown, params: ConvertParams, where: string): void => {
-  crashlytics().log(
+  log(
+    getCrashlytics(),
     `[Convert] ${where} failed (direction=${params.direction}, fromAmount=${params.fromAmount.amount}, toAmount=${params.toAmount.amount})`,
   );
   reportError(where, err);

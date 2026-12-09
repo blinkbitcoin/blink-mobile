@@ -77,9 +77,11 @@ jest.mock('react-native-gesture-handler', () => ({
 }));
 
 const mockLogLogin = jest.fn();
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logLogin: mockLogLogin,
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logLogin: mockLogLogin,
+  })),
+);
 
 import { PhoneLoginValidationScreen } from '@app/screens/phone-auth-screen/phone-login-validation';
 

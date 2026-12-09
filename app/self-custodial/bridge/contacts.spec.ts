@@ -1,8 +1,10 @@
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 import {
   deleteContact,

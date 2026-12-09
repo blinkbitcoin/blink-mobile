@@ -7,9 +7,11 @@ import { render } from '@testing-library/react-native';
 const mockUnsubscribe = jest.fn();
 const mockOnMessage = jest.fn();
 
-jest.mock('@react-native-firebase/messaging', () => () => ({
-  onMessage: (handler: unknown) => mockOnMessage(handler),
-}));
+jest.mock('@react-native-firebase/messaging', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getMessaging', () => ({
+    onMessage: (handler: unknown) => mockOnMessage(handler),
+  })),
+);
 
 const newClient = () => {
   const client = new ApolloClient({

@@ -26,10 +26,12 @@ jest.mock('@app/self-custodial/bridge', () => ({
   findOrCreateContact: (...args: unknown[]) => mockBridgeFindOrCreateContact(...args),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: mockCrashlyticsLog,
-  recordError: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: mockCrashlyticsLog,
+    recordError: jest.fn(),
+  })),
+);
 
 describe('useSaveLnAddressContact', () => {
   beforeEach(() => {

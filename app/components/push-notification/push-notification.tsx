@@ -2,7 +2,14 @@ import { useApolloClient } from '@apollo/client/react';
 import { BulletinsDocument } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { addDeviceToken, hasNotificationPermission } from '@app/utils/notifications';
-import messaging, { type FirebaseMessagingTypes } from '@react-native-firebase/messaging';
+import {
+  type FirebaseMessagingTypes,
+  getInitialNotification,
+  getMessaging,
+  onMessage,
+  onNotificationOpenedApp,
+  onTokenRefresh,
+} from '@react-native-firebase/messaging';
 import type React from 'react';
 import { useEffect } from 'react';
 import { Linking } from 'react-native';
@@ -38,24 +45,25 @@ export const PushNotificationComponent = (): React.JSX.Element | null => {
     };
 
     // When the application is running, but in the background.
-    const unsubscribeBackground = messaging().onNotificationOpenedApp(
+    const unsubscribeBackground = onNotificationOpenedApp(
+      getMessaging(),
       (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
         followNotificationLink(remoteMessage);
       },
     );
 
-    const unsubscribeInApp = messaging().onMessage(async () => {
+    const unsubscribeInApp = onMessage(getMessaging(), async () => {
       client.refetchQueries({ include: [BulletinsDocument] });
     });
 
     // When the application is opened from a quit state.
-    messaging()
-      .getInitialNotification()
-      .then((remoteMessage: FirebaseMessagingTypes.RemoteMessage | null) => {
+    getInitialNotification(getMessaging()).then(
+      (remoteMessage: FirebaseMessagingTypes.RemoteMessage | null) => {
         if (remoteMessage) {
           followNotificationLink(remoteMessage);
         }
-      });
+      },
+    );
 
     return () => {
       unsubscribeInApp();
@@ -69,7 +77,9 @@ export const PushNotificationComponent = (): React.JSX.Element | null => {
         const hasPermission = await hasNotificationPermission();
         if (hasPermission) {
           addDeviceToken(client);
-          const unsubscribeFromRefresh = messaging().onTokenRefresh(() => addDeviceToken(client));
+          const unsubscribeFromRefresh = onTokenRefresh(getMessaging(), () =>
+            addDeviceToken(client),
+          );
           return unsubscribeFromRefresh;
         }
       }

@@ -84,10 +84,12 @@ jest.mock('@app/screens/self-custodial/onboarding/restore/hooks/use-restore-wall
   }),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: Error[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: Error[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({

@@ -28,9 +28,11 @@ jest.mock('@react-navigation/native', () => {
 });
 
 const mockLogLogin = jest.fn();
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logLogin: (...args: unknown[]) => mockLogLogin(...args),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logLogin: (...args: unknown[]) => mockLogLogin(...args),
+  })),
+);
 
 const mockSaveProfile = jest.fn();
 const mockUpdateCurrentProfile = jest.fn();

@@ -2,7 +2,7 @@
 
 import { recordAppError } from '@app/utils/error-reporting';
 import { withTimeout } from '@app/utils/with-timeout';
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
 import type { ACCESSIBLE } from 'react-native-keychain';
 
 import { legacyErase, legacyRead } from './legacy-key-store';
@@ -57,9 +57,9 @@ const logLegacyHit = (legacyKey: string): void => {
     // Both halves are isolated: the synchronous call by the catch, the promise
     // it returns by its own handler. Migration bookkeeping never costs
     // availability, telemetry included.
-    analytics()
-      .logEvent('legacy_key_store_hit', { key_class: keyClassOf(legacyKey) })
-      .catch(() => {});
+    logEvent(getAnalytics(), 'legacy_key_store_hit', { key_class: keyClassOf(legacyKey) }).catch(
+      () => {},
+    );
   } catch {
     // Firebase not initialised.
   }

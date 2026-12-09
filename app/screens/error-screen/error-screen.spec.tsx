@@ -8,10 +8,12 @@ import { Alert } from 'react-native';
 const mockLog = jest.fn();
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (...args: string[]) => mockLog(...args),
-  recordError: (...args: Error[]) => mockRecordError(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (...args: string[]) => mockLog(...args),
+    recordError: (...args: Error[]) => mockRecordError(...args),
+  })),
+);
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({ appConfig: { blinkInstance: { name: 'Blink' } } }),

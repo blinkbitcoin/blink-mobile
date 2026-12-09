@@ -19,10 +19,12 @@ jest.mock('@app/utils/log-error', () => ({
   logError: (...args: unknown[]) => mockLogError(...args),
 }));
 
-jest.mock('@react-native-firebase/remote-config', () => ({
-  __esModule: true,
-  default: () => ({ getValue: mockGetValue }),
-}));
+jest.mock('@react-native-firebase/remote-config', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getRemoteConfig', {
+    __esModule: true,
+    default: () => ({ getValue: mockGetValue }),
+  }),
+);
 
 describe('serializeRemoteConfigDefault', () => {
   it('serializes arrays into a JSON string', () => {

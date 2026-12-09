@@ -17,10 +17,12 @@ jest.mock('@app/self-custodial/logging', () => ({
   recordErrorOnce: (...args: unknown[]) => mockRecordErrorOnce(...args),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (err: Error) => mockRecordError(err),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (err: Error) => mockRecordError(err),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('@breeztech/breez-sdk-spark-react-native', () => {
   const instanceOf = (tag: string) => ({

@@ -111,10 +111,12 @@ jest.mock('react-native-haptic-feedback', () => ({
   trigger: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: jest.fn(),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: jest.fn(),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('@app/utils/toast', () => ({
   toastShow: jest.fn(),

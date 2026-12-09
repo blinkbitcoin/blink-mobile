@@ -75,9 +75,11 @@ jest.mock('react-native-view-shot', () => ({
 }));
 
 const mockCrashlyticsLog = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (message: string) => mockCrashlyticsLog(message),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (message: string) => mockCrashlyticsLog(message),
+  })),
+);
 
 loadLocale('en');
 

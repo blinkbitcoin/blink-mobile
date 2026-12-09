@@ -11,29 +11,36 @@ const mockGetToken = jest.fn();
 const mockHasPermission = jest.fn();
 const mockRequestPermission = jest.fn();
 
-jest.mock('@react-native-firebase/messaging', () => {
-  const messaging = () => ({
-    getToken: () => mockGetToken(),
-    hasPermission: () => mockHasPermission(),
-    requestPermission: () => mockRequestPermission(),
-  });
-  messaging.AuthorizationStatus = {
-    NOT_DETERMINED: -1,
-    DENIED: 0,
-    AUTHORIZED: 1,
-    PROVISIONAL: 2,
-    EPHEMERAL: 3,
-  };
-  return { __esModule: true, default: messaging };
-});
+jest.mock('@react-native-firebase/messaging', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced(
+    'getMessaging',
+    (() => {
+      const messaging = () => ({
+        getToken: () => mockGetToken(),
+        hasPermission: () => mockHasPermission(),
+        requestPermission: () => mockRequestPermission(),
+      });
+      messaging.AuthorizationStatus = {
+        NOT_DETERMINED: -1,
+        DENIED: 0,
+        AUTHORIZED: 1,
+        PROVISIONAL: 2,
+        EPHEMERAL: 3,
+      };
+      return { __esModule: true, default: messaging };
+    })(),
+  ),
+);
 
 const mockLog = jest.fn();
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (...args: string[]) => mockLog(...args),
-  recordError: (...args: Error[]) => mockRecordError(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (...args: string[]) => mockLog(...args),
+    recordError: (...args: Error[]) => mockRecordError(...args),
+  })),
+);
 
 const loadFreshNotificationsModule = () => {
   let mod: typeof import('@app/utils/notifications') | undefined;

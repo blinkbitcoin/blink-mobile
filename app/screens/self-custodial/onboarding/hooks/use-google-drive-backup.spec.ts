@@ -66,10 +66,12 @@ jest.mock('@app/utils/google-drive-client', () => {
 
 const mockRecordError = jest.fn();
 const mockCrashlyticsLog = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: readonly unknown[]) => mockRecordError(...args),
-  log: (...args: readonly unknown[]) => mockCrashlyticsLog(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: readonly unknown[]) => mockRecordError(...args),
+    log: (...args: readonly unknown[]) => mockCrashlyticsLog(...args),
+  })),
+);
 
 const { DriveError } = jest.requireActual(
   '@app/utils/google-drive-client',

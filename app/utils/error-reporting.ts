@@ -1,4 +1,4 @@
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, log, recordError } from '@react-native-firebase/crashlytics';
 
 /**
  * The single Crashlytics recording boundary (issue #3928).
@@ -6,7 +6,7 @@ import crashlytics from '@react-native-firebase/crashlytics';
  * Every non-fatal in the app must flow through `recordAppError` (directly or via
  * `reportError` / `logError` / `recordErrorOnce`) so expected device/user states and
  * connectivity blips become breadcrumbs instead of non-fatal noise. This module must
- * stay the only caller of `crashlytics().recordError`.
+ * stay the only caller of Crashlytics' `recordError`.
  *
  * Dedup keys follow the `<area>-<what>` convention (e.g. `spark-token-decimals-missing`).
  */
@@ -71,11 +71,11 @@ const recordedDedupKeys = new Set<string>();
 
 export const recordAppError = (error: Error, options?: RecordAppErrorOptions): void => {
   const errorClass = classifyError(error, options);
-  crashlytics().log(`[${errorClass}] ${error.message}`);
+  log(getCrashlytics(), `[${errorClass}] ${error.message}`);
   if (errorClass !== ErrorReportClass.Defect) return;
   if (options?.dedupKey) {
     if (recordedDedupKeys.has(options.dedupKey)) return;
     recordedDedupKeys.add(options.dedupKey);
   }
-  crashlytics().recordError(error);
+  recordError(getCrashlytics(), error);
 };

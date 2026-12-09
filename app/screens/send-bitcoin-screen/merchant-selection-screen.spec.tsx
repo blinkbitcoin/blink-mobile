@@ -21,10 +21,12 @@ let mockSelfCustodialSdk: unknown;
 let mockSparkNetwork = 'MAINNET';
 const mockFocusCleanups: (() => void)[] = [];
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: jest.fn(),
-  recordError: mockRecordError,
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: jest.fn(),
+    recordError: mockRecordError,
+  })),
+);
 
 jest.mock('@app/graphql/generated', () => ({
   ...jest.requireActual('@app/graphql/generated'),

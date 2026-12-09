@@ -24,7 +24,7 @@ import { toSatsAmount } from '@app/utils/amounts';
 import { buildBitcoinUri } from '@app/utils/bitcoin-uri';
 import { recordAppError } from '@app/utils/error-reporting';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, log } from '@react-native-firebase/crashlytics';
 import { utils as lnurlUtils } from 'lnurl-pay';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
@@ -204,7 +204,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
         memo: memo || undefined,
       });
       if (!('invoice' in result) || !result.invoice) {
-        crashlytics().log(
+        log(
+          getCrashlytics(),
           `[Self-custodial] Lightning adapter returned no invoice (amount=${amount?.amount ?? 'none'}, currency=${amount?.currencyCode ?? 'none'})`,
         );
         recordAppError(new Error('Self-custodial invoice adapter returned no invoice field'));
@@ -226,7 +227,8 @@ export const usePaymentRequest = (): ReceivePaymentRequestState | null => {
       setPaymentRequest(result.invoice);
       setRequestState(PaymentRequestState.Created);
     } catch (err) {
-      crashlytics().log(
+      log(
+        getCrashlytics(),
         `[Self-custodial] Lightning invoice generation failed (amount=${amount?.amount ?? 'none'}, currency=${amount?.currencyCode ?? 'none'})`,
       );
       recordAppError(

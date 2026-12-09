@@ -1,16 +1,18 @@
 import { act, renderHook } from '@testing-library/react-native';
 
+const mockApp = { name: '[DEFAULT]' };
+const mockAppCheck = { app: mockApp };
 const mockConfigure = jest.fn();
-const mockInitializeAppCheck = jest.fn();
+const mockInitializeAppCheck = jest.fn((..._args: unknown[]) => mockAppCheck);
 const mockGetToken = jest.fn();
+
+jest.mock('@react-native-firebase/app', () => ({ getApp: () => mockApp }));
 
 jest.mock('@react-native-firebase/app-check', () => ({
   __esModule: true,
-  default: () => ({
-    newReactNativeFirebaseAppCheckProvider: () => ({ configure: mockConfigure }),
-    initializeAppCheck: mockInitializeAppCheck,
-    getToken: mockGetToken,
-  }),
+  ReactNativeFirebaseAppCheckProvider: jest.fn(() => ({ configure: mockConfigure })),
+  initializeAppCheck: (...args: unknown[]) => mockInitializeAppCheck(...args),
+  getToken: (...args: unknown[]) => mockGetToken(...args),
 }));
 
 jest.mock('react-native-config', () => ({
@@ -130,7 +132,7 @@ describe('use-device-token', () => {
         android: { provider: 'debug', debugToken: 'android-debug-token' },
         apple: { provider: 'debug', debugToken: 'ios-debug-token' },
       });
-      expect(mockInitializeAppCheck).toHaveBeenCalledWith({
+      expect(mockInitializeAppCheck).toHaveBeenCalledWith(mockApp, {
         provider: { configure: mockConfigure },
         isTokenAutoRefreshEnabled: true,
       });
@@ -156,6 +158,7 @@ describe('use-device-token', () => {
 
       await expect(getAppCheckToken()).resolves.toBe('app-check-token');
       expect(mockGetToken).toHaveBeenCalledTimes(1);
+      expect(mockGetToken).toHaveBeenCalledWith(mockAppCheck);
     });
 
     it('logs the error and returns undefined when App Check fails', async () => {

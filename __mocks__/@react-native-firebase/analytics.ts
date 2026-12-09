@@ -1,5 +1,11 @@
-const logEvent = jest.fn();
+// The modular API over one shared instance; specs can assert on `getAnalytics().logEvent`.
+const analytics = {
+  logEvent: jest.fn(),
+};
 
-export default () => ({
-  logEvent,
-});
+type Analytics = typeof analytics;
+
+export const getAnalytics = () => analytics;
+export const logEvent = (instance: Analytics, ...args: unknown[]) => instance.logEvent(...args);
+
+export default getAnalytics;

@@ -67,10 +67,12 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: Error[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: Error[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('@app/self-custodial/providers/wallet', () => ({
   useSelfCustodialWallet: () => ({ retry: mockReinitSdk }),

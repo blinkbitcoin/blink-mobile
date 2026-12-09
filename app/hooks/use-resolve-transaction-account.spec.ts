@@ -64,10 +64,12 @@ jest.mock('@app/utils/toast', () => ({
   toastShow: (...args: unknown[]) => mockToastShow(...args),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: (...args: unknown[]) => mockCrashlyticsLog(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: (...args: unknown[]) => mockCrashlyticsLog(...args),
+  })),
+);
 
 const TXID = 'tx-target';
 

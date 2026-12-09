@@ -4,7 +4,7 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { findOrCreateContact as bridgeFindOrCreateContact } from '@app/self-custodial/bridge';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { PaymentType } from '@blinkbitcoin/blink-client';
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, log } from '@react-native-firebase/crashlytics';
 import { utils as lnurlUtils } from 'lnurl-pay';
 import React from 'react';
 
@@ -53,7 +53,7 @@ export const useSaveLnAddressContact = () => {
           await bridgeFindOrCreateContact(sdk, handle, handle);
           return { saved: true, handle };
         } catch (err) {
-          crashlytics().log(`[self-custodial contacts] auto-save failed for ${handle}: ${err}`);
+          log(getCrashlytics(), `[self-custodial contacts] auto-save failed for ${handle}: ${err}`);
           return { saved: false, handle };
         }
       }

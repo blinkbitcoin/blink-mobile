@@ -121,10 +121,12 @@ jest.mock('@app/components/set-lightning-address-modal', () => ({
   SetLightningAddressModal: () => null,
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: jest.fn(),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: jest.fn(),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('react-native-share', () => ({
   __esModule: true,

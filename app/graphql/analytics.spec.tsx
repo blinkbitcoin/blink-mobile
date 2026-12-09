@@ -8,14 +8,16 @@ const mockSetUserProperty = jest.fn();
 const mockSetUserId = jest.fn();
 const mockSetUserProperties = jest.fn();
 
-jest.mock('@react-native-firebase/analytics', () => ({
-  __esModule: true,
-  default: () => ({
-    setUserProperty: mockSetUserProperty,
-    setUserId: mockSetUserId,
-    setUserProperties: mockSetUserProperties,
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', {
+    __esModule: true,
+    default: () => ({
+      setUserProperty: mockSetUserProperty,
+      setUserId: mockSetUserId,
+      setUserProperties: mockSetUserProperties,
+    }),
   }),
-}));
+);
 
 jest.mock('@app/graphql/generated', () => ({
   useAnalyticsQuery: jest.fn(),

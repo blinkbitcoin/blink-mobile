@@ -42,10 +42,12 @@ jest.mock('@app/utils/analytics', () => ({
   logConversionResult: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: jest.fn() }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: jest.fn() }),
+  }),
+);
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({

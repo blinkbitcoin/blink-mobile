@@ -96,10 +96,12 @@ jest.mock('@app/config/feature-flags-context', () => ({
 
 const mockRecordError = jest.fn();
 const mockCrashlyticsLog = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: (...args: unknown[]) => mockCrashlyticsLog(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: (...args: unknown[]) => mockCrashlyticsLog(...args),
+  })),
+);
 
 /** Wraps the real backoff hook so a test can fire a scheduled retry on demand
  *  instead of waiting out the real delay. */

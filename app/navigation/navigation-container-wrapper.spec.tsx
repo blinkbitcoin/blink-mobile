@@ -4,9 +4,11 @@ jest.mock('react-native-bootsplash', () => ({
 }));
 
 const mockLogScreenView = jest.fn();
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logScreenView: mockLogScreenView,
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logScreenView: mockLogScreenView,
+  })),
+);
 
 jest.mock('@react-native-firebase/app-check', () => ({
   __esModule: true,

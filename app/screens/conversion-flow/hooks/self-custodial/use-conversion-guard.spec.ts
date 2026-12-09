@@ -24,13 +24,18 @@ jest.mock('@app/hooks/use-price-conversion', () => ({
   usePriceConversion: () => ({ convertMoneyAmount: mockConvertMoneyAmount }),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => {
-  const recordError = jest.fn();
-  return {
-    __esModule: true,
-    default: () => ({ recordError, log: jest.fn() }),
-  };
-});
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced(
+    'getCrashlytics',
+    (() => {
+      const recordError = jest.fn();
+      return {
+        __esModule: true,
+        default: () => ({ recordError, log: jest.fn() }),
+      };
+    })(),
+  ),
+);
 
 const buildQuote = (amountAdjustment?: ConvertAmountAdjustment): ConvertQuote => ({
   feeAmount: toUsdMoneyAmount(5),

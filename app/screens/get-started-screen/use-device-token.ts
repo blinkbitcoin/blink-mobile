@@ -1,11 +1,16 @@
 import type { BlinkInstanceName } from '@app/config/blink-instances';
 import { useAppConfig } from '@app/hooks/use-app-config';
 import type { LocalAppCheckKey } from '@app/utils/local-app-check';
-import appCheck from '@react-native-firebase/app-check';
+import { getApp } from '@react-native-firebase/app';
+import {
+  getToken,
+  initializeAppCheck,
+  ReactNativeFirebaseAppCheckProvider,
+} from '@react-native-firebase/app-check';
 import { useEffect, useState } from 'react';
 import RNConfig from 'react-native-config';
 
-const rnfbProvider = appCheck().newReactNativeFirebaseAppCheckProvider();
+const rnfbProvider = new ReactNativeFirebaseAppCheckProvider();
 rnfbProvider.configure({
   android: {
     provider: __DEV__ ? 'debug' : 'playIntegrity',
@@ -17,7 +22,11 @@ rnfbProvider.configure({
   },
 });
 
-appCheck().initializeAppCheck({ provider: rnfbProvider, isTokenAutoRefreshEnabled: true });
+// A promise for both 23, where initializeAppCheck resolves to the instance, and 26+,
+// where it returns it directly.
+const appCheckInstance = Promise.resolve(
+  initializeAppCheck(getApp(), { provider: rnfbProvider, isTokenAutoRefreshEnabled: true }),
+);
 
 /**
  * A debug build on the Local instance signs its own App Check tokens with the dev key
@@ -70,7 +79,7 @@ export const getAppCheckToken = async (
 
   let token: string | undefined;
   try {
-    const result = await appCheck().getToken();
+    const result = await getToken(await appCheckInstance);
     token = result.token;
   } catch (err) {
     // biome-ignore lint/suspicious/noConsole: deliberate diagnostic when App Check cannot issue a token

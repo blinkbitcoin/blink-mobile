@@ -32,10 +32,12 @@ jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: unknown[]) => mockReportError(...args),
 }));
 
-jest.mock('@react-native-firebase/analytics', () => ({
-  __esModule: true,
-  default: () => ({ logLogin: (...args: unknown[]) => mockLogLogin(...args) }),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', {
+    __esModule: true,
+    default: () => ({ logLogin: (...args: unknown[]) => mockLogLogin(...args) }),
+  }),
+);
 
 jest.mock('react-native-securerandom', () => ({
   generateSecureRandom: (length: number) => mockGenerateSecureRandom(length),

@@ -10,7 +10,7 @@ import { usePersistentStateContext } from '@app/store/persistent-state';
 import { AccountType, DefaultAccountId } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, log } from '@react-native-firebase/crashlytics';
 import { useCallback, useState } from 'react';
 import RNFS from 'react-native-fs';
 
@@ -73,13 +73,13 @@ export const useDeleteAccount = (): DeleteAccountResult => {
 
         if (isActive && sdk) {
           await disconnectSdk(sdk).catch((err) => {
-            crashlytics().log(`[self-custodial delete] disconnect failed: ${err}`);
+            log(getCrashlytics(), `[self-custodial delete] disconnect failed: ${err}`);
           });
         }
 
         await KeyStoreWrapper.deleteMnemonicForAccount(accountId);
         await RNFS.unlink(storageDirFor(accountId, network)).catch((err) => {
-          crashlytics().log(`[self-custodial delete] storage dir unlink failed: ${err}`);
+          log(getCrashlytics(), `[self-custodial delete] storage dir unlink failed: ${err}`);
         });
         await removeSelfCustodialAccountId(accountId);
         await removeBackupStateFor(accountId);

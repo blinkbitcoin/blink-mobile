@@ -164,10 +164,12 @@ jest.mock('@app/self-custodial/logging', () => ({
 
 const mockCrashlyticsRecordError = jest.fn();
 const mockCrashlyticsLog = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockCrashlyticsRecordError(...args),
-  log: (...args: unknown[]) => mockCrashlyticsLog(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockCrashlyticsRecordError(...args),
+    log: (...args: unknown[]) => mockCrashlyticsLog(...args),
+  })),
+);
 
 jest.mock('@app/self-custodial/config', () => ({
   SparkConfig: { network: 1 },

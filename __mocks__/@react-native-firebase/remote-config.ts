@@ -1,3 +1,4 @@
+// The modular API over one shared instance.
 const remoteConfig = {
   fetchAndActivate: jest.fn(() => Promise.resolve(true)),
 
@@ -20,4 +21,14 @@ const remoteConfig = {
   setConfigSettings: jest.fn(),
 };
 
-export default () => remoteConfig;
+type RemoteConfig = typeof remoteConfig;
+
+export const getRemoteConfig = () => remoteConfig;
+export const fetchAndActivate = (instance: RemoteConfig) => instance.fetchAndActivate();
+export const getValue = (instance: RemoteConfig, key: string) => instance.getValue(key);
+export const setDefaults = (instance: RemoteConfig, defaults: unknown) =>
+  instance.setDefaults(defaults);
+export const setConfigSettings = (instance: RemoteConfig, settings: unknown) =>
+  instance.setConfigSettings(settings);
+
+export default getRemoteConfig;

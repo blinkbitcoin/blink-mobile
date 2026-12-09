@@ -27,10 +27,12 @@ jest.mock('@app/utils/icloud-client', () => {
 
 const mockRecordError = jest.fn();
 const mockCrashlyticsLog = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: readonly unknown[]) => mockRecordError(...args),
-  log: (...args: readonly unknown[]) => mockCrashlyticsLog(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: readonly unknown[]) => mockRecordError(...args),
+    log: (...args: readonly unknown[]) => mockCrashlyticsLog(...args),
+  })),
+);
 
 const { ICloudError } = jest.requireActual(
   '@app/utils/icloud-client',

@@ -23,17 +23,19 @@ jest.mock('@apollo/client/react', () => ({
   useApolloClient: () => mockClient,
 }));
 
-jest.mock('@react-native-firebase/messaging', () => ({
-  __esModule: true,
-  default: {
-    AuthorizationStatus: {
-      AUTHORIZED: 1,
-      PROVISIONAL: 3,
-      DENIED: 0,
-      NOT_DETERMINED: -1,
+jest.mock('@react-native-firebase/messaging', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getMessaging', {
+    __esModule: true,
+    default: {
+      AuthorizationStatus: {
+        AUTHORIZED: 1,
+        PROVISIONAL: 3,
+        DENIED: 0,
+        NOT_DETERMINED: -1,
+      },
     },
-  },
-}));
+  }),
+);
 
 describe('useNotificationPermission', () => {
   beforeEach(() => {

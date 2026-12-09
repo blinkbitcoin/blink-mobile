@@ -3,12 +3,17 @@
 import { type ApolloClient, gql } from '@apollo/client';
 import { DeviceNotificationTokenCreateDocument } from '@app/graphql/generated';
 import { reportError } from '@app/utils/error-logging';
-import messaging from '@react-native-firebase/messaging';
+import messaging, {
+  getMessaging,
+  getToken,
+  hasPermission,
+  requestPermission,
+} from '@react-native-firebase/messaging';
 // biome-ignore lint/correctness/useReactNativePlatformComponents: PermissionsAndroid is only reached behind a Platform.OS === 'android' check; splitting into .android/.ios files would change module resolution
 import { PermissionsAndroid, Platform } from 'react-native';
 
 // No op if the permission has already been requested
-export const requestNotificationPermission = () => messaging().requestPermission();
+export const requestNotificationPermission = () => requestPermission(getMessaging());
 
 gql`
   mutation deviceNotificationTokenCreate($input: DeviceNotificationTokenCreateInput!) {
@@ -29,7 +34,7 @@ export const addDeviceToken = async (client: ApolloClient): Promise<void> => {
   }
   addingDeviceToken = true;
   try {
-    const deviceToken = await messaging().getToken();
+    const deviceToken = await getToken(getMessaging());
     await client.mutate({
       mutation: DeviceNotificationTokenCreateDocument,
       variables: { input: { deviceToken } },
@@ -48,7 +53,7 @@ export const addDeviceToken = async (client: ApolloClient): Promise<void> => {
 
 export const hasNotificationPermission = async (): Promise<boolean> => {
   if (Platform.OS === 'ios') {
-    const authorizationStatus = await messaging().hasPermission();
+    const authorizationStatus = await hasPermission(getMessaging());
     return (
       authorizationStatus === messaging.AuthorizationStatus.AUTHORIZED ||
       authorizationStatus === messaging.AuthorizationStatus.PROVISIONAL

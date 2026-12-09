@@ -6,19 +6,21 @@
  */
 import { defaultRemoteConfig } from '@app/config/feature-flags-context';
 
-jest.mock('@react-native-firebase/remote-config', () => ({
-  __esModule: true,
-  default: () => ({
-    setDefaults: jest.fn(),
-    setConfigSettings: jest.fn(),
-    getValue: jest.fn(() => ({
-      asString: () => '',
-      asBoolean: () => false,
-      asNumber: () => 0,
-    })),
-    fetchAndActivate: jest.fn().mockResolvedValue(true),
+jest.mock('@react-native-firebase/remote-config', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getRemoteConfig', {
+    __esModule: true,
+    default: () => ({
+      setDefaults: jest.fn(),
+      setConfigSettings: jest.fn(),
+      getValue: jest.fn(() => ({
+        asString: () => '',
+        asBoolean: () => false,
+        asNumber: () => 0,
+      })),
+      fetchAndActivate: jest.fn().mockResolvedValue(true),
+    }),
   }),
-}));
+);
 
 jest.mock('@app/graphql/level-context', () => ({
   useLevel: () => ({ currentLevel: 'ZERO' }),

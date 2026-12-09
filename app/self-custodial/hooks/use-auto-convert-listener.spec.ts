@@ -85,10 +85,12 @@ jest.mock('@app/utils/toast', () => ({
 }));
 
 const mockCrashRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockCrashRecordError, log: jest.fn() }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockCrashRecordError, log: jest.fn() }),
+  }),
+);
 
 jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   GetPaymentRequest: { create: (p: unknown) => p },

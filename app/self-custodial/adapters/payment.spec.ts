@@ -4,10 +4,12 @@ import { createReceiveLightning, createReceiveOnchain } from '@app/self-custodia
 
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: jest.fn() }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: jest.fn() }),
+  }),
+);
 
 jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   BitcoinNetwork: { Bitcoin: 0, Regtest: 4 },

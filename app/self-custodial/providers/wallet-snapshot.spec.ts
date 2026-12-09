@@ -13,10 +13,12 @@ import { AccountType, toWalletId, type WalletState } from '@app/types/wallet';
 const mockRecordError = jest.fn();
 const mockLog = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: mockLog }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: mockLog }),
+  }),
+);
 
 jest.mock('@app/self-custodial/config', () => ({
   SparkToken: { Label: 'USDB', Ticker: 'USDB' },

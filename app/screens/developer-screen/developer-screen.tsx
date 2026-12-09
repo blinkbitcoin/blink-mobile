@@ -14,7 +14,7 @@ import { usePriceConversion, useSaveSessionProfile } from '@app/hooks';
 import { useAppConfig } from '@app/hooks/use-app-config';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import Clipboard from '@react-native-clipboard/clipboard';
-import crashlytics from '@react-native-firebase/crashlytics';
+import { crash, getCrashlytics, log } from '@react-native-firebase/crashlytics';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, makeStyles, Text } from '@rn-vui/themed';
@@ -265,8 +265,8 @@ export const DeveloperScreen: React.FC = () => {
                 title="Crash test"
                 containerStyle={styles.button}
                 onPress={() => {
-                  crashlytics().log('Testing crash');
-                  crashlytics().crash();
+                  log(getCrashlytics(), 'Testing crash');
+                  crash(getCrashlytics());
                 }}
               />
             </>

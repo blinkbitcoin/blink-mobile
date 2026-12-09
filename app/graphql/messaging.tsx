@@ -1,5 +1,5 @@
 import { useApolloClient } from '@apollo/client/react';
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, onMessage } from '@react-native-firebase/messaging';
 import { useEffect } from 'react';
 
 import { HomeAuthedDocument } from './generated';
@@ -9,7 +9,7 @@ export const MessagingContainer = () => {
   const client = useApolloClient();
 
   useEffect(() => {
-    const unsubscribe = messaging().onMessage(async (_remoteMessage) => {
+    const unsubscribe = onMessage(getMessaging(), async (_remoteMessage) => {
       client.refetchQueries({ include: [HomeAuthedDocument] });
     });
 

@@ -22,9 +22,11 @@ jest.mock('@app/hooks', () => ({
 }));
 
 const mockLogLogin = jest.fn();
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logLogin: mockLogLogin,
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logLogin: mockLogLogin,
+  })),
+);
 
 const mockAxios = jest.fn();
 jest.mock('axios', () => {

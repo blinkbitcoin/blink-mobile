@@ -54,10 +54,12 @@ const makeAccount = (id: string) => ({
   status: AccountStatus.RequiresRestore,
 });
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: jest.fn(),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: jest.fn(),
+    log: jest.fn(),
+  })),
+);
 
 const mockReportError = jest.fn();
 jest.mock('@app/utils/error-logging', () => ({

@@ -9,7 +9,7 @@ import type { ValidatePhoneCodeErrorsType } from '@app/screens/phone-auth-screen
 import type { InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import type { ParseDestinationResult } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
 import type { PaymentType as ParsedPaymentType } from '@blinkbitcoin/blink-client';
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
 
 export const logRequestAuthCode = ({
   instance,
@@ -18,19 +18,19 @@ export const logRequestAuthCode = ({
   instance: BlinkInstanceName;
   channel: PhoneCodeChannelType;
 }) => {
-  analytics().logEvent('request_auth_code', { instance, channel });
+  logEvent(getAnalytics(), 'request_auth_code', { instance, channel });
 };
 
 export const logCreatedDeviceAccount = () => {
-  analytics().logEvent('created_device_account');
+  logEvent(getAnalytics(), 'created_device_account');
 };
 
 export const logAttemptCreateDeviceAccount = () => {
-  analytics().logEvent('attempt_create_device_account');
+  logEvent(getAnalytics(), 'attempt_create_device_account');
 };
 
 export const logCreateDeviceAccountFailure = () => {
-  analytics().logEvent('create_device_account_failure');
+  logEvent(getAnalytics(), 'create_device_account_failure');
 };
 
 export const logGetStartedAction = ({
@@ -40,42 +40,42 @@ export const logGetStartedAction = ({
   action: 'log_in' | 'create_device_account' | 'explore_wallet' | 'login_with_email';
   createDeviceAccountEnabled: boolean;
 }) => {
-  analytics().logEvent('get_started_action', {
+  logEvent(getAnalytics(), 'get_started_action', {
     action,
     create_device_account_enabled: createDeviceAccountEnabled,
   });
 };
 
 export const logValidateAuthCodeFailure = ({ error }: { error: ValidatePhoneCodeErrorsType }) => {
-  analytics().logEvent('validate_auth_code_failure', {
+  logEvent(getAnalytics(), 'validate_auth_code_failure', {
     error,
   });
 };
 
 export const logStartCaptcha = () => {
-  analytics().logEvent('start_captcha');
+  logEvent(getAnalytics(), 'start_captcha');
 };
 
 export const logUpgradeLoginAttempt = () => {
-  analytics().logEvent('upgrade_login_attempt');
+  logEvent(getAnalytics(), 'upgrade_login_attempt');
 };
 
 export const logAddPhoneAttempt = () => {
-  analytics().logEvent('add_phone_attempt');
+  logEvent(getAnalytics(), 'add_phone_attempt');
 };
 
 export const logUpgradeLoginSuccess = () => {
-  analytics().logEvent('upgrade_login_success');
+  logEvent(getAnalytics(), 'upgrade_login_success');
 };
 
 export const logParseDestinationResult = (parsedDestination: ParseDestinationResult) => {
   if (parsedDestination.valid) {
-    analytics().logEvent('payment_destination_accepted', {
+    logEvent(getAnalytics(), 'payment_destination_accepted', {
       paymentType: parsedDestination.validDestination.paymentType,
       direction: parsedDestination.destinationDirection,
     });
   } else {
-    analytics().logEvent('payment_destination_rejected', {
+    logEvent(getAnalytics(), 'payment_destination_rejected', {
       reason: parsedDestination.invalidReason,
       paymentType: parsedDestination.invalidPaymentDestination.paymentType,
     });
@@ -88,7 +88,7 @@ type LogPaymentAttemptParams = {
 };
 
 export const logPaymentAttempt = (params: LogPaymentAttemptParams) => {
-  analytics().logEvent('payment_attempt', {
+  logEvent(getAnalytics(), 'payment_attempt', {
     payment_type: params.paymentType,
     sending_wallet: params.sendingWallet,
   });
@@ -101,7 +101,7 @@ type LogPaymentResultParams = {
 };
 
 export const logPaymentResult = (params: LogPaymentResultParams) => {
-  analytics().logEvent('payment_result', {
+  logEvent(getAnalytics(), 'payment_result', {
     payment_type: params.paymentType,
     sending_wallet: params.sendingWallet,
     payment_status: params.paymentStatus,
@@ -114,7 +114,7 @@ type LogConversionAttemptParams = {
 };
 
 export const logConversionAttempt = (params: LogConversionAttemptParams) => {
-  analytics().logEvent('conversion_attempt', {
+  logEvent(getAnalytics(), 'conversion_attempt', {
     sending_wallet: params.sendingWallet,
     receiving_wallet: params.receivingWallet,
   });
@@ -126,7 +126,7 @@ type LogConversionResultParams = {
   paymentStatus: PaymentSendResult;
 };
 export const logConversionResult = (params: LogConversionResultParams) => {
-  analytics().logEvent('conversion_result', {
+  logEvent(getAnalytics(), 'conversion_result', {
     sending_wallet: params.sendingWallet,
     receiving_wallet: params.receivingWallet,
     payment_status: params.paymentStatus,
@@ -140,7 +140,7 @@ type LogGeneratePaymentRequestParams = {
 };
 
 export const logGeneratePaymentRequest = (params: LogGeneratePaymentRequestParams) => {
-  analytics().logEvent('generate_payment_request', {
+  logEvent(getAnalytics(), 'generate_payment_request', {
     payment_type: params.paymentType.toLowerCase(),
     has_amount: params.hasAmount,
     receiving_wallet: params.receivingWallet,
@@ -148,15 +148,15 @@ export const logGeneratePaymentRequest = (params: LogGeneratePaymentRequestParam
 };
 
 export const logEnterForeground = () => {
-  analytics().logEvent('enter_foreground');
+  logEvent(getAnalytics(), 'enter_foreground');
 };
 
 export const logEnterBackground = () => {
-  analytics().logEvent('enter_background');
+  logEvent(getAnalytics(), 'enter_background');
 };
 
 export const logLogout = () => {
-  analytics().logEvent('logout');
+  logEvent(getAnalytics(), 'logout');
 };
 
 type LogToastShownParams = {
@@ -166,7 +166,7 @@ type LogToastShownParams = {
 };
 
 export const logToastShown = (params: LogToastShownParams) => {
-  analytics().logEvent('toast_shown', {
+  logEvent(getAnalytics(), 'toast_shown', {
     message: params.message,
     type: params.type,
     is_translated: params.isTranslated,

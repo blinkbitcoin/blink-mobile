@@ -18,7 +18,7 @@ import {
 } from '@app/utils/analytics';
 import { reportError } from '@app/utils/error-logging';
 import { testProps } from '@app/utils/testProps';
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logLogin } from '@react-native-firebase/analytics';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -259,7 +259,7 @@ export const PhoneLoginValidationScreen: React.FC<PhoneLoginValidationScreenProp
               });
               return;
             }
-            analytics().logLogin({ method: 'phone' });
+            logLogin(getAnalytics(), { method: 'phone' });
             saveProfile(authToken);
             navigation.replace('Primary');
             return;

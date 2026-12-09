@@ -17,19 +17,21 @@ import { Text } from 'react-native';
 
 const mockAsNumber = jest.fn();
 
-jest.mock('@react-native-firebase/remote-config', () => ({
-  __esModule: true,
-  default: () => ({
-    setDefaults: jest.fn(),
-    setConfigSettings: jest.fn(),
-    getValue: (key: string) => ({
-      asString: () => '',
-      asBoolean: () => false,
-      asNumber: () => mockAsNumber(key),
+jest.mock('@react-native-firebase/remote-config', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getRemoteConfig', {
+    __esModule: true,
+    default: () => ({
+      setDefaults: jest.fn(),
+      setConfigSettings: jest.fn(),
+      getValue: (key: string) => ({
+        asString: () => '',
+        asBoolean: () => false,
+        asNumber: () => mockAsNumber(key),
+      }),
+      fetchAndActivate: jest.fn().mockResolvedValue(true),
     }),
-    fetchAndActivate: jest.fn().mockResolvedValue(true),
   }),
-}));
+);
 
 jest.mock('@app/graphql/level-context', () => ({
   useLevel: () => ({ currentLevel: 'ZERO' }),

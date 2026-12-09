@@ -27,7 +27,9 @@ jest.mock('react-native-url-polyfill/auto', () => ({}));
 jest.mock('@app/i18n/mapping', () => ({}));
 jest.mock('@app/utils/logs', () => ({}));
 jest.mock('@react-native-firebase/app', () => ({}));
-jest.mock('@react-native-firebase/crashlytics', () => ({}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {}),
+);
 
 jest.mock('react-native-gesture-handler', () => {
   const ReactActual = jest.requireActual('react');

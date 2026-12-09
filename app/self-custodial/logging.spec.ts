@@ -3,10 +3,12 @@ import { createSdkLogListener, logSdkEvent, SdkLogLevel } from '@app/self-custod
 const mockLog = jest.fn();
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (...args: string[]) => mockLog(...args),
-  recordError: (...args: Error[]) => mockRecordError(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (...args: string[]) => mockLog(...args),
+    recordError: (...args: Error[]) => mockRecordError(...args),
+  })),
+);
 
 // The recordError dedup Set lives in @app/utils/error-reporting; reload the module
 // graph to reset it between dedup-sensitive tests (same pattern as is-online.spec.ts).

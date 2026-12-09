@@ -6,7 +6,7 @@ import {
   logCreatedDeviceAccount,
 } from '@app/utils/analytics';
 import { reportError } from '@app/utils/error-logging';
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logLogin } from '@react-native-firebase/analytics';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useState } from 'react';
@@ -82,7 +82,7 @@ export const useCreateDeviceAccount = () => {
         }
 
         logCreatedDeviceAccount();
-        analytics().logLogin({ method: 'device' });
+        logLogin(getAnalytics(), { method: 'device' });
         await saveProfile(authToken);
         navigation.replace('Primary');
         onClose?.();

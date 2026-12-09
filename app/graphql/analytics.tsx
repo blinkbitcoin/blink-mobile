@@ -1,7 +1,12 @@
 import { gql } from '@apollo/client';
 import { useAnalyticsQuery } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
-import analytics from '@react-native-firebase/analytics';
+import {
+  getAnalytics,
+  setUserId,
+  setUserProperties,
+  setUserProperty,
+} from '@react-native-firebase/analytics';
 import { useEffect } from 'react';
 
 import { useIsAuthed } from './is-authed-context';
@@ -34,27 +39,27 @@ export const AnalyticsContainer = () => {
   });
 
   useEffect(() => {
-    analytics().setUserProperty('hasUsername', data?.me?.username ? 'true' : 'false');
+    setUserProperty(getAnalytics(), 'hasUsername', data?.me?.username ? 'true' : 'false');
   }, [data?.me?.username]);
 
   useEffect(() => {
     if (data?.me?.id) {
-      analytics().setUserId(data?.me?.id);
+      setUserId(getAnalytics(), data?.me?.id);
     }
   }, [data?.me?.id]);
 
   useEffect(() => {
     if (data?.globals?.network) {
-      analytics().setUserProperties({ network: data.globals.network });
+      setUserProperties(getAnalytics(), { network: data.globals.network });
     }
   }, [data?.globals?.network]);
 
   useEffect(() => {
-    analytics().setUserProperty('accountLevel', level.currentLevel);
+    setUserProperty(getAnalytics(), 'accountLevel', level.currentLevel);
   }, [level]);
 
   useEffect(() => {
-    analytics().setUserProperty('galoyInstance', blinkInstanceName);
+    setUserProperty(getAnalytics(), 'galoyInstance', blinkInstanceName);
   }, [blinkInstanceName]);
 
   return null;

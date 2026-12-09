@@ -31,27 +31,32 @@ let onTokenRefreshCallback: (() => void) | null = null;
 let mockInitialNotification: Record<string, unknown> | null = null;
 const mockUnsubscribe = jest.fn();
 
-jest.mock('@react-native-firebase/messaging', () => {
-  const messagingFn = () => ({
-    onMessage: (cb: (msg: Record<string, unknown>) => void) => {
-      onMessageCallback = cb;
-      return mockUnsubscribe;
-    },
-    onNotificationOpenedApp: (cb: (msg: Record<string, unknown>) => void) => {
-      onNotificationOpenedAppCallback = cb;
-      return mockUnsubscribe;
-    },
-    getInitialNotification: jest.fn(() => Promise.resolve(mockInitialNotification)),
-    onTokenRefresh: (cb: () => void) => {
-      onTokenRefreshCallback = cb;
-      return jest.fn();
-    },
-  });
-  return {
-    __esModule: true,
-    default: messagingFn,
-  };
-});
+jest.mock('@react-native-firebase/messaging', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced(
+    'getMessaging',
+    (() => {
+      const messagingFn = () => ({
+        onMessage: (cb: (msg: Record<string, unknown>) => void) => {
+          onMessageCallback = cb;
+          return mockUnsubscribe;
+        },
+        onNotificationOpenedApp: (cb: (msg: Record<string, unknown>) => void) => {
+          onNotificationOpenedAppCallback = cb;
+          return mockUnsubscribe;
+        },
+        getInitialNotification: jest.fn(() => Promise.resolve(mockInitialNotification)),
+        onTokenRefresh: (cb: () => void) => {
+          onTokenRefreshCallback = cb;
+          return jest.fn();
+        },
+      });
+      return {
+        __esModule: true,
+        default: messagingFn,
+      };
+    })(),
+  ),
+);
 
 describe('PushNotificationComponent', () => {
   beforeEach(() => {

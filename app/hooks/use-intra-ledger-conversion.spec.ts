@@ -36,10 +36,12 @@ jest.mock('@app/utils/analytics', () => ({
   logConversionResult: (...args: unknown[]) => mockLogResult(...args),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: jest.fn() }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: jest.fn() }),
+  }),
+);
 
 const btcToUsdParams: ConversionParams = {
   fromWallet: { id: 'btc-wallet-id', currency: WalletCurrency.Btc },

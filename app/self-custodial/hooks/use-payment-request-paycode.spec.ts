@@ -27,10 +27,12 @@ jest.mock('@app/self-custodial/bridge', () => ({
   createReceiveOnchain: () => mockReceiveOnchain,
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: jest.fn(), log: jest.fn() }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: jest.fn(), log: jest.fn() }),
+  }),
+);
 
 jest.mock('@app/self-custodial/auto-convert', () => ({
   addPendingAutoConvert: (...args: unknown[]) => mockAddPendingAutoConvert(...args),

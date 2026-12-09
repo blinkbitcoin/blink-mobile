@@ -1,5 +1,5 @@
 import { type RecordAppErrorOptions, recordAppError } from '@app/utils/error-reporting';
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, log } from '@react-native-firebase/crashlytics';
 
 export const recordErrorOnce = (
   dedupKey: string,
@@ -38,12 +38,12 @@ const logDispatch: Record<SdkLogLevel, (msg: string) => void> = {
   [SdkLogLevel.Info]: (msg) => {
     // biome-ignore lint/suspicious/noConsole: intentional SDK log forwarding to the device console
     console.debug(msg);
-    crashlytics().log(msg);
+    log(getCrashlytics(), msg);
   },
   [SdkLogLevel.Warn]: (msg) => {
     // biome-ignore lint/suspicious/noConsole: intentional SDK log forwarding to the device console
     console.warn(msg);
-    crashlytics().log(msg);
+    log(getCrashlytics(), msg);
   },
   [SdkLogLevel.Error]: (msg) => {
     // biome-ignore lint/suspicious/noConsole: intentional SDK log forwarding to the device console

@@ -10,7 +10,13 @@ import {
   getRemoteConfigStringList,
   serializeRemoteConfigDefault,
 } from '@app/utils/remote-config';
-import remoteConfigInstance from '@react-native-firebase/remote-config';
+import {
+  fetchAndActivate,
+  getRemoteConfig,
+  getValue,
+  setConfigSettings,
+  setDefaults,
+} from '@react-native-firebase/remote-config';
 import type React from 'react';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
@@ -302,7 +308,7 @@ const defaultFeatureFlags: FeatureFlags = {
   remoteConfigReady: false,
 };
 
-remoteConfigInstance().setDefaults({
+setDefaults(getRemoteConfig(), {
   ...defaultRemoteConfig,
   replaceCardDeliveryConfig: serializeRemoteConfigDefault(defaultReplaceCardDeliveryConfig),
   custodialFirstSignupBlockedCountries: serializeRemoteConfigDefault(
@@ -321,7 +327,7 @@ remoteConfigInstance().setDefaults({
   feeRatesConfig: serializeRemoteConfigDefault(defaultFeeRatesConfig),
 });
 
-remoteConfigInstance().setConfigSettings({
+setConfigSettings(getRemoteConfig(), {
   minimumFetchIntervalMillis: 0,
 });
 
@@ -343,132 +349,146 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
   useEffect(() => {
     (async () => {
       try {
-        await remoteConfigInstance().fetchAndActivate();
+        await fetchAndActivate(getRemoteConfig());
 
-        const deviceAccountEnabledRestAuth = remoteConfigInstance()
-          .getValue(DeviceAccountEnabledKey)
-          .asBoolean();
+        const deviceAccountEnabledRestAuth = getValue(
+          getRemoteConfig(),
+          DeviceAccountEnabledKey,
+        ).asBoolean();
 
-        const balanceLimitToTriggerUpgradeModal = remoteConfigInstance()
-          .getValue(BalanceLimitToTriggerUpgradeModalKey)
-          .asNumber();
+        const balanceLimitToTriggerUpgradeModal = getValue(
+          getRemoteConfig(),
+          BalanceLimitToTriggerUpgradeModalKey,
+        ).asNumber();
 
-        const feedbackEmailAddress = remoteConfigInstance().getValue(FeedbackEmailKey).asString();
+        const feedbackEmailAddress = getValue(getRemoteConfig(), FeedbackEmailKey).asString();
 
-        const supportEmailAddress = remoteConfigInstance().getValue(SupportEmailKey).asString();
+        const supportEmailAddress = getValue(getRemoteConfig(), SupportEmailKey).asString();
 
-        const upgradeModalCooldownDays = remoteConfigInstance()
-          .getValue(UpgradeModalCooldownDaysKey)
-          .asNumber();
+        const upgradeModalCooldownDays = getValue(
+          getRemoteConfig(),
+          UpgradeModalCooldownDaysKey,
+        ).asNumber();
 
-        const upgradeModalShowAtSessionNumber = remoteConfigInstance()
-          .getValue(UpgradeModalShowAtSessionNumberKey)
-          .asNumber();
+        const upgradeModalShowAtSessionNumber = getValue(
+          getRemoteConfig(),
+          UpgradeModalShowAtSessionNumberKey,
+        ).asNumber();
 
-        const feeReimbursementMemo = remoteConfigInstance()
-          .getValue(FeeReimbursementMemoKey)
-          .asString();
-        const successIconDuration = remoteConfigInstance()
-          .getValue(SuccessIconDurationKey)
-          .asNumber();
+        const feeReimbursementMemo = getValue(
+          getRemoteConfig(),
+          FeeReimbursementMemoKey,
+        ).asString();
+        const successIconDuration = getValue(getRemoteConfig(), SuccessIconDurationKey).asNumber();
 
-        const appLockGracePeriodSeconds = remoteConfigInstance()
-          .getValue(AppLockGracePeriodSecondsKey)
-          .asNumber();
+        const appLockGracePeriodSeconds = getValue(
+          getRemoteConfig(),
+          AppLockGracePeriodSecondsKey,
+        ).asNumber();
 
-        const cardTermsAndConditionsUrl = remoteConfigInstance()
-          .getValue(CardTermsAndConditionsUrlKey)
-          .asString();
+        const cardTermsAndConditionsUrl = getValue(
+          getRemoteConfig(),
+          CardTermsAndConditionsUrlKey,
+        ).asString();
 
-        const cardPrivacyPolicyUrl = remoteConfigInstance()
-          .getValue(CardPrivacyPolicyUrlKey)
-          .asString();
+        const cardPrivacyPolicyUrl = getValue(
+          getRemoteConfig(),
+          CardPrivacyPolicyUrlKey,
+        ).asString();
 
-        const cardCardholderAgreementUrl = remoteConfigInstance()
-          .getValue(CardCardholderAgreementUrlKey)
-          .asString();
+        const cardCardholderAgreementUrl = getValue(
+          getRemoteConfig(),
+          CardCardholderAgreementUrlKey,
+        ).asString();
 
-        const cardESignConsentUrl = remoteConfigInstance()
-          .getValue(CardESignConsentUrlKey)
-          .asString();
+        const cardESignConsentUrl = getValue(getRemoteConfig(), CardESignConsentUrlKey).asString();
 
-        const cardIssuerPrivacyPolicyUrl = remoteConfigInstance()
-          .getValue(CardIssuerPrivacyPolicyUrlKey)
-          .asString();
+        const cardIssuerPrivacyPolicyUrl = getValue(
+          getRemoteConfig(),
+          CardIssuerPrivacyPolicyUrlKey,
+        ).asString();
 
-        const cardSubscriptionPriceUsd = remoteConfigInstance()
-          .getValue(CardSubscriptionPriceUsdKey)
-          .asNumber();
+        const cardSubscriptionPriceUsd = getValue(
+          getRemoteConfig(),
+          CardSubscriptionPriceUsdKey,
+        ).asNumber();
 
-        const cardReplacementFeeUsd = remoteConfigInstance()
-          .getValue(CardReplacementFeeUsdKey)
-          .asNumber();
+        const cardReplacementFeeUsd = getValue(
+          getRemoteConfig(),
+          CardReplacementFeeUsdKey,
+        ).asNumber();
 
-        const cardUsdTransactionFeePercent = remoteConfigInstance()
-          .getValue(CardUsdTransactionFeePercentKey)
-          .asNumber();
+        const cardUsdTransactionFeePercent = getValue(
+          getRemoteConfig(),
+          CardUsdTransactionFeePercentKey,
+        ).asNumber();
 
-        const cardForeignTransactionFeePercent = remoteConfigInstance()
-          .getValue(CardForeignTransactionFeePercentKey)
-          .asNumber();
+        const cardForeignTransactionFeePercent = getValue(
+          getRemoteConfig(),
+          CardForeignTransactionFeePercentKey,
+        ).asNumber();
 
-        const cardMaxOverdraftUsd = remoteConfigInstance()
-          .getValue(CardMaxOverdraftUsdKey)
-          .asNumber();
+        const cardMaxOverdraftUsd = getValue(getRemoteConfig(), CardMaxOverdraftUsdKey).asNumber();
 
-        const cardLateRepaymentFeeUsd = remoteConfigInstance()
-          .getValue(CardLateRepaymentFeeUsdKey)
-          .asNumber();
+        const cardLateRepaymentFeeUsd = getValue(
+          getRemoteConfig(),
+          CardLateRepaymentFeeUsdKey,
+        ).asNumber();
 
-        const sparkCompatibleWalletsUrl = remoteConfigInstance()
-          .getValue(SparkCompatibleWalletsUrlKey)
-          .asString();
+        const sparkCompatibleWalletsUrl = getValue(
+          getRemoteConfig(),
+          SparkCompatibleWalletsUrlKey,
+        ).asString();
 
-        const backupNudgeBannerThreshold = remoteConfigInstance()
-          .getValue(BackupNudgeBannerThresholdKey)
-          .asNumber();
+        const backupNudgeBannerThreshold = getValue(
+          getRemoteConfig(),
+          BackupNudgeBannerThresholdKey,
+        ).asNumber();
 
-        const backupNudgeModalThreshold = remoteConfigInstance()
-          .getValue(BackupNudgeModalThresholdKey)
-          .asNumber();
+        const backupNudgeModalThreshold = getValue(
+          getRemoteConfig(),
+          BackupNudgeModalThresholdKey,
+        ).asNumber();
 
         // asNumber() yields 0 for a malformed remote value, and a zero cooldown would
         // make the modal undismissable again — fall back to the shipped default.
-        const remoteBackupNudgeModalCooldownMs = remoteConfigInstance()
-          .getValue(BackupNudgeModalCooldownMsKey)
-          .asNumber();
+        const remoteBackupNudgeModalCooldownMs = getValue(
+          getRemoteConfig(),
+          BackupNudgeModalCooldownMsKey,
+        ).asNumber();
         const backupNudgeModalCooldownMs =
           remoteBackupNudgeModalCooldownMs > 0
             ? remoteBackupNudgeModalCooldownMs
             : defaultRemoteConfig.backupNudgeModalCooldownMs;
 
-        const nonCustodialEnabled = remoteConfigInstance()
-          .getValue(NonCustodialEnabledKey)
-          .asBoolean();
+        const nonCustodialEnabled = getValue(getRemoteConfig(), NonCustodialEnabledKey).asBoolean();
 
-        const stableBalanceEnabled = remoteConfigInstance()
-          .getValue(StableBalanceEnabledKey)
-          .asBoolean();
+        const stableBalanceEnabled = getValue(
+          getRemoteConfig(),
+          StableBalanceEnabledKey,
+        ).asBoolean();
 
-        const btcMapPlacesEnabled = remoteConfigInstance()
-          .getValue(BtcMapPlacesEnabledKey)
-          .asBoolean();
+        const btcMapPlacesEnabled = getValue(getRemoteConfig(), BtcMapPlacesEnabledKey).asBoolean();
 
-        const autoConvertMaxAttempts = remoteConfigInstance()
-          .getValue(AutoConvertMaxAttemptsKey)
-          .asNumber();
+        const autoConvertMaxAttempts = getValue(
+          getRemoteConfig(),
+          AutoConvertMaxAttemptsKey,
+        ).asNumber();
 
-        const autoConvertPollMaxAttempts = remoteConfigInstance()
-          .getValue(AutoConvertPollMaxAttemptsKey)
-          .asNumber();
+        const autoConvertPollMaxAttempts = getValue(
+          getRemoteConfig(),
+          AutoConvertPollMaxAttemptsKey,
+        ).asNumber();
 
-        const autoConvertPollIntervalMs = remoteConfigInstance()
-          .getValue(AutoConvertPollIntervalMsKey)
-          .asNumber();
+        const autoConvertPollIntervalMs = getValue(
+          getRemoteConfig(),
+          AutoConvertPollIntervalMsKey,
+        ).asNumber();
 
-        const autoConvertAmountMatchToleranceBps = remoteConfigInstance()
-          .getValue(AutoConvertAmountMatchToleranceBpsKey)
-          .asNumber();
+        const autoConvertAmountMatchToleranceBps = getValue(
+          getRemoteConfig(),
+          AutoConvertAmountMatchToleranceBpsKey,
+        ).asNumber();
 
         const parsedDeliveryConfig = getRemoteConfigObject<ReplaceCardDeliveryConfig>(
           ReplaceCardDeliveryConfigKey,
@@ -505,18 +525,20 @@ export const FeatureFlagContextProvider: React.FC<React.PropsWithChildren> = ({ 
           defaultRemoteConfig.offboardOnlyCountries,
         );
 
-        const selfCustodialDepositClaimLeewayVbyte = remoteConfigInstance()
-          .getValue(SelfCustodialDepositClaimLeewayVbyteKey)
-          .asNumber();
+        const selfCustodialDepositClaimLeewayVbyte = getValue(
+          getRemoteConfig(),
+          SelfCustodialDepositClaimLeewayVbyteKey,
+        ).asNumber();
 
         const migrationReceiveDelayedNoticeMs = getRemoteConfigPositiveNumber(
           MigrationReceiveDelayedNoticeMsKey,
           defaultRemoteConfig.migrationReceiveDelayedNoticeMs,
         );
 
-        const migrationDelayedRedirectEnabled = remoteConfigInstance()
-          .getValue(MigrationDelayedRedirectEnabledKey)
-          .asBoolean();
+        const migrationDelayedRedirectEnabled = getValue(
+          getRemoteConfig(),
+          MigrationDelayedRedirectEnabledKey,
+        ).asBoolean();
 
         const feeRatesConfig = getRemoteConfigNumericObject(
           FeeRatesConfigKey,

@@ -34,10 +34,12 @@ jest.mock('@app/utils/toast', () => ({
 }));
 
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: readonly unknown[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: readonly unknown[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 const mockLogBackupCompleted = jest.fn();
 jest.mock('@app/self-custodial/analytics', () => ({

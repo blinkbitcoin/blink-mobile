@@ -81,10 +81,12 @@ jest.mock('@app/self-custodial/storage/account-index', () => ({
   addSelfCustodialAccountId: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: Error[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: Error[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('@app/self-custodial/logging', () => ({
   createSdkLogListener: jest.fn().mockReturnValue({ log: jest.fn() }),

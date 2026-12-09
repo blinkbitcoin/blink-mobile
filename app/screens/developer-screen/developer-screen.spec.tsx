@@ -190,10 +190,12 @@ jest.mock('@react-navigation/native', () => ({
 
 const mockCrashlyticsLog = jest.fn();
 const mockCrashlyticsCrash = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ log: mockCrashlyticsLog, crash: mockCrashlyticsCrash }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ log: mockCrashlyticsLog, crash: mockCrashlyticsCrash }),
+  }),
+);
 
 const mockSetString = jest.fn();
 jest.mock('@react-native-clipboard/clipboard', () => ({

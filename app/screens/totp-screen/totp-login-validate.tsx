@@ -2,7 +2,7 @@ import { CodeInput } from '@app/components/code-input';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logLogin } from '@react-native-firebase/analytics';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import axios, { isAxiosError } from 'axios';
@@ -49,7 +49,7 @@ export const TotpLoginValidateScreen: React.FC<Props> = ({ route }) => {
 
         const success = response.status === 200;
         if (success) {
-          analytics().logLogin({
+          logLogin(getAnalytics(), {
             method: 'email-2fa',
           });
 

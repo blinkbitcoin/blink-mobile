@@ -7,31 +7,36 @@ import {
 } from '@app/config/feature-flags-context';
 import { logSelfCustodialRolloutExposed } from '@app/self-custodial/analytics';
 import { logError } from '@app/utils/log-error';
-import remoteConfigInstance from '@react-native-firebase/remote-config';
+import { getRemoteConfig } from '@react-native-firebase/remote-config';
 import { act, render, screen } from '@testing-library/react-native';
 import { useEffect } from 'react';
 import { Text } from 'react-native';
 
 type RemoteValue = string | number | boolean;
 
-jest.mock('@react-native-firebase/remote-config', () => {
-  const values: Record<string, RemoteValue> = {};
-  const instance = {
-    values,
-    setDefaults: jest.fn(),
-    setConfigSettings: jest.fn(),
-    fetchAndActivate: jest.fn(),
-    getValue: jest.fn((key: string) => {
-      const value = values[key];
-      return {
-        asString: () => (value === undefined ? '' : String(value)),
-        asBoolean: () => value === true || value === 'true',
-        asNumber: () => (value === undefined ? 0 : Number(value)),
+jest.mock('@react-native-firebase/remote-config', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced(
+    'getRemoteConfig',
+    (() => {
+      const values: Record<string, RemoteValue> = {};
+      const instance = {
+        values,
+        setDefaults: jest.fn(),
+        setConfigSettings: jest.fn(),
+        fetchAndActivate: jest.fn(),
+        getValue: jest.fn((key: string) => {
+          const value = values[key];
+          return {
+            asString: () => (value === undefined ? '' : String(value)),
+            asBoolean: () => value === true || value === 'true',
+            asNumber: () => (value === undefined ? 0 : Number(value)),
+          };
+        }),
       };
-    }),
-  };
-  return { __esModule: true, default: () => instance };
-});
+      return { __esModule: true, default: () => instance };
+    })(),
+  ),
+);
 
 let mockCurrentLevel = 'ONE';
 jest.mock('@app/graphql/level-context', () => ({
@@ -63,7 +68,7 @@ type MockRemoteConfig = {
   fetchAndActivate: jest.Mock;
 };
 
-const remote = remoteConfigInstance() as unknown as MockRemoteConfig;
+const remote = getRemoteConfig() as unknown as MockRemoteConfig;
 
 // Captured before any beforeEach clears the mocks: these run once, at import.
 const registeredDefaults = remote.setDefaults.mock.calls[0]?.[0];

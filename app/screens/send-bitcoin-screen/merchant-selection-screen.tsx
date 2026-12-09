@@ -8,7 +8,7 @@ import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { logParseDestinationResult } from '@app/utils/analytics';
 import { testProps } from '@app/utils/testProps';
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
 import { type RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -102,7 +102,7 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
           setSelectedMerchantId(null);
           if (!(err instanceof Error)) return;
 
-          crashlytics().recordError(err);
+          recordError(getCrashlytics(), err);
           Alert.alert(err.toString(), '', [{ text: LL.common.ok() }]);
         } finally {
           if (isCurrentRequest()) {

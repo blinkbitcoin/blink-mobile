@@ -3,10 +3,12 @@ import { logError } from '@app/utils/log-error';
 const mockLog = jest.fn();
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (...args: string[]) => mockLog(...args),
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (...args: string[]) => mockLog(...args),
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+  })),
+);
 
 const loadFreshLogErrorModule = () => {
   let mod: typeof import('@app/utils/log-error') | undefined;

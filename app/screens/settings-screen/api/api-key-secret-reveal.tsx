@@ -8,7 +8,7 @@ import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { testProps } from '@app/utils/testProps';
-import crashlytics from '@react-native-firebase/crashlytics';
+import { getCrashlytics, recordError } from '@react-native-firebase/crashlytics';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -66,7 +66,7 @@ export const ApiKeySecretReveal: React.FC<Props> = ({ secret, name }) => {
       await Share.share({ message: secret });
     } catch (err) {
       if (err instanceof Error) {
-        crashlytics().recordError(err);
+        recordError(getCrashlytics(), err);
         Alert.alert(err.message);
       }
     }

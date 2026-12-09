@@ -5,7 +5,7 @@ import { usePersistentStateContext } from '@app/store/persistent-state';
 import { logLogout } from '@app/utils/analytics';
 import { reportError } from '@app/utils/error-logging';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, getToken } from '@react-native-firebase/messaging';
 import { useCallback } from 'react';
 
 import KeyStoreWrapper from '../utils/storage/secureStorage';
@@ -59,7 +59,7 @@ const useLogout = () => {
         // and simply skipped without a device token.
         let deviceToken: string | undefined;
         try {
-          deviceToken = await messaging().getToken();
+          deviceToken = await getToken(getMessaging());
         } catch (err) {
           reportError('logout device token fetch', err);
         }

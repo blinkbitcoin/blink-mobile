@@ -4,7 +4,7 @@ import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useMigrationBlocker } from '@app/screens/account-migration/hooks/use-migration-blocker';
 
-import analytics from '@react-native-firebase/analytics';
+import { getAnalytics, logScreenView } from '@react-native-firebase/analytics';
 import {
   createNavigationContainerRef,
   DarkTheme,
@@ -337,7 +337,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
 
           if (routeName.current !== currentRouteName && currentRouteName) {
             /* eslint-disable camelcase */
-            analytics().logScreenView({
+            logScreenView(getAnalytics(), {
               screen_name: currentRouteName,
               screen_class: currentRouteName,
               is_manual_log: true,
